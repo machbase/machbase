@@ -76,7 +76,7 @@ SELECT e.event_time, e.device_id, c.label
  ORDER BY e.event_time;
 ```
 
-두 행이 코드 대신 `가동`·`정지` 라벨로 조회됩니다. 코드에 없는 상태가 이벤트에 들어오면
+두 행이 코드 대신 `가동`, `정지` 라벨로 조회됩니다. 코드에 없는 상태가 이벤트에 들어오면
 INNER JOIN에서 그 행이 빠지므로, 코드 테이블의 누락도 함께 점검합니다.
 
 <a id="lookup-pattern-equipment-master"></a>

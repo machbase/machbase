@@ -9,12 +9,12 @@ toc: true
 
 | 주장 유형 | 우선 근거 |
 |----------|-----------|
-| SQL 문법·함수·타입 | [SQL 레퍼런스](/dbms-8.9/reference/sql/) |
-| Edition·테이블·SDK 지원 | [지원 범위와 제약](/dbms-8.9/reference/support-scope-constraints/) 및 [SDK 지원 범위](/dbms-8.9/development-tools-integration/sdk-support-scope/) |
-| 설정 키·기본값 | [설정 레퍼런스](/dbms-8.9/reference/configuration/)와 배포본 설정 파일 |
+| SQL 문법, 함수, 타입 | [SQL 레퍼런스](/dbms-8.9/reference/sql/) |
+| Edition, 테이블, SDK 지원 | [지원 범위와 제약](/dbms-8.9/reference/support-scope-constraints/) 및 [SDK 지원 범위](/dbms-8.9/development-tools-integration/sdk-support-scope/) |
+| 설정 키와 기본값 | [설정 레퍼런스](/dbms-8.9/reference/configuration/)와 배포본 설정 파일 |
 | 시스템 상태 컬럼 | [시스템 카탈로그](/dbms-8.9/reference/system-catalog/) |
 | CLI option | [명령행 도구](/dbms-8.9/reference/command-line-tools/)와 배포본 `--help` |
-| 오류 의미·조치 | [오류 코드](/dbms-8.9/reference/error-codes/) 및 [문제 해결](/dbms-8.9/troubleshooting/) |
+| 오류 의미와 조치 | [오류 코드](/dbms-8.9/reference/error-codes/) 및 [문제 해결](/dbms-8.9/troubleshooting/) |
 | 운영 절차 | [운영, 설정, 복구](/dbms-8.9/operations-configuration-recovery/) |
 
 ## 검증 규칙

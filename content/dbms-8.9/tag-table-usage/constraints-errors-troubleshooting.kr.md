@@ -114,7 +114,7 @@ UPDATE ch5_error_time
 bind를 지원하지 않습니다. 서버를 8.7.0 이상으로 업그레이드하고, named marker를 사용하면
 해당 이름 기반 API를 지원하는 8.7.0 SDK를 함께 사용합니다.
 
-`?` 예제는 SDK에서 준비·바인딩할 SQL이며 machsql에 값 없이 그대로 실행할 문장은 아닙니다.
+`?` 예제는 SDK에서 준비하고 바인딩할 SQL이며 machsql에 값 없이 그대로 실행할 문장은 아닙니다.
 같은 prepared statement를 재사용할 때는 SET, NAME, TIME 값을 모두 다시 바인딩합니다.
 자세한 marker 규칙은
 [TAG data UPDATE bind](/dbms-8.9/reference/sql/syntax/dml-syntax/tag-data-update-syntax/#tag-data-update-predicate-bind)를

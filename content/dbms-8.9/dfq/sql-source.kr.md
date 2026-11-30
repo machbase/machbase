@@ -21,7 +21,7 @@ SELECT id,v FROM READ('SELECT PAYLOAD FROM DFQ_PAYLOAD WHERE ID=1',
  'format=csv','header=true','type.id=LONG','type.v=LONG') ORDER BY id;
 ```
 
-결과는 (1,10)·(2,20)입니다. 내부 SELECT가 원래 ID를 자동으로 출력하지는 않습니다.
+결과는 (1,10)과 (2,20)입니다. 내부 SELECT가 원래 ID를 자동으로 출력하지는 않습니다.
 파일 데이터가 이미 BINARY/BLOB에 있으면 그 바이트를 입력으로 사용하며 HEX/Base64 문자열을
 자동으로 복원하지 않습니다. 파일로 내보내 다시 읽는 과정은 필요하지 않습니다.
 
@@ -41,7 +41,7 @@ DROP TABLE DFQ_BINARY;
 ```
 
 결과는 N=5, TOTAL=150입니다. BINARY의 원래 바이트를 사용하며 화면의 HEX 문자열로
-변환하거나 임시 Parquet 파일을 만들지 않습니다. NPY·NPZ·MCAP·HDF5도 지원되는 원본
+변환하거나 임시 Parquet 파일을 만들지 않습니다. NPY, NPZ, MCAP, HDF5도 지원되는 원본
 바이트와 해당 format을 사용하며, LeRobot의 디렉터리 root는 이 입력 방식으로 대체하지 않습니다.
 
 ## 추론 범위와 재실행
@@ -53,7 +53,7 @@ SELECT /*+ READ_INFER(r,SAMPLE,100,50000) */ *
 FROM READ('SELECT PAYLOAD FROM DFQ_PAYLOAD ORDER BY ID','format=csv') r;
 ```
 
-기본 추론은 입력 최대 32행·논리 레코드 합계 최대 20,480개입니다. NULL 셀도 입력 행 한도에
+기본 추론은 입력 최대 32행과 논리 레코드 합계 최대 20,480개입니다. NULL 셀도 입력 행 한도에
 포함합니다. FULL은 내부 SELECT 전체를 스키마 추론에 사용하며 모든 payload의 무결성 검사를
 보장하는 옵션은 아닙니다. 바깥 WHERE/LIMIT은 추론 범위를 줄이지 않으므로 입력 필터를
 내부 SELECT에 넣습니다. execute에서는 SELECT를 다시 실행하고 준비한 스키마와 비교합니다.
@@ -61,12 +61,12 @@ FROM READ('SELECT PAYLOAD FROM DFQ_PAYLOAD ORDER BY ID','format=csv') r;
 ## 허용 입력과 제약
 
 - 내부 SELECT는 VARCHAR/TEXT/CLOB/JSON/BINARY/BLOB 중 컬럼 하나를 반환합니다.
-- 단일 SELECT 또는 WITH SELECT만 허용합니다. DML·DDL·다중 문장·bind·외부 상관 참조·
-  재귀 SQL source·SELECT FOR UPDATE는 거부합니다.
+- 단일 SELECT 또는 WITH SELECT만 허용합니다. DML, DDL, 다중 문장, bind, 외부 상관 참조,
+  재귀 SQL source와 SELECT FOR UPDATE는 거부합니다.
 - NULL 셀은 건너뜁니다. 길이 0인 셀은 해당 포맷의 빈 입력 규칙을 적용합니다.
-- CSV/TSV·JSON/JSONL·Parquet·NPY/NPZ·MCAP·HDF5 reader를 사용하며 LeRobot 디렉터리는 제외합니다.
+- CSV/TSV, JSON/JSONL, Parquet, NPY/NPZ, MCAP, HDF5 reader를 사용하며 LeRobot 디렉터리는 제외합니다.
 - CSV/TSV의 SQL 입력은 auto에서 순차 실행하고 parallel=true를 거부합니다.
-- 파일 snapshot/revision/filename·파일 전용 inspect·영구 token 재조회는 제공하지 않습니다.
+- 파일 snapshot/revision/filename, 파일 전용 inspect, 영구 token 재조회는 제공하지 않습니다.
 - 호출 사용자의 SELECT 권한과 catalog를 사용합니다. 내부 파일 READ가 있으면 파일 권한도 그대로 적용합니다.
 
 빈 결과에서는 자동 추론이 불가능합니다. CSV/TSV는 names와 모든 type을 지정한 명시
@@ -97,11 +97,11 @@ DROP TABLE DFQ_CP949;
 ```
 
 결과는 id=1, label=가인 한 행입니다. UTF-8로 변환한
-TEXT를 READ에 전달하므로 다시 encoding=cp949를 적용하지 않습니다. Parquet·NPY 등
+TEXT를 READ에 전달하므로 다시 encoding=cp949를 적용하지 않습니다. Parquet와 NPY 등
 바이너리 포맷은 문자로 디코딩하지 않고 원래 BINARY로 전달합니다.
 
 [CAST와 인코딩 함수](/kr/dbms-8.9/reference/sql/functions/functions-full/#blob_to_text)의
-허용 타입·출력 크기·NULL·인코딩 오류 규칙을 함께 확인합니다.
+허용 타입, 출력 크기, NULL, 인코딩 오류 규칙을 함께 확인합니다.
 
 ## SQL 셀의 출처 위치
 

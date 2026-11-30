@@ -48,8 +48,8 @@ Machbase는 데이터베이스, 테이블과 DFQ 파일 원본의 범위에 따�
 | `READ ON ENDPOINT` | 실제 접속 주소와 인증 출처 조합에 해당하는 원격 파일 읽기 |
 
 Standard Edition에서 현재 데이터베이스와 사용자별로 권한을 부여합니다. VIEW에서
-읽을 때도 실행 사용자의 READ 권한을 적용합니다. 권한 부여·회수와 검증 절차는
-[DFQ 파일 읽기](/kr/dbms-8.9/security-access-control/privileges/#dfq-파일-읽기)를 참고합니다.
+읽을 때도 실행 사용자의 READ 권한을 적용합니다. 권한 부여, 회수와 검증 절차는
+[DFQ 파일 읽기](/kr/dbms-8.9/security-access-control/privileges/#dfq-파일-읽기)를 참고하십시오.
 
 ## GRANT / REVOKE 문법
 

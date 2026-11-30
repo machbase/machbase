@@ -5,9 +5,9 @@ weight: 170
 toc: true
 ---
 
-Machbase의 백업·복원·마운트 구문은 데이터를 안전하게 보호하고 필요 시 복구하거나 과거 데이터를 조회할 때 사용합니다.
+Machbase의 백업, 복원, 마운트 구문은 데이터를 안전하게 보호하고 필요 시 복구하거나 과거 데이터를 조회할 때 사용합니다.
 
-> **권한**: 일반 사용자가 백업·마운트를 실행하려면 별도 권한이 필요합니다.
+> **권한**: 일반 사용자가 백업과 마운트를 실행하려면 별도 권한이 필요합니다.
 > ```sql
 > GRANT BACKUP ON DATABASE database_name TO user_name;
 > GRANT MOUNT  ON DATABASE MACHBASEDB TO user_name;
@@ -264,4 +264,4 @@ UMOUNT DATABASE backup_db;
 ## 관련 문서
 
 - [백업, 복원, 마운트 운영 가이드](/dbms-8.9/operations-configuration-recovery/backup-restore-mount/) - 상세 운영 절차 및 자동화 예시
-- [GRANT/REVOKE](../user-auth-syntax/#grant-revoke) - 백업·마운트 권한 부여
+- [GRANT/REVOKE](../user-auth-syntax/#grant-revoke) - 백업과 마운트 권한 부여

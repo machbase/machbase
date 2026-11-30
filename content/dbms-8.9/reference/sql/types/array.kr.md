@@ -35,7 +35,7 @@ Machbase DBMS 8.9의 숫자 `ARRAY`는 선언 상한 안에서 행마다 길이�
 - `DECIMAL` scale 범위는 `0..30`이며 precision보다 클 수 없습니다.
 
 Standard의 LOG, TAG DATA, TAG METADATA, VOLATILE, LOOKUP, TRANSACTION 일반 컬럼에
-이 선언 상한과 실제 길이 규칙을 적용합니다. 배열 컬럼 추가·삭제에는 아래 테이블별
+이 선언 상한과 실제 길이 규칙을 적용합니다. 배열 컬럼 추가와 삭제에는 아래 테이블별
 지원 조건을 적용합니다.
 
 다음 별칭은 해당 대표 요소 타입으로 처리됩니다.
@@ -187,7 +187,7 @@ INSERT INTO SENSOR_ARRAY VALUES (3, NULL, NULL, NULL);
 
 ### 배열의 길이와 NULL 확인
 
-[전체 생성·입력·정리 SQL](/assets/dbms-8.9/array-read/array.sql)을 전용 실습 DB에서 실행합니다.
+[전체 생성, 입력, 정리 SQL](/assets/dbms-8.9/array-read/array.sql)을 전용 실습 DB에서 실행합니다.
 
 ```sql
 CREATE LOG TABLE M89_ARRAY_LAB(ID INTEGER, A DOUBLE[65536]);
@@ -341,7 +341,7 @@ SELECT CAST(AMOUNTS AS DECIMAL(10,2)[2])
 - 한 요소라도 범위나 변환 규칙을 위반하면 CAST와 이를 포함한 문장 전체가 실패합니다.
 
 준비된 문장(prepared statement)에서는 CAST 대상이 매개변수와 결과의 요소 타입,
-cardinality, DECIMAL의 전체·소수 자릿수를 결정합니다. 같은 문장에 ARRAY 값, 전체 NULL,
+cardinality, DECIMAL의 전체와 소수 자릿수를 결정합니다. 같은 문장에 ARRAY 값, 전체 NULL,
 일부 위치만 지정한 sparse ARRAY를 다시 바인딩할 수 있습니다.
 
 ```sql
@@ -724,7 +724,7 @@ CSV 자동 테이블 생성에서는 `ARRAY`를 자동 추론하지 않으므로
 
 backup과 restore는 요소 타입, cardinality, `DECIMAL` precision/scale과 NULL 정보를
 보존합니다. mount 조회도 같은 결과와 메타데이터를 제공합니다. ARRAY를 포함하는 데이터는
-서버와 물리 데이터의 META major·minor가 일치해야 합니다.
+서버와 물리 데이터의 META major 및 minor가 일치해야 합니다.
 
 ## 버전과 오류 처리
 
@@ -743,8 +743,8 @@ backup과 restore는 요소 타입, cardinality, `DECIMAL` precision/scale과 NU
 ## 대형 배열 전송 크기
 
 65,536원소 dense 값은 6바이트 길이 헤더, 8,192바이트 NULL 비트맵과 원소로 구성됩니다.
-INT32·FLOAT는 270,342바이트이며 INT64·DOUBLE은 532,486바이트입니다. DECIMAL은
+INT32, FLOAT는 270,342바이트이며 INT64, DOUBLE은 532,486바이트입니다. DECIMAL은
 선언 정밀도에 따라 원소 크기가 달라집니다. 이 값은 개별 ARRAY payload의 크기입니다.
 
-[선언·입력·결과를 확인하는 SQL](/assets/dbms-8.9/array-read/array.sql)과
-[DFQ JOIN 실습](../../../../dfq/analysis-load/#read-storage-join)을 참고합니다.
+[선언, 입력, 결과를 확인하는 SQL](/assets/dbms-8.9/array-read/array.sql)과
+[DFQ JOIN 실습](../../../../dfq/analysis-load/#read-storage-join)을 참고하십시오.

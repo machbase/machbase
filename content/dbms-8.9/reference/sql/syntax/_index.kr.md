@@ -40,20 +40,20 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 | [AUTH KEY 관리](./user-auth-syntax/#auth-key) | 사용자 | 공개키 기반 인증 키 등록/관리 |
 | [ALTER SYSTEM](./system-session-alter-syntax/#alter-system) | 시스템 | 세션 제어, PVO Cache flush, 라이선스 설치 등 |
 | [ALTER SESSION](./system-session-alter-syntax/#alter-session) | 세션 | 세션별 파라미터 설정 |
-| [시계열 JOIN](./time-series-join-syntax/) | 분석 | ASOF·LT·NEAREST·INTERPOLATE·WINDOW·HORIZON·SPLICE |
+| [시계열 JOIN](./time-series-join-syntax/) | 분석 | ASOF, LT, NEAREST, INTERPOLATE, WINDOW, HORIZON, SPLICE |
 | [LATEST ON](./latest-on-syntax/) | 분석 | 그룹별 최신 관측 |
 | [SAMPLE BY / FILL](./sample-fill-syntax/) | 분석 | 시간 버킷 집계와 결측 처리 |
 | [SUBSAMPLE](./subsample-syntax/) | 분석 | 원본 관측 선택 |
-| [SOURCE / PROVENANCE](./source-provenance-syntax/) | 분석 | 원본 ID·clock·결과 근거 |
+| [SOURCE / PROVENANCE](./source-provenance-syntax/) | 분석 | 원본 ID, clock, 결과 근거 |
 | [PIVOT](./pivot-syntax/) | 분석 | 행을 열로 변환하는 피벗 쿼리 |
-| [ROWS 프레임](./window-function-over-syntax/#rows-bnf) | 분석 | 이동·누적 집계, 프레임 경계의 전체 BNF |
+| [ROWS 프레임](./window-function-over-syntax/#rows-bnf) | 분석 | 이동과 누적 집계, 프레임 경계의 전체 BNF |
 | [WINDOW FUNCTION (OVER)](./window-function-over-syntax/) | 분석 | 윈도우 함수와 OVER 절 |
 | [SERIES BY](./series-syntax/) | 분석 | 연속 조건 만족 레코드 그룹화 |
 | [SEARCH / ESEARCH / REGEXP](./search-esearch-regexp-syntax/) | 검색 | 키워드 인덱스 기반 텍스트 검색 |
 | [ROLLUP REBUILD](./rollup-rebuild-syntax/) | 운영 | 롤업 결과 재계산 |
-| [DATABASE](./database-syntax/) | DDL/세션 | 논리 데이터베이스 생성·선택·삭제와 상태 확인 |
+| [DATABASE](./database-syntax/) | DDL/세션 | 논리 데이터베이스 생성, 선택, 삭제와 상태 확인 |
 | [AUTO_INCREMENT](./auto-increment-syntax/) | DDL | 64비트 PRIMARY KEY 자동값 생성 |
-| [EXEC procedure / SHOW ROLLUPGAP](./execute-procedure-syntax/) | 제어 | table flush·refresh와 ROLLUP 제어·상태 확인 |
+| [EXEC procedure / SHOW ROLLUPGAP](./execute-procedure-syntax/) | 제어 | table flush, refresh와 ROLLUP 제어, 상태 확인 |
 
 ## BNF 표기 규칙
 
@@ -73,10 +73,10 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 ## AI 벡터 검색
 
 - [VECTOR 타입](/kr/dbms-8.9/reference/sql/types/vector/)
-- [벡터·텍스트·Hybrid 검색](/kr/dbms-8.9/reference/sql/syntax/search-syntax/)
+- [벡터, 텍스트, Hybrid 검색](/kr/dbms-8.9/reference/sql/syntax/search-syntax/)
 - [재귀 CTE](/dbms-8.9/reference/sql/syntax/cte-syntax/#재귀-cte)
 
 ## DFQ 파일 직접 조회
 
-- [READ·SQL 입력과 READ_INFER](./read-syntax/)
+- [READ 및 SQL 입력과 READ_INFER](./read-syntax/)
 - [포맷별 옵션과 실행 예제](/kr/dbms-8.9/dfq/formats/)

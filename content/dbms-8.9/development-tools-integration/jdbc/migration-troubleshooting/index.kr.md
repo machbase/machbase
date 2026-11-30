@@ -22,7 +22,7 @@ aliases:
 | 트랜잭션 | lazy `BEGIN`, 실제 commit/rollback | Standard TRANSACTION 작업을 명시적으로 완료합니다. |
 | holdability | `CLOSE_CURSORS_AT_COMMIT` | 커밋 후 ResultSet을 다시 조회합니다. |
 | DatabaseMetaData | 표준 결과 구조와 지원 기능 반환 | 드라이버 고유의 컬럼 순번 대신 표준 컬럼 이름을 사용합니다. |
-| 타입 API | typed `getObject()`, `JDBCType`, Boolean, unsigned, LOB | 메타데이터의 Java 클래스로 조회·바인딩합니다. |
+| 타입 API | typed `getObject()`, `JDBCType`, Boolean, unsigned, LOB | 메타데이터의 Java 클래스로 조회하고 바인딩합니다. |
 | 오류 | 잘못된 상태에서 표준 `SQLException` 반환 | SQLState로 오류를 분기합니다. |
 | 시간 초과 | query/network 시간 초과 지원 | 네트워크 시간 초과 뒤 연결을 폐기합니다. |
 | 커넥션 풀 | 논리 연결 대여 기간과 상태 초기화 | 닫힌 핸들과 메타데이터를 재사용하지 않습니다. |
@@ -70,7 +70,7 @@ Machbase DBMS 8.7.0과 ARRAY 지원 JDBC 빌드에서는 `java.sql.Array`, `crea
 
 선택한 기능이나 서버가 해당 API를 지원하지 않습니다. savepoint, scrollable 커서와
 XA에는 대체 흐름을 사용합니다. generated keys는 Standard Edition과 ROWID를 지원하는
-서버·JDBC 조합에서 사용하며, `DatabaseMetaData.supportsGetGeneratedKeys()`로 확인합니다.
+서버와 JDBC 조합에서 사용하며, `DatabaseMetaData.supportsGetGeneratedKeys()`로 확인합니다.
 이름 기반 bind에서 발생하면 위치 기반 매개변수인 `?`를 사용합니다.
 
 ## commit 이후 ResultSet이 닫힘
@@ -95,7 +95,7 @@ TRANSACTION 테이블 범위로 설계합니다.
 
 소켓 읽기 시간 초과와 SQLState 클래스 `08` 연결 오류가 발생하면 해당 물리 연결을
 재사용하지 않습니다. 커넥션 풀에서 새 연결을 대여하고, 활성 트랜잭션은 업무 멱등성
-정책에 따라 처음부터 다시 실행합니다. 커밋 성공 여부를 예외만으로 추정하지 않습니다.
+정책에 따라 처음부터 다시 실행합니다. 커밋 성공 여부를 예외만으로 추정하지 마십시오.
 
 ## close한 pool 객체 재사용
 

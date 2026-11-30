@@ -9,7 +9,7 @@ toc: true
 
 ## 원본을 필터한 뒤 집계
 
-조건 ROLLUP은 원본의 품질·상태 조건을 적용한 통계를 유지합니다. 이미 계산한 평균에서
+조건 ROLLUP은 원본의 품질과 상태 조건을 적용한 통계를 유지합니다. 이미 계산한 평균에서
 불량 표본만 나중에 제거하는 것과 다릅니다. 조건에 사용한 quality 컬럼 자체가 집계 결과에
 보존되는 것도 아닙니다.
 
@@ -59,14 +59,14 @@ SELECT /*+ ROLLUP_TABLE(ch6_condition_all) */
  GROUP BY bucket ORDER BY bucket;
 ```
 
-| 버킷·집합 | COUNT | AVG | MIN | MAX | FIRST | LAST |
+| 버킷과 집합 | COUNT | AVG | MIN | MAX | FIRST | LAST |
 |---|---:|---:|---:|---:|---:|---:|
 | 00:00 전체 | 3 | 40 | 10 | 90 | 10 | 90 |
 | 00:00 quality=1 | 2 | 15 | 10 | 20 | 10 | 20 |
 | 00:01 두 집합 공통 | 1 | 30 | 30 | 30 | 30 | 30 |
 
 이 표본은 불량값이 구간의 마지막에 있으므로 LAST도 달라집니다.
-FIRST/LAST는 시각·값 쌍이 아니라 선택한 value를 반환합니다.
+FIRST/LAST는 시각과 값 쌍이 아니라 선택한 value를 반환합니다.
 
 ## 명시적인 후보 선택
 
@@ -81,10 +81,10 @@ FIRST/LAST는 시각·값 쌍이 아니라 선택한 value를 반환합니다.
 
 ## 문법과 제약
 
-일반 ROLLUP의 필터는 INTERVAL·EXTENSION 뒤의 WHERE에 작성합니다.
+일반 ROLLUP의 필터는 INTERVAL과 EXTENSION 뒤의 WHERE에 작성합니다.
 비교, BETWEEN, IN, LIKE, 논리 연산과 지원 스칼라 함수를 사용할 수 있지만 서브쿼리,
 집계 함수와 태그 이름 PRIMARY KEY 조건은 지원하지 않습니다.
-Custom은 SELECT 내부 WHERE를 사용하므로 구문을 섞지 않습니다.
+Custom은 SELECT 내부 WHERE를 사용하므로 구문을 섞지 마십시오.
 
 ## 상태 확인과 정리
 

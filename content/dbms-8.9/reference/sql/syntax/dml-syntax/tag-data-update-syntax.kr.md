@@ -126,12 +126,12 @@ UPDATE sensor_tag METADATA
 ## Restrictions
 
 - WHERE 절에는 하나의 태그 선택 조건과 하나 이상의 BASETIME 조건이 필요합니다. `name =`,
-  `name IN (...)`, `name LIKE ...`와 등치·BETWEEN·양쪽/한쪽 시간 범위를 사용할 수 있으며,
+  `name IN (...)`, `name LIKE ...`와 등치, BETWEEN, 양쪽/한쪽 시간 범위를 사용할 수 있으며,
   데이터 컬럼 조건은 `AND`로 추가할 수 있습니다.
 - `OR`, 서브쿼리, 집계식, non-bare tag/axis 표현식은 UPDATE 대상 조건으로 사용할 수 없습니다.
 - `name`(PRIMARY KEY), `time`(BASETIME), 메타데이터 컬럼, 숨김/시스템 컬럼은 data UPDATE의
   SET 대상이 될 수 없습니다.
-- SET 우변은 상수, bind 변수, 기존 행 컬럼을 참조하지 않는 함수·연산식·`CASE`·NULL만
+- SET 우변은 상수, bind 변수, 기존 행 컬럼을 참조하지 않는 함수와 연산식, `CASE`, NULL만
   사용할 수 있습니다. `value = value + 1`처럼 기존 행 컬럼을 참조하는 식은 허용되지 않습니다.
 - bind parameter는 값만 대체하며 태그 선택 조건, BASETIME 조건, SET 대상 컬럼 제약을
   변경하지 않습니다.

@@ -32,10 +32,10 @@ Linux에서 Standard Edition을 설치하는 방법은 두 가지입니다.
 | 방식 | 적합한 상황 |
 |------|------------|
 | [Tarball 설치](/dbms-8.9/installation-deployment-upgrade/standard-edition/#linux-tarball) | 실제 서버 환경, 데이터 디렉터리를 직접 관리해야 하는 경우 |
-| [Docker 설치](/dbms-8.9/installation-deployment-upgrade/standard-edition/#linux-docker) | 개발·테스트 환경, 빠른 구동이 필요한 경우 |
+| [Docker 설치](/dbms-8.9/installation-deployment-upgrade/standard-edition/#linux-docker) | 개발과 테스트 환경, 빠른 구동이 필요한 경우 |
 
 Tarball 설치는 [설치 전 준비](../pre-install-preparation/)를 먼저 완료해야 합니다. Docker
-설치는 Docker Engine과 볼륨·포트 권한을 준비하십시오.
+설치는 Docker Engine과 볼륨 및 포트 권한을 준비하십시오.
 
 ---
 
@@ -108,7 +108,7 @@ source ~/.bashrc
 `machadmin -c`는 물리 인스턴스의 데이터베이스 파일을 생성합니다. SQL의
 `CREATE DATABASE`로 논리 데이터베이스를 추가하는 작업과 구분하십시오. 실행 전에
 `MACHBASE_HOME`, `conf/machbase.conf`와 실제 `DBS_PATH`가 새 설치 대상인지 확인합니다.
-기존 데이터베이스가 있다는 오류가 나면 삭제·재생성하지 말고 대상 경로부터 확인합니다.
+기존 데이터베이스가 있다는 오류가 나면 삭제하고 다시 만들지 말고 대상 경로부터 확인합니다.
 
 ```bash
 machadmin -c
@@ -186,7 +186,7 @@ export MACHBASE_PORT_NO=7878
 
 ### Docker 설치
 
-Docker 이미지를 사용하면 서버와 실행 환경을 컨테이너로 배포할 수 있습니다. 개발·테스트
+Docker 이미지를 사용하면 서버와 실행 환경을 컨테이너로 배포할 수 있습니다. 개발과 테스트
 환경에서도 호스트의 Docker Engine, 저장 볼륨, 포트와 파일 디스크립터 한도를 준비해야 합니다.
 
 Docker가 사전에 설치되어 있어야 합니다. 배포 튜토리얼은 `machbase/machbase` 이미지를 사용합니다. 소스에서 Docker 이미지를 직접 빌드한 경우에는 로컬 이미지 이름(`machbase:latest` 등)으로 바꾸십시오.

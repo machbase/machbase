@@ -62,10 +62,10 @@ precision을 초과하는 값은 잘라내거나 부동소수점으로 변환하
 
 | 테이블 타입 | DECIMAL 컬럼 | 주요 사용 위치 |
 |------------|:------------:|----------------|
-| LOG | O | 금액·정산 이벤트, exact 집계 |
+| LOG | O | 금액과 정산 이벤트, exact 집계 |
 | TAG | O | exact 계측값과 집계 대상 데이터 컬럼 |
-| VOLATILE | O | 상태·캐시 값, primary key |
-| LOOKUP | O | 기준 금액·비율, primary key와 보조 인덱스 |
+| VOLATILE | O | 상태와 캐시 값, primary key |
+| LOOKUP | O | 기준 금액과 비율, primary key와 보조 인덱스 |
 | TRANSACTION | O | 관계형 업무 데이터, PK/UNIQUE/일반 인덱스 |
 
 ```sql
@@ -104,7 +104,7 @@ DECIMAL 타입과 무관하게 Standard Edition에서 사용합니다.
 SELECT * FROM price_rule WHERE amount = 1.00;
 ```
 
-VOLATILE과 LOOKUP의 primary key 메모리 인덱스, TRANSACTION 테이블의 일반·UNIQUE·PRIMARY KEY 인덱스에서
+VOLATILE과 LOOKUP의 primary key 메모리 인덱스, TRANSACTION 테이블의 일반, UNIQUE, PRIMARY KEY 인덱스에서
 DECIMAL을 사용할 수 있습니다. TRANSACTION 인덱스는 equality, range, ordering에 같은 수치 순서를
 적용합니다.
 
@@ -113,7 +113,7 @@ VIEW의 derived column도 DECIMAL precision과 scale을 유지합니다. `DESC`,
 
 ## 식과 집계 함수
 
-`+`, `-`, `*`, `/`, `ROUND`, `TRUNC`, [CAST](../../functions/functions-full/#cast)와 다음 집계·정렬 연산에서
+`+`, `-`, `*`, `/`, `ROUND`, `TRUNC`, [CAST](../../functions/functions-full/#cast)와 다음 집계와 정렬 연산에서
 DECIMAL 값을 사용할 수 있습니다.
 
 - `SUM`, `AVG`, `MIN`, `MAX`
@@ -143,4 +143,4 @@ decimal-preserving 값 또는 문자열 표현을 사용합니다.
 
 - 통화, 세율, 정산값처럼 10진수 정확성이 필요하면 `DECIMAL`을 사용합니다.
 - 센서 실수처럼 근삿값과 넓은 지수 범위가 중요하면 `FLOAT` 또는 `DOUBLE`을 사용합니다.
-- 저장·비교·연산 중 DECIMAL 값을 DOUBLE로 변환하면 exact fixed-point 의미가 사라집니다.
+- 저장, 비교, 연산 중 DECIMAL 값을 DOUBLE로 변환하면 exact fixed-point 의미가 사라집니다.

@@ -29,10 +29,10 @@ unzip samples.zip -d /srv/dfq
 | v | id×10 |
 | label | sensor-1~sensor-5 |
 | day | 2026-11-01 |
-| pose.x / items | JSON·Parquet의 중첩 구조 |
+| pose.x / items | JSON과 Parquet의 중첩 구조 |
 
 [센서 파일 생성 코드](/assets/dbms-8.9/dfq/generate_samples.py)도 제공합니다.
-생성 코드를 실행하려면 NumPy·PyArrow·h5py·mcap이 필요합니다. **제공된 파일을 READ로
+생성 코드를 실행하려면 NumPy, PyArrow, h5py, mcap이 필요합니다. **제공된 파일을 READ로
 조회하는 서버에는 이 Python 패키지가 필요하지 않습니다.** LeRobot 데이터셋은 ZIP에
 별도로 포함되어 있으며 이 생성 코드의 출력이 아닙니다.
 
@@ -47,7 +47,7 @@ machsql -s "$DFQ_HOST" -P "$DFQ_PORT" -u "$DFQ_USER" -p "$DFQ_PASSWORD"
 ```
 
 일반 사용자는 SYS에게 디렉터리 READ 권한을 받아야 합니다. 서버 프로세스의 OS 읽기
-권한도 필요합니다. [권한과 운영](../operations/)을 참고합니다.
+권한도 필요합니다. [권한과 운영](../operations/)을 참고하십시오.
 
 ## 3. 파일 조회
 
@@ -63,7 +63,7 @@ SELECT * FROM '/srv/dfq/sensor.csv' LIMIT 3;
 DESC '/srv/dfq/sensor.csv';
 ```
 
-인용 파일명은 같은 이름의 테이블·뷰가 없을 때 파일로 해석합니다. 기존 관계의 SELECT
+인용 파일명은 같은 이름의 테이블과 뷰가 없을 때 파일로 해석합니다. 기존 관계의 SELECT
 권한 오류를 파일 읽기로 우회하지 않습니다. 옵션을 지정하거나 파일을 명시적으로
 선택하려면 READ를 사용합니다. 인용되지 않은 이름은 기존 관계 이름입니다.
 
@@ -75,4 +75,4 @@ DESC '/srv/dfq/sensor.csv';
 - 실습은 DB 테이블을 만들지 않습니다. 제공 파일은 필요한 동안 보존하고 전용 실습 파일만 정리합니다.
 
 로컬 파일 URI, HTTP(S), FTP(S), TFTP, S3 파일로 시작하려면
-[로컬 URI와 원격 파일 읽기](../remote-read/)의 실습을 참고합니다.
+[로컬 URI와 원격 파일 읽기](../remote-read/)의 실습을 참고하십시오.

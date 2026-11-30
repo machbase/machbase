@@ -15,7 +15,7 @@ toc: true
 
 테이블 타입의 역할과 저장 개념은 [데이터 모델 개념](../../core-concepts/concepts/#time-series)을
 참고하십시오. 같은 데이터라도 이력을 누적할지, 현재 상태를 갱신할지에 따라 적합한 타입이
-달라집니다. 변경·조회·영속성 요구사항을 함께 검토합니다.
+달라집니다. 변경, 조회, 영속성 요구사항을 함께 검토합니다.
 
 ### 선택 전에 작성할 데이터 설명
 
@@ -57,7 +57,7 @@ toc: true
   ├── YES → LOG TABLE
   └── NO  ↓
 
-데이터가 코드 테이블/기준 정보인가? (반복 조회·갱신)
+데이터가 코드 테이블/기준 정보인가? (반복 조회와 갱신)
   ├── YES → LOOKUP TABLE
   └── NO  ↓
 
@@ -75,7 +75,7 @@ toc: true
 |------|------|
 | 시간 또는 거리 기반 계측값인가? | TAG |
 | 원본 이벤트를 추가하고 오래된 구간만 정리하는가? | LOG |
-| PRIMARY KEY가 필요한 기준 정보이며 반복 조회·갱신하는가? | LOOKUP |
+| PRIMARY KEY가 필요한 기준 정보이며 반복 조회와 갱신하는가? | LOOKUP |
 | 서버 재시작 시 데이터가 사라져도 되는가? | VOLATILE |
 | 일반 관계형 업무 (INSERT/UPDATE/DELETE/SELECT)? | TRANSACTION |
 
@@ -96,14 +96,14 @@ toc: true
 | 항목 | TAG | LOG | TRANSACTION | VOLATILE | LOOKUP |
 |------|-----|-----|-----|----------|--------|
 | DDL | `CREATE TAG TABLE` | `CREATE LOG TABLE` | `CREATE TABLE` / `CREATE TRANSACTION TABLE` / `CREATE TXN TABLE` | `CREATE VOLATILE TABLE` | `CREATE LOOKUP TABLE` |
-| 주 용도 | 센서·계측값 | 이벤트·로그 | 관계형 업무 | 임시 집계 | 코드·기준 |
+| 주 용도 | 센서와 계측값 | 이벤트와 로그 | 관계형 업무 | 임시 집계 | 코드와 기준 |
 | INSERT | O | O | O | O | O |
 | UPDATE | O (Standard, 태그/BASETIME 조건) | X | O | O | O |
 | DELETE | O (BEFORE/조건/전체) | O (BEFORE/OLDEST/EXCEPT/전체) | O | O (PK 일치/전체) | O (일반 조건식/전체 삭제) |
 | PRIMARY KEY | 필수 | X | 선택 | 선택 | 필수 |
 | BASETIME | 필수 (시간축) | X | X | X | X |
 | _arrival_time | X | 자동 추가 | X | X | X |
-| 인덱스 | 태그·축 접근, 지원되는 보조 인덱스 | BITMAP/KEYWORD/LSM | BTREE PK + 보조 인덱스 | 키·보조 인덱스 | 키·보조 인덱스 |
+| 인덱스 | 태그와 축 접근, 지원되는 보조 인덱스 | BITMAP/KEYWORD/LSM | BTREE PK + 보조 인덱스 | 키와 보조 인덱스 | 키와 보조 인덱스 |
 | 영속성 | O | O | O | X (메모리) | O |
 | Cluster Edition | O | O | X | O | O |
 
@@ -116,7 +116,7 @@ Append API는 테이블뿐 아니라 SDK와 입력 경로에 따라 지원 범�
 | 항목 | TAG | LOG | TRANSACTION | VOLATILE | LOOKUP |
 |------|-----|-----|-----|----------|--------|
 | 스토리지 | 컬럼형 | 컬럼형 | 행 기반 (관계형) | 메모리 | 영속 저장 + 전체 행 메모리 상주 |
-| 용량 검토 기준 | 태그 수·원본·ROLLUP·보관 기간 | 원본·검색 인덱스·보관 기간 | 행·인덱스·트랜잭션 부하 | 전체 행·인덱스의 메모리 크기 | 전체 행·인덱스의 메모리 크기와 재시작 적재 시간 |
+| 용량 검토 기준 | 태그 수, 원본, ROLLUP, 보관 기간 | 원본, 검색 인덱스, 보관 기간 | 행, 인덱스, 트랜잭션 부하 | 전체 행과 인덱스의 메모리 크기 | 전체 행 및 인덱스의 메모리 크기와 재시작 적재 시간 |
 
 메모리 테이블의 “작다”는 고정 행 수를 의미하지 않습니다. 행 폭, 가변 길이 값과 보조
 인덱스를 포함해 실제 메모리 사용량을 측정합니다. 디스크 기반 테이블도 압축률이나
@@ -146,8 +146,8 @@ TRANSACTION 테이블과 LOOKUP 테이블은 모두 관계형 데이터를 저�
 | UPDATE (WHERE 없음) | O (전체 행) | X |
 | DELETE | O | O |
 | 명시적 트랜잭션 | 여러 문장을 COMMIT/ROLLBACK으로 제어 | 참여하지 않음, 문장별 변경 |
-| 인덱스 | BTREE PK + 보조 인덱스 | 메모리 키·보조 인덱스 |
-| 데이터 규모 | 디스크 용량과 트랜잭션 부하로 검증 | 참조 데이터 조회·갱신 부하로 검증 |
+| 인덱스 | BTREE PK + 보조 인덱스 | 메모리 키와 보조 인덱스 |
+| 데이터 규모 | 디스크 용량과 트랜잭션 부하로 검증 | 참조 데이터 조회와 갱신 부하로 검증 |
 | JOIN 대상 | O | O |
 | Cluster Edition | X | O |
 
@@ -155,7 +155,7 @@ TRANSACTION 테이블과 LOOKUP 테이블은 모두 관계형 데이터를 저�
 
 **TRANSACTION 테이블을 선택하는 경우**
 - 명시적 트랜잭션과 관계형 DML이 필요한 데이터
-- UPDATE·DELETE·INSERT·SELECT가 모두 필요한 일반 관계형 워크로드
+- UPDATE, DELETE, INSERT, SELECT가 모두 필요한 일반 관계형 워크로드
 - PRIMARY KEY 없이 다양한 컬럼 조합으로 조회하는 경우
 - Standard Edition 환경
 
@@ -193,5 +193,5 @@ SELECT COUNT(*) FROM order_history WHERE order_id = 12345;
 
 첫 SELECT는 변경된 국가명을, 주문 SELECT는 수량 `10`을 반환합니다. 마지막 COUNT는
 `0`입니다. 이 예제의 `amount`는 수량 변경과 별도로 유지하는 예시 금액이며 자동 재계산되지
-않습니다. 실제 주문 모델에서는 단가·수량·합계의 관계와 함께 변경할 컬럼을 명시합니다.
+않습니다. 실제 주문 모델에서는 단가, 수량, 합계의 관계와 함께 변경할 컬럼을 명시합니다.
 실습을 끝내면 이 예제에서 만든 테이블만 `DROP TABLE`로 정리합니다.

@@ -85,8 +85,8 @@ ALTER ROLLUP ch6_control_ru SET WAKEUP INTERVAL 7 SEC;
 | ROLLUP_NAME | 제어할 작업 이름 |
 | ROLLUP_TABLE | 집계 대상 테이블; Custom은 사용자 대상 TAG |
 | SOURCE_TABLE, ROOT_TABLE | 직접 소스와 작업을 해석할 원본 관계 |
-| COLUMN_NAME | 일반·경로 집계 대상 컬럼 |
-| INTERVAL_TIME, WAKEUP_INTERVAL | 밀리초 단위 생성·실행 간격 |
+| COLUMN_NAME | 일반과 경로 집계 대상 컬럼 |
+| INTERVAL_TIME, WAKEUP_INTERVAL | 밀리초 단위 생성과 실행 간격 |
 | LAST_WAKEUP_TIME, NEXT_WAKEUP_TIME | 직전에 깨어난 시각과 다음 예정 시각 |
 | EXT_TYPE | 0 일반, 1 확장, 2 Custom |
 | PREDICATE | 일반 조건식 또는 Custom SELECT 본문 |
@@ -94,7 +94,7 @@ ALTER ROLLUP ch6_control_ru SET WAKEUP INTERVAL 7 SEC;
 | RUN_STATE | `I` 초기, `S` 대기, `R` 처리 중 |
 | END_RID | 소스 처리 위치 |
 | LAST_ELAPSED_MSEC | 직전 처리 시간(ms) |
-| DATABASE_NAME, USER_ID | 데이터베이스·소유자 구분 |
+| DATABASE_NAME, USER_ID | 데이터베이스와 소유자 구분 |
 
 ```sql
 SELECT ROLLUP_NAME, ROLLUP_TABLE, SOURCE_TABLE, ROOT_TABLE,
@@ -106,12 +106,12 @@ SHOW ROLLUPGAP;
 ```
 
 SHOW ROLLUPGAP은 machsql 전용 클라이언트 명령이며 SDK의 일반 SQL API에 보내지 않습니다.
-GAP은 소스와 ROLLUP 처리 RID의 차이입니다. 시간 지연 자체가 아니고, 모든 계층·관련 노드의
+GAP은 소스와 ROLLUP 처리 RID의 차이입니다. 시간 지연 자체가 아니고, 모든 계층과 관련 노드의
 상태와 함께 봅니다. gap=0이어도 이미 집계한 원본 보정이 반영되었다는 뜻은 아닙니다.
 지속 입력 중의 값은 관측 시점에 따라 변하므로 재현 실습에서는 입력을 멈춘 상태로 비교합니다.
 
 중지 기간에 원본이 보존 정책으로 삭제되면 START만으로 그 데이터를 되살릴 수 없습니다.
-FORCE는 하위에서 상위 순서로 실행하고, 실패하면 최초 오류·상태·소스 접근 가능성을 확인합니다.
+FORCE는 하위에서 상위 순서로 실행하고, 실패하면 최초 오류, 상태, 소스 접근 가능성을 확인합니다.
 
 ## 정리
 
@@ -121,4 +121,4 @@ DROP TABLE ch6_control;
 ```
 
 자세한 명령 계약은 [EXEC 레퍼런스](../../reference/sql/syntax/execute-procedure-syntax/)와
-[ROLLUP 문제 해결](../../troubleshooting/rollup/)을 참고합니다.
+[ROLLUP 문제 해결](../../troubleshooting/rollup/)을 참고하십시오.

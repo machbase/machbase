@@ -9,7 +9,7 @@ toc: true
 
 | 제약 범주 | 정본 |
 |-----------|------|
-| Edition·테이블 타입 | [지원 범위와 제약](/dbms-8.9/reference/support-scope-constraints/) |
+| Edition과 테이블 타입 | [지원 범위와 제약](/dbms-8.9/reference/support-scope-constraints/) |
 | SQL 조건과 SET 대상 | [SQL 문법 사전](/dbms-8.9/reference/sql/syntax/) |
 | TAG | [TAG 제약과 문제 해결](/dbms-8.9/tag-table-usage/constraints-errors-troubleshooting/) |
 | ROLLUP | [ROLLUP 제약과 문제 해결](/dbms-8.9/troubleshooting/rollup/) |

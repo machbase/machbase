@@ -136,7 +136,7 @@ VIEW_OWNER    VIEW_CALLER   DIFF
 
 VIEW 내부의 `CURRENT_*`는 VIEW owner를 반환하고, `SESSION_*`는 연결한 caller를 반환합니다.
 일반 SQL에서는 두 계열이 같은 사용자를 반환합니다. 함수 계약은
-[사용자 컨텍스트 함수](../../functions/functions-full/#current-session-user)를 참고합니다.
+[사용자 컨텍스트 함수](../../functions/functions-full/#current-session-user)를 참고하십시오.
 
 ```sql
 CONNECT view_owner/VIEW_OWNER;

@@ -27,7 +27,7 @@ INSERT INTO ch9_mutation VALUES ('TEMP', 'Temperature', 'ACTIVE', NOW);
 INSERT INTO ch9_mutation VALUES ('PRESS', 'Pressure', 'ACTIVE', NOW);
 ```
 
-SEQUENCE 키가 필요하면 [SEQUENCE](/dbms-8.9/lookup-table-usage/sequence-column/)를 참고합니다.
+SEQUENCE 키가 필요하면 [SEQUENCE](/dbms-8.9/lookup-table-usage/sequence-column/)를 참고하십시오.
 
 <a id="update-lookup-basic"></a>
 
@@ -81,10 +81,10 @@ EXEC TABLE_REFRESH(ch9_mutation);
 ```
 
 일반 SQL DML 직후마다 실행하는 명령은 아닙니다. 대상은 현재 database의 LOOKUP table이며,
-READ ONLY database에서는 실행할 수 없습니다. 이름 범위·권한·오류 계약은
+READ ONLY database에서는 실행할 수 없습니다. 이름 범위, 권한, 오류 계약은
 [EXEC procedure 정본](/dbms-8.9/reference/sql/syntax/execute-procedure-syntax/#table-refresh)을
 참고하고, 클러스터 운영 절차는 [운영과 수명주기](/dbms-8.9/lookup-table-usage/operations-lifecycle/)를
-참고합니다.
+참고하십시오.
 
 <a id="original-85-deleting-data"></a>
 

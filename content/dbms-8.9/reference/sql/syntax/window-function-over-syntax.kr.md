@@ -74,7 +74,7 @@ expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*
 <row_count> ::= <nonnegative_integer_constant_expression> | <integer_bind>
 ```
 
-- 양끝을 포함합니다. 폭은 0 이상의 정수 문장 상수·정수 bind입니다. NULL·음수·비정수·
+- 양끝을 포함합니다. 폭은 0 이상의 정수 문장 상수와 정수 bind입니다. NULL, 음수, 비정수,
   행 의존 폭은 오류입니다. 파티션 경계에서 잘리며 다른 장치의 행을 포함하지 않습니다.
 - 시작에 UNBOUNDED FOLLOWING, 끝에 UNBOUNDED PRECEDING을 사용할 수 없으며 역순도 오류입니다.
 - ROWS 2 PRECEDING은 ROWS BETWEEN 2 PRECEDING AND CURRENT ROW와 같습니다.
@@ -82,15 +82,15 @@ expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*
   동률을 해결하지 않으며 내부 동률은 E_TIE_CONFLICT입니다.
 - ROWS 생략 시 ORDER BY가 있으면 처음부터 현재까지 누적하고 없으면 전체 파티션입니다.
   ORDER BY 없이 명시한 프레임은 전체 파티션 또는 CURRENT ROW 단독만 허용합니다.
-- 빈 프레임 COUNT는 0이며 SUM·AVG 등은 각 집계의 빈 입력 규칙을 따릅니다.
+- 빈 프레임 COUNT는 0이며 SUM과 AVG 등은 각 집계의 빈 입력 규칙을 따릅니다.
   SAMPLE 결과에서는 FILL 버킷도 프레임의 논리 행입니다.
-- SUM·AVG·MIN·MAX·COUNT 및 지원 선택 집계에 사용합니다. LAG·LEAD와 SUBSAMPLE KEEP의
-  함수별 인자·프레임 제약은 각각의 계약을 따릅니다.
+- SUM, AVG, MIN, MAX, COUNT 및 지원 선택 집계에 사용합니다. LAG, LEAD와 SUBSAMPLE KEEP의
+  함수별 인자와 프레임 제약은 각각의 계약을 따릅니다.
 
 ### 집계 윈도 함수와 ROWS 프레임
 
-Standard Edition에서는 SUM·AVG·MIN·MAX·COUNT 등의 집계에 OVER와 ROWS 프레임을
-사용할 수 있습니다. PARTITION BY·ORDER BY에 복수 키와 정렬 방향을 지정할 수 있습니다.
+Standard Edition에서는 SUM, AVG, MIN, MAX, COUNT 등의 집계에 OVER와 ROWS 프레임을
+사용할 수 있습니다. PARTITION BY 및 ORDER BY에 복수 키와 정렬 방향을 지정할 수 있습니다.
 윈도 내부 ORDER BY 조합은 행을 유일하게 구분해야 하며 같은 시각에는 보조 키를 추가합니다.
 
 ```sql
@@ -101,9 +101,9 @@ SUM(value) OVER (
 ```
 
 이 식은 같은 name에서 현재 행과 앞 두 행을 더합니다. 프레임은 파티션 경계에서 잘립니다.
-UNBOUNDED PRECEDING·CURRENT ROW·N PRECEDING/FOLLOWING·UNBOUNDED FOLLOWING을
+UNBOUNDED PRECEDING, CURRENT ROW, N PRECEDING/FOLLOWING, UNBOUNDED FOLLOWING을
 프레임 위치에 맞게 사용합니다. N은 0 이상의 정수입니다.
-전체 데이터와 이동·누적 집계 결과는 [13.6 ROWS 윈도 프레임](../../../../time-series-sql/rows/)을 참고합니다.
+전체 데이터와 이동 및 누적 집계 결과는 [13.6 ROWS 윈도 프레임](../../../../time-series-sql/rows/)을 참고하십시오.
 시간 범위의 집계는 [WINDOW JOIN](../../../../time-series-sql/joins/window/)에서 설명합니다.
 
 결과 행에 번호를 붙이는 `ROWNUM()`과 연속 구간 번호를 구하는 `SERIESNUM()`은
@@ -126,7 +126,7 @@ SELECT name, time, value,
  ORDER BY name, time;
 ```
 
-`prev_value`와 `next_value`는 조회 범위 안의 이전·다음 값을 나타냅니다. 첫 행의
+`prev_value`와 `next_value`는 조회 범위 안의 이전과 다음 값을 나타냅니다. 첫 행의
 `prev_value`와 마지막 행의 `next_value`는 NULL입니다. `WHERE`로 제외한 과거 행은
 비교 대상에 포함되지 않으므로 첫 행의 차이까지 필요하면 조회 범위를 앞쪽으로 넓힙니다.
 
@@ -159,7 +159,7 @@ SELECT name, bucket, avg_val,
 
 ## 성능 주의사항
 
-윈도우 계산에는 그룹 구분, 정렬과 이전·다음 행의 값을 유지하는 작업이 필요합니다.
+윈도우 계산에는 그룹 구분, 정렬과 이전 및 다음 행의 값을 유지하는 작업이 필요합니다.
 시간 범위와 태그 조건으로 대상 행을 줄이고, 장기 추세 비교는 집계 결과에 적용하면
 처리해야 할 행 수를 줄일 수 있습니다.
 

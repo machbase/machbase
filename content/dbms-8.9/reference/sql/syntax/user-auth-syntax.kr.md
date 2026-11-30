@@ -5,7 +5,7 @@ weight: 200
 toc: true
 ---
 
-사용자 생성·삭제·비밀번호 변경, 권한 부여·회수, 공개키 기반 AUTH KEY 관리 구문입니다.
+사용자 생성, 삭제, 비밀번호 변경, 권한 부여와 회수, 공개키 기반 AUTH KEY 관리 구문입니다.
 
 ---
 
@@ -48,7 +48,7 @@ WITH AUTH KEY (
 | 정책 | 설명 |
 |------|------|
 | `NONE` | 강도 제약 없음. 만료일 없음 |
-| `LOW` | 최소 10자, 대/소문자/특수문자 포함, 연속 숫자·키보드 패턴 금지 |
+| `LOW` | 최소 10자, 대/소문자/특수문자 포함, 연속 숫자와 키보드 패턴 금지 |
 | `HIGH` | LOW 규칙 + 최근 24개 비밀번호 재사용 금지 + 90일 자동 만료 |
 
 ---
@@ -65,7 +65,7 @@ drop_user_stmt ::= 'DROP USER' user_name
 실패하며 기존 세션은 로그인 시점의 사용자명과 ID를 유지합니다. 운영 절차는
 [계정 관리](../../../../security-access-control/account/#drop-user-active-session)를,
 확인 함수는 [사용자 컨텍스트 함수](../../functions/functions-full/#current-session-user)를
-참고합니다.
+참고하십시오.
 
 ```sql
 DROP USER old_user;
@@ -299,8 +299,8 @@ REVOKE READ ON DIRECTORY '/srv/dfq' FROM analyst;
 
 SYS가 현재 catalog의 기존 사용자에게 기존 절대 디렉터리와 하위 일반 파일의 읽기를
 허용합니다. 서버 OS 권한도 필요하며 VIEW의 소유자 대신 실행 사용자를 검사합니다.
-REVOKE는 다음 실행·새 파일 open부터 적용하고 열린 질의를 강제로 종료하지 않습니다.
-[경로·다중 파일·플랫폼의 제약](/kr/dbms-8.9/dfq/operations/)을 함께 확인합니다.
+REVOKE는 다음 실행과 새 파일 open부터 적용하고 열린 질의를 강제로 종료하지 않습니다.
+[경로, 다중 파일, 플랫폼의 제약](/kr/dbms-8.9/dfq/operations/)을 함께 확인합니다.
 
 ## 원격 ENDPOINT READ 권한 {#read-on-endpoint}
 
@@ -316,10 +316,10 @@ SYS가 쓰기 가능한 현재 활성 데이터베이스의 기존 사용자에�
 묶어 허용합니다.
 인증 절을 생략하면 서버 자격증명 없는 요청을 허용합니다. S3는 `s3://`가 변환된
 실제 HTTP(S) 주소를 권한에 지정합니다. 생략한 포트는 해당 스킴의 기본 포트를 적용합니다.
-스킴·호스트·포트를 지정하고 경로·query·fragment·계정 정보는 포함하지 않습니다.
+스킴, 호스트, 포트를 지정하고 경로, query, fragment, 계정 정보는 포함하지 않습니다.
 회수할 때 부여에 사용한 인증 종류와 프로필을 지정합니다.
 
 VIEW를 조회할 때는 실행 사용자의 권한을 검사합니다. 권한은 현재 데이터베이스에
 적용하며, 회수 후에는 준비된 SQL도 다음 실행에서 다시 검사합니다.
 
-[인증 출처별 예제와 VIEW 실행 권한](/kr/dbms-8.9/dfq/operations/#endpoint-read-permissions)을 참고합니다.
+[인증 출처별 예제와 VIEW 실행 권한](/kr/dbms-8.9/dfq/operations/#endpoint-read-permissions)을 참고하십시오.

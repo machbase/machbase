@@ -13,13 +13,13 @@ toc: true
 |---|---|---|
 | 로컬 파일 | `/data/events.csv`, `./data/events.csv`, `file:///data/events.csv` | [파일 URI와 HTTP(S)](./file-http/) |
 | HTTP(S) 파일 | `https://files.example/data/events.parquet` | [파일 URI와 HTTP(S)](./file-http/) |
-| FTP(S)·TFTP 파일 | `ftp://archive.example/events.csv`, `ftps://archive.example/events.csv`, `tftp://boot.example/events.csv` | [FTP·FTPS·TFTP](./ftp-tftp/) |
+| FTP(S)와 TFTP 파일 | `ftp://archive.example/events.csv`, `ftps://archive.example/events.csv`, `tftp://boot.example/events.csv` | [FTP, FTPS, TFTP](./ftp-tftp/) |
 | AWS S3 또는 호환 저장소 | `s3://robot-data/episodes/part-001.parquet` | [S3와 호환 저장소](./s3/) |
 
-이 기능은 Machbase DBMS 8.9 Standard Edition의 Linux x86-64·ARM64, macOS
-x86-64·ARM64, Windows x86-64 배포에서 사용합니다. 위치를 읽을 수 있어도 해당
+이 기능은 Machbase DBMS 8.9 Standard Edition의 Linux x86-64와 ARM64, macOS
+x86-64와 ARM64, Windows x86-64 배포에서 사용합니다. 위치를 읽을 수 있어도 해당
 배포에 설치된 포맷 reader와 옵션을 확인합니다. 파일 접근과 네트워크 연결은 Machbase
-**서버**가 수행합니다. 상대경로·인증 파일·환경변수와 `127.0.0.1`도 서버 기준입니다.
+**서버**가 수행합니다. 상대경로, 인증 파일, 환경변수와 `127.0.0.1`도 서버 기준입니다.
 
 `READ('source=<경로 또는 URI>', 'format=csv')` 형태로 위치를 명시합니다. 첫 위치형
 인자에는 주소를 직접 둘 수 있습니다. URL에 등호가 있는 query가 있으면 `source=`로
@@ -39,7 +39,7 @@ x86-64·ARM64, Windows x86-64 배포에서 사용합니다. 위치를 읽을 수
 3. 각 절의 SQL을 복사하거나 `/tmp/dfq-read-lab/sql/file.sql`과
    `/tmp/dfq-read-lab/sql/http.sql`을 `machsql -f`로 실행합니다. 본문의 경로와 포트는
    위 실습 명령 기준입니다.
-4. 공통 CSV·Parquet에서 `ID`와 `V`가 모두 LONG인지 확인합니다. 첫 행은 (1, 10),
+4. 공통 CSV와 Parquet에서 `ID`와 `V`가 모두 LONG인지 확인합니다. 첫 행은 (1, 10),
    마지막 행은 (100, 1000), 전체는 100행입니다. `V`의 합계는 50500입니다.
 
 같은 조회를 일반 사용자로 실행할 때는 [디렉터리 또는 ENDPOINT 읽기 권한](../operations/#endpoint-read-permissions)을
@@ -54,4 +54,4 @@ S3 prefix 열거와 원격 복합 dataset 탐색은 지원하지 않습니다. �
 
 원격 Parquet도 원본 전체를 임시 파일로 받은 뒤 조회합니다. 응답 시간과 임시 디스크
 공간을 잡을 때는 반환 행 수와 함께 입력 파일 크기를 확인합니다.
-[전송과 임시 공간](../operations/#remote-read-spool)을 참고합니다.
+[전송과 임시 공간](../operations/#remote-read-spool)을 참고하십시오.

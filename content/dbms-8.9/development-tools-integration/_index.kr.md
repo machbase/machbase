@@ -8,9 +8,9 @@ aliases:
   - /dbms-8.9/application-integration/
 ---
 
-애플리케이션 요구사항에 맞는 연동 방식을 선택하고, SDK별 설치·API와 공통 운영 원칙을
-확인합니다. 언어별 구현은 SDK 페이지를, 여러 SDK에 공통인 판단 기준은 선택·개념·지원 범위
-페이지를 참고합니다.
+애플리케이션 요구사항에 맞는 연동 방식을 선택하고, SDK별 설치, API와 공통 운영 원칙을
+확인합니다. 언어별 구현은 SDK 페이지를, 여러 SDK에 공통인 판단 기준은 선택, 개념, 지원 범위
+페이지를 참고하십시오.
 
 ## 읽는 순서
 
@@ -30,11 +30,11 @@ aliases:
 | 환경 | 문서 |
 |---|---|
 | C/C++ 네이티브 또는 ODBC | [Machbase SQLCLI와 ODBC](cli-odbc/) |
-| Java·Spring | [JDBC](jdbc/) |
+| Java와 Spring | [JDBC](jdbc/) |
 | Python | [Python](python/) |
-| Node.js·TypeScript | [Node.js / TypeScript](node-js-typescript/) |
-| C#·VB.NET | [.NET Connector](net-connector/) |
-| Go 네이티브·`database/sql` | [Go](go/) |
+| Node.js와 TypeScript | [Node.js / TypeScript](node-js-typescript/) |
+| C#과 VB.NET | [.NET Connector](net-connector/) |
+| Go 네이티브와 `database/sql` | [Go](go/) |
 
 ## 공통 연결 정보
 
@@ -50,7 +50,7 @@ aliases:
 
 ## 기존 지원 범위 링크
 
-NULL·PRIMARY KEY 메타데이터, ROWID, Append와 AUTH KEY의 SDK별 지원 여부는
+NULL과 PRIMARY KEY 메타데이터, ROWID, Append와 AUTH KEY의 SDK별 지원 여부는
 [SDK 기능 지원 범위](sdk-support-scope/)에서 확인하십시오.
 
 <a id="support-scope-sdk-nullable-metadata"></a>

@@ -15,7 +15,7 @@ Machbase DBMS 8.7 문서의 주요 canonical URL입니다. 세부 페이지는 �
 | DBMS 매뉴얼 | `/dbms-8.9/` |
 | 시작하기 | `/dbms-8.9/getting-started/` |
 | 핵심 개념 | `/dbms-8.9/core-concepts/` |
-| 설치·업그레이드 | `/dbms-8.9/installation-deployment-upgrade/` |
+| 설치와 업그레이드 | `/dbms-8.9/installation-deployment-upgrade/` |
 | 테이블 타입 선택 | `/dbms-8.9/data-modeling-table-design/` |
 
 ## 테이블과 분석
@@ -29,13 +29,13 @@ Machbase DBMS 8.7 문서의 주요 canonical URL입니다. 세부 페이지는 �
 | LOOKUP | `/dbms-8.9/lookup-table-usage/` |
 | VOLATILE | `/dbms-8.9/volatile-table-usage/` |
 
-## 개발·운영·레퍼런스
+## 개발, 운영, 레퍼런스
 
 | 주제 | Canonical URL |
 |------|---------------|
 | SDK/API | `/dbms-8.9/development-tools-integration/` |
 | 성능 | `/dbms-8.9/performance-tuning/` |
-| 운영·복구 | `/dbms-8.9/operations-configuration-recovery/` |
+| 운영과 복구 | `/dbms-8.9/operations-configuration-recovery/` |
 | 보안 | `/dbms-8.9/security-access-control/` |
 | 문제 해결 | `/dbms-8.9/troubleshooting/` |
 | SQL | `/dbms-8.9/reference/sql/` |

@@ -5,7 +5,7 @@ weight: 30
 toc: true
 ---
 
-VOLATILE 테이블의 생성·삭제 방법과 다른 테이블 타입과의 영속성 차이를 다룹니다.
+VOLATILE 테이블의 생성 및 삭제 방법과 다른 테이블 타입과의 영속성 차이를 다룹니다.
 
 
 <a id="original-85-creating-volatile-tables"></a>
@@ -30,7 +30,7 @@ drop table vtable;
 
 <a id="differences-persistence-ddl"></a>
 
-## 영속성 차이·DDL
+## 영속성 차이와 DDL
 
 VOLATILE 테이블은 다른 테이블 타입과 달리 메모리에만 존재합니다.
 

@@ -19,7 +19,7 @@ JOIN과 일반 조건식 기반 DML을 다룹니다.
 | [데이터 입력과 변경](./data-input-mutation/) | INSERT, Append, 리로드, 삭제 |
 | [조회와 분석](./query-analysis/) | SELECT, JOIN, 조건 조회 |
 | [인덱스와 성능](./index-performance/) | Red-Black 인덱스, 보조 인덱스, 튜닝 |
-| [운영과 데이터 생명주기](./operations-lifecycle/) | 백업·복구, 데이터 영속성 |
+| [운영과 데이터 생명주기](./operations-lifecycle/) | 백업과 복구, 데이터 영속성 |
 | [제약, 오류, 문제 해결](./constraints-errors-troubleshooting/) | 제한 사항, 오류 원인과 대응 |
 | [활용 패턴과 시나리오](./patterns-scenarios/) | 코드 테이블, 기준 정보, 임계값 관리 |
 | [PRIMARY KEY 정책](./primary-key-policy/) | 자연키 vs 대리키, PK 불변 원칙 |

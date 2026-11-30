@@ -13,7 +13,7 @@ BM25 인덱스의 상태를 반환합니다. 일반 B-tree는 포함하지 않�
 
 | 컬럼 | 타입 | 의미 |
 |---|---|---|
-| DATABASE_ID / TABLE_ID / INDEX_ID | LONG | 데이터베이스·테이블·인덱스 ID |
+| DATABASE_ID / TABLE_ID / INDEX_ID | LONG | 데이터베이스, 테이블, 인덱스 ID |
 | USER_ID | INTEGER | 소유자 ID |
 | DATABASE_NAME / TABLE_NAME / COLUMN_NAME / INDEX_NAME | VARCHAR | 객체 이름 |
 | STATE | VARCHAR | BUILDING/READY/REBUILDING/FAILED |
@@ -30,7 +30,7 @@ SELECT TABLE_NAME,INDEX_NAME,STATE,ANALYZER,ACTIVE_GENERATION,
 
 ## V$VECTOR_INDEXES
 
-HNSW·IVF 인덱스의 상태를 반환합니다. BM25와 B-tree는 포함하지 않습니다.
+HNSW와 IVF 인덱스의 상태를 반환합니다. BM25와 B-tree는 포함하지 않습니다.
 
 | 컬럼 | 타입 | 의미 |
 |---|---|---|
@@ -79,7 +79,7 @@ FROM V$VECTOR_INDEXES;
 - PROCESSED_ROWS는 전체 누적 진행률이 아닙니다. TRAIN은 SAMPLE의 값을 유지하고,
   WRITE 시작 전에 0으로 초기화합니다. WAITING/IDLE/FAILED/DISABLED에서는 0입니다.
   HNSW에는 IVF 진행 단계를 적용하지 않습니다.
-- REGISTERED_FILE_BYTES는 등록 파일을 한 번씩 합산합니다. DISK_BYTES는 임시·잔존 파일도
+- REGISTERED_FILE_BYTES는 등록 파일을 한 번씩 합산합니다. DISK_BYTES는 임시와 잔존 파일도
   포함할 수 있습니다. 둘 다 디스크 할당 블록 수나 장치 전체 사용량은 아닙니다.
 - MEMORY_BYTES는 RSS가 아닙니다. IVF의 PEAK_BYTES는 작업별 최고값의 합이 아니라
   인덱스 귀속 메모리의 최고 동시 사용량입니다. 같은 인덱스의 REBUILD로 초기화하지 않습니다.
@@ -90,7 +90,7 @@ FROM V$VECTOR_INDEXES;
 
 ## V$VECTOR_IVF_MEMORY
 
-TOTAL·BUILD·CACHE·SEARCH 풀별 메모리 상태를 반환합니다.
+TOTAL, BUILD, CACHE, SEARCH 풀별 메모리 상태를 반환합니다.
 
 | 컬럼 | 타입 | 의미 |
 |---|---|---|
@@ -116,7 +116,7 @@ OWNER_COUNT는 SEARCH 동시 접수 한도 8을 넘을 수 있습니다. 종료�
 
 인덱스 상태 뷰는 조회 권한이 있는 객체를 표시하며, SYS는 전체 목록을 확인합니다.
 사용자 트랜잭션의 과거 snapshot이나 미커밋 상태가 아니라 조회 시점의 커밋된 진단 상태를
-읽습니다. 여러 파일의 단일 시점 snapshot을 보장하지 않으며 DROP·배타 DDL 중인 항목은
+읽습니다. 여러 파일의 단일 시점 snapshot을 보장하지 않으며 DROP과 배타 DDL 중인 항목은
 조회에서 제외될 수 있습니다. 진단 조회가 인덱스 설정을 변경하지는 않습니다.
 
 - [IVF 메모리 설정](../../configuration/configuration/#vector_ivf_memory_limit)

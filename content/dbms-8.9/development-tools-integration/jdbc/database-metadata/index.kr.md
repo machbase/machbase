@@ -84,7 +84,7 @@ try (ResultSet indexes = metadata.getIndexInfo(
 }
 ```
 
-PRIMARY KEY 여부를 `ResultSetMetaData.isNullable()` 값으로 추정하지 않습니다.
+PRIMARY KEY 여부를 `ResultSetMetaData.isNullable()` 값으로 추정하지 마십시오.
 `getPrimaryKeys()`와 `getIndexInfo()`를 사용합니다.
 
 SELECT 결과의 직접 컬럼에 대한 PK 여부는 Machbase JDBC 확장인

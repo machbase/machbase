@@ -27,7 +27,7 @@ Machbase Append API는 여러 행을 연속 입력하는 대량 입력 API입니
 | `getAppendFailureCount()` | 실패한 행 수를 반환합니다. |
 
 공개 `executeAppendData()`는 성공하면 `1`을 반환하고 유효하지 않은 내부 결과에는
-`SQLException`을 던집니다. 최종 성공·실패 건수와 콜백도 함께 확인합니다.
+`SQLException`을 던집니다. 최종 성공 및 실패 건수와 콜백도 함께 확인합니다.
 
 ## 입력 예제
 
@@ -93,7 +93,7 @@ try (MachStatement statement =
 ResultSet opened = statement.executeAppendOpen("ARRAY_APPEND_FULL_EXAMPLE", 0);
 ```
 
-연결·입력·Close·조회까지의 [일반 Open 예제](../../data-input-load-export/array-append/#jdbc-full-open)를
+연결, 입력, Close, 조회까지의 [일반 Open 예제](../../data-input-load-export/array-append/#jdbc-full-open)를
 먼저 확인하십시오. `ID`와 ARRAY 컬럼을 선언 순서대로 전달하며 자동 `_arrival_time`은
 행에 추가하지 않습니다.
 
@@ -147,7 +147,7 @@ long epochNanoseconds =
 2. `executeAppendData()`를 반복 호출합니다.
 3. 중간 확인이 필요하면 `executeAppendFlush()`를 호출합니다.
 4. 모든 입력을 보낸 뒤 `executeAppendClose()`를 호출합니다.
-5. 성공·실패 건수와 콜백 결과를 확인합니다.
+5. 성공 및 실패 건수와 콜백 결과를 확인합니다.
 
 예외가 발생해도 Append 세션과 Statement가 닫히도록 try-with-resources와 `finally`를
 사용합니다. 콜백에서는 실패 행을 별도 저장하거나 로깅하고, 무조건적인 재시도로

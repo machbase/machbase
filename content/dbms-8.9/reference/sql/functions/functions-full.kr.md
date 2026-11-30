@@ -23,12 +23,12 @@ NULL 처리는 각 함수의 설명을 따릅니다. 선택 집계는 NULL을 �
 
 입력 순서에서 처음인 NULL 아닌 value를 반환합니다. 입력을 자동으로 시각순 정렬하지 않습니다.
 
-value 타입을 보존하며 DECIMAL 정밀도·스케일과 ARRAY payload도 유지합니다.
-빈 입력은 NULL입니다. 모든 value가 NULL이면 NULL입니다. FLOAT/DOUBLE의 NaN·Inf value는 SQL NULL과 구분합니다.
+value 타입을 보존하며 DECIMAL 정밀도, 스케일과 ARRAY payload도 유지합니다.
+빈 입력은 NULL입니다. 모든 value가 NULL이면 NULL입니다. FLOAT/DOUBLE의 NaN 및 Inf value는 SQL NULL과 구분합니다.
 
 일반 GROUP, SAMPLE 집계와 지원 ROWS 프레임에서 사용합니다.
 [ROWS 문법](../../syntax/window-function-over-syntax/#rows-bnf)과
-[실제 데이터·NULL·동률·타입 예제](../../../../time-series-sql/aggregates/)를 참고합니다.
+[실제 데이터, NULL, 동률, 타입 예제](../../../../time-series-sql/aggregates/)를 참고하십시오.
 
 예제는 [공통 실습 준비](../../../../time-series-sql/#실습-준비) 후 실행합니다.
 
@@ -47,12 +47,12 @@ RESULT는 20입니다.
 
 입력 순서에서 마지막인 NULL 아닌 value를 반환합니다. 결정적인 입력 순서는 정렬한 파생 조회로 지정합니다.
 
-value 타입을 보존하며 DECIMAL 정밀도·스케일과 ARRAY payload도 유지합니다.
-빈 입력은 NULL입니다. 모든 value가 NULL이면 NULL입니다. FLOAT/DOUBLE의 NaN·Inf value는 SQL NULL과 구분합니다.
+value 타입을 보존하며 DECIMAL 정밀도, 스케일과 ARRAY payload도 유지합니다.
+빈 입력은 NULL입니다. 모든 value가 NULL이면 NULL입니다. FLOAT/DOUBLE의 NaN 및 Inf value는 SQL NULL과 구분합니다.
 
 일반 GROUP, SAMPLE 집계와 지원 ROWS 프레임에서 사용합니다.
 [ROWS 문법](../../syntax/window-function-over-syntax/#rows-bnf)과
-[실제 데이터·NULL·동률·타입 예제](../../../../time-series-sql/aggregates/)를 참고합니다.
+[실제 데이터, NULL, 동률, 타입 예제](../../../../time-series-sql/aggregates/)를 참고하십시오.
 
 예제는 [공통 실습 준비](../../../../time-series-sql/#실습-준비) 후 실행합니다.
 
@@ -69,15 +69,15 @@ RESULT는 40입니다.
 <arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
 ```
 
-NULL·NaN이 아닌 key가 가장 작은 행의 value를 반환합니다. 동일 key이면 먼저 입력된 행을 유지합니다.
+NULL과 NaN이 아닌 key가 가장 작은 행의 value를 반환합니다. 동일 key이면 먼저 입력된 행을 유지합니다.
 
-value 타입을 보존하며 DECIMAL 정밀도·스케일과 ARRAY payload도 유지합니다.
-빈 입력은 NULL입니다. 선택 행의 value가 NULL이면 그대로 반환합니다. key는 정수·부동소수점·DECIMAL·
-DATETIME·VARCHAR·IPv4/IPv6를 허용합니다. BOOL·TEXT·BINARY·JSON·VECTOR·ARRAY key는 오류입니다.
+value 타입을 보존하며 DECIMAL 정밀도, 스케일과 ARRAY payload도 유지합니다.
+빈 입력은 NULL입니다. 선택 행의 value가 NULL이면 그대로 반환합니다. key는 정수, 부동소수점, DECIMAL,
+DATETIME, VARCHAR, IPv4/IPv6를 허용합니다. BOOL, TEXT, BINARY, JSON, VECTOR, ARRAY key는 오류입니다.
 
 일반 GROUP, SAMPLE 집계와 지원 ROWS 프레임에서 사용합니다.
 [ROWS 문법](../../syntax/window-function-over-syntax/#rows-bnf)과
-[실제 데이터·NULL·동률·타입 예제](../../../../time-series-sql/aggregates/)를 참고합니다.
+[실제 데이터, NULL, 동률, 타입 예제](../../../../time-series-sql/aggregates/)를 참고하십시오.
 
 예제는 [공통 실습 준비](../../../../time-series-sql/#실습-준비) 후 실행합니다.
 
@@ -94,15 +94,15 @@ RESULT는 20입니다.
 <arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
 ```
 
-NULL·NaN이 아닌 key가 가장 큰 행의 value를 반환합니다. 동일 key이면 먼저 입력된 행을 유지합니다.
+NULL과 NaN이 아닌 key가 가장 큰 행의 value를 반환합니다. 동일 key이면 먼저 입력된 행을 유지합니다.
 
-value 타입을 보존하며 DECIMAL 정밀도·스케일과 ARRAY payload도 유지합니다.
-빈 입력은 NULL입니다. 선택 행의 value가 NULL이면 그대로 반환합니다. key는 정수·부동소수점·DECIMAL·
-DATETIME·VARCHAR·IPv4/IPv6를 허용합니다. BOOL·TEXT·BINARY·JSON·VECTOR·ARRAY key는 오류입니다.
+value 타입을 보존하며 DECIMAL 정밀도, 스케일과 ARRAY payload도 유지합니다.
+빈 입력은 NULL입니다. 선택 행의 value가 NULL이면 그대로 반환합니다. key는 정수, 부동소수점, DECIMAL,
+DATETIME, VARCHAR, IPv4/IPv6를 허용합니다. BOOL, TEXT, BINARY, JSON, VECTOR, ARRAY key는 오류입니다.
 
 일반 GROUP, SAMPLE 집계와 지원 ROWS 프레임에서 사용합니다.
 [ROWS 문법](../../syntax/window-function-over-syntax/#rows-bnf)과
-[실제 데이터·NULL·동률·타입 예제](../../../../time-series-sql/aggregates/)를 참고합니다.
+[실제 데이터, NULL, 동률, 타입 예제](../../../../time-series-sql/aggregates/)를 참고하십시오.
 
 예제는 [공통 실습 준비](../../../../time-series-sql/#실습-준비) 후 실행합니다.
 
@@ -121,13 +121,13 @@ RESULT는 NULL입니다.
 
 Kahan 알고리즘으로 부동소수점 누적 오차를 보정합니다.
 
-입력 수치를 DOUBLE로 변환하며 결과도 DOUBLE입니다. NULL·비유한 입력은 제외합니다.
-유효 입력이 없거나 누적·최종 결과가 비유한 값이면 NULL입니다. 정수·DECIMAL도 DOUBLE
+입력 수치를 DOUBLE로 변환하며 결과도 DOUBLE입니다. NULL과 비유한 입력은 제외합니다.
+유효 입력이 없거나 누적과 최종 결과가 비유한 값이면 NULL입니다. 정수와 DECIMAL도 DOUBLE
 변환의 정밀도 제약을 받으며 모든 입력에서 정확한 합계를 보장하지 않습니다.
 
 일반 GROUP, SAMPLE 집계와 지원 ROWS 프레임에서 사용합니다.
 [ROWS 문법](../../syntax/window-function-over-syntax/#rows-bnf)과
-[실제 데이터·NULL·동률·타입 예제](../../../../time-series-sql/aggregates/)를 참고합니다.
+[실제 데이터, NULL, 동률, 타입 예제](../../../../time-series-sql/aggregates/)를 참고하십시오.
 
 예제는 [공통 실습 준비](../../../../time-series-sql/#실습-준비) 후 실행합니다.
 
@@ -146,13 +146,13 @@ RESULT는 0입니다.
 
 Neumaier 알고리즘으로 크기가 다른 값의 누적 오차를 보정합니다.
 
-입력 수치를 DOUBLE로 변환하며 결과도 DOUBLE입니다. NULL·비유한 입력은 제외합니다.
-유효 입력이 없거나 누적·최종 결과가 비유한 값이면 NULL입니다. 정수·DECIMAL도 DOUBLE
+입력 수치를 DOUBLE로 변환하며 결과도 DOUBLE입니다. NULL과 비유한 입력은 제외합니다.
+유효 입력이 없거나 누적과 최종 결과가 비유한 값이면 NULL입니다. 정수와 DECIMAL도 DOUBLE
 변환의 정밀도 제약을 받으며 모든 입력에서 정확한 합계를 보장하지 않습니다.
 
 일반 GROUP, SAMPLE 집계와 지원 ROWS 프레임에서 사용합니다.
 [ROWS 문법](../../syntax/window-function-over-syntax/#rows-bnf)과
-[실제 데이터·NULL·동률·타입 예제](../../../../time-series-sql/aggregates/)를 참고합니다.
+[실제 데이터, NULL, 동률, 타입 예제](../../../../time-series-sql/aggregates/)를 참고하십시오.
 
 예제는 [공통 실습 준비](../../../../time-series-sql/#실습-준비) 후 실행합니다.
 
@@ -383,7 +383,7 @@ SELECT ARRAY_LENGTH(ARRAY[10, NULL, 30]);
 `ARRAY_SLICE(a,start,count[,stride])`는 같은 원소 타입을 유지하며 지정한 개수만큼 선택합니다.
 `ARRAY_VALID_MASK(a)`는 유효 원소를 낮은 비트부터 1로 표시하는 BINARY를 반환합니다.
 
-[인자 범위와 예제](../../types/array/#array-functions)를 참고합니다.
+[인자 범위와 예제](../../types/array/#array-functions)를 참고하십시오.
 
 ## ARRAY_SPARSE
 
@@ -571,7 +571,7 @@ BLOB/BINARY의 바이트를 지정한 문자셋에서 UTF-8 TEXT로 디코딩합
 BLOB_TO_TEXT(data, charset)
 ```
 
-| 인자·결과 | 계약 |
+| 인자, 결과 | 계약 |
 |---|---|
 | data | BLOB 또는 BINARY. HEX 문자열 자체가 아니라 원래 바이트 |
 | charset | 필수 VARCHAR/TEXT/CLOB 문자열. 아래 이름의 대소문자는 구분하지 않음 |
@@ -585,7 +585,7 @@ BLOB_TO_TEXT(data, charset)
 | UTF-16LE | little endian UTF-16 |
 | UTF-16BE | big endian UTF-16 |
 
-이름의 공백을 자동 제거하거나 UTF8·UTF-16 같은 다른 표기를 추정하지 않습니다.
+이름의 공백을 자동 제거하거나 UTF8과 UTF-16 같은 다른 표기를 추정하지 않습니다.
 UTF-16 byte order는 charset 이름으로 결정합니다.
 
 ### 디코딩과 왕복 예제
@@ -608,10 +608,10 @@ SELECT TO_HEX(BLOB_TO_TEXT(CAST('FFFE4100' AS BLOB),'UTF-16LE'));
 CP949 바이트를 문자 CAST로 HEX 확인하려고 하면 UTF-8 오류가 날 수 있습니다.
 인코딩이 CP949임을 알면 두 번째 예제처럼 명시적으로 디코딩합니다.
 
-### 오류·NULL·빈 값·BOM
+### 오류, NULL, 빈 값, BOM
 
 - data 또는 charset이 SQL NULL이면 NULL을 반환합니다. 실제 0바이트 입력은 실제 빈 TEXT입니다.
-- 잘못된 인코딩·불완전한 문자·지원하지 않는 charset·인자 타입은 오류입니다.
+- 잘못된 인코딩, 불완전한 문자, 지원하지 않는 charset, 인자 타입은 오류입니다.
   대체 문자로 복구하거나 조용히 잘라 반환하지 않습니다.
 - Unicode U+0000은 오류입니다. UTF-16의 정상 문자에 포함된 00바이트와 구분합니다.
 - BOM을 자동 제거하지 않습니다. 입력 BOM은 U+FEFF로 보존합니다.
@@ -630,15 +630,15 @@ SELECT BLOB_TO_TEXT(CAST('41' AS BLOB),'UTF8');
 -- 오류: 지원하지 않는 charset 이름
 ```
 
-### 크기·메타데이터·지원 범위
+### 크기, 메타데이터, 지원 범위
 
 변환 함수의 최대 출력은 TEXT 타입의 64 MiB입니다. CAST의 TEXT/CLOB/BLOB/JSON 출력
 32,767바이트 한도와 다릅니다. 비상수 결과의 선언 길이는 TEXT 상한이며 상수 folding 결과는
-실제 값 길이로 줄어들 수 있습니다. 클라이언트의 작은 표시·수신 버퍼 제한도 별도로 확인합니다.
+실제 값 길이로 줄어들 수 있습니다. 클라이언트의 작은 표시와 수신 버퍼 제한도 별도로 확인합니다.
 
 Standard와 Cluster에서 지원합니다. Cluster 노드는 함수를 지원하는 같은 버전으로 구성합니다.
-실제 빈 값의 bind·수신에는 protocol 4.0.5를 지원하는 서버와 드라이버가 필요합니다.
-실제 빈 값을 저장할 수 없는 테이블·컬럼에 INSERT하면 오류이며 NULL로 바꾸지 않습니다.
+실제 빈 값의 bind 및 수신에는 protocol 4.0.5를 지원하는 서버와 드라이버가 필요합니다.
+실제 빈 값을 저장할 수 없는 테이블과 컬럼에 INSERT하면 오류이며 NULL로 바꾸지 않습니다.
 
 - [TEXT_TO_BLOB](#text_to_blob)
 - [CAST](#cast)
@@ -678,13 +678,13 @@ CAST(array_expression AS DECIMAL(precision[, scale])[cardinality])
 | 부호 없는 정수 | 16비트 | `UINT16`, `USHORT` |
 |  | 32비트 | `UINT32`, `UINTEGER` |
 |  | 64비트 | `UINT64`, `ULONG` |
-| 실수 | 단정밀도·배정밀도 | `FLOAT`, `DOUBLE` |
+| 실수 | 단정밀도와 배정밀도 | `FLOAT`, `DOUBLE` |
 | 고정소수 | DECIMAL | `DECIMAL`, `NUMERIC`, `DEC`, `FIXED`, `NUMBER` |
 | 문자 | 가변 길이 및 별칭 | `CHAR`(VARCHAR 별칭), `VARCHAR` |
 | 문자 LOB | 텍스트 | `TEXT`, `CLOB` |
 | 날짜와 시간 | 나노초 정밀도 | `DATETIME` |
 | 네트워크 주소 | IP 주소 | `IPV4`, `IPV6` |
-| 바이너리 | 바이너리·바이너리 LOB | `BINARY`, `BLOB` |
+| 바이너리 | 바이너리와 바이너리 LOB | `BINARY`, `BLOB` |
 | 문서 | JSON | `JSON` |
 
 같은 행의 이름은 같은 타입으로 동작합니다. 예를 들어 `INTEGER`, `INT`, `INT32`는 모두
@@ -704,7 +704,7 @@ CAST(array_expression AS DECIMAL(precision[, scale])[cardinality])
 길이는 문자 수가 아니라 byte 수입니다. 유효한 UTF-8 문자열은 지정 바이트 안에 들어가는
 완전한 문자까지만 보존합니다. 한 문자도 들어가지 않으면 NULL이 아닌 실제 빈 결과가 됩니다.
 문자 입력 자체가 잘못된 UTF-8이면 기존 바이트 단위 절삭을 유지하므로, 이 동작을 잘못된
-문자열의 검증·복구 수단으로 사용하지 않습니다. BLOB/BINARY 입력은 아래의 엄격한 UTF-8
+문자열의 검증과 복구 수단으로 사용하지 않습니다. BLOB/BINARY 입력은 아래의 엄격한 UTF-8
 검사 규칙을 따릅니다.
 
 `CHAR`는 VARCHAR의 별칭으로 남는 공간을 공백으로 채우지 않습니다.
@@ -764,9 +764,9 @@ SELECT CAST(123.456 AS NUMERIC(6,2));
 - 입력이 `NULL`이면 대상 타입의 `NULL`을 반환합니다.
 - Machbase에서는 길이가 0인 문자열 리터럴 `''`을 SQL `NULL`로 처리합니다.
 - `''''`는 작은따옴표 한 글자를 나타내는 문자열이므로 빈 문자열이 아닙니다.
-- 실제 길이 0인 입력·결과는 SQL NULL과 구분합니다. UTF-8 문자 경계 절삭의 결과가
+- 실제 길이 0인 입력 및 결과는 SQL NULL과 구분합니다. UTF-8 문자 경계 절삭의 결과가
   비어도 NULL로 바꾸지 않습니다. 실제 빈 값의 bind 방법과 저장 제약은
-  [SQLCLI/ODBC](/kr/dbms-8.9/development-tools-integration/cli-odbc/#실제-빈-값과-null-바인딩)를 참고합니다.
+  [SQLCLI/ODBC](/kr/dbms-8.9/development-tools-integration/cli-odbc/#실제-빈-값과-null-바인딩)를 참고하십시오.
 
 ```sql
 SELECT CAST(NULL AS INTEGER) AS null_integer;
@@ -883,7 +883,7 @@ SELECT CAST(TEXT_TO_BLOB('4142','UTF-8') AS VARCHAR(8));
 -- 4142: 문자 4,1,4,2를 바이트로 인코딩한 뒤 디코딩
 ```
 
-BLOB/BINARY의 VARCHAR 변환은 입력 전체의 UTF-8·NUL 유효성을 검사한 뒤 문자 경계에서
+BLOB/BINARY의 VARCHAR 변환은 입력 전체의 UTF-8과 NUL 유효성을 검사한 뒤 문자 경계에서
 자릅니다. 출력 길이가 짧아도 입력 뒤쪽의 잘못된 바이트를 허용하지 않습니다.
 TEXT/CLOB/JSON의 CAST는 32,767바이트 출력 상한을 초과하면 오류입니다. JSON 대상은
 디코딩한 내용이 유효한 JSON이어야 합니다. 클라이언트가 BINARY를 HEX로 표시하는 것과
@@ -992,7 +992,7 @@ precision/scale이 모두 같아야 합니다. 서로 다르면 각 결과를 �
 | ARRAY cardinality 불일치 | `CAST([1, 2] AS INT32[3])` |
 | 지원하지 않는 ARRAY 대상 타입 | `CAST([1] AS VARCHAR[1])` |
 | 잘못된 IP 주소 | `CAST('999.1.1.1' AS IPV4)` |
-| 홀수 길이 또는 비16진수 바이너리 문자열 | `CAST('123' AS BINARY(4))`, `CAST('GG' AS BLOB)` |
+| 홀수 길이 또는 비 16진수 바이너리 문자열 | `CAST('123' AS BINARY(4))`, `CAST('GG' AS BLOB)` |
 | 바이너리→문자 CAST의 잘못된 UTF-8 또는 NUL | `CAST(CAST('FF' AS BLOB) AS TEXT)`, `CAST(CAST('00' AS BLOB) AS VARCHAR(8))` |
 | 유효하지 않은 JSON | `CAST('{bad}' AS JSON)` |
 | 허용 크기를 초과하는 LOB 또는 JSON 결과 | 32,767 byte를 초과하는 `TEXT`, `CLOB`, `BLOB`, `JSON` 결과 |
@@ -1001,7 +1001,7 @@ precision/scale이 모두 같아야 합니다. 서로 다르면 각 결과를 �
 
 DBMS 8.9에서는 BLOB/BINARY의 문자 CAST가 HEX 표현 대신 UTF-8 디코딩을 수행합니다.
 이전 HEX 결과에 의존한 SQL은 작은 값의 명시적 [TO_HEX](#to_hex) 또는 클라이언트의
-바이너리 수신·HEX 표시 경로로 변경합니다. 비 UTF-8 입력에는 charset을 지정합니다.
+바이너리 수신과 HEX 표시 경로로 변경합니다. 비 UTF-8 입력에는 charset을 지정합니다.
 유효 UTF-8의 길이 제한은 문자 경계를 보존하도록 바뀌며, 문자보다 작은 길이는 실제 빈
 결과가 될 수 있습니다. 문자→바이너리 CAST의 HEX 입력, CHAR 별칭, epoch ns와 기존
 CAST LOB 한도는 유지합니다.
@@ -1129,7 +1129,7 @@ SYS           SYS           1           1
 - `SESSION_USER()`와 `SESSION_USER_ID()`는 VIEW를 호출한 접속 세션 사용자를 반환합니다.
 
 재현 가능한 owner/caller 예제는 [VIEW 문법](../../syntax/view-syntax/#view-user-context)을
-참고합니다.
+참고하십시오.
 
 ### 사용자가 삭제된 활성 세션
 
@@ -1156,7 +1156,7 @@ SELECT CURRENT_USER(1);
 -- ERR-02036: Function [CURRENT_USER] has an invalid argument.
 ```
 
-관련 계정 lifecycle은 [계정 관리](../../../../security-access-control/account/)를 참고합니다.
+관련 계정 lifecycle은 [계정 관리](../../../../security-access-control/account/)를 참고하십시오.
 
 
 ## DATE_TRUNC
@@ -1551,7 +1551,7 @@ LAST는 마지막 행의 반환식을 반환합니다. 키 개수를 3개로 제
 - 일반 SELECT의 키는 BASETIME으로 제한되지 않으며 `seq + 1` 같은 비교 가능한 표현식도 사용할 수 있습니다.
   정렬 EXTENSION ROLLUP 정의와 ROLLUP 조회에는 원본 컬럼만 사용합니다.
 - 외부 ORDER BY는 출력 행을 정렬하며 함수 내부의 선택 기준을 대신하지 않습니다.
-- 추가 키의 읽기·비교·복사·상태 유지 비용이 있으므로 성능 무저하를 보장하지 않습니다.
+- 추가 키의 읽기, 비교, 복사, 상태 유지 비용이 있으므로 성능 무저하를 보장하지 않습니다.
 
 시간과 seq가 같은 행은 event_id로 구분합니다. time은 ASC로 유지하고 event_id만 DESC로 바꿀 수도 있습니다.
 
@@ -2644,10 +2644,10 @@ VARCHAR/TEXT/CLOB의 UTF-8 문자를 지정한 문자셋의 BLOB으로 인코딩
 TEXT_TO_BLOB(text, charset)
 ```
 
-| 인자·결과 | 계약 |
+| 인자, 결과 | 계약 |
 |---|---|
 | text | VARCHAR/TEXT/CLOB의 UTF-8 문자. HEX 입력으로 해석하지 않음 |
-| charset | 필수 문자 인자. UTF-8·CP949·ISO-8859-1·UTF-16LE·UTF-16BE |
+| charset | 필수 문자 인자. UTF-8, CP949, ISO-8859-1, UTF-16LE, UTF-16BE |
 | 반환 타입 | BLOB. 실제 인코딩된 출력 기준 최대 64 MiB |
 
 charset 이름의 대소문자는 구분하지 않습니다. data 또는 charset이 NULL이면 NULL을 반환하고,
@@ -2671,7 +2671,7 @@ SELECT TO_HEX(CAST('4142' AS BLOB));
 ```
 
 위 TO_HEX 예제는 작은 값의 바이트를 확인하는 용도입니다. 대용량 BLOB 수신은 클라이언트의
-바이너리 API·stream을 사용하며 VARCHAR 결과로 무제한 확장된다고 가정하지 않습니다.
+바이너리 API와 stream을 사용하며 VARCHAR 결과로 무제한 확장된다고 가정하지 마십시오.
 
 ```sql
 SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('가나다','CP949'),'CP949');
@@ -2682,7 +2682,7 @@ SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('é','ISO-8859-1'),'ISO-8859-1');
 
 ### 변환 오류와 출력 한도
 
-표현할 수 없는 문자·잘못된 UTF-8·U+0000·지원하지 않는 charset은 오류입니다.
+표현할 수 없는 문자, 잘못된 UTF-8, U+0000, 지원하지 않는 charset은 오류입니다.
 치환 문자 삽입이나 조용한 절삭은 하지 않습니다. 다음 오류 SQL은 정상 예제와 분리합니다.
 
 ```sql
@@ -2695,7 +2695,7 @@ SELECT TEXT_TO_BLOB('가','ISO-8859-1');
 BOM을 자동으로 추가하지 않습니다. UTF-16의 정상 문자에 포함된 00바이트는 NUL 문자와
 다릅니다. 출력 크기 기준 64 MiB와 실행 메모리 예산을 적용하므로, UTF-16 등으로 인코딩해
 출력이 커지면 입력이 한도 이하여도 실패할 수 있습니다.
-지원 Edition·빈 값·상수 결과 길이 규칙은 [BLOB_TO_TEXT](#blob_to_text)와 같습니다.
+지원 Edition, 빈 값, 상수 결과 길이 규칙은 [BLOB_TO_TEXT](#blob_to_text)와 같습니다.
 
 ## TO_CHAR
 
@@ -4061,8 +4061,8 @@ SELECT REGEXP_REPLACE('TechOnTheNet', 'a|e|i|o|u', 'Z', 1, 2, 'i');
 <a id="support-type-of-built-in-function"></a>
 ## 내장 함수 지원 타입
 
-BLOB_TO_TEXT·TEXT_TO_BLOB 행은 첫 번째 데이터 인자 기준입니다. 표에 별도 열이 없는
-BLOB/CLOB의 허용 여부와 필수 charset 인자는 해당 함수 절을 참고합니다.
+BLOB_TO_TEXT와 TEXT_TO_BLOB 행은 첫 번째 데이터 인자 기준입니다. 표에 별도 열이 없는
+BLOB/CLOB의 허용 여부와 필수 charset 인자는 해당 함수 절을 참고하십시오.
 
 | |Short|Integer|Long|Float|Double|Varchar|Text|Ipv4|Ipv6|Datetime|Binary|
 |--|--|--|--|--|--|--|--|--|--|--|--|
@@ -4493,11 +4493,11 @@ Mach> SELECT user_id,
 ## 시계열 선택 윈도 함수 {#subsample-functions}
 
 - [LTTB(timestamp, value, target[, gap])](../subsample/#lttb)는 삼각형 면적으로 굴곡을 선택합니다. gap으로 나눈 구간의 양끝을 보존하면 target을 넘을 수 있습니다.
-- [MINMAX(timestamp, value, target)](../subsample/#minmax)는 시간 구간별 최소·최대 원본 행을 선택합니다. 끝 관측을 반드시 보존하지 않습니다.
-- [M4(timestamp, value, target)](../subsample/#m4)는 구간별 시작·종료·최소·최대 행을 선택하고 같은 행은 한 번만 남깁니다.
+- [MINMAX(timestamp, value, target)](../subsample/#minmax)는 시간 구간별 최소와 최대 원본 행을 선택합니다. 끝 관측을 반드시 보존하지 않습니다.
+- [M4(timestamp, value, target)](../subsample/#m4)는 구간별 시작, 종료, 최소, 최대 행을 선택하고 같은 행은 한 번만 남깁니다.
 - [UNIFORM(target)](../subsample/#uniform)는 값과 관계없이 행 위치를 고르게 선택합니다. target 이하 입력은 모두 보존하며 양끝을 포함합니다.
 - [CADENCE(stride[, seed])](../subsample/#cadence)는 행 간격으로 선택합니다. 생략 seed의 offset은 0이며 마지막 행도 보존합니다. stride가 입력 수보다 크면 첫 행만 선택합니다.
 - [SDT(timestamp, value, compdev)](../subsample/#sdt)는 값 단위의 허용 편차로 직선 구간의 관측을 줄입니다. 기본 RESPECT NULLS이며 IGNORE NULLS도 지정할 수 있습니다.
 
-각 함수는 OVER의 정렬 입력에서 행별 선택 여부 BOOL을 반환합니다. 호출 인자·범위·NULL 규칙과
-[전체 BNF](../../syntax/subsample-syntax/)를 참고합니다.
+각 함수는 OVER의 정렬 입력에서 행별 선택 여부 BOOL을 반환합니다. 호출 인자, 범위, NULL 규칙과
+[전체 BNF](../../syntax/subsample-syntax/)를 참고하십시오.

@@ -27,14 +27,14 @@ monitor 1개), Broker 2개와 Warehouse 2개(하나의 복제 그룹)를 배치�
 | 방식 | 설명 | 적합한 경우 |
 |------|------|------------|
 | [machclusterctl](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#machclusterctl) | cluster.yaml 기반 자동 배포 | 권장. 신규 구축 |
-| [수동 (machcoordinatoradmin)](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#manual-machcoordinatoradmin) | Coordinator 명령 기반 노드 등록·배포 | 세밀한 제어가 필요한 경우 |
+| [수동 (machcoordinatoradmin)](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#manual-machcoordinatoradmin) | Coordinator 명령 기반 노드 등록과 배포 | 세밀한 제어가 필요한 경우 |
 
 ## 설치 순서
 
 1. [Cluster Edition 구성 개요](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#overview) 숙지
 2. [환경 준비](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#preparation-environment-cluster-edition) (SSH 키, 커널 파라미터, NTP)
-3. 패키지·경로와 [라이선스](../pre-install-preparation/#license) 적용 방식 준비
-4. 배포 방식 선택 후 설치·기동하고 라이선스 확인
+3. 패키지, 경로와 [라이선스](../pre-install-preparation/#license) 적용 방식 준비
+4. 배포 방식 선택 후 설치하고 기동한 뒤 라이선스 확인
 5. [설치 검증](/dbms-8.9/installation-deployment-upgrade/validation-checklist/)
 
 ---
@@ -216,14 +216,14 @@ sudo sysctl -w net.ipv4.ip_local_reserved_ports="${current:+$current,}$ports"
 
 ## machclusterctl 기반 배포
 
-`machclusterctl`은 `cluster.yaml` 파일 하나로 전체 클러스터를 자동으로 배포하고 관리하는 도구입니다. SSH를 통해 각 노드에 원격 접속하여 패키지 배포, 초기화, 시작·종료를 일괄 처리합니다.
+`machclusterctl`은 `cluster.yaml` 파일 하나로 전체 클러스터를 자동으로 배포하고 관리하는 도구입니다. SSH를 통해 각 노드에 원격 접속하여 패키지 배포, 초기화, 시작과 종료를 일괄 처리합니다.
 
 ### 사전 조건
 
 - Primary Coordinator를 설치할 호스트에서 명령을 실행하며, 패키지와 SSH 개인키를
   해당 호스트에서 읽을 수 있어야 합니다.
 - Primary 호스트에서 모든 대상 호스트로 SSH 키 기반 인증이 설정되어 있어야 합니다.
-- 각 노드의 `home_path`와 `dbs_path` 상위 경로를 생성·기록할 권한이 있어야 합니다.
+- 각 노드의 `home_path`와 `dbs_path` 상위 경로를 만들고 기록할 권한이 있어야 합니다.
 - 별도 라이선스가 필요하면 자동 기동 전에 배포 패키지와 라이선스 적용 절차를 준비합니다.
   YAML에 임의의 라이선스 속성을 추가하지 않습니다.
 - [Cluster Edition 설치 환경 준비](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#preparation-environment-cluster-edition) 완료
@@ -248,7 +248,7 @@ sudo sysctl -w net.ipv4.ip_local_reserved_ports="${current:+$current,}$ports"
 `cluster.yaml`은 설치할 노드 구성과 경로를 선언합니다. 아래 주소는 예시이므로 실제 호스트로
 바꿉니다. `origin_path`는 명령을 실행하는 Primary Coordinator 호스트에서 읽는 압축 파일,
 `home_path`와 `dbs_path`는 해당 노드 호스트의 경로입니다. `deployer`는 그 노드를
-배치·제어할 Deployer를 참조합니다.
+배치하고 제어할 Deployer를 참조합니다.
 
 #### 파일 구조 예시
 
@@ -499,7 +499,7 @@ machclusterctl status --coordinator /home/machbase/coordinator
 출력은 `machcoordinatoradmin --cluster-status-full --verbose` 형식입니다. 아래는 출력 열을
 보여 주는 일부 행의 예시이며 YAML의 전체 노드 목록이 아닙니다. Coordinator와 Broker는
 `primary`, `leader` 같은 역할 상태를 가질 수 있으므로 모든 행이 `normal`인지가 아니라
-등록 노드 수와 역할별 목표 상태·실제 상태가 맞는지 확인합니다.
+등록 노드 수와 역할별 목표 상태 및 실제 상태가 맞는지 확인합니다.
 
 ```
 +-------------+--------------------------------+--------------------------------+--------------------------------+-------------------------------+-------------+-----------------+----------+
@@ -536,7 +536,7 @@ machclusterctl stop
 
 ### 설치 후 운영
 
-최초 설치와 접속 검증이 끝난 뒤의 노드 구성 변경, 노드 추가·제거와 상태 복구는
+최초 설치와 접속 검증이 끝난 뒤의 노드 구성 변경, 노드 추가, 제거와 상태 복구는
 [Cluster 운영](../../operations-configuration-recovery/cluster/)을 따릅니다. 장애 원인 분류와
 복구 판단은 [Cluster 문제 해결](../../troubleshooting/cluster/)을 참고하십시오.
 
@@ -565,7 +565,7 @@ machclusterctl stop
 2. [Coordinator / Deployer 설치](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#manual-machcoordinatoradmin-coordinator-deployer) — 핵심 관리 노드 구동
 3. [Package 등록](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#manual-machcoordinatoradmin-package) — 실행 중인 Coordinator에 경량 패키지 등록
 4. [Lookup / Broker / Warehouse 설치](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#manual-machcoordinatoradmin-lookup-broker-warehouse) — 데이터 처리 노드 등록 및 구동
-5. [전체 상태 확인](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#manual-machcoordinatoradmin-lookup-broker-warehouse) — 등록·구동 후 최초 상태 검증
+5. [전체 상태 확인](/dbms-8.9/installation-deployment-upgrade/cluster-edition/#manual-machcoordinatoradmin-lookup-broker-warehouse) — 등록과 구동 후 최초 상태 검증
 
 ### machclusterctl 대비 차이점
 
@@ -574,7 +574,7 @@ machclusterctl stop
 | 설정 방식 | cluster.yaml 단일 파일 | 각 노드 machbase.conf 직접 편집 |
 | 패키지 배포 | 자동 원격 복사 | Coordinator/Deployer는 직접 설치, Broker/Warehouse는 Deployer가 배포 |
 | 노드 등록 | 자동 | `machcoordinatoradmin --add-node` 수동 실행 |
-| 일괄 시작·종료 | `machclusterctl start/stop` | 노드별 개별 실행 |
+| 일괄 시작과 종료 | `machclusterctl start/stop` | 노드별 개별 실행 |
 
 수동 배포는 유연성이 높지만 실수 가능성도 높습니다. 신규 구축에는 `machclusterctl`을 권장합니다.
 
@@ -661,7 +661,7 @@ export LD_LIBRARY_PATH="$MACHBASE_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 ### Coordinator / Deployer 설치
 
-패키지 배포가 완료되면 Coordinator를 먼저 설치·시작한 후 Deployer를 등록합니다.
+패키지 배포가 완료되면 Coordinator를 먼저 설치하고 시작한 후 Deployer를 등록합니다.
 
 #### Coordinator 설치
 
@@ -902,4 +902,4 @@ Coordinator, Lookup, Broker, Warehouse가 각 역할에 맞는 정상 상태로 
 
 #### 최초 접속 확인
 
-Broker 네이티브 포트로 접속해 `SELECT CURRENT_DATABASE();`와 표본 조회를 실행합니다. 최초 설치 검증이 끝난 뒤의 개별 노드 시작·종료와 상태 복구는 [Cluster 운영](../../operations-configuration-recovery/cluster/)과 [Cluster 문제 해결](../../troubleshooting/cluster/)을 사용하십시오.
+Broker 네이티브 포트로 접속해 `SELECT CURRENT_DATABASE();`와 표본 조회를 실행합니다. 최초 설치 검증이 끝난 뒤의 개별 노드 시작, 종료와 상태 복구는 [Cluster 운영](../../operations-configuration-recovery/cluster/)과 [Cluster 문제 해결](../../troubleshooting/cluster/)을 사용하십시오.

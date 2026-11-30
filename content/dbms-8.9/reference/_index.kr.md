@@ -20,7 +20,7 @@ SDK/API 문서는 14장 개발 및 애플리케이션 연동에서, 개념이나
 | [시스템 카탈로그](./system-catalog/) | V$, M$SYS 뷰 목록 및 컬럼 설명 |
 | [에러 코드](./error-codes/) | 에러 코드 번호, 메시지, 원인 및 조치 방법 |
 | [지원 범위 및 제약](./support-scope-constraints/) | 테이블 유형별 기능 지원 여부, 알려진 제약 사항 |
-| [AI Agent Reference](./ai-agent-reference/) | AI·RAG용 탐색 가이드, 정본 맵과 LLM 출력 |
+| [AI Agent Reference](./ai-agent-reference/) | AI와 RAG용 탐색 가이드, 정본 맵과 LLM 출력 |
 
 ## 활용 방법
 

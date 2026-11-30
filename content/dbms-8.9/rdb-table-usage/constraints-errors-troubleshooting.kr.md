@@ -16,25 +16,25 @@ toc: true
 ## 기능 지원 범위
 
 TRANSACTION은 Standard Edition 전용입니다.
-Cluster에서는 CREATE TABLE·CREATE TRANSACTION TABLE·CREATE TXN TABLE이 모두 거부됩니다.
+Cluster에서는 CREATE TABLE, CREATE TRANSACTION TABLE, CREATE TXN TABLE이 모두 거부됩니다.
 LOG는 CREATE LOG TABLE로 명시해야 합니다.
 
-| 요구 | 지원·대안 |
+| 요구 | 지원과 대안 |
 |---|---|
-| 일반 SELECT·INSERT·UPDATE·DELETE | 지원, WHERE 없는 변경은 전체 행 대상 |
+| 일반 SELECT, INSERT, UPDATE, DELETE | 지원, WHERE 없는 변경은 전체 행 대상 |
 | 단일 PRIMARY KEY | 지원, 테이블당 하나 |
-| 단일·복합 UNIQUE INDEX | 지원, 테이블 생성 후 별도 생성 |
-| 컬럼 뒤 UNIQUE·테이블 수준 PRIMARY KEY | 해당 생성 문법 미지원 |
-| FOREIGN KEY·Trigger·Stored Procedure | 미지원 |
-| BEGIN·COMMIT·ROLLBACK | 지원, 중첩 BEGIN·SAVEPOINT 미지원 |
-| ADD·DROP·RENAME COLUMN, RENAME TO | 지원 조건 확인 |
+| 단일과 복합 UNIQUE INDEX | 지원, 테이블 생성 후 별도 생성 |
+| 컬럼 뒤 UNIQUE와 테이블 수준 PRIMARY KEY | 해당 생성 문법 미지원 |
+| FOREIGN KEY, Trigger, Stored Procedure | 미지원 |
+| BEGIN, COMMIT, ROLLBACK | 지원, 중첩 BEGIN과 SAVEPOINT 미지원 |
+| ADD, DROP, RENAME COLUMN, RENAME TO | 지원 조건 확인 |
 | MODIFY COLUMN | 미지원 |
 | Append | SDK별 공개 경로와 배치 경계 확인 |
-| TAG의 METADATA·BASETIME·BASEDISTANCE | TRANSACTION에는 적용하지 않음 |
+| TAG의 METADATA, BASETIME, BASEDISTANCE | TRANSACTION에는 적용하지 않음 |
 
 Cluster에서 작은 기준 정보 변경은 LOOKUP을 검토할 수 있지만,
 명시적 관계형 트랜잭션의 완전한 대체는 아닙니다.
-원본 이벤트는 LOG·TAG, 관계형 트랜잭션은 별도 RDBMS 등 요구에 맞게 나누어야 합니다.
+원본 이벤트는 LOG와 TAG, 관계형 트랜잭션은 별도 RDBMS 등 요구에 맞게 나누어야 합니다.
 
 <a id="오류별로-확인-대상을-좁힙니다"></a>
 
@@ -42,14 +42,14 @@ Cluster에서 작은 기준 정보 변경은 LOOKUP을 검토할 수 있지만,
 
 | 증상 | 확인할 부분 | 다음 조치 |
 |---|---|---|
-| ERR-01418 고유성 위반 | PK·UNIQUE 키와 기존 데이터 | 입력 수정 또는 UPSERT 규칙 검토 |
-| NOT NULL 위반 | 생략·NULL·빈 문자열·DEFAULT | 입력값과 제약 확인 |
-| UPDATE가 0행 처리 | 키와 현재 상태 조건 | 대상 없음·이미 처리됨 등 업무 상태 확인 |
-| Resource busy | 다른 쓰기, 오래된 읽기 스냅샷, 열린 커서 | 원인에 따라 대기·새 트랜잭션·커서 종료 |
-| COMMIT·ROLLBACK이 busy | 같은 연결의 열린 결과 집합 | 결과 집합 정리 후 종료 재시도 |
+| ERR-01418 고유성 위반 | PK 및 UNIQUE 키와 기존 데이터 | 입력 수정 또는 UPSERT 규칙 검토 |
+| NOT NULL 위반 | 생략, NULL, 빈 문자열, DEFAULT | 입력값과 제약 확인 |
+| UPDATE가 0행 처리 | 키와 현재 상태 조건 | 대상 없음과 이미 처리됨 등 업무 상태 확인 |
+| Resource busy | 다른 쓰기, 오래된 읽기 스냅샷, 열린 커서 | 원인에 따라 대기, 새 트랜잭션, 커서 종료 |
+| COMMIT과 ROLLBACK이 busy | 같은 연결의 열린 결과 집합 | 결과 집합 정리 후 종료 재시도 |
 | 오류 뒤 후속 SQL도 거부 | 롤백 전용 상태 여부 | ROLLBACK 후 새 작업 시작 |
-| DDL 실패 | 참조 인덱스·VIEW·활성 트랜잭션 | 의존 관계와 변경 시점 조정 |
-| 마운트에서 값이 예상과 다름 | 마운트명·소유자·테이블명 | 운영 데이터와 백업 데이터 구분 |
+| DDL 실패 | 참조 인덱스, VIEW, 활성 트랜잭션 | 의존 관계와 변경 시점 조정 |
+| 마운트에서 값이 예상과 다름 | 마운트명, 소유자, 테이블명 | 운영 데이터와 백업 데이터 구분 |
 
 같은 Resource busy라도 재시도 방법은 다릅니다.
 자세한 두 연결 실습은 [잠금과 busy timeout](../locking-conflict-timeout/)에서 확인하세요.
@@ -97,9 +97,9 @@ DROP TABLE ch8_error;
 
 ## 진단 정보 수집
 
-서버 버전·Edition, DDL과 인덱스, 실행 SQL, 오류 코드와 전체 메시지, 실제 영향 행 수를
-함께 준비하면 좋습니다. 연결 장애라면 COMMIT 요청·응답 시각과 업무 키도 필요합니다.
-비밀번호·개인정보·민감한 업무 값은 가린 뒤 재현에 필요한 최소 표본만 공유하세요.
+서버 버전과 Edition, DDL과 인덱스, 실행 SQL, 오류 코드와 전체 메시지, 실제 영향 행 수를
+함께 준비하면 좋습니다. 연결 장애라면 COMMIT 요청 및 응답 시각과 업무 키도 필요합니다.
+비밀번호, 개인정보, 민감한 업무 값은 가린 뒤 재현에 필요한 최소 표본만 공유하세요.
 
 복구를 위해 내부 저장 파일을 직접 수정하거나 운영 테이블을 재생성하지 마세요.
 원인과 반영 상태를 먼저 확인하는 것이 데이터 손실을 줄이는 길입니다.

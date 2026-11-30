@@ -73,7 +73,7 @@ LOG의 `DISK_COLUMNAR_TABLE_TIME_INVERSION_MODE=1`은 명시한 과거 시각을
 저장한다는 뜻이 아닙니다.
 직전 `_ARRIVAL_TIME`보다 작은 값은 보정됩니다. 같은 시각은 이 역전 조건에 해당하지
 않으므로 모든 행의 시각이 고유해지는 것도 아닙니다.
-이관 시에는 [시간 모델](/dbms-8.9/log-table-usage/arrival-time-model/)의 정렬·대상 상태를
+이관 시에는 [시간 모델](/dbms-8.9/log-table-usage/arrival-time-model/)의 정렬과 대상 상태를
 함께 확인하세요.
 
 ## 인덱스 설정
@@ -134,7 +134,7 @@ Cluster Edition은 이 프로퍼티를 제공하지 않습니다.
 
 | 프로퍼티 | 기본값 | 범위 | 설명 |
 |----------|--------|------|------|
-| `TRANSACTION_BUSY_TIMEOUT_MS` | 30000 | -1~2147483647 | 재시도 가능한 TRANSACTION 잠금 충돌의 대기 시간(ms). -1은 취소·해제까지 대기, 0은 즉시 반환 |
+| `TRANSACTION_BUSY_TIMEOUT_MS` | 30000 | -1~2147483647 | 재시도 가능한 TRANSACTION 잠금 충돌의 대기 시간(ms). -1은 취소와 해제까지 대기, 0은 즉시 반환 |
 | `TRANSACTION_SYNCHRONOUS` | 2 | 1~2 | TRANSACTION 테이블 트랜잭션 내구성 수준. 1=NORMAL, 2=FULL |
 | `TRANSACTION_JOURNAL_MODE` | 4 | 0~4 | TRANSACTION 저널 모드. 0=DELETE, 4=WAL |
 
@@ -193,7 +193,7 @@ ALTER SYSTEM SET SESSION_QUERY_TIMEOUT_SEC = 30;
 VECTOR_IVF_MEMORY_LIMIT=1073741824
 ```
 
-IVF의 구축·캐시·검색에 사용하는 서버 전체 메모리 예산입니다.
+IVF의 구축, 캐시, 검색에 사용하는 서버 전체 메모리 예산입니다.
 기본 1 GiB에서 BUILD는 512 MiB, CACHE와 SEARCH는 각각 256 MiB입니다.
 HNSW, 일반 SQL 메모리, DB 버퍼, OS 파일 캐시나 프로세스 RSS 전체 상한은 아닙니다.
 
@@ -203,7 +203,7 @@ SEARCH는 작업당 검색 예산의 1/8을 예약하고 최대 8개 작업을 �
 수치를 올리기 전에는 OS와 다른 서버 메모리 사용량을 함께 확인합니다.
 
 [V$VECTOR_IVF_MEMORY](/kr/dbms-8.9/reference/system-catalog/search-indexes/#ivf-memory)에서
-예약량·실사용량·잔존량을 구분해 확인합니다.
+예약량, 실사용량, 잔존량을 구분해 확인합니다.
 
 ## 원격 READ 설정 {#read-remote-properties}
 
@@ -212,8 +212,8 @@ SEARCH는 작업당 검색 예산의 1/8을 예약하고 최대 8개 작업을 �
 | 프로퍼티 | 기본값 | 의미 |
 |---|---|---|
 | `READ_REMOTE_CA_FILE` | 플랫폼 기본 CA | TLS 인증서 검증용 서버 PEM 파일. Windows 기본 파일은 `MACHBASE_HOME/conf/read-remote-ca.pem` |
-| `READ_REMOTE_NETRC_FILE` | 미지정 | FTP·FTPS에 사용하는 서버 측 .netrc 파일 |
+| `READ_REMOTE_NETRC_FILE` | 미지정 | FTP와 FTPS에 사용하는 서버 측 .netrc 파일 |
 | `READ_REMOTE_MAX_SPOOL_BYTES` | `1000000000000` | SQL 문 하나가 동시에 사용하는 READ 임시 저장 바이트 한도. 범위는 1~9,223,372,036,854,775,807 |
 
 임시 저장에는 원격 파일, 중첩 SQL 입력과 같은 문에서 사용하는 다른 READ 임시
-저장도 포함됩니다. [인증 파일과 임시 공간 운영](/kr/dbms-8.9/dfq/operations/#remote-read-spool)을 참고합니다.
+저장도 포함됩니다. [인증 파일과 임시 공간 운영](/kr/dbms-8.9/dfq/operations/#remote-read-spool)을 참고하십시오.

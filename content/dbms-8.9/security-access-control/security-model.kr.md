@@ -27,7 +27,7 @@ Machbase의 보안 모델은 **사용자 계정**, **권한(GRANT/REVOKE)**, **�
          ▼
 ┌─────────────────────┐
 │   권한 검사           │  GRANT/REVOKE로 부여된 권한 확인
-│   (작업 허용 여부)     │  데이터베이스·테이블·DFQ 파일 읽기 권한
+│   (작업 허용 여부)     │  데이터베이스, 테이블, DFQ 파일 읽기 권한
 └─────────────────────┘
 ```
 
@@ -55,8 +55,8 @@ Machbase를 설치하면 `SYS` 계정이 자동으로 생성됩니다. SYS는 �
 ## 관련 문서
 
 - 사용자 생명 주기와 비밀번호 정책: [계정 관리](../account/)
-- 데이터베이스·테이블·DFQ 권한과 GRANT/REVOKE: [권한 관리](../privileges/)
-- 공개키 등록·롤오버: [AUTH KEY 인증](../authentication-auth-key/)
+- 데이터베이스, 테이블, DFQ 권한과 GRANT/REVOKE: [권한 관리](../privileges/)
+- 공개키 등록과 롤오버: [AUTH KEY 인증](../authentication-auth-key/)
 - 원격 접속과 listener: [접속 제어](../access-control/)
 
 계정 생성, 권한 부여와 인증 설정은 각각 별도의 작업입니다. 아래 예제의 계정과 테이블을

@@ -18,23 +18,23 @@ LOG는 원본 이벤트를 계속 추가하는 모델입니다. 저장한 행을
 
 ## 이 장의 구성
 
-처음이라면 개요와 스키마를 읽고 생성·입력·조회를 순서대로 따라가는 편이 좋습니다.
+처음이라면 개요와 스키마를 읽고 생성, 입력, 조회를 순서대로 따라가는 편이 좋습니다.
 시간 조건이 헷갈리면 7.10을, 메시지 검색이 목적이라면 7.11을 먼저 읽어도 됩니다.
 
 | 절 | 읽고 나면 할 수 있는 일 |
 |---|---|
 | [7.1 개요와 사용 기준](./overview-use-criteria/) | LOG와 다른 테이블의 용도 구분 |
-| [7.2 테이블 구조와 스키마](./table-structure-schema/) | 발생 시각·검색 필드·원문 분리 |
+| [7.2 테이블 구조와 스키마](./table-structure-schema/) | 발생 시각, 검색 필드, 원문 분리 |
 | [7.3 생성, 변경, 삭제](./create-alter-drop/) | 기존 데이터를 확인하며 스키마 변경 |
-| [7.4 데이터 입력](./data-input-mutation/) | INSERT·Append·파일 적재 경로 선택 |
+| [7.4 데이터 입력](./data-input-mutation/) | INSERT, Append, 파일 적재 경로 선택 |
 | [7.5 조회와 분석](./query-analysis/) | 시간 범위 조회와 기준 정보 조인 |
 | [7.6 인덱스와 성능](./index-performance/) | 인덱스 선택과 실행 계획 확인 |
 | [7.7 운영과 데이터 생명주기](./operations-lifecycle/) | 삭제 경계 확인과 보존 정책 적용 |
 | [7.8 제약, 오류, 문제 해결](./constraints-errors-troubleshooting/) | 증상에서 원인과 조치 찾기 |
-| [7.9 활용 패턴과 시나리오](./patterns-scenarios/) | 애플리케이션 로그 입력·검색·집계 |
-| [7.10 _arrival_time 시간 모델](./arrival-time-model/) | 자동 시각·명시 시각·역전 입력 구분 |
+| [7.9 활용 패턴과 시나리오](./patterns-scenarios/) | 애플리케이션 로그 입력, 검색, 집계 |
+| [7.10 _arrival_time 시간 모델](./arrival-time-model/) | 자동 시각, 명시 시각, 역전 입력 구분 |
 | [7.11 텍스트 검색과 KEYWORD 인덱스](./text-search-keyword-index/) | 검색 방식에 따른 결과 차이 이해 |
-| [7.12 네트워크 타입 조회](./regex-network-query/) | IPV4·IPV6 주소와 범위 조회 |
+| [7.12 네트워크 타입 조회](./regex-network-query/) | IPV4 및 IPV6 주소와 범위 조회 |
 
 <a id="실습-환경을-먼저-구분하세요"></a>
 

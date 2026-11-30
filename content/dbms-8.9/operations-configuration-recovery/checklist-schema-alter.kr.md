@@ -71,9 +71,9 @@ SELECT id, user_name, ddl_lock_timeout
 |----------------|------|
 | 이름이 서로 다른 독립 테이블 | 병렬 실행 가능 |
 | 동일 객체 또는 동일 이름 | 충돌 |
-| 테이블 변경·삭제 DDL과 해당 테이블의 인덱스 DDL | 충돌 |
-| 뷰 DDL과 원본 테이블의 변경·삭제 DDL | 충돌 |
-| TAG 테이블 변경·삭제 DDL과 해당 Rollup 또는 Retention DDL | 충돌 |
+| 테이블 변경 및 삭제 DDL과 해당 테이블의 인덱스 DDL | 충돌 |
+| 뷰 DDL과 원본 테이블의 변경 및 삭제 DDL | 충돌 |
+| TAG 테이블 변경 및 삭제 DDL과 해당 Rollup 또는 Retention DDL | 충돌 |
 
 Cluster Edition에는 `DDL_LOCK_TIMEOUT`이 없으며 기존 DDL 직렬화 정책을 사용합니다. 자세한
 동작은 [DDL 동시성과 잠금](/dbms-8.9/reference/sql/syntax/ddl-syntax/#ddl-concurrency)을

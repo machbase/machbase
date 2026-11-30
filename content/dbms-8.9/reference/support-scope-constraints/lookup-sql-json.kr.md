@@ -31,4 +31,4 @@ toc: true
 
 ## 정본
 
-LOOKUP JSON 스키마와 실행 예제는 [JSON 컬럼과 조회](../../../lookup-table-usage/json-column-query/)를, UPDATE·DELETE 문법은 [DML 문법](../../sql/syntax/dml-syntax/)을 참고하십시오.
+LOOKUP JSON 스키마와 실행 예제는 [JSON 컬럼과 조회](../../../lookup-table-usage/json-column-query/)를, UPDATE와 DELETE 문법은 [DML 문법](../../sql/syntax/dml-syntax/)을 참고하십시오.

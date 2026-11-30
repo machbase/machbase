@@ -72,7 +72,7 @@ try (MachPreparedStatement statement =
 
 이식성이 필요한 애플리케이션은 JDBC 표준인 `?`와 숫자 인덱스 setter를 사용합니다. 공통
 이름 문법은 [Named Bind Parameter](/dbms-8.9/reference/sql/syntax/named-bind-parameter-syntax/)를
-참고합니다.
+참고하십시오.
 
 ## Prepared SELECT 재실행
 
@@ -176,11 +176,11 @@ statement.executeUpdate();
 `parameterNullableUnknown`을 반환합니다. `parameterNullableUnknown`을 NOT NULL로
 해석하지 않습니다. SQL별 판정 규칙은
 [Nullable 메타데이터 지원 범위](/dbms-8.9/development-tools-integration/sdk-support-scope/#support-scope-sdk-nullable-metadata)를
-참고합니다.
+참고하십시오.
 
 ## 빈 인코딩 입력을 명시적으로 바인딩
 
-protocol 4.0.5를 지원하는 서버·드라이버를 함께 사용합니다. 기존 setString("")·setText("")의
+protocol 4.0.5를 지원하는 서버와 드라이버를 함께 사용합니다. 기존 setString("")과 setText("")의
 NULL 정책은 유지합니다. 실제 빈 텍스트는 길이 0의 character stream으로, 실제 빈 바이너리는
 빈 byte 배열 또는 길이 0의 binary stream으로 전달합니다.
 
@@ -202,12 +202,12 @@ try (PreparedStatement statement = connection.prepareStatement(
 같은 파라미터에 `setNull(1, java.sql.Types.LONGVARCHAR)`를 지정하면 결과는 NULL입니다.
 새 드라이버가 구서버에 실제 빈 bind를 보낼 수 없으면 전송 전에 미지원 오류를 반환합니다.
 NULL로 조용히 바꾸어 보내지 않습니다. 실제 빈 값을 저장할 수 없는 컬럼에 INSERT할 때의
-오류와 SELECT·함수 변환에서 빈 값을 보존하는 동작을 구분합니다.
+오류와 SELECT 및 함수 변환에서 빈 값을 보존하는 동작을 구분합니다.
 
-## 가변 길이 ARRAY의 선언·실제 길이
+## 가변 길이 ARRAY의 선언과 실제 길이
 
 `Connection.createArrayOf()`와 `PreparedStatement.setArray()`로 실제 길이의 배열을
 전달합니다. 빈 Java 배열과 `setNull(index, Types.ARRAY)`를 구분합니다.
 `ResultSet.getArray().getArray()`는 실제 원소를 반환합니다. 먼저 SQL NULL 여부를
 확인합니다. `ResultSetMetaData.getPrecision()`은 선언 상한이며 실제 행별 길이는
-반환 배열에서 확인합니다. 대형·가변 길이에는 ARRAY 확장을 협상하는 서버와 JDBC를 사용합니다.
+반환 배열에서 확인합니다. 대형 및 가변 길이에는 ARRAY 확장을 협상하는 서버와 JDBC를 사용합니다.

@@ -5,7 +5,7 @@ weight: 110
 toc: true
 ---
 
-DDL(Data Definition Language)은 테이블, 인덱스, 뷰, 롤업 등 데이터베이스 객체를 생성·수정·삭제하는 구문입니다.
+DDL(Data Definition Language)은 테이블, 인덱스, 뷰, 롤업 등 데이터베이스 객체를 생성, 수정, 삭제하는 구문입니다.
 
 > **권한**: 일반 사용자가 active database에서 DDL을 실행하려면 `GRANT DDL ON DATABASE database_name TO user_name;` 또는 `GRANT CREATE ON DATABASE database_name TO user_name;`이 필요합니다. 자세한 내용은 [GRANT/REVOKE](../user-auth-syntax/#grant-revoke)를 참고하십시오.
 
@@ -207,7 +207,7 @@ ALTER TABLE sensor_tag METADATA
 
 `DECIMAL(p)[n]` ARRAY에서 scale을 생략하면 0으로 처리합니다. ARRAY DEFAULT의 요소 수는
 선언 상한 이내여야 합니다. 잘못된 요소 타입, cardinality, precision,
-scale, 중첩·다차원 선언 또는 상한을 넘는 DEFAULT는 컬럼을 일부 생성하지 않고 문장
+scale, 중첩과 다차원 선언 또는 상한을 넘는 DEFAULT는 컬럼을 일부 생성하지 않고 문장
 전체를 실패시킵니다.
 
 #### ARRAY ADD COLUMN 지원 범위
@@ -268,7 +268,7 @@ alter_table_modify_stmt ::=
 아래 길이 확장과 MINMAX 예제는 LOG 테이블 대상입니다. 기존 VARCHAR의 길이를 늘릴 수
 있지만 줄이거나 다른 타입을 VARCHAR로 바꿀 수는 없습니다. LOG의 새 길이는 최대
 32,767바이트입니다. MINMAX_CACHE_SIZE는 LOG의 지원되는 고정 길이 컬럼에 적용하며,
-VARCHAR·TEXT 같은 가변 길이 컬럼에는 적용할 수 없습니다.
+VARCHAR와 TEXT 같은 가변 길이 컬럼에는 적용할 수 없습니다.
 
 LOG에서 옵션 없는 NOT NULL은 기존 행도 검사합니다. NOCHECK는 그 검사를 생략할 뿐,
 기존 NULL을 채워 주는 옵션은 아닙니다. NULL은 해당 제약을 해제합니다.
@@ -434,9 +434,9 @@ Machbase 8.7.0 Standard Edition은 서로 독립적인 객체의 DDL을 객체 �
 |----------------|------|
 | 이름이 서로 다른 독립 테이블 | 테이블 유형과 관계없이 동시에 진행할 수 있음 |
 | 동일 객체 또는 동일 이름의 객체 | 한 DDL만 진행하고 다른 DDL은 대기하거나 오류 반환 |
-| 테이블 변경·삭제 DDL과 해당 테이블의 인덱스 DDL | 서로 관련된 객체로 처리 |
-| 뷰 DDL과 뷰가 참조하는 테이블의 변경·삭제 DDL | 서로 관련된 객체로 처리 |
-| TAG 테이블 변경·삭제 DDL과 해당 Rollup 또는 Retention DDL | 서로 관련된 객체로 처리 |
+| 테이블 변경 및 삭제 DDL과 해당 테이블의 인덱스 DDL | 서로 관련된 객체로 처리 |
+| 뷰 DDL과 뷰가 참조하는 테이블의 변경 및 삭제 DDL | 서로 관련된 객체로 처리 |
+| TAG 테이블 변경 및 삭제 DDL과 해당 Rollup 또는 Retention DDL | 서로 관련된 객체로 처리 |
 | `DROP VIEW`, `CREATE OR REPLACE VIEW`, 시스템 범위 DDL | 더 넓은 범위에서 직렬화될 수 있음 |
 
 테이블 유형이 달라도 같은 테이블 이름은 하나의 이름 공간을 사용합니다. 예를 들어 같은 이름으로

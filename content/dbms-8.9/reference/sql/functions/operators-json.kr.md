@@ -5,7 +5,7 @@ weight: 40
 toc: true
 ---
 
-Machbase는 `JSON` 타입 컬럼에 저장된 데이터를 조작·조회하기 위한 함수와 JSON dot 표기법을 제공합니다.
+Machbase는 `JSON` 타입 컬럼에 저장된 데이터를 조작 및 조회하기 위한 함수와 JSON dot 표기법을 제공합니다.
 
 ## 빠른 참조
 

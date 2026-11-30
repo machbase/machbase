@@ -74,7 +74,7 @@ DEFAULT가 없는 ARRAY 컬럼을 추가하면 기존 행은 배열 전체가 NU
 배열 안의 일부 요소가 NULL인 경우와 구분하세요.
 
 컬럼 정의는 괄호로 묶습니다. 이 문법은 다른 DBMS의 ALTER TABLE 형식과 혼동하기 쉽습니다.
-TRANSACTION은 MODIFY COLUMN으로 길이·타입을 변경하는 기능을 지원하지 않습니다.
+TRANSACTION은 MODIFY COLUMN으로 길이와 타입을 변경하는 기능을 지원하지 않습니다.
 필요하면 새 스키마로 이관하는 절차를 별도로 준비하세요.
 
 <a id="인덱스와-의존-객체를-먼저-정리합니다"></a>
@@ -92,11 +92,11 @@ SELECT id, product_code, status FROM ch8_ddl;
 SHOW INDEX ch8_ddl_code;
 ```
 
-기존 1번 행의 P-01·NEW 값과 업무 키 인덱스가 유지됩니다.
-PRIMARY KEY·UNIQUE·일반·JSON path 인덱스가 참조하는 컬럼은 해당 인덱스부터 확인해야
+기존 1번 행의 P-01 및 NEW 값과 업무 키 인덱스가 유지됩니다.
+PRIMARY KEY, UNIQUE, 일반, JSON path 인덱스가 참조하는 컬럼은 해당 인덱스부터 확인해야
 합니다. 마지막 사용자 컬럼은 삭제할 수 없습니다.
 
-VIEW가 테이블이나 컬럼을 참조하면 관련 이름 변경·삭제가 거부될 수 있습니다.
+VIEW가 테이블이나 컬럼을 참조하면 관련 이름 변경과 삭제가 거부될 수 있습니다.
 VIEW뿐 아니라 애플리케이션 SQL과 prepared statement도 변경 영향을 받습니다.
 DDL 이후에는 기존 prepared statement를 무조건 재사용하지 말고 다시 준비할 필요를
 확인하세요.
@@ -124,8 +124,8 @@ DROP TABLE ch8_product;
 ```
 
 건수는 각각 0과 1입니다. 현재 TRANSACTION의 TRUNCATE는 전체 행 삭제로 처리되어
-명시적 트랜잭션 안에서 롤백할 수 있습니다. 이 동작을 LOG·TAG의 TRUNCATE에 확대해서
-적용하지 마세요. 마지막 DROP은 데이터·정의·관련 인덱스를 삭제합니다.
+명시적 트랜잭션 안에서 롤백할 수 있습니다. 이 동작을 LOG와 TAG의 TRUNCATE에 확대해서
+적용하지 마세요. 마지막 DROP은 데이터, 정의, 관련 인덱스를 삭제합니다.
 
 <a id="rdb-ddl-operation-notes"></a>
 
@@ -133,15 +133,15 @@ DROP TABLE ch8_product;
 
 ## DDL 운영 주의사항
 
-TRUNCATE의 위 동작과 CREATE·ALTER·DROP 같은 스키마 작업을 구분해야 합니다.
+TRUNCATE의 위 동작과 CREATE, ALTER, DROP 같은 스키마 작업을 구분해야 합니다.
 스키마 변경을 BEGIN 안에 넣어 나중에 ROLLBACK할 수 있다고 가정하지 마세요.
 같은 테이블의 활성 트랜잭션이나 열린 커서는 DDL을 차단할 수 있으므로 먼저 결과 집합과
 업무 트랜잭션을 정리합니다.
 
-ADD·DROP COLUMN은 카탈로그와 별도 저장 파일을 함께 변경합니다.
+ADD 및 DROP COLUMN은 카탈로그와 별도 저장 파일을 함께 변경합니다.
 작업 중 서버가 중단되었다면 재시작 복구가 끝나기 전에 같은 DDL을 반복하지 마세요.
-복구 후 DESC, 대표 SELECT·INSERT, 인덱스·VIEW를 확인하고 서버 로그도 점검합니다.
-내부 저장 파일을 직접 이동·수정·삭제하는 방식으로 복구하려 하지 마세요.
+복구 후 DESC, 대표 SELECT와 INSERT, 인덱스와 VIEW를 확인하고 서버 로그도 점검합니다.
+내부 저장 파일을 직접 옮기거나 수정하거나 삭제하는 방식으로 복구하려 하지 마세요.
 
 예상과 다른 스키마가 보이면 변경 전 DDL, 실행 순서, 첫 오류를 함께 살펴보세요.
 마지막 오류만 보는 것보다 원인을 찾기 쉽습니다.

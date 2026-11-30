@@ -16,13 +16,13 @@ Machbase는 단일 서버용 **Standard Edition**과 다중 노드 수평 확장
 | LOG 테이블 | O | O | |
 | LOOKUP 테이블 | O | O | |
 | TRANSACTION 테이블 | O | X | Cluster Edition 미지원 |
-| VOLATILE 테이블 | O | O | 메모리 데이터의 node·restart lifecycle은 배포 구성에서 확인 |
+| VOLATILE 테이블 | O | O | 메모리 데이터의 node와 restart lifecycle은 배포 구성에서 확인 |
 | **데이터 관리** | | | |
 | ROLLUP (기본) | O | O | |
 | Custom ROLLUP | O | X | Cluster Edition 미지원 |
 | ROLLUP_REBUILD | O | X | Cluster Edition 미지원 |
 | **백업 및 복구** | | | |
-| 논리 다중 데이터베이스 | O | X | Standard Edition 전용. DB별 CPU·메모리·디스크 물리 quota는 제공하지 않음 |
+| 논리 다중 데이터베이스 | O | X | Standard Edition 전용. DB별 CPU, 메모리, 디스크 물리 quota는 제공하지 않음 |
 | BACKUP DATABASE | O | O | |
 | BACKUP TABLE | O | O | |
 | MOUNT DATABASE | O | X | Cluster Edition 미지원 |
@@ -38,8 +38,8 @@ Machbase는 단일 서버용 **Standard Edition**과 다중 노드 수평 확장
 Cluster Edition은 단일 노드 중심의 로컬 파일 작업과 TRANSACTION 기능에 제약이 있습니다.
 
 - **TRANSACTION 테이블**: 분산 환경에서 ACID 트랜잭션을 보장하는 TRANSACTION 테이블은 미지원. 트랜잭션이 필요한 데이터는 외부 RDBMS와 연동하십시오.
-- **VOLATILE 테이블**: 생성·DML은 지원하지만 메모리 데이터는 node-local이며 노드 간 공유되지
-  않습니다. 접속 Broker·routing과 node restart에 따른 데이터 범위를 검증해야 합니다.
+- **VOLATILE 테이블**: 생성과 DML은 지원하지만 메모리 데이터는 node-local이며 노드 간 공유되지
+  않습니다. 접속 Broker, routing과 node restart에 따른 데이터 범위를 검증해야 합니다.
 - **MOUNT/UMOUNT**: 로컬 파일 시스템 기반 백업 마운트는 분산 환경에서 미지원.
 - **Custom ROLLUP / ROLLUP_REBUILD**: 분산 집계 구조 차이로 커스텀 롤업 재정의 및 재구축 미지원.
 

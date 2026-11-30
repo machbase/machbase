@@ -15,7 +15,7 @@ LOOKUP 테이블의 제약 사항, 발생 가능한 오류, 문제 해결 방법
 |---|---|---|
 | PRIMARY KEY | 필수이며 하나만 지정 | `ERR-02322`, `ERR-02171` |
 | PRIMARY KEY 컬럼 | `SET` 대상으로 지정 불가 | `ERR-02176` |
-| 컬럼 타입 | `TEXT`·`CLOB`·`BLOB`·`BINARY` 사용 불가 | `ERR-02173` |
+| 컬럼 타입 | `TEXT`, `CLOB`, `BLOB`, `BINARY` 사용 불가 | `ERR-02173` |
 | JSON 컬럼 | 일반 컬럼으로는 가능, PRIMARY KEY로는 불가 | — |
 | 메모리 | VOLATILE과 하나의 한도를 공유 | `ERR-01344` |
 | UPDATE | `WHERE` 필수. 생략 시 실행되지 않음 | — |
@@ -67,7 +67,7 @@ ALTER TABLE ch9_err_pk ADD COLUMN (memo TEXT);
 ```
 
 JSON은 일반 컬럼으로 사용할 수 있습니다. 사용 범위는
-[JSON 컬럼과 조회](../json-column-query/)를 참고합니다.
+[JSON 컬럼과 조회](../json-column-query/)를 참고하십시오.
 
 ```sql
 DROP TABLE ch9_err_pk;
@@ -107,14 +107,14 @@ SELECT * FROM V$STORAGE_DC_VOLATILE_TABLE;
 ## LOOKUP JSON primary key 오류
 
 JSON column은 일반 column으로 사용할 수 있지만 PRIMARY KEY로 선언할 수 없습니다. 식별자를
-별도 scalar column으로 두고 [JSON 컬럼과 조회](../json-column-query/)의 type·path 규칙을
+별도 scalar column으로 두고 [JSON 컬럼과 조회](../json-column-query/)의 type 및 path 규칙을
 따릅니다.
 
 <a id="limitations-lookup"></a>
 
 ## 제약 및 주의사항
 
-- PRIMARY KEY 정책은 [PRIMARY KEY 정책](../primary-key-policy/)을 참고합니다.
+- PRIMARY KEY 정책은 [PRIMARY KEY 정책](../primary-key-policy/)을 참고하십시오.
 - memory 규모와 index 비용은 [인덱스와 성능](../index-performance/)에서 측정합니다.
 - 시계열 원본은 TAG, 재시작 후 사라져도 되는 cache는 VOLATILE을 선택합니다.
 - Append gate는 [SDK Append matrix](/dbms-8.9/development-tools-integration/sdk-support-scope/#append-table-type-matrix)를 따릅니다.

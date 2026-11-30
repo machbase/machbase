@@ -24,15 +24,15 @@ CREATE ROLLUP [IF NOT EXISTS] name
   [WAKEUP INTERVAL m (SEC|MIN|HOUR)];
 ```
 
-소스는 시간축 TAG 하나이며 JOIN·FROM 서브쿼리는 사용할 수 없습니다. 대상은 미리 만든
-TAG이고 SELECT의 컬럼 순서·타입과 호환되어야 합니다. SELECT 내부 WHERE는 사용할 수
+소스는 시간축 TAG 하나이며 JOIN과 FROM 서브쿼리는 사용할 수 없습니다. 대상은 미리 만든
+TAG이고 SELECT의 컬럼 순서, 타입과 호환되어야 합니다. SELECT 내부 WHERE는 사용할 수
 있지만 BASETIME 직접 조건은 허용되지 않습니다. 일반 ROLLUP처럼 INTERVAL 뒤에 외부
 WHERE를 붙이지 않습니다.
 
 생성 간격과 SELECT가 계산하는 시간 버킷을 일치시키십시오. 작업이 새 입력만 처리하므로
 같은 버킷에 여러 결과 행이 있을 수 있습니다. 행 수를 버킷 수로 해석하지 않습니다.
 
-## 합계·유효 건수 예제
+## 합계와 유효 건수 예제
 
 ```sql
 CREATE TAG TABLE ch6_custom_src (
@@ -86,12 +86,12 @@ COUNT(value)를 사용하고, NULL 포함 행 수는 COUNT(*)로 따로 보관�
 ### 표본 비율과 시간 가동률
 
 조건을 만족한 표본 수를 전체 표본 수로 나눈 값은 표본 비율입니다. 시간 가동률로 해석하려면
-관측 간격·결측 처리와 상태 지속 시간을 반영해야 합니다. 비율도 부분 비율끼리 평균하지
+관측 간격 및 결측 처리와 상태 지속 시간을 반영해야 합니다. 비율도 부분 비율끼리 평균하지
 말고 분자와 분모를 각각 합산합니다.
 
 ## OHLCV와 1분→10분 Custom 계층
 
-별도 예제입니다. FIRST/LAST 재집계를 위해 원본의 첫·마지막 관측 시각도 저장합니다.
+별도 예제입니다. FIRST/LAST 재집계를 위해 원본의 첫과 마지막 관측 시각도 저장합니다.
 
 ```sql
 CREATE TAG TABLE ch6_ticks (
@@ -144,10 +144,10 @@ SELECT code, time,
 ```
 
 09:00의 10분 버킷은 Open=100, High=105, Low=99, Close=99, volume=10, cnt=4입니다.
-가격·거래량이 NULL인 경우에는 어떤 행의 시각과 값을 사용할지 별도 규칙과 테스트가 필요합니다.
+가격 및 거래량이 NULL인 경우에는 어떤 행의 시각과 값을 사용할지 별도 규칙과 테스트가 필요합니다.
 동일 시각의 여러 거래도 업무상 순서가 있다면 추가 식별 기준을 설계합니다.
 
-이 10분 Custom은 생성·조회 예제입니다. 현행 REBUILD의 Custom 시간 범위 처리에
+이 10분 Custom은 생성과 조회 예제입니다. 현행 REBUILD의 Custom 시간 범위 처리에
 지원되는 간격과 같다고 가정하지 마십시오. [REBUILD 제한](../rollup-rebuild/)을 확인합니다.
 
 ## 상태와 정리
@@ -171,7 +171,7 @@ DROP TABLE ch6_custom_src;
 ```
 
 EXT_TYPE=2는 Custom이며 PREDICATE에는 SELECT 본문이 기록됩니다.
-정리할 때는 실행한 예제의 객체만 대상으로 합니다. 원본 보정과 상위 재집계의 재시도·완료
+정리할 때는 실행한 예제의 객체만 대상으로 합니다. 원본 보정과 상위 재집계의 재시도 및 완료
 확인은 [제어와 상태](../ingestion-control-rollup/) 및 REBUILD 절차를 따릅니다.
 
 <a id="composite-key-ohlc"></a>
@@ -185,7 +185,7 @@ EXT_TYPE=2는 Custom이며 PREDICATE에는 SELECT 본문이 기록됩니다.
 보조 키 컬럼을 동일한 기준으로 사용해야 합니다.
 
 Standard Custom ROLLUP의 SELECT에서도 복합 키 FIRST/LAST를 사용합니다.
-Custom 정의에는 EXTENSION ORDER BY를 붙이지 않습니다. 선택 가격과 같은 행의 원본 시각·DOUBLE 키를
+Custom 정의에는 EXTENSION ORDER BY를 붙이지 않습니다. 선택 가격과 같은 행의 원본 시각 및 DOUBLE 키를
 함께 저장하면 부분 집계를 다시 합칠 때도 순서를 유지할 수 있습니다. 아래 예제는 별도 객체를 사용합니다.
 
 ### 원본과 목적 스키마

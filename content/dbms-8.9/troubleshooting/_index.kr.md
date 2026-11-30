@@ -24,7 +24,7 @@ Machbase 운영 중 발생하는 문제를 증상 확인, 원인 진단, 해결,
 | 18.6 | [Cluster 문제](./cluster/) | 노드 상태와 Cluster Edition 오류 |
 | 18.7 | [ROLLUP 문제](./rollup/) | 집계 지연, 결과 불일치와 재구성 판단 |
 
-TAG와 LOOKUP의 UPDATE·DELETE 조건 오류는 각 테이블 장의 제약·문제 해결 페이지에서
+TAG와 LOOKUP의 UPDATE, DELETE 조건 오류는 각 테이블 장의 제약, 문제 해결 페이지에서
 확인하십시오.
 
 문제를 해결한 뒤에는 원인, 조치, 확인 쿼리와 재발 방지 항목을 운영 기록에 남깁니다.

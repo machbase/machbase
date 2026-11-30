@@ -24,7 +24,7 @@ SELECT VECTOR_TO_JSON(EMBEDDING) FROM VECTOR_DOCS WHERE ID=1;
 ## 값 변환과 거리 함수
 
 
-| 표현식 | 결과·규칙 |
+| 표현식 | 결과와 규칙 |
 |---|---|
 | `TO_VECTOR(value,n)` | 숫자 JSON VARCHAR/TEXT/CLOB 또는 FLOAT ARRAY → VECTOR(n) |
 | `VECTOR_DIM(v)` | 차원 INTEGER |
@@ -36,9 +36,9 @@ SELECT VECTOR_TO_JSON(EMBEDDING) FROM VECTOR_DOCS WHERE ID=1;
 | `VECTOR_TO_JSON(v)` | 숫자 JSON TEXT |
 | `CAST(v AS FLOAT[n])` / `DOUBLE[n]` | 같은 차원의 SQL ARRAY. ARRAY 선언 상한 n≤65536 |
 
-모든 거리에서 작은 값이 앞입니다. 거리 함수의 세 번째 인자는 `'L2'`처럼 문자열입니다. 입력 차원은 맞아야 하고 NaN/Infinity·잘못된 숫자 JSON·범위 초과를 거부합니다. JSON 또는 고정 VECTOR 컬럼의 짧은 입력은 뒤에0을 채우지만 차원 초과는 오류입니다. JSON의 NULL 요소는0으로 보정하며, 컬럼 전체 SQL NULL과 영벡터는 구분합니다. SDK의 요소 NULL 정책은 언어별로 다릅니다.
+모든 거리에서 작은 값이 앞입니다. 거리 함수의 세 번째 인자는 `'L2'`처럼 문자열입니다. 입력 차원은 맞아야 하고 NaN/Infinity, 잘못된 숫자 JSON, 범위 초과를 거부합니다. JSON 또는 고정 VECTOR 컬럼의 짧은 입력은 뒤에 0을 채우지만 차원 초과는 오류입니다. JSON의 NULL 요소는 0으로 보정하며, 컬럼 전체 SQL NULL과 영벡터는 구분합니다. SDK의 요소 NULL 정책은 언어별로 다릅니다.
 
-`TO_VECTOR`가 자동 정규화를 하지는 않습니다. 같은 모델·revision·전처리·정규화 정책을 문서와 질문에 적용하세요. SPACE는 이 계약에 붙이는 이름이며 모델 실행/검증 기능이 아닙니다. 같은1024차원이어도 서로 다른 모델의 벡터를 섞으면 의미 검색이 깨집니다.
+`TO_VECTOR`가 자동 정규화를 하지는 않습니다. 같은 모델, revision, 전처리, 정규화 정책을 문서와 질문에 적용하세요. SPACE는 이 계약에 붙이는 이름이며 모델 실행/검증 기능이 아닙니다. 같은 1024차원이어도 서로 다른 모델의 벡터를 섞으면 의미 검색이 깨집니다.
 
 VECTOR(4096)은 저장할 수 있어도 SQL DOUBLE[4096]으로 CAST할 수는 없습니다. 큰 벡터는 native SDK 결과 또는 `VECTOR_TO_JSON(V)`의 TEXT로 읽습니다. 함수의 전체 SQL NULL 입력은 해당 계약대로 NULL을 전파하며, 잘못된 타입을 허용한다는 뜻은 아닙니다.
 
@@ -53,4 +53,4 @@ VECTOR(4096)은 저장할 수 있어도 SQL DOUBLE[4096]으로 CAST할 수는 �
 
 SQL ARRAY의 요소 수 제한과 VECTOR의 차원 제한은 별개입니다. 큰 벡터는 native VECTOR
 API 또는 `VECTOR_TO_JSON`으로 읽습니다. CLI 화면이나 애플리케이션이 출력을 줄여 표시할
-경우 서버 반환값의 길이와 클라이언트의 표시·버퍼 제한을 구분해 확인합니다.
+경우 서버 반환값의 길이와 클라이언트의 표시 및 버퍼 제한을 구분해 확인합니다.

@@ -196,7 +196,7 @@ SELECT id, device_id, summary_day, event_count
   FROM ch8_up_daily_device_summary ORDER BY id;
 ```
 
-결과 id는 1·3·4·5이며 event_count는 각각 4·1·1·2입니다.
+결과 id는 1, 3, 4, 5이며 event_count는 각각 4, 1, 1, 2입니다.
 필수 업무 키라면 UNIQUE INDEX뿐 아니라 구성 컬럼의 NOT NULL도 필요합니다.
 
 ## 활용 예제
@@ -395,7 +395,7 @@ ROLLBACK으로 업무 변경을 취소해야 합니다.
 TRANSACTION upsert 문장에는 `INSERT` 권한과 `UPDATE` 권한이 모두 필요합니다. 실제 실행 결과가
 삽입 경로가 되더라도 문장에 갱신 경로가 포함되므로 두 권한을 모두 부여해야 합니다.
 
-아래는 권한 형식만 보여 주는 예입니다. 실제 소유자·테이블·기존 애플리케이션 계정에
+아래는 권한 형식만 보여 주는 예입니다. 실제 소유자, 테이블, 기존 애플리케이션 계정에
 맞춰 별도의 관리 작업으로 적용하세요.
 
 ```text
@@ -423,7 +423,7 @@ GRANT UPDATE ON owner.table_name TO app_user;
 위 표는 TRANSACTION에서 사용하는 스칼라 타입을 정리한 것입니다. 숫자 ARRAY의 지원 범위는
 [데이터 타입 사전](/dbms-8.9/reference/sql/types/)을 참고하십시오.
 
-충돌 판정 키가 되는 키·인덱스 타입은 TRANSACTION PRIMARY KEY 및 UNIQUE INDEX의 타입 정책을
+충돌 판정 키가 되는 키와 인덱스 타입은 TRANSACTION PRIMARY KEY 및 UNIQUE INDEX의 타입 정책을
 따릅니다. 이 기능은 key 타입의 지원 범위를 확장하지 않습니다.
 
 다음 구문은 지원하지 않습니다.
@@ -451,13 +451,13 @@ ON CONFLICT (device_id) DO UPDATE SET status = 'ALARM';
 
 대상 테이블 제한은 다음과 같습니다.
 
-- 이 페이지는 TRANSACTION의 PRIMARY KEY·UNIQUE 충돌 동작만 다룹니다. 같은 SQL 형태는
+- 이 페이지는 TRANSACTION의 PRIMARY KEY와 UNIQUE 충돌 동작만 다룹니다. 같은 SQL 형태는
   LOOKUP과 VOLATILE의 PRIMARY KEY 충돌에도 지원되며 공통 문법은
   [DML 사전](/dbms-8.9/reference/sql/syntax/dml-syntax/#on-duplicate-key-update)을
   정본으로 사용합니다.
 - LOG와 TAG DATA 행에는 지원하지 않습니다. TAG METADATA의 태그 이름 충돌 처리는
   [DML 사전](/dbms-8.9/reference/sql/syntax/dml-syntax/#on-duplicate-key-update)을
-  참고합니다.
+  참고하십시오.
 - TRANSACTION 테이블이라도 PRIMARY KEY 또는 UNIQUE INDEX가 없으면 사용할 수 없습니다.
 - JSON path UNIQUE INDEX는 충돌 판정 키로 사용하지 않습니다.
 
@@ -502,7 +502,7 @@ ON DUPLICATE KEY UPDATE SET note = 'updated';
 
 카운터 증가 UPSERT는 자동 중복 제거가 아닙니다.
 같은 이벤트를 다시 실행하면 기존 카운터가 다시 증가합니다.
-COMMIT 응답을 잃었다면 업무 키·이벤트 처리 기록으로 결과부터 확인하세요.
+COMMIT 응답을 잃었다면 업무 키와 이벤트 처리 기록으로 결과부터 확인하세요.
 
 또한 “최신 상태”는 입력 순서와 이벤트 발생 순서가 같을 때만 단순 덮어쓰기로 유지됩니다.
 늦게 도착한 과거 이벤트가 최신 값을 덮어쓰지 않도록 원본 시각 비교와 수집 정책을
@@ -547,7 +547,7 @@ SELECT id, note FROM ch8_up_user_contact ORDER BY id;
 | tag_alias_cache | tag_name=comp_a.temperature, manually_checked=1 유지 |
 | alarm_counter | OVER_TEMP의 hit_count=2 |
 | tx_device_state | ROLLBACK 후 기존 id=1, NORMAL, count_value=10만 존재 |
-| user_contact | id=1·2의 user-a·user-b가 그대로 유지 |
+| user_contact | id=1, 2의 user-a, user-b가 그대로 유지 |
 
 ```sql
 DROP TABLE ch8_up_user_contact;

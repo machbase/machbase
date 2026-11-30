@@ -215,7 +215,7 @@ alter_session_stmt ::=
 ```sql
 ALTER SESSION SET SQL_LOGGING = flag
 -- flag: 비트 OR 조합
--- 0x1: 파싱·검증·최적화 단계 로그
+-- 0x1: 파싱, 검증, 최적화 단계 로그
 -- 0x2: DDL 수행 결과 로그
 ```
 

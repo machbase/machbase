@@ -17,14 +17,14 @@ ROLLUP은 원시 행에서 같은 집계를 반복하는 비용을 줄입니다.
 |---|---|
 | 한 숫자 컬럼의 반복 구간 통계 | 일반 ROLLUP |
 | 특정 품질 조건을 통과한 표본만 집계 | 조건 ROLLUP |
-| 구간의 첫 값·마지막 값 필요 | EXTENSION ROLLUP |
+| 구간의 첫 값과 마지막 값 필요 | EXTENSION ROLLUP |
 | 여러 집계식을 별도 TAG에 저장 | Custom ROLLUP(Standard Edition 전용) |
 | JSON 경로나 문서의 숫자 값 집계 | JSON 경로 또는 문서 전체 ROLLUP |
 | 거리축 TAG | 일반 숫자 구간 집계; ROLLUP은 미지원 |
 
 일반 숫자 컬럼을 명시해 만드는 ROLLUP에는 SUMMARIZED가 필수가 아닙니다.
 WITH ROLLUP 자동 생성과 JSON 문서 전체 집계에는 별도의 SUMMARIZED 조건이 있습니다.
-자세한 차이는 [생성 문법](../create-delete-rollup/)을 참고합니다.
+자세한 차이는 [생성 문법](../create-delete-rollup/)을 참고하십시오.
 
 ## 기본 실습
 
@@ -91,4 +91,4 @@ DROP TABLE ch6_basic;
 
 대표 태그 수, 입력량, 조회 빈도와 허용 집계 지연을 정합니다. 필요한 가장 세밀한 구간과
 원본 보존 기간을 먼저 결정하고 [계층 설계](../target-tag-table-design/)로 이어갑니다.
-긴 기간의 성능은 운영과 유사한 데이터로 측정하며 이 작은 표본의 시간으로 추정하지 않습니다.
+긴 기간의 성능은 운영과 유사한 데이터로 측정하며 이 작은 표본의 시간으로 추정하지 마십시오.

@@ -8,17 +8,17 @@ toc: true
 
 각 절의 SQL은 서로 다른 모델을 보여 주는 예제입니다. 필요한 절을 선택해 별도 실습
 환경에서 실행하며, 같은 이름의 테이블이 있는지 먼저 확인합니다. 스키마 생성만으로
-수집·집계·캐시 갱신 작업이 자동 실행되지는 않습니다. 입력 애플리케이션이나 작업
+수집, 집계, 캐시 갱신 작업이 자동 실행되지는 않습니다. 입력 애플리케이션이나 작업
 스케줄러가 수행할 일과 실패 처리도 함께 설계합니다.
 
 - **[시간축 모델링](/dbms-8.9/data-modeling-table-design/patterns-modeling/#time-axis-modeling)**
 - **[거리축 모델링](/dbms-8.9/data-modeling-table-design/patterns-modeling/#distance-axis-modeling)**
-- **[상태·캐시 모델링](/dbms-8.9/data-modeling-table-design/patterns-modeling/#state-cache-status-modeling)**
-- **[이벤트·로그 모델링](/dbms-8.9/data-modeling-table-design/patterns-modeling/#event-log-modeling-logs)**
-- **[참조·마스터 모델링](/dbms-8.9/data-modeling-table-design/patterns-modeling/#reference-master-modeling)**
-- **[영속·임시 혼합 패턴](/dbms-8.9/data-modeling-table-design/patterns-modeling/#persistent-temporary)**
-- **[INSERT·UPDATE 패턴](/dbms-8.9/data-modeling-table-design/patterns-modeling/#insert-update)**
-- **[JOIN·메타데이터 설계](/dbms-8.9/data-modeling-table-design/patterns-modeling/#join-metadata-design)**
+- **[상태와 캐시 모델링](/dbms-8.9/data-modeling-table-design/patterns-modeling/#state-cache-status-modeling)**
+- **[이벤트와 로그 모델링](/dbms-8.9/data-modeling-table-design/patterns-modeling/#event-log-modeling-logs)**
+- **[참조와 마스터 모델링](/dbms-8.9/data-modeling-table-design/patterns-modeling/#reference-master-modeling)**
+- **[영속과 임시 혼합 패턴](/dbms-8.9/data-modeling-table-design/patterns-modeling/#persistent-temporary)**
+- **[INSERT와 UPDATE 패턴](/dbms-8.9/data-modeling-table-design/patterns-modeling/#insert-update)**
+- **[JOIN과 메타데이터 설계](/dbms-8.9/data-modeling-table-design/patterns-modeling/#join-metadata-design)**
 - **[복합 타입 조합 패턴](/dbms-8.9/data-modeling-table-design/patterns-modeling/#table-types-patterns-combined-type)**
 
 
@@ -26,7 +26,7 @@ toc: true
 
 ## 시간축 모델링
 
-시간을 기준 축으로 삼는 패턴으로, 센서 계측값·에너지 모니터링·환경 데이터 등에 적합합니다.
+시간을 기준 축으로 삼는 패턴으로, 센서 계측값, 에너지 모니터링, 환경 데이터 등에 적합합니다.
 
 한 행은 계량기 한 대의 한 번의 관측입니다. `time`은 수신 시각이 아닌 측정 시각으로
 정하고, `kwh`는 누적 계량값인지 구간 사용량인지 수집 계약에 기록합니다. 다음 스키마는
@@ -64,7 +64,7 @@ ORDER BY meter_id, hour;
 ```
 
 `kwh`가 누적 전력량이면 위 평균은 계량기 지시값의 평균이며 시간당 소비량이 아닙니다.
-구간 소비량은 시작·종료 계량값의 차이와 계량기 초기화·교체·최댓값 초과 처리 규칙을
+구간 소비량은 시작, 종료 계량값의 차이와 계량기 초기화, 교체, 최댓값 초과 처리 규칙을
 함께 적용해 계산합니다. 전력(kW)과 전력량(kWh)도 구분해 컬럼 이름과 단위를 정합니다.
 
 ### 다중 해상도 저장 패턴
@@ -118,7 +118,7 @@ WHERE meter_id = 'MTR-001'
 
 ## 거리축 모델링
 
-거리(위치)를 기준 축으로 삼는 패턴으로, 파이프라인 검사·도로 센서·레이저 스캔 등에 적합합니다.
+거리(위치)를 기준 축으로 삼는 패턴으로, 파이프라인 검사, 도로 센서, 레이저 스캔 등에 적합합니다.
 
 거리축은 시간축의 다른 표시 형식이 아닙니다. 시간축 전용 ROLLUP과 Retention을 그대로
 적용할 수 없습니다. 같은 파이프를 반복 검사한다면 `pipe_id`만으로 서로 다른 검사 회차를
@@ -182,7 +182,7 @@ CREATE TAG TABLE inspection_data (
     defect     SHORT
 );
 
--- 특정 날짜·구간 조회
+-- 특정 날짜와 구간 조회
 SELECT inspector, time, distance, thickness
 FROM inspection_data
 WHERE inspector = 'INSPECTOR-01'
@@ -193,7 +193,7 @@ ORDER BY time;
 
 <a id="state-cache-status-modeling"></a>
 
-## 상태·캐시 모델링
+## 상태와 캐시 모델링
 
 디바이스나 센서의 현재 상태를 실시간 조회하기 위한 캐시 모델링 패턴입니다.
 
@@ -276,7 +276,7 @@ ORDER BY s.severity DESC;
 
 <a id="event-log-modeling-logs"></a>
 
-## 이벤트·로그 모델링
+## 이벤트와 로그 모델링
 
 시스템 이벤트, 알람, 감사 로그를 LOG 테이블로 모델링하는 패턴입니다.
 
@@ -347,7 +347,7 @@ WHERE detail SEARCH 'password'
 
 <a id="reference-master-modeling"></a>
 
-## 참조·마스터 모델링
+## 참조와 마스터 모델링
 
 코드 테이블, 설비 마스터, 사용자 정보 등 참조 데이터를 LOOKUP 테이블로 모델링하는 패턴입니다.
 
@@ -355,7 +355,7 @@ WHERE detail SEARCH 'password'
 현재 마스터의 위치를 바꾸면 과거 이력을 조인한 결과도 새 위치로 표시됩니다. “발생 당시
 어느 라인에 있었는가”가 중요하면 유효 기간이 있는 별도 변경 이력을 설계하거나 원본 행에
 당시 속성을 기록합니다. 아래 계층 스키마의 참조 관계가 외래 키로 자동 검증되는 것은
-아니므로 존재하지 않는 공장·라인 코드를 입력하지 않도록 애플리케이션에서 확인합니다.
+아니므로 존재하지 않는 공장과 라인 코드를 입력하지 않도록 애플리케이션에서 확인합니다.
 
 ### 계층적 코드 체계
 
@@ -408,14 +408,14 @@ CREATE INDEX idx_equip_type ON equipment(equip_type);
 
 ### 마스터 조인 조회 패턴
 
-계측 테이블에는 설비 식별자를 저장하고, 공장·라인·설비 이름 같은 속성은 LOOKUP 테이블에
+계측 테이블에는 설비 식별자를 저장하고, 공장, 라인, 설비 이름 같은 속성은 LOOKUP 테이블에
 한 번만 저장합니다. 조회할 때 계측 테이블의 시간 범위를 먼저 제한한 뒤 설비 식별자로
 LOOKUP 테이블을 조인합니다. 실제 조인 구문과 실행 계획 확인 방법은
-[JOIN·서브쿼리](/dbms-8.9/tag-table-usage/query-analysis/)을 참고하십시오.
+[JOIN과 서브쿼리](/dbms-8.9/tag-table-usage/query-analysis/)을 참고하십시오.
 
 <a id="persistent-temporary"></a>
 
-## 영속·임시 혼합 패턴
+## 영속과 임시 혼합 패턴
 
 영속 테이블(TAG, LOG, TRANSACTION, LOOKUP)에 원본을 보관하고 VOLATILE에 조회용 캐시를
 유지하는 패턴입니다. 두 저장 경로가 하나의 트랜잭션으로 처리된다고 가정하지 말고,
@@ -474,7 +474,7 @@ GROUP BY name;
 
 삭제와 재적재 사이에는 캐시가 비거나 일부만 채워진 상태를 다른 조회가 볼 수 있습니다.
 일괄 갱신 중 표시할 결과, 실패 시 재시도와 원본 조회 여부를 애플리케이션에서 정합니다.
-항상 일관된 전체 결과가 필요하면 그 요구를 충족하는 별도의 전환·트랜잭션 모델을 검토합니다.
+항상 일관된 전체 결과가 필요하면 그 요구를 충족하는 별도의 전환과 트랜잭션 모델을 검토합니다.
 
 ### 대시보드 조회 최적화
 
@@ -516,22 +516,22 @@ WHERE time >= NOW - 3600000000000 * 2  -- 정상 갱신과 같은 최근 2시간
 GROUP BY name;
 ```
 
-복구 후 캐시의 센서별 건수·평균·최신 시각을 같은 기준 시각의 원본 집계와 비교합니다.
+복구 후 캐시의 센서별 건수, 평균, 최신 시각을 같은 기준 시각의 원본 집계와 비교합니다.
 `cnt`는 NULL 측정값을 포함한 행 수입니다. 평균에 사용한 표본 수가 필요하면
 `COUNT(value)`를 별도 컬럼으로 저장합니다.
 
 <a id="insert-update"></a>
 
-## INSERT·UPDATE 패턴
+## INSERT와 UPDATE 패턴
 
 모델은 어떤 데이터를 변경 가능하게 둘지 결정해야 하지만, 이 페이지에서 DML 지원표를 다시
 정의하지 않습니다. 테이블별 변경 조건은 [데이터 변경 정책](../alter-data-mutation-policy/)을,
-INSERT·Append·파일 입력 선택은
+INSERT, Append, 파일 입력 선택은
 [데이터 입력과 반출](/dbms-8.9/development-tools-integration/data-input-load-export/)을 사용하십시오.
 
 <a id="join-metadata-design"></a>
 
-## JOIN·메타데이터 설계
+## JOIN과 메타데이터 설계
 
 여러 테이블 타입을 조합할 때는 다음 원칙을 적용합니다.
 
@@ -569,7 +569,7 @@ INSERT·Append·파일 입력 선택은
 └───────────────────────────────────────────────────────────────┘
 ```
 
-### 물류·주문 관리 시스템 (Standard Edition)
+### 물류와 주문 관리 시스템 (Standard Edition)
 
 ```text
 ┌─────────────────────────────────────────────────┐
@@ -590,9 +590,9 @@ INSERT·Append·파일 입력 선택은
 | 역할 | 권장 타입 | 이유 |
 |------|---------|------|
 | 고빈도 계측값 이력 | TAG | Append API 고속 버퍼, 시계열 최적화 |
-| 이벤트·알람 로그 | LOG | 추가 전용, 도착 시각 자동 |
+| 이벤트와 알람 로그 | LOG | 추가 전용, 도착 시각 자동 |
 | 관계형 업무 (UPDATE/DELETE) | TRANSACTION | SELECT/INSERT/UPDATE/DELETE 모두 지원 |
-| 기준·코드 정보 | LOOKUP | PK 식별과 일반 조건식 UPDATE/DELETE, 영속 |
+| 기준과 코드 정보 | LOOKUP | PK 식별과 일반 조건식 UPDATE/DELETE, 영속 |
 | 실시간 상태 캐시 | VOLATILE | 메모리 속도, UPSERT |
 
 ---

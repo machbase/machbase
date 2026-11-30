@@ -11,7 +11,7 @@ toc: true
 
 [실습 파일 묶음](/assets/dbms-8.9/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
 경로가 다르면 SQL의 `/srv/dfq`를 실제 서버 경로로 바꿉니다. 접속과 권한 준비는
-[시작하기](../../getting-started/)를 참고합니다. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
+[시작하기](../../getting-started/)를 참고하십시오. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
 LeRobot 샘플은 이 센서 파일과 별개입니다.
 
@@ -30,7 +30,7 @@ LeRobot 샘플은 이 센서 파일과 별개입니다.
 
 ## 전체 포맷 옵션
 
-| 옵션 | 기본값 | 허용값·범위 | 역할 |
+| 옵션 | 기본값 | 허용값과 범위 | 역할 |
 |---|---|---|---|
 | `parallel` | auto | auto,true,false | 실행 정책. 아래 지원 조합 확인 |
 | `threads` | 지정하지 않음 | 1~32 | 작업자 수 상한. reader에 따라 병렬 작업자를 만들지 않음 |
@@ -40,24 +40,24 @@ LeRobot 샘플은 이 센서 파일과 별개입니다.
 | `on_error` | error | error,skip | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
 | `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 아래 reader별 제약 확인 |
 | `filename` | false | true / false | 출처 파일명 컬럼 추가 |
-| `sources` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 순서 있는 파일 목록. 위치형·source와 혼용 금지 |
-| `sample_size` | -1 | 아래 설명의 문자열·타입 규칙 | 양의 레코드 수 또는 -1(전체) |
+| `sources` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 순서 있는 파일 목록. 위치형, source와 혼용 금지 |
+| `sample_size` | -1 | 아래 설명의 문자열과 타입 규칙 | 양의 레코드 수 또는 -1(전체) |
 | `max_record_bytes` | 67108864 | 1~9223372036854775807 | 디코딩된 UTF-8 레코드 바이트 상한 |
 | `type.*` | 지정하지 않음 | VARCHAR,TEXT,LONG,ULONG,SHORT,INTEGER,USHORT,UINTEGER,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
-| `dateformat` | 지정하지 않음 | 아래 설명의 문자열·타입 규칙 | 공통 날짜 해석 형식 |
-| `dateformat.*` | 지정하지 않음 | 아래 설명의 문자열·타입 규칙 | 컬럼별 날짜 형식, 공통 형식보다 우선 |
-| `timestampformat` | 지정하지 않음 | 아래 설명의 문자열·타입 규칙 | 공통 시각 해석 형식 |
-| `timestampformat.*` | 지정하지 않음 | 아래 설명의 문자열·타입 규칙 | 컬럼별 시각 형식 |
-| `timezone` | UTC | 아래 설명의 문자열·타입 규칙 | UTC 또는 숫자 offset. 이름 기반 시간대 제외 |
+| `dateformat` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 공통 날짜 해석 형식 |
+| `dateformat.*` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 컬럼별 날짜 형식, 공통 형식보다 우선 |
+| `timestampformat` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 공통 시각 해석 형식 |
+| `timestampformat.*` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 컬럼별 시각 형식 |
+| `timezone` | UTC | 아래 설명의 문자열과 타입 규칙 | UTC 또는 숫자 offset. 이름 기반 시간대 제외 |
 
-공통 mode·columns·target·row·field·project·column·source·raw 설정은
+공통 mode, columns, target, row, field, project, column, source, raw 설정은
 [READ 공통 옵션](../../read-options/)을 함께 적용합니다. 위 표의 값 목록은 입력 형식이며
 아래 제약에서 제한한 값은 해당 reader에서 실행할 수 없습니다. 특히 parallel의 등록된 값 목록이
 실제 병렬 처리 지원을 뜻하지 않습니다. view별 상세 설정은 inspect의 options/capabilities도 확인합니다.
 
 ## 우선순위와 허용 조합
 
-기본 sample_size=-1은 전체 입력으로 스키마를 추론합니다. 문자열 숫자와 날짜는 자동 변환하지 않습니다. records는 배열을 선택해야 합니다. type·dateformat의 이름은 project 사용 시 출력 별칭입니다. on_error=skip은 복구 가능한 레코드만 건너뛰며 손상된 전체 문서의 성공을 보장하지 않습니다.
+기본 sample_size=-1은 전체 입력으로 스키마를 추론합니다. 문자열 숫자와 날짜는 자동 변환하지 않습니다. records는 배열을 선택해야 합니다. type과 dateformat의 이름은 project 사용 시 출력 별칭입니다. on_error=skip은 복구 가능한 레코드만 건너뛰며 손상된 전체 문서의 성공을 보장하지 않습니다.
 
 ## 옵션 조합 예제
 
@@ -273,7 +273,7 @@ FROM READ('/srv/dfq/bad.json',
 
 [오류 SQL 다운로드](/assets/dbms-8.9/dfq/json/10.sql)
 
-## 타입·구조·표현의 상세 규칙
+## 타입, 구조, 표현의 상세 규칙
 
 ### JSON과 JSONL의 행 매핑
 
@@ -281,7 +281,7 @@ FROM READ('/srv/dfq/bad.json',
 |---|---|---|
 | 객체 | 한 행, 객체의 키가 컬럼 | 해당 줄이 한 행 |
 | 최상위 배열 | 원소마다 한 행 | 그 줄의 배열 전체가 한 행 |
-| 숫자·문자열·bool·null | 한 행 | 해당 줄이 한 행 |
+| 숫자, 문자열, bool, null | 한 행 | 해당 줄이 한 행 |
 | 빈 줄 | JSON 공백의 일부 | 행으로 세지 않음 |
 
 서버 파일 경로를 사용합니다. SYS 이외 사용자는 기존 READ 디렉터리 권한을 받아야 합니다.
@@ -290,7 +290,7 @@ FROM READ('/srv/dfq/bad.json',
 
 ### 행과 컬럼을 만드는 규칙
 
-선택한 행이 모두 객체이면 전체 키를 합쳐 컬럼을 만든다. 키 순서는 파일·행·객체
+선택한 행이 모두 객체이면 전체 키를 합쳐 컬럼을 만든다. 키 순서는 파일, 행, 객체
 멤버에서 처음 등장한 순서다. 없는 키와 JSON null은 native 결과에서 SQL NULL입니다.
 객체와 다른 값이 섞이면 전체 값을 `"VALUE"` JSON 컬럼 하나로 반환합니다.
 빈 배열 등 결과가 0행이거나 빈 객체만 있는 경우에도 VALUE 컬럼으로 설명합니다.
@@ -301,8 +301,8 @@ child_index가 배열 순번입니다. JSONL의 parent_row는 빈 줄을 제외�
 0부터 시작하는 순번입니다. start_line은 빈 줄을 포함한 원문 물리 줄 번호이며 1부터 시작합니다.
 
 자동 컬럼과 지정 project 경로의 타입을 추론합니다. 문자열 `"123"`이나 날짜처럼 보이는
-문자열은 그대로 VARCHAR/TEXT로 유지합니다. 숫자는 LONG·ULONG·DECIMAL로 정확하게
-표현하고, 호환되지 않는 혼합 값이나 DECIMAL 정밀도 65·소수 자릿수 30을 넘는 숫자는
+문자열은 그대로 VARCHAR/TEXT로 유지합니다. 숫자는 LONG, ULONG, DECIMAL로 정확하게
+표현하고, 호환되지 않는 혼합 값이나 DECIMAL 정밀도 65와 소수 자릿수 30을 넘는 숫자는
 JSON으로 보존합니다. 서로 다른 정수 폭의 조합도 DECIMAL로 합쳐질 수 있습니다.
 DOUBLE/FLOAT는 명시 변환할 때 사용합니다. 정수 NULL 예약값은 자동 추론 시 DECIMAL로
 보존하며, 해당 정수 타입을 명시했을 때 표현할 수 없으면 오류다.
@@ -310,7 +310,7 @@ DOUBLE/FLOAT는 명시 변환할 때 사용합니다. 정수 NULL 예약값은 �
 `type.*`, `dateformat.*`, `timestampformat.*`의 이름은 출력 컬럼 이름과 일치시킨다.
 project를 사용하면 원본 경로 대신 출력 별칭을 지정합니다. timezone은 UTC/Z 또는
 숫자 offset이며, 이름 기반 시간대는 지원하지 않습니다.
-날짜·시각 명시 변환은 UTC 변환 후1970년 이후인 기존 엔진 나노초 시각 범위를 따릅니다.
+날짜와 시각 명시 변환은 UTC 변환 후 1970년 이후인 기존 엔진 나노초 시각 범위를 따릅니다.
 과거 연도 데이터는 LONG 또는 원본 문자열로 읽습니다.
 
 기본 `sample_size=-1`은 전체 레코드를 살펴 구조와 타입을 결정합니다. 따라서 LIMIT이
@@ -321,7 +321,7 @@ sniff의 READ_SQL로 같은 해석을 재생할 수 있으며, SQL 셀 한도를
 
 기본은 오류 즉시 중단입니다. skip은 경계가 확인된 JSON 배열 원소 또는 JSONL 한 줄에
 적용합니다. JSONL records 확장에서는 한 자식이라도 변환에 실패하면 부모 줄의 모든
-자식을 제외합니다. 단일 JSON 루트의 오류, 경계가 깨진 구조, 인코딩·자원·취소 오류는
+자식을 제외합니다. 단일 JSON 루트의 오류, 경계가 깨진 구조, 인코딩, 자원, 취소 오류는
 skip으로 숨기지 않습니다. DECODED_OFFSET은 디코딩한 UTF-8 기준이며 압축 파일의
 저장 바이트 위치로 해석하면 안 됩니다.
 
@@ -337,15 +337,15 @@ JSON의 document target은 루트 전체를 한 값으로 제공합니다. JSONL
 SQL NULL과 구분합니다. envelope metadata에서는 missing/null/present도 구분합니다.
 
 일반 문자열은 크기에 따라 VARCHAR/TEXT를 사용합니다. native JSON은 32,768바이트까지이며,
-이를 넘는 구조·숫자나 native 문자열로 표현할 수 없는 NUL 포함 값은 명시 오류와
-envelope reference 또는 raw 추출 경로를 사용합니다. 원본 숫자 토큰은 envelope·canonical
+이를 넘는 구조와 숫자나 native 문자열로 표현할 수 없는 NUL 포함 값은 명시 오류와
+envelope reference 또는 raw 추출 경로를 사용합니다. 원본 숫자 토큰은 envelope와 canonical
 raw에서 유지하며 JSON 전용 encoding은 json_number_lexeme다.
 
 max_record_bytes 기본은 67,108,864바이트이며 양수로 변경할 수 있습니다. 실제 메모리는
 MAX_QPX_MEM 등 실행 예산에도 제한됩니다. 중첩 깊이 64, 경로 32KiB, 컬럼 4096 한도를
 적용합니다. JSON rows의 큰 배열은 파일 전체 DOM을 만들지 않고 원소 단위로 읽습니다.
 
-JSON·JSONL의 rejects는 원문 레코드 단위다. PATH와 START_LINE·DECODED_OFFSET으로 위치를 찾는다. 공통 결과의 COLUMN_INDEX·COLUMN_NAME은 현재 JSON에서 제공하지 않아 NULL입니다.
+JSON과 JSONL의 rejects는 원문 레코드 단위다. PATH와 START_LINE 및 DECODED_OFFSET으로 위치를 찾는다. 공통 결과의 COLUMN_INDEX와 COLUMN_NAME은 현재 JSON에서 제공하지 않아 NULL입니다.
 
 rejects의 PATH는 원문에서 레코드 위치를 표시하는 메타데이터다. `records=`와 `project.*=`의 입력 경로 문법과 구분합니다.
 
@@ -360,4 +360,4 @@ rejects의 PATH는 원문에서 레코드 위치를 표시하는 메타데이터
 
 JSON 숫자 목록에서 LONG 또는 DECIMAL처럼 원소 타입을 지정하면 해당 타입의 정밀도를 유지할 수 있습니다.
 반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
-처리는 [READ의 숫자 목록 변환](../../read-options/#typed-numeric-array)을 참고합니다.
+처리는 [READ의 숫자 목록 변환](../../read-options/#typed-numeric-array)을 참고하십시오.

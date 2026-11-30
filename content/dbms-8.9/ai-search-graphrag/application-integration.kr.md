@@ -7,7 +7,7 @@ toc: true
 
 사용하는 언어의 예제만 선택해 실행합니다. 재귀 Python 예제에는 그래프 실습 테이블이 필요합니다.
 
-SQL의 ID·KB·깊이는 문자열 연결 대신 바인딩합니다. `prepared=True` 커서를 재사용하면 같은 SQL을 다른 시작점/깊이로 실행할 수 있습니다. 다음 코드를 `89_recursive.py`로 저장합니다. DBMS 8.9와 Python SDK가 설치되어 있고 11.5절 테이블이 남아 있어야 합니다.
+SQL의 ID, KB, 깊이는 문자열 연결 대신 바인딩합니다. `prepared=True` 커서를 재사용하면 같은 SQL을 다른 시작점/깊이로 실행할 수 있습니다. 다음 코드를 `89_recursive.py`로 저장합니다. DBMS 8.9와 Python SDK가 설치되어 있고 11.5절 테이블이 남아 있어야 합니다.
 
 [전체 코드 다운로드: 89_recursive.py](/assets/dbms-8.9/89_recursive.py)
 
@@ -55,19 +55,19 @@ if __name__=='__main__':main()
 python3 89_recursive.py
 ```
 
-행 수는 순서대로5·0·4입니다. 없는 시작점으로 빈 결과를 읽은 다음에도 같은 statement를 재실행합니다. 한 커서를 여러 스레드에서 동시에 사용하지 않습니다. SQL 식별자/문법을 값 바인딩으로 대체할 수는 없으므로 앱의 테이블명·술어 정책은 별도 검증합니다.
+행 수는 순서대로 5, 0, 4입니다. 없는 시작점으로 빈 결과를 읽은 다음에도 같은 statement를 재실행합니다. 한 커서를 여러 스레드에서 동시에 사용하지 않습니다. SQL 식별자/문법을 값 바인딩으로 대체할 수는 없으므로 앱의 테이블명과 술어 정책은 별도 검증합니다.
 
 EXPLAIN은 prepared mode로 실행하지 않습니다. Python에서 계획을 읽을 때는 별도의 일반 `conn.cursor()`로 `EXPLAIN ...` 또는 `EXPLAIN FULL ...`을 실행합니다.
 
 ## 언어별 VECTOR 연동
 
-이 절은 모델 다운로드 없이 native bind·조회만 확인합니다. 먼저 다음 SQL을 실행합니다. 각 언어는 별도 ID를 쓰므로 원하는 언어만 실행하거나 모두 실행할 수 있습니다. 재실행으로 PK가 충돌하면 아래 실습 테이블을 명시적으로 정리/재생성하세요.
+이 절은 모델 다운로드 없이 native bind와 조회만 확인합니다. 먼저 다음 SQL을 실행합니다. 각 언어는 별도 ID를 쓰므로 원하는 언어만 실행하거나 모두 실행할 수 있습니다. 재실행으로 PK가 충돌하면 아래 실습 테이블을 명시적으로 정리/재생성하세요.
 
 ```sql
 CREATE TRANSACTION TABLE M89_SDK(ID INTEGER PRIMARY KEY,V VECTOR(3));
 ```
 
-### Python: native bind·NULL·APPEND
+### Python: native bind, NULL, APPEND
 
 11.3절의 최신 Python SDK를 사용해 `89_sdk_python.py`로 저장하고 `python 89_sdk_python.py`로 실행합니다. 임베딩 패키지는 이 코드에 필요 없습니다.
 
@@ -88,7 +88,7 @@ finally:
     conn.close()
 ```
 
-ID1의 값은 `[0.25,-1,0]`, ID11은 `[1,0,0]`, ID12는 SQL NULL입니다. Python은 list/tuple을 native VECTOR 대상으로 bind하며 결과는 list입니다. 이름 bind·executemany도 사용할 수 있습니다. JSON 경로는 숫자 문자열을 `TO_VECTOR(?,3)`에 넘깁니다.
+ID1의 값은 `[0.25,-1,0]`, ID11은 `[1,0,0]`, ID12는 SQL NULL입니다. Python은 list/tuple을 native VECTOR 대상으로 bind하며 결과는 list입니다. 이름 bind와 executemany도 사용할 수 있습니다. JSON 경로는 숫자 문자열을 `TO_VECTOR(?,3)`에 넘깁니다.
 
 ### JDBC
 
@@ -272,11 +272,11 @@ func main() {
 }
 ```
 
-Go의 일반 고정 VECTOR(3)에는 정확히3개 요소를 넘깁니다. 다른 SDK의 short padding과 혼동하지 않습니다. 모델을 다른 프로세스/서비스에서 돌리는 경우에도 얻은 float32 배열을 `api.Vector(vector)`로 전달하면 되며 Go DB client 자체에 ONNX는 필요 없습니다.
+Go의 일반 고정 VECTOR(3)에는 정확히 3개 요소를 넘깁니다. 다른 SDK의 short padding과 혼동하지 마십시오. 모델을 다른 프로세스/서비스에서 돌리는 경우에도 얻은 float32 배열을 `api.Vector(vector)`로 전달하면 되며 Go DB client 자체에 ONNX는 필요 없습니다.
 
-### SDK 공통 확인과 C·embedded 경계
+### SDK 공통 확인과 C 및 embedded 경계
 
-다섯 언어를 모두 한 번씩 실행했다면 ID1~5는 `[0.25,-1,0]`, ID11은 `[1,0,0]`, ID12는 NULL로 총7행입니다.
+다섯 언어를 모두 한 번씩 실행했다면 ID1~5는 `[0.25,-1,0]`, ID11은 `[1,0,0]`, ID12는 NULL로 총 7행입니다.
 
 ```sql
 SELECT ID,VECTOR_TO_JSON(V) AS VJSON FROM M89_SDK ORDER BY ID;
@@ -305,7 +305,7 @@ SQLRETURN insert_vector(SQLHSTMT stmt) {
 }
 ```
 
-V2 APPEND는 payload 길이를 선언 차원×4바이트에 맞춰야 합니다. 길이 없는 구형 `SQLAppendData(void**)`에 VECTOR를 넘기지 않습니다. embedded C는 `MachEngineBindParam`/`MachEngineAppendParam`의 `mVector`와 `MachBindParam`/`MachAppendData`/`MachColumnDataVector` 경로를 사용합니다. MachEngine public API는 성공0, 실패는 **양수일 수도 있는 nonzero error code**이므로 `<0`만 검사하지 않습니다.
+V2 APPEND는 payload 길이를 선언 차원×4바이트에 맞춰야 합니다. 길이 없는 구형 `SQLAppendData(void**)`에 VECTOR를 넘기지 않습니다. embedded C는 `MachEngineBindParam`/`MachEngineAppendParam`의 `mVector`와 `MachBindParam`/`MachAppendData`/`MachColumnDataVector` 경로를 사용합니다. MachEngine public API는 성공 0, 실패는 **양수일 수도 있는 nonzero error code**이므로 `<0`만 검사하지 않습니다.
 
 ---
 

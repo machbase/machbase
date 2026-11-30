@@ -1,15 +1,15 @@
 ---
 type: docs
-title: '12.12.2 FTP·FTPS·TFTP'
+title: '12.12.2 FTP, FTPS, TFTP'
 weight: 20
 toc: true
 ---
 
 파일 서버가 제공하는 전송 방식을 확인하고 `READ` 주소를 선택합니다. 서버에 설치한
 CA와 계정 파일을 사용하는 절차는 [TLS와 계정 파일](../../operations/#remote-read-auth)을
-참고합니다.
+참고하십시오.
 
-| 방식 | 주소와 옵션 | 계정·권한 |
+| 방식 | 주소와 옵션 | 계정과 권한 |
 |---|---|---|
 | 익명 FTP | `ftp://host/path.csv` | 인증 절을 생략한 endpoint 권한 |
 | 계정 FTP | `ftp://host/path.csv` | 호스트에 맞는 .netrc 계정과 `USING NETRC` 권한 |

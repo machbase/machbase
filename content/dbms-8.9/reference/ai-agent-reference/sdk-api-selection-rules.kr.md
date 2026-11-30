@@ -16,10 +16,10 @@ SDK 이름만으로 기능을 가정하지 않고 요구사항과 실제 지원 
 
 | 환경 | 정본 |
 |------|------|
-| C/C++ SQLCLI·ODBC | [SQLCLI와 ODBC](/dbms-8.9/development-tools-integration/cli-odbc/) |
+| C/C++ SQLCLI와 ODBC | [SQLCLI와 ODBC](/dbms-8.9/development-tools-integration/cli-odbc/) |
 | Java | [JDBC](/dbms-8.9/development-tools-integration/jdbc/) |
 | Python | [Python](/dbms-8.9/development-tools-integration/python/) |
-| Node.js·TypeScript | [Node.js / TypeScript](/dbms-8.9/development-tools-integration/node-js-typescript/) |
+| Node.js와 TypeScript | [Node.js / TypeScript](/dbms-8.9/development-tools-integration/node-js-typescript/) |
 | .NET | [.NET Connector](/dbms-8.9/development-tools-integration/net-connector/) |
 | Go | [Go](/dbms-8.9/development-tools-integration/go/) |
 

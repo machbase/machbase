@@ -5,7 +5,7 @@ weight: 160
 toc: true
 ---
 
-Machbase는 데이터베이스 연결·관리, 테이블 DML, DFQ 파일 읽기에 필요한 권한을 작업
+Machbase는 데이터베이스 연결과 관리, 테이블 DML, DFQ 파일 읽기에 필요한 권한을 작업
 대상별로 부여합니다. 사용자는 데이터베이스에 연결할 `CONNECT` 권한과 수행할 작업에
 필요한 권한을 함께 가져야 합니다.
 
@@ -21,7 +21,7 @@ GRANT SELECT, INSERT ON TABLE factory_a.sys.sensor_log TO app_user;
 | 범위 | 권한 | 용도 |
 |---|---|---|
 | 활성 데이터베이스 | `CONNECT` | 연결 및 `USE` |
-| 활성 데이터베이스 | `CREATE`, `DROP`, `ALTER` | 객체 생성·삭제·변경 |
+| 활성 데이터베이스 | `CREATE`, `DROP`, `ALTER` | 객체 생성, 삭제, 변경 |
 | 활성 데이터베이스 | `BACKUP` | 데이터베이스 백업 |
 | 활성 데이터베이스 | `DDL` | `CREATE`와 `DROP` 묶음 |
 | 활성 데이터베이스 | `ALL` | `CONNECT`, `CREATE`, `DROP`, `ALTER`, `BACKUP` |
@@ -46,7 +46,7 @@ GRANT privilege_list ON target TO user_name;
 REVOKE privilege_list ON target FROM user_name;
 ```
 
-다음 예제는 사용자에게 데이터베이스 연결과 한 테이블의 읽기·쓰기를 허용합니다.
+다음 예제는 사용자에게 데이터베이스 연결과 한 테이블의 읽기 및 쓰기를 허용합니다.
 
 ```sql
 GRANT CONNECT ON DATABASE factory_a TO app_user;
@@ -60,7 +60,7 @@ REVOKE CONNECT ON DATABASE factory_a FROM app_user;
 데이터베이스 전체에 `SELECT` 같은 DML 권한을 주는 구문은 지원하지 않습니다.
 
 데이터베이스와 테이블의 권한 기록은 `M$SYS_USER_ACCESS`에서 확인합니다.
-DFQ 권한의 부여와 회수는 [DFQ 파일 읽기](#dfq-파일-읽기)를 참고합니다.
+DFQ 권한의 부여와 회수는 [DFQ 파일 읽기](#dfq-파일-읽기)를 참고하십시오.
 
 ```sql
 SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
@@ -116,7 +116,7 @@ GRANT CREATE ON DATABASE factory_a TO deploy_user;
 GRANT DROP ON DATABASE factory_a TO deploy_user;
 ```
 
-`DROP`은 복구하기 어려운 변경을 허용하므로, 단순 적재·조회 계정에는 부여하지 마십시오.
+`DROP`은 복구하기 어려운 변경을 허용하므로, 단순 적재와 조회 계정에는 부여하지 마십시오.
 객체 소유권만으로 다른 데이터베이스에 접속할 수 있는 것은 아닙니다.
 
 <a id="database-privileges-alter"></a>
@@ -128,7 +128,7 @@ GRANT ALTER ON DATABASE factory_a TO deploy_user;
 ```
 
 `ALTER`는 테이블 구조와 운영 설정 변경에 영향을 줄 수 있습니다. 애플리케이션 계정과 분리한
-배포·운영 계정에만 부여하고, 변경 후 현재 설정과 스키마를 다시 조회하십시오.
+배포와 운영 계정에만 부여하고, 변경 후 현재 설정과 스키마를 다시 조회하십시오.
 
 <a id="database-privileges-backup"></a>
 
@@ -178,7 +178,7 @@ GRANT ALL ON TABLE factory_a.sys.sensor_log TO table_admin;
 
 새 사용자는 기본 데이터베이스 `MACHBASEDB`에서 `CONNECT`, `CREATE`, `DROP`을 기본
 보유합니다. 읽기 전용 계정에는 SYS가 `REVOKE DDL ON DATABASE MACHBASEDB FROM app_user;`로
-기본 생성·삭제 권한을 회수합니다. 다른 사용자의 테이블에 접근하려면 테이블 권한을
+기본 생성과 삭제 권한을 회수합니다. 다른 사용자의 테이블에 접근하려면 테이블 권한을
 별도로 부여합니다. 다른 논리 데이터베이스에는 다음처럼 필요한 범위를 지정합니다.
 
 ```sql
@@ -222,7 +222,7 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 ```
 
 - 사용하지 않는 계정이 남아 있지 않은지 확인합니다.
-- 읽기 계정에 쓰기·DDL·관리 권한이 없는지 확인합니다.
+- 읽기 계정에 쓰기, DDL, 관리 권한이 없는지 확인합니다.
 - 임시 권한은 승인된 기간이 끝나면 `REVOKE`하고 결과를 다시 조회합니다.
 - 사용자를 삭제하기 전 소유 객체와 실행 중인 세션을 확인합니다.
 - 숫자 `PRIV`를 해석해야 하는 감사 도구는 사용 중인 버전의 권한 정의와 함께 검증합니다.
@@ -239,7 +239,7 @@ Standard Edition에서 SYS가 현재 데이터베이스의 사용자에게 DFQ �
 | 읽을 대상 | 필요한 권한 | 함께 확인할 항목 |
 |---|---|---|
 | 서버 로컬 경로 또는 `file://` URI | `READ ON DIRECTORY` | 파일을 포함하는 실제 서버 절대 디렉터리와 서버 OS 계정의 읽기 권한 |
-| 공개·익명 원격 파일 또는 사전 서명 HTTPS URL | 인증 절을 생략한 `READ ON ENDPOINT` | 실제 스킴·호스트·포트 |
+| 공개와 익명 원격 파일 또는 사전 서명 HTTPS URL | 인증 절을 생략한 `READ ON ENDPOINT` | 실제 스킴, 호스트, 포트 |
 | AWS 공유 파일 프로필로 서명하는 S3 객체 | `READ ON ENDPOINT … PROFILE '이름'` | 변환된 HTTP(S) 주소와 사용한 프로필 |
 | 서버 환경변수 키로 서명하는 S3 객체 | `READ ON ENDPOINT … USING ENVIRONMENT` | 변환된 HTTP(S) 주소와 환경 키 사용 여부 |
 | 서버 .netrc 계정으로 읽는 FTP(S) | `READ ON ENDPOINT … USING NETRC` | 실제 FTP(S) 주소와 호스트에 대응하는 계정 |
@@ -254,9 +254,9 @@ GRANT READ ON ENDPOINT 'http://127.0.0.1:18080' TO DFQ_REMOTE_LAB;
 
 S3에는 `s3://` 문자열을 변환한 접속 주소를 사용합니다. 버킷이 호스트에 붙는
 virtual 방식에서는 버킷이 포함된 호스트가 권한 대상입니다. 같은 endpoint의
-`PROFILE`과 `USING ENVIRONMENT`는 별도 권한입니다. 경로·와일드카드를 붙여
+`PROFILE`과 `USING ENVIRONMENT`는 별도 권한입니다. 경로와 와일드카드를 붙여
 endpoint 권한의 범위를 좁힐 수 없으므로 공개할 파일 범위는 원격 서버에서도 설정합니다.
-[인증 출처별 GRANT·REVOKE 예제](/kr/dbms-8.9/dfq/operations/#endpoint-read-permissions)를 참고합니다.
+[인증 출처별 GRANT와 REVOKE 예제](/kr/dbms-8.9/dfq/operations/#endpoint-read-permissions)를 참고하십시오.
 
 ### VIEW 사용과 권한 회수
 
@@ -276,14 +276,14 @@ REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
 
 ### DFQ 권한 확인 {#dfq-권한-확인}
 
-`M$SYS_USER_ACCESS`는 데이터베이스·테이블 권한을 표시합니다. DFQ는 권한을 부여한
+`M$SYS_USER_ACCESS`는 데이터베이스와 테이블 권한을 표시합니다. DFQ는 권한을 부여한
 데이터베이스에 대상 사용자로 접속해 같은 READ를 실행하여 확인합니다.
 
 1. 허용한 경로 또는 URI에서 예상 행을 조회하는지 확인합니다. VIEW를 사용하는 경우
    같은 실행 계정으로 VIEW도 조회합니다.
 2. 권한을 회수한 뒤 같은 SQL을 다시 실행해 `ACCESS_DENIED`를 확인합니다.
-3. 승인한 주소에서 거부되면 현재 데이터베이스, URI 변환 후의 호스트·포트, 실제 인증
+3. 승인한 주소에서 거부되면 현재 데이터베이스, URI 변환 후의 호스트와 포트, 실제 인증
    출처, redirect 목적지 순서로 대조합니다. 로컬 경로는 서버 OS 권한도 확인합니다.
 
 [DIRECTORY 권한 문법](/kr/dbms-8.9/reference/sql/syntax/user-auth-syntax/#서버-디렉터리-read-권한)과
-[ENDPOINT 권한 문법](/kr/dbms-8.9/reference/sql/syntax/user-auth-syntax/#read-on-endpoint)을 참고합니다.
+[ENDPOINT 권한 문법](/kr/dbms-8.9/reference/sql/syntax/user-auth-syntax/#read-on-endpoint)을 참고하십시오.

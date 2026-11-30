@@ -5,7 +5,7 @@ weight: 10
 toc: true
 ---
 
-`SELECT`는 Machbase의 다양한 테이블에서 데이터를 조회·필터링·집계하는 구문입니다.
+`SELECT`는 Machbase의 다양한 테이블에서 데이터를 조회, 필터링, 집계하는 구문입니다.
 
 ## SELECT 전체 문법
 
@@ -43,17 +43,17 @@ select_stmt 'UNION ALL' select_stmt
 
 Standard Edition에서 SAMPLE BY는 LATEST 뒤, GROUP BY 앞에 작성합니다.
 SUBSAMPLE은 HAVING 뒤, WITH PROVENANCE는 최종 ORDER BY 앞에 작성합니다.
-시간 JOIN과 입력의 TIMESTAMP·WITH SOURCE는 FROM 안에서 선언합니다.
+시간 JOIN과 입력의 TIMESTAMP 및 WITH SOURCE는 FROM 안에서 선언합니다.
 각 절의 전체 BNF와 인자 제약은 아래 레퍼런스에서 확인합니다.
 
 | 구문 | 문법 레퍼런스 |
 |---|---|
-| 시간축·시간 JOIN·TIE | [TIMESTAMP와 시계열 JOIN](../time-series-join-syntax/) |
+| 시간축, 시간 JOIN, TIE | [TIMESTAMP와 시계열 JOIN](../time-series-join-syntax/) |
 | 그룹별 최신 행 | [LATEST ON](../latest-on-syntax/) |
-| 버킷·채움·시간대·기대 키 | [SAMPLE BY / FILL](../sample-fill-syntax/) |
+| 버킷, 채움, 시간대, 기대 키 | [SAMPLE BY / FILL](../sample-fill-syntax/) |
 | 원본 행 선택 | [SUBSAMPLE](../subsample-syntax/) |
 | 집계 윈도 프레임 | [OVER / ROWS](../window-function-over-syntax/#rows-bnf) |
-| 원본 선언·근거 JSON | [WITH SOURCE / WITH PROVENANCE](../source-provenance-syntax/) |
+| 원본 선언과 근거 JSON | [WITH SOURCE / WITH PROVENANCE](../source-provenance-syntax/) |
 
 ### 대상 목록 (target_list)
 
@@ -403,6 +403,6 @@ SELECT * FROM "/srv/dfq/sensor.csv" LIMIT 3;
 SELECT id,v FROM READ('/srv/dfq/sensor.csv','type.v=LONG') WHERE v>=30;
 ```
 
-인용 이름은 기존 테이블·뷰를 먼저 해석하고 정확히 없는 경우 파일 조회를 시도합니다.
+인용 이름은 기존 테이블과 뷰를 먼저 해석하고 정확히 없는 경우 파일 조회를 시도합니다.
 관계의 SELECT 권한 오류를 파일 조회로 대체하지 않습니다. 한정된 관계 이름과 인용되지
 않은 이름은 기존 SQL 관계 규칙을 따릅니다. 옵션이 필요하면 명시 [READ](../read-syntax/)를 사용합니다.

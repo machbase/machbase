@@ -142,7 +142,7 @@ FROM READ(
 ORDER BY id;
 ```
 
-`http.sql`에는 집계, JSONL, RAW 저장 바이트, 빈 CSV·TSV 헤더, 허용된 주소로의
+`http.sql`에는 집계, JSONL, RAW 저장 바이트, 빈 CSV와 TSV 헤더, 허용된 주소로의
 redirect 예제도 있습니다. RAW의 TOTAL_BYTES는 원본 Parquet 바이트 길이입니다. URL에 query가
 있으면 원격 요청에 사용하고, fragment는 요청에 보내지 않습니다.
 전체 조회는 `/tmp/dfq-read-lab/sql/http.sql`을 실행합니다. 실패하면

@@ -7,7 +7,7 @@ toc: true
 
 문서를 청크로 나누고 같은 모델로 문서와 질문을 임베딩해 검색합니다. SQL 검색 실습과 별도의 테이블을 사용합니다.
 
-이 프로그램은 기본6문장 또는 사용자가 준비한 문서 청크를 **실제 BGE-M3로 임베딩**해 저장하고, 질문을 같은 모델로 변환해 근거와 LLM용 프롬프트를 만듭니다. DB 안에서 모델이 실행되는 구조는 아닙니다. 최종 LLM 호출은 사용하는 서비스의 SDK에 연결합니다.
+이 프로그램은 기본 6문장 또는 사용자가 준비한 문서 청크를 **실제 BGE-M3로 임베딩**해 저장하고, 질문을 같은 모델로 변환해 근거와 LLM용 프롬프트를 만듭니다. DB 안에서 모델이 실행되는 구조는 아닙니다. 최종 LLM 호출은 사용하는 서비스의 SDK에 연결합니다.
 
 ### 설치
 
@@ -85,7 +85,7 @@ def documents(path):
         result.append([ident, tenant, item['doc_id'], chunk,
                        item['title'], item['source_url'], item['body']])
     if not result:
-        raise ValueError('빈 문서 목록은 적재·교체하지 않습니다')
+        raise ValueError('빈 문서 목록은 적재하거나 교체하지 않습니다')
     return result
 
 
@@ -218,7 +218,7 @@ if __name__ == '__main__':
 
 ### 순서대로 실행
 
-앞에서 설정한 M89_HOST·PORT·USER·PASSWORD를 같은 터미널에서 유지합니다.
+앞에서 설정한 M89_HOST, PORT, USER, PASSWORD를 같은 터미널에서 유지합니다.
 
 ```bash
 python 89_rag.py load --index ivf
@@ -229,7 +229,7 @@ python 89_rag.py ask '펌프 밸브를 어떻게 점검하나요?' --tenant 1 --
 python 89_rag.py ask '펌프 밸브를 어떻게 점검하나요?' --tenant 1 --kind hybrid --top-k 3
 ```
 
-load 출력은 `READY rows=6 dimension=1024 index=ivf`입니다. status 행 수는6, 인덱스는 READY입니다. ask는 `evidence`에 문서 ID·청크 번호·출처·본문·점수를, `prompt`에 인용 가능한 근거를 출력합니다. tenant1 검색에서 ID5의 다른 사업장 문서가 나오면 안 됩니다. rank는 실제 모델·본문에 따라 확인하고 SQL 숫자 예제의 순위를 그대로 기대하지 않습니다.
+load 출력은 `READY rows=6 dimension=1024 index=ivf`입니다. status 행 수는 6, 인덱스는 READY입니다. ask는 `evidence`에 문서 ID, 청크 번호, 출처, 본문, 점수를, `prompt`에 인용 가능한 근거를 출력합니다. tenant1 검색에서 ID5의 다른 사업장 문서가 나오면 안 됩니다. rank는 실제 모델과 본문에 따라 확인하고 SQL 숫자 예제의 순위를 그대로 기대하지 마십시오.
 
 HNSW를 실습하려면 이 프로그램이 만든 **M89_RAG만** cleanup한 뒤 `load --index hnsw`로 다시 시작합니다. CLI는 새 프로세스마다 모델을 로딩합니다. 실제 서비스는 모델을 서버 프로세스에 한 번 올리고 질문마다 재사용하며, DB 연결도 pool로 관리합니다.
 
@@ -257,7 +257,7 @@ python 89_rag.py replace --documents docs.json
 
 기본 load를 이미 했다면 같은 테이블을 또 load하지 않습니다. 기존 데이터를 유지하며 새 문서 ID를 넣거나 개정 문서를 교체할 때 replace를 사용합니다. 기존 `pump` 문서를 교체하려면 JSON의 doc_id를 `pump`로 지정하고 **그 문서의 새 전체 청크**를 넣습니다. replace는 해당 `(tenant,doc_id)`의 기존 청크를 모두 지운 뒤 JSON의 청크들로 바꾸므로 일부 청크만 주면 나머지 기존 청크는 남지 않습니다. 다른 문서와 PK가 충돌하거나 INSERT가 실패하면 DELETE까지 ROLLBACK합니다.
 
-load는 이름 충돌 시 자동 DROP하지 않습니다. 최초 모델 준비·DDL·색인 구축 중 실패했다면 상태를 먼저 확인하고, 자신이 만든 M89_RAG만 정리한 뒤 다시 load합니다. 모든 테이블/컬럼명은 코드에 고정되고 질문·tenant·Top-K는 값으로 처리합니다.
+load는 이름 충돌 시 자동 DROP하지 않습니다. 최초 모델 준비, DDL, 색인 구축 중 실패했다면 상태를 먼저 확인하고, 자신이 만든 M89_RAG만 정리한 뒤 다시 load합니다. 모든 테이블/컬럼명은 코드에 고정되고 질문, tenant, Top-K는 값으로 처리합니다.
 
 ### LLM 연결 시 입력
 

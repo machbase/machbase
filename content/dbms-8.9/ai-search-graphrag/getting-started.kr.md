@@ -9,7 +9,7 @@ toc: true
 
 | 방식 | 적합한 시작점 | 필요한 준비 | 결과 해석 |
 |---|---|---|---|
-| BM25 | 제품명·오류 코드·정확한 용어·키워드 | BODY의 BM25 인덱스 | 텍스트 점수가 클수록 앞 |
+| BM25 | 제품명, 오류 코드, 정확한 용어, 키워드 | BODY의 BM25 인덱스 | 텍스트 점수가 클수록 앞 |
 | Exact vector | 소규모 문서, 좁은 업무 조건, ANN 정확도 비교 | 저장 벡터와 질문 벡터 | 거리가 작을수록 앞 |
 | HNSW | 이웃 그래프를 이용한 ANN | VECTOR의 HNSW 인덱스 | 근사 검색, 그래프 자원 고려 |
 | 디스크 IVF | 인덱스 전체를 메모리에 두기 어려운 규모 | VECTOR의 IVF 인덱스와 학습 | 일부 목록을 검색, PROBES로 탐색량 조절 |
@@ -20,11 +20,11 @@ toc: true
 - `VECTOR(n)`은 유한 FLOAT32 숫자 1~65,536개를 저장합니다. 숫자 ARRAY는 선언 상한 안에서 행마다 실제 길이가 달라질 수 있습니다.
 - 문서를 문단/절/표/절차 단위의 **청크**로 나누고 출처를 보존하는 일, 임베딩 모델 실행, 최종 LLM 호출은 애플리케이션이 담당합니다.
 - `TO_VECTOR('문장',1024)`는 임베딩 API가 아닙니다. 이 함수는 **숫자 배열 텍스트**를 VECTOR로 바꿉니다.
-- HNSW·IVF는 ANN 방식입니다. `MODE AUTO`는 ANN 강제가 아니며, 인덱스 상태·거리·필터에 따라 Exact 경로를 선택할 수 있습니다.
+- HNSW와 IVF는 ANN 방식입니다. `MODE AUTO`는 ANN 강제가 아니며, 인덱스 상태, 거리, 필터에 따라 Exact 경로를 선택할 수 있습니다.
 
 ## 접속 준비
 
-아래 Bash 명령에서 실제 설치 home과 **실습 서버** 주소·포트를 지정합니다. 이미 기동된 실습 서버가 있으면 DB 생성 명령은 필요 없습니다.
+아래 Bash 명령에서 실제 설치 home과 **실습 서버** 주소 및 포트를 지정합니다. 이미 기동된 실습 서버가 있으면 DB 생성 명령은 필요 없습니다.
 
 ```bash
 export MACHBASE_HOME=/opt/machbase89-lab
@@ -35,7 +35,7 @@ export M89_PASSWORD
 printf '\n'
 ```
 
-관리자가 새 전용 설치 home을 준비했고 아직 DB가 없는 경우에만 그 home에서 `machadmin -c`, `machadmin -u`로 생성·기동합니다. `M89_PORT`는 실제 `conf/machbase.conf`의 `PORT_NO`와 맞춰야 합니다. 기존 `MACHBASE_PORT_NO` 환경변수도 다른 포트로 설정돼 있지 않은지 확인하세요.
+관리자가 새 전용 설치 home을 준비했고 아직 DB가 없는 경우에만 그 home에서 `machadmin -c`, `machadmin -u`로 생성하고 기동합니다. `M89_PORT`는 실제 `conf/machbase.conf`의 `PORT_NO`와 맞춰야 합니다. 기존 `MACHBASE_PORT_NO` 환경변수도 다른 포트로 설정돼 있지 않은지 확인하세요.
 
 이후 SQL 블록을 예를 들어 `m89.sql`로 저장하고 다음 형식으로 실행합니다.
 
@@ -53,7 +53,7 @@ machsql -s "$M89_HOST" -P "$M89_PORT" -u "$M89_USER" \
 | Go | Go1.22 이상, VECTOR가 반영된 neo-client/v2 |
 | .NET | 이 예제는 net8.0, 최신 4.0/full 또는 Universal provider |
 
-SQL만 실습할 때는 Python 모델·ONNX·LLM이 필요 없습니다. native VECTOR SDK 실습에는 서버와 SDK 양쪽의 CMI 4.0.5 지원이 필요합니다. 설치된 오래된 wheel/JAR/npm/NuGet 파일을 현재 SDK로 가정하지 마세요.
+SQL만 실습할 때는 Python 모델, ONNX, LLM이 필요 없습니다. native VECTOR SDK 실습에는 서버와 SDK 양쪽의 CMI 4.0.5 지원이 필요합니다. 설치된 오래된 wheel/JAR/npm/NuGet 파일을 현재 SDK로 가정하지 마세요.
 
 ## 첫 검색 실습
 
@@ -138,16 +138,16 @@ SELECT CAST(TO_VECTOR('[1,2,3]',3) AS FLOAT[3]);
 ### 결과 읽기
 
 1. 첫 조회는 6행입니다. ID6의 벡터 전체는 SQL NULL입니다.
-2. `TEXT_SEARCH`는 tenant=1에서 펌프가 포함된 ID1·2·6을 반환합니다. ID4는 tenant=2라 제외됩니다. 텍스트 점수와 그 순서는 색인 통계에 따라 달라질 수 있습니다.
-3. COSINE Exact 검색의 ID1 거리는 0, ID2는 약 0.0298575입니다. ID3·5는 같은 거리 1이며, 명시한 `ORDER BY distance,ID`로 결과 표시 순서를 정합니다. 현재 실습의 Top-3은 ID1·2·3입니다. ID6은 벡터 검색에서 제외됩니다.
+2. `TEXT_SEARCH`는 tenant=1에서 펌프가 포함된 ID1, 2, 6을 반환합니다. ID4는 tenant=2라 제외됩니다. 텍스트 점수와 그 순서는 색인 통계에 따라 달라질 수 있습니다.
+3. COSINE Exact 검색의 ID1 거리는 0, ID2는 약 0.0298575입니다. ID3과 5는 같은 거리 1이며, 명시한 `ORDER BY distance,ID`로 결과 표시 순서를 정합니다. 현재 실습의 Top-3은 ID1, 2, 3입니다. ID6은 벡터 검색에서 제외됩니다.
 4. HNSW가 있어도 작은 tenant 필터는 `BTREE_EXACT`로 실행될 수 있습니다. 작은 예제의 `AUTO` 성공을 대규모 ANN Recall 증거로 사용하지 않습니다.
 5. 같은 VECTOR 인덱스를 DROP한 뒤 IVF로 재생성했습니다. HNSW/IVF를 계속 비교하려면 별도 테이블에 같은 데이터를 적재합니다.
-6. ACL 조회는 사용자7이 읽을 수 있는 문서10의 ID1·2를 반환합니다. 중복 ACL 행이 있어도 EXISTS이므로 원본 청크가 복제되지 않습니다.
+6. ACL 조회는 사용자 7이 읽을 수 있는 문서 10의 ID1과 2를 반환합니다. 중복 ACL 행이 있어도 EXISTS이므로 원본 청크가 복제되지 않습니다.
 7. UPDATE 직후에는 새 값이 보이지만 ROLLBACK 후 ID1의 원문과 벡터가 복구됩니다.
 
 ### 독립적으로 다시 실행하는 검색 예
 
-테이블·BM25가 남아 있으므로 다음 블록은 따로 실행할 수 있습니다.
+테이블과 BM25가 남아 있으므로 다음 블록은 따로 실행할 수 있습니다.
 
 ```sql
 -- 키워드만 검색
@@ -167,7 +167,7 @@ EXPLAIN FULL SELECT R.ID FROM VECTOR_SEARCH(TABLE M89_DOCS,VECTOR V,
  QUERY_VECTOR TO_VECTOR('[1,0,0]',3),SPACE 'm89-numeric-v1',MODE AUTO,TOP_K 3) R;
 ```
 
-BM25의 기본 analyzer는 `CJK_EN`입니다. 영문·숫자·밑줄 연속열과 한글/한자/히라가나/가타카나를 처리하며, CJK에는 한 글자·겹치는 두 글자 토큰을 사용합니다. 형태소 분석·번역·간체/번체 변환은 수행하지 않습니다. 공백으로 나뉜 검색어는 OR로 결합합니다. `QUERY_TEXT`는 일반 텍스트이며 FTS MATCH 식을 직접 실행하는 인터페이스가 아닙니다. 기존 `KO_EN` 인덱스는 유지되며 REBUILD로 analyzer가 바뀌지 않습니다. analyzer를 바꾸려면 새 인덱스를 만들고 WAIT 후 전환합니다.
+BM25의 기본 analyzer는 `CJK_EN`입니다. 영문, 숫자, 밑줄 연속열과 한글/한자/히라가나/가타카나를 처리하며, CJK에는 한 글자와 겹치는 두 글자 토큰을 사용합니다. 형태소 분석, 번역, 간체/번체 변환은 수행하지 않습니다. 공백으로 나뉜 검색어는 OR로 결합합니다. `QUERY_TEXT`는 일반 텍스트이며 FTS MATCH 식을 직접 실행하는 인터페이스가 아닙니다. 기존 `KO_EN` 인덱스는 유지되며 REBUILD로 analyzer가 바뀌지 않습니다. analyzer를 바꾸려면 새 인덱스를 만들고 WAIT 후 전환합니다.
 
 ---
 

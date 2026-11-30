@@ -103,7 +103,7 @@ CREATE INDEX ch9_json_unit_idx ON ch9_json_fast(unit);
 
 <a id="lookup-json-update-delete"></a>
 
-## UPDATE·DELETE 조건
+## UPDATE와 DELETE 조건
 
 ```sql
 UPDATE ch9_json

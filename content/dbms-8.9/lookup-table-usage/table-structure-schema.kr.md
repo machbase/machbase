@@ -45,6 +45,6 @@ sensor_id = 'TEMP-01'  ───────►  { site, unit, status, ... }
 - **[참조 설계 패턴](/dbms-8.9/lookup-table-usage/patterns-scenarios/#patterns-reference-design)**
 - **[인덱스 전략](/dbms-8.9/lookup-table-usage/index-performance/#index-strategy-lookup)**
 - **[PRIMARY KEY 정책](/dbms-8.9/lookup-table-usage/primary-key-policy/#policy-lookup-primary-key)**
-- **[일반 조건식 기반 UPDATE·DELETE](/dbms-8.9/lookup-table-usage/predicate-update-delete/)**
-- **[백업·복구 지원 범위](/dbms-8.9/lookup-table-usage/operations-lifecycle/#recovery-support-scope-backup-lookup)**
+- **[일반 조건식 기반 UPDATE와 DELETE](/dbms-8.9/lookup-table-usage/predicate-update-delete/)**
+- **[백업과 복구 지원 범위](/dbms-8.9/lookup-table-usage/operations-lifecycle/#recovery-support-scope-backup-lookup)**
 - **[제약 및 주의사항](/dbms-8.9/lookup-table-usage/constraints-errors-troubleshooting/#limitations-lookup)**

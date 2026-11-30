@@ -82,7 +82,7 @@ SELECT event_id FROM ch7_search WHERE message SEARCH '연결' ORDER BY event_id;
 
 둘 다 6번이 선택됩니다. 기본 모드에서 `대한민국`은 `대한`, `한민`, `민국`처럼
 겹치는 2-gram으로 색인됩니다. 형태소나 문장 의미를 이해하는 검색은 아닙니다.
-공백·구두점·한 글자·영문과 한글이 섞인 값은 토큰 경계가 달라질 수 있으므로 실제 표본으로
+공백, 구두점, 한 글자, 영문과 한글이 섞인 값은 토큰 경계가 달라질 수 있으므로 실제 표본으로
 확인하세요. MODE 같은 인덱스 옵션을 바꾸면 토큰화도 달라질 수 있습니다.
 
 <a id="esearch"></a>
@@ -106,8 +106,8 @@ SELECT event_id FROM ch7_search WHERE message ESEARCH 'err%' ORDER BY event_id;
 
 `time%`가 단어 중간의 time까지 찾는 것은 아닙니다.
 또한 ESEARCH는 원문 전체에 LIKE를 적용하는 것과 같지 않습니다.
-공백·구두점을 가로지르는 원문 패턴을 그대로 ESEARCH에 옮기지 마세요.
-복잡한 다중 조건은 별도 SEARCH·ESEARCH 조건을 AND·OR로 결합해 의미를 명시하세요.
+공백과 구두점을 가로지르는 원문 패턴을 그대로 ESEARCH에 옮기지 마세요.
+복잡한 다중 조건은 별도 SEARCH, ESEARCH 조건을 AND, OR로 결합해 의미를 명시하세요.
 
 현재 비교 경로에서 ESEARCH는 ASCII 대소문자를 구분하지 않습니다.
 대상 키워드가 넓게 매칭될수록 검색 비용도 커지므로 항상 LIKE보다 빠르다고 단정할 수는
@@ -129,10 +129,10 @@ SELECT event_id FROM ch7_search WHERE message LIKE 'ERR-____' ORDER BY event_id;
 SELECT event_id FROM ch7_search WHERE message NOT LIKE '%timeout%' ORDER BY event_id;
 ```
 
-첫 쿼리는 1·3·8번, 두 번째는 0건, 세 번째는 2·4·6·7번입니다.
+첫 쿼리는 1, 3, 8번, 두 번째는 0건, 세 번째는 2, 4, 6, 7번입니다.
 7번 메시지는 `ERR-1001` 뒤에도 문자열이 있으므로 `ERR-____` 전체 패턴과 맞지 않습니다.
 `%`는 0개 이상의 문자, `_`는 한 문자를 나타냅니다.
-리터럴 `%`·`_`·역슬래시를 찾을 때는 역슬래시 이스케이프 규칙도 확인하세요.
+리터럴 `%`, `_`, 역슬래시를 찾을 때는 역슬래시 이스케이프 규칙도 확인하세요.
 
 LIKE도 현재 ASCII 비교에서는 대소문자를 구분하지 않습니다.
 KEYWORD 인덱스는 사용하지 않으며, WHERE의 다른 조건이나 시간 범위로 검사할 행을
@@ -157,9 +157,9 @@ SELECT event_id FROM ch7_search
  ORDER BY event_id;
 ```
 
-첫 쿼리는 7번, 두 번째는 2·4·6·7번입니다.
+첫 쿼리는 7번, 두 번째는 2, 4, 6, 7번입니다.
 REGEXP는 정규식 패턴에 맞는 부분이 있는지 검사합니다.
-문자열 시작이나 끝을 제한하려면 `^`·`$`를 명시하세요.
+문자열 시작이나 끝을 제한하려면 `^`, `$`를 명시하세요.
 
 <a id="regexp-like"></a>
 <a id="regex-regexp-like"></a>
@@ -181,7 +181,7 @@ SELECT event_id,
  ORDER BY event_id;
 ```
 
-1번은 각각 0·1, NULL 메시지인 5번은 두 결과 모두 NULL입니다.
+1번은 각각 0과 1, NULL 메시지인 5번은 두 결과 모두 NULL입니다.
 기본 정규식 비교는 대소문자를 구분하며, `i` 옵션은 비구분 비교입니다.
 명시적인 구분 비교에는 `c`를 사용할 수 있습니다.
 
@@ -193,8 +193,8 @@ SELECT event_id,
 
 ## TEXT 제약과 검색 성능
 
-TEXT는 최대 64MiB 원문을 담으며 Standard에서 전체 값의 ORDER BY·GROUP BY를 지원합니다.
-긴 원문 정렬·집계에는 자원이 필요하므로 장치·오류 코드·등급은 별도 컬럼으로도 설계합니다.
+TEXT는 최대 64MiB 원문을 담으며 Standard에서 전체 값의 ORDER BY와 GROUP BY를 지원합니다.
+긴 원문 정렬, 집계에는 자원이 필요하므로 장치, 오류 코드, 등급은 별도 컬럼으로도 설계합니다.
 같은 데이터에서 인덱스 존재 여부, 빌드 상태, 조회 범위를 확인한 뒤 성능을 비교합니다.
 
 ```sql

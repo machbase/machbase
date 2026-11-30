@@ -48,7 +48,7 @@ UPDATE ch9_predicate
 SELECT equip_id, site, status, score FROM ch9_predicate ORDER BY equip_id;
 ```
 
-COUNT는 2이고, EQ-01과 EQ-02만 `ACTIVE`로 바뀌면서 score가 20·30이 됩니다.
+COUNT는 2이고, EQ-01과 EQ-02만 `ACTIVE`로 바뀌면서 score가 20 및 30이 됩니다.
 같은 SEOUL이라도 status가 다른 EQ-03과, 같은 READY라도 site가 다른 EQ-04는 그대로입니다.
 
 <a id="condition-lookup-delete"></a>

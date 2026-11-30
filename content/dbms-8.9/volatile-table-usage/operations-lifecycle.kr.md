@@ -9,7 +9,7 @@ aliases:
   - /dbms-8.9/volatile-table-usage/memory-monitoring-cache-rebuild/
 ---
 
-VOLATILE 테이블의 생성·적재·사용·소멸·재구성 절차를 정리합니다.
+VOLATILE 테이블의 생성, 적재, 사용, 소멸, 재구성 절차를 정리합니다.
 
 <a id="operations-volatile-lifecycle"></a>
 <a id="lifecycle-memory"></a>
@@ -71,5 +71,5 @@ SELECT NAME, VALUE
 ```
 
 특정 내부 컬럼명에 의존하지 말고 배포 버전의 view 정의를 확인합니다. 캐시를 다시 만들 때는
-행 수와 표본 값을 기록하고, 사용 흐름을 전환한 뒤 테이블 생성·초기 적재·검증 순서로
+행 수와 표본 값을 기록하고, 사용 흐름을 전환한 뒤 테이블 생성, 초기 적재, 검증 순서로
 진행합니다. 실패 시 빈 캐시로 안전하게 동작할 수 있어야 합니다.

@@ -5,7 +5,7 @@ weight: 50
 toc: true
 ---
 
-TAG 테이블에서 시계열 데이터를 조회하는 주요 패턴을 다룹니다. 시간축·거리축 범위 조회,
+TAG 테이블에서 시계열 데이터를 조회하는 주요 패턴을 다룹니다. 시간축과 거리축 범위 조회,
 다중 태그 검색과 통계 뷰 활용을 포함합니다.
 
 <a id="original-85-querying-data"></a>
@@ -120,7 +120,7 @@ TAG_0002              2018-02-10 10:00:00 000:000:000 20
 TAG_0002에 대해 시간 범위를 지정해 데이터를 조회하는 예제입니다.
 
 > `BETWEEN`은 양쪽 경계를 모두 포함하며 `>=`와 `<=`를 함께 쓴 조건과 같습니다.
-> 아래 예제는 경계 시각에 데이터가 없어서 `>`·`<` 조건도 같은 결과를 반환합니다.
+> 아래 예제는 경계 시각에 데이터가 없어서 `>`, `<` 조건도 같은 결과를 반환합니다.
 > 연속된 조회 구간이 경계 행을 중복해서 읽지 않도록 하려면 `time >= 시작 AND time < 종료`를
 > 사용합니다.
 
@@ -283,8 +283,8 @@ TAG_0002              2018-02-04 04:00:00 000:000:000 14
 
 tag 테이블을 생성하면, tag ID별 통계 정보를 집계하는 가상 테이블이 자동으로 만들어집니다. 이 가상 테이블의 이름은 v${tag 테이블 이름}_stat입니다.
 
-태그명·축 관련 통계와 세 번째 SUMMARIZED 컬럼의 값 통계를 구분합니다.
-STAT는 백그라운드 인덱스·통계 처리 상태를 반영하므로 직전 입력의 검증은 원본 SELECT와
+태그명 및 축 관련 통계와 세 번째 SUMMARIZED 컬럼의 값 통계를 구분합니다.
+STAT는 백그라운드 인덱스와 통계 처리 상태를 반영하므로 직전 입력의 검증은 원본 SELECT와
 함께 수행합니다. 즉시 통계 확인이 필요한 실습에서는 TABLE_FLUSH 후 INDEX_FLUSH로
 처리를 기다립니다.
 
@@ -340,7 +340,7 @@ RECENT_ROW_TIME                                                      datetime   
 |RECENT_ROW_TIME|가장 최근에 삽입된 basetime 컬럼 값|
 
 다음 통계 실습은 앞의 20행 조회 예제와 분리한 테이블을 사용합니다. 따라서 아래 두 태그만
-조회되며, 앞의 TAG_0001·TAG_0002가 통계 예상 결과에 섞이지 않습니다.
+조회되며, 앞의 TAG_0001과 TAG_0002가 통계 예상 결과에 섞이지 않습니다.
 
 1. SUMMARIZED 컬럼이 존재하는 경우
 
@@ -477,8 +477,8 @@ SELECT name,
  WHERE name = 'sensor';
 ```
 
-- `MIN_DISTANCE`와 `MAX_DISTANCE`는 해당 통계 row의 최소·최대 거리입니다.
-- `MIN_VALUE_DISTANCE`와 `MAX_VALUE_DISTANCE`는 각각 최소·최대 summarized value가
+- `MIN_DISTANCE`와 `MAX_DISTANCE`는 해당 통계 row의 최소와 최대 거리입니다.
+- `MIN_VALUE_DISTANCE`와 `MAX_VALUE_DISTANCE`는 각각 최소와 최대 summarized value가
   발생한 거리입니다.
 - `RECENT_ROW_DISTANCE`는 가장 큰 거리가 아니라 가장 최근에 입력된 row의 거리입니다.
 - `SUMMARIZED` 컬럼이 없으면 `MIN_VALUE_DISTANCE`와 `MAX_VALUE_DISTANCE`는 `NULL`입니다.
@@ -557,7 +557,7 @@ SELECT /*+ SCAN_BACKWARD(tag) */ name, time, value
 ```
 
 hint가 없을 때의 기본 방향은
-[TABLE_SCAN_DIRECTION](/dbms-8.9/reference/configuration/configuration/)을 참고합니다.
+[TABLE_SCAN_DIRECTION](/dbms-8.9/reference/configuration/configuration/)을 참고하십시오.
 
 ## 정리
 

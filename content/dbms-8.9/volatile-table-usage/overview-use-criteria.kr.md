@@ -73,7 +73,7 @@ DROP TABLE ch10_overview;
 | 임시 조회 cache | 요청 또는 객체 ID | 영속 table | 전체 재구성 |
 
 최신 상태 갱신은 [데이터 입력과 변경](../data-input-mutation/)을, 임시 집계는
-[조회와 분석](../query-analysis/)을 참고합니다.
+[조회와 분석](../query-analysis/)을 참고하십시오.
 
 <a id="overview-volatile-not-use"></a>
 

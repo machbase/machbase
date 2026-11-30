@@ -133,7 +133,7 @@ CREATE LOG TABLE ARRAY_APPEND_FULL_EXAMPLE (ID LONG, A INT32[4]);
 
 각 SDK 예제는 **독립 실행**합니다. 다른 SDK를 같은 테이블에 연달아 실행하면 ID가
 중복됩니다. 재실행은 결과를 확인한 뒤 [실습 정리](#sparse-append-cleanup)를 수행하고
-해당 테이블을 다시 생성합니다. 서버 주소·포트·계정은 실제 실습 환경에 맞춥니다.
+해당 테이블을 다시 생성합니다. 서버 주소, 포트, 계정은 실제 실습 환경에 맞춥니다.
 
 ### 공통 결과
 
@@ -190,7 +190,7 @@ ARRAY 입력과 조회에는 다음 공개 타입을 사용합니다.
 컬럼 선택은 하지 않으며, 값 개수를 명시하는 `SQLAppendDataV3(..., row, 2)`를 사용합니다.
 구형 `SQLAppendData(void *[])`에 이 디스크립터를 그대로 넘기는 예제는 아닙니다.
 
-앞의 준비 SQL로 만든 빈 `ARRAY_APPEND_FULL_EXAMPLE`을 사용합니다. 디스크립터와 위치·값·
+앞의 준비 SQL로 만든 빈 `ARRAY_APPEND_FULL_EXAMPLE`을 사용합니다. 디스크립터와 위치, 값,
 indicator 버퍼는 Append 호출이 끝날 때까지 유효해야 합니다. 같은 열린 핸들에서 첫 행과
 두 번째 행의 입력 위치를 바꾸고, 빈 희소 배열과 전체 NULL도 입력합니다.
 
@@ -328,7 +328,7 @@ cc -I"$MACHBASE_HOME/include" sparse_append_full.c \
 LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./sparse_append_full
 ```
 
-프로그램은 Close의 성공 4건·실패 0건을 확인하고, 조회한 ID와 배열을 출력합니다.
+프로그램은 Close의 성공 4건과 실패 0건을 확인하고, 조회한 ID와 배열을 출력합니다.
 상세 기대값은 [결과 확인](#결과-확인)과 비교합니다. 입력 오류가 발생하면 Append를 닫은 뒤
 프로세스를 종료합니다. 재시도 전에 테이블에 실제로 반영된 행을 확인합니다.
 
@@ -522,8 +522,8 @@ ARRAY이고, 배열 전체 NULL은 `mVar.mData = NULL`, `mVar.mLength = 0`으로
 
 ### 일반 Open으로 희소 ARRAY 입력
 
-C와 같은 디스크립터와 `SQLAppendOpen()`을 사용합니다. 위치·값 버퍼는 `std::array`로
-유지하고, 성공·예외 경로 모두에서 Append를 닫습니다. 일반 실습 테이블을 먼저 준비합니다.
+C와 같은 디스크립터와 `SQLAppendOpen()`을 사용합니다. 위치와 값 버퍼는 `std::array`로
+유지하고, 성공과 예외 경로 모두에서 Append를 닫습니다. 일반 실습 테이블을 먼저 준비합니다.
 
 ```cpp
 /* sparse_append_full.cpp */
@@ -759,7 +759,7 @@ LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./sparse_append_full_odbc
 ```
 
 실행 전 일반 실습 테이블을 준비합니다. 이 예제의 핸들은 Machbase 드라이버가 직접
-생성한 것이며, 범용 ODBC Driver Manager의 핸들과 섞지 않습니다.
+생성한 것이며, 범용 ODBC Driver Manager의 핸들과 섞지 마십시오.
 
 ### 선택 컬럼 Open으로 입력
 
@@ -1025,7 +1025,7 @@ Java `null`은 배열 전체 NULL입니다.
 
 ### 컬럼 목록 없이 희소 ARRAY 입력
 
-DB-API의 `append()`는 내부에서 Open·입력·Close를 처리합니다. `columns=`를 생략하고
+DB-API의 `append()`는 내부에서 Open, 입력, Close를 처리합니다. `columns=`를 생략하고
 각 행에 `ID`와 `SparseArray`를 전달합니다. 일반 실습 테이블을 먼저 준비하고 다음 코드를
 `sparse_append_full.py`로 저장해 실행합니다.
 
@@ -1264,7 +1264,7 @@ node sparse_append_full.js
 네 행이 조회되는지 확인하고 [공통 기대값](#결과-확인)과 비교합니다. 컬럼 정의 없이
 `appendOpen(table)`을 호출하거나 `[]`를 전달해 자동 추론시키는 방식은 지원하지 않습니다.
 
-### 선택 컬럼·요소를 정의해 입력
+### 선택 컬럼과 요소를 정의해 입력
 
 `AppendColumnDefinition.name`에 컬럼 전체 또는 요소 위치를 지정한 대상을 지정합니다.
 
@@ -1576,7 +1576,7 @@ func main() {
 go run sparse_append_full.go
 ```
 
-Close의 성공 4건·실패 0건과 조회 결과를 확인합니다.
+Close의 성공 4건 및 실패 0건과 조회 결과를 확인합니다.
 
 ### 선택 컬럼 Connect로 입력
 

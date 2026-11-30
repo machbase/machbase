@@ -13,7 +13,7 @@ toc: true
 ## CREATE INDEX
 
 일반 인덱스 문법은 다음과 같습니다. DBMS 8.9의 검색 인덱스 옵션은
-[TRANSACTION 검색 인덱스](#transaction-검색-인덱스)를 참고합니다.
+[TRANSACTION 검색 인덱스](#transaction-검색-인덱스)를 참고하십시오.
 
 ```sql
 create_index_stmt ::=
@@ -103,9 +103,9 @@ CREATE INDEX IF NOT EXISTS idx_message
 | LOG | LSM, KEYWORD, BITMAP | 범위 조회, 텍스트 검색, 분석 조건 |
 | TAG | TAG/KV secondary, JSON path | 값 컬럼과 JSON member 조건 |
 | TAG METADATA | 자동 컬럼 인덱스, JSON path | 태그 속성 조건 |
-| TRANSACTION | PRIMARY KEY, UNIQUE, BTREE, BM25, HNSW, IVF | 관계형 키·복합 조건과 텍스트·벡터 검색 |
-| VOLATILE | REDBLACK | 메모리 테이블의 키·조건 조회 |
-| LOOKUP | REDBLACK | 메모리 테이블의 키·조건 조회 |
+| TRANSACTION | PRIMARY KEY, UNIQUE, BTREE, BM25, HNSW, IVF | 관계형 키, 복합 조건과 텍스트, 벡터 검색 |
+| VOLATILE | REDBLACK | 메모리 테이블의 키와 조건 조회 |
+| LOOKUP | REDBLACK | 메모리 테이블의 키와 조건 조회 |
 
 타입을 생략했을 때 적용되는 내부 인덱스는 테이블 타입에 따라 다릅니다. 다른 테이블 타입의
 인덱스 이름을 지정해도 같은 구조가 생성된다고 가정하지 마십시오.
@@ -158,7 +158,7 @@ ON ships METADATA (info->'$.owner');
 
 ## TRANSACTION 인덱스
 
-TRANSACTION은 PRIMARY KEY, UNIQUE INDEX와 일반 단일·복합 인덱스를 지원합니다.
+TRANSACTION은 PRIMARY KEY, UNIQUE INDEX와 일반 단일 및 복합 인덱스를 지원합니다.
 
 ```sql
 CREATE PRIMARY KEY INDEX idx_pk_order ON orders (order_id);
@@ -239,7 +239,7 @@ ivf_property ::= DISTANCE=COSINE|L2|INNER_PRODUCT | LISTS=integer | PROBES=integ
 | PROBES | `min(32,실제 LISTS)`, 1~실제 LISTS | IVF 검색에서 탐색할 목록 수 |
 
 명시한 LISTS를 자원이 부족하다는 이유로 자동 축소하지 않습니다.
-BM25는 키워드 검색과 Hybrid 검색의 텍스트 분기에 사용합니다. HNSW·IVF는 근사 검색
+BM25는 키워드 검색과 Hybrid 검색의 텍스트 분기에 사용합니다. HNSW와 IVF는 근사 검색
 인덱스이며, MODE AUTO가 항상 근사 경로를 선택한다는 뜻은 아닙니다.
 
 ### 생성과 완료 확인
@@ -271,7 +271,7 @@ WAIT의 기본 시간은 60초입니다. TIMEOUT 0은 즉시 상태를 확인합
 완료 여부는 WAIT와 상태 뷰에서 다시 확인합니다.
 
 IVF의 PROBES 변경은 재구축 없이 적용합니다. LISTS, 분석기, 거리와 HNSW의 고정 옵션을
-변경하려면 인덱스를 재생성합니다. HNSW의 M·EF 옵션을 ALTER SET으로 변경하지 않습니다.
+변경하려면 인덱스를 재생성합니다. HNSW의 M과 EF 옵션을 ALTER SET으로 변경하지 않습니다.
 재생성 중에는 해당 인덱스의 사용 가능 여부와 서비스 영향을 확인합니다.
 
 - [검색 인덱스 상태 뷰](/kr/dbms-8.9/reference/system-catalog/search-indexes/)

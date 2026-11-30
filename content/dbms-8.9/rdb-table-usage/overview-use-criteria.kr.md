@@ -9,7 +9,7 @@ aliases:
 
 장비의 측정값은 계속 쌓이지만, 점검 상태나 재고 수량은 기존 값을 바꾸어야 합니다.
 둘을 같은 모델로 처리하려 하면 원본 보관과 상태 변경의 요구가 섞이기 쉽습니다.
-TRANSACTION은 변경 가능한 업무 데이터를 맡기고, 원본 시계열은 TAG·LOG에 남기는 구성을
+TRANSACTION은 변경 가능한 업무 데이터를 맡기고, 원본 시계열은 TAG와 LOG에 남기는 구성을
 먼저 생각해 보세요.
 
 <a id="overview-rdb-characteristics"></a>
@@ -18,7 +18,7 @@ TRANSACTION은 변경 가능한 업무 데이터를 맡기고, 원본 시계열�
 
 ## TRANSACTION 테이블의 특성
 
-TRANSACTION은 SELECT·INSERT·UPDATE·DELETE, PRIMARY KEY, UNIQUE INDEX와 보조 인덱스를
+TRANSACTION은 SELECT, INSERT, UPDATE, DELETE, PRIMARY KEY, UNIQUE INDEX와 보조 인덱스를
 지원합니다. Standard Edition 전용이며 다음 세 문법은 같은 테이블을 만듭니다.
 
 | 문법 | 의미 |
@@ -28,7 +28,7 @@ TRANSACTION은 SELECT·INSERT·UPDATE·DELETE, PRIMARY KEY, UNIQUE INDEX와 보�
 | CREATE TXN TABLE | 축약형 생성 |
 
 공개 문서와 운영 스크립트에서는 타입이 드러나는 CREATE TRANSACTION TABLE을 권장합니다.
-CREATE RDB TABLE·CREATE TRX TABLE은 지원하지 않습니다.
+CREATE RDB TABLE과 CREATE TRX TABLE은 지원하지 않습니다.
 Cluster에서는 위 세 생성 문법을 모두 사용할 수 없으며 LOG는 CREATE LOG TABLE로 명시합니다.
 
 <a id="overview-rdb-use-criteria"></a>
@@ -71,14 +71,14 @@ SQL 예제에 등장하는 숫자만 그대로 바꾸는 것보다 이 확인 �
 | 주된 요구 | 먼저 검토할 테이블 |
 |---|---|
 | 센서 이름별 측정값과 ROLLUP | TAG |
-| 수정하지 않는 로그·이벤트 원본 | LOG |
+| 수정하지 않는 로그와 이벤트 원본 | LOG |
 | 작은 현재 기준 정보 | LOOKUP |
 | 관계형 DML과 명시적 트랜잭션 | TRANSACTION |
 | 재시작 후 사라져도 되는 메모리 상태 | VOLATILE |
 
 TRANSACTION에는 장비 점검 상태, 업무 이력, 별도 요약 결과 등을 둘 수 있습니다.
-대량 원본 수집은 TAG·LOG와 처리량·입력 경로를 비교하세요.
-TRANSACTION도 Append를 지원하지만 TAG·LOG와 같은 처리량이나 배치 경계를 가정해서는
+대량 원본 수집은 TAG, LOG와 처리량, 입력 경로를 비교하세요.
+TRANSACTION도 Append를 지원하지만 TAG, LOG와 같은 처리량이나 배치 경계를 가정해서는
 안 됩니다. [입력 방식](../data-input-mutation/)에서 구체적으로 구분합니다.
 
 LOOKUP은 TRANSACTION의 모든 기능을 대신하는 테이블이 아닙니다.
