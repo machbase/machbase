@@ -5,13 +5,34 @@ weight: 60
 toc: true
 ---
 
-[SAMPLE·FILL·ALIGN·EXPECT KEYS 전체 BNF](../../../reference/sql/syntax/sample-fill-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+"특정 시각에 모든 설비가 각각 어떤 값이었는가"를 조회하는 방법입니다.
+대시보드에서 시간 슬라이더를 특정 지점에 놓았을 때 보여 줄 값을 구하는 상황입니다.
 
-METADATA에서 조회 대상 태그 집합을 만들고 목표 DATETIME을 지정하면, 태그마다 해당 시각의 실제 관측 또는 보간값을 얻을 수 있습니다. 관측이 없거나 허용 범위를 벗어나도 왼쪽 대상 태그 행을 유지합니다.
+핵심은 **왼쪽에 태그 목록을 두는 것**입니다.
+`METADATA`로 대상 태그 집합을 만들고 각 태그에 목표 시각을 붙인 뒤,
+그 목록을 왼쪽으로 삼아 시계열 JOIN을 수행합니다.
+이렇게 하면 해당 시각에 관측이 없는 태그도 행이 유지되어 NULL로 나타납니다(예제 3).
+관측이 있는 태그만 나오면 화면에서 설비가 사라져 보이므로, 이 구조가 중요합니다.
 
-최근접 실제값에는 NEAREST JOIN과 TOLERANCE를 사용합니다. 추정값에는 INTERPOLATE JOIN의 COLUMNS와 MAX GAP을 사용합니다. 동일 목표 시각을 모든 태그에 적용하거나 태그별 DATETIME을 목표 시각으로 만들 수 있습니다.
+무엇을 보여 줄지에 따라 JOIN을 고릅니다.
 
-파생 입력의 목표 컬럼은 `TIMESTAMP(TARGET_TIME)`으로 지정해야 합니다. 문자열 컬럼 자체를 시간축으로 지정하지 않습니다. 아래 예제는 태그 집합·정확 일치·동률·허용 범위 밖·보간을 비교합니다.
+| 원하는 값 | 사용 |
+|---|---|
+| 실제로 측정된 값 중 가장 가까운 것 | [NEAREST JOIN](../../joins/nearest/) + `TOLERANCE` |
+| 앞뒤 관측으로 계산한 추정값 | [INTERPOLATE JOIN](../../joins/interpolate/) + `COLUMNS`, `MAX GAP` |
+
+모든 태그에 같은 목표 시각을 적용할 수도 있고, 태그마다 다른 DATETIME을 만들어도 됩니다.
+
+파생 입력의 목표 컬럼은 `TIMESTAMP(TARGET_TIME)`으로 **직접 선언**해야 합니다(예제 7).
+그리고 그 컬럼은 문자열이 아니라 DATETIME이어야 합니다(예제 8).
+`'2027-01-01'` 같은 문자열은 세션 설정에 따라 해석이 달라지므로,
+`FROM_TIMESTAMP`로 DATETIME을 만들어 노출하십시오.
+
+아래 예제의 TS13_MOTOR는 2초 간격으로 관측되며 값은 지난 초의 제곱입니다.
+10초=100, 18초=324, 22초=484, 44초=1936, 48초=2304, 50초=2500입니다.
+
+작성 순서와 인자 제약의 전체 정의는
+[SAMPLE, FILL, ALIGN, EXPECT KEYS 전체 BNF](../../../reference/sql/syntax/sample-fill-syntax/)에 있습니다.
 
 [공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
@@ -30,7 +51,9 @@ METADATA에서 조회 대상 태그 집합을 만들고 목표 DATETIME을 지�
 
 ## 1. 태그 집합의 기준 시각에 최근접 관측 {#example-1}
 
-metadata로 얻은 태그마다 실제 DATETIME 목표 컬럼을 만듭니다. placeholder나 단위 없는 허용차를 사용하지 않습니다.
+목표 시각 21초에서 가장 가까운 실제 관측을 찾습니다.
+과거 18초는 3초 차이, 미래 22초는 1초 차이이므로 22초의 484가 선택됩니다.
+`METADATA`에서 태그를 뽑아 왼쪽에 두었으므로 결과는 태그 수만큼 나옵니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/01.json)
 
@@ -52,7 +75,9 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 
 ## 2. 동일 거리의 과거 관측 선택 {#example-2}
 
-metadata로 얻은 태그마다 실제 DATETIME 목표 컬럼을 만듭니다. placeholder나 단위 없는 허용차를 사용하지 않습니다.
+목표 시각 46초에서 44초와 48초가 모두 2초 차이로 같은 거리입니다.
+NEAREST는 동점일 때 과거를 선택하므로 44초의 1936이 나옵니다.
+같은 거리에서 어느 쪽이 나올지 추측하지 말고 이 규칙에 기대십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/02.json)
 
@@ -74,7 +99,10 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 
 ## 3. 허용차 밖이면 태그 행 유지 {#example-3}
 
-metadata로 얻은 태그마다 실제 DATETIME 목표 컬럼을 만듭니다. placeholder나 단위 없는 허용차를 사용하지 않습니다.
+목표 시각 60초에서 가장 가까운 관측은 50초이고 10초 차이여서 `TOLERANCE 5s`를 넘깁니다.
+값은 NULL이지만 **태그 행은 사라지지 않습니다**.
+화면에 설비는 그대로 두고 값만 "데이터 없음"으로 표시할 수 있습니다.
+허용차를 넓히면 10초 전의 값이 현재 값처럼 보이므로, NULL로 두는 편이 안전한 경우가 많습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/03.json)
 
@@ -96,7 +124,9 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 
 ## 4. 정확 시각만 허용 {#example-4}
 
-metadata로 얻은 태그마다 실제 DATETIME 목표 컬럼을 만듭니다. placeholder나 단위 없는 허용차를 사용하지 않습니다.
+`TOLERANCE 0s`는 목표 시각과 정확히 같은 관측만 허용합니다.
+10초에는 실제 관측이 있어 100이 나옵니다.
+추정값을 전혀 섞지 않고 실측만 보여 줘야 할 때 사용합니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/04.json)
 
@@ -118,7 +148,9 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 
 ## 5. 정확 시각이 없으면 NULL {#example-5}
 
-metadata로 얻은 태그마다 실제 DATETIME 목표 컬럼을 만듭니다. placeholder나 단위 없는 허용차를 사용하지 않습니다.
+같은 `TOLERANCE 0s`로 21초를 조회하면 그 시각에 관측이 없어 NULL입니다.
+예제 1은 같은 21초에서 484를 반환했습니다. 허용차만 달랐습니다.
+"실측만 허용"과 "가까운 값 허용" 중 무엇이 업무에 맞는지 먼저 정하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/05.json)
 
@@ -140,7 +172,12 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 
 ## 6. 태그 집합의 기준 시각에 원본 보간 {#example-6}
 
-목표 시각의 앞뒤 원본 관측을 보간합니다. SAMPLE 버킷의 평균을 보간하는 연산이 아닙니다.
+같은 21초를 INTERPOLATE JOIN으로 조회하면 444가 나옵니다.
+18초의 324와 22초의 484를 직선으로 이어 21초 지점을 계산한 값입니다.
+예제 1의 484는 실제 관측이고 이 444는 계산값이라는 점이 다릅니다.
+
+이 보간은 **원본 관측 사이**를 잇습니다.
+SAMPLE 버킷의 평균을 보간하는 [LINEAR](../linear-gap/)와는 다른 연산입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/06.json)
 
@@ -160,7 +197,9 @@ INTERPOLATE JOIN TS13_MOTOR m ON t.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;
 
 ## 7. DATETIME 목표 컬럼을 지정하지 않음 {#example-7}
 
-metadata 파생 입력의 이름만으로 시간축을 추론하지 않습니다.
+파생 입력에 `TARGET_TIME`이라는 DATETIME 컬럼이 있어도 `TIMESTAMP()` 선언이 없어 거부됩니다.
+컬럼 이름만으로 시간축을 추론하지 않기 때문입니다.
+`t TIMESTAMP(TARGET_TIME)`처럼 어느 컬럼이 기준 시각인지 직접 적으십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/07.json)
 
@@ -177,7 +216,9 @@ SELECT t.NAME FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TI
 
 ## 8. 문자열을 지정 시간축으로 사용 거부 {#example-8}
 
-시각 문자열이 아니라 DATETIME 컬럼을 노출합니다.
+`'2027-01-01'`은 문자열이므로 시간축으로 쓸 수 없습니다.
+문자열은 세션의 날짜 형식과 시간대 설정에 따라 다르게 해석될 수 있기 때문입니다.
+`FROM_TIMESTAMP`나 `TO_DATE`로 DATETIME을 만들어 노출하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/08.json)
 

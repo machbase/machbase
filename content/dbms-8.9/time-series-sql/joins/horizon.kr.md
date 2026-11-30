@@ -5,13 +5,35 @@ weight: 60
 toc: true
 ---
 
-[시계열 JOIN·TIMESTAMP·TIE 전체 BNF](../../../reference/sql/syntax/time-series-join-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+"알람 1분 전, 알람 시점, 알람 1분 후의 상태를 나란히 보고 싶다"는 요구를 한 번에 처리합니다.
+HORIZON JOIN은 이벤트마다 여러 시간 오프셋을 더해 조회 시각을 만들고,
+**각 조회 시각에서 [ASOF](../asof/)를 수행**합니다.
 
-각 이벤트에 여러 시간 오프셋을 더한 뒤 각 시각에서 ASOF를 수행합니다. `LIST(-1m, 0, 1m) AS h`는 이벤트별로 세 행을 만듭니다. `h.offset`은 나노초 정수이며 원래 이벤트 시각은 유지됩니다.
+`LIST(-1m, 0, 1m) AS h`는 이벤트 하나당 세 행을 만들므로
+이벤트 6개면 결과는 18행이 됩니다.
+`h.offset`은 나노초 정수이고 `h.timestamp`는 계산된 조회 시각이며,
+원래 이벤트 시각은 그대로 유지됩니다.
 
-21초 이벤트의 조회 시각은 −39·21·81초입니다. 허용차를 생략하면 각각 NULL·18초·50초 관측을 선택합니다. 미래 오프셋의 조회도 그 조회 시각 이전 상태를 선택하는 ASOF입니다. 공통 데이터에서는 이벤트 6개 × 오프셋 3개로 18행이 됩니다.
+미래 오프셋도 ASOF이므로 **그 조회 시각 이전**의 상태를 가져옵니다.
+오프셋이 +1분이라고 해서 1분 뒤에 측정된 값을 가져오는 것이 아닙니다.
+조회 시각에 후보가 없으면 그 오프셋 행은 사라지지 않고 오른쪽만 NULL이 됩니다.
 
-LIST는 증가하는 오프셋을 지정합니다. RANGE는 FROM·TO·STEP으로 생성하며 TO 이하의 마지막 오프셋까지 출력합니다. HORIZON 오프셋에는 ns/us/ms/s/m/h/d를 사용하며 월·년·주 단위와 복합 오프셋은 지원하지 않습니다. 시간대를 바꾸는 연산으로 사용하지 않습니다.
+오프셋을 적는 방법은 두 가지입니다.
+
+| 형태 | 설명 |
+|---|---|
+| `LIST(-1s, 0, 1s)` | 오프셋을 직접 나열합니다. 중복 없이 오름차순이어야 합니다(예제 7). |
+| `RANGE FROM -1s TO 4s STEP 2s` | `FROM`부터 `STEP`씩 더해 `TO` **이하**인 마지막 오프셋까지 만듭니다. |
+
+`RANGE`는 `TO`를 넘지 않는 지점까지만 만듭니다. 위 예에서 오프셋은 -1초, 1초, 3초이며
+다음 값 5초는 `TO` 4초를 넘으므로 제외됩니다(예제 2).
+
+오프셋 단위는 `ns`, `us`, `ms`, `s`, `m`, `h`, `d`입니다.
+길이가 일정하지 않은 월과 년, 그리고 주 단위와 복합 오프셋은 쓸 수 없습니다(예제 8).
+시간대를 바꾸는 용도로 사용하지 마십시오.
+
+작성 순서와 인자 제약의 전체 정의는
+[시계열 JOIN, TIMESTAMP, TIE 전체 BNF](../../../reference/sql/syntax/time-series-join-syntax/)에 있습니다.
 
 [공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
@@ -19,7 +41,7 @@ LIST는 증가하는 오프셋을 지정합니다. RANGE는 FROM·TO·STEP으로
 
 | 번호 | 목적 | 실행 |
 | --- | --- | --- |
-| 1 | [공통 데이터의 전·현재·후 조회](#example-1) | 정상 |
+| 1 | [공통 데이터의 전, 현재, 후 조회](#example-1) | 정상 |
 | 2 | [RANGE의 마지막 TO 이하 offset](#example-2) | 정상 |
 | 3 | [현재 시각 한 점](#example-3) | 정상 |
 | 4 | [초 단위 전후 상태](#example-4) | 정상 |
@@ -28,9 +50,14 @@ LIST는 증가하는 오프셋을 지정합니다. RANGE는 FROM·TO·STEP으로
 | 7 | [역순 LIST 거부](#example-7) | 오류 확인 |
 | 8 | [HORIZON의 월 단위 거부](#example-8) | 오류 확인 |
 
-## 1. 공통 데이터의 전·현재·후 조회 {#example-1}
+## 1. 공통 데이터의 전, 현재, 후 조회 {#example-1}
 
-이벤트마다 offset 행을 생성하고 이벤트 시각+offset에서 ASOF를 수행합니다. 후보가 없어도 offset 행은 남습니다.
+오프셋 -1분, 0, +1분으로 이벤트마다 3행씩, 모두 18행이 나옵니다.
+21초 이벤트의 조회 시각은 -39초, 21초, 81초입니다.
+-39초에는 그 이전 관측이 없어 NULL, 21초에는 18초의 324,
+81초에는 마지막 관측인 50초의 2500이 선택됩니다.
+QUERY_S와 MOTOR_S를 나란히 보면 조회 시각과 실제로 선택된 관측 시각의 차이가 드러납니다.
+81초 조회가 50초 값을 가져온 것처럼, 오프셋이 멀면 한참 전의 값이 올 수 있습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/01.json)
 
@@ -58,7 +85,10 @@ LIST(-1m,0,1m) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 
 ## 2. RANGE의 마지막 TO 이하 offset {#example-2}
 
-이벤트마다 offset 행을 생성하고 이벤트 시각+offset에서 ASOF를 수행합니다. 후보가 없어도 offset 행은 남습니다.
+`RANGE FROM -1s TO 4s STEP 2s`는 -1초, 1초, 3초 세 오프셋을 만듭니다.
+다음 값인 5초는 `TO` 4초를 넘으므로 제외되어, `TO`가 4초인데도 오프셋에 4초는 없습니다.
+10초 이벤트는 9초, 11초, 13초에서 각각 8초(64), 10초(100), 12초(144)를 선택합니다.
+`TO`를 포함하는 오프셋을 원하면 `STEP`으로 정확히 도달하도록 값을 맞추십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/02.json)
 
@@ -84,7 +114,10 @@ RANGE FROM -1s TO 4s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offs
 
 ## 3. 현재 시각 한 점 {#example-3}
 
-이벤트마다 offset 행을 생성하고 이벤트 시각+offset에서 ASOF를 수행합니다. 후보가 없어도 offset 행은 남습니다.
+`LIST(0)`은 오프셋이 하나뿐이라 이벤트마다 1행씩 6행이 나옵니다.
+결과는 [ASOF 예제 4](../asof/#example-4)와 같습니다.
+HORIZON은 오프셋이 0 하나일 때 ASOF와 같아지므로,
+비교 기준선을 만들 때 이 형태를 함께 조회하면 편리합니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/03.json)
 
@@ -108,7 +141,11 @@ LIST(0) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 
 ## 4. 초 단위 전후 상태 {#example-4}
 
-이벤트마다 offset 행을 생성하고 이벤트 시각+offset에서 ASOF를 수행합니다. 후보가 없어도 offset 행은 남습니다.
+오프셋을 -1초, 0, +1초로 좁혔습니다.
+10초 이벤트를 보면 9초에서 8초의 64, 10초에서 100, 11초에서도 **100**입니다.
+11초에는 새 관측이 없고 다음 관측이 12초이기 때문입니다.
+오프셋을 더해도 그 사이에 관측이 없으면 값이 바뀌지 않습니다.
+전후 비교에 의미 있는 오프셋은 실제 수집 주기보다 커야 합니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/04.json)
 
@@ -134,7 +171,9 @@ LIST(-1s,0,1s) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 
 ## 5. FROM과 TO가 같은 한 점 {#example-5}
 
-이벤트마다 offset 행을 생성하고 이벤트 시각+offset에서 ASOF를 수행합니다. 후보가 없어도 offset 행은 남습니다.
+`RANGE FROM 1s TO 1s STEP 1s`는 오프셋 1초 하나만 만들어 6행이 됩니다.
+`FROM`과 `TO`를 같게 두면 `LIST(1s)`와 같은 결과입니다.
+46초 이벤트는 47초에서 조회해 44초의 1936을 선택합니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/05.json)
 
@@ -158,7 +197,9 @@ RANGE FROM 1s TO 1s STEP 1s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offse
 
 ## 6. 양끝을 포함하는 일정 간격 {#example-6}
 
-이벤트마다 offset 행을 생성하고 이벤트 시각+offset에서 ASOF를 수행합니다. 후보가 없어도 offset 행은 남습니다.
+`RANGE FROM -2s TO 2s STEP 2s`는 -2초, 0, 2초로 양끝이 모두 포함됩니다.
+`FROM`에서 `STEP`을 더해 `TO`에 정확히 도달하므로 예제 2와 달리 상한이 빠지지 않습니다.
+10초 이벤트는 8초, 10초, 12초에서 각각 64, 100, 144를 선택합니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/06.json)
 
@@ -184,7 +225,9 @@ RANGE FROM -2s TO 2s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offs
 
 ## 7. 역순 LIST 거부 {#example-7}
 
-LIST는 중복 없이 오름차순으로 지정합니다.
+`LIST(1s,0)`은 오프셋이 내림차순이어서 거부됩니다.
+LIST는 중복 없이 오름차순으로 적어야 합니다.
+`LIST(0,1s)`처럼 작은 값부터 쓰십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/07.json)
 
@@ -201,7 +244,9 @@ SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1s
 
 ## 8. HORIZON의 월 단위 거부 {#example-8}
 
-offset은 ns/us/ms/s/m/h/d의 단일 고정 단위를 사용합니다.
+`1mo`는 달마다 길이가 달라 고정 오프셋으로 쓸 수 없어 거부됩니다.
+오프셋은 `ns`, `us`, `ms`, `s`, `m`, `h`, `d` 중 하나의 단일 단위여야 합니다.
+`30d`처럼 고정 기간으로 바꿔 지정하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/08.json)
 

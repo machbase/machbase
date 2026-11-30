@@ -5,9 +5,9 @@ weight: 10
 toc: true
 ---
 
-[시계열 JOIN·TIMESTAMP·TIE 전체 BNF](../../reference/sql/syntax/time-series-join-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+[시계열 JOIN, TIMESTAMP, TIE 전체 BNF](../../reference/sql/syntax/time-series-join-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
 
-시계열 JOIN은 키와 지정 시각으로 관측의 관계를 계산합니다. 한 행 선택·보간·시간창 집계·사건 축 결합을 구분해 선택합니다.
+시계열 JOIN은 키와 지정 시각으로 관측의 관계를 계산합니다. 한 행 선택, 보간, 시간창 집계, 사건 축 결합을 구분해 선택합니다.
 
 | 주제 |
 |---|
@@ -59,7 +59,7 @@ MOTOR의 VALUE는 기준에서 지난 초의 제곱입니다.
 
 ## 입력 시간축
 
-TAG는 BASETIME을 기본으로 사용합니다. LOG·파생 SELECT는 alias 뒤에 TIMESTAMP(DATETIME컬럼)을
+TAG는 BASETIME을 기본으로 사용합니다. LOG와 파생 SELECT는 alias 뒤에 TIMESTAMP(DATETIME컬럼)을
 선언합니다. 이름이 TIME인 문자열이나 정수 컬럼을 자동으로 시간축으로 취급하지 않습니다.
 원본 관측 ID와 시간 보정 정보를 명시하려면 [SOURCE와 PROVENANCE](../provenance/)를 사용합니다.
 
@@ -78,17 +78,17 @@ TAG는 BASETIME을 기본으로 사용합니다. LOG·파생 SELECT는 alias 뒤
 
 ## 키와 허용 시간
 
-ASOF·LT·NEAREST·INTERPOLATE·WINDOW·HORIZON·SPLICE의 ON은 양쪽 키의 동등 비교를
+ASOF, LT, NEAREST, INTERPOLATE, WINDOW, HORIZON, SPLICE의 ON은 양쪽 키의 동등 비교를
 AND로 연결합니다. 입력의 값 조건은 source 서브쿼리에서 거르고 최종 WHERE는 결과 필터로
-사용합니다. NULL 키는 동등 매칭되지 않습니다. SPLICE는 NULL 키·시각의 원본 사건을
+사용합니다. NULL 키는 동등 매칭되지 않습니다. SPLICE는 NULL 키와 시각의 원본 사건을
 반대쪽 NULL과 함께 보존합니다.
 
-ASOF·LT·NEAREST의 TOLERANCE는 두 관측의 허용 시간차이며 경계를 포함합니다.
+ASOF, LT, NEAREST의 TOLERANCE는 두 관측의 허용 시간차이며 경계를 포함합니다.
 `5s`, `200ms`, `1ns` 같은 고정 기간을 사용합니다. 괄호 안의 정수식은 나노초입니다.
 시간축의 기본 단위는 나노초이므로 단위 없는 정수를 초로 추측하지 않습니다.
 
 ## READ 입력과 저장 테이블 결합
 
-READ의 DATETIME 컬럼을 `TIMESTAMP(컬럼)`으로 지정하고 장치·세션 키를 ON에 넣습니다.
+READ의 DATETIME 컬럼을 `TIMESTAMP(컬럼)`으로 지정하고 장치와 세션 키를 ON에 넣습니다.
 동일 시각의 후보에는 논리 순서 키로 TIE 정책을 지정합니다.
-[파일 관측과 저장 테이블 JOIN 실습](../../dfq/analysis-load/#read-storage-join)을 참고합니다.
+[파일 관측과 저장 테이블 JOIN 실습](../../dfq/analysis-load/#read-storage-join)을 참고하십시오.

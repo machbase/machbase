@@ -5,15 +5,49 @@ weight: 60
 toc: true
 ---
 
-[SUBSAMPLE 절과 윈도 형태 전체 BNF](../../../reference/sql/syntax/subsample-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+SDT(Swinging Door Trending)는 다른 알고리즘과 목표가 다릅니다.
+"몇 개로 줄일지"가 아니라 **"얼마나 틀려도 괜찮은지"**를 지정합니다.
 
-compdev는 값의 단위로 표현한 유한한 0 이상의 허용 편차입니다. 8개 굴곡 신호에 편차 0을 주면 모두 남지만 정확한 직선은 양끝만 남습니다. 온도 20·21·22.25·23·24·30에 편차 0.5를 주면 ID 0·4·5를 남겨 마지막 급상승을 보존합니다.
+허용 편차 안에서 직선으로 되살릴 수 있는 중간 관측은 버리고, 그 구간의 양끝만 남깁니다.
+값이 완만하게 변하는 구간은 크게 줄고, 급하게 꺾이는 지점은 그대로 남습니다.
+결과 행 수는 데이터의 변동에 따라 정해지므로 미리 알 수 없습니다.
 
-구문 인자는 `sdt(value, compdev)`입니다. 절 형태는 지정 시각 컬럼을 SELECT에 직접 포함해야 합니다. 아래 SQL의 TIME_NS는 표시 시간대에 영향받지 않는 원본 시각 확인용입니다.
+온도처럼 "0.5도까지는 같은 값으로 봐도 된다"라고 말할 수 있는 신호의
+장기 보관에 적합합니다. 공정 이력 압축에 흔히 쓰는 방식입니다.
 
-compdev는 유한한 0 이상의 수치 상수입니다. value 기반 알고리즘의 DECIMAL 인자는 지원하지 않지만 선택된 행의 별도 DECIMAL·ARRAY·문자열 payload는 유지됩니다. LTTB·MINMAX·M4는 NULL 시각과 NULL·NaN·Inf 값을 후보에서 제외하며 UNIFORM·CADENCE는 값과 무관하게 행을 셉니다.
+## 허용 편차 compdev
 
-compdev는 상수이며 바인드를 받지 않습니다. 기본 RESPECT NULLS는 무효 입력을 경계로 남기고 IGNORE NULLS는 제외합니다. 같은 수준의 JOIN·GROUP BY·SAMPLE BY·DISTINCT와 결합하려면 입력을 파생 조회로 먼저 구성합니다.
+`compdev`는 **값과 같은 단위**로 쓰는 허용 편차입니다.
+온도를 섭씨로 저장했다면 `0.5`는 0.5도를 뜻합니다. 비율이 아닙니다.
+
+- `compdev`를 크게 하면 많이 줄어들지만 되살린 값의 오차가 커집니다.
+- `0`으로 두면 직선 위에 정확히 놓인 관측만 버립니다(예제 3).
+  값이 조금이라도 직선에서 벗어나면 모두 남습니다(예제 1, 6).
+
+`compdev`는 상수여야 하며 바인드 파라미터를 받지 않습니다.
+
+## NULL 처리
+
+| 지정 | 동작 |
+|---|---|
+| `RESPECT NULLS` (기본) | 무효 입력을 구간 경계로 남깁니다. 끊긴 지점이 결과에 드러납니다. |
+| `IGNORE NULLS` | 무효 입력을 건너뛰고 앞뒤를 하나의 구간으로 잇습니다. |
+
+## 인자와 제약
+
+| 항목 | 내용 |
+|---|---|
+| `value` | 크기를 비교할 수치 식입니다. DECIMAL 인자는 지원하지 않습니다. |
+| `compdev` | 유한한 0 이상의 수치 상수입니다. |
+| 유지 대상 | 선택된 행의 DECIMAL, ARRAY, 문자열 payload 컬럼은 그대로 유지합니다. |
+
+같은 수준의 JOIN, GROUP BY, SAMPLE BY, DISTINCT와 함께 쓰려면
+입력을 파생 조회로 먼저 구성하십시오.
+작성 순서와 인자 제약의 전체 정의는
+[SUBSAMPLE 절과 윈도 형태 전체 BNF](../../../reference/sql/syntax/subsample-syntax/)에 있습니다.
+
+절 형태를 쓸 때는 지정한 시각 컬럼을 SELECT 목록에 직접 포함해야 합니다(예제 5).
+아래 SQL의 TIME_NS는 표시 시간대에 영향받지 않는 원본 시각을 확인하려고 넣은 컬럼입니다.
 
 ![원본 신호와 SDT 선택점 비교](/assets/dbms-8.9/time-series-sql/plots/sdt.svg)
 
@@ -34,7 +68,9 @@ compdev는 상수이며 바인드를 받지 않습니다. 기본 RESPECT NULLS�
 
 ## 1. 굴곡 신호의 편차 0 {#example-1}
 
-원본 행을 선택합니다. 반환 ID·값을 원래 관측과 대조하며 보간값을 만들지 않습니다.
+값이 0, 4, 2, 7, -1, 5, 1, 3으로 매 지점 방향이 바뀌는 지그재그 신호입니다.
+허용 편차가 0이면 직선으로 대신할 수 있는 관측이 하나도 없어 8행이 모두 남습니다.
+SDT는 변동이 심한 신호에서는 거의 줄여 주지 않습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/01.json)
 
@@ -58,7 +94,11 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 
 ## 2. 온도 허용 편차 0.5 {#example-2}
 
-원본 행을 선택합니다. 반환 ID·값을 원래 관측과 대조하며 보간값을 만들지 않습니다.
+온도 20, 21, 22.25, 23, 24, 30 중 3행만 남았습니다.
+20에서 24까지는 거의 일정한 기울기로 오르므로, 중간 관측 세 개(21, 22.25, 23)는
+0과 4를 이은 직선으로 0.5도 이내에서 되살릴 수 있어 버려집니다.
+반면 24에서 30으로 뛰는 변화는 0.5도로 설명할 수 없어 ID 5가 남습니다.
+완만한 상승은 압축하고 급상승은 보존하는 것이 SDT의 목적입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/02.json)
 
@@ -77,7 +117,10 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUB
 
 ## 3. 편차 0이어도 직선은 양끝만 보존 {#example-3}
 
-원본 행을 선택합니다. 반환 ID·값을 원래 관측과 대조하며 보간값을 만들지 않습니다.
+값이 20, 21, 22, 23, 24, 25로 정확히 1씩 오르는 완전한 직선입니다.
+중간 관측이 모두 양끝을 이은 직선 위에 정확히 놓이므로,
+허용 편차가 0이어도 양끝 2행만 남습니다.
+예제 1과 비교하면 같은 편차 0에서도 데이터 모양에 따라 결과가 전혀 달라집니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/03.json)
 
@@ -95,7 +138,10 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SU
 
 ## 4. 유효하지 않은 알고리즘 인자 {#example-4}
 
-target은 2 이상, stride는 1 이상, SDT 허용 편차는 유한한 0 이상이어야 합니다.
+허용 편차는 0 이상이어야 합니다. 음수 편차는 뜻을 정의할 수 없어 거부합니다.
+무한대나 NaN도 쓸 수 없습니다.
+알고리즘별 하한은 SDT의 편차가 유한한 0 이상,
+LTTB와 MINMAX, M4, UNIFORM의 `target`이 2, CADENCE의 `stride`가 1입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/04.json)
 
@@ -112,7 +158,9 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,-1);
 
 ## 5. 선택 시각을 출력하지 않은 절 형태 {#example-5}
 
-절 형태는 지정 시각 컬럼을 SELECT에 직접 포함합니다.
+`TIMESTAMP()`로 지정한 시각 컬럼이 SELECT 목록에 없어 거부됩니다.
+어떤 시점이 선택됐는지 결과에서 확인할 수 없기 때문입니다.
+예제 2처럼 `TIME`을 SELECT에 포함하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/05.json)
 
@@ -129,7 +177,10 @@ SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5);
 
 ## 6. 같은 온도 입력의 허용 편차 0 {#example-6}
 
-같은 온도 입력에 허용 편차 0과 0.5를 비교합니다. 편차 0에서는 6행 모두 남습니다.
+예제 2와 같은 온도 입력에 편차만 0으로 바꾸면 6행이 모두 남습니다.
+22.25가 20과 23을 이은 직선에서 조금 벗어나 있어, 편차 0에서는 버릴 수 없기 때문입니다.
+같은 데이터가 편차 0.5에서는 3행, 편차 0에서는 6행이 됩니다.
+`compdev`를 정할 때는 이렇게 두 값을 비교해 실제 압축률을 확인하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/06.json)
 

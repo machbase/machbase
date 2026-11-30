@@ -5,13 +5,24 @@ weight: 20
 toc: true
 ---
 
-[시계열 JOIN·TIMESTAMP·TIE 전체 BNF](../../../reference/sql/syntax/time-series-join-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+[ASOF JOIN](../asof/)과 거의 같지만 한 가지가 다릅니다.
+ASOF는 이벤트와 **같은 시각**의 관측도 후보로 받아들이는 반면,
+LT는 이벤트 시각보다 **엄격히 이전**인 관측만 봅니다.
 
-이벤트 직전의 상태만 필요할 때 사용합니다. ASOF와 달리 오른쪽 시각이 이벤트 시각보다 **엄격히 이전**이어야 합니다.
+이 차이는 "변화가 일어나기 직전의 값"이 필요할 때 중요합니다.
+설비가 10초에 정지했고 같은 10초에 센서가 정지 상태를 기록했다면,
+ASOF는 그 정지 상태를 가져오지만 LT는 정지 직전인 8초의 값을 가져옵니다.
+원인을 추적할 때는 보통 LT가 맞습니다.
 
-10초 이벤트에서 ASOF는 10초의 값 100을, LT는 8초의 값 64를 선택합니다. 30초 이벤트도 30초 관측을 제외하고 28초의 값 784를 선택합니다. `TOLERANCE 0s`이면 엄격히 이전이면서 차이가 0인 관측은 존재할 수 없어 모두 미매칭입니다.
+실습 데이터에서 10초 이벤트는 ASOF가 10초의 100을, LT가 8초의 64를 선택합니다.
+30초 이벤트도 30초 관측을 건너뛰고 28초의 784를 선택합니다.
 
-허용 시간의 경계는 포함합니다. 후보 부재·시간차 초과 시 왼쪽을 유지하고 오른쪽을 NULL로 반환합니다. 같은 후보 시각의 중복과 입력·출력 필터의 차이는 ASOF와 같습니다.
+허용 시간의 경계는 포함합니다. 후보가 없거나 시간차를 넘기면 왼쪽을 유지하고 오른쪽을 NULL로 반환합니다.
+같은 후보 시각의 중복 처리와 입력 필터, 출력 필터의 차이는 ASOF와 같으므로
+[ASOF JOIN](../asof/)의 설명을 함께 보십시오.
+
+작성 순서와 인자 제약의 전체 정의는
+[시계열 JOIN, TIMESTAMP, TIE 전체 BNF](../../../reference/sql/syntax/time-series-join-syntax/)에 있습니다.
 
 [공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
@@ -32,7 +43,10 @@ toc: true
 
 ## 1. 공통 데이터의 5초 허용차 {#example-1}
 
-왼쪽 이벤트를 유지하고 선택된 관측 또는 NULL을 반환합니다. 행 ID로 원래 시각과 값을 확인합니다.
+같은 조건의 [ASOF 예제 1](../asof/#example-1)과 비교해 보십시오.
+10초 이벤트는 10초 관측을 쓰지 못해 8초의 64를, 30초 이벤트는 28초의 784를 선택합니다.
+시각이 정확히 겹치지 않는 21, 41, 46초 이벤트의 결과는 ASOF와 같습니다.
+60초 이벤트는 50초와 10초 차이여서 허용차를 넘겨 NULL입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/lt/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/lt/01.json)
 
@@ -58,7 +72,9 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
 ## 2. 정확 시각과 0초 허용차 {#example-2}
 
-왼쪽 이벤트를 유지하고 선택된 관측 또는 NULL을 반환합니다. 행 ID로 원래 시각과 값을 확인합니다.
+여섯 행이 모두 NULL입니다. LT와 `TOLERANCE 0s`를 함께 쓰면 조건이 서로 모순되기 때문입니다.
+이벤트보다 엄격히 이전이면서 시간차가 0인 관측은 존재할 수 없습니다.
+같은 시각의 관측을 쓰려면 LT가 아니라 ASOF를 사용하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/lt/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/lt/02.json)
 
@@ -83,7 +99,9 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
 ## 3. 허용차 2초의 포함 경계 {#example-3}
 
-왼쪽 이벤트를 유지하고 선택된 관측 또는 NULL을 반환합니다. 행 ID로 원래 시각과 값을 확인합니다.
+허용차의 경계는 포함입니다. 10, 30, 46초 이벤트는 각각 2초 전 관측을 찾아
+`TOLERANCE 2s`를 만족하므로 64, 784, 1936을 선택합니다.
+3초 전이 가장 가까운 21초와 41초 이벤트는 NULL입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/lt/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/lt/03.json)
 
@@ -108,7 +126,9 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
 ## 4. 허용차를 생략한 조회 {#example-4}
 
-왼쪽 이벤트를 유지하고 선택된 관측 또는 NULL을 반환합니다. 행 ID로 원래 시각과 값을 확인합니다.
+TOLERANCE를 생략하면 과거 방향 제한이 없어져 모든 이벤트가 값을 받습니다.
+60초 이벤트도 50초의 2500을 선택합니다.
+다만 "엄격히 이전"이라는 조건은 그대로여서, 10초 이벤트는 여전히 8초의 64입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/lt/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/lt/04.json)
 
@@ -133,7 +153,9 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
 ## 5. 최종 WHERE로 선택 결과 제한 {#example-5}
 
-최종 WHERE는 선택 후 필터입니다. 더 오래되거나 다른 후보를 다시 찾지 않습니다.
+최종 WHERE는 선택이 끝난 뒤 적용됩니다.
+예제 4에서 이벤트 1과 2가 고른 64와 324가 `m.VALUE>500`에 걸러져 4행만 남습니다.
+조건을 만족하는 더 오래된 관측을 다시 찾지 않으므로 두 이벤트는 NULL이 아니라 사라집니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/lt/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/lt/05.json)
 
@@ -155,7 +177,11 @@ WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
 
 ## 6. 오른쪽 입력을 먼저 필터링 {#example-6}
 
-오른쪽 파생 조회는 후보 집합을 먼저 제한합니다. 최종 WHERE와 NULL·행 수가 다를 수 있습니다.
+같은 조건을 오른쪽 서브쿼리에 두면 후보 집합 자체가 좁아집니다.
+값이 500을 넘는 관측은 24초부터 나타나므로 10초와 21초 이벤트는 후보가 없어 NULL입니다.
+예제 5는 4행, 이 예제는 NULL을 포함한 6행입니다.
+"조건을 만족하는 직전 값"이 필요하면 이 형태를, "직전 값이 조건을 만족하는 경우"만
+보려면 예제 5의 형태를 사용하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/lt/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/lt/06.json)
 
@@ -181,7 +207,9 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
 ## 7. 동일 시각은 논리 순서로 FIRST 선택 {#example-7}
 
-선택된 시각 그룹 안에서 비NULL·고유한 SEQ로 순서를 정합니다.
+`TS13_TIES`의 18초에는 SEQ 1(324)과 SEQ 2(325)가 함께 있습니다.
+21초 이벤트가 이 18초 그룹을 고르면 후보가 둘이므로 순서를 정해야 합니다.
+`TIE FIRST BY r.SEQ`는 SEQ가 작은 324를 선택합니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/lt/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/lt/07.json)
 
@@ -200,7 +228,8 @@ TOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;
 
 ## 8. 동일 시각은 논리 순서로 LAST 선택 {#example-8}
 
-순서 키는 값 크기나 삽입 순서가 아니라 원본 논리 순서를 뜻합니다.
+`TIE LAST BY r.SEQ`는 같은 18초 그룹에서 SEQ가 큰 325를 선택합니다.
+기준은 VALUE의 크기나 INSERT 순서가 아니라 지정한 순서 키의 값입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/lt/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/lt/08.json)
 
@@ -219,7 +248,9 @@ TOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;
 
 ## 9. 기본 TIE ERROR의 중복 진단 {#example-9}
 
-선택할 시각 그룹의 중복을 FIRST/LAST와 고유한 순서 키로 해결합니다.
+TIE를 지정하지 않으면 기본값은 `TIE ERROR`입니다.
+18초에 후보가 둘이므로 하나를 임의로 고르지 않고 오류로 알립니다.
+예제 7이나 8처럼 FIRST 또는 LAST와 고유한 순서 키를 지정하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/lt/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/lt/09.json)
 
@@ -236,7 +267,9 @@ Function [E_TIE_CONFLICT] argument data type does not match.
 
 ## 10. 시간축 없는 LOG 입력 거부 {#example-10}
 
-LOG는 TIME이라는 컬럼이 있어도 자동 시간축이 아닙니다. TIMESTAMP(TIME)을 선언합니다.
+`TS13_TIES`는 LOG 테이블이고 TIME이라는 컬럼도 있지만, 이름만으로 시간축이 되지는 않습니다.
+LOG와 파생 조회는 `TIMESTAMP(TIME)`으로 어느 컬럼이 시간축인지 직접 선언해야 합니다.
+예제 7처럼 선언하면 정상 실행됩니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/lt/10.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/lt/10.json)
 

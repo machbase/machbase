@@ -5,15 +5,36 @@ weight: 30
 toc: true
 ---
 
-[SAMPLE·FILL·ALIGN·EXPECT KEYS 전체 BNF](../../../reference/sql/syntax/sample-fill-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+LINEAR는 빈 버킷을 앞뒤 값의 직선 위 값으로 채웁니다.
+`MAX GAP`은 "얼마나 벌어진 구간까지 보간해도 되는가"의 한계입니다.
+측정이 오래 끊긴 구간을 직선으로 이어 버리면 없는 데이터가 있는 것처럼 보이므로,
+이 한계를 넘는 구간은 채우지 않고 NULL로 둡니다.
 
-LINEAR는 원본 관측을 먼저 버킷별로 집계한 후 **실제 관측이 있는 두 버킷** 사이를 보간합니다. 원본 행 시각 사이를 직접 보간하는 INTERPOLATE JOIN과 구분합니다.
+`MAX GAP`을 재는 기준이 중요합니다.
+**출력할 버킷에서 한쪽까지의 거리가 아니라, 앞뒤 실제 관측 버킷 사이의 전체 간격**입니다.
+예제 3에서 3초 버킷은 2초 관측에서 1초밖에 떨어져 있지 않은데도 NULL입니다.
+2초와 5초 사이의 전체 간격 3초가 `MAX GAP 2s`를 넘기 때문입니다.
 
-A의 0초=20과 2초=24 사이에는 1초=22가 만들어집니다. 2초=24와 5초=30의 간격은 3초이므로 MAX GAP 3s에서는 3초=26·4초=28을 만들고, MAX GAP 2s에서는 두 버킷을 NULL로 둡니다. 허용 간격과 같은 경계는 포함합니다.
+[INTERPOLATE JOIN](../../joins/interpolate/)과도 구분해야 합니다.
+LINEAR는 먼저 버킷별로 집계한 뒤 **버킷 사이**를 보간하고,
+INTERPOLATE JOIN은 **원본 행 시각 사이**를 직접 보간합니다.
 
-한쪽 endpoint가 없거나 값이 NULL이면 보간하지 않으며 외삽하지 않습니다. 실제 관측 버킷의 NULL은 빈 버킷으로 바꾸어 덮어쓰지 않습니다. NULL 관측 예제는 NULL 측정값을 허용하는 LOG TS13_NULL을 사용합니다.
+한쪽 끝점이 없거나 그 값이 NULL이면 보간하지 않습니다. 양끝 밖으로 외삽하지도 않습니다(예제 5).
+실제 관측이 있었지만 값이 NULL인 버킷은 빈 버킷으로 취급해 덮어쓰지 않습니다(예제 6).
+"측정하지 않았다"와 "측정했으나 값이 NULL이었다"를 구분해 보존하는 것입니다.
+NULL 관측 예제는 NULL 측정값을 허용하는 LOG 테이블 TS13_NULL을 사용합니다.
 
-수치 scalar와 수치 ARRAY를 지원하며 정수·부동소수점은 DOUBLE 계열로 승격합니다. DECIMAL은 정수 자리수를 보존하는 확장 타입을 사용합니다. 고정 최대 기간에는 ns/us/ms/s/m/h/d/w 및 복합 기간을 사용하고 mo/y는 사용하지 않습니다. LINEAR의 시리즈 키는 숨은 GROUP 키를 포함해 최대 하나입니다.
+수치 scalar와 수치 ARRAY를 보간하며 정수와 부동소수점은 DOUBLE 계열로 승격합니다.
+DECIMAL은 정수 자리수를 보존하는 확장 타입을 사용합니다.
+
+`MAX GAP`에는 `ns`, `us`, `ms`, `s`, `m`, `h`, `d`, `w`와 복합 기간을 쓸 수 있습니다.
+길이가 일정하지 않은 `mo`와 `y`는 쓸 수 없습니다(예제 8).
+LINEAR의 시리즈 키는 숨은 GROUP 키를 포함해 최대 하나입니다.
+
+아래 예제의 A는 0, 2, 5초에 각각 20, 24, 30을 관측했고 출력 버킷은 0~5초입니다.
+
+작성 순서와 인자 제약의 전체 정의는
+[SAMPLE, FILL, ALIGN, EXPECT KEYS 전체 BNF](../../../reference/sql/syntax/sample-fill-syntax/)에 있습니다.
 
 [공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
@@ -32,7 +53,9 @@ A의 0초=20과 2초=24 사이에는 1초=22가 만들어집니다. 2초=24와 5
 
 ## 1. 3초 endpoint 간격을 허용 {#example-1}
 
-최대 간격은 현재 출력점에서 한쪽까지의 거리가 아니라 앞뒤 실제 관측 버킷 사이 전체 간격입니다.
+`MAX GAP 4s`는 두 간격을 모두 허용합니다.
+0초와 2초 사이(2초 간격)에서 1초=22,
+2초와 5초 사이(3초 간격)에서 3초=26과 4초=28이 계산되어 6행이 모두 채워집니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/linear-gap/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/01.json)
 
@@ -58,7 +81,9 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 
 ## 2. 최대 간격 경계 포함 {#example-2}
 
-최대 간격은 현재 출력점에서 한쪽까지의 거리가 아니라 앞뒤 실제 관측 버킷 사이 전체 간격입니다.
+`MAX GAP 3s`는 2초와 5초 사이의 간격 3초와 **정확히 같습니다**.
+경계를 포함하므로 예제 1과 결과가 같습니다.
+경계값이 포함인지 확인할 때 이 예제를 기준으로 삼으십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/linear-gap/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/02.json)
 
@@ -84,7 +109,12 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 
 ## 3. 간격 초과 구간은 NULL {#example-3}
 
-최대 간격은 현재 출력점에서 한쪽까지의 거리가 아니라 앞뒤 실제 관측 버킷 사이 전체 간격입니다.
+`MAX GAP 2s`로 줄이면 3초와 4초가 NULL이 됩니다.
+2초와 5초 사이의 전체 간격 3초가 한계를 넘기 때문입니다.
+
+3초 버킷은 2초 관측에서 1초밖에 떨어져 있지 않은데도 NULL입니다.
+`MAX GAP`이 **출력점까지의 거리가 아니라 두 관측 버킷 사이의 간격**임을 보여 주는
+가장 중요한 예제입니다. 반면 0초와 2초 사이(2초)는 허용되어 1초=22가 남습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/linear-gap/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/03.json)
 
@@ -110,7 +140,9 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 
 ## 4. 모든 비정확 버킷의 간격 초과 {#example-4}
 
-최대 간격은 현재 출력점에서 한쪽까지의 거리가 아니라 앞뒤 실제 관측 버킷 사이 전체 간격입니다.
+`MAX GAP 1s`는 두 간격(2초, 3초)을 모두 넘겨 보간이 전혀 일어나지 않습니다.
+관측이 있는 0, 2, 5초만 값이 있고 나머지는 NULL입니다.
+`MAX GAP`을 수집 주기보다 작게 잡으면 FILL이 사실상 `FILL(NULL)`과 같아집니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/linear-gap/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/04.json)
 
@@ -136,7 +168,10 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 
 ## 5. 양끝 밖으로 외삽하지 않음 {#example-5}
 
-왼쪽 또는 오른쪽 실제 endpoint가 없는 바깥 구간은 NULL입니다.
+출력 범위를 -1초부터 6초까지로 넓혔습니다.
+-1초는 왼쪽 끝점이 없고 6초는 오른쪽 끝점이 없어 둘 다 NULL입니다.
+LINEAR는 두 관측 **사이**만 채우고 바깥으로 직선을 연장하지 않습니다.
+마지막 관측 이후의 추세를 이어 보여 주지 않으므로, 예측이 필요하면 별도로 계산하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/linear-gap/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/05.json)
 
@@ -164,7 +199,11 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729199000000000) TO FROM_TIMESTAMP(17987292
 
 ## 6. 실제 관측 NULL을 덮어쓰지 않음 {#example-6}
 
-0초의 실제 NULL은 보간으로 바꾸지 않습니다. NULL endpoint를 건너뛰어 더 먼 근거를 찾지 않습니다.
+TS13_NULL의 0초에는 관측이 있지만 값이 NULL입니다.
+이 NULL은 보간값으로 덮어쓰지 않고 그대로 유지합니다.
+1초 버킷도 NULL인데, 왼쪽 끝점의 값이 NULL이어서 보간할 수 없기 때문입니다.
+NULL인 끝점을 건너뛰고 더 먼 관측을 근거로 찾지는 않습니다.
+3초와 4초는 2초(24)와 5초(30) 사이에서 26과 28로 정상 보간됩니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/linear-gap/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/06.json)
 
@@ -190,7 +229,10 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 
 ## 7. LINEAR 기간 누락 {#example-7}
 
-무제한 기본값과 세션 fallback은 없습니다.
+`FILL(LINEAR)`처럼 `MAX GAP`을 빼면 거부됩니다.
+"제한 없이 보간"이라는 기본값이 없기 때문입니다.
+세션 설정으로 대체되는 값도 없으므로 항상 명시해야 합니다.
+무제한 보간을 기본으로 두면 오래 끊긴 구간이 조용히 채워지기 때문입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/linear-gap/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/07.json)
 
@@ -211,7 +253,10 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 
 ## 8. 고정 기간에 월 사용 거부 {#example-8}
 
-달력 월과 고정 시간 한계를 구분합니다.
+`MAX GAP`은 고정 길이 기간이어야 하므로 월 단위는 쓸 수 없습니다.
+달마다 길이가 달라 같은 `1mo`가 28~31일로 바뀌기 때문입니다.
+`30d`처럼 고정 기간으로 지정하십시오.
+SAMPLE BY의 간격은 `mo`를 받지만 `MAX GAP`은 받지 않는다는 점에서 두 인자가 다릅니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/linear-gap/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/08.json)
 

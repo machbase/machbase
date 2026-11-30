@@ -5,19 +5,34 @@ weight: 40
 toc: true
 ---
 
-[시계열 JOIN·TIMESTAMP·TIE 전체 BNF](../../../reference/sql/syntax/time-series-join-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+앞의 세 JOIN은 저장된 관측 하나를 **고릅니다**.
+INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계산합니다**.
+온도나 압력처럼 연속적으로 변하는 신호에서 이벤트 시점의 값을 추정할 때 씁니다.
 
-기준 시각을 사이에 둔 두 실측으로 값을 계산합니다. `COLUMNS(m.VALUE)`는 보간할 오른쪽 출력을 지정합니다. 보간값은 원본 행을 선택한 값과 구분해야 합니다.
+반환값은 저장된 관측이 아니라 계산된 값입니다.
+원본 관측과 섞이면 "측정하지 않은 값"이 측정값처럼 보일 수 있으므로,
+어느 행이 보간값인지 구분해야 하면 [SOURCE와 PROVENANCE](../../provenance/)를 함께 쓰십시오.
+상태 코드나 밸브 열림 여부처럼 중간값이 없는 신호에는 쓰지 말고 ASOF나 LT를 쓰십시오.
 
-21초의 계산은 `324 + (484 - 324) × (21 - 18) / (22 - 18) = 444`입니다. `MAX GAP`은 **좌우 두 실측 사이의 전체 시간차**에 대한 한계이며 기준 시각에서 양쪽으로 각각 적용하는 반경이 아닙니다. 경계와 같은 간격은 허용합니다.
+21초의 계산은 `324 + (484 - 324) × (21 - 18) / (22 - 18) = 444`입니다.
+
+`MAX GAP`은 **좌우 두 실측 사이의 전체 시간차**에 대한 한계입니다.
+기준 시각에서 양쪽으로 각각 재는 반경이 아니므로, 21초 기준에 3초와 1초가 떨어져 있어도
+검사 대상은 두 실측 사이의 4초입니다. 경계와 같은 간격은 허용합니다(예제 2).
 
 정확히 같은 시각의 실측이 있으면 그 값을 사용하며 두 번째 실측이 필요하지 않습니다. 정확 일치가 없고 한쪽 실측이 없거나 간격이 너무 크면 NULL입니다. 끝값을 연장하는 외삽은 하지 않습니다.
 
 ## 타입과 입력 범위
 
-수치 scalar와 같은 길이의 수치 ARRAY를 보간합니다. 정수·FLOAT·DOUBLE 결과는 DOUBLE로, 수치 ARRAY는 DOUBLE ARRAY로 승격됩니다. DECIMAL은 정수 자리수를 유지하면서 보간 정밀도를 확장합니다. 문자열을 보간하지 않습니다. NULL endpoint는 해당 값을 보간할 수 없습니다.
+수치 scalar와 같은 길이의 수치 ARRAY를 보간합니다. 정수, FLOAT, DOUBLE 결과는 DOUBLE로, 수치 ARRAY는 DOUBLE ARRAY로 승격됩니다. DECIMAL은 정수 자리수를 유지하면서 보간 정밀도를 확장합니다. 문자열을 보간하지 않습니다. NULL endpoint는 해당 값을 보간할 수 없습니다.
 
-오른쪽에서 직접 참조할 수 있는 출력은 COLUMNS 계약을 따릅니다. `m.TIME`을 최종 WHERE에 추가해 입력 범위를 제한하는 대신, 오른쪽 입력 서브쿼리 안에서 필요한 범위를 거릅니다. 아래 예제는 ARRAY·DECIMAL 보간과 빈 입력도 확인합니다.
+오른쪽에서 직접 참조할 수 있는 출력은 `COLUMNS`에 적은 것으로 제한됩니다(예제 8).
+보간하지 않는 컬럼을 암묵적으로 가져오지 않기 때문입니다.
+입력 범위를 좁히려면 `m.TIME`을 최종 WHERE에 추가하는 대신
+오른쪽 입력 서브쿼리 안에서 거르십시오.
+
+작성 순서와 인자 제약의 전체 정의는
+[시계열 JOIN, TIMESTAMP, TIE 전체 BNF](../../../reference/sql/syntax/time-series-join-syntax/)에 있습니다.
 
 [공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
@@ -39,7 +54,11 @@ toc: true
 
 ## 1. 공통 데이터의 원본 관측 보간 {#example-1}
 
-양끝 원본 시각의 전체 간격을 검사합니다. 21초는 18초=324와 22초=484에서 444가 됩니다. 60초는 외삽하지 않습니다.
+10초와 30초 이벤트는 같은 시각의 실측이 있어 그 값 100과 900을 그대로 씁니다.
+21초는 18초(324)와 22초(484) 사이에서 444,
+41초는 38초(1444)와 42초(1764) 사이에서 1684,
+46초는 44초(1936)와 48초(2304) 사이에서 2120이 계산됩니다.
+60초 이벤트는 오른쪽 실측이 없어 NULL입니다. 끝값을 연장하는 외삽은 하지 않습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/01.json)
 
@@ -65,7 +84,9 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
 ## 2. MAX GAP과 같은 간격 허용 {#example-2}
 
-양끝 원본 시각의 전체 간격을 검사합니다. 21초는 18초=324와 22초=484에서 444가 됩니다. 60초는 외삽하지 않습니다.
+보간에 쓰인 세 쌍의 간격은 18~22초, 38~42초, 44~48초로 모두 정확히 4초입니다.
+`MAX GAP 4s`는 경계를 포함하므로 예제 1과 결과가 같습니다.
+경계값이 포함인지 확인할 때 이 예제를 기준으로 삼으십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/02.json)
 
@@ -91,7 +112,9 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
 ## 3. 최대 간격을 넘는 보간은 NULL {#example-3}
 
-양끝 원본 시각의 전체 간격을 검사합니다. 21초는 18초=324와 22초=484에서 444가 됩니다. 60초는 외삽하지 않습니다.
+`MAX GAP 3s`로 줄이면 4초 간격인 세 쌍이 모두 한계를 넘어 21, 41, 46초가 NULL이 됩니다.
+반면 10초와 30초는 같은 시각의 실측이 있어 두 번째 실측이 필요하지 않으므로 그대로 남습니다.
+측정이 드문 구간에서 억지로 보간하지 않으려면 `MAX GAP`을 실제 수집 주기에 맞춰 지정하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/03.json)
 
@@ -117,7 +140,9 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
 ## 4. 정확 일치는 다른 endpoint 없이 반환 {#example-4}
 
-정확한 10초 실측이 있으므로 1ns보다 먼 두 번째 관측이 필요하지 않습니다.
+`MAX GAP`을 1나노초까지 줄여도 10초 이벤트는 100을 받습니다.
+같은 시각의 실측이 있으면 보간할 필요가 없어 두 번째 실측을 찾지 않기 때문입니다.
+`MAX GAP`은 보간이 필요한 경우에만 적용되는 한계입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/04.json)
 
@@ -134,7 +159,15 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.
 
 ## 5. ARRAY와 DECIMAL의 원소별 보간 {#example-5}
 
-정수와 ARRAY는 DOUBLE 계열로, DECIMAL은 정밀도를 보존한 확장 타입으로 반환합니다. 키가 다르거나 한쪽 endpoint가 없으면 NULL입니다.
+수치 scalar뿐 아니라 수치 ARRAY와 DECIMAL도 보간합니다.
+ID 1은 0초와 2초의 중간이므로 V는 20과 24 사이의 22,
+ARRAY는 `[0,10]`과 `[2,12]`를 원소별로 보간한 `[1.0, 11.0]`,
+DECIMAL은 20.50과 24.50 사이의 22.5가 됩니다.
+ID 2는 2초와 5초 사이의 3초 지점이라 V가 26입니다.
+
+ID 3은 마지막 실측 5초를 넘어선 9초라서 오른쪽 끝점이 없고,
+ID 4는 K가 2여서 짝이 되는 오른쪽 입력이 없으므로 둘 다 NULL입니다.
+정수와 ARRAY는 DOUBLE 계열로 승격되고 DECIMAL은 정수 자리수를 유지한 채 정밀도가 확장됩니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/05.json)
 
@@ -154,7 +187,9 @@ SELECT l.ID,r.V,r.AR,r.D FROM TS13_REF l TIMESTAMP(TIME) WITH SOURCE(ID(ID)) INT
 
 ## 6. 빈 오른쪽 입력에서도 왼쪽 유지 {#example-6}
 
-빈 입력을 0이나 임의의 이전 값으로 대체하지 않습니다.
+오른쪽 입력을 `ID<0`으로 걸러 한 행도 남지 않게 했습니다.
+그래도 왼쪽 이벤트는 유지되고 값만 NULL입니다.
+보간할 근거가 없을 때 0이나 직전 값으로 조용히 대체하지 않습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/06.json)
 
@@ -171,7 +206,8 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN (SELECT NAME,TIME,ID,VALU
 
 ## 7. 0인 MAX GAP 거부 {#example-7}
 
-최대 간격은 양수 고정 기간이어야 합니다.
+`MAX GAP`은 0보다 커야 합니다. 0은 보간을 허용할 구간이 없다는 뜻이어서 거부합니다.
+`5m`처럼 양수 고정 기간을 쓰거나, 괄호 안에 양수 정수 나노초 식을 지정하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/07.json)
 
@@ -188,7 +224,10 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.
 
 ## 8. COLUMNS 밖의 오른쪽 상태 직접 선택 거부 {#example-8}
 
-보간하지 않는 ID·상태를 암묵적으로 가져오지 않습니다. 이산 상태는 별도 ASOF/LT로 조회합니다.
+`COLUMNS(m.VALUE)`에 VALUE만 적고 SELECT에서 `m.ID`를 함께 조회해 거부됩니다.
+보간값에는 "어느 행에서 왔다"고 말할 수 있는 원본 행이 없기 때문입니다.
+두 실측 사이에서 계산된 값이므로 ID 하나를 붙일 수 없습니다.
+상태 코드처럼 보간할 수 없는 컬럼이 필요하면 [ASOF](../asof/)나 [LT](../lt/)로 따로 조회하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/08.json)
 

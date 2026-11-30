@@ -5,19 +5,43 @@ weight: 50
 toc: true
 ---
 
-[SUBSAMPLE 절과 윈도 형태 전체 BNF](../../reference/sql/syntax/subsample-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+세 가지 추가 기능을 다룹니다.
 
-관측이 전혀 없는 장치도 동일한 출력 축에 포함하거나 집계 출력 사이에서 이전값을 전달할 때 사용합니다.
+- **EXPECT KEYS**: 관측이 전혀 없는 장치도 같은 출력 축에 포함합니다.
+  설비 목록을 고정해 놓고 "오늘 한 건도 안 올라온 설비"를 찾을 때 씁니다.
+- **교차 PREV**: 빈 버킷을 같은 SELECT의 **다른** 집계 출력값으로 채웁니다.
+- **SUBSAMPLE 윈도 형태**: 행을 걸러내는 대신 선택 여부만 BOOL로 받아
+  바깥 쿼리에서 직접 필터링합니다.
 
 ## EXPECT KEYS와 교차 PREV
 
-EXPECT KEYS는 관측 키에 기대 키를 추가합니다. 기존 관측 키를 걸러내는 조건이 아닙니다. 특정 키만 출력하려면 입력 WHERE도 함께 사용합니다. 명시 FROM/TO와 하나의 시리즈 키가 필요하며 NULL 기대 키는 허용하지 않습니다. FILL(NONE)은 기대 키가 있어도 빈 행을 만들지 않습니다.
+`EXPECT KEYS`는 관측된 키 집합에 기대 키를 **추가**합니다.
+출력할 키를 그 목록으로 **제한하는 조건이 아닙니다**.
+그래서 `EXPECT KEYS('A','Z')`를 적어도 입력에 C가 있으면 C도 함께 출력됩니다.
+특정 키만 보려면 입력 `WHERE`를 함께 써야 합니다. 아래 예제가 그 형태입니다.
 
-`PREV(alias) MAX AGE 기간`은 같은 SELECT의 다른 집계 별칭을 참조합니다. 원본·대상 타입이 맞아야 하며 값을 받는 출력의 정책에 기간을 지정합니다. 아래 사례는 두 출력에 서로 다른 기간을 줍니다.
+명시 `FROM`/`TO`와 **하나의** 시리즈 키가 필요하고(예제 7), NULL 기대 키는 쓸 수 없습니다.
+`FILL(NONE)`은 빈 행을 아예 만들지 않으므로 기대 키를 적어도 효과가 없습니다(예제 3).
+
+`PREV(alias) MAX AGE 기간`은 같은 SELECT의 **다른** 집계 별칭을 가리킵니다.
+`PREV(B)`를 A 자리의 정책에 적으면, A의 빈 버킷이 B의 직전 값으로 채워집니다(예제 5).
+원본과 대상의 타입이 맞아야 하고, 기간은 **값을 받는 쪽** 출력의 정책에 지정합니다.
+존재하지 않는 별칭을 참조하면 거부됩니다(예제 8).
 
 ## SUBSAMPLE 윈도 형태
 
-윈도 형태는 원래 행마다 선택 여부 BOOL을 반환합니다. 바깥 SELECT에서 KEEP을 필터링합니다. OVER에는 ORDER BY가 필요합니다. lttb/minmax/m4/sdt에는 시각 인자가 추가되고 uniform/cadence는 OVER의 정렬 순서를 사용합니다. PARTITION BY는 sdt만 지원하며 별도의 ROWS/RANGE 프레임과 결합하지 않습니다.
+[SUBSAMPLE 절](../subsample/)은 행을 바로 솎아내지만, 윈도 형태는
+원래 행마다 "선택됐는가"를 BOOL로 반환합니다.
+바깥 SELECT에서 그 값을 `WHERE`로 거르면 같은 결과를 얻습니다(예제 6).
+선택되지 않은 행까지 함께 보거나 다른 조건과 조합해야 할 때 이 형태가 편합니다.
+
+`OVER`에는 `ORDER BY`가 필요합니다.
+`lttb`, `minmax`, `m4`, `sdt`에는 시각 인자가 추가되고,
+`uniform`과 `cadence`는 `OVER`의 정렬 순서를 그대로 사용합니다.
+`PARTITION BY`는 `sdt`만 지원하며 별도의 ROWS/RANGE 프레임과는 결합하지 않습니다.
+
+작성 순서와 인자 제약의 전체 정의는
+[SUBSAMPLE 절과 윈도 형태 전체 BNF](../../reference/sql/syntax/subsample-syntax/)에 있습니다.
 
 [공통 준비와 정리](../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
@@ -36,7 +60,13 @@ EXPECT KEYS는 관측 키에 기대 키를 추가합니다. 기존 관측 키를
 
 ## 1. 미관측 장치 Z의 공통 축 {#example-1}
 
-기대 키는 하나의 시리즈 키와 명시 출력 범위에 사용합니다. 값이 없는 키에 가짜 관측 근거를 만들지 않습니다. 기대 키는 관측 키를 제한하는 목록이 아닙니다. 여기서는 WHERE로 입력을 A로 제한합니다.
+입력은 `WHERE NAME='A'`로 A만 받았는데 결과에는 Z도 나옵니다.
+`EXPECT KEYS('A','Z')`가 Z를 출력 키에 추가했기 때문입니다.
+A는 6버킷, Z는 6버킷으로 모두 12행입니다.
+
+Z에는 관측이 하나도 없어 모든 버킷이 NULL입니다.
+값이 없는 키에 가짜 근거를 만들지 않으므로, "데이터가 안 올라온 설비"를
+화면에서 누락시키지 않고 NULL로 드러낼 수 있습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/01.json)
 
@@ -63,7 +93,10 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
 
 ## 2. 미관측 버킷의 상수 표현 {#example-2}
 
-기대 키는 하나의 시리즈 키와 명시 출력 범위에 사용합니다. 값이 없는 키에 가짜 관측 근거를 만들지 않습니다. 기대 키는 관측 키를 제한하는 목록이 아닙니다. 여기서는 WHERE로 입력을 A로 제한합니다.
+`FILL(0)`으로 바꾸면 Z의 모든 버킷이 0이 됩니다.
+건수를 세는 집계라면 0이 맞지만, 여기처럼 MAX 값이라면
+"측정값이 0이었다"로 오해될 수 있습니다.
+미관측 키를 0으로 채울 때는 그 0의 뜻이 업무상 맞는지 확인하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/02.json)
 
@@ -90,7 +123,10 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
 
 ## 3. EXPECT KEYS라도 NONE은 빈 행을 만들지 않음 {#example-3}
 
-기대 키는 하나의 시리즈 키와 명시 출력 범위에 사용합니다. 값이 없는 키에 가짜 관측 근거를 만들지 않습니다. 기대 키는 관측 키를 제한하는 목록이 아닙니다. 여기서는 WHERE로 입력을 A로 제한합니다.
+`FILL(NONE)`은 빈 버킷의 행을 아예 만들지 않습니다.
+그래서 `EXPECT KEYS`에 Z를 적었어도 Z는 결과에 전혀 나타나지 않고,
+A도 관측이 있는 0, 2, 5초 3행만 남습니다.
+`EXPECT KEYS`는 FILL이 행을 만들어 줄 때만 효과가 있습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/03.json)
 
@@ -112,7 +148,11 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
 
 ## 4. 키별 LINEAR와 FROM/TO {#example-4}
 
-기대 키는 하나의 시리즈 키와 명시 출력 범위에 사용합니다. 값이 없는 키에 가짜 관측 근거를 만들지 않습니다.
+A와 B를 입력으로 받고 기대 키를 더해 3개 키 × 6버킷 = 18행이 나옵니다.
+보간은 **키마다 따로** 계산됩니다.
+A는 0초 관측이 있어 20부터 30까지 채워지지만,
+B의 첫 관측은 1초이므로 0초 버킷은 왼쪽 끝점이 없어 NULL입니다.
+한 쿼리 안에서도 키별로 보간 가능 구간이 다릅니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/04.json)
 
@@ -139,7 +179,15 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
 
 ## 5. 교차 PREV와 출력별 서로 다른 기간 {#example-5}
 
-0초 버킷의 AVG는 20, MAX는 30입니다. 1초의 A는 이전 B=30, B는 이전 A=20을 받습니다. 채운 값으로 근거 시각을 갱신하지 않습니다.
+TS13_MIX의 0초 버킷에는 10과 30이 들어가 AVG는 20, MAX는 30입니다.
+1초 버킷은 비어 있는데, 정책이 `FILL(PREV(B) ..., PREV(A) ...)`이므로 값이 **교차**합니다.
+
+- A 열은 `PREV(B)`를 받아 직전 버킷의 B인 **30**이 됩니다.
+- B 열은 `PREV(A)`를 받아 직전 버킷의 A인 **20**이 됩니다.
+
+2초 버킷은 관측 40이 있어 둘 다 40이고, 비어 있는 3초 버킷은 다시 교차해 둘 다 40입니다.
+두 출력에 서로 다른 `MAX AGE`를 줄 수 있으며,
+채운 값이 새 근거 시각이 되지는 않습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/05.json)
 
@@ -162,7 +210,12 @@ FROM (SELECT TIME AS BUCKET,AVG(V) AS A,MAX(V) AS B FROM TS13_MIX TIMESTAMP(TIME
 
 ## 6. SUBSAMPLE 윈도 형태로 선택 여부 필터 {#example-6}
 
-윈도 함수는 BOOL 선택 여부를 반환하고 바깥 WHERE로 원본 행을 고릅니다.
+`lttb(TIME,V,4) OVER(ORDER BY TIME)`은 행마다 선택 여부를 BOOL로 돌려주고,
+바깥 `WHERE KEEP`이 선택된 행만 남깁니다.
+결과 ID 0, 3, 4, 7은 [LTTB 절 형태의 예제 1](../subsample/lttb/#example-1)과 같습니다.
+
+`KEEP`을 거르지 않고 그대로 조회하면 어느 행이 선택됐는지 전체를 볼 수 있어,
+알고리즘의 선택 결과를 검증할 때 유용합니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/06.json)
 
@@ -182,7 +235,10 @@ SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FR
 
 ## 7. EXPECT KEYS의 출력 범위 누락 {#example-7}
 
-미관측 시리즈를 만들려면 FROM/TO와 하나의 키를 지정합니다. 기대 키는 관측 키를 제한하는 목록이 아닙니다. 여기서는 WHERE로 입력을 A로 제한합니다.
+`FROM`과 `TO` 없이 `EXPECT KEYS`만 적어 거부됩니다.
+관측이 없는 키에는 버킷을 만들 근거가 전혀 없으므로,
+어느 구간을 채울지 출력 범위로 직접 알려 줘야 합니다.
+시리즈 키도 하나여야 합니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/07.json)
 
@@ -199,7 +255,9 @@ SELECT NAME,TIME,MAX(VALUE) FROM TS13_FILL SAMPLE BY 1s FILL(NULL) EXPECT KEYS('
 
 ## 8. PREV 대상 별칭 부재 {#example-8}
 
-동일 SELECT에 공개된 집계 별칭을 참조합니다.
+`PREV(MISSING)`이 가리키는 `MISSING` 별칭이 SELECT에 없어 거부됩니다.
+교차 PREV는 같은 SELECT에 **공개된 집계 별칭**만 참조할 수 있습니다.
+오류 메시지가 문제의 별칭 이름을 그대로 알려 주므로 오타를 찾기 쉽습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/08.json)
 

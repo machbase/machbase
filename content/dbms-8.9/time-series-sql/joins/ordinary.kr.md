@@ -5,13 +5,47 @@ weight: 70
 toc: true
 ---
 
-[시계열 JOIN·TIMESTAMP·TIE 전체 BNF](../../../reference/sql/syntax/time-series-join-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+시계열 JOIN을 쓰지 않고 일반 JOIN으로 같은 일을 하려 하면 무엇이 달라지는지 보여 줍니다.
+이 절은 비교용이며, 시계열 데이터에 일반 JOIN을 쓰라는 안내가 아닙니다.
 
-일반 JOIN은 ON 조건을 만족하는 모든 행 조합을 반환합니다. 키만 같다고 연결하면 직전 관측이나 최근접 한 행을 선택하지 않습니다. event 6행과 motor 18행은 같은 NAME이므로 108행이 됩니다.
+**일반 JOIN은 한 행을 고르지 않습니다.**
+ON 조건을 만족하는 **모든 조합**을 반환합니다.
+`ON e.NAME=m.NAME`처럼 키만 비교하면 이벤트 6행과 motor 18행이 전부 짝지어져
+`6 × 18 = 108`행이 됩니다(예제 4).
 
-INNER는 일치 조합만, LEFT는 왼쪽 미매칭 행도, RIGHT는 오른쪽 미매칭 행도 보존합니다. 공통 데이터는 모든 행의 NAME이 같아 세 방식 모두 108행입니다. 차이를 확인할 수 있도록 추가 TS13_L·TS13_R 데이터에는 미매칭 키와 NULL 키를 넣었습니다.
+같은 데이터에서 [ASOF JOIN](../asof/)은 6행을 반환합니다.
+이벤트마다 직전 관측 하나만 고르기 때문입니다.
+시계열 JOIN은 이 "한 행 고르기"를 SQL 한 줄로 처리해 줍니다.
+일반 JOIN으로 같은 결과를 얻으려면 그룹별 최대 시각을 구한 뒤 다시 조인해야 합니다.
 
-ON에서 오른쪽 값을 제한하면 미매칭 왼쪽 행을 보존할 수 있습니다. LEFT JOIN 뒤 WHERE에서 오른쪽 값을 요구하면 NULL 확장 행은 제거됩니다. RIGHT JOIN도 최종 WHERE가 왼쪽 컬럼의 일치를 요구하면 오른쪽 미매칭 행이 제거됩니다. NULL 키끼리는 일반 동등 비교로 일치하지 않습니다.
+INNER는 일치하는 조합만, LEFT는 왼쪽 미매칭 행까지, RIGHT는 오른쪽 미매칭 행까지 보존합니다.
+공통 실습 데이터는 모든 행의 NAME이 같아 세 방식 모두 108행이므로 차이가 드러나지 않습니다.
+
+그래서 차이를 보기 위한 별도 데이터 TS13_L과 TS13_R을 사용합니다.
+
+| 테이블 | 내용 |
+|---|---|
+| TS13_L | ID 1(K=A), 2(K=B), 3(K=NULL) |
+| TS13_R | ID 101(K=A, V=5), 102(K=A, V=6), 103(K=C, V=7), 104(K=NULL, V=8) |
+
+A는 양쪽에 있고, B는 왼쪽만, C는 오른쪽만 있으며 양쪽에 NULL 키가 하나씩 있습니다.
+
+조건을 `ON`에 두는지 `WHERE`에 두는지에 따라 결과가 달라집니다. 이 절의 핵심입니다.
+
+| 위치 | 효과 |
+|---|---|
+| `ON`에 조건 추가 | 짝지을 **후보**를 줄입니다. 보존 측의 미매칭 행은 남습니다. |
+| `WHERE`에 조건 추가 | **완성된 결과**를 거릅니다. NULL 확장 행이 제거됩니다. |
+
+그래서 LEFT JOIN 뒤 `WHERE`에서 오른쪽 컬럼이 NULL이 아니기를 요구하면
+NULL 확장 행이 모두 사라져 사실상 INNER JOIN과 같아집니다(예제 7).
+LEFT JOIN을 썼는데도 왼쪽 행이 사라진다면 이 경우를 의심하십시오.
+
+**NULL 키끼리는 일치하지 않습니다.** 일반 동등 비교에서 `NULL = NULL`은 참이 아니므로,
+양쪽의 NULL 키 행은 서로 짝지어지지 않고 각각 미매칭으로 남습니다.
+
+작성 순서와 인자 제약의 전체 정의는
+[시계열 JOIN, TIMESTAMP, TIE 전체 BNF](../../../reference/sql/syntax/time-series-join-syntax/)에 있습니다.
 
 [공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
@@ -34,7 +68,11 @@ ON에서 오른쪽 값을 제한하면 미매칭 왼쪽 행을 보존할 수 있
 
 ## 1. INNER의 전체 조합과 미매칭 {#example-1}
 
-일반 JOIN은 적격한 모든 조합을 반환합니다. NULL 키끼리는 일반 등호로 매칭되지 않습니다.
+K=A인 왼쪽 ID 1이 오른쪽 ID 101과 102 **둘 다**와 짝지어져 2행이 됩니다.
+시계열 JOIN이라면 둘 중 하나만 골랐을 자리입니다.
+
+왼쪽 ID 2(K=B)는 짝이 없어 INNER에서 제외되고,
+ID 3(K=NULL)도 오른쪽 NULL 키와 일치하지 않아 제외됩니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/01.json)
 
@@ -52,7 +90,9 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K
 
 ## 2. INNER의 ON에서 후보 값 제한 {#example-2}
 
-ON의 조건은 매칭을 제한하며 보존 측의 미매칭 행은 남습니다.
+`ON`에 `r.V>5`를 더하면 V=5인 ID 101이 후보에서 빠져 1행만 남습니다.
+INNER에는 보존할 측이 없으므로 조건을 `ON`에 두든 `WHERE`에 두든 결과가 같습니다.
+차이는 LEFT와 RIGHT에서 나타납니다(예제 6, 10).
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/02.json)
 
@@ -69,7 +109,9 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K
 
 ## 3. INNER 뒤 WHERE가 NULL 확장을 제거 {#example-3}
 
-WHERE는 완성된 JOIN 결과를 필터합니다. NULL 확장 행이 제거될 수 있습니다.
+INNER JOIN은 애초에 NULL 확장 행을 만들지 않으므로,
+`WHERE`에서 양쪽 ID가 NULL이 아니기를 요구해도 예제 1과 결과가 같습니다.
+이 조건이 의미를 갖는 것은 LEFT와 RIGHT입니다(예제 7, 11).
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/03.json)
 
@@ -87,7 +129,12 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K
 
 ## 4. INNER 공통 데이터의 108행 {#example-4}
 
-이 데이터는 모든 이벤트에 같은 NAME의 motor 18행이 매칭됩니다. 시간 JOIN의 6행과 달리 6×18=108행입니다.
+공통 실습 데이터로 돌아와 `ON e.NAME=m.NAME`만으로 조인하면 108행이 나옵니다.
+이벤트 6행과 motor 18행의 NAME이 모두 같아 `6 × 18` 조합이 전부 만들어지기 때문입니다.
+
+같은 데이터에서 [ASOF 예제 1](../asof/#example-1)은 6행입니다.
+시계열 JOIN이 "이벤트마다 한 행"을 보장한다는 것이 이 차이입니다.
+시각 조건 없이 키만으로 조인하면 결과 행 수가 데이터 양의 곱으로 늘어납니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/04.json)
 
@@ -111,7 +158,9 @@ SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e INNER JOIN TS13_MOTOR
 
 ## 5. LEFT의 전체 조합과 미매칭 {#example-5}
 
-일반 JOIN은 적격한 모든 조합을 반환합니다. NULL 키끼리는 일반 등호로 매칭되지 않습니다.
+LEFT JOIN이므로 짝이 없는 왼쪽 행도 남아 4행이 됩니다.
+ID 1은 101과 102 두 행으로 펼쳐지고, ID 2와 ID 3은 오른쪽이 NULL로 채워집니다.
+ID 3(K=NULL)이 오른쪽 NULL 키와 짝지어지지 않는다는 점을 확인하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/05.json)
 
@@ -131,7 +180,10 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=
 
 ## 6. LEFT의 ON에서 후보 값 제한 {#example-6}
 
-ON의 조건은 매칭을 제한하며 보존 측의 미매칭 행은 남습니다.
+`ON`에 `r.V>5`를 더해 ID 101이 후보에서 빠졌지만 **3행이 남습니다**.
+ID 1은 102와만 짝지어지고, ID 2와 ID 3은 여전히 NULL 확장으로 보존됩니다.
+조건을 `ON`에 두면 후보만 줄고 왼쪽 행은 사라지지 않기 때문입니다.
+"조건을 만족하는 오른쪽이 있으면 붙이고, 없으면 비워 둔다"가 이 형태입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/06.json)
 
@@ -150,7 +202,11 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=
 
 ## 7. LEFT 뒤 WHERE가 NULL 확장을 제거 {#example-7}
 
-WHERE는 완성된 JOIN 결과를 필터합니다. NULL 확장 행이 제거될 수 있습니다.
+같은 LEFT JOIN인데 조건을 `WHERE`로 옮기자 2행만 남았습니다.
+`r.ID IS NOT NULL`이 NULL 확장 행을 모두 걸러내 **INNER JOIN과 같은 결과**가 됐습니다.
+
+예제 6의 3행과 비교하십시오. JOIN 종류도 조건 내용도 비슷한데 결과가 다릅니다.
+LEFT JOIN을 썼는데 왼쪽 행이 사라지면 `WHERE`에 오른쪽 컬럼 조건이 있는지 확인하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/07.json)
 
@@ -168,7 +224,9 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=
 
 ## 8. LEFT 공통 데이터의 108행 {#example-8}
 
-이 데이터는 모든 이벤트에 같은 NAME의 motor 18행이 매칭됩니다. 시간 JOIN의 6행과 달리 6×18=108행입니다.
+공통 데이터는 모든 이벤트에 짝이 있어 LEFT도 INNER와 같은 108행입니다.
+미매칭이 없으면 LEFT와 INNER의 차이가 드러나지 않습니다.
+그래서 차이를 확인할 때는 TS13_L과 TS13_R처럼 미매칭이 있는 데이터가 필요합니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/08.json)
 
@@ -192,7 +250,9 @@ SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e LEFT JOIN TS13_MOTOR 
 
 ## 9. RIGHT의 전체 조합과 미매칭 {#example-9}
 
-일반 JOIN은 적격한 모든 조합을 반환합니다. NULL 키끼리는 일반 등호로 매칭되지 않습니다.
+RIGHT JOIN은 반대로 짝이 없는 오른쪽 행을 보존해 4행이 됩니다.
+K=C인 ID 103과 K=NULL인 ID 104가 왼쪽 NULL로 남습니다.
+예제 5의 LEFT 결과와 비교하면 보존되는 쪽이 바뀐 것을 알 수 있습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/09.json)
 
@@ -212,7 +272,12 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K
 
 ## 10. RIGHT의 ON에서 후보 값 제한 {#example-10}
 
-ON의 조건은 매칭을 제한하며 보존 측의 미매칭 행은 남습니다.
+`ON`에 `r.V>5`를 더했는데도 **4행이 그대로**입니다. 다만 내용이 바뀝니다.
+V=5인 ID 101은 조건을 만족하지 못해 짝을 잃었지만, RIGHT가 보존하는 쪽이므로
+사라지지 않고 왼쪽이 NULL인 행으로 남습니다.
+
+보존 측 자신의 값을 `ON`에서 제한하면 행이 줄지 않고 짝만 끊어집니다.
+오른쪽 행 수를 줄이려면 `WHERE`에 두거나 입력 서브쿼리에서 걸러야 합니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/10.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/10.json)
 
@@ -232,7 +297,9 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K
 
 ## 11. RIGHT 뒤 WHERE가 NULL 확장을 제거 {#example-11}
 
-WHERE는 완성된 JOIN 결과를 필터합니다. NULL 확장 행이 제거될 수 있습니다.
+조건을 `WHERE`로 옮기면 왼쪽이 NULL인 행이 모두 걸러져 2행만 남습니다.
+RIGHT JOIN도 최종 `WHERE`가 왼쪽 컬럼의 값을 요구하면 INNER와 같아집니다.
+예제 10의 4행과 비교하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/11.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/11.json)
 
@@ -250,7 +317,12 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K
 
 ## 12. RIGHT 공통 데이터의 108행 {#example-12}
 
-이 데이터는 모든 이벤트에 같은 NAME의 motor 18행이 매칭됩니다. 시간 JOIN의 6행과 달리 6×18=108행입니다.
+공통 데이터에서는 RIGHT도 108행으로 INNER, LEFT와 같습니다.
+세 방식의 차이는 미매칭이 있을 때만 나타납니다.
+
+정리하면, 시계열 데이터를 키만으로 조인하면 어느 방식이든 조합이 곱으로 늘어납니다.
+"그 시점의 값 하나"가 필요하면 [ASOF](../asof/), [LT](../lt/), [NEAREST](../nearest/)를,
+"구간의 집계"가 필요하면 [WINDOW](../window/)를 사용하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/12.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/12.json)
 

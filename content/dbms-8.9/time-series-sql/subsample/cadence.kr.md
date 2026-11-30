@@ -5,13 +5,45 @@ weight: 50
 toc: true
 ---
 
-[SUBSAMPLE 절과 윈도 형태 전체 BNF](../../../reference/sql/syntax/subsample-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+CADENCE는 "n행마다 한 행"처럼 고정 간격으로 솎아냅니다.
+값도 시각도 보지 않고 행 순서만 세므로 가장 단순하고 비용이 낮습니다.
+로그를 훑어볼 때나 원본을 일정 비율로 표본 추출할 때 적합합니다.
 
-stride 3은 ID 0·3·6·7을 선택합니다. 마지막 행 보존 때문에 단순히 stride의 배수 행만 반환하는 것은 아닙니다. seed를 생략하면 offset은 0이며 정수 seed는 같은 입력에 재현 가능한 선택을 만듭니다. stride 1은 모든 행, stride가 입력 수보다 크면 첫 행을 선택합니다.
+[UNIFORM](../uniform/)은 "총 몇 개"를 지정하고 CADENCE는 "몇 행마다"를 지정합니다.
+데이터가 늘어나면 UNIFORM의 결과 행 수는 그대로지만 CADENCE는 함께 늘어납니다.
 
-구문 인자는 `cadence(stride[, seed])`입니다. 절 형태는 지정 시각 컬럼을 SELECT에 직접 포함해야 합니다. 아래 SQL의 TIME_NS는 표시 시간대에 영향받지 않는 원본 시각 확인용입니다.
+## 동작 방식
 
-stride는 1~2147483647의 정수입니다. value 기반 알고리즘의 DECIMAL 인자는 지원하지 않지만 선택된 행의 별도 DECIMAL·ARRAY·문자열 payload는 유지됩니다. LTTB·MINMAX·M4는 NULL 시각과 NULL·NaN·Inf 값을 후보에서 제외하며 UNIFORM·CADENCE는 값과 무관하게 행을 셉니다.
+`cadence(stride[, seed])`는 다음 순서로 선택합니다.
+
+1. **첫 행**을 무조건 남깁니다.
+2. `stride + seed` 위치의 행을 남기고, 이후 `stride`마다 한 행씩 남깁니다.
+3. **마지막 행**을 무조건 남깁니다.
+
+따라서 결과는 stride의 배수 위치만 모은 것이 아닙니다.
+양끝이 항상 포함되고, 마지막 구간이 stride보다 짧으면 그 행과 마지막 행이 붙어 나올 수 있습니다(예제 1).
+
+`seed`는 난수 시드가 아니라 **첫 선택 위치를 뒤로 미루는 오프셋**입니다.
+생략하면 0이며, 같은 입력과 같은 값에는 항상 같은 결과가 나옵니다.
+
+`stride`가 입력 행 수보다 크면 첫 행 하나만 남습니다.
+
+## 인자와 제약
+
+| 항목 | 내용 |
+|---|---|
+| `stride` | 1~2147483647의 정수입니다. |
+| `seed` | 선택 사항인 정수 오프셋입니다. 생략하면 0입니다. |
+| 셈의 대상 | 값과 무관하게 행을 세므로 NULL과 NaN 값 행도 후보에 포함합니다. |
+| 유지 대상 | 선택된 행의 DECIMAL, ARRAY, 문자열 payload 컬럼은 그대로 유지합니다. |
+
+값의 크기를 사용하는 [LTTB](../lttb/), [MINMAX](../minmax/), [M4](../m4/)는
+반대로 NULL 시각과 NULL, NaN, Inf 값을 후보에서 제외합니다.
+작성 순서와 인자 제약의 전체 정의는
+[SUBSAMPLE 절과 윈도 형태 전체 BNF](../../../reference/sql/syntax/subsample-syntax/)에 있습니다.
+
+절 형태를 쓸 때는 지정한 시각 컬럼을 SELECT 목록에 직접 포함해야 합니다(예제 5).
+아래 SQL의 TIME_NS는 표시 시간대에 영향받지 않는 원본 시각을 확인하려고 넣은 컬럼입니다.
 
 ![원본 신호와 CADENCE 선택점 비교](/assets/dbms-8.9/time-series-sql/plots/cadence.svg)
 
@@ -32,7 +64,9 @@ stride는 1~2147483647의 정수입니다. value 기반 알고리즘의 DECIMAL 
 
 ## 1. 세 행 간격과 마지막 행 {#example-1}
 
-원본 행을 선택합니다. 반환 ID·값을 원래 관측과 대조하며 보간값을 만들지 않습니다.
+첫 행 ID 0을 남기고 3행마다 ID 3, ID 6을 고릅니다.
+다음 위치는 9행째로 데이터 범위를 넘으므로, 마지막 행 ID 7이 더해져 4행이 됩니다.
+ID 6과 ID 7이 한 행 간격으로 붙어 나오는 것은 마지막 행을 항상 보존하기 때문입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/01.json)
 
@@ -52,7 +86,9 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 
 ## 2. 명시 seed 0과 두 행 간격 {#example-2}
 
-원본 행을 선택합니다. 반환 ID·값을 원래 관측과 대조하며 보간값을 만들지 않습니다.
+`seed` 0은 생략한 것과 같습니다. 2행마다 ID 0, 2, 4, 6을 고르고
+마지막 행 ID 7이 더해져 5행이 됩니다.
+stride를 줄이면 결과 행 수가 늘어납니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/02.json)
 
@@ -73,7 +109,8 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 
 ## 3. stride 1은 모든 행 {#example-3}
 
-원본 행을 선택합니다. 반환 ID·값을 원래 관측과 대조하며 보간값을 만들지 않습니다.
+`stride` 1은 한 행마다 고르는 것이므로 입력 8행이 모두 남습니다.
+솎아내지 않는 것과 같아 결과가 줄지 않습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/03.json)
 
@@ -97,7 +134,9 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 
 ## 4. 유효하지 않은 알고리즘 인자 {#example-4}
 
-target은 2 이상, stride는 1 이상, SDT 허용 편차는 유한한 0 이상이어야 합니다.
+`stride`는 1 이상이어야 합니다. 0은 간격이 없다는 뜻이어서 거부합니다.
+알고리즘별 하한은 CADENCE의 `stride`가 1, LTTB와 MINMAX, M4, UNIFORM의 `target`이 2,
+SDT의 허용 편차가 유한한 0 이상입니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/04.json)
 
@@ -114,7 +153,9 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(0);
 
 ## 5. 선택 시각을 출력하지 않은 절 형태 {#example-5}
 
-절 형태는 지정 시각 컬럼을 SELECT에 직접 포함합니다.
+`TIMESTAMP()`로 지정한 시각 컬럼이 SELECT 목록에 없어 거부됩니다.
+어떤 시점이 선택됐는지 결과에서 확인할 수 없기 때문입니다.
+예제 1처럼 `TIME`을 SELECT에 포함하십시오.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/05.json)
 
@@ -131,7 +172,10 @@ SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3);
 
 ## 6. stride 3과 명시 seed 1 {#example-6}
 
-동일 입력에서 명시 seed 1의 선택 위치를 확인합니다.
+`seed` 1은 첫 선택 위치를 `stride + seed`인 4행째로 미룹니다.
+그래서 ID 3 대신 ID 4가 선택되고, 다음 위치는 범위를 넘어
+첫 행 ID 0과 마지막 행 ID 7만 더해져 3행이 됩니다.
+예제 1과 비교하면 `seed`가 전체 선택 위치를 어떻게 밀어내는지 알 수 있습니다.
 
 [SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/06.json)
 

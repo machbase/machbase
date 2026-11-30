@@ -11,13 +11,13 @@ toc: true
 
 | 절 | 내용 |
 |---|---|
-| [13.1 시계열 JOIN](./joins/) | 이벤트 시점의 상태·보간·시간창·변화 시점 |
-| [13.2 LATEST ON](./latest/) | 태그·그룹별 최신 관측 |
-| [13.3 SAMPLE BY와 FILL](./sample/) | 시간 집계·결측 처리·범위·정렬 |
+| [13.1 시계열 JOIN](./joins/) | 이벤트 시점의 상태, 보간, 시간창, 변화 시점 |
+| [13.2 LATEST ON](./latest/) | 태그와 그룹별 최신 관측 |
+| [13.3 SAMPLE BY와 FILL](./sample/) | 시간 집계, 결측 처리, 범위, 정렬 |
 | [13.4 SUBSAMPLE](./subsample/) | 원본 관측을 선택하는 여섯 가지 방법 |
-| [13.5 샘플링 추가 활용](./sampling-advanced/) | 기대 키·교차 PREV·윈도 형태 |
-| [13.6 ROWS 윈도 프레임](./rows/) | 이동·누적 집계 |
-| [13.7 선택 집계와 보정 합계](./aggregates/) | 기준 행 선택·합계 오차 보정 |
+| [13.5 샘플링 추가 활용](./sampling-advanced/) | 기대 키, 교차 PREV, 윈도 형태 |
+| [13.6 ROWS 윈도 프레임](./rows/) | 이동과 누적 집계 |
+| [13.7 선택 집계와 보정 합계](./aggregates/) | 기준 행 선택과 합계 오차 보정 |
 | [13.8 PIVOT](./pivot/) | 시리즈를 비교 열로 변환 |
 | [13.9 SOURCE와 PROVENANCE](./provenance/) | 계산에 사용한 원본 관측 추적 |
 
@@ -25,14 +25,14 @@ toc: true
 
 | 주제 | 정식 문법과 함수 항목 |
 |---|---|
-| 시계열 JOIN | [TIMESTAMP·TIE·일곱 가지 시간 JOIN](../reference/sql/syntax/time-series-join-syntax/) |
+| 시계열 JOIN | [TIMESTAMP, TIE, 일곱 가지 시간 JOIN](../reference/sql/syntax/time-series-join-syntax/) |
 | 최신 관측 | [LATEST ON](../reference/sql/syntax/latest-on-syntax/) |
-| 집계와 결측 | [SAMPLE·FILL·ALIGN·EXPECT KEYS](../reference/sql/syntax/sample-fill-syntax/) |
+| 집계와 결측 | [SAMPLE, FILL, ALIGN, EXPECT KEYS](../reference/sql/syntax/sample-fill-syntax/) |
 | 원본 선택 | [SUBSAMPLE 절](../reference/sql/syntax/subsample-syntax/)과 [선택 윈도 함수](../reference/sql/functions/subsample/) |
-| 이동·누적 집계 | [OVER·ROWS 전체 BNF](../reference/sql/syntax/window-function-over-syntax/#rows-bnf) |
-| 선택·보정 집계 | [개별 집계 함수](../reference/sql/functions/aggregation/#first_not_null) |
+| 이동과 누적 집계 | [OVER와 ROWS 전체 BNF](../reference/sql/syntax/window-function-over-syntax/#rows-bnf) |
+| 선택과 보정 집계 | [개별 집계 함수](../reference/sql/functions/aggregation/#first_not_null) |
 | 피벗 | [PIVOT 전체 BNF](../reference/sql/syntax/pivot-syntax/#pivot-bnf) |
-| 원본 추적 | [WITH SOURCE·WITH PROVENANCE](../reference/sql/syntax/source-provenance-syntax/) |
+| 원본 추적 | [WITH SOURCE와 WITH PROVENANCE](../reference/sql/syntax/source-provenance-syntax/) |
 
 ## 실습 준비
 
@@ -48,21 +48,21 @@ machsql -s 127.0.0.1 -u SYS -p MANAGER --timezone +0900 -f setup.sql
 machsql -s 127.0.0.1 -u SYS -p MANAGER --timezone +0900 -f joins/asof/01.sql
 ```
 
-서버 포트가 기본값과 다르면 `-P`로 지정합니다. 기본 인증정보와 다르면 -u·-p로 해당 실습 계정을 지정합니다.
+서버 포트가 기본값과 다르면 `-P`로 지정합니다. 기본 인증정보와 다르면 -u와 -p로 해당 실습 계정을 지정합니다.
 개별 예제는 공통 setup 이후 독립적으로 실행할 수 있습니다.
-[정상 예제 전체 SQL](/assets/dbms-8.9/time-series-sql/all-normal.sql)은 준비·정상 조회·정리를
+[정상 예제 전체 SQL](/assets/dbms-8.9/time-series-sql/all-normal.sql)은 준비, 정상 조회, 정리를
 순서대로 수행하므로 이미 setup을 실행한 DB에 중복 실행하지 않습니다.
 오류 예제는 각 페이지에서 따로 실행합니다.
 
 실습 후 [cleanup.sql](/assets/dbms-8.9/time-series-sql/cleanup.sql)을 실행하면
-이 장에서 만든 테이블을 제거합니다. 자동 검증은 자료의 README와 verify_samples.py를 참고합니다.
+이 장에서 만든 테이블을 제거합니다. 자동 검증은 자료의 README와 verify_samples.py를 참고하십시오.
 
 ## 시각과 결과표
 
 공통 기준은 **2027-01-01 00:00:00 +09:00**, 절대 나노초는
 `1798729200000000000`입니다. 입력은 FROM_TIMESTAMP로 지정하여 날짜 문자열 해석 차이를 피합니다.
-EVENT_S·MOTOR_S·S 등은 이 기준에서 지난 초입니다. TIME_NS는 원본 절대 나노초입니다.
-DATETIME 표시 형식과 시간대는 클라이언트·세션 설정에 따라 달라질 수 있으며 절대 시각 비교에는
+EVENT_S, MOTOR_S, S 등은 이 기준에서 지난 초입니다. TIME_NS는 원본 절대 나노초입니다.
+DATETIME 표시 형식과 시간대는 클라이언트 및 세션 설정에 따라 달라질 수 있으며 절대 시각 비교에는
 TO_TIMESTAMP 값을 사용합니다. SAMPLE의 TIME ZONE은 버킷 경계 설정이며 화면 표시 설정과는 다릅니다.
 
 각 예제에는 생략 없는 SQL과 결과표가 있습니다. 큰 결과는 앞부분과 전체 행 수를 표시하고,
