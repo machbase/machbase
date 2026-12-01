@@ -5,9 +5,12 @@ weight: 10
 toc: true
 ---
 
-[시계열 JOIN, TIMESTAMP, TIE 전체 BNF](../../reference/sql/syntax/time-series-join-syntax/)에서 작성 순서와 인자 제약을 확인합니다.
+설비 이벤트와 센서 측정은 서로 다른 시각에 기록되므로, 시각이 정확히 일치하는 행은 거의 없습니다.
+"알람이 울린 그 순간의 회전수"를 일반 JOIN으로 구하려면 그룹별 최대 시각을 구한 뒤 다시 조인해야 합니다.
 
-시계열 JOIN은 키와 지정 시각으로 관측의 관계를 계산합니다. 한 행 선택, 보간, 시간창 집계, 사건 축 결합을 구분해 선택합니다.
+시계열 JOIN은 키와 지정한 시각을 기준으로 두 관측을 바로 연결합니다.
+필요한 것이 **그 시점의 상태 한 행**인지, **계산한 추정값**인지,
+**구간 전체의 통계**인지에 따라 방식을 고릅니다. 아래 '방식 선택' 표에서 시작하십시오.
 
 | 주제 |
 |---|
@@ -92,3 +95,8 @@ ASOF, LT, NEAREST의 TOLERANCE는 두 관측의 허용 시간차이며 경계를
 READ의 DATETIME 컬럼을 `TIMESTAMP(컬럼)`으로 지정하고 장치와 세션 키를 ON에 넣습니다.
 동일 시각의 후보에는 논리 순서 키로 TIE 정책을 지정합니다.
 [파일 관측과 저장 테이블 JOIN 실습](../../dfq/analysis-load/#read-storage-join)을 참고하십시오.
+
+## 레퍼런스
+
+작성 순서와 인자 제약의 전체 정의는
+[시계열 JOIN, TIMESTAMP, TIE 전체 BNF](../../reference/sql/syntax/time-series-join-syntax/)에 있습니다.
