@@ -46,7 +46,11 @@ LeRobot 샘플은 이 센서 파일과 별개입니다.
 
 ## 우선순위와 허용 조합
 
-parallel은 auto/false의 동기 실행입니다. union_by_name=true와 on_error=skip은 지원하지 않습니다. 여러 파일은 이름, 순서, 논리 타입, nullable, 의미 metadata가 같아야 합니다. 없는 중첩 필드는 오류이며 부모 NULL 아래의 선언된 자식은 SQL NULL입니다.
+- `parallel`은 `auto`와 `false`만 받고 어느 쪽이든 동기로 실행합니다.
+- `union_by_name=true`와 `on_error=skip`은 지원하지 않습니다.
+- 여러 파일을 읽을 때는 컬럼 이름, 순서, 논리 타입, nullable, 의미 metadata가 모두 같아야
+  합니다.
+- 없는 중첩 필드를 지정하면 오류입니다. 반면 부모가 NULL인 경우 선언된 자식은 SQL NULL입니다.
 
 ## 옵션 조합 예제
 
@@ -255,37 +259,96 @@ FROM READ('/srv/dfq/bad.parquet',
 | LIST | JSON | 배열 |
 | MAP | JSON | `[{"key":...,"value":...},...]` entry 배열 |
 
-기존 SQL 테이블 함수 `READ()`로 서버의 Parquet 파일을 조회합니다. 명시 `format=parquet`와 파일 magic 기반 자동 감지를 지원하며 확장자가 다른 파일도 실제 내용으로 판별합니다. 자동 감지는 선두 `PAR1`, `PARE`뿐 아니라 인가된 파일의 footer magic과 길이도 확인하므로, 같은 인쇄 가능한 문자열로 시작하는 정상 CSV를 Parquet로 가로채지 않습니다. 기본 논리 대상은 `rows`, 기본 데이터 반환은 native SQL 컬럼입니다.
+SQL 테이블 함수 `READ()`로 서버의 Parquet 파일을 조회합니다. 기본 논리 대상은 `rows`이고 기본
+데이터 반환은 native SQL 컬럼입니다.
+
+형식은 `format=parquet`로 명시할 수도 있고 파일 내용으로 자동 감지할 수도 있습니다. 확장자가
+달라도 내용으로 판별합니다. 자동 감지는 선두의 `PAR1`이나 `PARE`만 보지 않고 footer magic과
+길이까지 확인하므로, 우연히 같은 문자열로 시작하는 정상 CSV를 Parquet로 가로채지 않습니다.
 
 [지원 URI](../../remote-read/)를 통해 단일 원격 Parquet 파일을 읽을 수 있습니다.
 원본을 전체 다운로드한 뒤 footer를 읽으므로 LIMIT도 전송량은 줄이지 않습니다.
-Parquet 쓰기, 암호화 파일, Hive partition dataset, Arrow IPC, Feather SQL reader는 제공하지 않습니다. 필요한 Arrow 코어를 링크하더라도 다른 Arrow 파일 형식을 자동 지원하는 것은 아닙니다.
+제공하지 않는 기능은 Parquet 쓰기, 암호화 파일, Hive partition dataset, Arrow IPC,
+Feather SQL reader입니다. Arrow 코어를 링크한다고 다른 Arrow 파일 형식까지 자동으로 지원하는
+것은 아닙니다.
 
-경로는 클라이언트가 아닌 서버 파일시스템 기준입니다. SYS 이외 사용자는 기존 READ directory grant 정책을 따릅니다. 브리지는 인가된 `qpxReadSource`를 통해 읽고, 파일 이름을 별도로 열어 권한 검사를 우회하지 않습니다.
+경로는 클라이언트가 아니라 서버 파일시스템 기준입니다. SYS가 아닌 사용자는 다른 READ와 같은
+directory grant 정책을 따릅니다.
+
+내부 브리지도 인가된 source를 통해서만 읽습니다. 파일 이름을 따로 열어 권한 검사를 우회하지
+않습니다.
 
 `list`, `schema`, `inspect`는 현재 READ의 공통 결과 스키마와 진단 형식을 사용합니다. `parquet.standard@1` profile을 명시할 수도 있습니다.
 
-원본 타입, nullable, precision, scale, 시간 단위, timezone은 타입 definitions와 metadata에 보존합니다. dictionary는 저장 값 타입으로 읽고, 알 수 없는 확장은 지원 가능한 storage type으로 읽으면서 원래 extension metadata를 보존합니다. storage type 자체를 안전하게 표현할 수 없으면 오류를 반환합니다.
+원본 타입, nullable, precision, scale, 시간 단위, timezone은 타입 definitions와 metadata에
+보존합니다.
 
-MAP은 객체로 변환하지 않습니다. 키의 원래 타입, entry 순서와 중복 키를 유지합니다. 중첩 필드는 자동 평탄화하지 않으며 원래 이름과 대소문자를 보존합니다. SQL 이름이 너무 길거나 대소문자를 무시했을 때 충돌하면 native 조회를 거부합니다. 명시 `names=`로 바꾸거나 envelope를 사용합니다.
+- dictionary는 저장 값 타입으로 읽습니다.
+- 알 수 없는 확장 타입은 지원 가능한 storage type으로 읽고, 원래 extension metadata를
+  보존합니다.
+- 그 storage type조차 안전하게 표현할 수 없으면 오류를 반환합니다.
 
-SQL NULL은 빈 문자열, 빈 BINARY, 빈 LIST, 빈 MAP과 구별합니다. native FLOAT/DOUBLE은 NaN, 무한대, 음수 0을 유지하되 DB가 NULL로 예약한 실제 비트 패턴과 범위 초과는 거부합니다. 정수의 NULL 예약값도 정상 값으로 조용히 반환하지 않습니다.
+구조는 원본 그대로 둡니다.
 
-native DATE/TIMESTAMP는 기존 READ 시간 정책에 따라 0 이상이며 SQL 나노초 범위 안이어야 합니다. 음수 epoch, 단위 변환 오버플로는 `NATIVE_VALUE_UNREPRESENTABLE`입니다. envelope에서는 원래 tick을 그대로 조회할 수 있습니다. TIME은 0~86,399,999,999,999 나노초의 LONG이며 원본 `time` 타입과 단위를 별도 보존합니다.
+- MAP을 객체로 변환하지 않습니다. 키의 원래 타입과 entry 순서, 중복 키를 유지합니다.
+- 중첩 필드를 자동 평탄화하지 않고 원래 이름과 대소문자를 보존합니다.
 
-엔진 DECIMAL 최대 정밀도(65)보다 크거나 지원 scale(0~30)을 벗어나는 DECIMAL은 기본 native prepare에서 오류다. envelope 또는 명시 `type.amount=TEXT`, `type.amount=JSON`으로 정확한 십진 표현을 읽습니다. 원본 DECIMAL metadata와 명시 SQL carrier의 precision/scale은 서로 분리됩니다.
+그래서 SQL 이름이 너무 길거나 대소문자를 무시했을 때 겹치면 native 조회를 거부합니다. 이때는
+`names=`로 이름을 바꾸거나 envelope를 사용합니다.
 
-중첩 native JSON에는 기존 SQL JSON 셀 크기 한도가 적용됩니다. 더 큰 중첩값을 native로 반환하려면 해당 최상위 컬럼에 `type.<컬럼>=TEXT`를 지정합니다. envelope, 탐색, canonical raw도 statement 작업 메모리와 READ 깊이, 값 크기 한도를 따릅니다.
+SQL NULL은 빈 문자열, 빈 BINARY, 빈 LIST, 빈 MAP과 구별합니다.
 
-명시 파일 목록은 인자 순서를, glob은 공통 READ가 준비한 정렬 순서를 유지합니다. 파일별 컬럼 이름, 순서, 논리 타입, nullable, 의미 metadata가 다르면 `SCHEMA_MISMATCH`로 거부합니다. 자동 이름 재정렬, 타입 승격, 누락 컬럼 NULL 채우기는 수행하지 않습니다. 최대 4,096개 파일을 허용하며 strong snapshot 다중 파일은 최대 256개다.
+native FLOAT과 DOUBLE은 NaN, 무한대, 음수 0을 그대로 유지합니다. 다만 DB가 NULL로 예약한 비트
+패턴과 범위를 넘는 값은 거부합니다. 정수의 NULL 예약값도 정상 값으로 조용히 반환하지
+않습니다.
+
+native DATE와 TIMESTAMP는 다른 READ와 같은 시간 정책을 따릅니다. 값이 0 이상이고 SQL 나노초
+범위 안이어야 하며, 음수 epoch나 단위 변환 오버플로는 `NATIVE_VALUE_UNREPRESENTABLE`입니다.
+원래 tick이 필요하면 envelope로 조회합니다.
+
+TIME은 0부터 86,399,999,999,999 나노초까지의 LONG입니다. 원본 `time` 타입과 단위는 따로
+보존합니다.
+
+DECIMAL은 엔진 한도를 넘으면 기본 native prepare에서 오류입니다. 정밀도는 최대 65, scale은
+0~30까지 지원합니다.
+
+한도를 넘는 값은 envelope로 읽거나, `type.amount=TEXT` 또는 `type.amount=JSON`을 명시해 정확한
+십진 표현으로 받습니다. 이때 원본 DECIMAL metadata와 명시한 SQL carrier의 precision/scale은
+서로 별개로 유지됩니다.
+
+중첩 native JSON에는 SQL JSON 셀 크기 한도가 그대로 적용됩니다. 더 큰 중첩값을 native로
+받으려면 해당 최상위 컬럼에 `type.<컬럼>=TEXT`를 지정합니다.
+
+envelope, 탐색, canonical raw 경로도 statement 작업 메모리와 READ 깊이, 값 크기 한도를
+따릅니다.
+
+파일 순서는 지정 방식에 따릅니다. 명시 목록은 인자 순서를, glob은 공통 READ가 준비한 정렬
+순서를 유지합니다.
+
+파일별로 컬럼 이름, 순서, 논리 타입, nullable, 의미 metadata가 다르면 `SCHEMA_MISMATCH`로
+거부합니다. 이름을 자동 재정렬하거나 타입을 승격하거나 누락 컬럼을 NULL로 채우지 않습니다.
+
+파일 수는 최대 4,096개이고, `source.consistency=strong`으로 여러 파일을 읽을 때는 최대
+256개입니다.
 
 공통 strict path를 사용해 중첩값을 선택합니다. 인용이 필요한 필드 이름은 기존 READ 경로 quote 규칙을 따릅니다.
 
-대상 없는 stored raw는 원본 파일 전체 바이트다. 논리 셀은 압축된 page와 분산된 column chunk에서 조립되므로 연속 stored 바이트 범위로 제공하지 않습니다. 논리값 raw는 canonical JSON을 사용합니다. 논리 배열 index와 물리 파일 offset을 혼합하지 않습니다.
+대상을 지정하지 않은 stored raw는 원본 파일 전체 바이트입니다.
 
-비압축, Snappy, Gzip, Brotli, Zstd, LZ4 계열을 정적 패키지에 포함합니다. LZO와 암호화는 `UNSUPPORTED_FORMAT`, 손상된 footer/page는 `CORRUPT_DATA`로 보고합니다. I/O, 권한, 취소, 메모리 예산 실패는 원래 진단을 보존합니다.
+개별 논리 셀은 압축된 page와 여러 column chunk에 흩어져 저장되므로 연속된 stored 바이트
+범위로 제공할 수 없습니다. 논리값의 raw는 canonical JSON을 사용합니다. 논리 배열 index와 물리
+파일 offset을 섞어 쓰지 않습니다.
 
-strong 실행은 private snapshot을 JOIN 재스캔 동안 보유합니다. weak 실행은 Arrow 배치 캐시에 값이 있어도 행을 내보내기 전후 source 변경을 검사하고 취소를 확인합니다.
+정적 패키지에는 비압축과 Snappy, Gzip, Brotli, Zstd, LZ4 계열이 포함됩니다.
+
+- LZO와 암호화 파일은 `UNSUPPORTED_FORMAT`입니다.
+- 손상된 footer나 page는 `CORRUPT_DATA`입니다.
+- I/O, 권한, 취소, 메모리 예산 실패는 원래 진단을 그대로 보존합니다.
+
+`strong` 실행은 private snapshot을 JOIN 재스캔이 끝날 때까지 보유합니다.
+
+`best_effort` 실행은 Arrow 배치 캐시에 값이 남아 있어도 행을 내보내기 전후로 source 변경을
+검사하고 취소 여부를 확인합니다.
 
 ## 관련 문서
 

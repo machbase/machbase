@@ -19,4 +19,4 @@ toc: true
 | [NPZ](./npz/) | ZIP 안의 NPY 배열을 선택해 조회합니다 |
 | [MCAP](./mcap/) | 파일 안의 메시지, 토픽, 스키마, 첨부, 메타데이터를 선택합니다 |
 | [HDF5](./hdf5/) | dataset 하나 또는 같은 group의 직계 dataset들을 컬럼으로 묶어 조회합니다 |
-| [LeRobot](./lerobot/) | 서버에 준비한 LeRobot v2 |
+| [LeRobot](./lerobot/) | 서버에 준비한 LeRobot v2.1/v3.0 디렉터리를 하나의 데이터셋으로 읽습니다 |

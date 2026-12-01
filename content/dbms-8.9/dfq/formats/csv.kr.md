@@ -395,9 +395,9 @@ FROM READ('/srv/dfq/sensor.csv',
 
 모든 인자는 `'이름=값'` SQL 문자열 리터럴입니다. **config=JSON 입력을 허용하지 않습니다.** 상세 규칙은 평면 옵션에 있습니다. DATA/_META/_REFS/DETAILS와 config_schema의 JSON 출력은 유지합니다.
 
-columns는 data의 결과 형식이며 list/schema는 해당 방식을 설명합니다. elements/nodes/raw에는 columns 명시를 금지합니다. row는 명시 target의 원래 부모 번호다. field는 원래 논리값 기준 경로이며 native data에는 금지합니다. 물리 raw에는 row/field/format/profile/CSV 설정/time/axis/canonical_json을 붙이지 않습니다.
+columns는 data의 결과 형식이며 list/schema는 해당 방식을 설명합니다. elements/nodes/raw에는 columns 명시를 금지합니다. row는 명시 target의 원래 부모 번호입니다. field는 원래 논리값 기준 경로이며 native data에는 금지합니다. 물리 raw에는 row/field/format/profile/CSV 설정/time/axis/canonical_json을 붙이지 않습니다.
 
-인용은 큰따옴표, 내부 escape는 두 큰따옴표다. trim/주석/skip_rows/자동 날짜와 숫자 타입 추정은 없습니다. 빈 문자열과 NULL을 구분하고 표현 불가 값을 조용히 바꾸지 않습니다. 일반 반환은 string→VARCHAR, int64→LONG, uint64→ULONG, float64→DOUBLE, bool→INTEGER 0과 1입니다. LONG의 INT64_MIN과 ULONG의 UINT64_MAX는 SQL NULL 예약값이므로 native/project 조회에서 NATIVE_VALUE_UNREPRESENTABLE 오류이며 envelope에서는 정확한 십진 문자열로 보존합니다. 구체적인 한도는 한도와 경로에 있습니다.
+인용은 큰따옴표, 내부 escape는 두 큰따옴표입니다. trim/주석/skip_rows/자동 날짜와 숫자 타입 추정은 없습니다. 빈 문자열과 NULL을 구분하고 표현 불가 값을 조용히 바꾸지 않습니다. 일반 반환은 string→VARCHAR, int64→LONG, uint64→ULONG, float64→DOUBLE, bool→INTEGER 0과 1입니다. LONG의 INT64_MIN과 ULONG의 UINT64_MAX는 SQL NULL 예약값이므로 native/project 조회에서 NATIVE_VALUE_UNREPRESENTABLE 오류이며 envelope에서는 정확한 십진 문자열로 보존합니다. 구체적인 한도는 한도와 경로에 있습니다.
 
 
 ## 자동 감지, 인용, NULL의 세부 규칙

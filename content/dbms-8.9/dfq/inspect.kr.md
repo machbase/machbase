@@ -47,6 +47,19 @@ DESC는 dataset의 선언과 이미 연 metadata/data의 연결을 보여 줍니
 | 적용 가능한 옵션 | mode=inspect, view=options | 기본값과 허용값 |
 | 유효 설정 | mode=inspect, view=option_values | 현재 호출에 적용한 설정 |
 | 읽기 진단 | mode=inspect, view=diagnostics | 미지원과 부분 탐색의 이유 |
+| 반환 가능한 target | mode=inspect, view=targets | target 이름과 종류, 기본 대상 여부 |
+| 작업별 지원 여부 | mode=inspect, view=capabilities | 작업마다 STATUS와 미지원 이유 |
+| 파일 설명 | mode=inspect, view=describe | DESC와 같은 내용을 구조화해 반환 |
+| 화면용 설명 | mode=inspect, view=describe_text | SOURCE MAP을 포함한 설명 텍스트 한 컬럼 |
+| 포맷 내부 구조 | mode=inspect, view=structure | 해당 reader가 제공하는 내부 구조 전체 |
+| 건너뛴 행 | mode=inspect, view=rejects | `on_error=skip`으로 제외한 행과 이유 |
+| 참조 재조회 작업 | mode=inspect, view=ref_operations | `_REFS`로 할 수 있는 작업과 예제 SQL |
+
+포맷 전용 view도 있습니다. NPZ는 `view=arrays`로 배열 목록을, HDF5는 `view=datasets`로
+dataset과 group 목록을 봅니다.
+
+어떤 view와 작업을 쓸 수 있는지는 포맷마다 다릅니다. 적용 가능한 옵션은 `view=options`로,
+작업별 지원 여부는 `view=capabilities`로 확인합니다.
 
 ```sql
 SELECT * FROM READ('/srv/dfq/sensor.csv','mode=list');
@@ -57,9 +70,12 @@ SELECT DATASET,KIND,DTYPE,SHAPE FROM READ('/srv/dfq/sensor.h5',
  'mode=inspect','view=datasets');
 ```
 
-mode=list의 ROW_COUNT가 NULL이면 행 수를 빠르게 확정하지 못했다는 뜻입니다.
-READABLE과 작업별 capability를 확인하고 unknown을 지원으로 해석하지 않습니다.
-목록의 정확한 target과 경로를 사용합니다. 이름, 대소문자, 슬래시를 임의로 바꾸지 않습니다.
+`mode=list`의 `ROW_COUNT`가 NULL이면 행 수를 빠르게 확정하지 못했다는 뜻입니다. 행이 없다는
+뜻이 아닙니다.
+
+- READABLE과 작업별 capability를 함께 확인합니다. `unknown`을 지원으로 해석하지 않습니다.
+- 이후 조회에는 목록이 돌려준 target과 경로를 그대로 사용합니다. 이름과 대소문자, 슬래시를
+  임의로 바꾸지 않습니다.
 
 ## 선택 옵션을 유지한 컬럼 확인
 
@@ -68,10 +84,12 @@ SELECT COLUMN_NAME,SQL_TYPE FROM READ('/srv/dfq/sensor.h5',
  'dataset=/records','mode=inspect','view=columns') ORDER BY COLUMN_ORDINAL;
 ```
 
-기본 target과 선택한 target의 컬럼이 다를 수 있습니다. projection, 이름, 타입, target을
-실제 조회와 같게 지정합니다. 바깥 SELECT의 집계 및 표현식 결과 컬럼은 JDBC 메타데이터나
-SQLDescribeCol 등 클라이언트 API로 확인합니다.
+기본 target과 직접 선택한 target의 컬럼이 다를 수 있습니다. 그래서 projection과 이름, 타입,
+target을 **실제 조회와 같게** 지정해야 결과 컬럼이 일치합니다.
 
-inspect view=describe는 구조화된 파일 설명이며 view=describe_text는 SOURCE MAP을 포함한
-화면용 설명입니다. view=structure를 모든 포맷의 일반 구조 조회로 사용하지 않습니다.
-HDF5의 내부 구조와 파일 설명의 용도는 [HDF5](../formats/hdf5/)에서 구분합니다.
+바깥 SELECT의 집계나 표현식이 만든 컬럼은 이 방법으로 확인할 수 없습니다. JDBC 메타데이터나
+`SQLDescribeCol` 같은 클라이언트 API를 사용합니다.
+
+`view=structure`는 reader가 제공할 때만 동작합니다. 모든 포맷에 통하는 일반 구조 조회로
+사용하지 마십시오. HDF5에서 내부 구조와 파일 설명을 어떻게 구분하는지는
+[HDF5](../formats/hdf5/)에 있습니다.

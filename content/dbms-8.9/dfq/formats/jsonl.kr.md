@@ -286,16 +286,16 @@ FROM READ('/srv/dfq/bad.jsonl',
 
 서버 파일 경로를 사용합니다. SYS 이외 사용자는 기존 READ 디렉터리 권한을 받아야 합니다.
 내용을 보고 형식을 감지하며, 판정이 모호하면 `'format=json'` 또는
-`'format=jsonl'`을 지정합니다. `.ndjson`은 JSONL의 확장자 힌트다.
+`'format=jsonl'`을 지정합니다. `.ndjson`은 JSONL의 확장자 힌트입니다.
 
 ### 행과 컬럼을 만드는 규칙
 
-선택한 행이 모두 객체이면 전체 키를 합쳐 컬럼을 만든다. 키 순서는 파일, 행, 객체
-멤버에서 처음 등장한 순서다. 없는 키와 JSON null은 native 결과에서 SQL NULL입니다.
+선택한 행이 모두 객체이면 전체 키를 합쳐 컬럼을 만듭니다. 키 순서는 파일, 행, 객체
+멤버에서 처음 등장한 순서입니다. 없는 키와 JSON null은 native 결과에서 SQL NULL입니다.
 객체와 다른 값이 섞이면 전체 값을 `"VALUE"` JSON 컬럼 하나로 반환합니다.
 빈 배열 등 결과가 0행이거나 빈 객체만 있는 경우에도 VALUE 컬럼으로 설명합니다.
 
-`records` 경로가 없으면 MISSING_VALUE, null 또는 배열 이외 값이면 CORRUPT_DATA다.
+`records` 경로가 없으면 MISSING_VALUE, null 또는 배열 이외 값이면 CORRUPT_DATA입니다.
 빈 배열은 0행입니다. JSON의 명시 records 확장에서는 원래 문서의 parent_row는 0이고
 child_index가 배열 순번입니다. JSONL의 parent_row는 빈 줄을 제외한 부모 레코드의
 0부터 시작하는 순번입니다. start_line은 빈 줄을 포함한 원문 물리 줄 번호이며 1부터 시작합니다.
@@ -305,9 +305,9 @@ child_index가 배열 순번입니다. JSONL의 parent_row는 빈 줄을 제외�
 표현하고, 호환되지 않는 혼합 값이나 DECIMAL 정밀도 65와 소수 자릿수 30을 넘는 숫자는
 JSON으로 보존합니다. 서로 다른 정수 폭의 조합도 DECIMAL로 합쳐질 수 있습니다.
 DOUBLE/FLOAT는 명시 변환할 때 사용합니다. 정수 NULL 예약값은 자동 추론 시 DECIMAL로
-보존하며, 해당 정수 타입을 명시했을 때 표현할 수 없으면 오류다.
+보존하며, 해당 정수 타입을 명시했을 때 표현할 수 없으면 오류입니다.
 
-`type.*`, `dateformat.*`, `timestampformat.*`의 이름은 출력 컬럼 이름과 일치시킨다.
+`type.*`, `dateformat.*`, `timestampformat.*`의 이름은 출력 컬럼 이름과 일치시킵니다.
 project를 사용하면 원본 경로 대신 출력 별칭을 지정합니다. timezone은 UTC/Z 또는
 숫자 offset이며, 이름 기반 시간대는 지원하지 않습니다.
 날짜와 시각 명시 변환은 UTC 변환 후 1970년 이후인 기존 엔진 나노초 시각 범위를 따릅니다.
@@ -315,7 +315,7 @@ project를 사용하면 원본 경로 대신 출력 별칭을 지정합니다. t
 
 기본 `sample_size=-1`은 전체 레코드를 살펴 구조와 타입을 결정합니다. 따라서 LIMIT이
 작아도 최초 구조 탐색은 파일 전체를 읽을 수 있습니다. `'sample_size=1000'`처럼 양수로
-줄이면 표본 밖의 새 키나 호환되지 않는 원본 타입을 실행 중 SCHEMA_CHANGED로 알린다.
+줄이면 표본 밖의 새 키나 호환되지 않는 원본 타입을 실행 중 SCHEMA_CHANGED로 알립니다.
 명시한 DATE 등의 변환 규칙에 맞지 않는 값은 타입 구조 변경과 구분해 도메인 오류로 처리합니다.
 sniff의 READ_SQL로 같은 해석을 재생할 수 있으며, SQL 셀 한도를 넘는 큰 요청은 READ_TOKEN을 사용합니다.
 
@@ -328,7 +328,7 @@ skip으로 숨기지 않습니다. DECODED_OFFSET은 디코딩한 UTF-8 기준�
 ### 여러 파일과 공통 옵션
 
 동일 형식의 여러 파일과 glob을 지원합니다. 기본 union_by_name=true이며 false는 파일별
-키 집합이 다르면 오류다. 중복 경로는 허용하지 않습니다. auto 호출 하나에서 JSON과
+키 집합이 다르면 오류입니다. 중복 경로는 허용하지 않습니다. auto 호출 하나에서 JSON과
 JSONL이 섞이면 별도 READ를 UNION ALL합니다. strong은 모든 파일의 snapshot을 첫 결과
 전에 고정하며 최대 256파일입니다. 일반 source 집합 한도는 4096파일입니다.
 
@@ -339,15 +339,15 @@ SQL NULL과 구분합니다. envelope metadata에서는 missing/null/present도 
 일반 문자열은 크기에 따라 VARCHAR/TEXT를 사용합니다. native JSON은 32,768바이트까지이며,
 이를 넘는 구조와 숫자나 native 문자열로 표현할 수 없는 NUL 포함 값은 명시 오류와
 envelope reference 또는 raw 추출 경로를 사용합니다. 원본 숫자 토큰은 envelope와 canonical
-raw에서 유지하며 JSON 전용 encoding은 json_number_lexeme다.
+raw에서 유지하며 JSON 전용 encoding은 json_number_lexeme입니다.
 
 max_record_bytes 기본은 67,108,864바이트이며 양수로 변경할 수 있습니다. 실제 메모리는
 MAX_QPX_MEM 등 실행 예산에도 제한됩니다. 중첩 깊이 64, 경로 32KiB, 컬럼 4096 한도를
 적용합니다. JSON rows의 큰 배열은 파일 전체 DOM을 만들지 않고 원소 단위로 읽습니다.
 
-JSON과 JSONL의 rejects는 원문 레코드 단위다. PATH와 START_LINE 및 DECODED_OFFSET으로 위치를 찾는다. 공통 결과의 COLUMN_INDEX와 COLUMN_NAME은 현재 JSON에서 제공하지 않아 NULL입니다.
+JSON과 JSONL의 rejects는 원문 레코드 단위입니다. PATH와 START_LINE 및 DECODED_OFFSET으로 위치를 찾습니다. 공통 결과의 COLUMN_INDEX와 COLUMN_NAME은 현재 JSON에서 제공하지 않아 NULL입니다.
 
-rejects의 PATH는 원문에서 레코드 위치를 표시하는 메타데이터다. `records=`와 `project.*=`의 입력 경로 문법과 구분합니다.
+rejects의 PATH는 원문에서 레코드 위치를 표시하는 메타데이터입니다. `records=`와 `project.*=`의 입력 경로 문법과 구분합니다.
 
 
 ## 관련 문서

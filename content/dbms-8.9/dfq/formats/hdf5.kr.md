@@ -275,59 +275,119 @@ FROM READ('/srv/dfq/bad.h5',
 | 첫 축이 0 또는 null dataspace |0행 | 선언 dtype에 따른 컬럼 |
 | `(N,0)` |N행 | 빈 배열 값 |
 
-HDF5 파일 안에서 **dataset 하나**를 고르거나, **같은 group의 dataset들을 컬럼으로 묶어** SQL로 조회합니다. 파일 경로는 DBMS 서버에서 해석합니다. 옵션은 기존 READ와 같이 각각 `'name=value'` 문자열로 지정합니다.
+이 절은 조회 결과의 구조와 타입이 어떻게 정해지는지 설명합니다. 파일 경로는 DBMS 서버가
+해석하고, 옵션은 다른 READ와 같이 각각 `'name=value'` 문자열로 지정합니다.
 
-대부분은 다음 순서로 사용하면 됩니다.
+보통 다음 순서로 확인합니다.
+
+1. 읽을 dataset 또는 group을 고릅니다.
+2. 그 모양이 몇 행, 어떤 컬럼이 되는지 확인합니다.
+3. 컬럼 이름과 필요한 필드를 정합니다.
+4. SQL 반환 타입과 큰 값 처리를 확인합니다.
 
 ### dataset과 group 선택
 
-dataset은 배열이나 레코드 집합입니다. group은 dataset들을 담는 폴더와 비슷하다.
+dataset은 배열이나 레코드 집합입니다. group은 dataset들을 담는 폴더와 비슷합니다.
 
-`dataset`과 `group`은 동시에 지정할 수 없습니다. 두 경로 모두 `/`로 시작하고 대소문자를 구분합니다. dataset 옵션으로 group을 지정하거나 그 반대로 지정하면 오류다.
+`dataset`과 `group`은 동시에 지정할 수 없습니다. 두 경로 모두 `/`로 시작하고 대소문자를 구분합니다. dataset 옵션으로 group을 지정하거나 그 반대로 지정하면 오류입니다.
 
 파일에 **고유 dataset이 하나** 있으면 선택을 생략할 수 있습니다. 같은 dataset의 내부 링크 별칭은 별개의 데이터로 세지 않습니다.
 
 데이터 조회에서 고유 dataset이 여러 개면 dataset 또는 group을 선택합니다. 특정 dataset의 SQL 컬럼 확인에는 선택 옵션을 받는 `mode=inspect, view=columns`를 사용합니다.
 
-파일명만으로 구조를 살펴보려면 DESC를 사용합니다. 단일 고유 dataset이면 기존 NAME/TYPE_NAME/COLUMN_SIZE 컬럼 설명을 유지하고, 고유 dataset이 0개이거나 여러 개인 HDF5이면 DATASET/KIND/DTYPE/SHAPE 구조 목록을 자동으로 반환합니다. hard/soft link의 별칭은 같은 dataset으로 계산합니다.
+파일명만으로 구조를 살펴보려면 DESC를 사용합니다. DESC가 돌려주는 내용은 파일에 따라
+달라집니다.
 
-위 값은 고정 샘플의 실제 출력에서 공백과 줄바꿈만 정리했다. DTYPE은 HDF5의 원래 타입이며 SQL 반환 타입과 구분합니다. 구조 조회는 긴 문자열과 reference payload를 native SQL 값으로 변환하지 않습니다. 파일 손상, 권한, 자원 오류를 구조 조회 성공으로 숨기지는 않습니다.
+- 고유 dataset이 하나면 기존 NAME/TYPE_NAME/COLUMN_SIZE 컬럼 설명을 그대로 보여 줍니다.
+- 고유 dataset이 0개이거나 여러 개면 DATASET/KIND/DTYPE/SHAPE 구조 목록을 자동으로
+  반환합니다. [예제 5](#example-5)의 출력이 이 형태이며, 고정 샘플의 실제 결과에서 공백과
+  줄바꿈만 정리한 것입니다.
 
-SQL로 같은 자동 설명을 받으려면 `mode=inspect, view=describe`, HDF5의 전체 구조를 명시적으로 받으려면 `mode=inspect, view=structure`를 사용합니다. 일반 READ data와 명시 view=columns의 dataset 선택 규칙은 그대로다.
+hard/soft link의 별칭은 같은 dataset으로 계산합니다.
 
-형식은 파일명에 의존하지 않고 HDF5 signature로 자동 감지합니다. 확장자가 `.bin`이어도 실제 HDF5이면 읽고, user block 뒤의 signature도 확인합니다. 형식을 고정하려면 `'format=hdf5'`를 추가합니다. HDF4 지원을 의미하지는 않습니다.
+구조 목록을 읽을 때 주의할 점이 있습니다.
+
+- DTYPE은 HDF5의 원래 타입입니다. SQL 반환 타입과 구분해서 보세요.
+- 구조 조회는 긴 문자열과 reference payload를 native SQL 값으로 변환하지 않습니다.
+- 파일 손상, 권한, 자원 오류를 구조 조회 성공으로 숨기지 않습니다.
+
+같은 설명을 SQL로 받으려면 `mode=inspect, view=describe`를, HDF5의 전체 구조를 명시적으로
+받으려면 `mode=inspect, view=structure`를 사용합니다. 두 경우 모두 일반 READ data와 명시
+`view=columns`의 dataset 선택 규칙을 그대로 따릅니다.
+
+형식은 파일명이 아니라 HDF5 signature로 감지합니다. 확장자가 `.bin`이어도 실제 HDF5이면
+읽고, user block 뒤에 있는 signature도 확인합니다. 형식을 고정하려면 `'format=hdf5'`를
+추가합니다.
+
+HDF5만 해당하며 HDF4는 지원하지 않습니다.
 
 고정 profile도 사용할 수 있습니다. profile이 정한 설정을 같은 호출에 중복 지정하면 OPTION_CONFLICT가 발생할 수 있습니다.
 
 ### 배열이 행과 컬럼으로 바뀌는 규칙
 
-예를 들어 `/matrix`의 첫 행이 `[1,10,-1]`이면 C1=1, C2=10, C3=-1을 얻는다.
+예를 들어 `/matrix`의 첫 행이 `[1,10,-1]`이면 C1=1, C2=10, C3=-1을 얻습니다.
 
-group은 **직계 dataset만** 결합하며 하위 group을 자동으로 재귀 결합하지 않습니다. 비-scalar dataset의 첫 축 길이는 같아야 합니다. 다르면 SCHEMA_MISMATCH다. scalar는 각 행에 반복하며 모두 scalar이면 1행입니다. 직계 dataset이 없는 group은 INVALID_OPTION입니다.
+group을 지정하면 **직계 dataset만** 결합합니다. 하위 group을 자동으로 재귀 결합하지
+않습니다.
 
-group의 `state[N,2]`는 `state.C1`, `state.C2`로 펼친다. 컬럼 순서는 dataset 이름의 UTF-8 byte 순서, 멤버 순서, 배열 열 순서다.
+- 비-scalar dataset들의 첫 축 길이는 같아야 합니다. 다르면 SCHEMA_MISMATCH입니다.
+- scalar dataset은 모든 행에 같은 값이 반복됩니다. 전부 scalar이면 결과가 1행입니다.
+- 직계 dataset이 없는 group은 INVALID_OPTION입니다.
+
+group의 `state[N,2]`는 `state.C1`, `state.C2`로 펼칩니다. 컬럼 순서는 dataset 이름의 UTF-8 byte 순서, 멤버 순서, 배열 열 순서입니다.
 
 ### 컬럼 이름과 필요한 필드 선택
 
-SQL에서 점이 포함된 컬럼 이름은 `"state.C1"`처럼 큰따옴표로 감싼다. READ 경로에서도 점이 들어 있는 **한 key**와 중첩 경로를 구분합니다.
+SQL에서 점이 포함된 컬럼 이름은 `"state.C1"`처럼 큰따옴표로 감쌉니다. READ 경로에서도 점이 들어 있는 **한 key**와 중첩 경로를 구분합니다.
 
-names 개수는 전체 출력 컬럼 수와 같아야 합니다. filename=true이면 가상 filename 컬럼도 포함합니다. 별칭 적용 후에도 대소문자 구분 없이 이름이 충돌하면 오류다. type.*에는 별칭 적용 후의 이름을 씁니다. 목록은 쉼표로 구분하며, 값 자체에 쉼표가 있으면 기존 READ의 CSV 따옴표 규칙을 따릅니다.
+`names`를 쓸 때는 다음을 지킵니다.
+
+- 개수가 전체 출력 컬럼 수와 같아야 합니다. `filename=true`이면 가상 filename 컬럼도 이
+  개수에 포함됩니다.
+- 별칭을 적용한 뒤에도 대소문자를 무시하고 이름이 겹치면 오류입니다.
+- `type.*`에는 별칭을 적용한 **뒤의** 이름을 씁니다.
+- 목록은 쉼표로 구분합니다. 이름 자체에 쉼표가 있으면 다른 READ와 같은 CSV 따옴표 규칙을
+  따릅니다.
 
 ### SQL 타입과 큰 값
 
 HDF5는 dtype을 갖고 있어 일반 숫자를 문자열 표본으로 추측하지 않습니다. 원래 dtype과 SQL로 반환하는 타입은 구분합니다.
 
-native 실수 지원 범위는 표준 IEEE 32/64비트다. IEEE 16비트, 128비트와 비표준 정밀도, 지수 배치는 `type.*=DOUBLE`을 지정해도 자동 변환하지 않습니다. 메타데이터 또는 지원되는 고정폭 raw bytes로 확인합니다. enum을 bool로 해석하는 경우도 FALSE=0과 TRUE=1이 정확히 대응하는 표준 형태로 제한하며, 그 밖의 enum은 원래 정수 code와 라벨을 보존합니다.
+native로 반환하는 실수는 표준 IEEE 32/64비트뿐입니다. IEEE 16비트와 128비트, 비표준 정밀도와
+지수 배치는 `type.*=DOUBLE`을 지정해도 자동 변환하지 않으므로, 메타데이터나 지원되는 고정폭
+raw bytes로 값을 확인합니다.
+
+enum을 bool로 해석하는 것도 FALSE=0과 TRUE=1이 정확히 대응하는 표준 형태로 제한합니다. 그
+밖의 enum은 원래 정수 code와 라벨을 보존합니다.
 
 기본 반환 타입을 바꾸려면 type.*를 씁니다. 원래 dtype, enum 라벨, byte order는 이 설정으로 바뀌지 않습니다.
 
-SQL 정수의 NULL 예약값은 정상 숫자로 반환할 수 없습니다. 예를 들어 LONG의 최솟값과 ULONG의 최댓값이 해당합니다. 8비트 원본을 SHORT/USHORT로 확장하면 **반환 SQL 타입의 예약값**을 기준으로 검사합니다. 충돌은 NATIVE_VALUE_UNREPRESENTABLE이며 임의로 NULL로 바꾸지 않습니다. 값에 맞는 VARCHAR/TEXT와 DECIMAL 반환 타입, envelope 또는 지원되는 raw 표현을 선택합니다.
+SQL 정수에는 NULL을 나타내는 예약값이 있어 그 값을 정상 숫자로 반환할 수 없습니다. 예를
+들어 LONG의 최솟값과 ULONG의 최댓값이 해당합니다.
 
-NaN/Inf와 SQL NULL 예약 실수도 구분합니다. fill 값이 0이라는 이유로 SQL NULL로 바꾸지 않습니다. 빈 문자열 및 빈 배열과 NULL은 별개다. SQL 문자열로 표현할 수 없는 내부 NUL이 남는 경우에도 조용히 잘라 반환하지 않습니다.
+8비트 원본을 SHORT나 USHORT로 확장하면 **확장한 뒤의 SQL 타입** 예약값을 기준으로 검사합니다.
+충돌하면 NATIVE_VALUE_UNREPRESENTABLE이며, 임의로 NULL로 바꾸지 않습니다.
 
-큰 복합값의 기본 타입은 dtype/shape의 **보수적인 JSON 길이 상한**으로 정합니다. 32,768바이트를 넘을 수 있는 고정 배열과 객체나 길이가 정해지지 않은 VLEN 복합값은 TEXT를 선택할 수 있습니다. 실제 한 행이 작아도 이 규칙에 따라 TEXT일 수 있습니다.
+이런 값을 읽어야 한다면 VARCHAR/TEXT나 DECIMAL 반환 타입, envelope, 또는 지원되는 raw 표현
+중에서 값에 맞는 것을 고릅니다.
 
-SQL native 정수는 정수로 반환합니다. envelope의 정규 JSON에서는 64비트 정밀도를 보존하려고 정수를 십진 문자열로 표현할 수 있습니다. JSON_EXTRACT_STRING 후 LONG 등으로 변환하는 예제가 사용되는 이유다.
+값을 임의로 NULL로 바꾸지 않습니다.
+
+- NaN과 Inf, SQL NULL 예약 실수는 서로 구분합니다.
+- fill 값이 0이라는 이유로 SQL NULL로 바꾸지 않습니다.
+- 빈 문자열과 빈 배열은 NULL과 별개입니다.
+- SQL 문자열로 표현할 수 없는 내부 NUL이 남아 있어도 조용히 잘라 반환하지 않습니다.
+
+큰 복합값의 기본 타입은 실제 값 크기가 아니라 dtype과 shape로 계산한 **보수적인 JSON 길이
+상한**으로 정합니다. 32,768바이트를 넘을 수 있는 고정 배열과 객체, 길이가 정해지지 않은 VLEN
+복합값은 TEXT가 될 수 있습니다.
+
+그래서 실제 한 행이 작아도 반환 타입이 TEXT일 수 있습니다.
+
+SQL native 정수는 정수로 반환합니다. 다만 envelope의 정규 JSON에서는 64비트 정밀도를
+보존하려고 정수를 십진 문자열로 표현할 수 있습니다.
+
+그래서 이 장의 예제가 `JSON_EXTRACT_STRING`으로 꺼낸 뒤 LONG 등으로 변환합니다.
 
 ### schema와 attributes 확인
 
@@ -335,9 +395,15 @@ SQL 반환 컬럼은 view=columns, 원래 논리 필드는 mode=schema로 확인
 
 선택한 dataset/group의 attributes는 meta.hdf5.attributes로 추가합니다. JSON 내용을 담는 TEXT이며 기존 JSON 함수로 값을 꺼낼 수 있습니다.
 
-위 fixture의 `/table`에는 run=7이 있습니다. `/table/id` 자체의 unit을 보려면 그 dataset을 선택합니다.
+실습 샘플 `sensor.h5`의 `/table`에는 `run=7`이 있습니다. `/table/id` 자체의 unit을 보려면
+그 dataset을 선택합니다.
 
-함께 쓸 수 있는 경로는 meta.hdf5.dataset, meta.hdf5.group, meta.hdf5.file_row다. 선택 방식에 해당하지 않는 dataset/group 이름은 NULL입니다. file_row는 현재 파일에서 0부터 시작하는 행 번호이며 여러 파일을 합친 전체 행 번호와 구분합니다.
+함께 쓸 수 있는 경로는 `meta.hdf5.dataset`, `meta.hdf5.group`, `meta.hdf5.file_row`입니다.
+
+- 선택 방식에 해당하지 않는 쪽의 dataset/group 이름은 NULL입니다. 예를 들어 `dataset`으로
+  골랐으면 `meta.hdf5.group`이 NULL입니다.
+- `file_row`는 **현재 파일에서** 0부터 시작하는 행 번호입니다. 여러 파일을 합친 전체 행
+  번호와 다릅니다.
 
 각 객체의 attributes는 catalog에서도 조회합니다.
 
@@ -347,7 +413,7 @@ attributes는 현재 실행에서 파일을 열 때 읽어 고정합니다. 같�
 
 일반 조회는 기본 mode=data를 사용합니다. 다른 모드는 구조 확인, 선택한 값 펼치기, bytes 조회에 사용합니다.
 
-row는 **0부터 시작하는 원본 행 번호**다. WHERE나 LIMIT과 다른 옵션이며, row를 쓸 때는 기존 READ 계약에 따라 target=rows도 명시합니다. 배열 index도 0부터 시작합니다.
+row는 **0부터 시작하는 원본 행 번호**입니다. WHERE나 LIMIT과 다른 옵션이며, row를 쓸 때는 기존 READ 계약에 따라 target=rows도 명시합니다. 배열 index도 0부터 시작합니다.
 
 columns=envelope는 기본 SQL 컬럼 대신 DATA와 `_SOURCE`, `_TARGET`, `_ROW`, `_META`, `_REFS` 등을 반환합니다. 공통 `_TIME_NS`, `_CLOCK` 컬럼도 있지만 HDF5 숫자나 attributes에서 시각을 자동 추정하지 않습니다. DATA가 셀 한도를 넘으면 참조로 다시 읽을 수 있으므로 `_REFS`도 함께 확인합니다.
 
@@ -357,9 +423,9 @@ metadata target인 @read/catalog은 원래 타입 정의와 reader 사실, @read
 
 ### 원문 bytes를 BINARY로 받기
 
-mode=raw의 `_CONTENT`는 문자열이 아닌 **BINARY**다. 다음 표현을 구분합니다.
+mode=raw의 `_CONTENT`는 문자열이 아닌 **BINARY**입니다. 다음 표현을 구분합니다.
 
-클라이언트는 `_CONTENT`를 바이너리로 받아 `_OFFSET` 순서대로 연결합니다. `_LENGTH`는 해당 청크 크기, `_LAST`=1은 마지막 청큽니다. `_TOTAL_SIZE`는 전체 크기를 알 수 있을 때 제공합니다. raw.chunk_bytes는 1바이트부터 1 MiB까지 지정할 수 있습니다.
+클라이언트는 `_CONTENT`를 바이너리로 받아 `_OFFSET` 순서대로 연결합니다. `_LENGTH`는 해당 청크 크기, `_LAST`=1은 마지막 청크입니다. `_TOTAL_SIZE`는 전체 크기를 알 수 있을 때 제공합니다. raw.chunk_bytes는 1바이트부터 1 MiB까지 지정할 수 있습니다.
 
 hdf5_bytes는 독립적인 .h5 파일이 아닙니다. 압축을 푼 논리값의 bytes이므로 클라이언트가 dtype, shape, endian에 맞게 해석합니다. 이미지, 음성 등이 고정폭 수치 배열로 저장되어 있을 때도 사용할 수 있으며 이미지, 영상, 음성 codec을 자동 해석하지 않습니다.
 
@@ -371,7 +437,7 @@ VLEN 문자열, 배열과 object/region reference의 메모리 포인터는 byte
 
 고정폭 bytes 접근이 가능한 값에는 `_REFS`의 raw_hdf5 작업을 보충합니다. 작은 값의 DATA도 그대로 유지합니다.
 
-반환된 SQL을 실행하면 `_CONTENT` 청크를 얻는다. 발급된 example_sql 및 query_args를 사용하면 선택 경로와 source/schema/mapping guard를 보존할 수 있습니다. 작업 목록은 mode=inspect, view=ref_operations로도 확인합니다.
+반환된 SQL을 실행하면 `_CONTENT` 청크를 얻습니다. 발급된 example_sql 및 query_args를 사용하면 선택 경로와 source/schema/mapping guard를 보존할 수 있습니다. 작업 목록은 mode=inspect, view=ref_operations로도 확인합니다.
 
 참조를 발급했다고 임의의 HDF5 object reference를 역참조하는 것은 아닙니다. HDF5 object/region reference dtype는 metadata만 제공하며 자동으로 따라가지 않습니다.
 
@@ -379,13 +445,13 @@ VLEN 문자열, 배열과 object/region reference의 메모리 포인터는 byte
 
 같은 내부 선택 경로를 여러 파일에 적용합니다. 위치형 파일 인자는 옵션보다 먼저 나열합니다.
 
-sources=a.h5,b.h5 목록도 사용할 수 있습니다. 명시한 source 순서를 보존하고 glob은 준비한 파일 목록을 사용합니다. 결과 순서를 고정하려면 SQL ORDER BY를 명시합니다. glob은 단일 source의 패턴을 확장하는 방식이며, 여러 위치형 인자나 sources 목록의 각 항목은 실제 파일 경로다. READ('a*.h5', 'b*.h5')처럼 목록 안의 여러 패턴을 각각 확장하는 방식은 지원하지 않습니다.
+sources=a.h5,b.h5 목록도 사용할 수 있습니다. 명시한 source 순서를 보존하고 glob은 준비한 파일 목록을 사용합니다. 결과 순서를 고정하려면 SQL ORDER BY를 명시합니다. glob은 단일 source의 패턴을 확장하는 방식이며, 여러 위치형 인자나 sources 목록의 각 항목은 실제 파일 경로입니다. READ('a*.h5', 'b*.h5')처럼 목록 안의 여러 패턴을 각각 확장하는 방식은 지원하지 않습니다.
 
 union_by_name=true가 기본값입니다. 이름이 같고 호환되는 컬럼을 결합하고, 특정 파일에 없는 컬럼은 그 파일의 행에서 NULL입니다. false이면 컬럼 수, 순서, 타입이 맞아야 합니다. 같은 이름이라고 다른 dtype를 임의 변환하지는 않습니다.
 
 호환되는 혼합 endian이나 enum 파일도 원래 타입 정보를 파일별로 보존합니다. 상세 `_META`.types의 type_id와 catalog definitions를 연결하면 현재 행의 원래 정의를 찾을 수 있습니다. 두 번째 파일만 선언이 바뀌어도 schema와 mapping guard에 반영합니다.
 
-filename=true의 가상 컬럼에는 실제 파일 경로가 들어간다. 원래 동명 필드와 충돌하면 names로 구분합니다. 가상 filename의 반환 타입은 VARCHAR/TEXT만 지정할 수 있습니다.
+filename=true의 가상 컬럼에는 실제 파일 경로가 들어갑니다. 원래 동명 필드와 충돌하면 names로 구분합니다. 가상 filename의 반환 타입은 VARCHAR/TEXT만 지정할 수 있습니다.
 
 READ는 WHERE, 집계, GROUP BY, JOIN, CTE, UNION ALL과 함께 사용합니다.
 
@@ -393,7 +459,7 @@ READ는 WHERE, 집계, GROUP BY, JOIN, CTE, UNION ALL과 함께 사용합니다.
 
 on_error=error가 기본값입니다. skip은 완전한 원본 행의 회복 가능한 native 변환 오류에만 적용합니다. SQL 함수와 표현식이나 별도 projection 출력 변환의 오류를 일괄 무시하는 설정은 아닙니다. 권한, 파일 I/O, 압축, 손상, 자원, 취소 오류는 skip하지 않습니다.
 
-회복 가능한 원본 변환 오류 행을 별도로 확인하려면 rejects view를 사용합니다. ROW는 SQL에서 큰따옴표로 감싼다.
+회복 가능한 원본 변환 오류 행을 별도로 확인하려면 rejects view를 사용합니다. ROW는 SQL에서 큰따옴표로 감쌉니다.
 
 일반 사용자는 directory READ 권한이 필요합니다. 관리자는 기존 구문으로 부여하거나 회수합니다.
 

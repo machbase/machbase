@@ -75,7 +75,12 @@ LeRobot 샘플은 이 센서 파일과 별개입니다.
 
 ## 우선순위와 허용 조합
 
-delimiter는 탭으로 고정합니다. names는 header=false와 함께 사용합니다. type은 원본 입력 컬럼명에 지정합니다. 명시 옵션은 자동 추정보다 우선합니다. CSV+임의 구분자로 읽어야 하는 입력은 format=csv를 사용합니다.
+- `delimiter`는 탭으로 고정됩니다.
+- `names`는 `header=false`와 함께 사용합니다.
+- `type.*`은 **원본 입력** 컬럼명에 지정합니다.
+- 명시한 옵션이 자동 추정보다 우선합니다.
+
+탭이 아닌 구분자로 읽어야 하는 입력은 TSV가 아니라 `format=csv`를 사용합니다.
 
 ## 옵션 조합 예제
 
@@ -392,27 +397,68 @@ FROM READ('/srv/dfq/sensor.tsv',
 
 ## 타입, 구조, 표현의 상세 규칙
 
-TSV는 탭으로 필드를 나누는 표 형식입니다. `format=tsv`는 `tsv@1` reader를 선택하며 기존 pmuCSV 파서, 타입 변환, 파일 provider를 공유합니다. Standard Edition에서 사용합니다.
+TSV는 탭으로 필드를 나누는 표 형식입니다. `format=tsv`는 `tsv@1` reader를 선택하며, 내부적으로는
+CSV와 같은 파서, 타입 변환, 파일 provider를 공유합니다. Standard Edition에서 사용합니다.
 
-첫 호출은 탭 구분을 고정합니다. 나머지는 내용에서 형식을 감지합니다. 인용 밖 탭으로 일관된 필드 구조가 확인되면 TSV로 선택하며 확장자만으로 강제하지 않습니다. 탭 단서가 없는 단일 컬럼과 모호한 입력은 기존 CSV 자동 판정과 같아서 형식 오류가 날 수 있습니다. 이때 `format=tsv`를 명시합니다. 파일과 같은 이름의 테이블 및 VIEW가 있으면 인용 FROM과 DESC는 해당 관계가 우선입니다.
+형식을 어떻게 정하는지는 `format` 지정 여부에 달려 있습니다.
 
-타입 추정, SQL 타입명, DECIMAL, 날짜, 시각, TIME, TEXT와 컬럼별 날짜 형식은 CSV와 같습니다. `quote`와 `escape` 기본은 큰따옴표다. 인용 필드 안 탭과 개행, doubled quote, NULL marker와 실제 빈 값의 구별도 같은 규칙을 사용합니다.
+- `format=tsv`를 명시하면 탭 구분으로 고정합니다.
+- 생략하면 파일 내용에서 감지합니다. 인용 밖의 탭으로 일관된 필드 구조가 확인되면 TSV로
+  선택하며, 확장자만으로 강제하지는 않습니다.
 
-TSV에서 `delimiter`는 생략하거나 탭을 지정할 수 있습니다. `delimiter=\t`와 실제 탭을 허용하며, 그 밖의 구분자는 `OPTION_CONFLICT`다. 자동 모드에서 사용자가 구분자를 명시하면 그 설정을 유지합니다.
+탭 단서가 없는 단일 컬럼이나 모호한 입력은 CSV 자동 판정과 같은 결과가 되어 형식 오류가 날 수
+있습니다. 이때는 `format=tsv`를 명시합니다.
 
-두 번째는 기존 CSV+탭 호환 호출입니다. 동일 유효 설정이라면 데이터와 반환 SQL 컬럼 의미는 같지만 reader, format, mapping 등의 식별자는 CSV로 유지됩니다. 같은 논리 컬럼 구조라면 `SCHEMA_ID`는 같을 수 있습니다.
+파일과 이름이 같은 테이블이나 VIEW가 있으면 인용 FROM과 DESC는 그 관계를 먼저 찾습니다.
 
-`profile=tsv.standard@1`은 header=true, 탭, UTF-8, auto_detect=false를 고정합니다. 따라서 선언하지 않은 컬럼은 문자열로 읽고, 필요한 `type.<컬럼>`을 추가합니다. profile과 중복된 고정 옵션은 기존 READ 충돌 규칙을 따릅니다.
+타입 추정과 SQL 타입명, DECIMAL, 날짜, 시각, TIME, TEXT, 컬럼별 날짜 형식은 [CSV](../csv/)와
+같습니다.
+
+`quote`와 `escape`의 기본값은 둘 다 큰따옴표입니다. 인용 필드 안의 탭과 개행, doubled quote,
+NULL marker와 실제 빈 값의 구별도 CSV와 같은 규칙을 씁니다.
+
+TSV에서 `delimiter`는 생략하거나 탭을 지정할 수 있습니다. `delimiter=\t`와 실제 탭을 허용하며, 그 밖의 구분자는 `OPTION_CONFLICT`입니다. 자동 모드에서 사용자가 구분자를 명시하면 그 설정을 유지합니다.
+
+`format=csv`에 구분자로 탭을 지정하는 기존 호출 방식도 그대로 동작합니다. 유효 설정이 같다면
+데이터와 반환 SQL 컬럼의 의미도 같습니다.
+
+다만 reader와 format, mapping 같은 식별자는 CSV로 남습니다. 논리 컬럼 구조가 같으면
+`SCHEMA_ID`는 같을 수 있습니다.
+
+`profile=tsv.standard@1`은 `header=true`, 탭 구분, UTF-8, `auto_detect=false`를 고정합니다.
+
+`auto_detect=false`이므로 타입을 선언하지 않은 컬럼은 모두 문자열로 읽습니다. 숫자나 날짜로
+받아야 하는 컬럼에는 `type.<컬럼>`을 추가합니다. profile이 이미 고정한 옵션을 다시 지정하면
+다른 READ와 같은 충돌 규칙을 따릅니다.
 
 ### 여러 파일, 압축과 오류
 
-같은 TSV 형식의 다중 파일과 glob, 컬럼 이름 합성, gzip/zstd, UTF-8, CP949, Latin-1, UTF-16, 순차, 자동, 명시 병렬을 지원합니다. 파일별 BOM과 헤더 및 schema를 검사합니다. 자동 호출에서 CSV와 TSV가 섞이면 `OPTION_CONFLICT`다. 다른 형식은 별도 READ를 `UNION ALL`로 결합합니다. 명시 CSV의 기존 사용자 구분자 처리는 유지합니다.
+같은 TSV 형식이라면 다중 파일과 glob, 컬럼 이름 합성, gzip/zstd 압축, UTF-8과 CP949,
+Latin-1, UTF-16 인코딩, 순차와 자동 및 명시 병렬을 지원합니다. 파일마다 BOM과 헤더, schema를
+검사합니다.
 
-`on_error`, rejects, null_padding, strict_mode, comment/skip, sampling과 한도는 CSV와 같습니다. 물리 raw는 reader format 옵션 없이 사용하고 압축된 파일이면 압축 원문을 반환합니다. 논리 raw, nodes, schema, list, inspect, project와 재조회는 TSV reader를 사용합니다. scalar의 elements는 배열이 아니므로 오류다.
+형식이 섞이면 합치지 않습니다. 자동 호출에서 CSV와 TSV가 섞이면 `OPTION_CONFLICT`입니다. 서로
+다른 형식은 READ를 따로 호출해 `UNION ALL`로 결합합니다. 명시 CSV의 사용자 구분자 처리는 그대로
+유지됩니다.
 
-일반 사용자는 SYS가 허용한 DIRECTORY READ 범위만 읽습니다. 파일 설명에도 같은 권한이 필요하고 VIEW 소유자가 아닌 실행자 기준으로 검사합니다. symlink와 디렉터리 경계도 기존 파일 provider가 검사합니다.
+`on_error`와 rejects, `null_padding`, `strict_mode`, comment/skip, sampling과 각종 한도는
+CSV와 같습니다.
 
-재조회 SQL 및 token에는 format=tsv와 유효 설정을 고정합니다. 기존 구버전 CSV 자동 조회에서 발급된 token은 CSV로 재생되며, 새 자동 조회가 같은 원문을 TSV로 판정하는 것과 구분합니다. reader token/context는 기존 SYS 정책과 source/mapping guard를 유지합니다.
+- 물리 raw는 reader format 옵션 없이 사용하며, 압축된 파일이면 압축 원문을 그대로 반환합니다.
+- 논리 raw와 nodes, schema, list, inspect, project, 재조회는 TSV reader를 사용합니다.
+- scalar에 `mode=elements`를 쓰면 배열이 아니므로 오류입니다.
+
+일반 사용자는 SYS가 허용한 DIRECTORY READ 범위만 읽을 수 있습니다. 파일 설명을 받을 때도 같은
+권한이 필요합니다.
+
+권한은 VIEW 소유자가 아니라 **실행하는 사용자** 기준으로 검사합니다. symlink와 디렉터리 경계도
+파일 provider가 함께 검사합니다.
+
+재조회 SQL과 token에는 `format=tsv`와 그때의 유효 설정을 고정해 둡니다.
+
+그래서 구버전 CSV 자동 조회에서 발급된 token은 다시 실행해도 CSV로 재생됩니다. 같은 원문을 새
+자동 조회가 TSV로 판정하는 것과는 별개입니다. reader token과 context는 SYS 정책과
+source/mapping guard를 그대로 유지합니다.
 
 
 ## 자동 감지, 인용, NULL의 세부 규칙

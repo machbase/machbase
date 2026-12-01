@@ -311,7 +311,7 @@ NPZ에 배열이 하나면 자동으로 선택합니다. 둘 이상이면 `array
 `'array='`로 명시할 수 있습니다.
 
 목록의 같은 내용은 catalog의 `reader.arrays` JSON 배열에도 있습니다. catalog의
-`shape`는 문자열이 아닌 JSON 숫자 배열이며 `validation`은 `header_only`다.
+`shape`는 문자열이 아닌 JSON 숫자 배열이며 `validation`은 `header_only`입니다.
 
 ### NumPy dtype과 SQL 타입
 
@@ -319,7 +319,7 @@ NPZ에 배열이 하나면 자동으로 선택합니다. 둘 이상이면 `array
 추측하지 않습니다. `mode=inspect,view=columns`로 결과 컬럼의 SQL 타입을 미리
 확인할 수 있습니다.
 
-SQL byte carrier의 실제 타입 이름은 **BINARY**이며 가변 길이 byte를 담는다.
+SQL byte carrier의 실제 타입 이름은 **BINARY**이며 가변 길이 byte를 담습니다.
 `type.컬럼=BINARY`와 `type.컬럼=VARBINARY`는 같은 선언입니다. `S`의 논리
 `DATA`와 canonical JSON에서는 원 byte를 **base64 문자열**로 표현하고 `_META`의
 encoding을 `base64`로 표시합니다. native BINARY와 논리 base64 문자열을 같은
@@ -328,7 +328,7 @@ encoding을 `base64`로 표시합니다. native BINARY와 논리 base64 문자�
 엔진의 각 정수 SQL 타입은 NULL 예약값을 가집니다. 예를 들어 `i8`의 최솟값이나
 `u8`의 최댓값을 해당 기본 SQL 타입으로 읽으면 명시 오류이며, 더 넓은 타입이
 있으면 지정하고 `i8`/`u8` 경계에는 DECIMAL을 쓸 수 있습니다. `i2`의 최솟값을
-`INTEGER`로, `u4`의 최댓값을 `ULONG`으로 지정하는 식의 확장도 가능하다.
+`INTEGER`로, `u4`의 최댓값을 `ULONG`으로 지정하는 식의 확장도 가능합니다.
 
 FLOAT와 DOUBLE에도 각각 SQL NULL 예약 비트가 있습니다. `f4`의 최대 유한값이
 기본 FLOAT의 예약값과 같으면 오류지만, `type.n=DOUBLE`을 지정하면
@@ -348,26 +348,26 @@ NULL 충돌 여부는 원본 dtype이 아니라 **선택한 SQL 출력 타입**�
 ### 이름 바꾸기, 중첩 필드, 명시 타입
 
 `names=`는 출력 컬럼 **전체**의 이름을 순서대로 지정하는 CSV 방식 목록입니다.
-컬럼 수가 맞아야 하며, 이름에 쉼표가 있으면 CSV 따옴표 규칙으로 값을 감싼다.
+컬럼 수가 맞아야 하며, 이름에 쉼표가 있으면 CSV 따옴표 규칙으로 값을 감쌉니다.
 `filename=true`를 쓰면 끝에 파일명 컬럼이 추가되므로 그 이름도 `names=`에
 포함합니다. 원본 이름의 대소문자와 Unicode를 유지합니다. SQL 컬럼으로 사용할 수
-없는 원본 이름이나 SQL 식별자 충돌은 이름을 임의로 바꾸지 않고 오류로 알린다.
+없는 원본 이름이나 SQL 식별자 충돌은 이름을 임의로 바꾸지 않고 오류로 알립니다.
 `names=` 또는 `project.*=`의 안전한 별칭을 사용합니다.
 
 `type.*`의 이름은 최종 출력 컬럼 이름입니다. `project.x=pose.x`를 사용하면
 `type.x=INTEGER`처럼 원본 경로가 아닌 별칭 `x`에 지정합니다. 원 dtype과
-subarray shape, byte order, 단위는 metadata에 남는다. `dateformat`,
+subarray shape, byte order, 단위는 metadata에 남습니다. `dateformat`,
 `timestampformat`, `encoding`, `header`, `delimiter`, `sample_size`는 바이너리
 dtype 해석에 적용하지 않습니다.
 
 `datetime64`는 원 tick과 단위로 UTC 기준 DATETIME을 계산합니다. `Y`/`M`은
 달력의 연도와 월로, 다른 고정 단위는 정수 연산으로 변환합니다. 엔진의 시각 범위나
-나노초 정밀도로 정확히 표현할 수 없으면 오류다. `type.ts=LONG`을 지정하면
+나노초 정밀도로 정확히 표현할 수 없으면 오류입니다. `type.ts=LONG`을 지정하면
 변환 전 원 tick을 볼 수 있습니다. `timedelta64`는 변환하지 않은 LONG tick입니다.
 
 `datetime64`와 `timedelta64`의 논리 `DATA`/canonical JSON은 시각 문자열이
-아닌 **원 tick JSON 정수**다. NaT는 논리 JSON null과 native SQL NULL로
-나타난다. 선택한 scalar가 NaT이면 `_META.validity.fields`에 `reason=NaT`를
+아닌 **원 tick JSON 정수**입니다. NaT는 논리 JSON null과 native SQL NULL로
+나타납니다. 선택한 scalar가 NaT이면 `_META.validity.fields`에 `reason=NaT`를
 기록합니다. 전체 큰 배열의 NaT 위치를 metadata DOM으로 무제한 나열하지 않습니다.
 이 정책은 `numpy_source.nat_reporting=selected_scalar_only`에 표시하며,
 배열 전체의 dtype, shape, 단위와 원 bit는 별도로 보존합니다.
@@ -377,10 +377,10 @@ dtype 해석에 적용하지 않습니다.
 일반 native JSON 셀은 실제 canonical 크기가 **32,768 byte 이하**일 때만
 전달합니다. 임의의 행 크기 추정 기준으로 그보다 작은 값을 거부하지 않습니다.
 `JSON_EXTRACT_STRING`과 `JSON_EXTRACT`의 반환 VARCHAR 한도도 32,768
-byte다. 예를 들어 아래 고정 입력에서는 추출 문자열이 32,760 byte이고
+byte입니다. 예를 들어 아래 고정 입력에서는 추출 문자열이 32,760 byte이고
 전체 객체가 정확히 32,768 byte여서 둘 다 반환됩니다. 한도를 넘는 추출
 결과는 자르거나 서버를 종료하지 않고 `Buffer size insufficient.` 오류를
-반환합니다. 이는 원본 native JSON 셀의 허용 여부와 별개인 **함수 결과** 한도다.
+반환합니다. 이는 원본 native JSON 셀의 허용 여부와 별개인 **함수 결과** 한도입니다.
 
 큰 배열은 먼저 전체 JSON DOM을 만들지 않고, `_REFS`의 재조회 작업으로
 접근합니다. 비유한 FLOAT/DOUBLE은 native SQL에서는 원 IEEE 값이지만 JSON
@@ -389,21 +389,21 @@ number로 나타낼 수 없습니다. 이 경우 envelope의 DATA는 SQL NULL,
 `raw_canonical=no`, `raw_numpy=yes`와 실행 가능한 조회 인자를 확인합니다.
 
 `numpy_bytes`는 선택한 값의 **NPY payload 원 byte**를 논리적 C 순서로 모아
-반환합니다. 각 scalar의 원 byte order를 유지하며 `S`/`U` padding도 그대로다.
-Fortran 저장 순서에서는 서로 떨어진 위치를 각 원소 offset으로 찾아 모은다.
+반환합니다. 각 scalar의 원 byte order를 유지하며 `S`/`U` padding도 그대로입니다.
+Fortran 저장 순서에서는 서로 떨어진 위치를 각 원소 offset으로 찾아 모읍니다.
 NPZ에서 이는 선택 멤버를 해제한 뒤의 NPY payload byte이며 ZIP 안의 압축
 byte나 원본 파일 offset이 아닙니다. `_OFFSET`도 이렇게 반환되는 byte열의 offset입니다.
 
 `raw.representation=canonical_json`은 논리값의 UTF-8 JSON byte를 chunk로
 반환합니다. 유한 값의 큰 배열에는 재결합 가능한 JSON을 제공하지만 NaN과 Infinity가
 포함된 선택값은 첫 chunk 전에 명시 오류로 중단합니다. 형식을 지정하지 않은
-`mode=raw`는 파일 자체의 물리 byte를 읽습니다. NPZ에 적용하면 ZIP 파일 byte다.
+`mode=raw`는 파일 자체의 물리 byte를 읽습니다. NPZ에 적용하면 ZIP 파일 byte입니다.
 
 `_REFS`의 `locator.operations.raw_canonical` 또는 `raw_numpy`에서
 `query_args`와 `example_sql`을 얻을 수 있습니다. 같은 값의 재조회에는 원래
 source, target, 전역 row, 절대 field path, mapping, source revision guard가
 필요합니다. 강한 snapshot을 요청한 경우 재조회 SQL이 같은 source 집합과
-선택한 NPZ 배열을 확인하며, 파일이나 해석이 바뀌면 명시 오류를 낸다.
+선택한 NPZ 배열을 확인하며, 파일이나 해석이 바뀌면 명시 오류를 냅니다.
 NPZ 단일 배열 자동 선택은 재조회에 실제 선택 이름을 고정합니다. 여러 NPZ 파일이
 서로 다른 단일 배열을 자동 선택한 경우에는 첫 파일 이름을 전체 파일에
 강제하지 않고 파일별 선택과 전체 집합 guard를 보존합니다.
@@ -421,33 +421,33 @@ NPZ 단일 배열 자동 선택은 재조회에 실제 선택 이름을 고정�
 
 첫 위치형 파일 인자를 여러 개 쓰거나 `sources=` 목록과 glob을 사용할 수 있습니다.
 같은 형식의 파일들을 요청 순서로 읽습니다. `union_by_name=true`가 기본이며
-false면 파일별 컬럼 집합이 달라질 때 오류다. `filename=true`는 원본 파일명
-컬럼을 끝에 붙인다. `source.consistency=strong`은 모든 파일의 snapshot을
+false면 파일별 컬럼 집합이 달라질 때 오류입니다. `filename=true`는 원본 파일명
+컬럼을 끝에 붙입니다. `source.consistency=strong`은 모든 파일의 snapshot을
 첫 결과 전 고정합니다. 일반 source 집합은 최대 4096파일, strong 다중 파일은
 최대 256파일입니다. 자동 형식 판별에서 NPY와 NPZ가 섞이는 집합은 별도
 `READ()`를 사용해 `UNION ALL`합니다.
 
 `on_error=error`가 기본입니다. `on_error=skip`은 **완전한 행의 native 값 변환
-실패**만 행 전체를 건너뛴다. 헤더, dtype, ZIP 구조, CRC, I/O, 메모리, 취소 오류는
+실패**만 행 전체를 건너뜁니다. 헤더, dtype, ZIP 구조, CRC, I/O, 메모리, 취소 오류는
 skip으로 숨기지 않습니다. 건너뛸 수 있는 오류를 보려면 같은 옵션으로
 `mode=inspect,view=rejects`를 별도로 조회합니다.
 
 `parallel=auto`와 `parallel=false`는 현재 순차 실행입니다. `parallel=true`는
-지원하지 않는다는 오류를 낸다. `threads`는 1~32 범위에서 검사하지만
+지원하지 않는다는 오류를 냅니다. `threads`는 1~32 범위에서 검사하지만
 작업자를 실제로 사용했다고 보고하지 않습니다.
 
 ### 구조 조회, 한도, 지원 범위
 
 `data`, `list`, `schema`, `inspect`, `elements`, `nodes`, `raw`를 사용합니다.
 `row=`는 원래 첫 축의 0 기반 행을 고르며 `target=rows`를 함께 지정합니다.
-`field=`는 그 부모 논리값 안의 경로다. 예를 들어 고차원 slice의 자식 배열을
+`field=`는 그 부모 논리값 안의 경로입니다. 예를 들어 고차원 slice의 자식 배열을
 보고 싶으면 `mode=elements`와 명시 `row`, `field`를 씁니다. NPY/NPZ에는
 JSON document target을 추가하지 않으며, 선택 배열의 `rows`가 기본 대상입니다.
 
 NPZ는 stored, deflate, ZIP64 멤버를 읽습니다. object/pickle(중첩 포함), complex,
 float16과 float128, 의미 없는 단독 void dtype, 암호화 ZIP, 중복 논리 멤버,
 다중 disk ZIP, 지원하지 않는 압축 method는 읽기 오류 또는 미지원 형식 오류로
-알린다. 외부 `.npy.gz`, `.npy.zst`, `.npz.gz`, `.npz.zst` wrapping은 이 형식에
+알립니다. 외부 `.npy.gz`, `.npy.zst`, `.npz.gz`, `.npz.zst` wrapping은 이 형식에
 적용하지 않습니다. NPZ 내부 deflate와 구분합니다.
 
 ## 관련 문서
