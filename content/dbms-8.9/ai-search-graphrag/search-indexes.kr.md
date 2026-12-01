@@ -5,7 +5,8 @@ weight: 20
 toc: true
 ---
 
-첫 검색 실습을 마친 뒤 검색 방식과 인덱스를 선택합니다. 의미 검색은 가까운 벡터를, BM25는 키워드 관련도를 이용하며 Hybrid 검색은 두 결과를 결합합니다.
+첫 검색 실습을 마친 뒤 검색 방식과 인덱스를 선택합니다. 의미 검색은 가까운 벡터를 찾고,
+BM25는 키워드 관련도를 계산하며, Hybrid 검색은 두 결과를 결합합니다.
 
 아래 `[ ]`는 선택 항목 표시이며 실제 SQL에는 입력하지 않습니다.
 
@@ -38,9 +39,20 @@ HYBRID_SEARCH(TABLE table [AS alias],VECTOR column,TEXT column,TOP_K integer
 | VECTOR_WEIGHT | Hybrid 0~1, 기본 0.5. 0은 텍스트만, 1은 벡터만 활성화 |
 | VECTOR_CANDIDATES와 TEXT_CANDIDATES | Hybrid 분기별 후보 상한. TOP_K 이상~10000, 기본 max(100,10×TOP_K) |
 
-검색 함수는 FROM 절의 관계로 호출합니다. `SELECT VECTOR_SEARCH(...)` 같은 scalar 호출은 지원 문법이 아닙니다. 옵션은 중복하거나 알 수 없는 이름을 넣으면 오류입니다. 활성 텍스트 분기에는 준비된 BM25 인덱스가 필요합니다. 가중치 0이면 QUERY_VECTOR를, 가중치 1이면 QUERY_TEXT를 생략할 수 있지만 컬럼/SPACE 등 정적 검사는 유지됩니다.
+호출 규칙은 다음과 같습니다.
 
-반환 원본 행에 `__SEARCH_TEXT_SCORE`, `__SEARCH_VECTOR_DISTANCE`, Hybrid의 `__SEARCH_SCORE`가 추가됩니다. Hybrid의 한 분기에 없는 행은 해당 거리/텍스트 점수가 NULL일 수 있습니다. 최종 표시 순서는 ORDER BY로 지정하세요.
+- 검색 함수는 FROM 절의 관계로 호출합니다. `SELECT VECTOR_SEARCH(...)` 같은 scalar 호출은
+  지원 문법이 아닙니다.
+- 옵션을 중복해서 쓰거나 알 수 없는 이름을 넣으면 오류입니다.
+- 텍스트 분기를 사용하려면 준비된 BM25 인덱스가 있어야 합니다.
+- 가중치가 0이면 QUERY_VECTOR를, 1이면 QUERY_TEXT를 생략할 수 있습니다. 생략해도 컬럼과
+  SPACE 같은 정적 검사는 그대로 수행합니다.
+
+반환 행에는 원본 컬럼과 함께 `__SEARCH_TEXT_SCORE`, `__SEARCH_VECTOR_DISTANCE`가,
+Hybrid에는 `__SEARCH_SCORE`가 추가됩니다. Hybrid에서 한 분기에만 들어온 행은 다른 분기의
+점수가 NULL일 수 있습니다.
+
+검색 함수는 순서를 보장하지 않으므로 최종 표시 순서는 ORDER BY로 지정하세요.
 
 Hybrid는 거리와 BM25 점수를 단순 합산하지 않습니다. 각 분기의 rank를 다음 식으로 합칩니다.
 
@@ -48,7 +60,10 @@ Hybrid는 거리와 BM25 점수를 단순 합산하지 않습니다. 각 분기�
 score = w/(60 + vector_rank) + (1-w)/(60 + text_rank)
 ```
 
-없는 분기의 기여는 0이며, score가 클수록 앞입니다. 후보 수와 최종 TOP_K는 별개입니다. 예를 들어 분기 100개씩을 결합해 최종 5개를 반환할 수 있습니다.
+`w`는 VECTOR_WEIGHT이고, 행이 없는 분기의 기여는 0입니다. score가 클수록 앞입니다.
+
+분기별 후보 수와 최종 TOP_K는 별개입니다. 예를 들어 분기마다 100개를 모아 결합한 뒤 최종
+5개만 반환할 수 있습니다.
 
 ### VECTOR 값과 거리
 
@@ -64,17 +79,47 @@ score = w/(60 + vector_rank) + (1-w)/(60 + text_rank)
 | `VECTOR_TO_JSON(v)` | 숫자 JSON TEXT |
 | `CAST(v AS FLOAT[n])` / `DOUBLE[n]` | 같은 차원의 SQL ARRAY. ARRAY 선언 상한 n≤65536 |
 
-모든 거리에서 작은 값이 앞입니다. 거리 함수의 세 번째 인자는 `'L2'`처럼 문자열입니다. 입력 차원은 맞아야 하고 NaN/Infinity, 잘못된 숫자 JSON, 범위 초과를 거부합니다. JSON 또는 고정 VECTOR 컬럼의 짧은 입력은 뒤에 0을 채우지만 차원 초과는 오류입니다. JSON의 NULL 요소는 0으로 보정하며, 컬럼 전체 SQL NULL과 영벡터는 구분합니다. SDK의 요소 NULL 정책은 언어별로 다릅니다.
+세 거리 함수 모두 **작은 값이 앞**입니다. 세 번째 인자는 `'L2'`처럼 문자열로 씁니다.
 
-`TO_VECTOR`가 자동 정규화를 하지는 않습니다. 같은 모델, revision, 전처리, 정규화 정책을 문서와 질문에 적용하세요. SPACE는 이 계약에 붙이는 이름이며 모델 실행/검증 기능이 아닙니다. 같은 1024차원이어도 서로 다른 모델의 벡터를 섞으면 의미 검색이 깨집니다.
+입력값 처리 규칙은 다음과 같습니다.
 
-VECTOR(4096)은 저장할 수 있어도 SQL DOUBLE[4096]으로 CAST할 수는 없습니다. 큰 벡터는 native SDK 결과 또는 `VECTOR_TO_JSON(V)`의 TEXT로 읽습니다. 함수의 전체 SQL NULL 입력은 해당 계약대로 NULL을 전파하며, 잘못된 타입을 허용한다는 뜻은 아닙니다.
+- 두 입력의 차원은 같아야 합니다. NaN과 Infinity, 숫자가 아닌 JSON, 범위를 넘는 값은
+  거부합니다.
+- 선언 차원보다 짧은 JSON이나 고정 VECTOR 컬럼 입력은 뒤를 0으로 채웁니다. 반대로 차원을
+  넘기면 오류입니다.
+- JSON 안의 NULL 요소는 0으로 보정합니다. 컬럼 값 전체가 SQL NULL인 경우와 영벡터는 서로
+  다른 값으로 구분합니다.
+- 요소 NULL을 어떻게 다루는지는 SDK마다 다릅니다.
+
+`TO_VECTOR`는 자동으로 정규화하지 않습니다. 문서와 질문에 같은 모델, 같은 revision, 같은
+전처리와 정규화 정책을 적용하는 것은 애플리케이션의 책임입니다.
+
+SPACE는 그 약속에 이름을 붙여 두는 장치입니다. 모델을 실행하거나 벡터가 실제로 그 모델에서
+나왔는지 검증하지는 않습니다. 차원이 같아도 서로 다른 모델의 벡터를 한 컬럼에 섞으면 의미
+검색이 깨집니다.
+
+VECTOR(4096)은 저장할 수 있지만 SQL `DOUBLE[4096]`으로 CAST할 수는 없습니다. ARRAY 선언
+상한이 65,536이어도 CAST가 되는 것은 아니므로, 큰 벡터는 native SDK 결과나
+`VECTOR_TO_JSON(V)`의 TEXT로 읽습니다.
+
+입력이 전체 SQL NULL이면 각 함수의 계약대로 NULL을 전파합니다. 타입이 맞지 않는 입력까지
+허용한다는 뜻은 아닙니다.
 
 ## 권한과 업무 필터
 
-`FILTER(TENANT=1)`은 후보 중 tenant1의 Top-K를 구합니다. 검색 바깥의 `WHERE R.TENANT=1`은 이미 뽑힌 Top-K를 나중에 줄이므로 결과와 건수가 다를 수 있습니다. 업무 권한은 애플리케이션이 검색 함수 안에 반영해야 합니다.
+조건을 어디에 두는지가 결과를 바꿉니다.
 
-11.1절의 ACL 예제에서 `D`는 검색 대상 행의 별칭, `R`은 반환 관계의 별칭입니다. `FILTER` 안에서는 `D`를 사용합니다. 사용자/tenant 값은 인증된 세션의 업무 권한에서 얻고 bind하세요. 화면에서 받은 tenant 번호만 신뢰하는 API로 만들지 않습니다.
+- `FILTER(TENANT=1)`은 **Top-K를 뽑기 전에** 걸러서 tenant 1 안에서 Top-K를 구합니다.
+- 검색 바깥의 `WHERE R.TENANT=1`은 **이미 뽑힌 Top-K를** 나중에 줄입니다. 그래서 결과 집합과
+  건수가 달라질 수 있습니다.
+
+업무 권한은 뒤에서 줄이면 안 되므로 애플리케이션이 검색 함수 안에 넣어야 합니다.
+
+11.1절의 ACL 예제에서 `D`는 검색 대상 행의 별칭이고 `R`은 반환 관계의 별칭입니다.
+`FILTER` 안에서는 아직 반환 관계가 없으므로 `D`를 사용합니다.
+
+사용자와 tenant 값은 인증된 세션의 업무 권한에서 얻어 bind하세요. 화면에서 받은 tenant
+번호를 그대로 믿는 API로 만들지 않습니다.
 
 Python prepared cursor가 이미 있다면 다음처럼 문서 권한을 함께 bind할 수 있습니다. 먼저 `M89_ACL(USER_ID INTEGER,DOC_ID INTEGER)`와 해당 권한 행을 준비해야 합니다.
 
@@ -88,16 +133,26 @@ cur.execute(query, ['[1,0,0]', 1, 7, 3])
 print(cur.fetchall())
 ```
 
-간단한 tenant/범위 조건에 B-tree를 함께 두면 선행 필터 최적화에 도움이 됩니다. OR, 함수식, 상관 EXISTS 등이 있다고 SQL 자체가 미지원인 것은 아니지만, 단순 B-tree 선행 경로 대신 일반 FILTER 평가가 선택될 수 있습니다. ACL 중복으로 원본 청크를 복제하지 않으려면 단순 JOIN 대신 EXISTS가 적합한 경우가 있습니다.
+tenant나 범위처럼 단순한 조건에는 B-tree 인덱스를 함께 두면 선행 필터 최적화에 도움이
+됩니다.
 
-현재 공개 함수는 TEXT_SEARCH, VECTOR_SEARCH, HYBRID_SEARCH입니다. 내부 후보 실행기 이름을 SQL `SEARCH_CANDIDATES` 함수로 호출하거나, `CANDIDATES(SELECT...)`, GRAPH_TRAVERSE, MODE ANN과 VECTOR_TO_STR를 지원 문법으로 가정하지 마십시오.
+OR, 함수식, 상관 EXISTS를 쓴 조건도 SQL로는 모두 지원합니다. 다만 단순 B-tree 선행 경로
+대신 일반 FILTER 평가가 선택될 수 있습니다.
 
----
+한 문서에 ACL 행이 여러 개일 때 JOIN을 쓰면 원본 청크가 그만큼 복제됩니다. 이런 경우에는
+EXISTS가 적합합니다.
 
-[이전: 시작하기](../getting-started/) · [다음: 내 문서로 검색과 RAG 만들기](../document-rag/)
+공개된 검색 함수는 TEXT_SEARCH, VECTOR_SEARCH, HYBRID_SEARCH 세 개뿐입니다.
 
+내부 후보 실행기 이름을 SQL 함수 `SEARCH_CANDIDATES`로 호출할 수 없고,
+`CANDIDATES(SELECT...)`, GRAPH_TRAVERSE, `MODE ANN`, VECTOR_TO_STR도 지원 문법이
+아닙니다.
 
 ## 문법 레퍼런스
 
 - [VECTOR 타입](/kr/dbms-8.9/reference/sql/types/vector/)
 - [검색 문법과 함수](/kr/dbms-8.9/reference/sql/syntax/search-syntax/)
+
+---
+
+[이전: 시작하기](../getting-started/) · [다음: 내 문서로 검색과 RAG 만들기](../document-rag/)

@@ -424,19 +424,19 @@ WITH RECURSIVE R(N) AS (
 
 | 항목 | 현재 범위 |
 |---|---|
-| 재귀 구조 | anchor와직접 자기참조 1개를 가진 recursive term, UNION/UNION ALL |
+| 재귀 구조 | anchor와 직접 자기참조 1개를 가진 recursive term, UNION/UNION ALL |
 | 혼합 CTE | 같은 WITH RECURSIVE에 비재귀 CTE와 재귀 CTE를 함께 정의 가능 |
 | 여러 consumer | 같은 재귀 producer의 누적 결과를 독립적으로 읽음 |
-| 정수 | 반복 중 범위 축소를 피하도록 LONG/ULONG으로 승격;ID참조의 타입도 일치시킴 |
+| 정수 | 반복 중 범위 축소를 피하도록 LONG/ULONG으로 승격. ID 참조의 타입도 일치시킴 |
 | DECIMAL | anchor의 precision/scale을 유지하고 재귀 값도 같은 도메인으로 CAST |
 | 문자열 경로 | anchor/recursive term에 충분한 VARCHAR 폭을 명시. 긴 경로는 비용과 잘림 여부 확인 |
 | 재귀 UNION의 누적 중복 제거 | 정수, 실수, DECIMAL, DATETIME, VARCHAR, BINARY, IP |
 | 재귀 UNION의 제외 타입 | TEXT/CLOB/BLOB/JSON/ARRAY/VECTOR는 명시 오류 |
-| UNION ALL payload | 누적 중복 제거 없음. 기존 행 운반이 지원하는 타입 범위이며 큰값/NULL/타입은 실제 쿼리로 확인 |
+| UNION ALL payload | 누적 중복 제거 없음. 기존 행 운반이 지원하는 타입 범위이며 큰 값, NULL, 타입은 실제 쿼리로 확인 |
 
 **지원하지 않는 범위:** 상호 재귀, producer의 외부 상관 참조, 재귀 term 안의 집계, 윈도, 정렬, LIMIT, 서브쿼리, SEARCH/CYCLE, Cluster 전파. 최종 consumer나 비재귀 CTE의 기능까지 모두 금지한다는 뜻은 아닙니다. 예를 들어 최종 consumer의 GROUP BY/ORDER BY와 대표 경로 선택용 NOT EXISTS는 위 실습처럼 사용할 수 있습니다.
 
-PostgreSQL의 모든 재귀 확장이나 SQL Server의 MAXRECURSION 옵션을 지원하는 것으로 해석하지 않습니다. 데모 CLI의 depth0~4 제한은 앱 정책이며 SQL 엔진의 전역 최대 반복 수가 4라는 뜻이 아닙니다. parser의 CTE 전개 한도와 실행 중 재귀 반복 및 깊이도 다른 개념입니다.
+PostgreSQL의 모든 재귀 확장이나 SQL Server의 MAXRECURSION 옵션을 지원하는 것으로 해석하지 않습니다. 데모 CLI의 depth 0~4 제한은 앱 정책이며 SQL 엔진의 전역 최대 반복 수가 4라는 뜻이 아닙니다. parser의 CTE 전개 한도와 실행 중 재귀 반복 및 깊이도 다른 개념입니다.
 
 
 [재귀 SQL 실습](/kr/dbms-8.9/ai-search-graphrag/recursive-sql/)

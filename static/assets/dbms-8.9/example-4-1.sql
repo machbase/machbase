@@ -38,7 +38,7 @@ WITH RECURSIVE R(N) AS (
  UNION ALL SELECT CAST(N+0.25 AS DECIMAL(12,2)) FROM R WHERE N<1.50
 ) SELECT N FROM R ORDER BY N;
 
--- 7. 양방향 탐색: node 재방문 차단 + 원래 edge 방향F/R 보존
+-- 7. 양방향 탐색: node 재방문 차단 + 원래 edge 방향 F/R 보존
 WITH RECURSIVE
 ARCS AS (
  SELECT edge_id,source_id AS from_id,target_id AS to_id,'F' AS direction

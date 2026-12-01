@@ -1,4 +1,4 @@
-"""그래프 설정 SQL로준비한실습DB에서동일prepared 재귀문을재실행한다."""
+"""그래프 설정 SQL로 준비한 실습 DB에서 같은 prepared 재귀문을 재실행한다."""
 import os
 from machbaseAPI import connect
 
