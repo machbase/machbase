@@ -152,7 +152,3 @@ EXISTS가 적합합니다.
 
 - [VECTOR 타입](/kr/dbms-8.9/reference/sql/types/vector/)
 - [검색 문법과 함수](/kr/dbms-8.9/reference/sql/syntax/search-syntax/)
-
----
-
-[이전: 시작하기](../getting-started/) · [다음: 내 문서로 검색과 RAG 만들기](../document-rag/)

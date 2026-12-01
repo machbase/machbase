@@ -248,7 +248,3 @@ ALTER INDEX M89_G_CHUNK_BM25 WAIT TIMEOUT 60;
 
 단어가 비슷하다는 이유로 개념을 연결하고 문서와 관계별 근거를 생략하는 것은 온톨로지 검증이
 아닙니다.
-
----
-
-[이전: 재귀 SQL로 관계 탐색하기](../recursive-sql/) · [다음: 관계를 활용한 GraphRAG 검색](../graph-search/)

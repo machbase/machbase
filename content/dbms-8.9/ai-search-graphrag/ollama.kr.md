@@ -126,7 +126,3 @@ machbase-graph-rag benchmark '펌프 진동 점검 절차는?' --output graph-ra
 
 DB 검색 시간은 질문 해석, 임베딩, LLM 답변 생성까지의 전체 시간이 아닙니다.
 전체 응답 지연은 `/trace`의 단계별 시간과 함께 확인합니다.
-
----
-
-[이전: 관계를 활용한 GraphRAG 검색](../graph-search/) · [다음: 애플리케이션 연동](../application-integration/)
