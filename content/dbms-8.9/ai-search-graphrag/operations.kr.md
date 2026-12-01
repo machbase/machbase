@@ -38,9 +38,9 @@ TRANSACTION 테이블의 INSERT/UPDATE/DELETE와 검색은 트랜잭션 수명�
 
 ### 잠금 경합 대기 제한
 
-기본값 `TRANSACTION_BUSY_TIMEOUT_MS=0`은 잠금이 풀릴 때까지 기다리는 정책입니다.
-로컬 conf에 명시한 양수가 이 기본값을 덮을 수 있습니다. 연결 단위로 양수 대기 제한이
-필요하면 다음처럼 설정합니다.
+기본값 `TRANSACTION_BUSY_TIMEOUT_MS=0`은 기다리지 않고 바로 busy를 반환하는 정책입니다.
+잠금이 풀릴 때까지 기다리려면 `-1`을 지정합니다. 로컬 conf에 명시한 값이 이 기본값을
+덮을 수 있습니다. 연결 단위로 양수 대기 제한이 필요하면 다음처럼 설정합니다.
 
 ```sql
 ALTER SESSION SET TRANSACTION_BUSY_TIMEOUT_MS=5000;

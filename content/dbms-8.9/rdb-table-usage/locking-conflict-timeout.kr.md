@@ -123,7 +123,8 @@ SELECT id, val FROM ch8_lock ORDER BY id;
 
 ## busy timeout
 
-서버 기본 TRANSACTION_BUSY_TIMEOUT_MS는 30000ms이고 새 세션에 복사됩니다.
+서버 기본 TRANSACTION_BUSY_TIMEOUT_MS는 0이고 새 세션에 복사됩니다. 즉 기본 설정에서는
+기다리지 않고 바로 busy를 반환하므로, 대기가 필요하면 값을 직접 지정해야 합니다.
 현재 세션은 ALTER SESSION으로 바꿀 수 있습니다.
 
 | 값 | 일시적인 잠금 충돌 처리 |

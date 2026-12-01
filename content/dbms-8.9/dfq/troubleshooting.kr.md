@@ -13,8 +13,11 @@ toc: true
 | ACCESS_DENIED | 실행 사용자와 catalog의 디렉터리 또는 원격 endpoint 권한 확인 |
 | IO_ERROR | 서버 OS 권한, 서버 경로, 일반 파일 여부 확인 |
 | UNSUPPORTED_FORMAT | 실제 형식과 reader 지원 확인. format을 명시해 진단 |
+| UNSUPPORTED_ENCODING | 원본 인코딩 확인. UTF-32 BOM 등은 지원하지 않으므로 변환해 적재 |
 | INVALID_OPTION | 옵션 철자, 대소문자, 허용 모드, 값, 중복 확인 |
 | OPTION_CONFLICT | 위치형/source/sources 혼합, profile 고정 옵션과 중복 확인 |
+| UNKNOWN_TARGET | `mode=list`가 반환한 target 이름을 그대로 사용했는지 확인 |
+| ROW_NOT_FOUND | `row`가 가리키는 부모 행이 있는지 확인. WHERE나 정렬 후 번호가 아님 |
 | SCHEMA_UNAVAILABLE | 빈 입력, 부족한 표본, 대상 선택 확인. 명시 스키마 또는 표본 보완 |
 | SCHEMA_CHANGED / SCHEMA_MISMATCH | 구조와 여러 파일의 타입 및 선택 대상을 확인하고 새 prepare |
 | NATIVE_VALUE_UNREPRESENTABLE | NULL 예약값, 길이, dtype, NUL 등 native 표현 경계 확인 |
@@ -23,6 +26,10 @@ toc: true
 | LIMIT_EXCEEDED | 레코드, 컬럼, 해제, 작업 예산 확인. 청크와 선택 필드 활용 |
 | SOURCE_CHANGED / MAPPING_CHANGED | 재조회 token과 실제 원본 및 해석 설정 확인 |
 | SNAPSHOT_UNAVAILABLE | 서버, DB, context와 source 주소의 수명, 권한 확인 |
+| CANCELED | 쿼리 취소나 연결 종료로 중단됨. 부분 결과를 성공으로 처리하지 않음 |
+
+각 코드의 의미는 [READ 오류 코드](/dbms-8.9/reference/error-codes/#read-error-codes)에
+정리되어 있습니다.
 
 ## 지원표
 

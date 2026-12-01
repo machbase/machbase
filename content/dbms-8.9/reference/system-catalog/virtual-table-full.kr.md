@@ -122,6 +122,9 @@ MACHBASE 서버에 접속된 세션 정보를 표시합니다.
 | SHOW_HIDDEN_COLS                   | SELECT 시, 숨겨진 컬럼을 나타낼 것인지 여부                                                                                                     |
 | FEEDBACK_APPEND_ERROR              | APPEND 시 에러를 찾으면 곧바로 실패할 것인지 여부                                                                                                  |
 | DEFAULT_DATE_FORMAT                | Datetime 입력 시 기본 입력 포맷                                                                                                           |
+| AUTH_USER_NAME                     | 인증에 사용한 사용자 이름                                                                                                                |
+| TIMEZONE                           | 세션에 적용된 타임존 이름                                                                                                                |
+| TIMEZONE_OFFSET                    | 세션 타임존의 UTC 기준 오프셋                                                                                                            |
 | MAX_QPX_MEM                        | 쿼리 수행 시 가용할 최대 메모리 크기                                                                                                            |
 | IDLE_TIMEOUT                       | 세션 연결 후 해당 시간 동안 Client 가 아무일도 하지 않을 시 세션 종료                                                                                     |
 | QUERY_TIMEOUT                      | 쿼리 수행 시 응답 대기 시간                                                                                                                 |
@@ -249,6 +252,7 @@ catalog 식별자이며 물리 `TABLESPACE_ID`와 동일하지 않습니다.
 | 컬럼 이름 | 설명 |
 |-----------|------|
 | DATABASE_ID | 논리 데이터베이스 식별자 |
+| TABLESPACE_ID | 물리 tablespace 식별자 |
 | SOURCE_DATABASE_ID | mounted backup 원본 데이터베이스 식별자 |
 | NAME | 데이터베이스 이름 또는 mounted alias |
 | KIND | `ACTIVE` 또는 `MOUNTED` |
@@ -271,6 +275,7 @@ database lifecycle operation의 상태와 오류를 표시합니다.
 | 컬럼 이름 | 설명 |
 |-----------|------|
 | OPERATION_ID | operation 식별자 |
+| OPERATION_TYPE | operation 종류(`CREATE`, `ALTER`, `DROP`, `BACKUP`, `RESTORE`, `MOUNT`, `UMOUNT`) |
 | DATABASE_ID | 대상 논리 데이터베이스 식별자 |
 | DATABASE_NAME | 대상 데이터베이스 이름 |
 | STATE | operation 상태 |
@@ -846,12 +851,16 @@ Tagdata 테이블의 Rollup 정보를 표시합니다.
 | 컬럼 이름          | 설명                                                      |
 | -------------- | ------------------------------------------------------- |
 | DATABASE_ID    | 논리 데이터베이스 식별자                                  |
+| DATABASE_NAME  | 논리 데이터베이스 이름                                    |
+| TABLESPACE_ID  | 물리 tablespace 식별자                                    |
 | ID             | Rollup 작업 ID                                            |
+| ROLLUP_NAME    | Rollup 이름                                               |
 | ROLLUP_TABLE   | Rollup 테이블 이름                                         |
 | SOURCE_TABLE   | 집계 대상 테이블 이름(TAG/ROLLUP)                                |
 | COLUMN_NAME    | 집계 대상 값 컬럼                                               |
 | ROOT_TABLE     | 최상위 소스 태그 테이블 이름                                        |
 | USER_ID        | 소유자 User ID                                             |
+| OWNER_NAME     | 소유자 이름                                                |
 | INTERVAL_TIME  | 데이터 집계 간격(밀리초)                                         |
 | WAKEUP_INTERVAL| Rollup 작업의 실행 주기(밀리초)                                  |
 | LAST_WAKEUP_TIME| 최근 wakeup 시각                                            |
@@ -901,7 +910,11 @@ Tagdata 테이블의 Rollup 정보를 표시합니다.
 | LOCK_COUNT     | 뮤텍스를 획득한 스레드 개수            | RW Mutex는 2 이상이 될 수 있습니다.                                                                                    |
 | PEND_COUNT     | 뮤텍스를 획득하려고 대기 중인 스레드 개수    | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                                          |
 | TRY_COUNT      | 뮤텍스를 획득하려고 시도한 회수          | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                                          |
+| READ_TRY_COUNT | 읽기 잠금을 획득하려고 시도한 회수      | RW Mutex만 해당. TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                           |
+| WRITE_TRY_COUNT | 쓰기 잠금을 획득하려고 시도한 회수     | RW Mutex만 해당. TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                           |
 | CONFLICT_COUNT | 뮤텍스 획득에 실패한 회수             | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                                          |
+| READ_CONFLICT_COUNT | 읽기 잠금 획득에 실패한 회수       | RW Mutex만 해당. TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                           |
+| WRITE_CONFLICT_COUNT | 쓰기 잠금 획득에 실패한 회수      | RW Mutex만 해당. TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                           |
 | WAIT_MSEC      | 뮤텍스 획득 대기 시간의 총합           | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집<br>RW Mutex에는 기록하지 않음                                                    |
 | WAIT_AVG_MSEC  | 뮤텍스 획득 시도 후 성공까지의 평균 시간    | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집<br>RW Mutex에는 기록하지 않음                                                    |
 | HELD_MSEC      | 뮤텍스를 획득한 이후 해제할 때까지의 시간 총합 | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집<br>RW Mutex에는 기록하지 않음                                                    |
@@ -933,6 +946,9 @@ Cluster 각 Node 의 상태를 표시합니다. 1건만 표시됩니다.
 | -------- | ------------------------------------------------------------- |
 | NODETYPE | Node 의 유형. 쿼리로 조회 가능한 Type 은 두 가지 뿐입니다.<br>Broker<br>Warehouse |
 | STATE    | Node 의 상태                                                     |
+| HOST     | 해당 Node 의 host                                                |
+| COORD_HOST | Coordinator 의 host                                            |
+| COORD_HTTP_ADMIN_PORT | Coordinator 의 HTTP admin 포트                       |
 
 ### V$DDL_INFO
 ---
@@ -974,9 +990,9 @@ Replication 작동 시, Sender 의 정보를 표시합니다.
 | HOSTNAME           | Replication 이 작동되는 Node 의 Hostname |
 | ID                 | Sender 식별자                         |
 | STATUS             | Sender Thread 의 작동상태               |
-| PAYLOAD_RECV_COUNT | Sender 로부터 받은 페이로드 개수              |
-| PAYLOAD_RECV_BYTES | Sender 로부터 받은 페이로드 크기 총합           |
-| QUEUE_REMAIN_COUNT | Receive Queue 에 남은 버퍼의 개수          |
+| PAYLOAD_SENT_COUNT | Sender 가 보낸 페이로드 개수                |
+| PAYLOAD_SENT_BYTES | Sender 가 보낸 페이로드 크기 총합             |
+| QUEUE_REMAIN_COUNT | Send Queue 에 남은 버퍼의 개수             |
 | NET_SEND_COUNT     | 전체 전송 횟수                           |
 | NET_SEND_SIZE      | 전체 전송 크기 총합                        |
 | NET_RECV_COUNT     | 전체 수신 횟수                           |
@@ -1088,12 +1104,15 @@ V$로 시작하는 모든 Virtual Table 을 표시합니다.
 
 | 컬럼 이름       | 설명           |
 | ----------- | ------------ |
-| NAME        | 테이블 이름       |
-| TYPE        | 테이블 유형       |
-| DATABASE_ID | 데이터베이스 식별자   |
-| ID          | 테이블 식별자      |
-| USER_ID     | 테이블을 생성한 사용자 |
-| COLCOUNT    | 컬럼의 갯수       |
+| NAME          | 테이블 이름                    |
+| TYPE          | 테이블 유형                    |
+| DATABASE_ID   | 논리 데이터베이스 식별자             |
+| TABLESPACE_ID | 물리 tablespace 식별자         |
+| DATABASE_NAME | 논리 데이터베이스 이름              |
+| ID            | 테이블 식별자                   |
+| USER_ID       | 테이블을 생성한 사용자              |
+| COLCOUNT      | 컬럼의 갯수                    |
+| FLAG          | 테이블 속성 플래그(비공개 데이터)       |
 
 ### V$COLUMNS
 ---
@@ -1104,9 +1123,14 @@ Virtual Table 의 컬럼 정보를 표시합니다.
 | -------------------- | ---------- |
 | NAME                 | 컬럼명        |
 | TYPE                 | 컬럼의 데이터 타입 |
-| DATABASE_ID          | 데이터베이스 식별자 |
+| DATABASE_ID          | 논리 데이터베이스 식별자 |
+| TABLESPACE_ID        | 물리 tablespace 식별자 |
 | ID                   | 컬럼의 식별자    |
 | LENGTH               | 컬럼의 크기     |
+| PRECISION            | DECIMAL 등의 전체 자릿수 |
+| SCALE                | DECIMAL 등의 소수 자릿수 |
+| NEXTVAL              | AUTO_INCREMENT 컬럼의 다음 값 |
+| EMBEDDING_SPACE      | VECTOR 컬럼에 선언한 EMBEDDING_SPACE 이름. VECTOR 기능을 포함한 빌드에서만 제공 |
 | TABLE_ID             | 테이블 식별자    |
 | FLAG                 | 비공개 데이터    |
 | PART_PAGE_COUNT      | (사용되지 않음)  |
@@ -1164,3 +1188,4 @@ Challenge 인증에 등록된 공개 키 정보를 표시합니다.
 | VALID_AFTER | 키 유효 시작일 |
 | VALID_BEFORE | 키 유효 종료일 |
 | COMMENT | 키 설명 |
+| ADDITIONAL_INFO | 키에 함께 저장한 추가 정보 |
