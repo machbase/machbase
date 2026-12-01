@@ -214,6 +214,14 @@ CREATE TRANSACTION TABLE order_history (
 UPDATE order_history SET status = 'SHIPPED' WHERE order_id = 1001;
 ```
 
+주문 한 건의 상태만 바꾸는 이 UPDATE가 LOOKUP으로는 어려웠던 작업입니다. LOOKUP은 PRIMARY
+KEY가 필수이고 명시적 트랜잭션에 참여하지 않으므로, 여러 변경을 함께 확정해야 하는 주문
+처리에는 맞지 않습니다.
+
+위 스키마에는 `order_id`에 키나 인덱스가 없어 이 UPDATE가 전체 행을 훑습니다. 실제 설계에서는
+조건으로 쓰는 컬럼에 PRIMARY KEY나 인덱스를 두십시오. 선택 기준은
+[인덱스와 성능](/dbms-8.9/rdb-table-usage/index-performance/)에 있습니다.
+
 ### 안티패턴 4: 시계열 데이터를 TRANSACTION 테이블에 저장
 
 TRANSACTION에도 시간 컬럼과 Append API를 사용할 수 있지만 TAG 전용 시간축 저장 구조와
@@ -328,6 +336,14 @@ FROM sensor_history
 WHERE time >= NOW - 86400000000000
 GROUP BY name, hour;
 ```
+
+이 조회는 최근 24시간을 태그별 시간당 한 행으로 묶어 돌려줍니다. 한 태그를 24시간 조회하면
+최대 24행입니다.
+
+`time`이 `BASETIME` 축이므로 기간 조건이 읽을 범위를 직접 좁힙니다. 같은 조회를 반복한다면
+시간 단위 ROLLUP을 만들어 둘 수 있는데, ROLLUP은 자동으로 사용되지 않고 조회에서
+`rollup()`을 명시해야 합니다. 자세한 내용은
+[ROLLUP 개요와 사용 기준](/dbms-8.9/tag-rollup-usage/overview-use-criteria/)에 있습니다.
 
 ### TRANSACTION 테이블이 적합한 경우
 

@@ -6,7 +6,7 @@ toc: true
 description: 'Machbase DBMS 문서를 사용하는 AI 에이전트와 RAG 시스템을 위한 탐색 및 근거 가이드'
 ---
 
-AI Agent Reference는 AI 에이전트와 RAG 시스템이 Machbase DBMS 8.7 문서에서 정확한
+AI Agent Reference는 AI 에이전트와 RAG 시스템이 Machbase DBMS 8.9 문서에서 정확한
 정본을 찾도록 돕는 탐색 계층입니다. SQL 문법, SDK 지원 여부와 운영 절차를 이 절에서
 다시 정의하지 않고 각 기능의 정본으로 연결합니다.
 

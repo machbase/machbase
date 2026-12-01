@@ -154,6 +154,13 @@ WHERE pipe_id = 'PIPE-A'
 ORDER BY distance;
 ```
 
+두 조회는 조건의 성격이 다릅니다. 첫 번째의 `distance`는 `BASEDISTANCE`로 선언한 축이므로
+구간을 지정하면 읽을 범위 자체가 좁아집니다. 두 번째의 `thickness`는 일반 값 컬럼이라서
+해당 파이프의 거리 범위를 읽은 뒤 값으로 걸러냅니다.
+
+얇아진 구간을 찾는 조회라면 임계치와 함께 거리 범위도 지정해 읽을 양을 줄이는 편이
+좋습니다.
+
 ### 거리 기반 집계
 
 ```sql
@@ -167,6 +174,16 @@ WHERE pipe_id = 'PIPE-A'
 GROUP BY pipe_id, FLOOR(distance / 10.0) * 10
 ORDER BY segment_start;
 ```
+
+`FLOOR(distance / 10.0) * 10`은 거리를 10m 단위로 내림해 `0`, `10`, `20` 같은 구간 시작점을
+만듭니다. 한 구간 안의 측정값이 한 행으로 모이므로, 구간 개수는 검사한 거리 범위를 10으로
+나눈 만큼입니다.
+
+평균과 함께 최솟값을 가져오는 것이 중요합니다. 10m 안에 한 점만 얇아도 평균은 기준 안에
+머물 수 있지만 `min_thickness`에는 드러납니다.
+
+거리축에는 시간축 전용 ROLLUP을 쓸 수 없으므로 이 집계는 조회할 때마다 계산합니다. 구간
+통계를 반복 조회한다면 집계 결과를 별도 테이블에 저장하는 방법을 검토합니다.
 
 ### 시간 + 거리 복합 모델링
 
@@ -190,6 +207,13 @@ WHERE inspector = 'INSPECTOR-01'
   AND distance BETWEEN 100.0 AND 200.0
 ORDER BY time;
 ```
+
+여기서 축은 `time`이고 `distance`는 일반 컬럼입니다. 앞의 `pipeline_thickness`와 이름은 같지만
+역할이 다릅니다. 그래서 거리 조건은 읽을 범위를 좁히지 못하고, 시각 범위로 읽은 행을 걸러내는
+데만 쓰입니다.
+
+어느 쪽을 축으로 삼을지는 조회의 대부분이 "언제"로 시작하는지 "어디"로 시작하는지를 보고
+정합니다. 둘 다 자주 필요하면 한 테이블에 억지로 맞추기보다 용도별로 나누는 편이 낫습니다.
 
 <a id="state-cache-status-modeling"></a>
 
@@ -251,6 +275,13 @@ FROM device_status
 WHERE device_id = 'DEV-01';
 ```
 
+`device_status`는 `device_id`가 PRIMARY KEY이므로 디바이스당 한 행만 있습니다. 따라서 첫
+조회는 현재 ALARM이나 WARNING인 디바이스 목록을, 두 번째는 한 디바이스의 현재 상태 한 행을
+돌려줍니다. 이력이 아니라 **현재 값**입니다.
+
+한 번도 갱신되지 않은 디바이스는 아예 행이 없습니다. 행이 없는 것을 정상 상태로 해석하지
+말고, 대시보드에서 "미수신"을 따로 표시합니다.
+
 ### 상태 정의 참조 패턴
 
 상태 코드의 의미는 LOOKUP 테이블에서 관리합니다.
@@ -273,6 +304,13 @@ FROM device_status d
 JOIN status_definition s ON d.status = s.code
 ORDER BY s.severity DESC;
 ```
+
+JOIN은 캐시의 상태 코드를 화면에 쓸 이름과 색으로 바꾸고, 심각도가 높은 디바이스를 먼저
+보여 줍니다.
+
+주의할 점은 `status_definition`에 없는 코드를 가진 디바이스가 이 결과에서 **빠진다**는
+것입니다. 새 상태 코드를 추가할 때 정의 테이블을 함께 갱신하거나, 누락을 드러내야 한다면
+`LEFT OUTER JOIN`으로 바꿔 코드가 없는 행도 남깁니다.
 
 <a id="event-log-modeling-logs"></a>
 
@@ -323,6 +361,16 @@ GROUP BY source
 ORDER BY total DESC;
 ```
 
+두 조회 모두 `_arrival_time`으로 기간을 지정합니다. 단위는 나노초이므로 `3600000000000`이
+1시간, `86400000000000`이 24시간입니다.
+
+첫 조회는 심각도별 건수를, 두 번째는 소스별 전체 건수와 그중 CRITICAL(`severity = 4`) 건수를
+함께 돌려줍니다. `CASE`로 세는 방식이라 한 번 읽어 두 값을 얻습니다.
+
+`_arrival_time`은 **서버가 행을 받은 시각**입니다. 이벤트가 실제로 발생한 시각과 다를 수
+있으므로, 발생 시각으로 집계해야 한다면 발생 시각 컬럼을 따로 두십시오. 두 시각의 차이는
+[_arrival_time 시간 모델](/dbms-8.9/log-table-usage/arrival-time-model/)에 있습니다.
+
 ### 로그 레벨 필터 패턴
 
 ```sql
@@ -335,6 +383,12 @@ ORDER BY _arrival_time DESC
 LIMIT 100;
 ```
 
+`severity >= 3`은 위 스키마의 주석대로 ERROR와 CRITICAL입니다. 최근 10분(`600000000000`
+나노초) 안의 행을 최신 순으로 최대 100건 돌려줍니다.
+
+`LIMIT`은 정렬 뒤에 적용되므로 결과는 "가장 최근 100건"입니다. 기간 안의 전체 건수가 필요하면
+같은 조건으로 `COUNT(*)`를 따로 조회합니다.
+
 ### 전문 검색 패턴
 
 ```sql
@@ -344,6 +398,14 @@ FROM audit_log
 WHERE detail SEARCH 'password'
   AND _arrival_time >= NOW - 86400000000000;
 ```
+
+이 조회는 위에서 만든 `idx_audit_detail` KEYWORD 인덱스가 있어야 동작합니다. 인덱스가 없는
+컬럼에 `SEARCH`를 쓰면 조회가 거부됩니다.
+
+`SEARCH`는 색인된 **단어**를 찾습니다. 부분 문자열 검색이 아니므로 `'password'`는
+`mypassword`나 `passwords`에 들어맞지 않습니다. 부분 문자열로 찾아야 하면 `LIKE`를 쓰되
+인덱스를 쓰지 못한다는 점을 감안합니다. 두 방식의 차이는
+[전문 검색과 KEYWORD 인덱스](/dbms-8.9/log-table-usage/text-search-keyword-index/)에 있습니다.
 
 <a id="reference-master-modeling"></a>
 
@@ -555,35 +617,46 @@ INSERT, Append, 파일 입력 선택은
 
 ### 제조 설비 모니터링 시스템
 
+계측값은 계속 쌓이고, 알람은 추가만 되고, 설비 정보는 가끔 바뀌고, 현재값은 빠르게 읽어야
+합니다. 네 가지 성격이 다르므로 타입을 나눕니다.
+
 ```text
 ┌───────────────────────────────────────────────────────────────┐
-│                 Equipment monitoring system                   │
-├───────────────────┬───────────────────┬───────────────────────┤
-│ TAG               │ LOG               │ LOOKUP                │
-│ sensor_data       │ alarm_event       │ equipment_master      │
-│ Measurement       │ Alarm events      │ Equipment reference   │
-│ history           │                   │ data                  │
-├───────────────────┴───────────────────┴───────────────────────┤
+│                     설비 모니터링 시스템                      │
+├─────────────────────┬────────────────────┬────────────────────┤
+│ TAG                 │ LOG                │ LOOKUP             │
+│ sensor_data         │ alarm_event        │ equipment_master   │
+│ 계측값 이력         │ 알람 이벤트        │ 설비 기준 정보     │
+├─────────────────────┴────────────────────┴────────────────────┤
 │ VOLATILE                                                      │
-│ sensor_latest (latest-value cache)                            │
+│ sensor_latest (최신값 캐시)                                   │
 └───────────────────────────────────────────────────────────────┘
 ```
 
+`sensor_latest`는 `sensor_data`에서 다시 만들 수 있는 값이므로 VOLATILE로 둡니다. 서버를
+재시작하면 비어 있으니 기동 후 캐시를 채우는 절차를 함께 설계합니다.
+
 ### 물류와 주문 관리 시스템 (Standard Edition)
 
+주문은 상태가 바뀌고 여러 변경을 함께 확정해야 하므로 TRANSACTION에 둡니다. 배송 이벤트는
+사후에 고치지 않으니 LOG, 제품 기준 정보는 반복 조회하니 LOOKUP입니다.
+
 ```text
-┌─────────────────────────────────────────────────┐
-│              물류 관리 시스템                     │
-├──────────────┬──────────────┬───────────────────┤
-│ TRANSACTION 테이블   │ LOG 테이블   │ LOOKUP 테이블      │
-│ orders       │ delivery_log │ product_master     │
-│ (주문 관리)  │ (배송 이벤트) │ (제품 기준 정보)   │
-│ UPDATE/DELETE│              │                   │
-├──────────────┴──────────────┴───────────────────┤
-│             VOLATILE 테이블                      │
-│             order_status_cache (현재 상태 캐시)  │
-└─────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────┐
+│                       물류 관리 시스템                        │
+├─────────────────────┬────────────────────┬────────────────────┤
+│ TRANSACTION         │ LOG                │ LOOKUP             │
+│ orders              │ delivery_log       │ product_master     │
+│ 주문 관리           │ 배송 이벤트        │ 제품 기준 정보     │
+│ UPDATE/DELETE       │                    │                    │
+├─────────────────────┴────────────────────┴────────────────────┤
+│ VOLATILE                                                      │
+│ order_status_cache (현재 상태 캐시)                           │
+└───────────────────────────────────────────────────────────────┘
 ```
+
+TRANSACTION은 Standard Edition 전용이므로 Cluster Edition에서는 이 조합을 그대로 쓸 수
+없습니다. 대안은 [타입 선택](/dbms-8.9/data-modeling-table-design/table-types-selection-type/#selection-decision)에 있습니다.
 
 ### 패턴 요약
 

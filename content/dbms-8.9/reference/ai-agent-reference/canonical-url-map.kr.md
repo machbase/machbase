@@ -5,7 +5,7 @@ weight: 20
 toc: true
 ---
 
-Machbase DBMS 8.7 문서의 주요 canonical URL입니다. 세부 페이지는 각 장의 목차에서
+Machbase DBMS 8.9 문서의 주요 canonical URL입니다. 세부 페이지는 각 장의 목차에서
 찾고, 이전 URL보다 아래 정본을 우선합니다.
 
 ## 시작과 개념
