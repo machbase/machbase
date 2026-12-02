@@ -23,6 +23,7 @@ toc: true
 | 12.1 | [性能問題へのアプローチ](./performance-approach/) | 基準値、ボトルネック分類、実行計画、システムビュー |
 | 12.2 | [モデリングの性能調整](./performance-tuning-modeling/) | テーブルタイプとスキーマ設計の確認 |
 | 12.3 | [インデックスのチューニング](./index-tuning/) | タイプ別のインデックス選択と書き込みコスト |
+| 12.4 | [入力性能のチューニング](./performance-tuning/) | 入力経路の選択、Append運用、ファイル適載、ボトルネック分類 |
 | 12.5 | [クエリと分析の性能調整](./performance-query-tuning/) | 時間条件、実行計画、ROLLUP、ウィンドウ関数 |
 | 12.6 | [キャッシュとメモリのチューニング](./cache-tuning-memory/) | PVO Cache、Min-Max Cache、メモリ使用量 |
 | 12.7 | [ストレージと Cluster のチューニング](./tuning-storage-cluster/) | ディスク I/O、チェックポイント、Cluster 構成 |

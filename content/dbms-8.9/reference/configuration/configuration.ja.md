@@ -132,7 +132,7 @@ Cluster Editionではこのプロパティを提供しません。
 
 | プロパティ | デフォルト値 | 範囲 | 説明 |
 |----------|--------|------|------|
-| `TRANSACTION_BUSY_TIMEOUT_MS` | 30000 | -1~2147483647 | 再試行可能なTRANSACTIONロック競合の待機時間（ms）。-1はキャンセル・解除まで待機、0は即座に返す |
+| `TRANSACTION_BUSY_TIMEOUT_MS` | 0 | -1~2147483647 | 再試行可能なTRANSACTIONロック競合の待機時間（ms）。-1はキャンセル・解除まで待機、0は即座に返す |
 | `TRANSACTION_SYNCHRONOUS` | 2 | 1~2 | TRANSACTIONテーブルのトランザクション永続性レベル。1=NORMAL, 2=FULL |
 | `TRANSACTION_JOURNAL_MODE` | 4 | 0~4 | TRANSACTIONのジャーナルモード。0=DELETE, 4=WAL |
 

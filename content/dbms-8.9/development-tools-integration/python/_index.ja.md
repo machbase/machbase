@@ -393,11 +393,11 @@ select_cur = conn.cursor(prepared=True)
 | `cursor(dictionary=True, raw=False, prepared=False)` | 通常またはプリペアドカーソルを作成 | `MachbaseCursor`または`MachbasePreparedCursor` |
 | `cursor.execute(sql, params=None)` | SQLを実行 | `cursor` |
 | `cursor.executemany(sql, seq_of_params)` | 同じSQLを複数のマッピングまたはシーケンスで実行 | 実行回数 |
-| `cursor.fetchone()` | 1件取得 | `tuple | dict | None` |
+| `cursor.fetchone()` | 1件取得 | `tuple \| dict \| None` |
 | `cursor.fetchmany(size)` | 最大`size`件取得 | `list` |
 | `cursor.fetchall()` | 全件取得 | `list` |
-| `cursor.description` | 結果列メタデータ。7番目の値は`null_ok`です。 | `tuple | None` |
-| `cursor.lastrowid` | 成功した単一INSERTのROWID。非サポートの入力方式または失敗後は`None`です。 | `int | None` |
+| `cursor.description` | 結果列メタデータ。7番目の値は`null_ok`です。 | `tuple \| None` |
+| `cursor.lastrowid` | 成功した単一INSERTのROWID。非サポートの入力方式または失敗後は`None`です。 | `int \| None` |
 | `cursor.close()` | カーソルを終了 | `None` |
 | `cursor.rowcount` | 影響行数 | `int` |
 | `connection.append(table, rows, *, types=None, times=None, date_format=..., strict=False, columns=None)` | Appendで行を追加。`columns`は選択列またはARRAY要素対象を指定します。 | 入力行数 |

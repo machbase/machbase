@@ -134,7 +134,7 @@ Cluster Edition does not provide this property.
 
 | Property | Default | Range | Description |
 |----------|--------|------|------|
-| `TRANSACTION_BUSY_TIMEOUT_MS` | 30000 | -1~2147483647 | Wait in ms for retryable TRANSACTION lock conflicts. -1 waits until cancellation or release; 0 returns immediately |
+| `TRANSACTION_BUSY_TIMEOUT_MS` | 0 | -1~2147483647 | Wait in ms for retryable TRANSACTION lock conflicts. -1 waits until cancellation or release; 0 returns immediately |
 | `TRANSACTION_SYNCHRONOUS` | 2 | 1~2 | TRANSACTION table transaction durability. 1=NORMAL, 2=FULL |
 | `TRANSACTION_JOURNAL_MODE` | 4 | 0~4 | TRANSACTION journal mode. 0=DELETE, 4=WAL |
 

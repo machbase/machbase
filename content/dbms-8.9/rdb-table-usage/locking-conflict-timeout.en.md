@@ -121,8 +121,9 @@ read and business decision in the new transaction.
 
 ## busy timeout
 
-The server default TRANSACTION_BUSY_TIMEOUT_MS is 30000 ms and is copied to new sessions. Change the
-current session with ALTER SESSION.
+The server default TRANSACTION_BUSY_TIMEOUT_MS is 0 and is copied to new sessions. With the
+default setting the server returns busy immediately instead of waiting, so set a value when you
+need to wait. Change the current session with ALTER SESSION.
 
 | Value | Handling of temporary lock conflicts |
 |---|---|

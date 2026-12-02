@@ -127,6 +127,9 @@ MACHBASEサーバーに接続したセッションの情報を表示します。
 | QUERY_TIMEOUT | クエリ実行時の応答待機時間 |
 | DDL_LOCK_TIMEOUT (Standard Only) | 競合するDDLロックの待機時間（秒）。`0`は即座にエラーを返します。 |
 | TRANSACTION_BUSY_TIMEOUT_MS | TRANSACTION書き込み競合の待機時間（ミリ秒）。`-1`は待機を続け、`0`は即座にエラーを返します。 |
+| AUTH_USER_NAME | 認証に使用したユーザー名 |
+| TIMEZONE | セッションに適用されたタイムゾーン名 |
+| TIMEZONE_OFFSET | セッションタイムゾーンのUTCオフセット |
 
 ### V$SESMEM
 ---
@@ -256,6 +259,7 @@ MACHBASEのバージョン情報を表示します。
 | CAN_USE | `USE`で選択できるかどうか |
 | STATE | ライフサイクルの状態 |
 | IS_DEFAULT | デフォルトの`MACHBASEDB`かどうか |
+| TABLESPACE_ID | 物理tablespace識別子 |
 
 ```sql
 SELECT database_id, name, kind, access_mode, can_use, state, is_default
@@ -277,6 +281,7 @@ SELECT database_id, name, kind, access_mode, can_use, state, is_default
 | LAST_ERROR | 失敗原因 |
 | CREATED_AT | 作成時刻 |
 | UPDATED_AT | 最終変更時刻 |
+| OPERATION_TYPE | operationの種類（`CREATE`、`ALTER`、`DROP`、`BACKUP`、`RESTORE`、`MOUNT`、`UMOUNT`） |
 
 ```sql
 SELECT operation_id, database_name, state, last_error
@@ -862,6 +867,10 @@ TagdataテーブルのRollup情報を表示します。
 | EXT_TYPE | 拡張（EXTENSION）の有無のフラグ |
 | PREDICATE | 条件付きロールアップのフィルター式（NULLは条件なし） |
 | RUN_STATE | スレッド状態: I=INIT, S=SLEEPING, R=RUNNING |
+| TABLESPACE_ID | 物理tablespace識別子 |
+| ROLLUP_NAME | Rollup名 |
+| DATABASE_NAME | 論理データベース名 |
+| OWNER_NAME | 所有者名 |
 
 ## License
 ### V$LICENSE_INFO
@@ -906,6 +915,10 @@ TagdataテーブルのRollup情報を表示します。
 | WAIT_AVG_MSEC | ミューテックスの取得試行から成功までの平均時間 | TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集<br>RW Mutexでは記録しない |
 | HELD_MSEC | ミューテックスの取得から解放までの合計時間 | TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集<br>RW Mutexでは記録しない |
 | HELD_AVG_MSEC | ミューテックスの取得から解放までの平均時間 | TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集<br>RW Mutexでは記録しない |
+| READ_TRY_COUNT | 読み取りロックの取得試行回数 | RW Mutexのみ該当。TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集 |
+| WRITE_TRY_COUNT | 書き込みロックの取得試行回数 | RW Mutexのみ該当。TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集 |
+| READ_CONFLICT_COUNT | 読み取りロックの取得失敗回数 | RW Mutexのみ該当。TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集 |
+| WRITE_CONFLICT_COUNT | 書き込みロックの取得失敗回数 | RW Mutexのみ該当。TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集 |
 
 ### V$MUTEX_WAIT_STAT
 ---
@@ -933,6 +946,9 @@ TagdataテーブルのRollup情報を表示します。
 | -------- | ------------------------------------------------------------- |
 | NODETYPE | ノードタイプ。クエリで参照できるタイプは次の2つのみです。<br>Broker<br>Warehouse |
 | STATE | ノード状態 |
+| HOST | 該当ノードのhost |
+| COORD_HOST | Coordinatorのhost |
+| COORD_HTTP_ADMIN_PORT | CoordinatorのHTTP adminポート |
 
 ### V$DDL_INFO
 ---
@@ -974,9 +990,9 @@ TagdataテーブルのRollup情報を表示します。
 | HOSTNAME | レプリケーションが動作するノードのホスト名 |
 | ID | Sender識別子 |
 | STATUS | Senderスレッドの動作状態 |
-| PAYLOAD_RECV_COUNT | Senderから受信したペイロード数 |
-| PAYLOAD_RECV_BYTES | Senderから受信したペイロードの合計サイズ |
-| QUEUE_REMAIN_COUNT | Receive Queueに残るバッファー数 |
+| PAYLOAD_SENT_COUNT | Senderが送信したペイロード数 |
+| PAYLOAD_SENT_BYTES | Senderが送信したペイロードの合計サイズ |
+| QUEUE_REMAIN_COUNT | Send Queueに残るバッファー数 |
 | NET_SEND_COUNT | 総送信回数 |
 | NET_SEND_SIZE | 総送信サイズ |
 | NET_RECV_COUNT | 総受信回数 |
@@ -1094,6 +1110,9 @@ V$で始まるすべての仮想テーブルを表示します。
 | ID | テーブル識別子 |
 | USER_ID | テーブルを作成したユーザー |
 | COLCOUNT | 列数 |
+| TABLESPACE_ID | 物理tablespace識別子 |
+| DATABASE_NAME | 論理データベース名 |
+| FLAG | テーブル属性フラグ（内部データ） |
 
 ### V$COLUMNS
 ---
@@ -1113,6 +1132,11 @@ V$で始まるすべての仮想テーブルを表示します。
 | PAGE_VALUE_COUNT | 未使用 |
 | MINMAX_CACHE_SIZE | 未使用 |
 | MAX_CACHE_PART_COUNT | 未使用 |
+| TABLESPACE_ID | 物理tablespace識別子 |
+| PRECISION | DECIMALなどの全体桁数 |
+| SCALE | DECIMALなどの小数桁数 |
+| NEXTVAL | AUTO_INCREMENT列の次の値 |
+| EMBEDDING_SPACE | VECTOR列に宣言したEMBEDDING_SPACE名。VECTOR機能を含むビルドのみ提供 |
 
 ### V$RETENTION_JOB
 ---
@@ -1126,6 +1150,10 @@ RETENTION POLICYが適用されたテーブルの情報を表示します。
 | POLICY_NAME | 適用されているPOLICY名 |
 | STATE | RETENTION状態（RUNNING/WAITING/STOPPED） |
 | LAST_DELETED_TIME | 最後に削除した時刻 |
+| DATABASE_ID | データベース識別子 |
+| DATABASE_NAME | データベース名 |
+| START_TIME | 最初の実行基準。START ATを省略したジョブではNULL |
+| NEXT_RUN_TIME | 現在未完了の回次の予定時刻。START ATを省略したジョブではNULL |
 
 ### V$USER_AUTH_KEYS
 ---
@@ -1144,3 +1172,4 @@ RETENTION POLICYが適用されたテーブルの情報を表示します。
 | VALID_AFTER | 鍵の有効期間の開始日 |
 | VALID_BEFORE | 鍵の有効期間の終了日 |
 | COMMENT | 鍵の説明 |
+| ADDITIONAL_INFO | 鍵に併せて保存した追加情報 |

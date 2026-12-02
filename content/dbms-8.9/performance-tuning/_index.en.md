@@ -24,6 +24,7 @@ settings, then measure before and after with the same workload.
 | 12.1 | [Performance Diagnosis](./performance-approach/) | Baselines, bottleneck classification, execution plans, and system views |
 | 12.2 | [Data Modeling for Performance](./performance-tuning-modeling/) | Table type and schema design checks |
 | 12.3 | [Index Tuning](./index-tuning/) | Index selection by table type and write costs |
+| 12.4 | [Ingestion Performance Tuning](./performance-tuning/) | Ingestion path selection, Append operation, file loading, bottleneck classification |
 | 12.5 | [Query and Analysis Tuning](./performance-query-tuning/) | Time predicates, execution plans, ROLLUP, and window functions |
 | 12.6 | [Cache and Memory Tuning](./cache-tuning-memory/) | PVO Cache, Min-Max Cache, and memory usage |
 | 12.7 | [Storage and Cluster Tuning](./tuning-storage-cluster/) | Disk I/O, checkpoints, and Cluster configuration |

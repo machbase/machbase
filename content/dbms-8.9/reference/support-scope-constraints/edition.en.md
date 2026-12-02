@@ -30,6 +30,11 @@ to scalability and high availability requirements.
 | MOUNT DATABASE | O | X | Not supported in Cluster Edition |
 | UMOUNT DATABASE | O | X | Not supported in Cluster Edition |
 | machadmin -r restore | O | X | Not supported in Cluster Edition |
+| **8.9 Analysis and Search** | | | |
+| Time-series analysis SQL (time JOIN, LATEST ON, SAMPLE BY, SUBSAMPLE, WITH SOURCE) | O | X | Not supported in Cluster Edition |
+| DFQ direct file query (`READ()`) | O | X | Not supported in Cluster Edition |
+| VECTOR type with vector, keyword, and Hybrid search | O | X | Not supported in Cluster Edition. Uses TRANSACTION tables |
+| Recursive SQL (`WITH RECURSIVE`) | O | X | Not supported in Cluster Edition |
 | **Scalability and HA** | | | |
 | Horizontal scaling | X | O | Scale by adding Warehouse nodes |
 | HA (high availability) | X | O | Broker/Warehouse redundancy |
@@ -45,6 +50,12 @@ TRANSACTION features.
   across nodes. Verify data visibility with the connected Broker, routing, and node restarts.
 - **MOUNT/UMOUNT**: Local filesystem backup mounts are not supported in the distributed environment.
 - **Custom ROLLUP / ROLLUP_REBUILD**: Custom rollup redefinition and rebuilding are not supported because the distributed aggregation architecture differs.
+- **Time-series analysis SQL**: Time JOIN, `LATEST ON`, `SAMPLE BY`, `SUBSAMPLE`, and the
+  provenance clauses are provided only in Standard Edition.
+- **DFQ**: Querying server files directly with `READ()` is provided only in Standard Edition.
+- **AI vector search**: The VECTOR type, the BM25, HNSW, and IVF search indexes, and
+  `WITH RECURSIVE` use Standard Edition TRANSACTION tables, so they cannot be used in Cluster
+  Edition.
 
 ## Choosing an Edition
 

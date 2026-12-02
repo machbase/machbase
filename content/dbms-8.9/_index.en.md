@@ -5,8 +5,6 @@ weight: 30
 toc: true
 ---
 
-This working copy starts from the DBMS 8.7 manual and will be updated for DBMS 8.9.
-
 This manual covers installation, table-type usage, application development, operations, security,
 and reference information for Machbase 8.9.
 

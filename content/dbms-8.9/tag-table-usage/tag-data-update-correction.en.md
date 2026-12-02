@@ -7,7 +7,7 @@ toc: true
 
 TAG DATA correction can directly replace original values or preserve originals
 and apply corrected values at query time. These approaches affect ROLLUP
-differently. UPDATE exercises require Machbase DBMS 8.7.0 Standard Edition.
+differently. UPDATE exercises require Machbase DBMS 8.9 Standard Edition.
 
 <a id="correction-performance-bulk-considerations-tag-data-update"></a>
 

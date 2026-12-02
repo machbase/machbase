@@ -7,7 +7,7 @@ toc: true
 
 TAG DATA 보정은 원본 값을 직접 바꾸는 방식과 원본을 보존하고 조회 시 보정값을 적용하는
 방식으로 나눕니다. 두 방식은 ROLLUP에 미치는 영향도 다릅니다. 이 페이지의 UPDATE 실습은
-Machbase DBMS 8.7.0 Standard Edition을 전제로 합니다.
+Machbase DBMS 8.9 Standard Edition을 전제로 합니다.
 
 <a id="correction-performance-bulk-considerations-tag-data-update"></a>
 

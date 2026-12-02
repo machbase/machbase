@@ -6,7 +6,9 @@ toc: true
 ---
 
 Machbase errors appear in machsql, driver exceptions, and server trace logs. This page provides
-common errors and the complete error message catalog for Machbase 8.7.0.
+common errors, the complete error message catalog, and the separate error-code space that
+`READ()` uses. The complete catalog was generated from the 8.7.0 NFX catalog, excluding entries
+for features removed in 8.9.
 
 Depending on the execution path, errors appear as strings such as `ERR-02010: ...` or as driver-specific
 exceptions. Message wording may change as the product evolves. Applications should handle
@@ -54,6 +56,39 @@ for the detailed conditions of ordered ROLLUP errors.
 |------|--------|-----------|
 | `ERR-01007` | `There is no available disk space for writing <%lld>bytes to the file<%s>, errno = %d.` | Insufficient disk space for data files |
 | `ERR-01346` | `Current Allocate Memory / PROCESS_MAX_SIZE (%llu/%llu), increase PROCESS_MAX_SIZE property and restart.` | `PROCESS_MAX_SIZE` limit exceeded |
+
+<a id="read-error-codes"></a>
+
+## READ Error Codes
+
+Errors raised while querying files with `READ()` use the string identifiers below rather than
+`ERR-xxxxx`, which is why searching the complete catalog does not find them.
+
+| Group | Code | Meaning |
+|---|---|---|
+| Input and options | `INVALID_OPTION` | Option name, value, count, or allowed mode does not match |
+| Input and options | `OPTION_CONFLICT` | The same setting was given twice, or mutually exclusive options were combined |
+| Input and options | `UNKNOWN_TARGET` | The `target` value is not in the reader's inventory |
+| Input and options | `ROW_NOT_FOUND` | The parent row named by `row` does not exist |
+| Input and options | `FIELD_NOT_FOUND` | The selected field is not declared by the source schema |
+| Input and options | `MISSING_VALUE` | The value at the given path is absent from the source |
+| Source access | `ACCESS_DENIED` | Path leaves the granted directory or passes through a link |
+| Source access | `IO_ERROR` | I/O failure while opening, reading, or completing work |
+| Source access | `CORRUPT_DATA` | Source framing, compression, or CRC is damaged |
+| Source access | `UNSUPPORTED_FORMAT` | Format or logical type the reader does not support |
+| Source access | `UNSUPPORTED_ENCODING` | Unsupported character encoding, for example a UTF-32 BOM |
+| Schema | `SCHEMA_UNAVAILABLE` | Schema cannot be determined: empty input, insufficient sample, or no target selected |
+| Schema | `SCHEMA_CHANGED` | Structure differs between prepare and execution. Prepare again |
+| Schema | `SCHEMA_MISMATCH` | Columns or types from several sources cannot be combined |
+| Schema | `MAPPING_CHANGED` | `expected_mapping` does not match the effective settings |
+| Value representation | `NATIVE_VALUE_UNREPRESENTABLE` | Value cannot be represented in the native SQL type. Read it with `columns=envelope` or similar |
+| Consistency and limits | `SOURCE_CHANGED` | The source changed during the query |
+| Consistency and limits | `SNAPSHOT_UNAVAILABLE` | The read context needed to re-read is no longer valid |
+| Consistency and limits | `LIMIT_EXCEEDED` | Record, column, value size, or work budget limit exceeded |
+| Consistency and limits | `CANCELED` | The query or file description was canceled |
+
+These are identifiers, not message strings. Branch on the identifier rather than on the detail
+message that follows it.
 
 ## Using the Complete Catalog
 

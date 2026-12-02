@@ -129,6 +129,9 @@ Displays sessions connected to the Machbase server.
 |QUERY_TIMEOUT|Response waiting time for query execution|
 | DDL_LOCK_TIMEOUT (Standard Only) | Wait for a conflicting DDL lock, in seconds. `0` returns an error immediately. |
 | TRANSACTION_BUSY_TIMEOUT_MS | Wait for a TRANSACTION write conflict, in milliseconds. `-1` waits indefinitely; `0` returns an error immediately. |
+| AUTH_USER_NAME | User name used for authentication |
+| TIMEZONE | Time zone name applied to the session |
+| TIMEZONE_OFFSET | UTC offset of the session time zone |
 
 ### V$SESMEM
 ---
@@ -258,6 +261,7 @@ catalog identifier and differs from the physical `TABLESPACE_ID`.
 | CAN_USE | Whether the database can be selected with `USE` |
 | STATE | Lifecycle state |
 | IS_DEFAULT | Whether this is the default `MACHBASEDB` |
+| TABLESPACE_ID | Physical tablespace identifier |
 
 ```sql
 SELECT database_id, name, kind, access_mode, can_use, state, is_default
@@ -279,6 +283,7 @@ Displays database lifecycle operation status and errors.
 | LAST_ERROR | Failure cause |
 | CREATED_AT | Creation timestamp |
 | UPDATED_AT | Last update timestamp |
+| OPERATION_TYPE | Operation kind (`CREATE`, `ALTER`, `DROP`, `BACKUP`, `RESTORE`, `MOUNT`, `UMOUNT`) |
 
 ```sql
 SELECT operation_id, database_name, state, last_error
@@ -864,6 +869,10 @@ Displays rollup information for Tagdata tables.
 | EXT_TYPE | EXTENSION flag |
 |PREDICATE|Filter predicate for conditional rollups (NULL if none)|
 |RUN_STATE|Current worker state: I=INIT, S=SLEEPING, R=RUNNING|
+|TABLESPACE_ID|Physical tablespace identifier|
+|ROLLUP_NAME|Rollup name|
+|DATABASE_NAME|Logical database name|
+|OWNER_NAME|Owner name|
 
 ## License
 ### V$LICENSE_INFO
@@ -908,6 +917,10 @@ Displays current mutex status.
 | WAIT_AVG_MSEC | Average time from an acquisition attempt to success | Collected only when TRACE_MUTEX_WAIT_STATUS=1<br>Not recorded for RW mutexes |
 | HELD_MSEC | Total time from acquisition to release | Collected only when TRACE_MUTEX_WAIT_STATUS=1<br>Not recorded for RW mutexes |
 | HELD_AVG_MSEC | Average time from acquisition to release | Collected only when TRACE_MUTEX_WAIT_STATUS=1<br>Not recorded for RW mutexes |
+| READ_TRY_COUNT | Read-lock acquisition attempts | RW Mutex only. Collected only when TRACE_MUTEX_WAIT_STATUS=1 |
+| WRITE_TRY_COUNT | Write-lock acquisition attempts | RW Mutex only. Collected only when TRACE_MUTEX_WAIT_STATUS=1 |
+| READ_CONFLICT_COUNT | Failed read-lock acquisitions | RW Mutex only. Collected only when TRACE_MUTEX_WAIT_STATUS=1 |
+| WRITE_CONFLICT_COUNT | Failed write-lock acquisitions | RW Mutex only. Collected only when TRACE_MUTEX_WAIT_STATUS=1 |
 
 ### V$MUTEX_WAIT_STAT
 ---
@@ -935,6 +948,9 @@ Displays the status of a cluster node. Returns one row.
 | -------- | ------------------------------------------------------------- |
 |NODETYPE|Node type. There are two types that can be viewed by queries.<br> - Broker<br> - Warehouse|
 |STATE|Node status|
+|HOST|Host of this node|
+|COORD_HOST|Coordinator host|
+|COORD_HTTP_ADMIN_PORT|Coordinator HTTP admin port|
 
 ### V$DDL_INFO
 ---
@@ -976,9 +992,9 @@ Displays sender information during replication.
 |HOSTNAME|Replication Node Hostname|
 |ID|Sender identifier|
 |STATUS|Sender operational status|
-|PAYLOAD_RECV_COUNT|Number of payloads received from sender|
-|PAYLOAD_RECV_BYTES|Total payload size received from Sender|
-|QUEUE_REMAIN_COUNT|Number of buffers remaining in the Receive Queue|
+|PAYLOAD_SENT_COUNT|Number of payloads the sender sent|
+|PAYLOAD_SENT_BYTES|Total payload size the sender sent|
+|QUEUE_REMAIN_COUNT|Number of buffers remaining in the Send Queue|
 |NET_SEND_COUNT|Net send count|
 |NET_SEND_SIZE|Net send size|
 |NET_RECV_COUNT|Net receive count|
@@ -1096,6 +1112,9 @@ Lists all virtual tables with names starting with V$.
 |ID|Table identifier|
 |USER_ID|User who created table|
 |COLCOUNT|Column count|
+|TABLESPACE_ID|Physical tablespace identifier|
+|DATABASE_NAME|Logical database name|
+|FLAG|Table attribute flags (internal)|
 
 ### V$COLUMNS
 ---
@@ -1115,6 +1134,11 @@ Displays virtual table column information.
 |PAGE_VALUE_COUNT|Unused|
 |MINMAX_CACHE_SIZE|Unused|
 |MAX_CACHE_PART_COUNT|Unused|
+|TABLESPACE_ID|Physical tablespace identifier|
+|PRECISION|Total digits for DECIMAL and similar types|
+|SCALE|Fractional digits for DECIMAL and similar types|
+|NEXTVAL|Next value for an AUTO_INCREMENT column|
+|EMBEDDING_SPACE|EMBEDDING_SPACE declared on a VECTOR column. Provided only in builds with VECTOR support|
 
 ### V$RETENTION_JOB
 ---
@@ -1128,6 +1152,10 @@ Displays tables with a RETENTION POLICY applied.
 | POLICY_NAME       | applied policy name                |
 | STATE             | RETENTION state (RUNNING/WAITING/STOPPED) |
 | LAST_DELETED_TIME | most recently deleted time                 |
+| DATABASE_ID | Database identifier |
+| DATABASE_NAME | Database name |
+| START_TIME | First-run baseline. NULL for jobs created without START AT |
+| NEXT_RUN_TIME | Scheduled time of the current pending run. NULL for jobs created without START AT |
 
 ### V$USER_AUTH_KEYS
 ---
@@ -1146,3 +1174,4 @@ Displays public keys registered for challenge authentication.
 |VALID_AFTER|Start date of key validity|
 |VALID_BEFORE|End date of key validity|
 |COMMENT|Key comment|
+|ADDITIONAL_INFO|Additional information stored with the key|

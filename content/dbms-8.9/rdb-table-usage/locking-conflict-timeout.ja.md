@@ -122,7 +122,8 @@ SELECT id, val FROM ch8_lock ORDER BY id;
 
 ## busy timeout
 
-サーバーのデフォルトのTRANSACTION_BUSY_TIMEOUT_MSは30000msで、新しいセッションにコピーされます。
+サーバーのデフォルトのTRANSACTION_BUSY_TIMEOUT_MSは0で、新しいセッションにコピーされます。
+つまりデフォルト設定では待機せずに即座にbusyを返すため、待機が必要な場合は値を指定します。
 現在のセッションではALTER SESSIONで変更できます。
 
 | 値 | 一時的なロック競合の処理 |

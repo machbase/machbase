@@ -30,6 +30,11 @@ Machbaseは、単一サーバー向けの**Standard Edition**と、複数ノー�
 | MOUNT DATABASE | O | X | Cluster Editionでは非対応 |
 | UMOUNT DATABASE | O | X | Cluster Editionでは非対応 |
 | machadmin -rによる復元 | O | X | Cluster Editionでは非対応 |
+| **8.9 分析と検索** | | | |
+| 時系列分析SQL（時間JOIN、LATEST ON、SAMPLE BY、SUBSAMPLE、WITH SOURCE） | O | X | Cluster Editionでは非対応 |
+| DFQファイル直接照会（`READ()`） | O | X | Cluster Editionでは非対応 |
+| VECTORタイプとベクトル・キーワード・Hybrid検索 | O | X | Cluster Editionでは非対応。TRANSACTIONテーブルを使用 |
+| 再帰SQL（`WITH RECURSIVE`） | O | X | Cluster Editionでは非対応 |
 | **拡張性とHA** | | | |
 | 水平スケーリング | X | O | Warehouseノードの追加で拡張 |
 | HA（高可用性） | X | O | Broker/Warehouseの冗長化 |
@@ -43,6 +48,11 @@ Cluster Editionには、単一ノードを中心とするローカルファイ�
 - **VOLATILEテーブル**: 作成・DMLはサポートしますが、メモリ上のデータはノードローカルで、ノード間では共有しません。接続先Broker・ルーティングとノード再起動によるデータの範囲を検証してください。
 - **MOUNT/UMOUNT**: ローカルファイルシステムのバックアップのマウントは、分散環境では非対応です。
 - **Custom ROLLUP / ROLLUP_REBUILD**: 分散集計の構造が異なるため、カスタムロールアップの再定義と再構築は非対応です。
+- **時系列分析SQL**: 時間JOIN、`LATEST ON`、`SAMPLE BY`、`SUBSAMPLE`、出処追跡の構文は
+  Standard Editionのみで提供します。
+- **DFQ**: `READ()`でサーバーのファイルを直接照会する機能はStandard Editionのみで提供します。
+- **AIベクトル検索**: VECTORタイプとBM25、HNSW、IVF検索インデックス、`WITH RECURSIVE`は
+  Standard EditionのTRANSACTIONテーブルを使用するため、Cluster Editionでは使用できません。
 
 ## Editionの選択基準
 

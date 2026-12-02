@@ -6,7 +6,9 @@ toc: true
 ---
 
 Machbaseのエラーは、machsql、ドライバーの例外メッセージ、サーバーのトレースログに表示されます。
-このページではMachbase 8.7.0の代表的なエラーと、すべてのエラーメッセージを示します。
+このページでは代表的なエラー、すべてのエラーメッセージ、そして`READ()`が使用する別のエラー
+コード体系を示します。全一覧は8.7.0のNFXカタログから生成し、8.9で削除された機能の項目は
+除外しています。
 
 エラーメッセージは、実行経路に応じて`ERR-02010: ...`形式の文字列、またはドライバー固有の例外として
 返されます。メッセージの文言は製品の改善に伴って変わる場合があるため、アプリケーションでは
@@ -53,6 +55,39 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 |------|--------|-----------|
 | `ERR-01007` | `There is no available disk space for writing <%lld>bytes to the file<%s>, errno = %d.` | データファイルを書き込むディスク領域の不足 |
 | `ERR-01346` | `Current Allocate Memory / PROCESS_MAX_SIZE (%llu/%llu), increase PROCESS_MAX_SIZE property and restart.` | `PROCESS_MAX_SIZE`の上限超過 |
+
+<a id="read-error-codes"></a>
+
+## READ エラーコード
+
+`READ()`でファイルを照会するときに発生するエラーは、`ERR-xxxxx`ではなく以下の文字列識別子を
+使用します。そのため下の全一覧を検索しても見つかりません。
+
+| 区分 | コード | 意味 |
+|---|---|---|
+| 入力とオプション | `INVALID_OPTION` | オプション名、値、個数、許可モードが合わない |
+| 入力とオプション | `OPTION_CONFLICT` | 同じ設定の重複指定、または排他的なオプションの同時指定 |
+| 入力とオプション | `UNKNOWN_TARGET` | `target`の値がreaderの対象一覧にない |
+| 入力とオプション | `ROW_NOT_FOUND` | `row`で指定した親行が存在しない |
+| 入力とオプション | `FIELD_NOT_FOUND` | 選択したフィールドが元のスキーマに宣言されていない |
+| 入力とオプション | `MISSING_VALUE` | 指定した経路の値が元データにない |
+| 元データへのアクセス | `ACCESS_DENIED` | 許可されたディレクトリの外、またはリンクを経由する経路 |
+| 元データへのアクセス | `IO_ERROR` | ファイルのオープン、読み取り、作業完了でのI/O失敗 |
+| 元データへのアクセス | `CORRUPT_DATA` | framing、圧縮、CRCなど元データの構造が破損 |
+| 元データへのアクセス | `UNSUPPORTED_FORMAT` | readerが対応しない形式または論理型 |
+| 元データへのアクセス | `UNSUPPORTED_ENCODING` | 非対応の文字エンコーディング（例: UTF-32 BOM） |
+| スキーマ | `SCHEMA_UNAVAILABLE` | スキーマを確定できない（空の入力、標本不足、対象未選択） |
+| スキーマ | `SCHEMA_CHANGED` | prepare時点と実行時点で構造が異なる。再prepareが必要 |
+| スキーマ | `SCHEMA_MISMATCH` | 複数の元データの列や型を結合できない |
+| スキーマ | `MAPPING_CHANGED` | `expected_mapping`が実際に適用された設定と異なる |
+| 値の表現 | `NATIVE_VALUE_UNREPRESENTABLE` | native SQL型で表現できない値。`columns=envelope`などで照会する |
+| 一貫性と上限 | `SOURCE_CHANGED` | 照会中に元データが変更された |
+| 一貫性と上限 | `SNAPSHOT_UNAVAILABLE` | 再照会に必要な読み取りコンテキストが無効になった |
+| 一貫性と上限 | `LIMIT_EXCEEDED` | レコード、列、値サイズ、作業予算の上限超過 |
+| 一貫性と上限 | `CANCELED` | クエリのキャンセルにより照会やファイル説明が中断された |
+
+これらはメッセージ文字列ではなく識別子です。アプリケーションで分岐する場合は、後に続く詳細
+メッセージではなくこの識別子を基準にします。
 
 ## 全一覧の使用方法
 

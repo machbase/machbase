@@ -52,7 +52,7 @@ header; do not assume headers automatically map arbitrary column orders.
 ## 3. Import and Verify
 
 Adjust the address/account to the exercise server and run with the
-`MACHBASE_HOME` and library environment of the installed 8.7.0 package.
+`MACHBASE_HOME` and library environment of the installed 8.9 package.
 
 ```bash
 tagmetaimport -s 127.0.0.1 -P 5656 -u SYS -p MANAGER \
