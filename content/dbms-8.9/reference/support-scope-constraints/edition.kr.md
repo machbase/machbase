@@ -28,6 +28,11 @@ Machbase는 단일 서버용 **Standard Edition**과 다중 노드 수평 확장
 | MOUNT DATABASE | O | X | Cluster Edition 미지원 |
 | UMOUNT DATABASE | O | X | Cluster Edition 미지원 |
 | machadmin -r 복구 | O | X | Cluster Edition 미지원 |
+| **8.9 분석 및 검색** | | | |
+| 시계열 분석 SQL (시간 JOIN, LATEST ON, SAMPLE BY, SUBSAMPLE, WITH SOURCE) | O | X | Cluster Edition 미지원 |
+| DFQ 파일 직접 조회 (`READ()`) | O | X | Cluster Edition 미지원 |
+| VECTOR 타입과 벡터/키워드/Hybrid 검색 | O | X | Cluster Edition 미지원. TRANSACTION 테이블을 사용 |
+| 재귀 SQL (`WITH RECURSIVE`) | O | X | Cluster Edition 미지원 |
 | **확장성 및 HA** | | | |
 | 수평 확장 | X | O | Warehouse 노드 추가로 확장 |
 | HA (고가용성) | X | O | Broker/Warehouse 이중화 |
@@ -42,6 +47,11 @@ Cluster Edition은 단일 노드 중심의 로컬 파일 작업과 TRANSACTION �
   않습니다. 접속 Broker, routing과 node restart에 따른 데이터 범위를 검증해야 합니다.
 - **MOUNT/UMOUNT**: 로컬 파일 시스템 기반 백업 마운트는 분산 환경에서 미지원.
 - **Custom ROLLUP / ROLLUP_REBUILD**: 분산 집계 구조 차이로 커스텀 롤업 재정의 및 재구축 미지원.
+- **시계열 분석 SQL**: 시간 JOIN, `LATEST ON`, `SAMPLE BY`, `SUBSAMPLE`, 출처 추적 구문은
+  Standard Edition에서만 제공합니다.
+- **DFQ**: `READ()`로 서버 파일을 직접 조회하는 기능은 Standard Edition에서만 제공합니다.
+- **AI 벡터 검색**: VECTOR 타입과 BM25, HNSW, IVF 검색 인덱스, `WITH RECURSIVE`는 Standard
+  Edition의 TRANSACTION 테이블을 사용하므로 Cluster Edition에서 사용할 수 없습니다.
 
 ## Edition 선택 기준
 

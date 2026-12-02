@@ -6,8 +6,9 @@ toc: true
 aliases:
   - /dbms-8.9/core-concepts/terminology-distinction/
 ---
-Machbase DBMS의 장기 데이터 운영에 필요한 ROLLUP, Retention Policy, Backup, Restore, Mount의
-역할과 선택 기준을 설명합니다. 생성 구문과 운영 절차는 각 기능의 상세 문서에서 다룹니다.
+Machbase DBMS의 장기 데이터 운영에 필요한 ROLLUP, SAMPLE BY, SUBSAMPLE, Retention Policy,
+Backup, Restore, Mount의 역할과 선택 기준을 설명합니다. 생성 구문과 운영 절차는 각 기능의
+상세 문서에서 다룹니다.
 
 원본은 개별 사건이나 측정값을 다시 분석하는 데 사용하고, 집계는 많은 원본을 요약해
 반복 조회에 사용합니다. 보관 정책은 무엇을 언제 삭제할지 정하고, 백업은 장애가 발생했을 때
@@ -15,6 +16,7 @@ Machbase DBMS의 장기 데이터 운영에 필요한 ROLLUP, Retention Policy, 
 삭제하거나, 복제가 있다는 이유로 백업을 생략하는 일을 피할 수 있습니다.
 
 - **[ROLLUP 통계의 역할](#role-statistics-rollup)** -- 반복 집계의 조회 비용을 줄이는 방법
+- **[데이터를 줄이는 세 가지 방법](#reduce-rollup-sample-subsample)** -- ROLLUP, SAMPLE BY, SUBSAMPLE의 구분
 - **[Retention Policy의 역할](#role-retention-policy)** -- 기간에 따라 데이터를 자동 정리하는 방법
 - **[Backup, Restore, Mount의 관계](#concepts-backup-restore-mount)** -- 보호, 복구, 조회 목적의 구분
 
@@ -60,6 +62,36 @@ ROLLUP 처리는 원본 입력과 별도로 진행되므로 최신 원본과 집
 
 자세한 생성 구문, 조회 함수, 재구성 절차는 [TAG와 ROLLUP 활용](/dbms-8.9/tag-rollup-usage/)을
 참고하십시오.
+
+<a id="reduce-rollup-sample-subsample"></a>
+
+## 데이터를 줄이는 세 가지 방법
+
+조회할 행이 너무 많을 때 줄이는 방법이 세 가지 있습니다. 이름이 비슷하지만 **언제 계산하는지**와
+**원본 값을 남기는지**가 다릅니다.
+
+| 방법 | 계산 시점 | 결과 값 | 주 용도 |
+|---|---|---|---|
+| ROLLUP | 입력과 별도로 **미리** 계산해 저장 | 구간 집계로 만든 새 값 | 긴 기간의 분·시간 통계를 반복 조회 |
+| SAMPLE BY | **조회할 때** 계산 | 구간 집계로 만든 새 값 | 일정한 시간 격자의 통계가 필요할 때 |
+| SUBSAMPLE | **조회할 때** 계산 | 테이블에 저장된 **원본 관측** | 차트에 보낼 행 수를 줄일 때 |
+
+ROLLUP만 미리 저장합니다. 그래서 반복 조회가 가장 빠르지만, 집계가 입력과 별도로 진행되므로
+최신 원본이 아직 반영되지 않을 수 있고 조회에서 `rollup()`을 명시해야 합니다. 대상도 시간축 TAG
+테이블로 제한됩니다.
+
+SAMPLE BY와 SUBSAMPLE은 조회할 때 계산하므로 미리 만들어 둘 것이 없고 최신 원본을 그대로
+반영합니다. 두 기능의 차이는 값입니다. SAMPLE BY는 구간의 값을 집계해 **새 값**을 만들고,
+SUBSAMPLE은 남길 **원래 관측을 고릅니다**. 따라서 SUBSAMPLE 결과의 시각과 값은 테이블에 저장된
+값과 같고 보간값이 섞이지 않습니다. 이상값의 원본 행을 되짚어야 하는 탐색에는 SUBSAMPLE이
+맞습니다.
+
+구간이 비었을 때도 다릅니다. SAMPLE BY는 측정이 끊긴 구간이 결과에서 행째로 빠지므로, 결측을
+드러내려면 `FILL`을 지정합니다. SUBSAMPLE은 있는 관측에서 고르기 때문에 없는 구간을 만들어
+내지 않습니다.
+
+SAMPLE BY와 SUBSAMPLE은 Standard Edition 기능입니다. 문법과 알고리즘별 선택 기준은
+[시계열 분석 SQL](/dbms-8.9/time-series-sql/)을 참고하십시오.
 
 <a id="role-retention-policy"></a>
 <a id="retention-vs-delete-truncate"></a>
@@ -130,6 +162,11 @@ Cluster 환경에서는 해당 Edition의 백업과 장애 복구 절차를 확�
 작은 SQL 실습에는 `INSERT`, 애플리케이션의 연속 수집에는 지원 SDK의 Append, 파일 적재에는
 `machloader` 같은 도구를 검토합니다. 도구마다 지원 테이블, 입력 형식과 실패 확인 방법이
 다르므로 이름이 비슷하다는 이유로 서로 바꿔 사용할 수는 없습니다.
+
+파일을 꼭 적재해야 하는지도 먼저 따져 봅니다. 서버에 둔 CSV, JSON, Parquet, HDF5 등을 한 번
+확인하거나 가끔 분석하는 정도라면 적재하지 않고 `READ()`로 직접 조회할 수 있습니다. 적재는
+반복 조회와 인덱스가 필요할 때 선택합니다. 직접 조회는 Standard Edition 기능이며 자세한 내용은
+[DFQ(DIRECT FILE QUERY)](/dbms-8.9/dfq/)에 있습니다.
 
 SQL 입력, SDK, 파일 적재 도구의 선택 기준은
 [데이터 입력과 반출](/dbms-8.9/development-tools-integration/data-input-load-export/#machloader-vs-csvimport-csvexport-tagmetaimport)을

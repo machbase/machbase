@@ -71,6 +71,9 @@ Machbase의 시계열 기능은 다음 작업을 함께 수행할 때 활용할 
 | 데이터 해석 | 센서 코드에 장비명과 위치 연결 | 기준 정보와 JOIN |
 | 저장 기간 관리 | 보관 기간이 지난 원본 정리 | 지원 테이블의 Retention Policy |
 | 장애에 대비한 데이터 보호 | 백업과 복구 절차 검증 | Edition별 백업과 복구 기능 |
+| 시각이 다른 관측 결합 | 1초 간격 온도와 10초 간격 진동을 한 행으로 비교 | 시간 JOIN, 최신값 조회, 구간 샘플링 |
+| 적재하지 않고 파일 분석 | 서버에 둔 CSV, Parquet, HDF5를 바로 SQL로 조회 | DFQ(`READ()`) |
+| 문서 의미 검색과 근거 제시 | 질문과 뜻이 가까운 문서를 찾아 인용과 함께 답변 | 벡터와 Hybrid 검색, 재귀 SQL |
 
 ROLLUP은 원본에서 구간 통계를 계산합니다. 압축은 저장에 필요한 공간을 줄이는 기술이고,
 Retention Policy는 오래된 데이터를 삭제하는 정책입니다. 세 기능의 목적은 서로 다르며,
@@ -90,7 +93,7 @@ Retention Policy는 오래된 데이터를 삭제하는 정책입니다. 세 기
 | TRANSACTION | 행 단위 변경과 트랜잭션이 필요한 업무 데이터 | Standard Edition에서 관계형 DML과 트랜잭션이 필요한지 확인합니다. |
 | VOLATILE | 재시작 후 다시 만들 수 있는 공유 상태 | 서버 종료로 데이터가 사라져도 복원할 수 있는지 확인합니다. |
 
-Machbase DBMS 8.7.0에서 LOG 테이블은 `CREATE LOG TABLE`로 명시합니다. 유형을 생략한
+Machbase DBMS 8.9에서 LOG 테이블은 `CREATE LOG TABLE`로 명시합니다. 유형을 생략한
 `CREATE TABLE`은 TRANSACTION 테이블을 생성하며, TRANSACTION 테이블은 Standard
 Edition에서 지원합니다.
 

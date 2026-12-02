@@ -48,6 +48,9 @@ Coordinator, Deployer, Broker, Warehouse와 Lookup 노드가 역할을 나눕니
 | 주요 배포 구조 | 단일 DBMS 서버 | 역할을 나눈 여러 노드 |
 | TRANSACTION 테이블 | 지원 | 미지원 |
 | Restore와 Mount | 지원 | 미지원 |
+| 시계열 분석 SQL(시간 JOIN, SAMPLE BY, SUBSAMPLE 등) | 지원 | 미지원 |
+| DFQ 파일 직접 조회(`READ()`) | 지원 | 미지원 |
+| AI 벡터 검색과 Hybrid 검색 | 지원 | 미지원 |
 | 용량과 처리 확장 | 서버 자원과 저장 구성 확장 | 분산 그룹과 노드 구성 확장 |
 | 장애 대응 설계 | 백업과 복구 절차, 서버 운영 계획 | 노드 및 그룹 복제와 상태, 접속과 복구 절차 |
 
@@ -59,8 +62,9 @@ LOG, TAG, LOOKUP, VOLATILE, ROLLUP과 Retention 등 공통 기능도 세부 DML,
 
 ### 선택 기준
 
-1. 필수 기능을 확인합니다. TRANSACTION이나 Restore와 Mount가 필요하면 Standard 지원
-   범위를 먼저 검토합니다.
+1. 필수 기능을 확인합니다. TRANSACTION, Restore와 Mount, 시계열 분석 SQL, DFQ, AI 벡터
+   검색이 필요하면 Standard 지원 범위를 먼저 검토합니다. 이 기능들은 Cluster Edition에서
+   사용할 수 없으므로 분산 확장과 함께 요구할 수는 없습니다.
 2. 대표 입력과 조회를 실행합니다. 데이터 타입, 동시 접속, 조회 구간과 보관 기간을
    실제 업무에 가깝게 맞춰 단일 서버의 여유 자원을 확인합니다.
 3. 데이터 증가율과 장애 요구사항을 반영합니다. 단일 서버를 넘어 분산이 필요하다면

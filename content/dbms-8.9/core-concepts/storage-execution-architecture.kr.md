@@ -129,10 +129,16 @@ LOG, TAG의 저장 단위가 사용자가 지정한 하루, 한 달과 반드시
 | LOG | `_arrival_time` 조건과 지원하는 검색 인덱스 |
 | TRANSACTION | PRIMARY KEY, UNIQUE와 일반 인덱스 |
 | LOOKUP과 VOLATILE | 메모리에 적재된 키와 지원하는 보조 인덱스 |
+| TRANSACTION의 검색 인덱스 | 키워드는 BM25, 벡터 근접 탐색은 HNSW 또는 IVF |
 
 예를 들어 “전체 센서의 한 달 평균”과 “센서 A의 최근 1분 값”은 읽을 데이터의 비율이
 다릅니다. 같은 테이블이라도 두 쿼리에 같은 성능을 기대하기 어렵습니다.
 조인에서는 각 입력의 행 수와 조인 조건도 중요합니다.
+
+벡터 근접 탐색은 조건에 맞는 행을 모두 찾는 것이 아니라 **가까운 후보를 찾는** 경로입니다.
+따라서 같은 질문에도 인덱스 설정에 따라 결과 집합이 달라질 수 있고, 정확한 결과가 필요하면
+Exact 경로를 지정합니다. 이 차이는 [AI 벡터 검색](../../ai-search-graphrag/search-indexes/)에서
+다룹니다. 검색 인덱스는 Standard Edition의 TRANSACTION 테이블에서 사용합니다.
 
 지원 인덱스와 제한은 [스키마 객체 정의](../../data-modeling-table-design/schema-objects-definition/)에서,
 측정과 조정 방법은 [인덱스 튜닝](../../performance-tuning/index-tuning/)에서 확인합니다.
