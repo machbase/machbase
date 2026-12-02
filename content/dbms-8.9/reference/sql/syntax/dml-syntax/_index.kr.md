@@ -372,6 +372,8 @@ DELETE FROM device_state WHERE id = 1;
 - [DDL 문법 사전](../ddl-syntax/) - 테이블 생성 및 스키마 변경
 - [SELECT 문법 사전](../select-syntax/) - 데이터 조회
 - [WITH / CTE syntax](../cte-syntax/) - CTE를 사용한 INSERT SELECT
+- [TAG data UPDATE](./tag-data-update-syntax/) - 태그 데이터 보정 구문
+- [TAG data UPDATE의 WHERE/SET 제약](./tag-data-update-where-set-constraints/) - 허용되는 조건과 대상 컬럼
 - [LOOKUP predicate UPDATE](./lookup-predicate-update-syntax/) - 일반 조건식 갱신
 - [LOOKUP predicate DELETE](./lookup-predicate-delete-syntax/) - 일반 조건식 삭제
 - [LOAD DATA INFILE](../load-data-infile-syntax/) - CSV 파일 일괄 입력

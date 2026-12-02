@@ -403,11 +403,11 @@ select_cur = conn.cursor(prepared=True)
 | `cursor(dictionary=True, raw=False, prepared=False)` | 일반 또는 준비된 커서 생성 | `MachbaseCursor` 또는 `MachbasePreparedCursor` |
 | `cursor.execute(sql, params=None)` | SQL 실행 | `cursor` |
 | `cursor.executemany(sql, seq_of_params)` | 같은 SQL을 여러 매핑 또는 sequence로 실행 | 실행 횟수 |
-| `cursor.fetchone()` | 한 건 조회 | `tuple | dict | None` |
+| `cursor.fetchone()` | 한 건 조회 | `tuple \| dict \| None` |
 | `cursor.fetchmany(size)` | 최대 `size`건 조회 | `list` |
 | `cursor.fetchall()` | 전체 조회 | `list` |
-| `cursor.description` | 결과 컬럼 메타데이터. 일곱 번째 값은 `null_ok`입니다. | `tuple | None` |
-| `cursor.lastrowid` | 성공한 단일 INSERT의 ROWID. 지원되지 않는 입력 방식이나 실패 후에는 `None`입니다. | `int | None` |
+| `cursor.description` | 결과 컬럼 메타데이터. 일곱 번째 값은 `null_ok`입니다. | `tuple \| None` |
+| `cursor.lastrowid` | 성공한 단일 INSERT의 ROWID. 지원되지 않는 입력 방식이나 실패 후에는 `None`입니다. | `int \| None` |
 | `cursor.close()` | 커서 종료 | `None` |
 | `cursor.rowcount` | 영향 행 수 | `int` |
 | `connection.append(table, rows, *, types=None, times=None, date_format=..., strict=False, columns=None)` | Append로 행을 추가합니다. `columns`는 선택 컬럼 또는 ARRAY 요소 대상을 지정합니다. | 입력 행 수 |
