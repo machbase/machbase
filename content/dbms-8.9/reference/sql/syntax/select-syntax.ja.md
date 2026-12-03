@@ -391,3 +391,16 @@ SAVE DATA INTO '/tmp/sensor_data.csv' HEADER ON AS SELECT * FROM sensor_log;
 - [PIVOT](../pivot-syntax/) - 行から列への変換の詳細例
 - [SEARCH/ESEARCH/REGEXP](../search-esearch-regexp-syntax/) - テキスト検索の詳細
 - [DURATION相対時間式](../../relative-time/) - 時間範囲式の全一覧
+
+## 引用したファイルパスとDFQ
+
+```sql
+SELECT * FROM '/srv/dfq/sensor.csv' LIMIT 3;
+SELECT * FROM "/srv/dfq/sensor.csv" LIMIT 3;
+SELECT id,v FROM READ('/srv/dfq/sensor.csv','type.v=LONG') WHERE v>=30;
+```
+
+引用名は既存テーブルとビューを優先し、見つからない場合だけファイル照会を試みます。
+リレーションのSELECT権限エラーをファイル読込へ切り替えることはありません。
+修飾されたリレーション名と非引用名は既存のSQL関係規則です。
+オプションが必要なら明示的な[READ](../read-syntax/)を使ってください。

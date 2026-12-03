@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '15.1 性能問題へのアプローチ'
-weight: 10
+weight: 140
 toc: true
 aliases:
   - /dbms-8.9/performance-tuning/checklist-performance-diagnosis/

@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '16.1 サーバーとデータベースの運用'
-weight: 10
+weight: 150
 toc: true
 ---
 

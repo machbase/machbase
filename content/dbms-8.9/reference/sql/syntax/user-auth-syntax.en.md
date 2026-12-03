@@ -181,8 +181,9 @@ Database privileges: `CONNECT`, `CREATE`, `DROP`, `ALTER`, `BACKUP`, `MOUNT`,
 
 ### Default Privileges for New Users
 
-New users have `SELECT`, `INSERT`, `DELETE`, `UPDATE`, `CREATE`, and `DROP`
-by default. Grant `ALTER`, `MOUNT`, and `BACKUP` explicitly.
+New users receive CONNECT, CREATE, and DROP on the default database MACHBASEDB.
+Grant table DML privileges separately to access another user's tables.
+CONNECT on other logical databases, administrative privileges, and DFQ READ privileges also require separate grants.
 
 ---
 

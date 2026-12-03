@@ -31,5 +31,9 @@ SYS は管理専用とし、各ユーザーには最小権限だけを付与し�
 （SELECT、INSERT、DELETE、UPDATE）と、データベース単位の DDL・運用権限
 （CREATE、DROP、ALTER、BACKUP、MOUNT）を分け、最小権限の原則を適用します。
 
+DFQのローカルファイルはREAD ON DIRECTORY、リモートファイルはREAD ON ENDPOINTで制御します。
+リモート権限は接続先と実際の認証元を組み合わせて指定します。
+[DFQファイルのREAD権限](./privileges/#dfq-파일-읽기)を参照してください。
+
 **4. アクセス制御** — 接続を許可するネットワーク経路を制御します。`GRANT_REMOTE_ACCESS` で
 リモート接続の可否、`BIND_IP_ADDRESS` でリスナーを開くネットワークインターフェースを指定します。

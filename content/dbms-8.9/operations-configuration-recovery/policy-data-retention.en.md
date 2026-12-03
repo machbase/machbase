@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '16.5 Data Retention Policies'
-weight: 50
+weight: 150
 toc: true
 ---
 
@@ -54,8 +54,8 @@ CREATE RETENTION policy_30d DURATION 30 DAY INTERVAL 1 DAY;
 SELECT * FROM M$RETENTION WHERE POLICY_NAME = 'POLICY_30D';
 ```
 
-Creating and dropping policies requires the appropriate administrative privileges. Check
-privileges and the approved change scope before using a production account.
+Create and drop policies as SYS. Attaching or detaching a policy requires the target table's DDL privileges.
+Check privileges and the change scope before using a production account.
 
 <a id="retention-policy-retention-policy"></a>
 
@@ -280,6 +280,17 @@ SELECT USER_NAME, TABLE_NAME, POLICY_NAME, STATE,
 `STATE` is the job's current state. `LAST_DELETED_TIME` is the cutoff used by the last deletion
 job, not its wall-clock completion time. To verify actual deletion, check both the oldest
 timestamp in the target table and the row count trend.
+| State column | Meaning |
+|---|---|
+| START_TIME | Initial execution reference |
+| NEXT_RUN_TIME | Scheduled time of the current unfinished occurrence |
+| LAST_DELETED_TIME | Cutoff of the last successful DELETE |
+
+Without START AT, START_TIME and NEXT_RUN_TIME are both NULL.
+NEXT_RUN_TIME can be in the past while the job is running, delayed, or retrying.
+Immediately after registration, START_TIME and NEXT_RUN_TIME are equal.
+Confirm actual deletion against the target data as well.
+
 See [the catalog's full column definitions](/dbms-8.9/reference/system-catalog/virtual-table-full/#vretention_job).
 
 ### Upgrades and Backups

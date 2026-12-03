@@ -12,7 +12,7 @@ toc: true
 [실습 파일 묶음](/assets/dbms-8.9/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
 경로가 다르면 SQL의 `/srv/dfq`를 실제 서버 경로로 바꿉니다. 접속과 권한 준비는
 [시작하기](../../getting-started/)를 참고하십시오. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
-센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
+센서 샘플의 id=1–5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
 LeRobot 샘플은 이 센서 파일과 별개입니다.
 
 ## 작업별 빠른 찾기
@@ -54,10 +54,10 @@ sensor.mcap
 | `filename` | false | true / false | 출처 파일명 컬럼 추가 |
 | `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 아래 reader별 제약 확인 |
 | `on_error` | error | error | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
-| `max_uncompressed_bytes` | 1073741824 | 1~9223372036854775807 | 선택 압축 chunk/member의 해제 바이트 상한 |
-| `max_spool_bytes` | 4294967296 | 1~9223372036854775807 | 실행 단위 spool 바이트 상한 |
+| `max_uncompressed_bytes` | 1073741824 | 1–9223372036854775807 | 선택 압축 chunk/member의 해제 바이트 상한 |
+| `max_spool_bytes` | 4294967296 | 1–9223372036854775807 | 실행 단위 spool 바이트 상한 |
 | `parallel` | auto | auto / false (순차 실행) | 실행 정책. 아래 지원 조합 확인 |
-| `threads` | 지정하지 않음 | 1~32 | 작업자 수 상한. reader에 따라 병렬 작업자를 만들지 않음 |
+| `threads` | 지정하지 않음 | 1–32 | 작업자 수 상한. reader에 따라 병렬 작업자를 만들지 않음 |
 | `sources` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 순서 있는 파일 목록. 위치형, source와 혼용 금지 |
 
 공통 mode, columns, target, row, field, project, column, source, raw 설정은
@@ -265,10 +265,9 @@ FROM READ('/srv/dfq/bad.mcap',
 MCAP 파일은 여러 토픽의 메시지를 담은 기록 파일입니다. 처음에는 파일을 열고,
 토픽 목록에서 이름을 확인한 뒤, 그 토픽을 지정하면 메시지 필드를 SQL 컬럼으로 읽을 수 있습니다.
 
-파일의 물리 구조와 옵션별 조회 범위는 40절 MCAP 구조 및 SELECT 그림을 참고하십시오. 메시지 10개를 가정한 그림과 실제 base.mcap에서 바로 실행할 SQL을 함께 제공합니다.
-
-세 번째 조회의 토픽과 컬럼 이름은 실제 파일에 맞게 바꿉니다. 기본 목록 조회는
-본문을 해석하지 않으며, `topic=`만 지정한 조회는 지원되는 본문을 필드 컬럼으로 해석합니다.
+위의 파일 구조와 예제 1–7은 제공하는 sensor.mcap을 기준으로 합니다.
+다른 파일에서는 실제 토픽과 컬럼 이름으로 바꾸십시오. 기본 목록 조회는 본문을 해석하지 않으며,
+topic만 지정한 조회는 지원되는 본문을 필드 컬럼으로 해석합니다.
 
 ### 먼저 파일 안의 메시지 확인하기
 
@@ -282,12 +281,9 @@ decoder가 없어도 파일을 탐색할 수 있습니다. 형식은 파일 내�
 정렬이 필요하면 SQL `ORDER BY LOG_TIME`을 사용합니다. 여러 파일도 요청한 source
 순서로 읽으며 자동으로 시간순 병합하지 않습니다.
 
-`data/01/base.mcap`에는 `/counter` 토픽의 메시지 100개가 들어 있습니다. 파일은
-바이너리이며, 아래 `.msg` 텍스트는 그 안에 저장된 스키마입니다.
-
-첫 메시지의 직렬화 payload는 다음 20바이트입니다. MCAP 파일 전체의 원문과 구분합니다.
-
-샘플의 독립 기대값은 다음과 같습니다.
+실습의 sensor.mcap은 /sensor 토픽의 JSON 메시지 5개를 포함합니다.
+메시지의 직렬화 payload와 MCAP 파일 전체의 원문 바이트는 서로 다릅니다.
+제공한 SQL의 실행 결과는 각 예제의 결과표에서 확인합니다.
 
 기본 조회의 `DATA`는 NULL이고 상태는 `NOT_DECODED`입니다. 이것은 원본 메시지 값이
 NULL이라는 뜻이 아닙니다. `_REFS`를 통해 원본 payload를 읽을 수 있습니다.
@@ -298,8 +294,7 @@ NULL이라는 뜻이 아닙니다. `_REFS`를 통해 원본 payload를 읽을 �
 
 `topic=`만 지정하면 지원되는 메시지의 최상위 필드를 SQL 컬럼으로 반환합니다.
 
-위 샘플은 `id=1,2,3`, `value=10,20,30`을 담고 있습니다. `id`는 INTEGER,
-`value`는 LONG으로 설명됩니다. 문자열은 TEXT, 중첩 객체와 배열은 정규 JSON을 담은
+이 실습의 JSON 메시지는 id=1–5와 v=10–50을 담고 있으며, 두 컬럼 모두 LONG입니다. 문자열은 TEXT, 중첩 객체와 배열은 정규 JSON을 담은
 TEXT 컬럼으로 반환합니다. SQL 타입은 준비 단계에 고정하며 첫 행이 작다고 JSON으로
 반환했다가 뒤에서 TEXT로 바꾸지 않습니다. TEXT 한도는 UTF-8 바이트 기준 64MiB입니다.
 
@@ -322,8 +317,7 @@ TEXT 컬럼으로 반환합니다. SQL 타입은 준비 단계에 고정하며 �
 줄일 수 있습니다. 64MiB를 넘는 값은 원본과 canonical 청크로 조회합니다.
 
 문자열 컬럼은 TEXT로 설명될 수 있습니다. MIN 같은 기존 SQL 함수가 VARCHAR 인자를
-요구하면 실제 값보다 충분한 길이로 먼저 변환합니다. 아래 고정 샘플의 format은
-모두 네 글자인 `jpeg`입니다.
+요구하면 실제 값보다 충분한 길이로 먼저 변환합니다. 예를 들어 format이 jpeg이면 네 글자를 보존할 수 있는 길이를 지정합니다.
 
 `CompressedImage`의 `format`과 압축된 이미지 바이트는 조회 대상이지만, JPEG나
 PNG를 픽셀로 복호화하는 기능은 지원 범위에 포함하지 않습니다.
@@ -331,7 +325,7 @@ PNG를 픽셀로 복호화하는 기능은 지원 범위에 포함하지 않습�
 ### 전체 목록에 해석 결과를 함께 보기
 
 `decode=auto`는 지원되는 메시지의 내용을 해석하면서 기본 공통 컬럼을 유지합니다.
-`topic=/counter`와 함께 쓰면 그 토픽만 공통 컬럼으로 반환합니다.
+`topic=/sensor`와 함께 쓰면 그 토픽만 공통 컬럼으로 반환합니다.
 
 미지원 메시지나 잘못된 본문은 기본 목록과 원본 바이트 조회를 막지 않습니다.
 `decode=auto`는 메시지별 상태와 이유를 제공합니다. 반면 native 필드 조회나 명시한
@@ -346,7 +340,7 @@ PNG를 픽셀로 복호화하는 기능은 지원 범위에 포함하지 않습�
 TEXT로 반환해도 원래 논리 kind, source type, 배열 shape는 유지됩니다. 예를 들어 배열을
 TEXT로 읽었다고 `_META.types`에서 원래 배열을 문자열 타입으로 바꾸지 않습니다.
 
-기존 JSON SQL 타입이 필요하면 명시합니다. 아래 고정 자료의 `obj`는 작은 객체입니다.
+SQL JSON 타입이 필요하면 type.필드=JSON을 명시합니다. 다음 설명의 obj는 객체 필드의 예시 이름입니다.
 
 `type.필드=...`는 자동 선택보다 우선합니다. 이름을 바꾼 project 컬럼은
 `project.payload=obj`, `type.payload=JSON`처럼 별칭으로 지정합니다. 논리 DATA의
@@ -355,9 +349,10 @@ TEXT로 읽었다고 `_META.types`에서 원래 배열을 문자열 타입으로
 
 ### TEXT 안의 JSON 필드 꺼내기
 
-MCAP의 TEXT 객체와 배열에도 다음 JSON 함수를 바로 사용할 수 있습니다.
+MCAP의 TEXT 객체와 배열에는 JSON_EXTRACT, JSON_EXTRACT_STRING, JSON_EXTRACT_TEXT,
+JSON_EXTRACT_INTEGER, JSON_EXTRACT_DOUBLE을 사용할 수 있습니다.
 
-두 번째 예제는 `[1,2,true]`를 TEXT로 반환합니다. `JSON_EXTRACT_TEXT`는 JSON 문자열에서
+예를 들어 배열을 선택하면 [1,2,true]처럼 직렬화한 TEXT를 반환합니다. `JSON_EXTRACT_TEXT`는 JSON 문자열에서
 인용 부호를 제거한 내용, 객체와 배열에서는 직렬화된 JSON을 반환합니다. 잘못된 JSON과
 존재하지 않는 경로는 오류입니다. `JSON_EXTRACT_STRING`은 기존처럼 없는 경로에서 NULL을
 반환합니다. 문자열 반환 함수의 출력 한도 초과는 오류이며 자동 참조로 바뀌지 않습니다.
@@ -368,15 +363,14 @@ DOUBLE은 기존 수치 변환 범위를 유지하며, READ가 보존한 큰 정
 
 ### NULL, 빈 값, 내부 NUL 구분
 
-nodes는 object/array의 DATA를 생략하고 자식 노드를 별도로 반환합니다. 위 표의 객체와 배열
-표현을 nodes 컨테이너 행에도 적용하지 않습니다.
+nodes는 object/array의 DATA를 생략하고 자식 노드를 별도로 반환합니다. native 조회의 객체와 배열 표현 규칙을 nodes 컨테이너 행에 그대로 적용하지 않습니다.
 
 명시 JSON의 기존 NULL 동작은 유지합니다. 공통 messages DATA의 JSON null은 SQL NULL이며,
 envelope/elements/nodes의 scalar JSON null은 `null` JSON 바이트로 표현합니다.
 
 새 `JSON_EXTRACT_TEXT`는 JSON 문자열 안의 NUL도 길이에 포함해 보존합니다. 예를 들어
-고정 샘플의 `obj.nul`은 `a`, NUL, `b`의 3바이트입니다. 기존 `JSON_EXTRACT`와
-`JSON_EXTRACT_STRING`의 문자열 처리는 그대로여서 이 샘플에서는 NUL 앞 1바이트를
+JSON 문자열 내용이 a, NUL, b이면 길이는 3바이트입니다. 기존 `JSON_EXTRACT`와
+`JSON_EXTRACT_STRING`의 문자열 처리는 그대로여서 이 입력에서는 NUL 앞 1바이트를
 반환합니다. MCAP 문자열을 native TEXT로 직접 읽을 때의 내부 NUL 오류 정책은 유지합니다.
 
 CLI/JDBC 같은 클라이언트에서도 NUL을 포함한 값을 읽을 때는 반환 길이를 함께 사용합니다.
@@ -426,10 +420,10 @@ envelope의 `_META.types`는 원본 필드 경로를 사용합니다. SQL 컬럼
 센서의 저장 배열을 실제 포인트, 픽셀, 관절 객체로 보려면 `sensor=`를 지정합니다.
 `decode=auto`, `target=messages`, 명시적인 `row=`가 필요합니다.
 
-샘플 첫 PointCloud2 메시지에는 `{x:1,y:2,z:3,intensity:0.5}`와
-`{x:2,y:4,z:6,intensity:0.5}`의 두 점이 있습니다. 저장 padding을 점 속성으로 읽지
-않습니다. 첫 mono8 Image의 픽셀은 1과 2입니다. 첫 JointState는 left/right 이름과
-position 0.5/1.0을 가지며 velocity와 effort는 원본에서 비어 있습니다.
+예를 들어 PointCloud2 메시지에 `{x:1,y:2,z:3,intensity:0.5}`와
+`{x:2,y:4,z:6,intensity:0.5}`의 두 점이 있다면 저장 padding은 점 속성으로 읽지 않습니다.
+mono8 Image의 픽셀 값이나 JointState의 left/right 이름과 position 0.5/1.0도
+원본 선언에 따라 해석합니다. 다음 규칙으로 빈 velocity와 effort를 구분합니다.
 
 PointCloud2는 원래 `fields`의 이름, offset, datatype, count와 point/row 간격을
 사용합니다. x/y/z의 존재를 가정하지 마십시오. Image 픽셀은 행 우선이며, 여러 채널은
@@ -441,7 +435,7 @@ PointCloud2는 원래 `fields`의 이름, offset, datatype, count와 point/row �
 
 ### 원본 바이트와 큰 값을 청크로 읽기
 
-독립 원문 기준으로 20바이트인 첫 payload는 7, 7, 6바이트로 나뉩니다. `_OFFSET`은
+예를 들어 20바이트 payload를 7바이트 청크로 읽으면 7, 7, 6바이트로 나뉩니다. `_OFFSET`은
 이 **반환 byte열 안의 위치**입니다. 압축된 MCAP 파일 안의 물리 offset과 혼동하지 마십시오.
 메시지 본문이 해석 불가능해도 원본 조회는 가능합니다. `message_bytes`는 메시지 전체를
 대상으로 하며 임의 하위 `field`의 직렬화 byte 추출을 뜻하지 않습니다.
@@ -455,8 +449,8 @@ IEEE 비트는 그대로 유지합니다.
 
 ### 같은 원본 재조회와 strong snapshot
 
-`READ_SQL`은 그대로 실행할 수 있는 조회문이고, `READ_TOKEN`이 발급되면 다음
-형태로 실행합니다. 실제 token 문자열은 위 조회 결과를 사용합니다.
+READ_SQL은 그대로 실행할 수 있는 조회문입니다. READ_TOKEN이 발급되면
+[READ 공통 재조회 절차](../../inspect/)에 따라 실제 발급된 토큰으로 실행합니다.
 
 `_REFS`에도 조회 인자와 예제 SQL이 있습니다. 원본 메시지 작업 이름은 `raw_message`,
 스키마와 첨부 원문은 `raw_payload`, canonical JSON은 `raw_canonical`입니다. 참조는
@@ -480,8 +474,8 @@ source 집합, topic, target, row, field, 표현과 명시 타입 및 mapping/so
 입력, 파싱 DOM, 직렬화 버퍼, 다른 컬럼도 `MAX_QPX_MEM`을 사용하므로, 64MiB 이하의 값도
 질의 예산이 부족하면 실패할 수 있습니다. 예산, I/O, 취소 오류는 참조 행으로 숨기지 않습니다.
 
-테스트처럼 큰 값을 읽을 때 세션 예산을 명시할 수 있습니다. 아래 값은 512MiB이며 모든
-파일과 질의에서 충분한 메모리를 보장하는 수치는 아닙니다.
+테스트처럼 큰 값을 읽을 때 세션 예산을 명시할 수 있습니다. 예를 들어 512 MiB로 설정해도 모든
+파일과 질의에서 충분한 메모리를 보장하지는 않습니다.
 
 ROS2 정수는 native 타입의 SQL NULL 예약값과 충돌할 수 있습니다. 예를 들어
 INT64 최솟값 `-9223372036854775808`은 LONG의 NULL 예약값이고, UINT64 최댓값

@@ -76,7 +76,7 @@ SELECT POOL,LIMIT_BYTES,MEMORY_BYTES,PEAK_BYTES,OWNER_COUNT,ACTIVE_COUNT,
 | Index | Creation options and defaults | How to change |
 |---|---|---|
 | BM25 | ANALYZER='CJK_EN' or 'KO_EN' | Changing the analyzer means creating a new index |
-| HNSW | DISTANCE=COSINE, M=16(2~64), EF_CONSTRUCTION=200(M~4096), EF_SEARCH=100(1~10000), STORAGE_PRECISION=FLOAT32/FLOAT16 | Fixed options require recreation |
+| HNSW | DISTANCE=COSINE, M=16(2–64), EF_CONSTRUCTION=200(M–4096), EF_SEARCH=100(1–10000), STORAGE_PRECISION=FLOAT32/FLOAT16 | Fixed options require recreation |
 | IVF | DISTANCE=COSINE, LISTS automatic, PROBES=min(32, actual LISTS) | Only PROBES can be changed dynamically with SET |
 
 ```sql

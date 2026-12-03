@@ -336,3 +336,10 @@ machclusterctl status
 
 - メジャーバージョンのアップグレードではDBファイル形式が変わる場合があります。必ずリリースノートを確認し、事前にバックアップしてください。
 - `conf/machbase.conf`、`dbs/`、`meta/`、`package/`を削除・初期化しないでください。
+
+## 8.7から8.9へ移行する際の物理META
+
+8.9はStandard META 19.0、Cluster META 18.0です。
+8.7のMETA 17.0のDB・バックアップは、起動、MOUNT、物理RESTOREに必要なmajor/minor一致条件を満たしません。
+論理エクスポートと再ロードを計画し、専用環境で結果を照合してから切り替えます。
+[バージョン別互換性](../../reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta)を参照してください。

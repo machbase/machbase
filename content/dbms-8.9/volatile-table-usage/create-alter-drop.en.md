@@ -91,7 +91,7 @@ through an SDK, see [ROWID and INSERT Result IDs](/dbms-8.9/reference/sql/rowid/
 
 ### Adding and Dropping Columns
 
-In Standard Edition, you can add and drop fixed-length numeric ARRAY columns in VOLATILE tables.
+In Standard Edition, you can add and drop numeric ARRAY columns in VOLATILE tables.
 
 ```sql
 ALTER TABLE ch10_ddl

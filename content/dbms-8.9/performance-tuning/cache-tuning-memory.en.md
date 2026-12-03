@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '15.6 PVO Cache and Memory Tuning'
-weight: 60
+weight: 140
 toc: true
 aliases:
   - /dbms-8.9/tag-table-usage/tag-cache-operations/

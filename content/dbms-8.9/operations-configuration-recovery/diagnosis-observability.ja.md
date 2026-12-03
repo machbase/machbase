@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '16.6 監視と診断'
-weight: 60
+weight: 150
 toc: true
 ---
 

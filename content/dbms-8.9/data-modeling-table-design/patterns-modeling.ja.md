@@ -150,6 +150,11 @@ WHERE pipe_id = 'PIPE-A'
 ORDER BY distance;
 ```
 
+2つの条件は動作が異なります。最初のdistanceはBASEDISTANCE軸なので、範囲指定で走査範囲自体を絞れます。
+thicknessは通常の値列で、対象パイプの距離範囲を読んだ後に値で絞ります。
+薄い区間を探す場合は、閾値に加えて距離範囲も指定すると読込量を減らせます。
+
+
 ### 距離に基づく集計
 
 ```sql
@@ -163,6 +168,12 @@ WHERE pipe_id = 'PIPE-A'
 GROUP BY pipe_id, FLOOR(distance / 10.0) * 10
 ORDER BY segment_start;
 ```
+
+FLOOR(distance / 10.0) * 10は距離を10 m単位で切り下げ、0、10、20などの区間開始点を作ります。
+区間内の測定を1行にまとめ、区間数は検査した距離範囲に応じて決まります。
+平均と最小値を併せて取得してください。1点だけ薄い場合、平均では見えなくてもmin_thicknessに現れます。
+距離軸には時間軸専用ROLLUPを使えず、この集計は毎回計算します。繰り返し使うなら別テーブルへの保存を検討します。
+
 
 ### 時間と距離の複合モデル
 
@@ -186,6 +197,12 @@ WHERE inspector = 'INSPECTOR-01'
   AND distance BETWEEN 100.0 AND 200.0
 ORDER BY time;
 ```
+
+ここではtimeが軸、distanceは通常列です。pipeline_thicknessと同じ名前でも役割が異なり、
+距離条件は時間範囲で読んだ行を絞るだけで、軸の走査範囲を狭めません。
+主な照会が「いつ」から始まるか「どこ」から始まるかで軸を選びます。
+両方をよく使うなら、用途別にモデルを分ける方法も検討してください。
+
 
 <a id="state-cache-status-modeling"></a>
 
@@ -246,6 +263,11 @@ FROM device_status
 WHERE device_id = 'DEV-01';
 ```
 
+device_statusのPRIMARY KEYはdevice_idなので、装置ごとに1行です。
+最初の照会は現在ALARMまたはWARNINGの装置一覧、次は1装置の現在状態を返します。履歴ではありません。
+一度も更新されていない装置は行自体がありません。正常と見なさず、画面に未受信として表示してください。
+
+
 ### 状態定義の参照
 
 状態コードの意味を LOOKUP で管理します。
@@ -268,6 +290,11 @@ FROM device_status d
 JOIN status_definition s ON d.status = s.code
 ORDER BY s.severity DESC;
 ```
+
+JOINはキャッシュのコードを表示名と色に変え、重要度の高い装置から表示します。
+status_definitionにないコードの装置は、この結果から外れます。
+新コードと定義を一緒に更新するか、LEFT OUTER JOINで定義のない装置も残してください。
+
 
 <a id="event-log-modeling-logs"></a>
 
@@ -318,6 +345,11 @@ GROUP BY source
 ORDER BY total DESC;
 ```
 
+両照会は_arrival_timeで期間を指定します。単位はナノ秒で、3600000000000が1時間、86400000000000が24時間です。
+最初は重要度別の件数、次はsourceごとの全件数とCRITICAL（severity = 4）の件数を返します。
+CASEで数えるため、1回の走査で両方を取得できます。
+
+
 `_arrival_time` は**サーバーが行を受け取った時刻**です。イベントが実際に発生した時刻と異なることが
 あるため、発生時刻で集計する必要があるなら、発生時刻の列を別に持たせます。二つの時刻の違いは
 [_arrival_time の時間モデル](/dbms-8.9/log-table-usage/arrival-time-model/)にあります。
@@ -334,6 +366,11 @@ ORDER BY _arrival_time DESC
 LIMIT 100;
 ```
 
+このスキーマのseverity >= 3はERRORとCRITICALです。
+直近10分（600000000000ナノ秒）を新しい順で最大100件返します。
+LIMITは整列後に適用します。期間全体の件数が必要なら、同じ条件でCOUNT(*)を別に照会してください。
+
+
 ### 全文検索
 
 ```sql
@@ -343,6 +380,10 @@ FROM audit_log
 WHERE detail SEARCH 'password'
   AND _arrival_time >= NOW - 86400000000000;
 ```
+
+この照会には、上で作成したidx_audit_detailのKEYWORD索引が必要です。
+必要な索引のない列へのSEARCHは拒否されます。
+
 
 `SEARCH` は索引された**単語**を探します。部分文字列の検索ではないため、`'password'` は
 `mypassword` や `passwords` には一致しません。部分文字列で探す必要があれば `LIKE` を使いますが、
@@ -553,6 +594,9 @@ NULL 計測値も含む行数です。平均に使ったサンプル数が必要
 
 ### 製造設備の監視システム
 
+計測値は蓄積、アラームは追記、設備情報は時々更新、現在値は高速参照が必要です。
+この4つの性質に合わせてテーブル型を分けます。
+
 ```text
 ┌───────────────────────────────────────────────────────────────┐
 │                 Equipment monitoring system                   │
@@ -567,7 +611,15 @@ NULL 計測値も含む行数です。平均に使ったサンプル数が必要
 └───────────────────────────────────────────────────────────────┘
 ```
 
+sensor_latestはsensor_dataから再構成できるためVOLATILEに置きます。
+再起動後は空なので、起動後にキャッシュを作り直す手順を用意してください。
+
+
 ### 物流・注文管理システム（Standard Edition）
+
+
+注文は状態変更と関連変更の確定が必要なのでTRANSACTION、訂正しない配送イベントはLOG、
+繰り返し参照する製品情報はLOOKUPに置きます。
 
 ```text
 ┌───────────────────────────────────────────────────────────────┐

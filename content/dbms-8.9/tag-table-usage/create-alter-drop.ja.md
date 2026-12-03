@@ -89,7 +89,7 @@ ALTER TABLE ch5_tag_ddl METADATA
     DROP COLUMN (limits);
 ```
 
-Standard EditionではTAG METADATAに固定長の数値ARRAY列を追加できます。
+Standard EditionではTAG METADATAに数値ARRAY列を追加できます。
 ALTER前から存在するメタデータ行には指定したARRAY DEFAULTが適用されます。ALTER後にTAG DATAの
 入力で自動登録されるメタデータ行にはDEFAULTが再適用されず、新しいARRAY列全体がNULLになります。
 

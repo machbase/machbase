@@ -8,10 +8,12 @@ toc: true
 共通テーブル式（Common Table Expression、CTE）は、1つのSQL文内で`SELECT`結果に名前を付けて
 使用する機能です。複雑なインラインビューの段階分けや、集計結果と他のテーブルとの結合に使用します。
 
-Machbase 8.7.0 Standard Editionは非再帰SELECT CTEをサポートします。CTEは現在のSQL文内だけで有効であり、
+Machbase 8.9 Standard Editionは非再帰SELECT CTEをサポートします。CTEは現在のSQL文内だけで有効であり、
 独立したデータベースオブジェクトとしては保存されません。
 
 ## サポート範囲
+
+以下は再帰CTEの項目を除き、非再帰CTEの範囲です。
 
 | 機能 | サポート | 説明 |
 |---|:---:|---|
@@ -25,7 +27,7 @@ Machbase 8.7.0 Standard Editionは非再帰SELECT CTEをサポートします。
 | EXPLAIN | O | `EXPLAIN`、`EXPLAIN FULL`、`EXPLAIN TRACE`に対応します。 |
 | `UNION ALL`、PIVOT | O | 既存の`SELECT`のサポート範囲と制約に従います。 |
 | テーブルタイプ | O | LOG、TAG、LOOKUP、VOLATILE、TRANSACTIONを参照できます。 |
-| 再帰CTE | X | `WITH RECURSIVE`、自己参照、相互再帰は非対応です。 |
+| 再帰CTE | O | Standard TRANSACTION SELECTでWITH RECURSIVEを使います。 |
 | 実体化の制御 | X | `MATERIALIZED`、`NOT MATERIALIZED`は非対応です。 |
 | データ変更CTE | X | CTE本文にDMLやDDLは使用できません。 |
 
@@ -268,7 +270,7 @@ WHERE value >= ?;
 
 ### 宣言順序
 
-後のCTEは前のCTEを参照できます。前方参照、自己参照、CTE間の相互参照はサポートしません。
+後のCTEは前のCTEを参照できます。非再帰CTEの前方参照、自己参照、CTE間の相互参照はサポートしません。
 
 ### 実テーブルと名前が同じ場合
 
@@ -293,10 +295,11 @@ FROM device_info;
 
 ## 実行特性と性能
 
-MachbaseはCTE参照を既存のインラインビュー形式に展開して計画します。CTE結果の一時テーブルへの実体化や、
+Machbaseは非再帰CTE参照を既存のインラインビュー形式に展開して計画します。CTE結果の一時テーブルへの実体化や、
 1回だけの評価は保証しません。
 
-同じCTEへの複数の参照は、それぞれ個別に計画・実行される場合があります。
+同じ非再帰CTEへの複数参照は、個別に計画・実行される場合があります。
+再帰CTEは同じproducerの累積結果を共有し、各consumerが独立して読みます。
 
 ```sql
 WITH recent_data AS (
@@ -336,9 +339,8 @@ CTE expansion limit exceeded
 
 ## 制約
 
-次の機能はサポートしません。
+以下は非再帰CTEの制約です。
 
-- `WITH RECURSIVE`と再帰CTE
 - `RECURSIVE`を省略した自己参照とCTE間の相互再帰
 - 前方参照
 - `MATERIALIZED`、`NOT MATERIALIZED`
@@ -347,7 +349,6 @@ CTE expansion limit exceeded
 - CTE本文のINSERT、UPDATE、DELETE、MERGE、DDL
 - `UNION`、`INTERSECT`、`EXCEPT`
 - `FROM`句のないリテラル`SELECT`同士の`UNION ALL`
-- `EXISTS`式
 - CTE本文の`FREQUENCY`
 - ユーザー定義の`CREATE ROLLUP ... AS (...)`クエリのCTE
 
@@ -362,20 +363,20 @@ CTEはテーブルタイプ別のDML機能を拡張しません。LOG、TAG、LO
 | 列数の不一致 | 明示したCTE列数と`SELECT`結果列数をそろえます。 |
 | 列名の重複 | 明示的な列リストから重複名を削除します。 |
 | 前方参照 | 参照先のCTEを先に宣言します。 |
-| 自己参照 | 再帰構造を削除するか、深さが固定されたSQLやアプリケーションの繰り返しへ変更します。 |
+| 自己参照 | WITH RECURSIVEと再帰の対応条件を確認します。 |
 | テーブルが見つからない | 修飾名がCTEではなく実際のTABLE/VIEWを検索しているか確認します。 |
 | 展開上限の超過 | 繰り返し参照の連鎖を減らすか、中間結果を別オブジェクトへ分離します。 |
 | VIEWのバインドエラー | VIEW定義とCTEから`?`を削除し、参照時の条件へ移します。 |
-| 構文エラー | 非対応の再帰、実体化、文頭の`WITH ... DML`構文を使用していないか確認します。 |
+| 構文エラー | 対応範囲外の再帰、実体化、文頭の`WITH ... DML`構文を使用していないか確認します。 |
 
 ## 他のDBMSからの移行
 
 | 移行元DBMSの機能 | Machbaseでの対応 |
 |---|---|
-| PostgreSQL/MySQLの`WITH RECURSIVE` | 深さが固定されたSQL、またはアプリケーションの繰り返しへ変更します。 |
+| PostgreSQL/MySQLのWITH RECURSIVE | 以下の再帰CTEの範囲に合わせます。 |
 | PostgreSQL/SQLiteの`MATERIALIZED` | キーワードを削除し、1回だけ評価されると仮定しないでください。 |
 | PostgreSQL/SQLiteの`NOT MATERIALIZED` | キーワードを削除し、`EXPLAIN`で実際の計画を確認します。 |
-| Oracleの再帰subquery factoring | 自己参照を除いた非再帰CTEのみ移行します。 |
+| Oracleの再帰subquery factoring | WITH RECURSIVEへ変更し、anchorと直接自己参照1個のtermで構成します。SEARCH/CYCLEは深さと経路条件に置き換えます。 |
 | SQL Serverの`WITH ... UPDATE/DELETE/MERGE` | CTEとDMLを分離し、テーブル別のDML規則を適用します。 |
 | 再帰CTEの`SEARCH`または`CYCLE` | 経路と循環検出はアプリケーションや保存列で処理します。 |
 
@@ -388,3 +389,41 @@ CTEはテーブルタイプ別のDML機能を拡張しません。LOG、TAG、LO
 - [PIVOT構文](../pivot-syntax/)
 - [ウィンドウ関数とOVER](../window-function-over-syntax/)
 - [クエリ分析とEXPLAIN](/dbms-8.9/performance-tuning/performance-query-tuning/)
+
+## 再帰CTE {#recursive-cte}
+
+実際に自己参照する再帰CTEは、Standard EditionのTRANSACTION SELECTで使います。
+WITH RECURSIVEを付けても自己参照がなければ通常の非再帰CTEです。
+キーワードだけで入力をTRANSACTIONへ制限することはなく、LOOKUPの非自己参照定義などにも使えます。
+複数定義も、それぞれが実際に再帰するかで条件を適用します。
+
+```sql
+WITH RECURSIVE R(N) AS (
+ SELECT CAST(1 AS LONG)
+ UNION ALL SELECT N+1 FROM R WHERE N<5
+) SELECT N FROM R ORDER BY N;
+```
+
+UNIONは累積結果の全タプルで重複除去します。
+UNION ALLは重複を残すので、終了条件を指定してください。
+
+| 項目 | 範囲 |
+|---|---|
+| 構造 | anchorと、直接自己参照1つのrecursive term。UNION/UNION ALL |
+| 混合CTE | 同じWITH RECURSIVEに非再帰・再帰定義を併記可能 |
+| 複数consumer | 同じproducerの累積結果を独立して読む |
+| 整数 | 反復中の縮小を避けLONG/ULONGへ昇格。ID参照も同型に合わせる |
+| DECIMAL | anchorのprecision/scaleを維持し、再帰値も同じ領域へCAST |
+| 文字列パス | 両termへ十分なVARCHAR幅を指定。長い経路の処理量と切り詰めを確認 |
+| UNION重複除去 | 整数、実数、DECIMAL、DATETIME、VARCHAR、BINARY、IP |
+| UNIONの除外型 | TEXT/CLOB/BLOB/JSON/ARRAY/VECTORは明示エラー |
+| UNION ALL payload | 累積重複除去なし。既存行の対応型を使い、大きな値・NULL・型は実SQLで確認 |
+
+相互再帰、producerの外部相関、再帰term内の集計・ウィンドウ・整列・LIMIT・サブクエリー、
+SEARCH/CYCLE、Cluster伝播は未対応です。
+最終consumerや非再帰CTEまで一律禁止するものではなく、
+最終GROUP BY/ORDER BYや代表経路のNOT EXISTSは実習のように使えます。
+PostgreSQLの全拡張やSQL ServerのMAXRECURSIONをサポートするという意味ではありません。
+デモCLIのdepth=0〜4はアプリの方針で、エンジンの全体反復上限ではありません。
+パーサーの展開上限と、実行中の反復・深さも別です。
+[再帰SQL実習](../../../../ai-search-graphrag/recursive-sql/)を参照してください。

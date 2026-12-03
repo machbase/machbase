@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '17.2 Account Management'
-weight: 20
+weight: 160
 toc: true
 ---
 
@@ -40,6 +40,9 @@ A user that owns objects cannot be dropped.
 ```sql
 DROP USER app_user;
 ```
+
+Deleting a user also removes that account's directory and endpoint READ grants.
+If you recreate the same user name, grant the required DFQ privileges again.
 
 You cannot drop `SYS` or the account used by your current connection. To continue as another
 account in `machsql`, authenticate a new session with `CONNECT user/password;` or reconnect

@@ -249,3 +249,26 @@ Mach> SHOW TABLE sensor_data;
 machsql -s 127.0.0.1 -u SYS -p MANAGER \
     -f report.sql -o report_output.csv -i
 ```
+
+## DFQファイルの説明とヘルプ
+
+```sql
+DESC '/srv/dfq/sensor.csv';
+DESC '/srv/dfq/sensor.h5';
+HELP READ;
+HELP READ PARQUET;
+HELP READ SQL;
+```
+
+DESCはサーバーファイルを開き、構造、列、代表的な照会を説明します。
+同名の実リレーションがあれば既存DESCを優先します。
+内部対象が複数ある場合は一覧を調べ、READのdataset、array、targetなどで選びます。
+HELPはmachsql内蔵の静的ヘルプで、ファイルは開きません。
+[ファイルの探索](../../../dfq/inspect/)と[READ構文](../../sql/syntax/read-syntax/)も参照してください。
+
+## 大きなARRAYの表示とエクスポート
+
+DESCは要素型と宣言上限を表示します。表示幅を超えるARRAYには...が出る場合があります。
+SELECTをSQLファイルへ保存し、`machsql -f export_samples.sql -o samples.csv -i` で全要素をCSVへ出力します。
+FLOAT/DOUBLEのNaN、±Inf、要素NULL、負の0を保って再ロードする場合は、
+同じスキーマと `machloader -i -I` のINSERT方式を使ってください。

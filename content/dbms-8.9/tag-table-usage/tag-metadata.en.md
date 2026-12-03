@@ -56,7 +56,7 @@ Metadata stores only one row per tag name.
 
 ### Add and Drop ARRAY Metadata Columns
 
-Standard Edition can add and drop fixed-length numeric ARRAY columns in the METADATA
+Standard Edition can add and drop numeric ARRAY columns in the METADATA
 area of an existing TAG table.
 
 ```sql

@@ -54,7 +54,7 @@ VALUES ('sensor-01', 'building-A', 'celsius');
 
 ### ARRAY要素の指定
 
-Machbase DBMS 8.7.0では、`INSERT ... VALUES`の列リストに固定長`ARRAY`の位置を指定できます。
+Machbase DBMS 8.9では、`INSERT ... VALUES`の列リストに数値`ARRAY`の位置を指定できます。
 位置は0始まりで、指定しない要素は要素のNULLとして保存されます。
 
 ```sql
@@ -368,6 +368,8 @@ DELETE FROM device_state WHERE id = 1;
 - [DDL構文リファレンス](../ddl-syntax/) - テーブルの作成とスキーマ変更
 - [SELECT構文リファレンス](../select-syntax/) - データ検索
 - [WITH / CTE構文](../cte-syntax/) - CTEを使用するINSERT SELECT
+- [TAG DATAのUPDATE](./tag-data-update-syntax/) — タグデータの補正
+- [TAG DATA UPDATEのWHERE/SET制約](./tag-data-update-where-set-constraints/) — 許可される条件と対象列
 - [LOOKUPの述語UPDATE](./lookup-predicate-update-syntax/) - 一般条件式による更新
 - [LOOKUPの述語DELETE](./lookup-predicate-delete-syntax/) - 一般条件式による削除
 - [LOAD DATA INFILE](../load-data-infile-syntax/) - CSVファイルの一括取り込み

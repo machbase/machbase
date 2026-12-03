@@ -1141,19 +1141,35 @@ V$で始まるすべての仮想テーブルを表示します。
 ### V$RETENTION_JOB
 ---
 
-RETENTION POLICYが適用されたテーブルの情報を表示します。
+Retentionを適用したTAG、KV、LOGのテーブル別ジョブと状態を示します。
 
-| 列名 | 説明 |
-| ------------------- | ------------------------------------------ |
-| USER_NAME | ユーザー名 |
-| TABLE_NAME | 対象TAG TABLE名 |
-| POLICY_NAME | 適用されているPOLICY名 |
-| STATE | RETENTION状態（RUNNING/WAITING/STOPPED） |
-| LAST_DELETED_TIME | 最後に削除した時刻 |
-| DATABASE_ID | データベース識別子 |
-| DATABASE_NAME | データベース名 |
-| START_TIME | 最初の実行基準。START ATを省略したジョブではNULL |
-| NEXT_RUN_TIME | 現在未完了の回次の予定時刻。START ATを省略したジョブではNULL |
+| 列 | 型 | 説明 |
+|---|---|---|
+| USER_NAME | VARCHAR | テーブル所有者 |
+| TABLE_NAME | VARCHAR | 適用先テーブル |
+| POLICY_NAME | VARCHAR | 適用したポリシー |
+| STATE | VARCHAR | RUNNING/WAITING/STOPPED |
+| LAST_DELETED_TIME | DATETIME | 最後に成功したDELETEのcutoff。開始・完了時刻ではない |
+| DATABASE_ID | ULONG | DB識別子 |
+| DATABASE_NAME | VARCHAR | DB名 |
+| START_TIME | DATETIME | 初回基準。START AT省略時はNULL |
+| NEXT_RUN_TIME | DATETIME | 現在の未完了回の予定。START AT省略時はNULL |
+
+START_TIMEとNEXT_RUN_TIMEは既存列の後に追加します。必要な列を明示して取得してください。
+両値は実際の開始・完了ではありません。新規ジョブでは等しく、実行・遅延・再試行中は予定が過去の場合があります。
+
+```sql
+SELECT DATABASE_NAME, TABLE_NAME, POLICY_NAME, STATE,
+       LAST_DELETED_TIME, START_TIME, NEXT_RUN_TIME
+  FROM V$RETENTION_JOB
+ ORDER BY DATABASE_NAME, TABLE_NAME;
+```
+
+START ATジョブは成功後、初回基準を維持して次の未来の予定枠へ進みます。
+再試行中の回を成功扱いして前進しません。
+Clusterでは実際のbrokerの状態と予定を確認してください。
+[保持ポリシー運用](../../../operations-configuration-recovery/policy-data-retention/#retention-schedule)も参照してください。
+
 
 ### V$USER_AUTH_KEYS
 ---

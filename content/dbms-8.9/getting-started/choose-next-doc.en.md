@@ -16,6 +16,9 @@ how data changes, which timestamp matters, how it will be queried, and how long 
   lookups, or joins?
 - How will you handle late arrivals, duplicates, and incorrect values?
 - How long do you need raw data and aggregates, and which data must survive a restart?
+- Do you need to compare values with different measurement intervals in one row or reduce the rows sent to a chart?
+- Do you need to query server files without loading them into the database?
+- Do you need to search text by meaning and include supporting evidence?
 - Which Edition supports the features you need?
 
 ## Next Paths

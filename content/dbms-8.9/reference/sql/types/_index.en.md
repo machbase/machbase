@@ -24,7 +24,7 @@ internal representations; use SQL NULL to insert and IS NULL to test.
 | `FLOAT` | 4 bytes | 32-bit single-precision floating-point | Maximum positive value |
 | `DOUBLE` | 8 bytes | 64-bit double-precision floating-point | Maximum positive value |
 | `DECIMAL(M,D)` | Varies with precision | Exact fixed-point, M: 1–65, D: 0–30 | - |
-| `ARRAY` | Varies with element type and cardinality | Fixed-length one-dimensional numeric array, cardinality 1–1024 | Whole-array and element NULLs are distinct |
+| `ARRAY` | Varies with element type and cardinality | One-dimensional numeric array; declared upper bound 1–65536, actual length 0–N | Whole-array and element NULLs are distinct |
 | `DATETIME` | 8 bytes | 1970-01-01 – 2262-04-11 (nanosecond precision) | - |
 | `VARCHAR(n)` | Variable | Up to n bytes (LOG declaration range: 1–32,767) | - |
 | `IPV4` | 4 bytes | 0.0.0.0 ~ 255.255.255.255 | - |
@@ -109,7 +109,8 @@ aggregation, and client mappings, see [DECIMAL and NUMERIC Fixed-point Types](de
 
 ## ARRAY Types
 
-Machbase DBMS 8.7.0 supports fixed-length, one-dimensional numeric ARRAYs.
+Machbase DBMS 8.9 supports one-dimensional numeric ARRAYs with 0 through N elements per row,
+where N is the declared upper bound.
 Specify cardinality after the element type.
 
 ```sql

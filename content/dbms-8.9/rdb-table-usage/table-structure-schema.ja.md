@@ -82,7 +82,7 @@ VALUES ('ERP-01', 'Duplicate Pump');
 | 発生・変更時刻 | DATETIME | 元のタイムゾーンと変換書式 |
 | ネットワークアドレス | IPV4・IPV6 | アドレス形式と比較の意味 |
 | 追加属性 | JSON | 頻繁に検索するパスと型 |
-| 固定長の数値群 | 数値ARRAY | 要素型・長さ・列全体のNULLと要素のNULL |
+| 複数の数値 | 数値ARRAY | 要素型・長さ・列全体のNULLと要素のNULL |
 
 全体の範囲は[データ型リファレンス](/dbms-8.9/reference/sql/types/)、
 金額は[DECIMAL](/dbms-8.9/reference/sql/types/decimal-numeric-fixed-point/)を基準に確認してください。

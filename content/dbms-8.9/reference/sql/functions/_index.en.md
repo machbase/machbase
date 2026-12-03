@@ -9,9 +9,9 @@ Built-in functions organized by category.
 
 | Category | Description |
 |----------|------|
-| [Aggregate Functions](aggregation/) | Group aggregates such as COUNT, SUM, AVG, MIN, MAX, STDDEV, FIRST, and LAST |
+| [Aggregate Functions](aggregation/) | COUNT, SUM, AVG, FIRST_NOT_NULL, LAST_NOT_NULL, ARG_MIN, ARG_MAX, KSUM, and NSUM |
 | [Selection Window Functions / SUBSAMPLE](subsample/) | BOOL selection results of LTTB, MINMAX, M4, UNIFORM, CADENCE, and SDT |
-| [Window/Series Functions](series/) | Window and series analysis functions such as ROWNUM and SERIESNUM |
+| [Window/Series Functions](series/) | ROWNUM, SERIESNUM, OVER, ROWS, and selection window syntax |
 | [Date/Time Functions](datetime/) | Date/time processing with TO_DATE, TO_CHAR, DATE_TRUNC, ADD_TIME, and others |
 | [JSON Functions and Dot Notation](operators-json/) | JSON extraction, modification, and member access |
 | [Regular Expression Functions](regex/) | Regex search and transformation with REGEXP_LIKE, REGEXP_SUBSTR, and others |

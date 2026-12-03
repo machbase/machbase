@@ -64,7 +64,7 @@ sensor.mcap
 | `sources` | Not specified | A comma-separated list using CSV quoting | An ordered file list. Positional; must not be mixed with source |
 
 The common mode, columns, target, row, field, project, column, source, and raw settings apply
-together with [the READ common options](../../read-options/). The value lists in the table above are
+together with [the READ common options](../../read-options/). The value lists in native queries are
 input formats; values restricted by the constraints below cannot be executed on that reader. In
 particular, the registered value list of parallel does not imply actual parallel processing support.
 For per-view detail, check inspect's options and capabilities as well.
@@ -275,13 +275,9 @@ format and the file contents.
 An MCAP file is a recording that holds messages on several topics. Open the file first, confirm a name
 in the topic list, then specify that topic to read the message fields as SQL columns.
 
-For the file's physical structure and the query scope of each option, see the MCAP structure and SELECT
-figure in section 40. It provides a figure assuming 10 messages along with SQL you can run directly
-against the real base.mcap.
-
-Change the topic and column names in the third query to match your actual file. The default listing
-query does not parse the bodies, while a query that specifies only `topic=` parses the supported
-bodies into field columns.
+The file diagram and examples 1–7 use the supplied sensor.mcap.
+For another file, use its actual topic and column names. The default listing does not decode
+message bodies; specifying only topic decodes supported bodies into field columns.
 
 ### Checking the Messages in the File First
 
@@ -295,13 +291,9 @@ The output is in the order recorded in the file. Do not assume `LOG_TIME` increa
 chronological order, use a SQL `ORDER BY LOG_TIME`. Several files are likewise read in the requested
 source order and are not merged chronologically.
 
-`data/01/base.mcap` holds 100 messages on the `/counter` topic. The file is binary, and the `.msg` text
-below is the schema stored inside it.
-
-The serialized payload of the first message is the following 20 bytes. Distinguish it from the raw
-content of the whole MCAP file.
-
-The standalone expected values for the sample are as follows.
+The supplied sensor.mcap contains five JSON messages on /sensor.
+A serialized message payload is different from the raw bytes of the whole MCAP file.
+Each example above includes the results expected from its SQL.
 
 In the default query the `DATA` is NULL and the status is `NOT_DECODED`. That does not mean the source
 message value is NULL. The source payload can be read through `_REFS`.
@@ -312,8 +304,7 @@ Check the topic list first.
 
 Specifying only `topic=` returns the top-level fields of the supported messages as SQL columns.
 
-The sample above holds `id=1,2,3` and `value=10,20,30`. `id` is described as INTEGER and `value` as
-LONG. Strings come back as TEXT, and nested objects and arrays as TEXT columns holding canonical JSON.
+This exercise contains id=1 through 5 and v=10 through 50; both columns are LONG. Strings come back as TEXT, and nested objects and arrays as TEXT columns holding canonical JSON.
 The SQL types are fixed at the prepare stage; nothing is returned as JSON because the first row was
 small and then switched to TEXT later. The TEXT limit is 64 MiB in UTF-8 bytes.
 
@@ -336,8 +327,7 @@ the output size and the working memory. Query a value beyond 64 MiB through the 
 chunks.
 
 A string column can be described as TEXT. When an existing SQL function such as MIN requires a VARCHAR
-argument, convert it first to a length comfortably larger than the actual values. The format in the
-fixed sample below is `jpeg` throughout, four characters long.
+argument, convert it first to a length comfortably larger than the actual values. For example, a format value of jpeg requires room for four characters.
 
 The `format` of a `CompressedImage` and the compressed image bytes can be queried, but decoding JPEG or
 PNG into pixels is outside the support scope.
@@ -345,7 +335,7 @@ PNG into pixels is outside the support scope.
 ### Seeing the Parsed Result Alongside the Full Listing
 
 `decode=auto` parses the content of the supported messages while keeping the default common columns.
-Used together with `topic=/counter`, it returns only that topic, with the common columns.
+Used together with `topic=/sensor`, it returns only that topic, with the common columns.
 
 An unsupported message or a malformed body does not block the default listing or a raw byte query.
 `decode=auto` provides a per-message status and reason. A failure in a native field query or in an
@@ -371,9 +361,10 @@ The actual SQL types and column sizes can be checked with `mode=inspect, view=co
 
 ### Extracting a JSON Field from inside TEXT
 
-The following JSON functions can be used directly on MCAP's TEXT objects and arrays as well.
+MCAP TEXT objects and arrays accept JSON_EXTRACT, JSON_EXTRACT_STRING, JSON_EXTRACT_TEXT,
+JSON_EXTRACT_INTEGER, and JSON_EXTRACT_DOUBLE.
 
-The second example returns `[1,2,true]` as TEXT. `JSON_EXTRACT_TEXT` returns the content of a JSON
+For example, selecting an array can return [1,2,true] as serialized TEXT. `JSON_EXTRACT_TEXT` returns the content of a JSON
 string with the quotes removed, and serialized JSON for objects and arrays. Malformed JSON and a
 non-existent path are errors. `JSON_EXTRACT_STRING` returns NULL for a missing path as before.
 Exceeding the output limit of a string-returning function is an error and is not turned into an
@@ -387,15 +378,15 @@ full precision.
 ### Telling NULL, Empty Values, and an Internal NUL Apart
 
 nodes omits the DATA of an object or array and returns the child nodes separately. Do not apply the
-object and array representations in the table above to a nodes container row.
+object and array representations in native queries to a nodes container row.
 
 The existing NULL behavior of an explicit JSON is kept. A JSON null in the common messages DATA is SQL
 NULL, while a scalar JSON null under envelope, elements, and nodes is represented as the `null` JSON
 bytes.
 
 The new `JSON_EXTRACT_TEXT` preserves a NUL inside a JSON string, counting it in the length. The
-`obj.nul` of the fixed sample, for instance, is the 3 bytes `a`, NUL, `b`. The string handling of the
-existing `JSON_EXTRACT` and `JSON_EXTRACT_STRING` is unchanged, so on this sample they return the 1
+For example, a JSON string containing a, NUL, and b has a length of 3 bytes. The string handling of the
+existing `JSON_EXTRACT` and `JSON_EXTRACT_STRING` is unchanged, so for this input they return the 1
 byte before the NUL. The internal-NUL error policy for reading an MCAP string directly as native TEXT
 is kept.
 
@@ -450,7 +441,7 @@ The shape of an explicitly selected array is provided separately from that abbre
 To view a sensor's stored array as actual point, pixel, or joint objects, specify `sensor=`.
 It requires `decode=auto`, `target=messages`, and an explicit `row=`.
 
-The sample's first PointCloud2 message holds two points, `{x:1,y:2,z:3,intensity:0.5}` and
+For example, a PointCloud2 message may hold two points, `{x:1,y:2,z:3,intensity:0.5}` and
 `{x:2,y:4,z:6,intensity:0.5}`. Storage padding is not read as a point attribute. The pixels of the
 first mono8 Image are 1 and 2. The first JointState has the names left and right with positions 0.5
 and 1.0, while velocity and effort are empty in the source.
@@ -465,7 +456,7 @@ Pixel interpretation supports `mono8`, `mono16`, `rgb8`, `bgr8`, `rgba8`, `bgra8
 
 ### Reading Raw Bytes and Large Values in Chunks
 
-The first payload, 20 bytes as standalone source, is split into 7, 7, and 6 bytes. `_OFFSET` is a
+For example, a 20-byte payload read in 7-byte chunks is split into 7, 7, and 6 bytes. `_OFFSET` is a
 **position within this returned byte stream**. Do not confuse it with a physical offset inside a
 compressed MCAP file.
 A raw query is possible even when the message body cannot be parsed. `message_bytes` targets the whole
@@ -480,8 +471,8 @@ padding and IEEE bits contained in the raw bytes are kept as they are.
 
 ### Re-Querying the Same Source and the strong Snapshot
 
-`READ_SQL` is a query you can run as it is, and when a `READ_TOKEN` is issued, run it in the following
-form. Use the actual token string from the query result above.
+READ_SQL is directly executable. If READ_TOKEN is issued, follow the
+[common READ replay procedure](../../inspect/) using the actual returned token.
 
 `_REFS` holds query arguments and example SQL as well. The operation name for a raw message is
 `raw_message`, for schema and attachment sources `raw_payload`, and for canonical JSON

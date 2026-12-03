@@ -175,3 +175,39 @@ SELECT name, value, min, max
 ALTER SYSTEM SET TRACE_LOG_LEVEL = 3;
 ALTER SYSTEM SET SESSION_QUERY_TIMEOUT_SEC = 30;
 ```
+
+## VECTOR_IVF_MEMORY_LIMIT
+
+| 項目 | 値 |
+|---|---|
+| 対象 | Standard EditionのIVF |
+| 単位 | バイト |
+| 既定 | 1073741824（1 GiB） |
+| 最小 | 1048576（1 MiB） |
+| 最大 | 9223372036854775807 |
+| 動的変更 | 不可。設定変更後に再起動 |
+
+```ini
+VECTOR_IVF_MEMORY_LIMIT=1073741824
+```
+
+IVFの構築、キャッシュ、検索に使うサーバー全体の予算です。
+既定1 GiBではBUILDが512 MiB、CACHEとSEARCHが各256 MiBです。
+HNSW、一般SQL、DBバッファー、OSファイルキャッシュ、プロセスRSS全体の上限ではありません。
+SEARCHは1作業に予算の1/8を予約し、最大8作業を受け付けます。
+終了後の残存メモリで次の予約余地が減る場合があり、待機時はカーソルとトランザクションの存続期間も確認します。
+増量前にOSと他のサーバーメモリも調べてください。
+[V$VECTOR_IVF_MEMORY](../../system-catalog/search-indexes/#ivf-memory)で予約、実使用、残存を確認できます。
+
+## リモートREAD設定 {#read-remote-properties}
+
+Standard Editionのサーバーmachbase.confに指定します。
+
+| プロパティ | 既定 | 意味 |
+|---|---|---|
+| READ_REMOTE_CA_FILE | プラットフォームの既定CA | TLS検証用のサーバーPEM。WindowsはMACHBASE_HOME/conf/read-remote-ca.pem |
+| READ_REMOTE_NETRC_FILE | 未指定 | FTP/FTPS用のサーバー.netrc |
+| READ_REMOTE_MAX_SPOOL_BYTES | 1000000000000 | 1文が同時に使うREAD一時領域。1〜9,223,372,036,854,775,807バイト |
+
+リモートファイル、入れ子SQL入力、同じ文の他のREAD一時保存も含みます。
+[認証ファイルと一時領域](../../../dfq/operations/#remote-read-spool)を参照してください。

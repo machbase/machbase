@@ -415,8 +415,9 @@ forbidden with elements, nodes, and raw. row is the original parent ordinal of a
 field is a path based on the original logical value and is forbidden with native data. Do not attach
 row, field, format, profile, the CSV settings, time, axis, or canonical_json to a physical raw.
 
-Quoting uses double quotes and an internal escape is two double quotes. There is no trim, comment,
-skip_rows, or automatic date and numeric type guessing here. An empty string is distinguished from
+By default, quoting uses double quotes and an internal escape is two double quotes. The option table
+and the detailed rules below define quote/escape, comment, skip, and auto_detect behavior.
+The trim and skip_rows options are not registered. An empty string is distinguished from
 NULL and an unrepresentable value is never changed quietly. The ordinary returns are string→VARCHAR,
 int64→LONG, uint64→ULONG, float64→DOUBLE, and bool→INTEGER 0 and 1. INT64_MIN of LONG and UINT64_MAX
 of ULONG are reserved SQL NULL values, so a native or project query raises

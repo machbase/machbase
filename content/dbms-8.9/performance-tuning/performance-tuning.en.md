@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '15.4 Ingestion Performance Tuning'
-weight: 40
+weight: 140
 toc: true
 aliases:
   - /dbms-8.9/performance-tuning/data-input-performance/

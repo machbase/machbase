@@ -22,6 +22,7 @@ toc: true
 |---|---|
 | テーブル一覧 | `SHOW TABLES;` |
 | 列と型の確認 | `DESC table_name;` |
+| TAGテーブルの作成 | `CREATE TAG TABLE table_name (name VARCHAR(n) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE);` |
 | TRANSACTION テーブルの作成 | `CREATE TRANSACTION TABLE table_name (...);` |
 | LOG テーブルの作成 | `CREATE LOG TABLE table_name (...);` |
 | データ入力 | `INSERT INTO table_name VALUES (...);` |

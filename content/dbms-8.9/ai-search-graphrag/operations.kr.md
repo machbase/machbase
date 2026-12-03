@@ -72,7 +72,7 @@ SELECT POOL,LIMIT_BYTES,MEMORY_BYTES,PEAK_BYTES,OWNER_COUNT,ACTIVE_COUNT,
 | 인덱스 | 생성 옵션과 기본값 | 변경 방법 |
 |---|---|---|
 | BM25 | ANALYZER='CJK_EN' 또는 'KO_EN' | analyzer 변경은 새 인덱스 생성 |
-| HNSW | DISTANCE=COSINE, M=16(2~64), EF_CONSTRUCTION=200(M~4096), EF_SEARCH=100(1~10000), STORAGE_PRECISION=FLOAT32/FLOAT16 | 고정 옵션은 재생성 |
+| HNSW | DISTANCE=COSINE, M=16(2–64), EF_CONSTRUCTION=200(M–4096), EF_SEARCH=100(1–10000), STORAGE_PRECISION=FLOAT32/FLOAT16 | 고정 옵션은 재생성 |
 | IVF | DISTANCE=COSINE, LISTS 자동, PROBES=min(32,실제 LISTS) | PROBES만 SET으로 동적 변경 |
 
 ```sql
@@ -242,7 +242,7 @@ META 18로 만든 기존 8.9 DB는 기동할 때 업그레이드되지만, 업�
 다음 세 가지는 자주 오해하는 부분입니다.
 
 - PostgreSQL의 재귀 확장 전체나 SQL Server의 MAXRECURSION 옵션을 지원하지는 않습니다.
-- 데모 CLI의 depth 0~4 제한은 앱 정책입니다. SQL 엔진의 전역 최대 반복 수가 4라는 뜻이
+- 데모 CLI의 depth 0–4 제한은 앱 정책입니다. SQL 엔진의 전역 최대 반복 수가 4라는 뜻이
   아닙니다.
 - parser의 CTE 전개 한도와 실행 중 재귀 반복 횟수 및 깊이는 서로 다른 개념입니다.
 

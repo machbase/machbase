@@ -38,6 +38,7 @@ Table privileges control DML on a specific table.
 | `INSERT` | INSERT into the table |
 | `DELETE` | DELETE from the table |
 | `UPDATE` | UPDATE the table |
+| ALL | SELECT, INSERT, DELETE, and UPDATE together |
 
 ## DFQ Read Privileges
 
@@ -82,6 +83,8 @@ REVOKE BACKUP ON DATABASE factory_a FROM backup_user;
 | Table INSERT | Table | INSERT |
 | Table UPDATE | Table | UPDATE |
 | Table DELETE | Table | DELETE |
+| Local file READ | Server directory | READ ON DIRECTORY and server OS read access |
+| Remote file READ | Remote endpoint | READ ON ENDPOINT and the corresponding authentication source |
 
 ## Checking Privileges
 

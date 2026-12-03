@@ -85,7 +85,7 @@ SDKでINSERT結果のIDを取得する方法は、[ROWIDとINSERT結果ID](/dbms
 
 ### 列の追加と削除
 
-Standard Editionでは、VOLATILEテーブルに固定長の数値ARRAY列を追加・削除できます。
+Standard Editionでは、VOLATILEテーブルに数値ARRAY列を追加・削除できます。
 
 ```sql
 ALTER TABLE ch10_ddl

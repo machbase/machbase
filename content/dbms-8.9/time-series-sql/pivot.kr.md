@@ -195,7 +195,7 @@ SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (SELECT DISTINC
 
 `GROUP BY ID`를 지정해 ID마다 한 행이 나옵니다.
 각 ID에는 K가 하나씩만 있으므로 열 하나만 채워지고 나머지는 NULL입니다.
-ID 1~3은 K1에, ID 4~5는 K2에 값이 들어갑니다.
+ID 1–3은 K1에, ID 4–5는 K2에 값이 들어갑니다.
 
 여기서 `GROUP BY`를 생략했다면 입력에 남은 ID가 자동으로 그룹 키가 되어
 같은 결과가 나옵니다. 즉 비교표를 만들려면 파생 조회에서 ID를 빼거나

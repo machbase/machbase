@@ -23,15 +23,15 @@ NULL 표현에 예약된 값은 일반 데이터로 사용할 수 없습니다. 
 | `ULONG` | 8 bytes | 0 ~ 18,446,744,073,709,551,614 | 18,446,744,073,709,551,615 |
 | `FLOAT` | 4 bytes | 32비트 단정밀도 부동소수점 | 양수 최대값 |
 | `DOUBLE` | 8 bytes | 64비트 배정밀도 부동소수점 | 양수 최대값 |
-| `DECIMAL(M,D)` | precision에 따라 가변 | exact fixed-point, M: 1~65, D: 0~30 | - |
-| `ARRAY` | 요소 타입과 cardinality에 따라 가변 | 가변 길이 1차원 숫자 배열, 선언 상한 1~65,536 | whole NULL과 element NULL 구분 |
+| `DECIMAL(M,D)` | precision에 따라 가변 | exact fixed-point, M: 1–65, D: 0–30 | - |
+| `ARRAY` | 요소 타입과 cardinality에 따라 가변 | 가변 길이 1차원 숫자 배열, 선언 상한 1–65,536 | whole NULL과 element NULL 구분 |
 | `DATETIME` | 8 bytes | 1970-01-01 ~ 2262-04-11 (나노초 정밀도) | - |
-| `VARCHAR(n)` | 가변 | 최대 n 바이트 (LOG 선언 범위: 1~32,767) | - |
+| `VARCHAR(n)` | 가변 | 최대 n 바이트 (LOG 선언 범위: 1–32,767) | - |
 | `IPV4` | 4 bytes | 0.0.0.0 ~ 255.255.255.255 | - |
 | `IPV6` | 16 bytes | 0000:...:0000 ~ FFFF:...:FFFF | - |
 | `TEXT` | 가변 | 0 ~ 64MB (전문 검색 인덱스 지원) | - |
-| `BINARY` | 가변 | LOG: 0~64MB / TAG: 1~32,767 bytes (고정 길이) | - |
-| `JSON` | 가변 | JSON 문서: 1~32,768 bytes / path: 1~512 bytes | - |
+| `BINARY` | 가변 | LOG: 0–64MB / TAG: 1–32,767 bytes (고정 길이) | - |
+| `JSON` | 가변 | JSON 문서: 1–32,768 bytes / path: 1–512 bytes | - |
 
 ---
 
@@ -109,8 +109,8 @@ CREATE TRANSACTION TABLE invoice (
 
 ## ARRAY 타입
 
-Machbase DBMS 8.7.0은 숫자 요소를 정해진 개수만큼 저장하는 고정 길이 1차원
-`ARRAY` 타입을 지원합니다. 요소 타입 뒤에 cardinality를 지정합니다.
+Machbase DBMS 8.9의 숫자 ARRAY는 선언 상한 안에서 행마다 0개부터 N개까지 저장하는
+1차원 배열입니다. 요소 타입 뒤에 최대 길이 cardinality를 지정합니다.
 
 ```sql
 CREATE LOG TABLE sensor_array (
@@ -150,7 +150,7 @@ SELECT TO_CHAR(ts, 'YYYY-MM-DD HH24:MI:SS') FROM t;
 ### VARCHAR(n)
 
 가변 길이 문자열 타입입니다. `n`은 문자 수가 아니라 저장할 수 있는 바이트 수이며,
-LOG의 선언 범위는 1~32,767입니다. UTF-8 문자열은 문자에 따라 필요한 바이트 수가 다르므로 한글과
+LOG의 선언 범위는 1–32,767입니다. UTF-8 문자열은 문자에 따라 필요한 바이트 수가 다르므로 한글과
 이모지 등을 저장할 때는 실제 인코딩 크기를 고려해 길이를 지정합니다.
 
 ```sql

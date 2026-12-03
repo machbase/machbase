@@ -9,9 +9,9 @@ toc: true
 
 | カテゴリー | 説明 |
 |----------|------|
-| [集約関数](aggregation/) | COUNT、SUM、AVG、MIN、MAX、STDDEV、FIRST、LASTなどのグループ集約関数 |
+| [集約関数](aggregation/) | COUNT、SUM、AVG、FIRST_NOT_NULL、LAST_NOT_NULL、ARG_MIN、ARG_MAX、KSUM、NSUM |
 | [選択ウィンドウ関数 / SUBSAMPLE](subsample/) | LTTB、MINMAX、M4、UNIFORM、CADENCE、SDT の BOOL による選択結果 |
-| [ウィンドウ/系列関数](series/) | ROWNUM、SERIESNUMなどのウィンドウ・系列分析関数 |
+| [ウィンドウ/系列関数](series/) | ROWNUM、SERIESNUM、OVER、ROWS、選択ウィンドウ構文 |
 | [日付/時刻関数](datetime/) | TO_DATE、TO_CHAR、DATE_TRUNC、ADD_TIMEなどの日付・時刻処理関数 |
 | [JSON関数とJSONドット表記](operators-json/) | JSONデータの抽出・操作関数とメンバーアクセス構文 |
 | [正規表現関数](regex/) | REGEXP_LIKE、REGEXP_SUBSTRなどの正規表現による検索・変換関数 |

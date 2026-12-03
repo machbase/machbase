@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '16.9 Cluster Operations'
-weight: 100
+weight: 150
 toc: true
 aliases:
 ---

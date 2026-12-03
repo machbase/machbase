@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '18.3 入力とロードの問題'
-weight: 30
+weight: 170
 toc: true
 ---
 

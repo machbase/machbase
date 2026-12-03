@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '15.5 Query and Analysis Tuning'
-weight: 50
+weight: 140
 toc: true
 aliases:
   - /dbms-8.9/performance-tuning/query-analysis/
@@ -96,8 +96,7 @@ key predicates.
 ## CTE
 
 CTEs improve readability but do not automatically improve performance. Inspect the plan for
-repeated CTE evaluation, filter pushdown into the CTE, and large intermediate results. Machbase
-8.7.0 Standard Edition supports non-recursive SELECT CTEs. Recursive CTEs are not supported.
+repeated CTE evaluation, filter pushdown into the CTE, and large intermediate results. DBMS 8.9 Standard Edition supports nonrecursive CTEs and WITH RECURSIVE.
 
 For syntax and examples, see [CTE](/dbms-8.9/reference/sql/syntax/cte-syntax/).
 

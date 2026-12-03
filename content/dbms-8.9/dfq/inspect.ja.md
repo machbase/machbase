@@ -25,13 +25,13 @@ HELPはmachsqlの静的ヘルプです。ファイルを開いて検査しない
 構造を読み取ります。FILE、SOURCE MAP、STRUCTURE、COLUMNS、HELP、NOTESなどを表示します。
 
 ```text
-파일/데이터셋
+ファイル/データセット
  ├─ NPZ: main.npy → array=main
  ├─ HDF5: /records → dataset=/records
  │         /table → group=/table
  └─ LeRobot: data → target=steps
               meta → target=episodes / tasks
-              미디어 참조 → target=media
+              メディア参照 → target=media
 ```
 
 LeRobotの`[reference; not opened]`は、メディアファイルを実際に開いて確認したことを

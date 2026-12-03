@@ -153,7 +153,7 @@ TAG METADATA では既存の JSON 列を参照して更新できますが、Stan
 | `TEXT` | LOG と Standard Edition の TRANSACTION だけで対応。LOG の TEXT は `ORDER BY`・`GROUP BY` に使えず、`MODIFY COLUMN` で VARCHAR に変換できない。ソート・集計値は別の VARCHAR・数値列に保存。 |
 | `BINARY` | LOG は可変長で最大64MB、TAG は固定長 `BINARY(n)` で1～32,767バイト。LOOKUP・VOLATILE は非対応。 |
 | `DATETIME` | 1970-01-01～2262-04-11をナノ秒精度で保存。期限や無期限を表すため任意の遠い未来時刻を入れない。 |
-| `ARRAY` | 固定長の1次元数値配列。要素数は1～1024。全体 NULL と要素 NULL を区別。 |
+| `ARRAY` | 1次元数値配列。宣言上限は1〜65536、実長は0〜N。全体 NULL と要素 NULL を区別。 |
 
 全範囲とタイプ別対応は[データ型リファレンス](/dbms-8.9/reference/sql/types/)を基準に確認します。
 

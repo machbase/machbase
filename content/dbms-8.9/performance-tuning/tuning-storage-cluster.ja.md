@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '15.7 ストレージと Cluster のチューニング'
-weight: 70
+weight: 140
 toc: true
 ---
 

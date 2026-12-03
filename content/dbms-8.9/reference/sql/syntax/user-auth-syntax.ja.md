@@ -110,6 +110,9 @@ CONNECT app_user/App#1234;
 
 ## GRANT / REVOKE
 
+以下はデータベースとテーブルの権限構文です。
+DFQには[ディレクトリーREAD](#read-on-directory)と[ENDPOINT READ](#read-on-endpoint)の別の構文を使います。
+
 ```sql
 grant_stmt  ::= 'GRANT'  priv_list 'ON' object_ref 'TO'   user_name
 revoke_stmt ::= 'REVOKE' priv_list 'ON' object_ref 'FROM' user_name
@@ -173,8 +176,9 @@ REVOKE BACKUP ON DATABASE factory_a FROM backup_user;
 
 ### ユーザー作成時のデフォルト権限
 
-新規ユーザーはデフォルトで`SELECT`、`INSERT`、`DELETE`、`UPDATE`、`CREATE`、`DROP`権限を持ちます。
-`ALTER`、`MOUNT`、`BACKUP`は明示的に付与してください。
+新規ユーザーは既定のMACHBASEDBにCONNECT、CREATE、DROPを持ちます。
+他の所有者のテーブルを使うには、そのテーブルのDML権限を別途付与します。
+他の論理DBのCONNECT、管理権限、DFQのREADも必要な範囲で個別に付与してください。
 
 ---
 
@@ -282,3 +286,35 @@ SELECT key_id, user_name, key_algo, key_param, activated, valid_before, comment
 
 - [ユーザー管理ガイド](../../../../operations-configuration-recovery/) - ユーザー運用の手順と例
 - [システム/セッション管理構文](../system-session-alter-syntax/) - ALTER SYSTEM, ALTER SESSION
+
+## サーバーディレクトリーのREAD権限 {#read-on-directory}
+
+```sql
+GRANT READ ON DIRECTORY '/srv/dfq' TO analyst;
+REVOKE READ ON DIRECTORY '/srv/dfq' FROM analyst;
+```
+
+SYSが現在のカタログの既存ユーザーに、既存の絶対ディレクトリーと配下の通常ファイルの読込を許可します。
+OSの権限も必要です。VIEW所有者でなく実行者を検査します。
+REVOKEは次の実行と新しいファイルopenから適用し、開いた問い合わせを強制終了しません。
+[パス・複数ファイル・プラットフォームの制約](../../../../dfq/operations/)も確認してください。
+
+## リモートENDPOINTのREAD権限 {#read-on-endpoint}
+
+```text
+GRANT READ ON ENDPOINT 'scheme://host[:port]'
+    [PROFILE 'profile_name' | USING ENVIRONMENT | USING NETRC] TO user_name
+
+REVOKE READ ON ENDPOINT 'scheme://host[:port]'
+    [PROFILE 'profile_name' | USING ENVIRONMENT | USING NETRC] FROM user_name
+```
+
+SYSが書込可能な現在のDBの既存ユーザーへ、接続先と認証元の組み合わせを許可します。
+認証句の省略はサーバー認証情報なしの要求を許可します。
+S3はs3://から変換した実際のHTTP(S)アドレスを指定します。
+ポート省略時はスキームの既定です。スキーム・ホスト・ポートを指定し、
+パス、query、fragment、アカウント情報は含めません。
+回収時は付与時と同じ認証種別・プロファイルを指定します。
+VIEWも実行者の権限で検査し、現在のDBだけに適用します。
+回収後は準備済みSQLも次回実行時に再検査します。
+[認証元別の例とVIEW権限](../../../../dfq/operations/#endpoint-read-permissions)を参照してください。

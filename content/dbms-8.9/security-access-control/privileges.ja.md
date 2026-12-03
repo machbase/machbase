@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '17.3 権限管理'
-weight: 30
+weight: 160
 toc: true
 ---
 
@@ -226,7 +226,7 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 <a id="dfq-file-reads"></a>
 
-## DFQファイルの読み取り
+## DFQファイルの読み取り {#dfq-파일-읽기}
 
 Standard EditionではSYSが、現在のデータベースの利用者にDFQ権限を付与します。
 照会するデータベースで利用者の `CONNECT` 権限と、読み取る場所の `READ` 権限を確認します。

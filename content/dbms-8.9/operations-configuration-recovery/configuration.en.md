@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '16.3 Configuration Management'
-weight: 30
+weight: 150
 toc: true
 ---
 

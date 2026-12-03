@@ -101,7 +101,7 @@ on one column.
 
 ## Adding and Dropping Columns
 
-In Standard Edition, you can add and drop fixed-length numeric ARRAY columns in LOOKUP tables.
+In Standard Edition, you can add and drop numeric ARRAY columns in LOOKUP tables.
 
 ```sql
 ALTER TABLE ch9_ddl_equip
@@ -112,8 +112,7 @@ ALTER TABLE ch9_ddl_equip
 ```
 
 Without DEFAULT, the new ARRAY column is a whole-array NULL in existing rows. With DEFAULT, existing
-rows also receive that value. The ARRAY DEFAULT must contain exactly the declared number of
-elements. ARRAY columns cannot be PRIMARY KEY or index keys.
+rows also receive that value. The actual ARRAY DEFAULT length must fit within the declared upper bound. ARRAY columns cannot be PRIMARY KEY or index keys.
 
 For supported types and limitations, see [Numeric ARRAY Types](/dbms-8.9/reference/sql/types/array/).
 

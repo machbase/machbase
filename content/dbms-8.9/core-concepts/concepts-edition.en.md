@@ -51,6 +51,9 @@ Design node counts, replication state, client reconnection, and recovery procedu
 | Main deployment structure | One DBMS server | Multiple nodes with separate roles |
 | TRANSACTION tables | Supported | Not supported |
 | Restore and Mount | Supported | Not supported |
+| Time-series analysis SQL (time joins, SAMPLE BY, SUBSAMPLE) | Supported | Not supported |
+| Direct file queries with DFQ (READ()) | Supported | Not supported |
+| AI vector and hybrid search | Supported | Not supported |
 | Capacity and processing expansion | Expand server resources and storage configuration | Expand distributed groups and node configuration |
 | Failure recovery design | Backups, recovery procedures, and server operations | Node and group replication, state, connection handling, and recovery procedures |
 

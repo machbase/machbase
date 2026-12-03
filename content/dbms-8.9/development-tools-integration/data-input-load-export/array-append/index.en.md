@@ -5,7 +5,7 @@ weight: 10
 toc: true
 ---
 
-Machbase DBMS 8.7.0 supports populating selected positions in a fixed-length `ARRAY`. Use
+Machbase DBMS 8.9 supports populating selected positions in a numeric `ARRAY`. Use
 a sparse ARRAY when positions vary by row. When multiple Append rows populate the same
 positions, specify selected columns during Append Open.
 
@@ -1718,11 +1718,11 @@ table with the same name. To rerun, start with the setup SQL.
 
 ## Versions and Limitations
 
-- `ARRAY` and selected-column Append are Machbase DBMS 8.7.0 features.
+- `ARRAY` and selected-column Append are Machbase DBMS 8.9 features.
 - Public ARRAY element positions are 0-based. Subtract 1 from sparse ARRAY and selected-target
   positions used by earlier development versions with 1-based positions. Do not change
   separately defined 1-based standard APIs such as JDBC parameter positions.
-- Use a Machbase DBMS 8.7.0 server with an SDK build that includes ARRAY support.
+- Use a Machbase DBMS 8.9 server with an SDK build that includes ARRAY support.
 - Existing full-row Append Open function and method signatures and semantics are unchanged.
 - C API column-name lists are NULL-terminated arrays without a separate count.
 - Invalid element counts, duplicate or out-of-range positions, duplicate targets, whole/element

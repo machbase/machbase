@@ -110,3 +110,41 @@ SQLGetInfo(conn, SQL_DRIVER_VER, buf, sizeof(buf), NULL);
 4. Nullableメタデータをアプリケーションのロジックで使用する場合は、サーバーとSDKの両方を8.7.0へアップグレードしてください。
 5. Named Bind Parameterの名前指定SDK APIを使用する場合は、サーバーとSDKの両方を8.7.0へアップグレードしてください。
 6. ARRAYまたは選択列Appendを使用する場合は、サーバーをMachbase DBMS 8.7.0に、クライアントを対応機能を含むSDKビルドにアップグレードしてください。Cluster Editionでは全ノードをそろえます。
+
+## 実際の空値の転送 {#실제-빈-값의-전송}
+
+| 入力 | 意味 |
+|---|---|
+| SQLリテラル `''` | 従来のSQL NULL |
+| SQLCLIの明示長0 | protocol 4.0.5対応構成での実際の空入力 |
+| SQLCLI SQL_NULL_DATA | SQL NULL |
+| SQLCLI SQL_NTSの空文字列 | 従来のNULL規則 |
+| JDBC setString("") / setText("") | 従来のNULL規則 |
+| JDBC長0のstream / 空byte配列 | protocol 4.0.5対応構成での実際の空入力 |
+
+サーバーとドライバーの両方が4.0.5に対応する必要があります。
+旧サーバーへ実際の空bindを送れない新ドライバーは未対応エラーを返し、NULLで代用しません。
+既存ドライバーのNULL bind規則は変わりません。パッケージ版とプロトコル番号は別の値です。
+UTF-8境界での切り詰めや文字コード関数が作る実際の空結果は、SQL NULLと区別して受け取ります。
+取得・変換で空値を保てても、保存形式が対応しなければINSERTはエラーです。
+Clusterは該当関数に対応する同じ版で構成します。
+[SQLCLI](../../../development-tools-integration/cli-odbc/)と
+[JDBCバインド](../../../development-tools-integration/jdbc/prepared-types/)も参照してください。
+
+## DBMS 8.9の数値ARRAY拡張のネゴシエーション {#array-extension-negotiation}
+
+8.9のプロトコルは4.0.5です。
+SQLCLI、JDBC、Pythonとサーバーは接続時にARRAY拡張を合意してから、可変長と大きな宣言メタデータを使います。
+未合意のクライアントは上限1,024以下で宣言長と等しい従来dense値、または配列全体NULLを処理します。
+短い値・空値・1,024超のメタデータは互換エラーです。
+SDK名やプロトコル番号だけで合意成功とは判断しないでください。
+
+| 値 | dense長ヘッダー |
+|---|---|
+| 1〜1,024要素 | 従来の16ビット長 |
+| 空配列 | 16ビット0xFFFE |
+| 1,025〜65,536要素 | 16ビット0xFFFFに続く32ビット長 |
+
+長さはbig-endianで、その後にビットマップと要素が続きます。
+SQLCLI/JDBC/Pythonの疎入力は1,025要素から、要素NULLを保つ拡張denseで送信できます。
+合意済みAPPENDでは配列位置1,024から32ビット位置形式を使います。

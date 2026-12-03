@@ -90,7 +90,7 @@ ALTER TABLE ch5_tag_ddl METADATA
     DROP COLUMN (limits);
 ```
 
-Standard Edition can add fixed-length numeric ARRAY columns to TAG METADATA.
+Standard Edition can add numeric ARRAY columns to TAG METADATA.
 Existing metadata rows receive the specified ARRAY DEFAULT. Rows automatically
 registered by TAG DATA input after ALTER do not reapply that DEFAULT; the new
 ARRAY column is whole NULL.

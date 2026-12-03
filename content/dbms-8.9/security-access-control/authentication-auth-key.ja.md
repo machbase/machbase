@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '17.4 AUTH KEY 認証'
-weight: 40
+weight: 160
 toc: true
 ---
 

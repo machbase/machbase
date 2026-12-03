@@ -1,0 +1,276 @@
+---
+type: docs
+title: '13.6 ROWSウィンドウフレーム'
+weight: 60
+toc: true
+---
+
+移動平均や累積合計を計算します。現在行から前後の何**行**を一緒に集計するかを指定します。
+
+| 機能 | 範囲の基準 |
+|---|---|
+| ROWSフレーム | 並べた**行数**。「前の2行」 |
+| [WINDOW JOIN](../joins/window/) | **時間の長さ**。「直前60秒」 |
+
+収集間隔が一定なら似た結果でも、不規則なら大きく変わります。
+観測の少ない区間の「前の2行」は、かなり古い時刻まで遡ることがあります。
+PARTITION BYは装置ごとの計算を分け、フレームはパーティション境界で切られます（例9）。
+
+| 指定 | 範囲 |
+|---|---|
+| `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` | 前2行と現在行の計3行で移動集計 |
+| `ROWS 2 PRECEDING` | 上と同じ短縮形（例5） |
+| `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` | 先頭から現在まで累積 |
+| `ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING` | 前後1行を含む中心移動集計 |
+| `ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING` | 現在から末尾まで逆向きに累積 |
+
+両端を含みます。幅は0以上の整数型の文定数または整数バインドです。
+NULL、負数、非整数、入力行に依存する幅は使えません。
+フレーム全体がパーティション外なら空になり、COUNTは0、他の集計は空入力の規則に従います。
+
+OVER内のORDER BYは行を**一意に**並べる必要があります。
+同時刻の行があればIDなどの補助キーもOVER内に指定してください。
+最終ORDER BYは表示順しか変えず、フレーム計算の同順位を解決しません（例7）。
+
+SAMPLEの結果に適用すると、FILLが作ったバケットも1行と数えます。
+実測のないバケットが移動平均の計算に入ることがあるため、
+[FILL](../sample/fill/)と併用する場合は意図した計算か確認してください。
+
+句の順序と引数の制約は、[OVERとROWSのBNF](../../reference/sql/syntax/window-function-over-syntax/#rows-bnf)を参照してください。
+TS13_MOTORはID 101〜118の18行で、VALUEは0、16、64、100、144、256、324、484…です。
+
+[共通の準備と後片付け](../#실습-준비)に従い、setup.sqlを実行してから例を試します。
+
+## 例を選ぶ
+
+| 番号 | 目的 | 実行 |
+|---|---|---|
+| 1 | [前2行と現在行の移動合計](#example-1) | 正常系 |
+| 2 | [先頭から現在までの累積合計](#example-2) | 正常系 |
+| 3 | [前後1行の移動平均](#example-3) | 正常系 |
+| 4 | [空のフレームでCOUNTは0になる](#example-4) | 正常系 |
+| 5 | [ROWSの短縮形を使う](#example-5) | 正常系 |
+| 6 | [現在行から末尾まで合計する](#example-6) | 正常系 |
+| 7 | [ウィンドウ内の曖昧な順序は使えない](#example-7) | エラー確認 |
+| 8 | [フレーム幅に負数は使えない](#example-8) | エラー確認 |
+| 9 | [装置ごとのフレームは境界を越えない](#example-9) | 正常系 |
+
+## 1. 前2行と現在行の移動合計 {#example-1}
+
+3行の移動合計です。ID 103は `0 + 16 + 64 = 80`、ID 104は `16 + 64 + 100 = 180` です。
+最初の2行は前の行が不足し、存在する行だけを足します。
+ID 101は自身の0、ID 102は `0 + 16 = 16` です。
+行不足でもNULLにはなりません。区間先頭の移動平均は標本が少ない点に注意してください。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/01.json)
+
+```sql
+SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS RESULT
+FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
+```
+
+結果は**18行**です。先頭8行を示します。
+
+| ID | RESULT |
+| --- | --- |
+| 101 | 0 |
+| 102 | 16 |
+| 103 | 80 |
+| 104 | 180 |
+| 105 | 308 |
+| 106 | 500 |
+| 107 | 724 |
+| 108 | 1064 |
+
+## 2. 先頭から現在までの累積合計 {#example-2}
+
+UNBOUNDED PRECEDINGはパーティションの先頭から現在までを足します。
+ID 105で例1と違いが現れます。移動合計は `64 + 100 + 144 = 308` ですが、
+累積合計は `0 + 16 + 64 + 100 + 144 = 324` です。
+生産量の累計などに使います。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/02.json)
+
+```sql
+SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RESULT
+FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
+```
+
+結果は**18行**です。先頭8行を示します。
+
+| ID | RESULT |
+| --- | --- |
+| 101 | 0 |
+| 102 | 16 |
+| 103 | 80 |
+| 104 | 180 |
+| 105 | 324 |
+| 106 | 580 |
+| 107 | 904 |
+| 108 | 1388 |
+
+## 3. 前後1行の移動平均 {#example-3}
+
+`1 PRECEDING AND 1 FOLLOWING` は**未来行も含む**中心移動平均です。
+ID 103は `(16 + 64 + 100) / 3 = 60` です。
+先頭ID 101には前行がなく、2行だけの `(0 + 16) / 2 = 8` になります。
+未来行を使うため、その時点でのリアルタイム計算には適しません。
+ノイズを抑えて傾向を見る事後分析に使ってください。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/03.json)
+
+```sql
+SELECT ID,AVG(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS RESULT
+FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
+```
+
+結果は**18行**です。先頭8行を示します。
+
+| ID | RESULT |
+| --- | --- |
+| 101 | 8 |
+| 102 | 26.66666667 |
+| 103 | 60 |
+| 104 | 102.6666667 |
+| 105 | 166.6666667 |
+| 106 | 241.3333333 |
+| 107 | 354.6666667 |
+| 108 | 461.3333333 |
+
+## 4. 空のフレームでCOUNTは0になる {#example-4}
+
+`BETWEEN 2 FOLLOWING AND 2 FOLLOWING` は、現在のちょうど2行後だけを指します。
+表示する先頭8行では2行後が存在し、COUNTは1です。
+末尾2行では該当行がなく、フレームは空でCOUNTは0です。
+空フレームのAVGやSUMはNULLになるため、COUNTと併せると空であることを確認できます。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/04.json)
+
+```sql
+SELECT ID,COUNT(*) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 FOLLOWING AND 2 FOLLOWING) AS RESULT
+FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
+```
+
+結果は**18行**です。先頭8行を示します。
+
+| ID | RESULT |
+| --- | --- |
+| 101 | 1 |
+| 102 | 1 |
+| 103 | 1 |
+| 104 | 1 |
+| 105 | 1 |
+| 106 | 1 |
+| 107 | 1 |
+| 108 | 1 |
+
+## 5. ROWSの短縮形を使う {#example-5}
+
+`ROWS 2 PRECEDING` は `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` の短縮形です。
+結果は例1と同じです。上限を省略すると現在行までになります。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/05.json)
+
+```sql
+SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS 2 PRECEDING) AS RESULT
+FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
+```
+
+結果は**18行**です。先頭8行を示します。
+
+| ID | RESULT |
+| --- | --- |
+| 101 | 0 |
+| 102 | 16 |
+| 103 | 80 |
+| 104 | 180 |
+| 105 | 308 |
+| 106 | 500 |
+| 107 | 724 |
+| 108 | 1064 |
+
+## 6. 現在行から末尾まで合計する {#example-6}
+
+`CURRENT ROW AND UNBOUNDED FOLLOWING` は逆向きの累積合計です。
+最初のID 101は全体の合計15916、ID 103は先頭の0と16を除いた15900になります。
+残りの作業量など、後ろ側を合計する場合に使えます。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/06.json)
+
+```sql
+SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS RESULT
+FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
+```
+
+結果は**18行**です。先頭8行を示します。
+
+| ID | RESULT |
+| --- | --- |
+| 101 | 15916 |
+| 102 | 15916 |
+| 103 | 15900 |
+| 104 | 15836 |
+| 105 | 15736 |
+| 106 | 15592 |
+| 107 | 15336 |
+| 108 | 15012 |
+
+## 7. ウィンドウ内の曖昧な順序は使えない {#example-7}
+
+TS13_TIESには同時刻の行があり、`ORDER BY TIME` だけでは順序が決まりません。
+どちらが前の1行か判断できずエラーになります。
+`OVER(ORDER BY TIME, ID ...)` のように、補助キーを**OVER内**に追加してください。
+最終ORDER BYを変えても解決しません。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/07.json)
+
+```sql
+SELECT ID,SUM(VALUE) OVER(ORDER BY TIME ROWS 1 PRECEDING) FROM TS13_TIES;
+```
+
+このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+
+```text
+Function [E_TIE_CONFLICT] argument data type does not match.
+```
+
+## 8. フレーム幅に負数は使えない {#example-8}
+
+幅は0以上です。`-1 PRECEDING` は定義できず拒否されます。
+整数型の文定数または整数バインドで指定し、行ごとに変わる式は使わないでください。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/08.json)
+
+```sql
+SELECT ID,SUM(VALUE) OVER(ORDER BY TIME,ID ROWS BETWEEN -1 PRECEDING AND CURRENT ROW) FROM TS13_MOTOR;
+```
+
+このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+
+```text
+2010 - Syntax error: near token (E_ROWS_BOUND).
+```
+
+## 9. 装置ごとのフレームは境界を越えない {#example-9}
+
+`PARTITION BY NAME` により、フレームは装置境界で切られます。
+装置Bの先頭には前の1行がなく、自身の値だけを集計します。
+直前に表示された装置Aの末尾値を使うことはありません。
+PARTITION BYを省くと別装置の値が1つの移動平均に混ざるため、装置別計算では必ず指定してください。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/09.json)
+
+```sql
+SELECT NAME,ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS RESULT
+FROM TS13_FILL ORDER BY NAME,TIME,ID;
+```
+
+結果は**5行**です。
+
+| NAME | ID | RESULT |
+| --- | --- | --- |
+| A | 201 | 20 |
+| A | 202 | 44 |
+| A | 203 | 54 |
+| B | 204 | 10 |
+| B | 205 | 26 |

@@ -128,11 +128,11 @@ SELECT ID FROM (
 ) Q WHERE KEEP ORDER BY ID;
 ```
 
-선택 ID는 0~7 전체입니다.
+선택 ID는 0–7 전체입니다.
 
 ## 공통 규칙 {#subsample-function-rules}
 
-target은 2~2147483647, stride는 1~2147483647의 정수 문장 상수 또는 지원 bind입니다.
+target은 2–2147483647, stride는 1–2147483647의 정수 문장 상수 또는 지원 bind입니다.
 gap은 '2s'처럼 양수 정수와 s/m/h/d 단위 문자열입니다. compdev는 유한한 0 이상 상수이며
 bind는 거부합니다. seed는 정수이고 NULL 리터럴은 실행별 선택, NULL bind는 오류입니다.
 LTTB, MINMAX, M4, SDT의 timestamp는 명시 시각 인자이며 정렬은 모두 ASC입니다.

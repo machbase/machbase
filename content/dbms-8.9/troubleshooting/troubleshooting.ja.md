@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '18.1 問題解決へのアプローチ'
-weight: 10
+weight: 170
 toc: true
 ---
 

@@ -79,5 +79,5 @@ SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構
 
 ## DFQによるファイルの直接照会
 
-- [READLとSQL入力、READ_INFER](./read-syntax/)
+- [READとSQL入力、READ_INFER](./read-syntax/)
 - [フォーマットごとのオプションと実行例](/dbms-8.9/dfq/formats/)

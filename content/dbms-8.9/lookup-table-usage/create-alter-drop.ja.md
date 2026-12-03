@@ -97,7 +97,7 @@ SEQUENCE列の詳細なポリシーは、[SEQUENCE列](/dbms-8.9/lookup-table-us
 
 ## 列の追加と削除
 
-Standard Editionでは、LOOKUPテーブルに固定長の数値ARRAY列を追加・削除できます。
+Standard Editionでは、LOOKUPテーブルに数値ARRAY列を追加・削除できます。
 
 ```sql
 ALTER TABLE ch9_ddl_equip
@@ -109,7 +109,7 @@ ALTER TABLE ch9_ddl_equip
 
 DEFAULTがなければ、既存行の新しいARRAY列は列全体がNULLになります。
 DEFAULTを指定すると、既存行にもその値を適用します。
-ARRAY DEFAULTの要素数は、宣言した要素数と正確に一致する必要があります。
+ARRAY DEFAULTの実際の長さは、宣言上限以内である必要があります。
 ARRAY列はPRIMARY KEYやインデックスキーには使用できません。
 
 サポート型と制約は、[数値ARRAY型](/dbms-8.9/reference/sql/types/array/)を参照してください。

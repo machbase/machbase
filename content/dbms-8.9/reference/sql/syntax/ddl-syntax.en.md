@@ -79,7 +79,7 @@ DECIMAL is available for every table type. Precision is 1–65, scale is 0–30,
 precision. See
 [DECIMAL and NUMERIC Fixed-Point Types](/dbms-8.9/reference/sql/types/decimal-numeric-fixed-point/).
 
-Machbase DBMS 8.7.0 ARRAY specifies a cardinality from 1..1024 after a numeric element type. For
+Machbase DBMS 8.9 ARRAY specifies an upper bound from 1..65536 after a numeric element type. For
 supported types and table-specific restrictions, see
 [Numeric ARRAY Types](/dbms-8.9/reference/sql/types/array/).
 

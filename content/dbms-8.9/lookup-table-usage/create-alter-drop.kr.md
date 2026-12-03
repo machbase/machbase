@@ -110,8 +110,7 @@ ALTER TABLE ch9_ddl_equip
 ```
 
 DEFAULT가 없으면 기존 row의 새 ARRAY 컬럼은 whole NULL입니다. DEFAULT를 지정하면 기존
-row에도 해당 값을 적용합니다. ARRAY DEFAULT의 요소 수는 선언 cardinality와 정확히
-같아야 합니다. ARRAY 컬럼은 PRIMARY KEY나 index key로 사용할 수 없습니다.
+row에도 해당 값을 적용합니다. ARRAY DEFAULT의 실제 길이는 선언 상한 이내여야 합니다. ARRAY 컬럼은 PRIMARY KEY나 index key로 사용할 수 없습니다.
 
 지원 타입과 제약은
 [숫자 ARRAY 타입](/dbms-8.9/reference/sql/types/array/)을 참고하십시오.

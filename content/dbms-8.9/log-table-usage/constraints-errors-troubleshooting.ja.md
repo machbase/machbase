@@ -24,7 +24,7 @@ toc: true
 | 値・範囲インデックス | LSMをサポート | 型と条件に合わせて選択 |
 | 単語検索 | KEYWORDをサポート | VARCHAR・TEXTに作成し、SEARCH・ESEARCHを使用 |
 | 分析用BITMAPインデックス | サポート条件内で使用 | 型・エンコーディング・値の分布を確認 |
-| TEXT自体のORDER BY・GROUP BY | 未サポート | コード・重要度・時刻を別カラムに格納 |
+| TEXT自体のORDER BY・GROUP BY | Standardで対応 | 原文サイズ、ソートと集計のリソースを確認 |
 
 <a id="증상에서-확인-지점을-찾습니다"></a>
 
@@ -70,10 +70,6 @@ SELECT event_id, message FROM ch7_error;
 -- KEYWORDインデックスがない状態です。
 SELECT event_id FROM ch7_error WHERE message SEARCH 'timeout';
 
--- TEXT自体のソート・グループ化はサポートしていません。
-SELECT message FROM ch7_error ORDER BY message;
-SELECT message, COUNT(*) FROM ch7_error GROUP BY message;
-
 -- LOGは一般的なUPDATE・条件付きDELETEをサポートしていません。
 UPDATE ch7_error SET message = 'fixed' WHERE event_id = 1;
 DELETE FROM ch7_error WHERE event_id = 1;
@@ -96,7 +92,8 @@ SELECT event_id, message FROM ch7_error
 DROP TABLE ch7_error;
 ```
 
-行1が返されることを確認してください。インデックスを追加しても、TEXTのソートやLOGのUPDATEは使用できません。
+行1が返されることを確認してください。TEXTの整列・グループ化はStandardで対応しますが、KEYWORD索引とは別の機能です。
+LOGの通常UPDATEは使えません。
 
 <a id="보존-문제는-삭제-경계부터-확인하세요"></a>
 

@@ -5,8 +5,8 @@ weight: 30
 toc: true
 ---
 
-Machbase DBMS 8.7.0 supports fixed-length, one-dimensional ARRAYs containing a fixed number
-of values of the same numeric type. Use them to store multiple numeric values in one row,
+Machbase DBMS 8.9 supports one-dimensional numeric ARRAYs whose actual length may vary
+from row to row within the declared upper bound. Use them to store multiple numeric values in one row,
 such as sensor coordinates or per-axis measurements, and query individual elements.
 
 For sparse input and selected-column Append APIs, see
@@ -15,8 +15,8 @@ For sparse input and selected-column Append APIs, see
 
 ## Supported Types and Declaration Limits
 
-Append [cardinality] to the numeric element type when declaring a column. Cardinality is the
-fixed number of elements declared for the column, not the number of non-NULL elements in each row.
+Append [cardinality] to the numeric element type. Cardinality is the declared upper bound;
+each row can contain 0 through that many elements. NULL elements count toward the actual length.
 A missing entire array (whole-array NULL) differs from a missing value at a particular position
 (element NULL).
 
@@ -32,7 +32,7 @@ A missing entire array (whole-array NULL) differs from a missing value at a part
 | `DOUBLE` | `DOUBLE[4]` | Double-precision floating-point |
 | `DECIMAL(p,s)` | `DECIMAL(12,4)[4]` | Fixed-point number |
 
-- Cardinality ranges from 1 through 1024.
+- Cardinality ranges from 1 through 65536.
 - DECIMAL precision ranges from 1 through 65.
 - DECIMAL scale ranges from 0 through 30 and cannot exceed precision.
 
@@ -176,9 +176,8 @@ INSERT INTO SENSOR_ARRAY VALUES
 INSERT INTO SENSOR_ARRAY VALUES (3, NULL, NULL, NULL);
 ```
 
-The constructor element count must exactly match the target column's cardinality. A mismatch
-fails the statement rather than padding or truncating. Empty [] and ARRAY[] cannot be stored
-as zero-cardinality values.
+A constructor must fit within the declared upper bound and retains its actual length.
+An empty [] or ARRAY[] stores a zero-length value in a column with a known element type.
 
 Each element follows the target numeric type's conversion, sign, range, and DECIMAL
 precision/scale rules. If any element cannot be converted, the entire statement fails;
@@ -264,7 +263,7 @@ can therefore be inserted into a NOT NULL column.
 
 ## Querying Elements
 
-Element positions start at 0. For cardinality 4, valid positions are 0 through 3.
+Element positions start at 0. If the actual length is 4, valid positions are 0 through 3.
 
 ```sql
 SELECT CHANNELS,
@@ -276,7 +275,7 @@ SELECT CHANNELS,
 
 The following cases return SQL NULL rather than an error.
 
-- Negative index or index at least equal to cardinality
+- Negative index or index at least equal to the actual length
 - SQL NULL index expression
 - Whole-array NULL
 - NULL element at the position
@@ -323,7 +322,7 @@ The results are LAST_VALUE = -3 and ELEMENT_COUNT = 65536.
 
 ## Whole-array CAST
 
-Convert every element of a numeric ARRAY to another type with the same cardinality using
+Convert every element of a numeric ARRAY to another numeric type using
 CAST(array_expression AS TYPE[N]).
 
 ```sql
@@ -336,7 +335,7 @@ SELECT CAST(AMOUNTS AS DECIMAL(10,2)[2])
 
 - Input must be a numeric ARRAY or SQL NULL.
 - Targets can use the numeric element types and aliases in this document.
-- Input and target cardinalities must match exactly.
+- The actual input length must fit within the target upper bound. The length is preserved.
 - Whole-array NULL and each element NULL are preserved.
 - Each non-NULL element follows the corresponding scalar CAST numeric conversion rules.
 - DECIMAL[N] means DECIMAL(10,0)[N]; DECIMAL(p)[N] means DECIMAL(p,0)[N].
@@ -480,7 +479,8 @@ For whole-array NULL, outer == SQL_NULL_DATA and array.count == 0. Provide eleme
 to distinguish element NULLs. To fetch DECIMAL as strings, set element_c_type = SQL_C_CHAR
 and value_stride to the spacing between element buffers.
 
-For prepared INSERT, set capacity, count, and ColumnSize to the target cardinality.
+For prepared INSERT, capacity is the buffer capacity in elements, count is the actual length,
+and ColumnSize is the target declared upper bound.
 
 ```c
 array.count = 3;
@@ -725,15 +725,15 @@ before importing.
 ### Backup, Restore, and Mount
 
 Backup and restore preserve element type, cardinality, DECIMAL precision/scale, and NULL
-information. Mounted queries provide the same results and metadata. Use Machbase DBMS 8.7.0
-for backup, restore, and mount operations involving ARRAY data.
+information. Mounted queries provide the same results and metadata. The server and physical
+data must have matching META major and minor versions.
 
 ## Versions and Errors
 
 - ARRAY is supported in Machbase DBMS 8.7.0.
 - SQL ARRAY element positions and Machbase-specific SDK positions are 0-based. Decrement
   positions in legacy 1-based SQL and SDK calls by one.
-- Pair a Machbase DBMS 8.7.0 server with an SDK build containing ARRAY support.
+- Variable-length and large arrays require an 8.9 server and SDK that negotiate ARRAY extensions.
 - Unsupported servers or SDKs return errors instead of automatically converting ARRAYs to
   other types.
 - Cardinality, position, or element conversion errors fail the entire statement; no partial ARRAY

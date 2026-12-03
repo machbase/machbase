@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '17.6 Security Configuration Checklist'
-weight: 60
+weight: 160
 toc: true
 ---
 
@@ -28,7 +28,10 @@ SELECT USER_NAME, KEY_ID, KEY_ALGO, KEY_PARAM, ACTIVATED, VALID_BEFORE
 ## Privileges
 
 - Grant only the required `CONNECT` privileges on each logical database.
-- Verify that read-only accounts have no write, DDL, or backup privileges.
+- Check write, DDL, and backup privileges on read-only accounts. New users receive CREATE and DROP
+  on MACHBASEDB; revoke them with REVOKE DDL when unnecessary.
+- For DFQ, allow only the required directory or endpoint and its actual authentication source.
+  Test reads and revocation as the executing VIEW user, rather than relying on the owner.
 - Record expiration dates and owners responsible for revoking temporary privileges.
 - Recheck privileges after recreating a user or table.
 
@@ -63,6 +66,7 @@ After a security change, record these results:
 2. Target user and database/table privilege query results.
 3. Successful access from allowed addresses and blocked access from disallowed addresses.
 4. For AUTH KEY changes, successful access with the new key and rejected access with the old key.
+5. For DFQ, evidence that the execution account can read allowed inputs and is blocked after revocation.
 
 Do not change the `SYS` password, listener, or firewall on a shared production server for
 testing. Verify the recovery path in a separate test environment before approving production changes.

@@ -181,3 +181,11 @@ DROP TABLE ch7_retention;
 
 削除結果が予想と異なる場合は、境界時刻と適用されたポリシーを確認してください。
 保存義務があるデータでは追加の削除を止め、担当者と対象範囲を先に確認することを推奨します。
+
+### 初回削除を夜間から開始する
+
+上の実習はSTART ATを省略する従来方式です。
+夜間などの指定時刻から初回削除を開始するには、関連付け時にSTART ATを指定します。
+適用済みジョブの時刻変更は、先に解除する必要があります。
+[時刻指定、再起動、状態確認](../../operations-configuration-recovery/policy-data-retention/#retention-start-at)を参照してください。
+LOGの_ARRIVAL_TIMEによる削除基準とDURATIONは変わりません。

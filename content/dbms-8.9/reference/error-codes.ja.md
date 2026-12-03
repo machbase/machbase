@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '19.7 エラーコード辞典'
-weight: 90
+weight: 180
 toc: true
 ---
 

@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '16.7 スキーマ変更チェックリスト'
-weight: 80
+weight: 150
 toc: true
 ---
 

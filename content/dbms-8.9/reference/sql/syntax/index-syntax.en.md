@@ -104,7 +104,7 @@ CREATE INDEX IF NOT EXISTS idx_message
 | LOG | LSM, KEYWORD, BITMAP | Range queries, text search, analytical predicates |
 | TAG | TAG/KV secondary, JSON path | Value-column and JSON-member predicates |
 | TAG METADATA | Automatic column indexes, JSON path | Tag-attribute predicates |
-| TRANSACTION | PRIMARY KEY, UNIQUE, ordinary BTREE | Relational keys and composite predicates |
+| TRANSACTION | PRIMARY KEY, UNIQUE, BTREE, BM25, HNSW, IVF | Relational keys, composite predicates, text and vector search |
 | VOLATILE | REDBLACK | In-memory key/predicate queries |
 | LOOKUP | REDBLACK | In-memory key/predicate queries |
 

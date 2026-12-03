@@ -175,3 +175,14 @@ long[] counts = statement.executeLargeBatch();
 独立したクエリを並列実行するには、同じConnectionを複数ワーカーで共有せず、接続プールから
 ワーカーごとに論理Connectionを借り出します。実行中のフェッチを終了する場合は、別スレッドから
 `close()`、`cancel()`、`Connection.abort()`を呼び出せます。
+
+## 文字コード変換の結果とメタデータ
+
+BLOB_TO_TEXTのTEXTはgetString/character stream、TEXT_TO_BLOBのBLOBはgetBytes/binary streamで取得します。
+実際の空結果は長さ0かつwasNull()=false、SQL NULLはnullかつwasNull()=trueです。
+CAST(... AS CHAR(n))はVARCHARの別名で、空白を埋めません。
+非定数の文字コード関数の宣言長は64 MiBですが、定数畳み込みでは実長へ縮む場合があります。
+ResultSetMetaDataで型と長さを確認し、受信・表示用の小さいバッファーを全体上限と混同しないでください。
+8.9のBLOB/BINARYから文字へのCASTはUTF-8デコードです。
+HEXが必要なら小さい値のTO_HEXまたはクライアントのバイナリ表示を使います。
+[関数リファレンス](../../../reference/sql/functions/functions-full/#blob_to_text)を参照してください。

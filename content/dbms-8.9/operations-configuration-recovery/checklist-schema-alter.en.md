@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '16.7 Schema Change Checklist'
-weight: 80
+weight: 150
 toc: true
 ---
 

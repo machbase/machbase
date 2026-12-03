@@ -106,7 +106,7 @@ encoding=cp949を再適用しません。ParquetやNPYなどのバイナリ形�
 [CASTと符号化関数](../../reference/sql/functions/functions-full/#blob_to_text)の型、
 出力サイズ、NULL、符号化エラーの規則も確認してください。
 
-## SQLセルの出所位置
+## SQLセルの出所位置 {#sql-셀의-출처-위치}
 
 出所の`identity.parent_key`は入力SQLの1始まりの行番号です。`origins[].locator`には、
 入力の`sql_source_row`とセル内の`decoder_locator`を記録します。SQL NULLセルも入力番号に

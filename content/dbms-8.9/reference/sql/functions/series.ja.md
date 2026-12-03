@@ -10,6 +10,8 @@ toc: true
 `LAG()`や`LEAD()`など`OVER`句を使用する関数は、
 [ウィンドウ関数構文](../../syntax/window-function-over-syntax/)を参照してください。
 
+移動・累積集計は[OVERとROWSの全構文](../../syntax/window-function-over-syntax/#rows-bnf)、
+元行の選択は[LTTB、MINMAX、M4、UNIFORM、CADENCE、SDT](../subsample/)を参照してください。
 ## クイックリファレンス
 
 | 関数 | 構文 | 説明 |

@@ -74,8 +74,7 @@ DROP TABLE perf_event_demo;
 
 ## EXPLAIN 사용
 
-`EXPLAIN`은 쿼리를 실행하지 않고 실행 계획을 확인합니다. `EXPLAIN FULL`은 실제 실행을 포함할
-수 있으므로 운영 부하가 없는 제한된 환경에서 사용합니다.
+`EXPLAIN`은 쿼리를 실행하지 않고 실행 계획을 확인합니다. `EXPLAIN FULL`은 실제 질의를 실행하므로 운영 부하가 없는 제한된 환경에서 사용합니다.
 
 실행 계획에서는 다음을 확인합니다.
 
@@ -97,8 +96,7 @@ DROP TABLE perf_event_demo;
 
 CTE는 복잡한 쿼리를 읽기 쉽게 만들지만 자동으로 성능을 개선하지는 않습니다. 같은 CTE가
 반복 평가되는지, 필터가 CTE 안쪽까지 적용되는지, 큰 중간 결과가 만들어지는지 실행 계획으로
-확인합니다. Machbase 8.7.0은 Standard Edition에서 비재귀 SELECT CTE를 지원하며,
-재귀 CTE는 지원하지 않습니다.
+확인합니다. DBMS 8.9 Standard Edition은 비재귀 CTE와 WITH RECURSIVE를 지원합니다.
 
 구문과 예제는 [CTE](/dbms-8.9/reference/sql/syntax/cte-syntax/)를 참고하십시오.
 

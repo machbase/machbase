@@ -23,6 +23,7 @@ the account's current password.
 |---|---|
 | List tables | `SHOW TABLES;` |
 | Inspect columns and types | `DESC table_name;` |
+| Create a TAG table | `CREATE TAG TABLE table_name (name VARCHAR(n) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE);` |
 | Create a TRANSACTION table | `CREATE TRANSACTION TABLE table_name (...);` |
 | Create a LOG table | `CREATE LOG TABLE table_name (...);` |
 | Insert data | `INSERT INTO table_name VALUES (...);` |

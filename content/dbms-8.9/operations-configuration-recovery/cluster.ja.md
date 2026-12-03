@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '16.9 Cluster の運用'
-weight: 100
+weight: 150
 toc: true
 aliases:
 ---
@@ -135,3 +135,17 @@ Edition 別の SQL、ROLLUP、バックアップ、ALTER SYSTEM の対応は
 - ホスト・ポート・パスを2名で相互確認したか。
 - 監視と通知が新しいノード構成を反映しているか。
 - 変更後に Broker 接続、クエリ、Append、メタデータを検証したか。
+
+## Retentionの開始基準とフェイルオーバー {#retention-schedule-cluster}
+
+8.9のSTART ATは要求を処理するbrokerが最初の絶対時刻を確定し、伝播します。
+各ノードで今日/明日を再判定して異なる基準にはしません。
+対応する同じ版のノードで構成し、旧版と新しい予定情報の混在実行を前提にしないでください。
+
+完了後のNEXT_RUN_TIMEは実際に処理するbrokerごとの管理です。
+基準が同じでも、全brokerの完了と予定を単一の全体checkpointへ同期するものではありません。
+実行brokerのV$RETENTION_JOBと対象データを併せて確認してください。
+
+フェイルオーバー時に完了未確認の回や、DELETEと予定保存の間の障害では再実行する場合があります。
+厳密に1度だけの保証はありません。過去分を連続実行せず、元の周期の未来枠へ戻ります。
+[初回時刻、予定、再起動の規則](../policy-data-retention/#retention-restart)も参照してください。

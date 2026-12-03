@@ -804,12 +804,21 @@ SELECT CAST(1000000000 AS DATETIME);
 SELECT CAST(CAST(1000000000 AS DATETIME) AS VARCHAR(40));
 ```
 
-### IPアドレスとJSON
+### IPV4とIPV6への変換
+
+文字列全体が有効なIPアドレスである必要があります。
 
 ```sql
 SELECT CAST('127.0.0.1' AS IPV4);
 SELECT CAST('2001:db8::1' AS IPV6);
 ```
+
+不正なアドレスや対象型に合わないアドレス形式はエラーになります。
+
+### JSONへの変換
+
+入力全体が有効なJSONである必要があります。
+オブジェクト、配列だけでなく、JSON文字列、数値、true、false、nullも使えます。
 
 ```sql
 SELECT CAST('{"ok":true}' AS JSON);
@@ -819,11 +828,12 @@ SELECT CAST(CAST('"abc"' AS JSON) AS VARCHAR(16));
 -- "abc"
 ```
 
-不正なIP文字列、範囲外のIPv4数値、不正JSONはエラーです。
+一部だけが有効なJSONや、末尾にJSON以外の文字が残る入力は変換できません。
 
 ### 結果型とSDK
 
-CAST結果の型、長さ、precision、scaleは変換先で決まります。CASEやUNION ALLで
+CAST結果の型、長さ、precision、scaleは結果メタデータとVIEW列情報に反映します。
+結果のNULL許容性は入力式のNULL許容性に従います。CASEやUNION ALLで
 ARRAY結果を組み合わせるには、要素型、宣言上限、DECIMAL精度・scaleを一致させます。
 必要なら先に同じARRAY型へ明示CASTします。各SDKの既存メタデータAPIで確認できます。
 
@@ -849,6 +859,9 @@ SELECT CAST(sensor_id AS VARCHAR(100)) AS sensor_id_text,
        CAST(value AS DECIMAL(12,3)) AS value_decimal
   FROM sensor_log;
 ```
+
+準備済み文でもCASTの構文は同じです。入力値は?またはSDKの名前付きマーカーで渡し、
+変換先の型とprecision/scaleはSQLに宣言します。
 
 ```sql
 SELECT CAST(? AS DECIMAL(12,2)) AS amount;
@@ -3849,6 +3862,7 @@ SELECT REGEXP_REPLACE('TechOnTheNet', 'a|e|i|o|u', 'Z', 1, 2, 'i');
 |AREA|o|o|o|o|o|x|x|x|x|x|x|
 |AVG|o|o|o|o|o|x|x|x|x|x|x|
 |BITAND / BITOR|o|o|o|x|x|x|x|x|x|x|x|
+|BLOB_TO_TEXT|x|x|x|x|x|x|x|x|x|x|o|
 |COUNT|o|o|o|o|o|o|x|o|o|o|x|
 |CUME_DIST|o|o|o|o|o|x|x|x|x|x|x|
 |DATE_TRUNC|x|x|x|x|x|x|x|x|x|o|x|
@@ -3887,6 +3901,7 @@ SELECT REGEXP_REPLACE('TechOnTheNet', 'a|e|i|o|u', 'Z', 1, 2, 'i');
 |SYSDATE / NOW|x|x|x|x|x|x|x|x|x|x|x|
 |TO_CHAR|o|o|o|o|o|o|x|o|o|o|x|
 |TO_DATE / TO_DATE_SAFE|x|x|x|x|x|o|x|x|x|x|x|
+|TEXT_TO_BLOB|x|x|x|x|x|o|o|x|x|x|x|
 |TO_HEX|o|o|o|o|o|o|o|o|o|o|o|
 |TO_INET_STR|x|x|x|x|x|x|x|o|x|x|x|
 |TO_IPV4 / TO_IPV4_SAFE|x|x|x|x|x|o|x|x|x|x|x|

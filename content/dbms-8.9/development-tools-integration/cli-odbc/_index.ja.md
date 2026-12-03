@@ -251,3 +251,37 @@ ARRAY要素の対象とスパースディスクリプターの位置は0始ま�
 `NULL`である必要があります。`SQLAppendBatch()`はARRAYをサポートしません。
 ディスクリプター定義、配列全体のNULLと要素NULLの処理、直接ODBCハンドルの制約は
 [Sparse ARRAYと選択列Append API](../data-input-load-export/array-append/)を参照してください。
+
+## 実際の空値とNULLのバインド {#실제-빈-값과-null-바인딩}
+
+protocol 4.0.5対応のサーバーとドライバーでは、可変長入力の明示長indicator=0はNULLではなく実際の空値です。
+SQL_NULL_DATAはSQL NULL、SQL_NTSで送る空文字列は従来のNULL規則です。
+長さ0でも有効な値バッファーとindicatorを用意してください。SQLリテラル `''` は実際の空bindではありません。
+
+バイナリはSQL_C_BINARYで受け取ります。SQL_C_CHARのHEX表示、CLIの表示、SQLのBLOBから文字へのCASTは別です。
+結果indicator=0とSQL_NULL_DATAも区別してください。
+BLOBはSQLDescribeColでSQL_BINARY、SQLColAttributeの型属性でSQL_BLOBとなる場合があります。
+両APIの長さは同じpayload上限を表します。
+
+BLOB_TO_TEXTはTEXT、TEXT_TO_BLOBはBLOBを返します。
+非定数結果の宣言長は64 MiBで、定数畳み込みでは実長まで縮む場合があります。
+実際の空値を保てない保存先へのINSERTは、NULLへ置換せずエラーです。
+[文字コード関数](../../reference/sql/functions/functions-full/#blob_to_text)と
+[サーバー・ドライバー互換性](../../reference/support-scope-constraints/compatibility-xma-protocol/)を参照してください。
+
+## 可変長ARRAYのバッファーサイズ
+
+typed bindにはSQL_C_MACHBASE_ARRAYとSQL_MACHBASE_ARRAYを使います。
+SQL_MACHBASE_ARRAY_DESCのcountは実長、capacityはバッファーの要素数です。
+要素NULLはelement_indicatorsのSQL_NULL_DATA、全体NULLはパラメーターindicator、空配列はcount=0で渡します。
+
+SQLGetDataはcountに実長、indicatorにpayloadバイト数を返します。
+容量不足ならSQL_SUCCESS_WITH_INFOとなり、同じ行を大きなバッファーで再取得できます。
+SQLDescribeColの列サイズは宣言上限、SQL_DESC_OCTET_LENGTHはpayload上限、
+SQL_DESC_TYPE_NAMEはDECIMAL(12,4)[7]などの宣言型です。
+文字バッファー不足は01004です。WindowsのSQLColAttributeWとSQLGetDescFieldWの長さはUTF-16バイト数で、
+終端NULは別途確保してください。
+
+unixODBCの標準文字bindでは `CAST(TO_VECTOR(?,65536) AS FLOAT[65536])` を使えます。
+ただしTO_VECTORはNULL要素を0にするため、NULLを保つ場合はtyped ARRAY bindを使います。
+SQLGetData(SQL_C_CHAR)で文字結果を分割して取得できます。

@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '17.3 Privilege Management'
-weight: 30
+weight: 160
 toc: true
 ---
 

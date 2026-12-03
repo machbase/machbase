@@ -159,6 +159,10 @@ SELECT USER_NAME, TABLE_NAME, POLICY_NAME, STATE,
 
 ## Complete Example
 
+
+Run once in a new, dedicated practice database with no policy or table of the same name.
+If either object exists, stop and choose different names.
+
 ```sql
 -- 1. Create a policy: retain 1 day and delete hourly
 CREATE RETENTION ret_1d DURATION 1 DAY INTERVAL 1 HOUR;
@@ -195,6 +199,8 @@ DROP TABLE sensor_tag;
 - MONTH means a fixed 30 days, not a calendar month. If calendar boundaries matter, convert to DAY units and verify actual deletion cutoffs.
 - Deleted rows cannot be recovered, so choose retention periods and execution intervals carefully. DROP RETENTION removes only the policy object after detachment from every table.
 - INTERVAL determines how often deletion runs; actual deletion can be slightly delayed.
+- Change a start time by detaching the policy and adding it again with the new START AT. The table has no retention job between the two statements.
+- NEXT_RUN_TIME is the current unfinished occurrence; LAST_DELETED_TIME is the last successful DELETE cutoff. Without START AT, START_TIME and NEXT_RUN_TIME are NULL.
 - Missing policies, unsupported table types, and duplicate policy assignments to one table cause errors.
 - Detach an in-use policy from every table before dropping it.
 

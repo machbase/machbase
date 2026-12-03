@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '15.1 Performance Diagnosis'
-weight: 10
+weight: 140
 toc: true
 aliases:
   - /dbms-8.9/performance-tuning/checklist-performance-diagnosis/

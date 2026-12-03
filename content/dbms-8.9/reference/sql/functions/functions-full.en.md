@@ -1025,6 +1025,7 @@ is provided.
 | Unsupported ARRAY target type | `CAST([1] AS VARCHAR[1])` |
 | Invalid IP address | `CAST('999.1.1.1' AS IPV4)` |
 | Odd-length or nonhexadecimal binary string | `CAST('123' AS BINARY(4))`, `CAST('GG' AS BLOB)` |
+| Invalid UTF-8 or NUL in a binary-to-text CAST | `CAST(CAST('FF' AS BLOB) AS TEXT)`, `CAST(CAST('00' AS BLOB) AS VARCHAR(8))` |
 | Invalid JSON | `CAST('{bad}' AS JSON)` |
 | LOB or JSON result exceeding the allowed size | TEXT, CLOB, BLOB, or JSON results exceeding 32,767 bytes |
 
@@ -4131,6 +4132,7 @@ SELECT REGEXP_REPLACE('TechOnTheNet', 'a|e|i|o|u', 'Z', 1, 2, 'i');
 |AREA|o|o|o|o|o|x|x|x|x|x|x|
 |AVG|o|o|o|o|o|x|x|x|x|x|x|
 |BITAND / BITOR|o|o|o|x|x|x|x|x|x|x|x|
+|BLOB_TO_TEXT|x|x|x|x|x|x|x|x|x|x|o|
 |COUNT|o|o|o|o|o|o|x|o|o|o|x|
 |CUME_DIST|o|o|o|o|o|x|x|x|x|x|x|
 |DATE_TRUNC|x|x|x|x|x|x|x|x|x|o|x|
@@ -4169,6 +4171,7 @@ SELECT REGEXP_REPLACE('TechOnTheNet', 'a|e|i|o|u', 'Z', 1, 2, 'i');
 |SYSDATE / NOW|x|x|x|x|x|x|x|x|x|x|x|
 |TO_CHAR|o|o|o|o|o|o|x|o|o|o|x|
 |TO_DATE / TO_DATE_SAFE|x|x|x|x|x|o|x|x|x|x|x|
+|TEXT_TO_BLOB|x|x|x|x|x|o|o|x|x|x|x|
 |TO_HEX|o|o|o|o|o|o|o|o|o|o|o|
 |TO_INET_STR|x|x|x|x|x|x|x|o|x|x|x|
 |TO_IPV4 / TO_IPV4_SAFE|x|x|x|x|x|o|x|x|x|x|x|

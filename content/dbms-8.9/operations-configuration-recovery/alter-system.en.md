@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '16.4 ALTER SYSTEM Operations'
-weight: 40
+weight: 150
 toc: true
 ---
 

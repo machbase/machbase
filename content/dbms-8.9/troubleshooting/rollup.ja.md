@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '18.7 ROLLUP の問題'
-weight: 70
+weight: 170
 toc: true
 aliases:
   - /dbms-8.9/tag-rollup-usage/constraints-errors-troubleshooting/rollup-troubleshooting/

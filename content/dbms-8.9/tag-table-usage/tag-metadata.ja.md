@@ -55,7 +55,7 @@ METADATA (
 
 ### ARRAYメタデータ列の追加と削除
 
-Standard Editionでは、既存TAGテーブルのMETADATA領域に固定長の数値ARRAY列を
+Standard Editionでは、既存TAGテーブルのMETADATA領域に数値ARRAY列を
 追加・削除できます。
 
 ```sql

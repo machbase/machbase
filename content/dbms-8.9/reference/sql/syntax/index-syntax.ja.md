@@ -98,7 +98,7 @@ CREATE INDEX IF NOT EXISTS idx_message
 | LOG | LSM、KEYWORD、BITMAP | 範囲検索、テキスト検索、分析条件 |
 | TAG | TAG/KVセカンダリ、JSONパス | 値列とJSONメンバーの条件 |
 | TAG METADATA | 自動列インデックス、JSONパス | タグ属性の条件 |
-| TRANSACTION | PRIMARY KEY、UNIQUE、一般BTREE | リレーショナルキーと複合条件 |
+| TRANSACTION | PRIMARY KEY、UNIQUE、BTREE、BM25、HNSW、IVF | リレーショナルキー、複合条件、テキスト・ベクトル検索 |
 | VOLATILE | REDBLACK | メモリテーブルのキー・条件検索 |
 | LOOKUP | REDBLACK | メモリテーブルのキー・条件検索 |
 
@@ -196,3 +196,75 @@ DROP INDEX idx_status;
 
 - [SEARCH / ESEARCH / REGEXP](../search-esearch-regexp-syntax/)
 - [クエリのパフォーマンスチューニング](/dbms-8.9/performance-tuning/performance-query-tuning/)
+
+## TRANSACTIONの検索インデックス {#transaction-search-indexes}
+
+Standard EditionのTRANSACTIONに、テキスト列のBM25とVECTOR列のHNSW/IVFを作成できます。
+構文の角括弧は省略可能な項目で、実際のSQLには入力しません。
+
+```text
+CREATE INDEX [IF NOT EXISTS] index_name ON table_name(text_column)
+ INDEX_TYPE BM25 ANALYZER=analyzer;
+
+CREATE INDEX [IF NOT EXISTS] index_name ON table_name(vector_column)
+ INDEX_TYPE HNSW [hnsw_property [,hnsw_property] ...];
+
+hnsw_property ::= DISTANCE=COSINE|L2|INNER_PRODUCT
+ | M=integer | EF_CONSTRUCTION=integer | EF_SEARCH=integer
+ | STORAGE_PRECISION=FLOAT32|FLOAT16
+
+CREATE INDEX [IF NOT EXISTS] index_name ON table_name(vector_column)
+ INDEX_TYPE IVF [ivf_property [,ivf_property] ...];
+
+ivf_property ::= DISTANCE=COSINE|L2|INNER_PRODUCT | LISTS=integer | PROBES=integer
+```
+
+| オプション | 既定値と範囲 | 意味 |
+|---|---|---|
+| ANALYZER | CJK_ENまたはKO_ENを指定 | テキスト解析器 |
+| DISTANCE | COSINE | 距離。照会のMETRICと合わせます。 |
+| M | 16、2〜64 | HNSWの隣接接続数 |
+| EF_CONSTRUCTION | 200、M〜4096 | HNSW構築時の候補幅 |
+| EF_SEARCH | 100、1〜10000 | HNSW検索時の候補幅 |
+| STORAGE_PRECISION | FLOAT32またはFLOAT16、既定FLOAT32 | HNSWの索引表現。元のVECTORはFLOAT32 |
+| LISTS | 自動 | min(1024,ceil(sqrt(ベクトル行数)))からメモリ予算に合わせる |
+| PROBES | min(32,実際のLISTS)、1〜実際のLISTS | IVFで探索するリスト数 |
+
+明示LISTSを予算不足だけで自動縮小しません。
+BM25はキーワード検索とHybridのテキスト側、HNSW/IVFは近似検索に使います。
+MODE AUTOが常に近似経路を選ぶわけではありません。
+
+### 作成と完了確認
+
+```sql
+CREATE INDEX M89_DOCS_TEXT ON M89_DOCS(BODY)
+ INDEX_TYPE BM25 ANALYZER='CJK_EN';
+ALTER INDEX M89_DOCS_TEXT WAIT TIMEOUT 120;
+CREATE INDEX M89_DOCS_VECTOR ON M89_DOCS(V)
+ INDEX_TYPE IVF DISTANCE=COSINE,LISTS=2,PROBES=2;
+ALTER INDEX M89_DOCS_VECTOR WAIT TIMEOUT 120;
+```
+
+M89_DOCSは[最初の検索実習](../../../../ai-search-graphrag/getting-started/)のテーブルです。
+同名索引があればCREATEを繰り返さないでください。
+CREATEの成功と構築完了は別です。WAITと状態ビューでREADYを確認します。
+IF NOT EXISTSは既存定義を保ち、要求した距離や設定に変更しません。
+
+### 変更と再構築
+
+```text
+ALTER INDEX index_name WAIT [TIMEOUT seconds];
+ALTER INDEX index_name REBUILD;
+ALTER INDEX index_name SET PROBES=integer;
+```
+
+WAITの既定は60秒、TIMEOUT 0は即時の状態確認です。
+タイムアウトは構築のキャンセルではありません。
+REBUILDも受付後にWAITと状態ビューで完了を確認します。
+IVFのPROBESは再構築なしで変更できます。
+LISTS、解析器、距離、HNSWの固定設定は再作成が必要です。
+HNSWのM/EFはALTER SETで変更しません。再作成中の可用性と影響を確認してください。
+
+- [検索インデックスの状態](../../../system-catalog/search-indexes/)
+- [検索構文](../search-syntax/)
+- [運用と性能](../../../../ai-search-graphrag/operations/)

@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '17.2 アカウント管理'
-weight: 20
+weight: 160
 toc: true
 ---
 
@@ -40,6 +40,9 @@ ALTER USER app_user IDENTIFIED BY 'App#Changed456' PASSWORD POLICY HIGH;
 ```sql
 DROP USER app_user;
 ```
+
+ユーザーを削除すると、そのアカウントのディレクトリーとENDPOINTのREAD権限も削除されます。
+同名のユーザーを再作成した場合は、必要なDFQ権限を改めて付与してください。
 
 `SYS` と現在接続中の自分のアカウントは削除できません。`machsql` で別のアカウントに切り替えるには、
 `CONNECT user/password;` で新しいセッションを認証するか、クライアントを再接続します。

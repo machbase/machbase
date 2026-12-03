@@ -38,7 +38,7 @@ Machbaseは用途に応じて5種類のテーブルタイプを提供します�
 | JSON path query | O | O | O | X | O |
 | **固定小数点** | | | | | |
 | DECIMAL / NUMERIC 列 | O | O | O | O | O |
-| **固定長ARRAY** | | | | | |
+| **数値ARRAY** | | | | | |
 | ARRAY列の作成 | O | O | O | O | O |
 | ARRAY ADD/DROP COLUMN | △ | O | O | O | O |
 | **インデックス** | | | | | |

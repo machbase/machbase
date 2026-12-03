@@ -78,7 +78,7 @@ TRANSACTIONはStandard Edition専用のため、Cluster Editionでは3つの作�
 `DECIMAL`はすべてのテーブルタイプで使用できます。精度は`1～65`、小数桁数は`0～30`で、小数桁数は精度を超えられません。
 詳細は[DECIMALとNUMERIC固定小数点型](/dbms-8.9/reference/sql/types/decimal-numeric-fixed-point/)を参照してください。
 
-Machbase DBMS 8.7.0の`ARRAY`は、数値要素型の後に`1..1024`範囲の要素数を指定します。
+DBMS 8.9のARRAYは、数値要素型の後に1〜65536の最大要素数を指定します。
 サポート型とテーブル別の制約は、[数値ARRAY型](/dbms-8.9/reference/sql/types/array/)を参照してください。
 
 ### 例

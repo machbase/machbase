@@ -1,7 +1,7 @@
 ---
 type: docs
 title: '18.6 Cluster Problems'
-weight: 60
+weight: 170
 toc: true
 ---
 
