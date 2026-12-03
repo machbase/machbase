@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.8 .NET Connector'
+title: '14.8 .NET Connector'
 weight: 80
 toc: true
 aliases:
@@ -1097,3 +1097,28 @@ Console.WriteLine($"Visible tables: {count}");
 
 `4.0-full`プロトコルはMachbase 7.x以降のサーバーでのみ使用できます。それより前のバージョンでは
 `PROTOCOL=4.0`（制限された機能）または2.x/3.xプロトコルを使用する必要があります。
+
+<a id="vector-values-and-binding"></a>
+
+## VECTORの値とバインディング
+
+VECTORのnativeバインディングには、DBMS 8.9 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
+SQL ARRAYとVECTORは別の型であり、同じ数値配列だからといって同じ転送形式を使うわけではありません。
+旧来のサーバーがnative VECTORをサポートしていると想定しないでください。
+
+VECTORをサポートする 4.0 と 4.0-full、またはUniversal providerを使用します。
+`MachVector(float[]/double[])`、`MachDBType.VECTOR`、parameter、APPENDと
+`GetFieldValue<MachVector>()`、`GetFieldValue<float[]>()` を使用できます。
+入力と返却の配列は独立した複製です。明示的なSQL NULLは
+`MachDBType.VECTOR` と `DBNull.Value` で指定します。
+
+Universalは GetValue、GetValues、indexer、GetFieldType で公開のUniversal型を返します。
+内部providerのassemblyの型に依存しないでください。旧来のproviderにVECTORを渡すと、
+転送の前に NotSupportedException として拒否し、プロトコルの自動選択にもこの境界が適用されます。
+
+native VECTORをサポートしないクライアントでは、数値JSONを `TO_VECTOR(?,n)` で変換し
+`VECTOR_TO_JSON(V)` で読む明示的な経路を使用できます。この方法でもVECTORをサポートする
+サーバーが必要です。
+
+[言語別の実行例](/dbms-8.9/ai-search-graphrag/application-integration/)と
+[VECTOR型](/dbms-8.9/reference/sql/types/vector/)を併せて参照してください。

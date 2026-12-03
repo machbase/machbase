@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '12.2 モデリングの性能調整'
+title: '15.2 モデリングの性能調整'
 weight: 20
 toc: true
 ---

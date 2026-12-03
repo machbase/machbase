@@ -18,21 +18,42 @@ select_stmt ::=
     'SELECT' [ hint_clause ] target_list
     [ 'FROM' table_reference_list ]
     [ 'WHERE' condition_expr ]
-    [ 'DURATION' duration_expr ]
-    [ 'GROUP BY' expr_list [ 'HAVING' condition_expr ] ]
+    [ 'LATEST ON' timestamp_column 'PARTITION BY' key_list [ tie_clause ] ]
+    [ sample_clause ]
+    [ 'GROUP BY' expr_list ]
+    [ 'HAVING' condition_expr ]
+    [ subsample_clause ]
+    [ 'WITH PROVENANCE' [ 'AS' alias ] ]
     [ 'ORDER BY' expr_list [ 'ASC' | 'DESC' ] ]
     [ 'SERIES BY' condition_expr ]
     [ 'LIMIT' [ offset ',' ] row_count ]
+    [ 'DURATION' duration_expr ]
 
 -- Set operator
 select_stmt 'UNION ALL' select_stmt
 ```
 
-`DURATION`は`WHERE`の後、`GROUP BY`・`HAVING`・`ORDER BY`・`SERIES BY`・`LIMIT`の前に記述します。
+`DURATION`はこの構文全体の最後に記述します。
 上記はSQL句の記述順序であり、内部の実行順序ではありません。
 
 `with_clause`はStandard Editionで非再帰CTEを宣言します。構文と制約の詳細は
 [WITH / CTE構文](../cte-syntax/)を参照してください。
+
+### 時系列照会句
+
+Standard Editionでは、SAMPLE BYをLATESTの後、GROUP BYの前に記述します。
+SUBSAMPLEはHAVINGの後、WITH PROVENANCEは最終のORDER BYの前に記述します。
+時系列JOINと入力のTIMESTAMPおよびWITH SOURCEはFROMの中で宣言します。
+各句の完全なBNFと引数の制約は、以下のリファレンスで確認します。
+
+| 構文 | 構文リファレンス |
+|---|---|
+| 時間軸、時系列JOIN、TIE | [TIMESTAMPと時系列JOIN](../time-series-join-syntax/) |
+| グループごとの最新行 | [LATEST ON](../latest-on-syntax/) |
+| バケット、補完、タイムゾーン、期待キー | [SAMPLE BY / FILL](../sample-fill-syntax/) |
+| 元の行の選択 | [SUBSAMPLE](../subsample-syntax/) |
+| 集計ウィンドウフレーム | [OVER / ROWS](../window-function-over-syntax/#rows-bnf) |
+| ソース宣言と根拠JSON | [WITH SOURCE / WITH PROVENANCE](../source-provenance-syntax/) |
 
 ### 選択リスト（target_list）
 
@@ -60,8 +81,9 @@ table_reference ::=
   | view_name [ alias ]
 
 join_clause ::=
-    [ 'INNER' | 'LEFT OUTER' | 'RIGHT OUTER' ] 'JOIN' table_reference 'ON' condition_expr
+    [ 'INNER' | 'LEFT' [ 'OUTER' ] | 'RIGHT' [ 'OUTER' ] ] 'JOIN' table_reference 'ON' condition_expr
   | 'CROSS JOIN' table_reference
+  | time_series_join_clause
 ```
 
 ---

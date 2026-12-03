@@ -13,6 +13,9 @@ execution plans.
 
 ## CREATE INDEX
 
+The general index syntax is as follows. For the DBMS 8.9 search index options, see
+[TRANSACTION Search Indexes](#transaction-search-indexes).
+
 <span class="badge-since">Supported since Machbase 8.7.0</span>
 
 ```sql
@@ -201,3 +204,82 @@ using it before dropping it.
 
 - [SEARCH / ESEARCH / REGEXP](../search-esearch-regexp-syntax/)
 - [Query Performance Tuning](/dbms-8.9/performance-tuning/performance-query-tuning/)
+
+<a id="transaction-search-indexes"></a>
+
+## TRANSACTION Search Indexes
+
+Create the following search indexes on a TRANSACTION table of the Standard Edition.
+BM25 targets a text column, while HNSW and IVF target a VECTOR column.
+In each syntax block the brackets mark optional items; do not type them in the actual SQL.
+
+```text
+CREATE INDEX [IF NOT EXISTS] index_name ON table_name(text_column)
+ INDEX_TYPE BM25 ANALYZER=analyzer;
+
+CREATE INDEX [IF NOT EXISTS] index_name ON table_name(vector_column)
+ INDEX_TYPE HNSW [hnsw_property [,hnsw_property] ...];
+
+hnsw_property ::= DISTANCE=COSINE|L2|INNER_PRODUCT
+ | M=integer | EF_CONSTRUCTION=integer | EF_SEARCH=integer
+ | STORAGE_PRECISION=FLOAT32|FLOAT16
+
+CREATE INDEX [IF NOT EXISTS] index_name ON table_name(vector_column)
+ INDEX_TYPE IVF [ivf_property [,ivf_property] ...];
+
+ivf_property ::= DISTANCE=COSINE|L2|INNER_PRODUCT | LISTS=integer | PROBES=integer
+```
+
+| Option | Default and allowed range | Meaning |
+|---|---|---|
+| ANALYZER | Specify `CJK_EN` or `KO_EN` | The text analyzer |
+| DISTANCE | COSINE | The vector search distance. Match it with the query's METRIC. |
+| M | 16, 2~64 | The number of HNSW neighbor links |
+| EF_CONSTRUCTION | 200, M~4096 | The HNSW build candidate width |
+| EF_SEARCH | 100, 1~10000 | The HNSW search candidate width |
+| STORAGE_PRECISION | FLOAT32 or FLOAT16, FLOAT32 by default | The HNSW index representation. The source VECTOR stays FLOAT32. |
+| LISTS | Chosen automatically | The IVF list count. The automatic value starts from `min(1024,ceil(sqrt(vector row count)))` and is fitted to the memory budget. |
+| PROBES | `min(32, actual LISTS)`, 1 to the actual LISTS | The number of lists probed during an IVF search |
+
+An explicit LISTS is never reduced automatically because resources are short.
+BM25 is used for keyword search and for the text branch of a Hybrid search. HNSW and IVF are
+approximate search indexes, which does not mean MODE AUTO always chooses the approximate path.
+
+### Creation and Completion Check
+
+```sql
+CREATE INDEX M89_DOCS_TEXT ON M89_DOCS(BODY)
+ INDEX_TYPE BM25 ANALYZER='CJK_EN';
+ALTER INDEX M89_DOCS_TEXT WAIT TIMEOUT 120;
+CREATE INDEX M89_DOCS_VECTOR ON M89_DOCS(V)
+ INDEX_TYPE IVF DISTANCE=COSINE,LISTS=2,PROBES=2;
+ALTER INDEX M89_DOCS_VECTOR WAIT TIMEOUT 120;
+```
+
+The M89_DOCS in this example is the table from
+[the first search exercise](/dbms-8.9/ai-search-graphrag/getting-started/).
+Do not repeat the create command if an index of the same name already exists.
+A successful CREATE is not the same as a completed build. Confirm READY through WAIT and the
+state views.
+`IF NOT EXISTS` keeps the definition of the existing name, so it is not changed to the requested
+distance or options.
+
+### Altering and Rebuilding
+
+```text
+ALTER INDEX index_name WAIT [TIMEOUT seconds];
+ALTER INDEX index_name REBUILD;
+ALTER INDEX index_name SET PROBES=integer;
+```
+
+The default time for WAIT is 60 seconds. TIMEOUT 0 checks the state immediately.
+A wait timeout does not mean the build was canceled. REBUILD accepts a rebuild request, so check
+whether it completed through WAIT and the state views again.
+
+A PROBES change for IVF applies without a rebuild. To change LISTS, the analyzer, the distance, or
+HNSW's fixed options, recreate the index. Do not change HNSW's M and EF options with ALTER SET.
+While recreating, check whether that index remains usable and what the service impact is.
+
+- [Search index state views](/dbms-8.9/reference/system-catalog/search-indexes/)
+- [Search syntax](../search-syntax/)
+- [Operations and performance management](/dbms-8.9/ai-search-graphrag/operations/)

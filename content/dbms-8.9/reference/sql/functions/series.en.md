@@ -10,6 +10,11 @@ contiguous intervals. `SERIES BY` analyzes intervals in ordered data where a con
 continuously. For functions such as `LAG()` and `LEAD()` that use `OVER`, see
 [Window Function Syntax](../../syntax/window-function-over-syntax/).
 
+For the moving and cumulative computation of an aggregate function, see
+[the full OVER and ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf), and for whether
+a source row is selected, see
+[LTTB, MINMAX, M4, UNIFORM, CADENCE, and SDT](../subsample/).
+
 ## Quick Reference
 
 | Function | Syntax | Description |

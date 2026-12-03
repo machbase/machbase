@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '11. 開発とアプリケーション連携'
-weight: 110
+title: '14. 開発とアプリケーション連携'
+weight: 140
 toc: true
 aliases:
   - /dbms-8.9/reference/sdk-api/

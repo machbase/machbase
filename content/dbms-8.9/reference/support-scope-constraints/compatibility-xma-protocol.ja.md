@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6.9 サーバーとSDKの互換性'
+title: '19.6.9 サーバーとSDKの互換性'
 weight: 90
 toc: true
 ---

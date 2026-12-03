@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.5 アクセス制御'
+title: '17.5 アクセス制御'
 weight: 50
 toc: true
 ---
@@ -22,6 +22,8 @@ SELECT NAME, VALUE
 ## リモート接続設定
 
 `GRANT_REMOTE_ACCESS` はリモートクライアント接続の可否を制御します。
+Machbaseサーバーが外部のファイルへ接続するときは、
+[DFQのENDPOINT権限](../privileges/#dfq-file-reads)を適用します。
 
 ```ini
 # リモート接続を許可

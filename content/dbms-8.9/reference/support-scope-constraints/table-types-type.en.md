@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6.2 Feature Support by Table Type'
+title: '19.6.2 Feature Support by Table Type'
 weight: 20
 toc: true
 aliases:

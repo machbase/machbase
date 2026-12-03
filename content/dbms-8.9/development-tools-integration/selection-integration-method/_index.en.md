@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.1 Choose an Integration Method'
+title: '14.1 Choose an Integration Method'
 weight: 10
 toc: true
 aliases:
@@ -54,7 +54,7 @@ DML, check explicit transaction support. Do not assume TAG/LOG Append shares its
 | SDK installation, connections, APIs, complete code | SDK pages in this chapter |
 | Shared authentication, binding, transactions, retries | [Common Integration Concepts](../concepts-common/) |
 | SDK feature support | [SDK Feature Support](../sdk-support-scope/) |
-| SQL, configuration, command-line details | [Chapter 16 Reference](/dbms-8.9/reference/) |
+| SQL, configuration, command-line details | [Chapter 19 Reference](/dbms-8.9/reference/) |
 | Choose ingestion/export methods | [Data Ingestion and Export](../data-input-load-export/) |
 
 After choosing an integration method, run its SDK installation and connection examples.

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.7 Schema Change Checklist'
+title: '16.7 Schema Change Checklist'
 weight: 80
 toc: true
 ---

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.2.4 Timezone Configuration Dictionary'
+title: '19.2.4 Timezone Configuration Dictionary'
 weight: 50
 toc: true
 ---

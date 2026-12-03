@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '12.2 Data Modeling for Performance'
+title: '15.2 Data Modeling for Performance'
 weight: 20
 toc: true
 ---

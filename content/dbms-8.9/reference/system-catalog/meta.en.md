@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.3.1 Metadata Table Dictionary'
+title: '19.3.1 Metadata Table Dictionary'
 weight: 10
 toc: true
 ---
@@ -28,7 +28,7 @@ see the [Multiple Database Operations Guide](/dbms-8.9/operations-configuration-
 | `M$SYS_TABLESPACE_DISKS` | Disk paths used by tablespaces |
 | `M$SYS_USERS` | Registered users |
 | `M$SYS_VIEWS` | SQL text defining views |
-| `M$SYS_USER_ACCESS` | User privileges per table |
+| `M$SYS_USER_ACCESS` | User privileges per database and table. For checking DFQ read privileges see [verifying DFQ privileges](/dbms-8.9/security-access-control/privileges/#dfq-privilege-verification) |
 | `M$RETENTION` | Retention policy information |
 | `M$TABLES` | The M$ metadata tables themselves |
 | `M$COLUMNS` | Columns of M$ metadata tables |

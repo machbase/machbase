@@ -666,7 +666,7 @@ CAST(array_expression AS DECIMAL(precision[, scale])[cardinality])
 - `data_type`은 아래 표의 대상 타입 또는 별칭입니다.
 - 타입 이름은 대소문자를 구분하지 않습니다.
 - `length`, `precision`, `scale`은 대상 타입에서 허용할 때만 지정할 수 있습니다.
-- ARRAY 입력과 대상의 `cardinality`는 정확히 같아야 합니다.
+- ARRAY의 실제 길이는 대상 선언 상한 이내여야 하며 변환 뒤에도 그 길이를 보존합니다.
 
 ### 지원 타입과 별칭
 
@@ -807,7 +807,7 @@ CAST로 만들 수 있는 정수 범위는 다음과 같습니다. 각 타입의
 
 ### 숫자 ARRAY 전체 변환
 
-같은 cardinality의 숫자 `ARRAY`는 요소 타입을 전체 변환할 수 있습니다. 대상에는
+실제 길이가 대상 선언 상한 이내인 숫자 `ARRAY`는 길이를 보존하며 요소 타입을 변환합니다. 대상에는
 `INT16`, `UINT16`, `INT32`, `UINT32`, `INT64`, `UINT64`, `FLOAT`, `DOUBLE`, `DECIMAL`과
 지원 타입 표의 숫자 별칭을 사용합니다.
 
@@ -989,7 +989,7 @@ precision/scale이 모두 같아야 합니다. 서로 다르면 각 결과를 �
 | 부호 없는 정수로 변환되는 음수 | `CAST('-1' AS UINTEGER)` |
 | 숫자로 변환할 수 없는 문자열 | `CAST('12x' AS INTEGER)` |
 | scalar와 ARRAY 사이의 변환 | `CAST(1 AS INT32[1])`, `CAST([1] AS INT32)` |
-| ARRAY cardinality 불일치 | `CAST([1, 2] AS INT32[3])` |
+| ARRAY 선언 상한 초과 | `CAST([1, 2] AS INT32[1])` |
 | 지원하지 않는 ARRAY 대상 타입 | `CAST([1] AS VARCHAR[1])` |
 | 잘못된 IP 주소 | `CAST('999.1.1.1' AS IPV4)` |
 | 홀수 길이 또는 비 16진수 바이너리 문자열 | `CAST('123' AS BINARY(4))`, `CAST('GG' AS BLOB)` |

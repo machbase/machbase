@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.7 Node.js / TypeScript'
+title: '14.7 Node.js / TypeScript'
 weight: 70
 toc: true
 aliases:
@@ -721,3 +721,30 @@ LOGテーブルには`appendBatch`、段階的な入力には`appendOpen`/`appen
 5. **接続プールの使用**: 本番では接続プールを導入し、同時リクエストを安定して処理してください。
 6. **クエリのパラメーター化**: SQLインジェクションを防ぐため、文字列連結ではなくバインディング
    （`?`プレースホルダー）を使用してください。
+
+<a id="vector-values-and-binding"></a>
+
+## VECTORの値とバインディング
+
+VECTORのnativeバインディングには、DBMS 8.9 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
+SQL ARRAYとVECTORは別の型であり、同じ数値配列だからといって同じ転送形式を使うわけではありません。
+旧来のサーバーがnative VECTORをサポートしていると想定しないでください。
+
+| 項目 | 契約 |
+|---|---|
+| 入力 | VECTOR対象の Vector と number[]、Float32Array、Float64Array |
+| 照会 | callback、Promise、prepared APIでVector。SQL NULLはnull |
+| 配列の複製 | Vectorの生成時に入力を複製し、toArray() は独立したFloat32Arrayを返す |
+| 値の検証 | 空のベクトル、NULL要素、次元の超過、NaN/Infinityを拒否 |
+
+固定次元で短く、空でない入力は0で埋めます。
+`{type:'vector',value:...}` の明示的なバインディングでも、サーバーのVECTOR対象のメタデータが必要です。
+`SELECT ?` やscalarの対象はベクトルを拒否します。APPENDでも次元を検証します。
+SDKがnative VECTORを自動的にJSON変換の経路へ切り替えることはありません。
+
+native VECTORをサポートしないクライアントでは、数値JSONを `TO_VECTOR(?,n)` で変換し
+`VECTOR_TO_JSON(V)` で読む明示的な経路を使用できます。この方法でもVECTORをサポートする
+サーバーが必要です。
+
+[言語別の実行例](/dbms-8.9/ai-search-graphrag/application-integration/)と
+[VECTOR型](/dbms-8.9/reference/sql/types/vector/)を併せて参照してください。

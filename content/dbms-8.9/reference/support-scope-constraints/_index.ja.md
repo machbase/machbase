@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6 サポート範囲と制約'
+title: '19.6 サポート範囲と制約'
 weight: 80
 toc: true
 aliases:
@@ -42,3 +42,12 @@ SDKの機能はサーバーとクライアントのバージョンを併せて�
 | O | 完全にサポート |
 | X | 非対応 |
 | △ | 一部をサポート、または制約あり |
+
+## AIベクトル検索と再帰CTE
+
+ベクトル、BM25、Hybrid検索と再帰CTEは、Standard EditionのTRANSACTIONテーブルを対象とします。
+LOG/TAGテーブルやCluster Editionへサポート範囲を拡大することはありません。
+
+- [検索方式とサポート条件](/dbms-8.9/ai-search-graphrag/getting-started/)
+- [再帰CTEのサポート範囲](/dbms-8.9/reference/sql/syntax/cte-syntax/#recursive-cte)
+- [言語別のVECTOR連携](/dbms-8.9/ai-search-graphrag/application-integration/)

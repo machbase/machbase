@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6.7 権限別機能サポート表'
+title: '19.6.7 権限別機能サポート表'
 weight: 70
 toc: true
 ---
@@ -74,14 +74,13 @@ REVOKE BACKUP ON DATABASE factory_a FROM backup_user;
 ## 権限の状態確認
 
 ```sql
--- ユーザー一覧
-SELECT user_name, user_id FROM m$sys_users;
+SELECT NAME, USER_ID FROM M$SYS_USERS ORDER BY USER_ID;
 
--- データベース権限を参照
-SELECT * FROM m$sys_grant_databases WHERE grantee = 'APP_USER';
-
--- テーブル権限を参照
-SELECT * FROM m$sys_grant_tables WHERE grantee = 'APP_USER';
+-- データベースとテーブルの権限記録
+SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
+  FROM M$SYS_USER_ACCESS
+ WHERE USER_NAME = 'APP_USER'
+ ORDER BY DB_NAME, OWNER_NAME, TABLE_NAME;
 ```
 
 ## 詳細リファレンス

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.2 アカウント管理'
+title: '17.2 アカウント管理'
 weight: 20
 toc: true
 ---

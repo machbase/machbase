@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.2 設定リファレンス'
+title: '19.2 設定リファレンス'
 weight: 20
 toc: true
 ---
@@ -41,3 +41,7 @@ ALTER SYSTEM SET PVO_CACHE_MAX_MEMORY_SIZE = 536870912;
 ```
 
 変更後に`v$property`を参照して適用を確認します。再起動が必要なプロパティを動的に変更すると、エラーが返されます。
+
+## IVFメモリの設定
+
+[VECTOR_IVF_MEMORY_LIMIT](./configuration/#vector_ivf_memory_limit)は、サーバー起動時に適用されるIVF専用のメモリ予算です。

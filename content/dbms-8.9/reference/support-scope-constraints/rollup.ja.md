@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6.6 ROLLUPのサポート範囲'
+title: '19.6.6 ROLLUPのサポート範囲'
 weight: 60
 toc: true
 aliases:

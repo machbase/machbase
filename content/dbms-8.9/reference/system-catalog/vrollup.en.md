@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.3.3 V$ROLLUP Dictionary'
+title: '19.3.3 V$ROLLUP Dictionary'
 weight: 30
 toc: true
 ---

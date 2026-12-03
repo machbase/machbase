@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.1.1 SQL構文リファレンス'
+title: '19.1.1 SQL構文リファレンス'
 weight: 10
 toc: true
 ---
@@ -29,6 +29,8 @@ SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構
 | [LOAD DATA INFILE](./load-data-infile-syntax/) | DML | CSVファイルから直接データを取り込み |
 | [SELECT](./select-syntax/) | SELECT | データ検索（JOIN、GROUP BY、ORDER BY、LIMITを含む） |
 | [WITH / CTE](./cte-syntax/) | SELECT | Standard Editionの非再帰共通テーブル式 |
+| [集合演算子](./set-operator-syntax/) | SELECT | `UNION`、`UNION ALL`、`INTERSECT`、`EXCEPT` による結果集合の結合 |
+| [SELECT ヒント](./select-hint-syntax/) | SELECT | `/*+ ... */` ブロックで指定するオプティマイザとサンプリングのヒント |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | SQL共通 | `:name`形式の値パラメーター |
 | [CAST](../functions/functions-full/#cast) | SQL式 | 値を指定したデータ型へ明示的に変換 |
 | [SAVE DATA INTO](./save-data-into-syntax/) | SELECT | クエリ結果をCSVファイルに保存 |
@@ -40,7 +42,13 @@ SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構
 | [AUTH KEY管理](./user-auth-syntax/#auth-key) | ユーザー | 公開鍵ベースの認証キーの登録・管理 |
 | [ALTER SYSTEM](./system-session-alter-syntax/#alter-system) | システム | セッション制御、PVO Cacheのflush、ライセンス導入など |
 | [ALTER SESSION](./system-session-alter-syntax/#alter-session) | セッション | セッション別のパラメーター設定 |
+| [時系列JOIN](./time-series-join-syntax/) | 分析 | ASOF、LT、NEAREST、INTERPOLATE、WINDOW、HORIZON、SPLICE |
+| [LATEST ON](./latest-on-syntax/) | 分析 | グループごとの最新の観測 |
+| [SAMPLE BY / FILL](./sample-fill-syntax/) | 分析 | 時間バケットの集計と欠測の処理 |
+| [SUBSAMPLE](./subsample-syntax/) | 分析 | 元の観測の選択 |
+| [SOURCE / PROVENANCE](./source-provenance-syntax/) | 分析 | 元のID、clock、結果の根拠 |
 | [PIVOT](./pivot-syntax/) | 分析 | 行を列へ変換するピボットクエリ |
+| [ROWSフレーム](./window-function-over-syntax/#rows-bnf) | 分析 | 移動と累積の集計、フレーム境界の完全なBNF |
 | [WINDOW FUNCTION (OVER)](./window-function-over-syntax/) | 分析 | ウィンドウ関数とOVER句 |
 | [SERIES BY](./series-syntax/) | 分析 | 連続して条件を満たすレコードのグループ化 |
 | [SEARCH / ESEARCH / REGEXP](./search-esearch-regexp-syntax/) | 検索 | キーワードインデックスによるテキスト検索 |
@@ -62,3 +70,14 @@ SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構
 | `( ... )*` | 0回以上の繰り返し |
 | `( ... )+` | 1回以上の繰り返し |
 | `( ... )?` | 0回または1回 |
+
+## AIベクトル検索
+
+- [VECTOR型](/dbms-8.9/reference/sql/types/vector/)
+- [ベクトル、テキスト、Hybrid検索](/dbms-8.9/reference/sql/syntax/search-syntax/)
+- [再帰CTE](/dbms-8.9/reference/sql/syntax/cte-syntax/#recursive-cte)
+
+## DFQによるファイルの直接照会
+
+- [READLとSQL入力、READ_INFER](./read-syntax/)
+- [フォーマットごとのオプションと実行例](/dbms-8.9/dfq/formats/)

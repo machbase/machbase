@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.3.5 仮想テーブルの完全リファレンス'
+title: '19.3.5 仮想テーブルの完全リファレンス'
 weight: 80
 toc: true
 tocSort: true

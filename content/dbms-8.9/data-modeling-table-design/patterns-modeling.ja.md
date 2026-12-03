@@ -318,6 +318,10 @@ GROUP BY source
 ORDER BY total DESC;
 ```
 
+`_arrival_time` は**サーバーが行を受け取った時刻**です。イベントが実際に発生した時刻と異なることが
+あるため、発生時刻で集計する必要があるなら、発生時刻の列を別に持たせます。二つの時刻の違いは
+[_arrival_time の時間モデル](/dbms-8.9/log-table-usage/arrival-time-model/)にあります。
+
 ### ログレベルのフィルタリング
 
 ```sql
@@ -339,6 +343,11 @@ FROM audit_log
 WHERE detail SEARCH 'password'
   AND _arrival_time >= NOW - 86400000000000;
 ```
+
+`SEARCH` は索引された**単語**を探します。部分文字列の検索ではないため、`'password'` は
+`mypassword` や `passwords` には一致しません。部分文字列で探す必要があれば `LIKE` を使いますが、
+インデックスを使えない点を踏まえます。二つの方式の違いは
+[全文検索とKEYWORDインデックス](/dbms-8.9/log-table-usage/text-search-keyword-index/)にあります。
 
 <a id="reference-master-modeling"></a>
 
@@ -489,7 +498,7 @@ ORDER BY sensor_id, base_ts;
 
 ```sql
 -- キャッシュ再構築（サーバー再起動後）
-CREATE VOLATILE TABLE IF NOT EXISTS sensor_recent_avg (
+CREATE VOLATILE TABLE sensor_recent_avg (
     key_id    VARCHAR(64) PRIMARY KEY,
     sensor_id VARCHAR(64),
     base_ts   DATETIME,
@@ -573,6 +582,11 @@ NULL 計測値も含む行数です。平均に使ったサンプル数が必要
 │ order_status_cache (current-state cache)                      │
 └───────────────────────────────────────────────────────────────┘
 ```
+
+TRANSACTION は Standard Edition 専用のため、Cluster Edition ではこの組み合わせをそのまま
+使えません。代替は
+[タイプの選択](/dbms-8.9/data-modeling-table-design/table-types-selection-type/#selection-decision)に
+あります。
 
 ### パターンのまとめ
 

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.6 セキュリティ設定チェックリスト'
+title: '17.6 セキュリティ設定チェックリスト'
 weight: 60
 toc: true
 ---

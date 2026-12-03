@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6 Support Scope and Constraints'
+title: '19.6 Support Scope and Constraints'
 weight: 80
 toc: true
 aliases:
@@ -42,3 +42,12 @@ Support tables in this section use the following symbols.
 | O | Fully supported |
 | X | Not supported |
 | △ | Partially supported or subject to constraints |
+
+## AI Vector Search and Recursive CTE
+
+Vector, BM25, and Hybrid search and recursive CTEs target TRANSACTION tables in Standard Edition.
+Their support is not extended to LOG and TAG tables or to Cluster Edition.
+
+- [Search methods and supported conditions](/dbms-8.9/ai-search-graphrag/getting-started/)
+- [Recursive CTE support scope](/dbms-8.9/reference/sql/syntax/cte-syntax/#recursive-cte)
+- [VECTOR integration per language](/dbms-8.9/ai-search-graphrag/application-integration/)

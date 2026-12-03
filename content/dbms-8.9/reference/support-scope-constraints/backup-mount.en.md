@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6.8 Backup/Mount Support'
+title: '19.6.8 Backup/Mount Support'
 weight: 80
 toc: true
 ---
@@ -38,3 +38,14 @@ A full-instance image containing multiple active databases cannot be used as inp
 
 - Syntax: [BACKUP · RESTORE · MOUNT](../../sql/syntax/backup-restore-mount-syntax/)
 - Operations: [Backup, Restore, and Mount](../../../operations-configuration-recovery/backup-restore-mount/)
+
+## Retention Schedule Preservation
+
+A physical backup and restore include the original basis and the next scheduled time of a START AT
+job.
+When the next occurrence has passed by the time of the restore, it runs once and then returns to the
+next future slot of the original cycle.
+MOUNT does not run the retention worker. The existing restrictions on a logical RESTORE of an image
+containing retention jobs stand as they are, and MOUNT does not upgrade the meta automatically.
+
+See [schedule restoration and the verification procedure](../../../operations-configuration-recovery/backup-restore-mount/#retention-backup-schedule).

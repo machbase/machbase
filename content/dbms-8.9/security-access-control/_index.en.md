@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '14. Accounts, Privileges, and Access Control'
-weight: 140
+title: '17. Accounts, Privileges, and Access Control'
+weight: 170
 toc: true
 ---
 
@@ -12,12 +12,12 @@ configuration. This chapter explains the security model and practical configurat
 
 | Order | Section | Description |
 |-----:|------|------|
-| 14.1 | [Security Model Overview](./security-model/) | Security architecture, default account, privilege types, AUTH KEY authentication |
-| 14.2 | [Account Management](./account/) | Create and drop users, change passwords, password policies (NONE/LOW/HIGH) |
-| 14.3 | [Privilege Management](./privileges/) | GRANT/REVOKE, table privileges, database privileges |
-| 14.4 | [AUTH KEY Authentication](./authentication-auth-key/) | Public-key challenge authentication, key generation, registration, and management |
-| 14.5 | [Access Control](./access-control/) | Remote access and bind IP settings |
-| 14.6 | [Security Configuration Checklist](./checklist-configuration/) | Pre-deployment checks for production |
+| 17.1 | [Security Model Overview](./security-model/) | Security architecture, default account, privilege types, AUTH KEY authentication |
+| 17.2 | [Account Management](./account/) | Create and drop users, change passwords, password policies (NONE/LOW/HIGH) |
+| 17.3 | [Privilege Management](./privileges/) | GRANT/REVOKE, table and database privileges, [DFQ file reads](./privileges/#dfq-file-reads) |
+| 17.4 | [AUTH KEY Authentication](./authentication-auth-key/) | Public-key challenge authentication, key generation, registration, and management |
+| 17.5 | [Access Control](./access-control/) | Remote access and bind IP settings |
+| 17.6 | [Security Configuration Checklist](./checklist-configuration/) | Pre-deployment checks for production |
 
 ## Four areas of security
 
@@ -30,6 +30,10 @@ and apply password policies (NONE/LOW/HIGH) and public-key AUTH KEY authenticati
 **3. Privilege management** — Restrict the operations an account can perform. Apply least
 privilege using table-level DML privileges (SELECT, INSERT, DELETE, UPDATE) and database-level
 DDL and operational privileges (CREATE, DROP, ALTER, BACKUP, MOUNT).
+
+DFQ's local files are controlled with `READ ON DIRECTORY` and its remote files with
+`READ ON ENDPOINT`. A remote privilege names the connection address together with the actual
+authentication source. See [DFQ file read privileges](./privileges/#dfq-file-reads).
 
 **4. Access control** — Control which network paths permit connections. `GRANT_REMOTE_ACCESS`
 controls remote access, while `BIND_IP_ADDRESS` selects the listener's network interface.

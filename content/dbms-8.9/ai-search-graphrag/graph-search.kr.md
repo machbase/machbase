@@ -38,7 +38,7 @@ WHERE N.kb_id=1 AND N.state='PUBLISHED' AND N.label_key IN ('p101')
         AND D.document_id=C.document_id AND D.kb_id=C.kb_id
         AND D.state='PUBLISHED' AND D.current_version=C.document_version)
 UNION ALL
---  사용. 먼저 정확한 코드/별칭을 조회한다.
+-- 별칭 매칭. 먼저 정확한 코드와 별칭을 조회한다.
 -- alias_key는 앱이 적재 때와 같은 NFC/대소문자 정책으로 정규화한 값이다.
 SELECT N.node_id,N.node_kind,N.label,N.description,
        A.label_key AS matched_alias,CAST(1 AS DOUBLE) AS seed_score,
@@ -99,8 +99,7 @@ WHERE (NS.target_kind='NODE' AND NS.kb_id=N.kb_id AND NS.target_id=N.node_id
 ) R
 ORDER BY R.__SEARCH_SCORE DESC,R.node_id;
 
--- 그래프 제한 없이 직접 문서 검색
---  직접 문서 검색. 그래프 제한과 관계없는 검색 결과임을 별도 표시한다.
+-- 그래프 제한 없이 직접 문서 검색. 그래프 제한과 무관한 결과임을 별도 표시한다.
 SELECT R.chunk_id,R.body,R.document_id,R.document_version,R.locator,
        D.title,D.source_uri,R.__SEARCH_SCORE AS document_score
 FROM HYBRID_SEARCH(
@@ -152,7 +151,7 @@ ORDER BY R.__SEARCH_SCORE DESC,R.chunk_id;
 | seeds / arcs / walk | 시작점, 양방향 관계, 깊이, 경로, 순환 조건 |
 | best_nodes | 시작점별 도달 노드의 대표 경로 |
 | candidate_routes / candidate_keys | 연결 이유와 구분되는 문서 후보 집합 |
-| hits | 후보 안에서  Hybrid Top-K |
+| hits | 후보 안에서 Hybrid Top-K |
 | picked_routes / path_steps | 최종 문서의 대표 경로와 단계 |
 | result_rows | HIT/PATH/STEP/EDGE_SOURCE를 같은 결과 집합으로 반환 |
 
@@ -169,7 +168,7 @@ ORDER BY R.__SEARCH_SCORE DESC,R.chunk_id;
 -- 양방향 문맥 탐색이며 F/R은 원래 관계 방향을 보존한다.
 -- 기본 context는 6개 도메인 관계만 탐색한다. 분류 확장은 명시적 taxonomy 정책에서 허용한다.
 -- seed 자리표시는 검증된 ID 개수에 맞춰 named bind로만 확장한다.
--- Standard TRANSACTION:  재귀 탐색과  원문 검색을 연결한다.
+-- Standard TRANSACTION: 재귀 탐색과 원문 검색을 연결한다.
 -- 2는 앱에서 0..4로 검사한다. seed_id 중복은 앱에서 제거한다.
 -- 내부 키는 LONG. 경로에서만 명시적 CAST와 19자리 LPAD로 직렬화한다.
 WITH RECURSIVE

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.1.2 データ型辞典'
+title: '19.1.2 データ型辞典'
 weight: 20
 toc: true
 ---
@@ -295,3 +295,18 @@ Machbaseのデータ型とSQL標準型、C型の対応関係です。
 
 DECIMALはすべての公開テーブルタイプでサポートします。TRANSACTIONテーブル自体はStandard Editionで
 使用し、Cluster EditionではLOG/TAGテーブルのDECIMAL列とDDL伝播をサポートします。
+
+## AIベクトル検索
+
+- [VECTOR型](/dbms-8.9/reference/sql/types/vector/)
+- [ベクトル、テキスト、Hybrid検索](/dbms-8.9/reference/sql/syntax/search-syntax/)
+- [再帰CTE](/dbms-8.9/reference/sql/syntax/cte-syntax/#recursive-cte)
+
+## DFQとTEXTのSQL演算
+
+READだけでなく、StandardのTRANSACTIONなど通常のテーブル、VIEW、CTEでもサポートされるTEXT文字列
+関数と、全長でのソート、GROUP BY、DISTINCTを使用します。LENGTH、INSTR、SUBSTRなどは既存のバイトの
+規則を保ち、実際の空の値とSQL NULLを区別します。TEXTを含むサポート対象の文字列結果には
+64 MiBの上限を適用し、CSVレコードの予算は別です。GROUP_CONCATの32 KiBの結果上限を、この説明で
+拡張することはありません。
+[サポートする関数と実行例](/dbms-8.9/dfq/analysis-load/)を参照してください。

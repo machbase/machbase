@@ -401,3 +401,52 @@ LOOKUP, VOLATILE, and TRANSACTION follow their existing rules.
 - [PIVOT Syntax](../pivot-syntax/)
 - [Window Functions and OVER](../window-function-over-syntax/)
 - [Query Analysis and EXPLAIN](/dbms-8.9/performance-tuning/performance-query-tuning/)
+
+<a id="recursive-cte"></a>
+
+## Recursive CTE
+
+A recursive CTE that actually performs self-reference is used in TRANSACTION SELECT of the
+Standard Edition.
+Even when you write `WITH RECURSIVE`, a definition without a self-reference is handled as an
+ordinary non-recursive CTE.
+In that case the keyword alone does not restrict the input table to TRANSACTION.
+For example, `WITH RECURSIVE` can be used with a LOOKUP table definition that has no
+self-reference.
+When several definitions are declared together, the support conditions apply according to whether
+each definition actually recurses.
+
+```sql
+WITH RECURSIVE R(N) AS (
+ SELECT CAST(1 AS LONG)
+ UNION ALL SELECT N+1 FROM R WHERE N<5
+) SELECT N FROM R ORDER BY N;
+```
+
+`UNION` removes duplicates based on the whole tuple of the accumulated result. `UNION ALL` keeps
+duplicates, so give it a termination condition.
+
+| Item | Current scope |
+|---|---|
+| Recursive structure | An anchor plus a recursive term with one direct self-reference, UNION or UNION ALL |
+| Mixed CTEs | Non-recursive and recursive CTEs can be defined together in the same WITH RECURSIVE |
+| Several consumers | Each reads the accumulated result of the same recursive producer independently |
+| Integers | Promote to LONG or ULONG to avoid narrowing the range during iteration. Match the type of ID references too |
+| DECIMAL | Keep the anchor's precision and scale and CAST recursive values into the same domain |
+| String paths | Declare a sufficient VARCHAR width in the anchor and recursive term. For long paths, check the cost and whether truncation occurs |
+| Accumulated deduplication under recursive UNION | Integers, reals, DECIMAL, DATETIME, VARCHAR, BINARY, IP |
+| Types excluded from recursive UNION | TEXT, CLOB, BLOB, JSON, ARRAY, and VECTOR raise an explicit error |
+| UNION ALL payload | No accumulated deduplication. The type range is what ordinary row transport supports; verify large values, NULLs, and types with a real query |
+
+**Not supported:** mutual recursion, an outer correlated reference from the producer, and
+aggregates, windows, sorting, LIMIT, subqueries, SEARCH/CYCLE, or Cluster propagation inside the
+recursive term. That does not mean the same features are forbidden in the final consumer or in a
+non-recursive CTE. For example, GROUP BY and ORDER BY in the final consumer, and NOT EXISTS for
+picking a representative path, can be used as in the exercises above.
+
+Do not read this as supporting every recursive extension of PostgreSQL or SQL Server's
+MAXRECURSION option. The depth 0 to 4 limit in the demo CLI is an application policy and does not
+mean the SQL engine's global maximum iteration count is 4. The parser's CTE expansion limit and
+the recursive iterations and depth at run time are different concepts as well.
+
+[Recursive SQL exercises](/dbms-8.9/ai-search-graphrag/recursive-sql/)

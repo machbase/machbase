@@ -11,7 +11,7 @@ and reference information for Machbase 8.9.
 If you are new to Machbase, work through the SQL exercises in Chapter 1, then learn data models
 and storage and operational principles in Chapter 2. For system design, review table selection
 in Chapter 4 before moving to the relevant table chapter. For exact syntax or feature support,
-use Chapter 16.
+use Chapter 19.
 
 ## Manual Structure
 

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.6 Python'
+title: '14.6 Python'
 weight: 60
 toc: true
 aliases:
@@ -917,3 +917,50 @@ finally:
 
 `SparseArray.clear()`は要素数を維持して全要素をNULLに戻します。NULLの区別、検証、既存互換APIの
 詳細例は[Sparse ARRAYと選択列Append API](../data-input-load-export/array-append/)を参照してください。
+
+<a id="vector-values-and-binding"></a>
+
+## VECTORの値とバインディング
+
+VECTORのnativeバインディングには、DBMS 8.9 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
+SQL ARRAYとVECTORは別の型であり、同じ数値配列だからといって同じ転送形式を使うわけではありません。
+旧来のサーバーがnative VECTORをサポートしていると想定しないでください。
+
+| 項目 | 契約 |
+|---|---|
+| 入力 | VECTORの対象に list、tuple、SparseArray、または数値JSONのテキスト |
+| 照会結果 | 独立したPythonのlist。SQL NULLはNone |
+| 短い固定次元の入力 | 不足する要素を0で埋める |
+| 入力要素のNone | 0に補正。列全体がNoneであるSQL NULLと区別 |
+| 値の検証 | 有限なFLOAT32の値と、対象の次元に合わせて投入 |
+
+`cursor(prepared=True)` のバインディングとAPPENDでも、対象列のVECTORのメタデータを使用します。
+プロトコル内部の定数を直接書き換えないでください。
+
+native VECTORをサポートしないクライアントでは、数値JSONを `TO_VECTOR(?,n)` で変換し
+`VECTOR_TO_JSON(V)` で読む明示的な経路を使用できます。この方法でもVECTORをサポートする
+サーバーが必要です。
+
+[言語別の実行例](/dbms-8.9/ai-search-graphrag/application-integration/)と
+[VECTOR型](/dbms-8.9/reference/sql/types/vector/)を併せて参照してください。
+
+## DFQのストリーミング受信
+
+`cursor(stream=True)` または `cursor(stream=True,prepared=True)` で、大きなファイルの照会結果を
+順に消費できます。fetchmanyで処理し、finallyでcursorと接続を閉じます。
+EOF前の rowcount=-1 と、EOF後の消費した行数を区別します。fetchallは残りの結果をすべて
+受信します。[実行例](/dbms-8.9/dfq/clients/)を参照してください。
+
+## 長さの異なる数値ARRAYの読み取り
+
+通常のfetchはARRAYをPythonのlistとして返します。`fetchone_typed()` の `ArrayValue` は
+`actual_length`、`declared_max_elements`、`element_type`、`dtype`、`shape`、
+`max_value_bytes` を提供します。`values` はcursorを閉じても使用できるtupleです。
+`null_mask` のTrueはNULLの要素です。NumPyをインストールすれば `to_numpy()` でmasked arrayの
+複製を作れ、DECIMALはDecimalのオブジェクトを保ちます。
+
+`None` のバインドは配列全体がNULL、空のlistのバインドは空の配列です。`stream=True` では
+`arraysize` がFETCHの行数の上限です。最大1,000行で、投影したARRAYの宣言payloadの上限の
+合計に応じて、要求を約8 MiB以下に減らします。1行の上限がこれを超える場合は1行ずつ受け取ります。
+`fetchmany(size)` は必要なFETCHを続けて行います。
+[実行可能なPythonの例](/assets/dbms-8.9/array-read/python-array.py)を参照してください。

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.2 Server and Connection Problems'
+title: '18.2 Server and Connection Problems'
 weight: 20
 toc: true
 ---

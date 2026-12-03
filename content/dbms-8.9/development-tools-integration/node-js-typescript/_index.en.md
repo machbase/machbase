@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.7 Node.js / TypeScript'
+title: '14.7 Node.js / TypeScript'
 weight: 70
 toc: true
 aliases:
@@ -729,3 +729,30 @@ to check that error messages are informative.
 4. **Handle errors:** Wrap database operations in `try...catch` and log appropriately.
 5. **Use connection pools:** Introduce pooling in production to handle concurrent requests reliably.
 6. **Parameterize queries:** Use binding (`?` placeholders) instead of concatenation to prevent SQL injection.
+
+<a id="vector-values-and-binding"></a>
+
+## VECTOR Values and Binding
+
+Native binding of a VECTOR requires a DBMS 8.9 Standard server and an SDK that supports CMI 4.0.5.
+SQL ARRAY and VECTOR are separate types; the same numeric array does not imply the same transport
+format. Do not assume an older server supports native VECTOR.
+
+| Item | Contract |
+|---|---|
+| Input | A Vector, number[], Float32Array, or Float64Array for a VECTOR target |
+| Retrieval | A Vector from the callback, Promise, and prepared APIs; SQL NULL becomes null |
+| Array copying | Constructing a Vector copies the input, and toArray() returns an independent Float32Array |
+| Value validation | An empty vector, a NULL element, exceeding the dimension, and NaN or Infinity are rejected |
+
+A short, non-empty input for a fixed dimension is padded with zeros.
+An explicit `{type:'vector',value:...}` binding still needs the server's VECTOR target metadata.
+`SELECT ?` and scalar targets reject a vector. APPEND validates the dimension too.
+The SDK does not silently substitute the JSON conversion path for native VECTOR.
+
+On a client without native VECTOR support, you can use the explicit path of converting numeric
+JSON with `TO_VECTOR(?,n)` and reading it back with `VECTOR_TO_JSON(V)`. That approach also
+requires a server that supports VECTOR.
+
+See also [the runnable examples per language](/dbms-8.9/ai-search-graphrag/application-integration/)
+and [the VECTOR type](/dbms-8.9/reference/sql/types/vector/).

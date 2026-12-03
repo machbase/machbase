@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.1.2 Data Type Dictionary'
+title: '19.1.2 Data Type Dictionary'
 weight: 20
 toc: true
 ---
@@ -297,3 +297,18 @@ Mappings between Machbase types, SQL standard types, and C types.
 
 DECIMAL is supported in all public table types. TRANSACTION tables are available in Standard Edition.
 Cluster Edition supports DECIMAL columns in LOG/TAG tables and DDL propagation.
+
+## AI Vector Search
+
+- [The VECTOR type](/dbms-8.9/reference/sql/types/vector/)
+- [Vector, text, and Hybrid search](/dbms-8.9/reference/sql/syntax/search-syntax/)
+- [Recursive CTE](/dbms-8.9/reference/sql/syntax/cte-syntax/#recursive-cte)
+
+## DFQ and TEXT SQL Operations
+
+The TEXT string functions, and full-length ordering, GROUP BY, and DISTINCT, are supported not only in
+READ but in Standard's ordinary tables, views, and CTEs. LENGTH, INSTR, SUBSTR, and the others keep
+their existing byte rules and distinguish a genuinely empty value from SQL NULL. The supported string
+results, TEXT among them, apply a 64 MiB limit, and the CSV record budget is separate. This does not
+extend GROUP_CONCAT's 32 KiB result limit.
+See [the supported functions and runnable examples](/dbms-8.9/dfq/analysis-load/).

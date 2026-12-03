@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.6 Observability and Diagnostics'
+title: '16.6 Observability and Diagnostics'
 weight: 60
 toc: true
 ---

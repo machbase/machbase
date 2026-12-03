@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.5.5 Append API'
+title: '14.5.5 Append API'
 weight: 50
 toc: true
 aliases:
@@ -82,7 +82,7 @@ try (MachStatement statement =
 }
 ```
 
-<a id="array와-선택-컬럼"></a>
+<a id="array-and-selected-columns"></a>
 
 ## ARRAY and Selected Columns
 

@@ -19,6 +19,8 @@ replication is configured.
 
 - **[The Role of ROLLUP Statistics](#role-statistics-rollup)** — Reduce the cost of recurring
   aggregate queries.
+- **[Three Ways to Reduce Data](#reduce-rollup-sample-subsample)** — Distinguishing ROLLUP,
+  SAMPLE BY, and SUBSAMPLE.
 - **[The Role of Retention Policy](#role-retention-policy)** — Automatically remove data based
   on its age.
 - **[Backup, Restore, and Mount](#concepts-backup-restore-mount)** — Distinguish data protection,
@@ -70,6 +72,37 @@ values, check the raw range, aggregation progress, and whether rebuilding is nec
 
 See [TAG ROLLUP](/dbms-8.9/tag-rollup-usage/) for detailed creation syntax, query functions, and
 rebuilding procedures.
+
+<a id="reduce-rollup-sample-subsample"></a>
+
+## Three Ways to Reduce Data
+
+When there are too many rows to query, there are three ways to reduce them. Their names are similar,
+but they differ in **when they compute** and in **whether they keep the source values**.
+
+| Method | When it computes | Result values | Main use |
+|---|---|---|---|
+| ROLLUP | Computed and stored **in advance**, separately from the input | New values made by bucket aggregation | Recurring queries of minute and hour statistics over long periods |
+| SAMPLE BY | Computed **at query time** | New values made by bucket aggregation | When you need statistics on a regular time grid |
+| SUBSAMPLE | Computed **at query time** | The **source observations** stored in the table | When you need to reduce the number of rows sent to a chart |
+
+Only ROLLUP stores results in advance. That makes recurring queries the fastest, but because the
+aggregation proceeds separately from the input, the latest source data may not be reflected yet and a
+query must state `rollup()`. Its targets are also limited to time-axis TAG tables.
+
+SAMPLE BY and SUBSAMPLE compute at query time, so there is nothing to build in advance and they
+reflect the latest source data as it is. The difference between the two is the values. SAMPLE BY
+aggregates the values of a bucket into **new values**, while SUBSAMPLE **chooses which original
+observations to keep**. The times and values in a SUBSAMPLE result are therefore identical to the
+values stored in the table, with no interpolated values mixed in. SUBSAMPLE suits an investigation
+that has to trace an outlier back to its source row.
+
+Empty buckets differ too. With SAMPLE BY, a bucket where measurement stopped drops out of the result
+as a whole row, so specify `FILL` to make the gaps visible. SUBSAMPLE chooses from the observations
+that exist and so does not invent buckets that are absent.
+
+SAMPLE BY and SUBSAMPLE are Standard Edition features. For the syntax and the criteria for choosing
+an algorithm, see [Time-Series Analysis SQL](/dbms-8.9/time-series-sql/).
 
 <a id="role-retention-policy"></a>
 <a id="retention-vs-delete-truncate"></a>
@@ -141,6 +174,12 @@ Consider `INSERT` for small SQL exercises, a supported SDK's Append API for cont
 application ingestion, and tools such as `machloader` for file loading. Supported tables,
 input formats, and failure checks differ by tool, so similar names do not make them
 interchangeable.
+
+Consider first whether the file must be loaded at all. When you only need to look at a CSV, JSON,
+Parquet, or HDF5 file on the server once, or analyze it occasionally, you can query it directly
+with `READ()` instead of loading it. Choose loading when you need repeated queries and indexes.
+Direct querying is a Standard Edition feature; the details are in
+[DFQ (DIRECT FILE QUERY)](/dbms-8.9/dfq/).
 
 For selection criteria covering SQL, SDKs, and file-loading tools, see
 [Data Input and Export](/dbms-8.9/development-tools-integration/data-input-load-export/#machloader-vs-csvimport-csvexport-tagmetaimport).

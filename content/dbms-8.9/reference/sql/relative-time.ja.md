@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.1.4 相対時間式'
+title: '19.1.4 相対時間式'
 weight: 40
 toc: true
 ---

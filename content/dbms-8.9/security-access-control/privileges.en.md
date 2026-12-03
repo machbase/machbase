@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.3 Privilege Management'
+title: '17.3 Privilege Management'
 weight: 30
 toc: true
 ---
@@ -29,6 +29,8 @@ GRANT SELECT, INSERT ON TABLE factory_a.sys.sensor_log TO app_user;
 | Administrative database | `MOUNT` | `MOUNT DATABASE`, `UMOUNT DATABASE` |
 | Table | `SELECT`, `INSERT`, `DELETE`, `UPDATE` | DML on a specific table |
 | Table | `ALL` | All four table DML privileges |
+| Server directory | [`READ ON DIRECTORY`](#dfq-file-reads) | Reading local files in that directory and its subdirectories with DFQ |
+| Remote endpoint | [`READ ON ENDPOINT`](#dfq-file-reads) | Reading remote DFQ files via a permitted connection address and authentication source |
 
 Database `ALL` does not include table DML or `MOUNT`. Table `ALL` does not include database
 administration. A privilege does not enable DML unsupported by the table type; for example,
@@ -57,6 +59,7 @@ Specify a table as `owner.table` in the current database or as `database.owner.t
 Database-wide grants of DML privileges such as `SELECT` are not supported.
 
 Inspect current privilege records in `M$SYS_USER_ACCESS`.
+For granting and revoking DFQ privileges, see [DFQ file reads](#dfq-file-reads).
 
 ```sql
 SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
@@ -223,3 +226,72 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 - `REVOKE` temporary privileges when the approved period ends, then query the results again.
 - Before dropping a user, check owned objects and active sessions.
 - Validate audit tools that decode numeric `PRIV` values against the privilege definitions for the deployed version.
+- For DFQ privileges, check [the read result under the executing account](#dfq-privilege-verification).
+
+<a id="dfq-file-reads"></a>
+
+## DFQ File Reads
+
+In Standard Edition, SYS grants DFQ privileges to a user of the current database.
+Check the user's `CONNECT` privilege on the database to be queried and the `READ` privilege on the
+location to be read.
+To let the same user query from another database, grant the privileges in that database too.
+
+### Choose the Target and Grant the Privileges
+
+| Target to read | Privilege required | What to check alongside |
+|---|---|---|
+| A server-local path or a `file://` URI | `READ ON DIRECTORY` | The actual absolute server directory containing the file, and the read permission of the server OS account |
+| A public or anonymous remote file, or a pre-signed HTTPS URL | `READ ON ENDPOINT` with the authentication clause omitted | The actual scheme, host, and port |
+| An S3 object signed with an AWS shared-file profile | `READ ON ENDPOINT … PROFILE 'name'` | The translated HTTP(S) address and the profile used |
+| An S3 object signed with server environment variable keys | `READ ON ENDPOINT … USING ENVIRONMENT` | The translated HTTP(S) address and whether the environment keys are used |
+| FTP(S) read with a server .netrc account | `READ ON ENDPOINT … USING NETRC` | The actual FTP(S) address and the account corresponding to the host |
+
+With the files of [the exercise in 12.12](/dbms-8.9/dfq/remote-read/) and the `DFQ_REMOTE_LAB`
+account prepared, SYS permits a local file and a public HTTP file as follows.
+
+```sql
+GRANT READ ON DIRECTORY '/tmp/dfq-read-lab/files' TO DFQ_REMOTE_LAB;
+GRANT READ ON ENDPOINT 'http://127.0.0.1:18080' TO DFQ_REMOTE_LAB;
+```
+
+For S3, use the connection address translated from the `s3://` string. In the virtual style, where the
+bucket is attached to the host, the host including the bucket is the privilege target. `PROFILE` and
+`USING ENVIRONMENT` on the same endpoint are separate privileges. An endpoint privilege's scope cannot
+be narrowed by appending a path or a wildcard, so set the range of files to expose on the remote
+server as well.
+See [the GRANT and REVOKE examples per authentication source](/dbms-8.9/dfq/operations/#endpoint-read-permissions).
+
+### Using a View, and Revoking Privileges
+
+For an ordinary user to query a view containing DFQ, grant both the `SELECT` on the view and the
+`READ` on the source. In a nested view too, the source file privileges are checked against the actual
+executing user.
+When a redirect is involved, privileges are needed for each address connected to, not only the final
+one.
+
+The public HTTP privilege of the exercise above is revoked as follows.
+
+```sql
+REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
+```
+
+A privilege granted with an authentication clause is revoked by naming the same clause and profile.
+The revocation applies from the next execution, and privileges are checked again when an
+already-prepared SQL statement is re-executed.
+To stop a query in progress, use [session cancellation](/dbms-8.9/dfq/operations/#remote-read-spool).
+
+### Verifying DFQ Privileges {#dfq-privilege-verification}
+
+`M$SYS_USER_ACCESS` shows database and table privileges. For DFQ, verify by connecting as the target
+user to the database where the privilege was granted and running the same READ.
+
+1. Confirm that the expected rows are returned from the permitted path or URI. When a view is
+   involved, query the view with the same executing account as well.
+2. Revoke the privilege, re-run the same SQL, and confirm `ACCESS_DENIED`.
+3. If an approved address is denied, compare in this order: the current database, the host and port
+   after URI translation, the actual authentication source, and the redirect destination. For a local
+   path, check the server OS permissions too.
+
+See [the DIRECTORY privilege syntax](/dbms-8.9/reference/sql/syntax/user-auth-syntax/#read-on-directory)
+and [the ENDPOINT privilege syntax](/dbms-8.9/reference/sql/syntax/user-auth-syntax/#read-on-endpoint).

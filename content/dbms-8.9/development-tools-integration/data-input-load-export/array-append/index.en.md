@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.10.1 Sparse ARRAY and Selected-Column Append API'
+title: '14.10.1 Sparse ARRAY and Selected-Column Append API'
 weight: 10
 toc: true
 ---
@@ -330,7 +330,7 @@ LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./sparse_append_full
 ```
 
 The program checks Close for 4 successes and 0 failures, then prints the retrieved IDs
-and arrays. Compare them with [Verify Results](#결과-확인). On an input error, it closes
+and arrays. Compare them with [Verify Results](#verify-results). On an input error, it closes
 Append before exiting. Check which rows were actually stored before retrying.
 
 <a id="c-selected-open"></a>
@@ -940,7 +940,7 @@ java -cp ".:$MACHBASE_JDBC_JAR" SparseAppendFull
 
 Set `MACHBASE_JDBC_JAR` to the actual JDBC JAR path. The classpath separator above is for
 Linux. Confirm that four rows are retrieved without errors, then compare with the
-[common expected results](#결과-확인).
+[common expected results](#verify-results).
 
 ### Append with Selected-Column Open
 
@@ -1159,7 +1159,7 @@ finally:
 python3 sparse_append_full_legacy.py
 ```
 
-Compare the query output from `db.result()` with the [common expected results](#결과-확인).
+Compare the query output from `db.result()` with the [common expected results](#verify-results).
 
 #### Append with Selected-Column Open
 
@@ -1264,7 +1264,7 @@ const { createConnection, SparseArray } = require('@machbase/ts-client');
 node sparse_append_full.js
 ```
 
-Check that four rows are retrieved and compare with the [common expected results](#결과-확인).
+Check that four rows are retrieved and compare with the [common expected results](#verify-results).
 Calling `appendOpen(table)` without column definitions or passing `[]` for automatic
 inference is not supported.
 
@@ -1412,7 +1412,7 @@ dotnet bin/Debug/net8.0/SparseAppendFull.dll
 ```
 
 Check that Close reports 0 failures and the query returns four rows, then compare with
-the [common expected results](#결과-확인).
+the [common expected results](#verify-results).
 
 ### Append with Selected-Column Open
 
@@ -1671,7 +1671,7 @@ The variadic arguments to `Appender.Connect(ctx, dsn, table, columns...)` specif
 targets. Apply `WithInputColumns(columns...)` before `Connect()`. Do not call `Append`,
 `Flush`, and `Close` concurrently on one `Appender`.
 
-<a id="결과-확인"></a>
+<a id="verify-results"></a>
 
 ## Verify Results
 
@@ -1730,3 +1730,10 @@ table with the same name. To rerun, start with the setup SQL.
 - Until an official module release, the Go ARRAY API requires linking development source
   that includes the feature.
 - SDKs must not include failed rows in success counts.
+
+## Appending to Selected Positions of a Large 8.9 ARRAY
+
+On a connection that has negotiated the array extension, targets up to `PAYLOAD[65535]`, within the
+declared bound, can be specified. Positions 0 through 1,023 are transmitted in the existing format,
+and the 32-bit position format is used from position 1,024 on. The same 0-based position rules apply
+to the small ARRAY examples above.

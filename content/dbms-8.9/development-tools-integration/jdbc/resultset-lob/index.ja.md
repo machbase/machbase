@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.5.2 ResultSet、Statement、LOB'
+title: '14.5.2 ResultSet、Statement、LOB'
 weight: 20
 toc: true
 aliases:

@@ -214,6 +214,10 @@ CREATE TRANSACTION TABLE order_history (
 UPDATE order_history SET status = 'SHIPPED' WHERE order_id = 1001;
 ```
 
+The schema above has no key or index on `order_id`, so this UPDATE scans every row. In a real design,
+put a PRIMARY KEY or an index on the columns used as predicates. The selection criteria are in
+[indexes and performance](/dbms-8.9/rdb-table-usage/index-performance/).
+
 ### Anti-pattern 4: Time-series data in TRANSACTION
 
 TRANSACTION supports time columns and an Append API, but not TAG-specific time-axis storage
@@ -328,6 +332,14 @@ FROM sensor_history
 WHERE time >= NOW - 86400000000000
 GROUP BY name, hour;
 ```
+
+This query returns the last 24 hours as one row per tag per hour. Querying a single tag over 24 hours
+gives at most 24 rows.
+
+Because `time` is the `BASETIME` axis, a period predicate narrows the range read directly. If you
+repeat the same query, you can build an hourly ROLLUP, but a ROLLUP is not used automatically and the
+query must state `rollup()`. The details are in
+[ROLLUP overview and selection criteria](/dbms-8.9/tag-rollup-usage/overview-use-criteria/).
 
 ### When TRANSACTION is appropriate
 

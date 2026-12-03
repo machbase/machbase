@@ -1,0 +1,273 @@
+---
+type: docs
+title: '13.1.1 ASOF JOIN・イベント時点の直前状態'
+weight: 10
+toc: true
+---
+
+「アラームが鳴った瞬間、モーターの回転数はいくつだったか」という照会に使います。
+イベントと状態は通常異なる時刻に記録されるため、時刻が完全に一致する行は多くありません。
+ASOF JOINはイベント時点で有効だった最新状態を探します。同じキーで右の時刻が左以下の
+候補のうち、最も遅い観測を1行選びます。同じ時刻も含みます。
+
+`TOLERANCE 5s`は選択観測とイベントの時間差5秒以下を許容します。省略すると過去方向の
+時間差を制限しません。候補がない場合や許容差を超える場合も、左イベントを保持し右をNULLにします。
+
+共通データでは21秒のイベントが18秒の観測を選びます。22秒の方が近くても未来なので候補外です。
+下の例で許容差を変えながら確認してください。
+
+## 重複とフィルターの位置
+
+同じキー・時刻に複数候補があると既定のTIE ERRORで失敗します。
+`TIE FIRST BY m.SEQ`または`TIE LAST BY m.SEQ`で論理順序を指定します。
+順序キーがNULL、または最後まで同順位ならエラーです。物理保存順に依存しないでください。
+
+右入力のサブクエリ内WHEREは候補を絞り、最終WHEREは選択後の結果を絞ります。
+最終WHEREで選択行が落ちても別候補は選び直しません。時間JOINを連結しても基準は
+最初の左行の時刻です。
+
+記述順と引数制約の全定義は、
+[時系列JOIN・TIMESTAMP・TIEの全BNF](../../../reference/sql/syntax/time-series-join-syntax/)を参照してください。
+
+先に[共通の準備と後片付け](../../#실습-준비)を確認します。以下はsetup.sql実行後に使います。
+
+## 例を選ぶ
+
+| 番号 | 目的 | 実行 |
+|---|---|---|
+| 1 | [共通データで許容差5秒](#example-1) | 正常系 |
+| 2 | [同時刻だけを許可する0秒の許容差](#example-2) | 正常系 |
+| 3 | [許容差2秒の境界を含む](#example-3) | 正常系 |
+| 4 | [許容差を省略する](#example-4) | 正常系 |
+| 5 | [最終WHEREで選択結果を絞る](#example-5) | 正常系 |
+| 6 | [右入力を先に絞る](#example-6) | 正常系 |
+| 7 | [同時刻の候補から論理順序でFIRSTを選ぶ](#example-7) | 正常系 |
+| 8 | [同時刻の候補から論理順序でLASTを選ぶ](#example-8) | 正常系 |
+| 9 | [既定のTIE ERRORで重複を検出](#example-9) | エラー確認 |
+| 10 | [時間軸のないLOG入力を拒否](#example-10) | エラー確認 |
+
+## 1. 共通データで許容差5秒 {#example-1}
+
+TOLERANCE 5sはイベント以前で5秒以内の観測だけを許可します。21秒では18秒の324を選び、
+未来の22秒は候補にしません。60秒では最後の50秒との差10秒が上限を超えるためNULLです。
+右がNULLでも左の6イベントはすべて残ります。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/asof/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/asof/01.json)
+
+```sql
+SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
+ m.ID AS MOTOR_ID,CAST((TO_TIMESTAMP(m.TIME)-1798729200000000000)/1000000000 AS LONG) AS MOTOR_S,m.VALUE AS MOTOR_VALUE
+FROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME
+TOLERANCE 5s
+WHERE e.NAME='edu27_main' ORDER BY e.ID;
+```
+
+結果は**6行**です。
+
+| EVENT_ID | EVENT_S | MOTOR_ID | MOTOR_S | MOTOR_VALUE |
+| --- | --- | --- | --- | --- |
+| 1 | 10 | 104 | 10 | 100 |
+| 2 | 21 | 107 | 18 | 324 |
+| 3 | 30 | 111 | 30 | 900 |
+| 4 | 41 | 114 | 38 | 1444 |
+| 5 | 46 | 116 | 44 | 1936 |
+| 6 | 60 | NULL | NULL | NULL |
+
+## 2. 同時刻だけを許可する0秒の許容差 {#example-2}
+
+TOLERANCE 0sは同時刻だけを許可します。10秒と30秒のイベントがそれぞれID 104、111を
+選び、3秒や2秒の差がある他のイベントはNULLです。ASOFを同時刻照会に限定する形です。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/asof/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/asof/02.json)
+
+```sql
+SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
+FROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME
+TOLERANCE 0s
+WHERE e.NAME='edu27_main' ORDER BY e.ID;
+```
+
+結果は**6行**です。
+
+| EVENT_ID | MOTOR_ID | MOTOR_VALUE |
+| --- | --- | --- |
+| 1 | 104 | 100 |
+| 2 | NULL | NULL |
+| 3 | 111 | 900 |
+| 4 | NULL | NULL |
+| 5 | NULL | NULL |
+| 6 | NULL | NULL |
+
+## 3. 許容差2秒の境界を含む {#example-3}
+
+許容差は境界を含みます。46秒イベントと44秒観測はちょうど2秒差なので1936を選びます。
+直前観測との差が3秒の21秒・41秒イベントはNULLです。境界の含まれ方を確認できます。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/asof/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/asof/03.json)
+
+```sql
+SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
+FROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME
+TOLERANCE 2s
+WHERE e.NAME='edu27_main' ORDER BY e.ID;
+```
+
+結果は**6行**です。
+
+| EVENT_ID | MOTOR_ID | MOTOR_VALUE |
+| --- | --- | --- |
+| 1 | 104 | 100 |
+| 2 | NULL | NULL |
+| 3 | 111 | 900 |
+| 4 | NULL | NULL |
+| 5 | 116 | 1936 |
+| 6 | NULL | NULL |
+
+## 4. 許容差を省略する {#example-4}
+
+TOLERANCE省略では過去方向の差を制限しません。例1でNULLだった60秒イベントも、
+10秒前の50秒の2500を選びます。どれだけ古くても前の値を使う必要があるときに省略します。
+測定が止まった区間では、古い値が現在の状態に見える点に注意してください。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/asof/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/asof/04.json)
+
+```sql
+SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
+FROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME
+
+WHERE e.NAME='edu27_main' ORDER BY e.ID;
+```
+
+結果は**6行**です。
+
+| EVENT_ID | MOTOR_ID | MOTOR_VALUE |
+| --- | --- | --- |
+| 1 | 104 | 100 |
+| 2 | 107 | 324 |
+| 3 | 111 | 900 |
+| 4 | 114 | 1444 |
+| 5 | 116 | 1936 |
+| 6 | 118 | 2500 |
+
+## 5. 最終WHEREで選択結果を絞る {#example-5}
+
+最終WHEREは選択が終わってから適用します。例4のイベント1と2が選んだ100、324は
+m.VALUE>500を満たさず、結果は4行になります。もっと古い適格観測は探し直さないため、
+この2イベントはNULLで残るのではなく結果から消えます。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/asof/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/asof/05.json)
+
+```sql
+SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
+FROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME
+WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
+```
+
+結果は**4行**です。
+
+| EVENT_ID | MOTOR_ID | MOTOR_VALUE |
+| --- | --- | --- |
+| 3 | 111 | 900 |
+| 4 | 114 | 1444 |
+| 5 | 116 | 1936 |
+| 6 | 118 | 2500 |
+
+## 6. 右入力を先に絞る {#example-6}
+
+同じVALUE>500を右サブクエリに置くと、候補集合が変わります。500を超える観測は
+24秒以降なので10秒・21秒のイベントは未一致のNULLです。例5は4行ですが、こちらは
+NULLを含めた6行です。候補の条件か、選択後の結果条件かを先に決めてください。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/asof/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/asof/06.json)
+
+```sql
+SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
+FROM TS13_EVENT e ASOF JOIN (
+ SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE VALUE>500
+) m TIMESTAMP(TIME) ON e.NAME=m.NAME
+WHERE e.NAME='edu27_main' ORDER BY e.ID;
+```
+
+結果は**6行**です。
+
+| EVENT_ID | MOTOR_ID | MOTOR_VALUE |
+| --- | --- | --- |
+| 1 | NULL | NULL |
+| 2 | NULL | NULL |
+| 3 | 111 | 900 |
+| 4 | 114 | 1444 |
+| 5 | 116 | 1936 |
+| 6 | 118 | 2500 |
+
+## 7. 同時刻の候補から論理順序でFIRSTを選ぶ {#example-7}
+
+TS13_TIESの18秒にはSEQ 1の324とSEQ 2の325があります。21秒イベントが18秒を選んでも
+候補が2行あるため順序を決めます。TIE FIRST BY r.SEQは小さいSEQの324を選びます。
+順序キーは非NULLで、同時刻グループ内で一意にします。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/asof/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/asof/07.json)
+
+```sql
+SELECT e.ID AS EVENT_ID,r.VALUE AS READING
+FROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME
+TOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;
+```
+
+結果は**1行**です。
+
+| EVENT_ID | READING |
+| --- | --- |
+| 2 | 324 |
+
+## 8. 同時刻の候補から論理順序でLASTを選ぶ {#example-8}
+
+TIE LAST BY r.SEQでは大きいSEQの325を選びます。基準はVALUEの大小やINSERT順ではなく、
+明示した順序キーです。業務上の「後の記録」は、入力側がSEQで表現する必要があります。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/asof/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/asof/08.json)
+
+```sql
+SELECT e.ID AS EVENT_ID,r.VALUE AS READING
+FROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME
+TOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;
+```
+
+結果は**1行**です。
+
+| EVENT_ID | READING |
+| --- | --- |
+| 2 | 325 |
+
+## 9. 既定のTIE ERRORで重複を検出 {#example-9}
+
+TIE省略時はTIE ERRORです。18秒の候補が2行あるため、任意に選ばずエラーを返します。
+例7・8のようにFIRST/LASTと一意な順序キーを指定してください。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/asof/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/asof/09.json)
+
+```sql
+SELECT r.VALUE FROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;
+```
+
+このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+
+```text
+Function [E_TIE_CONFLICT] argument data type does not match.
+```
+
+## 10. 時間軸のないLOG入力を拒否 {#example-10}
+
+TS13_TIESはLOGで、TIMEという名前だけでは時間軸になりません。TAGはBASETIMEを使いますが、
+LOGや派生クエリはTIMESTAMP(TIME)で時間軸を宣言します。例7のように明示すれば実行できます。
+
+[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/asof/10.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/asof/10.json)
+
+```sql
+SELECT e.ID,r.VALUE FROM TS13_EVENT e ASOF JOIN TS13_TIES r ON e.NAME=r.NAME;
+```
+
+このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+
+```text
+2010 - Syntax error: near token (E_TS_REQUIRED).
+```

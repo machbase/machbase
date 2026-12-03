@@ -4,7 +4,7 @@ WITH RECURSIVE R(N) AS (
  UNION ALL SELECT N+1 FROM R WHERE N<5
 ) SELECT N FROM R ORDER BY N;
 
--- 2. 베어링2에서 순방향: 1,2,3. 중복 edge와2↔3순환을 UNION이 제거한다.
+-- 2. 베어링 2에서 순방향: 1,2,3. 중복 edge와 2↔3 순환을 UNION이 제거한다.
 WITH RECURSIVE R(NODE_ID) AS (
  SELECT node_id FROM M89_G_NODE WHERE kb_id=1 AND node_id=2
  UNION
@@ -12,7 +12,7 @@ WITH RECURSIVE R(NODE_ID) AS (
  WHERE E.kb_id=1 AND E.state='APPROVED' AND E.source_id=R.node_id
 ) SELECT NODE_ID FROM R ORDER BY NODE_ID;
 
--- 3. UNION ALL의 깊이 제한: 깊이0/1/2에1/3/1행
+-- 3. UNION ALL의 깊이 제한: 깊이 0/1/2에 1/3/1행
 WITH RECURSIVE R(NODE_ID,DEPTH) AS (
  SELECT node_id,CAST(0 AS LONG) FROM M89_G_NODE WHERE kb_id=1 AND node_id=2
  UNION ALL

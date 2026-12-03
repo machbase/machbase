@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '12.3 Index Tuning'
+title: '15.3 Index Tuning'
 weight: 30
 toc: true
 ---

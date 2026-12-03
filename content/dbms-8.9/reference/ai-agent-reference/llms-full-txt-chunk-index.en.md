@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.8.13 Full Text and RAG Document Index'
+title: '19.8.13 Full Text and RAG Document Index'
 weight: 130
 toc: true
 ---

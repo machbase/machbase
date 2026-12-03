@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6.1 Edition別機能サポート表'
+title: '19.6.1 Edition別機能サポート表'
 weight: 10
 toc: true
 ---

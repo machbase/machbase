@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.2.1 Configuration Property Dictionary'
+title: '19.2.1 Configuration Property Dictionary'
 weight: 10
 toc: true
 ---
@@ -177,3 +177,44 @@ Dynamically configurable properties can be changed with `ALTER SYSTEM SET` witho
 ALTER SYSTEM SET TRACE_LOG_LEVEL = 3;
 ALTER SYSTEM SET SESSION_QUERY_TIMEOUT_SEC = 30;
 ```
+
+## VECTOR_IVF_MEMORY_LIMIT
+
+| Item | Value |
+|---|---|
+| Applies to | IVF indexes in the Standard Edition |
+| Unit | Bytes |
+| Default | 1073741824 (1 GiB) |
+| Minimum | 1048576 (1 MiB) |
+| Maximum | 9223372036854775807 |
+| Dynamic change | Not supported. Change the configuration file and restart the server |
+
+```ini
+VECTOR_IVF_MEMORY_LIMIT=1073741824
+```
+
+This is the server-wide memory budget used for IVF building, caching, and searching.
+Out of the default 1 GiB, BUILD gets 512 MiB while CACHE and SEARCH get 256 MiB each.
+It is not a ceiling on HNSW, general SQL memory, DB buffers, the OS file cache, or total process
+RSS.
+
+SEARCH reserves one eighth of the search budget per task and accepts up to 8 tasks.
+If memory remains held after a task ends, the headroom for new reservations can shrink.
+When a task waits for budget, check the lifetime of open cursors and transactions as well.
+Before raising the number, check the OS and other servers' memory usage together.
+
+In [V$VECTOR_IVF_MEMORY](/dbms-8.9/reference/system-catalog/search-indexes/#ivf-memory),
+read the reserved, actually used, and leftover amounts separately.
+
+## Remote READ Settings {#read-remote-properties}
+
+The following items are set in the server's `machbase.conf` in Standard Edition.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `READ_REMOTE_CA_FILE` | The platform default CA | The server PEM file for TLS certificate verification. The Windows default file is `MACHBASE_HOME/conf/read-remote-ca.pem` |
+| `READ_REMOTE_NETRC_FILE` | Not specified | The server-side .netrc file used for FTP and FTPS |
+| `READ_REMOTE_MAX_SPOOL_BYTES` | `1000000000000` | The byte limit on the READ spool a single SQL statement uses at one time. The range is 1 to 9,223,372,036,854,775,807 |
+
+The spool also includes the other READ spools a statement uses, such as those for remote files and
+nested SQL input. See [operating the authentication files and the spool space](/dbms-8.9/dfq/operations/#remote-read-spool).

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.1.3 Function Dictionary'
+title: '19.1.3 Function Dictionary'
 weight: 30
 toc: true
 ---
@@ -10,6 +10,7 @@ Built-in functions organized by category.
 | Category | Description |
 |----------|------|
 | [Aggregate Functions](aggregation/) | Group aggregates such as COUNT, SUM, AVG, MIN, MAX, STDDEV, FIRST, and LAST |
+| [Selection Window Functions / SUBSAMPLE](subsample/) | BOOL selection results of LTTB, MINMAX, M4, UNIFORM, CADENCE, and SDT |
 | [Window/Series Functions](series/) | Window and series analysis functions such as ROWNUM and SERIESNUM |
 | [Date/Time Functions](datetime/) | Date/time processing with TO_DATE, TO_CHAR, DATE_TRUNC, ADD_TIME, and others |
 | [JSON Functions and Dot Notation](operators-json/) | JSON extraction, modification, and member access |
@@ -22,3 +23,17 @@ Built-in functions organized by category.
 
 - NULL input produces NULL output unless otherwise stated.
 - Argument type mismatches produce `ERR-02036` or `ERR-02037`.
+
+## Character and Binary Conversion
+
+- [CAST](./functions-full/#cast): UTF-8 character boundaries, types, lengths, and compatibility
+- [BLOB_TO_TEXT](./functions-full/#blob_to_text): decoding bytes of a stated charset into TEXT
+- [TEXT_TO_BLOB](./functions-full/#text_to_blob): encoding UTF-8 characters into a BLOB of a stated charset
+- [TO_HEX](./functions-full/#to_hex): an explicit HEX representation of a small value
+
+## Aggregate and Selection Window Syntax
+
+- [The full BNF of aggregate OVER and ROWS](../syntax/window-function-over-syntax/#rows-bnf)
+- [The types, NULLs, and ties of the selecting aggregates](./aggregation/#arg_min)
+- [The compensated sums KSUM](./aggregation/#ksum) and [NSUM](./aggregation/#nsum)
+- [The SUBSAMPLE clause and the BOOL window form](../syntax/subsample-syntax/)

@@ -327,6 +327,11 @@ GROUP BY source
 ORDER BY total DESC;
 ```
 
+`_arrival_time` is **the time the server received the row**. It can differ from the time the event
+actually occurred, so when you must aggregate by occurrence time, keep a separate occurrence-time
+column. The difference between the two times is covered in
+[the _arrival_time time model](/dbms-8.9/log-table-usage/arrival-time-model/).
+
 ### Log level filtering
 
 ```sql
@@ -348,6 +353,11 @@ FROM audit_log
 WHERE detail SEARCH 'password'
   AND _arrival_time >= NOW - 86400000000000;
 ```
+
+`SEARCH` finds indexed **words**. It is not a substring search, so `'password'` does not match
+`mypassword` or `passwords`. When you must search by substring, use `LIKE`, bearing in mind that it
+cannot use the index. The difference between the two approaches is covered in
+[full-text search and the KEYWORD index](/dbms-8.9/log-table-usage/text-search-keyword-index/).
 
 <a id="reference-master-modeling"></a>
 
@@ -505,7 +515,7 @@ include the data needed for recalculation.
 
 ```sql
 -- Rebuild the cache after server restart
-CREATE VOLATILE TABLE IF NOT EXISTS sensor_recent_avg (
+CREATE VOLATILE TABLE sensor_recent_avg (
     key_id    VARCHAR(64) PRIMARY KEY,
     sensor_id VARCHAR(64),
     base_ts   DATETIME,
@@ -591,6 +601,10 @@ These common designs combine multiple table types in production systems.
 │ order_status_cache (current-state cache)                      │
 └───────────────────────────────────────────────────────────────┘
 ```
+
+TRANSACTION is Standard Edition only, so this combination cannot be used as it is in Cluster Edition.
+The alternatives are in
+[table type selection](/dbms-8.9/data-modeling-table-design/table-types-selection-type/#selection-decision).
 
 ### Pattern summary
 

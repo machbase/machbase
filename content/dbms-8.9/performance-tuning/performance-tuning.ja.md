@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '12.4 入力性能のチューニング'
+title: '15.4 入力性能のチューニング'
 weight: 40
 toc: true
 aliases:

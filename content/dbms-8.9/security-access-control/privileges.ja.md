@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.3 権限管理'
+title: '17.3 権限管理'
 weight: 30
 toc: true
 ---
@@ -28,6 +28,8 @@ GRANT SELECT, INSERT ON TABLE factory_a.sys.sensor_log TO app_user;
 | 管理データベース | `MOUNT` | `MOUNT DATABASE`, `UMOUNT DATABASE` |
 | テーブル | `SELECT`, `INSERT`, `DELETE`, `UPDATE` | 特定テーブルの DML |
 | テーブル | `ALL` | 4種類のテーブル DML 権限 |
+| サーバーのディレクトリ | [`READ ON DIRECTORY`](#dfq-file-reads) | DFQでそのディレクトリと下位ディレクトリのローカルファイルを読む |
+| リモートのエンドポイント | [`READ ON ENDPOINT`](#dfq-file-reads) | 許可された接続アドレスと認証の出所でDFQのリモートファイルを読む |
 
 データベースの `ALL` にテーブル DML や `MOUNT` は含まれません。テーブルの `ALL` にも
 データベース管理権限は含まれません。権限があっても、テーブルタイプが非対応の DML は実行できません。
@@ -56,6 +58,7 @@ REVOKE CONNECT ON DATABASE factory_a FROM app_user;
 データベース全体に `SELECT` などの DML 権限を付与する構文はサポートされません。
 
 現在の権限記録は `M$SYS_USER_ACCESS` で確認します。
+DFQ権限の付与と回収は[DFQファイルの読み取り](#dfq-file-reads)を参照してください。
 
 ```sql
 SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
@@ -219,3 +222,66 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 - 承認期間が終了した一時権限を `REVOKE` し、結果を再取得します。
 - ユーザー削除前に所有オブジェクトと実行中のセッションを確認します。
 - `PRIV` を数値から解釈する監査ツールは、稼働バージョンの権限定義と併せて検証します。
+- DFQの権限は[実行アカウントでの読み取り結果](#dfq-privilege-verification)を確認します。
+
+<a id="dfq-file-reads"></a>
+
+## DFQファイルの読み取り
+
+Standard EditionではSYSが、現在のデータベースの利用者にDFQ権限を付与します。
+照会するデータベースで利用者の `CONNECT` 権限と、読み取る場所の `READ` 権限を確認します。
+同じ利用者に別のデータベースからの照会を許可するには、そのデータベースでも付与します。
+
+### 対象を選んで権限を付与する
+
+| 読み取る対象 | 必要な権限 | 併せて確認する項目 |
+|---|---|---|
+| サーバーのローカルパス、または `file://` URI | `READ ON DIRECTORY` | ファイルを含む実際のサーバー絶対ディレクトリと、サーバーOSアカウントの読み取り権限 |
+| 公開・匿名のリモートファイル、または事前署名付きHTTPS URL | 認証句を省略した `READ ON ENDPOINT` | 実際のスキーム、ホスト、ポート |
+| AWSの共有ファイルプロファイルで署名するS3オブジェクト | `READ ON ENDPOINT … PROFILE '名前'` | 変換されたHTTP(S)アドレスと、使用したプロファイル |
+| サーバーの環境変数のキーで署名するS3オブジェクト | `READ ON ENDPOINT … USING ENVIRONMENT` | 変換されたHTTP(S)アドレスと、環境のキーを使うかどうか |
+| サーバーの .netrc アカウントで読むFTP(S) | `READ ON ENDPOINT … USING NETRC` | 実際のFTP(S)アドレスと、ホストに対応するアカウント |
+
+[12.12の演習](/dbms-8.9/dfq/remote-read/)のファイルと `DFQ_REMOTE_LAB` アカウントが
+用意されている場合、SYSは次のようにローカルファイルと公開HTTPファイルを許可します。
+
+```sql
+GRANT READ ON DIRECTORY '/tmp/dfq-read-lab/files' TO DFQ_REMOTE_LAB;
+GRANT READ ON ENDPOINT 'http://127.0.0.1:18080' TO DFQ_REMOTE_LAB;
+```
+
+S3には `s3://` の文字列を変換した接続アドレスを使用します。バケットがホストに付く
+virtual方式では、バケットを含むホストが権限の対象です。同じendpointの
+`PROFILE` と `USING ENVIRONMENT` は別の権限です。パスやワイルドカードを付けて
+endpoint権限の範囲を狭めることはできないため、公開するファイルの範囲はリモートサーバー側でも設定します。
+[認証の出所ごとのGRANTとREVOKEの例](/dbms-8.9/dfq/operations/#endpoint-read-permissions)を参照してください。
+
+### VIEWの使用と権限の回収
+
+一般利用者がDFQを含むVIEWを照会するには、VIEWの `SELECT` と元データの `READ` の両方を
+付与します。入れ子のVIEWでも、元のファイルの権限は実際の実行利用者で検査します。
+リダイレクトがある場合は、最終的なアドレスだけでなく、接続する各アドレスに対する権限が必要です。
+
+上の演習の公開HTTP権限は、次のように回収します。
+
+```sql
+REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
+```
+
+認証句を使って付与した権限は、回収するときも同じ句とプロファイルを指定します。次の実行から
+回収した権限が適用され、すでに準備済みのSQLを再実行するときも権限を検査します。
+実行中の照会を止めるには[セッションのキャンセル](/dbms-8.9/dfq/operations/#remote-read-spool)を使用します。
+
+### DFQ権限の確認 {#dfq-privilege-verification}
+
+`M$SYS_USER_ACCESS` はデータベースとテーブルの権限を表示します。DFQは、権限を付与した
+データベースに対象の利用者で接続し、同じREADを実行して確認します。
+
+1. 許可したパスまたはURIで想定した行が照会されるかを確認します。VIEWを使う場合は、
+   同じ実行アカウントでVIEWも照会します。
+2. 権限を回収したうえで同じSQLを再実行し、`ACCESS_DENIED` を確認します。
+3. 承認したアドレスで拒否される場合は、現在のデータベース、URI変換後のホストとポート、実際の認証の
+   出所、リダイレクト先の順に突き合わせます。ローカルパスはサーバーOSの権限も確認します。
+
+[DIRECTORY権限の構文](/dbms-8.9/reference/sql/syntax/user-auth-syntax/#read-on-directory)と
+[ENDPOINT権限の構文](/dbms-8.9/reference/sql/syntax/user-auth-syntax/#read-on-endpoint)を参照してください。

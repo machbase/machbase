@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.4 クエリと性能の問題'
+title: '18.4 クエリと性能の問題'
 weight: 40
 toc: true
 ---

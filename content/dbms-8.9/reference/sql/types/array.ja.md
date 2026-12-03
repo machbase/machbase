@@ -115,7 +115,7 @@ ALTER TABLE SENSOR_TAG METADATA
 
 TAG DATAの通常のARRAY列は`CREATE TABLE`で宣言できますが、ALTERでは追加できません。
 
-<a id="default와-기존-row"></a>
+<a id="default-and-existing-rows"></a>
 
 ### DEFAULTと既存行
 

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.5 JDBC'
+title: '14.5 JDBC'
 weight: 50
 toc: true
 aliases:
@@ -300,3 +300,40 @@ System.out.println(metadata.getJDBCMinorVersion()); // 2
 | [DatabaseMetaData](./database-metadata/) | Tables, columns, keys, indexes, and capabilities |
 | [Append API](./append-api/) | High-speed ingestion through `MachStatement` |
 | [Migration and Troubleshooting](./migration-troubleshooting/) | Migration from earlier drivers, unsupported features, and error handling |
+
+<a id="vector-values-and-binding"></a>
+
+## VECTOR Values and Binding
+
+Native binding of a VECTOR requires a DBMS 8.9 Standard server and an SDK that supports CMI 4.0.5.
+SQL ARRAY and VECTOR are separate types; the same numeric array does not imply the same transport
+format. Do not assume an older server supports native VECTOR.
+
+| Item | Contract |
+|---|---|
+| Input | `MachVector(float[])`, `MachVector(double[])`, or a numeric array for a VECTOR target |
+| Retrieval | `getObject()` gives a MachVector, `getObject(i,float[].class)` a float array, and `getString()` numeric JSON |
+| Metadata | JDBC type Types.OTHER, type name VECTOR, precision is the dimension |
+| SQL NULL | `setObject(i,null)` or, for a VECTOR target, `setNull(i,Types.OTHER)`; retrieval gives null and wasNull() is true |
+| Value validation | An empty array, a NULL element, exceeding the dimension, NaN or Infinity, and values outside the FLOAT32 range are rejected |
+
+Constructing a MachVector and calling toArray() each make an independent copy. A short, non-empty
+input is padded with zeros to the fixed dimension. Binding a MachVector in a `SELECT ?` without a
+VECTOR target context, or in place of an integer CAST, is rejected as a type error. It is never
+sent to an ARRAY target by mistake or substituted with NULL. `addBatch()` copies the value as of
+each call. APPEND uses the VECTOR target metadata as well.
+
+On a client without native VECTOR support, you can use the explicit path of converting numeric
+JSON with `TO_VECTOR(?,n)` and reading it back with `VECTOR_TO_JSON(V)`. That approach also
+requires a server that supports VECTOR.
+
+See also [the runnable examples per language](/dbms-8.9/ai-search-graphrag/application-integration/)
+and [the VECTOR type](/dbms-8.9/reference/sql/types/vector/).
+
+## DFQ Result Metadata
+
+A READ result, like an ordinary SELECT, has its actual return types checked through
+ResultSetMetaData.
+Read long TEXT and BINARY values with the receiving API suited to the type, such as LOB or a stream,
+rather than truncating them into a small display buffer. See
+[the DFQ client guide](/dbms-8.9/dfq/clients/).

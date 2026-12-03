@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.3.5 Complete Virtual Table Reference'
+title: '19.3.5 Complete Virtual Table Reference'
 weight: 80
 toc: true
 tocSort: true
@@ -1143,19 +1143,36 @@ Displays virtual table column information.
 ### V$RETENTION_JOB
 ---
 
-Displays tables with a RETENTION POLICY applied.
+Displays the job and execution state per TAG, KV, and LOG table that has retention applied.
 
-| Column | Description |
-|-------------------|------------------------------------------|
-| USER_NAME         | User name                              |
-| TABLE_NAME        | applied table name                      |
-| POLICY_NAME       | applied policy name                |
-| STATE             | RETENTION state (RUNNING/WAITING/STOPPED) |
-| LAST_DELETED_TIME | most recently deleted time                 |
-| DATABASE_ID | Database identifier |
-| DATABASE_NAME | Database name |
-| START_TIME | First-run baseline. NULL for jobs created without START AT |
-| NEXT_RUN_TIME | Scheduled time of the current pending run. NULL for jobs created without START AT |
+| Column name | Type | Description |
+|---|---|---|
+| USER_NAME | VARCHAR | The user owning the table |
+| TABLE_NAME | VARCHAR | The target table the policy is attached to |
+| POLICY_NAME | VARCHAR | The name of the applied policy |
+| STATE | VARCHAR | The job state (RUNNING/WAITING/STOPPED) |
+| LAST_DELETED_TIME | DATETIME | The cutoff of the last successful DELETE. Not the job's start or completion time |
+| DATABASE_ID | ULONG | The database identifier |
+| DATABASE_NAME | VARCHAR | The database name |
+| START_TIME | DATETIME | The first-run basis. NULL for a job created without START AT |
+| NEXT_RUN_TIME | DATETIME | The scheduled time of the current pending run. NULL for a job created without START AT |
+
+START_TIME and NEXT_RUN_TIME are appended after the existing columns. A program that depends on the
+result should name the columns it needs. Neither value is the actual execution start or completion
+time. For a new job the two are equal, and while a job is running, delayed, or retrying,
+NEXT_RUN_TIME can be in the past.
+
+```sql
+SELECT DATABASE_NAME, TABLE_NAME, POLICY_NAME, STATE,
+       LAST_DELETED_TIME, START_TIME, NEXT_RUN_TIME
+  FROM V$RETENTION_JOB
+ ORDER BY DATABASE_NAME, TABLE_NAME;
+```
+
+When a START AT job succeeds, NEXT_RUN_TIME moves to the next future slot while keeping the original
+basis. A run that is retrying after an error is not treated as a success and advanced. In Cluster,
+check the scheduled time and state of the broker that actually runs it.
+See [operating retention policies](/dbms-8.9/operations-configuration-recovery/policy-data-retention/#retention-schedule).
 
 ### V$USER_AUTH_KEYS
 ---

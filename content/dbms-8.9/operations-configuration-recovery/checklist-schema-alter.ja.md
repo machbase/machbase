@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.7 スキーマ変更チェックリスト'
+title: '16.7 スキーマ変更チェックリスト'
 weight: 80
 toc: true
 ---

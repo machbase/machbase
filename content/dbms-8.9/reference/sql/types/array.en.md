@@ -120,7 +120,7 @@ METADATA paths.
 Ordinary TAG DATA ARRAY columns can be declared in CREATE TABLE, but cannot be added
 with ALTER.
 
-<a id="default와-기존-row"></a>
+<a id="default-and-existing-rows"></a>
 
 ### DEFAULT and Existing Rows
 
@@ -183,6 +183,38 @@ as zero-cardinality values.
 Each element follows the target numeric type's conversion, sign, range, and DECIMAL
 precision/scale rules. If any element cannot be converted, the entire statement fails;
 no partial ARRAY is stored.
+
+### Checking an Array's Length and NULLs
+
+Run [the full creation, input, and cleanup SQL](/assets/dbms-8.9/array-read/array.sql) in a dedicated
+exercise database.
+
+```sql
+CREATE LOG TABLE M89_ARRAY_LAB(ID INTEGER, A DOUBLE[65536]);
+INSERT INTO M89_ARRAY_LAB VALUES(1,[10.0,NULL,30.0]);
+INSERT INTO M89_ARRAY_LAB VALUES(2,[]);
+INSERT INTO M89_ARRAY_LAB VALUES(3,NULL);
+INSERT INTO M89_ARRAY_LAB VALUES(4,[NULL]);
+EXEC TABLE_FLUSH(M89_ARRAY_LAB);
+SELECT ID,ARRAY_LENGTH(A) AS N,ARRAY_VALID_MASK(A) AS MASK FROM M89_ARRAY_LAB ORDER BY ID;
+SELECT ARRAY_LENGTH(CAST([1,2] AS DOUBLE[4])) AS CAST_LENGTH;
+SELECT ARRAY_AT(ARRAY_SPARSE(INT32[65536],65535 => -3),65535) AS LAST_VALUE,
+       ARRAY_LENGTH(ARRAY_SPARSE(65535 => 7)) AS ARRAY_LENGTH_65K;
+SELECT ARRAY_LENGTH(ARRAY_SLICE(A,0,2,2)) AS SLICE_LENGTH,
+       ARRAY_AT(ARRAY_SLICE(A,0,2,2),1) AS SECOND_VALUE
+FROM M89_ARRAY_LAB WHERE ID=1;
+DROP TABLE M89_ARRAY_LAB;
+```
+
+| ID | Stored value | N | MASK |
+|---|---|---:|---|
+| 1 | `[10.0,NULL,30.0]` | 3 | `05` |
+| 2 | `[]` | 0 | A 0-byte BINARY |
+| 3 | `NULL` | NULL | NULL |
+| 4 | `[NULL]` | 1 | `00` |
+
+The length of the CAST result is 2. The sparse array holds -3 at the last position, 65535, and its
+length is 65,536. The array sliced with a stride of 2 has length 2 and its second value is 30.
 
 ### Numeric Ranges
 
@@ -257,15 +289,37 @@ T.A[0] and "A"[0] are not supported.
 
 ## ARRAY_LENGTH
 
-ARRAY_LENGTH() returns the declared cardinality unless the entire array is NULL.
+`ARRAY_LENGTH()` returns the actual element count as a LONG unless the entire array is NULL.
 
 ```sql
 SELECT ID, ARRAY_LENGTH(CHANNELS)
   FROM SENSOR_ARRAY;
 ```
 
-It returns cardinality even if all elements are NULL. A whole-array NULL returns NULL.
-ARRAY_LENGTH(NULL) without type information causes an error because the argument type cannot be determined.
+An empty array returns 0. An array whose elements are all NULL also returns its actual length, and a
+whole-array NULL returns NULL.
+`ARRAY_LENGTH(NULL)` without type information is an error because the argument type cannot be
+determined.
+
+## Elements, Ranges, and the Valid Mask {#array-functions}
+
+| Function | Result and bounds |
+|---|---|
+| `ARRAY_AT(a,i)` | A 0-based element position. A negative position, or one at or beyond the actual length, is an error. `a[i]` returns SQL NULL out of range. |
+| `ARRAY_SLICE(a,start,count[,stride])` | Returns count elements of the same element type. start and count are 0 or greater, stride is 1 or greater, and the default stride is 1. |
+| `ARRAY_VALID_MASK(a)` | A BINARY corresponding to the elements from the low bit up. A valid element is 1, while NULLs and the leftover bits of the last byte are 0. |
+
+If a SLICE's last position is at or beyond the actual length, it is an error. When count is 0, an
+empty array is returned even if start equals the actual length.
+A NULL array returns NULL, while argument errors unrelated to the length are still checked.
+An empty array's mask is 0 bytes, and a NULL array's mask is SQL NULL.
+
+```sql
+SELECT ARRAY_AT(ARRAY_SPARSE(INT32[65536], 65535 => -3), 65535) AS LAST_VALUE,
+       ARRAY_LENGTH(ARRAY_SPARSE(65535 => 7)) AS ELEMENT_COUNT;
+```
+
+The results are LAST_VALUE = -3 and ELEMENT_COUNT = 65536.
 
 ## Whole-array CAST
 
@@ -687,3 +741,13 @@ for backup, restore, and mount operations involving ARRAY data.
 - Applications must treat whole-array NULL and all-element-NULL ARRAY as distinct values.
 - This document covers Machbase DBMS SQL and SDK features. Machbase Neo, HTTP, TQL, and ILP
   are outside its scope.
+
+## The Transfer Size of a Large Array
+
+A dense value of 65,536 elements consists of a 6-byte length header, an 8,192-byte NULL bitmap, and
+the elements.
+INT32 and FLOAT come to 270,342 bytes, and INT64 and DOUBLE to 532,486 bytes. For DECIMAL, the
+element size varies with the declared precision. These are the sizes of an individual ARRAY payload.
+
+See [the SQL that checks the declaration, the input, and the result](/assets/dbms-8.9/array-read/array.sql)
+and [the DFQ JOIN exercise](../../../../dfq/analysis-load/#read-storage-join).

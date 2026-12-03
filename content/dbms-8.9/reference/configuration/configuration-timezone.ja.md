@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.2.4 タイムゾーン設定辞典'
+title: '19.2.4 タイムゾーン設定辞典'
 weight: 50
 toc: true
 ---

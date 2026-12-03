@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.3.2 仮想テーブル辞典'
+title: '19.3.2 仮想テーブル辞典'
 weight: 20
 toc: true
 ---

@@ -47,7 +47,7 @@ def documents(path):
         result.append([ident, tenant, item['doc_id'], chunk,
                        item['title'], item['source_url'], item['body']])
     if not result:
-        raise ValueError('빈 문서 목록은 적재·교체하지 않습니다')
+        raise ValueError('빈 문서 목록은 적재하거나 교체하지 않습니다')
     return result
 
 

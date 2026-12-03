@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.2 サーバーと接続の問題'
+title: '18.2 サーバーと接続の問題'
 weight: 20
 toc: true
 ---

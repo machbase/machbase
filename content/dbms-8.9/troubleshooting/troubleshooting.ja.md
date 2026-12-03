@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.1 問題解決へのアプローチ'
+title: '18.1 問題解決へのアプローチ'
 weight: 10
 toc: true
 ---

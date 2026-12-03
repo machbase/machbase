@@ -7,8 +7,10 @@ toc: true
 
 Set operators combine results from two or more SELECT queries or calculate intersections/differences.
 
-> Machbase currently supports only UNION ALL. UNION (duplicate removal),
-> INTERSECT, and EXCEPT are not supported.
+> For ordinary SELECT set operations, only the `UNION ALL` set operator is supported. `UNION`
+> (duplicate removal), `INTERSECT`, and `EXCEPT` are not supported.
+> Between the anchor and the recursive term of a recursive CTE, `UNION` and `UNION ALL` can be used.
+> See the support scope of [recursive CTEs](../cte-syntax/#recursive-cte).
 
 ## UNION ALL
 

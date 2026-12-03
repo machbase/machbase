@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.4 AUTH KEY Authentication'
+title: '17.4 AUTH KEY Authentication'
 weight: 40
 toc: true
 ---

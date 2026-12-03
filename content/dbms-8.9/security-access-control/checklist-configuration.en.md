@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.6 Security Configuration Checklist'
+title: '17.6 Security Configuration Checklist'
 weight: 60
 toc: true
 ---

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6.1 Feature Support by Edition'
+title: '19.6.1 Feature Support by Edition'
 weight: 10
 toc: true
 ---

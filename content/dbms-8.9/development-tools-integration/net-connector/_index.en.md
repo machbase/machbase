@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.8 .NET Connector'
+title: '14.8 .NET Connector'
 weight: 80
 toc: true
 aliases:
@@ -1108,3 +1108,29 @@ For automatic factory discovery in configuration-based applications, call
 
 Protocol `4.0-full` requires Machbase 7.x or later. For older servers, use
 `PROTOCOL=4.0` (limited features) or protocols 2.x/3.x.
+
+<a id="vector-values-and-binding"></a>
+
+## VECTOR Values and Binding
+
+Native binding of a VECTOR requires a DBMS 8.9 Standard server and an SDK that supports CMI 4.0.5.
+SQL ARRAY and VECTOR are separate types; the same numeric array does not imply the same transport
+format. Do not assume an older server supports native VECTOR.
+
+Use the 4.0 and 4.0-full or Universal provider that supports VECTOR.
+You can use `MachVector(float[]/double[])`, `MachDBType.VECTOR`, parameters, APPEND, and
+`GetFieldValue<MachVector>()` and `GetFieldValue<float[]>()`.
+The input and returned arrays are independent copies. Specify an explicit SQL NULL with
+`MachDBType.VECTOR` and `DBNull.Value`.
+
+Universal returns public Universal types from GetValue, GetValues, the indexer, and GetFieldType.
+Do not depend on the assembly types of the internal provider. Passing a VECTOR to an older
+provider is rejected with a NotSupportedException before transmission, and this boundary applies
+to automatic protocol selection as well.
+
+On a client without native VECTOR support, you can use the explicit path of converting numeric
+JSON with `TO_VECTOR(?,n)` and reading it back with `VECTOR_TO_JSON(V)`. That approach also
+requires a server that supports VECTOR.
+
+See also [the runnable examples per language](/dbms-8.9/ai-search-graphrag/application-integration/)
+and [the VECTOR type](/dbms-8.9/reference/sql/types/vector/).

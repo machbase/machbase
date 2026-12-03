@@ -1,7 +1,7 @@
 -- 양방향 문맥 탐색이며 F/R은 원래 관계 방향을 보존한다.
 -- 기본 context는 6개 도메인 관계만 탐색한다. 분류 확장은 명시적 taxonomy 정책에서 허용한다.
 -- seed 자리표시는 검증된 ID 개수에 맞춰 named bind로만 확장한다.
--- Standard TRANSACTION:  재귀 탐색과  원문 검색을 연결한다.
+-- Standard TRANSACTION: 재귀 탐색과 원문 검색을 연결한다.
 -- 2는 앱에서 0..4로 검사한다. seed_id 중복은 앱에서 제거한다.
 -- 내부 키는 LONG. 경로에서만 명시적 CAST와 19자리 LPAD로 직렬화한다.
 WITH RECURSIVE

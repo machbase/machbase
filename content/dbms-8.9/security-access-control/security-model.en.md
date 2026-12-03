@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.1 Security Model Overview'
+title: '17.1 Security Model Overview'
 weight: 10
 toc: true
 ---
@@ -74,19 +74,24 @@ Apply these principles in production:
 - **Reserve SYS for administration:** Do not use SYS for routine reads or ingestion.
 - **Separate accounts by purpose:** Use separate read-only, ingestion, deployment (DDL), and backup accounts.
 - **Restrict privileges by table:** Grant only the required DML privileges on tables the account must access.
+- **Restrict the DFQ source scope:** [Grant](../privileges/#dfq-file-reads) only the server
+  directories or the remote endpoints and authentication sources that are needed.
 - **Review regularly:** Remove unnecessary accounts and identify accounts with excessive privileges.
 
 ```sql
 -- Read-only account
 CREATE USER reader IDENTIFIED BY 'Reader#Strong123';
+REVOKE DDL ON DATABASE MACHBASEDB FROM reader;
 GRANT SELECT ON sys.sensor_log TO reader;
 
 -- Dedicated ingestion account
 CREATE USER writer IDENTIFIED BY 'Writer#Strong123';
+REVOKE DDL ON DATABASE MACHBASEDB FROM writer;
 GRANT SELECT, INSERT ON sys.sensor_log TO writer;
 
 -- Dedicated DDL account (table creation and deletion)
 CREATE USER deploy IDENTIFIED BY 'Deploy#Strong123';
+REVOKE DDL ON DATABASE MACHBASEDB FROM deploy;
 GRANT CONNECT ON DATABASE factory_a TO deploy;
 GRANT DDL ON DATABASE factory_a TO deploy;
 ```

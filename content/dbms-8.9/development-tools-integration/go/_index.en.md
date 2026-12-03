@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.9 Go'
+title: '14.9 Go'
 weight: 90
 toc: true
 aliases:
@@ -578,3 +578,24 @@ go run ./_example/scanbytag.go -s 127.0.0.1:5656 -u sys -p manager
 - `Appender.Close()` returns append session success/failure counts.
 - Parameter types follow the driver implementation. Common SQL types, `time.Time`,
   `[]byte`, `net.IP`, and `api.Decimal` are supported; `bool` parameters are not.
+
+<a id="vector-values-and-binding"></a>
+
+## VECTOR Values and Binding
+
+Native binding of a VECTOR requires a DBMS 8.9 Standard server and an SDK that supports CMI 4.0.5.
+SQL ARRAY and VECTOR are separate types; the same numeric array does not imply the same transport
+format. Do not assume an older server supports native VECTOR.
+
+Bind the VECTOR values of the `database/sql` example with the neo-client/v2 SDK that supports
+DBMS 8.9. Update the server and the SDK together and confirm that the actual target column is a
+VECTOR. Even when using the JSON conversion path, the server must have the VECTOR SQL features.
+Distinguish sending a numeric array as an existing ARRAY argument from sending it as a VECTOR
+argument.
+
+On a client without native VECTOR support, you can use the explicit path of converting numeric
+JSON with `TO_VECTOR(?,n)` and reading it back with `VECTOR_TO_JSON(V)`. That approach also
+requires a server that supports VECTOR.
+
+See also [the runnable examples per language](/dbms-8.9/ai-search-graphrag/application-integration/)
+and [the VECTOR type](/dbms-8.9/reference/sql/types/vector/).

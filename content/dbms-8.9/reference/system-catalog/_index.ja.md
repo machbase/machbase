@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.3 システムカタログリファレンス'
+title: '19.3 システムカタログリファレンス'
 weight: 30
 toc: true
 ---
@@ -37,3 +37,8 @@ SELECT name FROM v$tables WHERE name LIKE 'V$%' ORDER BY name;
 | [V$ROLLUP辞典](./vrollup/) | Rollupジョブ状態ビューの列の詳細 |
 | [V$STORAGE_MOUNT_*辞典](./vstorage-mount/) | マウント済みバックアップデータベースのビューの列の詳細 |
 | [仮想テーブルの完全リファレンス](./virtual-table-full/) | 8.5の元の仮想テーブルリファレンスの全項目 |
+
+## 検索インデックスの診断
+
+[検索インデックスの状態とIVFメモリ](./search-indexes/)で、V$TEXT_INDEXES、
+V$VECTOR_INDEXES、V$VECTOR_IVF_MEMORY の列と状態の解釈を確認します。

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.8.13 全文とRAGドキュメントインデックス'
+title: '19.8.13 全文とRAGドキュメントインデックス'
 weight: 130
 toc: true
 ---

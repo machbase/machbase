@@ -65,6 +65,76 @@ Do not confuse the following syntax with Machbase LAG/LEAD:
 See [Window/Series Functions](../../functions/series/) for `ROWNUM()`, which
 numbers result rows, and `SERIESNUM()`, which numbers consecutive groups.
 
+### Full BNF of OVER and ROWS {#rows-bnf}
+
+In the Standard Edition, append OVER after a call to a supported aggregate function. Below, ε means
+omission.
+expression and aggregate_call are an ordinary expression and a supported aggregate call, including
+COUNT(*).
+
+```bnf
+<window_aggregate> ::= <aggregate_call> "OVER" "("
+                       <partition_opt> <order_opt> <rows_opt> ")"
+<partition_opt> ::= ε | "PARTITION" "BY" <expression_list>
+<order_opt> ::= ε | "ORDER" "BY" <sort_list>
+<expression_list> ::= <expression> | <expression_list> "," <expression>
+<sort_list> ::= <sort_item> | <sort_list> "," <sort_item>
+<sort_item> ::= <expression> <direction_opt>
+<direction_opt> ::= ε | "ASC" | "DESC"
+<rows_opt> ::= ε | "ROWS" <frame_bound>
+             | "ROWS" "BETWEEN" <frame_bound> "AND" <frame_bound>
+<frame_bound> ::= "UNBOUNDED" "PRECEDING"
+                | <row_count> "PRECEDING"
+                | "CURRENT" "ROW"
+                | <row_count> "FOLLOWING"
+                | "UNBOUNDED" "FOLLOWING"
+<row_count> ::= <nonnegative_integer_constant_expression> | <integer_bind>
+```
+
+- Both ends are inclusive. The width is a non-negative integer statement constant or an integer
+  bind. NULL, a negative value, a non-integer, and a row-dependent width are errors. The frame is
+  clipped at the partition boundary and never includes rows from another device.
+- UNBOUNDED FOLLOWING cannot be the start and UNBOUNDED PRECEDING cannot be the end, and a reversed
+  frame is an error.
+- `ROWS 2 PRECEDING` is the same as `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`.
+- The combination of sort keys inside OVER must be unique within the partition. Sorting in the
+  final SELECT does not resolve an internal tie, and an internal tie is E_TIE_CONFLICT.
+- When ROWS is omitted, the frame accumulates from the start to the current row if there is an
+  ORDER BY, and covers the whole partition if there is not.
+  An explicit frame without ORDER BY allows only the whole partition or CURRENT ROW alone.
+- COUNT over an empty frame is 0, while SUM, AVG, and others follow each aggregate's empty-input
+  rule.
+  In a SAMPLE result, FILL buckets are logical rows of the frame as well.
+- Use it with SUM, AVG, MIN, MAX, COUNT, and the supported selection aggregates. The per-function
+  arguments and frame restrictions of LAG, LEAD, and the SUBSAMPLE KEEP functions follow their own
+  contracts.
+
+### Aggregate Window Functions and the ROWS Frame
+
+In the Standard Edition you can use OVER and a ROWS frame with aggregates such as SUM, AVG, MIN,
+MAX, and COUNT. PARTITION BY and ORDER BY can take several keys and sort directions.
+The ORDER BY combination inside the window must distinguish rows uniquely; add a secondary key when
+times coincide.
+
+```sql
+SUM(value) OVER (
+    PARTITION BY name ORDER BY time, id
+    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+)
+```
+
+This expression adds the current row and the two preceding rows within the same name. The frame is
+clipped at the partition boundary.
+Use UNBOUNDED PRECEDING, CURRENT ROW, N PRECEDING/FOLLOWING, and UNBOUNDED FOLLOWING in the
+positions where each is allowed. N is an integer of 0 or more.
+For the full data and the moving and cumulative aggregate results, see
+[13.6 The ROWS Window Frame](../../../../time-series-sql/rows/).
+Aggregation over a time range is covered in
+[WINDOW JOIN](../../../../time-series-sql/joins/window/).
+
+`ROWNUM()`, which numbers result rows, and `SERIESNUM()`, which derives consecutive range numbers,
+are covered in [Window/Series Functions](../../functions/series/).
+
 ## Examples
 
 ### LAG / LEAD: Compare Previous and Next Values

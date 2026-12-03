@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.2.1 設定プロパティ辞典'
+title: '19.2.1 設定プロパティ辞典'
 weight: 10
 toc: true
 ---

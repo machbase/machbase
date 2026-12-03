@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.1 Troubleshooting Approach'
+title: '18.1 Troubleshooting Approach'
 weight: 10
 toc: true
 ---

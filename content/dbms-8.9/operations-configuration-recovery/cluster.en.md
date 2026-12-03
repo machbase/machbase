@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.9 Cluster Operations'
+title: '16.9 Cluster Operations'
 weight: 100
 toc: true
 aliases:
@@ -137,3 +137,26 @@ For edition-specific support for SQL, ROLLUP, backups, and ALTER SYSTEM, see
 - Have two operators cross-checked hosts, ports, and paths?
 - Do monitoring and alerts reflect the new node configuration?
 - Have Broker connections, queries, Append, and metadata been verified after the change?
+
+<a id="retention-schedule-cluster"></a>
+
+## Retention Start Reference and Failover
+
+In DBMS 8.9, START AT has the broker that handles the original request fix the first absolute time
+and propagate it. Nodes do not each re-decide today or tomorrow and end up with different start
+references. Build the cluster from nodes of the same version that support the feature, and do not
+assume mixed operation of older nodes with the new schedule information.
+
+The NEXT_RUN_TIME that follows a completed run is managed per broker, by whichever broker actually
+performed the job.
+Even with the same original start reference, the completion and next scheduled times of all
+brokers are not synchronized into a single global checkpoint. Read the V$RETENTION_JOB of the
+broker that actually ran the job together with the state of the target data.
+
+On a broker failover, an occurrence whose completion was not confirmed can run again. A failure
+between the DELETE and storing the next scheduled time can also cause the same occurrence to run
+again, so exactly-once execution is not guaranteed. Several missed occurrences are not all run
+back to back; the schedule returns to a future slot of the original period.
+
+Also check
+[the first time, run schedule, and restart rules](../policy-data-retention/#retention-restart).

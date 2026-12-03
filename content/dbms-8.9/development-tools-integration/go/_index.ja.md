@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.9 Go'
+title: '14.9 Go'
 weight: 90
 toc: true
 aliases:
@@ -570,3 +570,23 @@ go run ./_example/scanbytag.go -s 127.0.0.1:5656 -u sys -p manager
 - `Appender.Close()`はAppendセッションの成功・失敗件数を返します。
 - パラメーター型はドライバー実装に従います。一般的なSQL型、`time.Time`、`[]byte`、`net.IP`、
   `api.Decimal`をサポートしますが、`bool`パラメーターはサポートしません。
+
+<a id="vector-values-and-binding"></a>
+
+## VECTORの値とバインディング
+
+VECTORのnativeバインディングには、DBMS 8.9 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
+SQL ARRAYとVECTORは別の型であり、同じ数値配列だからといって同じ転送形式を使うわけではありません。
+旧来のサーバーがnative VECTORをサポートしていると想定しないでください。
+
+`database/sql` の例題のVECTORの値は、DBMS 8.9をサポートする neo-client/v2 SDKでバインドします。
+サーバーとSDKを併せて更新し、実際の対象列がVECTORであるかを確認します。
+JSON変換の経路を使う場合も、サーバーにVECTORのSQL機能が必要です。
+数値配列を既存のARRAYの引数として送ることと、VECTORの引数として送ることは区別します。
+
+native VECTORをサポートしないクライアントでは、数値JSONを `TO_VECTOR(?,n)` で変換し
+`VECTOR_TO_JSON(V)` で読む明示的な経路を使用できます。この方法でもVECTORをサポートする
+サーバーが必要です。
+
+[言語別の実行例](/dbms-8.9/ai-search-graphrag/application-integration/)と
+[VECTOR型](/dbms-8.9/reference/sql/types/vector/)を併せて参照してください。

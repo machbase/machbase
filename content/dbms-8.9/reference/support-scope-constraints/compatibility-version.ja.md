@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6.10 バージョンと互換性'
+title: '19.6.10 バージョンと互換性'
 weight: 100
 toc: true
 ---

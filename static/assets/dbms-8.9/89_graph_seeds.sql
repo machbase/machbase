@@ -12,7 +12,7 @@ WHERE N.kb_id=1 AND N.state='PUBLISHED' AND N.label_key IN ('p101')
         AND D.document_id=C.document_id AND D.kb_id=C.kb_id
         AND D.state='PUBLISHED' AND D.current_version=C.document_version)
 UNION ALL
---  사용. 먼저 정확한 코드/별칭을 조회한다.
+-- 별칭 매칭. 먼저 정확한 코드와 별칭을 조회한다.
 -- alias_key는 앱이 적재 때와 같은 NFC/대소문자 정책으로 정규화한 값이다.
 SELECT N.node_id,N.node_kind,N.label,N.description,
        A.label_key AS matched_alias,CAST(1 AS DOUBLE) AS seed_score,
@@ -45,7 +45,7 @@ WHERE (NS.target_kind='NODE' AND NS.kb_id=N.kb_id AND NS.target_id=N.node_id
 ORDER BY matched_alias,node_id;
 
 -- 질문 벡터/텍스트로 개념 검색
--- 이름이 질문에 없어도 질문 전체로 개념·개체 설명을 검색한다.
+-- 이름이 질문에 없어도 질문 전체로 개념과 개체 설명을 검색한다.
 SELECT R.node_id,R.node_kind,R.label,R.description,
        R.__SEARCH_VECTOR_DISTANCE,R.__SEARCH_TEXT_SCORE,
        R.__SEARCH_SCORE AS seed_score,'HYBRID' AS match_method
@@ -73,8 +73,7 @@ WHERE (NS.target_kind='NODE' AND NS.kb_id=N.kb_id AND NS.target_id=N.node_id
 ) R
 ORDER BY R.__SEARCH_SCORE DESC,R.node_id;
 
--- 그래프 제한 없이 직접 문서 검색
---  직접 문서 검색. 그래프 제한과 관계없는 검색 결과임을 별도 표시한다.
+-- 그래프 제한 없이 직접 문서 검색. 그래프 제한과 무관한 결과임을 별도 표시한다.
 SELECT R.chunk_id,R.body,R.document_id,R.document_version,R.locator,
        D.title,D.source_uri,R.__SEARCH_SCORE AS document_score
 FROM HYBRID_SEARCH(

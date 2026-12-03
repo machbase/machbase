@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.3 SDK機能のサポート範囲'
+title: '14.3 SDK機能のサポート範囲'
 weight: 30
 toc: true
 aliases:

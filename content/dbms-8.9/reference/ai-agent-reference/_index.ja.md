@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.8 AI Agent Reference'
+title: '19.8 AI Agent Reference'
 weight: 100
 toc: true
 description: 'Machbase DBMSドキュメントを使用するAIエージェントとRAGシステムのための参照先と根拠のガイド'

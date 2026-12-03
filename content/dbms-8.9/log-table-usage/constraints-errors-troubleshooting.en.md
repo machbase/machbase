@@ -70,10 +70,6 @@ to verify, separately from the normal exercise.
 -- No KEYWORD index exists.
 SELECT event_id FROM ch7_error WHERE message SEARCH 'timeout';
 
--- Sorting and grouping TEXT itself are unsupported.
-SELECT message FROM ch7_error ORDER BY message;
-SELECT message, COUNT(*) FROM ch7_error GROUP BY message;
-
 -- LOG does not support general UPDATE or predicate-based DELETE.
 UPDATE ch7_error SET message = 'fixed' WHERE event_id = 1;
 DELETE FROM ch7_error WHERE event_id = 1;

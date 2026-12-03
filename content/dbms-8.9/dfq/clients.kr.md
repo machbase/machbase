@@ -26,7 +26,7 @@ finally:
     conn.close()
 ```
 
-スト리밍 rowcount는 EOF 전 -1이고 마지막 행 소비 후 소비 행 수로 바뀝니다.
+스트리밍 rowcount는 EOF 전 -1이고 마지막 행 소비 후 소비 행 수로 바뀝니다.
 fetchall은 남은 결과를 모두 수신하므로 메모리 사용에 주의합니다. 조기 close는 활성 statement를
 해제합니다. 스트리밍 결과를 connection.result()의 전체 버퍼로 사용하지 않습니다.
 

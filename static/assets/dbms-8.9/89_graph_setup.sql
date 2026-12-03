@@ -1,4 +1,4 @@
--- 새 전용 실습 DB에서 한번 실행한다. 기존 M89_G_ 객체가 있으면 중단한다.
+-- 새 전용 실습 DB에서 한 번 실행한다. 기존 M89_G_ 객체가 있으면 중단한다.
 CREATE TRANSACTION TABLE M89_G_DOCUMENT (
     document_id LONG PRIMARY KEY,
     kb_id LONG NOT NULL,

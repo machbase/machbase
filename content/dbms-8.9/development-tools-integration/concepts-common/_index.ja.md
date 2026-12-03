@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.2 共通の連携概念'
+title: '14.2 共通の連携概念'
 weight: 20
 toc: true
 aliases:

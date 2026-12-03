@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.2.2 クラスター設定プロパティ辞典'
+title: '19.2.2 クラスター設定プロパティ辞典'
 weight: 20
 toc: true
 ---

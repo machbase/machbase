@@ -14,6 +14,12 @@ results per group. NULL handling depends on the function; FIRST/LAST preserve a 
 |------|------|------|
 | COUNT | `COUNT(*) / COUNT(col)` | All rows or non-NULL rows |
 | SUM | `SUM(col)` | Sum |
+| KSUM | `KSUM(col)` | Kahan-corrected sum, returns DOUBLE |
+| NSUM | `NSUM(col)` | Neumaier-corrected sum, returns DOUBLE |
+| FIRST_NOT_NULL | `FIRST_NOT_NULL(value)` | The first non-NULL value in input order |
+| LAST_NOT_NULL | `LAST_NOT_NULL(value)` | The last non-NULL value in input order |
+| ARG_MIN | `ARG_MIN(value,key)` | The value of the row with the minimum valid key |
+| ARG_MAX | `ARG_MAX(value,key)` | The value of the row with the maximum valid key |
 | AVG | `AVG(col)` | Average |
 | MIN | `MIN(col)` | Minimum |
 | MAX | `MAX(col)` | Maximum |
@@ -36,7 +42,175 @@ results per group. NULL handling depends on the function; FIRST/LAST preserve a 
 | APPROX_PERCENTILE | `APPROX_PERCENTILE(col, ratio)` | Approximate percentile |
 | CUME_DIST | `CUME_DIST(value, threshold)` | Cumulative distribution ratio |
 
+For the selection aggregates, ARG_MIN and ARG_MAX keep the row that came first in the input when
+the keys tie, and return a selected value of NULL as it is. FIRST_NOT_NULL and LAST_NOT_NULL need
+an explicit sort order on the input. KSUM and NSUM convert to DOUBLE before accumulating, so they
+are not a substitute for an exact DECIMAL sum.
+KSUM and NSUM exclude NULL and non-finite input, and give NULL when there is no valid input or the
+result is non-finite.
+For the full data and result comparisons, see
+[13.7 Selection Aggregates and Corrected Sums](../../../../time-series-sql/aggregates/).
+
 ---
+
+## FIRST_NOT_NULL {#first_not_null}
+
+```bnf
+<first_not_null_call> ::= "FIRST_NOT_NULL" "(" <value> ")"
+```
+
+Returns the first non-NULL value in input order. It does not sort the input by time automatically.
+
+It preserves the value's type, keeping DECIMAL precision and scale and an ARRAY payload too.
+An empty input gives NULL. When every value is NULL the result is NULL. A NaN or Inf value of
+FLOAT/DOUBLE is distinguished from SQL NULL.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the real-data, NULL, tie, and type examples](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT FIRST_NOT_NULL(V) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULT is 20.
+
+## LAST_NOT_NULL {#last_not_null}
+
+```bnf
+<last_not_null_call> ::= "LAST_NOT_NULL" "(" <value> ")"
+```
+
+Returns the last non-NULL value in input order. Establish a deterministic input order with a sorted
+derived query.
+
+It preserves the value's type, keeping DECIMAL precision and scale and an ARRAY payload too.
+An empty input gives NULL. When every value is NULL the result is NULL. A NaN or Inf value of
+FLOAT/DOUBLE is distinguished from SQL NULL.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the real-data, NULL, tie, and type examples](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT LAST_NOT_NULL(V) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULT is 40.
+
+## ARG_MIN {#arg_min}
+
+```bnf
+<arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
+```
+
+Returns the value of the row with the smallest key that is neither NULL nor NaN. On an equal key it
+keeps the row that came first in the input.
+
+It preserves the value's type, keeping DECIMAL precision and scale and an ARRAY payload too.
+An empty input gives NULL. When the selected row's value is NULL, that NULL is returned as is. The
+key may be an integer, a floating-point value, DECIMAL, DATETIME, VARCHAR, or IPv4/IPv6. A BOOL,
+TEXT, BINARY, JSON, VECTOR, or ARRAY key is an error.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the real-data, NULL, tie, and type examples](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT ARG_MIN(V,Q) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULT is 20.
+
+## ARG_MAX {#arg_max}
+
+```bnf
+<arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
+```
+
+Returns the value of the row with the largest key that is neither NULL nor NaN. On an equal key it
+keeps the row that came first in the input.
+
+It preserves the value's type, keeping DECIMAL precision and scale and an ARRAY payload too.
+An empty input gives NULL. When the selected row's value is NULL, that NULL is returned as is. The
+key may be an integer, a floating-point value, DECIMAL, DATETIME, VARCHAR, or IPv4/IPv6. A BOOL,
+TEXT, BINARY, JSON, VECTOR, or ARRAY key is an error.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the real-data, NULL, tie, and type examples](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT ARG_MAX(V,Q) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULT is NULL.
+
+## KSUM {#ksum}
+
+```bnf
+<ksum_call> ::= "KSUM" "(" <value> ")"
+```
+
+Corrects floating-point accumulation error with the Kahan algorithm.
+
+The input numbers are converted to DOUBLE and the result is a DOUBLE as well. NULL and non-finite
+input is excluded.
+When there is no valid input, or the accumulation and final result are non-finite, the answer is
+NULL. Integers and DECIMALs are subject to the precision limits of the DOUBLE conversion too, so an
+exact sum is not guaranteed on every input.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the real-data, NULL, tie, and type examples](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT KSUM(V) AS RESULT
+FROM (SELECT * FROM TS13_SUM ORDER BY ID) S;
+```
+
+RESULT is 0.
+
+## NSUM {#nsum}
+
+```bnf
+<nsum_call> ::= "NSUM" "(" <value> ")"
+```
+
+Corrects the accumulation error of values of differing magnitude with the Neumaier algorithm.
+
+The input numbers are converted to DOUBLE and the result is a DOUBLE as well. NULL and non-finite
+input is excluded.
+When there is no valid input, or the accumulation and final result are non-finite, the answer is
+NULL. Integers and DECIMALs are subject to the precision limits of the DOUBLE conversion too, so an
+exact sum is not guaranteed on every input.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the real-data, NULL, tie, and type examples](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT NSUM(V) AS RESULT
+FROM (SELECT * FROM TS13_SUM ORDER BY ID) S;
+```
+
+RESULT is 1.
 
 ## COUNT
 

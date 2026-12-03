@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '11.5.6 Migration and Troubleshooting'
+title: '14.5.6 Migration and Troubleshooting'
 weight: 60
 toc: true
 aliases:
@@ -48,7 +48,7 @@ The following optional JDBC features are not supported:
 
 Machbase DBMS 8.7.0 with an ARRAY-capable JDBC build supports `java.sql.Array`,
 `createArrayOf()`, and `setArray()`. Do not apply older drivers' ARRAY restrictions. Check
-the version and index conventions in [ARRAY and Selected-Column Append](../append-api/#array와-선택-컬럼).
+the version and index conventions in [ARRAY and Selected-Column Append](../append-api/#array-and-selected-columns).
 
 Unsupported features generally raise `SQLFeatureNotSupportedException` with SQLState
 `0A000`. Check DatabaseMetaData capabilities before calling a feature.

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4 ALTER SYSTEM の運用'
+title: '16.4 ALTER SYSTEM の運用'
 weight: 40
 toc: true
 ---

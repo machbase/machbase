@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.3.2 Virtual Table Dictionary'
+title: '19.3.2 Virtual Table Dictionary'
 weight: 20
 toc: true
 ---

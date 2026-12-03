@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6.4 TAGデータUPDATEサポート表'
+title: '19.6.4 TAGデータUPDATEサポート表'
 weight: 40
 toc: true
 ---

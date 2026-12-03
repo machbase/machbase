@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.6 監視と診断'
+title: '16.6 監視と診断'
 weight: 60
 toc: true
 ---

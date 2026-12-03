@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.8.2 canonical-url-map'
+title: '19.8.2 canonical-url-map'
 weight: 20
 toc: true
 ---

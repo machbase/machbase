@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.6 Cluster の問題'
+title: '18.6 Cluster の問題'
 weight: 60
 toc: true
 ---

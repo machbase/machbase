@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.2.3 PVO Cacheプロパティ辞典'
+title: '19.2.3 PVO Cacheプロパティ辞典'
 weight: 40
 toc: true
 ---

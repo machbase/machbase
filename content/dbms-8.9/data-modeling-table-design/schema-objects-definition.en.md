@@ -70,7 +70,7 @@ After adding a column, query both existing and newly inserted rows to check NULL
 behavior. Not all table types backfill existing rows with DEFAULT. Existing VOLATILE rows
 and automatically registered TAG metadata rows, for example, have separate rules. Check the
 actual type's DDL contract, including
-[ARRAY DEFAULT Rules](/dbms-8.9/reference/sql/types/array/#default와-기존-row).
+[ARRAY DEFAULT Rules](/dbms-8.9/reference/sql/types/array/#default-and-existing-rows).
 
 Also define application deployment and schema change order. Specify column lists where the
 ingestion path supports them, and compare positional Append and binding code with the new

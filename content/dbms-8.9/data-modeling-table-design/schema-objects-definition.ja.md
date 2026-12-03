@@ -64,7 +64,7 @@ toc: true
 
 列追加後は、既存行と新規入力行をそれぞれ検索し、NULL・DEFAULT の結果を確認します。
 すべてのテーブルで既存行が DEFAULT になるわけではありません。VOLATILE の既存行や TAG メタデータの
-自動登録行には別の規則があります。[ARRAY の DEFAULT 規則](/dbms-8.9/reference/sql/types/array/#default와-기존-row)
+自動登録行には別の規則があります。[ARRAY の DEFAULT 規則](/dbms-8.9/reference/sql/types/array/#default-and-existing-rows)
 を含め、対象タイプの DDL 仕様を確認してください。
 
 アプリケーションのデプロイとスキーマ変更の順序も定めます。対応経路では列リストを明示し、

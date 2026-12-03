@@ -5,9 +5,9 @@ weight: 80
 toc: true
 ---
 
-Machbaseの`LAG()`と`LEAD()`は、クエリ結果の各行から前または後の行の値を参照します。
-例えばセンサー別の測定値を時刻順に比較し、直前の測定値との差を求められます。
-`GROUP BY`集計と異なり、複数行を1行に集約しません。
+Machbaseの`LAG()`と`LEAD()`は、照会結果の各行から前後の行の値を参照します。
+例えばセンサーごとの測定値を時刻順に並べ、直前値との差を計算できます。
+GROUP BY集約のように、複数の行を1行にまとめることはありません。
 
 ## 構文
 
@@ -24,48 +24,96 @@ LEAD(value_expression, offset) OVER (
 ```
 
 | 要素 | 説明 |
-|------|------|
-| `value_expression` | 前または後の行から取得する値 |
-| `offset` | 現在行から離れた行数。1以上の整数を指定 |
-| `PARTITION BY` | 比較する行をグループに分ける単一の式。省略すると全結果を1グループとして処理 |
-| `ORDER BY` | グループ内の比較順序を決める単一の式 |
+|---|---|
+| `value_expression` | 前後の行から取得する値 |
+| `offset` | 現在行からの行数。1以上の整数 |
+| PARTITION BY | 比較する行をグループに分ける式リスト。省略すると全体が1グループ |
+| ORDER BY | グループ内の比較順序を定める式リスト |
 
-`OVER`は必須ですが、括弧内の`PARTITION BY`と`ORDER BY`は省略できます。時刻順の比較には
-`ORDER BY time`などの基準を明示してください。ソートキーが同じ行の順序は、この式だけでは区別できません。
-最終結果の出力順序が必要な場合は、SELECT文の末尾にも`ORDER BY`を指定します。
+OVERは必須ですが、括弧内のPARTITION BYとORDER BYは省略できます。時刻順で比較する
+場合は`ORDER BY time`のように基準を明示します。同じソート値の行同士は、この式だけでは
+順序を区別できません。出力順も必要ならSELECTの末尾にもORDER BYを指定します。
 
 ## 対応するウィンドウ関数
 
 <a id="이동-참조-함수"></a>
 
 | 関数 | 説明 |
-|------|------|
-| `LAG(value, n)` | 同じグループで現在行のn行前の値 |
-| `LEAD(value, n)` | 同じグループで現在行のn行後の値 |
+|---|---|
+| `LAG(value,n)` | 同じグループで現在行のn行前の値 |
+| `LEAD(value,n)` | 同じグループで現在行のn行後の値 |
 
-参照する行がなければNULLを返します。`offset`は時間間隔ではなく行数です。測定間隔が不規則な場合、
-直前の行が必ず1秒前や1分前の測定値とは限りません。
+参照行がなければNULLです。offsetは時間間隔ではなく行数です。測定間隔が不規則なら、
+直前行が1秒前や1分前の測定値とは限りません。
 
 <a id="순위-함수"></a>
 <a id="집계-윈도우-함수"></a>
 
-### 他のDBMSのウィンドウ構文との違い
+### OVERとROWSの全BNF {#rows-bnf}
 
-次の構文をMachbaseの`LAG`/`LEAD`構文と混同しないでください。
+Standard Editionでは、対応する集約関数呼び出しの後にOVERを記述できます。
+εは省略を表します。expressionとaggregate_callは通常の式と対応する集約呼び出しで、
+COUNT(*)も含みます。
 
-- `ROW_NUMBER()`、`RANK()`、`DENSE_RANK()`、`FIRST_VALUE()`、`LAST_VALUE()`はサポートしません。
-- `SUM(...) OVER (...)`や`AVG(...) OVER (...)`などの集約ウィンドウ関数はサポートしません。
-- `ROWS`/`RANGE`フレームと`UNBOUNDED PRECEDING`、`CURRENT ROW`などのフレーム境界は指定できません。
-- `OVER`内の`PARTITION BY`と`ORDER BY`には、それぞれ1つの式のみ指定できます。`ORDER BY`の後に`ASC`/`DESC`を指定する構文もサポートしません。
+```bnf
+<window_aggregate> ::= <aggregate_call> "OVER" "("
+                       <partition_opt> <order_opt> <rows_opt> ")"
+<partition_opt> ::= ε | "PARTITION" "BY" <expression_list>
+<order_opt> ::= ε | "ORDER" "BY" <sort_list>
+<expression_list> ::= <expression> | <expression_list> "," <expression>
+<sort_list> ::= <sort_item> | <sort_list> "," <sort_item>
+<sort_item> ::= <expression> <direction_opt>
+<direction_opt> ::= ε | "ASC" | "DESC"
+<rows_opt> ::= ε | "ROWS" <frame_bound>
+             | "ROWS" "BETWEEN" <frame_bound> "AND" <frame_bound>
+<frame_bound> ::= "UNBOUNDED" "PRECEDING"
+                | <row_count> "PRECEDING"
+                | "CURRENT" "ROW"
+                | <row_count> "FOLLOWING"
+                | "UNBOUNDED" "FOLLOWING"
+<row_count> ::= <nonnegative_integer_constant_expression> | <integer_bind>
+```
 
-結果行に番号を付ける`ROWNUM()`と連続区間番号を求める`SERIESNUM()`は、
-[ウィンドウ/系列関数](../../functions/series/)で説明します。
+- 両端を含みます。幅は0以上の整数文定数または整数bindです。NULL、負数、非整数、
+  行に依存する幅はエラーです。パーティション境界で切り、他の装置の行は含めません。
+- 開始にUNBOUNDED FOLLOWING、終了にUNBOUNDED PRECEDINGは指定できません。逆順もエラーです。
+- ROWS 2 PRECEDINGはROWS BETWEEN 2 PRECEDING AND CURRENT ROWと同じです。
+- OVER内のソートキーの組み合わせは、パーティション内で一意にします。外側SELECTの
+  ソートを追加しても内部の同順位は解消できず、E_TIE_CONFLICTになります。
+- ROWS省略時は、ORDER BYがあれば先頭から現在行まで、なければ全パーティションを集計します。
+  ORDER BYなしでフレームを明示する場合は、全パーティションかCURRENT ROW単独に限ります。
+- 空のフレームではCOUNTが0です。SUMやAVGなどは、それぞれの空入力規則に従います。
+  SAMPLE結果ではFILLで作ったバケットもフレームの論理行です。
+- SUM、AVG、MIN、MAX、COUNTと対応する選択集約に使えます。LAG、LEAD、
+  SUBSAMPLE KEEPには、各関数の引数とフレームの制約を適用します。
+
+### 集約ウィンドウ関数とROWSフレーム
+
+Standard Editionでは、SUM、AVG、MIN、MAX、COUNTなどにOVERとROWSフレームを使えます。
+PARTITION BYとORDER BYには複数のキーとソート方向を指定できます。
+ウィンドウ内のソートキーは行を一意に区別する必要があり、同時刻の行には補助キーを加えます。
+
+```sql
+SUM(value) OVER (
+    PARTITION BY name ORDER BY time, id
+    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+)
+```
+
+同じnameの現在行と前2行を加算します。フレームはパーティション境界で切られます。
+UNBOUNDED PRECEDING、CURRENT ROW、N PRECEDING/FOLLOWING、UNBOUNDED FOLLOWINGを、
+フレーム位置に応じて指定します。Nは0以上の整数です。
+全データと移動・累積集計の結果は[13.6 ROWS](../../../../time-series-sql/rows/)を、
+時間範囲の集約は[WINDOW JOIN](../../../../time-series-sql/joins/window/)を参照してください。
+
+行番号の`ROWNUM()`と連続区間番号の`SERIESNUM()`は、
+[ウィンドウ／系列関数](../../functions/series/)で説明します。
 
 ## 例
 
-### LAG / LEAD: 前後の値の比較
+### LAG / LEADで前後の値を比較する
 
-次の例は、`name`、`time`、`value`列を持つ`sensor_tag`テーブルを使用します。
+`name`、`time`、`value`列を持つ`sensor_tag`を使います。
 
 ```sql
 SELECT name, time, value,
@@ -78,17 +126,18 @@ SELECT name, time, value,
  ORDER BY name, time;
 ```
 
-`prev_value`と`next_value`は参照範囲内の前・次の値です。先頭行の`prev_value`と最終行の`next_value`は
-NULLです。`WHERE`で除外した過去の行は比較対象に含まれないため、先頭行の差も必要な場合は参照範囲を過去へ広げます。
+prev_valueとnext_valueは、照会範囲内の前後の値です。最初のprev_valueと最後の
+next_valueはNULLになります。WHEREで除外した過去行は比較対象に含まれません。
+最初の行の差も必要なら、入力の開始時刻を前に広げてください。
 
 <a id="순위-함수-1"></a>
 <a id="이동-평균"></a>
 <a id="누적-합계"></a>
 
-### 集計結果の前の値との比較
+### 集計結果を直前の値と比較する
 
-タグ別の時間区間を先に集計し、集計値間の変化を比較できます。次の例は、時間単位のROLLUPを参照できる
-`sensor_tag`テーブルを前提とします。
+タグ別の時間区間を集計した後、集計値同士の変化を比較できます。次は時間単位の
+ROLLUPを照会できる`sensor_tag`を前提にしています。
 
 ```sql
 SELECT name, bucket, avg_val,
@@ -105,19 +154,20 @@ SELECT name, bucket, avg_val,
  ORDER BY name, bucket;
 ```
 
-このクエリは、区間別の平均と直前区間の平均を比較します。移動平均や累積合計を計算するクエリではありません。
-データのない区間は自動補完しません。
+区間ごとの平均と直前区間の平均を比較するクエリです。移動平均や累積合計の計算ではありません。
+データがない区間は自動補完しません。
 
 ## 性能上の注意
 
-ウィンドウ計算にはグループ分割、ソート、前後の行値の保持が必要です。時間範囲とタグ条件で対象行を減らし、
-長期傾向の比較は集計結果に適用すると処理行数を減らせます。
+ウィンドウ計算にはグループ分割、ソート、前後の値を保持する処理が必要です。時間範囲と
+タグ条件で対象行を減らし、長期傾向の比較は集計結果に適用すると処理行数を減らせます。
 
-`LAG`/`LEAD`はSELECTの結果式で使用します。`WHERE`、`HAVING`、`GROUP BY`、`ORDER BY`、JOINの`ON`条件で
-直接呼び出さないでください。計算値で絞り込むには、外側のSELECTからインラインビューの結果列を参照します。
+LAG/LEADはSELECTの結果式で使います。WHERE、HAVING、GROUP BY、ORDER BY、
+JOINのONに直接呼び出さないでください。計算値で絞り込む場合は、インラインビューの
+結果列を外側SELECTで参照します。
 
 ## 関連ドキュメント
 
-- [ウィンドウ/系列関数](../../functions/series/) — `ROWNUM()`と`SERIESNUM()`
-- [PIVOT構文](../pivot-syntax/) — 行を列へ変換
-- [SERIES BY構文](../series-syntax/) — 連続区間の抽出
+- [ウィンドウ／系列関数](../../functions/series/) — ROWNUM()とSERIESNUM()
+- [PIVOT](../pivot-syntax/) — 行を列に変換
+- [SERIES BY](../series-syntax/) — 連続区間の抽出

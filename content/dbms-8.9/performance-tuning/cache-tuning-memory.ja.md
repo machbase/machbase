@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '12.6 PVO Cache とメモリのチューニング'
+title: '15.6 PVO Cache とメモリのチューニング'
 weight: 60
 toc: true
 aliases:

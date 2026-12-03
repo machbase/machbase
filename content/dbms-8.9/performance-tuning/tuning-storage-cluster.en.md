@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '12.7 Storage and Cluster Tuning'
+title: '15.7 Storage and Cluster Tuning'
 weight: 70
 toc: true
 ---

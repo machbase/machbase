@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.8 Backup, Restore, and Mount'
+title: '16.8 Backup, Restore, and Mount'
 weight: 90
 toc: true
 ---
@@ -177,3 +177,27 @@ and edition restrictions.
 - ROLLUP, retention policies, and job status
 - Handling of data received after the backup point
 - Rollback feasibility and actual recovery duration
+
+<a id="retention-backup-schedule"></a>
+
+## Backing Up and Restoring the Retention Schedule
+
+A physical backup includes each table's retention START_TIME, the original basis, and NEXT_RUN_TIME,
+the next scheduled occurrence. After restoring through a supported physical restore path, the
+following rules apply.
+
+- When the next scheduled time is in the future, it waits.
+- When it has already passed, it runs once and then returns to the next future slot of the original
+  basis.
+- It does not run consecutively once per missed occurrence.
+
+A failure between a successful DELETE and the schedule being stored allows the same occurrence to run
+again, so do not assume exactly-once execution. Deletion of older data can begin right after a
+restore, so check what you need to keep and your policies. The retention worker does not run on a
+MOUNTed database.
+
+The existing restrictions on a logical RESTORE of an image containing retention jobs are kept.
+A physical restore and a logical RESTORE are not presented as the same, interchangeable feature. An
+image whose meta version does not match is not upgraded automatically by MOUNT. Use the supported
+restore and upgrade paths, and do not open a new meta with an older engine.
+See [the complete schedule rules](../policy-data-retention/#retention-restart).

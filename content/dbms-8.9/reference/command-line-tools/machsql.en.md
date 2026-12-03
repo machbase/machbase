@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.4.2 machsql'
+title: '19.4.2 machsql'
 weight: 20
 toc: true
 ---
@@ -257,3 +257,27 @@ Mach> SHOW TABLE sensor_data;
 machsql -s 127.0.0.1 -u SYS -p MANAGER \
     -f report.sql -o report_output.csv -i
 ```
+
+## DFQ File Descriptions and Help
+
+```sql
+DESC '/srv/dfq/sensor.csv';
+DESC '/srv/dfq/sensor.h5';
+HELP READ;
+HELP READ PARQUET;
+HELP READ SQL;
+```
+
+DESC opens the server file and describes its structure, columns, and a representative query. When a
+real relation of the same name exists, the existing DESC takes precedence. For a file with several
+internal targets, check the listing and select one with READ's dataset, array, target, and the like.
+HELP is static help built into machsql and does not open the file.
+See [the detailed file exploration procedure](/dbms-8.9/dfq/inspect/) and
+[the READ syntax](../../sql/syntax/read-syntax/).
+
+## Displaying and Exporting Large ARRAYs
+
+DESC shows the element type and the declared bound. An ARRAY wider than the screen can be shown with
+a `...`. Save the SELECT in a SQL file and write every element to CSV with
+`machsql -f export_samples.sql -o samples.csv -i`. To preserve and reload FLOAT and DOUBLE NaN, ±Inf,
+element NULLs, and negative zero, use the same schema and the INSERT method of `machloader -i -I`.

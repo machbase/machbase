@@ -28,9 +28,18 @@ toc: true
 | 長期間のタグ統計を取得する | [TAG テーブルの ROLLUP](../../tag-rollup-usage/) |
 | 参照データと業務データを管理する | [LOOKUP](../../lookup-table-usage/)、[TRANSACTION](../../rdb-table-usage/) |
 | 再生成できる状態を管理する | [VOLATILE テーブルの利用](../../volatile-table-usage/) |
+| 時刻の異なる観測の結合、サンプリング、最新値の照会 | [時系列分析SQL](../../time-series-sql/) |
+| 読み込まずにサーバーのファイルをSQLで照会する | [DFQ（DIRECT FILE QUERY）](../../dfq/) |
+| 文書を意味で検索し、根拠のある回答を得る | [AIベクトル検索とGraphRAG](../../ai-search-graphrag/) |
 | アプリケーションから入力・クエリを行う | [開発とアプリケーション連携](../../development-tools-integration/) |
+| クエリと収集の性能を改善する | [性能チューニング](../../performance-tuning/) |
 | SQL 構文と型を確認する | [SQL リファレンス](../../reference/sql/) |
 | 運用・バックアップ・権限を設定する | [運用・設定・復旧](../../operations-configuration-recovery/)、[アカウントと権限](../../security-access-control/) |
+| エラーの原因を確認する | [トラブルシューティング](../../troubleshooting/) |
+
+時系列分析SQL、DFQ、AIベクトル検索はStandard Editionの機能です。Cluster Editionを
+検討する場合は、[Edition の概念](../../core-concepts/concepts-edition/)で機能差を先に
+確認してください。
 
 まず代表的なデータとよく使うクエリを決め、小規模に実行します。入力速度、クエリの遅延、
 保存領域を測定してから、収集方式、インデックス、集計、保持ポリシーを調整します。

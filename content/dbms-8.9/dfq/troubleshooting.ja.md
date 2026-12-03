@@ -1,0 +1,80 @@
+---
+type: docs
+title: '12.11 トラブルシューティングとサポート範囲'
+weight: 110
+toc: true
+---
+
+
+エラー名、発生段階、ファイル、target、rowを合わせて確認します。無条件にskipしたり、
+型をVARCHARに変えたりする前に、元データの意味を確認してください。
+
+| 症状・エラー | 確認と対処 |
+|---|---|
+| ACCESS_DENIED | 実行ユーザーとcatalogのディレクトリまたはリモートendpoint権限 |
+| IO_ERROR | サーバーOS権限、サーバーパス、通常ファイルかどうか |
+| UNSUPPORTED_FORMAT | 実際の形式とreader対応。formatを明示して診断 |
+| UNSUPPORTED_ENCODING | 元の符号化。UTF-32 BOMなどは非対応のため変換して取り込む |
+| INVALID_OPTION | オプション名、大小文字、モード、値、重複 |
+| OPTION_CONFLICT | 位置引数/source/sourcesの混在、profile固定設定との重複 |
+| UNKNOWN_TARGET | mode=listが返したtarget名をそのまま使ったか |
+| ROW_NOT_FOUND | rowの示す親行があるか。WHERE・ソート後の番号ではない |
+| SCHEMA_UNAVAILABLE | 空入力、標本不足、対象選択。スキーマを明示するか標本を増やす |
+| SCHEMA_CHANGED / SCHEMA_MISMATCH | 構造、複数ファイルの型、対象を確認して再prepare |
+| NATIVE_VALUE_UNREPRESENTABLE | NULL予約値、長さ、dtype、NULなどnativeの表現境界 |
+| FIELD_NOT_FOUND / MISSING_VALUE | 元のパスと出力別名、欠落フィールド、配列位置 |
+| CORRUPT_DATA | framing、圧縮、CRC、構造。破損を正常な空結果と扱わない |
+| LIMIT_EXCEEDED | レコード、列、展開・作業予算。チャンク・選択フィールドを利用 |
+| SOURCE_CHANGED / MAPPING_CHANGED | 再照会tokenと実際の原本・解釈設定 |
+| SNAPSHOT_UNAVAILABLE | サーバー、DB、context、sourceアドレスの寿命と権限 |
+| CANCELED | キャンセルまたは切断で中止。部分結果を成功と扱わない |
+
+各コードの意味は[READエラーコード](../../reference/error-codes/#read-error-codes)を参照してください。
+
+## サポート表
+
+| 形式 | 主な対象 | 配列・入れ子 | 主な制約 |
+|---|---|---|---|
+| CSV/TSV | rows | 文字列セルを自動構造化しない | 符号化、型、レコード予算 |
+| JSON/JSONL | rows/document | オブジェクトと配列 | records、物理行、親行の区別 |
+| Parquet | rows | STRUCT/LIST/MAP | 複数ファイルは同じ宣言スキーマ |
+| NPY/NPZ | rows / 配列 | dtypeとshape | 第1軸の行、NPZ memberの選択 |
+| MCAP | messages/topics/schemas/attachments/metadata | 対応するpayload解釈 | 全メッセージcodec・センサー型への対応ではない |
+| HDF5 | dataset/group | dtype、shape、compound | 外部リンク、VDS、pluginは対象外 |
+| LeRobot | steps/episodes/tasks/media | 配列とメディア参照 | v2.1/v3.0のroot 1つ、メディアデコードは対象外 |
+
+DFQはStandard Editionの機能です。Clusterの分散ファイル読み取りには対応しません。
+利用する配布版のHELP、inspect、capability、形式別の説明でreaderとオプションを確認します。
+Arrowライブラリが含まれていても、独立したArrowファイルreaderが提供されるわけではありません。
+YAML、ROS bag、Zarrなどの予定・関連形式をサポート一覧に加えないでください。
+
+on_error=skipは、一部readerの完全なレコードのエラー回復だけに使います。
+ParquetとLeRobotはskipを許可しません。I/O、リソース、キャンセル、境界を復元できない破損は
+クエリを中止します。[形式別のエラー例](../formats/)は正常系ファイルと分けて実行します。
+
+## 実行環境
+
+StandardのLinux x86-64・ARM64、macOS x86-64・ARM64、Windows UCRT64で、必要なreaderを
+含むパッケージを使用します。Parquet、LeRobot、HDF5は各readerを有効にした配布が必要です。
+Windowsではドライブ付きのサーバー絶対パスを使います。プラットフォーム名だけで、
+各形式のcodec、plugin、メディアの対応範囲を拡大解釈しないでください。
+
+LinuxのParquet配布はglibc 2.17以降、HDF5はglibc 2.27以降を対象とします。
+macOSの対応readerは11.0以降が対象です。実際のパッケージにreaderが含まれるか確認します。
+
+## リモートREADのエラー対処 {#remote-read-errors}
+
+| 症状 | 確認と対処 |
+|---|---|
+| INVALID_OPTION・オプション競合 | スキーム、source=、プロトコル別オプション。ftps://でsource.ftp.tls=noneを外す |
+| ACCESS_DENIED | 実行ユーザーの実際のスキーム・ホスト・ポート・認証元。S3変換先、VIEW実行者、redirect、REVOKE |
+| AWSリージョン・プロファイル・キー不足、.netrc設定エラー | サーバーのファイル・環境変数、キーの組、一時トークン、対象FTPのmachine。異なる認証元のキーを混ぜない |
+| HTTP 403・事前署名期限切れ | 権限、署名リージョン、サーバー時刻。期限切れはURLを再発行 |
+| HTTP 404 | パス、バケット・キー、percent-encoding、実際のendpoint |
+| HTTPS・FTPS証明書エラー | 信頼CA、証明書名、有効期間 |
+| SOURCE_CHANGED | 期待SHA-256と原本の一致。新しい原本を読むなら再探索したrevisionで実行 |
+| LIMIT_EXCEEDED・IO_ERROR | 全ファイルサイズ、SQL文の上限、DBS_PATHの権限・空き容量。中断や不完全な応答も確認 |
+
+実習で生成する`/tmp/dfq-read-lab/sql/errors.sql`では、存在しないファイル、
+不正なTLSオプション・CA、revision不一致、不正なS3オプションを比較します。
+先に正常なクエリを確認し、エラーSQLは1文ずつ実行してください。

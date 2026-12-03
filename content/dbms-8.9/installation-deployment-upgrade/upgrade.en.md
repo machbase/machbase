@@ -355,3 +355,11 @@ package, configuration, and backup until verification is complete.
 - A major-version upgrade may change the database file format. Read the release notes and take a
   backup before upgrading.
 - Do not delete or initialize `conf/machbase.conf`, `dbs/`, `meta/`, or `package/`.
+
+## The Physical META When Moving from 8.7 to 8.9
+
+8.9 uses Standard META 19.0 and Cluster META 18.0. An 8.7 database or backup on META 17.0 does not
+satisfy the major and minor matching conditions for startup, MOUNT, and a physical RESTORE.
+Plan a logical export and reload, compare the results in a dedicated environment, and only then
+switch over.
+See [compatibility by version](../../reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta).

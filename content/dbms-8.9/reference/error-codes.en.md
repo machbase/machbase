@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.7 Error Code Dictionary'
+title: '19.7 Error Code Dictionary'
 weight: 90
 toc: true
 ---
@@ -62,7 +62,8 @@ for the detailed conditions of ordered ROLLUP errors.
 ## READ Error Codes
 
 Errors raised while querying files with `READ()` use the string identifiers below rather than
-`ERR-xxxxx`, which is why searching the complete catalog does not find them.
+`ERR-xxxxx`, which is why searching the complete catalog does not find them. The checking procedures
+per symptom are in [DFQ troubleshooting and support scope](/dbms-8.9/dfq/troubleshooting/).
 
 | Group | Code | Meaning |
 |---|---|---|

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.6 Cluster Problems'
+title: '18.6 Cluster Problems'
 weight: 60
 toc: true
 ---
@@ -20,7 +20,7 @@ machclusterctl status
 2. Align and compare logs from that node and its upstream roles.
 3. Check host, process, disk, network, and configuration file change history.
 4. Record replication and redistribution state and the client impact.
-5. Apply the approved recovery procedures in Chapter 13 one node at a time, then verify overall state again.
+5. Apply the approved recovery procedures in Chapter 16 one node at a time, then verify overall state again.
 
 Do not guess node names, service ports, or inter-node ports when running start/add/remove
 commands. Use the actual `cluster.yaml` and deployment tool help. For detailed operational

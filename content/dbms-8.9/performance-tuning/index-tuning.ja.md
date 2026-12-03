@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '12.3 インデックスのチューニング'
+title: '15.3 インデックスのチューニング'
 weight: 30
 toc: true
 ---
