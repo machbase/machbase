@@ -71,9 +71,8 @@ table_property_list ::=
 | `TRANSACTION`, `TXN` | **TRANSACTION 테이블** - 전체 이름과 축약형은 같은 테이블을 생성 |
 
 무수식 `CREATE TABLE`, `CREATE TRANSACTION TABLE`, `CREATE TXN TABLE`은 모두 TRANSACTION
-테이블을 생성합니다. LOG 테이블을 만들 때는 `CREATE LOG TABLE`을 사용합니다. 이전 공개
-명칭인 `RDB`와 `TRX`는 테이블 유형 별칭으로 지원하지 않습니다. TRANSACTION 테이블은 Standard
-Edition 전용이므로 Cluster Edition에서는 세 TRANSACTION 생성 문법이 모두 거부됩니다.
+테이블을 생성합니다. TRANSACTION 테이블은 Standard Edition에서 사용할 수 있습니다.
+LOG 테이블을 만들 때는 `CREATE LOG TABLE`을 사용합니다.
 
 `DECIMAL`은 모든 테이블 유형에서 사용할 수 있습니다. precision은 `1~65`, scale은 `0~30`이며
 scale은 precision보다 클 수 없습니다. 자세한 내용은 [DECIMAL과 NUMERIC 고정소수점

@@ -27,7 +27,6 @@ Standard Edition専用で、次の3つの構文は同じテーブルを作成し
 | CREATE TXN TABLE | 短縮形による作成 |
 
 公開文書と運用スクリプトでは、タイプが明確なCREATE TRANSACTION TABLEを推奨します。
-CREATE RDB TABLE・CREATE TRX TABLEはサポートしていません。
 Clusterでは上の3つの作成構文をすべて使用できません。LOGはCREATE LOG TABLEで明示します。
 
 <a id="overview-rdb-use-criteria"></a>

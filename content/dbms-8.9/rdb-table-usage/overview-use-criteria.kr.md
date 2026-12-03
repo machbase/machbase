@@ -28,7 +28,6 @@ TRANSACTION은 SELECT, INSERT, UPDATE, DELETE, PRIMARY KEY, UNIQUE INDEX와 보�
 | CREATE TXN TABLE | 축약형 생성 |
 
 공개 문서와 운영 스크립트에서는 타입이 드러나는 CREATE TRANSACTION TABLE을 권장합니다.
-CREATE RDB TABLE과 CREATE TRX TABLE은 지원하지 않습니다.
 Cluster에서는 위 세 생성 문법을 모두 사용할 수 없으며 LOG는 CREATE LOG TABLE로 명시합니다.
 
 <a id="overview-rdb-use-criteria"></a>

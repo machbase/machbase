@@ -72,8 +72,7 @@ table_property_list ::=
 | `TRANSACTION`, `TXN` | **TRANSACTION** — Full and abbreviated names create the same type |
 
 CREATE TABLE without a type, CREATE TRANSACTION TABLE, and CREATE TXN TABLE all create TRANSACTION
-tables. Use CREATE LOG TABLE for LOG. Previous public names RDB and TRX are unsupported as
-table-type aliases. TRANSACTION is Standard Edition only; Cluster rejects all three creation forms.
+tables in Standard Edition. Use CREATE LOG TABLE to create a LOG table.
 
 DECIMAL is available for every table type. Precision is 1–65, scale is 0–30, and scale cannot exceed
 precision. See

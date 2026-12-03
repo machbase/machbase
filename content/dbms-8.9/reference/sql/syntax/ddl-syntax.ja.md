@@ -72,7 +72,6 @@ table_property_list ::=
 
 タイプ指定のない`CREATE TABLE`、`CREATE TRANSACTION TABLE`、`CREATE TXN TABLE`は、すべてTRANSACTIONテーブルを作成します。
 LOGテーブルの作成には`CREATE LOG TABLE`を使用します。
-以前の公開名称`RDB`と`TRX`は、テーブルタイプの別名としてサポートしていません。
 TRANSACTIONはStandard Edition専用のため、Cluster Editionでは3つの作成構文がすべて拒否されます。
 
 `DECIMAL`はすべてのテーブルタイプで使用できます。精度は`1～65`、小数桁数は`0～30`で、小数桁数は精度を超えられません。
