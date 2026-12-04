@@ -114,7 +114,8 @@ ORDER BY id;
 
 ## Query Scope and Verifying the Source
 
-`LIMIT 1` limits the result to one row. The remote transfer still fetches the whole file.
+`LIMIT 1` limits the result to one row. Transfer volume depends on whether partial reads are available and which data the query needs. See [Remote Parquet transfer](../../operations/#remote-read-spool).
+
 To verify a fixed source, use `source.consistency=strong` together with the SHA-256 revision you were
 given. Write the revision as 64 upper-case hexadecimal digits after `sha256:`.
 A file whose hash differs shows up as `SOURCE_CHANGED`.

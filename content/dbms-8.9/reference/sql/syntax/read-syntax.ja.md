@@ -21,6 +21,8 @@ READの引数はすべてSQL文字列リテラルです。位置引数のファ�
 入力のconfig JSONは使えません。内側のSELECT文字列の判定と制約は、以下のSQL入力の
 説明に従います。
 
+S3 Parquetのオブジェクト一覧は位置引数または `sources=` で指定します。`source.mode=prefix` には `/` で終わるS3 URIを1つ指定し、`format=parquet` を使います。パーティション列と例は[S3 Parquet照会](../../../../dfq/remote-read/s3/#s3-parquet-multiple)を参照してください。
+
 ## 返却モードとオプション
 
 返却列はreader、target、mode、columns、project、column設定によって変わります。

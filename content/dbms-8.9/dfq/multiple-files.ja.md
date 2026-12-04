@@ -6,9 +6,7 @@ toc: true
 ---
 
 
-ファイルリストとglobは対応するローカル入力に適用します。リモートREADは1回の呼び出しで
-ファイル・オブジェクトを1つ指定します。[リモート入力の範囲](../remote-read/)を
-参照してください。リストを指定する前に、readerごとのスキーマ結合と圧縮の対応を確認します。
+対応するローカル入力ではファイル一覧とglobを使えます。S3 Parquetは[オブジェクト一覧とprefix探索](../remote-read/s3/#s3-parquet-multiple)に対応します。複数ファイルを読む前に、形式ごとのスキーマ互換性と圧縮の対応を確認してください。
 
 ```sql
 SELECT COUNT(*) AS N,SUM(v) AS TOTAL FROM READ(

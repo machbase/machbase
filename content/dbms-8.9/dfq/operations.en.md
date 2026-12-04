@@ -188,13 +188,18 @@ a VIEW. See [the FTP TLS options](../remote-read/ftp-tftp/).
 
 ## Remote Downloads and Temporary Space {#remote-read-spool}
 
-The server writes the remote source bytes sequentially into a private temporary file under
-`DBS_PATH`. The default location is `MACHBASE_HOME/dbs`. Once the whole download finishes, the format
-reader performs CSV auto-detection, Parquet footer reading, RAW returns, and rescans from that file.
-HTTP(S) and S3 use a full GET. Even with `LIMIT 1`, the whole source is transferred before the first
-result. Plan the transfer buffers used by the connection and the temporary disk capacity separately.
-On Linux the directory entry of an open temporary file is removed, so it does not appear in a file
-listing.
+For HTTP(S) and S3 Parquet, a valid Range response and a strong ETag allow the server to read the
+footer and required ranges. Eligible time predicates use Parquet statistics to skip row groups.
+Groups without usable statistics are read and filtered in SQL. If the object version changes
+during the query, READ returns `SOURCE_CHANGED`.
+
+The default, `validate_columns=all`, validates all native columns in accessed rows.
+For remote native Parquet, `validate_columns=projected` reads and validates only the columns
+needed for output, filters, and joins. Value errors in unread columns are outside this validation scope.
+
+The server downloads the whole file when Range is unavailable or a strong ETag is missing.
+CSV, physical RAW, and queries requesting SHA-256 consistency verification also use full downloads.
+These downloads use private temporary files under `DBS_PATH`, which defaults to `MACHBASE_HOME/dbs`.
 
 The default of `READ_REMOTE_MAX_SPOOL_BYTES` is **1 TB (1,000,000,000,000 bytes)**.
 It sums the remote files, nested SQL sources, and other READ temporary storage of the same SQL
@@ -219,3 +224,29 @@ To stop a SQL statement mid-transfer, check `V$SESSION.ID` from a separate SYS s
 `ALTER SYSTEM CANCEL SESSION <SID>`. A SQLCLI cancellation or a closed connection also cleans up the
 transfer in progress and the temporary space. An aborted file is never handed to the reader.
 See [resolving remote READ errors](../troubleshooting/#remote-read-errors).
+
+### Check transfer volume {#remote-parquet-io}
+
+This public S3 example runs without AWS credentials. Ordinary database users need the ENDPOINT
+grant for anonymous requests. `EXPLAIN FULL` executes the query.
+
+```sql
+EXPLAIN FULL
+SELECT VendorID
+FROM READ(
+    's3://athena-examples-us-east-1/notebooks/yellow_tripdata_2016-01.parquet',
+    'format=parquet', 'source.s3.region=us-east-1',
+    'source.s3.auth=anonymous', 'validate_columns=projected'
+)
+LIMIT 5;
+```
+
+Check the following fields in `PARQUET_IO`. Remove `EXPLAIN FULL` to see the actual rows.
+Transfer volume depends on file layout, column selection, and predicates.
+
+| Field | Meaning |
+|---|---|
+| list_requests | Number of S3 object-list requests |
+| selected_files | Number of selected files |
+| row_groups | Number of row groups read |
+| transferred_bytes | Bytes transferred from remote sources |

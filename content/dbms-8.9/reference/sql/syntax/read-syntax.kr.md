@@ -20,6 +20,8 @@ SELECT ... FROM READ('SELECT ...' [, 'name=value' ...]) [alias];
 뒤의 등호와 공백은 값의 일부입니다. 입력 config JSON은 지원하지 않습니다.
 내부 SELECT 문자열의 분류와 제약은 아래 SQL 입력 절을 따릅니다.
 
+S3 Parquet의 명시 객체 목록은 위치 인자 또는 `sources=`로 지정합니다. `source.mode=prefix`는 `/`로 끝나는 S3 URI 하나와 `format=parquet`를 사용합니다. 파티션 열과 예제는 [S3 Parquet 조회](../../../../dfq/remote-read/s3/#s3-parquet-multiple)를 참고하십시오.
+
 ## 반환 모드와 옵션
 
 반환 컬럼은 reader, target, mode, columns, project, column 설정에 따라 달라집니다.

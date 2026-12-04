@@ -17,9 +17,7 @@ READ('sources=file1,file2' [, 'option=value' ...])
 
 Do not mix the three ways of designating a file above. A positional file goes only before the first
 option.
-State a file name or URL query containing an equals sign with source=. There is one remote address
-per call; see [the supported URIs and options](../remote-read/). SQL input follows the separate
-rules of [12.7](../sql-source/).
+Use `source=` for a single path or URL containing an equals sign. See [S3 queries](../remote-read/s3/#s3-parquet-multiple) for Parquet object lists and prefixes, and [12.7](../sql-source/) for SQL input.
 
 ## Common Options
 

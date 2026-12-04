@@ -21,6 +21,8 @@ equals sign; later equals signs and whitespace are part of the value. An input c
 supported.
 The classification and constraints of the inner SELECT string follow the SQL input section below.
 
+For S3 Parquet, list objects as positional arguments or with `sources=`. Use `source.mode=prefix` with one S3 URI ending in `/` and `format=parquet`. See [S3 Parquet queries](../../../../dfq/remote-read/s3/#s3-parquet-multiple) for partition columns and examples.
+
 ## Return Modes and Options
 
 The returned columns vary with the reader, target, mode, columns, project, and column settings.

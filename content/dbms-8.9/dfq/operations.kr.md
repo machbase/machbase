@@ -162,12 +162,17 @@ SYS는 READ 호출에 `source.tls.ca_file`과 `source.ftp.netrc_file`을 지정�
 
 ## 원격 다운로드와 임시 공간 {#remote-read-spool}
 
-서버는 원격 원본 바이트를 `DBS_PATH` 아래의 비공개 임시 파일에 순차 저장합니다.
-기본 위치는 `MACHBASE_HOME/dbs`입니다. 전체 다운로드가 완료되면 포맷 reader가
-그 파일에서 CSV 자동 감지, Parquet footer 읽기, RAW 반환과 재스캔을 수행합니다.
-HTTP(S)와 S3는 전체 GET을 사용합니다. `LIMIT 1`이라도 첫 결과 전에 전체 원본을
-전송합니다. 연결에서 사용하는 전송 버퍼와 임시 디스크 용량은 별도로 계획합니다.
-Linux에서는 열린 임시 파일의 디렉터리 항목을 제거하므로 파일명 목록에 보이지 않습니다.
+HTTP(S)와 S3에서 유효한 Range 응답과 강한 ETag를 제공하면 Parquet의 footer와 필요한 범위만 읽습니다.
+적용 가능한 시간 조건은 Parquet 통계로 row group을 선별하며, 통계가 없으면 해당 그룹을 읽어 SQL 조건을
+평가합니다. 같은 조회에서 객체 버전이 바뀌면 `SOURCE_CHANGED`를 반환합니다.
+
+기본값 `validate_columns=all`은 접근한 행의 모든 native 열을 검증합니다.
+원격 native Parquet에서 `validate_columns=projected`를 지정하면 출력·필터·조인에 필요한 열만 읽고
+검증합니다. 읽지 않은 열의 값 오류는 검사 범위에서 빠집니다.
+
+Range를 지원하지 않거나 강한 ETag가 없으면 전체 다운로드를 사용합니다. CSV, 물리 RAW,
+SHA-256 일관성 검증을 요청한 조회도 전체 파일을 받습니다. 전체 다운로드는 `DBS_PATH` 아래에
+비공개 임시 파일로 저장합니다. 기본 위치는 `MACHBASE_HOME/dbs`입니다.
 
 `READ_REMOTE_MAX_SPOOL_BYTES`의 기본값은 **1 TB(1,000,000,000,000바이트)**입니다.
 같은 SQL 문의 원격 파일, 중첩 SQL 소스와 다른 READ 임시 저장을 합산합니다.
@@ -189,3 +194,29 @@ Linux에서는 열린 임시 파일의 디렉터리 항목을 제거하므로 �
 `ALTER SYSTEM CANCEL SESSION <SID>`를 실행합니다. SQLCLI의 취소나 연결 종료로도
 진행 중인 전송과 임시 공간이 정리됩니다. 중단된 파일은 reader에 전달하지 않습니다.
 [원격 READ 오류 해결](../troubleshooting/#remote-read-errors)을 참고하십시오.
+
+### 전송량 확인 {#remote-parquet-io}
+
+아래 공개 S3 예제는 AWS 자격증명 없이 실행할 수 있습니다. 일반 DB 계정은 익명 요청에 대한
+ENDPOINT 권한이 필요합니다. `EXPLAIN FULL`은 실제로 조회를 실행합니다.
+
+```sql
+EXPLAIN FULL
+SELECT VendorID
+FROM READ(
+    's3://athena-examples-us-east-1/notebooks/yellow_tripdata_2016-01.parquet',
+    'format=parquet', 'source.s3.region=us-east-1',
+    'source.s3.auth=anonymous', 'validate_columns=projected'
+)
+LIMIT 5;
+```
+
+실행 계획의 `PARQUET_IO`에서 다음 값을 확인합니다. 실제 행은 `EXPLAIN FULL`을 빼고 조회합니다.
+전송량은 파일 구조와 선택한 열, 조건에 따라 달라집니다.
+
+| 필드 | 의미 |
+|---|---|
+| list_requests | S3 객체 목록 요청 수 |
+| selected_files | 선택한 파일 수 |
+| row_groups | 실제로 읽은 row group 수 |
+| transferred_bytes | 실제 원격 전송 바이트 수 |

@@ -32,6 +32,9 @@ LeRobotの例は、このセンサーファイルとは別のデータです。
 
 | オプション | 既定値 | 許可する値・範囲 | 役割 |
 |---|---|---|---|
+| `source.mode` | 未指定 | prefix | `/`で終わるS3 URI配下のParquetを探索 |
+| `partitioning` | 未指定 | hive | S3 prefixのキー=値パスを文字列列に展開 |
+| `validate_columns` | all | all, projected | リモートnative照会で必要な列だけを検証するにはprojectedを指定 |
 | `sources` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 順序付きのファイル一覧。位置引数やsourceと併用できません。 |
 | `names` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 元の順序に従って出力列名を指定します。 |
 | `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。 |
@@ -268,10 +271,7 @@ format=parquetで明示するほか、ファイル内容からの自動判別も
 自動判別は先頭のPAR1やPAREだけでなくfooter magicと長さも検査します。
 そのため、偶然同じ文字列で始まる正常なCSVをParquetとして扱いません。
 
-[対応URI](../../remote-read/)から、単一のリモートParquetファイルを読めます。
-全体をダウンロードした後にfooterを読むため、LIMITを付けても転送量は減りません。
-Parquetの書き込み、暗号化ファイル、Hive partition dataset、Arrow IPC、Feather SQLリーダーは提供しません。
-Arrowコアをリンクしていても、他のArrowファイル形式を自動的にサポートするわけではありません。
+[S3 Parquet](../../remote-read/s3/#s3-parquet-multiple)はオブジェクト一覧とprefixに対応します。HTTP(S)とS3は条件に応じて[部分読み込み](../../operations/#remote-read-spool)を行います。ローカルHiveデータセット、Parquetの書き込み、暗号化Parquet、Arrow IPC、Featherは対象外です。
 
 パスはクライアントではなくサーバーのファイルシステムを基準にします。
 SYS以外の利用者には、他のREADと同じディレクトリー権限が必要です。

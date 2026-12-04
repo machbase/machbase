@@ -5,9 +5,7 @@ weight: 60
 toc: true
 ---
 
-파일 목록과 glob은 지원되는 로컬 입력에 적용합니다. 원격 READ 호출에는 파일과 객체
-하나를 지정합니다. [원격 입력 범위](../remote-read/)를 참고하십시오.
-파일 목록을 지정하기 전에 reader별 스키마 결합과 압축 지원을 확인합니다.
+파일 목록과 glob은 지원되는 로컬 입력에 적용합니다. S3 Parquet는 [객체 목록과 prefix 탐색](../remote-read/s3/#s3-parquet-multiple)을 지원합니다. 파일 목록을 사용하기 전에 포맷별 스키마 호환 조건과 압축 지원을 확인하십시오.
 
 ```sql
 SELECT COUNT(*) AS N,SUM(v) AS TOTAL FROM READ(

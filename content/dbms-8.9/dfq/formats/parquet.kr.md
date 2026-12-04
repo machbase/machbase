@@ -31,6 +31,9 @@ LeRobot 샘플은 이 센서 파일과 별개입니다.
 
 | 옵션 | 기본값 | 허용값과 범위 | 역할 |
 |---|---|---|---|
+| `source.mode` | 미지정 | prefix | 끝이 `/`인 S3 URI 아래에서 Parquet 객체 탐색 |
+| `partitioning` | 미지정 | hive | S3 prefix의 키=값 경로를 문자열 열로 추가 |
+| `validate_columns` | all | all, projected | 원격 native 조회에서 필요한 열만 검증하려면 projected 지정 |
 | `sources` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 순서 있는 파일 목록. 위치형, source와 혼용 금지 |
 | `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
 | `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,BINARY,VARBINARY | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
@@ -266,11 +269,7 @@ SQL 테이블 함수 `READ()`로 서버의 Parquet 파일을 조회합니다. �
 달라도 내용으로 판별합니다. 자동 감지는 선두의 `PAR1`이나 `PARE`만 보지 않고 footer magic과
 길이까지 확인하므로, 우연히 같은 문자열로 시작하는 정상 CSV를 Parquet로 가로채지 않습니다.
 
-[지원 URI](../../remote-read/)를 통해 단일 원격 Parquet 파일을 읽을 수 있습니다.
-원본을 전체 다운로드한 뒤 footer를 읽으므로 LIMIT도 전송량은 줄이지 않습니다.
-제공하지 않는 기능은 Parquet 쓰기, 암호화 파일, Hive partition dataset, Arrow IPC,
-Feather SQL reader입니다. Arrow 코어를 링크한다고 다른 Arrow 파일 형식까지 자동으로 지원하는
-것은 아닙니다.
+[S3 Parquet](../../remote-read/s3/#s3-parquet-multiple)는 객체 목록과 prefix를 지원합니다. HTTP(S)와 S3는 조건에 따라 [부분 읽기](../../operations/#remote-read-spool)를 사용합니다. 로컬 Hive 데이터셋, Parquet 쓰기, 암호화 Parquet, Arrow IPC와 Feather는 지원 범위 밖입니다.
 
 경로는 클라이언트가 아니라 서버 파일시스템 기준입니다. SYS가 아닌 사용자는 다른 READ와 같은
 directory grant 정책을 따릅니다.

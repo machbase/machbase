@@ -160,13 +160,17 @@ VIEW経由でもこの制約を適用します。[FTP TLS](../remote-read/ftp-tf
 
 ## リモートダウンロードと一時領域 {#remote-read-spool}
 
-サーバーはリモート原本バイトをDBS_PATH配下の非公開一時ファイルに順次書き込みます。
-既定の場所はMACHBASE_HOME/dbsです。全体のダウンロードが完了すると、形式readerが
-CSV自動検出、Parquet footer、RAW返却、再走査を一時ファイル上で行います。
-HTTP(S)とS3は全体GETを使用します。LIMIT 1でも最初の結果前に原本全体を転送します。
-転送バッファと一時ディスク容量は分けて見積もってください。
-Linuxでは開いた一時ファイルのディレクトリエントリーを削除するため、ファイル一覧に
-名前は出ません。
+HTTP(S)とS3のParquetでは、有効なRange応答と強いETagがあれば、footerと必要な範囲を読みます。
+適用可能な時刻条件とParquet統計でrow groupを絞ります。使用できる統計がないグループは読み込んでから
+SQL条件を評価します。同じ照会中にオブジェクトの版が変わると `SOURCE_CHANGED` が返ります。
+
+既定の `validate_columns=all` は、アクセスした行のすべてのnative列を検証します。
+リモートnative Parquetで `validate_columns=projected` を指定すると、出力・フィルター・JOINに必要な列だけを
+読み込んで検証します。読み込まなかった列の値のエラーは検証範囲外です。
+
+Rangeに対応していない場合や強いETagがない場合は全体をダウンロードします。CSV、物理RAW、
+SHA-256による一貫性検証を指定した照会も全ファイルを取得します。全体のダウンロードには
+`DBS_PATH` 配下の非公開一時ファイルを使います。既定の場所は `MACHBASE_HOME/dbs` です。
 
 READ_REMOTE_MAX_SPOOL_BYTESの既定値は**1 TB（1,000,000,000,000バイト）**です。
 同じSQL文のリモートファイル、入れ子SQL source、他のREAD一時保存を合算します。
@@ -188,3 +192,29 @@ READ_REMOTE_MAX_SPOOL_BYTESの既定値は**1 TB（1,000,000,000,000バイト）
 `ALTER SYSTEM CANCEL SESSION <SID>`を実行します。SQLCLIのキャンセルや切断でも転送と
 一時領域を解放します。中断されたファイルをreaderには渡しません。
 [リモートREADのエラー対処](../troubleshooting/#remote-read-errors)も参照してください。
+
+### 転送量を確認する {#remote-parquet-io}
+
+以下の公開S3の例はAWS認証情報なしで実行できます。一般DBユーザーには匿名リクエスト用の
+ENDPOINT権限が必要です。`EXPLAIN FULL` はクエリを実行します。
+
+```sql
+EXPLAIN FULL
+SELECT VendorID
+FROM READ(
+    's3://athena-examples-us-east-1/notebooks/yellow_tripdata_2016-01.parquet',
+    'format=parquet', 'source.s3.region=us-east-1',
+    'source.s3.auth=anonymous', 'validate_columns=projected'
+)
+LIMIT 5;
+```
+
+`PARQUET_IO` で次のフィールドを確認します。実際の行は `EXPLAIN FULL` を外して照会してください。
+転送量はファイル構造、選択列、条件によって変わります。
+
+| フィールド | 意味 |
+|---|---|
+| list_requests | S3オブジェクト一覧の要求数 |
+| selected_files | 選択したファイル数 |
+| row_groups | 実際に読んだrow group数 |
+| transferred_bytes | リモートから転送したバイト数 |

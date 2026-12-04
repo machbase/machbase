@@ -15,8 +15,7 @@ READ('sources=파일1,파일2' [, '옵션=값' ...])
 ```
 
 위 세 파일 지정 방식을 혼합하지 않습니다. 위치형 파일은 첫 옵션보다 앞에만 둡니다.
-등호가 들어간 파일명이나 URL query는 source=로 명시합니다. 호출당 원격 주소는 하나이며
-[지원 URI와 옵션](../remote-read/)을 참고하십시오. SQL 입력은 [12.7](../sql-source/)의 별도 규칙입니다.
+등호가 들어간 단일 경로나 URL은 `source=`로 명시합니다. S3 Parquet의 객체 목록과 prefix는 [S3 조회](../remote-read/s3/#s3-parquet-multiple)를, SQL 입력은 [12.7](../sql-source/)을 참고하십시오.
 
 ## 공통 옵션
 

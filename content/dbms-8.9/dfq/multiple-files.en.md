@@ -5,9 +5,7 @@ weight: 60
 toc: true
 ---
 
-File lists and globs apply to the supported local inputs. A remote READ call designates a single
-file or object. See [the remote input scope](../remote-read/).
-Before specifying a file list, check the per-reader schema combining and compression support.
+Supported local inputs accept file lists and globs. S3 Parquet accepts [object lists and prefix discovery](../remote-read/s3/#s3-parquet-multiple). Check the format’s schema compatibility and compression support before combining files.
 
 ```sql
 SELECT COUNT(*) AS N,SUM(v) AS TOTAL FROM READ(

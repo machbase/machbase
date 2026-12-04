@@ -34,6 +34,9 @@ The LeRobot sample is separate from this sensor file.
 
 | Option | Default | Allowed values and range | Role |
 |---|---|---|---|
+| `source.mode` | Unset | prefix | Discover Parquet objects under an S3 URI ending in `/` |
+| `partitioning` | Unset | hive | Expose S3 prefix path keys and values as string columns |
+| `validate_columns` | all | all, projected | Use projected to validate only required columns in remote native reads |
 | `sources` | Not specified | A comma-separated list using CSV quoting | An ordered file list. Positional; must not be mixed with source |
 | `names` | Not specified | A comma-separated list using CSV quoting | Names the output columns in source order |
 | `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of * |
@@ -274,12 +277,7 @@ judged by content even when the extension differs. Auto detection does not look 
 `PAR1` or `PARE` but also checks the footer magic and the length, so a perfectly good CSV that happens
 to begin with the same string is not hijacked as Parquet.
 
-A single remote Parquet file can be read through [the supported URIs](../../remote-read/).
-The footer is read after the whole source has been downloaded, so even a LIMIT does not reduce the
-transfer volume.
-What is not provided: Parquet writing, encrypted files, Hive partitioned datasets, Arrow IPC, and a
-Feather SQL reader. Linking the Arrow core does not automatically bring support for the other Arrow
-file formats.
+[S3 Parquet](../../remote-read/s3/#s3-parquet-multiple) supports object lists and prefixes. HTTP(S) and S3 can use [partial reads](../../operations/#remote-read-spool). Local Hive datasets, Parquet writes, encrypted Parquet, Arrow IPC, and Feather are outside the supported scope.
 
 Paths are relative to the server filesystem, not the client. A user other than SYS follows the same
 directory grant policy as any other READ.

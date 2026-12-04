@@ -114,7 +114,8 @@ ORDER BY id;
 
 ## 照会範囲と原本の確認
 
-`LIMIT 1`は結果を1行に制限しますが、転送ではファイル全体を受信します。
+`LIMIT 1`は結果を1行に制限します。転送量は部分読み込みの可否と照会に必要なデータ範囲で変わります。[リモートParquetの転送](../../operations/#remote-read-spool)を参照してください。
+
 固定した原本を確認するには`source.consistency=strong`と提供されたSHA-256 revisionを
 使います。revisionは`sha256:`の後に大文字の16進数64桁を指定します。
 ハッシュが異なるファイルは`SOURCE_CHANGED`で検出できます。
