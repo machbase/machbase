@@ -160,13 +160,7 @@ VIEW経由でもこの制約を適用します。[FTP TLS](../remote-read/ftp-tf
 
 ## リモートダウンロードと一時領域 {#remote-read-spool}
 
-サーバーはリモート原本バイトをDBS_PATH配下の非公開一時ファイルに順次書き込みます。
-既定の場所はMACHBASE_HOME/dbsです。全体のダウンロードが完了すると、形式readerが
-CSV自動検出、Parquet footer、RAW返却、再走査を一時ファイル上で行います。
-HTTP(S)とS3は全体GETを使用します。LIMIT 1でも最初の結果前に原本全体を転送します。
-転送バッファと一時ディスク容量は分けて見積もってください。
-Linuxでは開いた一時ファイルのディレクトリエントリーを削除するため、ファイル一覧に
-名前は出ません。
+全体ダウンロードが必要な照会では、サーバーは `DBS_PATH`（既定値 `MACHBASE_HOME/dbs`）配下に一時ファイルを保存します。`LIMIT 1` を指定しても、原本全体を格納する空き容量が必要です。 [リモートParquetの部分読み取り](../formats/parquet/#remote-parquet)
 
 READ_REMOTE_MAX_SPOOL_BYTESの既定値は**1 TB（1,000,000,000,000バイト）**です。
 同じSQL文のリモートファイル、入れ子SQL source、他のREAD一時保存を合算します。

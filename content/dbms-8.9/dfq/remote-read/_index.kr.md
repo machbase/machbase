@@ -47,11 +47,6 @@ x86-64와 ARM64, Windows x86-64 배포에서 사용합니다. 위치를 읽을 �
 
 ## 원격 입력의 단위와 전송
 
-READ 호출 하나에 원격 **파일 또는 객체 하나**를 지정합니다. 원격 glob, 원격 주소 목록,
-S3 prefix 열거와 원격 복합 dataset 탐색은 지원하지 않습니다. 디렉터리를 받아들이는
-기존 로컬 reader에는 해당 포맷의 사용법을 적용합니다. 개별 READ 결과는 SQL에서
-[JOIN 또는 적재](../analysis-load/)에 사용할 수 있습니다.
+S3의 Parquet 파일은 [객체 목록 또는 날짜별 prefix](s3/)로 함께 조회할 수 있습니다. 다른 원격 입력은 호출당 객체 하나를 지정합니다. 조회 결과는 [JOIN 또는 적재](../analysis-load/)에 사용할 수 있습니다.
 
-원격 Parquet도 원본 전체를 임시 파일로 받은 뒤 조회합니다. 응답 시간과 임시 디스크
-공간을 잡을 때는 반환 행 수와 함께 입력 파일 크기를 확인합니다.
-[전송과 임시 공간](../operations/#remote-read-spool)을 참고하십시오.
+[원격 Parquet 부분 읽기](../formats/parquet/#remote-parquet)

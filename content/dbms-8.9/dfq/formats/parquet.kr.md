@@ -266,17 +266,7 @@ SQL 테이블 함수 `READ()`로 서버의 Parquet 파일을 조회합니다. �
 달라도 내용으로 판별합니다. 자동 감지는 선두의 `PAR1`이나 `PARE`만 보지 않고 footer magic과
 길이까지 확인하므로, 우연히 같은 문자열로 시작하는 정상 CSV를 Parquet로 가로채지 않습니다.
 
-[지원 URI](../../remote-read/)를 통해 단일 원격 Parquet 파일을 읽을 수 있습니다.
-원본을 전체 다운로드한 뒤 footer를 읽으므로 LIMIT도 전송량은 줄이지 않습니다.
-제공하지 않는 기능은 Parquet 쓰기, 암호화 파일, Hive partition dataset, Arrow IPC,
-Feather SQL reader입니다. Arrow 코어를 링크한다고 다른 Arrow 파일 형식까지 자동으로 지원하는
-것은 아닙니다.
-
-경로는 클라이언트가 아니라 서버 파일시스템 기준입니다. SYS가 아닌 사용자는 다른 READ와 같은
-directory grant 정책을 따릅니다.
-
-내부 브리지도 인가된 source를 통해서만 읽습니다. 파일 이름을 따로 열어 권한 검사를 우회하지
-않습니다.
+로컬 경로는 서버 파일시스템을 기준으로 하며 일반 사용자에게는 디렉터리 읽기 권한이 필요합니다. Parquet 쓰기, 암호화된 Parquet, Arrow IPC 및 Feather 입력은 지원하지 않습니다.
 
 `list`, `schema`, `inspect`는 현재 READ의 공통 결과 스키마와 진단 형식을 사용합니다. `parquet.standard@1` profile을 명시할 수도 있습니다.
 
@@ -349,6 +339,25 @@ envelope, 탐색, canonical raw 경로도 statement 작업 메모리와 READ 깊
 
 `best_effort` 실행은 Arrow 배치 캐시에 값이 남아 있어도 행을 내보내기 전후로 source 변경을
 검사하고 취소 여부를 확인합니다.
+
+## 원격 Parquet 부분 읽기 {#remote-parquet}
+
+S3와 HTTP(S)에서 서버가 유효한 Range 응답과 강한 ETag를 제공하면 footer와 필요한 데이터 구간을 읽습니다. 조회 중 객체가 변경되면 `SOURCE_CHANGED`가 발생합니다. Range를 지원하지 않거나 강한 ETag가 없거나 SHA-256 검증이 필요한 경우에는 전체 파일을 다운로드합니다.
+
+S3의 [객체 목록과 Hive 파티션](../../remote-read/s3/#s3-parquet-objects)을 사용할 수 있습니다. 원본 전체 바이트를 반환하는 RAW 조회에는 전체 다운로드를 사용합니다.
+
+기본값 `validate_columns=all`은 읽은 행의 모든 native 열을 검사합니다. 원격 Parquet에서 `validate_columns=projected`를 지정하면 결과·필터·조인에 필요한 열만 읽고 검사합니다. 생략한 열의 값 오류는 보고되지 않습니다. 서버가 지원하는 시간 범위 조건은 통계로 제외할 수 있는 행 그룹을 건너뜁니다. 통계가 없는 그룹은 읽어서 조건을 평가합니다.
+
+```sql
+EXPLAIN FULL
+SELECT VendorID
+FROM READ('s3://athena-examples-us-east-1/notebooks/yellow_tripdata_2016-01.parquet',
+          'format=parquet', 'source.s3.region=us-east-1',
+          'source.s3.auth=anonymous', 'validate_columns=projected')
+LIMIT 5;
+```
+
+`EXPLAIN FULL`의 `PARQUET_IO`에서 목록 요청 수(`list_requests`), 선택한 파일 수(`selected_files`), 읽은 행 그룹 수(`row_groups`), 전송 바이트(`transferred_bytes`)를 확인합니다.
 
 ## 관련 문서
 

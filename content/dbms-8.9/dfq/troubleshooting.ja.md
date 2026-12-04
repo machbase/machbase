@@ -72,7 +72,7 @@ macOSの対応readerは11.0以降が対象です。実際のパッケージにre
 | HTTP 403・事前署名期限切れ | 権限、署名リージョン、サーバー時刻。期限切れはURLを再発行 |
 | HTTP 404 | パス、バケット・キー、percent-encoding、実際のendpoint |
 | HTTPS・FTPS証明書エラー | 信頼CA、証明書名、有効期間 |
-| SOURCE_CHANGED | 期待SHA-256と原本の一致。新しい原本を読むなら再探索したrevisionで実行 |
+| `SOURCE_CHANGED` | 部分読み取り中にオブジェクトが変更された場合は、同じバージョンが維持される状態で再実行します。期待SHA-256を指定した場合は、現在のファイルのハッシュと照合してください。 |
 | LIMIT_EXCEEDED・IO_ERROR | 全ファイルサイズ、SQL文の上限、DBS_PATHの権限・空き容量。中断や不完全な応答も確認 |
 
 実習で生成する`/tmp/dfq-read-lab/sql/errors.sql`では、存在しないファイル、

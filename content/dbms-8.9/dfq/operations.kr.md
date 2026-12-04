@@ -162,12 +162,7 @@ SYS는 READ 호출에 `source.tls.ca_file`과 `source.ftp.netrc_file`을 지정�
 
 ## 원격 다운로드와 임시 공간 {#remote-read-spool}
 
-서버는 원격 원본 바이트를 `DBS_PATH` 아래의 비공개 임시 파일에 순차 저장합니다.
-기본 위치는 `MACHBASE_HOME/dbs`입니다. 전체 다운로드가 완료되면 포맷 reader가
-그 파일에서 CSV 자동 감지, Parquet footer 읽기, RAW 반환과 재스캔을 수행합니다.
-HTTP(S)와 S3는 전체 GET을 사용합니다. `LIMIT 1`이라도 첫 결과 전에 전체 원본을
-전송합니다. 연결에서 사용하는 전송 버퍼와 임시 디스크 용량은 별도로 계획합니다.
-Linux에서는 열린 임시 파일의 디렉터리 항목을 제거하므로 파일명 목록에 보이지 않습니다.
+전체 다운로드가 필요한 조회에서는 서버가 원본을 `DBS_PATH`(기본값 `MACHBASE_HOME/dbs`) 아래 임시 파일에 저장합니다. 이때 `LIMIT 1`이어도 원본 전체를 위한 임시 공간이 필요합니다. [원격 Parquet 부분 읽기](../formats/parquet/#remote-parquet)
 
 `READ_REMOTE_MAX_SPOOL_BYTES`의 기본값은 **1 TB(1,000,000,000,000바이트)**입니다.
 같은 SQL 문의 원격 파일, 중첩 SQL 소스와 다른 READ 임시 저장을 합산합니다.
