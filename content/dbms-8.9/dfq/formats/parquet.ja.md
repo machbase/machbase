@@ -268,14 +268,7 @@ format=parquetで明示するほか、ファイル内容からの自動判別も
 自動判別は先頭のPAR1やPAREだけでなくfooter magicと長さも検査します。
 そのため、偶然同じ文字列で始まる正常なCSVをParquetとして扱いません。
 
-[対応URI](../../remote-read/)から、単一のリモートParquetファイルを読めます。
-全体をダウンロードした後にfooterを読むため、LIMITを付けても転送量は減りません。
-Parquetの書き込み、暗号化ファイル、Hive partition dataset、Arrow IPC、Feather SQLリーダーは提供しません。
-Arrowコアをリンクしていても、他のArrowファイル形式を自動的にサポートするわけではありません。
-
-パスはクライアントではなくサーバーのファイルシステムを基準にします。
-SYS以外の利用者には、他のREADと同じディレクトリー権限が必要です。
-内部ブリッジも認可済みsourceを通して読み、別途ファイル名で開いて権限検査を迂回することはありません。
+ローカルパスはサーバー上で解決され、SYS以外の利用者にはディレクトリの読み取り権限が必要です。Parquetの書き込み、暗号化Parquet、Arrow IPC、Feather入力はサポートしていません。
 
 list、schema、inspectはREAD共通の結果スキーマと診断形式を使います。
 parquet.standard@1プロファイルを明示することもできます。
@@ -332,6 +325,25 @@ envelope、探索、canonical rawも、文の作業メモリとREADの深さ・�
 
 strong実行は、JOINの再走査が終わるまでprivate snapshotを保持します。
 best_effort実行は、Arrowバッチキャッシュに値が残っていても、行の出力前後にsource変更とキャンセルを確認します。
+
+## リモートParquetの部分読み取り {#remote-parquet}
+
+S3とHTTP(S)では、有効なRange応答と強いETagが得られる場合、フッターと必要なデータ範囲を読み取ります。リクエスト間にオブジェクトが変更されると `SOURCE_CHANGED` が返ります。Rangeが無視される場合、強いETagがない場合、またはSHA-256検証が必要な場合はファイル全体をダウンロードします。
+
+複数のS3オブジェクトについては、[S3オブジェクト一覧とHiveパーティション](../../remote-read/s3/#s3-parquet-objects)を参照してください。原本のバイト列をそのまま返すRAW照会では、全体をダウンロードします。
+
+既定の `validate_columns=all` は、読み取った行のすべてのネイティブ列を検証します。リモートParquetのネイティブ列で `validate_columns=projected` を指定すると、出力・絞り込み・結合に必要な列だけを読み取り、検証します。省略した列の値エラーは報告されません。対応する時刻の範囲条件に合わないことが統計から分かる行グループは読み飛ばし、時刻統計のないグループは読み取って条件を評価します。
+
+```sql
+EXPLAIN FULL
+SELECT VendorID
+FROM READ('s3://athena-examples-us-east-1/notebooks/yellow_tripdata_2016-01.parquet',
+          'format=parquet', 'source.s3.region=us-east-1',
+          'source.s3.auth=anonymous', 'validate_columns=projected')
+LIMIT 5;
+```
+
+`EXPLAIN FULL` の `PARQUET_IO` で、一覧取得のリクエスト数（`list_requests`）、選択ファイル数（`selected_files`）、読み取った行グループ数（`row_groups`）、転送バイト数（`transferred_bytes`）を確認できます。
 
 ## 関連項目
 

@@ -78,7 +78,7 @@ you actually installed includes the reader.
 | HTTP 403 or an expired presigned URL | Check the access rights, the signing region, and the server clock, and obtain a new URL once it expires. |
 | HTTP 404 | Check the file path, the bucket and object key, the percent-encoding, and the actual endpoint. |
 | An HTTPS or FTPS certificate error | Check the trusted CA and the name and validity period of the server certificate. |
-| `SOURCE_CHANGED` | Check that the expected SHA-256 matches the remote source. When you must read a new source, run with the re-discovered revision. |
+| `SOURCE_CHANGED` | If the object changed during a range read, retry against a stable version. If you specified an expected SHA-256, compare it with the current file hash. |
 | `LIMIT_EXCEEDED` or `IO_ERROR` | Check the total source file size, the per-statement limit, and the write permission and free space of DBS_PATH. Inspect aborted transfers and incomplete responses too. |
 
 The `/tmp/dfq-read-lab/sql/errors.sql` created by the exercise service compares a missing target

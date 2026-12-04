@@ -75,7 +75,7 @@ macOS의 해당 reader 배포는 11.0 이상을 대상으로 합니다. 실제 �
 | HTTP 403 또는 사전 서명 만료 | 접근 권한, 서명 리전, 서버 시각을 확인하고 만료 시 새 URL을 발급받습니다. |
 | HTTP 404 | 파일 경로, 버킷과 객체 키, percent-encoding과 실제 endpoint를 확인합니다. |
 | HTTPS와 FTPS 인증서 오류 | 신뢰 CA 및 서버 인증서의 이름과 유효 기간을 확인합니다. |
-| `SOURCE_CHANGED` | 기대 SHA-256과 원격 원본이 같은지 확인합니다. 새 원본을 읽어야 한다면 재탐색한 revision으로 실행합니다. |
+| `SOURCE_CHANGED` | 범위 읽기 중 객체가 바뀌면 같은 버전이 유지되는 상태에서 다시 실행합니다. 예상 SHA-256을 지정한 경우 현재 파일의 해시와 대조합니다. |
 | `LIMIT_EXCEEDED` 또는 `IO_ERROR` | 원본 파일 전체 크기, SQL 문당 한도와 DBS_PATH의 쓰기 권한 및 여유 공간을 확인합니다. 전송 중단과 불완전한 응답도 점검합니다. |
 
 실습 서비스가 생성한 `/tmp/dfq-read-lab/sql/errors.sql`은 대상이 없는 파일,

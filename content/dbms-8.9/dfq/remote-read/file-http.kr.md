@@ -113,7 +113,7 @@ ORDER BY id;
 
 ## 조회 범위와 원본 확인
 
-`LIMIT 1`은 결과를 한 행으로 제한합니다. 원격 전송은 파일 전체를 받습니다.
+[원격 Parquet 부분 읽기](../../formats/parquet/#remote-parquet)
 고정 원본을 확인하려면 `source.consistency=strong`과 제공받은 SHA-256 revision을
 사용합니다. revision은 `sha256:` 뒤에 대문자 16진수 64자리로 지정합니다.
 해시가 다른 파일은 `SOURCE_CHANGED`로 확인할 수 있습니다.

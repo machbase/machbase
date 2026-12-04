@@ -51,12 +51,6 @@ Run the error cases separately from the successful queries.
 
 ## The Unit and Transfer of a Remote Input
 
-One READ call designates **one remote file or object**. A remote glob, a list of remote addresses,
-enumerating an S3 prefix, and exploring a remote composite dataset are not supported. For the local
-readers that accept a directory, follow that format's usage. The individual READ results can be used
-in SQL for [a JOIN or a load](../analysis-load/).
+Read several S3 Parquet objects using [an object list or a date prefix](s3/). For other remote inputs, specify one object per call. Use the results in [joins or loads](../analysis-load/).
 
-A remote Parquet is also queried after the whole source has been fetched into a temporary file. When
-budgeting response time and temporary disk space, check the input file size as well as the returned
-row count.
-See [transfer and temporary space](../operations/#remote-read-spool).
+[Remote Parquet range reads](../formats/parquet/#remote-parquet)

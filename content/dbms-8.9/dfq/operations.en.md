@@ -188,13 +188,7 @@ a VIEW. See [the FTP TLS options](../remote-read/ftp-tftp/).
 
 ## Remote Downloads and Temporary Space {#remote-read-spool}
 
-The server writes the remote source bytes sequentially into a private temporary file under
-`DBS_PATH`. The default location is `MACHBASE_HOME/dbs`. Once the whole download finishes, the format
-reader performs CSV auto-detection, Parquet footer reading, RAW returns, and rescans from that file.
-HTTP(S) and S3 use a full GET. Even with `LIMIT 1`, the whole source is transferred before the first
-result. Plan the transfer buffers used by the connection and the temporary disk capacity separately.
-On Linux the directory entry of an open temporary file is removed, so it does not appear in a file
-listing.
+When a query requires a full download, the server stores the source in a temporary file under `DBS_PATH` (default `MACHBASE_HOME/dbs`). Allow space for the full source even with `LIMIT 1`. [Remote Parquet range reads](../formats/parquet/#remote-parquet)
 
 The default of `READ_REMOTE_MAX_SPOOL_BYTES` is **1 TB (1,000,000,000,000 bytes)**.
 It sums the remote files, nested SQL sources, and other READ temporary storage of the same SQL

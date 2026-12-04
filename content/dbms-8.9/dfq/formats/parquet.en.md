@@ -274,18 +274,7 @@ judged by content even when the extension differs. Auto detection does not look 
 `PAR1` or `PARE` but also checks the footer magic and the length, so a perfectly good CSV that happens
 to begin with the same string is not hijacked as Parquet.
 
-A single remote Parquet file can be read through [the supported URIs](../../remote-read/).
-The footer is read after the whole source has been downloaded, so even a LIMIT does not reduce the
-transfer volume.
-What is not provided: Parquet writing, encrypted files, Hive partitioned datasets, Arrow IPC, and a
-Feather SQL reader. Linking the Arrow core does not automatically bring support for the other Arrow
-file formats.
-
-Paths are relative to the server filesystem, not the client. A user other than SYS follows the same
-directory grant policy as any other READ.
-
-The internal bridge also reads only through an authorized source. It never opens a file name separately
-to bypass the privilege check.
+Local paths resolve on the server and require directory read privileges for non-SYS users. Parquet writes, encrypted Parquet, Arrow IPC and Feather inputs are unsupported.
 
 `list`, `schema`, and `inspect` use READ's current common result schema and diagnostic format. The
 `parquet.standard@1` profile can also be stated explicitly.
@@ -363,6 +352,25 @@ A `strong` execution holds its private snapshot until the JOIN rescans have fini
 
 A `best_effort` execution checks for source changes and for cancellation before and after emitting a
 row, even when values remain in the Arrow batch cache.
+
+## Remote Parquet range reads {#remote-parquet}
+
+For S3 and HTTP(S), a valid Range response and a strong ETag allow READ to fetch the footer and the required data ranges. An object change between requests raises `SOURCE_CHANGED`. READ downloads the full file if the server ignores Range, a strong ETag is unavailable, or SHA-256 verification is required.
+
+See [S3 object lists and Hive partitions](../../remote-read/s3/#s3-parquet-objects) for reading several S3 objects. A RAW query that returns the original file bytes uses a full download.
+
+The default, `validate_columns=all`, validates every native column of each row accessed. For remote native Parquet, `validate_columns=projected` reads and validates only the columns needed for output, filters and joins. Value errors in skipped columns are not reported. A supported time range filter can skip row groups whose statistics rule out a match. Groups without time statistics are read and filtered.
+
+```sql
+EXPLAIN FULL
+SELECT VendorID
+FROM READ('s3://athena-examples-us-east-1/notebooks/yellow_tripdata_2016-01.parquet',
+          'format=parquet', 'source.s3.region=us-east-1',
+          'source.s3.auth=anonymous', 'validate_columns=projected')
+LIMIT 5;
+```
+
+In the `PARQUET_IO` line of `EXPLAIN FULL`, inspect the number of listing requests (`list_requests`), files selected (`selected_files`), row groups read (`row_groups`) and bytes transferred (`transferred_bytes`).
 
 ## Related Documents
 
