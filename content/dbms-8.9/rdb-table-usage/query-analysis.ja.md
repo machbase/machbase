@@ -128,7 +128,7 @@ EXPLAIN SELECT order_id FROM ch8_query
 ```
 
 複合インデックスの先頭列と条件を合わせ、実際の使用はEXPLAINで確認してください。
-Machbaseがリレーショナルクエリ全体を内部SQLiteにそのまま渡すと考えると、インデックス選択や関数条件を誤解する場合があります。
+実際のアクセス経路はEXPLAINで確認します。
 
 ```sql
 DROP TABLE ch8_query_json;

@@ -58,6 +58,24 @@ WHEREのないUPDATE・DELETEは全行が対象です。
 
 <a id="복사할-컬럼과-자기-참조-범위를-명시합니다"></a>
 
+### 主キーを変更する
+
+通常のUPDATEで主キーを変更できます。新しいキーにも非NULLと一意性の制約が適用されます。結果は変更後が (1, 4, 10)、部分ロールバック後が (1, 2, 10) です。
+
+```sql
+CREATE TRANSACTION TABLE tx_key_lab (a INTEGER, b INTEGER, qty INTEGER, PRIMARY KEY (b, a));
+INSERT INTO tx_key_lab VALUES (1, 2, 10);
+BEGIN;
+SAVEPOINT before_key_change;
+UPDATE tx_key_lab SET b = 4 WHERE b = 2 AND a = 1;
+SELECT a, b, qty FROM tx_key_lab;
+ROLLBACK TO before_key_change;
+RELEASE before_key_change;
+COMMIT;
+SELECT a, b, qty FROM tx_key_lab;
+DROP TABLE tx_key_lab;
+```
+
 ## INSERT SELECTと自己参照
 
 ```sql

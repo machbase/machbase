@@ -14,7 +14,7 @@ DDL(Data Definition Language)은 테이블, 인덱스, 뷰, 롤업 등 데이터
 ```sql
 create_table_stmt ::=
     'CREATE' table_type? 'TABLE' ['IF NOT EXISTS'] table_name
-    '(' column_def ( ',' column_def )* ')'
+    '(' column_def ( ',' column_def )* [ ',' table_primary_key ] ')'
     [ 'METADATA' '(' column_def ( ',' column_def )* ')' ]
     [ table_property_list ]
     [ 'TABLESPACE' tablespace_name ]
@@ -22,6 +22,8 @@ create_table_stmt ::=
 
 table_type ::= 'LOG' | 'TAG' | 'VOLATILE' | 'LOOKUP' | 'TRANSACTION' | 'TXN'
 -- table_type을 생략하면 TRANSACTION 테이블이 생성됩니다.
+
+table_primary_key ::= 'PRIMARY KEY' '(' column_name ( ',' column_name )* ')'
 
 column_def ::= column_name column_type
                [ 'PRIMARY KEY' ]
@@ -58,6 +60,8 @@ table_property_list ::=
     | 'VARCHAR_FIXED_LENGTH_MAX'      '=' number )
     ( ',' table_property_list )*
 ```
+
+테이블 수준 기본 키는 Standard Edition의 TRANSACTION 테이블에 적용합니다. 테이블마다 기본 키 하나를 정의할 수 있습니다. `PRIMARY KEY (B, A)` 또는 `CREATE PRIMARY KEY INDEX`로 최대 16열을 지정하며 선언 순서를 유지합니다. 모든 키 열은 NULL이 아니어야 하고 키 조합은 고유해야 합니다. 열 수준과 테이블 수준의 기본 키 선언을 함께 사용할 수 없습니다. 복합 기본 키에는 `AUTO_INCREMENT`를 사용할 수 없습니다.
 
 ### 테이블 유형
 
@@ -474,7 +478,6 @@ ALTER SESSION SET DDL_LOCK_TIMEOUT = 10;
 |------|------|-----------|
 | `DDL_LOCK_TIMEOUT` | 초 | Standard Edition의 DDL 잠금 대기 |
 | `SESSION_QUERY_TIMEOUT_SEC` / `QUERY_TIMEOUT` | 초 | 쿼리 실행 및 응답 대기 |
-| `TRANSACTION_BUSY_TIMEOUT_MS` | 밀리초 | TRANSACTION 테이블의 동시 쓰기 충돌 대기 |
 
 ---
 

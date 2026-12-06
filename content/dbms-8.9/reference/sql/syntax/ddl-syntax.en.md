@@ -15,7 +15,7 @@ indexes, views, and ROLLUPs.
 ```sql
 create_table_stmt ::=
     'CREATE' table_type? 'TABLE' ['IF NOT EXISTS'] table_name
-    '(' column_def ( ',' column_def )* ')'
+    '(' column_def ( ',' column_def )* [ ',' table_primary_key ] ')'
     [ 'METADATA' '(' column_def ( ',' column_def )* ')' ]
     [ table_property_list ]
     [ 'TABLESPACE' tablespace_name ]
@@ -23,6 +23,8 @@ create_table_stmt ::=
 
 table_type ::= 'LOG' | 'TAG' | 'VOLATILE' | 'LOOKUP' | 'TRANSACTION' | 'TXN'
 -- Omitting table_type creates a TRANSACTION table.
+
+table_primary_key ::= 'PRIMARY KEY' '(' column_name ( ',' column_name )* ')'
 
 column_def ::= column_name column_type
                [ 'PRIMARY KEY' ]
@@ -59,6 +61,8 @@ table_property_list ::=
     | 'VARCHAR_FIXED_LENGTH_MAX'      '=' number )
     ( ',' table_property_list )*
 ```
+
+Table-level primary keys apply to Standard Edition TRANSACTION tables. A table can have one primary key. `PRIMARY KEY (B, A)` and `CREATE PRIMARY KEY INDEX` support up to 16 columns in the specified order. All key columns must be non-NULL and the key combination must be unique. Use either a column-level or table-level declaration. `AUTO_INCREMENT` requires a single-column key.
 
 ### Table Types
 
@@ -466,7 +470,6 @@ as earlier versions; no new implicit commits are introduced.
 |------|------|-----------|
 | DDL_LOCK_TIMEOUT | Seconds | Standard Edition DDL lock waits |
 | SESSION_QUERY_TIMEOUT_SEC / QUERY_TIMEOUT | Seconds | Query execution and response waits |
-| TRANSACTION_BUSY_TIMEOUT_MS | Milliseconds | Concurrent TRANSACTION write conflicts |
 
 ---
 

@@ -27,7 +27,7 @@ TRANSACTION tables. Cluster Edition therefore rejects all three forms. Use
 | **Transactions** | | |
 | Transaction (COMMIT/ROLLBACK) | O | plain `BEGIN`, `COMMIT`, `ROLLBACK` |
 | ROLLBACK of TRANSACTION TRUNCATE | O | Treated as deletion of all rows within an explicit transaction |
-| Savepoint | X | Not supported |
+| SQL savepoints | O | SAVEPOINT, ROLLBACK TO, and RELEASE inside an explicit BEGIN |
 | **Queries** | | |
 | Prepared Statement | O | |
 | Parameter binding | O | |
@@ -36,7 +36,7 @@ TRANSACTION tables. Cluster Edition therefore rejects all three forms. Use
 | VIEW | O | |
 | **Objects** | | |
 | SEQUENCE | O | `CREATE SEQUENCE` |
-| PRIMARY KEY / UNIQUE INDEX | O | Single-column PRIMARY KEY and single-/multiple-column UNIQUE INDEX |
+| PRIMARY KEY / UNIQUE INDEX | O | Single and composite keys. Up to 16 primary-key columns |
 | Secondary INDEX | O | Single-/multiple-column BTREE indexes |
 | JSON path INDEX | O | `json_column->'$.path'` |
 | AUTO_INCREMENT | O | Column-level PRIMARY KEY on a `LONG`/`INT64` column |
@@ -57,24 +57,13 @@ as the canonical reference.
 
 ## Transaction and Concurrent Access Boundaries
 
-SELECT on other table types and mixed-type JOINs are allowed during an active transaction.
-However, LOG, TAG, LOOKUP, and VOLATILE writes cannot be included in the same TRANSACTION transaction.
-Allowed queries do not guarantee a shared snapshot across all table types.
+An explicit `BEGIN` fixes a `REPEATABLE READ` snapshot on first data access. TRANSACTION tables in the transaction share that snapshot, and you can see your own changes. Rolling back to a savepoint keeps the snapshot.
 
-For ordinary constraint errors, distinguish a failed statement from the entire transaction.
-ROLLBACK is required to undo earlier successful changes. End a rollback-only transaction rather
-than continuing work. Open TRANSACTION cursors can block COMMIT and ROLLBACK.
+Changes to multiple TRANSACTION tables on one connection commit or roll back as one transaction. If the commit response is lost, check the outcome by business key on a new connection before retrying.
 
+Mixed reads with LOG, TAG, LOOKUP, and VOLATILE are supported. Writes to those table types cannot participate in a TRANSACTION transaction.
 
-Currently, commits across TRANSACTION tables are applied sequentially to each table's storage handle.
-Support for normal multi-table COMMIT/ROLLBACK does not guarantee multi-table atomicity
-when a failure occurs during commit. After an error or a lost response, verify persisted state
-using a business key.
-
-A WAL conflict when upgrading an obsolete read snapshot to a write cannot be resolved by waiting,
-even with TRANSACTION_BUSY_TIMEOUT_MS=-1.
-See the [transaction exercise](../../../rdb-table-usage/transaction/) and
-[two-connection conflict exercise](../../../rdb-table-usage/locking-conflict-timeout/).
+[Savepoints and transactions](../../../rdb-table-usage/transaction/#transaction-savepoints) · [Lock waits and retries](../../../rdb-table-usage/locking-conflict-timeout/)
 
 ## Related Documentation
 

@@ -28,6 +28,7 @@ SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構
 | [DELETE](./dml-syntax/#delete) | DML | テーブルデータの削除 |
 | [LOAD DATA INFILE](./load-data-infile-syntax/) | DML | CSVファイルから直接データを取り込み |
 | [SELECT](./select-syntax/) | SELECT | データ検索（JOIN、GROUP BY、ORDER BY、LIMITを含む） |
+| [SAVEPOINT / ROLLBACK TO / RELEASE](../../../rdb-table-usage/transaction/#transaction-savepoints) | トランザクション | Standardで保存点を作成、部分ロールバック、解放 |
 | [WITH / CTE](./cte-syntax/) | SELECT | Standard Editionの非再帰共通テーブル式 |
 | [集合演算子](./set-operator-syntax/) | SELECT | `UNION`、`UNION ALL`、`INTERSECT`、`EXCEPT` による結果集合の結合 |
 | [SELECT ヒント](./select-hint-syntax/) | SELECT | `/*+ ... */` ブロックで指定するオプティマイザとサンプリングのヒント |

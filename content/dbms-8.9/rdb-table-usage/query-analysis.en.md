@@ -129,8 +129,7 @@ EXPLAIN SELECT order_id FROM ch8_query
 ```
 
 Align predicates with leading composite-index columns, but verify actual usage with EXPLAIN.
-Assuming Machbase delegates entire relational queries unchanged to internal SQLite can lead to
-incorrect interpretations of index selection and function predicates.
+Use EXPLAIN to check the actual access path.
 
 ```sql
 DROP TABLE ch8_query_json;

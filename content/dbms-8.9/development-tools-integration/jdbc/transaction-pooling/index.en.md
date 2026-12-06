@@ -78,10 +78,9 @@ before committing, or execute the query again after commit.
 | Standalone TAG DML | Participates in the transaction and can be rolled back. |
 | LOG/TAG DML or DDL after a TRANSACTION change | Raises an error. |
 
-LOG DML reexecuted with auto-commit through the compatibility path cannot be rolled back later.
-Use TRANSACTION tables for data that requires rollback. Normal commit and rollback across multiple
-TRANSACTION tables are supported, but global atomicity is not guaranteed if a failure occurs during
-backend commit. Keep critical atomic operations within one TRANSACTION table.
+LOG DML committed through the compatibility path is outside later rollback.
+
+Changes to multiple TRANSACTION tables on one connection commit or roll back as one transaction. If the commit response is lost, check the outcome by business key on a new connection before retrying.
 
 ## DataSource
 

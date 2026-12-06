@@ -18,7 +18,7 @@ constraints.
 
 | Type | Purpose | Composite columns | NULL |
 |---|---|---|---|
-| PRIMARY KEY | Row identification; one per table | Unsupported | Not allowed |
+| PRIMARY KEY | Row identification, one per table | Up to 16 columns | Not allowed |
 | UNIQUE INDEX | Business-key uniqueness | Supported | NULL-containing keys are not duplicates of each other |
 | Ordinary index | Predicate-query access path | Supported | No uniqueness check |
 

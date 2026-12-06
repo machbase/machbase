@@ -5,6 +5,8 @@ weight: 120
 toc: true
 ---
 
+Keep the completed backup’s `backup.manifest` and every parent in the incremental chain. A mounted backup is read-only. For offline restore, stop the server and use `machadmin -r` on a target where no database has been created. Verify row counts, primary and unique keys, and generated values after restore.
+
 A successful backup command does not complete recovery preparation. When production and backup
 tables have the same name, querying the wrong one can look like successful validation. This exercise
 changes production values after backup and verifies that the two results differ.

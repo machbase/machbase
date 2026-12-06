@@ -11,8 +11,7 @@ toc: true
 
 TRANSACTION 테이블은 이런 관계형 조회와 변경을 위한 Standard Edition 전용 테이블입니다.
 이 장에서는 작은 표본으로 결과를 확인하면서 스키마, 갱신, 트랜잭션, 동시 접근과 복구를
-연결해 봅니다. 내부에 SQLite 저장소를 사용하지만 공개 문법과 지원 범위는 Machbase SQL을
-기준으로 해야 합니다. SQLite나 다른 RDBMS의 기능을 모두 그대로 사용할 수 있는 것은 아닙니다.
+실습합니다. SQL 문법과 지원 범위는 Machbase SQL을 기준으로 합니다.
 
 <a id="필요한-작업부터-찾아보세요"></a>
 
@@ -29,7 +28,7 @@ TRANSACTION 테이블은 이런 관계형 조회와 변경을 위한 Standard Ed
 | [8.7 운영과 데이터 생명주기](./operations-lifecycle/) | 배치 정리와 운영 확인 기준 |
 | [8.8 제약, 오류, 문제 해결](./constraints-errors-troubleshooting/) | 증상별 확인과 재시도 판단 |
 | [8.9 트랜잭션](./transaction/) | 문장 실패, ROLLBACK, 커밋 보장 범위 |
-| [8.10 잠금, 충돌, busy timeout](./locking-conflict-timeout/) | 두 연결의 충돌과 스냅샷 재시도 |
+| [8.10 잠금과 충돌 재시도](./locking-conflict-timeout/) | 두 연결의 충돌과 스냅샷 재시도 |
 | [8.11 JOIN과 관계형 조회 설계](./join-relational-query/) | 조인으로 늘거나 빠지는 행 확인 |
 | [8.12 백업, 복원, 마운트](./backup-restore-mount/) | 백업 시점의 데이터를 실제로 검증 |
 | [8.13 INSERT ON DUPLICATE KEY UPDATE](./insert-on-duplicate-key-update/) | 삽입 및 갱신 분기와 중복 처리 |

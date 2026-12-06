@@ -259,3 +259,5 @@ Existing small dense ARRAY values of the same META can be read.
 In 8.9, an existing `TYPE[N]` column can also store 0 to N elements. An application that requires
 exactly N elements must check the length before storing. Change result bindings and schema checks
 that fixed `ARRAY_LENGTH()` as INTEGER to LONG.
+
+When the storage format changes, follow the [logical export and reload procedure](../../../installation-deployment-upgrade/upgrade/#storage-format-migration).

@@ -45,13 +45,7 @@ SDK and [AUTO_INCREMENT](/dbms-8.9/reference/sql/syntax/auto-increment-syntax/).
 
 ## PRIMARY KEY and UNIQUE
 
-A TRANSACTION table permits one single-column PRIMARY KEY. Specify PRIMARY KEY after the column
-definition, or add it to an existing table with CREATE PRIMARY KEY INDEX. It cannot be created on
-data containing NULL or duplicate values.
-
-Use a composite UNIQUE INDEX to enforce uniqueness across multiple columns. Do not copy UNIQUE,
-FOREIGN KEY, or table-level PRIMARY KEY syntax inside CREATE TABLE from another DBMS. Define
-uniqueness with CREATE UNIQUE INDEX after table creation.
+A table can have one primary key. `PRIMARY KEY (B, A)` and `CREATE PRIMARY KEY INDEX` support up to 16 columns in the specified order. All key columns must be non-NULL and the key combination must be unique. Use either a column-level or table-level declaration. `AUTO_INCREMENT` requires a single-column key.
 
 UNIQUE INDEX keys containing NULL are not considered duplicates of other NULL-containing keys. If a
 code must exist and be unique, also declare NOT NULL as in the example. Empty strings are another

@@ -38,17 +38,9 @@ TRANSACTION 테이블의 INSERT/UPDATE/DELETE와 검색은 트랜잭션 수명�
 
 ### 잠금 경합 대기 제한
 
-기본값 `TRANSACTION_BUSY_TIMEOUT_MS=0`은 기다리지 않고 바로 busy를 반환하는 정책입니다.
-잠금이 풀릴 때까지 기다리려면 `-1`을 지정합니다. 로컬 conf에 명시한 값이 이 기본값을
-덮을 수 있습니다. 연결 단위로 양수 대기 제한이 필요하면 다음처럼 설정합니다.
+같은 행이나 고유 키의 쓰기 잠금은 상대 트랜잭션이 끝날 때까지 대기할 수 있습니다. 서로 겹치지 않는 행과 키는 동시에 변경할 수 있습니다. 잠금을 기다리는 DML에도 `QUERY_TIMEOUT`(초)과 취소가 적용됩니다. 객체의 DDL 잠금 대기는 별도 `DDL_LOCK_TIMEOUT`(초)을 사용합니다.
 
-```sql
-ALTER SESSION SET TRANSACTION_BUSY_TIMEOUT_MS=5000;
-```
-
-클라이언트 응답 timeout과 서버 transaction busy timeout은 다른 값입니다. 쓰기 응답을
-받지 못했더라도 서버가 rollback했다고 가정하지 말고, 고유 ID나 업무키로 실제 반영 여부를
-확인한 뒤 재시도합니다.
+여러 TRANSACTION 테이블의 변경은 같은 연결에서 하나의 트랜잭션으로 커밋하거나 롤백합니다. 커밋 응답을 받지 못했다면 새 연결에서 업무 키로 결과를 확인한 뒤 재시도하십시오.
 
 ## 검색 상태와 성능
 
@@ -188,7 +180,7 @@ Exact 경로로만 동작하므로, MOUNT 대상에 REBUILD하지 않습니다.
 백업 범위는 다음과 같습니다.
 
 - TRANSACTION 원본 데이터와 catalog가 백업에 들어갔는지 확인하세요.
-- BM25 자료는 원본 SQLite 파일에 포함됩니다.
+- 백업에는 BM25 원문과 인덱스 등록 정보가 포함됩니다.
 - HNSW/IVF는 복원 후 원본에서 새 incarnation으로 재구축되므로, 물리 파일을 live와
   공유하지 않습니다.
 - SQL catalog의 논리 RESTORE는 검색 인덱스의 물리 복원을 대신하지 못합니다.
@@ -208,12 +200,7 @@ DB 기동, 백업 MOUNT, 물리 복원에는 서버와 데이터의 META major, 
 합니다. 8.7의 물리 데이터와 백업은 META 버전이 달라 8.9에서 거부되므로, 8.7에서 올라오는
 업그레이드는 논리적 데이터 반출과 재적재로 계획하고 전용 환경에서 미리 확인합니다.
 
-8.9 안에서는 Retention 일정 메타가 추가되면서 Standard META가 18에서 19로 올라갔습니다.
-META 18로 만든 기존 8.9 DB는 기동할 때 업그레이드되지만, 업그레이드된 DB를 다시 META 18
-엔진으로 열 수는 없습니다. 자세한 범위는
-[버전 및 호환성](/kr/dbms-8.9/reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta)과
-[8.9 Retention 최초 실행 시각](/kr/dbms-8.9/reference/support-scope-constraints/compatibility-version/#retention-start-at-compatibility)에
-있습니다.
+이전 저장소 형식의 카탈로그는 새 저장소로 자동 변환되지 않습니다. [저장소 형식 간 데이터 이관](../../installation-deployment-upgrade/upgrade/#storage-format-migration)
 
 새 SDK 패키지를 설치해도 다른 경로에 있는 구형 JAR이나 assembly, module을 읽을 수
 있습니다. 실제 import 경로, classpath, assembly 위치를 확인하세요.

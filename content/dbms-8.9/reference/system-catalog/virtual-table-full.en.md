@@ -128,7 +128,6 @@ Displays sessions connected to the Machbase server.
 |IDLE_TIMEOUT|Terminate the session if the client does nothing for that time after the session connected.|
 |QUERY_TIMEOUT|Response waiting time for query execution|
 | DDL_LOCK_TIMEOUT (Standard Only) | Wait for a conflicting DDL lock, in seconds. `0` returns an error immediately. |
-| TRANSACTION_BUSY_TIMEOUT_MS | Wait for a TRANSACTION write conflict, in milliseconds. `-1` waits indefinitely; `0` returns an error immediately. |
 | AUTH_USER_NAME | User name used for authentication |
 | TIMEZONE | Time zone name applied to the session |
 | TIMEZONE_OFFSET | UTC offset of the session time zone |

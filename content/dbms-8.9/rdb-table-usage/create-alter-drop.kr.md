@@ -53,6 +53,18 @@ id는 단일 PRIMARY KEY, code는 별도 업무 키입니다.
 
 <a id="새-컬럼이-기존-행에-어떻게-보이는지-확인합니다"></a>
 
+### 기존 테이블에 복합 기본 키 추가
+
+아직 기본 키가 없는 테이블에 추가합니다. 기존 데이터에 NULL이나 중복 키 조합이 있으면 인덱스 생성은 실패합니다. 아래 조회는 (1, 2)를 반환합니다.
+
+```sql
+CREATE TRANSACTION TABLE tx_existing_key_lab (a INTEGER, b INTEGER);
+INSERT INTO tx_existing_key_lab VALUES (1, 2);
+CREATE PRIMARY KEY INDEX tx_existing_key_pk ON tx_existing_key_lab (b, a);
+SELECT a, b FROM tx_existing_key_lab ORDER BY b, a;
+DROP TABLE tx_existing_key_lab;
+```
+
 ## 컬럼 추가와 기본값
 
 ```sql

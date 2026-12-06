@@ -155,8 +155,6 @@ removed features.
 | <code>ERR-00078</code> | <code>ERR_DIR_PATH_TOO_LONG3</code> | <code>Path&lt;%s/%s/%s&gt; is too long, errno = %d.</code> |
 | <code>ERR-00079</code> | <code>ERR_DIR_NOT_EXIST</code> | <code>The directory does not exist in this path&lt;%s&gt;, errno = %d.</code> |
 | <code>ERR-00080</code> | <code>ERR_DIR_REMOVE_WITH_INFO</code> | <code>Failed to call removedir (%s), errno = %d.</code> |
-| <code>ERR-00091</code> | <code>ULL_ERR_PMD_SQLITE3_ERROR</code> | <code>%1$s failed: &#91;%2$d: %3$s&#93;.</code> |
-| <code>ERR-00092</code> | <code>ULL_ERR_PMD_SQLITE3_DISK_FULL</code> | <code>%1$s failed because the metadata store is full: &#91;%2$d: %3$s&#93;.</code> |
 | <code>ERR-00121</code> | <code>ERR_STACK_CREATE</code> | <code>Stack create failed, errno = %d.</code> |
 | <code>ERR-00122</code> | <code>ERR_STACK_PUSH</code> | <code>Stack push failed, errno = %d.</code> |
 | <code>ERR-00123</code> | <code>ERR_STACK_POP</code> | <code>Stack pop failed, errno = %d.</code> |

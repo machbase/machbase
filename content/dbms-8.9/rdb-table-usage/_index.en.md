@@ -11,9 +11,7 @@ failure, and how concurrent updates from another connection behave.
 
 TRANSACTION tables support these relational queries and modifications in Standard Edition only. This
 chapter connects schema design, updates, transactions, concurrent access, and recovery while
-checking results on small samples. Although SQLite is used internally for storage, Machbase SQL
-defines the public syntax and support scope. Not every SQLite or other RDBMS feature is available
-unchanged.
+checking results on small samples. Use the Machbase SQL syntax and support rules in this chapter.
 
 <a id="필요한-작업부터-찾아보세요"></a>
 
@@ -30,7 +28,7 @@ unchanged.
 | [8.7 Operations and Data Lifecycle](./operations-lifecycle/) | Batch cleanup and operational checks |
 | [8.8 Constraints, Errors, and Troubleshooting](./constraints-errors-troubleshooting/) | Symptom diagnosis and retry decisions |
 | [8.9 Transactions](./transaction/) | Statement failures, ROLLBACK, and commit guarantees |
-| [8.10 Locks, Conflicts, and Busy Timeout](./locking-conflict-timeout/) | Two-connection conflicts and snapshot retries |
+| [8.10 Locks and Conflict Retries](./locking-conflict-timeout/) | Two-connection conflicts and snapshot retries |
 | [8.11 JOIN and Relational Query Design](./join-relational-query/) | Rows added or excluded by joins |
 | [8.12 Backup, Restore, and Mount](./backup-restore-mount/) | Verifying actual data at the backup point |
 | [8.13 INSERT ON DUPLICATE KEY UPDATE](./insert-on-duplicate-key-update/) | Insert/update branches and duplicate handling |

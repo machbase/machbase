@@ -363,3 +363,15 @@ satisfy the major and minor matching conditions for startup, MOUNT, and a physic
 Plan a logical export and reload, compare the results in a dedicated environment, and only then
 switch over.
 See [compatibility by version](../../reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta).
+
+## Migrate data across storage formats {#storage-format-migration}
+
+The new storage format does not automatically convert older catalogs. Export the schema and data logically from the old server, create a new database, and load the export. Check keys and row counts in a separate environment before switching over. Remove the following settings if reusing an old configuration file.
+
+- `TRANSACTION_BUSY_TIMEOUT_MS`
+- `TRANSACTION_SYNCHRONOUS`
+- `TRANSACTION_JOURNAL_MODE`
+- `META_SYNCHRONOUS`
+- `META_JOURNAL_MODE`
+- `SQLITE_TRACE_FAILURE`
+- `SQLITE_LONG_TERM_INTERVAL`

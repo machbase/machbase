@@ -152,6 +152,8 @@ Considerations:
 
 ## UPDATE
 
+A direct TRANSACTION UPDATE can change primary-key values. The new key must be non-NULL and unique.
+
 ```sql
 update_stmt ::=
     'UPDATE' table_name [ 'METADATA' ]

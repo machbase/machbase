@@ -88,9 +88,7 @@ Do not estimate additional space only from the changed row count. For exercises,
 
 ## Checks After Cleanup
 
-Fewer rows do not necessarily reduce operating-system file size immediately or proportionally. Check
-business row counts, actual file usage, and retained backup volume separately. Do not connect
-directly to internal SQLite files or delete files arbitrarily to reclaim space.
+Use the documented cleanup and backup procedures to reclaim space.
 
 ```sql
 DROP TABLE ch8_cleanup;

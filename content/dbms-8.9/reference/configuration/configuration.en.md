@@ -132,18 +132,9 @@ Cluster Edition does not provide this property.
 
 ## TRANSACTION Settings
 
-| Property | Default | Range | Description |
-|----------|--------|------|------|
-| `TRANSACTION_BUSY_TIMEOUT_MS` | 0 | -1~2147483647 | Wait in ms for retryable TRANSACTION lock conflicts. -1 waits until cancellation or release; 0 returns immediately |
-| `TRANSACTION_SYNCHRONOUS` | 2 | 1~2 | TRANSACTION table transaction durability. 1=NORMAL, 2=FULL |
-| `TRANSACTION_JOURNAL_MODE` | 4 | 0~4 | TRANSACTION journal mode. 0=DELETE, 4=WAL |
+Writes to the same row or unique key can wait for the other transaction to finish. Writes to disjoint rows and keys can proceed concurrently. `QUERY_TIMEOUT` (seconds) and cancellation apply to DML waiting for locks. Object DDL locks have a separate `DDL_LOCK_TIMEOUT` (seconds).
 
-New sessions copy the server's TRANSACTION_BUSY_TIMEOUT_MS. Use ALTER SESSION to change it for
-the current connection. This value does not guarantee a minimum wait for every busy error.
-In WAL mode, upgrading an obsolete read snapshot to a write can fail immediately even with -1.
-In that case, do not repeat the same statement: ROLLBACK and repeat the reads and decisions in
-a new transaction. The [two-connection exercise](/dbms-8.9/rdb-table-usage/locking-conflict-timeout/)
-compares temporary write locks with snapshot conflicts.
+[Two-connection exercise](/dbms-8.9/rdb-table-usage/locking-conflict-timeout/)
 
 ## Logging and Diagnostics
 

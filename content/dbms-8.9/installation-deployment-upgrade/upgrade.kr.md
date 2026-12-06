@@ -347,3 +347,15 @@ machclusterctl status
 백업은 기동, MOUNT, 물리 RESTORE의 major, minor 일치 조건을 충족하지 않습니다.
 논리 반출과 재적재를 계획하고 전용 환경에서 결과를 대조한 후 전환합니다.
 [버전별 호환성](../../reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta)을 참고하십시오.
+
+## 저장소 형식 변경 전 데이터 이관 {#storage-format-migration}
+
+구형 카탈로그는 새 저장소로 자동 변환되지 않습니다. 이전 서버에서 스키마와 데이터를 논리적으로 내보내고, 새 DB를 생성한 뒤 재적재합니다. 전환 전에 별도 환경에서 키 제약과 행 수를 확인하십시오. 기존 설정 파일을 재사용한다면 다음 항목을 제거합니다.
+
+- `TRANSACTION_BUSY_TIMEOUT_MS`
+- `TRANSACTION_SYNCHRONOUS`
+- `TRANSACTION_JOURNAL_MODE`
+- `META_SYNCHRONOUS`
+- `META_JOURNAL_MODE`
+- `SQLITE_TRACE_FAILURE`
+- `SQLITE_LONG_TERM_INTERVAL`

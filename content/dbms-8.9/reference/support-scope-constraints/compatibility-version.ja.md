@@ -200,3 +200,5 @@ MOUNT時のメタ互換検査とworker非実行、従来の論理RESTORE制約�
 8.9では既存TYPE[N]列にも0〜N要素を保存できます。
 正確にN要素が必要なアプリは保存前に長さを検査してください。
 ARRAY_LENGTHのINTEGER固定の結果バインドやスキーマ検査はLONGへ変更します。
+
+ストレージ形式が変わる場合は、META番号とは別に[論理エクスポートと再ロードの手順](../../../installation-deployment-upgrade/upgrade/#storage-format-migration)に従ってください。

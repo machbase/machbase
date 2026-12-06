@@ -126,7 +126,6 @@ MACHBASEサーバーに接続したセッションの情報を表示します。
 | IDLE_TIMEOUT | 接続後、指定時間クライアントが何もしなければセッションを終了 |
 | QUERY_TIMEOUT | クエリ実行時の応答待機時間 |
 | DDL_LOCK_TIMEOUT (Standard Only) | 競合するDDLロックの待機時間（秒）。`0`は即座にエラーを返します。 |
-| TRANSACTION_BUSY_TIMEOUT_MS | TRANSACTION書き込み競合の待機時間（ミリ秒）。`-1`は待機を続け、`0`は即座にエラーを返します。 |
 | AUTH_USER_NAME | 認証に使用したユーザー名 |
 | TIMEZONE | セッションに適用されたタイムゾーン名 |
 | TIMEZONE_OFFSET | セッションタイムゾーンのUTCオフセット |

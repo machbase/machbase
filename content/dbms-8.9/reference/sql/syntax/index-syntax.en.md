@@ -168,9 +168,9 @@ CREATE UNIQUE INDEX uidx_tenant_login ON account (tenant_id, login_name);
 CREATE INDEX idx_category_name ON product (category, product_name);
 ```
 
-A table permits one single-column PRIMARY KEY. CREATE UNIQUE INDEX supports composite columns;
-NULL-containing keys are not duplicates of other NULL-containing keys. See
-[TRANSACTION Indexes and Performance](/dbms-8.9/rdb-table-usage/index-performance/).
+A table can have one primary key. `PRIMARY KEY (B, A)` and `CREATE PRIMARY KEY INDEX` support up to 16 columns in the specified order. All key columns must be non-NULL and the key combination must be unique. Use either a column-level or table-level declaration. `AUTO_INCREMENT` requires a single-column key.
+
+UNIQUE indexes support composite keys and treat keys containing NULL as distinct.
 
 ## VOLATILE and LOOKUP Indexes
 

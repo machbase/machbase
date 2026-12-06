@@ -29,6 +29,7 @@ supported by Machbase.
 | [DELETE](./dml-syntax/#delete) | DML | Delete table data |
 | [LOAD DATA INFILE](./load-data-infile-syntax/) | DML | Load CSV files directly |
 | [SELECT](./select-syntax/) | SELECT | Query data with JOIN, GROUP BY, ORDER BY, and LIMIT |
+| [SAVEPOINT / ROLLBACK TO / RELEASE](../../../rdb-table-usage/transaction/#transaction-savepoints) | Transaction | Create, roll back to, and release savepoints in Standard |
 | [WITH / CTE](./cte-syntax/) | SELECT | Nonrecursive common table expressions in Standard Edition |
 | [Set operator](./set-operator-syntax/) | SELECT | Combining result sets with `UNION`, `UNION ALL`, `INTERSECT`, and `EXCEPT` |
 | [SELECT hint](./select-hint-syntax/) | SELECT | Optimizer and sampling hints given in a `/*+ ... */` block |

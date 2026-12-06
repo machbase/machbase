@@ -41,17 +41,9 @@ The replace code in 11.3 follows this flow.
 
 ### Wait Limit for Lock Contention
 
-The default `TRANSACTION_BUSY_TIMEOUT_MS=0` returns busy immediately instead of waiting. To wait
-until the lock is released, specify `-1`. A value set in the local conf can override this
-default. When a connection needs a positive wait limit, set it as follows.
+Writes to the same row or unique key can wait for the other transaction to finish. Writes to disjoint rows and keys can proceed concurrently. `QUERY_TIMEOUT` (seconds) and cancellation apply to DML waiting for locks. Object DDL locks have a separate `DDL_LOCK_TIMEOUT` (seconds).
 
-```sql
-ALTER SESSION SET TRANSACTION_BUSY_TIMEOUT_MS=5000;
-```
-
-A client response timeout and the server transaction busy timeout are different values. Even if
-you did not receive a write response, do not assume the server rolled back; check whether the
-change actually landed using a unique ID or a business key, then retry.
+Changes to multiple TRANSACTION tables on one connection commit or roll back as one transaction. If the commit response is lost, check the outcome by business key on a new connection before retrying.
 
 ## Search State and Performance
 
@@ -197,7 +189,7 @@ features**.
 The backup scope is as follows.
 
 - Confirm that the TRANSACTION source data and the catalog went into the backup.
-- BM25 material is contained in the source SQLite file.
+- Backups include BM25 source text and index definitions.
 - After a restore, HNSW and IVF are rebuilt from the source as a new incarnation, so they do not
   share physical files with the live instance.
 - A logical RESTORE of the SQL catalog cannot replace a physical restore of the search indexes.
@@ -218,11 +210,7 @@ major and minor match between the server and the data. The physical data and bac
 a different META version and are rejected in 8.9, so plan an upgrade from 8.7 as a logical export
 and reload, and verify it beforehand in a dedicated environment.
 
-Within 8.9, the Standard META went from 18 to 19 when the retention schedule metadata was added.
-An existing 8.9 DB created with META 18 is upgraded at startup, but an upgraded DB cannot be
-opened again by a META 18 engine. For the full scope, see
-[Versions and Compatibility](/dbms-8.9/reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta)
-and [8.9 Retention First-Run Time](/dbms-8.9/reference/support-scope-constraints/compatibility-version/#retention-start-at-compatibility).
+Older catalogs require a logical migration when moving to the new storage format. [Migrate across storage formats](../../installation-deployment-upgrade/upgrade/#storage-format-migration)
 
 Installing a new SDK package can still leave an older JAR, assembly, or module on another path
 being loaded. Check the actual import path, classpath, and assembly location.

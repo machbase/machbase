@@ -208,9 +208,7 @@ The active configuration file is `machbase.conf`. The full Standard package incl
 `machbase.conf.sample.standard` as `machbase.conf`. If your package does not include the active
 file, copy the sample for the appropriate Edition and configure it.
 
-Standard/Edge samples include `TRANSACTION_BUSY_TIMEOUT_MS`, `TRANSACTION_SYNCHRONOUS`, and
-`TRANSACTION_JOURNAL_MODE` for TRANSACTION write contention and durability. Start with the
-defaults, then evaluate concurrent writes and durability requirements before changing them.
+Writes to the same row or unique key can wait for the other transaction to finish. Writes to disjoint rows and keys can proceed concurrently. `QUERY_TIMEOUT` (seconds) and cancellation apply to DML waiting for locks. Object DDL locks have a separate `DDL_LOCK_TIMEOUT` (seconds).
 
 <a id="license"></a>
 

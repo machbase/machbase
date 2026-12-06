@@ -27,7 +27,7 @@ Edition에서 LOG 테이블을 만들 때는 `CREATE LOG TABLE`을 사용합니�
 | **트랜잭션** | | |
 | Transaction (COMMIT/ROLLBACK) | O | plain `BEGIN`, `COMMIT`, `ROLLBACK` |
 | TRANSACTION TRUNCATE의 ROLLBACK | O | 명시적 트랜잭션 안의 전체 행 삭제로 처리 |
-| Savepoint | X | 미지원 |
+| SQL 저장점 | O | 명시적 BEGIN 안의 SAVEPOINT, ROLLBACK TO, RELEASE |
 | **쿼리 기능** | | |
 | Prepared Statement | O | |
 | 파라미터 바인딩 | O | |
@@ -36,7 +36,7 @@ Edition에서 LOG 테이블을 만들 때는 `CREATE LOG TABLE`을 사용합니�
 | VIEW | O | |
 | **객체** | | |
 | SEQUENCE | O | `CREATE SEQUENCE` |
-| PRIMARY KEY / UNIQUE INDEX | O | 단일 PRIMARY KEY와 단일 및 복합 UNIQUE INDEX |
+| PRIMARY KEY / UNIQUE INDEX | O | 단일·복합 키. 기본 키는 최대 16열 |
 | 보조 INDEX | O | 단일과 복합 BTREE 인덱스 |
 | JSON path INDEX | O | `json_column->'$.path'` |
 | AUTO_INCREMENT | O | `LONG`/`INT64` 컬럼 단위 PRIMARY KEY |
@@ -56,24 +56,13 @@ Edition에서 LOG 테이블을 만들 때는 `CREATE LOG TABLE`을 사용합니�
 
 ## 트랜잭션과 동시 접근의 경계
 
-활성 트랜잭션에서도 다른 테이블 타입의 SELECT와 혼합 JOIN은 허용됩니다.
-하지만 LOG, TAG, LOOKUP, VOLATILE 쓰기를 같은 TRANSACTION 트랜잭션으로 묶지는 못합니다.
-허용된 조회가 모든 타입에 공통인 스냅샷 시점을 보장하는 것도 아닙니다.
+명시적 `BEGIN`에서는 첫 데이터 접근 시점에 `REPEATABLE READ` 스냅샷을 고정합니다. 같은 트랜잭션의 TRANSACTION 테이블은 읽기 시점을 공유하며 자신의 변경도 조회할 수 있습니다. 저장점까지 롤백해도 읽기 시점은 바뀌지 않습니다.
 
-일반 제약 오류는 실패한 문장과 전체 트랜잭션을 구분합니다.
-앞선 성공 변경을 취소하려면 ROLLBACK이 필요하며, 롤백 전용 상태에서는 후속 작업을
-계속하지 말고 종료해야 합니다. 열린 TRANSACTION 커서는 COMMIT과 ROLLBACK을 차단할 수
-있습니다.
+여러 TRANSACTION 테이블의 변경은 같은 연결에서 하나의 트랜잭션으로 커밋하거나 롤백합니다. 커밋 응답을 받지 못했다면 새 연결에서 업무 키로 결과를 확인한 뒤 재시도하십시오.
 
-현재 여러 TRANSACTION 테이블의 커밋은 테이블별 저장소 핸들에 순차 적용됩니다.
-정상적인 여러 테이블 COMMIT과 ROLLBACK 지원과, 커밋 중 장애까지 포함한 다중 테이블
-원자성 보장은 같은 뜻이 아닙니다. 오류와 응답 유실 뒤에는 업무 키로 반영 상태를
-확인하세요.
+LOG·TAG·LOOKUP·VOLATILE과의 혼합 조회는 가능합니다. 다른 테이블 타입의 쓰기는 TRANSACTION 트랜잭션에 함께 묶을 수 없습니다.
 
-WAL의 오래된 읽기 스냅샷을 쓰기로 전환하는 충돌은
-TRANSACTION_BUSY_TIMEOUT_MS=-1이어도 대기로 해소되지 않습니다.
-[트랜잭션 실습](../../../rdb-table-usage/transaction/)과
-[두 연결 충돌 실습](../../../rdb-table-usage/locking-conflict-timeout/)을 참고하십시오.
+[저장점과 트랜잭션](../../../rdb-table-usage/transaction/#transaction-savepoints) · [잠금과 재시도](../../../rdb-table-usage/locking-conflict-timeout/)
 
 ## 관련 문서
 

@@ -129,8 +129,7 @@ EXPLAIN SELECT order_id FROM ch8_query
 ```
 
 복합 인덱스의 선두 컬럼과 조건을 맞추되, 실제 사용 여부는 EXPLAIN으로 확인하세요.
-Machbase가 관계형 쿼리 전체를 내부 SQLite에 그대로 맡긴다고 가정하면
-인덱스 선택과 함수 조건을 잘못 해석할 수 있습니다.
+실제 실행 경로는 EXPLAIN에서 확인합니다.
 
 ```sql
 DROP TABLE ch8_query_json;

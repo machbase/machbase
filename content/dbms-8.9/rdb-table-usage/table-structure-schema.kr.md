@@ -46,13 +46,7 @@ id는 서버가 부여합니다. 연속 번호나 빈 번호 없는 발급을 �
 
 ## PRIMARY KEY와 UNIQUE
 
-TRANSACTION의 PRIMARY KEY는 테이블당 하나이며 단일 컬럼입니다.
-컬럼 뒤에 PRIMARY KEY를 지정하거나, 기존 테이블에 CREATE PRIMARY KEY INDEX로 추가할 수
-있습니다. NULL과 중복이 있는 데이터에는 만들 수 없습니다.
-
-여러 컬럼의 조합을 고유하게 만들려면 복합 UNIQUE INDEX를 사용합니다.
-CREATE TABLE 내부의 UNIQUE, FOREIGN KEY, 테이블 수준 PRIMARY KEY 문법을 다른 DBMS에서
-그대로 가져오지 마세요. 고유성은 테이블 생성 후 CREATE UNIQUE INDEX로 지정합니다.
+테이블마다 기본 키 하나를 정의할 수 있습니다. `PRIMARY KEY (B, A)` 또는 `CREATE PRIMARY KEY INDEX`로 최대 16열을 지정하며 선언 순서를 유지합니다. 모든 키 열은 NULL이 아니어야 하고 키 조합은 고유해야 합니다. 열 수준과 테이블 수준의 기본 키 선언을 함께 사용할 수 없습니다. 복합 기본 키에는 `AUTO_INCREMENT`를 사용할 수 없습니다.
 
 UNIQUE INDEX의 키에 NULL이 포함되면 NULL 포함 키끼리는 중복으로 보지 않습니다.
 “코드가 반드시 있고 고유해야 한다”면 예제처럼 NOT NULL도 함께 선언해야 합니다.

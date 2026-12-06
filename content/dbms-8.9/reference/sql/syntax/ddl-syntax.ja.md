@@ -14,7 +14,7 @@ DDL（Data Definition Language）は、テーブル、インデックス、ビ�
 ```sql
 create_table_stmt ::=
     'CREATE' table_type? 'TABLE' ['IF NOT EXISTS'] table_name
-    '(' column_def ( ',' column_def )* ')'
+    '(' column_def ( ',' column_def )* [ ',' table_primary_key ] ')'
     [ 'METADATA' '(' column_def ( ',' column_def )* ')' ]
     [ table_property_list ]
     [ 'TABLESPACE' tablespace_name ]
@@ -22,6 +22,8 @@ create_table_stmt ::=
 
 table_type ::= 'LOG' | 'TAG' | 'VOLATILE' | 'LOOKUP' | 'TRANSACTION' | 'TXN'
 -- table_typeを省略するとTRANSACTIONテーブルが作成されます。
+
+table_primary_key ::= 'PRIMARY KEY' '(' column_name ( ',' column_name )* ')'
 
 column_def ::= column_name column_type
                [ 'PRIMARY KEY' ]
@@ -58,6 +60,8 @@ table_property_list ::=
     | 'VARCHAR_FIXED_LENGTH_MAX'      '=' number )
     ( ',' table_property_list )*
 ```
+
+テーブルレベルの主キーはStandard EditionのTRANSACTIONテーブルで使います。 テーブルごとに主キーを1つ定義できます。`PRIMARY KEY (B, A)` と `CREATE PRIMARY KEY INDEX` は最大16列に対応し、指定順を保持します。キー列はすべて非NULLで、組み合わせは一意である必要があります。列レベルとテーブルレベルの宣言は併用できません。複合主キーに `AUTO_INCREMENT` は使えません。
 
 ### テーブルタイプ
 
@@ -463,7 +467,6 @@ DDLのコミットと復旧動作は以前のバージョンと同じで、新�
 |------|------|-----------|
 | `DDL_LOCK_TIMEOUT` | 秒 | Standard EditionのDDLロック待機 |
 | `SESSION_QUERY_TIMEOUT_SEC` / `QUERY_TIMEOUT` | 秒 | クエリ実行と応答待機 |
-| `TRANSACTION_BUSY_TIMEOUT_MS` | ミリ秒 | TRANSACTIONテーブルの同時書き込み競合待機 |
 
 ---
 

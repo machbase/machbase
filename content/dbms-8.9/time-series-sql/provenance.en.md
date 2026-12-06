@@ -290,9 +290,8 @@ Re-reading a pinned revision requires that source to be present.
 |---|---|---|
 | LOG | `log_rid_view` | best_effort |
 | TAG | `tag_partition_views` | best_effort |
-| A TRANSACTION whose read transaction was confirmed | `sqlite_table_snapshot` | Fixed within that table's read scope |
 
-The `snapshot` of all three stored scopes is NULL. Distinguish the consistency of a whole mixed
+The `snapshot` of both listed scopes is NULL. Distinguish the consistency of a whole mixed
 query from the scope of each source.
 `query.sql` and `query.binds` provide the statement and the bindings. `query.views` records the
 catalog ID, table ID, and definition SHA-256 of each expanded VIEW. What names and definitions are

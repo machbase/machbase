@@ -167,9 +167,9 @@ CREATE UNIQUE INDEX uidx_tenant_login ON account (tenant_id, login_name);
 CREATE INDEX idx_category_name ON product (category, product_name);
 ```
 
-PRIMARY KEY는 테이블당 하나이며 단일 컬럼입니다. `CREATE UNIQUE INDEX`는 복합 컬럼을
-지원하고, NULL이 포함된 키는 다른 NULL 포함 키와 중복으로 판정하지 않습니다. 상세 동작은
-[TRANSACTION 인덱스와 성능](/dbms-8.9/rdb-table-usage/index-performance/)을 참고하십시오.
+테이블마다 기본 키 하나를 정의할 수 있습니다. `PRIMARY KEY (B, A)` 또는 `CREATE PRIMARY KEY INDEX`로 최대 16열을 지정하며 선언 순서를 유지합니다. 모든 키 열은 NULL이 아니어야 하고 키 조합은 고유해야 합니다. 열 수준과 테이블 수준의 기본 키 선언을 함께 사용할 수 없습니다. 복합 기본 키에는 `AUTO_INCREMENT`를 사용할 수 없습니다.
+
+UNIQUE 인덱스는 복합 키를 지원하며 NULL 포함 키를 서로 중복으로 판정하지 않습니다.
 
 ## VOLATILE과 LOOKUP 인덱스
 

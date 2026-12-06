@@ -343,3 +343,15 @@ machclusterctl status
 8.7のMETA 17.0のDB・バックアップは、起動、MOUNT、物理RESTOREに必要なmajor/minor一致条件を満たしません。
 論理エクスポートと再ロードを計画し、専用環境で結果を照合してから切り替えます。
 [バージョン別互換性](../../reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta)を参照してください。
+
+## ストレージ形式をまたぐデータ移行 {#storage-format-migration}
+
+旧形式のカタログは新しいストレージ形式へ自動変換されません。旧サーバーからスキーマとデータを論理エクスポートし、新規DBへ再ロードします。切り替え前に別の環境でキー制約と件数を確認してください。旧設定ファイルを再利用する場合は、次の項目を削除します。
+
+- `TRANSACTION_BUSY_TIMEOUT_MS`
+- `TRANSACTION_SYNCHRONOUS`
+- `TRANSACTION_JOURNAL_MODE`
+- `META_SYNCHRONOUS`
+- `META_JOURNAL_MODE`
+- `SQLITE_TRACE_FAILURE`
+- `SQLITE_LONG_TERM_INTERVAL`

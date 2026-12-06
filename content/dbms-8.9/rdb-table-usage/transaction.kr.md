@@ -48,9 +48,42 @@ SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
 ```
 
 확정 후 값은 7과 23입니다.
-공개 문법은 BEGIN이며 BEGIN TRANSACTION, 중첩 BEGIN, SAVEPOINT는 지원하지 않습니다.
+명시적 트랜잭션은 같은 연결에서 BEGIN으로 시작합니다.
 명시적 트랜잭션이 없으면 TRANSACTION DML은 문장 단위로 처리됩니다.
 드라이버의 자동 커밋과 트랜잭션 API는 별도로 확인하세요.
+
+## 저장점으로 일부 변경 되돌리기 {#transaction-savepoints}
+
+```bnf
+savepoint_stmt ::= 'SAVEPOINT' name
+rollback_to_stmt ::= 'ROLLBACK' 'TO' [ 'SAVEPOINT' ] name
+release_stmt ::= 'RELEASE' [ 'SAVEPOINT' ] name
+```
+
+Standard Edition에서 같은 연결로 명시적 `BEGIN`을 실행한 뒤 `SAVEPOINT name`을 사용합니다.
+`ROLLBACK TO [SAVEPOINT] name`은 이후 변경을 되돌리고 대상 저장점을 유지하며, 이후 저장점은 제거합니다.
+`RELEASE [SAVEPOINT] name`은 대상과 이후 저장점을 제거합니다. 트랜잭션은 계속됩니다.
+동명 저장점은 가장 최근 것이 우선하며 이를 해제하면 앞선 동명 저장점을 다시 참조할 수 있습니다.
+`COMMIT` 또는 전체 `ROLLBACK`으로 종료하면 모든 저장점이 사라집니다.
+
+저장점 제어문을 실행하기 전에 열린 커서와 APPEND를 닫으십시오. 사용자 저장점이 열린 동안에는 DDL이 변경 전에 거부됩니다.
+`BEGIN`, `COMMIT`, 전체 `ROLLBACK`을 실행하기 전에도 TRANSACTION APPEND를 닫으십시오.
+
+```sql
+CREATE TRANSACTION TABLE tx_savepoint_lab (id INTEGER PRIMARY KEY, qty INTEGER);
+BEGIN;
+INSERT INTO tx_savepoint_lab VALUES (1, 10);
+SAVEPOINT before_trial;
+UPDATE tx_savepoint_lab SET qty = 99 WHERE id = 1;
+INSERT INTO tx_savepoint_lab VALUES (2, 20);
+ROLLBACK TO SAVEPOINT before_trial;
+RELEASE SAVEPOINT before_trial;
+COMMIT;
+SELECT id, qty FROM tx_savepoint_lab ORDER BY id;
+DROP TABLE tx_savepoint_lab;
+```
+
+결과는 (1, 10) 한 행입니다.
 
 <a id="문장-오류-뒤에도-앞선-변경은-남아-있을-수-있습니다"></a>
 
@@ -107,23 +140,14 @@ LOG, TAG의 데이터 정리나 CREATE, ALTER, DROP 같은 스키마 변경과 �
 허용된 조회라고 해서 해당 타입이 TRANSACTION과 동일한 스냅샷 및 롤백 보장을 얻는 것도
 아닙니다. 원본 수집과 업무 상태 변경 사이의 일관성은 별도로 설계하세요.
 
-TRANSACTION 테이블의 읽기는 다른 세션의 미커밋 변경을 보지 않는 스냅샷을 사용합니다.
-BEGIN 호출 시 모든 테이블에 공통인 읽기 시점이 한꺼번에 고정된다고 가정하지 마세요.
-읽은 뒤 쓰기로 전환할 때의 충돌은 [잠금과 재시도](../locking-conflict-timeout/)에서 다룹니다.
+명시적 `BEGIN`에서는 첫 데이터 접근 시점에 `REPEATABLE READ` 스냅샷을 고정합니다. 같은 트랜잭션의 TRANSACTION 테이블은 읽기 시점을 공유하며 자신의 변경도 조회할 수 있습니다. 저장점까지 롤백해도 읽기 시점은 바뀌지 않습니다.
+[잠금과 재시도](../locking-conflict-timeout/)에서 두 연결 실습을 확인합니다.
 
 <a id="여러-테이블과-장애-시-커밋을-구분하세요"></a>
 
 ## 다중 테이블 커밋과 장애
 
-여러 TRANSACTION 테이블의 DML을 BEGIN으로 묶고 정상적으로 COMMIT과 ROLLBACK할 수 있습니다.
-다만 현재 저장소는 테이블별 핸들을 사용하고 COMMIT도 핸들별로 순차 처리합니다.
-따라서 커밋 도중 장애가 나도 여러 테이블 전체가 반드시 함께 확정되거나 함께 취소되는
-원자적 커밋을 보장한다고 해석하면 안 됩니다.
-
-여러 테이블의 불가분 처리가 필수인 업무는 이 제한을 먼저 검토하세요.
-커밋 실패나 응답 유실 후 ROLLBACK을 보냈다는 이유만으로 모든 테이블이 원상 복구되었다고
-판단하지 말고, 업무 키로 반영 상태를 다시 확인해야 합니다.
-이 절의 기본 실습을 한 테이블의 두 행으로 구성한 이유이기도 합니다.
+여러 TRANSACTION 테이블의 변경은 같은 연결에서 하나의 트랜잭션으로 커밋하거나 롤백합니다. 커밋 응답을 받지 못했다면 새 연결에서 업무 키로 결과를 확인한 뒤 재시도하십시오.
 
 <a id="열린-결과-집합을-닫고-종료합니다"></a>
 

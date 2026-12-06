@@ -159,6 +159,8 @@ SELECT id, name, value FROM filtered;
 
 ## UPDATE
 
+TRANSACTION의 일반 UPDATE로 기본 키 값을 바꿀 수 있으며, 새 키에 NULL·중복 제약이 적용됩니다.
+
 ```sql
 update_stmt ::=
     'UPDATE' table_name [ 'METADATA' ]

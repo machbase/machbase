@@ -160,9 +160,9 @@ CREATE UNIQUE INDEX uidx_tenant_login ON account (tenant_id, login_name);
 CREATE INDEX idx_category_name ON product (category, product_name);
 ```
 
-PRIMARY KEYはテーブルごとに1つで、単一列です。
-`CREATE UNIQUE INDEX`は複合列をサポートし、NULLを含むキーは他のNULLを含むキーと重複とは判定しません。
-詳細な動作は、[TRANSACTIONのインデックスとパフォーマンス](/dbms-8.9/rdb-table-usage/index-performance/)を参照してください。
+テーブルごとに主キーを1つ定義できます。`PRIMARY KEY (B, A)` と `CREATE PRIMARY KEY INDEX` は最大16列に対応し、指定順を保持します。キー列はすべて非NULLで、組み合わせは一意である必要があります。列レベルとテーブルレベルの宣言は併用できません。複合主キーに `AUTO_INCREMENT` は使えません。
+
+UNIQUEインデックスは複合キーに対応し、NULLを含むキー同士は重複とみなしません。
 
 ## VOLATILEとLOOKUPのインデックス
 

@@ -254,9 +254,8 @@ SOURCE_CHANGEDと診断します。固定したrevisionを再読込するには�
 |---|---|---|
 | LOG | log_rid_view | best_effort |
 | TAG | tag_partition_views | best_effort |
-| 読込トランザクションを確認したTRANSACTION | sqlite_table_snapshot | そのテーブルの読込範囲内でfixed |
 
-これら3つの保存範囲のsnapshotはNULLです。混在問い合わせ全体の一貫性と、各入力の保証範囲は区別してください。
+上の保存範囲のsnapshotはNULLです。混在問い合わせ全体の一貫性と、各入力の保証範囲は区別してください。
 query.sqlとquery.bindsは実行文とバインドを提供します。
 query.viewsは展開したVIEWのカタログID、テーブルID、定義のSHA-256を記録します。
 名前と定義の公開範囲はM$SYS_VIEWSのアクセス権限に従います。

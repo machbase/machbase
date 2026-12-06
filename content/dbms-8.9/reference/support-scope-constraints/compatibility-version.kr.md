@@ -249,3 +249,5 @@ DB 기동, 백업 MOUNT, 물리 RESTORE에는 서버와 데이터의 META major,
 8.9에서는 기존 `TYPE[N]` 컬럼에도 0~N개를 저장할 수 있습니다. 정확히 N개가 필요한
 애플리케이션은 저장 전에 길이를 검사합니다. `ARRAY_LENGTH()`를 INTEGER로 고정한
 결과 바인딩 및 스키마 검사는 LONG으로 변경합니다.
+
+저장소 형식이 바뀌는 경우에는 META 번호와 별도로 [논리 반출과 재적재 절차](../../../installation-deployment-upgrade/upgrade/#storage-format-migration)를 따릅니다.

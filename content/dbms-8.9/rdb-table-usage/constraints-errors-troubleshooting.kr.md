@@ -22,11 +22,11 @@ LOG는 CREATE LOG TABLE로 명시해야 합니다.
 | 요구 | 지원과 대안 |
 |---|---|
 | 일반 SELECT, INSERT, UPDATE, DELETE | 지원, WHERE 없는 변경은 전체 행 대상 |
-| 단일 PRIMARY KEY | 지원, 테이블당 하나 |
+| PRIMARY KEY | 테이블당 하나, 최대 16열 |
 | 단일과 복합 UNIQUE INDEX | 지원, 테이블 생성 후 별도 생성 |
-| 컬럼 뒤 UNIQUE와 테이블 수준 PRIMARY KEY | 해당 생성 문법 미지원 |
+| 컬럼 뒤 UNIQUE | CREATE UNIQUE INDEX 사용 |
 | FOREIGN KEY, Trigger, Stored Procedure | 미지원 |
-| BEGIN, COMMIT, ROLLBACK | 지원, 중첩 BEGIN과 SAVEPOINT 미지원 |
+| BEGIN, COMMIT, ROLLBACK | 명시적 트랜잭션에서 SQL 저장점 사용 가능 |
 | ADD, DROP, RENAME COLUMN, RENAME TO | 지원 조건 확인 |
 | MODIFY COLUMN | 미지원 |
 | Append | SDK별 공개 경로와 배치 경계 확인 |
@@ -52,7 +52,7 @@ Cluster에서 작은 기준 정보 변경은 LOOKUP을 검토할 수 있지만,
 | 마운트에서 값이 예상과 다름 | 마운트명, 소유자, 테이블명 | 운영 데이터와 백업 데이터 구분 |
 
 같은 Resource busy라도 재시도 방법은 다릅니다.
-자세한 두 연결 실습은 [잠금과 busy timeout](../locking-conflict-timeout/)에서 확인하세요.
+자세한 두 연결 실습은 [잠금과 충돌 재시도](../locking-conflict-timeout/)에서 확인하세요.
 오류 문자열에 TRANSACTION이 있다는 이유만으로 반복 실행하지 마세요.
 
 <a id="작은-표본에서-제약과-상태-보존을-확인합니다"></a>

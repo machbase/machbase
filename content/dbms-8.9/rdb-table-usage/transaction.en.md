@@ -46,9 +46,41 @@ COMMIT;
 SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
 ```
 
-Committed values are 7 and 23. The public syntax is BEGIN; BEGIN TRANSACTION, nested BEGIN, and
-SAVEPOINT are unsupported. Without an explicit transaction, TRANSACTION DML is processed statement
+Committed values are 7 and 23. Start an explicit transaction with BEGIN on the same connection. Without an explicit transaction, TRANSACTION DML is processed statement
 by statement. Check driver autocommit and transaction APIs separately.
+
+## Roll back part of a transaction {#transaction-savepoints}
+
+```bnf
+savepoint_stmt ::= 'SAVEPOINT' name
+rollback_to_stmt ::= 'ROLLBACK' 'TO' [ 'SAVEPOINT' ] name
+release_stmt ::= 'RELEASE' [ 'SAVEPOINT' ] name
+```
+
+In Standard Edition, issue an explicit `BEGIN` and then `SAVEPOINT name` on the same connection.
+`ROLLBACK TO [SAVEPOINT] name` reverses later changes, retains the target savepoint, and removes later savepoints.
+`RELEASE [SAVEPOINT] name` removes the target and later savepoints. The transaction continues.
+The most recent savepoint wins when names match. Releasing it exposes the earlier savepoint of the same name.
+`COMMIT` or a full `ROLLBACK` clears all savepoints.
+
+Close open cursors and APPEND handles before running savepoint commands. Active user savepoints block DDL before it changes anything.
+Close TRANSACTION APPEND before `BEGIN`, `COMMIT`, or a full `ROLLBACK` as well.
+
+```sql
+CREATE TRANSACTION TABLE tx_savepoint_lab (id INTEGER PRIMARY KEY, qty INTEGER);
+BEGIN;
+INSERT INTO tx_savepoint_lab VALUES (1, 10);
+SAVEPOINT before_trial;
+UPDATE tx_savepoint_lab SET qty = 99 WHERE id = 1;
+INSERT INTO tx_savepoint_lab VALUES (2, 20);
+ROLLBACK TO SAVEPOINT before_trial;
+RELEASE SAVEPOINT before_trial;
+COMMIT;
+SELECT id, qty FROM tx_savepoint_lab ORDER BY id;
+DROP TABLE tx_savepoint_lab;
+```
+
+The result is one row, (1, 10).
 
 <a id="문장-오류-뒤에도-앞선-변경은-남아-있을-수-있습니다"></a>
 
@@ -103,22 +135,14 @@ TRANSACTION transaction. Writes to those types cannot be grouped into the same t
 Permitted reads do not give those types the same snapshot/rollback guarantees as TRANSACTION. Design
 consistency between source ingestion and business-state changes separately.
 
-TRANSACTION reads use snapshots that exclude other sessions' uncommitted changes. Do not assume
-BEGIN fixes one common read point across every table at once. Read-to-write conflicts are covered in
-[Locks and Retries](../locking-conflict-timeout/).
+An explicit `BEGIN` fixes a `REPEATABLE READ` snapshot on first data access. TRANSACTION tables in the transaction share that snapshot, and you can see your own changes. Rolling back to a savepoint keeps the snapshot.
+[Locks and retries](../locking-conflict-timeout/) has a two-connection exercise.
 
 <a id="여러-테이블과-장애-시-커밋을-구분하세요"></a>
 
 ## Multitable Commit and Failures
 
-DML on multiple TRANSACTION tables can be grouped with BEGIN and normally committed or rolled back.
-However, storage currently uses per-table handles, and COMMIT processes those handles sequentially.
-Do not interpret this as guaranteed atomic commit across all tables if a failure occurs during
-commit.
-
-Review this limitation first for workloads requiring indivisible multitable processing. After commit
-failure or a lost response, sending ROLLBACK does not prove every table was restored. Check applied
-state by business key. This is also why the basic exercise uses two rows in one table.
+Changes to multiple TRANSACTION tables on one connection commit or roll back as one transaction. If the commit response is lost, check the outcome by business key on a new connection before retrying.
 
 <a id="열린-결과-집합을-닫고-종료합니다"></a>
 

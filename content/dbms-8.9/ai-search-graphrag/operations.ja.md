@@ -38,17 +38,9 @@ TRANSACTIONテーブルのINSERT/UPDATE/DELETEと検索は、トランザクシ�
 
 ### ロック競合の待機制限
 
-既定値 `TRANSACTION_BUSY_TIMEOUT_MS=0` は、待たずにすぐbusyを返す方針です。
-ロックが解放されるまで待つには `-1` を指定します。ローカルのconfに明示した値がこの既定値を
-上書きすることがあります。接続単位で正の待機制限が必要な場合は、次のように設定します。
+同じ行や一意キーへの書き込みでは、相手のトランザクションが終了するまで待機する場合があります。行もキーも重ならない書き込みは並行できます。ロック待機中のDMLにも `QUERY_TIMEOUT`（秒）とキャンセルが適用されます。オブジェクトのDDLロックには別の `DDL_LOCK_TIMEOUT`（秒）を使います。
 
-```sql
-ALTER SESSION SET TRANSACTION_BUSY_TIMEOUT_MS=5000;
-```
-
-クライアントの応答timeoutとサーバーのtransaction busy timeoutは別の値です。書き込みの応答を
-受け取れなかったとしても、サーバーがrollbackしたと想定せず、一意なIDや業務キーで実際に反映されたかを
-確認してから再試行します。
+同じ接続で複数のTRANSACTIONテーブルを変更すると、1つのトランザクションとしてコミットまたはロールバックします。コミット応答を受け取れなかった場合は、新しい接続で業務キーから結果を確認してから再試行してください。
 
 ## 検索の状態と性能
 
@@ -188,7 +180,7 @@ Exactの経路でのみ動作するため、MOUNT対象にREBUILDは行いませ
 バックアップの範囲は次のとおりです。
 
 - TRANSACTIONの元データとcatalogがバックアップに入っているか確認してください。
-- BM25の資料は、元のSQLiteファイルに含まれます。
+- バックアップにはBM25の原文とインデックス定義が含まれます。
 - HNSW/IVFは復元後に元データから新しいincarnationとして再構築されるため、物理ファイルをliveと
   共有しません。
 - SQL catalogの論理RESTOREは、検索インデックスの物理復元を代替できません。
@@ -208,12 +200,7 @@ DBの起動、バックアップのMOUNT、物理復元には、サーバーと�
 あります。8.7の物理データとバックアップはMETAバージョンが異なるため8.9では拒否されます。したがって8.7から上がってくる
 アップグレードは、論理的なデータの搬出と再適載として計画し、専用の環境で事前に確認します。
 
-8.9の中では、Retentionのスケジュールのメタが追加されたことで、Standard METAが18から19に上がりました。
-META 18で作成した既存の8.9 DBは起動時にアップグレードされますが、アップグレードされたDBを再びMETA 18の
-エンジンで開くことはできません。詳しい範囲は
-[バージョンと互換性](/dbms-8.9/reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta)と
-[8.9 Retentionの初回実行時刻](/dbms-8.9/reference/support-scope-constraints/compatibility-version/#retention-start-at-compatibility)に
-あります。
+旧ストレージ形式のカタログを移行するには、論理エクスポートと再ロードが必要です。 [ストレージ形式をまたぐデータ移行](../../installation-deployment-upgrade/upgrade/#storage-format-migration)
 
 新しいSDKパッケージをインストールしても、別のパスにある旧来のJARやassembly、moduleを読み込むことが
 あります。実際のimportの経路、classpath、assemblyの位置を確認してください。

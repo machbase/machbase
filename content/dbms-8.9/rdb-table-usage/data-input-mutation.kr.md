@@ -60,6 +60,24 @@ WHERE가 없는 UPDATE와 DELETE는 전체 행 대상입니다.
 
 <a id="복사할-컬럼과-자기-참조-범위를-명시합니다"></a>
 
+### 기본 키 변경
+
+일반 UPDATE는 기본 키를 변경할 수 있습니다. 새 키에도 NULL과 중복 제약을 적용합니다. 조회 결과는 변경 후 (1, 4, 10), 부분 롤백 후 (1, 2, 10)입니다.
+
+```sql
+CREATE TRANSACTION TABLE tx_key_lab (a INTEGER, b INTEGER, qty INTEGER, PRIMARY KEY (b, a));
+INSERT INTO tx_key_lab VALUES (1, 2, 10);
+BEGIN;
+SAVEPOINT before_key_change;
+UPDATE tx_key_lab SET b = 4 WHERE b = 2 AND a = 1;
+SELECT a, b, qty FROM tx_key_lab;
+ROLLBACK TO before_key_change;
+RELEASE before_key_change;
+COMMIT;
+SELECT a, b, qty FROM tx_key_lab;
+DROP TABLE tx_key_lab;
+```
+
 ## INSERT SELECT와 자기 참조
 
 ```sql

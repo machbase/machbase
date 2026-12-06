@@ -58,6 +58,24 @@ modification, so the preliminary count alone does not establish success.
 
 <a id="복사할-컬럼과-자기-참조-범위를-명시합니다"></a>
 
+### Update a primary key
+
+A direct UPDATE can change the primary key. The new key must still be non-NULL and unique. The two queries return (1, 4, 10) and (1, 2, 10), respectively.
+
+```sql
+CREATE TRANSACTION TABLE tx_key_lab (a INTEGER, b INTEGER, qty INTEGER, PRIMARY KEY (b, a));
+INSERT INTO tx_key_lab VALUES (1, 2, 10);
+BEGIN;
+SAVEPOINT before_key_change;
+UPDATE tx_key_lab SET b = 4 WHERE b = 2 AND a = 1;
+SELECT a, b, qty FROM tx_key_lab;
+ROLLBACK TO before_key_change;
+RELEASE before_key_change;
+COMMIT;
+SELECT a, b, qty FROM tx_key_lab;
+DROP TABLE tx_key_lab;
+```
+
 ## INSERT SELECT and Self-Reference
 
 ```sql

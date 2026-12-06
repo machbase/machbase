@@ -130,18 +130,9 @@ Cluster Editionではこのプロパティを提供しません。
 
 ## TRANSACTION設定
 
-| プロパティ | デフォルト値 | 範囲 | 説明 |
-|----------|--------|------|------|
-| `TRANSACTION_BUSY_TIMEOUT_MS` | 0 | -1~2147483647 | 再試行可能なTRANSACTIONロック競合の待機時間（ms）。-1はキャンセル・解除まで待機、0は即座に返す |
-| `TRANSACTION_SYNCHRONOUS` | 2 | 1~2 | TRANSACTIONテーブルのトランザクション永続性レベル。1=NORMAL, 2=FULL |
-| `TRANSACTION_JOURNAL_MODE` | 4 | 0~4 | TRANSACTIONのジャーナルモード。0=DELETE, 4=WAL |
+同じ行や一意キーへの書き込みでは、相手のトランザクションが終了するまで待機する場合があります。行もキーも重ならない書き込みは並行できます。ロック待機中のDMLにも `QUERY_TIMEOUT`（秒）とキャンセルが適用されます。オブジェクトのDDLロックには別の `DDL_LOCK_TIMEOUT`（秒）を使います。
 
-新規セッションはサーバーのTRANSACTION_BUSY_TIMEOUT_MSをコピーします。現在の接続では
-ALTER SESSIONで変更できます。この値は、すべてのbusyエラーの最小待機時間を保証しません。
-WALで古い読み取りスナップショットを書き込みに切り替える際の競合は、-1でも即座に返される場合があります。
-この場合は同じ文を繰り返さず、ROLLBACKして新しいトランザクションで読み取りと判断からやり直してください。
-[2つの接続を使う演習](/dbms-8.9/rdb-table-usage/locking-conflict-timeout/)では、
-一時的な書き込みロックとスナップショットの競合を比較できます。
+[2接続での実習](/dbms-8.9/rdb-table-usage/locking-conflict-timeout/)
 
 ## ログ / 診断設定
 

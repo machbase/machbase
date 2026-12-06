@@ -156,6 +156,8 @@ SELECT id, name, value FROM filtered;
 
 ## UPDATE
 
+TRANSACTIONの通常のUPDATEでは主キーを変更できます。新しいキーにも非NULLと一意性の制約が適用されます。
+
 ```sql
 update_stmt ::=
     'UPDATE' table_name [ 'METADATA' ]

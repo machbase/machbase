@@ -45,13 +45,7 @@ idはサーバーが付与します。連続番号や欠番のない発行を業
 
 ## PRIMARY KEYとUNIQUE
 
-TRANSACTIONのPRIMARY KEYはテーブルごとに1つで、単一列です。
-列の後にPRIMARY KEYを指定するか、既存テーブルにCREATE PRIMARY KEY INDEXで追加できます。
-NULLや重複を含むデータには作成できません。
-
-複数列の組み合わせを一意にするには、複合UNIQUE INDEXを使用します。
-他のDBMSのCREATE TABLE内のUNIQUE・FOREIGN KEY・テーブルレベルPRIMARY KEY構文を、そのまま持ち込まないでください。
-一意性はテーブル作成後にCREATE UNIQUE INDEXで指定します。
+テーブルごとに主キーを1つ定義できます。`PRIMARY KEY (B, A)` と `CREATE PRIMARY KEY INDEX` は最大16列に対応し、指定順を保持します。キー列はすべて非NULLで、組み合わせは一意である必要があります。列レベルとテーブルレベルの宣言は併用できません。複合主キーに `AUTO_INCREMENT` は使えません。
 
 UNIQUE INDEXのキーにNULLが含まれる場合、NULLを含むキー同士は重複とは見なされません。
 コードが必須かつ一意である必要がある場合は、例のようにNOT NULLも宣言してください。

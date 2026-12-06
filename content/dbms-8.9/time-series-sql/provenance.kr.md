@@ -270,9 +270,8 @@ strong snapshot의 `read_origin.replay.example_sql`은 revision과 mapping을 �
 |---|---|---|
 | LOG | `log_rid_view` | best_effort |
 | TAG | `tag_partition_views` | best_effort |
-| 읽기 트랜잭션이 확인된 TRANSACTION | `sqlite_table_snapshot` | 해당 테이블 읽기 범위에서 fixed |
 
-세 저장 범위의 `snapshot`은 NULL입니다. 혼합 질의 전체의 일관성은 각 원본의 범위와 구분합니다.
+위 저장 범위의 `snapshot`은 NULL입니다. 혼합 질의 전체의 일관성은 각 원본의 범위와 구분합니다.
 `query.sql`과 `query.binds`는 실행문과 바인딩을 제공합니다. `query.views`는 확장된
 VIEW의 카탈로그 ID, 테이블 ID, 정의 SHA-256을 기록합니다. 이름과 정의의 공개 범위는
 `M$SYS_VIEWS` 접근 권한을 따릅니다.
