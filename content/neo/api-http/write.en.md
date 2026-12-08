@@ -173,6 +173,20 @@ This request message has the same structure as the SQL statement `INSERT INTO {t
 | data.columns | array of strings | List of columns               |
 | data.rows    | array of tuples  | Array of record values        |
 
+{{< callout emoji="📢" >}}
+Starting with **v8.9.0**, JSON writes are processed as a stream and must follow
+this field order:
+
+- `data` must be the last top-level field. If a body `db` is supplied, place it
+  before `data`; otherwise the query parameter or default database is used.
+- `data.columns` must be a non-empty array before `data.rows`, and `data.rows`
+  must be the last field in `data`.
+
+Requests that omit `columns` or use a different order must be updated. An
+invalid request returns an error, but rows already inserted or accepted for
+append are not rolled back; accepted append rows may be written later.
+{{< /callout >}}
+
 **JSON**
 
 ```json
