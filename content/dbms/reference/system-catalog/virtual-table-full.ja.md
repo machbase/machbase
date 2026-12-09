@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '19.3.5 仮想テーブルの完全リファレンス'
-weight: 80
+title: '19.3.6 仮想テーブルの完全リファレンス'
+weight: 90
 toc: true
 tocSort: true
 aliases:

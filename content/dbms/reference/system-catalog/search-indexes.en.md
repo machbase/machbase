@@ -1,7 +1,7 @@
 ---
 type: docs
-title: 'Search Index State and IVF Memory'
-weight: 60
+title: '19.3.5 Search Index State and IVF Memory'
+weight: 80
 toc: true
 aliases:
   - /dbms-8.9/reference/system-catalog/search-indexes/

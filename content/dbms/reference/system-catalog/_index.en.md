@@ -41,11 +41,12 @@ SELECT name FROM v$tables WHERE name LIKE 'V$%' ORDER BY name;
 | [Per-tag Statistics Views](/dbms/tag-table-usage/query-analysis/#tag-stat-axis-schema) | Time- and distance-axis schemas and queries for `V$<TABLE>_STAT` |
 | [V$ROLLUP Dictionary](./vrollup/) | Rollup job status view columns |
 | [V$STORAGE_MOUNT_* Dictionary](./vstorage-mount/) | Mounted backup database view columns |
-| [Complete Virtual Table Reference](./virtual-table-full/) | All entries from the original 8.5 virtual table reference |
+| [19.3.5 Search Index State and IVF Memory](./search-indexes/) | Search index and IVF diagnostics |
+| [19.3.6 Complete Virtual Table Reference](./virtual-table-full/) | All entries from the original 8.5 virtual table reference |
 
 ## Search Index Diagnostics
 
 {{< dbms_since "v8.9.0" >}}
 
-In [Search Index State and IVF Memory](./search-indexes/), check the columns and state
+In [19.3.5 Search Index State and IVF Memory](./search-indexes/), check the columns and state
 interpretation of V$TEXT_INDEXES, V$VECTOR_INDEXES, and V$VECTOR_IVF_MEMORY.

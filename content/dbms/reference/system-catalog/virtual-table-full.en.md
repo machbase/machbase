@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '19.3.5 Complete Virtual Table Reference'
-weight: 80
+title: '19.3.6 Complete Virtual Table Reference'
+weight: 90
 toc: true
 tocSort: true
 aliases:

@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '19.3.5 전체 가상 테이블 레퍼런스'
-weight: 80
+title: '19.3.6 전체 가상 테이블 레퍼런스'
+weight: 90
 toc: true
 tocSort: true
 aliases:

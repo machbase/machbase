@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '検索インデックスの状態とIVFメモリ'
-weight: 60
+title: '19.3.5 検索インデックスの状態とIVFメモリ'
+weight: 80
 toc: true
 aliases:
   - /dbms-8.9/reference/system-catalog/search-indexes/

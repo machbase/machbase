@@ -40,11 +40,12 @@ SELECT name FROM v$tables WHERE name LIKE 'V$%' ORDER BY name;
 | [TAG別統計ビュー](/dbms/tag-table-usage/query-analysis/#tag-stat-axis-schema) | `V$<TABLE>_STAT`の時間・距離軸別のスキーマと参照方法 |
 | [V$ROLLUP辞典](./vrollup/) | Rollupジョブ状態ビューの列の詳細 |
 | [V$STORAGE_MOUNT_*辞典](./vstorage-mount/) | マウント済みバックアップデータベースのビューの列の詳細 |
-| [仮想テーブルの完全リファレンス](./virtual-table-full/) | 8.5の元の仮想テーブルリファレンスの全項目 |
+| [19.3.5 検索インデックスの状態とIVFメモリ](./search-indexes/) | 検索インデックスとIVFメモリの診断 |
+| [19.3.6 仮想テーブルの完全リファレンス](./virtual-table-full/) | 8.5の元の仮想テーブルリファレンスの全項目 |
 
 ## 検索インデックスの診断
 
 {{< dbms_since "v8.9.0" >}}
 
-[検索インデックスの状態とIVFメモリ](./search-indexes/)で、V$TEXT_INDEXES、
+[19.3.5 検索インデックスの状態とIVFメモリ](./search-indexes/)で、V$TEXT_INDEXES、
 V$VECTOR_INDEXES、V$VECTOR_IVF_MEMORY の列と状態の解釈を確認します。
