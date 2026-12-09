@@ -1023,7 +1023,7 @@ precision/scale이 모두 같아야 합니다. 서로 다르면 각 결과를 �
 
 ### 호환성
 
-DBMS 8.9에서는 BLOB/BINARY의 문자 CAST가 HEX 표현 대신 UTF-8 디코딩을 수행합니다.
+{{< dbms_version_status "changed" "v8.9.0" >}} DBMS 8.9에서는 BLOB/BINARY의 문자 CAST가 HEX 표현 대신 UTF-8 디코딩을 수행합니다.
 이전 HEX 결과에 의존한 SQL은 작은 값의 명시적 [TO_HEX](#to_hex) 또는 클라이언트의
 바이너리 수신과 HEX 표시 경로로 변경합니다. 비 UTF-8 입력에는 charset을 지정합니다.
 유효 UTF-8의 길이 제한은 문자 경계를 보존하도록 바뀌며, 문자보다 작은 길이는 실제 빈

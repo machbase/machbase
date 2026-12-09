@@ -172,6 +172,19 @@ SQL logging writes to the shared `machbase.trc` under `TRACE_LOGFILE_PATH`.
 `TRACE_LOG_LEVEL` selects internal module diagnostics. SQL logging controlled by
 `SQL_LOGGING` can still write entries when `TRACE_LOG_LEVEL` is `0`.
 
+## Properties Removed from 8.7.0 {#removed-properties-870}
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}}
+
+These properties apply to 8.5 installations. Remove them from `machbase.conf` before
+starting a newer server. For replacements, see [Features Removed in 8.7.0](../../support-scope-constraints/compatibility-version/#removed-features-870).
+
+| Feature | Properties |
+|---|---|
+| DB HTTP/REST | `HTTP_AUTH`, `HTTP_ENABLE`, `HTTP_MAX_MEM`, `HTTP_PORT_NO` |
+| Result Cache | `RS_CACHE_APPROXIMATE_RESULT_ENABLE`, `RS_CACHE_ENABLE`, `RS_CACHE_MAX_MEMORY_PER_QUERY`, `RS_CACHE_MAX_MEMORY_SIZE`, `RS_CACHE_MAX_RECORD_PER_QUERY`, `RS_CACHE_TIME_BOUND_MSEC` |
+| STREAM SQL | `STREAM_THREAD_COUNT`, `STREAM_WAIT_MS` |
+
 ## Property Query Examples
 
 ```sql

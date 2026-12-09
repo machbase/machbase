@@ -46,11 +46,19 @@ Machbase 8.7.0では、次の機能とインターフェースを提供しませ
 
 | 8.5の機能またはインターフェース | 8.7.0の状態 | ユーザーへの影響 | 移行方法 |
 |--------------------------|------------|-------------|-----------|
-| DB HTTP/REST（`/machbase`、`/machiot`、ポート5657） | 削除 | 従来のHTTPクエリとAppendリクエストは使用不可 | SQLCLI、ODBC、JDBC、Python、Go、Node.js、.NET SDKを使用 |
-| WebAdmin/MWA、静的ClusterAdmin UI | 削除 | Web UIと関連する起動スクリプトは使用不可 | サーバー・クラスターのコマンドラインツールを使用 |
-| STREAM SQLとカタログ | 削除 | 登録済みSTREAMの実行と状態参照は不可 | Fluentdまたはアプリケーションのジョブで処理 |
-| Result Cache | 削除 | 結果キャッシュの設定、状態参照、フラッシュコマンドは使用不可 | インデックス・ROLLUP・クエリ最適化、またはアプリケーションキャッシュを使用 |
-| `machcli.h`と`MachCLI*()` | 削除 | 従来のC/C++ソースとバイナリはそのまま使用不可 | Machbase SQLCLIまたはODBCへ移行 |
+| DB HTTP/REST（`/machbase`、`/machiot`、ポート5657） | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 従来のHTTPクエリとAppendリクエストは使用不可 | SQLCLI、ODBC、JDBC、Python、Go、Node.js、.NET SDKを使用 |
+| WebAdmin/MWA、静的ClusterAdmin UI | {{< dbms_version_status "unsupported" "v8.7.0" >}} | Web UIと関連する起動スクリプトは使用不可 | サーバー・クラスターのコマンドラインツールを使用 |
+| STREAM SQLとカタログ | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 登録済みSTREAMの実行と状態参照は不可 | Fluentdまたはアプリケーションのジョブで処理 |
+| Result Cache | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 結果キャッシュの設定、状態参照、フラッシュコマンドは使用不可 | インデックス・ROLLUP・クエリ最適化、またはアプリケーションキャッシュを使用 |
+| `machcli.h`と`MachCLI*()` | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 従来のC/C++ソースとバイナリはそのまま使用不可 | Machbase SQLCLIまたはODBCへ移行 |
+
+#### 8.5 インターフェースの使用手順
+
+v8.5 のアーカイブには、[HTTP でのデータ照会](../../../../dbms-8.5/table-types/tag-tables/querying-data/)、
+[HTTP でのデータ追加](../../../../dbms-8.5/table-types/tag-tables/inserting-data/)、
+[STREAM クエリの作成と削除](../../../../dbms-8.5/advanced-features/create-delete/)の手順があります。
+8.5 システムの Result Cache を調べるときは、[設定項目](../../../../dbms-8.5/configuration/property/#rs_cache_enable)と
+[カタログビュー](../../../../dbms-8.5/configuration/virtual-table/#vrs_cache_list)を参照してください。
 
 次の機能は名前が似ていますが、引き続きサポートします。
 
@@ -158,7 +166,7 @@ Standard Editionで同じオブジェクトや直接関連するオブジェク�
 
 ## 8.9のCASTと文字コード変換
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_version_status "changed" "v8.9.0" >}}
 
 | 項目 | 8.9の動作と移行時の確認 |
 |---|---|
@@ -202,7 +210,7 @@ MOUNT時のメタ互換検査とworker非実行、従来の論理RESTORE制約�
 
 ## DBMS 8.9の物理データとARRAY互換性 {#dbms-89-array-meta}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_version_status "changed" "v8.9.0" >}}
 
 | 系列 | プロトコル | Standard META | Cluster META |
 |---|---|---|---|

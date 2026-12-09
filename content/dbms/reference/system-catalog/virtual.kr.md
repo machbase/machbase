@@ -172,6 +172,21 @@ SELECT name, value, deflt
  ORDER BY name;
 ```
 
+## 8.7.0부터 지원이 종료된 카탈로그 {#removed-catalogs-870}
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}}
+
+다음 카탈로그는 8.5 계열에서 사용합니다. 대체 기능과 업그레이드 후 확인 절차는
+[8.7.0에서 제거된 기능](../../support-scope-constraints/compatibility-version/#removed-features-870)을 참고하세요.
+
+| 기능 | 카탈로그 |
+|---|---|
+| DB HTTP/REST | `V$HTTP_STATUS` |
+| Result Cache | `V$RS_CACHE_LIST`, `V$RS_CACHE_STAT` |
+| STREAM SQL | `SYS_STREAM_STMTS`, `V$STREAMS` |
+
+기존 컬럼과 조회 예제는 [8.5 시스템 카탈로그](../../../../dbms-8.5/configuration/virtual-table/)에서 확인하세요.
+
 ## V$STORAGE_USAGE
 
 저장 시스템의 디스크 사용 현황을 표시합니다.

@@ -1,0 +1,6 @@
+{{- $status := .Get 0 -}}
+{{- $version := .Get 1 -}}
+{{- if not (and (in (slice "unsupported" "changed") $status) (findRE `^v8\.[579]\.(0|[1-9][0-9]*)$` $version)) -}}
+  {{- errorf "Invalid DBMS version status %q %q at %s" $status $version .Position -}}
+{{- end -}}
+<span class="badge-since dbms-version-{{ $status }}">{{ i18n (printf "dbms_version_%s" $status) (dict "Version" $version) }}</span>

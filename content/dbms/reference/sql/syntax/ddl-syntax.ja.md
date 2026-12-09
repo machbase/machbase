@@ -69,6 +69,10 @@ table_property_list ::=
 
 ### テーブルタイプ
 
+{{< dbms_version_status "changed" "v8.7.0" >}} テーブルタイプを省略した `CREATE TABLE` は、8.5 では LOG テーブルを作成し、8.7.0 以降では
+TRANSACTION テーブルを作成します。複数のバージョンで LOG テーブルを作成するスクリプトには
+`CREATE LOG TABLE` を使用してください。
+
 | キーワード | 説明 |
 |--------|------|
 | （なし） | **TRANSACTIONテーブル** - リレーショナルデータとトランザクションに対応 |

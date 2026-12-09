@@ -522,6 +522,8 @@ warehouse의 값이 결합될 수 있습니다. `RECENT_ROW_DISTANCE`도 warehou
 
 ##### 8.7.0 호환성
 
+{{< dbms_version_status "changed" "v8.7.0" >}}
+
 BASE DISTANCE 통계 뷰의 기존 이름은 alias로 제공되지 않습니다. 기존 테이블도 8.7.0
 서버가 재시작되면 새 스키마로 구성됩니다.
 

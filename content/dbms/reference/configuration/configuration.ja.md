@@ -170,6 +170,19 @@ SQLログは`TRACE_LOGFILE_PATH`配下の共通の`machbase.trc`に記録され�
 `TRACE_LOG_LEVEL`はサーバー内部モジュールの診断ログを制御します。この値が`0`の場合も、
 `SQL_LOGGING`で有効にしたSQLログは記録されることがあります。
 
+## 8.7.0 以降で非対応のプロパティ {#removed-properties-870}
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}}
+
+以下のプロパティは 8.5 系で使用します。以降のバージョンのサーバーを起動する前に
+`machbase.conf` から削除してください。移行先は[8.7.0 で削除された機能](../../support-scope-constraints/compatibility-version/#removed-features-870)を参照してください。
+
+| 機能 | プロパティ |
+|---|---|
+| DB HTTP/REST | `HTTP_AUTH`, `HTTP_ENABLE`, `HTTP_MAX_MEM`, `HTTP_PORT_NO` |
+| Result Cache | `RS_CACHE_APPROXIMATE_RESULT_ENABLE`, `RS_CACHE_ENABLE`, `RS_CACHE_MAX_MEMORY_PER_QUERY`, `RS_CACHE_MAX_MEMORY_SIZE`, `RS_CACHE_MAX_RECORD_PER_QUERY`, `RS_CACHE_TIME_BOUND_MSEC` |
+| STREAM SQL | `STREAM_THREAD_COUNT`, `STREAM_WAIT_MS` |
+
 ## プロパティの参照例
 
 ```sql

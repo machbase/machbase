@@ -85,11 +85,19 @@ applications before upgrading.
 
 | 8.5 Feature or Interface | 8.7.0 Status | User Impact | Migration |
 |--------------------------|------------|-------------|-----------|
-| DB HTTP/REST (`/machbase`, `/machiot`, port 5657) | Removed | Existing HTTP query and Append requests are unavailable | Use SQLCLI, ODBC, JDBC, Python, Go, Node.js, or .NET SDKs |
-| WebAdmin/MWA, static ClusterAdmin UI | Removed | Web UIs and associated startup scripts are unavailable | Use server and cluster command-line tools |
-| STREAM SQL and catalogs | Removed | Registered STREAMs cannot run or expose status | Use Fluentd or application jobs |
-| Result Cache | Removed | Result cache settings, status queries, and flush commands are unavailable | Use indexes, ROLLUP, query optimization, or application caches |
-| `machcli.h` and `MachCLI*()` | Removed | Existing C/C++ source and binaries cannot be used unchanged | Migrate to Machbase SQLCLI or ODBC |
+| DB HTTP/REST (`/machbase`, `/machiot`, port 5657) | {{< dbms_version_status "unsupported" "v8.7.0" >}} | Existing HTTP query and Append requests are unavailable | Use SQLCLI, ODBC, JDBC, Python, Go, Node.js, or .NET SDKs |
+| WebAdmin/MWA, static ClusterAdmin UI | {{< dbms_version_status "unsupported" "v8.7.0" >}} | Web UIs and associated startup scripts are unavailable | Use server and cluster command-line tools |
+| STREAM SQL and catalogs | {{< dbms_version_status "unsupported" "v8.7.0" >}} | Registered STREAMs cannot run or expose status | Use Fluentd or application jobs |
+| Result Cache | {{< dbms_version_status "unsupported" "v8.7.0" >}} | Result cache settings, status queries, and flush commands are unavailable | Use indexes, ROLLUP, query optimization, or application caches |
+| `machcli.h` and `MachCLI*()` | {{< dbms_version_status "unsupported" "v8.7.0" >}} | Existing C/C++ source and binaries cannot be used unchanged | Migrate to Machbase SQLCLI or ODBC |
+
+#### Using the 8.5 Interfaces
+
+The v8.5 archive contains procedures for [querying data over HTTP](../../../../dbms-8.5/table-types/tag-tables/querying-data/),
+[appending data over HTTP](../../../../dbms-8.5/table-types/tag-tables/inserting-data/), and
+[creating and deleting STREAM queries](../../../../dbms-8.5/advanced-features/create-delete/).
+See the legacy [Result Cache properties](../../../../dbms-8.5/configuration/property/#rs_cache_enable) and
+[catalog views](../../../../dbms-8.5/configuration/virtual-table/#vrs_cache_list) when diagnosing an 8.5 system.
 
 The following similarly named features remain supported.
 
@@ -203,7 +211,7 @@ client compatibility facts only.
 
 ## 8.9 CAST and Character Set Conversion
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_version_status "changed" "v8.9.0" >}}
 
 | Item | 8.9 behavior and what to check when migrating |
 |---|---|
@@ -257,7 +265,7 @@ columns yourself, do not try to recover by opening the DB with an older engine.
 
 ## Physical Data and ARRAY Compatibility in DBMS 8.9 {#dbms-89-array-meta}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_version_status "changed" "v8.9.0" >}}
 
 | Family | Protocol | Standard META | Cluster META |
 |---|---:|---:|---:|

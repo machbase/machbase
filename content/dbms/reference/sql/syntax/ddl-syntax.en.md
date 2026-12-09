@@ -70,6 +70,9 @@ Table-level primary keys apply to Standard Edition TRANSACTION tables. A table c
 
 ### Table Types
 
+{{< dbms_version_status "changed" "v8.7.0" >}} A bare `CREATE TABLE` creates a LOG table in 8.5 and a TRANSACTION table in 8.7.0 and later.
+Use `CREATE LOG TABLE` explicitly in scripts that create LOG tables across versions.
+
 | Keyword | Description |
 |--------|------|
 | (omitted) | **TRANSACTION** — Relational data and transactions |

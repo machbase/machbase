@@ -29,7 +29,8 @@ The 8.5.0 tag includes features already available before 8.5. Later tags give th
 
 Check the exact patch, edition, and other limits next to the feature before running an example.
 See [Version and Compatibility](./reference/support-scope-constraints/compatibility-version/) for
-changes and removed features, and the [v8.5 manual archive](../dbms-8.5/) for the original procedures.
+behavior changes, [Features Removed in 8.7.0](./reference/support-scope-constraints/compatibility-version/#removed-features-870)
+for when support ended, and the [v8.5 manual archive](../dbms-8.5/) for the original procedures.
 
 ## Manual Structure
 

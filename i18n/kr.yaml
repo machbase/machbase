@@ -20,3 +20,5 @@ llmsFullDescription: "현재 published DBMS {{ .Version }} 한국어 페이지�
 dfq: "DFQ(파일 직접 조회)"
 dbms: "DBMS(통합)"
 dbms-v85: "DBMS(old v8.5)"
+dbms_version_unsupported: "{{ .Version }}부터 미지원"
+dbms_version_changed: "{{ .Version }}부터 동작 변경"

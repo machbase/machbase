@@ -82,11 +82,19 @@ Machbase 8.7.0은 다음 기능과 인터페이스를 제공하지 않습니다.
 
 | 8.5 기능 또는 인터페이스 | 8.7.0 상태 | 사용자 영향 | 전환 방법 |
 |--------------------------|------------|-------------|-----------|
-| DB HTTP/REST (`/machbase`, `/machiot`, 포트 5657) | 제거 | 기존 HTTP 조회와 Append 요청을 사용할 수 없음 | SQLCLI, ODBC, JDBC, Python, Go, Node.js 또는 .NET SDK 사용 |
-| WebAdmin/MWA, 정적 ClusterAdmin UI | 제거 | 웹 UI와 관련 시작 스크립트를 사용할 수 없음 | 서버와 클러스터 명령행 도구 사용 |
-| STREAM SQL과 카탈로그 | 제거 | 등록된 STREAM을 실행하거나 상태를 조회할 수 없음 | Fluentd 또는 애플리케이션 작업으로 처리 |
-| Result Cache | 제거 | 결과 캐시 설정, 상태 조회, flush 명령을 사용할 수 없음 | 인덱스, ROLLUP, 쿼리 최적화 또는 애플리케이션 캐시 사용 |
-| `machcli.h`와 `MachCLI*()` | 제거 | 기존 C/C++ 소스와 바이너리를 그대로 사용할 수 없음 | Machbase SQLCLI 또는 ODBC로 이전 |
+| DB HTTP/REST (`/machbase`, `/machiot`, 포트 5657) | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 기존 HTTP 조회와 Append 요청을 사용할 수 없음 | SQLCLI, ODBC, JDBC, Python, Go, Node.js 또는 .NET SDK 사용 |
+| WebAdmin/MWA, 정적 ClusterAdmin UI | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 웹 UI와 관련 시작 스크립트를 사용할 수 없음 | 서버와 클러스터 명령행 도구 사용 |
+| STREAM SQL과 카탈로그 | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 등록된 STREAM을 실행하거나 상태를 조회할 수 없음 | Fluentd 또는 애플리케이션 작업으로 처리 |
+| Result Cache | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 결과 캐시 설정, 상태 조회, flush 명령을 사용할 수 없음 | 인덱스, ROLLUP, 쿼리 최적화 또는 애플리케이션 캐시 사용 |
+| `machcli.h`와 `MachCLI*()` | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 기존 C/C++ 소스와 바이너리를 그대로 사용할 수 없음 | Machbase SQLCLI 또는 ODBC로 이전 |
+
+#### 8.5 인터페이스 사용 기록
+
+v8.5 보관본에서 [HTTP로 데이터 조회](../../../../dbms-8.5/table-types/tag-tables/querying-data/),
+[HTTP로 데이터 입력](../../../../dbms-8.5/table-types/tag-tables/inserting-data/),
+[STREAM 쿼리 생성과 삭제](../../../../dbms-8.5/advanced-features/create-delete/) 절차를 확인할 수 있습니다.
+8.5 시스템의 Result Cache를 점검할 때는 [설정값](../../../../dbms-8.5/configuration/property/#rs_cache_enable)과
+[카탈로그 뷰](../../../../dbms-8.5/configuration/virtual-table/#vrs_cache_list)를 참고하세요.
 
 다음 항목은 이름이 비슷하지만 계속 지원합니다.
 
@@ -197,7 +205,7 @@ Standard Edition에서 같은 객체나 직접 관련된 객체의 DDL이 충돌
 
 ## 8.9 CAST와 문자셋 변환
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_version_status "changed" "v8.9.0" >}}
 
 | 항목 | 8.9 동작과 이전 시 확인할 점 |
 |---|---|
@@ -249,7 +257,7 @@ Cluster는 새 문법, 메타, 일정 전파를 지원하는 같은 버전의 �
 
 ## DBMS 8.9의 물리 데이터와 ARRAY 호환성 {#dbms-89-array-meta}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_version_status "changed" "v8.9.0" >}}
 
 | 계열 | 프로토콜 | Standard META | Cluster META |
 |---|---:|---:|---:|

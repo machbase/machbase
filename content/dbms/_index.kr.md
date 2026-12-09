@@ -27,8 +27,9 @@ aliases:
 | {{< dbms_since "v8.9.0" >}} | 8.9.0 | [S3 다중 Parquet 조회](./dfq/remote-read/s3/#s3-parquet-multiple), [벡터 검색](./ai-search-graphrag/) |
 
 예제를 실행하기 전에 기능 설명에 명시된 최소 패치 버전, 에디션 및 기타 제약을 확인하세요.
-버전별 변경·제거 사항은 [버전과 호환성](./reference/support-scope-constraints/compatibility-version/)에서,
-당시의 상세 절차는 [v8.5 보관본](../dbms-8.5/)에서 확인할 수 있습니다.
+버전별 동작 변경은 [버전과 호환성](./reference/support-scope-constraints/compatibility-version/)에서,
+지원 종료와 이전 방법은 [8.7.0에서 제거된 기능](./reference/support-scope-constraints/compatibility-version/#removed-features-870)에서
+확인할 수 있습니다. 당시의 상세 절차는 [v8.5 보관본](../dbms-8.5/)을 참고하세요.
 
 ## 매뉴얼 구성
 

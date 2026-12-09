@@ -1055,7 +1055,7 @@ is provided.
 
 ### Compatibility
 
-In DBMS 8.9, a character CAST of BLOB or BINARY performs a UTF-8 decode instead of a HEX
+{{< dbms_version_status "changed" "v8.9.0" >}} In DBMS 8.9, a character CAST of BLOB or BINARY performs a UTF-8 decode instead of a HEX
 representation.
 Change SQL that relied on the earlier HEX result to an explicit [TO_HEX](#to_hex) on a small value,
 or to the client's binary receipt and HEX display path. For non-UTF-8 input, state the charset.

@@ -919,7 +919,7 @@ SELECT CAST(? AS DECIMAL(12,2)) AS amount;
 
 ### 互換性
 
-8.9のBLOB/BINARYから文字へのCASTはUTF-8でデコードします。従来のHEX結果に依存するSQLは、
+{{< dbms_version_status "changed" "v8.9.0" >}} 8.9のBLOB/BINARYから文字へのCASTはUTF-8でデコードします。従来のHEX結果に依存するSQLは、
 小さな値の[TO_HEX](#to_hex)、またはクライアントのバイナリ受信とHEX表示に変更します。
 非UTF-8入力にはcharsetを指定します。有効UTF-8の長さ制限は文字境界を保ち、
 1文字より小さな長さでは実際の空結果になります。文字→バイナリのHEX入力、

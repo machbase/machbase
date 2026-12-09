@@ -44,6 +44,26 @@
   --version-badge-fg: #ede9fe;
 }
 
+.dbms-version-unsupported {
+  --version-badge-bg: #ffe4e6;
+  --version-badge-fg: #881337;
+}
+
+.dbms-version-changed {
+  --version-badge-bg: #fef3c7;
+  --version-badge-fg: #78350f;
+}
+
+.dark .dbms-version-unsupported {
+  --version-badge-bg: #881337;
+  --version-badge-fg: #ffe4e6;
+}
+
+.dark .dbms-version-changed {
+  --version-badge-bg: #78350f;
+  --version-badge-fg: #fef3c7;
+}
+
 .badge-new {
   align-items:center;
   border:none;

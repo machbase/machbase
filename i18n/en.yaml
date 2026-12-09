@@ -2,6 +2,8 @@ onThisPage: "On this page"
 showcases: Showcases
 dbms: "DBMS(Unified)"
 dbms-v85: "DBMS(old v8.5)"
+dbms_version_unsupported: "Unsupported from {{ .Version }}"
+dbms_version_changed: "Changed in {{ .Version }}"
 editThisPage: "Edit this page on GitHub →"
 lastUpdated: "Last updated on"
 

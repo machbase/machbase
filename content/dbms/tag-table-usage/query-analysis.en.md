@@ -528,6 +528,8 @@ inserted row across the cluster.
 
 ##### 8.7.0 Compatibility
 
+{{< dbms_version_status "changed" "v8.7.0" >}}
+
 Old BASE DISTANCE statistics column names are not provided as aliases. Existing
 tables also use the new schema after the 8.7.0 server restarts.
 

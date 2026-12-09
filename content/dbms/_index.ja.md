@@ -27,7 +27,8 @@ aliases:
 | {{< dbms_since "v8.9.0" >}} | 8.9.0 | [S3の複数Parquetファイルの照会](./dfq/remote-read/s3/#s3-parquet-multiple)、[ベクトル検索](./ai-search-graphrag/) |
 
 例を実行する前に、機能ごとの最小パッチバージョン、エディション、その他の制約を確認してください。
-変更・削除された機能は[バージョンと互換性](./reference/support-scope-constraints/compatibility-version/)で、
+動作変更は[バージョンと互換性](./reference/support-scope-constraints/compatibility-version/)で、
+サポート終了と移行方法は[8.7.0 で削除された機能](./reference/support-scope-constraints/compatibility-version/#removed-features-870)で確認できます。
 当時の手順は[v8.5マニュアルのアーカイブ](../dbms-8.5/)で確認できます。
 
 ## マニュアルの構成

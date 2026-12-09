@@ -171,6 +171,21 @@ SELECT name, value, deflt
  ORDER BY name;
 ```
 
+## 8.7.0 以降で非対応のカタログ {#removed-catalogs-870}
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}}
+
+以下のカタログは 8.5 系で使用します。移行先とアップグレード後の確認手順は
+[8.7.0 で削除された機能](../../support-scope-constraints/compatibility-version/#removed-features-870)を参照してください。
+
+| 機能 | カタログ |
+|---|---|
+| DB HTTP/REST | `V$HTTP_STATUS` |
+| Result Cache | `V$RS_CACHE_LIST`, `V$RS_CACHE_STAT` |
+| STREAM SQL | `SYS_STREAM_STMTS`, `V$STREAMS` |
+
+従来の列と照会の例は[8.5 システムカタログ](../../../../dbms-8.5/configuration/virtual-table/)を参照してください。
+
 ## V$STORAGE_USAGE
 
 ストレージシステムのディスク使用状況を表示します。

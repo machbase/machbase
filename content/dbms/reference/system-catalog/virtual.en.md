@@ -173,6 +173,21 @@ SELECT name, value, deflt
  ORDER BY name;
 ```
 
+## System Catalogs Removed from 8.7.0 {#removed-catalogs-870}
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}}
+
+These catalogs apply to 8.5 installations. See [Features Removed in 8.7.0](../../support-scope-constraints/compatibility-version/#removed-features-870)
+for replacements and the upgrade check.
+
+| Feature | Catalogs |
+|---|---|
+| DB HTTP/REST | `V$HTTP_STATUS` |
+| Result Cache | `V$RS_CACHE_LIST`, `V$RS_CACHE_STAT` |
+| STREAM SQL | `SYS_STREAM_STMTS`, `V$STREAMS` |
+
+See the archived [8.5 system catalogs](../../../../dbms-8.5/configuration/virtual-table/) for the previous columns and examples.
+
 ## V$STORAGE_USAGE
 
 Displays storage system disk usage.

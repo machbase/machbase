@@ -69,6 +69,9 @@ table_property_list ::=
 
 ### 테이블 유형
 
+{{< dbms_version_status "changed" "v8.7.0" >}} 타입을 생략한 `CREATE TABLE`은 8.5에서는 LOG 테이블을 만들고, 8.7.0부터는 TRANSACTION
+테이블을 만듭니다. 여러 버전에서 LOG 테이블을 만드는 스크립트에는 `CREATE LOG TABLE`을 사용하세요.
+
 | 키워드 | 설명 |
 |--------|------|
 | (없음) | **TRANSACTION 테이블** - 관계형 데이터와 트랜잭션 지원 |
