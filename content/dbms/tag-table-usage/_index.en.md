@@ -3,10 +3,14 @@ type: docs
 title: '5. Using TAG Tables'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/
 ---
 
+{{< dbms_since >}}
+
 TAG tables store measurement histories by repeatedly observed entity name
-and a time or distance axis. This chapter covers Machbase DBMS 8.7.0
+and a time or distance axis. This chapter covers Machbase DBMS 8.9
 TAG structure, ingestion, queries, metadata, correction, and operations.
 It validates the deployment and data-model choices from Chapters 3 and 4
 through practical SQL.

@@ -3,7 +3,11 @@ type: docs
 title: '4. テーブルタイプとスキーマ設計'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/
 ---
+
+{{< dbms_since >}}
 
 この章では、保存するデータの意味と変更・クエリ要件を、Machbase DBMS のテーブルと列へ具体化します。
 稼働を確認したら、まず1行に何を保存するかを決めます。慣れたタイプを先に選んですべてのデータを

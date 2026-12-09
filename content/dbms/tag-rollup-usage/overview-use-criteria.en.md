@@ -3,7 +3,11 @@ type: docs
 title: '6.1 ROLLUP Overview and Use Criteria'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/tag-rollup-usage/overview-use-criteria/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 ROLLUP reduces the cost of repeatedly aggregating raw rows. It is neither a source-retention policy
 nor a cache for arbitrary query results, and it cannot reconstruct source information absent from

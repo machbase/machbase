@@ -3,7 +3,11 @@ type: docs
 title: '7.11 Text Search and KEYWORD Index'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/text-search-keyword-index/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 SEARCH and LIKE can return different results even when messages contain the same characters. SEARCH
 finds indexed words; LIKE applies a pattern to the raw string. Before comparing performance,

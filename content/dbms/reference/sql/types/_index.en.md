@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.1.2 Data Type Dictionary'
+title: '19.1.2 Data Type Dictionary'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/types/
 ---
+
+{{< dbms_since >}}
 
 SQL data types supported by Machbase.
 
@@ -24,7 +28,7 @@ internal representations; use SQL NULL to insert and IS NULL to test.
 | `FLOAT` | 4 bytes | 32-bit single-precision floating-point | Maximum positive value |
 | `DOUBLE` | 8 bytes | 64-bit double-precision floating-point | Maximum positive value |
 | `DECIMAL(M,D)` | Varies with precision | Exact fixed-point, M: 1–65, D: 0–30 | - |
-| `ARRAY` | Varies with element type and cardinality | Fixed-length one-dimensional numeric array, cardinality 1–1024 | Whole-array and element NULLs are distinct |
+| `ARRAY` | Varies with element type and cardinality | One-dimensional numeric array; declared upper bound 1–65536, actual length 0–N | Whole-array and element NULLs are distinct |
 | `DATETIME` | 8 bytes | 1970-01-01 – 2262-04-11 (nanosecond precision) | - |
 | `VARCHAR(n)` | Variable | Up to n bytes (LOG declaration range: 1–32,767) | - |
 | `IPV4` | 4 bytes | 0.0.0.0 ~ 255.255.255.255 | - |
@@ -109,7 +113,8 @@ aggregation, and client mappings, see [DECIMAL and NUMERIC Fixed-point Types](de
 
 ## ARRAY Types
 
-Machbase DBMS 8.7.0 supports fixed-length, one-dimensional numeric ARRAYs.
+Machbase DBMS 8.9 supports one-dimensional numeric ARRAYs with 0 through N elements per row,
+where N is the declared upper bound.
 Specify cardinality after the element type.
 
 ```sql
@@ -297,3 +302,22 @@ Mappings between Machbase types, SQL standard types, and C types.
 
 DECIMAL is supported in all public table types. TRANSACTION tables are available in Standard Edition.
 Cluster Edition supports DECIMAL columns in LOG/TAG tables and DDL propagation.
+
+## AI Vector Search
+
+{{< dbms_since "v8.9.0" >}}
+
+- [The VECTOR type](/dbms/reference/sql/types/vector/)
+- [Vector, text, and Hybrid search](/dbms/reference/sql/syntax/search-syntax/)
+- [Recursive CTE](/dbms/reference/sql/syntax/cte-syntax/#recursive-cte)
+
+## DFQ and TEXT SQL Operations
+
+{{< dbms_since "v8.9.0" >}}
+
+The TEXT string functions, and full-length ordering, GROUP BY, and DISTINCT, are supported not only in
+READ but in Standard's ordinary tables, views, and CTEs. LENGTH, INSTR, SUBSTR, and the others keep
+their existing byte rules and distinguish a genuinely empty value from SQL NULL. The supported string
+results, TEXT among them, apply a 64 MiB limit, and the CSV record budget is separate. This does not
+extend GROUP_CONCAT's 32 KiB result limit.
+See [the supported functions and runnable examples](/dbms/dfq/analysis-load/).

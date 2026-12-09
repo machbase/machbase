@@ -3,12 +3,18 @@ type: docs
 title: 'set operator'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/set-operator-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 집합 연산자는 두 개 이상의 `SELECT` 쿼리 결과를 합치거나 교집합/차집합을 구하는 연산자입니다.
 
-> Machbase는 현재 `UNION ALL` 집합 연산자만 지원합니다. `UNION` (중복 제거),
+> 일반 SELECT 집합 연산은 `UNION ALL` 집합 연산자만 지원합니다. `UNION` (중복 제거),
 > `INTERSECT`, `EXCEPT`는 지원하지 않습니다.
+> 재귀 CTE의 anchor와 recursive term 사이에는 `UNION`과 `UNION ALL`을 사용할 수 있습니다.
+> [재귀 CTE](../cte-syntax/#재귀-cte)의 지원 범위를 참고하십시오.
 
 ## UNION ALL
 

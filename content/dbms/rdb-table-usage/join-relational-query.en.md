@@ -3,7 +3,11 @@ type: docs
 title: '8.11 JOIN and Relational Query Design'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/join-relational-query/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 If adding JOIN changes order counts, first check relationship cardinality. INNER JOIN excludes
 unmatched rows, while multiple matches multiply results. Error-free SQL does not guarantee correct

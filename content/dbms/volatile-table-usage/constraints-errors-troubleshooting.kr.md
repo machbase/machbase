@@ -3,7 +3,11 @@ type: docs
 title: '10.8 제약, 오류, 문제 해결'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/constraints-errors-troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 VOLATILE 테이블의 제약 사항, 발생 가능한 오류, 문제 해결 방법을 다룹니다. 대부분의 문제는 메모리 한도, PRIMARY KEY 설계, 지원하지 않는 컬럼 타입, 재시작 후 데이터 소실에서 발생합니다.
 
@@ -17,7 +21,7 @@ VOLATILE 테이블 사용 시 다음 제약을 고려합니다.
 |------|------|
 | 저장 위치 | 메모리 |
 | 재시작 후 데이터 | 소멸 |
-| 백업·마운트 | 지원하지 않음 |
+| 백업과 마운트 | 지원하지 않음 |
 | JSON 컬럼 | 지원하지 않음 |
 | PRIMARY KEY | 선택 사항, 하나만 지정 |
 | UPDATE/DELETE | `PRIMARY KEY = 값` 조건만 지원 |

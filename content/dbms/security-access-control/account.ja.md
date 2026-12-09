@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '14.2 アカウント管理'
-weight: 20
+title: '17.2 アカウント管理'
+weight: 160
 toc: true
+aliases:
+  - /dbms-8.9/security-access-control/account/
 ---
+
+{{< dbms_since >}}
 
 アプリケーションと運用作業には別々のアカウントを使います。`SYS` はユーザーと権限の管理に限定し、
 日常のクエリ・ロードには必要最小限の権限を持つアカウントを使用してください。
@@ -40,6 +44,9 @@ ALTER USER app_user IDENTIFIED BY 'App#Changed456' PASSWORD POLICY HIGH;
 ```sql
 DROP USER app_user;
 ```
+
+ユーザーを削除すると、そのアカウントのディレクトリーとENDPOINTのREAD権限も削除されます。
+同名のユーザーを再作成した場合は、必要なDFQ権限を改めて付与してください。
 
 `SYS` と現在接続中の自分のアカウントは削除できません。`machsql` で別のアカウントに切り替えるには、
 `CONNECT user/password;` で新しいセッションを認証するか、クライアントを再接続します。

@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.6 Python'
+title: '14.6 Python'
 weight: 60
 toc: true
 aliases:
   - /dbms/reference/sdk-api/python/
+  - /dbms-8.9/development-tools-integration/python/
+  - /dbms-8.9/reference/sdk-api/python/
 ---
+
+{{< dbms_since >}}
 
 ## Overview
 
@@ -876,6 +880,8 @@ Unix timestamps in seconds unchanged.
 
 ## ARRAY and Selected-Column Append
 
+{{< dbms_since "v8.7.0" >}}
+
 Machbase DBMS 8.7.0 returns ARRAY values as Python `list`; prepared input accepts
 `list` or `tuple`. An element NULL is `None` within the collection; whole-array NULL
 is `None` for the column value itself.
@@ -927,3 +933,58 @@ finally:
 `SparseArray.clear()` resets all elements to NULL while preserving the element count.
 See [Sparse ARRAY and Selected-Column Append API](../data-input-load-export/array-append/)
 for NULL distinctions, validation, and legacy API examples.
+
+<a id="vector-values-and-binding"></a>
+
+## VECTOR Values and Binding
+
+{{< dbms_since "v8.9.0" >}}
+
+Native binding of a VECTOR requires a DBMS 8.9 Standard server and an SDK that supports CMI 4.0.5.
+SQL ARRAY and VECTOR are separate types; the same numeric array does not imply the same transport
+format. Do not assume an older server supports native VECTOR.
+
+| Item | Contract |
+|---|---|
+| Input | A list, tuple, SparseArray, or numeric JSON text for a VECTOR target |
+| Query result | An independent Python list; SQL NULL becomes None |
+| Short input for a fixed dimension | The missing elements are filled with 0 |
+| A None input element | Corrected to 0. Distinguished from a whole-column None, which is SQL NULL |
+| Value validation | Supply finite FLOAT32 values matching the target dimension |
+
+Binding on a `cursor(prepared=True)` and APPEND also use the VECTOR metadata of the target column.
+Do not change the protocol's internal constants yourself.
+
+On a client without native VECTOR support, you can use the explicit path of converting numeric
+JSON with `TO_VECTOR(?,n)` and reading it back with `VECTOR_TO_JSON(V)`. That approach also
+requires a server that supports VECTOR.
+
+See also [the runnable examples per language](/dbms/ai-search-graphrag/application-integration/)
+and [the VECTOR type](/dbms/reference/sql/types/vector/).
+
+## Streaming Receipt in DFQ
+
+{{< dbms_since "v8.9.0" >}}
+
+With `cursor(stream=True)` or `cursor(stream=True,prepared=True)` you can consume the result of a
+large file query sequentially. Process it with fetchmany and close the cursor and the connection in a
+finally block.
+Distinguish the rowcount=-1 before EOF from the number of rows consumed after EOF. fetchall receives
+all the remaining results. See [the runnable examples](/dbms/dfq/clients/).
+
+## Reading Numeric ARRAYs of Differing Lengths
+
+{{< dbms_since "v8.9.0" >}}
+
+An ordinary fetch returns an ARRAY as a Python list. The `ArrayValue` of `fetchone_typed()` provides
+`actual_length`, `declared_max_elements`, `element_type`, `dtype`, `shape`, and `max_value_bytes`.
+`values` is a tuple usable even after the cursor is closed.
+A True in `null_mask` marks a NULL element. With NumPy installed, `to_numpy()` makes a copy as a
+masked array, and DECIMAL keeps its Decimal objects.
+
+A `None` bind is a wholly NULL array, and an empty list bind is an empty array. Under `stream=True`,
+`arraysize` is the upper bound on FETCH rows. It is at most 1,000 rows, and the request is reduced to
+roughly 8 MiB or less according to the sum of the declared payload bounds of the projected ARRAYs.
+When a single row's bound exceeds that, rows are received one at a time.
+`fetchmany(size)` goes on performing the FETCHes it needs.
+See [the runnable Python example](/assets/dbms-8.9/array-read/python-array.py).

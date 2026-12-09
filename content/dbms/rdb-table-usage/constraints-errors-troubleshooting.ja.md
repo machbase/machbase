@@ -3,7 +3,11 @@ type: docs
 title: '8.8 制約、エラー、トラブルシューティング'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/constraints-errors-troubleshooting/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 他のRDBMSのSQLを移行するときは、名前が似ていることを理由に同じ機能を期待しがちです。
 まずEditionと公開構文を確認し、次にデータ制約と同時アクセスの問題を分けて調べてください。
@@ -21,11 +25,11 @@ LOGはCREATE LOG TABLEで明示する必要があります。
 | 要求 | 対応・代替方法 |
 |---|---|
 | 一般的なSELECT・INSERT・UPDATE・DELETE | サポート。WHEREなしの変更は全行が対象 |
-| 単一のPRIMARY KEY | サポート。テーブルごとに1つ |
+| PRIMARY KEY | テーブルごとに1つ、最大16列 |
 | 単一・複合UNIQUE INDEX | サポート。テーブル作成後に別途作成 |
-| 列の後のUNIQUE・テーブルレベルPRIMARY KEY | 該当する作成構文は未サポート |
+| 列レベルのUNIQUE | CREATE UNIQUE INDEXを使用 |
 | FOREIGN KEY・Trigger・Stored Procedure | 未サポート |
-| BEGIN・COMMIT・ROLLBACK | サポート。ネストしたBEGIN・SAVEPOINTは未サポート |
+| BEGIN、COMMIT、ROLLBACK | 明示的なトランザクション内でSQL保存点を使用可能 |
 | ADD・DROP・RENAME COLUMN、RENAME TO | サポート条件を確認 |
 | MODIFY COLUMN | 未サポート |
 | Append | SDK別の公開手段とバッチ境界を確認 |
@@ -50,7 +54,7 @@ Clusterで小規模なマスターデータを変更する場合はLOOKUPを検�
 | マウント先の値が予想と異なる | マウント名・所有者・テーブル名 | 本番データとバックアップデータを区別 |
 
 同じResource busyでも、再試行の方法は異なります。
-2接続による詳細な実習は、[ロックとbusy timeout](../locking-conflict-timeout/)を参照してください。
+2接続による詳細な実習は、[ロックと競合の再試行](../locking-conflict-timeout/)を参照してください。
 エラー文字列にTRANSACTIONがあることだけを理由に、繰り返し実行しないでください。
 
 <a id="작은-표본에서-제약과-상태-보존을-확인합니다"></a>

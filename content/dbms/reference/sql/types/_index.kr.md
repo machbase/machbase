@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.1.2 데이터 타입 사전'
+title: '19.1.2 데이터 타입 사전'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/types/
 ---
+
+{{< dbms_since >}}
 
 Machbase에서 지원하는 SQL 데이터 타입을 설명합니다.
 
@@ -23,15 +27,15 @@ NULL 표현에 예약된 값은 일반 데이터로 사용할 수 없습니다. 
 | `ULONG` | 8 bytes | 0 ~ 18,446,744,073,709,551,614 | 18,446,744,073,709,551,615 |
 | `FLOAT` | 4 bytes | 32비트 단정밀도 부동소수점 | 양수 최대값 |
 | `DOUBLE` | 8 bytes | 64비트 배정밀도 부동소수점 | 양수 최대값 |
-| `DECIMAL(M,D)` | precision에 따라 가변 | exact fixed-point, M: 1~65, D: 0~30 | - |
-| `ARRAY` | 요소 타입과 cardinality에 따라 가변 | 고정 길이 1차원 숫자 배열, cardinality 1~1024 | whole NULL과 element NULL 구분 |
+| `DECIMAL(M,D)` | precision에 따라 가변 | exact fixed-point, M: 1–65, D: 0–30 | - |
+| `ARRAY` | 요소 타입과 cardinality에 따라 가변 | 가변 길이 1차원 숫자 배열, 선언 상한 1–65,536 | whole NULL과 element NULL 구분 |
 | `DATETIME` | 8 bytes | 1970-01-01 ~ 2262-04-11 (나노초 정밀도) | - |
-| `VARCHAR(n)` | 가변 | 최대 n 바이트 (LOG 선언 범위: 1~32,767) | - |
+| `VARCHAR(n)` | 가변 | 최대 n 바이트 (LOG 선언 범위: 1–32,767) | - |
 | `IPV4` | 4 bytes | 0.0.0.0 ~ 255.255.255.255 | - |
 | `IPV6` | 16 bytes | 0000:...:0000 ~ FFFF:...:FFFF | - |
 | `TEXT` | 가변 | 0 ~ 64MB (전문 검색 인덱스 지원) | - |
-| `BINARY` | 가변 | LOG: 0~64MB / TAG: 1~32,767 bytes (고정 길이) | - |
-| `JSON` | 가변 | JSON 문서: 1~32,768 bytes / path: 1~512 bytes | - |
+| `BINARY` | 가변 | LOG: 0–64MB / TAG: 1–32,767 bytes (고정 길이) | - |
+| `JSON` | 가변 | JSON 문서: 1–32,768 bytes / path: 1–512 bytes | - |
 
 ---
 
@@ -109,8 +113,8 @@ CREATE TRANSACTION TABLE invoice (
 
 ## ARRAY 타입
 
-Machbase DBMS 8.7.0은 숫자 요소를 정해진 개수만큼 저장하는 고정 길이 1차원
-`ARRAY` 타입을 지원합니다. 요소 타입 뒤에 cardinality를 지정합니다.
+Machbase DBMS 8.9의 숫자 ARRAY는 선언 상한 안에서 행마다 0개부터 N개까지 저장하는
+1차원 배열입니다. 요소 타입 뒤에 최대 길이 cardinality를 지정합니다.
 
 ```sql
 CREATE LOG TABLE sensor_array (
@@ -120,7 +124,7 @@ CREATE LOG TABLE sensor_array (
 );
 ```
 
-지원 요소 타입, NULL 구분, 입력·조회 문법과 SDK별 표현은
+지원 요소 타입, NULL 구분, 입력 및 조회 문법과 SDK별 표현은
 [숫자 ARRAY 타입](array/)을 참고하십시오.
 
 ---
@@ -150,7 +154,7 @@ SELECT TO_CHAR(ts, 'YYYY-MM-DD HH24:MI:SS') FROM t;
 ### VARCHAR(n)
 
 가변 길이 문자열 타입입니다. `n`은 문자 수가 아니라 저장할 수 있는 바이트 수이며,
-LOG의 선언 범위는 1~32,767입니다. UTF-8 문자열은 문자에 따라 필요한 바이트 수가 다르므로 한글과
+LOG의 선언 범위는 1–32,767입니다. UTF-8 문자열은 문자에 따라 필요한 바이트 수가 다르므로 한글과
 이모지 등을 저장할 때는 실제 인코딩 크기를 고려해 길이를 지정합니다.
 
 ```sql
@@ -167,9 +171,9 @@ VARCHAR 크기를 초과하는 대용량 텍스트를 저장하기 위한 타입
 - LOG 테이블은 KEYWORD 인덱스와 `SEARCH` 연산자로 키워드 검색 가능
 - TAG, LOOKUP, VOLATILE 테이블에서는 지원하지 않음
 
-LOG의 TEXT 컬럼 자체에는 ORDER BY·GROUP BY를 적용할 수 없습니다.
-단순 성능 권장사항이 아니라 쿼리 검증에서 거부되는 제약입니다.
-정렬·집계에 사용할 장치, 오류 코드, 등급 등은 별도 VARCHAR·숫자 컬럼으로 두세요.
+Standard Edition은 TEXT 전체 값의 ORDER BY, GROUP BY, DISTINCT를 지원합니다.
+긴 원문 정렬, 집계는 메모리와 임시 디스크 비용이 있으므로 선택도 높은 코드, 시각 등의
+별도 컬럼도 함께 설계합니다. Cluster로 지원 범위를 확대하지 않습니다.
 TEXT를 VARCHAR로 변경하려고 `MODIFY COLUMN`을 사용하는 것도 지원하지 않습니다.
 
 ```sql
@@ -296,3 +300,23 @@ Machbase 데이터 타입과 SQL 표준 타입 및 C 타입의 대응 관계입�
 
 DECIMAL은 모든 public 테이블 타입에서 지원합니다. TRANSACTION 테이블 자체는 Standard Edition에서
 사용하며, Cluster Edition에서는 LOG/TAG 테이블의 DECIMAL 컬럼과 DDL 전파를 지원합니다.
+
+
+## AI 벡터 검색
+
+{{< dbms_since "v8.9.0" >}}
+
+- [VECTOR 타입](/kr/dbms/reference/sql/types/vector/)
+- [벡터, 텍스트, Hybrid 검색](/kr/dbms/reference/sql/syntax/search-syntax/)
+- [재귀 CTE](/dbms/reference/sql/syntax/cte-syntax/#재귀-cte)
+
+## DFQ와 TEXT SQL 연산
+
+{{< dbms_since "v8.9.0" >}}
+
+READ뿐 아니라 Standard의 일반 테이블, VIEW, CTE에서도 지원되는 TEXT 문자열 함수와
+전체 길이 정렬, GROUP BY, DISTINCT를 사용합니다. LENGTH, INSTR, SUBSTR 등은 기존 바이트
+규칙을 유지하고 실제 빈 값과 SQL NULL을 구분합니다. TEXT를 포함한 지원 문자열 결과는
+64 MiB 한도를 적용하며 CSV 레코드 예산은 별도입니다. GROUP_CONCAT의 32 KiB 결과
+상한을 이 설명으로 확장하지 않습니다.
+[지원 함수와 실행 예제](/kr/dbms/dfq/analysis-load/)를 참고하십시오.

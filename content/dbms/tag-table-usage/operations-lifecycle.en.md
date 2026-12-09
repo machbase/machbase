@@ -3,7 +3,12 @@ type: docs
 title: '5.7 Operations and Data Lifecycle'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/operations-lifecycle/
 ---
+
+{{< dbms_since >}}
+
 Manage TAG data through manual deletion, retention policies, and duplicate prevention.
 This page explains operational choices and links to complete SQL references.
 

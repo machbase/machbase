@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.7 machclusterctl'
+title: '19.4.7 machclusterctl'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machclusterctl/
 ---
+
+{{< dbms_since >}}
 
 `machclusterctl` manages an entire Machbase Cluster Edition cluster with a single command. It
 validates YAML configuration and handles installation, configuration changes on a running cluster,

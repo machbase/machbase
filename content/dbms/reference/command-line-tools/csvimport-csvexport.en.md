@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.4 csvimport / csvexport'
+title: '19.4.4 csvimport / csvexport'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/csvimport-csvexport/
 ---
+
+{{< dbms_since >}}
 
 `csvimport` and `csvexport` are simple CSV import/export wrappers. They simplify the CSV options of
 `machloader`; options not listed below can be used as with `machloader`.

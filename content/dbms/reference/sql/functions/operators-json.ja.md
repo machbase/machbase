@@ -3,7 +3,11 @@ type: docs
 title: 'JSON関数とJSONドット表記'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/operators-json/
 ---
+
+{{< dbms_since >}}
 
 Machbaseは、`JSON`型の列に保存されたデータを操作・参照する関数とJSONドット表記を提供します。
 

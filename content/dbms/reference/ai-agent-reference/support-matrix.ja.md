@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.4 support-matrix'
+title: '19.8.4 support-matrix'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/support-matrix/
 ---
+
+{{< dbms_since >}}
 
 このページではサポート表を複製せず、質問の観点を確認して現行の正式な参照先へ案内します。
 

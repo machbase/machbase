@@ -3,7 +3,11 @@ type: docs
 title: '集合演算子'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/set-operator-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 集合演算子は2つ以上の`SELECT`クエリ結果を結合したり、共通集合や差集合を求めたりする演算子です。
 

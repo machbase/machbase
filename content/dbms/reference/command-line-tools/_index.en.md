@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4 Command-Line Tool Reference'
+title: '19.4 Command-Line Tool Reference'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/
 ---
+
+{{< dbms_since >}}
 
 Machbase provides command-line tools for server administration, data import/export, and query
 execution. This section is a quick reference to their options and usage.

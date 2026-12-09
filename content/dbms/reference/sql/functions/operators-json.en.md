@@ -3,7 +3,11 @@ type: docs
 title: 'JSON Functions and Dot Notation'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/operators-json/
 ---
+
+{{< dbms_since >}}
 
 Machbase provides functions and JSON dot notation for querying and modifying data in `JSON` columns.
 

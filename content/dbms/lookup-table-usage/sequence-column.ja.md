@@ -3,7 +3,11 @@ type: docs
 title: '9.11 SEQUENCE列'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/sequence-column/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 LOOKUPテーブルのSEQUENCE列の設定と活用を説明します。
 

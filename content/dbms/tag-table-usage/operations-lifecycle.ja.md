@@ -3,7 +3,12 @@ type: docs
 title: '5.7 運用とデータライフサイクル'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/operations-lifecycle/
 ---
+
+{{< dbms_since >}}
+
 TAGデータのライフサイクルは、手動削除、Retention Policy、重複入力の防止で管理します。
 このページでは運用上の選択基準を説明します。全SQL構文は関連リファレンスを参照してください。
 

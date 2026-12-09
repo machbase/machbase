@@ -1,12 +1,18 @@
 ---
 type: docs
-title: '16.7 오류 코드 사전'
-weight: 90
+title: '19.7 오류 코드 사전'
+weight: 180
 toc: true
+aliases:
+  - /dbms-8.9/reference/error-codes/
 ---
 
+{{< dbms_since >}}
+
 Machbase 오류는 machsql, 드라이버 예외 메시지와 서버 trace 로그에 표시됩니다. 이 페이지는
-Machbase 8.7.0의 대표 오류와 전체 오류 메시지 목록을 제공합니다.
+대표 오류와 전체 오류 메시지 목록, 그리고 `READ()`가 사용하는 별도의 오류 코드 체계를
+제공합니다. 전체 목록은 8.7.0 NFX 카탈로그에서 생성했으며 8.9에서 제거된 기능의 항목은
+제외했습니다.
 
 오류 메시지는 실행 경로에 따라 `ERR-02010: ...` 형식의 문자열 또는 드라이버별 예외로
 노출됩니다. 메시지 문구는 제품 개선 과정에서 바뀔 수 있으므로 애플리케이션에서는 문자열이
@@ -42,7 +48,7 @@ Machbase 8.7.0의 대표 오류와 전체 오류 메시지 목록을 제공합�
 |------|--------|-----------|
 | `ERR-02685` | `There are no applicable ROLLUP tables.` | 조회에 사용할 수 있는 ROLLUP이 없음. 정렬 ROLLUP만 있을 때의 단일 키 FIRST/LAST 조회 포함 |
 | `ERR-02686` | `The names of column(%s) associated with ROLLUP cannot be changed.` | ROLLUP이 참조하는 컬럼(정렬 키 컬럼 포함)의 이름 변경 |
-| `ERR-02813` | `Invalid ROLLUP expression. (Token = %s, Unit = %ld)` | 유효하지 않은 ROLLUP 정의·조회. 정렬 ROLLUP 관련 Token: `ROLLUP ordering mismatch`(힌트로 지정한 ROLLUP의 정렬 정의가 조회와 다름), `EXTENSION ORDER BY`(지원하지 않는 정렬 키 또는 정의 길이 초과), `ordering query exceeds supported size`(키가 많아 내부 생성 SQL 길이 초과) |
+| `ERR-02813` | `Invalid ROLLUP expression. (Token = %s, Unit = %ld)` | 유효하지 않은 ROLLUP 정의와 조회. 정렬 ROLLUP 관련 Token: `ROLLUP ordering mismatch`(힌트로 지정한 ROLLUP의 정렬 정의가 조회와 다름), `EXTENSION ORDER BY`(지원하지 않는 정렬 키 또는 정의 길이 초과), `ordering query exceeds supported size`(키가 많아 내부 생성 SQL 길이 초과) |
 | `ERR-02837` | `Custom rollup is not supported in cluster edition.` | Cluster Edition에서 Custom ROLLUP 생성 |
 
 정렬 ROLLUP 오류의 상세 조건은 [복합 키 FIRST/LAST와 정렬 ROLLUP](/dbms/tag-rollup-usage/extension-rollup/#composite-first-last)을
@@ -54,6 +60,42 @@ Machbase 8.7.0의 대표 오류와 전체 오류 메시지 목록을 제공합�
 |------|--------|-----------|
 | `ERR-01007` | `There is no available disk space for writing <%lld>bytes to the file<%s>, errno = %d.` | 데이터 파일을 기록할 디스크 공간 부족 |
 | `ERR-01346` | `Current Allocate Memory / PROCESS_MAX_SIZE (%llu/%llu), increase PROCESS_MAX_SIZE property and restart.` | `PROCESS_MAX_SIZE` 한도 초과 |
+
+<a id="read-error-codes"></a>
+
+## READ 오류 코드
+
+{{< dbms_since "v8.9.0" >}}
+
+`READ()`로 파일을 조회할 때 나오는 오류는 `ERR-xxxxx`가 아니라 아래의 문자열 식별자를
+사용합니다. 아래 전체 목록에서 찾아도 나오지 않는 이유입니다. 증상별 확인 절차는
+[DFQ 문제 해결과 지원 범위](/dbms/dfq/troubleshooting/)에 있습니다.
+
+| 구분 | 코드 | 의미 |
+|---|---|---|
+| 입력과 옵션 | `INVALID_OPTION` | 옵션 이름, 값, 개수, 허용 모드가 맞지 않음 |
+| 입력과 옵션 | `OPTION_CONFLICT` | 같은 설정을 중복 지정했거나 서로 배타인 옵션을 함께 지정 |
+| 입력과 옵션 | `UNKNOWN_TARGET` | `target` 값이 reader의 대상 목록에 없음 |
+| 입력과 옵션 | `ROW_NOT_FOUND` | `row`로 지정한 부모 행이 존재하지 않음 |
+| 입력과 옵션 | `FIELD_NOT_FOUND` | 선택한 필드가 원본 스키마에 선언되지 않음 |
+| 입력과 옵션 | `MISSING_VALUE` | 지정한 경로의 값이 원본에 없음 |
+| 원본 접근 | `ACCESS_DENIED` | 허용된 디렉터리를 벗어나거나 링크를 경유하는 경로 |
+| 원본 접근 | `IO_ERROR` | 파일 열기, 읽기, 작업 완료 과정의 I/O 실패 |
+| 원본 접근 | `CORRUPT_DATA` | framing, 압축, CRC 등 원본 구조가 손상됨 |
+| 원본 접근 | `UNSUPPORTED_FORMAT` | reader가 지원하지 않는 형식이나 논리 타입 |
+| 원본 접근 | `UNSUPPORTED_ENCODING` | 지원하지 않는 문자 인코딩(예: UTF-32 BOM) |
+| 스키마 | `SCHEMA_UNAVAILABLE` | 스키마를 확정할 수 없음(빈 입력, 표본 부족, 대상 미선택) |
+| 스키마 | `SCHEMA_CHANGED` | prepare 시점과 실행 시점의 구조가 다름. 다시 prepare |
+| 스키마 | `SCHEMA_MISMATCH` | 여러 원본의 컬럼이나 타입을 결합할 수 없음 |
+| 스키마 | `MAPPING_CHANGED` | `expected_mapping`이 실제 적용된 설정과 다름 |
+| 값 표현 | `NATIVE_VALUE_UNREPRESENTABLE` | native SQL 타입으로 표현할 수 없는 값. `columns=envelope` 등으로 조회 |
+| 일관성과 한도 | `SOURCE_CHANGED` | 조회 중 원본이 변경됨 |
+| 일관성과 한도 | `SNAPSHOT_UNAVAILABLE` | 재조회에 필요한 읽기 컨텍스트가 더 이상 유효하지 않음 |
+| 일관성과 한도 | `LIMIT_EXCEEDED` | 레코드, 컬럼, 값 크기, 작업 예산 한도 초과 |
+| 일관성과 한도 | `CANCELED` | 쿼리 취소로 조회나 파일 설명이 중단됨 |
+
+이 코드는 메시지 문자열이 아니라 식별자입니다. 애플리케이션에서 분기할 때는 뒤따르는 상세
+메시지가 아니라 이 식별자를 기준으로 처리합니다.
 
 ## 전체 목록 사용 방법
 
@@ -118,8 +160,6 @@ Machbase 8.7.0의 대표 오류와 전체 오류 메시지 목록을 제공합�
 | <code>ERR-00078</code> | <code>ERR_DIR_PATH_TOO_LONG3</code> | <code>Path&lt;%s/%s/%s&gt; is too long, errno = %d.</code> |
 | <code>ERR-00079</code> | <code>ERR_DIR_NOT_EXIST</code> | <code>The directory does not exist in this path&lt;%s&gt;, errno = %d.</code> |
 | <code>ERR-00080</code> | <code>ERR_DIR_REMOVE_WITH_INFO</code> | <code>Failed to call removedir (%s), errno = %d.</code> |
-| <code>ERR-00091</code> | <code>ULL_ERR_PMD_SQLITE3_ERROR</code> | <code>%1$s failed: &#91;%2$d: %3$s&#93;.</code> |
-| <code>ERR-00092</code> | <code>ULL_ERR_PMD_SQLITE3_DISK_FULL</code> | <code>%1$s failed because the metadata store is full: &#91;%2$d: %3$s&#93;.</code> |
 | <code>ERR-00121</code> | <code>ERR_STACK_CREATE</code> | <code>Stack create failed, errno = %d.</code> |
 | <code>ERR-00122</code> | <code>ERR_STACK_PUSH</code> | <code>Stack push failed, errno = %d.</code> |
 | <code>ERR-00123</code> | <code>ERR_STACK_POP</code> | <code>Stack pop failed, errno = %d.</code> |

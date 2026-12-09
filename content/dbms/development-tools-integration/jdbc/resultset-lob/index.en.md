@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5.2 ResultSet, Statement, and LOB'
+title: '14.5.2 ResultSet, Statement, and LOB'
 weight: 20
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/resultset-lob/
+  - /dbms-8.9/development-tools-integration/jdbc/resultset-lob/
+  - /dbms-8.9/reference/sdk-api/jdbc/resultset-lob/
 ---
+
+{{< dbms_since >}}
 
 Machbase JDBC ResultSet is a forward-only, read-only cursor. Close Connections, Statements,
 and ResultSets with try-with-resources.
@@ -176,3 +180,19 @@ A timeout task from a previous execution does not cancel the next execution.
 To run independent queries in parallel, obtain one logical Connection per worker from a
 connection pool instead of sharing one Connection. To stop an ongoing fetch, another thread
 may call `close()`, `cancel()`, or `Connection.abort()`.
+
+## Encoding Conversion Results and Metadata
+
+BLOB_TO_TEXT reads TEXT through getString or a character stream, and TEXT_TO_BLOB reads a BLOB
+through getBytes or a binary stream. A genuinely empty result is distinguished as a zero-length value
+with wasNull()=false, and SQL NULL as null with wasNull()=true.
+
+`CAST(... AS CHAR(n))` is an alias for VARCHAR and does not pad with spaces. The declared length of a
+non-constant encoding function result is 64 MiB, but when constant folding settles the result the
+metadata length can shrink to the actual value length. Check the type and length with
+ResultSetMetaData, and do not mistake a small receiving or display buffer for the maximum size of the
+whole result.
+
+In DBMS 8.9, a character CAST of BLOB or BINARY is a UTF-8 decode. When you need a HEX display, use
+TO_HEX on a small value or the client's binary display.
+See [the function dictionary](/dbms/reference/sql/functions/functions-full/#blob_to_text).

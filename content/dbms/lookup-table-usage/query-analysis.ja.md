@@ -3,7 +3,11 @@ type: docs
 title: '9.5 クエリと分析'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルのキー検索、一般条件検索、TAGデータとのJOINを実行可能な例で説明します。
 

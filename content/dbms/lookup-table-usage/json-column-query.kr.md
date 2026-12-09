@@ -3,7 +3,12 @@ type: docs
 title: '9.12 JSON 컬럼과 JSON 조회'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/json-column-query/
 ---
+
+{{< dbms_since >}}
+
 LOOKUP 테이블의 JSON 컬럼 지원 범위와 JSON 조건 조회를 다룹니다.
 
 
@@ -103,7 +108,9 @@ CREATE INDEX ch9_json_unit_idx ON ch9_json_fast(unit);
 
 <a id="lookup-json-update-delete"></a>
 
-## UPDATE·DELETE 조건
+<a id="updatedelete-조건"></a>
+
+## UPDATE와 DELETE 조건
 
 ```sql
 UPDATE ch9_json

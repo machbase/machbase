@@ -5,7 +5,11 @@ weight: 130
 toc: true
 aliases:
   - /dbms/lookup-table-usage/privilege-predicate-performance/
+  - /dbms-8.9/lookup-table-usage/predicate-update-delete/
+  - /dbms-8.9/lookup-table-usage/privilege-predicate-performance/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 LOOKUPテーブルは、主キーだけでなく一般条件式で複数行を更新・削除できます。
 変更前に同じ条件で対象行数を確認してください。

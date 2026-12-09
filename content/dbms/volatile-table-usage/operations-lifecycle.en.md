@@ -7,7 +7,13 @@ aliases:
   - /dbms/volatile-table-usage/memory-lifecycle/
   - /dbms/volatile-table-usage/restart-data-loss/
   - /dbms/volatile-table-usage/memory-monitoring-cache-rebuild/
+  - /dbms-8.9/volatile-table-usage/operations-lifecycle/
+  - /dbms-8.9/volatile-table-usage/memory-lifecycle/
+  - /dbms-8.9/volatile-table-usage/restart-data-loss/
+  - /dbms-8.9/volatile-table-usage/memory-monitoring-cache-rebuild/
 ---
+
+{{< dbms_since >}}
 
 This section describes the procedures for creating, loading, using, discarding, and rebuilding
 VOLATILE table data.

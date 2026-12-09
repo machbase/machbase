@@ -3,7 +3,11 @@ type: docs
 title: '8.7 운영과 데이터 생명주기'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/operations-lifecycle/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 오래된 업무 데이터를 지울 때는 날짜만 보는 것으로 충분하지 않습니다.
 취소된 주문과 아직 처리 중인 주문은 보관 기준이 다르고, 정리 작업 자체도 다른 쓰기와
@@ -15,9 +19,9 @@ toc: true
 
 ## 데이터 보관 기준
 
-TAG·LOG에는 원본 시계열을, TRANSACTION에는 변경 가능한 상태나 요약 결과를 둘 수 있습니다.
+TAG와 LOG에는 원본 시계열을, TRANSACTION에는 변경 가능한 상태나 요약 결과를 둘 수 있습니다.
 두 종류의 보관 기간이 반드시 같을 필요는 없습니다.
-TRANSACTION에는 TAG·LOG의 Retention Policy를 그대로 적용하지 않습니다.
+TRANSACTION에는 TAG와 LOG의 Retention Policy를 그대로 적용하지 않습니다.
 업무 조건에 맞는 DELETE와 외부 작업 스케줄을 설계하세요.
 
 <a id="operations-rdb-transaction"></a>
@@ -48,7 +52,7 @@ ROLLBACK;
 SELECT COUNT(*) AS after_rollback FROM ch8_cleanup;
 ```
 
-대상은 1건, 삭제 중에는 2·3번, 롤백 후에는 3건입니다.
+대상은 1건, 삭제 중에는 2와 3번, 롤백 후에는 3건입니다.
 확인용 실습에서는 롤백했지만 운영에서 확정할 때는 업무 승인과 결과 확인 후 COMMIT을
 선택합니다. 결과 커서는 종료 전에 닫아야 합니다.
 
@@ -75,13 +79,13 @@ SELECT COUNT(*) AS after_rollback FROM ch8_cleanup;
 
 ## 백업 검증
 
-백업 명령의 성공만 확인하지 말고, 마운트한 백업에서 업무 키·행 수·합계·인덱스를 점검하세요.
+백업 명령의 성공만 확인하지 말고, 마운트한 백업에서 업무 키, 행 수, 합계, 인덱스를 점검하세요.
 마운트 조회에는 `마운트명.소유자.테이블명`의 세 부분 이름을 사용합니다.
 두 부분 이름을 사용해 운영 데이터와 혼동하지 마세요.
 
 TRANSACTION은 증분 백업에서도 해당 백업 시점의 전체 테이블 저장소 스냅샷이 포함됩니다.
 변경한 행 수만큼만 공간이 늘어날 것이라고 계산하지 마세요.
-구체적인 실습은 [백업·복원·마운트](../backup-restore-mount/)에 있습니다.
+구체적인 실습은 [백업, 복원, 마운트](../backup-restore-mount/)에 있습니다.
 
 <a id="operations-rdb-checklist"></a>
 
@@ -89,9 +93,7 @@ TRANSACTION은 증분 백업에서도 해당 백업 시점의 전체 테이블 �
 
 ## 정리 후 운영 점검
 
-행이 줄었다고 운영체제의 파일 크기가 곧바로 같은 비율로 줄어드는 것은 아닙니다.
-업무 데이터 건수, 실제 파일 사용량, 백업 보관량을 각각 살펴보세요.
-파일 크기를 줄이려고 내부 SQLite 파일에 직접 접속하거나 임의로 파일을 삭제하지 마세요.
+공간을 확보하려면 지원되는 데이터 정리와 백업 절차를 사용합니다.
 
 ```sql
 DROP TABLE ch8_cleanup;

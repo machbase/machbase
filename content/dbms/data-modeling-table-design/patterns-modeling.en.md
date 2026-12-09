@@ -3,7 +3,12 @@ type: docs
 title: '4.5 Modeling Patterns'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/patterns-modeling/
 ---
+
+{{< dbms_since >}}
+
 This page covers data modeling patterns commonly used in production.
 
 Each section's SQL demonstrates a different model. Choose the relevant section and run it
@@ -157,6 +162,12 @@ WHERE pipe_id = 'PIPE-A'
 ORDER BY distance;
 ```
 
+The two predicates work differently. The first distance column is the BASEDISTANCE axis,
+so a distance range narrows the scan itself. Thickness is an ordinary value column: the engine
+reads the pipe's distance range and then filters by thickness. When looking for thin sections,
+specify a distance range as well as the threshold to reduce the amount read.
+
+
 ### Distance-based aggregation
 
 ```sql
@@ -170,6 +181,13 @@ WHERE pipe_id = 'PIPE-A'
 GROUP BY pipe_id, FLOOR(distance / 10.0) * 10
 ORDER BY segment_start;
 ```
+
+FLOOR(distance / 10.0) * 10 rounds the distance down to 10 m bucket starts such as 0, 10, and 20.
+Measurements in each bucket form one result row; the number of buckets follows the inspected distance range.
+Include the minimum along with the average. One thin point can be hidden by the average but remains
+visible in min_thickness. Distance-axis tables cannot use time-axis ROLLUP, so this aggregate is
+computed on each query. Store the aggregate separately if it is queried repeatedly.
+
 
 ### Combine time and distance
 
@@ -193,6 +211,12 @@ WHERE inspector = 'INSPECTOR-01'
   AND distance BETWEEN 100.0 AND 200.0
 ORDER BY time;
 ```
+
+Here time is the axis and distance is an ordinary column. Although it has the same name as in
+pipeline_thickness, a distance predicate only filters rows read by the time range; it does not narrow
+the axis scan. Choose the axis according to whether most queries begin with when or where.
+If both are common, consider separate models for each purpose.
+
 
 <a id="state-cache-status-modeling"></a>
 
@@ -255,6 +279,12 @@ FROM device_status
 WHERE device_id = 'DEV-01';
 ```
 
+device_status has device_id as its PRIMARY KEY, so it contains one row per device.
+The first query lists devices currently in ALARM or WARNING; the second returns one device's current state,
+not its history. A device that has never been updated has no row at all. Show a separate no-data state
+on the dashboard rather than treating an absent row as healthy.
+
+
 ### State definition reference
 
 Manage the meaning of state codes in LOOKUP.
@@ -277,6 +307,11 @@ FROM device_status d
 JOIN status_definition s ON d.status = s.code
 ORDER BY s.severity DESC;
 ```
+
+The JOIN translates cached state codes into display names and colors and lists more severe devices first.
+Devices whose codes are absent from status_definition are excluded. Update the definitions when adding codes,
+or use LEFT OUTER JOIN to retain devices with missing definitions.
+
 
 <a id="event-log-modeling-logs"></a>
 
@@ -327,6 +362,16 @@ GROUP BY source
 ORDER BY total DESC;
 ```
 
+Both queries select a period using _arrival_time in nanoseconds: 3600000000000 is one hour,
+and 86400000000000 is 24 hours. The first counts rows by severity. The second returns each source's
+total and CRITICAL count (severity = 4). A CASE expression obtains both counts in one scan.
+
+
+`_arrival_time` is **the time the server received the row**. It can differ from the time the event
+actually occurred, so when you must aggregate by occurrence time, keep a separate occurrence-time
+column. The difference between the two times is covered in
+[the _arrival_time time model](/dbms/log-table-usage/arrival-time-model/).
+
 ### Log level filtering
 
 ```sql
@@ -339,6 +384,11 @@ ORDER BY _arrival_time DESC
 LIMIT 100;
 ```
 
+severity >= 3 means ERROR and CRITICAL in this schema. The query returns at most the latest 100 events
+from the past 10 minutes (600000000000 nanoseconds). LIMIT applies after sorting.
+For the total count in the period, run COUNT(*) separately with the same conditions.
+
+
 ### Full-text search
 
 ```sql
@@ -348,6 +398,15 @@ FROM audit_log
 WHERE detail SEARCH 'password'
   AND _arrival_time >= NOW - 86400000000000;
 ```
+
+This query requires the idx_audit_detail KEYWORD index created above.
+SEARCH on a column without the required index is rejected.
+
+
+`SEARCH` finds indexed **words**. It is not a substring search, so `'password'` does not match
+`mypassword` or `passwords`. When you must search by substring, use `LIKE`, bearing in mind that it
+cannot use the index. The difference between the two approaches is covered in
+[full-text search and the KEYWORD index](/dbms/log-table-usage/text-search-keyword-index/).
 
 <a id="reference-master-modeling"></a>
 
@@ -505,7 +564,7 @@ include the data needed for recalculation.
 
 ```sql
 -- Rebuild the cache after server restart
-CREATE VOLATILE TABLE IF NOT EXISTS sensor_recent_avg (
+CREATE VOLATILE TABLE sensor_recent_avg (
     key_id    VARCHAR(64) PRIMARY KEY,
     sensor_id VARCHAR(64),
     base_ts   DATETIME,
@@ -562,6 +621,9 @@ These common designs combine multiple table types in production systems.
 
 ### Manufacturing equipment monitoring
 
+Measurements accumulate, alarms are append-only, equipment information changes occasionally,
+and current values need fast reads. Use separate table types for these four requirements.
+
 ```text
 ┌───────────────────────────────────────────────────────────────┐
 │                 Equipment monitoring system                   │
@@ -576,7 +638,15 @@ These common designs combine multiple table types in production systems.
 └───────────────────────────────────────────────────────────────┘
 ```
 
+sensor_latest is derived from sensor_data, so it belongs in VOLATILE.
+It is empty after a server restart; include a cache-population step in startup.
+
+
 ### Logistics and order management (Standard Edition)
+
+
+Orders belong in TRANSACTION because their state changes and related changes must commit together.
+Delivery events belong in LOG, and repeatedly queried product reference data belongs in LOOKUP.
 
 ```text
 ┌───────────────────────────────────────────────────────────────┐
@@ -591,6 +661,10 @@ These common designs combine multiple table types in production systems.
 │ order_status_cache (current-state cache)                      │
 └───────────────────────────────────────────────────────────────┘
 ```
+
+TRANSACTION is Standard Edition only, so this combination cannot be used as it is in Cluster Edition.
+The alternatives are in
+[table type selection](/dbms/data-modeling-table-design/table-types-selection-type/#selection-decision).
 
 ### Pattern summary
 

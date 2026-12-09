@@ -3,7 +3,11 @@ type: docs
 title: 'VIEW'
 weight: 140
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/view-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 A VIEW stores a SELECT definition as a named logical object for reuse. It
 does not store data separately; queries expand and execute its stored SQL.
@@ -84,6 +88,8 @@ WHERE id <= 10;
 
 ### VIEW with a CTE
 
+{{< dbms_since "v8.7.0" >}}
+
 ```sql
 CREATE VIEW v_customer_city_summary AS
 WITH city_summary AS (
@@ -101,6 +107,8 @@ vary per execution in the SELECT querying the VIEW.
 <a id="view-user-context"></a>
 
 ## VIEW User Context
+
+{{< dbms_since "v8.7.0" >}}
 
 Since Machbase 8.7.0, `CURRENT_*` and `SESSION_*` functions inside VIEWs
 distinguish definers from callers. Here, `VIEW_OWNER` creates the VIEW

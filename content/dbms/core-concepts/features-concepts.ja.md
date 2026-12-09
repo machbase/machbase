@@ -5,7 +5,12 @@ weight: 30
 toc: true
 aliases:
   - /dbms/core-concepts/terminology-distinction/
+  - /dbms-8.9/core-concepts/features-concepts/
+  - /dbms-8.9/core-concepts/terminology-distinction/
 ---
+
+{{< dbms_since >}}
+
 Machbase DBMS の長期データ運用に必要な ROLLUP、Retention Policy、Backup・Restore・Mount の
 役割と選択基準を説明します。作成構文と運用手順は各機能の詳細文書で扱います。
 
@@ -15,6 +20,7 @@ Machbase DBMS の長期データ運用に必要な ROLLUP、Retention Policy、B
 といった誤りを避けられます。
 
 - **[ROLLUP 統計の役割](#role-statistics-rollup)** — 繰り返し集計のクエリコストを削減する方法
+- **[データを減らす三つの方法](#reduce-rollup-sample-subsample)** — ROLLUP、SAMPLE BY、SUBSAMPLE の区別
 - **[Retention Policy の役割](#role-retention-policy)** — 期間に応じてデータを自動削除する方法
 - **[Backup・Restore・Mount の関係](#concepts-backup-restore-mount)** — 保護、復旧、参照の目的の区別
 
@@ -56,6 +62,35 @@ ROLLUP 処理は元データの入力と別に進むため、最新の元デー�
 遅延到着や値の補正がある場合は、元データの範囲、集計の進行状態、再構築の必要性を併せて確認します。
 
 作成構文、クエリ関数、再構築手順は [TAG・ROLLUP の利用](/dbms/tag-rollup-usage/)を参照してください。
+
+<a id="reduce-rollup-sample-subsample"></a>
+
+## データを減らす三つの方法
+
+照会する行が多すぎるときに減らす方法が三つあります。名前は似ていますが、**いつ計算するか**と
+**元の値を残すか**が異なります。
+
+| 方法 | 計算の時点 | 結果の値 | 主な用途 |
+|---|---|---|---|
+| ROLLUP | 入力とは別に**あらかじめ**計算して保存 | 区間の集計で作った新しい値 | 長期間の分・時間の統計を繰り返し照会する |
+| SAMPLE BY | **照会するとき**に計算 | 区間の集計で作った新しい値 | 一定の時間格子の統計が必要なとき |
+| SUBSAMPLE | **照会するとき**に計算 | テーブルに保存された**元の観測** | チャートに送る行数を減らすとき |
+
+あらかじめ保存するのはROLLUPだけです。そのため繰り返しの照会が最も速い一方、集計が入力とは別に
+進むため最新の元データがまだ反映されていないことがあり、照会で `rollup()` を明示する必要があります。
+対象も時間軸のTAGテーブルに限られます。
+
+SAMPLE BYとSUBSAMPLEは照会するときに計算するため、あらかじめ作っておくものがなく、最新の元データを
+そのまま反映します。二つの機能の違いは値です。SAMPLE BYは区間の値を集計して**新しい値**を作り、
+SUBSAMPLEは残す**元の観測を選びます**。したがってSUBSAMPLEの結果の時刻と値はテーブルに保存された
+値と同じで、補間された値が混ざりません。異常値の元の行をたどる調査にはSUBSAMPLEが適しています。
+
+区間が空のときの挙動も異なります。SAMPLE BYは計測が途切れた区間が結果から行ごと抜けるため、
+欠測を明らかにするには `FILL` を指定します。SUBSAMPLEは存在する観測から選ぶため、ない区間を作り
+出すことはありません。
+
+SAMPLE BYとSUBSAMPLEはStandard Editionの機能です。構文とアルゴリズムごとの選択基準は
+[時系列分析SQL](/dbms/time-series-sql/)を参照してください。
 
 <a id="role-retention-policy"></a>
 <a id="retention-vs-delete-truncate"></a>
@@ -122,6 +157,12 @@ Restore と Mount は Standard Edition の機能なので、Cluster ではその
 小さな SQL 演習には `INSERT`、アプリケーションの継続収集には対応 SDK の Append、ファイルの
 読み込みには `machloader` などを検討します。対応テーブル、入力形式、失敗の確認方法が異なるため、
 名前が似ているだけでツールを置き換えることはできません。
+
+そもそもファイルを読み込む必要があるのかも、まず検討します。サーバーに置いた CSV、JSON、
+Parquet、HDF5 などを一度確認する、あるいは時々分析するだけであれば、読み込まずに `READ()` で
+直接照会できます。読み込みは、繰り返しの照会とインデックスが必要なときに選びます。直接の照会は
+Standard Edition の機能で、詳細は
+[DFQ（DIRECT FILE QUERY）](/dbms/dfq/)にあります。
 
 SQL、SDK、ファイル入力ツールの選択基準は、
 [データの入力とエクスポート](/dbms/development-tools-integration/data-input-load-export/#machloader-vs-csvimport-csvexport-tagmetaimport)

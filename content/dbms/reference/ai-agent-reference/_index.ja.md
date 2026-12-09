@@ -1,10 +1,14 @@
 ---
 type: docs
-title: '16.8 AI Agent Reference'
+title: '19.8 AI Agent Reference'
 weight: 100
 toc: true
 description: 'Machbase DBMSドキュメントを使用するAIエージェントとRAGシステムのための参照先と根拠のガイド'
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/
 ---
+
+{{< dbms_since >}}
 
 AI Agent Referenceは、AIエージェントとRAGシステムがMachbase DBMS 8.7のドキュメントから
 正しい公式リファレンスを見つけるための案内です。SQL構文、SDKのサポート範囲、運用手順は

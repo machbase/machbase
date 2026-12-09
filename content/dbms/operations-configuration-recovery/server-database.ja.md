@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.1 サーバーとデータベースの運用'
-weight: 10
+title: '16.1 サーバーとデータベースの運用'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/server-database/
 ---
+
+{{< dbms_since >}}
 
 `machadmin` はサーバーインスタンスの起動・停止、物理データベースの作成・削除、ライセンスの
 インストール、オフラインリストアを行います。SQL `CREATE DATABASE` で作る論理データベースと、

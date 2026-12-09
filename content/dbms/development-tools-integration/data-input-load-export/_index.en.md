@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.10 Data Ingestion and Export'
+title: '14.10 Data Ingestion and Export'
 weight: 100
 toc: true
 aliases:
   - /dbms/application-integration/data-input-load-export/
+  - /dbms-8.9/development-tools-integration/data-input-load-export/
+  - /dbms-8.9/application-integration/data-input-load-export/
 ---
+
+{{< dbms_since >}}
 
 Choose SQL, Append APIs, or file tools according to data volume and operational needs.
 This page covers selection and verification; see tool and SQL references for full options.

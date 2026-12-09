@@ -3,7 +3,11 @@ type: docs
 title: 'NEXTVAL 함수'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/nextval/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 `NEXTVAL`은 LOOKUP 테이블의 SEQUENCE 컬럼에 대해 다음 자동 증가값을 `INT64`로 반환합니다.
 `INSERT`의 값 식에서만 사용할 수 있습니다.
@@ -60,6 +64,6 @@ DROP TABLE seq_lookup;
 - `NEXTVAL`은 `INSERT` 문에서만 사용할 수 있습니다.
 - SEQUENCE 컬럼은 **LOOKUP 테이블**에서만 지원됩니다. TAG, LOG, VOLATILE, TRANSACTION
   테이블에서는 사용할 수 없습니다.
-- `LONG`·`INT64` 이외의 타입, 일반 컬럼, `SELECT`·`WHERE` 호출은 오류입니다.
+- `LONG`, `INT64` 이외의 타입, 일반 컬럼, `SELECT`, `WHERE` 호출은 오류입니다.
 - Sequence 번호는 트랜잭션 롤백이나 오류 발생 시에도 재사용되지 않을 수 있습니다 (gap이 발생할 수 있음).
 - 자세한 DDL 설명은 [DDL - Sequence Column](../../syntax/) 문서를 참고하십시오.

@@ -3,7 +3,11 @@ type: docs
 title: '3.5 インストール検証チェックリスト'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/validation-checklist/
 ---
+
+{{< dbms_since >}}
 
 インストール検証はプロセスの生存確認だけでは完了しません。正しいバージョンと設定のサーバーに
 実際のクライアントが接続し、権限の範囲内でデータを書き込み・検索できる必要があります。

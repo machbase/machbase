@@ -3,7 +3,11 @@ type: docs
 title: '2.1 データモデルの概念'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/core-concepts/concepts/
 ---
+
+{{< dbms_since >}}
 
 データモデルは、1件として何を保存し、どの値で識別し、どう変更・検索するかを定める規則です。
 時系列モデルでは、計測対象、時刻、値の意味を併せて定義します。列名を決める前にこの規則を

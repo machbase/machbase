@@ -5,8 +5,11 @@ weight: 80
 toc: true
 aliases:
   - /dbms/troubleshooting/update-delete/
+  - /dbms-8.9/tag-table-usage/constraints-errors-troubleshooting/
+  - /dbms-8.9/troubleshooting/update-delete/
 ---
 
+{{< dbms_since >}}
 
 このページのUPDATE実習はStandard Editionを前提とします。まず次のテーブルを作成し、
 正常なSQLと意図的に失敗するSQLを区別して実行します。失敗例を正常なスクリプトにまとめて

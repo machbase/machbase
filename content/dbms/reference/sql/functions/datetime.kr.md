@@ -3,7 +3,11 @@ type: docs
 title: '날짜/시간 함수'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/datetime/
 ---
+
+{{< dbms_since >}}
 
 Machbase의 `DATETIME` 타입은 1970-01-01 00:00:00 UTC 이후 경과한 나노초 값을 내부적으로 저장합니다. 날짜/시간 함수는 이 값을 인간이 읽을 수 있는 형식으로 변환하거나 산술 연산을 수행합니다.
 
@@ -120,7 +124,7 @@ Mach> SELECT TO_CHAR(dt, 'YYYY-MM-DD HH24:MI:SS mmm.uuu.nnn') FROM datetime_tabl
 
 ## ADD_TIME
 
-`DATETIME` 컬럼에 년/월/일/시/분/초 단위의 증감 연산을 수행합니다. 밀리초·마이크로초·나노초 단위는 지원하지 않습니다.
+`DATETIME` 컬럼에 년/월/일/시/분/초 단위의 증감 연산을 수행합니다. 밀리초, 마이크로초, 나노초 단위는 지원하지 않습니다.
 
 ```sql
 ADD_TIME(column, time_diff_format)

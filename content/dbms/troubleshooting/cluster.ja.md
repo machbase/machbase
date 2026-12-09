@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '15.6 Cluster の問題'
-weight: 60
+title: '18.6 Cluster の問題'
+weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/troubleshooting/cluster/
 ---
+
+{{< dbms_since >}}
 
 <a id="node-state-status-abnormal-cluster"></a>
 
@@ -20,7 +24,7 @@ machclusterctl status
 2. 対象ノードと先行する役割のログ時刻を合わせて比較します。
 3. ホスト、プロセス、ディスク、ネットワーク、設定変更履歴を確認します。
 4. 複製・再配置の状態とクライアントへの影響を記録します。
-5. 13章の承認済み復旧手順で1ノードずつ対応し、全体状態を再検証します。
+5. 16章の承認済み復旧手順で1ノードずつ対応し、全体状態を再検証します。
 
 ノード名やサービス・ノード間ポートを推測して start/add/remove を実行しないでください。
 実際の `cluster.yaml` とデプロイツールのヘルプを使います。詳細な制約は

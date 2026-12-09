@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.1 machadmin'
+title: '19.4.1 machadmin'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machadmin/
 ---
+
+{{< dbms_since >}}
 
 `machadmin`は、Machbaseサーバーの起動・終了、データベースの作成・削除、実行状態の確認を行う管理ツールです。
 

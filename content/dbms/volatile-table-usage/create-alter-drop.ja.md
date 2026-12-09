@@ -3,7 +3,11 @@ type: docs
 title: '10.3 作成、変更、削除'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since >}}
 
 VOLATILEテーブルの作成・削除と、他のテーブルタイプとの永続性の違いを説明します。
 
@@ -63,6 +67,8 @@ CREATE VOLATILE TABLE ch10_ddl (
 
 ### AUTO_INCREMENT PRIMARY KEY
 
+{{< dbms_since "v8.7.0" >}}
+
 サーバーが数値のPRIMARY KEYを生成する場合は、単一の`LONG`または`INT64`列に`AUTO_INCREMENT`を指定します。
 
 ```sql
@@ -85,7 +91,7 @@ SDKでINSERT結果のIDを取得する方法は、[ROWIDとINSERT結果ID](/dbms
 
 ### 列の追加と削除
 
-Standard Editionでは、VOLATILEテーブルに固定長の数値ARRAY列を追加・削除できます。
+Standard Editionでは、VOLATILEテーブルに数値ARRAY列を追加・削除できます。
 
 ```sql
 ALTER TABLE ch10_ddl

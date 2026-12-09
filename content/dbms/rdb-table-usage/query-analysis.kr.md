@@ -3,11 +3,15 @@ type: docs
 title: '8.5 조회와 분석'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/query-analysis/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 조회 SQL이 문법상 맞아도 입력한 상태값과 조건이 다르면 결과는 0건입니다.
 정렬 기준이 부족하면 같은 시간의 행이 조회할 때마다 다르게 보일 수도 있습니다.
-다양한 상태와 경계 시각을 가진 표본으로 필터·정렬·집계를 함께 확인하겠습니다.
+다양한 상태와 경계 시각을 가진 표본으로 필터, 정렬, 집계를 함께 확인하겠습니다.
 
 <a id="query-rdb-basic-select"></a>
 
@@ -38,7 +42,7 @@ INSERT INTO ch8_query VALUES (
 SELECT order_id, amount, status FROM ch8_query WHERE order_id = 1001;
 ```
 
-1001·10.25·PENDING이 조회됩니다.
+1001, 10.25, PENDING이 조회됩니다.
 
 <a id="query-rdb-filter-sort-limit"></a>
 
@@ -57,7 +61,7 @@ SELECT order_id, amount FROM ch8_query
 
 1002 한 행이 선택됩니다. ordered가 같아도 order_id로 순서를 고정했습니다.
 LIMIT만 지정해 원하는 순서를 기대하지 마세요.
-연속된 일별 집계는 시작 포함·끝 제외 조건으로 경계의 중복을 피할 수 있습니다.
+연속된 일별 집계는 시작 포함과 끝 제외 조건으로 경계의 중복을 피할 수 있습니다.
 LOG 전용 DURATION이나 자동 _arrival_time은 TRANSACTION에 적용하지 않습니다.
 
 <a id="query-rdb-join"></a>
@@ -89,9 +93,9 @@ SELECT status, COUNT(*) AS cnt, SUM(amount) AS total_amount
   FROM ch8_query GROUP BY status ORDER BY status;
 ```
 
-PENDING은 2건·30.75, SHIPPED는 1건·30.75입니다.
+PENDING은 2건과 30.75, SHIPPED는 1건과 30.75입니다.
 인덱스가 있다고 모든 집계가 자동으로 빨라지는 것은 아닙니다.
-범위·그룹 수·반환량을 확인하고 반복 업무라면 별도 요약을 검토하세요.
+범위, 그룹 수, 반환량을 확인하고 반복 업무라면 별도 요약을 검토하세요.
 
 <a id="query-rdb-json"></a>
 
@@ -129,8 +133,7 @@ EXPLAIN SELECT order_id FROM ch8_query
 ```
 
 복합 인덱스의 선두 컬럼과 조건을 맞추되, 실제 사용 여부는 EXPLAIN으로 확인하세요.
-Machbase가 관계형 쿼리 전체를 내부 SQLite에 그대로 맡긴다고 가정하면
-인덱스 선택과 함수 조건을 잘못 해석할 수 있습니다.
+실제 실행 경로는 EXPLAIN에서 확인합니다.
 
 ```sql
 DROP TABLE ch8_query_json;

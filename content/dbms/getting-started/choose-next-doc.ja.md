@@ -3,7 +3,11 @@ type: docs
 title: '1.4 次に読む文書の選択'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/getting-started/choose-next-doc/
 ---
+
+{{< dbms_since >}}
 
 クイックスタートでは、1行を保存して検索しました。実際のシステムでは、データの形式に加えて、
 変更方法、時刻の基準、クエリパターン、保持期間も決定します。
@@ -15,6 +19,9 @@ toc: true
 - 特定タグの範囲検索、複数列の検索、キー検索、結合のうち、よく実行する処理は何ですか。
 - 遅延到着、重複、誤った値をどう処理しますか。
 - 元データと集計をそれぞれどれだけ保持しますか。再起動後も残す必要があるデータは何ですか。
+- 計測周期が異なる値を同じ行で比較したり、チャートへ送る行数を減らしたりする必要がありますか？
+- DBへロードせず、サーバーのファイルを照会する必要がありますか？
+- 文や文書を意味で検索し、根拠を示す必要がありますか？
 - 必要な機能はどの Edition で利用できますか。
 
 ## 次に読む文書
@@ -28,9 +35,18 @@ toc: true
 | 長期間のタグ統計を取得する | [TAG テーブルの ROLLUP](../../tag-rollup-usage/) |
 | 参照データと業務データを管理する | [LOOKUP](../../lookup-table-usage/)、[TRANSACTION](../../rdb-table-usage/) |
 | 再生成できる状態を管理する | [VOLATILE テーブルの利用](../../volatile-table-usage/) |
+| 時刻の異なる観測の結合、サンプリング、最新値の照会 | [時系列分析SQL](../../time-series-sql/) |
+| 読み込まずにサーバーのファイルをSQLで照会する | [DFQ（DIRECT FILE QUERY）](../../dfq/) |
+| 文書を意味で検索し、根拠のある回答を得る | [AIベクトル検索とGraphRAG](../../ai-search-graphrag/) |
 | アプリケーションから入力・クエリを行う | [開発とアプリケーション連携](../../development-tools-integration/) |
+| クエリと収集の性能を改善する | [性能チューニング](../../performance-tuning/) |
 | SQL 構文と型を確認する | [SQL リファレンス](../../reference/sql/) |
 | 運用・バックアップ・権限を設定する | [運用・設定・復旧](../../operations-configuration-recovery/)、[アカウントと権限](../../security-access-control/) |
+| エラーの原因を確認する | [トラブルシューティング](../../troubleshooting/) |
+
+時系列分析SQL、DFQ、AIベクトル検索はStandard Editionの機能です。Cluster Editionを
+検討する場合は、[Edition の概念](../../core-concepts/concepts-edition/)で機能差を先に
+確認してください。
 
 まず代表的なデータとよく使うクエリを決め、小規模に実行します。入力速度、クエリの遅延、
 保存領域を測定してから、収集方式、インデックス、集計、保持ポリシーを調整します。

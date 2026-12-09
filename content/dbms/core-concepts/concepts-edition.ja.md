@@ -3,7 +3,11 @@ type: docs
 title: '2.4 Edition の概念'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/core-concepts/concepts-edition/
 ---
+
+{{< dbms_since >}}
 
 Edition はデプロイ構成と機能のサポート範囲を決定します。Standard は単一サーバーから始める構成、
 Cluster は複数ノードで保存と処理を分担する構成です。現在のデータサイズだけでなく、必要な SQL 機能、
@@ -48,6 +52,9 @@ SQL 接続先と管理接続先を区別します。
 | 主なデプロイ構成 | 単一 DBMS サーバー | 役割を分担する複数ノード |
 | TRANSACTION テーブル | サポート | 非サポート |
 | Restore・Mount | サポート | 非サポート |
+| 時系列分析SQL（時間JOIN、SAMPLE BY、SUBSAMPLE） | サポート | 非サポート |
+| DFQによるファイルの直接照会（READ()） | サポート | 非サポート |
+| AIベクトル検索・Hybrid検索 | サポート | 非サポート |
 | 容量・処理の拡張 | サーバーリソースとストレージ構成の拡張 | 分散グループとノード構成の拡張 |
 | 障害対応の設計 | バックアップ・復旧手順、サーバー運用計画 | ノード・グループの複製と状態、接続・復旧手順 |
 

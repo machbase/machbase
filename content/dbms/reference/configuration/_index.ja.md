@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2 設定リファレンス'
+title: '19.2 設定リファレンス'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/
 ---
+
+{{< dbms_since >}}
 
 Machbaseサーバーは、`$MACHBASE_HOME/conf/machbase.conf`に定義されたプロパティで動作を制御します。
 このセクションでは、各プロパティの許容範囲とデフォルト値を確認できます。
@@ -41,3 +45,11 @@ ALTER SYSTEM SET PVO_CACHE_MAX_MEMORY_SIZE = 536870912;
 ```
 
 変更後に`v$property`を参照して適用を確認します。再起動が必要なプロパティを動的に変更すると、エラーが返されます。
+
+## SQLログの設定
+
+SQLトレースログと新規セッションに適用されるサーバーの既定値については、[SQL_LOGGING](./configuration/#sql_logging)を参照してください。
+
+## IVFメモリの設定
+
+[VECTOR_IVF_MEMORY_LIMIT](./configuration/#vector_ivf_memory_limit)は、サーバー起動時に適用されるIVF専用のメモリ予算です。

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.6.8 バックアップ/マウントサポート表'
+title: '19.6.8 バックアップ/マウントサポート表'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/reference/support-scope-constraints/backup-mount/
 ---
+
+{{< dbms_since >}}
 
 バックアップはデータをファイルに保存し、マウントは保存したバックアップファイルをデータベースに接続して参照する機能です。
 
@@ -37,3 +41,14 @@ toc: true
 
 - 構文: [BACKUP・RESTORE・MOUNT](../../sql/syntax/backup-restore-mount-syntax/)
 - 運用手順: [バックアップ、復元、マウント](../../../operations-configuration-recovery/backup-restore-mount/)
+
+## Retentionスケジュールの保存
+
+{{< dbms_since "v8.9.0" >}}
+
+物理バックアップおよび復元には、START AT 作業の最初の基準と次回の予定時刻が含まれます。
+復元後に次回の予定が過ぎていれば一度実行し、元の周期の次の未来のスロットに戻ります。
+MOUNTはRetentionのworkerを実行しません。Retentionの作業が含まれたイメージに対する
+既存の論理RESTOREの制限はそのままで、MOUNTでメタを自動アップグレードすることはありません。
+
+[スケジュールの復元と点検の手順](../../../operations-configuration-recovery/backup-restore-mount/#retention-backup-schedule)を参照してください。

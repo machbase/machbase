@@ -3,7 +3,11 @@ type: docs
 title: '7.3 생성, 변경, 삭제'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since >}}
 
 컬럼을 추가하는 SQL은 짧지만, 운영에서는 “기존 행에 어떤 값이 보이는가?”와
 “기존 입력 프로그램이 계속 동작하는가?”까지 확인해야 합니다.
@@ -32,7 +36,7 @@ INSERT INTO ch7_ddl VALUES (1, 'network', 3, 'connection timeout');
 
 자동 컬럼 `_arrival_time`은 DDL에 다시 선언하지 않습니다.
 실제 발생 시각이 필요하면 별도 DATETIME 컬럼을 두세요.
-PRIMARY KEY·UNIQUE 제약은 LOG에서 지원하지 않습니다.
+PRIMARY KEY와 UNIQUE 제약은 LOG에서 지원하지 않습니다.
 
 <a id="alter-log-table"></a>
 
@@ -70,7 +74,7 @@ SELECT event_id, event_category, severity, message FROM ch7_ddl;
 아닙니다.
 
 실수하기 쉬운 부분은 타입 변경입니다. VARCHAR 길이 확장은 TEXT를 VARCHAR로 변환하는
-명령이 아닙니다. `MINMAX_CACHE_SIZE` 역시 VARCHAR·TEXT 같은 가변 길이 컬럼에는
+명령이 아닙니다. `MINMAX_CACHE_SIZE` 역시 VARCHAR와 TEXT 같은 가변 길이 컬럼에는
 설정할 수 없습니다.
 
 <a id="not-null은-기존-데이터-검사도-포함합니다"></a>
@@ -114,7 +118,7 @@ SELECT event_id, event_category, severity, message FROM ch7_ddl;
 ```
 
 인덱스가 참조하는 컬럼은 인덱스를 먼저 삭제해야 합니다.
-내부 컬럼 `_ARRIVAL_TIME`·`_RID`는 삭제·이름 변경·속성 변경 대상이 아니며,
+내부 컬럼 `_ARRIVAL_TIME`, `_RID`는 삭제, 이름 변경, 속성 변경 대상이 아니며,
 사용자 컬럼은 최소 하나가 남아 있어야 합니다.
 VARCHAR 길이는 기존보다 크게만 변경할 수 있고 최대 32,767바이트 범위여야 합니다.
 
@@ -142,8 +146,8 @@ TRUNCATE 뒤 건수는 0이고 정의는 남습니다. 마지막 DROP은 정의�
 
 ## DDL 운영 주의사항
 
-변경 전에는 입력 작업과 DDL 시점을 조정하고, 변경 후에는 SQL·Appender·파일 매핑의
-컬럼 이름·순서·타입을 확인합니다. 리소스 사용 중 오류가 나면 반복 실행하기보다
+변경 전에는 입력 작업과 DDL 시점을 조정하고, 변경 후에는 SQL, Appender, 파일 매핑의
+컬럼 이름, 순서, 타입을 확인합니다. 리소스 사용 중 오류가 나면 반복 실행하기보다
 대상 테이블을 사용하는 작업부터 확인하세요.
 
 어느 변경에서 막혔는지 모르겠다면 변경 전 DDL과 실패한 SQL을 함께 준비해 보세요.

@@ -3,7 +3,11 @@ type: docs
 title: '10. VOLATILE Table Usage'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/
 ---
+
+{{< dbms_since >}}
 
 VOLATILE tables are in-memory tables shared across the server process. This chapter covers data loss
 on restart, UPSERT, and cache patterns that can be rebuilt.

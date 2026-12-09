@@ -3,7 +3,11 @@ type: docs
 title: '7.9 Patterns and Scenarios'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/patterns-scenarios/
 ---
+
+{{< dbms_since >}}
 
 Real analysis combines time, host, severity, and message. After trying each feature separately, use
 them together to answer which errors are increasing on which server. This exercise runs

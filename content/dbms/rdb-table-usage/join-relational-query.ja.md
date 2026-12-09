@@ -3,7 +3,11 @@ type: docs
 title: '8.11 JOINとリレーショナルクエリの設計'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/join-relational-query/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 JOINを追加して注文件数が減少・増加した場合は、まず関係の形を確認する必要があります。
 INNER JOINは対応する行がない行を除外し、1件に複数の行が一致すると結果を増やします。

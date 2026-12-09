@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '12.7 Storage and Cluster Tuning'
-weight: 70
+title: '15.7 Storage and Cluster Tuning'
+weight: 140
 toc: true
+aliases:
+  - /dbms-8.9/performance-tuning/tuning-storage-cluster/
 ---
+
+{{< dbms_since >}}
 
 Base storage and Cluster tuning on workload measurements, recovery objectives, and per-node
 resource usage. Do not apply fixed hardware specifications or arbitrary configuration values

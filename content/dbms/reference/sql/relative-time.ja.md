@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.1.4 相対時間式'
+title: '19.1.4 相対時間式'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/relative-time/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 相対時間式を使用すると、`NOW`や`SYSDATE`などの基準時点からの差をSQL文に直接記述できます。関数を別途呼び出さず、時系列ウィンドウを簡潔に表す場合に便利です。
 

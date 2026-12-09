@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.2 machsql'
+title: '19.4.2 machsql'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machsql/
 ---
+
+{{< dbms_since >}}
 
 `machsql`은 터미널에서 SQL 쿼리를 대화형으로 실행하는 클라이언트 도구입니다. SQL 스크립트 파일 실행, 결과 파일 저장, 공개키 인증도 지원합니다.
 
@@ -170,7 +174,7 @@ Last ROWID : 2048
 ```
 
 `SHOW LASTID`도 같은 값을 출력합니다. 반환할 ROWID가 없으면 `0`이 아니라 `NULL`을
-출력합니다. INSERT 실패, batch·Append·loader, `INSERT ... SELECT`, UPSERT 또는 재접속
+출력합니다. INSERT 실패, batch, Append, loader, `INSERT ... SELECT`, UPSERT 또는 재접속
 뒤에는 이전 값을 사용하지 않습니다. SELECT와 COMMIT 같은 비 INSERT 명령은 마지막 값을
 유지합니다.
 
@@ -180,8 +184,8 @@ Last ROWID : 2048
 ## DESC와 PRIMARY KEY 메타데이터
 
 `DESC table_name`은 컬럼과 인덱스 정보에 이어 `[ PRIMARY KEY ]` 섹션을 표시합니다. 이
-섹션에서 PRIMARY KEY 이름, 컬럼 이름, key sequence를 확인할 수 있습니다. TRANSACTION·
-LOOKUP·VOLATILE 테이블의 선언된 PK와 TAG 테이블의 `NAME`이 대상이며, 일반 LOG 테이블에는
+섹션에서 PRIMARY KEY 이름, 컬럼 이름, key sequence를 확인할 수 있습니다. TRANSACTION,
+LOOKUP 및 VOLATILE 테이블의 선언된 PK와 TAG 테이블의 `NAME`이 대상이며, 일반 LOG 테이블에는
 PK 행이 표시되지 않습니다.
 
 ```sql
@@ -193,6 +197,8 @@ DESC ACCOUNT;
 참고하십시오.
 
 ## ARRAY 표시와 DESC
+
+{{< dbms_since "v8.7.0" >}}
 
 Machbase DBMS 8.7.0의 `DESC`는 ARRAY 컬럼을 `INT32[3]`,
 `DECIMAL(12,4)[2]`와 같은 canonical 선언으로 표시합니다. 조회 결과는
@@ -209,6 +215,8 @@ ARRAY 선언, NULL 구분과 표현식은
 [숫자 ARRAY 타입](/dbms/reference/sql/types/array/)을 참고하십시오.
 
 ## Named Bind Parameter
+
+{{< dbms_since "v8.7.0" >}}
 
 `machsql`의 `PREPARE` SQL에는 `:name` marker를 사용할 수 있습니다. 값은 이름이 아니라
 SQL에 나타난 순서대로 `$1`, `$2`, ... 변수에 지정합니다.
@@ -255,3 +263,29 @@ Mach> SHOW TABLE sensor_data;
 machsql -s 127.0.0.1 -u SYS -p MANAGER \
     -f report.sql -o report_output.csv -i
 ```
+
+## DFQ 파일 설명과 도움말
+
+{{< dbms_since "v8.9.0" >}}
+
+```sql
+DESC '/srv/dfq/sensor.csv';
+DESC '/srv/dfq/sensor.h5';
+HELP READ;
+HELP READ PARQUET;
+HELP READ SQL;
+```
+
+DESC는 서버 파일을 열어 구조, 컬럼, 대표 조회를 설명합니다. 같은 이름의 실제 관계가 있으면
+기존 DESC를 우선합니다. 내부 대상이 여럿인 파일은 목록을 확인하고 READ의 dataset, array,
+target 등으로 선택합니다. HELP는 machsql에 포함된 정적 도움말이며 파일을 열지 않습니다.
+자세한 [파일 탐색 절차](/kr/dbms/dfq/inspect/)와 [READ 문법](../../sql/syntax/read-syntax/)을 참고하십시오.
+
+## 대형 ARRAY 화면 출력과 내보내기
+
+{{< dbms_since "v8.9.0" >}}
+
+DESC는 원소 타입과 선언 상한을 표시합니다. 화면에서 폭을 넘은 ARRAY는 `...`을 표시할 수
+있습니다. SELECT를 SQL 파일에 저장하고 `machsql -f export_samples.sql -o samples.csv -i`로
+전체 원소를 CSV에 기록합니다. FLOAT와 DOUBLE의 NaN, ±Inf, 원소 NULL과 음의 0을 보존해
+재적재하려면 같은 스키마와 `machloader -i -I`의 INSERT 방식을 사용합니다.

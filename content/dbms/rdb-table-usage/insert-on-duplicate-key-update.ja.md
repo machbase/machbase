@@ -3,7 +3,11 @@ type: docs
 title: '8.13 TRANSACTION INSERT ON DUPLICATE KEY UPDATE'
 weight: 130
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/insert-on-duplicate-key-update/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 「なければ追加し、あれば更新する」操作は単純に見えますが、何を重複と見なすかによって更新される行が変わります。
 特にカウンター増加を再送すると、同じイベントが2回反映される場合があります。

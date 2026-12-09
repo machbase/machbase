@@ -3,7 +3,11 @@ type: docs
 title: '7.12 Network Type Queries'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/regex-network-query/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 Storing IP addresses as strings is readable, but can lead to the mistaken assumption that lexical
 order matches address-range order. Use IPV4/IPV6 types for address comparison, and retain a separate

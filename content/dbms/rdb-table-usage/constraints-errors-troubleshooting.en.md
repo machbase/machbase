@@ -3,7 +3,11 @@ type: docs
 title: '8.8 Constraints, Errors, and Troubleshooting'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/constraints-errors-troubleshooting/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 When migrating SQL from another RDBMS, similar names can suggest equivalent features incorrectly.
 First check Edition and public syntax, then examine data constraints separately from concurrency
@@ -21,11 +25,11 @@ CREATE TXN TABLE. Specify CREATE LOG TABLE explicitly for LOG.
 | Requirement | Support or alternative |
 |---|---|
 | General SELECT/INSERT/UPDATE/DELETE | Supported; changes without WHERE target all rows |
-| Single-column PRIMARY KEY | Supported; one per table |
+| PRIMARY KEY | One per table, up to 16 columns |
 | Single/composite UNIQUE INDEX | Supported; create separately after the table |
-| Column UNIQUE or table-level PRIMARY KEY | These creation forms are unsupported |
+| Inline column UNIQUE | Use CREATE UNIQUE INDEX |
 | FOREIGN KEY, Trigger, Stored Procedure | Unsupported |
-| BEGIN/COMMIT/ROLLBACK | Supported; nested BEGIN and SAVEPOINT unsupported |
+| BEGIN, COMMIT, ROLLBACK | SQL savepoints inside an explicit transaction |
 | ADD/DROP/RENAME COLUMN, RENAME TO | Check supported conditions |
 | MODIFY COLUMN | Unsupported |
 | Append | Check SDK public paths and batch boundaries |
@@ -51,7 +55,7 @@ events and another RDBMS for relational transactions.
 | Mounted values differ from expectations | Mount, owner, and table names | Distinguish production from backup data |
 
 Resource busy errors require different retry strategies. See the two-connection exercises in
-[Locks and Busy Timeout](../locking-conflict-timeout/). Do not retry solely because the error text
+[Locks and Conflict Retries](../locking-conflict-timeout/). Do not retry solely because the error text
 contains TRANSACTION.
 
 <a id="작은-표본에서-제약과-상태-보존을-확인합니다"></a>

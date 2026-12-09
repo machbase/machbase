@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '16.6 サポート範囲と制約'
+title: '19.6 サポート範囲と制約'
 weight: 80
 toc: true
 aliases:
   - /dbms/reference/support-scope-constraints/limitations-functions/
+  - /dbms-8.9/reference/support-scope-constraints/
+  - /dbms-8.9/reference/support-scope-constraints/limitations-functions/
 ---
+
+{{< dbms_since >}}
 
 MachbaseのEdition別、テーブルタイプ別、SDK別の機能サポート範囲と既知の制約をまとめた
 クイックリファレンスです。動作の仕組みや使用例は各機能の章を参照し、特定環境でのサポート可否は
@@ -42,3 +46,14 @@ SDKの機能はサーバーとクライアントのバージョンを併せて�
 | O | 完全にサポート |
 | X | 非対応 |
 | △ | 一部をサポート、または制約あり |
+
+## AIベクトル検索と再帰CTE
+
+{{< dbms_since "v8.9.0" >}}
+
+ベクトル、BM25、Hybrid検索と再帰CTEは、Standard EditionのTRANSACTIONテーブルを対象とします。
+LOG/TAGテーブルやCluster Editionへサポート範囲を拡大することはありません。
+
+- [検索方式とサポート条件](/dbms/ai-search-graphrag/getting-started/)
+- [再帰CTEのサポート範囲](/dbms/reference/sql/syntax/cte-syntax/#recursive-cte)
+- [言語別のVECTOR連携](/dbms/ai-search-graphrag/application-integration/)

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2.3 PVO Cache Property Dictionary'
+title: '19.2.3 PVO Cache Property Dictionary'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/pvo-cache/
 ---
+
+{{< dbms_since >}}
 
 PVO Statement Cache reduces repeated SQL processing costs by reusing parsing, validation,
 optimization results, and execution plans. This manual does not expand the acronym without a public source.

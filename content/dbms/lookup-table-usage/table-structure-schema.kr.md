@@ -3,7 +3,12 @@ type: docs
 title: '9.2 테이블 구조와 스키마'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/table-structure-schema/
 ---
+
+{{< dbms_since >}}
+
 LOOKUP 테이블의 구조와 스키마 설계를 다룹니다.
 
 
@@ -45,6 +50,6 @@ sensor_id = 'TEMP-01'  ───────►  { site, unit, status, ... }
 - **[참조 설계 패턴](/dbms/lookup-table-usage/patterns-scenarios/#patterns-reference-design)**
 - **[인덱스 전략](/dbms/lookup-table-usage/index-performance/#index-strategy-lookup)**
 - **[PRIMARY KEY 정책](/dbms/lookup-table-usage/primary-key-policy/#policy-lookup-primary-key)**
-- **[일반 조건식 기반 UPDATE·DELETE](/dbms/lookup-table-usage/predicate-update-delete/)**
-- **[백업·복구 지원 범위](/dbms/lookup-table-usage/operations-lifecycle/#recovery-support-scope-backup-lookup)**
+- **[일반 조건식 기반 UPDATE와 DELETE](/dbms/lookup-table-usage/predicate-update-delete/)**
+- **[백업과 복구 지원 범위](/dbms/lookup-table-usage/operations-lifecycle/#recovery-support-scope-backup-lookup)**
 - **[제약 및 주의사항](/dbms/lookup-table-usage/constraints-errors-troubleshooting/#limitations-lookup)**

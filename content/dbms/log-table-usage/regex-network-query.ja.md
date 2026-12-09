@@ -3,7 +3,11 @@ type: docs
 title: '7.12 ネットワーク型のクエリ'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/regex-network-query/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 IPアドレスを文字列で保存すると読みやすい反面、文字列のソート順とアドレス範囲の順序が同じだと考えがちです。
 アドレスの比較が目的ならIPV4・IPV6型を使用し、元の表記も必要な場合だけ別の文字列を併せて保存してください。

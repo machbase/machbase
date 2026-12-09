@@ -1,4 +1,5 @@
-{{- $content := .RawContent -}}
+{{- $content := replaceRE `\{\{< dbms_since "(v8\.[579]\.(?:0|[1-9][0-9]*))" >\}\}` "**${1}**" .RawContent -}}
+{{- $content = replace $content "{{< dbms_since >}}" (printf "**%s**" .Site.Params.dbmsDefaultVersion) -}}
 {{- if eq .Language.Lang "ja" -}}
   {{- $root := strings.TrimSuffix "/" (relLangURL "") -}}
   {{- $lines := slice -}}

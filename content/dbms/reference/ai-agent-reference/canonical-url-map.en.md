@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.2 canonical-url-map'
+title: '19.8.2 canonical-url-map'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/canonical-url-map/
 ---
+
+{{< dbms_since >}}
 
 These are the main canonical URLs for Machbase DBMS 8.7 documentation. Find detailed pages
 in each chapter's contents, and prefer the canonical pages below over legacy URLs.

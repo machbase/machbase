@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '15.1 Troubleshooting Approach'
-weight: 10
+title: '18.1 Troubleshooting Approach'
+weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/troubleshooting/troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 Preserve state and evidence before reproducing a problem, then narrow the cause from the
 smallest possible scope.

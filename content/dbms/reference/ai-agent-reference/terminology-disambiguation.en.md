@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.7 terminology-disambiguation'
+title: '19.8.7 terminology-disambiguation'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/terminology-disambiguation/
 ---
+
+{{< dbms_since >}}
 
 Verify user terminology in canonical Machbase documentation instead of assuming general database meanings.
 

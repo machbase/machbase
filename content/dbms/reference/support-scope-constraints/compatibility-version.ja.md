@@ -1,13 +1,19 @@
 ---
 type: docs
-title: '16.6.10 バージョンと互換性'
+title: '19.6.10 バージョンと互換性'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/reference/support-scope-constraints/compatibility-version/
 ---
+
+{{< dbms_since >}}
 
 Machbase 8.7.0の後方互換性、アップグレード時の注意事項、対応OS/プラットフォームをまとめます。
 
 ## 8.7.0の後方互換性
+
+{{< dbms_since "v8.7.0" >}}
 
 ### クライアントドライバーの互換性
 
@@ -32,6 +38,8 @@ Machbase 8.7.0の後方互換性、アップグレード時の注意事項、対
 <a id="removed-features-870"></a>
 
 ### 8.7.0で削除された機能
+
+{{< dbms_since "v8.5.0" >}} 8.5の設定と運用SQLについては、[8.5設定リファレンス](../../../../dbms-8.5/configuration/property/)と[8.5システム・セッションコマンド](../../../../dbms-8.5/sql-reference/sys-session-manage/)を参照してください。
 
 Machbase 8.7.0では、次の機能とインターフェースを提供しません。削除された設定、SQL、C APIには
 互換レイヤーがないため、アップグレード前に設定ファイル、運用SQL、アプリケーションを変更してください。
@@ -131,6 +139,8 @@ Standard Editionで同じオブジェクトや直接関連するオブジェク�
 
 ## 8.7.3のソート付きROLLUPの互換性
 
+{{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}}
+
 - 複合キーFIRST/LASTとソート付きEXTENSION ROLLUP（`EXTENSION ORDER BY`）は8.7.3から対応します。
   8.5では8.5.13から対応します。
 - ソート付きROLLUPを含むDBやそのバックアップを8.7.2以前で開く、MOUNTする、または復元する運用は非対応です。
@@ -145,3 +155,66 @@ Standard Editionで同じオブジェクトや直接関連するオブジェク�
 
 実行順序、対応プラットフォーム、事前確認は[アップグレード](../../../installation-deployment-upgrade/upgrade/)を参照してください。
 このページではSQL・サーバー・クライアントの互換性に関する事実のみを管理します。
+
+## 8.9のCASTと文字コード変換
+
+{{< dbms_since "v8.9.0" >}}
+
+| 項目 | 8.9の動作と移行時の確認 |
+|---|---|
+| 有効UTF-8のVARCHAR/CHAR CAST | バイト長内の完全な文字境界まで保持。1文字も入らなければ実際の空結果 |
+| BLOB/BINARYから文字CAST | HEXでなくUTF-8デコード。不正UTF-8とU+0000はエラー |
+| 文字からBLOB/BINARY CAST | HEX入力の解釈は維持。文字のエンコードにはTEXT_TO_BLOB |
+| CHAR | VARCHARの別名、空白パディングなし |
+| CAST TEXT/CLOB/BLOB/JSON | 従来の32,767バイト出力上限 |
+| BLOB_TO_TEXT / TEXT_TO_BLOB | charset必須。出力基準で最大64 MiB |
+| 数値とDATETIME | epochナノ秒と-1のNULL予約値を維持 |
+
+以前のHEX CASTを比較・保存していたアプリはSQLを修正してください。
+非UTF-8入力にはBLOB_TO_TEXTで文字コードを明示します。小さい値のHEX文字列にはTO_HEXを使います。
+全バイナリはドライバーのbinary/stream APIで受け取ります。
+実際の空bindと結果にはprotocol 4.0.5対応のサーバー・ドライバーを使います。
+SQLの空リテラルや従来の空文字bindのNULL規則を一括変更する機能ではありません。
+Clusterは対応する同じ版のノードで構成します。
+[CAST](../../sql/functions/functions-full/#cast)と[文字コード関数](../../sql/functions/functions-full/#blob_to_text)を参照してください。
+
+<a id="retention-start-at-compatibility"></a>
+
+## 8.9のRetention初回実行時刻
+
+{{< dbms_since "v8.9.0" >}}
+
+テーブル別のADD RETENTIONへSTART ATを指定し、基準と次回予定を永続化します。
+予定を保存するメタデータの更新が必要で、更新後のDBを未対応の旧エンジンでは実行できません。
+事前に元のバックアップ、対応する移行・復元経路を確認してください。
+既存ジョブはSTART_TIME/NEXT_RUN_TIMEがNULLの従来方式を維持し、任意の開始時刻を付けません。
+新規でもSTART AT省略時は従来の初回待機、繰り返し、再試行です。
+
+Clusterは構文・メタ・予定伝播に対応する同じ版で構成します。
+物理復元は予定を保ち、過ぎた回を1回実行して元の周期へ戻ります。
+MOUNT時のメタ互換検査とworker非実行、従来の論理RESTORE制約も維持します。
+[構文](../../sql/syntax/retention-syntax/#retention-start-at-syntax)と
+[保持ポリシー運用](../../../operations-configuration-recovery/policy-data-retention/#retention-start-at)を参照してください。
+
+不完全な予定メタや基準と予定の不一致はロードエラーとし、従来方式へ黙って切り替えません。
+原因を解消し、対応する同じエンジンで再試行します。
+内部メタ列を直接変更したり、旧版エンジンで開いて復旧したりしないでください。
+
+## DBMS 8.9の物理データとARRAY互換性 {#dbms-89-array-meta}
+
+{{< dbms_since "v8.9.0" >}}
+
+| 系列 | プロトコル | Standard META | Cluster META |
+|---|---|---|---|
+| 8.5 / 8.5-cl | 4.0.2 | 14.0 | 14.0 |
+| 8.7 | 4.0.4 | 17.0 | 17.0 |
+| 8.9 | 4.0.5 | 19.0 | 18.0 |
+
+起動、バックアップMOUNT、物理RESTOREにはMETAのmajor/minor両方の一致が必要です。
+8.7の物理データ・バックアップは8.9で不一致として拒否します。
+論理エクスポートと再ロードを計画し、専用環境で検証してください。同じMETAの小さいdense ARRAYは読めます。
+8.9では既存TYPE[N]列にも0〜N要素を保存できます。
+正確にN要素が必要なアプリは保存前に長さを検査してください。
+ARRAY_LENGTHのINTEGER固定の結果バインドやスキーマ検査はLONGへ変更します。
+
+ストレージ形式が変わる場合は、META番号とは別に[論理エクスポートと再ロードの手順](../../../installation-deployment-upgrade/upgrade/#storage-format-migration)に従ってください。

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '12.3 インデックスのチューニング'
-weight: 30
+title: '15.3 インデックスのチューニング'
+weight: 140
 toc: true
+aliases:
+  - /dbms-8.9/performance-tuning/index-tuning/
 ---
+
+{{< dbms_since >}}
 
 インデックスは、実際の条件式や結合キーの読み出しコストを下げる場合だけ追加します。
 作成前後のクエリ遅延、入力スループット、メモリ、ストレージを併せて測定します。

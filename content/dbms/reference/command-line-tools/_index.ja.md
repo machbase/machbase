@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4 コマンドラインツールリファレンス'
+title: '19.4 コマンドラインツールリファレンス'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/
 ---
+
+{{< dbms_since >}}
 
 Machbaseはサーバー管理、データのインポート/エクスポート、クエリ実行のためのコマンドラインツールを提供します。このセクションでは各ツールのオプションと使用方法を確認できます。
 

@@ -3,7 +3,11 @@ type: docs
 title: '6.1 ROLLUPの概要と選択基準'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/tag-rollup-usage/overview-use-criteria/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 ROLLUPは、生データの行から同じ集計を繰り返すコストを削減します。
 元データの保持ポリシーや任意のクエリ結果のキャッシュではなく、集計に保存していない元の情報は復元できません。

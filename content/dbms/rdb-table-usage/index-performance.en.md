@@ -3,7 +3,11 @@ type: docs
 title: '8.6 Indexes and Performance'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/index-performance/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Indexes can enforce uniqueness as well as speed queries. Distinguish indexes protecting business
 keys from those reducing reads so performance cleanup does not accidentally remove required
@@ -18,7 +22,7 @@ constraints.
 
 | Type | Purpose | Composite columns | NULL |
 |---|---|---|---|
-| PRIMARY KEY | Row identification; one per table | Unsupported | Not allowed |
+| PRIMARY KEY | Row identification, one per table | Up to 16 columns | Not allowed |
 | UNIQUE INDEX | Business-key uniqueness | Supported | NULL-containing keys are not duplicates of each other |
 | Ordinary index | Predicate-query access path | Supported | No uniqueness check |
 

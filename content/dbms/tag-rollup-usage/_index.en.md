@@ -3,7 +3,11 @@ type: docs
 title: '6. ROLLUP for TAG Tables'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/tag-rollup-usage/
 ---
+
+{{< dbms_since >}}
 
 ROLLUP preaggregates data from time-axis TAG tables and combines the stored statistics at query time
 to reduce repeated analysis cost. This chapter distinguishes basic, conditional, extension, JSON,

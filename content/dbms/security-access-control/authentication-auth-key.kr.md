@@ -1,14 +1,22 @@
 ---
 type: docs
-title: '14.4 AUTH KEY 인증'
-weight: 40
+title: '17.4 AUTH KEY 인증'
+weight: 160
 toc: true
+aliases:
+  - /dbms-8.9/security-access-control/authentication-auth-key/
 ---
+
+{{< dbms_since "v8.5.0" >}} Cluster Edition 지원.
+
+{{< dbms_since "v8.5.3" >}} Standard Edition 지원.
 
 AUTH KEY 인증은 서버에 공개키를 등록하고 클라이언트가 보관한 개인키로 서버의 인증 요청값
 (challenge)에 서명하는 방식입니다. 비밀번호 대신 개인키를 사용할 수 있지만, 개인키
 보호와 교체 절차는 별도로 운영해야 합니다. 연결마다 `AUTH_MODE=PASSWORD` 또는
 `AUTH_MODE=CHALLENGE`를 선택합니다.
+
+{{< dbms_since "v8.5.10" >}} 8.5 계열에서는 8.5.10부터 X.509 인증서를 AUTH KEY로 등록할 수 있습니다. [8.5 인증서 등록 절차](../../../dbms-8.5/sql-reference/user-manage/)를 참고하세요.
 
 ## 준비 사항
 
@@ -209,4 +217,4 @@ machsql -s 127.0.0.1 -P 5656 -u app_user \
 
 알고리즘은 보안 정책, 사용 중인 클라이언트 지원, 키 관리 시스템과의 호환성을 기준으로
 선택합니다. 특정 알고리즘의 속도나 보안성을 모든 환경에 동일하게 단정하지 마십시오. 키를
-등록하기 전에 실제 클라이언트로 생성·연결·롤오버·폐기 전 과정을 검증합니다.
+등록하기 전에 실제 클라이언트로 생성, 연결, 롤오버, 폐기 전 과정을 검증합니다.

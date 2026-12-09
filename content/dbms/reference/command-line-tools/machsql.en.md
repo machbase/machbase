@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.2 machsql'
+title: '19.4.2 machsql'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machsql/
 ---
+
+{{< dbms_since >}}
 
 `machsql` is an interactive terminal client for SQL queries. It also supports SQL script execution,
 saving results to files, and public key authentication.
@@ -196,6 +200,8 @@ column is part of a primary key through an SDK, see
 
 ## ARRAY Display and DESC
 
+{{< dbms_since "v8.7.0" >}}
+
 In Machbase DBMS 8.7.0, `DESC` displays ARRAY columns using canonical declarations such as
 `INT32[3]` and `DECIMAL(12,4)[2]`. Query results use
 `[value,null,value]`, where lowercase `null` represents an element NULL. If the entire column value
@@ -211,6 +217,8 @@ For ARRAY declarations, NULL distinctions, and expressions, see
 [Numeric ARRAY Types](/dbms/reference/sql/types/array/).
 
 ## Named Bind Parameter
+
+{{< dbms_since "v8.7.0" >}}
 
 You can use `:name` markers in `machsql` `PREPARE` SQL. Assign values to `$1`, `$2`, ... variables
 in SQL occurrence order, rather than by name.
@@ -257,3 +265,31 @@ Mach> SHOW TABLE sensor_data;
 machsql -s 127.0.0.1 -u SYS -p MANAGER \
     -f report.sql -o report_output.csv -i
 ```
+
+## DFQ File Descriptions and Help
+
+{{< dbms_since "v8.9.0" >}}
+
+```sql
+DESC '/srv/dfq/sensor.csv';
+DESC '/srv/dfq/sensor.h5';
+HELP READ;
+HELP READ PARQUET;
+HELP READ SQL;
+```
+
+DESC opens the server file and describes its structure, columns, and a representative query. When a
+real relation of the same name exists, the existing DESC takes precedence. For a file with several
+internal targets, check the listing and select one with READ's dataset, array, target, and the like.
+HELP is static help built into machsql and does not open the file.
+See [the detailed file exploration procedure](/dbms/dfq/inspect/) and
+[the READ syntax](../../sql/syntax/read-syntax/).
+
+## Displaying and Exporting Large ARRAYs
+
+{{< dbms_since "v8.9.0" >}}
+
+DESC shows the element type and the declared bound. An ARRAY wider than the screen can be shown with
+a `...`. Save the SELECT in a SQL file and write every element to CSV with
+`machsql -f export_samples.sql -o samples.csv -i`. To preserve and reload FLOAT and DOUBLE NaN, ±Inf,
+element NULLs, and negative zero, use the same schema and the INSERT method of `machloader -i -I`.

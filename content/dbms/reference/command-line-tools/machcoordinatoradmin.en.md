@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.8 machcoordinatoradmin'
+title: '19.4.8 machcoordinatoradmin'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machcoordinatoradmin/
 ---
+
+{{< dbms_since >}}
 
 `machcoordinatoradmin` manages Coordinator nodes and controls cluster configuration in Machbase
 Cluster Edition. It is included only in the Cluster Edition package.

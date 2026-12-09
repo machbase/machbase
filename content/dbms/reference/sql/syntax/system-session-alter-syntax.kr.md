@@ -3,7 +3,11 @@ type: docs
 title: 'SYSTEM/SESSION/ALTER SYSTEM'
 weight: 210
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/system-session-alter-syntax/
 ---
+
+{{< dbms_since >}}
 
 `ALTER SYSTEM`은 서버 전역 자원을 관리하는 구문입니다. `ALTER SESSION`은 현재 세션에만 적용되는 파라미터를 설정합니다.
 
@@ -210,19 +214,35 @@ alter_session_stmt ::=
     'ALTER SESSION SET' session_property_name '=' value
 ```
 
-### SET SQL_LOGGING
+### SET SQL_LOGGING {#set-sql_logging}
+
+{{< dbms_since "v8.5.0" >}}
+
+현재 세션의 비트마스크를 `0`부터 `15`까지 십진수로 설정합니다. 변경은 즉시
+적용됩니다. 새 세션은 [서버 설정값](../../../configuration/configuration/#sql_logging)(기본값 `11`)을 상속합니다.
+
+| 비트값(십진수) | 기록 대상 |
+|---|---|
+| `1` | 파싱·검증·최적화를 포함한 SQL 준비 단계의 오류 |
+| `2` | 직접 실행 모드에서 성공한 DDL |
+| `4` | SELECT·INSERT 등 DML로 분류된 성공 문장 |
+| `8` | 성공한 DELETE 문장 |
+
+필요한 비트값을 더합니다. `3`은 `1 + 2`, `11`은 `1 + 2 + 8`이며, `15`는 네 비트를 모두 켭니다.
+`0`이면 이 SQL 로그를 끕니다. 일반 DELETE는 비트값 `8`에 해당합니다. 일부 ROLLUP DELETE는
+DML과 DELETE 분류에 모두 해당합니다.
 
 ```sql
-ALTER SESSION SET SQL_LOGGING = flag
--- flag: 비트 OR 조합
--- 0x1: 파싱·검증·최적화 단계 로그
--- 0x2: DDL 수행 결과 로그
+ALTER SESSION SET SQL_LOGGING = 15;
+SELECT ID, SQL_LOGGING FROM V$SESSION;
+ALTER SESSION SET SQL_LOGGING = 0;
 ```
 
-```sql
-ALTER SESSION SET SQL_LOGGING = 3;  -- 파싱 로그 + DDL 로그
-ALTER SESSION SET SQL_LOGGING = 0;  -- 로깅 비활성화
-```
+PREPARE 오류 기록에는 비트값 `1`이 필요합니다. SQL 실행 경로의 EXECUTE 오류는 해당 성공
+비트가 꺼져 있어도 비트마스크가 `0`보다 크면 기록됩니다. FETCH 경로의 오류 기록에는
+비트값 `2`가 필요합니다. DDL이 PREPARE 단계에서 실패하면 PREPARE 규칙을 따릅니다.
+관리 명령의 기록 여부는 문장 분류와 실행 경로에 따라 결정됩니다. 이 설정은 문장 단위
+트레이스 로그를 제어합니다. Append 호출과 행별 변경 이력의 감사는 별도로 구성합니다.
 
 ### SET DEFAULT_DATE_FORMAT
 

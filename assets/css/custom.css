@@ -10,8 +10,38 @@
   white-space: nowrap;
   border-radius:5px;
   padding:2px 4px;
-  background-color:rgb(122, 123, 122)!important;
-  color:#eaeaea
+  background-color: var(--version-badge-bg, rgb(122, 123, 122)) !important;
+  color: var(--version-badge-fg, #eaeaea);
+}
+
+.dbms-version-8-5 {
+  --version-badge-bg: #ccfbf1;
+  --version-badge-fg: #134e4a;
+}
+
+.dbms-version-8-7 {
+  --version-badge-bg: #dbeafe;
+  --version-badge-fg: #1e3a8a;
+}
+
+.dbms-version-8-9 {
+  --version-badge-bg: #ede9fe;
+  --version-badge-fg: #4c1d95;
+}
+
+.dark .dbms-version-8-5 {
+  --version-badge-bg: #134e4a;
+  --version-badge-fg: #ccfbf1;
+}
+
+.dark .dbms-version-8-7 {
+  --version-badge-bg: #1e3a8a;
+  --version-badge-fg: #dbeafe;
+}
+
+.dark .dbms-version-8-9 {
+  --version-badge-bg: #4c1d95;
+  --version-badge-fg: #ede9fe;
 }
 
 .badge-new {

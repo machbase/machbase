@@ -3,10 +3,19 @@ type: docs
 title: 'Numeric ARRAY Types'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/types/array/
 ---
 
-Machbase DBMS 8.7.0 supports fixed-length, one-dimensional ARRAYs containing a fixed number
-of values of the same numeric type. Use them to store multiple numeric values in one row,
+{{< dbms_since "v8.7.0" >}} Fixed-length numeric ARRAYs since 8.7.0.
+
+{{< dbms_since "v8.9.0" >}} Variable-length ARRAYs and the extended declaration limit.
+
+The 8.7 series accepts fixed cardinalities from 1 through 1,024. In the 8.9 series, the declaration
+limit is 65,536 and each value may have 0 through the declared number of elements.
+
+Machbase DBMS 8.9 supports one-dimensional numeric ARRAYs whose actual length may vary
+from row to row within the declared upper bound. Use them to store multiple numeric values in one row,
 such as sensor coordinates or per-axis measurements, and query individual elements.
 
 For sparse input and selected-column Append APIs, see
@@ -15,8 +24,8 @@ For sparse input and selected-column Append APIs, see
 
 ## Supported Types and Declaration Limits
 
-Append [cardinality] to the numeric element type when declaring a column. Cardinality is the
-fixed number of elements declared for the column, not the number of non-NULL elements in each row.
+Append [cardinality] to the numeric element type. Cardinality is the declared upper bound;
+each row can contain 0 through that many elements. NULL elements count toward the actual length.
 A missing entire array (whole-array NULL) differs from a missing value at a particular position
 (element NULL).
 
@@ -32,7 +41,7 @@ A missing entire array (whole-array NULL) differs from a missing value at a part
 | `DOUBLE` | `DOUBLE[4]` | Double-precision floating-point |
 | `DECIMAL(p,s)` | `DECIMAL(12,4)[4]` | Fixed-point number |
 
-- Cardinality ranges from 1 through 1024.
+- Cardinality ranges from 1 through 65536.
 - DECIMAL precision ranges from 1 through 65.
 - DECIMAL scale ranges from 0 through 30 and cannot exceed precision.
 
@@ -120,6 +129,8 @@ METADATA paths.
 Ordinary TAG DATA ARRAY columns can be declared in CREATE TABLE, but cannot be added
 with ALTER.
 
+<a id="default-and-existing-rows"></a>
+
 <a id="default와-기존-row"></a>
 
 ### DEFAULT and Existing Rows
@@ -176,13 +187,44 @@ INSERT INTO SENSOR_ARRAY VALUES
 INSERT INTO SENSOR_ARRAY VALUES (3, NULL, NULL, NULL);
 ```
 
-The constructor element count must exactly match the target column's cardinality. A mismatch
-fails the statement rather than padding or truncating. Empty [] and ARRAY[] cannot be stored
-as zero-cardinality values.
+A constructor must fit within the declared upper bound and retains its actual length.
+An empty [] or ARRAY[] stores a zero-length value in a column with a known element type.
 
 Each element follows the target numeric type's conversion, sign, range, and DECIMAL
 precision/scale rules. If any element cannot be converted, the entire statement fails;
 no partial ARRAY is stored.
+
+### Checking an Array's Length and NULLs
+
+Run [the full creation, input, and cleanup SQL](/assets/dbms-8.9/array-read/array.sql) in a dedicated
+exercise database.
+
+```sql
+CREATE LOG TABLE M89_ARRAY_LAB(ID INTEGER, A DOUBLE[65536]);
+INSERT INTO M89_ARRAY_LAB VALUES(1,[10.0,NULL,30.0]);
+INSERT INTO M89_ARRAY_LAB VALUES(2,[]);
+INSERT INTO M89_ARRAY_LAB VALUES(3,NULL);
+INSERT INTO M89_ARRAY_LAB VALUES(4,[NULL]);
+EXEC TABLE_FLUSH(M89_ARRAY_LAB);
+SELECT ID,ARRAY_LENGTH(A) AS N,ARRAY_VALID_MASK(A) AS MASK FROM M89_ARRAY_LAB ORDER BY ID;
+SELECT ARRAY_LENGTH(CAST([1,2] AS DOUBLE[4])) AS CAST_LENGTH;
+SELECT ARRAY_AT(ARRAY_SPARSE(INT32[65536],65535 => -3),65535) AS LAST_VALUE,
+       ARRAY_LENGTH(ARRAY_SPARSE(65535 => 7)) AS ARRAY_LENGTH_65K;
+SELECT ARRAY_LENGTH(ARRAY_SLICE(A,0,2,2)) AS SLICE_LENGTH,
+       ARRAY_AT(ARRAY_SLICE(A,0,2,2),1) AS SECOND_VALUE
+FROM M89_ARRAY_LAB WHERE ID=1;
+DROP TABLE M89_ARRAY_LAB;
+```
+
+| ID | Stored value | N | MASK |
+|---|---|---:|---|
+| 1 | `[10.0,NULL,30.0]` | 3 | `05` |
+| 2 | `[]` | 0 | A 0-byte BINARY |
+| 3 | `NULL` | NULL | NULL |
+| 4 | `[NULL]` | 1 | `00` |
+
+The length of the CAST result is 2. The sparse array holds -3 at the last position, 65535, and its
+length is 65,536. The array sliced with a stride of 2 has length 2 and its second value is 30.
 
 ### Numeric Ranges
 
@@ -232,7 +274,7 @@ can therefore be inserted into a NOT NULL column.
 
 ## Querying Elements
 
-Element positions start at 0. For cardinality 4, valid positions are 0 through 3.
+Element positions start at 0. If the actual length is 4, valid positions are 0 through 3.
 
 ```sql
 SELECT CHANNELS,
@@ -244,7 +286,7 @@ SELECT CHANNELS,
 
 The following cases return SQL NULL rather than an error.
 
-- Negative index or index at least equal to cardinality
+- Negative index or index at least equal to the actual length
 - SQL NULL index expression
 - Whole-array NULL
 - NULL element at the position
@@ -257,19 +299,43 @@ T.A[0] and "A"[0] are not supported.
 
 ## ARRAY_LENGTH
 
-ARRAY_LENGTH() returns the declared cardinality unless the entire array is NULL.
+`ARRAY_LENGTH()` returns the actual element count as a LONG unless the entire array is NULL.
 
 ```sql
 SELECT ID, ARRAY_LENGTH(CHANNELS)
   FROM SENSOR_ARRAY;
 ```
 
-It returns cardinality even if all elements are NULL. A whole-array NULL returns NULL.
-ARRAY_LENGTH(NULL) without type information causes an error because the argument type cannot be determined.
+An empty array returns 0. An array whose elements are all NULL also returns its actual length, and a
+whole-array NULL returns NULL.
+`ARRAY_LENGTH(NULL)` without type information is an error because the argument type cannot be
+determined.
+
+## Elements, Ranges, and the Valid Mask {#array-functions}
+
+{{< dbms_since "v8.9.0" >}}
+
+| Function | Result and bounds |
+|---|---|
+| `ARRAY_AT(a,i)` | A 0-based element position. A negative position, or one at or beyond the actual length, is an error. `a[i]` returns SQL NULL out of range. |
+| `ARRAY_SLICE(a,start,count[,stride])` | Returns count elements of the same element type. start and count are 0 or greater, stride is 1 or greater, and the default stride is 1. |
+| `ARRAY_VALID_MASK(a)` | A BINARY corresponding to the elements from the low bit up. A valid element is 1, while NULLs and the leftover bits of the last byte are 0. |
+
+If a SLICE's last position is at or beyond the actual length, it is an error. When count is 0, an
+empty array is returned even if start equals the actual length.
+A NULL array returns NULL, while argument errors unrelated to the length are still checked.
+An empty array's mask is 0 bytes, and a NULL array's mask is SQL NULL.
+
+```sql
+SELECT ARRAY_AT(ARRAY_SPARSE(INT32[65536], 65535 => -3), 65535) AS LAST_VALUE,
+       ARRAY_LENGTH(ARRAY_SPARSE(65535 => 7)) AS ELEMENT_COUNT;
+```
+
+The results are LAST_VALUE = -3 and ELEMENT_COUNT = 65536.
 
 ## Whole-array CAST
 
-Convert every element of a numeric ARRAY to another type with the same cardinality using
+Convert every element of a numeric ARRAY to another numeric type using
 CAST(array_expression AS TYPE[N]).
 
 ```sql
@@ -282,7 +348,7 @@ SELECT CAST(AMOUNTS AS DECIMAL(10,2)[2])
 
 - Input must be a numeric ARRAY or SQL NULL.
 - Targets can use the numeric element types and aliases in this document.
-- Input and target cardinalities must match exactly.
+- The actual input length must fit within the target upper bound. The length is preserved.
 - Whole-array NULL and each element NULL are preserved.
 - Each non-NULL element follows the corresponding scalar CAST numeric conversion rules.
 - DECIMAL[N] means DECIMAL(10,0)[N]; DECIMAL(p)[N] means DECIMAL(p,0)[N].
@@ -426,7 +492,8 @@ For whole-array NULL, outer == SQL_NULL_DATA and array.count == 0. Provide eleme
 to distinguish element NULLs. To fetch DECIMAL as strings, set element_c_type = SQL_C_CHAR
 and value_stride to the spacing between element buffers.
 
-For prepared INSERT, set capacity, count, and ColumnSize to the target cardinality.
+For prepared INSERT, capacity is the buffer capacity in elements, count is the actual length,
+and ColumnSize is the target declared upper bound.
 
 ```c
 array.count = 3;
@@ -671,15 +738,15 @@ before importing.
 ### Backup, Restore, and Mount
 
 Backup and restore preserve element type, cardinality, DECIMAL precision/scale, and NULL
-information. Mounted queries provide the same results and metadata. Use Machbase DBMS 8.7.0
-for backup, restore, and mount operations involving ARRAY data.
+information. Mounted queries provide the same results and metadata. The server and physical
+data must have matching META major and minor versions.
 
 ## Versions and Errors
 
 - ARRAY is supported in Machbase DBMS 8.7.0.
 - SQL ARRAY element positions and Machbase-specific SDK positions are 0-based. Decrement
   positions in legacy 1-based SQL and SDK calls by one.
-- Pair a Machbase DBMS 8.7.0 server with an SDK build containing ARRAY support.
+- Variable-length and large arrays require an 8.9 server and SDK that negotiate ARRAY extensions.
 - Unsupported servers or SDKs return errors instead of automatically converting ARRAYs to
   other types.
 - Cardinality, position, or element conversion errors fail the entire statement; no partial ARRAY
@@ -687,3 +754,13 @@ for backup, restore, and mount operations involving ARRAY data.
 - Applications must treat whole-array NULL and all-element-NULL ARRAY as distinct values.
 - This document covers Machbase DBMS SQL and SDK features. Machbase Neo, HTTP, TQL, and ILP
   are outside its scope.
+
+## The Transfer Size of a Large Array
+
+A dense value of 65,536 elements consists of a 6-byte length header, an 8,192-byte NULL bitmap, and
+the elements.
+INT32 and FLOAT come to 270,342 bytes, and INT64 and DOUBLE to 532,486 bytes. For DECIMAL, the
+element size varies with the declared precision. These are the sizes of an individual ARRAY payload.
+
+See [the SQL that checks the declaration, the input, and the result](/assets/dbms-8.9/array-read/array.sql)
+and [the DFQ JOIN exercise](../../../../dfq/analysis-load/#read-storage-join).

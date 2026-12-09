@@ -3,10 +3,14 @@ type: docs
 title: 'SEARCH / ESEARCH / REGEXP'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/search-esearch-regexp-syntax/
 ---
 
+{{< dbms_since >}}
+
 검색 연산자는 비슷해 보여도 검사하는 대상이 다릅니다.
-SEARCH·ESEARCH는 KEYWORD 인덱스의 토큰을 사용하고, LIKE·REGEXP는 원문에 조건을
+SEARCH와 ESEARCH는 KEYWORD 인덱스의 토큰을 사용하고, LIKE와 REGEXP는 원문에 조건을
 평가합니다. 성능 때문에 연산자를 바꾸기 전에 결과 의미가 같은지 확인하세요.
 
 ## SEARCH
@@ -16,8 +20,8 @@ column_name SEARCH 'search_term'
 column_name NOT SEARCH 'search_term'
 ```
 
-LOG의 VARCHAR·TEXT 컬럼에 KEYWORD 인덱스가 필요합니다.
-다중 단어는 AND 의미로 찾으며, 어순·인접성을 보장하는 구문 검색은 아닙니다.
+LOG의 VARCHAR와 TEXT 컬럼에 KEYWORD 인덱스가 필요합니다.
+다중 단어는 AND 의미로 찾으며, 어순과 인접성을 보장하는 구문 검색은 아닙니다.
 기본 모드에서 일반 ASCII 단어는 소문자로 정규화되고 한글 등은 2-gram으로 분리됩니다.
 모든 언어의 형태소 분석이나 Unicode 대소문자 처리를 보장하는 기능은 아닙니다.
 
@@ -65,12 +69,12 @@ SELECT event_id FROM ch7_ref_search WHERE message ESEARCH 'time%' ORDER BY event
 SELECT event_id FROM ch7_ref_search WHERE message ESEARCH '%time%' ORDER BY event_id;
 ```
 
-결과는 각각 1번과 1·2번입니다.
+결과는 각각 1번과 1 및 2번입니다.
 현재 ESEARCH의 ASCII 패턴 비교는 대소문자를 구분하지 않습니다.
-원문 LIKE의 완전한 대체 기능은 아니며, 패턴에 매칭되는 토큰·행 수에 따라 비용이 달라집니다.
+원문 LIKE의 완전한 대체 기능은 아니며, 패턴에 매칭되는 토큰과 행 수에 따라 비용이 달라집니다.
 
 `NOT ESEARCH` 구문은 지원하지 않습니다.
-NOT SEARCH·NOT LIKE로 바꾸면 제외할 행도 달라질 수 있으므로 결과와 NULL 처리를 확인하세요.
+NOT SEARCH 및 NOT LIKE로 바꾸면 제외할 행도 달라질 수 있으므로 결과와 NULL 처리를 확인하세요.
 
 ## LIKE와 비교
 
@@ -79,7 +83,7 @@ SELECT event_id FROM ch7_ref_search WHERE message LIKE '%TIMEOUT%' ORDER BY even
 SELECT event_id FROM ch7_ref_search WHERE message NOT LIKE '%timeout%' ORDER BY event_id;
 ```
 
-첫 쿼리는 1·2번, 두 번째는 0건입니다. NULL 행은 NOT LIKE에도 포함되지 않습니다.
+첫 쿼리는 1과 2번, 두 번째는 0건입니다. NULL 행은 NOT LIKE에도 포함되지 않습니다.
 LIKE는 현재 ASCII 비교에서 대소문자를 구분하지 않습니다.
 `%`는 0개 이상의 문자, `_`는 한 문자를 나타냅니다.
 
@@ -95,7 +99,7 @@ column_name NOT REGEXP 'pattern'
 ```
 
 정규식 패턴에 맞는 부분을 검사합니다. 기본 비교는 대소문자를 구분합니다.
-시작·끝을 제한하려면 `^`·`$`를 사용하세요.
+시작과 끝을 제한하려면 `^`, `$`를 사용하세요.
 
 ```sql
 SELECT event_id FROM ch7_ref_search
@@ -131,7 +135,7 @@ SELECT event_id,
  ORDER BY event_id;
 ```
 
-1번의 결과는 0·1, 3번은 NULL·NULL입니다.
+1번의 결과는 0과 1, 3번은 NULL과 NULL입니다.
 `i`는 대소문자 비구분, `c`는 구분이며 옵션을 생략하면 구분 비교입니다.
 
 ## 성능 권장사항
@@ -139,9 +143,9 @@ SELECT event_id,
 | 목적 | 선택 기준 |
 |---|---|
 | 단어 존재 확인 | SEARCH |
-| 색인된 단어의 접두사·부분 패턴 | ESEARCH |
+| 색인된 단어의 접두사와 부분 패턴 | ESEARCH |
 | 원문 문자열의 부분 패턴 | LIKE |
-| 원문 형식·위치·복잡한 패턴 | REGEXP·REGEXP_LIKE |
+| 원문 형식, 위치, 복잡한 패턴 | REGEXP와 REGEXP_LIKE |
 
 인덱스 존재와 빌드 완료를 구분하고, 같은 데이터와 시간 범위에서 비교하세요.
 실습을 마쳤으면 테이블을 정리합니다.
@@ -152,5 +156,5 @@ DROP TABLE ch7_ref_search;
 
 ## 관련 문서
 
-- [텍스트 검색 실습](/dbms/log-table-usage/text-search-keyword-index/) — 다중 단어·한글·NULL·TEXT 제약
+- [텍스트 검색 실습](/dbms/log-table-usage/text-search-keyword-index/) — 다중 단어, 한글, NULL, TEXT 제약
 - [INDEX syntax](../index-syntax/) — KEYWORD 인덱스 생성

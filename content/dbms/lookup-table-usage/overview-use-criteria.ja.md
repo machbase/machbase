@@ -3,7 +3,11 @@ type: docs
 title: '9.1 概要と選択基準'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/overview-use-criteria/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 LOOKUPテーブルは、基準コード、機器マスター、しきい値、設定値など、比較的小規模で頻繁に参照されるデータを保存します。
 データは永続保存されますが、SQL検索に使用する全行はメモリに常駐します。

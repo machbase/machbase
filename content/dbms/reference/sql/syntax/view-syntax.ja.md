@@ -3,7 +3,11 @@ type: docs
 title: 'VIEW'
 weight: 140
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/view-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 VIEWは`SELECT`を名前付き論理オブジェクトとして保存し、再利用する機能です。データは別途保存せず、参照時に保存された定義SQLを内部で再展開して実行します。
 
@@ -81,6 +85,8 @@ WHERE id <= 10;
 
 ### CTEを含むVIEW
 
+{{< dbms_since "v8.7.0" >}}
+
 ```sql
 CREATE VIEW v_customer_city_summary AS
 WITH city_summary AS (
@@ -97,6 +103,8 @@ VIEW定義にバインドパラメーター（`?`）は使用できません。�
 <a id="view-user-context"></a>
 
 ## VIEWのユーザーコンテキスト
+
+{{< dbms_since "v8.7.0" >}}
 
 Machbase 8.7.0以降では、VIEW内の`CURRENT_*`と`SESSION_*`関数で定義者と呼び出し元を区別できます。
 次の例では`VIEW_OWNER`がVIEWを作成し、`VIEW_CALLER`が付与された権限で参照します。

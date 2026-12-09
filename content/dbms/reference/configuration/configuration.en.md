@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2.1 Configuration Property Dictionary'
+title: '19.2.1 Configuration Property Dictionary'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/configuration/
 ---
+
+{{< dbms_since >}}
 
 This dictionary lists the main Standard Edition properties configured in
 `$MACHBASE_HOME/conf/machbase.conf`. A server restart is required unless otherwise stated.
@@ -132,24 +136,16 @@ Cluster Edition does not provide this property.
 
 ## TRANSACTION Settings
 
-| Property | Default | Range | Description |
-|----------|--------|------|------|
-| `TRANSACTION_BUSY_TIMEOUT_MS` | 30000 | -1~2147483647 | Wait in ms for retryable TRANSACTION lock conflicts. -1 waits until cancellation or release; 0 returns immediately |
-| `TRANSACTION_SYNCHRONOUS` | 2 | 1~2 | TRANSACTION table transaction durability. 1=NORMAL, 2=FULL |
-| `TRANSACTION_JOURNAL_MODE` | 4 | 0~4 | TRANSACTION journal mode. 0=DELETE, 4=WAL |
+Writes to the same row or unique key can wait for the other transaction to finish. Writes to disjoint rows and keys can proceed concurrently. `QUERY_TIMEOUT` (seconds) and cancellation apply to DML waiting for locks. Object DDL locks have a separate `DDL_LOCK_TIMEOUT` (seconds).
 
-New sessions copy the server's TRANSACTION_BUSY_TIMEOUT_MS. Use ALTER SESSION to change it for
-the current connection. This value does not guarantee a minimum wait for every busy error.
-In WAL mode, upgrading an obsolete read snapshot to a write can fail immediately even with -1.
-In that case, do not repeat the same statement: ROLLBACK and repeat the reads and decisions in
-a new transaction. The [two-connection exercise](/dbms/rdb-table-usage/locking-conflict-timeout/)
-compares temporary write locks with snapshot conflicts.
+[Two-connection exercise](/dbms/rdb-table-usage/locking-conflict-timeout/)
 
 ## Logging and Diagnostics
 
 | Property | Default | Range | Description |
 |----------|--------|------|------|
-| `TRACE_LOG_LEVEL` | 277 | 0~2^32-1 | Trace log verbosity. Higher values provide more detail |
+| [`SQL_LOGGING`](#sql_logging) | 11 | 0~15 | Server default bitmask for SQL trace logging. New sessions inherit this value. |
+| `TRACE_LOG_LEVEL` | 277 | 0~2^32-1 | Bitmask that selects internal module diagnostics |
 | `TRACE_LOGFILE_PATH` | ?/trc | - | Trace log directory |
 | `TRACE_LOGFILE_SIZE` | 10MB | 1MB~2^32-1 | Maximum trace log file size in bytes |
 | `TRACE_LOGFILE_COUNT` | 1000 | 1~2^32-1 | Maximum trace log files |
@@ -158,6 +154,23 @@ compares temporary write locks with snapshot conflicts.
 | `FEEDBACK_APPEND_ERROR` | 1 | 0~1 | Sends Append error data to the client |
 | `GEN_CORE_FILE` | 1 | 0~1 | Generates a core file on abnormal termination |
 | `GEN_CALLSTACK_FOR_ABORT_ERROR` | 0 | 0~1 | Records a call stack on abnormal termination |
+
+### SQL_LOGGING {#sql_logging}
+
+{{< dbms_since "v8.5.0" >}}
+
+Set `SQL_LOGGING` in `machbase.conf` and restart the server to apply a new default.
+New sessions inherit the server value. `ALTER SYSTEM SET SQL_LOGGING` returns `ERR-02290`
+because this property requires a restart. Use [SET SQL_LOGGING](../../sql/syntax/system-session-alter-syntax/#set-sql_logging)
+to change the current session and see the bit definitions.
+
+```ini
+SQL_LOGGING = 11
+```
+
+SQL logging writes to the shared `machbase.trc` under `TRACE_LOGFILE_PATH`.
+`TRACE_LOG_LEVEL` selects internal module diagnostics. SQL logging controlled by
+`SQL_LOGGING` can still write entries when `TRACE_LOG_LEVEL` is `0`.
 
 ## Property Query Examples
 
@@ -177,3 +190,48 @@ Dynamically configurable properties can be changed with `ALTER SYSTEM SET` witho
 ALTER SYSTEM SET TRACE_LOG_LEVEL = 3;
 ALTER SYSTEM SET SESSION_QUERY_TIMEOUT_SEC = 30;
 ```
+
+## VECTOR_IVF_MEMORY_LIMIT
+
+{{< dbms_since "v8.9.0" >}}
+
+| Item | Value |
+|---|---|
+| Applies to | IVF indexes in the Standard Edition |
+| Unit | Bytes |
+| Default | 1073741824 (1 GiB) |
+| Minimum | 1048576 (1 MiB) |
+| Maximum | 9223372036854775807 |
+| Dynamic change | Not supported. Change the configuration file and restart the server |
+
+```ini
+VECTOR_IVF_MEMORY_LIMIT=1073741824
+```
+
+This is the server-wide memory budget used for IVF building, caching, and searching.
+Out of the default 1 GiB, BUILD gets 512 MiB while CACHE and SEARCH get 256 MiB each.
+It is not a ceiling on HNSW, general SQL memory, DB buffers, the OS file cache, or total process
+RSS.
+
+SEARCH reserves one eighth of the search budget per task and accepts up to 8 tasks.
+If memory remains held after a task ends, the headroom for new reservations can shrink.
+When a task waits for budget, check the lifetime of open cursors and transactions as well.
+Before raising the number, check the OS and other servers' memory usage together.
+
+In [V$VECTOR_IVF_MEMORY](/dbms/reference/system-catalog/search-indexes/#ivf-memory),
+read the reserved, actually used, and leftover amounts separately.
+
+## Remote READ Settings {#read-remote-properties}
+
+{{< dbms_since "v8.9.0" >}}
+
+The following items are set in the server's `machbase.conf` in Standard Edition.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `READ_REMOTE_CA_FILE` | The platform default CA | The server PEM file for TLS certificate verification. The Windows default file is `MACHBASE_HOME/conf/read-remote-ca.pem` |
+| `READ_REMOTE_NETRC_FILE` | Not specified | The server-side .netrc file used for FTP and FTPS |
+| `READ_REMOTE_MAX_SPOOL_BYTES` | `1000000000000` | The byte limit on the READ spool a single SQL statement uses at one time. The range is 1 to 9,223,372,036,854,775,807 |
+
+The spool also includes the other READ spools a statement uses, such as those for remote files and
+nested SQL input. See [operating the authentication files and the spool space](/dbms/dfq/operations/#remote-read-spool).

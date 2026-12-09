@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '12.7 ストレージと Cluster のチューニング'
-weight: 70
+title: '15.7 ストレージと Cluster のチューニング'
+weight: 140
 toc: true
+aliases:
+  - /dbms-8.9/performance-tuning/tuning-storage-cluster/
 ---
+
+{{< dbms_since >}}
 
 ストレージと Cluster の調整は、ワークロード測定、障害復旧目標、ノード別リソース使用量に基づいて行います。
 固定のハードウェア仕様や任意の設定値を、すべての環境に当てはめないでください。

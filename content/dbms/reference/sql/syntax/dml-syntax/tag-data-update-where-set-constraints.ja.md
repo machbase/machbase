@@ -3,12 +3,16 @@ type: docs
 title: 'TAGデータUPDATEのWHERE/SET制約'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/tag-data-update-where-set-constraints/
 ---
+
+{{< dbms_since >}}
 
 TAGデータのUPDATEでは、対象範囲を明確にする必要があります。
 WHERE句にはタグ選択条件とBASETIME条件が両方必要で、SET句は実際のデータ列だけを対象にします。
 
-<span class="badge-since">Machbase 8.7.0からサポートする機能</span>
+{{< dbms_since "v8.7.0" >}} Machbase 8.7.0からサポートする機能
 
 ## SET句の制約
 

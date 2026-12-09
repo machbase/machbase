@@ -3,7 +3,11 @@ type: docs
 title: '8.2 테이블 구조와 스키마'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/table-structure-schema/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 자동 번호가 있으니 중복 걱정은 끝났다고 생각하기 쉽습니다.
 하지만 같은 외부 장비가 서로 다른 번호로 두 번 들어오는 일은 여전히 가능합니다.
@@ -46,13 +50,7 @@ id는 서버가 부여합니다. 연속 번호나 빈 번호 없는 발급을 �
 
 ## PRIMARY KEY와 UNIQUE
 
-TRANSACTION의 PRIMARY KEY는 테이블당 하나이며 단일 컬럼입니다.
-컬럼 뒤에 PRIMARY KEY를 지정하거나, 기존 테이블에 CREATE PRIMARY KEY INDEX로 추가할 수
-있습니다. NULL과 중복이 있는 데이터에는 만들 수 없습니다.
-
-여러 컬럼의 조합을 고유하게 만들려면 복합 UNIQUE INDEX를 사용합니다.
-CREATE TABLE 내부의 UNIQUE·FOREIGN KEY·테이블 수준 PRIMARY KEY 문법을 다른 DBMS에서
-그대로 가져오지 마세요. 고유성은 테이블 생성 후 CREATE UNIQUE INDEX로 지정합니다.
+테이블마다 기본 키 하나를 정의할 수 있습니다. `PRIMARY KEY (B, A)` 또는 `CREATE PRIMARY KEY INDEX`로 최대 16열을 지정하며 선언 순서를 유지합니다. 모든 키 열은 NULL이 아니어야 하고 키 조합은 고유해야 합니다. 열 수준과 테이블 수준의 기본 키 선언을 함께 사용할 수 없습니다. 복합 기본 키에는 `AUTO_INCREMENT`를 사용할 수 없습니다.
 
 UNIQUE INDEX의 키에 NULL이 포함되면 NULL 포함 키끼리는 중복으로 보지 않습니다.
 “코드가 반드시 있고 고유해야 한다”면 예제처럼 NOT NULL도 함께 선언해야 합니다.
@@ -76,15 +74,15 @@ VALUES ('ERP-01', 'Duplicate Pump');
 
 | 값 | 타입 선택 | 확인할 사항 |
 |---|---|---|
-| 식별자·수량 | SHORT·INTEGER·LONG 및 지원 unsigned 타입 | 범위와 NULL 예약값 |
-| 측정값·근삿값 | FLOAT·DOUBLE | 부동소수점 반올림 |
-| 금액·정확한 소수 | DECIMAL(M,D)와 NUMERIC 등 별칭 | precision·scale·입력 변환 |
-| 코드·이름 | VARCHAR(n) | 문자 수가 아닌 바이트 길이 |
-| 긴 문자열·바이너리 | TEXT/CLOB·BINARY/BLOB | 저장 지원과 정렬·함수·인덱스 지원을 구분 |
-| 발생·변경 시각 | DATETIME | 원본 시간대와 변환 형식 |
-| 네트워크 주소 | IPV4·IPV6 | 주소 형식과 비교 의미 |
+| 식별자와 수량 | SHORT, INTEGER, LONG 및 지원 unsigned 타입 | 범위와 NULL 예약값 |
+| 측정값과 근삿값 | FLOAT와 DOUBLE | 부동소수점 반올림 |
+| 금액과 정확한 소수 | DECIMAL(M,D)와 NUMERIC 등 별칭 | precision, scale, 입력 변환 |
+| 코드와 이름 | VARCHAR(n) | 문자 수가 아닌 바이트 길이 |
+| 긴 문자열과 바이너리 | TEXT/CLOB과 BINARY/BLOB | 저장 지원과 정렬, 함수, 인덱스 지원을 구분 |
+| 발생과 변경 시각 | DATETIME | 원본 시간대와 변환 형식 |
+| 네트워크 주소 | IPV4와 IPV6 | 주소 형식과 비교 의미 |
 | 부가 속성 | JSON | 자주 검색할 경로와 타입 |
-| 고정 길이 수치 묶음 | 숫자 ARRAY | 요소 타입·길이·whole NULL과 요소 NULL |
+| 가변 길이 수치 묶음 | 숫자 ARRAY | 요소 타입, 길이, whole NULL과 요소 NULL |
 
 전체 범위는 [데이터 타입 사전](/dbms/reference/sql/types/)을,
 금액은 [DECIMAL](/dbms/reference/sql/types/decimal-numeric-fixed-point/)을
@@ -95,11 +93,11 @@ VALUES ('ERP-01', 'Duplicate Pump');
 ## 제약과 입력 검증
 
 TRANSACTION에는 최소 하나의 사용자 컬럼이 필요합니다.
-LOG의 자동 도착 시각이나 TAG의 METADATA·BASETIME·BASEDISTANCE를 사용할 수 없습니다.
+LOG의 자동 도착 시각이나 TAG의 METADATA, BASETIME, BASEDISTANCE를 사용할 수 없습니다.
 외래 키가 자동으로 참조 무결성을 검사한다고 가정하지 말고, 필요한 관계 검증을
 애플리케이션과 데이터 점검 절차에 포함하세요.
 
-예제의 UNIQUE INDEX가 있다고 장비 이름·가격의 업무 유효성까지 검사되는 것은 아닙니다.
+예제의 UNIQUE INDEX가 있다고 장비 이름과 가격의 업무 유효성까지 검사되는 것은 아닙니다.
 필수값, 허용 상태, 수량 범위는 별도로 정의해야 합니다.
 
 ```sql
@@ -108,5 +106,5 @@ DROP TABLE ch8_schema;
 ```
 
 정리 전 건수는 1입니다.
-스키마 변경은 [생성·변경·삭제](../create-alter-drop/), 조회 경로는
+스키마 변경은 [생성, 변경, 삭제](../create-alter-drop/), 조회 경로는
 [인덱스 설계](../index-performance/)에서 이어서 확인하세요.

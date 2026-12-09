@@ -97,6 +97,7 @@ weight: 0
 - [TAG_TABLE_META_MAX_SIZE](#tag_table_meta_max_size)
 - [TAG_PARTITION_COUNT](#tag_partition_count)
 - [TAG_DATA_PART_SIZE](#tag_data_part_size)
+- [SQL_LOGGING](#sql_logging)
 - [TRACE_LOGFILE_COUNT](#trace_logfile_count)
 - [TRACE_LOGFILE_PATH](#trace_logfile_path)
 - [TRACE_LOGFILE_SIZE](#trace_logfile_size)
@@ -1028,6 +1029,27 @@ Tag 데이터 저장 공간의 파티션 크기를 결정합니다.
 |최소값|1048576 (1MB)|
 |최대값|1073741824 (1GB)|
 |기본값|16777216 (16MB)|
+
+## SQL_LOGGING {#sql_logging}
+
+||값|
+|---|---|
+|최소값|0|
+|최대값|15|
+|기본값|11|
+
+`machbase.conf`에서 `SQL_LOGGING`을 설정하고 서버를 재시작하면 새 기본값이 적용됩니다.
+새 세션은 서버값을 상속합니다. 이 프로퍼티는 재시작이 필요하므로
+`ALTER SYSTEM SET SQL_LOGGING`은 `ERR-02290`을 반환합니다. 현재 세션의 변경 방법과 비트 정의는
+[SET SQL_LOGGING](../../sql-reference/sys-session-manage/#set-sql_logging)을 참고하세요.
+
+```ini
+SQL_LOGGING = 11
+```
+
+SQL 로그는 `TRACE_LOGFILE_PATH` 아래의 공용 `machbase.trc`에 기록됩니다.
+`TRACE_LOG_LEVEL`은 서버 내부 모듈의 진단 로그를 제어합니다. 이 값이 `0`이어도
+`SQL_LOGGING`으로 켠 SQL 로그는 기록될 수 있습니다.
 
 ## TRACE_LOGFILE_COUNT
 

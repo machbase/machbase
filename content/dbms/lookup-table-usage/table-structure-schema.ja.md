@@ -3,7 +3,11 @@ type: docs
 title: '9.2 テーブル構造とスキーマ'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/table-structure-schema/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルの構造とスキーマ設計を説明します。
 

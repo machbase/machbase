@@ -3,7 +3,12 @@ type: docs
 title: '4.2 スキーマオブジェクトの定義'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/schema-objects-definition/
 ---
+
+{{< dbms_since >}}
+
 テーブル、列、インデックス、VIEW の設計時に決定する事項をまとめます。SQL 構文とオプションは
 重複掲載せず、[SQL 構文リファレンス](/dbms/reference/sql/syntax/)を正本とします。
 
@@ -64,7 +69,7 @@ toc: true
 
 列追加後は、既存行と新規入力行をそれぞれ検索し、NULL・DEFAULT の結果を確認します。
 すべてのテーブルで既存行が DEFAULT になるわけではありません。VOLATILE の既存行や TAG メタデータの
-自動登録行には別の規則があります。[ARRAY の DEFAULT 規則](/dbms/reference/sql/types/array/#default와-기존-row)
+自動登録行には別の規則があります。[ARRAY の DEFAULT 規則](/dbms/reference/sql/types/array/#default-and-existing-rows)
 を含め、対象タイプの DDL 仕様を確認してください。
 
 アプリケーションのデプロイとスキーマ変更の順序も定めます。対応経路では列リストを明示し、
@@ -153,7 +158,7 @@ TAG METADATA では既存の JSON 列を参照して更新できますが、Stan
 | `TEXT` | LOG と Standard Edition の TRANSACTION だけで対応。LOG の TEXT は `ORDER BY`・`GROUP BY` に使えず、`MODIFY COLUMN` で VARCHAR に変換できない。ソート・集計値は別の VARCHAR・数値列に保存。 |
 | `BINARY` | LOG は可変長で最大64MB、TAG は固定長 `BINARY(n)` で1～32,767バイト。LOOKUP・VOLATILE は非対応。 |
 | `DATETIME` | 1970-01-01～2262-04-11をナノ秒精度で保存。期限や無期限を表すため任意の遠い未来時刻を入れない。 |
-| `ARRAY` | 固定長の1次元数値配列。要素数は1～1024。全体 NULL と要素 NULL を区別。 |
+| `ARRAY` | 1次元数値配列。宣言上限は1〜65536、実長は0〜N。全体 NULL と要素 NULL を区別。 |
 
 全範囲とタイプ別対応は[データ型リファレンス](/dbms/reference/sql/types/)を基準に確認します。
 

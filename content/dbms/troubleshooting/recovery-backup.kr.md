@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '15.5 백업과 복구 문제'
-weight: 50
+title: '18.5 백업과 복구 문제'
+weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/troubleshooting/recovery-backup/
 ---
+
+{{< dbms_since >}}
 
 <a id="failure-backup-restore"></a>
 
@@ -26,7 +30,7 @@ tail -100 "$MACHBASE_HOME/trc/machbase.trc"
 운영 명령으로 그대로 복사하지 마십시오.
 
 ```text
-1. 복구 대상·백업 경로·버전·체크섬을 확인한다.
+1. 복구 대상, 백업 경로, 버전, 체크섬을 확인한다.
 2. 현재 database의 보존 방법과 되돌림 조건을 승인받는다.
 3. 서버를 정상 종료한다.
 4. 현재 물리 database를 제거하는 승인된 절차를 수행한다.

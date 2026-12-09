@@ -3,7 +3,11 @@ type: docs
 title: 'DECIMAL and NUMERIC Fixed-point Types'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/types/decimal-numeric-fixed-point/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 DECIMAL stores decimal values exactly. NUMERIC, DEC, FIXED, and NUMBER are aliases;
 DESC, SHOW, and result metadata display the canonical name DECIMAL.

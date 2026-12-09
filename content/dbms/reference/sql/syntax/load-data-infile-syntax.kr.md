@@ -3,7 +3,11 @@ type: docs
 title: 'LOAD DATA INFILE'
 weight: 130
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/load-data-infile-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 `LOAD DATA INFILE`은 CSV 포맷 데이터 파일을 서버에서 직접 읽어 테이블에 입력하는 구문입니다.
 

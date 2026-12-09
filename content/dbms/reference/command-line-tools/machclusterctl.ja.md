@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.7 machclusterctl'
+title: '19.4.7 machclusterctl'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machclusterctl/
 ---
+
+{{< dbms_since >}}
 
 `machclusterctl`は、Machbase Cluster Editionのクラスター全体を単一のコマンドで管理するツールです。YAML設定の検証、新規インストール、稼働中の構成変更、アップグレード、起動/終了、状態確認などを行います。
 

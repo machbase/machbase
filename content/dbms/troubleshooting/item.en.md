@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '15.3 Ingestion and Loading Problems'
-weight: 30
+title: '18.3 Ingestion and Loading Problems'
+weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/troubleshooting/item/
 ---
+
+{{< dbms_since >}}
 
 <a id="failure"></a>
 

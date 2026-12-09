@@ -3,7 +3,11 @@ type: docs
 title: 'DML'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/
 ---
+
+{{< dbms_since >}}
 
 Data Manipulation Language (DML) inserts, updates, and deletes table data.
 
@@ -54,7 +58,7 @@ VALUES ('sensor-01', 'building-A', 'celsius');
 
 ### ARRAY element target
 
-Machbase DBMS 8.7.0 permits fixed-length ARRAY positions in an INSERT ... VALUES column list.
+Machbase DBMS 8.9 permits numeric ARRAY positions in an INSERT ... VALUES column list.
 Positions start at 0. Unspecified elements are stored as element NULL.
 
 ```sql
@@ -151,6 +155,8 @@ Considerations:
 ---
 
 ## UPDATE
+
+A direct TRANSACTION UPDATE can change primary-key values. The new key must be non-NULL and unique.
 
 ```sql
 update_stmt ::=
@@ -365,6 +371,8 @@ not change the meaning of counts already returned.
 - [DDL Syntax Dictionary](../ddl-syntax/) — Table creation and schema changes
 - [SELECT Syntax Dictionary](../select-syntax/) — Data queries
 - [WITH / CTE Syntax](../cte-syntax/) — INSERT SELECT with CTEs
+- [TAG data UPDATE](./tag-data-update-syntax/) — Correcting tag data
+- [TAG data UPDATE WHERE/SET constraints](./tag-data-update-where-set-constraints/) — Supported conditions and target columns
 - [LOOKUP Predicate UPDATE](./lookup-predicate-update-syntax/) — General-predicate updates
 - [LOOKUP Predicate DELETE](./lookup-predicate-delete-syntax/) — General-predicate deletion
 - [LOAD DATA INFILE](../load-data-infile-syntax/) — Bulk CSV loading

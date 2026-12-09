@@ -1,0 +1,90 @@
+---
+type: docs
+title: '12.11 Troubleshooting and Support Scope'
+weight: 110
+toc: true
+aliases:
+  - /dbms-8.9/dfq/troubleshooting/
+---
+
+{{< dbms_since "v8.9.0" >}}
+
+Read the error name together with the stage it arose in, the file, the target, and the row. Before
+skipping errors indiscriminately or forcing success by changing the type to VARCHAR, confirm what
+the original data means.
+
+| Symptom or error | What to check and how to resolve |
+|---|---|
+| ACCESS_DENIED | Check the executing user's privileges on the catalog's directory or the remote endpoint |
+| IO_ERROR | Check the server OS permissions, the server path, and whether it is a regular file |
+| UNSUPPORTED_FORMAT | Check the actual format and the reader's support. Diagnose by stating format explicitly |
+| UNSUPPORTED_ENCODING | Check the source encoding. A UTF-32 BOM and the like are unsupported, so convert before loading |
+| INVALID_OPTION | Check the option spelling, case, permitted mode, value, and duplicates |
+| OPTION_CONFLICT | Check for mixing positional/source/sources, and for duplicates with profile-fixed options |
+| UNKNOWN_TARGET | Check that you used the target name `mode=list` returned, exactly as given |
+| ROW_NOT_FOUND | Check that the parent row `row` points at exists. It is not an ordinal after WHERE or sorting |
+| SCHEMA_UNAVAILABLE | Check for an empty input, an insufficient sample, or the target selection. Supply an explicit schema or a larger sample |
+| SCHEMA_CHANGED / SCHEMA_MISMATCH | Check the structure, the types across several files, and the selection target, then prepare again |
+| NATIVE_VALUE_UNREPRESENTABLE | Check the native representation boundaries: reserved NULL values, length, dtype, NUL, and so on |
+| FIELD_NOT_FOUND / MISSING_VALUE | Check the original path and the output alias, and absent fields and array positions |
+| CORRUPT_DATA | Check the source framing, compression, CRC, and format structure. Corruption is not a normal empty result |
+| LIMIT_EXCEEDED | Check the record, column, decompression, and task budgets. Make use of chunks and selected fields |
+| SOURCE_CHANGED / MAPPING_CHANGED | Check the re-query token against the actual source and the parsing settings |
+| SNAPSHOT_UNAVAILABLE | Check the lifetime and privileges of the server, DB, context, and source address |
+| CANCELED | Aborted by a query cancellation or a closed connection. A partial result is not treated as success |
+
+The meaning of each code is collected in
+[READ Error Codes](/dbms/reference/error-codes/#read-error-codes).
+
+## Support Table
+
+| Format | Main targets | Arrays and nesting | Key constraints |
+|---|---|---|---|
+| CSV/TSV | rows | String cells are not structured automatically | Encoding, types, and the record budget |
+| JSON/JSONL | rows/document | Objects and arrays | Distinguish records from physical lines and parent rows |
+| Parquet | rows | STRUCT/LIST/MAP | Several files require an identical declared schema |
+| NPY/NPZ | rows / arrays | dtype and shape | Rows along the first axis; NPZ member selection |
+| MCAP | messages/topics/schemas/attachments/metadata | Parsing of the supported payloads | Does not imply every message codec and sensor type |
+| HDF5 | dataset/group | dtype, shape, compound | External links, VDS, and plugins are excluded |
+| LeRobot | steps/episodes/tasks/media | Arrays and media references | A single v2.1 or v3.0 root; media decoding is excluded |
+
+DFQ is a Standard Edition feature. It does not imply distributed file reading on Cluster.
+Confirm the supported readers and options through that server build's HELP, inspect, capabilities,
+and the per-format descriptions.
+The presence of the Arrow library does not mean a standalone Arrow file reader is provided.
+Do not add planned or adjacent formats such as YAML, ROS bag, or Zarr to the support list.
+
+Use on_error=skip only to recover from errors in complete records on the readers that support it.
+Parquet and LeRobot do not permit skip, and I/O, resource, cancellation, and corruption whose
+boundaries cannot be recovered abort the query.
+
+Keep the error examples in [the per-format detail](../formats/) separate from the working files.
+
+## Execution Environment
+
+On Linux x86-64 and ARM64, macOS x86-64 and ARM64, and Windows UCRT64 in the Standard distribution,
+use a package that includes the readers you need. Parquet, LeRobot, and HDF5 require a package with
+those readers enabled. Do not assume the same file and distributed execution support on Cluster.
+On Windows, use a server absolute path including the drive. The per-format codec, plugin, and media
+support scope does not widen on the strength of a platform name alone.
+
+The Linux Parquet distribution targets glibc 2.17 or later and the HDF5 distribution glibc 2.27 or
+later. The macOS distributions of those readers target 11.0 or later. Confirm whether the package
+you actually installed includes the reader.
+
+## Resolving Remote READ Errors {#remote-read-errors}
+
+| Symptom | What to check and do |
+|---|---|
+| `INVALID_OPTION` or an option conflict | Check the address scheme, the `source=` notation, and the per-protocol options. For example, remove `source.ftp.tls=none` under `ftps://`. |
+| `ACCESS_DENIED` | Check the executing user's actual scheme, host, and port, and where the credentials came from. Check the translated S3 address, the VIEW's executor, the redirect destination, and any recent REVOKE as well. |
+| A missing AWS region, profile, or key, or a .netrc misconfiguration | Check the server's files, environment variables and key pairs, temporary tokens, and the machine entry for the target FTP host. Do not mix keys from different sources. |
+| HTTP 403 or an expired presigned URL | Check the access rights, the signing region, and the server clock, and obtain a new URL once it expires. |
+| HTTP 404 | Check the file path, the bucket and object key, the percent-encoding, and the actual endpoint. |
+| An HTTPS or FTPS certificate error | Check the trusted CA and the name and validity period of the server certificate. |
+| `SOURCE_CHANGED` | Check that the expected SHA-256 matches the remote source. When you must read a new source, run with the re-discovered revision. |
+| `LIMIT_EXCEEDED` or `IO_ERROR` | Check the total source file size, the per-statement limit, and the write permission and free space of DBS_PATH. Inspect aborted transfers and incomplete responses too. |
+
+The `/tmp/dfq-read-lab/sql/errors.sql` created by the exercise service compares a missing target
+file, a wrong TLS option and CA file, a revision mismatch, and a wrong S3 option.
+Confirm the working queries first and run the error SQL statement by statement.

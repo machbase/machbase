@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '15.7 ROLLUP の問題'
-weight: 70
+title: '18.7 ROLLUP の問題'
+weight: 170
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/constraints-errors-troubleshooting/rollup-troubleshooting/
+  - /dbms-8.9/troubleshooting/rollup/
+  - /dbms-8.9/tag-rollup-usage/constraints-errors-troubleshooting/rollup-troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 ROLLUP の結果が遅れたり元データと異なったりする場合は、処理遅延と集計の意味の違いを区別します。
 例の名前を実際の対象テーブル・ジョブへ置き換え、最初の対策として削除・再作成を行わないでください。

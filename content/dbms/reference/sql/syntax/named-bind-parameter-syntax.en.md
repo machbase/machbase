@@ -3,7 +3,11 @@ type: docs
 title: 'Named Bind Parameter'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/named-bind-parameter-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Named Bind Parameters use :name markers in SQL value positions and bind values at execution. Names
 express the meaning of repeated parameters and keep the SQL/application mapping clear.

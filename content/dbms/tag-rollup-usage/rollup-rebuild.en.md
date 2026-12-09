@@ -5,7 +5,11 @@ weight: 100
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/delete-partial-rebuild-rollup/
+  - /dbms-8.9/tag-rollup-usage/rollup-rebuild/
+  - /dbms-8.9/tag-rollup-usage/delete-partial-rebuild-rollup/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 ROLLUP_REBUILD recalculates aggregates after historical source-value corrections and is available
 only in Standard Edition. Unlike FORCE, it deletes and recreates affected buckets. It is not a

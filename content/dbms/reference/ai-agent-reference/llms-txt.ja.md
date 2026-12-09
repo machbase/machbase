@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.12 llms.txt'
+title: '19.8.12 llms.txt'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/llms-txt/
 ---
+
+{{< dbms_since >}}
 
 `llms.txt`は、LLMが現行のMachbase DBMSマニュアルの構造と主な正式リファレンスを
 すばやく見つけるための、UTF-8プレーンテキスト形式の目次です。

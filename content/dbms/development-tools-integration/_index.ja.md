@@ -1,12 +1,17 @@
 ---
 type: docs
-title: '11. 開発とアプリケーション連携'
-weight: 110
+title: '14. 開発とアプリケーション連携'
+weight: 140
 toc: true
 aliases:
   - /dbms/reference/sdk-api/
   - /dbms/application-integration/
+  - /dbms-8.9/development-tools-integration/
+  - /dbms-8.9/reference/sdk-api/
+  - /dbms-8.9/application-integration/
 ---
+
+{{< dbms_since >}}
 
 アプリケーションの要件に合う連携方式を選び、SDK別のインストール・APIと共通の運用原則を確認します。
 言語別の実装は各SDKページ、複数SDKに共通する判断基準は選択・概念・サポート範囲のページを参照します。

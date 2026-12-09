@@ -1,12 +1,15 @@
 ---
 type: docs
-title: '11.9 Go'
+title: '14.9 Go'
 weight: 90
 toc: true
 aliases:
   - /dbms/reference/sdk-api/go/
+  - /dbms-8.9/development-tools-integration/go/
+  - /dbms-8.9/reference/sdk-api/go/
 ---
 
+{{< dbms_since >}}
 
 ## neo-clientの概要
 
@@ -338,6 +341,8 @@ Appendのワークロードには別接続を使用してください。
 
 ### ARRAYと選択列Append
 
+{{< dbms_since "v8.7.0" >}}
+
 通常の`appender.Connect(ctx, dsn, table)`で列引数を省略し、ARRAY列の値に`api.NewSparseArray()`で
 作成したオブジェクトを渡せます。固定要素の選択とは異なります。
 
@@ -531,7 +536,7 @@ if err != nil {
 名前付き引数と位置指定引数は混用できません。`client.NamedArgs`は構造体またはmapから
 `sql.Named`リストを作成します。
 
-Machbase 8.5.xに接続する場合は、そのサーバーバージョンがサポートするテーブル・データ型と、
+Machbase 8.5系に接続する場合は、そのサーバーバージョンがサポートするテーブル・データ型と、
 位置指定パラメーター`?`を使用してください。名前付きパラメーターとMachbase 8.7のデータ型は使用できず、
 NULL許容列情報が不明な場合（`ColumnType.Nullable()`が`ok=false`を返す場合）があります。
 
@@ -570,3 +575,25 @@ go run ./_example/scanbytag.go -s 127.0.0.1:5656 -u sys -p manager
 - `Appender.Close()`はAppendセッションの成功・失敗件数を返します。
 - パラメーター型はドライバー実装に従います。一般的なSQL型、`time.Time`、`[]byte`、`net.IP`、
   `api.Decimal`をサポートしますが、`bool`パラメーターはサポートしません。
+
+<a id="vector-values-and-binding"></a>
+
+## VECTORの値とバインディング
+
+{{< dbms_since "v8.9.0" >}}
+
+VECTORのnativeバインディングには、DBMS 8.9 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
+SQL ARRAYとVECTORは別の型であり、同じ数値配列だからといって同じ転送形式を使うわけではありません。
+旧来のサーバーがnative VECTORをサポートしていると想定しないでください。
+
+`database/sql` の例題のVECTORの値は、DBMS 8.9をサポートする neo-client/v2 SDKでバインドします。
+サーバーとSDKを併せて更新し、実際の対象列がVECTORであるかを確認します。
+JSON変換の経路を使う場合も、サーバーにVECTORのSQL機能が必要です。
+数値配列を既存のARRAYの引数として送ることと、VECTORの引数として送ることは区別します。
+
+native VECTORをサポートしないクライアントでは、数値JSONを `TO_VECTOR(?,n)` で変換し
+`VECTOR_TO_JSON(V)` で読む明示的な経路を使用できます。この方法でもVECTORをサポートする
+サーバーが必要です。
+
+[言語別の実行例](/dbms/ai-search-graphrag/application-integration/)と
+[VECTOR型](/dbms/reference/sql/types/vector/)を併せて参照してください。

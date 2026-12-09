@@ -3,7 +3,11 @@ type: docs
 title: 'LOOKUP predicate UPDATE'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/lookup-predicate-update-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 LOOKUP UPDATE supports general WHERE predicates as well as primary key equality. Every matching row
 is updated.

@@ -3,7 +3,11 @@ type: docs
 title: '2.1 Data Model Concepts'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/core-concepts/concepts/
 ---
+
+{{< dbms_since >}}
 
 A data model defines what one record represents, how records are identified, and how they are
 changed and queried. A time-series model also defines the meaning of the measurement target,

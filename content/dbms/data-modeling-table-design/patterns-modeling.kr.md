@@ -3,22 +3,27 @@ type: docs
 title: '4.5 모델링 패턴'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/patterns-modeling/
 ---
+
+{{< dbms_since >}}
+
 실제 운영 환경에서 자주 쓰이는 데이터 모델링 패턴을 다룹니다.
 
 각 절의 SQL은 서로 다른 모델을 보여 주는 예제입니다. 필요한 절을 선택해 별도 실습
 환경에서 실행하며, 같은 이름의 테이블이 있는지 먼저 확인합니다. 스키마 생성만으로
-수집·집계·캐시 갱신 작업이 자동 실행되지는 않습니다. 입력 애플리케이션이나 작업
+수집, 집계, 캐시 갱신 작업이 자동 실행되지는 않습니다. 입력 애플리케이션이나 작업
 스케줄러가 수행할 일과 실패 처리도 함께 설계합니다.
 
 - **[시간축 모델링](/dbms/data-modeling-table-design/patterns-modeling/#time-axis-modeling)**
 - **[거리축 모델링](/dbms/data-modeling-table-design/patterns-modeling/#distance-axis-modeling)**
-- **[상태·캐시 모델링](/dbms/data-modeling-table-design/patterns-modeling/#state-cache-status-modeling)**
-- **[이벤트·로그 모델링](/dbms/data-modeling-table-design/patterns-modeling/#event-log-modeling-logs)**
-- **[참조·마스터 모델링](/dbms/data-modeling-table-design/patterns-modeling/#reference-master-modeling)**
-- **[영속·임시 혼합 패턴](/dbms/data-modeling-table-design/patterns-modeling/#persistent-temporary)**
-- **[INSERT·UPDATE 패턴](/dbms/data-modeling-table-design/patterns-modeling/#insert-update)**
-- **[JOIN·메타데이터 설계](/dbms/data-modeling-table-design/patterns-modeling/#join-metadata-design)**
+- **[상태와 캐시 모델링](/dbms/data-modeling-table-design/patterns-modeling/#state-cache-status-modeling)**
+- **[이벤트와 로그 모델링](/dbms/data-modeling-table-design/patterns-modeling/#event-log-modeling-logs)**
+- **[참조와 마스터 모델링](/dbms/data-modeling-table-design/patterns-modeling/#reference-master-modeling)**
+- **[영속과 임시 혼합 패턴](/dbms/data-modeling-table-design/patterns-modeling/#persistent-temporary)**
+- **[INSERT와 UPDATE 패턴](/dbms/data-modeling-table-design/patterns-modeling/#insert-update)**
+- **[JOIN과 메타데이터 설계](/dbms/data-modeling-table-design/patterns-modeling/#join-metadata-design)**
 - **[복합 타입 조합 패턴](/dbms/data-modeling-table-design/patterns-modeling/#table-types-patterns-combined-type)**
 
 
@@ -26,7 +31,7 @@ toc: true
 
 ## 시간축 모델링
 
-시간을 기준 축으로 삼는 패턴으로, 센서 계측값·에너지 모니터링·환경 데이터 등에 적합합니다.
+시간을 기준 축으로 삼는 패턴으로, 센서 계측값, 에너지 모니터링, 환경 데이터 등에 적합합니다.
 
 한 행은 계량기 한 대의 한 번의 관측입니다. `time`은 수신 시각이 아닌 측정 시각으로
 정하고, `kwh`는 누적 계량값인지 구간 사용량인지 수집 계약에 기록합니다. 다음 스키마는
@@ -64,7 +69,7 @@ ORDER BY meter_id, hour;
 ```
 
 `kwh`가 누적 전력량이면 위 평균은 계량기 지시값의 평균이며 시간당 소비량이 아닙니다.
-구간 소비량은 시작·종료 계량값의 차이와 계량기 초기화·교체·최댓값 초과 처리 규칙을
+구간 소비량은 시작, 종료 계량값의 차이와 계량기 초기화, 교체, 최댓값 초과 처리 규칙을
 함께 적용해 계산합니다. 전력(kW)과 전력량(kWh)도 구분해 컬럼 이름과 단위를 정합니다.
 
 ### 다중 해상도 저장 패턴
@@ -118,7 +123,7 @@ WHERE meter_id = 'MTR-001'
 
 ## 거리축 모델링
 
-거리(위치)를 기준 축으로 삼는 패턴으로, 파이프라인 검사·도로 센서·레이저 스캔 등에 적합합니다.
+거리(위치)를 기준 축으로 삼는 패턴으로, 파이프라인 검사, 도로 센서, 레이저 스캔 등에 적합합니다.
 
 거리축은 시간축의 다른 표시 형식이 아닙니다. 시간축 전용 ROLLUP과 Retention을 그대로
 적용할 수 없습니다. 같은 파이프를 반복 검사한다면 `pipe_id`만으로 서로 다른 검사 회차를
@@ -154,6 +159,13 @@ WHERE pipe_id = 'PIPE-A'
 ORDER BY distance;
 ```
 
+두 조회는 조건의 성격이 다릅니다. 첫 번째의 `distance`는 `BASEDISTANCE`로 선언한 축이므로
+구간을 지정하면 읽을 범위 자체가 좁아집니다. 두 번째의 `thickness`는 일반 값 컬럼이라서
+해당 파이프의 거리 범위를 읽은 뒤 값으로 걸러냅니다.
+
+얇아진 구간을 찾는 조회라면 임계치와 함께 거리 범위도 지정해 읽을 양을 줄이는 편이
+좋습니다.
+
 ### 거리 기반 집계
 
 ```sql
@@ -167,6 +179,16 @@ WHERE pipe_id = 'PIPE-A'
 GROUP BY pipe_id, FLOOR(distance / 10.0) * 10
 ORDER BY segment_start;
 ```
+
+`FLOOR(distance / 10.0) * 10`은 거리를 10m 단위로 내림해 `0`, `10`, `20` 같은 구간 시작점을
+만듭니다. 한 구간 안의 측정값이 한 행으로 모이므로, 구간 개수는 검사한 거리 범위를 10으로
+나눈 만큼입니다.
+
+평균과 함께 최솟값을 가져오는 것이 중요합니다. 10m 안에 한 점만 얇아도 평균은 기준 안에
+머물 수 있지만 `min_thickness`에는 드러납니다.
+
+거리축에는 시간축 전용 ROLLUP을 쓸 수 없으므로 이 집계는 조회할 때마다 계산합니다. 구간
+통계를 반복 조회한다면 집계 결과를 별도 테이블에 저장하는 방법을 검토합니다.
 
 ### 시간 + 거리 복합 모델링
 
@@ -182,7 +204,7 @@ CREATE TAG TABLE inspection_data (
     defect     SHORT
 );
 
--- 특정 날짜·구간 조회
+-- 특정 날짜와 구간 조회
 SELECT inspector, time, distance, thickness
 FROM inspection_data
 WHERE inspector = 'INSPECTOR-01'
@@ -191,9 +213,18 @@ WHERE inspector = 'INSPECTOR-01'
 ORDER BY time;
 ```
 
+여기서 축은 `time`이고 `distance`는 일반 컬럼입니다. 앞의 `pipeline_thickness`와 이름은 같지만
+역할이 다릅니다. 그래서 거리 조건은 읽을 범위를 좁히지 못하고, 시각 범위로 읽은 행을 걸러내는
+데만 쓰입니다.
+
+어느 쪽을 축으로 삼을지는 조회의 대부분이 "언제"로 시작하는지 "어디"로 시작하는지를 보고
+정합니다. 둘 다 자주 필요하면 한 테이블에 억지로 맞추기보다 용도별로 나누는 편이 낫습니다.
+
 <a id="state-cache-status-modeling"></a>
 
-## 상태·캐시 모델링
+<a id="상태캐시-모델링"></a>
+
+## 상태와 캐시 모델링
 
 디바이스나 센서의 현재 상태를 실시간 조회하기 위한 캐시 모델링 패턴입니다.
 
@@ -251,6 +282,13 @@ FROM device_status
 WHERE device_id = 'DEV-01';
 ```
 
+`device_status`는 `device_id`가 PRIMARY KEY이므로 디바이스당 한 행만 있습니다. 따라서 첫
+조회는 현재 ALARM이나 WARNING인 디바이스 목록을, 두 번째는 한 디바이스의 현재 상태 한 행을
+돌려줍니다. 이력이 아니라 **현재 값**입니다.
+
+한 번도 갱신되지 않은 디바이스는 아예 행이 없습니다. 행이 없는 것을 정상 상태로 해석하지
+말고, 대시보드에서 "미수신"을 따로 표시합니다.
+
 ### 상태 정의 참조 패턴
 
 상태 코드의 의미는 LOOKUP 테이블에서 관리합니다.
@@ -274,9 +312,18 @@ JOIN status_definition s ON d.status = s.code
 ORDER BY s.severity DESC;
 ```
 
+JOIN은 캐시의 상태 코드를 화면에 쓸 이름과 색으로 바꾸고, 심각도가 높은 디바이스를 먼저
+보여 줍니다.
+
+주의할 점은 `status_definition`에 없는 코드를 가진 디바이스가 이 결과에서 **빠진다**는
+것입니다. 새 상태 코드를 추가할 때 정의 테이블을 함께 갱신하거나, 누락을 드러내야 한다면
+`LEFT OUTER JOIN`으로 바꿔 코드가 없는 행도 남깁니다.
+
 <a id="event-log-modeling-logs"></a>
 
-## 이벤트·로그 모델링
+<a id="이벤트로그-모델링"></a>
+
+## 이벤트와 로그 모델링
 
 시스템 이벤트, 알람, 감사 로그를 LOG 테이블로 모델링하는 패턴입니다.
 
@@ -323,6 +370,16 @@ GROUP BY source
 ORDER BY total DESC;
 ```
 
+두 조회 모두 `_arrival_time`으로 기간을 지정합니다. 단위는 나노초이므로 `3600000000000`이
+1시간, `86400000000000`이 24시간입니다.
+
+첫 조회는 심각도별 건수를, 두 번째는 소스별 전체 건수와 그중 CRITICAL(`severity = 4`) 건수를
+함께 돌려줍니다. `CASE`로 세는 방식이라 한 번 읽어 두 값을 얻습니다.
+
+`_arrival_time`은 **서버가 행을 받은 시각**입니다. 이벤트가 실제로 발생한 시각과 다를 수
+있으므로, 발생 시각으로 집계해야 한다면 발생 시각 컬럼을 따로 두십시오. 두 시각의 차이는
+[_arrival_time 시간 모델](/dbms/log-table-usage/arrival-time-model/)에 있습니다.
+
 ### 로그 레벨 필터 패턴
 
 ```sql
@@ -335,6 +392,12 @@ ORDER BY _arrival_time DESC
 LIMIT 100;
 ```
 
+`severity >= 3`은 위 스키마의 주석대로 ERROR와 CRITICAL입니다. 최근 10분(`600000000000`
+나노초) 안의 행을 최신 순으로 최대 100건 돌려줍니다.
+
+`LIMIT`은 정렬 뒤에 적용되므로 결과는 "가장 최근 100건"입니다. 기간 안의 전체 건수가 필요하면
+같은 조건으로 `COUNT(*)`를 따로 조회합니다.
+
 ### 전문 검색 패턴
 
 ```sql
@@ -345,9 +408,19 @@ WHERE detail SEARCH 'password'
   AND _arrival_time >= NOW - 86400000000000;
 ```
 
+이 조회는 위에서 만든 `idx_audit_detail` KEYWORD 인덱스가 있어야 동작합니다. 인덱스가 없는
+컬럼에 `SEARCH`를 쓰면 조회가 거부됩니다.
+
+`SEARCH`는 색인된 **단어**를 찾습니다. 부분 문자열 검색이 아니므로 `'password'`는
+`mypassword`나 `passwords`에 들어맞지 않습니다. 부분 문자열로 찾아야 하면 `LIKE`를 쓰되
+인덱스를 쓰지 못한다는 점을 감안합니다. 두 방식의 차이는
+[전문 검색과 KEYWORD 인덱스](/dbms/log-table-usage/text-search-keyword-index/)에 있습니다.
+
 <a id="reference-master-modeling"></a>
 
-## 참조·마스터 모델링
+<a id="참조마스터-모델링"></a>
+
+## 참조와 마스터 모델링
 
 코드 테이블, 설비 마스터, 사용자 정보 등 참조 데이터를 LOOKUP 테이블로 모델링하는 패턴입니다.
 
@@ -355,7 +428,7 @@ WHERE detail SEARCH 'password'
 현재 마스터의 위치를 바꾸면 과거 이력을 조인한 결과도 새 위치로 표시됩니다. “발생 당시
 어느 라인에 있었는가”가 중요하면 유효 기간이 있는 별도 변경 이력을 설계하거나 원본 행에
 당시 속성을 기록합니다. 아래 계층 스키마의 참조 관계가 외래 키로 자동 검증되는 것은
-아니므로 존재하지 않는 공장·라인 코드를 입력하지 않도록 애플리케이션에서 확인합니다.
+아니므로 존재하지 않는 공장과 라인 코드를 입력하지 않도록 애플리케이션에서 확인합니다.
 
 ### 계층적 코드 체계
 
@@ -408,14 +481,16 @@ CREATE INDEX idx_equip_type ON equipment(equip_type);
 
 ### 마스터 조인 조회 패턴
 
-계측 테이블에는 설비 식별자를 저장하고, 공장·라인·설비 이름 같은 속성은 LOOKUP 테이블에
+계측 테이블에는 설비 식별자를 저장하고, 공장, 라인, 설비 이름 같은 속성은 LOOKUP 테이블에
 한 번만 저장합니다. 조회할 때 계측 테이블의 시간 범위를 먼저 제한한 뒤 설비 식별자로
 LOOKUP 테이블을 조인합니다. 실제 조인 구문과 실행 계획 확인 방법은
-[JOIN·서브쿼리](/dbms/tag-table-usage/query-analysis/)을 참고하십시오.
+[JOIN과 서브쿼리](/dbms/tag-table-usage/query-analysis/)을 참고하십시오.
 
 <a id="persistent-temporary"></a>
 
-## 영속·임시 혼합 패턴
+<a id="영속임시-혼합-패턴"></a>
+
+## 영속과 임시 혼합 패턴
 
 영속 테이블(TAG, LOG, TRANSACTION, LOOKUP)에 원본을 보관하고 VOLATILE에 조회용 캐시를
 유지하는 패턴입니다. 두 저장 경로가 하나의 트랜잭션으로 처리된다고 가정하지 말고,
@@ -474,7 +549,7 @@ GROUP BY name;
 
 삭제와 재적재 사이에는 캐시가 비거나 일부만 채워진 상태를 다른 조회가 볼 수 있습니다.
 일괄 갱신 중 표시할 결과, 실패 시 재시도와 원본 조회 여부를 애플리케이션에서 정합니다.
-항상 일관된 전체 결과가 필요하면 그 요구를 충족하는 별도의 전환·트랜잭션 모델을 검토합니다.
+항상 일관된 전체 결과가 필요하면 그 요구를 충족하는 별도의 전환과 트랜잭션 모델을 검토합니다.
 
 ### 대시보드 조회 최적화
 
@@ -516,22 +591,26 @@ WHERE time >= NOW - 3600000000000 * 2  -- 정상 갱신과 같은 최근 2시간
 GROUP BY name;
 ```
 
-복구 후 캐시의 센서별 건수·평균·최신 시각을 같은 기준 시각의 원본 집계와 비교합니다.
+복구 후 캐시의 센서별 건수, 평균, 최신 시각을 같은 기준 시각의 원본 집계와 비교합니다.
 `cnt`는 NULL 측정값을 포함한 행 수입니다. 평균에 사용한 표본 수가 필요하면
 `COUNT(value)`를 별도 컬럼으로 저장합니다.
 
 <a id="insert-update"></a>
 
-## INSERT·UPDATE 패턴
+<a id="insertupdate-패턴"></a>
+
+## INSERT와 UPDATE 패턴
 
 모델은 어떤 데이터를 변경 가능하게 둘지 결정해야 하지만, 이 페이지에서 DML 지원표를 다시
 정의하지 않습니다. 테이블별 변경 조건은 [데이터 변경 정책](../alter-data-mutation-policy/)을,
-INSERT·Append·파일 입력 선택은
+INSERT, Append, 파일 입력 선택은
 [데이터 입력과 반출](/dbms/development-tools-integration/data-input-load-export/)을 사용하십시오.
 
 <a id="join-metadata-design"></a>
 
-## JOIN·메타데이터 설계
+<a id="join메타데이터-설계"></a>
+
+## JOIN과 메타데이터 설계
 
 여러 테이블 타입을 조합할 때는 다음 원칙을 적용합니다.
 
@@ -555,44 +634,57 @@ INSERT·Append·파일 입력 선택은
 
 ### 제조 설비 모니터링 시스템
 
+계측값은 계속 쌓이고, 알람은 추가만 되고, 설비 정보는 가끔 바뀌고, 현재값은 빠르게 읽어야
+합니다. 네 가지 성격이 다르므로 타입을 나눕니다.
+
 ```text
 ┌───────────────────────────────────────────────────────────────┐
-│                 Equipment monitoring system                   │
-├───────────────────┬───────────────────┬───────────────────────┤
-│ TAG               │ LOG               │ LOOKUP                │
-│ sensor_data       │ alarm_event       │ equipment_master      │
-│ Measurement       │ Alarm events      │ Equipment reference   │
-│ history           │                   │ data                  │
-├───────────────────┴───────────────────┴───────────────────────┤
+│                     설비 모니터링 시스템                      │
+├─────────────────────┬────────────────────┬────────────────────┤
+│ TAG                 │ LOG                │ LOOKUP             │
+│ sensor_data         │ alarm_event        │ equipment_master   │
+│ 계측값 이력         │ 알람 이벤트        │ 설비 기준 정보     │
+├─────────────────────┴────────────────────┴────────────────────┤
 │ VOLATILE                                                      │
-│ sensor_latest (latest-value cache)                            │
+│ sensor_latest (최신값 캐시)                                   │
 └───────────────────────────────────────────────────────────────┘
 ```
 
-### 물류·주문 관리 시스템 (Standard Edition)
+`sensor_latest`는 `sensor_data`에서 다시 만들 수 있는 값이므로 VOLATILE로 둡니다. 서버를
+재시작하면 비어 있으니 기동 후 캐시를 채우는 절차를 함께 설계합니다.
+
+<a id="물류주문-관리-시스템-standard-edition"></a>
+
+### 물류와 주문 관리 시스템 (Standard Edition)
+
+주문은 상태가 바뀌고 여러 변경을 함께 확정해야 하므로 TRANSACTION에 둡니다. 배송 이벤트는
+사후에 고치지 않으니 LOG, 제품 기준 정보는 반복 조회하니 LOOKUP입니다.
 
 ```text
-┌─────────────────────────────────────────────────┐
-│              물류 관리 시스템                     │
-├──────────────┬──────────────┬───────────────────┤
-│ TRANSACTION 테이블   │ LOG 테이블   │ LOOKUP 테이블      │
-│ orders       │ delivery_log │ product_master     │
-│ (주문 관리)  │ (배송 이벤트) │ (제품 기준 정보)   │
-│ UPDATE/DELETE│              │                   │
-├──────────────┴──────────────┴───────────────────┤
-│             VOLATILE 테이블                      │
-│             order_status_cache (현재 상태 캐시)  │
-└─────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────┐
+│                       물류 관리 시스템                        │
+├─────────────────────┬────────────────────┬────────────────────┤
+│ TRANSACTION         │ LOG                │ LOOKUP             │
+│ orders              │ delivery_log       │ product_master     │
+│ 주문 관리           │ 배송 이벤트        │ 제품 기준 정보     │
+│ UPDATE/DELETE       │                    │                    │
+├─────────────────────┴────────────────────┴────────────────────┤
+│ VOLATILE                                                      │
+│ order_status_cache (현재 상태 캐시)                           │
+└───────────────────────────────────────────────────────────────┘
 ```
+
+TRANSACTION은 Standard Edition 전용이므로 Cluster Edition에서는 이 조합을 그대로 쓸 수
+없습니다. 대안은 [타입 선택](/dbms/data-modeling-table-design/table-types-selection-type/#selection-decision)에 있습니다.
 
 ### 패턴 요약
 
 | 역할 | 권장 타입 | 이유 |
 |------|---------|------|
 | 고빈도 계측값 이력 | TAG | Append API 고속 버퍼, 시계열 최적화 |
-| 이벤트·알람 로그 | LOG | 추가 전용, 도착 시각 자동 |
+| 이벤트와 알람 로그 | LOG | 추가 전용, 도착 시각 자동 |
 | 관계형 업무 (UPDATE/DELETE) | TRANSACTION | SELECT/INSERT/UPDATE/DELETE 모두 지원 |
-| 기준·코드 정보 | LOOKUP | PK 식별과 일반 조건식 UPDATE/DELETE, 영속 |
+| 기준과 코드 정보 | LOOKUP | PK 식별과 일반 조건식 UPDATE/DELETE, 영속 |
 | 실시간 상태 캐시 | VOLATILE | 메모리 속도, UPSERT |
 
 ---

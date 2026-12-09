@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.7 Node.js / TypeScript'
+title: '14.7 Node.js / TypeScript'
 weight: 70
 toc: true
 aliases:
   - /dbms/reference/sdk-api/node-js-typescript/
+  - /dbms-8.9/development-tools-integration/node-js-typescript/
+  - /dbms-8.9/reference/sdk-api/node-js-typescript/
 ---
+
+{{< dbms_since >}}
 
 ## 개요
 
@@ -18,7 +22,7 @@ Standard Edition 서버에 연결하는 라이브러리입니다. Node.js 애플
 ## 다중 데이터베이스
 
 연결 설정 또는 URL의 `database` 값으로 초기 데이터베이스를 지정합니다. 카탈로그 getter는
-제공하지 않으므로 SQL `CURRENT_DATABASE()`와 `USE`로 확인·변경합니다.
+제공하지 않으므로 SQL `CURRENT_DATABASE()`와 `USE`로 확인하고 변경합니다.
 
 ```typescript
 const conn = createConnection({
@@ -70,7 +74,7 @@ node -e "const { createConnection } = require('@machbase/ts-client'); console.lo
 
 > **참고**: 이 클라이언트는 Node.js에서 TCP 소켓을 사용하며, 브라우저용 라이브러리(웹소켓 전송)를 제공하지 않습니다.
 > NFX `cce422d2972` 소스 트리의 `package.json`은 `@machbase/ts-client` 1.0.1입니다. 다만
-> 이름 기반 bind·nullable·PK·ROWID·TRANSACTION 기능 일부는 공개 1.0.1 게시 뒤 같은 소스
+> 이름 기반 bind, nullable, PK, ROWID, TRANSACTION 기능 일부는 공개 1.0.1 게시 뒤 같은 소스
 > 버전 문자열 아래 추가되었습니다. npm 버전만으로 동일 기능을 가정하지 말고 배포 산출물의
 > 커밋 출처를 확인하거나 이 NFX 소스에서 빌드하십시오.
 >
@@ -105,7 +109,7 @@ await conn.end();
 
 - **ECONNREFUSED** – 서버 상태(`machadmin -e`), 호스트와 포트, 방화벽의 리스너 포트
   허용 여부를 확인합니다. 기본 SQL 접속 포트는 5656입니다.
-- **Authentication failed** – 사용자·비밀번호와 계정의 접속 권한을 확인하십시오.
+- **Authentication failed** – 사용자, 비밀번호와 계정의 접속 권한을 확인하십시오.
 
 ## API 참조
 
@@ -269,7 +273,7 @@ for (const field of fields) {
 `ColumnNullable.Unknown`은 `NOT NULL`을 의미하지 않습니다. NULL이 발생할 수 있는 것으로
 처리합니다. SQL 결과의 판정 규칙은
 [Nullable 메타데이터 지원 범위](/dbms/development-tools-integration/sdk-support-scope/#support-scope-sdk-nullable-metadata)를
-참고합니다.
+참고하십시오.
 
 Machbase SQL에서 `''`은 SQL `NULL`이므로 해당 `field.nullable`은
 `ColumnNullable.Nullable`이고 결과 행의 값은 JavaScript `null`입니다. 반대로 `''''`는
@@ -289,7 +293,7 @@ for (const field of fields) {
 }
 ```
 
-표현식·집계식·외부 조인의 NULL 공급 측 컬럼은 `false`입니다. 이전 버전 서버 또는 SDK와
+표현식, 집계식, 외부 조인의 NULL 공급 측 컬럼은 `false`입니다. 이전 버전 서버 또는 SDK와
 연결한 경우에는 PK 플래그가 제공되지 않을 수 있습니다.
 
 ### Prepared Statement 사용
@@ -427,7 +431,7 @@ TAG 테이블의 `DATETIME` 컬럼에는 `Date` 객체 또는 `bigint` epoch 값
 지원하지 않습니다. 아래 예제의 `ID`, `A`가 테이블의 전체 입력 컬럼이면 전체 행 입력입니다.
 ARRAY 안에서 입력할 위치는 각 행의 `SparseArray`가 결정합니다.
 
-연결부터 네 행 입력·Close·조회까지의
+연결부터 네 행 입력, Close, 조회까지의
 [전체 컬럼 정의 예제](../data-input-load-export/array-append/#node-full-columns)를 참고하십시오.
 
 Machbase DBMS 8.7.0의 선택 컬럼 Append에서는 `name`에 일반 컬럼 또는
@@ -701,7 +705,7 @@ await conn.execute('COMMIT');
 
 - **LOG 테이블**은 `UPDATE`를 지원하지 않습니다.
 - **TAG 테이블**의 데이터 UPDATE는 Standard Edition에서만 지원합니다. 태그 선택 조건과
-  BASETIME 조건이 필요하며, 태그명·시간축·메타데이터 컬럼은 데이터 UPDATE의 SET 대상이 될 수
+  BASETIME 조건이 필요하며, 태그명, 시간축, 메타데이터 컬럼은 데이터 UPDATE의 SET 대상이 될 수
   없습니다. SET 우변에서 기존 행 컬럼을 참조할 수 없습니다.
 - **VOLATILE 테이블**의 UPDATE/DELETE는 기본 키 조건을 사용합니다. **LOOKUP 테이블**은 기본 키
   조건과 일반 조건식을 모두 지원하며, 단건 변경에는 기본 키 조건이 효율적입니다.
@@ -714,3 +718,30 @@ await conn.execute('COMMIT');
 4. **오류 처리**: DB 작업을 `try...catch`로 감싸고 적절히 로깅합니다.
 5. **커넥션 풀 사용**: 운영 환경에서는 커넥션 풀을 도입해 동시 요청을 안정적으로 처리하십시오.
 6. **쿼리 파라미터화**: SQL 인젝션을 방지하려면 문자열 결합 대신 바인딩(`?` 플레이스홀더)을 사용하십시오.
+
+## VECTOR 값과 바인딩
+
+{{< dbms_since "v8.9.0" >}}
+
+VECTOR의 native 바인딩에는 DBMS 8.9 Standard 서버와 CMI 4.0.5를 지원하는 SDK가 필요합니다.
+SQL ARRAY와 VECTOR는 별도 타입이며 같은 숫자 배열이라고 같은 전송 형식을 사용하지 않습니다.
+구형 서버가 native VECTOR를 지원하는 것으로 가정하지 마십시오.
+
+| 항목 | 계약 |
+|---|---|
+| 입력 | VECTOR 대상의 Vector와 number[], Float32Array, Float64Array |
+| 조회 | callback, Promise, prepared API에서 Vector, SQL NULL은 null |
+| 배열 복사 | Vector 생성 시 입력을 복사하고 toArray()는 독립 Float32Array 반환 |
+| 값 검증 | 빈 벡터, NULL 요소, 차원 초과, NaN/Infinity 거부 |
+
+고정 차원의 짧은 비어 있지 않은 입력은 0으로 채웁니다.
+`{type:'vector',value:...}` 명시 바인딩에도 서버의 VECTOR 대상 메타데이터가 필요합니다.
+`SELECT ?`와 scalar 대상은 벡터를 거부합니다. APPEND에서도 차원을 검증합니다.
+SDK가 native VECTOR를 자동으로 JSON 변환 경로로 대체하지는 않습니다.
+
+native VECTOR를 지원하지 않는 클라이언트에서는 숫자 JSON을 `TO_VECTOR(?,n)`으로 변환하고
+`VECTOR_TO_JSON(V)`로 읽는 명시적 경로를 사용할 수 있습니다. 이 방법도 VECTOR를 지원하는
+서버가 필요합니다.
+
+[언어별 실행 예제](/kr/dbms/ai-search-graphrag/application-integration/)와
+[VECTOR 타입](/kr/dbms/reference/sql/types/vector/)을 함께 참고하십시오.

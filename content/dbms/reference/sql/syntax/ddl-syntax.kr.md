@@ -3,9 +3,13 @@ type: docs
 title: 'DDL'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/ddl-syntax/
 ---
 
-DDL(Data Definition Language)은 테이블, 인덱스, 뷰, 롤업 등 데이터베이스 객체를 생성·수정·삭제하는 구문입니다.
+{{< dbms_since "v8.5.0" >}} 8.5 계열에서는 테이블 타입을 생략한 `CREATE TABLE`이 LOG 테이블을 만듭니다. 이후 버전과 공유하는 SQL에서는 테이블 타입을 명시하세요. [8.5 DDL 레퍼런스](../../../../../dbms-8.5/sql-reference/ddl/)를 참고하세요.
+
+DDL(Data Definition Language)은 테이블, 인덱스, 뷰, 롤업 등 데이터베이스 객체를 생성, 수정, 삭제하는 구문입니다.
 
 > **권한**: 일반 사용자가 active database에서 DDL을 실행하려면 `GRANT DDL ON DATABASE database_name TO user_name;` 또는 `GRANT CREATE ON DATABASE database_name TO user_name;`이 필요합니다. 자세한 내용은 [GRANT/REVOKE](../user-auth-syntax/#grant-revoke)를 참고하십시오.
 
@@ -14,7 +18,7 @@ DDL(Data Definition Language)은 테이블, 인덱스, 뷰, 롤업 등 데이터
 ```sql
 create_table_stmt ::=
     'CREATE' table_type? 'TABLE' ['IF NOT EXISTS'] table_name
-    '(' column_def ( ',' column_def )* ')'
+    '(' column_def ( ',' column_def )* [ ',' table_primary_key ] ')'
     [ 'METADATA' '(' column_def ( ',' column_def )* ')' ]
     [ table_property_list ]
     [ 'TABLESPACE' tablespace_name ]
@@ -22,6 +26,8 @@ create_table_stmt ::=
 
 table_type ::= 'LOG' | 'TAG' | 'VOLATILE' | 'LOOKUP' | 'TRANSACTION' | 'TXN'
 -- table_type을 생략하면 TRANSACTION 테이블이 생성됩니다.
+
+table_primary_key ::= 'PRIMARY KEY' '(' column_name ( ',' column_name )* ')'
 
 column_def ::= column_name column_type
                [ 'PRIMARY KEY' ]
@@ -59,6 +65,8 @@ table_property_list ::=
     ( ',' table_property_list )*
 ```
 
+테이블 수준 기본 키는 Standard Edition의 TRANSACTION 테이블에 적용합니다. 테이블마다 기본 키 하나를 정의할 수 있습니다. `PRIMARY KEY (B, A)` 또는 `CREATE PRIMARY KEY INDEX`로 최대 16열을 지정하며 선언 순서를 유지합니다. 모든 키 열은 NULL이 아니어야 하고 키 조합은 고유해야 합니다. 열 수준과 테이블 수준의 기본 키 선언을 함께 사용할 수 없습니다. 복합 기본 키에는 `AUTO_INCREMENT`를 사용할 수 없습니다.
+
 ### 테이블 유형
 
 | 키워드 | 설명 |
@@ -71,15 +79,14 @@ table_property_list ::=
 | `TRANSACTION`, `TXN` | **TRANSACTION 테이블** - 전체 이름과 축약형은 같은 테이블을 생성 |
 
 무수식 `CREATE TABLE`, `CREATE TRANSACTION TABLE`, `CREATE TXN TABLE`은 모두 TRANSACTION
-테이블을 생성합니다. LOG 테이블을 만들 때는 `CREATE LOG TABLE`을 사용합니다. 이전 공개
-명칭인 `RDB`와 `TRX`는 테이블 유형 별칭으로 지원하지 않습니다. TRANSACTION 테이블은 Standard
-Edition 전용이므로 Cluster Edition에서는 세 TRANSACTION 생성 문법이 모두 거부됩니다.
+테이블을 생성합니다. TRANSACTION 테이블은 Standard Edition에서 사용할 수 있습니다.
+LOG 테이블을 만들 때는 `CREATE LOG TABLE`을 사용합니다.
 
 `DECIMAL`은 모든 테이블 유형에서 사용할 수 있습니다. precision은 `1~65`, scale은 `0~30`이며
 scale은 precision보다 클 수 없습니다. 자세한 내용은 [DECIMAL과 NUMERIC 고정소수점
 타입](/dbms/reference/sql/types/decimal-numeric-fixed-point/)을 참고하십시오.
 
-Machbase DBMS 8.7.0의 `ARRAY`는 숫자 요소 타입 뒤에 `1..1024` 범위의 cardinality를
+Machbase DBMS 8.9의 `ARRAY`는 숫자 요소 타입 뒤에 `1..65536` 범위의 최대 원소 수를
 지정합니다. 지원 타입과 테이블별 제약은
 [숫자 ARRAY 타입](/dbms/reference/sql/types/array/)을 참고하십시오.
 
@@ -206,8 +213,8 @@ ALTER TABLE sensor_tag METADATA
 ```
 
 `DECIMAL(p)[n]` ARRAY에서 scale을 생략하면 0으로 처리합니다. ARRAY DEFAULT의 요소 수는
-선언 cardinality와 정확히 같아야 합니다. 잘못된 요소 타입, cardinality, precision,
-scale, 중첩 또는 다차원 선언과 길이가 다른 DEFAULT는 컬럼을 일부 생성하지 않고 문장
+선언 상한 이내여야 합니다. 잘못된 요소 타입, cardinality, precision,
+scale, 중첩과 다차원 선언 또는 상한을 넘는 DEFAULT는 컬럼을 일부 생성하지 않고 문장
 전체를 실패시킵니다.
 
 #### ARRAY ADD COLUMN 지원 범위
@@ -268,7 +275,7 @@ alter_table_modify_stmt ::=
 아래 길이 확장과 MINMAX 예제는 LOG 테이블 대상입니다. 기존 VARCHAR의 길이를 늘릴 수
 있지만 줄이거나 다른 타입을 VARCHAR로 바꿀 수는 없습니다. LOG의 새 길이는 최대
 32,767바이트입니다. MINMAX_CACHE_SIZE는 LOG의 지원되는 고정 길이 컬럼에 적용하며,
-VARCHAR·TEXT 같은 가변 길이 컬럼에는 적용할 수 없습니다.
+VARCHAR와 TEXT 같은 가변 길이 컬럼에는 적용할 수 없습니다.
 
 LOG에서 옵션 없는 NOT NULL은 기존 행도 검사합니다. NOCHECK는 그 검사를 생략할 뿐,
 기존 NULL을 채워 주는 옵션은 아닙니다. NULL은 해당 제약을 해제합니다.
@@ -434,9 +441,9 @@ Machbase 8.7.0 Standard Edition은 서로 독립적인 객체의 DDL을 객체 �
 |----------------|------|
 | 이름이 서로 다른 독립 테이블 | 테이블 유형과 관계없이 동시에 진행할 수 있음 |
 | 동일 객체 또는 동일 이름의 객체 | 한 DDL만 진행하고 다른 DDL은 대기하거나 오류 반환 |
-| 테이블 변경·삭제 DDL과 해당 테이블의 인덱스 DDL | 서로 관련된 객체로 처리 |
-| 뷰 DDL과 뷰가 참조하는 테이블의 변경·삭제 DDL | 서로 관련된 객체로 처리 |
-| TAG 테이블 변경·삭제 DDL과 해당 Rollup 또는 Retention DDL | 서로 관련된 객체로 처리 |
+| 테이블 변경 및 삭제 DDL과 해당 테이블의 인덱스 DDL | 서로 관련된 객체로 처리 |
+| 뷰 DDL과 뷰가 참조하는 테이블의 변경 및 삭제 DDL | 서로 관련된 객체로 처리 |
+| TAG 테이블 변경 및 삭제 DDL과 해당 Rollup 또는 Retention DDL | 서로 관련된 객체로 처리 |
 | `DROP VIEW`, `CREATE OR REPLACE VIEW`, 시스템 범위 DDL | 더 넓은 범위에서 직렬화될 수 있음 |
 
 테이블 유형이 달라도 같은 테이블 이름은 하나의 이름 공간을 사용합니다. 예를 들어 같은 이름으로
@@ -475,7 +482,6 @@ ALTER SESSION SET DDL_LOCK_TIMEOUT = 10;
 |------|------|-----------|
 | `DDL_LOCK_TIMEOUT` | 초 | Standard Edition의 DDL 잠금 대기 |
 | `SESSION_QUERY_TIMEOUT_SEC` / `QUERY_TIMEOUT` | 초 | 쿼리 실행 및 응답 대기 |
-| `TRANSACTION_BUSY_TIMEOUT_MS` | 밀리초 | TRANSACTION 테이블의 동시 쓰기 충돌 대기 |
 
 ---
 

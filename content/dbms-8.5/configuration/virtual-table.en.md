@@ -127,7 +127,7 @@ Displays session information connected to the Machbase server.
 |CLIENT_TYPE|Connected client type|
 |USER_NAME|User name|
 |USER_IP|User IP address|
-|SQL_LOGGING|Leave message in session trace log status<br><br>1: Leaves errors occurring in the Parsing, Validation, Optimization steps<br>2: Leaves result performance of DDL<br>3: (Leaves both cases above)|
+| `SQL_LOGGING` | SQL trace logging bitmask for the session. It initially inherits the server setting (default `11`). See [SET SQL_LOGGING](../../sql-reference/sys-session-manage/#set-sql_logging). |
 |SHOW_HIDDEN_COLS|Whether hidden columns are shown upon SELECT|
 |FEEDBACK_APPEND_ERROR|Whether there is feedback to client on APPEND error|
 |DEFAULT_DATE_FORMAT|Default input format upon Datetime input |
@@ -141,6 +141,13 @@ Displays session information connected to the Machbase server.
 |IDLE_TIMEOUT|Terminate the session if the client does nothing for that time after the session connected.|
 |QUERY_TIMEOUT|Response waiting time for query execution|
 
+
+Use `V$PROPERTY.VALUE` to check the active server setting. Each row in `V$SESSION` shows that session’s mask.
+
+```sql
+SELECT NAME, VALUE FROM V$PROPERTY WHERE NAME = 'SQL_LOGGING';
+SELECT ID, SQL_LOGGING FROM V$SESSION;
+```
 
 ### V$SESMEM
 ---

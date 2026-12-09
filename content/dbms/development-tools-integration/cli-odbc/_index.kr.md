@@ -1,18 +1,22 @@
 ---
 type: docs
-title: '11.4 Machbase SQLCLI와 ODBC'
+title: '14.4 Machbase SQLCLI와 ODBC'
 weight: 40
 toc: true
 aliases:
   - /dbms/reference/sdk-api/cli-odbc/
+  - /dbms-8.9/development-tools-integration/cli-odbc/
+  - /dbms-8.9/reference/sdk-api/cli-odbc/
 ---
+
+{{< dbms_since >}}
 
 <a id="machbase-sqlcli"></a>
 <a id="odbc"></a>
 
 Machbase SQLCLI는 C/C++ 애플리케이션에서 사용하는 함수 호출 인터페이스(Call-Level
 Interface)입니다. ODBC 드라이버는 표준 ODBC 애플리케이션에서 사용합니다. 두 인터페이스는
-환경·연결·문장 핸들을 사용하는 실행 흐름을 공유하며, SQLCLI에는 고속 Append를
+환경, 연결, 문장 핸들을 사용하는 실행 흐름을 공유하며, SQLCLI에는 고속 Append를
 위한 확장 함수가 추가되어 있습니다.
 
 ## 선택 기준
@@ -150,7 +154,7 @@ int main(void)
 `SQLBindParameterByName()`으로 바인딩할 수 있습니다. 같은 이름이 여러 번 나오면 하나의
 값이 모든 위치에 적용됩니다. 공통 제약과 예제는
 [Named Bind Parameter](/dbms/reference/sql/syntax/named-bind-parameter-syntax/)를
-참고합니다.
+참고하십시오.
 
 지원 여부를 확인하지 못한 환경에서는 표준 `?` 자리표시자와 `SQLBindParameter()`를 사용합니다.
 
@@ -162,9 +166,9 @@ Standard Edition에서 단일 `INSERT ... VALUES`가 성공한 뒤 생성된 ROW
 - SQLCLI 확장: `SQLGetGeneratedRowID()`
 - 표준 ODBC: generated ROWID 전용 표준 API 없음
 
-배치, Append, `INSERT ... SELECT`, UPSERT에서는 같은 반환을 가정하지 않습니다. 자세한
+배치, Append, `INSERT ... SELECT`, UPSERT에서는 같은 반환을 가정하지 마십시오. 자세한
 범위는 [ROWID와 INSERT 결과 ID](/dbms/reference/sql/rowid/)를
-참고합니다.
+참고하십시오.
 
 ## Append 확장 API
 
@@ -184,7 +188,7 @@ binary, IP, DATETIME, NULL 표현은 설치된 `machbase_sqlcli.h`의 `SQL_APPEN
 기준으로 작성합니다. 오류 콜백에서는 실패한 행과 서버 오류를 기록하되 비밀번호나 원문
 민감정보를 로그에 남기지 않습니다.
 
-활성 Append 핸들이 있는 연결은 일반 쿼리와 공유하지 말고, close 결과의 성공·실패
+활성 Append 핸들이 있는 연결은 일반 쿼리와 공유하지 말고, close 결과의 성공과 실패
 건수를 확인합니다.
 
 ## 멀티스레드와 자원 관리
@@ -199,7 +203,7 @@ binary, IP, DATETIME, NULL 표현은 설치된 `machbase_sqlcli.h`의 `SQL_APPEN
 
 함수 원형, 상수, 구조체는 설치된
 `$MACHBASE_HOME/include/machbase_sqlcli.h`가 해당 라이브러리와 일치하는 기준입니다.
-샘플을 다른 버전의 헤더와 혼용하지 말고, 컴파일·링크·5656 연결 테스트를 배포 파이프라인에
+샘플을 다른 버전의 헤더와 혼용하지 말고, 컴파일, 링크, 5656 연결 테스트를 배포 파이프라인에
 포함합니다.
 
 ## DECIMAL Append
@@ -211,7 +215,7 @@ binary, IP, DATETIME, NULL 표현은 설치된 `machbase_sqlcli.h`의 `SQL_APPEN
 | 입력 | 함수 |
 |---|---|
 | UTF-8 숫자 문자열 | `SQLAppendNumericFromString()` |
-| signed·unsigned 정수 | `SQLAppendNumericFromInt64()`, `SQLAppendNumericFromUInt64()` |
+| signed와 unsigned 정수 | `SQLAppendNumericFromInt64()`, `SQLAppendNumericFromUInt64()` |
 | `SQL_NUMERIC_STRUCT` | `SQLAppendNumericFromSQLNumeric()` |
 | NULL | `SQLAppendNumericSetNull()` |
 
@@ -221,7 +225,9 @@ binary, IP, DATETIME, NULL 표현은 설치된 `machbase_sqlcli.h`의 `SQL_APPEN
 
 ## ARRAY와 선택 컬럼 Append
 
-Machbase DBMS 8.7.0은 `SQL_MACHBASE_ARRAY_DESC`를 사용한 typed ARRAY 조회·bind와
+{{< dbms_since "v8.7.0" >}}
+
+Machbase DBMS 8.7.0은 `SQL_MACHBASE_ARRAY_DESC`를 사용한 typed ARRAY 조회, bind와
 `SQL_MACHBASE_SPARSE_ARRAY_DESC`를 사용한 희소 입력을 지원합니다. 일반 Open에서도
 ARRAY 컬럼에 희소 디스크립터를 전달할 수 있습니다.
 
@@ -234,7 +240,7 @@ SQLAppendDataV3(statement, row, 2);
 SQLAppendClose(statement, &success, &failure);
 ```
 
-위 코드는 `ID LONG, A INT32[4]` 테이블의 입력 순서를 따릅니다. 연결·디스크립터·버퍼
+위 코드는 `ID LONG, A INT32[4]` 테이블의 입력 순서를 따릅니다. 연결, 디스크립터, 버퍼
 준비와 오류 처리를 포함한 [일반 Open 전체 예제](../data-input-load-export/array-append/#c-full-open)를
 먼저 확인하십시오. 구형 `SQLAppendData(void *[])`에 디스크립터를 넘기는 방식과는 다릅니다.
 
@@ -257,3 +263,44 @@ ARRAY 요소 대상과 희소 디스크립터의 위치는 0부터 시작하는 
 않습니다. 디스크립터 정의, 배열 전체 NULL와 요소 NULL 처리, direct ODBC 핸들 제약은
 [Sparse ARRAY와 선택 컬럼 Append API](../data-input-load-export/array-append/)를
 참고하십시오.
+
+## 실제 빈 값과 NULL 바인딩
+
+{{< dbms_since "v8.9.0" >}}
+
+protocol 4.0.5를 지원하는 서버와 드라이버에서 가변 길이 입력의 명시적인 길이 indicator 0은
+NULL이 아닌 실제 빈 값입니다. SQL_NULL_DATA는 SQL NULL이며, SQL_NTS로 보낸 빈 문자열의
+기존 NULL 정책은 유지합니다. 길이 0 값을 보낼 때에도 유효한 값 버퍼와 indicator를 사용합니다.
+SQL 리터럴 `''`은 실제 빈 bind를 만드는 방법이 아닙니다.
+
+바이너리는 SQL_C_BINARY로 수신합니다. SQL_C_CHAR의 HEX 표시나 CLI 출력과 SQL의
+BLOB→문자 CAST를 혼동하지 마십시오. 결과 indicator 0과 SQL_NULL_DATA도 구분합니다.
+BLOB은 SQLDescribeCol에서 SQL_BINARY, SQLColAttribute의 타입 속성에서 SQL_BLOB으로
+표시될 수 있으며 두 API의 길이는 같은 결과 payload 한도를 나타냅니다.
+
+BLOB_TO_TEXT의 결과는 TEXT, TEXT_TO_BLOB의 결과는 BLOB입니다. 비상수 결과 선언 길이는
+64 MiB이며 상수 folding 결과는 실제 길이로 줄어들 수 있습니다. 실제 빈 값을 보존할 수 없는
+저장소 carrier에 INSERT하면 오류가 발생하고 NULL로 대체하지 않습니다.
+
+[문자셋 변환 함수](/kr/dbms/reference/sql/functions/functions-full/#blob_to_text)와
+[서버와 드라이버 호환성](/kr/dbms/reference/support-scope-constraints/compatibility-xma-protocol/#실제-빈-값의-전송)을 참고하십시오.
+
+## 가변 길이 ARRAY의 버퍼 크기 확인
+
+{{< dbms_since "v8.9.0" >}}
+
+Machbase SQLCLI의 typed bind에 `SQL_C_MACHBASE_ARRAY`와 `SQL_MACHBASE_ARRAY`를 사용합니다.
+`SQL_MACHBASE_ARRAY_DESC`의 count는 실제 길이, capacity는 버퍼 원소 수입니다.
+원소 NULL은 element_indicators에 SQL_NULL_DATA를 사용합니다. 전체 NULL은 parameter
+indicator로 전달하고 빈 값은 count=0으로 전달합니다.
+
+SQLGetData는 count에 실제 길이를, indicator에 payload 바이트 수를 반환합니다.
+capacity가 부족하면 SQL_SUCCESS_WITH_INFO를 반환하며 같은 행에서 더 큰 버퍼로 재조회할
+수 있습니다. SQLDescribeCol의 컬럼 크기는 선언 상한입니다. SQL_DESC_OCTET_LENGTH는
+payload 바이트 상한, SQL_DESC_TYPE_NAME은 `DECIMAL(12,4)[7]`과 같은 선언 타입입니다.
+문자 출력 버퍼가 부족하면 01004를 반환합니다. Windows의 SQLColAttributeW와 SQLGetDescFieldW는
+UTF-16 바이트 수를 반환하며 종단 NUL 공간을 별도로 확보합니다.
+
+unixODBC에서 표준 문자 bind를 쓰면 `CAST(TO_VECTOR(?,65536) AS FLOAT[65536])`을 사용할 수
+있습니다. TO_VECTOR는 NULL 원소를 0으로 변환하므로 NULL 원소 보존에는 typed ARRAY bind를
+사용합니다. SQLGetData(SQL_C_CHAR)로 문자 결과를 나누어 읽을 수 있습니다.

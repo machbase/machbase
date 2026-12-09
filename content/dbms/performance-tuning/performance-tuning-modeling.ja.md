@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '12.2 モデリングの性能調整'
-weight: 20
+title: '15.2 モデリングの性能調整'
+weight: 140
 toc: true
+aliases:
+  - /dbms-8.9/performance-tuning/performance-tuning-modeling/
 ---
+
+{{< dbms_since >}}
 
 モデリングでは、データのライフサイクル、検索キー、変更方法に適したテーブルタイプとスキーマを選びます。
 不適切なテーブルタイプを、設定やインデックスだけで補おうとしないでください。

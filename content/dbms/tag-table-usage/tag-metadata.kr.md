@@ -3,8 +3,11 @@ type: docs
 title: '5.10 TAG 메타데이터'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/tag-metadata/
 ---
 
+{{< dbms_since >}}
 
 <a id="original-85-tag-metadata"></a>
 
@@ -54,7 +57,7 @@ METADATA (
 
 ### ARRAY 메타데이터 컬럼 추가와 삭제
 
-Standard Edition에서는 기존 TAG 테이블의 METADATA 영역에 고정 길이 숫자 ARRAY 컬럼을
+Standard Edition에서는 기존 TAG 테이블의 METADATA 영역에 숫자 ARRAY 컬럼을
 추가하고 삭제할 수 있습니다.
 
 ```sql
@@ -120,7 +123,7 @@ VALUES ('TEMP_002', 'STOP', '192.168.0.12', 'Building-A/F2');
 
 - 컬럼 목록을 생략한 VALUES는 태그명 다음에 메타데이터 선언 순서를 따릅니다.
 - 컬럼 목록을 지정했다면 그 목록의 순서대로 값을 전달합니다.
-- 생략한 입력의 NULL·DEFAULT 처리는 해당 DDL과 입력 경로의 규칙을 따릅니다.
+- 생략한 입력의 NULL 및 DEFAULT 처리는 해당 DDL과 입력 경로의 규칙을 따릅니다.
 - 식별자는 TAG의 태그명 컬럼입니다. 이 예제에서는 그 이름을 `name`으로 선언했습니다.
 - 메타데이터 행이 생성되면 `_LAST_UPDATE_TIME` 이 서버 시각으로 자동 기록됩니다.
 
@@ -334,8 +337,12 @@ DELETE FROM ch5_meta METADATA
  WHERE status = 'STOP';
 ```
 
+{{< dbms_since "v8.5.0" >}} Cluster Edition 지원.
+
+{{< dbms_since "v8.5.4" >}} Standard Edition 지원.
+
 `WHERE` 절을 생략하면 전체 메타데이터가 대상입니다. 이 실습에는 앞서 입력한
-TEMP_OLD·TEMP_NEW의 DATA가 남아 있으므로 아래 전체 삭제는 의도적으로 실패합니다.
+TEMP_OLD와 TEMP_NEW의 DATA가 남아 있으므로 아래 전체 삭제는 의도적으로 실패합니다.
 
 ```sql
 DELETE FROM ch5_meta METADATA;
@@ -610,7 +617,7 @@ DROP INDEX idx_ship_owner;
 
 ## 실습 정리
 
-전체 삭제 실패 예제와 달리 DROP은 테이블과 DATA·METADATA를 모두 제거합니다.
+전체 삭제 실패 예제와 달리 DROP은 테이블과 DATA 및 METADATA를 모두 제거합니다.
 아래 이름이 이번 실습에서 만든 객체인지 확인한 뒤 실행합니다.
 
 ```sql

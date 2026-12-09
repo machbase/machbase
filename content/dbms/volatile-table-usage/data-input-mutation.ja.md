@@ -5,7 +5,11 @@ weight: 40
 toc: true
 aliases:
   - /dbms/volatile-table-usage/on-duplicate-key-update/
+  - /dbms-8.9/volatile-table-usage/data-input-mutation/
+  - /dbms-8.9/volatile-table-usage/on-duplicate-key-update/
 ---
+
+{{< dbms_since >}}
 
 VOLATILEテーブルの`INSERT`、重複キー更新、`DELETE`を、実行可能な例で説明します。
 

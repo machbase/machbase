@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.1 Agent Guide'
+title: '19.8.1 Agent Guide'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/guide-agent/
 ---
+
+{{< dbms_since >}}
 
 This guide defines the sequence for answering Machbase questions from canonical documentation.
 

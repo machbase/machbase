@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ .Page.Language.LanguageCode }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ .Permalink }}</title>
+  <link rel="canonical" href="{{ .Permalink }}">
+  {{ if eq .Page.Section "dbms" }}
+  <script>
+    const target = document.querySelector('link[rel="canonical"]').href;
+    location.replace(target + location.search + location.hash);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url={{ .Permalink }}"></noscript>
+  {{ else }}
+  <meta http-equiv="refresh" content="0; url={{ .Permalink }}">
+  {{ end }}
+</head>
+<body><a href="{{ .Permalink }}">{{ .Page.Title }}</a></body>
+</html>

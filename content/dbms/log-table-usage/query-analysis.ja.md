@@ -3,7 +3,11 @@ type: docs
 title: '7.5 クエリと分析'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 時間範囲を少し変えるだけでも検索件数は変わります。
 特に日単位の集計では、終了時刻を両方の区間に含めると境界上の行が重複します。

@@ -3,7 +3,12 @@ type: docs
 title: '3.4 업그레이드'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/upgrade/
 ---
+
+{{< dbms_since >}}
+
 업그레이드는 실행 파일 교체뿐 아니라 기존 데이터, 설정과 애플리케이션이 새 버전에서
 같은 의미로 동작하는지 확인하는 작업입니다. 먼저 지원되는 버전 간 경로를 확인하고,
 복원 가능한 백업과 서비스 재개 기준을 준비합니다. 다음 예제의 8.7.0 패키지명과 경로는
@@ -13,7 +18,7 @@ toc: true
 
 - 현재 버전과 대상 버전의 호환성을 확인합니다. Minor 버전이 다르면 DB 파일 형식이 변경될 수 있습니다.
 - 업그레이드 전 백업을 수행합니다. [백업 방법](/dbms/operations-configuration-recovery/backup-restore-mount/#backup) 참고.
-- 진행 중인 INSERT·APPEND 클라이언트를 확인합니다.
+- 진행 중인 INSERT와 APPEND 클라이언트를 확인합니다.
 
 <a id="upgrade-check-870"></a>
 
@@ -112,7 +117,7 @@ tar zxf machbase-SDK-8.7.0.official-LINUX-X86-64-release.tgz -C "$upgrade_stage"
 ```
 
 압축 해제만으로 기존 설치의 실행 파일이 바뀌지는 않습니다. 다음은 `bin/`, `lib/`,
-`include/`를 포함하는 Standard tarball에서 실행 파일·라이브러리·헤더를 반영하는 예입니다.
+`include/`를 포함하는 Standard tarball에서 실행 파일, 라이브러리, 헤더를 반영하는 예입니다.
 먼저 서버가 종료되었는지 확인하고, 명령이 실패하면 다음 시작 단계로 넘어가지 않습니다.
 
 ```bash
@@ -180,7 +185,7 @@ SELECT EDITION, BINARY_DB_MAJOR_VERSION, BINARY_DB_MINOR_VERSION FROM V$VERSION;
 ### 업그레이드 전 공통 주의사항
 
 - 업그레이드 중에는 DDL 또는 DELETE를 실행하지 마십시오.
-- 업그레이드 중 노드 추가·시작·종료·삭제 작업을 병행하지 마십시오.
+- 업그레이드 중 노드 추가, 시작, 종료, 삭제 작업을 병행하지 마십시오.
 - 온라인 업그레이드는 Broker와 Warehouse를 대상으로 합니다. Coordinator, Deployer, Lookup까지 교체하려면 전체 중지 업그레이드를 사용합니다.
 - 업그레이드 전 백업을 권장합니다.
 
@@ -241,10 +246,10 @@ machcoordinatoradmin --upgrade-node=192.168.1.11:5401 --package-name=machbase-v8
 
 온라인 모드는 전체 클러스터 중지를 생략하는 방식이며 무중단을 보장하는 HA-aware rolling
 upgrade는 아닙니다. Warehouse 그룹이 일시적으로 읽기 전용이 될 수 있으므로 애플리케이션의
-재접속·재시도와 쓰기 지연을 검증해야 합니다. 프로토콜 호환성이 달라지거나 모든 역할의
+재접속, 재시도와 쓰기 지연을 검증해야 합니다. 프로토콜 호환성이 달라지거나 모든 역할의
 바이너리를 맞춰야 한다면 전체 중지 방식을 사용합니다.
 
-모든 대상 노드의 역할 상태와 버전을 확인한 뒤 대표 조회·입력과 복제 상태까지 검증합니다.
+모든 대상 노드의 역할 상태와 버전을 확인한 뒤 대표 조회, 입력과 복제 상태까지 검증합니다.
 
 ---
 
@@ -258,7 +263,7 @@ upgrade는 아닙니다. Warehouse 그룹이 일시적으로 읽기 전용이 �
 
 ##### 1. 클라이언트 연결 종료
 
-모든 INSERT·APPEND·SELECT 작업이 완료되었는지 확인합니다.
+모든 INSERT, APPEND, SELECT 작업이 완료되었는지 확인합니다.
 
 ##### 2. cluster.yaml의 패키지 변경
 
@@ -332,11 +337,32 @@ machcoordinatoradmin --upgrade-node=192.168.1.14:5501 --package-name=machbase-v8
 machclusterctl status
 ```
 
-노드 상태뿐 아니라 Broker 접속, 대표 데이터 조회·입력, 복제, 라이선스와 설정값을 확인한
+노드 상태뿐 아니라 Broker 접속, 대표 데이터 조회와 입력, 복제, 라이선스와 설정값을 확인한
 뒤 서비스를 재개합니다. [설치 검증](../validation-checklist/) 결과를 변경 전 기록과
-비교하고, 검증이 끝날 때까지 이전 패키지·설정과 백업을 보존합니다.
+비교하고, 검증이 끝날 때까지 이전 패키지, 설정과 백업을 보존합니다.
 
 #### 주의사항
 
 - Major 버전 업그레이드는 DB 파일 형식이 변경될 수 있습니다. 릴리스 노트를 반드시 확인하고, 업그레이드 전 백업을 수행하십시오.
 - `conf/machbase.conf`, `dbs/`, `meta/`, `package/` 경로를 절대 삭제하거나 초기화하지 마십시오.
+
+## 8.7에서 8.9로 이동할 때의 물리 META
+
+{{< dbms_since "v8.9.0" >}}
+
+8.9는 Standard META 19.0과 Cluster META 18.0을 사용합니다. 8.7의 META 17.0 DB와
+백업은 기동, MOUNT, 물리 RESTORE의 major, minor 일치 조건을 충족하지 않습니다.
+논리 반출과 재적재를 계획하고 전용 환경에서 결과를 대조한 후 전환합니다.
+[버전별 호환성](../../reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta)을 참고하십시오.
+
+## 저장소 형식 변경 전 데이터 이관 {#storage-format-migration}
+
+구형 카탈로그는 새 저장소로 자동 변환되지 않습니다. 이전 서버에서 스키마와 데이터를 논리적으로 내보내고, 새 DB를 생성한 뒤 재적재합니다. 전환 전에 별도 환경에서 키 제약과 행 수를 확인하십시오. 기존 설정 파일을 재사용한다면 다음 항목을 제거합니다.
+
+- `TRANSACTION_BUSY_TIMEOUT_MS`
+- `TRANSACTION_SYNCHRONOUS`
+- `TRANSACTION_JOURNAL_MODE`
+- `META_SYNCHRONOUS`
+- `META_JOURNAL_MODE`
+- `SQLITE_TRACE_FAILURE`
+- `SQLITE_LONG_TERM_INTERVAL`

@@ -3,7 +3,12 @@ type: docs
 title: '5.7 운영과 데이터 생명주기'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/operations-lifecycle/
 ---
+
+{{< dbms_since >}}
+
 TAG 데이터의 수명 주기는 수동 삭제, Retention Policy와 중복 입력 방지로 관리합니다. 이
 페이지는 운영 선택 기준을 설명하며 전체 SQL 문법은 관련 레퍼런스로 연결합니다.
 
@@ -115,6 +120,6 @@ DROP TABLE ch5_dedup;
 
 1. 원시 데이터와 ROLLUP의 보관 기간을 각각 정합니다.
 2. 늦게 도착하는 데이터의 최대 지연을 측정해 중복 검사 기간을 정합니다.
-3. 삭제·정정 전에 대상 태그와 시간 범위를 `SELECT`로 확인합니다.
+3. 삭제 및 정정 전에 대상 태그와 시간 범위를 `SELECT`로 확인합니다.
 4. 대량 변경 후 ROLLUP과 대표 조회 결과를 검증합니다.
 5. 입력량, 디스크 사용량과 Retention 실행 상태를 함께 모니터링합니다.

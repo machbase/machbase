@@ -5,7 +5,11 @@ weight: 10
 toc: true
 aliases:
   - /dbms/rdb-table-usage/patterns-scenarios/
+  - /dbms-8.9/rdb-table-usage/overview-use-criteria/
+  - /dbms-8.9/rdb-table-usage/patterns-scenarios/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 機器の測定値は継続的に蓄積されますが、点検状態や在庫数量は既存値を変更する必要があります。
 両方を同じモデルで処理すると、元データの保持と状態変更の要件が混在しがちです。
@@ -27,7 +31,6 @@ Standard Edition専用で、次の3つの構文は同じテーブルを作成し
 | CREATE TXN TABLE | 短縮形による作成 |
 
 公開文書と運用スクリプトでは、タイプが明確なCREATE TRANSACTION TABLEを推奨します。
-CREATE RDB TABLE・CREATE TRX TABLEはサポートしていません。
 Clusterでは上の3つの作成構文をすべて使用できません。LOGはCREATE LOG TABLEで明示します。
 
 <a id="overview-rdb-use-criteria"></a>

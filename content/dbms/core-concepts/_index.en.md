@@ -3,7 +3,11 @@ type: docs
 title: '2. Core Concepts'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/core-concepts/
 ---
+
+{{< dbms_since >}}
 
 Chapter 1 introduced the SQL workflow for storing and reading data. This chapter explains that
 workflow from a design and operations perspective. The appropriate table and storage strategy
@@ -19,8 +23,8 @@ helps you choose tables, indexes, ROLLUP, and retention policies for their inten
 | Section | Questions it addresses |
 |---|---|
 | [Data Model Concepts](concepts/) | What does one row represent, and how should time, NULL, duplicates, and changes be interpreted? |
-| [Storage and Execution Architecture](storage-execution-architecture/) | How is relevant data found, and which costs do storage, indexes, and caches reduce? |
-| [Feature Concepts and Distinctions](features-concepts/) | What are the separate purposes of raw data, aggregates, retention, and backups? |
+| [Storage and Execution Architecture](storage-execution-architecture/) | How is relevant data found, and which costs do storage, ordinary/search indexes, and caches reduce? |
+| [Feature Concepts and Distinctions](features-concepts/) | How do raw data, aggregation, retention, and backups differ, and when should you use ROLLUP, SAMPLE BY, or SUBSAMPLE? |
 | [Edition Concepts](concepts-edition/) | When should you choose a single server or a distributed deployment, and which feature differences matter? |
 
 The examples use small data sets to explain concepts. Follow the links in each section for

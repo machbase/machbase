@@ -3,7 +3,11 @@ type: docs
 title: '6.6 Custom ROLLUP'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/tag-rollup-usage/custom-rollup/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 <span class="badge-since">Standard Edition only</span>
 
@@ -180,8 +184,7 @@ follow [Control and Status](../ingestion-control-rollup/) and the REBUILD proced
 
 ## OHLC reaggregation with preserved composite keys
 
-> Composite FIRST/LAST sort keys and ordered EXTENSION ROLLUPs are supported from Machbase 8.7.3.
-> Edition-specific restrictions are described below.
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} Composite FIRST/LAST and ordered EXTENSION ROLLUP are supported from 8.5.13 in the 8.5 series and 8.7.3 in the 8.7 series. Check the edition limits below.
 
 Custom creation in this example is Standard-only. Reaggregating summary rows already stored
 in an ordinary TAG is a separate SELECT operation and is also supported in Cluster.

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.3 Configuration Management'
-weight: 30
+title: '16.3 Configuration Management'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/configuration/
 ---
+
+{{< dbms_since >}}
 
 Change one setting at a time. Record its current value, the reason for the change, how to apply
 it, validation results, and rollback steps. For the full list of properties and defaults, see
@@ -161,7 +165,7 @@ Document both the time zone and date format of the source CSV.
 ## SDK connection time zones
 
 Option names differ by SDK. Check the driver's connection options in
-[Chapter 11: Development and Application Integration](/dbms/development-tools-integration/).
+[Chapter 14: Development and Application Integration](/dbms/development-tools-integration/).
 Verify that the same time zone applies during writes, reads, and connection pool reuse.
 
 ## Change record

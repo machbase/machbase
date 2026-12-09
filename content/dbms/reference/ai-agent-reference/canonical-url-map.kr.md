@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '16.8.2 canonical-url-map'
+title: '19.8.2 canonical-url-map'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/canonical-url-map/
 ---
 
-Machbase DBMS 8.7 문서의 주요 canonical URL입니다. 세부 페이지는 각 장의 목차에서
+{{< dbms_since >}}
+
+Machbase DBMS 통합 매뉴얼의 주요 canonical URL입니다. 세부 페이지는 각 장의 목차에서
 찾고, 이전 URL보다 아래 정본을 우선합니다.
 
 ## 시작과 개념
@@ -15,7 +19,7 @@ Machbase DBMS 8.7 문서의 주요 canonical URL입니다. 세부 페이지는 �
 | DBMS 매뉴얼 | `/dbms/` |
 | 시작하기 | `/dbms/getting-started/` |
 | 핵심 개념 | `/dbms/core-concepts/` |
-| 설치·업그레이드 | `/dbms/installation-deployment-upgrade/` |
+| 설치와 업그레이드 | `/dbms/installation-deployment-upgrade/` |
 | 테이블 타입 선택 | `/dbms/data-modeling-table-design/` |
 
 ## 테이블과 분석
@@ -29,13 +33,15 @@ Machbase DBMS 8.7 문서의 주요 canonical URL입니다. 세부 페이지는 �
 | LOOKUP | `/dbms/lookup-table-usage/` |
 | VOLATILE | `/dbms/volatile-table-usage/` |
 
-## 개발·운영·레퍼런스
+<a id="개발운영레퍼런스"></a>
+
+## 개발, 운영, 레퍼런스
 
 | 주제 | Canonical URL |
 |------|---------------|
 | SDK/API | `/dbms/development-tools-integration/` |
 | 성능 | `/dbms/performance-tuning/` |
-| 운영·복구 | `/dbms/operations-configuration-recovery/` |
+| 운영과 복구 | `/dbms/operations-configuration-recovery/` |
 | 보안 | `/dbms/security-access-control/` |
 | 문제 해결 | `/dbms/troubleshooting/` |
 | SQL | `/dbms/reference/sql/` |

@@ -3,7 +3,11 @@ type: docs
 title: '8.3 作成、変更、削除'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 スキーマ変更では、コマンドの成否と同じくらい、既存データと取り込みプログラムの状態が重要です。
 名前を変更した後に古いSQLを実行したり、インデックスが参照する列を先に削除したりするとエラーになります。
@@ -51,6 +55,18 @@ idは単一のPRIMARY KEY、codeは別の業務キーです。
 <a id="alter-rdb-table"></a>
 
 <a id="새-컬럼이-기존-행에-어떻게-보이는지-확인합니다"></a>
+
+### 既存テーブルに複合主キーを追加する
+
+主キーのないテーブルに追加します。既存データにNULLや重複する組み合わせがあると作成に失敗します。照会結果は (1, 2) です。
+
+```sql
+CREATE TRANSACTION TABLE tx_existing_key_lab (a INTEGER, b INTEGER);
+INSERT INTO tx_existing_key_lab VALUES (1, 2);
+CREATE PRIMARY KEY INDEX tx_existing_key_pk ON tx_existing_key_lab (b, a);
+SELECT a, b FROM tx_existing_key_lab ORDER BY b, a;
+DROP TABLE tx_existing_key_lab;
+```
 
 ## 列の追加とデフォルト値
 

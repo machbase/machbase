@@ -3,7 +3,11 @@ type: docs
 title: '7.6 インデックスとパフォーマンス'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/index-performance/
 ---
+
+{{< dbms_since >}}
 
 インデックスを作成してもクエリが速くならない場合は、まずそのクエリがインデックスを使用できるか確認します。
 インデックスは読み取りコストを減らす一方、入力・保存・バックグラウンド処理のコストを増やします。

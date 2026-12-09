@@ -3,7 +3,11 @@ type: docs
 title: 'DATABASE'
 weight: 220
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/database-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Machbase 8.7.0 Standard Edition의 논리 데이터베이스 lifecycle과 session 선택 구문입니다.
 데이터베이스 이름은 catalog 이름이며, 서버 인스턴스의 물리 저장소를 관리하는
@@ -18,7 +22,7 @@ create_database_stmt ::=
 
 `CREATE DATABASE`는 현재 Machbase 인스턴스에 active logical database를 만듭니다.
 새 데이터베이스의 기본 access mode는 `READ WRITE`입니다. 사용자와 인증 정보는
-인스턴스 전체에서 공유되며, 테이블·view·index와 객체 권한은 데이터베이스별로 관리됩니다.
+인스턴스 전체에서 공유되며, 테이블, view, index와 객체 권한은 데이터베이스별로 관리됩니다.
 
 ```sql
 CREATE DATABASE factory_a;
@@ -86,7 +90,7 @@ SHOW DATABASES;
 
 ## 객체 이름
 
-테이블·view와 DML 대상은 다음 형식으로 지정할 수 있습니다.
+테이블, view와 DML 대상은 다음 형식으로 지정할 수 있습니다.
 
 ```text
 table_name                         -- 현재 DB, 현재 사용자
@@ -125,7 +129,7 @@ mounted database를 조회할 때는 대상 database의 `USAGE`와 table `SELECT
 
 ## BACKUP/RESTORE와의 관계
 
-논리 database 백업·복원 구문은 [BACKUP / RESTORE / MOUNT](../backup-restore-mount-syntax/)에
+논리 database 백업과 복원 구문은 [BACKUP / RESTORE / MOUNT](../backup-restore-mount-syntax/)에
 정리되어 있습니다. 단일 active catalog를 대상으로 한 named backup만 logical MOUNT 또는
 RESTORE 입력으로 사용할 수 있으며, 여러 active database가 포함된 full-instance image는
 logical catalog로 mount/restore할 수 없습니다.

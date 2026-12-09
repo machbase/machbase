@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.6 Observability and Diagnostics'
-weight: 60
+title: '16.6 Observability and Diagnostics'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/diagnosis-observability/
 ---
+
+{{< dbms_since >}}
 
 Record the reproduction time and symptoms, then examine server state, sessions and statements,
 storage and memory, and relevant logs on the same timeline. `M$` metadata tables describe schemas;

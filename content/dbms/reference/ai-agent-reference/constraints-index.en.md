@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.5 constraints-index'
+title: '19.8.5 constraints-index'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/constraints-index/
 ---
+
+{{< dbms_since >}}
 
 For constraint questions, check the target object and execution path as well as the feature name.
 

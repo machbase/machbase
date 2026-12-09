@@ -3,7 +3,11 @@ type: docs
 title: '9.3 作成、変更、削除'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルの作成、変更、削除方法を説明します。
 
@@ -48,6 +52,8 @@ CREATE LOOKUP TABLE ch9_ddl_price (
 <a id="create-lookup-auto-increment"></a>
 
 ## AUTO_INCREMENT PRIMARY KEY
+
+{{< dbms_since "v8.7.0" >}}
 
 サーバーが数値PRIMARY KEYを生成する場合は、単一の`LONG`または`INT64`列に`AUTO_INCREMENT`を指定します。
 
@@ -97,7 +103,7 @@ SEQUENCE列の詳細なポリシーは、[SEQUENCE列](/dbms/lookup-table-usage/
 
 ## 列の追加と削除
 
-Standard Editionでは、LOOKUPテーブルに固定長の数値ARRAY列を追加・削除できます。
+Standard Editionでは、LOOKUPテーブルに数値ARRAY列を追加・削除できます。
 
 ```sql
 ALTER TABLE ch9_ddl_equip
@@ -109,7 +115,7 @@ ALTER TABLE ch9_ddl_equip
 
 DEFAULTがなければ、既存行の新しいARRAY列は列全体がNULLになります。
 DEFAULTを指定すると、既存行にもその値を適用します。
-ARRAY DEFAULTの要素数は、宣言した要素数と正確に一致する必要があります。
+ARRAY DEFAULTの実際の長さは、宣言上限以内である必要があります。
 ARRAY列はPRIMARY KEYやインデックスキーには使用できません。
 
 サポート型と制約は、[数値ARRAY型](/dbms/reference/sql/types/array/)を参照してください。

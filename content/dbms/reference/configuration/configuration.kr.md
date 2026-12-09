@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2.1 설정 프로퍼티 사전'
+title: '19.2.1 설정 프로퍼티 사전'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/configuration/
 ---
+
+{{< dbms_since >}}
 
 `$MACHBASE_HOME/conf/machbase.conf` 파일에서 설정하는 Standard Edition 주요 프로퍼티
 사전입니다. 별도 표시가 없는 한 서버 재시작이 필요합니다.
@@ -73,7 +77,7 @@ LOG의 `DISK_COLUMNAR_TABLE_TIME_INVERSION_MODE=1`은 명시한 과거 시각을
 저장한다는 뜻이 아닙니다.
 직전 `_ARRIVAL_TIME`보다 작은 값은 보정됩니다. 같은 시각은 이 역전 조건에 해당하지
 않으므로 모든 행의 시각이 고유해지는 것도 아닙니다.
-이관 시에는 [시간 모델](/dbms/log-table-usage/arrival-time-model/)의 정렬·대상 상태를
+이관 시에는 [시간 모델](/dbms/log-table-usage/arrival-time-model/)의 정렬과 대상 상태를
 함께 확인하세요.
 
 ## 인덱스 설정
@@ -132,24 +136,16 @@ Cluster Edition은 이 프로퍼티를 제공하지 않습니다.
 
 ## TRANSACTION 설정
 
-| 프로퍼티 | 기본값 | 범위 | 설명 |
-|----------|--------|------|------|
-| `TRANSACTION_BUSY_TIMEOUT_MS` | 30000 | -1~2147483647 | 재시도 가능한 TRANSACTION 잠금 충돌의 대기 시간(ms). -1은 취소·해제까지 대기, 0은 즉시 반환 |
-| `TRANSACTION_SYNCHRONOUS` | 2 | 1~2 | TRANSACTION 테이블 트랜잭션 내구성 수준. 1=NORMAL, 2=FULL |
-| `TRANSACTION_JOURNAL_MODE` | 4 | 0~4 | TRANSACTION 저널 모드. 0=DELETE, 4=WAL |
+같은 행이나 고유 키의 쓰기 잠금은 상대 트랜잭션이 끝날 때까지 대기할 수 있습니다. 서로 겹치지 않는 행과 키는 동시에 변경할 수 있습니다. 잠금을 기다리는 DML에도 `QUERY_TIMEOUT`(초)과 취소가 적용됩니다. 객체의 DDL 잠금 대기는 별도 `DDL_LOCK_TIMEOUT`(초)을 사용합니다.
 
-새 세션은 서버의 TRANSACTION_BUSY_TIMEOUT_MS를 복사하며 현재 연결은 ALTER SESSION으로
-변경할 수 있습니다. 이 값은 모든 busy 오류에 대한 최소 대기 시간을 보장하지 않습니다.
-WAL에서 오래된 읽기 스냅샷을 쓰기로 전환할 때의 충돌은 -1이어도 즉시 반환될 수 있습니다.
-이 경우 같은 문장을 반복하지 말고 ROLLBACK 후 새 트랜잭션에서 읽기와 판단부터
-다시 수행하세요. [두 연결 실습](/dbms/rdb-table-usage/locking-conflict-timeout/)에서
-일시적인 쓰기 잠금과 스냅샷 충돌을 비교할 수 있습니다.
+[두 연결 실습](/dbms/rdb-table-usage/locking-conflict-timeout/)
 
 ## 로그 / 진단 설정
 
 | 프로퍼티 | 기본값 | 범위 | 설명 |
 |----------|--------|------|------|
-| `TRACE_LOG_LEVEL` | 277 | 0~2^32-1 | 트레이스 로그 상세 수준. 값이 높을수록 상세 |
+| [`SQL_LOGGING`](#sql_logging) | 11 | 0~15 | SQL 트레이스 로그의 서버 기본 비트마스크. 새 세션이 이 값을 상속합니다. |
+| `TRACE_LOG_LEVEL` | 277 | 0~2^32-1 | 서버 내부 모듈 진단 로그를 선택하는 비트마스크 |
 | `TRACE_LOGFILE_PATH` | ?/trc | - | 트레이스 로그 파일 저장 경로 |
 | `TRACE_LOGFILE_SIZE` | 10MB | 1MB~2^32-1 | 트레이스 로그 파일 최대 크기(바이트) |
 | `TRACE_LOGFILE_COUNT` | 1000 | 1~2^32-1 | 트레이스 로그 파일 최대 개수 |
@@ -158,6 +154,23 @@ WAL에서 오래된 읽기 스냅샷을 쓰기로 전환할 때의 충돌은 -1�
 | `FEEDBACK_APPEND_ERROR` | 1 | 0~1 | Append 오류 데이터를 클라이언트에 전송할지 여부 |
 | `GEN_CORE_FILE` | 1 | 0~1 | 비정상 종료 시 core 파일 생성 여부 |
 | `GEN_CALLSTACK_FOR_ABORT_ERROR` | 0 | 0~1 | 비정상 종료 시 call stack 기록 여부 |
+
+### SQL_LOGGING {#sql_logging}
+
+{{< dbms_since "v8.5.0" >}}
+
+`machbase.conf`에서 `SQL_LOGGING`을 설정하고 서버를 재시작하면 새 기본값이 적용됩니다.
+새 세션은 서버값을 상속합니다. 이 프로퍼티는 재시작이 필요하므로
+`ALTER SYSTEM SET SQL_LOGGING`은 `ERR-02290`을 반환합니다. 현재 세션의 변경 방법과 비트 정의는
+[SET SQL_LOGGING](../../sql/syntax/system-session-alter-syntax/#set-sql_logging)을 참고하세요.
+
+```ini
+SQL_LOGGING = 11
+```
+
+SQL 로그는 `TRACE_LOGFILE_PATH` 아래의 공용 `machbase.trc`에 기록됩니다.
+`TRACE_LOG_LEVEL`은 서버 내부 모듈의 진단 로그를 제어합니다. 이 값이 `0`이어도
+`SQL_LOGGING`으로 켠 SQL 로그는 기록될 수 있습니다.
 
 ## 프로퍼티 조회 예시
 
@@ -177,3 +190,47 @@ SELECT name, value, min, max
 ALTER SYSTEM SET TRACE_LOG_LEVEL = 3;
 ALTER SYSTEM SET SESSION_QUERY_TIMEOUT_SEC = 30;
 ```
+
+## VECTOR_IVF_MEMORY_LIMIT
+
+{{< dbms_since "v8.9.0" >}}
+
+| 항목 | 값 |
+|---|---|
+| 대상 | Standard Edition의 IVF 인덱스 |
+| 단위 | 바이트 |
+| 기본값 | 1073741824 (1 GiB) |
+| 최솟값 | 1048576 (1 MiB) |
+| 최댓값 | 9223372036854775807 |
+| 동적 변경 | 지원하지 않음. 설정 파일 변경 후 서버 재시작 |
+
+```ini
+VECTOR_IVF_MEMORY_LIMIT=1073741824
+```
+
+IVF의 구축, 캐시, 검색에 사용하는 서버 전체 메모리 예산입니다.
+기본 1 GiB에서 BUILD는 512 MiB, CACHE와 SEARCH는 각각 256 MiB입니다.
+HNSW, 일반 SQL 메모리, DB 버퍼, OS 파일 캐시나 프로세스 RSS 전체 상한은 아닙니다.
+
+SEARCH는 작업당 검색 예산의 1/8을 예약하고 최대 8개 작업을 접수합니다.
+작업이 끝나도 잔존 메모리가 있으면 새 예약의 여유가 줄 수 있습니다.
+예산 부족으로 대기할 때는 열린 cursor와 트랜잭션의 수명도 확인합니다.
+수치를 올리기 전에는 OS와 다른 서버 메모리 사용량을 함께 확인합니다.
+
+[V$VECTOR_IVF_MEMORY](/kr/dbms/reference/system-catalog/search-indexes/#ivf-memory)에서
+예약량, 실사용량, 잔존량을 구분해 확인합니다.
+
+## 원격 READ 설정 {#read-remote-properties}
+
+{{< dbms_since "v8.9.0" >}}
+
+다음 항목은 Standard Edition의 서버 `machbase.conf`에 지정합니다.
+
+| 프로퍼티 | 기본값 | 의미 |
+|---|---|---|
+| `READ_REMOTE_CA_FILE` | 플랫폼 기본 CA | TLS 인증서 검증용 서버 PEM 파일. Windows 기본 파일은 `MACHBASE_HOME/conf/read-remote-ca.pem` |
+| `READ_REMOTE_NETRC_FILE` | 미지정 | FTP와 FTPS에 사용하는 서버 측 .netrc 파일 |
+| `READ_REMOTE_MAX_SPOOL_BYTES` | `1000000000000` | SQL 문 하나가 동시에 사용하는 READ 임시 저장 바이트 한도. 범위는 1~9,223,372,036,854,775,807 |
+
+임시 저장에는 원격 파일, 중첩 SQL 입력과 같은 문에서 사용하는 다른 READ 임시
+저장도 포함됩니다. [인증 파일과 임시 공간 운영](/kr/dbms/dfq/operations/#remote-read-spool)을 참고하십시오.

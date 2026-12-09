@@ -1,12 +1,16 @@
 ---
 type: docs
-title: '14.2 계정 관리'
-weight: 20
+title: '17.2 계정 관리'
+weight: 160
 toc: true
+aliases:
+  - /dbms-8.9/security-access-control/account/
 ---
 
+{{< dbms_since >}}
+
 애플리케이션과 운영 작업에는 서로 다른 사용자 계정을 사용합니다. `SYS`는 사용자와 권한을
-관리하는 계정으로 제한하고, 일상적인 조회·적재에는 필요한 권한만 가진 계정을 사용하십시오.
+관리하는 계정으로 제한하고, 일상적인 조회와 적재에는 필요한 권한만 가진 계정을 사용하십시오.
 
 <a id="create-delete-user"></a>
 
@@ -41,6 +45,9 @@ ALTER USER app_user IDENTIFIED BY 'App#Changed456' PASSWORD POLICY HIGH;
 DROP USER app_user;
 ```
 
+계정을 삭제하면 그 계정의 기존 디렉터리와 엔드포인트 READ 권한도 정리됩니다.
+같은 이름으로 계정을 다시 생성한 뒤에는 필요한 DFQ 권한을 새로 부여합니다.
+
 `SYS` 계정과 현재 연결 중인 자기 계정은 삭제할 수 없습니다. `machsql`에서 다른 계정으로
 작업을 계속하려면 `CONNECT user/password;`로 새 세션 인증을 수행하거나 클라이언트를 다시
 연결합니다.
@@ -64,7 +71,7 @@ Machbase 8.7.0부터 기존 세션의 사용자 컨텍스트는
 
 | 정책 | 주요 동작 |
 |---|---|
-| `NONE` | 호환성을 위한 기본 정책. 강도·만료 제약 없음 |
+| `NONE` | 호환성을 위한 기본 정책. 강도와 만료 제약 없음 |
 | `LOW` | 길이와 문자 조합을 검사 |
 | `HIGH` | LOW 검사, 최근 비밀번호 재사용 제한, 유효기간 적용 |
 

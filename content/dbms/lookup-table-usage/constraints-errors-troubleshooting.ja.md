@@ -3,7 +3,11 @@ type: docs
 title: '9.8 制約、エラー、トラブルシューティング'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/constraints-errors-troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルの制約、発生し得るエラー、解決方法を説明します。
 

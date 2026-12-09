@@ -3,7 +3,11 @@ type: docs
 title: 'WITH / CTE'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/cte-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 공통 테이블 표현식(Common Table Expression, CTE)은 한 SQL 문 안에서 `SELECT` 결과에 이름을
 붙여 사용하는 기능입니다. 복잡한 인라인 뷰를 단계별로 분리하거나, 집계 결과를 다른
@@ -13,6 +17,9 @@ Machbase 8.7.0 Standard Edition은 비재귀 SELECT CTE를 지원합니다. CTE�
 유효하며 별도 데이터베이스 객체로 저장되지 않습니다.
 
 ## 지원 범위
+
+아래 표에서 재귀 CTE 이외의 항목은 비재귀 CTE 기준입니다.
+
 
 | 기능 | 지원 여부 | 설명 |
 |---|:---:|---|
@@ -26,7 +33,7 @@ Machbase 8.7.0 Standard Edition은 비재귀 SELECT CTE를 지원합니다. CTE�
 | EXPLAIN | O | `EXPLAIN`, `EXPLAIN FULL`, `EXPLAIN TRACE`를 지원합니다. |
 | `UNION ALL`, PIVOT | O | 기존 `SELECT`의 지원 범위와 제약을 따릅니다. |
 | 테이블 유형 | O | LOG, TAG, LOOKUP, VOLATILE, TRANSACTION 테이블을 조회할 수 있습니다. |
-| 재귀 CTE | X | `WITH RECURSIVE`, 자기 참조와 상호 재귀를 지원하지 않습니다. |
+| 재귀 CTE | O | Standard TRANSACTION SELECT에서 `WITH RECURSIVE`를 사용합니다. |
 | 구체화 제어 | X | `MATERIALIZED`, `NOT MATERIALIZED`를 지원하지 않습니다. |
 | 데이터 변경 CTE | X | CTE 본문에 DML이나 DDL을 사용할 수 없습니다. |
 
@@ -276,7 +283,7 @@ WHERE value >= ?;
 
 ### 선언 순서
 
-뒤 CTE는 앞 CTE를 참조할 수 있습니다. 전방 참조, 자기 참조와 CTE 간 상호 참조는 지원하지
+뒤 CTE는 앞 CTE를 참조할 수 있습니다. 비재귀 CTE의 전방 참조, 자기 참조와 CTE 간 상호 참조는 지원하지
 않습니다.
 
 ### 실제 테이블과 이름이 같은 경우
@@ -301,12 +308,15 @@ FROM device_info;
 바깥 CTE는 안쪽 `SELECT`에서 참조할 수 있습니다. 안쪽 `SELECT`에 선언한 CTE는 바깥에서
 참조할 수 없으며, 안쪽 CTE가 바깥 CTE와 같은 이름이면 안쪽 CTE가 우선합니다.
 
-## 실행 특성과 성능
+<a id="실행-특성과-성능"></a>
 
-Machbase는 CTE 참조를 기존 인라인 뷰 형태로 전개하여 계획합니다. CTE 결과가 임시 테이블에
+## 비재귀 CTE의 실행 특성과 성능
+
+Machbase는 비재귀 CTE 참조를 기존 인라인 뷰 형태로 전개하여 계획합니다. CTE 결과가 임시 테이블에
 구체화되거나 한 번만 평가된다고 보장하지 않습니다.
 
-같은 CTE를 여러 번 참조하면 각 참조가 별도로 계획되고 실행될 수 있습니다.
+같은 비재귀 CTE를 여러 번 참조하면 각 참조가 별도로 계획되고 실행될 수 있습니다.
+재귀 CTE는 같은 producer의 누적 결과를 공유하며, 각 consumer가 독립적으로 읽습니다.
 
 ```sql
 WITH recent_data AS (
@@ -347,11 +357,12 @@ CTE expansion limit exceeded
 오류가 발생하면 반복 다중 참조 체인을 줄이거나 중간 결과를 별도 테이블 또는 VIEW로
 분리합니다.
 
-## 제한사항
+<a id="제한사항"></a>
+
+## 비재귀 CTE 제한사항
 
 다음 기능은 지원하지 않습니다.
 
-- `WITH RECURSIVE`와 재귀 CTE
 - `RECURSIVE` 키워드를 생략한 자기 참조 및 CTE 간 상호 재귀
 - 전방 참조
 - `MATERIALIZED`, `NOT MATERIALIZED`
@@ -360,7 +371,6 @@ CTE expansion limit exceeded
 - CTE 본문의 INSERT, UPDATE, DELETE, MERGE 또는 DDL
 - `UNION`, `INTERSECT`, `EXCEPT`
 - `FROM` 절 없는 리터럴 `SELECT`끼리의 `UNION ALL`
-- `EXISTS` 식
 - CTE 본문의 `FREQUENCY`
 - 사용자 정의 `CREATE ROLLUP ... AS (...)` 쿼리의 CTE
 
@@ -375,20 +385,20 @@ CTE는 테이블 유형별 DML 기능을 확장하지 않습니다. LOG, TAG, LO
 | 컬럼 개수 불일치 | 명시한 CTE 컬럼 수와 `SELECT` 결과 컬럼 수를 맞춥니다. |
 | 컬럼 이름 중복 | 명시적 컬럼 목록에서 중복 이름을 제거합니다. |
 | 전방 참조 | 참조 대상 CTE를 먼저 선언합니다. |
-| 자기 참조 | 재귀 구조를 제거하거나 고정 깊이 SQL 또는 애플리케이션 반복으로 변경합니다. |
+| 자기 참조 | `WITH RECURSIVE`와 재귀 지원 조건을 확인합니다. |
 | 테이블을 찾을 수 없음 | 한정 이름이 CTE가 아닌 실제 TABLE/VIEW를 찾는지 확인합니다. |
 | 확장 한도 초과 | 반복 참조 체인을 줄이거나 중간 결과를 별도 객체로 분리합니다. |
 | VIEW bind 오류 | VIEW 정의와 CTE에서 `?`를 제거하고 조회 시 조건으로 옮깁니다. |
-| 문법 오류 | 지원하지 않는 재귀, 구체화 또는 문장 선두 `WITH ... DML` 문법인지 확인합니다. |
+| 문법 오류 | 지원 범위를 벗어난 재귀, 구체화 또는 문장 선두 `WITH ... DML` 문법인지 확인합니다. |
 
 ## 다른 DBMS에서 이전
 
 | 원본 DBMS 기능 | Machbase에서의 처리 |
 |---|---|
-| PostgreSQL/MySQL의 `WITH RECURSIVE` | 고정 깊이 SQL 또는 애플리케이션 반복으로 변경합니다. |
-| PostgreSQL/SQLite의 `MATERIALIZED` | 키워드를 제거하고 한 번 평가된다고 가정하지 않습니다. |
+| PostgreSQL/MySQL의 `WITH RECURSIVE` | 아래 재귀 CTE 지원 범위에 맞게 조정합니다. |
+| PostgreSQL/SQLite의 `MATERIALIZED` | 키워드를 제거하고 한 번 평가된다고 가정하지 마십시오. |
 | PostgreSQL/SQLite의 `NOT MATERIALIZED` | 키워드를 제거하고 실제 계획을 `EXPLAIN`으로 확인합니다. |
-| Oracle의 재귀 subquery factoring | 자기 참조를 제거한 비재귀 CTE만 이전합니다. |
+| Oracle의 재귀 subquery factoring | `WITH RECURSIVE`로 바꾸고 anchor와 직접 자기 참조 1개의 재귀 term으로 구성합니다. `SEARCH`/`CYCLE`은 깊이와 경로 조건으로 대체합니다. |
 | SQL Server의 `WITH ... UPDATE/DELETE/MERGE` | CTE와 DML을 분리하고 테이블별 DML 규칙을 적용합니다. |
 | 재귀 CTE의 `SEARCH` 또는 `CYCLE` | 경로와 cycle 검사를 애플리케이션이나 저장 컬럼으로 처리합니다. |
 
@@ -401,3 +411,42 @@ CTE는 테이블 유형별 DML 기능을 확장하지 않습니다. LOG, TAG, LO
 - [PIVOT syntax](../pivot-syntax/)
 - [윈도우 함수와 OVER](../window-function-over-syntax/)
 - [쿼리 분석과 EXPLAIN](/dbms/performance-tuning/performance-query-tuning/)
+
+## 재귀 CTE
+
+{{< dbms_since "v8.9.0" >}}
+
+실제로 자기 참조를 수행하는 재귀 CTE는 Standard Edition의 TRANSACTION SELECT에서 사용합니다.
+`WITH RECURSIVE`를 명시해도 정의에 자기 참조가 없으면 일반 비재귀 CTE로 처리합니다.
+이 경우 키워드만으로 입력 테이블을 TRANSACTION으로 제한하지 않습니다.
+예를 들어 LOOKUP 테이블의 자기 참조 없는 정의에도 `WITH RECURSIVE`를 사용할 수 있습니다.
+여러 정의를 함께 선언할 때도 각 정의가 실제로 재귀하는지에 따라 지원 조건을 적용합니다.
+
+```sql
+WITH RECURSIVE R(N) AS (
+ SELECT CAST(1 AS LONG)
+ UNION ALL SELECT N+1 FROM R WHERE N<5
+) SELECT N FROM R ORDER BY N;
+```
+
+`UNION`은 누적 결과의 전체 튜플을 기준으로 중복을 제거합니다. `UNION ALL`은 중복을 유지하므로 종료 조건을 지정합니다.
+
+
+| 항목 | 현재 범위 |
+|---|---|
+| 재귀 구조 | anchor와 직접 자기참조 1개를 가진 recursive term, UNION/UNION ALL |
+| 혼합 CTE | 같은 WITH RECURSIVE에 비재귀 CTE와 재귀 CTE를 함께 정의 가능 |
+| 여러 consumer | 같은 재귀 producer의 누적 결과를 독립적으로 읽음 |
+| 정수 | 반복 중 범위 축소를 피하도록 LONG/ULONG으로 승격. ID 참조의 타입도 일치시킴 |
+| DECIMAL | anchor의 precision/scale을 유지하고 재귀 값도 같은 도메인으로 CAST |
+| 문자열 경로 | anchor/recursive term에 충분한 VARCHAR 폭을 명시. 긴 경로는 비용과 잘림 여부 확인 |
+| 재귀 UNION의 누적 중복 제거 | 정수, 실수, DECIMAL, DATETIME, VARCHAR, BINARY, IP |
+| 재귀 UNION의 제외 타입 | TEXT/CLOB/BLOB/JSON/ARRAY/VECTOR는 명시 오류 |
+| UNION ALL payload | 누적 중복 제거 없음. 기존 행 운반이 지원하는 타입 범위이며 큰 값, NULL, 타입은 실제 쿼리로 확인 |
+
+**지원하지 않는 범위:** 상호 재귀, producer의 외부 상관 참조, 재귀 term 안의 집계, 윈도, 정렬, LIMIT, 서브쿼리, SEARCH/CYCLE, Cluster 전파. 최종 consumer나 비재귀 CTE의 기능까지 모두 금지한다는 뜻은 아닙니다. 예를 들어 최종 consumer의 GROUP BY/ORDER BY와 대표 경로 선택용 NOT EXISTS는 위 실습처럼 사용할 수 있습니다.
+
+PostgreSQL의 모든 재귀 확장이나 SQL Server의 MAXRECURSION 옵션을 지원하는 것으로 해석하지 않습니다. 데모 CLI의 depth 0~4 제한은 앱 정책이며 SQL 엔진의 전역 최대 반복 수가 4라는 뜻이 아닙니다. parser의 CTE 전개 한도와 실행 중 재귀 반복 및 깊이도 다른 개념입니다.
+
+
+[재귀 SQL 실습](/kr/dbms/ai-search-graphrag/recursive-sql/)

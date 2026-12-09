@@ -3,7 +3,11 @@ type: docs
 title: '2.2 Storage and Execution Architecture'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/core-concepts/storage-execution-architecture/
 ---
+
+{{< dbms_since >}}
 
 Query time is not determined by the length of the SQL statement alone. It also depends on how
 much data is read, how effectively conditions narrow that data, and the work required for sorting,
@@ -131,10 +135,17 @@ rows. Indexes also require storage and maintenance during writes and updates.
 | LOG | `_arrival_time` conditions and supported search indexes |
 | TRANSACTION | PRIMARY KEY, UNIQUE, and general indexes |
 | LOOKUP and VOLATILE | Memory-resident keys and supported secondary indexes |
+| Search indexes on TRANSACTION | BM25 for keywords, HNSW or IVF for vector nearest-neighbor search |
 
 “The monthly average for all sensors” and “the last minute of values for sensor A” read different
 proportions of the data. Even on the same table, their performance can differ substantially.
 For joins, the input row counts and join conditions also matter.
+
+Vector nearest-neighbor search is a path that **finds nearby candidates** rather than every row
+matching a condition. The result set for the same question can therefore vary with the index
+settings, and when you need exact results you specify the Exact path. That difference is covered in
+[AI Vector Search](../../ai-search-graphrag/search-indexes/). Search indexes are used on TRANSACTION
+tables in Standard Edition.
 
 See [Schema Object Definitions](../../data-modeling-table-design/schema-objects-definition/) for
 supported indexes and restrictions, and [Index Tuning](../../performance-tuning/index-tuning/)

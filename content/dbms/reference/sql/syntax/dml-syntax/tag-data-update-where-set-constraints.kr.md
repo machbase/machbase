@@ -3,12 +3,16 @@ type: docs
 title: 'TAG data UPDATE WHERE/SET constraints'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/tag-data-update-where-set-constraints/
 ---
+
+{{< dbms_since >}}
 
 TAG data UPDATE는 대상 범위가 명확해야 합니다. WHERE 절에는 태그 선택 조건과 BASETIME
 조건이 모두 필요하고, SET 절은 실제 데이터 컬럼만 대상으로 합니다.
 
-<span class="badge-since">Machbase 8.7.0부터 지원되는 기능</span>
+{{< dbms_since "v8.7.0" >}} Machbase 8.7.0부터 지원되는 기능
 
 ## SET 절 제약
 
@@ -21,7 +25,7 @@ TAG data UPDATE는 대상 범위가 명확해야 합니다. WHERE 절에는 태�
 | 메타데이터 컬럼 | X | `UPDATE ... METADATA`로 별도 처리 |
 | 숨김/시스템 컬럼 | X | 내부 컬럼은 SET 대상이 아님 |
 
-SET 표현식에는 상수, bind 변수, 기존 행 컬럼을 참조하지 않는 산술식·문자열식·`CASE`,
+SET 표현식에는 상수, bind 변수, 기존 행 컬럼을 참조하지 않는 산술식과 문자열식, `CASE`,
 허용된 형변환 함수와 NULL을 사용할 수 있습니다. 기존 행 컬럼을 참조하는 식, 서브쿼리와
 집계식은 SET RHS로 사용할 수 없습니다.
 
@@ -53,7 +57,7 @@ UPDATE table_name
 | 시간 조건 없는 조건 | X |
 | `OR` 조건 | X |
 | `IN (SELECT ...)` | X |
-| 태그/축 컬럼을 함수·연산식으로 감싼 표현식 | X |
+| 태그/축 컬럼을 함수와 연산식으로 감싼 표현식 | X |
 
 Bind parameter는 조건의 값 위치에만 사용합니다. 태그 이름과 BASETIME 컬럼을 marker로
 대체할 수 없으며, bind를 사용해도 태그 선택 조건과 시간 조건은 모두 필요합니다. 같은

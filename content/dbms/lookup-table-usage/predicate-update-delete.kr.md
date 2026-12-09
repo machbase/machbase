@@ -5,7 +5,11 @@ weight: 130
 toc: true
 aliases:
   - /dbms/lookup-table-usage/privilege-predicate-performance/
+  - /dbms-8.9/lookup-table-usage/predicate-update-delete/
+  - /dbms-8.9/lookup-table-usage/privilege-predicate-performance/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 LOOKUP 테이블은 기본 키뿐 아니라 일반 조건식으로 여러 행을 수정하거나 삭제할 수 있습니다.
 변경 전 같은 조건으로 대상 행 수를 확인하십시오.
@@ -48,7 +52,7 @@ UPDATE ch9_predicate
 SELECT equip_id, site, status, score FROM ch9_predicate ORDER BY equip_id;
 ```
 
-COUNT는 2이고, EQ-01과 EQ-02만 `ACTIVE`로 바뀌면서 score가 20·30이 됩니다.
+COUNT는 2이고, EQ-01과 EQ-02만 `ACTIVE`로 바뀌면서 score가 20 및 30이 됩니다.
 같은 SEOUL이라도 status가 다른 EQ-03과, 같은 READY라도 site가 다른 EQ-04는 그대로입니다.
 
 <a id="condition-lookup-delete"></a>

@@ -3,7 +3,12 @@ type: docs
 title: '5.3 作成、変更、削除'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since >}}
+
 TAGテーブルにはタグ識別子と1つの軸列が必須です。このページでは実行可能な基本例を示し、
 全オプションについてはSQLリファレンスを案内します。
 
@@ -89,7 +94,7 @@ ALTER TABLE ch5_tag_ddl METADATA
     DROP COLUMN (limits);
 ```
 
-Standard EditionではTAG METADATAに固定長の数値ARRAY列を追加できます。
+Standard EditionではTAG METADATAに数値ARRAY列を追加できます。
 ALTER前から存在するメタデータ行には指定したARRAY DEFAULTが適用されます。ALTER後にTAG DATAの
 入力で自動登録されるメタデータ行にはDEFAULTが再適用されず、新しいARRAY列全体がNULLになります。
 

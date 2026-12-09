@@ -5,7 +5,11 @@ weight: 100
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/delete-partial-rebuild-rollup/
+  - /dbms-8.9/tag-rollup-usage/rollup-rebuild/
+  - /dbms-8.9/tag-rollup-usage/delete-partial-rebuild-rollup/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 ROLLUP_REBUILDは、元データの過去の値を補正した後に集計を再計算するプロシージャで、Standard Edition専用です。
 FORCEとは異なり、影響を受けるバケットを削除・再作成します。

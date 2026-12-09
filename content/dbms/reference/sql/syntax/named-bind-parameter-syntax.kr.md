@@ -3,7 +3,11 @@ type: docs
 title: 'Named Bind Parameter'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/named-bind-parameter-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Named Bind Parameter는 SQL의 값 위치에 `:name` 형식의 이름을 지정하고 실행할 때 값을
 바인딩하는 기능입니다. 반복되는 파라미터의 의미를 이름으로 표현할 수 있어 SQL과

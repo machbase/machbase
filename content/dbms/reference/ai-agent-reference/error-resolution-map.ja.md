@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.11 error-resolution-map'
+title: '19.8.11 error-resolution-map'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/error-resolution-map/
 ---
+
+{{< dbms_since >}}
 
 エラー番号や原因を推測せず、エラー全文と実行時の状況を保存します。
 

@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.10.1 Sparse ARRAYと選択列Append API'
+title: '14.10.1 Sparse ARRAYと選択列Append API'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/development-tools-integration/data-input-load-export/array-append/
 ---
 
-Machbase DBMS 8.7.0では、固定長`ARRAY`の一部の位置だけを入力できます。入力位置が行ごとに異なる
+{{< dbms_since "v8.7.0" >}}
+
+Machbase DBMS 8.9では、数値`ARRAY`の一部の位置だけを入力できます。入力位置が行ごとに異なる
 場合はスパースARRAYを使用し、複数のAppend行で同じ位置を入力する場合はAppend Open時に選択列を
 指定します。
 
@@ -1705,13 +1709,21 @@ DROP TABLE ARRAY_APPEND_EXAMPLE;
 
 ## バージョンと制限事項
 
-- `ARRAY`と選択列AppendはMachbase DBMS 8.7.0の機能です。
+- `ARRAY`と選択列AppendはMachbase DBMS 8.9の機能です。
 - ARRAYの公開要素位置は0から始まります。以前の開発バージョンで位置を1から指定していたスパースARRAYと
   選択対象の呼び出しは、位置を1ずつ減らす必要があります。JDBCのパラメーター番号など、別途1始まりの
   標準APIまで変更しないでください。
-- Machbase DBMS 8.7.0サーバーとARRAY機能を含むSDKビルドを合わせて使用します。
+- Machbase DBMS 8.9サーバーとARRAY機能を含むSDKビルドを合わせて使用します。
 - 既存の全行Append Open関数・メソッドのシグネチャーと意味は維持されます。
 - C APIの列名リストはNULL終端配列であり、件数は別途受け取りません。
 - 不正な要素数、重複・範囲外の位置、重複対象、全体・要素対象の衝突、値の数の不一致はエラーです。
 - Go ARRAY APIは正式なモジュールリリースまで、機能を含む開発ソースを接続する必要があります。
 - SDKは失敗行を成功件数に含めてはいけません。
+
+## 8.9の大きなARRAYの選択位置APPEND
+
+{{< dbms_since "v8.9.0" >}}
+
+ARRAY拡張を合意した接続では、宣言上限内のPAYLOAD[65535]まで指定できます。
+位置0〜1,023は従来形式、1,024からは32ビット位置形式です。
+上の小さいARRAYの例にも、同じ0基点規則を適用します。

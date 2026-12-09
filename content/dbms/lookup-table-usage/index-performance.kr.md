@@ -3,7 +3,12 @@ type: docs
 title: '9.6 인덱스와 성능'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/index-performance/
 ---
+
+{{< dbms_since >}}
+
 LOOKUP 테이블의 인덱스 구조와 성능 튜닝을 다룹니다.
 
 
@@ -135,4 +140,4 @@ DROP TABLE ch9_index_device;
 
 - PRIMARY KEY 인덱스는 자동 생성됩니다.
 - 반복하는 non-PK 조건에만 보조 인덱스를 만듭니다.
-- 행·가변 길이 값·인덱스의 메모리, 기동 시간과 갱신 부하를 함께 측정합니다.
+- 행, 가변 길이 값, 인덱스의 메모리, 기동 시간과 갱신 부하를 함께 측정합니다.

@@ -3,7 +3,11 @@ type: docs
 title: '8.5 クエリと分析'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/query-analysis/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 クエリの構文が正しくても、入力した状態値と条件が異なれば結果は0件になります。
 ソート基準が不十分だと、同時刻の行が検索ごとに異なる順序で表示される場合もあります。
@@ -128,7 +132,7 @@ EXPLAIN SELECT order_id FROM ch8_query
 ```
 
 複合インデックスの先頭列と条件を合わせ、実際の使用はEXPLAINで確認してください。
-Machbaseがリレーショナルクエリ全体を内部SQLiteにそのまま渡すと考えると、インデックス選択や関数条件を誤解する場合があります。
+実際のアクセス経路はEXPLAINで確認します。
 
 ```sql
 DROP TABLE ch8_query_json;

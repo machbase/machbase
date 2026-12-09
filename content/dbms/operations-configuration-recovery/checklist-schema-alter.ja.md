@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.7 スキーマ変更チェックリスト'
-weight: 80
+title: '16.7 スキーマ変更チェックリスト'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/checklist-schema-alter/
 ---
+
+{{< dbms_since >}}
 
 運用中のスキーマを変更する前に、次の項目を順に確認します。
 

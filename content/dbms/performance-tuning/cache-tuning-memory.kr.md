@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '12.6 PVO Cache와 메모리 튜닝'
-weight: 60
+title: '15.6 PVO Cache와 메모리 튜닝'
+weight: 140
 toc: true
 aliases:
   - /dbms/tag-table-usage/tag-cache-operations/
+  - /dbms-8.9/performance-tuning/cache-tuning-memory/
+  - /dbms-8.9/tag-table-usage/tag-cache-operations/
 ---
+
+{{< dbms_since >}}
 
 <a id="pvo-cache"></a>
 

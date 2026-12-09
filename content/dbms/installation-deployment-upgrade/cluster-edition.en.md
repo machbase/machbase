@@ -3,7 +3,11 @@ type: docs
 title: '3.3 Cluster Edition Installation and Deployment'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/cluster-edition/
 ---
+
+{{< dbms_since >}}
 
 Cluster Edition separates SQL connections, storage, replication, and node management into
 different roles. Before installation, assign each role to a host and choose its ports and

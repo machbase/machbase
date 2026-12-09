@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '15.7 ROLLUP Problems'
-weight: 70
+title: '18.7 ROLLUP Problems'
+weight: 170
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/constraints-errors-troubleshooting/rollup-troubleshooting/
+  - /dbms-8.9/troubleshooting/rollup/
+  - /dbms-8.9/tag-rollup-usage/constraints-errors-troubleshooting/rollup-troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 When ROLLUP results lag or differ from raw data, first distinguish processing delay from
 differences in aggregation semantics. Replace sample names with the actual tables and jobs

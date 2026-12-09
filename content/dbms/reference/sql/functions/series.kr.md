@@ -3,12 +3,19 @@ type: docs
 title: '윈도우/시리즈 함수'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/series/
 ---
+
+{{< dbms_since >}}
 
 이 페이지는 결과 행에 번호를 붙이는 `ROWNUM()`과 연속 구간을 구분하는 `SERIESNUM()`을
 설명합니다. `SERIES BY`는 정렬된 데이터에서 조건을 연속으로 만족하는 구간을 분석할 때
 사용합니다. `LAG()`와 `LEAD()`처럼 `OVER` 절을 사용하는 함수는
 [윈도우 함수 문법](../../syntax/window-function-over-syntax/)을 참고하십시오.
+
+집계 함수의 이동, 누적 계산은 [OVER, ROWS 전체 문법](../../syntax/window-function-over-syntax/#rows-bnf),
+원본 행 선택 여부는 [LTTB, MINMAX, M4, UNIFORM, CADENCE, SDT](../subsample/)에서 확인합니다.
 
 ## 빠른 참조
 

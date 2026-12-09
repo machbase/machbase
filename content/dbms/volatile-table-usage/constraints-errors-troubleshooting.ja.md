@@ -3,7 +3,11 @@ type: docs
 title: '10.8 制約、エラー、トラブルシューティング'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/constraints-errors-troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 VOLATILEテーブルの制約、発生し得るエラー、解決方法を説明します。
 多くの問題は、メモリ上限、PRIMARY KEY設計、未サポートの列型、再起動後のデータ消失に起因します。

@@ -3,7 +3,11 @@ type: docs
 title: '2.2 ストレージと実行の構造'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/core-concepts/storage-execution-architecture/
 ---
+
+{{< dbms_since >}}
 
 クエリ時間は SQL 文の長さだけでは決まりません。読み出すデータ量、条件による範囲の絞り込み、
 ソート・結合・集計に必要な処理が重要です。この節では、ストレージ、インデックス、キャッシュが
@@ -122,9 +126,15 @@ LOG・TAG の保存単位は、ユーザーが指定する1日・1か月と一�
 | LOG | `_arrival_time` 条件と対応する検索インデックス |
 | TRANSACTION | PRIMARY KEY、UNIQUE、一般インデックス |
 | LOOKUP・VOLATILE | メモリ上のキーと対応するセカンダリインデックス |
+| TRANSACTIONの検索インデックス | キーワードはBM25、ベクトル近傍探索はHNSWまたはIVF |
 
 「全センサーの1か月平均」と「センサー A の直近1分の値」では、読むデータの比率が異なります。
 同じテーブルでも同じ性能は期待できません。結合では各入力の行数と結合条件も重要です。
+
+ベクトル近傍探索は、条件に合う行をすべて見つけるのではなく、**近い候補を見つける**経路です。
+そのため同じ問いでもインデックスの設定によって結果集合が変わることがあり、正確な結果が必要な場合は
+Exactの経路を指定します。この違いは[AIベクトル検索](../../ai-search-graphrag/search-indexes/)で
+扱います。検索インデックスはStandard EditionのTRANSACTIONテーブルで使用します。
 
 対応インデックスと制約は[スキーマオブジェクトの定義](../../data-modeling-table-design/schema-objects-definition/)、
 測定と調整は[インデックスのチューニング](../../performance-tuning/index-tuning/)で確認します。

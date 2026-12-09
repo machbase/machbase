@@ -4,7 +4,11 @@ title: '完全な関数リファレンス'
 weight: 70
 toc: true
 tocSort: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/functions-full/
 ---
+
+{{< dbms_since >}}
 
 ## エラー処理
 
@@ -14,6 +18,171 @@ tocSort: true
 | 実行エラー | `ERR-02317` | `SQRT`への負数入力、`MOD`の0除算、`LOG`の無効な底/値、`EXP`/`POWER`の範囲超過など |
 
 入力が`NULL`なら結果も`NULL`です。
+
+## FIRST_NOT_NULL {#first_not_null}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<first_not_null_call> ::= "FIRST_NOT_NULL" "(" <value> ")"
+```
+
+入力順で最初のNULLでないvalueを返します。時刻で自動ソートしません。
+
+valueの型を保持し、DECIMALの精度・scaleとARRAYのペイロードも維持します。空の入力はNULLです。
+すべてのvalueがNULLならNULLです。FLOAT/DOUBLEのNaN・Inf valueはSQL NULLと区別します。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT FIRST_NOT_NULL(V) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULTは20です。
+
+
+## LAST_NOT_NULL {#last_not_null}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<last_not_null_call> ::= "LAST_NOT_NULL" "(" <value> ")"
+```
+
+入力順で最後のNULLでないvalueを返します。結果を再現するには、ソートした派生クエリを入力にします。
+
+valueの型を保持し、DECIMALの精度・scaleとARRAYのペイロードも維持します。空の入力はNULLです。
+すべてのvalueがNULLならNULLです。FLOAT/DOUBLEのNaN・Inf valueはSQL NULLと区別します。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT LAST_NOT_NULL(V) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULTは40です。
+
+
+## ARG_MIN {#arg_min}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
+```
+
+NULLとNaNを除くkeyが最小の行のvalueを返します。同じkeyでは先に入力された行を保持します。
+
+valueの型を保持し、DECIMALの精度・scaleとARRAYのペイロードも維持します。空の入力はNULLです。
+選択した行のvalueがNULLなら、そのまま返します。keyには整数、浮動小数点、DECIMAL、
+DATETIME、VARCHAR、IPv4/IPv6を使えます。BOOL、TEXT、BINARY、JSON、VECTOR、ARRAY keyはエラーです。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT ARG_MIN(V,Q) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULTは20です。
+
+
+## ARG_MAX {#arg_max}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
+```
+
+NULLとNaNを除くkeyが最大の行のvalueを返します。同じkeyでは先に入力された行を保持します。
+
+valueの型を保持し、DECIMALの精度・scaleとARRAYのペイロードも維持します。空の入力はNULLです。
+選択した行のvalueがNULLなら、そのまま返します。keyには整数、浮動小数点、DECIMAL、
+DATETIME、VARCHAR、IPv4/IPv6を使えます。BOOL、TEXT、BINARY、JSON、VECTOR、ARRAY keyはエラーです。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT ARG_MAX(V,Q) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULTはNULLです。
+
+
+## KSUM {#ksum}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<ksum_call> ::= "KSUM" "(" <value> ")"
+```
+
+Kahanアルゴリズムで浮動小数点の累積誤差を補正します。
+
+入力の数値をDOUBLEに変換して累積し、結果もDOUBLEで返します。NULLと非有限値は除外します。
+有効な入力がない場合や、累積・最終結果が非有限値になる場合はNULLです。整数とDECIMALも
+DOUBLEへの変換精度の制約を受けるため、すべての入力で正確な合計を保証するものではありません。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT KSUM(V) AS RESULT
+FROM (SELECT * FROM TS13_SUM ORDER BY ID) S;
+```
+
+RESULTは0です。
+
+
+## NSUM {#nsum}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<nsum_call> ::= "NSUM" "(" <value> ")"
+```
+
+Neumaierアルゴリズムで、大きさの異なる値を加算するときの誤差を補正します。
+
+入力の数値をDOUBLEに変換して累積し、結果もDOUBLEで返します。NULLと非有限値は除外します。
+有効な入力がない場合や、累積・最終結果が非有限値になる場合はNULLです。整数とDECIMALも
+DOUBLEへの変換精度の制約を受けるため、すべての入力で正確な合計を保証するものではありません。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT NSUM(V) AS RESULT
+FROM (SELECT * FROM TS13_SUM ORDER BY ID) S;
+```
+
+RESULTは1です。
 
 ## ABS
 
@@ -218,18 +387,31 @@ FROM api_log;
 
 ## ARRAY_LENGTH
 
-`ARRAY_LENGTH(array_value)`は非NULLの`ARRAY`の宣言された要素数（cardinality）を返します。
+{{< dbms_since "v8.7.0" >}}
+
+`ARRAY_LENGTH(array_value)`は非NULLの`ARRAY`の実際の要素数をLONGで返します。
 
 ```sql
 SELECT ARRAY_LENGTH(ARRAY[10, NULL, 30]);
 -- 3
 ```
 
-全要素がNULLでもcardinalityを返します。配列全体がNULLならNULLを返し、型情報のない`ARRAY_LENGTH(NULL)`はエラーになります。ARRAYの構文と制約の詳細は[数値ARRAY型](/dbms/reference/sql/types/array/)を参照してください。
+空の配列は0、全要素がNULLの配列も実際の長さを返します。配列全体がNULLならNULLを返し、型情報のない`ARRAY_LENGTH(NULL)`はエラーになります。ARRAYの構文と制約の詳細は[数値ARRAY型](/dbms/reference/sql/types/array/)を参照してください。
+
+## ARRAY_AT / ARRAY_SLICE / ARRAY_VALID_MASK
+
+{{< dbms_since "v8.9.0" >}}
+
+`ARRAY_AT(a,i)`は0始まりの位置の要素を返し、範囲外ではエラーになります。
+`ARRAY_SLICE(a,start,count[,stride])`は同じ要素型を保って指定個数を選択します。
+`ARRAY_VALID_MASK(a)`は有効な要素を下位ビットから1で示すBINARYを返します。
+[引数の範囲と例](../../types/array/#array-functions)を参照してください。
 
 ## ARRAY_SPARSE
 
-`ARRAY_SPARSE`は固定長`ARRAY`で値のある位置だけを指定します。位置は0始まりで、省略した位置は要素のNULLになります。
+{{< dbms_since "v8.7.0" >}}
+
+`ARRAY_SPARSE`は数値`ARRAY`で値のある位置だけを指定します。位置は0始まりで、省略した位置は要素のNULLになります。
 
 ```sql
 -- 対象列で型とcardinalityを決定します。
@@ -401,9 +583,10 @@ BITOR(i1, i6)
 
 ## CAST
 
-<span class="badge-since">Machbase 8.7.0以降でサポート</span>
+{{< dbms_since "v8.7.0" >}} Machbase 8.7.0以降の機能
 
-`CAST`は値、列、式を指定したデータ型へ明示的に変換します。`SELECT`、述語、`CASE`、`UNION ALL`、VIEW定義、プリペアドステートメントで使用できます。
+CASTは値、列、式を指定したデータ型に明示変換します。SELECT、条件式、CASE、
+UNION ALL、VIEW定義、prepared statementで使用できます。
 
 ### 構文
 
@@ -415,52 +598,69 @@ CAST(array_expression AS numeric_type[cardinality])
 CAST(array_expression AS DECIMAL(precision[, scale])[cardinality])
 ```
 
-- `expression`は変換する値、列、SQL式です。
-- `array_expression`は数値`ARRAY`またはSQL `NULL`です。
-- `data_type`は次の表の変換先の型または別名です。
-- 型名は大文字小文字を区別しません。
-- `length`、`precision`、`scale`は変換先の型で許可する場合のみ指定できます。
-- ARRAYの入力と変換先の`cardinality`は完全に一致する必要があります。
+- expressionは変換する値、列、SQL式です。
+- array_expressionは数値ARRAYまたはSQL NULLです。
+- data_typeには以下の変換先型または別名を指定します。型名の大小文字は区別しません。
+- length、precision、scaleは変換先型が許可する場合だけ指定します。
+- ARRAYの実際の長さは変換先の宣言上限以内である必要があり、変換後もその長さを保ちます。
 
 ### 対応する型と別名
 
-| 分類 | 変換先の型 | 使用できる名前 |
-|------|-----------|---------------------|
-| 符号付き整数 | 16ビット | `INT16`, `SHORT` |
-|  | 32ビット | `INT32`, `INT`, `INTEGER` |
-|  | 64ビット | `INT64`, `LONG` |
-| 符号なし整数 | 16ビット | `UINT16`, `USHORT` |
-|  | 32ビット | `UINT32`, `UINTEGER` |
-|  | 64ビット | `UINT64`, `ULONG` |
-| 実数 | 単精度・倍精度 | `FLOAT`, `DOUBLE` |
-| 固定小数点 | DECIMAL | `DECIMAL`, `NUMERIC`, `DEC`, `FIXED`, `NUMBER` |
-| 文字 | 固定長・可変長 | `CHAR`, `VARCHAR` |
-| 文字LOB | テキスト | `TEXT`, `CLOB` |
-| 日付と時刻 | ナノ秒精度 | `DATETIME` |
-| ネットワークアドレス | IPアドレス | `IPV4`, `IPV6` |
-| バイナリ | バイナリ・バイナリLOB | `BINARY`, `BLOB` |
-| ドキュメント | JSON | `JSON` |
+| 分類 | 変換先 | 指定できる名前 |
+|---|---|---|
+| 符号付き整数 | 16ビット | INT16、SHORT |
+| | 32ビット | INT32、INT、INTEGER |
+| | 64ビット | INT64、LONG |
+| 符号なし整数 | 16ビット | UINT16、USHORT |
+| | 32ビット | UINT32、UINTEGER |
+| | 64ビット | UINT64、ULONG |
+| 浮動小数点 | 単精度・倍精度 | FLOAT、DOUBLE |
+| 固定小数点 | DECIMAL | DECIMAL、NUMERIC、DEC、FIXED、NUMBER |
+| 文字列 | 可変長と別名 | CHAR（VARCHARの別名）、VARCHAR |
+| 文字LOB | テキスト | TEXT、CLOB |
+| 日付と時刻 | ナノ秒精度 | DATETIME |
+| ネットワークアドレス | IP | IPV4、IPV6 |
+| バイナリ | バイナリとバイナリLOB | BINARY、BLOB |
+| 文書 | JSON | JSON |
 
-同じ行の名前は同じ型として動作します。例えば`INTEGER`、`INT`、`INT32`はいずれも32ビット符号付き整数です。結果列の型メタデータには標準型名が表示される場合があります。
+同じ行の名前は同じ型として動作します。INTEGER、INT、INT32はすべて符号付き32ビット整数です。
+結果列のメタデータには標準の型名が表示される場合があります。
 
 ### 長さと精度
 
-#### CHAR, VARCHAR, BINARY
+<a id="char-varchar-binary"></a>
 
-| 型 | 長さ省略時のデフォルト値 | 許容する長さ | 長さ超過時の処理 |
-|------|-------------------:|-----------|----------------|
-| `CHAR(n)` | 1 byte | 1~32,767 byte | 先頭から`n` byteを保持 |
-| `VARCHAR(n)` | 32,767 byte | 1~32,767 byte | 先頭から`n` byteを保持 |
-| `BINARY(n)` | 1 byte | 1~67,108,864 byte | 先頭から`n` byteを保持 |
+#### CHAR、VARCHAR、BINARY
 
-長さは文字数ではなくバイト数です。UTF-8文字列の変換ではマルチバイト文字が途中で切れる場合があるため、十分な長さを指定してください。`CHAR`は余った領域を空白で埋めません。`CAST(... AS CHAR(n))`の結果メタデータは現在`VARCHAR(n)`と表示されます。
+| 型 | 長さ省略時 | 許容長 | 長さを超えた場合 |
+|---|---:|---|---|
+| CHAR(n) | 1 byte | 1〜32,767 byte | 有効なUTF-8の完全な文字境界まで保持 |
+| VARCHAR(n) | 32,767 byte | 1〜32,767 byte | 有効なUTF-8の完全な文字境界まで保持 |
+| BINARY(n) | 1 byte | 1〜67,108,864 byte | 先頭からn byteを保持 |
+
+長さは文字数ではなくバイト数です。有効なUTF-8は、指定バイト数に収まる完全な文字まで
+保持します。1文字も収まらない場合は、NULLとは異なる実際の空の結果になります。
+文字入力自体が不正なUTF-8の場合は従来のバイト単位の切り詰めに従うため、文字列の検証や
+修復には使わないでください。BLOB/BINARY入力には後述の厳密なUTF-8検査を適用します。
+
+CHARはVARCHARの別名で、余った領域を空白で埋めません。結果メタデータの型名もVARCHARです。
+定数畳み込みで結果が決まれば、宣言長が実際の定数結果の長さに縮まる場合があります。
+
+```sql
+SELECT CAST('가나다' AS VARCHAR(4));
+-- 가: UTF-8 3바이트
+SELECT LENGTH(CAST('😀A' AS VARCHAR(3)));
+-- 0: 한 문자도 들어가지 않는 실제 빈 결과
+SELECT CAST('😀A' AS VARCHAR(4));
+-- 😀: UTF-8 4바이트
+```
 
 ```sql
 SELECT '[' || CAST('abc' AS CHAR) || ']' AS char_default;
 -- [a]
 
 SELECT '[' || CAST('abc' AS CHAR(5)) || ']' AS char_value;
--- [abc]（空白を追加しない）
+-- [abc] (공백을 추가하지 않음)
 
 SELECT CAST('abcdef' AS VARCHAR(3)) AS varchar_value;
 -- abc
@@ -469,20 +669,21 @@ SELECT CAST('414243' AS BINARY(2)) AS binary_value;
 -- 4142
 ```
 
-`TEXT`、`CLOB`、`BLOB`、`JSON`には`length`を指定できません。これらの型のCAST結果は現在最大32,767 byteをサポートします。許容長を超えて結果の意味が損なわれる場合は、自動で切り詰めずエラーを返します。
+TEXT、CLOB、BLOB、JSONにはlengthを指定できません。これらのCAST結果は最大32,767 byteです。
+許容長を超えて結果の意味が失われる場合、自動で切り詰めずエラーを返します。
 
 #### DECIMAL
 
 | 構文 | 解釈 |
-|------|------|
-| `DECIMAL` | `DECIMAL(10,0)` |
-| `DECIMAL(p)` | `DECIMAL(p,0)` |
-| `DECIMAL(p,s)` | precision `p`, scale `s` |
+|---|---|
+| DECIMAL | DECIMAL(10,0) |
+| DECIMAL(p) | DECIMAL(p,0) |
+| DECIMAL(p,s) | precision p、scale s |
 
-- precision `p`は`1~65`です。
-- scale `s`は`0~30`で、precisionを超えることはできません。
-- 入力値の小数桁数がscaleを超える場合、中間値を0から遠ざかる方向へ丸めます。
-- DECIMAL系以外の型にはprecisionやscaleを指定できません。
+- precision pは1〜65です。
+- scale sは0〜30で、precision以下にします。
+- 入力の小数桁がscaleを超える場合、ちょうど半分では0から遠ざかる方向に丸めます。
+- DECIMAL系以外にはprecisionやscaleを指定できません。
 
 ```sql
 SELECT CAST('12.34' AS DECIMAL(5,2));
@@ -494,9 +695,12 @@ SELECT CAST(123.456 AS NUMERIC(6,2));
 
 ### NULLと空文字列
 
-- 入力が`NULL`なら変換先の型の`NULL`を返します。
-- Machbaseは長さ0の文字列リテラル`''`をSQL `NULL`として扱います。
-- `''''`は単一引用符1文字を表す文字列であり、空文字列ではありません。
+- 入力がNULLなら変換先型のNULLを返します。
+- 長さ0の文字列リテラル`''`はSQL NULLとして扱います。
+- `''''`は単一引用符1文字で、空文字列ではありません。
+- 実際の長さ0の入力・結果はSQL NULLと区別します。UTF-8文字境界で切った結果が空でも
+  NULLにはしません。bindと保存の条件は
+  [SQLCLI/ODBC](../../../../development-tools-integration/cli-odbc/#실제-빈-값과-null-바인딩)を参照してください。
 
 ```sql
 SELECT CAST(NULL AS INTEGER) AS null_integer;
@@ -506,7 +710,7 @@ SELECT CAST('''' AS VARCHAR(10)) AS quote_value;
 
 ### 数値変換
 
-数値型同士の変換や、数値として解釈できる文字列から数値型への変換ができます。
+数値型同士、または数値として解釈できる文字列から数値型へ変換できます。
 
 ```sql
 SELECT CAST('123' AS INTEGER);
@@ -516,57 +720,64 @@ SELECT CAST(-12.9 AS INTEGER);    -- -12
 SELECT CAST('9223372036854775806e0' AS LONG);
 ```
 
-- 実数から整数への変換では、小数部を丸めず0方向へ切り捨てます。
-- 整数文字列の指数表記も整数精度を維持して解釈します。
-- 変換先の型の範囲外の値はエラーです。
-- 符号なし整数への変換では負数の結果は許可しません。小数部を切り捨てた結果が0になる値は、0に変換できます。
-- `NaN`、正の無限大、負の無限大は整数へ変換できません。
+- 浮動小数点から整数へは小数部を0方向に切り捨てます。
+- 指数表記の整数文字列は整数精度を保って解釈します。
+- 変換先の範囲を超える値はエラーです。
+- 符号なし整数への変換で負の結果は許可しません。小数部の切り捨て後が0なら0に変換できます。
+- NaN、正・負の無限大は整数へ変換できません。
 
-CASTで生成できる整数の範囲は次のとおりです。各型のNULL予約値は有効な結果範囲には含まれません。
+各型のNULL予約値を除いたCASTの整数結果範囲は次のとおりです。
 
-| 変換先の型 | CAST結果の範囲 |
-|-----------|----------------|
-| `INT16`, `SHORT` | -32,767~32,767 |
-| `UINT16`, `USHORT` | 0~65,534 |
-| `INT32`, `INT`, `INTEGER` | -2,147,483,647~2,147,483,647 |
-| `UINT32`, `UINTEGER` | 0~4,294,967,294 |
-| `INT64`, `LONG` | -9,223,372,036,854,775,807~9,223,372,036,854,775,807 |
-| `UINT64`, `ULONG` | 0~18,446,744,073,709,551,614 |
+| 型 | 結果範囲 |
+|---|---|
+| INT16、SHORT | -32,767〜32,767 |
+| UINT16、USHORT | 0〜65,534 |
+| INT32、INT、INTEGER | -2,147,483,647〜2,147,483,647 |
+| UINT32、UINTEGER | 0〜4,294,967,294 |
+| INT64、LONG | -9,223,372,036,854,775,807〜9,223,372,036,854,775,807 |
+| UINT64、ULONG | 0〜18,446,744,073,709,551,614 |
 
-### 数値ARRAY全体の変換
+<a id="数値array全体の変換"></a>
 
-同じcardinalityの数値`ARRAY`は全要素の型を変換できます。変換先には`INT16`、`UINT16`、`INT32`、`UINT32`、`INT64`、`UINT64`、`FLOAT`、`DOUBLE`、`DECIMAL`と、対応する型の表の数値別名を使用します。
+### 数値ARRAYの全要素変換
+
+実際の長さが変換先の宣言上限以内なら、長さを保ちながら全要素の型を変換できます。
+INT16、UINT16、INT32、UINT32、INT64、UINT64、FLOAT、DOUBLE、DECIMALと、
+対応型の表にある数値型別名を使います。
 
 ```sql
 SELECT CAST([1.9, NULL, -3.9] AS INT32[3]);
 SELECT CAST([1.235, NULL, -2.345] AS DECIMAL(6,2)[3]);
 ```
 
-- 配列全体のNULLは変換後も配列全体のNULLです。
-- 要素のNULLは同じ位置の要素のNULLとして保持します。
-- 各非NULL要素には、対応するスカラー数値CASTの切り捨て、丸め、範囲の規則を適用します。
-- 1つでも変換できない要素があればCASTとそれを含む文全体が失敗します。変換済みの一部の要素や行を結果として残しません。
-- `DECIMAL[N]`は`DECIMAL(10,0)[N]`、`DECIMAL(p)[N]`は`DECIMAL(p,0)[N]`として扱います。
+- 配列全体のNULLと各要素のNULLは、変換後もそれぞれ保持します。
+- NULLでない要素には対応するスカラーCASTの切り捨て、丸め、範囲規則を適用します。
+- 1要素でも変換できなければ、CASTとそれを含む文全体が失敗します。変換済みの一部だけは返しません。
+- DECIMAL[N]はDECIMAL(10,0)[N]、DECIMAL(p)[N]はDECIMAL(p,0)[N]です。
 
-プリペアドステートメントでもCASTの変換先がパラメーターの要素型、cardinality、DECIMALのprecision/scaleを決定します。同じステートメントに密なARRAY、疎なARRAY、配列全体のNULLを再バインドできます。
+prepared statementでは変換先がparameterの要素型、宣言上限、DECIMAL精度・scaleを
+決めます。同じstatementにdense ARRAY、sparse ARRAY、配列全体のNULLを再bindできます。
 
 ```sql
 SELECT CAST(? AS INT32[3]);
 SELECT CAST(? AS DECIMAL(12,4)[3]);
 ```
 
-スカラーからARRAYへの展開やARRAYからスカラーへの縮小はできません。異なるcardinality間で埋め合わせや切り詰めは行わず、文字列、日付、IP、BINARY、JSONのARRAYを変換先に指定することはできません。
+スカラーをARRAYに展開したり、ARRAYをスカラーに縮小したりすることはできません。
+異なる宣言上限への変換でパディングや切り詰めはせず、実際の長さを保持します。
+文字列、日付、IP、BINARY、JSONのARRAYは変換先に指定できません。
 
 ### 文字列とLOBの変換
 
-数値、日付と時刻、IPアドレス、バイナリ、JSONを文字型へ変換できます。
+数値、日時、IP、バイナリ、JSONを文字型に変換できます。
 
-- 整数とDECIMALは値の10進表現を返します。
-- `FLOAT`は最大9桁、`DOUBLE`は最大17桁の有効数字で表します。
-- `DATETIME`はセッションの日付形式とタイムゾーンに従って文字列化します。
-- `IPV4`と`IPV6`は標準化されたアドレス文字列で表します。
-- `BINARY`と`BLOB`は接頭辞なしの大文字16進文字列で表します。
-- JSONは元のJSON表現を維持します。
+- 整数とDECIMALは10進表現を返します。
+- FLOATは最大9桁、DOUBLEは最大17桁の有効数字で表します。
+- DATETIMEはセッションの日付形式とタイムゾーンに従います。
+- IPV4とIPV6は正規化した文字列表現です。
+- BINARYとBLOBを文字型へCASTすると、元のバイトをUTF-8として解釈します。不正UTF-8と
+  U+0000はエラーです。別の符号化には[BLOB_TO_TEXT](#blob_to_text)でcharsetを指定します。
+- JSONは元のJSON表現を保持します。
 
 ```sql
 SELECT CAST(123456 AS VARCHAR(8));
@@ -574,11 +785,14 @@ SELECT CAST(123456 AS VARCHAR(8));
 
 SELECT CAST(CAST('2001:db8::1' AS IPV6) AS VARCHAR(64));
 
-SELECT CAST(CAST('0x00ff10' AS BLOB) AS VARCHAR(8));
--- 00FF10
+SELECT CAST(CAST('414243' AS BLOB) AS VARCHAR(8));
+-- ABC
+
+SELECT TO_HEX(CAST('414243' AS BLOB));
+-- 414243: 작은 바이너리의 HEX 표현이 필요할 때
 ```
 
-文字列から`BINARY`または`BLOB`への変換には、接頭辞なしの偶数長16進数、または`0x`/`0X`接頭辞付きの偶数長16進数を使用します。
+文字列からBINARYまたはBLOBへは、接頭辞なし、または0x/0X付きの偶数桁の16進数を使います。
 
 ```sql
 SELECT CAST('414243' AS BINARY(3));
@@ -586,16 +800,29 @@ SELECT CAST('0x00ff10' AS BLOB);
 SELECT CAST(X'414243' AS VARCHAR(6));
 ```
 
-`BINARY(n)`は先頭から`n` byteのみを保持します。16進数以外の文字や奇数長の16進数はエラーです。
+BINARY(n)は先頭のn byteを保持します。16進数以外や奇数桁はエラーです。
+一般の文をエンコードする場合は[TEXT_TO_BLOB](#text_to_blob)を使います。
+
+```sql
+SELECT CAST(CAST('4142' AS BLOB) AS VARCHAR(8));
+-- AB: HEX 입력 41 42를 UTF-8로 디코딩
+SELECT CAST(TEXT_TO_BLOB('4142','UTF-8') AS VARCHAR(8));
+-- 4142: 문자 4,1,4,2를 바이트로 인코딩한 뒤 디코딩
+```
+
+BLOB/BINARYからVARCHARへは入力全体のUTF-8とNULを検査してから文字境界で切ります。
+出力長が短くても入力後半の不正バイトは許可しません。TEXT/CLOB/JSONへのCASTは
+出力上限32,767 byteを超えるとエラーです。JSONへの変換ではデコード結果が有効なJSONで
+ある必要があります。クライアントのHEX表示とSQL CASTのUTF-8変換は区別します。
 
 ### DATETIME変換
 
-文字列または数値を`DATETIME`へ変換できます。
+文字列または数値をDATETIMEに変換できます。
 
-- 文字列はセッションのデフォルトの日付形式とタイムゾーンで解釈します。
-- 数値はUnix epochからのナノ秒数として解釈します。
-- 数値`-1`はDATETIMEのNULL表示用予約値のため変換できません。
-- `DATETIME`から数値へ変換すると、Unix epochからのナノ秒値を返します。
+- 文字列はセッションの既定日付形式とタイムゾーンを使います。
+- 数値はUnix epochからのナノ秒として解釈します。
+- -1はDATETIMEのNULL予約値で、変換できません。
+- DATETIMEから数値への変換はUnix epochからのナノ秒です。
 
 ```sql
 SELECT CAST('2026-08-15 12:34:56' AS DATETIME);
@@ -603,22 +830,23 @@ SELECT CAST(1000000000 AS DATETIME);
 SELECT CAST(CAST(1000000000 AS DATETIME) AS VARCHAR(40));
 ```
 
-同じepoch値でも、セッションのタイムゾーンが異なれば文字列表示される日付と時刻が異なる場合があります。
-
 ### IPV4とIPV6への変換
 
-文字列を`IPV4`または`IPV6`へ変換できます。アドレス全体が正しい形式である必要があります。
+文字列全体が有効なIPアドレスである必要があります。
 
 ```sql
 SELECT CAST('127.0.0.1' AS IPV4);
 SELECT CAST('2001:db8::1' AS IPV6);
 ```
 
-無効なアドレスや、変換先の型に一致しないアドレス形式はエラーです。
+不正なアドレスや対象型に合わないアドレス形式はエラーになります。
 
-### JSON変換
+<a id="json変換"></a>
 
-文字列を`JSON`へ変換するには、入力全体が有効なJSONである必要があります。オブジェクトと配列に加えて、JSON文字列、数値、`true`、`false`、`null`も使用できます。
+### JSONへの変換
+
+入力全体が有効なJSONである必要があります。
+オブジェクト、配列だけでなく、JSON文字列、数値、true、false、nullも使えます。
 
 ```sql
 SELECT CAST('{"ok":true}' AS JSON);
@@ -628,11 +856,26 @@ SELECT CAST(CAST('"abc"' AS JSON) AS VARCHAR(16));
 -- "abc"
 ```
 
-一部のみ有効なJSONや、末尾にJSON以外の文字が残る入力は変換できません。
+一部だけが有効なJSONや、末尾にJSON以外の文字が残る入力は変換できません。
 
-### 式と結果メタデータ
+<a id="式と結果メタデータ"></a>
 
-CASTは通常のSQL式のため、WHERE条件、`CASE`、`UNION ALL`、VIEW定義でも使用できます。
+### 結果型とSDK
+
+CAST結果の型、長さ、precision、scaleは結果メタデータとVIEW列情報に反映します。
+結果のNULL許容性は入力式のNULL許容性に従います。CASEやUNION ALLで
+ARRAY結果を組み合わせるには、要素型、宣言上限、DECIMAL精度・scaleを一致させます。
+必要なら先に同じARRAY型へ明示CASTします。各SDKの既存メタデータAPIで確認できます。
+
+| SDK | 結果メタデータAPI |
+|---|---|
+| Machbase SQLCLI、ODBC | SQLDescribeCol()、SQLColAttribute() |
+| JDBC | ResultSetMetaData |
+| Python | cursor.description |
+| Node.js | ColumnMeta |
+| .NET | GetSchemaTable() |
+| Go native | native column metadata |
+| Go database/sql | ColumnTypeNullable()、ColumnType |
 
 ```sql
 SELECT CASE
@@ -647,56 +890,51 @@ SELECT CAST(sensor_id AS VARCHAR(100)) AS sensor_id_text,
   FROM sensor_log;
 ```
 
-プリペアドステートメントでもCAST構文は同じです。入力値は`?`またはSDKの名前付きマーカーで渡し、変換先の型とprecision/scaleはSQLで宣言します。
+準備済み文でもCASTの構文は同じです。入力値は?またはSDKの名前付きマーカーで渡し、
+変換先の型とprecision/scaleはSQLに宣言します。
 
 ```sql
 SELECT CAST(? AS DECIMAL(12,2)) AS amount;
 ```
 
-CAST結果の型、バイト長、DECIMALのprecisionとscaleは、結果メタデータとVIEW列情報に反映されます。結果のNULL許容性は入力式のNULL許容性に従います。
+<a id="エラーが発生する場合"></a>
 
-`CASE`や`UNION ALL`でARRAY結果を組み合わせるには、要素型、cardinality、DECIMALのprecision/scaleがすべて一致する必要があります。異なる場合は、各結果を明示的に同じARRAY型へCASTしてから組み合わせます。
-
-各SDKは既存の結果メタデータAPIでCAST結果を確認します。CAST専用のSDK APIは提供しません。
-
-| SDK | CAST結果メタデータAPI |
-|-----|------------------------|
-| Machbase SQLCLI | `SQLDescribeCol()`, `SQLColAttribute()` |
-| ODBC | `SQLDescribeCol()`, `SQLColAttribute()` |
-| JDBC | `ResultSetMetaData` |
-| Python | `cursor.description` |
-| Node.js | `ColumnMeta` |
-| .NET | `GetSchemaTable()` |
-| Go (native) | native column metadata |
-| Go (`database/sql`) | `ColumnTypeNullable()` および `ColumnType` API |
-
-### エラーが発生する場合
+### エラーになる場合
 
 | 原因 | 例 |
-|------|-----|
-| 非対応の変換先の型 | `CAST('1' AS UNKNOWN_TYPE)` |
-| 許容されないlengthまたはprecision/scale | `CAST('1' AS INTEGER(2))`, `CAST('1' AS DECIMAL(2,3))` |
-| 数値の範囲超過またはNULL予約値 | `CAST('65535' AS USHORT)` |
-| 符号なし整数へ変換する負数 | `CAST('-1' AS UINTEGER)` |
-| 数値へ変換できない文字列 | `CAST('12x' AS INTEGER)` |
-| スカラーとARRAY間の変換 | `CAST(1 AS INT32[1])`, `CAST([1] AS INT32)` |
-| ARRAYのcardinality不一致 | `CAST([1, 2] AS INT32[3])` |
-| 非対応のARRAY変換先の型 | `CAST([1] AS VARCHAR[1])` |
-| 無効なIPアドレス | `CAST('999.1.1.1' AS IPV4)` |
-| 奇数長または16進数以外のバイナリ文字列 | `CAST('123' AS BINARY(4))`, `CAST('GG' AS BLOB)` |
-| 無効なJSON | `CAST('{bad}' AS JSON)` |
-| 許容サイズを超えるLOBまたはJSON結果 | 32,767 byteを超える `TEXT`, `CLOB`, `BLOB`, `JSON` 結果 |
+|---|---|
+| 非対応の変換先型 | `CAST('1' AS UNKNOWN_TYPE)` |
+| 不正な長さ・precision/scale | `CAST('1' AS INTEGER(2))`、`CAST('1' AS DECIMAL(2,3))` |
+| 数値範囲外またはNULL予約値 | `CAST('65535' AS USHORT)` |
+| 符号なし整数への負数 | `CAST('-1' AS UINTEGER)` |
+| 数値にできない文字列 | `CAST('12x' AS INTEGER)` |
+| スカラーとARRAY間の変換 | `CAST(1 AS INT32[1])`、`CAST([1] AS INT32)` |
+| ARRAYの宣言上限超過 | `CAST([1,2] AS INT32[1])` |
+| 非対応のARRAY要素型 | `CAST([1] AS VARCHAR[1])` |
+| 不正なIP | `CAST('999.1.1.1' AS IPV4)` |
+| 不正な16進数 | `CAST('123' AS BINARY(4))`、`CAST('GG' AS BLOB)` |
+| バイナリ→文字の不正UTF-8・NUL | `CAST(CAST('FF' AS BLOB) AS TEXT)`、`CAST(CAST('00' AS BLOB) AS VARCHAR(8))` |
+| 不正JSON | `CAST('{bad}' AS JSON)` |
+| LOB・JSONのCAST上限 | TEXT/CLOB/BLOB/JSONの結果が32,767 byteを超える |
 
 ### 互換性
 
-CAST関数と数値ARRAY全体のCASTはMachbase 8.7.0でサポートします。Standard EditionとCluster Editionで使用できます。Cluster Editionでは、全ノードをCASTに対応した同じバージョンにそろえる必要があります。CASTに非対応の旧ノードとの混在実行はサポートしません。
+8.9のBLOB/BINARYから文字へのCASTはUTF-8でデコードします。従来のHEX結果に依存するSQLは、
+小さな値の[TO_HEX](#to_hex)、またはクライアントのバイナリ受信とHEX表示に変更します。
+非UTF-8入力にはcharsetを指定します。有効UTF-8の長さ制限は文字境界を保ち、
+1文字より小さな長さでは実際の空結果になります。文字→バイナリのHEX入力、
+CHAR別名、epoch ns、既存CASTのLOB上限は維持します。
+
+CASTと数値ARRAY全体のCASTはMachbase 8.7.0で導入されました。StandardとClusterで使用できます。
+Clusterの全ノードはCASTに対応した同じバージョンにそろえてください。
 
 ### 関連ドキュメント
 
-- [SQL構文辞典](../../syntax/)
-- [データ型辞典](../../types/)
-- [数値ARRAY型](../../types/array/)
-- [DECIMALとNUMERIC固定小数点型](../../types/decimal-numeric-fixed-point/)
+- [SQL構文](../../syntax/)
+- [データ型](../../types/)
+- [数値ARRAY](../../types/array/)
+- [DECIMALとNUMERIC](../../types/decimal-numeric-fixed-point/)
+
 
 ## COUNT
 
@@ -772,7 +1010,7 @@ FROM api_log;
 
 ## CURRENT_USER / SESSION_USER / CURRENT_USER_ID / SESSION_USER_ID
 
-<span class="badge-since">Machbase 8.7.0以降でサポート</span>
+{{< dbms_since "v8.7.0" >}} Machbase 8.7.0以降でサポート
 
 現在のSQL実行に適用される実効権限ユーザーと接続セッションユーザーを、名前または内部IDで参照します。Standard EditionとCluster Editionの両方でサポートします。
 
@@ -1197,7 +1435,7 @@ LAST(sort_expr, return_expr)
 
 ### 複合ソートキー
 
-> 複合キーFIRST/LASTとソート付きEXTENSION ROLLUPはMachbase 8.7.3から対応します。エディション別の制約は以下を確認してください。
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} 複合キーのFIRST/LASTとソート付きEXTENSION ROLLUPは、8.5系では8.5.13から、8.7系では8.7.3から対応します。以下のエディション別制約を確認してください。
 
 ```text
 FIRST((key1 [ASC | DESC], key2 [ASC | DESC], ...), return_expr)
@@ -3656,6 +3894,7 @@ SELECT REGEXP_REPLACE('TechOnTheNet', 'a|e|i|o|u', 'Z', 1, 2, 'i');
 |AREA|o|o|o|o|o|x|x|x|x|x|x|
 |AVG|o|o|o|o|o|x|x|x|x|x|x|
 |BITAND / BITOR|o|o|o|x|x|x|x|x|x|x|x|
+|BLOB_TO_TEXT|x|x|x|x|x|x|x|x|x|x|o|
 |COUNT|o|o|o|o|o|o|x|o|o|o|x|
 |CUME_DIST|o|o|o|o|o|x|x|x|x|x|x|
 |DATE_TRUNC|x|x|x|x|x|x|x|x|x|o|x|
@@ -3694,6 +3933,7 @@ SELECT REGEXP_REPLACE('TechOnTheNet', 'a|e|i|o|u', 'Z', 1, 2, 'i');
 |SYSDATE / NOW|x|x|x|x|x|x|x|x|x|x|x|
 |TO_CHAR|o|o|o|o|o|o|x|o|o|o|x|
 |TO_DATE / TO_DATE_SAFE|x|x|x|x|x|o|x|x|x|x|x|
+|TEXT_TO_BLOB|x|x|x|x|x|o|o|x|x|x|x|
 |TO_HEX|o|o|o|o|o|o|o|o|o|o|o|
 |TO_INET_STR|x|x|x|x|x|x|x|o|x|x|x|
 |TO_IPV4 / TO_IPV4_SAFE|x|x|x|x|x|o|x|x|x|x|x|
@@ -4071,3 +4311,165 @@ Mach> SELECT user_id,
              NTILE(4) OVER (ORDER BY score) AS score_band
       FROM exam_result;
 ```
+
+## 時系列の選択ウィンドウ関数 {#subsample-functions}
+
+{{< dbms_since "v8.9.0" >}}
+
+| 関数 | 選択基準 |
+|---|---|
+| [LTTB(timestamp,value,target[,gap])](../subsample/#lttb) | 三角形の面積で形状を保つ。gapで分かれた両端を保持するとtargetを超える場合がある |
+| [MINMAX(timestamp,value,target)](../subsample/#minmax) | 時間区間ごとの最小・最大。最後の観測は必ずしも残さない |
+| [M4(timestamp,value,target)](../subsample/#m4) | 区間の先頭・末尾・最小・最大。重複行は1回 |
+| [UNIFORM(target)](../subsample/#uniform) | 値に関係なく行位置を均等に選び、両端を含む |
+| [CADENCE(stride[,seed])](../subsample/#cadence) | 行間隔。seed省略時offsetは0、最後の行も保持。strideが入力行数より大きいと先頭だけ |
+| [SDT(timestamp,value,compdev)](../subsample/#sdt) | 値の単位の許容偏差。既定RESPECT NULLS、IGNORE NULLSも使用可 |
+
+各関数はOVERのソート入力から、行ごとの選択可否をBOOLで返します。
+引数、範囲、NULL規則は[全BNF](../../syntax/subsample-syntax/)を確認してください。
+
+## BLOB_TO_TEXT {#blob_to_text}
+
+{{< dbms_since "v8.9.0" >}}
+
+BLOB/BINARYのバイトを指定の文字セットからUTF-8 TEXTにデコードします。
+
+```sql
+BLOB_TO_TEXT(data, charset)
+```
+
+| 引数・結果 | 規則 |
+|---|---|
+| data | BLOB/BINARYの元のバイト。HEX文字列そのものではない |
+| charset | 必須のVARCHAR/TEXT/CLOB。文字セット名の大小文字は区別しない |
+| 返却型 | TEXT。変換したUTF-8出力で最大64 MiB |
+
+| charset | 意味 |
+|---|---|
+| UTF-8 | UTF-8 |
+| CP949 | 韓国語拡張文字セット |
+| ISO-8859-1 | Latin-1 |
+| UTF-16LE | リトルエンディアンUTF-16 |
+| UTF-16BE | ビッグエンディアンUTF-16 |
+
+名前の空白を自動除去したり、UTF8やUTF-16のような別名を推測したりしません。
+UTF-16のbyte orderはcharset名で決めます。
+
+### デコードと往復変換の例
+
+```sql
+SELECT BLOB_TO_TEXT(CAST('EAB080' AS BLOB),'UTF-8');
+-- 가
+SELECT BLOB_TO_TEXT(CAST('B0A1' AS BLOB),'CP949');
+-- 가
+SELECT BLOB_TO_TEXT(CAST('E9' AS BLOB),'ISO-8859-1');
+-- é
+SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('가😀A','UTF-16LE'),'UTF-16LE');
+-- 가😀A
+SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('가😀A','UTF-16BE'),'UTF-16BE');
+-- 가😀A
+SELECT TO_HEX(BLOB_TO_TEXT(CAST('FFFE4100' AS BLOB),'UTF-16LE'));
+-- EFBBBF41: BOM을 U+FEFF로 보존한 뒤 UTF-8의 A가 이어짐
+```
+
+CP949のバイトを文字CASTでHEX表示しようとするとUTF-8エラーになる場合があります。
+CP949と分かっている場合は、2つ目の例のように明示デコードします。
+
+### エラー、NULL、空の値、BOM
+
+- dataまたはcharsetがSQL NULLならNULLです。実際の0バイト入力は空のTEXTです。
+- 不正な符号化、不完全な文字、非対応charset、引数型はエラーです。置換文字による修復や自動切り詰めはしません。
+- Unicode U+0000はエラーです。UTF-16の通常文字に含まれる00バイトとは区別します。
+- BOMは自動除去しません。入力BOMはU+FEFFとして保持します。
+- 正確な出力サイズと実行メモリ予算を検査します。出力が入力より大きくなる場合があります。
+
+以下のエラー例は正常系の例と分けて実行してください。
+
+```sql
+SELECT BLOB_TO_TEXT(CAST('FF' AS BLOB),'UTF-8');
+-- 오류: 유효하지 않은 UTF-8
+SELECT BLOB_TO_TEXT(CAST('00' AS BLOB),'UTF-8');
+-- 오류: U+0000
+SELECT BLOB_TO_TEXT(CAST('41' AS BLOB),'UTF-16LE');
+-- 오류: 불완전한 UTF-16 코드 단위
+SELECT BLOB_TO_TEXT(CAST('41' AS BLOB),'UTF8');
+-- 오류: 지원하지 않는 charset 이름
+```
+
+### サイズ、メタデータ、サポート範囲
+
+最大出力はTEXTの64 MiBです。CASTのTEXT/CLOB/BLOB/JSON出力上限32,767 byteとは
+異なります。非定数の宣言長はTEXT上限で、定数畳み込みでは実際の値の長さに縮まることが
+あります。クライアントの表示幅と受信バッファの上限も確認してください。
+
+StandardとClusterに対応します。Clusterは対応する同じバージョンのノードで構成します。
+実際の空の値をbind・受信するにはprotocol 4.0.5に対応するサーバーとドライバーが必要です。
+空の値を保存できないテーブル・列へのINSERTはエラーで、NULLには変えません。
+
+- [TEXT_TO_BLOB](#text_to_blob)
+- [CAST](#cast)
+- [空の値とNULLの互換性](../../../../reference/support-scope-constraints/compatibility-xma-protocol/#실제-빈-값의-전송)
+
+
+## TEXT_TO_BLOB {#text_to_blob}
+
+{{< dbms_since "v8.9.0" >}}
+
+VARCHAR/TEXT/CLOBのUTF-8文字を、指定文字セットのBLOBにエンコードします。
+
+```sql
+TEXT_TO_BLOB(text, charset)
+```
+
+| 引数・結果 | 規則 |
+|---|---|
+| text | VARCHAR/TEXT/CLOBのUTF-8文字。HEX入力としては解釈しない |
+| charset | 必須の文字引数。UTF-8、CP949、ISO-8859-1、UTF-16LE、UTF-16BE |
+| 返却型 | BLOB。エンコード後の出力で最大64 MiB |
+
+charset名の大小文字は区別しません。入力またはcharsetがNULLならNULLを返します。
+実際の空入力は実際の空BLOBを保持します。SQLリテラル`''`の従来のNULL解釈は維持します。
+
+### 文字エンコードとHEX入力の比較
+
+```sql
+SELECT TO_HEX(TEXT_TO_BLOB('가','UTF-8'));
+-- EAB080
+SELECT TO_HEX(TEXT_TO_BLOB('가','CP949'));
+-- B0A1
+SELECT TO_HEX(TEXT_TO_BLOB('A','UTF-16LE'));
+-- 4100
+SELECT TO_HEX(TEXT_TO_BLOB('A','UTF-16BE'));
+-- 0041
+SELECT TO_HEX(TEXT_TO_BLOB('4142','UTF-8'));
+-- 34313432: 문자 4,1,4,2
+SELECT TO_HEX(CAST('4142' AS BLOB));
+-- 4142: HEX 입력 41 42
+```
+
+TO_HEXは小さな値のバイトを確認する例です。大きなBLOBはクライアントのバイナリAPIと
+streamで受信します。VARCHAR結果を無制限に拡張できるわけではありません。
+
+```sql
+SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('가나다','CP949'),'CP949');
+-- 가나다
+SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('é','ISO-8859-1'),'ISO-8859-1');
+-- é
+```
+
+### 変換エラーと出力上限
+
+表現できない文字、不正UTF-8、U+0000、非対応charsetはエラーです。
+置換文字を挿入したり自動切り詰めしたりしません。以下は正常系と分けて実行します。
+
+```sql
+SELECT TEXT_TO_BLOB('😀','CP949');
+-- 오류: 대상 문자셋에서 표현할 수 없음
+SELECT TEXT_TO_BLOB('가','ISO-8859-1');
+-- 오류: 대상 문자셋에서 표현할 수 없음
+```
+
+BOMは自動付与しません。UTF-16の通常文字に含まれる00バイトとNUL文字は異なります。
+出力サイズ64 MiBと実行メモリ予算を適用します。UTF-16などで出力が増えると、
+入力が上限以下でも失敗する場合があります。Edition、空の値、定数結果の長さの規則は
+[BLOB_TO_TEXT](#blob_to_text)と同じです。

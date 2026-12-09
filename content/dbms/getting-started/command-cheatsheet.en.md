@@ -3,7 +3,11 @@ type: docs
 title: '1.3 Basic Command Cheatsheet'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/getting-started/command-cheatsheet/
 ---
+
+{{< dbms_since >}}
 
 Run connection commands in your operating system's terminal and SQL in a connected `machsql`
 session. Adjust the server address, port, and account for your environment. `MANAGER` in these
@@ -23,6 +27,7 @@ the account's current password.
 |---|---|
 | List tables | `SHOW TABLES;` |
 | Inspect columns and types | `DESC table_name;` |
+| Create a TAG table | `CREATE TAG TABLE table_name (name VARCHAR(n) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE);` |
 | Create a TRANSACTION table | `CREATE TRANSACTION TABLE table_name (...);` |
 | Create a LOG table | `CREATE LOG TABLE table_name (...);` |
 | Insert data | `INSERT INTO table_name VALUES (...);` |

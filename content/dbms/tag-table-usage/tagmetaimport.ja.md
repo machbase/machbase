@@ -3,7 +3,11 @@ type: docs
 title: '5.12 tagmetaimportとメタデータの一括登録'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/tagmetaimport/
 ---
+
+{{< dbms_since >}}
 
 <a id="metadata-import-tagmetaimport-tag"></a>
 
@@ -51,7 +55,7 @@ TEMP_003,Building-B/F3,READY
 
 ## 3. 入力と結果の確認
 
-アドレス・アカウントを実際の実習用サーバーに合わせ、使用する8.7.0パッケージの`MACHBASE_HOME`と
+アドレス・アカウントを実際の実習用サーバーに合わせ、使用する8.9パッケージの`MACHBASE_HOME`と
 ライブラリ環境で実行します。
 
 ```bash

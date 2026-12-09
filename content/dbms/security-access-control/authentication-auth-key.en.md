@@ -1,14 +1,22 @@
 ---
 type: docs
-title: '14.4 AUTH KEY Authentication'
-weight: 40
+title: '17.4 AUTH KEY Authentication'
+weight: 160
 toc: true
+aliases:
+  - /dbms-8.9/security-access-control/authentication-auth-key/
 ---
+
+{{< dbms_since "v8.5.0" >}} Cluster Edition.
+
+{{< dbms_since "v8.5.3" >}} Standard Edition.
 
 AUTH KEY authentication registers a public key on the server and uses the client's private
 key to sign a server challenge. It can replace password authentication, but private-key
 protection and rotation require separate procedures. Select `AUTH_MODE=PASSWORD` or
 `AUTH_MODE=CHALLENGE` for each connection.
+
+{{< dbms_since "v8.5.10" >}} The 8.5 series supports registering an X.509 certificate as an AUTH KEY from 8.5.10. See [the 8.5 registration procedure](../../../dbms-8.5/sql-reference/user-manage/#generate-auth-key-files).
 
 ## Preparation
 

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.8 machcoordinatoradmin'
+title: '19.4.8 machcoordinatoradmin'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machcoordinatoradmin/
 ---
+
+{{< dbms_since >}}
 
 `machcoordinatoradmin`はMachbase Cluster EditionのCoordinatorノードを管理し、クラスター構成を制御するツールです。Cluster Editionパッケージにのみ含まれます。
 

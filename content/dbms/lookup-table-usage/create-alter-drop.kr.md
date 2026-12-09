@@ -3,7 +3,12 @@ type: docs
 title: '9.3 생성, 변경, 삭제'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since >}}
+
 LOOKUP 테이블의 생성, 변경, 삭제 방법을 다룹니다.
 
 
@@ -47,6 +52,8 @@ CREATE LOOKUP TABLE ch9_ddl_price (
 <a id="create-lookup-auto-increment"></a>
 
 ## AUTO_INCREMENT PRIMARY KEY
+
+{{< dbms_since "v8.7.0" >}}
 
 서버가 숫자 PRIMARY KEY를 생성해야 하면 단일 `LONG` 또는 `INT64` 컬럼에
 `AUTO_INCREMENT`를 지정합니다.
@@ -98,7 +105,7 @@ SEQUENCE 컬럼의 세부 정책은 [SEQUENCE 컬럼](/dbms/lookup-table-usage/s
 
 ## 컬럼 추가와 삭제
 
-Standard Edition에서는 LOOKUP 테이블에 고정 길이 숫자 ARRAY 컬럼을 추가하고 삭제할 수
+Standard Edition에서는 LOOKUP 테이블에 숫자 ARRAY 컬럼을 추가하고 삭제할 수
 있습니다.
 
 ```sql
@@ -110,8 +117,7 @@ ALTER TABLE ch9_ddl_equip
 ```
 
 DEFAULT가 없으면 기존 row의 새 ARRAY 컬럼은 whole NULL입니다. DEFAULT를 지정하면 기존
-row에도 해당 값을 적용합니다. ARRAY DEFAULT의 요소 수는 선언 cardinality와 정확히
-같아야 합니다. ARRAY 컬럼은 PRIMARY KEY나 index key로 사용할 수 없습니다.
+row에도 해당 값을 적용합니다. ARRAY DEFAULT의 실제 길이는 선언 상한 이내여야 합니다. ARRAY 컬럼은 PRIMARY KEY나 index key로 사용할 수 없습니다.
 
 지원 타입과 제약은
 [숫자 ARRAY 타입](/dbms/reference/sql/types/array/)을 참고하십시오.
@@ -170,4 +176,4 @@ DROP TABLE ch9_ddl;
 - LOOKUP 테이블은 `PRIMARY KEY`가 필수입니다.
 - `PRIMARY KEY` 컬럼은 하나만 지정합니다.
 - `PRIMARY KEY` 값을 변경해야 하면 기존 행을 삭제한 뒤 새 키로 삽입합니다.
-- 기준 데이터가 커지고 조회·갱신 패턴이 복잡해지면 TRANSACTION 테이블을 검토합니다.
+- 기준 데이터가 커지고 조회와 갱신 패턴이 복잡해지면 TRANSACTION 테이블을 검토합니다.

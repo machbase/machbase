@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '15.1 問題解決へのアプローチ'
-weight: 10
+title: '18.1 問題解決へのアプローチ'
+weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/troubleshooting/troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 再現する前に状態と証拠を保存し、最小範囲から原因を絞り込みます。
 

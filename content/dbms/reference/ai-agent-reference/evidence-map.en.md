@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.6 evidence-map'
+title: '19.8.6 evidence-map'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/evidence-map/
 ---
+
+{{< dbms_since >}}
 
 Select public evidence appropriate to each claim in the response.
 

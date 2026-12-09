@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.5 tagmetaimport'
+title: '19.4.5 tagmetaimport'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/tagmetaimport/
 ---
+
+{{< dbms_since >}}
 
 `tagmetaimport`はCSVファイルからTAGテーブルのメタデータを一括インポートするツールです。大量の
 TAG名とメタデータの登録に使用します。既存タグの自動更新やファイル全体の単一トランザクションでの反映は行いません。

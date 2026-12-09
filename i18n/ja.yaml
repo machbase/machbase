@@ -16,3 +16,5 @@ llmsReferences: 主要リファレンス
 llmsAI: AIとRAG
 llmsFullTitle: Machbase DBMS マニュアル — 全文
 llmsFullDescription: "公開中の Machbase DBMS {{ .Version }} 日本語ページをナビゲーション順にまとめた Markdown コーパスです。"
+dbms: "DBMS(統合)"
+dbms-v85: "DBMS(old v8.5)"

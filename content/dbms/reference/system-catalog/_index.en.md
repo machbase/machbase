@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.3 System Catalog Reference'
+title: '19.3 System Catalog Reference'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/
 ---
+
+{{< dbms_since >}}
 
 The system catalog is a set of read-only tables for querying Machbase server metadata and current
 operational status with SQL. It contains two types of tables.
@@ -38,3 +42,10 @@ SELECT name FROM v$tables WHERE name LIKE 'V$%' ORDER BY name;
 | [V$ROLLUP Dictionary](./vrollup/) | Rollup job status view columns |
 | [V$STORAGE_MOUNT_* Dictionary](./vstorage-mount/) | Mounted backup database view columns |
 | [Complete Virtual Table Reference](./virtual-table-full/) | All entries from the original 8.5 virtual table reference |
+
+## Search Index Diagnostics
+
+{{< dbms_since "v8.9.0" >}}
+
+In [Search Index State and IVF Memory](./search-indexes/), check the columns and state
+interpretation of V$TEXT_INDEXES, V$VECTOR_INDEXES, and V$VECTOR_IVF_MEMORY.

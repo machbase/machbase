@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.6.5 LOOKUP SQL/JSON Support'
+title: '19.6.5 LOOKUP SQL/JSON Support'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/support-scope-constraints/lookup-sql-json/
 ---
+
+{{< dbms_since >}}
 
 This page lists LOOKUP table SQL features and JSON constraints.
 

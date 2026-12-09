@@ -3,7 +3,11 @@ type: docs
 title: '1.3 基本コマンド早見表'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/getting-started/command-cheatsheet/
 ---
+
+{{< dbms_since >}}
 
 接続コマンドは OS のターミナルで、SQL は接続済みの `machsql` で実行します。
 サーバーアドレス、ポート、アカウントは実環境に合わせてください。以下の `MANAGER` は
@@ -22,6 +26,7 @@ toc: true
 |---|---|
 | テーブル一覧 | `SHOW TABLES;` |
 | 列と型の確認 | `DESC table_name;` |
+| TAGテーブルの作成 | `CREATE TAG TABLE table_name (name VARCHAR(n) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE);` |
 | TRANSACTION テーブルの作成 | `CREATE TRANSACTION TABLE table_name (...);` |
 | LOG テーブルの作成 | `CREATE LOG TABLE table_name (...);` |
 | データ入力 | `INSERT INTO table_name VALUES (...);` |

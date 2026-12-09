@@ -3,7 +3,11 @@ type: docs
 title: '6.11 ROLLUP Performance Tuning'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/tag-rollup-usage/performance-tuning-rollup/
 ---
+
+{{< dbms_since >}}
 
 <a id="tuning-rollup"></a>
 

@@ -5,7 +5,11 @@ weight: 40
 toc: true
 aliases:
   - /dbms/volatile-table-usage/on-duplicate-key-update/
+  - /dbms-8.9/volatile-table-usage/data-input-mutation/
+  - /dbms-8.9/volatile-table-usage/on-duplicate-key-update/
 ---
+
+{{< dbms_since >}}
 
 VOLATILE 테이블의 `INSERT`, 중복 키 갱신, `DELETE`를 실행 가능한 예제로 설명합니다.
 
@@ -40,7 +44,7 @@ SELECT * FROM ch10_mutation ORDER BY id;
 행 전체를 갱신하고, `SET` 절이 있는 구문은 지정한 컬럼만 갱신합니다. `PRIMARY KEY` 자체는
 갱신 대상으로 지정할 수 없습니다.
 
-대량 입력 API는 언어와 드라이버에 따라 초기화·바인딩·오류 처리가 다릅니다. 불완전한 코드
+대량 입력 API는 언어와 드라이버에 따라 초기화, 바인딩, 오류 처리가 다릅니다. 불완전한 코드
 조각을 복사하지 말고 [SDK 및 통합](/dbms/development-tools-integration/)의 해당 드라이버 예제를
 사용합니다.
 

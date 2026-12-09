@@ -3,7 +3,11 @@ type: docs
 title: 'JSON 타입의 테이블 타입별 지원 범위'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/types/table-types-type-support-scope-json/
 ---
+
+{{< dbms_since >}}
 
 JSON 타입 컬럼을 각 테이블 타입에서 사용할 때의 지원 범위를 정리합니다.
 

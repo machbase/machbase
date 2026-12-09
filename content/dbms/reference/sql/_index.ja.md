@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.1 SQLリファレンス'
+title: '19.1 SQLリファレンス'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/
 ---
+
+{{< dbms_since >}}
 
 SQL構文、関数、データ型、クエリヒント、相対時間式の正確な定義を提供します。
 

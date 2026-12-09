@@ -3,7 +3,11 @@ type: docs
 title: '3.5 Installation Validation Checklist'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/validation-checklist/
 ---
+
+{{< dbms_since >}}
 
 Validation goes beyond checking that a process is running. Actual clients must connect to the
 intended server version and configuration, then write and read data within their permissions.

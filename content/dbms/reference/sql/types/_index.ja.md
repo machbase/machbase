@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.1.2 データ型辞典'
+title: '19.1.2 データ型辞典'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/types/
 ---
+
+{{< dbms_since >}}
 
 MachbaseがサポートするSQLデータ型を説明します。
 
@@ -23,15 +27,15 @@ MachbaseがサポートするSQLデータ型を説明します。
 | `ULONG` | 8 bytes | 0 ~ 18,446,744,073,709,551,614 | 18,446,744,073,709,551,615 |
 | `FLOAT` | 4 bytes | 32ビット単精度浮動小数点 | 正の最大値 |
 | `DOUBLE` | 8 bytes | 64ビット倍精度浮動小数点 | 正の最大値 |
-| `DECIMAL(M,D)` | precisionにより可変 | exact fixed-point, M: 1~65, D: 0~30 | - |
-| `ARRAY` | 要素型と要素数により可変 | 固定長1次元数値配列、要素数1~1024 | 配列全体のNULLと要素のNULLを区別 |
+| `DECIMAL(M,D)` | precisionにより可変 | exact fixed-point, M: 1–65, D: 0–30 | - |
+| `ARRAY` | 要素型と要素数により可変 | 1次元数値配列。宣言上限1〜65536、実長0〜N | 配列全体のNULLと要素のNULLを区別 |
 | `DATETIME` | 8 bytes | 1970-01-01 ~ 2262-04-11 (ナノ秒精度) | - |
-| `VARCHAR(n)` | 可変 | 最大nバイト（LOGの宣言範囲: 1~32,767） | - |
+| `VARCHAR(n)` | 可変 | 最大nバイト（LOGの宣言範囲: 1–32,767） | - |
 | `IPV4` | 4 bytes | 0.0.0.0 ~ 255.255.255.255 | - |
 | `IPV6` | 16 bytes | 0000:...:0000 ~ FFFF:...:FFFF | - |
 | `TEXT` | 可変 | 0 ~ 64MB（全文検索インデックス対応） | - |
-| `BINARY` | 可変 | LOG: 0~64MB / TAG: 1~32,767 bytes (固定長) | - |
-| `JSON` | 可変 | JSONドキュメント: 1~32,768 bytes / path: 1~512 bytes | - |
+| `BINARY` | 可変 | LOG: 0–64MB / TAG: 1–32,767 bytes (固定長) | - |
+| `JSON` | 可変 | JSONドキュメント: 1–32,768 bytes / path: 1–512 bytes | - |
 
 ---
 
@@ -108,7 +112,7 @@ CREATE TRANSACTION TABLE invoice (
 
 ## ARRAY型
 
-Machbase DBMS 8.7.0は、数値要素を決まった個数保存する固定長1次元の`ARRAY`型をサポートします。
+DBMS 8.9の数値ARRAYは、宣言上限以内で行ごとに0〜N要素を保存する1次元配列です。
 要素型の後に要素数（cardinality）を指定します。
 
 ```sql
@@ -148,7 +152,7 @@ SELECT TO_CHAR(ts, 'YYYY-MM-DD HH24:MI:SS') FROM t;
 
 ### VARCHAR(n)
 
-可変長文字列型です。`n`は文字数ではなく保存できるバイト数で、LOGでの宣言範囲は1~32,767です。
+可変長文字列型です。`n`は文字数ではなく保存できるバイト数で、LOGでの宣言範囲は1–32,767です。
 UTF-8では文字によって必要なバイト数が異なるため、ハングルや絵文字などを保存する場合は、
 実際のエンコーディングサイズを考慮して長さを指定してください。
 
@@ -295,3 +299,22 @@ Machbaseのデータ型とSQL標準型、C型の対応関係です。
 
 DECIMALはすべての公開テーブルタイプでサポートします。TRANSACTIONテーブル自体はStandard Editionで
 使用し、Cluster EditionではLOG/TAGテーブルのDECIMAL列とDDL伝播をサポートします。
+
+## AIベクトル検索
+
+{{< dbms_since "v8.9.0" >}}
+
+- [VECTOR型](/dbms/reference/sql/types/vector/)
+- [ベクトル、テキスト、Hybrid検索](/dbms/reference/sql/syntax/search-syntax/)
+- [再帰CTE](/dbms/reference/sql/syntax/cte-syntax/#recursive-cte)
+
+## DFQとTEXTのSQL演算
+
+{{< dbms_since "v8.9.0" >}}
+
+READだけでなく、StandardのTRANSACTIONなど通常のテーブル、VIEW、CTEでもサポートされるTEXT文字列
+関数と、全長でのソート、GROUP BY、DISTINCTを使用します。LENGTH、INSTR、SUBSTRなどは既存のバイトの
+規則を保ち、実際の空の値とSQL NULLを区別します。TEXTを含むサポート対象の文字列結果には
+64 MiBの上限を適用し、CSVレコードの予算は別です。GROUP_CONCATの32 KiBの結果上限を、この説明で
+拡張することはありません。
+[サポートする関数と実行例](/dbms/dfq/analysis-load/)を参照してください。

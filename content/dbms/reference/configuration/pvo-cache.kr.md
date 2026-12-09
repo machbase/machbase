@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '16.2.3 PVO Cache 프로퍼티 사전'
+title: '19.2.3 PVO Cache 프로퍼티 사전'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/pvo-cache/
 ---
 
-PVO Statement Cache는 SQL 파싱·검증·최적화 결과와 실행 계획을 재사용하여 반복 SQL의
+{{< dbms_since >}}
+
+PVO Statement Cache는 SQL 파싱, 검증, 최적화 결과와 실행 계획을 재사용하여 반복 SQL의
 처리 비용을 줄입니다. 공개 근거가 없는 약어 확장을 문서에서 정의하지 않습니다. Standard
 Edition에서만 동작합니다.
 

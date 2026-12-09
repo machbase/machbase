@@ -3,7 +3,11 @@ type: docs
 title: '5.1 概要と使用基準'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/overview-use-criteria/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 TAGは、センサーや設備など同じ対象を繰り返し観測した履歴の保存に適しています。
 まず「1つのタグ」と「1行」を区別します。同じ名前で異なる時刻の行を入力でき、

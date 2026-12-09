@@ -3,7 +3,11 @@ type: docs
 title: 'SAMPLINGヒント'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/select-hint-syntax/sampling-hint/
 ---
+
+{{< dbms_since >}}
 
 `SAMPLING`ヒントは指定した割合に従ってデータを抽出します。抽出割合は実数値の`SamplingRate`で指定し、
 `1`は全データの100%を意味します。

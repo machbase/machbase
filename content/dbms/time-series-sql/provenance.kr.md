@@ -1,0 +1,293 @@
+---
+type: docs
+title: '13.9 SOURCE와 PROVENANCE: 원본 관측 추적'
+weight: 90
+toc: true
+aliases:
+  - /dbms-8.9/time-series-sql/provenance/
+---
+
+{{< dbms_since "v8.9.0" >}}
+
+시계열 JOIN의 결과에는 저장된 값과 계산된 값이 섞입니다.
+`324`라는 숫자만 보면 그것이 3초 전의 실측인지, 보간으로 만든 추정값인지,
+아니면 후보가 없어 생긴 NULL인지 알 수 없습니다.
+
+출처 추적은 이 질문에 답합니다.
+
+- `WITH SOURCE`는 각 입력에 **안정적인 ID와 clock 정보**를 선언합니다.
+- `WITH PROVENANCE`는 결과 마지막에 **JSON 컬럼 하나**를 추가합니다.
+
+출처를 켜도 데이터 값과 행 수는 그대로입니다. 설명 컬럼만 늘어납니다.
+품질 검증, 이상값 추적, 감사 기록처럼 "이 숫자의 근거"를 남겨야 할 때 사용합니다.
+
+## 원본 선언
+
+WITH SOURCE는 source alias와 TIMESTAMP 뒤에 둡니다. ID(ID)는 각 원본 행을 식별하는 비NULL scalar 키입니다. 복합 ID도 사용할 수 있으나 서로 다른 원본에 같은 ID를 주지 않습니다. 물리 행 위치를 안정적인 ID로 사용하지 않습니다.
+
+CLOCK_DOMAIN 기본값은 utc입니다. 비UTC 입력은 CLOCK_SESSION도 지정하고 비교 양쪽의 domain/session이 같아야 합니다. 이름만 utc로 바꾸어도 값이 UTC로 변환되지는 않습니다. ORIGINAL_TIME과 RECEIVED_TIME은 metadata이며 TIMESTAMP를 자동 교체하지 않습니다. CLOCK_ERROR는 허용차에 자동 가산되지 않습니다.
+
+| SOURCE 항목 | 의미 |
+|---|---|
+| ID(expr, ...) | 원본 관측의 비NULL 고유 scalar tuple |
+| CLOCK_DOMAIN(expr) | clock 이름. 기본 utc |
+| CLOCK_SESSION(expr) | 비UTC 실행 세션 식별자. 비UTC에서는 필수 |
+| ORIGINAL_TIME(expr) | 원본 DATETIME. 미제공 시 NULL |
+| RECEIVED_TIME(expr) | 수신 DATETIME. 미제공 시 NULL |
+| CLOCK_VERSION(expr) | 외부 시간 보정 버전 |
+| CLOCK_ERROR(expr) | 비음수 정수 나노초 오차. 미제공과 NULL은 unknown |
+
+파생 SAMPLE 시간축은 보존된 clock domain/session을 상속합니다. 관측이 전혀 없는 버킷의
+clock은 unknown으로 남으며 SOURCE를 생략했다고 UTC 관측으로 바뀌지 않습니다.
+서로 다른 clock의 시각을 결합하려면 입력에서 실제 변환과 보정을 먼저 수행합니다.
+
+## 출처 JSON 읽기
+
+JSON의 구조는 다음과 같습니다.
+
+| 항목 | 내용 |
+|---|---|
+| `sources` | SQL에 적은 **입력 순서** 배열입니다. |
+| `columns` | 데이터 **출력 순서** 배열입니다. |
+| `selected` | 한 행을 고른 JOIN에서 선택된 관측입니다. |
+| `left` / `right` | 보간에 쓴 양 끝점입니다. |
+| `status`, `observed`, `value_null`, `reason` | 값이 왜 그렇게 됐는지 구분하는 항목입니다. |
+
+배열 첨자는 0부터 시작하지만 각 원소의 `ordinal`은 1부터입니다. 둘을 혼동하지 마십시오.
+
+`status`와 `value_null`을 함께 보면 세 경우를 구분할 수 있습니다.
+실제로 NULL이 측정된 경우, 관측 자체가 없는 빈 버킷, 후보가 없어 미매칭된 경우입니다.
+값만 보면 모두 NULL이라 구분할 수 없습니다(예제 3).
+
+시각과 기간은 정확한 10진 나노초 **문자열**로 반환합니다.
+큰 정수와 DECIMAL을 JSON 부동소수점 숫자로 바꾸면 자리수가 깎이기 때문입니다.
+JSON을 파싱할 때 숫자 타입으로 바로 읽지 말고 문자열로 받으십시오.
+
+`delta_ns`는 `선택 관측 시각 − 기준 시각`입니다.
+과거를 골랐으면 **음수**, 미래를 골랐으면 **양수**입니다(예제 1과 2).
+이 값의 절댓값이 크면 한참 떨어진 관측을 끌어왔다는 뜻이므로 품질 지표로 쓸 수 있습니다.
+
+`contributors`는 최종 값에 실제로 기여한 근거이며, 입력 관측 목록 전체와 다를 수 있습니다.
+
+아래 표의 P 열은 JSON이 길어 생략했습니다.
+각 예제의 **전체 결과 JSON** 링크에서 원본 ID, 시각, 부호 있는 delta,
+보간 양 끝점을 직접 확인하십시오.
+
+작성 순서와 인자 제약의 전체 정의는
+[WITH SOURCE 및 WITH PROVENANCE 전체 BNF](../../reference/sql/syntax/source-provenance-syntax/)에 있습니다.
+
+[공통 준비와 정리](../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
+
+## 예제 선택
+
+| 번호 | 목적 | 실행 |
+| --- | --- | --- |
+| 1 | [과거 관측의 원본과 음수 시간차](#example-1) | 정상 |
+| 2 | [미래 선택의 양수 시간차](#example-2) | 정상 |
+| 3 | [미매칭과 실제 NULL의 구분](#example-3) | 정상 |
+| 4 | [동일 시각을 제외한 원본](#example-4) | 정상 |
+| 5 | [보간 양끝의 원본 ID와 시각](#example-5) | 정상 |
+| 6 | [같은 비UTC clock session의 결합](#example-6) | 정상 |
+| 7 | [다른 clock domain의 결합 거부](#example-7) | 오류 확인 |
+| 8 | [명시 원본 ID의 NULL 거부](#example-8) | 오류 확인 |
+
+## 1. 과거 관측의 원본과 음수 시간차 {#example-1}
+
+21초 이벤트의 ASOF 결과 324는 18초 관측에서 왔습니다.
+출처 JSON의 `delta_ns`는 `18초 − 21초`이므로 **음수**인 -3초입니다.
+값 324만 보면 몇 초 전 관측인지 알 수 없지만, 출처를 보면 3초 전임이 드러납니다.
+
+[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/01.json)
+
+```sql
+SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
+ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
+ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2
+WITH PROVENANCE AS P;
+```
+
+결과 **1행**입니다.
+
+| ID | VALUE | P |
+| --- | --- | --- |
+| 2 | 324 | 출처 JSON: 전체 결과 참조 |
+
+
+## 2. 미래 선택의 양수 시간차 {#example-2}
+
+같은 21초 이벤트를 NEAREST로 조회하면 미래인 22초의 484가 선택됩니다.
+이때 `delta_ns`는 **양수**인 +1초입니다.
+부호만 보고도 과거를 썼는지 미래를 썼는지 알 수 있으므로,
+사후 분석 결과를 실시간 판정에 재사용할 때 이 부호를 검사하십시오.
+
+[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/02.json)
+
+```sql
+SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
+NEAREST JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
+ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2
+WITH PROVENANCE AS P;
+```
+
+결과 **1행**입니다.
+
+| ID | VALUE | P |
+| --- | --- | --- |
+| 2 | 484 | 출처 JSON: 전체 결과 참조 |
+
+
+## 3. 미매칭과 실제 NULL의 구분 {#example-3}
+
+60초 이벤트는 허용차 안에 후보가 없어 VALUE가 NULL입니다.
+이 NULL은 "측정값이 NULL이었다"가 아니라 "고를 관측이 없었다"는 뜻입니다.
+출처 JSON의 `status`와 `value_null`이 두 경우를 구분해 줍니다.
+값만 집계하면 둘이 똑같이 보이므로, 결측률을 계산할 때는 출처를 함께 보십시오.
+
+[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/03.json)
+
+```sql
+SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
+ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
+ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=6
+WITH PROVENANCE AS P;
+```
+
+결과 **1행**입니다.
+
+| ID | VALUE | P |
+| --- | --- | --- |
+| 6 | NULL | 출처 JSON: 전체 결과 참조 |
+
+
+## 4. 동일 시각을 제외한 원본 {#example-4}
+
+10초 이벤트를 LT로 조회해 8초의 64가 선택됐습니다.
+같은 10초에도 관측이 있었지만 LT는 엄격히 이전만 보기 때문입니다.
+출처의 원본 ID를 보면 어느 행이 쓰였는지 확인할 수 있어,
+ASOF와 LT 중 어느 쪽을 썼는지 결과만으로 되짚을 수 있습니다.
+
+[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/04.json)
+
+```sql
+SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
+LT JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
+ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=1
+WITH PROVENANCE AS P;
+```
+
+결과 **1행**입니다.
+
+| ID | VALUE | P |
+| --- | --- | --- |
+| 1 | 64 | 출처 JSON: 전체 결과 참조 |
+
+
+## 5. 보간 양끝의 원본 ID와 시각 {#example-5}
+
+보간값 444는 저장된 관측이 아니라 18초(324)와 22초(484)로 계산한 값입니다.
+그래서 출처에는 `selected` 대신 `left`와 `right` 두 끝점이 들어갑니다.
+계산값에 가짜 원본 ID를 붙이지 않으므로,
+`selected`가 없다는 것만으로도 이 값이 보간값임을 알 수 있습니다.
+
+[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/05.json)
+
+```sql
+SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2 WITH PROVENANCE AS P;
+```
+
+결과 **1행**입니다.
+
+| ID | VALUE | P |
+| --- | --- | --- |
+| 2 | 444 | 출처 JSON: 전체 결과 참조 |
+
+
+## 6. 같은 비UTC clock session의 결합 {#example-6}
+
+양쪽을 모두 `CLOCK_DOMAIN('simulation')`, `CLOCK_SESSION('run1')`으로 선언했습니다.
+같은 시계를 쓰는 입력끼리이므로 비교가 허용되어 324가 나옵니다.
+
+clock 선언은 **이름표일 뿐 시각을 변환하지 않습니다**.
+`utc`라고 적어도 값이 UTC로 바뀌지는 않으므로,
+실제 변환과 보정은 입력 단계에서 미리 수행하십시오.
+
+[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/06.json)
+
+```sql
+SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2 WITH PROVENANCE AS P;
+```
+
+결과 **1행**입니다.
+
+| ID | VALUE | P |
+| --- | --- | --- |
+| 2 | 324 | 출처 JSON: 전체 결과 참조 |
+
+
+## 7. 다른 clock domain의 결합 거부 {#example-7}
+
+왼쪽은 `simulation`, 오른쪽은 `utc`로 서로 다른 시계를 선언해 거부됩니다.
+기준이 다른 두 시각을 비교하면 결과가 의미를 잃기 때문입니다.
+이 예제에는 `WITH PROVENANCE`가 없는데도 거부됩니다.
+clock 비교 규칙은 출처 JSON 출력과 무관하게 `WITH SOURCE` 선언만으로 적용됩니다.
+
+[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/07.json)
+
+```sql
+SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc')) ON e.NAME=m.NAME WHERE e.ID=2;
+```
+
+이 SQL은 오류 동작을 확인하는 예제입니다. 실제 진단:
+
+```text
+Syntax error: near token (E_CLOCK_DOMAIN).
+```
+
+
+## 8. 명시 원본 ID의 NULL 거부 {#example-8}
+
+`ID(CAST(NULL AS LONG))`처럼 항상 NULL인 식은 ID로 쓸 수 없습니다.
+ID는 원본 행을 구분하는 키인데 NULL은 어느 행도 식별하지 못합니다.
+비어 있지 않고 행마다 고유한 값을 ID로 지정하십시오.
+물리 행 위치처럼 재적재 시 달라지는 값은 쓰지 마십시오.
+
+[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/08.json)
+
+```sql
+SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(CAST(NULL AS LONG))) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME WHERE e.ID=2 WITH PROVENANCE AS P;
+```
+
+이 SQL은 오류 동작을 확인하는 예제입니다. 실제 진단:
+
+```text
+2010 - Syntax error: near token (E_PROVENANCE_SOURCE_ID).
+```
+
+## READ와 저장 테이블의 출처
+
+선택된 READ 행의 source, target, mapping, locator는 `read_origin`에 있습니다.
+strong snapshot의 `read_origin.replay.example_sql`은 revision과 mapping을 고정합니다.
+원본 교체나 같은 실행의 재스캔 중 구성 파일 교체는 `SOURCE_CHANGED`로 진단합니다.
+고정한 revision을 다시 읽으려면 해당 원본이 필요합니다.
+
+| 저장 원본 | `storage_origin`의 읽기 범위 | 일관성 |
+|---|---|---|
+| LOG | `log_rid_view` | best_effort |
+| TAG | `tag_partition_views` | best_effort |
+
+위 저장 범위의 `snapshot`은 NULL입니다. 혼합 질의 전체의 일관성은 각 원본의 범위와 구분합니다.
+`query.sql`과 `query.binds`는 실행문과 바인딩을 제공합니다. `query.views`는 확장된
+VIEW의 카탈로그 ID, 테이블 ID, 정의 SHA-256을 기록합니다. 이름과 정의의 공개 범위는
+`M$SYS_VIEWS` 접근 권한을 따릅니다.
+[SQL 셀의 원본 위치](../../dfq/sql-source/#sql-셀의-출처-위치)도 확인할 수 있습니다.
+
+### 원격 주소와 revision
+
+원격 파일을 `source.consistency=strong`으로 읽으면 전체 전송을 마친 바이트로
+SHA-256 revision을 계산합니다. `source.expected_revision`으로 같은 원본인지 확인할
+수 있습니다. 기본 best_effort에는 공개 SHA-256 revision이 없습니다.
+
+URL의 query 값은 출처와 진단에서 마스킹합니다. query 원문이 필요한 재조회 SQL이나
+토큰은 발급하지 않습니다. 사전 서명 URL을 다시 읽을 때는 발급받은 유효한 주소를
+새 READ에 전달합니다. 서버 자격증명과 인증 헤더는 결과에 포함하지 않습니다.
+[원격 전송과 원본 확인](../../dfq/operations/#remote-read-spool)을 참고하십시오.

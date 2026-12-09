@@ -1,10 +1,13 @@
 ---
 type: docs
-title: '13.9 Cluster の運用'
-weight: 100
+title: '16.9 Cluster の運用'
+weight: 150
 toc: true
 aliases:
+  - /dbms-8.9/operations-configuration-recovery/cluster/
 ---
+
+{{< dbms_since >}}
 
 Cluster 操作は、ノード構成、役割、複製・データ状態を確認した後、検証済みの運用手順書で行います。
 このページの点検順序で変更の影響と復旧経路を確認し、インストール済みバージョンの管理コマンドを
@@ -135,3 +138,19 @@ Edition 別の SQL、ROLLUP、バックアップ、ALTER SYSTEM の対応は
 - ホスト・ポート・パスを2名で相互確認したか。
 - 監視と通知が新しいノード構成を反映しているか。
 - 変更後に Broker 接続、クエリ、Append、メタデータを検証したか。
+
+## Retentionの開始基準とフェイルオーバー {#retention-schedule-cluster}
+
+{{< dbms_since "v8.9.0" >}}
+
+8.9のSTART ATは要求を処理するbrokerが最初の絶対時刻を確定し、伝播します。
+各ノードで今日/明日を再判定して異なる基準にはしません。
+対応する同じ版のノードで構成し、旧版と新しい予定情報の混在実行を前提にしないでください。
+
+完了後のNEXT_RUN_TIMEは実際に処理するbrokerごとの管理です。
+基準が同じでも、全brokerの完了と予定を単一の全体checkpointへ同期するものではありません。
+実行brokerのV$RETENTION_JOBと対象データを併せて確認してください。
+
+フェイルオーバー時に完了未確認の回や、DELETEと予定保存の間の障害では再実行する場合があります。
+厳密に1度だけの保証はありません。過去分を連続実行せず、元の周期の未来枠へ戻ります。
+[初回時刻、予定、再起動の規則](../policy-data-retention/#retention-restart)も参照してください。

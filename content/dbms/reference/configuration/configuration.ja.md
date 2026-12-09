@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2.1 設定プロパティ辞典'
+title: '19.2.1 設定プロパティ辞典'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/configuration/
 ---
+
+{{< dbms_since >}}
 
 `$MACHBASE_HOME/conf/machbase.conf`で設定するStandard Editionの主なプロパティの辞典です。
 特に記載がない場合はサーバーの再起動が必要です。
@@ -130,24 +134,16 @@ Cluster Editionではこのプロパティを提供しません。
 
 ## TRANSACTION設定
 
-| プロパティ | デフォルト値 | 範囲 | 説明 |
-|----------|--------|------|------|
-| `TRANSACTION_BUSY_TIMEOUT_MS` | 30000 | -1~2147483647 | 再試行可能なTRANSACTIONロック競合の待機時間（ms）。-1はキャンセル・解除まで待機、0は即座に返す |
-| `TRANSACTION_SYNCHRONOUS` | 2 | 1~2 | TRANSACTIONテーブルのトランザクション永続性レベル。1=NORMAL, 2=FULL |
-| `TRANSACTION_JOURNAL_MODE` | 4 | 0~4 | TRANSACTIONのジャーナルモード。0=DELETE, 4=WAL |
+同じ行や一意キーへの書き込みでは、相手のトランザクションが終了するまで待機する場合があります。行もキーも重ならない書き込みは並行できます。ロック待機中のDMLにも `QUERY_TIMEOUT`（秒）とキャンセルが適用されます。オブジェクトのDDLロックには別の `DDL_LOCK_TIMEOUT`（秒）を使います。
 
-新規セッションはサーバーのTRANSACTION_BUSY_TIMEOUT_MSをコピーします。現在の接続では
-ALTER SESSIONで変更できます。この値は、すべてのbusyエラーの最小待機時間を保証しません。
-WALで古い読み取りスナップショットを書き込みに切り替える際の競合は、-1でも即座に返される場合があります。
-この場合は同じ文を繰り返さず、ROLLBACKして新しいトランザクションで読み取りと判断からやり直してください。
-[2つの接続を使う演習](/dbms/rdb-table-usage/locking-conflict-timeout/)では、
-一時的な書き込みロックとスナップショットの競合を比較できます。
+[2接続での実習](/dbms/rdb-table-usage/locking-conflict-timeout/)
 
 ## ログ / 診断設定
 
 | プロパティ | デフォルト値 | 範囲 | 説明 |
 |----------|--------|------|------|
-| `TRACE_LOG_LEVEL` | 277 | 0~2^32-1 | トレースログの詳細レベル。値が大きいほど詳細 |
+| [`SQL_LOGGING`](#sql_logging) | 11 | 0~15 | SQLトレースログのサーバー既定ビットマスクです。新規セッションはこの値を継承します。 |
+| `TRACE_LOG_LEVEL` | 277 | 0~2^32-1 | サーバー内部モジュールの診断ログを選択するビットマスク |
 | `TRACE_LOGFILE_PATH` | ?/trc | - | トレースログファイルの保存先 |
 | `TRACE_LOGFILE_SIZE` | 10MB | 1MB~2^32-1 | トレースログファイルの最大サイズ（バイト） |
 | `TRACE_LOGFILE_COUNT` | 1000 | 1~2^32-1 | トレースログファイルの最大数 |
@@ -156,6 +152,23 @@ WALで古い読み取りスナップショットを書き込みに切り替え�
 | `FEEDBACK_APPEND_ERROR` | 1 | 0~1 | Appendのエラーデータをクライアントに送信するかどうか |
 | `GEN_CORE_FILE` | 1 | 0~1 | 異常終了時のcoreファイル生成の有効化 |
 | `GEN_CALLSTACK_FOR_ABORT_ERROR` | 0 | 0~1 | 異常終了時のコールスタック記録の有効化 |
+
+### SQL_LOGGING {#sql_logging}
+
+{{< dbms_since "v8.5.0" >}}
+
+`machbase.conf`で`SQL_LOGGING`を設定し、サーバーを再起動すると新しい既定値が適用されます。
+新規セッションはサーバーの値を継承します。このプロパティには再起動が必要なため、
+`ALTER SYSTEM SET SQL_LOGGING`は`ERR-02290`を返します。現在のセッションでの変更方法と
+ビットの定義は[SET SQL_LOGGING](../../sql/syntax/system-session-alter-syntax/#set-sql_logging)を参照してください。
+
+```ini
+SQL_LOGGING = 11
+```
+
+SQLログは`TRACE_LOGFILE_PATH`配下の共通の`machbase.trc`に記録されます。
+`TRACE_LOG_LEVEL`はサーバー内部モジュールの診断ログを制御します。この値が`0`の場合も、
+`SQL_LOGGING`で有効にしたSQLログは記録されることがあります。
 
 ## プロパティの参照例
 
@@ -175,3 +188,43 @@ SELECT name, value, min, max
 ALTER SYSTEM SET TRACE_LOG_LEVEL = 3;
 ALTER SYSTEM SET SESSION_QUERY_TIMEOUT_SEC = 30;
 ```
+
+## VECTOR_IVF_MEMORY_LIMIT
+
+{{< dbms_since "v8.9.0" >}}
+
+| 項目 | 値 |
+|---|---|
+| 対象 | Standard EditionのIVF |
+| 単位 | バイト |
+| 既定 | 1073741824（1 GiB） |
+| 最小 | 1048576（1 MiB） |
+| 最大 | 9223372036854775807 |
+| 動的変更 | 不可。設定変更後に再起動 |
+
+```ini
+VECTOR_IVF_MEMORY_LIMIT=1073741824
+```
+
+IVFの構築、キャッシュ、検索に使うサーバー全体の予算です。
+既定1 GiBではBUILDが512 MiB、CACHEとSEARCHが各256 MiBです。
+HNSW、一般SQL、DBバッファー、OSファイルキャッシュ、プロセスRSS全体の上限ではありません。
+SEARCHは1作業に予算の1/8を予約し、最大8作業を受け付けます。
+終了後の残存メモリで次の予約余地が減る場合があり、待機時はカーソルとトランザクションの存続期間も確認します。
+増量前にOSと他のサーバーメモリも調べてください。
+[V$VECTOR_IVF_MEMORY](../../system-catalog/search-indexes/#ivf-memory)で予約、実使用、残存を確認できます。
+
+## リモートREAD設定 {#read-remote-properties}
+
+{{< dbms_since "v8.9.0" >}}
+
+Standard Editionのサーバーmachbase.confに指定します。
+
+| プロパティ | 既定 | 意味 |
+|---|---|---|
+| READ_REMOTE_CA_FILE | プラットフォームの既定CA | TLS検証用のサーバーPEM。WindowsはMACHBASE_HOME/conf/read-remote-ca.pem |
+| READ_REMOTE_NETRC_FILE | 未指定 | FTP/FTPS用のサーバー.netrc |
+| READ_REMOTE_MAX_SPOOL_BYTES | 1000000000000 | 1文が同時に使うREAD一時領域。1〜9,223,372,036,854,775,807バイト |
+
+リモートファイル、入れ子SQL入力、同じ文の他のREAD一時保存も含みます。
+[認証ファイルと一時領域](../../../dfq/operations/#remote-read-spool)を参照してください。

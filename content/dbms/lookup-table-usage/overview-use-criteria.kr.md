@@ -3,7 +3,11 @@ type: docs
 title: '9.1 개요와 사용 기준'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/overview-use-criteria/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 LOOKUP 테이블은 기준 코드, 장비 마스터, 임계값, 설정값처럼 비교적 작고 자주 참조되는 데이터를
 저장하는 테이블입니다. 데이터는 영속 저장되지만 SQL 조회에 사용하는 전체 행은 메모리에

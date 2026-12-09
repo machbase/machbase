@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '12.1 Performance Diagnosis'
-weight: 10
+title: '15.1 Performance Diagnosis'
+weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/checklist-performance-diagnosis/
+  - /dbms-8.9/performance-tuning/performance-approach/
+  - /dbms-8.9/performance-tuning/checklist-performance-diagnosis/
 ---
+
+{{< dbms_since >}}
 
 Establish reproduction conditions and baselines before narrowing down a performance bottleneck.
 Changing several properties or indexes at once without evidence makes causes and effects hard

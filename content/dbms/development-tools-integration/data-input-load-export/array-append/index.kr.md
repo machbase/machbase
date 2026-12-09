@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.10.1 Sparse ARRAY와 선택 컬럼 Append API'
+title: '14.10.1 Sparse ARRAY와 선택 컬럼 Append API'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/development-tools-integration/data-input-load-export/array-append/
 ---
 
-Machbase DBMS 8.7.0에서는 고정 길이 `ARRAY`의 일부 위치만 입력할 수 있습니다. 행마다
+{{< dbms_since "v8.7.0" >}}
+
+Machbase DBMS 8.9에서는 숫자 `ARRAY`의 일부 위치만 입력할 수 있습니다. 행마다
 입력 위치가 달라지는 경우에는 희소 ARRAY를 사용하고, 여러 Append 행이 같은 위치를
 입력하는 경우에는 Append Open 단계에서 선택 컬럼을 지정합니다.
 
@@ -133,7 +137,7 @@ CREATE LOG TABLE ARRAY_APPEND_FULL_EXAMPLE (ID LONG, A INT32[4]);
 
 각 SDK 예제는 **독립 실행**합니다. 다른 SDK를 같은 테이블에 연달아 실행하면 ID가
 중복됩니다. 재실행은 결과를 확인한 뒤 [실습 정리](#sparse-append-cleanup)를 수행하고
-해당 테이블을 다시 생성합니다. 서버 주소·포트·계정은 실제 실습 환경에 맞춥니다.
+해당 테이블을 다시 생성합니다. 서버 주소, 포트, 계정은 실제 실습 환경에 맞춥니다.
 
 ### 공통 결과
 
@@ -190,7 +194,7 @@ ARRAY 입력과 조회에는 다음 공개 타입을 사용합니다.
 컬럼 선택은 하지 않으며, 값 개수를 명시하는 `SQLAppendDataV3(..., row, 2)`를 사용합니다.
 구형 `SQLAppendData(void *[])`에 이 디스크립터를 그대로 넘기는 예제는 아닙니다.
 
-앞의 준비 SQL로 만든 빈 `ARRAY_APPEND_FULL_EXAMPLE`을 사용합니다. 디스크립터와 위치·값·
+앞의 준비 SQL로 만든 빈 `ARRAY_APPEND_FULL_EXAMPLE`을 사용합니다. 디스크립터와 위치, 값,
 indicator 버퍼는 Append 호출이 끝날 때까지 유효해야 합니다. 같은 열린 핸들에서 첫 행과
 두 번째 행의 입력 위치를 바꾸고, 빈 희소 배열과 전체 NULL도 입력합니다.
 
@@ -328,7 +332,7 @@ cc -I"$MACHBASE_HOME/include" sparse_append_full.c \
 LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./sparse_append_full
 ```
 
-프로그램은 Close의 성공 4건·실패 0건을 확인하고, 조회한 ID와 배열을 출력합니다.
+프로그램은 Close의 성공 4건과 실패 0건을 확인하고, 조회한 ID와 배열을 출력합니다.
 상세 기대값은 [결과 확인](#결과-확인)과 비교합니다. 입력 오류가 발생하면 Append를 닫은 뒤
 프로세스를 종료합니다. 재시도 전에 테이블에 실제로 반영된 행을 확인합니다.
 
@@ -522,8 +526,8 @@ ARRAY이고, 배열 전체 NULL은 `mVar.mData = NULL`, `mVar.mLength = 0`으로
 
 ### 일반 Open으로 희소 ARRAY 입력
 
-C와 같은 디스크립터와 `SQLAppendOpen()`을 사용합니다. 위치·값 버퍼는 `std::array`로
-유지하고, 성공·예외 경로 모두에서 Append를 닫습니다. 일반 실습 테이블을 먼저 준비합니다.
+C와 같은 디스크립터와 `SQLAppendOpen()`을 사용합니다. 위치와 값 버퍼는 `std::array`로
+유지하고, 성공과 예외 경로 모두에서 Append를 닫습니다. 일반 실습 테이블을 먼저 준비합니다.
 
 ```cpp
 /* sparse_append_full.cpp */
@@ -759,7 +763,7 @@ LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./sparse_append_full_odbc
 ```
 
 실행 전 일반 실습 테이블을 준비합니다. 이 예제의 핸들은 Machbase 드라이버가 직접
-생성한 것이며, 범용 ODBC Driver Manager의 핸들과 섞지 않습니다.
+생성한 것이며, 범용 ODBC Driver Manager의 핸들과 섞지 마십시오.
 
 ### 선택 컬럼 Open으로 입력
 
@@ -1025,7 +1029,7 @@ Java `null`은 배열 전체 NULL입니다.
 
 ### 컬럼 목록 없이 희소 ARRAY 입력
 
-DB-API의 `append()`는 내부에서 Open·입력·Close를 처리합니다. `columns=`를 생략하고
+DB-API의 `append()`는 내부에서 Open, 입력, Close를 처리합니다. `columns=`를 생략하고
 각 행에 `ID`와 `SparseArray`를 전달합니다. 일반 실습 테이블을 먼저 준비하고 다음 코드를
 `sparse_append_full.py`로 저장해 실행합니다.
 
@@ -1264,7 +1268,9 @@ node sparse_append_full.js
 네 행이 조회되는지 확인하고 [공통 기대값](#결과-확인)과 비교합니다. 컬럼 정의 없이
 `appendOpen(table)`을 호출하거나 `[]`를 전달해 자동 추론시키는 방식은 지원하지 않습니다.
 
-### 선택 컬럼·요소를 정의해 입력
+<a id="선택-컬럼요소를-정의해-입력"></a>
+
+### 선택 컬럼과 요소를 정의해 입력
 
 `AppendColumnDefinition.name`에 컬럼 전체 또는 요소 위치를 지정한 대상을 지정합니다.
 
@@ -1576,7 +1582,7 @@ func main() {
 go run sparse_append_full.go
 ```
 
-Close의 성공 4건·실패 0건과 조회 결과를 확인합니다.
+Close의 성공 4건 및 실패 0건과 조회 결과를 확인합니다.
 
 ### 선택 컬럼 Connect로 입력
 
@@ -1712,14 +1718,22 @@ DROP TABLE ARRAY_APPEND_EXAMPLE;
 
 ## 버전과 제한 사항
 
-- `ARRAY`와 선택 컬럼 Append는 Machbase DBMS 8.7.0 기능입니다.
+- `ARRAY`와 선택 컬럼 Append는 Machbase DBMS 8.7.0에서 도입되었습니다.
 - ARRAY의 공개 요소 위치는 0부터 시작합니다. 이전 개발 버전에서 위치를 1부터 지정했던
   희소 ARRAY와 선택 대상 호출은 위치를 1씩 낮춰야 합니다. JDBC의 매개변수 순번처럼
   별도로 1부터 시작하는 표준 API까지 변경하지 마십시오.
-- Machbase DBMS 8.7.0 서버와 ARRAY 기능이 포함된 SDK 빌드를 함께 사용합니다.
+- 8.9의 가변 길이와 대형 배열에는 ARRAY 확장을 협상하는 서버와 SDK를 사용합니다.
 - 기존 전체 행 Append Open 함수와 메서드의 시그니처와 의미는 유지됩니다.
 - C API의 컬럼명 목록은 NULL-terminated 배열이며 별도의 건수를 받지 않습니다.
 - 잘못된 요소 수, 중복 또는 범위 밖 위치, 중복 대상, whole/element 대상
   충돌과 값 개수 불일치는 오류입니다.
 - Go ARRAY API는 정식 모듈 릴리스 전까지 기능이 포함된 개발 소스를 연결해야 합니다.
 - SDK는 실패한 행을 성공 건수에 포함해서는 안 됩니다.
+
+## 8.9 대형 ARRAY의 선택 위치 APPEND
+
+{{< dbms_since "v8.9.0" >}}
+
+배열 확장을 협상한 연결에서 선언 상한 안의 `PAYLOAD[65535]`까지 대상에 지정할 수
+있습니다. 위치 0~1,023은 기존 형식으로 전달하고 위치 1,024부터 32비트 위치 형식을
+사용합니다. 위의 작은 ARRAY 예제에도 동일한 0부터 시작하는 위치 규칙을 적용합니다.

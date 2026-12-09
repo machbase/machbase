@@ -3,7 +3,11 @@ type: docs
 title: '6.3 ROLLUP 생성과 삭제'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/tag-rollup-usage/create-delete-rollup/
 ---
+
+{{< dbms_since >}}
 
 <a id="create-delete-rollup"></a>
 
@@ -28,12 +32,12 @@ CREATE ROLLUP [IF NOT EXISTS] name
 EXTENSION의 ORDER BY는 8.7.3부터 지원하며 첫 키는 원본 BASETIME입니다.
 FROM 계층은 키 생략 시 상속하고, 명시한다면 하위 정의와 일치해야 합니다.
 WITH ROLLUP 자동 생성에는 ORDER BY를 붙일 수 없습니다.
-키·에디션 제약은 [정렬 FIRST/LAST](../extension-rollup/#composite-first-last)를 확인하십시오.
+키와 에디션 제약은 [정렬 FIRST/LAST](../extension-rollup/#composite-first-last)를 확인하십시오.
 
 
 EXTENSION 뒤에 별도 확장 이름은 쓰지 않습니다. CREATE의 단위는 SEC/MIN/HOUR이며,
 조회 함수의 DAY/MONTH 등과 구분합니다. 간격은 양수이며 현행 검증 상한은 365일에
-해당하는 간격입니다. 소스·계층·집계 모드의 조건도 함께 만족해야 합니다.
+해당하는 간격입니다. 소스, 계층, 집계 모드의 조건도 함께 만족해야 합니다.
 
 | 대상 | 조건 |
 |---|---|
@@ -41,9 +45,11 @@ EXTENSION 뒤에 별도 확장 이름은 쓰지 않습니다. CREATE의 단위�
 | JSON 경로 | 해당 JSON 컬럼과 유효한 경로 지정 |
 | JSON 문서 전체 | JSON SUMMARIZED 컬럼 필요 |
 | WITH ROLLUP 자동 생성 | 세 번째 SUMMARIZED 컬럼 필요 |
-| METADATA·거리축·비TAG | 일반 ROLLUP 대상이 아님 |
+| METADATA, 거리축, 비TAG | 일반 ROLLUP 대상이 아님 |
 
-## 생성·중복 확인·조회 실습
+<a id="생성중복-확인조회-실습"></a>
+
+## 생성, 중복 확인, 조회 실습
 
 ```sql
 CREATE TAG TABLE ch6_create (
@@ -67,7 +73,7 @@ SELECT rollup('min', 1, time) AS bucket, AVG(value)
  GROUP BY bucket ORDER BY bucket;
 ```
 
-같은 이름의 재생성은 기존 정의를 유지합니다. IF NOT EXISTS는 정의 변경·동일성 확인 기능이
+같은 이름의 재생성은 기존 정의를 유지합니다. IF NOT EXISTS는 정의 변경과 동일성 확인 기능이
 아니며, 잘못된 SQL이나 소스 검증을 모두 생략해 주는 옵션도 아닙니다.
 두 간격 컬럼은 60000ms이고 조회 평균은 00:00에 15, 00:01에 30입니다.
 
@@ -79,7 +85,7 @@ CREATE ROLLUP ch6_create_ru ON ch6_create(value) INTERVAL 1 MIN;
 
 ## WITH ROLLUP 자동 생성
 
-다음은 별도 테이블입니다. SEC부터 MIN·HOUR까지의 기본 계층을 자동 생성합니다.
+다음은 별도 테이블입니다. SEC부터 MIN과 HOUR까지의 기본 계층을 자동 생성합니다.
 
 ```sql
 CREATE TAG TABLE ch6_auto (
@@ -92,15 +98,15 @@ SELECT DISTINCT ROLLUP_NAME, ROOT_TABLE, INTERVAL_TIME, EXT_TYPE
  ORDER BY INTERVAL_TIME;
 ```
 
-INTERVAL_TIME이 1000·60000·3600000인 세 행이 조회됩니다.
+INTERVAL_TIME이 1000, 60000, 3600000인 세 행이 조회됩니다.
 
 EXTENSION 자동 생성은 `WITH ROLLUP (SEC) EXTENSION` 형태입니다. 실제 생성 이름은
-V$ROLLUP에서 확인하고, 이름 충돌을 자동으로 해소한다고 가정하지 않습니다.
+V$ROLLUP에서 확인하고, 이름 충돌을 자동으로 해소한다고 가정하지 마십시오.
 
-인자에 따라 만들어지는 계층이 달라집니다. `(SEC)`는 SEC·MIN·HOUR 세 개를, `(MIN)`은
-MIN·HOUR 두 개를, `(HOUR)`는 HOUR 하나를 만들며, 인자를 생략하면 `(SEC)`와 같습니다.
+인자에 따라 만들어지는 계층이 달라집니다. `(SEC)`는 SEC, MIN, HOUR 세 개를, `(MIN)`은
+MIN과 HOUR 두 개를, `(HOUR)`는 HOUR 하나를 만들며, 인자를 생략하면 `(SEC)`와 같습니다.
 이때 첫 단계만 원본 TAG를 소스로 삼고 다음 단계는 직전 ROLLUP을 소스로 삼는 계층으로
-연결됩니다. 인자에는 SEC·MIN·HOUR만 사용할 수 있으며, 조회 함수가 받는 DAY 같은 단위를
+연결됩니다. 인자에는 SEC, MIN, HOUR만 사용할 수 있으며, 조회 함수가 받는 DAY 같은 단위를
 지정하면 오류입니다.
 
 ## 삭제와 정의 변경
@@ -119,5 +125,5 @@ DROP TABLE ch6_auto CASCADE;
 사용하지 않습니다. Custom 소스 CASCADE는 관련 작업을 제거하더라도 사용자 대상 TAG까지
 자동 삭제하는 것으로 해석하지 마십시오.
 
-조건·확장·JSON·Custom 실습은 각 절에서 독립적으로 제공합니다. 전체 구문은
-[SQL 레퍼런스](../../reference/sql/syntax/rollup-syntax/)를 참고합니다.
+조건, 확장, JSON, Custom 실습은 각 절에서 독립적으로 제공합니다. 전체 구문은
+[SQL 레퍼런스](../../reference/sql/syntax/rollup-syntax/)를 참고하십시오.

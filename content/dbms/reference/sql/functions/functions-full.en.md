@@ -4,7 +4,11 @@ title: 'Complete Function Reference'
 weight: 70
 toc: true
 tocSort: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/functions-full/
 ---
+
+{{< dbms_since >}}
 
 ## Error Handling
 
@@ -13,7 +17,180 @@ tocSort: true
 | Argument type error | `ERR-02036`, `ERR-02037` | Nonnumeric input or arguments supplied to `PI` |
 | Execution error | `ERR-02317` | Negative input to `SQRT`, division by zero in `MOD`, invalid base/value in `LOG`, overflow in `EXP`/`POWER`, and similar errors |
 
-NULL input produces NULL output.
+NULL handling follows each function's description. The selecting aggregates apply per-function rules
+that either exclude NULLs or keep a selected NULL.
+
+## FIRST_NOT_NULL {#first_not_null}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<first_not_null_call> ::= "FIRST_NOT_NULL" "(" <value> ")"
+```
+
+Returns the first non-NULL value in input order. It does not sort the input by time automatically.
+
+It preserves the value's type, and keeps DECIMAL precision and scale and the ARRAY payload too.
+An empty input is NULL. When every value is NULL the result is NULL. A FLOAT or DOUBLE NaN or Inf
+value is distinguished from SQL NULL.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the examples with real data, NULLs, ties, and types](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT FIRST_NOT_NULL(V) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULT is 20.
+
+## LAST_NOT_NULL {#last_not_null}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<last_not_null_call> ::= "LAST_NOT_NULL" "(" <value> ")"
+```
+
+Returns the last non-NULL value in input order. Specify a deterministic input order with a sorted
+derived query.
+
+It preserves the value's type, and keeps DECIMAL precision and scale and the ARRAY payload too.
+An empty input is NULL. When every value is NULL the result is NULL. A FLOAT or DOUBLE NaN or Inf
+value is distinguished from SQL NULL.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the examples with real data, NULLs, ties, and types](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT LAST_NOT_NULL(V) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULT is 40.
+
+## ARG_MIN {#arg_min}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
+```
+
+Returns the value of the row with the smallest key that is neither NULL nor NaN. On an equal key it
+keeps the row entered first.
+
+It preserves the value's type, and keeps DECIMAL precision and scale and the ARRAY payload too.
+An empty input is NULL. When the value of the selected row is NULL it is returned as such. The key
+may be an integer, a floating-point number, DECIMAL, DATETIME, VARCHAR, or IPv4/IPv6. A BOOL, TEXT,
+BINARY, JSON, VECTOR, or ARRAY key is an error.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the examples with real data, NULLs, ties, and types](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT ARG_MIN(V,Q) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULT is 20.
+
+## ARG_MAX {#arg_max}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
+```
+
+Returns the value of the row with the largest key that is neither NULL nor NaN. On an equal key it
+keeps the row entered first.
+
+It preserves the value's type, and keeps DECIMAL precision and scale and the ARRAY payload too.
+An empty input is NULL. When the value of the selected row is NULL it is returned as such. The key
+may be an integer, a floating-point number, DECIMAL, DATETIME, VARCHAR, or IPv4/IPv6. A BOOL, TEXT,
+BINARY, JSON, VECTOR, or ARRAY key is an error.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the examples with real data, NULLs, ties, and types](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT ARG_MAX(V,Q) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULT is NULL.
+
+## KSUM {#ksum}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<ksum_call> ::= "KSUM" "(" <value> ")"
+```
+
+Compensates for the accumulated floating-point error with the Kahan algorithm.
+
+The input numbers are converted to DOUBLE and the result is a DOUBLE as well. NULL and non-finite
+inputs are excluded.
+With no valid input, or when the accumulation or the final result is non-finite, the result is NULL.
+Integers and DECIMALs are likewise subject to the precision limits of the DOUBLE conversion, and an
+exact sum is not guaranteed for every input.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the examples with real data, NULLs, ties, and types](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT KSUM(V) AS RESULT
+FROM (SELECT * FROM TS13_SUM ORDER BY ID) S;
+```
+
+RESULT is 0.
+
+## NSUM {#nsum}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<nsum_call> ::= "NSUM" "(" <value> ")"
+```
+
+Compensates with the Neumaier algorithm for the accumulated error of values of differing
+magnitudes.
+
+The input numbers are converted to DOUBLE and the result is a DOUBLE as well. NULL and non-finite
+inputs are excluded.
+With no valid input, or when the accumulation or the final result is non-finite, the result is NULL.
+Integers and DECIMALs are likewise subject to the precision limits of the DOUBLE conversion, and an
+exact sum is not guaranteed for every input.
+
+Use it in ordinary GROUP and SAMPLE aggregates and in the supported ROWS frames.
+See [the ROWS syntax](../../syntax/window-function-over-syntax/#rows-bnf) and
+[the examples with real data, NULLs, ties, and types](../../../../time-series-sql/aggregates/).
+
+Run the example after [the common exercise setup](../../../../time-series-sql/#exercise-setup).
+
+```sql
+SELECT NSUM(V) AS RESULT
+FROM (SELECT * FROM TS13_SUM ORDER BY ID) S;
+```
+
+RESULT is 1.
 
 ## ABS
 
@@ -222,20 +399,35 @@ FROM api_log;
 
 ## ARRAY_LENGTH
 
-`ARRAY_LENGTH(array_value)` returns the declared cardinality of a non-NULL ARRAY.
+{{< dbms_since "v8.7.0" >}}
+
+`ARRAY_LENGTH(array_value)` returns the actual number of elements in a non-NULL ARRAY as LONG.
 
 ```sql
 SELECT ARRAY_LENGTH(ARRAY[10, NULL, 30]);
 -- 3
 ```
 
-It returns cardinality even if every element is NULL. A whole-array NULL returns NULL;
+An empty ARRAY has length 0. An ARRAY containing only NULL elements still returns its actual length. A whole-array NULL returns NULL;
 `ARRAY_LENGTH(NULL)` without type information is an error. For ARRAY syntax and constraints,
 see [Numeric ARRAY Types](/dbms/reference/sql/types/array/).
 
+## ARRAY_AT / ARRAY_SLICE / ARRAY_VALID_MASK
+
+{{< dbms_since "v8.9.0" >}}
+
+`ARRAY_AT(a,i)` returns the element at a 0-based position and returns an error out of range.
+`ARRAY_SLICE(a,start,count[,stride])` keeps the same element type and selects the stated number of
+elements.
+`ARRAY_VALID_MASK(a)` returns a BINARY marking the valid elements as 1 from the low bit up.
+
+See [the argument ranges and examples](../../types/array/#array-functions).
+
 ## ARRAY_SPARSE
 
-`ARRAY_SPARSE` specifies only populated positions in a fixed-length ARRAY. Positions start at 0;
+{{< dbms_since "v8.7.0" >}}
+
+`ARRAY_SPARSE` specifies only populated positions in a numeric ARRAY. Positions start at 0;
 omitted positions are element NULLs.
 
 ```sql
@@ -413,9 +605,101 @@ BITOR(i1, i6)
 ```
 
 
+## BLOB_TO_TEXT
+
+{{< dbms_since "v8.9.0" >}}
+
+Decodes the bytes of a BLOB or BINARY from the specified character set into UTF-8 TEXT.
+
+```sql
+BLOB_TO_TEXT(data, charset)
+```
+
+| Argument, result | Contract |
+|---|---|
+| data | A BLOB or BINARY. The original bytes, not a HEX string itself |
+| charset | A required VARCHAR/TEXT/CLOB string. The names below are case-insensitive |
+| Return type | TEXT. Up to 64 MiB, measured on the actual converted UTF-8 output |
+
+| charset | Meaning |
+|---|---|
+| UTF-8 | UTF-8 |
+| CP949 | Korean extended Wansung |
+| ISO-8859-1 | Latin-1 |
+| UTF-16LE | Little-endian UTF-16 |
+| UTF-16BE | Big-endian UTF-16 |
+
+Whitespace in a name is not stripped automatically, and other spellings such as UTF8 or UTF-16 are
+not guessed.
+The UTF-16 byte order is determined by the charset name.
+
+### Decoding and Roundtrip Examples
+
+```sql
+SELECT BLOB_TO_TEXT(CAST('EAB080' AS BLOB),'UTF-8');
+-- 가
+SELECT BLOB_TO_TEXT(CAST('B0A1' AS BLOB),'CP949');
+-- 가
+SELECT BLOB_TO_TEXT(CAST('E9' AS BLOB),'ISO-8859-1');
+-- é
+SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('가😀A','UTF-16LE'),'UTF-16LE');
+-- 가😀A
+SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('가😀A','UTF-16BE'),'UTF-16BE');
+-- 가😀A
+SELECT TO_HEX(BLOB_TO_TEXT(CAST('FFFE4100' AS BLOB),'UTF-16LE'));
+-- EFBBBF41: the BOM is preserved as U+FEFF, followed by UTF-8 A
+```
+
+Trying to inspect CP949 bytes as HEX through a character CAST can raise a UTF-8 error.
+When you know the encoding is CP949, decode it explicitly as in the second example.
+
+### Errors, NULL, Empty Values, and the BOM
+
+- When data or charset is SQL NULL, NULL is returned. A genuinely 0-byte input yields a genuinely
+  empty TEXT.
+- An invalid encoding, an incomplete character, an unsupported charset, and a wrong argument type
+  are errors.
+  Nothing is recovered with a replacement character or silently truncated.
+- Unicode U+0000 is an error. Distinguish it from a 00 byte that is part of a valid UTF-16
+  character.
+- The BOM is not stripped automatically. An input BOM is preserved as U+FEFF.
+- The exact output size and the execution memory budget are checked. The output can be larger than
+  the source.
+
+The following error examples are run separately from the working ones.
+
+```sql
+SELECT BLOB_TO_TEXT(CAST('FF' AS BLOB),'UTF-8');
+-- error: invalid UTF-8
+SELECT BLOB_TO_TEXT(CAST('00' AS BLOB),'UTF-8');
+-- error: U+0000
+SELECT BLOB_TO_TEXT(CAST('41' AS BLOB),'UTF-16LE');
+-- error: incomplete UTF-16 code unit
+SELECT BLOB_TO_TEXT(CAST('41' AS BLOB),'UTF8');
+-- error: unsupported charset name
+```
+
+### Size, Metadata, and Support Scope
+
+The maximum output of a conversion function is the 64 MiB of the TEXT type. This differs from
+CAST's 32,767-byte limit for TEXT/CLOB/BLOB/JSON output. The declared length of a non-constant
+result is the TEXT maximum, while a constant-folded result can shrink to the actual value length.
+Check the client's small display and receive buffer limits separately as well.
+
+Supported in both Standard and Cluster. Build Cluster nodes from the same version that supports
+the function.
+Binding and receiving genuinely empty values requires a server and driver that support protocol
+4.0.5.
+INSERTing into a table or column that cannot store a genuinely empty value is an error; it is not
+turned into NULL.
+
+- [TEXT_TO_BLOB](#text_to_blob)
+- [CAST](#cast)
+- [Compatibility of empty values and NULL](/dbms/reference/support-scope-constraints/compatibility-xma-protocol/#transmitting-genuinely-empty-values)
+
 ## CAST
 
-<span class="badge-since">Available since Machbase 8.7.0</span>
+{{< dbms_since "v8.7.0" >}} Available since Machbase 8.7.0
 
 `CAST` explicitly converts a value, column, or expression to the specified data type. It is available
 in SELECT, predicates, CASE, UNION ALL, VIEW definitions, and prepared statements.
@@ -435,7 +719,7 @@ CAST(array_expression AS DECIMAL(precision[, scale])[cardinality])
 - `data_type` is a target type or alias listed below.
 - Type names are case-insensitive.
 - `length`, `precision`, and `scale` are allowed only for target types that support them.
-- Input and target ARRAY cardinalities must match exactly.
+- The actual ARRAY length must fit the target declaration limit and is preserved by the conversion.
 
 ### Supported Types and Aliases
 
@@ -466,13 +750,29 @@ type name.
 
 | Type | Default Length | Allowed Length | Overflow Handling |
 |------|-------------------:|-----------|----------------|
-| `CHAR(n)` | 1 byte | 1–32,767 bytes | Retain the first n bytes |
-| `VARCHAR(n)` | 32,767 bytes | 1–32,767 bytes | Retain the first n bytes |
-| `BINARY(n)` | 1 byte | 1–67,108,864 bytes | Retain the first n bytes |
+| `CHAR(n)` | 1 byte | 1–32,767 bytes | Preserved up to a complete character boundary of valid UTF-8 |
+| `VARCHAR(n)` | 32,767 bytes | 1–32,767 bytes | Preserved up to a complete character boundary of valid UTF-8 |
+| `BINARY(n)` | 1 byte | 1–67,108,864 bytes | Retain the first `n` bytes |
 
-Length is measured in bytes, not characters. Specify enough space for UTF-8 strings because a
-multibyte character can be truncated in the middle. CHAR does not pad unused space with blanks.
-Result metadata for `CAST(... AS CHAR(n))` currently reports `VARCHAR(n)`.
+Length is measured in bytes, not characters. A valid UTF-8 string is preserved only up to the
+complete characters that fit within the stated bytes. When not even one character fits, the result is
+a genuinely empty result rather than NULL.
+When the character input is itself invalid UTF-8, the existing byte-wise truncation is kept, so do
+not use this behavior as a means of validating or repairing a malformed string. BLOB and BINARY input
+follows the strict UTF-8 checking rules below.
+
+`CHAR` remains an alias for VARCHAR and does not pad the unused space with blanks.
+The type name in the result metadata is VARCHAR as well, and when constant folding settles the result
+the length can shrink to the length of the actual constant result.
+
+```sql
+SELECT CAST('가나다' AS VARCHAR(4));
+-- 가: UTF-8 3 bytes
+SELECT LENGTH(CAST('😀A' AS VARCHAR(3)));
+-- 0: a genuinely empty result, with not even one character fitting
+SELECT CAST('😀A' AS VARCHAR(4));
+-- 😀: UTF-8 4 bytes
+```
 
 ```sql
 SELECT '[' || CAST('abc' AS CHAR) || ']' AS char_default;
@@ -518,6 +818,10 @@ SELECT CAST(123.456 AS NUMERIC(6,2));
 - NULL input returns NULL of the target type.
 - Machbase treats the zero-length string literal `''` as SQL NULL.
 - `''''` is a string containing one single quote, not an empty string.
+- A genuinely zero-length input or result is distinguished from SQL NULL. Even when the result of
+  truncating at a UTF-8 character boundary is empty, it is not turned into NULL. For how to bind a
+  genuinely empty value and the storage constraints, see
+  [SQLCLI/ODBC](/dbms/development-tools-integration/cli-odbc/#genuinely-empty-and-null-binding).
 
 ```sql
 SELECT CAST(NULL AS INTEGER) AS null_integer;
@@ -558,7 +862,7 @@ from valid result ranges.
 
 ### Converting an Entire Numeric ARRAY
 
-Numeric ARRAYs with the same cardinality support conversion of all elements. Target types include
+A numeric ARRAY whose actual length is within the target declaration limit retains that length while converting its elements. Target types include
 `INT16`, `UINT16`, `INT32`, `UINT32`, `INT64`, `UINT64`, `FLOAT`, `DOUBLE`, and `DECIMAL`, plus
 the numeric aliases in the supported type table.
 
@@ -597,7 +901,9 @@ Numbers, date/time values, IP addresses, binary values, and JSON can be converte
 - FLOAT uses up to 9 significant digits; DOUBLE uses up to 17.
 - DATETIME is formatted using the session date format and timezone.
 - IPV4 and IPV6 use normalized address strings.
-- BINARY and BLOB use uppercase hexadecimal without a prefix.
+- CASTing `BINARY` and `BLOB` to a character type interprets the original bytes as UTF-8.
+  Invalid UTF-8 and U+0000 are errors and are not turned into a HEX string.
+  For non-UTF-8 sources, state the charset in [BLOB_TO_TEXT](#blob_to_text).
 - JSON preserves its original JSON representation.
 
 ```sql
@@ -606,8 +912,11 @@ SELECT CAST(123456 AS VARCHAR(8));
 
 SELECT CAST(CAST('2001:db8::1' AS IPV6) AS VARCHAR(64));
 
-SELECT CAST(CAST('0x00ff10' AS BLOB) AS VARCHAR(8));
--- 00FF10
+SELECT CAST(CAST('414243' AS BLOB) AS VARCHAR(8));
+-- ABC
+
+SELECT TO_HEX(CAST('414243' AS BLOB));
+-- 414243: when you need the HEX representation of a small binary
 ```
 
 To convert a string to BINARY or BLOB, use an even-length hexadecimal string with no prefix,
@@ -619,8 +928,22 @@ SELECT CAST('0x00ff10' AS BLOB);
 SELECT CAST(X'414243' AS VARCHAR(6));
 ```
 
-BINARY(n) retains only the first n bytes. Nonhexadecimal characters and odd-length hexadecimal
-strings cause errors.
+`BINARY(n)` preserves only the first `n` bytes. Nonhexadecimal characters and odd-length
+hexadecimal strings are errors. To encode ordinary text, use [TEXT_TO_BLOB](#text_to_blob).
+
+```sql
+SELECT CAST(CAST('4142' AS BLOB) AS VARCHAR(8));
+-- AB: the HEX input 41 42 decoded as UTF-8
+SELECT CAST(TEXT_TO_BLOB('4142','UTF-8') AS VARCHAR(8));
+-- 4142: the characters 4, 1, 4, 2 encoded to bytes and then decoded
+```
+
+A VARCHAR conversion of BLOB or BINARY checks the UTF-8 and NUL validity of the whole input and then
+truncates at a character boundary. Even when the output length is short, invalid bytes later in the
+input are not permitted.
+A CAST of TEXT, CLOB, or JSON is an error when it exceeds the 32,767-byte output limit. For a JSON
+target, the decoded content must be valid JSON. A client displaying BINARY as HEX and the UTF-8
+conversion of a SQL CAST are separate things.
 
 ### DATETIME Conversion
 
@@ -722,14 +1045,23 @@ is provided.
 | Negative value converted to unsigned integer | `CAST('-1' AS UINTEGER)` |
 | Nonnumeric string | `CAST('12x' AS INTEGER)` |
 | Conversion between scalar and ARRAY | `CAST(1 AS INT32[1])`, `CAST([1] AS INT32)` |
-| ARRAY cardinality mismatch | `CAST([1, 2] AS INT32[3])` |
+| ARRAY declaration limit exceeded | `CAST([1, 2] AS INT32[1])` |
 | Unsupported ARRAY target type | `CAST([1] AS VARCHAR[1])` |
 | Invalid IP address | `CAST('999.1.1.1' AS IPV4)` |
 | Odd-length or nonhexadecimal binary string | `CAST('123' AS BINARY(4))`, `CAST('GG' AS BLOB)` |
+| Invalid UTF-8 or NUL in a binary-to-text CAST | `CAST(CAST('FF' AS BLOB) AS TEXT)`, `CAST(CAST('00' AS BLOB) AS VARCHAR(8))` |
 | Invalid JSON | `CAST('{bad}' AS JSON)` |
 | LOB or JSON result exceeding the allowed size | TEXT, CLOB, BLOB, or JSON results exceeding 32,767 bytes |
 
 ### Compatibility
+
+In DBMS 8.9, a character CAST of BLOB or BINARY performs a UTF-8 decode instead of a HEX
+representation.
+Change SQL that relied on the earlier HEX result to an explicit [TO_HEX](#to_hex) on a small value,
+or to the client's binary receipt and HEX display path. For non-UTF-8 input, state the charset.
+The length limit for valid UTF-8 changes so that character boundaries are preserved, and a length
+smaller than a character can produce a genuinely empty result. The HEX input of a character-to-binary
+CAST, the CHAR alias, epoch ns, and the existing CAST LOB limits are kept.
 
 CAST and whole numeric ARRAY CAST are supported in Machbase 8.7.0 in Standard and Cluster Editions.
 In Cluster Edition, all cluster nodes must use the same version with CAST support.
@@ -817,7 +1149,7 @@ FROM api_log;
 
 ## CURRENT_USER / SESSION_USER / CURRENT_USER_ID / SESSION_USER_ID
 
-<span class="badge-since">Available since Machbase 8.7.0</span>
+{{< dbms_since "v8.7.0" >}} Available since Machbase 8.7.0
 
 Returns the effective user for current SQL execution and the authenticated session user, by name or
 internal ID.
@@ -1261,8 +1593,7 @@ LAST(sort_expr, return_expr)
 
 ### Composite sort keys
 
-> Composite FIRST/LAST sort keys and ordered EXTENSION ROLLUPs are supported from Machbase 8.7.3.
-> Edition-specific restrictions are described below.
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} Composite FIRST/LAST and ordered EXTENSION ROLLUP are supported from 8.5.13 in the 8.5 series and 8.7.3 in the 8.7 series. Check the edition limits below.
 
 ```text
 FIRST((key1 [ASC | DESC], key2 [ASC | DESC], ...), return_expr)
@@ -2379,6 +2710,74 @@ SYSDATE                         NOW
 2017-01-16 14:14:53 310:973:000 2017-01-16 14:14:53 310:973:000
 ```
 
+
+## TEXT_TO_BLOB
+
+{{< dbms_since "v8.9.0" >}}
+
+Encodes the UTF-8 characters of a VARCHAR/TEXT/CLOB into a BLOB in the specified character set.
+
+```sql
+TEXT_TO_BLOB(text, charset)
+```
+
+| Argument, result | Contract |
+|---|---|
+| text | UTF-8 characters of a VARCHAR/TEXT/CLOB. Not interpreted as HEX input |
+| charset | A required character argument. UTF-8, CP949, ISO-8859-1, UTF-16LE, UTF-16BE |
+| Return type | BLOB. Up to 64 MiB, measured on the actual encoded output |
+
+The charset name is case-insensitive. When data or charset is NULL, NULL is returned, and a
+genuinely empty input stays a genuinely empty BLOB. The existing NULL interpretation of the SQL
+literal `''` is kept.
+
+### Character Encoding versus HEX Input
+
+```sql
+SELECT TO_HEX(TEXT_TO_BLOB('가','UTF-8'));
+-- EAB080
+SELECT TO_HEX(TEXT_TO_BLOB('가','CP949'));
+-- B0A1
+SELECT TO_HEX(TEXT_TO_BLOB('A','UTF-16LE'));
+-- 4100
+SELECT TO_HEX(TEXT_TO_BLOB('A','UTF-16BE'));
+-- 0041
+SELECT TO_HEX(TEXT_TO_BLOB('4142','UTF-8'));
+-- 34313432: the characters 4,1,4,2
+SELECT TO_HEX(CAST('4142' AS BLOB));
+-- 4142: HEX input 41 42
+```
+
+The TO_HEX examples above are for inspecting the bytes of small values. Receive large BLOBs with
+the client's binary API and streams, and do not assume unlimited expansion into a VARCHAR result.
+
+```sql
+SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('가나다','CP949'),'CP949');
+-- 가나다
+SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('é','ISO-8859-1'),'ISO-8859-1');
+-- é
+```
+
+### Conversion Errors and the Output Limit
+
+A character that cannot be represented, invalid UTF-8, U+0000, and an unsupported charset are
+errors.
+No replacement character is inserted and nothing is silently truncated. The error SQL below is kept
+separate from the working examples.
+
+```sql
+SELECT TEXT_TO_BLOB('😀','CP949');
+-- error: not representable in the target character set
+SELECT TEXT_TO_BLOB('가','ISO-8859-1');
+-- error: not representable in the target character set
+```
+
+A BOM is not added automatically. A 00 byte that is part of a valid UTF-16 character is not a NUL
+character. The 64 MiB limit applies to the output size, together with the execution memory budget,
+so encoding into UTF-16 or similar can fail even when the input is below the limit because the
+output grows.
+The supported editions, empty-value handling, and constant result length rules are the same as for
+[BLOB_TO_TEXT](#blob_to_text).
 
 ## TO_CHAR
 
@@ -3758,6 +4157,7 @@ SELECT REGEXP_REPLACE('TechOnTheNet', 'a|e|i|o|u', 'Z', 1, 2, 'i');
 |AREA|o|o|o|o|o|x|x|x|x|x|x|
 |AVG|o|o|o|o|o|x|x|x|x|x|x|
 |BITAND / BITOR|o|o|o|x|x|x|x|x|x|x|x|
+|BLOB_TO_TEXT|x|x|x|x|x|x|x|x|x|x|o|
 |COUNT|o|o|o|o|o|o|x|o|o|o|x|
 |CUME_DIST|o|o|o|o|o|x|x|x|x|x|x|
 |DATE_TRUNC|x|x|x|x|x|x|x|x|x|o|x|
@@ -3796,6 +4196,7 @@ SELECT REGEXP_REPLACE('TechOnTheNet', 'a|e|i|o|u', 'Z', 1, 2, 'i');
 |SYSDATE / NOW|x|x|x|x|x|x|x|x|x|x|x|
 |TO_CHAR|o|o|o|o|o|o|x|o|o|o|x|
 |TO_DATE / TO_DATE_SAFE|x|x|x|x|x|o|x|x|x|x|x|
+|TEXT_TO_BLOB|x|x|x|x|x|o|o|x|x|x|x|
 |TO_HEX|o|o|o|o|o|o|o|o|o|o|o|
 |TO_INET_STR|x|x|x|x|x|x|x|o|x|x|x|
 |TO_IPV4 / TO_IPV4_SAFE|x|x|x|x|x|o|x|x|x|x|x|
@@ -4182,3 +4583,17 @@ Mach> SELECT user_id,
              NTILE(4) OVER (ORDER BY score) AS score_band
       FROM exam_result;
 ```
+
+## Time-Series Selection Window Functions {#subsample-functions}
+
+{{< dbms_since "v8.9.0" >}}
+
+- [LTTB(timestamp, value, target[, gap])](../subsample/#lttb) selects the inflections by triangular area. Preserving both ends of each span divided by gap can exceed the target.
+- [MINMAX(timestamp, value, target)](../subsample/#minmax) selects the minimum and maximum source rows per time span. It does not necessarily preserve the end observations.
+- [M4(timestamp, value, target)](../subsample/#m4) selects the first, last, minimum, and maximum rows per span, leaving the same row only once.
+- [UNIFORM(target)](../subsample/#uniform) selects row positions evenly, regardless of the values. An input of target or fewer rows is preserved entirely, including both ends.
+- [CADENCE(stride[, seed])](../subsample/#cadence) selects by row interval. With seed omitted the offset is 0, and the last row is preserved too. When stride is larger than the input count, only the first row is selected.
+- [SDT(timestamp, value, compdev)](../subsample/#sdt) reduces the observations on a straight span by an allowed deviation in value units. The default is RESPECT NULLS, and IGNORE NULLS can also be stated.
+
+Each function returns a BOOL per row, whether it is selected, over OVER's sorted input. See the call
+arguments, ranges, and NULL rules, and [the full BNF](../../syntax/subsample-syntax/).

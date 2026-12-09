@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.4 csvimport / csvexport'
+title: '19.4.4 csvimport / csvexport'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/csvimport-csvexport/
 ---
+
+{{< dbms_since >}}
 
 `csvimport`と`csvexport`は、CSVファイル専用の簡易インポート/エクスポートラッパーです。`machloader`のCSV関連オプションを簡略化して提供します。以下にないオプションも`machloader`と同様に使用できます。
 

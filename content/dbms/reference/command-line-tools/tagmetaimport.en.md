@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.5 tagmetaimport'
+title: '19.4.5 tagmetaimport'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/tagmetaimport/
 ---
+
+{{< dbms_since >}}
 
 `tagmetaimport` imports TAG table metadata in bulk from CSV. Use it to register large numbers of tag
 names and metadata values. It does not automatically update existing tags or

@@ -3,7 +3,11 @@ type: docs
 title: '5.9 活用パターンとシナリオ'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/patterns-scenarios/
 ---
+
+{{< dbms_since >}}
 
 各例は独立した実習です。テーブルの作成前に同名のオブジェクトがないことを確認します。
 タグ名、1回の観測の意味、値の単位、欠損ポリシーを先に決めてからDDLを適用します。

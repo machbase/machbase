@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '14.5 Access Control'
-weight: 50
+title: '17.5 Access Control'
+weight: 160
 toc: true
+aliases:
+  - /dbms-8.9/security-access-control/access-control/
 ---
+
+{{< dbms_since >}}
 
 Restrict network access with `GRANT_REMOTE_ACCESS`, `BIND_IP_ADDRESS`, and OS or cloud
 firewalls together. Check current values as follows.
@@ -22,6 +26,8 @@ rebinds. Change `machbase.conf`, then follow the approved restart procedure.
 ## Configure remote access
 
 `GRANT_REMOTE_ACCESS` controls whether remote clients can connect.
+When the Machbase server connects to an external file, the
+[DFQ ENDPOINT privileges](../privileges/#dfq-file-reads) apply.
 
 ```ini
 # Allow remote access

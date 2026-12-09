@@ -3,7 +3,11 @@ type: docs
 title: '10.5 Query and Analysis'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 This section provides runnable examples of key lookups, general predicate queries, and temporary
 aggregates for VOLATILE tables.

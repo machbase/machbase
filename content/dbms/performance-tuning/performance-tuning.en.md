@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '12.4 Ingestion Performance Tuning'
-weight: 40
+title: '15.4 Ingestion Performance Tuning'
+weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/data-input-performance/
+  - /dbms-8.9/performance-tuning/performance-tuning/
+  - /dbms-8.9/performance-tuning/data-input-performance/
 ---
+
+{{< dbms_since >}}
 
 Ingestion performance depends on the ingestion path, row size, batching, concurrency, indexes,
 and storage. Tune using representative data and measurements of end-to-end throughput and

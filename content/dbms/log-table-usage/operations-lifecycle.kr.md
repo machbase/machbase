@@ -3,7 +3,11 @@ type: docs
 title: '7.7 운영과 데이터 생명주기'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/operations-lifecycle/
 ---
+
+{{< dbms_since >}}
 
 입력은 잘 되는데 디스크가 계속 늘어난다면 삭제 기준부터 확인할 차례입니다.
 LOG는 업무 조건으로 특정 행을 골라 지우는 모델이 아니라, 오래된 영역부터 정리하는
@@ -119,7 +123,7 @@ DROP TABLE ch7_period;
 
 ## Retention Policy
 
-다음은 1일 보존·1분 주기의 검증용 예제입니다.
+다음은 1일 보존과 1분 주기의 검증용 예제입니다.
 운영 권장값이 아니며, 정책 생성과 테이블 연결에 필요한 권한이 있는 계정을 사용하세요.
 
 ```sql
@@ -159,7 +163,7 @@ DROP TABLE ch7_retention;
 해제 후 작업 조회는 0건입니다. 이미 삭제된 행이 복원되는 것은 아닙니다.
 한 테이블에는 하나의 정책을 연결하며, 사용 중인 정책은 먼저 해제해야 삭제할 수 있습니다.
 전체 운영 기준은 [데이터 보존 정책](/dbms/operations-configuration-recovery/policy-data-retention/)을
-참고하세요.
+참고하십시오.
 
 <a id="lifecycle-log-backup"></a>
 
@@ -170,7 +174,7 @@ DROP TABLE ch7_retention;
 백업 파일이 있다는 사실만으로 복구 준비가 끝나지는 않습니다.
 삭제할 기간을 Mount 또는 격리된 Restore 환경에서 실제로 조회해 보세요.
 원본, 백업, 별도 집계 데이터의 보관 기간도 각각 정해야 합니다.
-환경별 명령은 [백업·복원·마운트](/dbms/operations-configuration-recovery/backup-restore-mount/)를
+환경별 명령은 [백업, 복원, 마운트](/dbms/operations-configuration-recovery/backup-restore-mount/)를
 따릅니다.
 
 <a id="lifecycle-log-monitoring"></a>
@@ -180,8 +184,18 @@ DROP TABLE ch7_retention;
 ## 데이터와 디스크 공간
 
 행이 조회에서 사라지는 것과 운영체제에서 파일 공간이 회수되는 시점은 같지 않을 수
-있습니다. 입력량, 남은 행의 가장 오래된 시각, 인덱스·저장소 정리 상태, 디스크 사용량을
+있습니다. 입력량, 남은 행의 가장 오래된 시각, 인덱스와 저장소 정리 상태, 디스크 사용량을
 함께 확인하세요. 삭제 직후 디스크가 줄지 않는다는 이유로 더 넓은 기간을 지우지 마세요.
 
 삭제 결과가 예상과 다르면 경계 시각과 적용된 정책부터 확인해 보세요.
 보관 의무가 있는 데이터라면 추가 삭제를 멈추고 담당자와 범위를 먼저 맞추는 것이 좋습니다.
+
+### 최초 삭제 실행을 야간으로 지정
+
+{{< dbms_since "v8.9.0" >}}
+
+위 실습은 START AT을 생략한 기존 방식입니다. 최초 삭제 작업을 야간 등 원하는 시각부터
+시작하려면 연결 시 START AT을 지정합니다. 이미 연결된 작업의 시각을 바꾸려면 먼저
+연결을 해제해야 합니다.
+[시각 지정, 재시작, 상태 조회](/kr/dbms/operations-configuration-recovery/policy-data-retention/#retention-start-at)를 참고하십시오.
+START AT은 LOG의 _ARRIVAL_TIME 삭제 기준이나 DURATION을 바꾸지 않습니다.

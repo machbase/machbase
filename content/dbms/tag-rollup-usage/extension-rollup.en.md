@@ -5,7 +5,11 @@ weight: 70
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/first-last-rollup/
+  - /dbms-8.9/tag-rollup-usage/extension-rollup/
+  - /dbms-8.9/tag-rollup-usage/first-last-rollup/
 ---
+
+{{< dbms_since >}}
 
 <a id="rollup-extension"></a>
 
@@ -94,8 +98,7 @@ DROP TABLE ch6_ext;
 
 ## Composite FIRST/LAST and ordered ROLLUP
 
-> Composite FIRST/LAST sort keys and ordered EXTENSION ROLLUPs are supported from Machbase 8.7.3.
-> Edition-specific restrictions are described below.
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} Composite FIRST/LAST and ordered EXTENSION ROLLUP are supported from 8.5.13 in the 8.5 series and 8.7.3 in the 8.7 series. Check the edition limits below.
 
 Standard 8.7.3 or later also supports an explicit ROWID secondary key. See the
 [Standard-only ROWID example](#standard-rowid-key) below; Cluster does not support it.

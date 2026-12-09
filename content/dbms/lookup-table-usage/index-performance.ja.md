@@ -3,7 +3,11 @@ type: docs
 title: '9.6 インデックスとパフォーマンス'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/index-performance/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルのインデックス構造とパフォーマンスチューニングを説明します。
 

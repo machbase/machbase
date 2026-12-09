@@ -123,7 +123,7 @@ MACHBASE 서버에 접속된 세션 정보를 표시합니다.
 | CLIENT_TYPE                        | 접속 Client 타입                                                                                                                     |
 | USER_NAME                          | 사용자 이름                                                                                                                           |
 | USER_IP                            | 사용자 IP                                                                                                                           |
-| SQL_LOGGING                        | 해당 세션의 Trace Log 에 메시지를 남길지 여부<br>Parsing, Validation, Optimization 단계에서 발생하는 에러를 남깁니다.<br>DDL을 수행한 결과를 남깁니다.<br>(위의 두 케이스 모두 남깁니다) |
+| `SQL_LOGGING` | 세션별 SQL 트레이스 로그 비트마스크. 초기값은 서버 설정값(기본값 `11`)을 상속합니다. [SET SQL_LOGGING](../../sql-reference/sys-session-manage/#set-sql_logging)을 참고하세요. |
 | SHOW_HIDDEN_COLS                   | SELECT 시, 숨겨진 컬럼을 나타낼 것인지 여부                                                                                                     |
 | FEEDBACK_APPEND_ERROR              | APPEND 시 에러를 찾으면 곧바로 실패할 것인지 여부                                                                                                  |
 | DEFAULT_DATE_FORMAT                | Datetime 입력 시 기본 입력 포맷                                                                                                           |
@@ -136,6 +136,13 @@ MACHBASE 서버에 접속된 세션 정보를 표시합니다.
 | RS_CACHE_APPROXIMATE_RESULT_ENABLE | Result Cache 사용 시, 정확하지 않은 쿼리의 결과를 캐싱해 갈 것인지 여부                                                                                  |
 | IDLE_TIMEOUT                       | 세션 연결 후 해당 시간 동안 Client 가 아무일도 하지 않을 시 세션 종료                                                                                     |
 | QUERY_TIMEOUT                      | 쿼리 수행 시 응답 대기 시간                                                                                                                 |
+
+`V$PROPERTY.VALUE`에서 현재 적용 중인 서버 설정값을 확인합니다. `V$SESSION`의 각 행은 해당 세션의 비트마스크를 표시합니다.
+
+```sql
+SELECT NAME, VALUE FROM V$PROPERTY WHERE NAME = 'SQL_LOGGING';
+SELECT ID, SQL_LOGGING FROM V$SESSION;
+```
 
 ### V$SESMEM
 ---

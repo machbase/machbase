@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.9 sdk-api-selection-rules'
+title: '19.8.9 sdk-api-selection-rules'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/sdk-api-selection-rules/
 ---
+
+{{< dbms_since >}}
 
 SDK名だけで機能を判断せず、要件と実際のサポート範囲を併せて確認します。
 

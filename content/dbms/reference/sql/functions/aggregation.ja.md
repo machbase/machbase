@@ -3,7 +3,11 @@ type: docs
 title: '集約関数'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/aggregation/
 ---
+
+{{< dbms_since >}}
 
 集約関数は複数行の値から1つの結果を計算します。`GROUP BY`句と併用するとグループ別の集計結果を取得できます。NULL処理は関数ごとの規則に従います。FIRST/LASTは選択行のNULL返却値を保持します。
 
@@ -13,6 +17,12 @@ toc: true
 |------|------|------|
 | COUNT | `COUNT(*) / COUNT(col)` | 全行数、またはNULLでない行数 |
 | SUM | `SUM(col)` | 合計 |
+| [FIRST_NOT_NULL](#first_not_null) | `FIRST_NOT_NULL(value)` | 入力順で最初のNULLでないvalueを返します。時刻で自動ソートしません。 |
+| [LAST_NOT_NULL](#last_not_null) | `LAST_NOT_NULL(value)` | 入力順で最後のNULLでないvalueを返します。結果を再現するには、ソートした派生クエリを入力にします。 |
+| [ARG_MIN](#arg_min) | `ARG_MIN(value,key)` | NULLとNaNを除くkeyが最小の行のvalueを返します。同じkeyでは先に入力された行を保持します。 |
+| [ARG_MAX](#arg_max) | `ARG_MAX(value,key)` | NULLとNaNを除くkeyが最大の行のvalueを返します。同じkeyでは先に入力された行を保持します。 |
+| [KSUM](#ksum) | `KSUM(value)` | Kahanアルゴリズムで浮動小数点の累積誤差を補正します。 |
+| [NSUM](#nsum) | `NSUM(value)` | Neumaierアルゴリズムで、大きさの異なる値を加算するときの誤差を補正します。 |
 | AVG | `AVG(col)` | 平均 |
 | MIN | `MIN(col)` | 最小値 |
 | MAX | `MAX(col)` | 最大値 |
@@ -36,6 +46,171 @@ toc: true
 | CUME_DIST | `CUME_DIST(value, threshold)` | 累積分布比率 |
 
 ---
+
+## FIRST_NOT_NULL {#first_not_null}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<first_not_null_call> ::= "FIRST_NOT_NULL" "(" <value> ")"
+```
+
+入力順で最初のNULLでないvalueを返します。時刻で自動ソートしません。
+
+valueの型を保持し、DECIMALの精度・scaleとARRAYのペイロードも維持します。空の入力はNULLです。
+すべてのvalueがNULLならNULLです。FLOAT/DOUBLEのNaN・Inf valueはSQL NULLと区別します。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT FIRST_NOT_NULL(V) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULTは20です。
+
+
+## LAST_NOT_NULL {#last_not_null}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<last_not_null_call> ::= "LAST_NOT_NULL" "(" <value> ")"
+```
+
+入力順で最後のNULLでないvalueを返します。結果を再現するには、ソートした派生クエリを入力にします。
+
+valueの型を保持し、DECIMALの精度・scaleとARRAYのペイロードも維持します。空の入力はNULLです。
+すべてのvalueがNULLならNULLです。FLOAT/DOUBLEのNaN・Inf valueはSQL NULLと区別します。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT LAST_NOT_NULL(V) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULTは40です。
+
+
+## ARG_MIN {#arg_min}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
+```
+
+NULLとNaNを除くkeyが最小の行のvalueを返します。同じkeyでは先に入力された行を保持します。
+
+valueの型を保持し、DECIMALの精度・scaleとARRAYのペイロードも維持します。空の入力はNULLです。
+選択した行のvalueがNULLなら、そのまま返します。keyには整数、浮動小数点、DECIMAL、
+DATETIME、VARCHAR、IPv4/IPv6を使えます。BOOL、TEXT、BINARY、JSON、VECTOR、ARRAY keyはエラーです。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT ARG_MIN(V,Q) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULTは20です。
+
+
+## ARG_MAX {#arg_max}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
+```
+
+NULLとNaNを除くkeyが最大の行のvalueを返します。同じkeyでは先に入力された行を保持します。
+
+valueの型を保持し、DECIMALの精度・scaleとARRAYのペイロードも維持します。空の入力はNULLです。
+選択した行のvalueがNULLなら、そのまま返します。keyには整数、浮動小数点、DECIMAL、
+DATETIME、VARCHAR、IPv4/IPv6を使えます。BOOL、TEXT、BINARY、JSON、VECTOR、ARRAY keyはエラーです。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT ARG_MAX(V,Q) AS RESULT
+FROM (SELECT * FROM TS13_AGG ORDER BY ID) S;
+```
+
+RESULTはNULLです。
+
+
+## KSUM {#ksum}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<ksum_call> ::= "KSUM" "(" <value> ")"
+```
+
+Kahanアルゴリズムで浮動小数点の累積誤差を補正します。
+
+入力の数値をDOUBLEに変換して累積し、結果もDOUBLEで返します。NULLと非有限値は除外します。
+有効な入力がない場合や、累積・最終結果が非有限値になる場合はNULLです。整数とDECIMALも
+DOUBLEへの変換精度の制約を受けるため、すべての入力で正確な合計を保証するものではありません。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT KSUM(V) AS RESULT
+FROM (SELECT * FROM TS13_SUM ORDER BY ID) S;
+```
+
+RESULTは0です。
+
+
+## NSUM {#nsum}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+<nsum_call> ::= "NSUM" "(" <value> ")"
+```
+
+Neumaierアルゴリズムで、大きさの異なる値を加算するときの誤差を補正します。
+
+入力の数値をDOUBLEに変換して累積し、結果もDOUBLEで返します。NULLと非有限値は除外します。
+有効な入力がない場合や、累積・最終結果が非有限値になる場合はNULLです。整数とDECIMALも
+DOUBLEへの変換精度の制約を受けるため、すべての入力で正確な合計を保証するものではありません。
+
+通常のGROUP、SAMPLE集約、対応するROWSフレームで使えます。
+[ROWS構文](../../syntax/window-function-over-syntax/#rows-bnf)と
+[データ、NULL、同値キー、型の実例](../../../../time-series-sql/aggregates/)を参照してください。
+
+[共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+
+```sql
+SELECT NSUM(V) AS RESULT
+FROM (SELECT * FROM TS13_SUM ORDER BY ID) S;
+```
+
+RESULTは1です。
 
 ## COUNT
 
@@ -196,7 +371,7 @@ LAST(sort_expr, return_expr)
 
 ### 複合ソートキー
 
-> 複合キーFIRST/LASTとソート付きEXTENSION ROLLUPはMachbase 8.7.3から対応します。エディション別の制約は以下を確認してください。
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} 複合キーのFIRST/LASTとソート付きEXTENSION ROLLUPは、8.5系では8.5.13から、8.7系では8.7.3から対応します。以下のエディション別制約を確認してください。
 
 ```text
 FIRST((key1 [ASC | DESC], key2 [ASC | DESC], ...), return_expr)

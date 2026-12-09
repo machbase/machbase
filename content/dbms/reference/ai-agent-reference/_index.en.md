@@ -1,10 +1,14 @@
 ---
 type: docs
-title: '16.8 AI Agent Reference'
+title: '19.8 AI Agent Reference'
 weight: 100
 toc: true
 description: 'Navigation and evidence guide for AI agents and RAG systems using Machbase DBMS documentation'
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/
 ---
+
+{{< dbms_since >}}
 
 AI Agent Reference helps AI agents and RAG systems find the correct canonical pages in the
 Machbase DBMS 8.7 documentation. It links to the authoritative feature documentation rather than

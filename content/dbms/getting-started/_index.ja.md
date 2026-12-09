@@ -3,7 +3,11 @@ type: docs
 title: '1. はじめに'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/getting-started/
 ---
+
+{{< dbms_since >}}
 
 この章は、データベースを初めて扱う方や、他の DBMS から Machbase を利用する方の出発点です。
 Machbase DBMS 8.7.0 がどのようなデータをどう保存するかを確認し、1件のイベントの入力とクエリを通じて

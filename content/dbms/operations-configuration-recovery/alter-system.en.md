@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.4 ALTER SYSTEM Operations'
-weight: 40
+title: '16.4 ALTER SYSTEM Operations'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/alter-system/
 ---
+
+{{< dbms_since >}}
 
 `ALTER SYSTEM` is an administrative command that can affect the entire instance. Before execution,
 check the target instance, privileges, active operations, and rollback or release commands.

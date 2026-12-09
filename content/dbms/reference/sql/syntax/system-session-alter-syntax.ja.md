@@ -3,7 +3,11 @@ type: docs
 title: 'SYSTEM/SESSION/ALTER SYSTEM'
 weight: 210
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/system-session-alter-syntax/
 ---
+
+{{< dbms_since >}}
 
 `ALTER SYSTEM`はサーバー全体のリソースを管理する構文です。`ALTER SESSION`は現在のセッションだけに適用するパラメーターを設定します。
 
@@ -210,19 +214,36 @@ alter_session_stmt ::=
     'ALTER SESSION SET' session_property_name '=' value
 ```
 
-### SET SQL_LOGGING
+### SET SQL_LOGGING {#set-sql_logging}
+
+{{< dbms_since "v8.5.0" >}}
+
+現在のセッションに、`0`から`15`までの10進数のビットマスクを設定します。変更はすぐに
+反映されます。新規セッションは[サーバーの設定値](../../../configuration/configuration/#sql_logging)（既定値`11`）を継承します。
+
+| ビット値（10進数） | 記録対象 |
+|---|---|
+| `1` | 解析・検証・最適化を含むSQL準備段階のエラー |
+| `2` | 直接実行モードで成功したDDL |
+| `4` | SELECT・INSERTなど、DMLに分類された成功ステートメント |
+| `8` | 成功したDELETEステートメント |
+
+必要なビット値を足します。`3`は`1 + 2`、`11`は`1 + 2 + 8`、`15`は全4ビットを有効にします。
+`0`はこのSQLログを無効にします。通常のDELETEはビット値`8`に該当します。一部のROLLUP DELETEは
+DMLとDELETEの両方に分類されます。
 
 ```sql
-ALTER SESSION SET SQL_LOGGING = flag
--- flag: ビットORの組み合わせ
--- 0x1: 解析・検証・最適化段階のログ
--- 0x2: DDL実行結果のログ
+ALTER SESSION SET SQL_LOGGING = 15;
+SELECT ID, SQL_LOGGING FROM V$SESSION;
+ALTER SESSION SET SQL_LOGGING = 0;
 ```
 
-```sql
-ALTER SESSION SET SQL_LOGGING = 3;  -- 解析ログ + DDLログ
-ALTER SESSION SET SQL_LOGGING = 0;  -- ログ記録を無効化
-```
+PREPAREエラーの記録にはビット値`1`が必要です。SQL実行経路のEXECUTEエラーは、該当する
+成功ログのビットが無効でも、ビットマスクが`0`より大きければ記録されます。FETCH経路の
+エラーの記録にはビット値`2`が必要です。DDLがPREPARE段階で失敗した場合はPREPAREの規則が
+適用されます。管理コマンドが記録されるかどうかは分類と実行経路によって決まります。この設定は
+ステートメント単位のトレースログを制御します。Appendの呼び出しや行ごとの変更履歴を
+監査するには、別の設定が必要です。
 
 ### SET DEFAULT_DATE_FORMAT
 

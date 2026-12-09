@@ -3,7 +3,11 @@ type: docs
 title: '7.5 Query and Analysis'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 Small changes to a time range can change the row count. When aggregating consecutive days, including
 the endpoint in both intervals counts boundary rows twice. This section uses fixed timestamps to

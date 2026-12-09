@@ -3,7 +3,12 @@ type: docs
 title: '9.3 Create, Alter, and Drop'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since >}}
+
 This section explains how to create, alter, and drop LOOKUP tables.
 
 
@@ -49,6 +54,8 @@ CREATE LOOKUP TABLE ch9_ddl_price (
 <a id="create-lookup-auto-increment"></a>
 
 ## AUTO_INCREMENT PRIMARY KEY
+
+{{< dbms_since "v8.7.0" >}}
 
 To have the server generate a numeric PRIMARY KEY, specify `AUTO_INCREMENT` on a single `LONG` or
 `INT64` column.
@@ -101,7 +108,7 @@ on one column.
 
 ## Adding and Dropping Columns
 
-In Standard Edition, you can add and drop fixed-length numeric ARRAY columns in LOOKUP tables.
+In Standard Edition, you can add and drop numeric ARRAY columns in LOOKUP tables.
 
 ```sql
 ALTER TABLE ch9_ddl_equip
@@ -112,8 +119,7 @@ ALTER TABLE ch9_ddl_equip
 ```
 
 Without DEFAULT, the new ARRAY column is a whole-array NULL in existing rows. With DEFAULT, existing
-rows also receive that value. The ARRAY DEFAULT must contain exactly the declared number of
-elements. ARRAY columns cannot be PRIMARY KEY or index keys.
+rows also receive that value. The actual ARRAY DEFAULT length must fit within the declared upper bound. ARRAY columns cannot be PRIMARY KEY or index keys.
 
 For supported types and limitations, see [Numeric ARRAY Types](/dbms/reference/sql/types/array/).
 

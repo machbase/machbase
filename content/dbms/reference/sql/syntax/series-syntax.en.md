@@ -3,7 +3,11 @@ type: docs
 title: 'SERIES BY'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/series-syntax/
 ---
+
+{{< dbms_since >}}
 
 SERIES BY extracts contiguous sequences of rows satisfying a condition from an ordered result set.
 Use it to analyze interval start/end times and patterns.

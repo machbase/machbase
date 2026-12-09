@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.11 error-resolution-map'
+title: '19.8.11 error-resolution-map'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/error-resolution-map/
 ---
+
+{{< dbms_since >}}
 
 Preserve the complete error and execution context instead of guessing an error number or cause.
 

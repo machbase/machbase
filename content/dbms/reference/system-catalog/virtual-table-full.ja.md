@@ -1,10 +1,14 @@
 ---
 type: docs
-title: '16.3.5 仮想テーブルの完全リファレンス'
+title: '19.3.5 仮想テーブルの完全リファレンス'
 weight: 80
 toc: true
 tocSort: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/virtual-table-full/
 ---
+
+{{< dbms_since >}}
 
 Virtual Tableは、Machbaseサーバーの運用情報をテーブル形式で提供する読み取り専用の仮想テーブルで、名前は`V$`で始まります。サーバー状態の参照や、他のテーブルとのJOINによる運用データの分析に使用します。INSERT、UPDATE、DELETEはサポートしません。
 
@@ -118,7 +122,7 @@ MACHBASEサーバーに接続したセッションの情報を表示します。
 | CURRENT_DB_ID | セッションの現在の論理データベース識別子 |
 | CURRENT_DB_NAME | セッションの現在のデータベース名 |
 | USER_IP | ユーザーIP |
-| SQL_LOGGING | 該当セッションのトレースログにメッセージを記録するかどうか<br>解析、検証、最適化段階のエラーを記録します。<br>DDLの実行結果を記録します。<br>（両方を記録します） |
+| `SQL_LOGGING` | セッションのSQLトレースログ用ビットマスクです。初期値はサーバーの設定値（既定値`11`）を継承します。[SET SQL_LOGGING](../../sql/syntax/system-session-alter-syntax/#set-sql_logging)を参照してください。 |
 | SHOW_HIDDEN_COLS | SELECTで隠し列を表示するかどうか |
 | FEEDBACK_APPEND_ERROR | APPENDでエラーを検出したら即座に失敗させるかどうか |
 | DEFAULT_DATE_FORMAT | Datetime取り込み時のデフォルト入力形式 |
@@ -126,7 +130,9 @@ MACHBASEサーバーに接続したセッションの情報を表示します。
 | IDLE_TIMEOUT | 接続後、指定時間クライアントが何もしなければセッションを終了 |
 | QUERY_TIMEOUT | クエリ実行時の応答待機時間 |
 | DDL_LOCK_TIMEOUT (Standard Only) | 競合するDDLロックの待機時間（秒）。`0`は即座にエラーを返します。 |
-| TRANSACTION_BUSY_TIMEOUT_MS | TRANSACTION書き込み競合の待機時間（ミリ秒）。`-1`は待機を続け、`0`は即座にエラーを返します。 |
+| AUTH_USER_NAME | 認証に使用したユーザー名 |
+| TIMEZONE | セッションに適用されたタイムゾーン名 |
+| TIMEZONE_OFFSET | セッションタイムゾーンのUTCオフセット |
 
 ### V$SESMEM
 ---
@@ -256,6 +262,7 @@ MACHBASEのバージョン情報を表示します。
 | CAN_USE | `USE`で選択できるかどうか |
 | STATE | ライフサイクルの状態 |
 | IS_DEFAULT | デフォルトの`MACHBASEDB`かどうか |
+| TABLESPACE_ID | 物理tablespace識別子 |
 
 ```sql
 SELECT database_id, name, kind, access_mode, can_use, state, is_default
@@ -277,6 +284,7 @@ SELECT database_id, name, kind, access_mode, can_use, state, is_default
 | LAST_ERROR | 失敗原因 |
 | CREATED_AT | 作成時刻 |
 | UPDATED_AT | 最終変更時刻 |
+| OPERATION_TYPE | operationの種類（`CREATE`、`ALTER`、`DROP`、`BACKUP`、`RESTORE`、`MOUNT`、`UMOUNT`） |
 
 ```sql
 SELECT operation_id, database_name, state, last_error
@@ -862,6 +870,10 @@ TagdataテーブルのRollup情報を表示します。
 | EXT_TYPE | 拡張（EXTENSION）の有無のフラグ |
 | PREDICATE | 条件付きロールアップのフィルター式（NULLは条件なし） |
 | RUN_STATE | スレッド状態: I=INIT, S=SLEEPING, R=RUNNING |
+| TABLESPACE_ID | 物理tablespace識別子 |
+| ROLLUP_NAME | Rollup名 |
+| DATABASE_NAME | 論理データベース名 |
+| OWNER_NAME | 所有者名 |
 
 ## License
 ### V$LICENSE_INFO
@@ -906,6 +918,10 @@ TagdataテーブルのRollup情報を表示します。
 | WAIT_AVG_MSEC | ミューテックスの取得試行から成功までの平均時間 | TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集<br>RW Mutexでは記録しない |
 | HELD_MSEC | ミューテックスの取得から解放までの合計時間 | TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集<br>RW Mutexでは記録しない |
 | HELD_AVG_MSEC | ミューテックスの取得から解放までの平均時間 | TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集<br>RW Mutexでは記録しない |
+| READ_TRY_COUNT | 読み取りロックの取得試行回数 | RW Mutexのみ該当。TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集 |
+| WRITE_TRY_COUNT | 書き込みロックの取得試行回数 | RW Mutexのみ該当。TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集 |
+| READ_CONFLICT_COUNT | 読み取りロックの取得失敗回数 | RW Mutexのみ該当。TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集 |
+| WRITE_CONFLICT_COUNT | 書き込みロックの取得失敗回数 | RW Mutexのみ該当。TRACE_MUTEX_WAIT_STATUS=1の場合のみ収集 |
 
 ### V$MUTEX_WAIT_STAT
 ---
@@ -933,6 +949,9 @@ TagdataテーブルのRollup情報を表示します。
 | -------- | ------------------------------------------------------------- |
 | NODETYPE | ノードタイプ。クエリで参照できるタイプは次の2つのみです。<br>Broker<br>Warehouse |
 | STATE | ノード状態 |
+| HOST | 該当ノードのhost |
+| COORD_HOST | Coordinatorのhost |
+| COORD_HTTP_ADMIN_PORT | CoordinatorのHTTP adminポート |
 
 ### V$DDL_INFO
 ---
@@ -974,9 +993,9 @@ TagdataテーブルのRollup情報を表示します。
 | HOSTNAME | レプリケーションが動作するノードのホスト名 |
 | ID | Sender識別子 |
 | STATUS | Senderスレッドの動作状態 |
-| PAYLOAD_RECV_COUNT | Senderから受信したペイロード数 |
-| PAYLOAD_RECV_BYTES | Senderから受信したペイロードの合計サイズ |
-| QUEUE_REMAIN_COUNT | Receive Queueに残るバッファー数 |
+| PAYLOAD_SENT_COUNT | Senderが送信したペイロード数 |
+| PAYLOAD_SENT_BYTES | Senderが送信したペイロードの合計サイズ |
+| QUEUE_REMAIN_COUNT | Send Queueに残るバッファー数 |
 | NET_SEND_COUNT | 総送信回数 |
 | NET_SEND_SIZE | 総送信サイズ |
 | NET_RECV_COUNT | 総受信回数 |
@@ -1094,6 +1113,9 @@ V$で始まるすべての仮想テーブルを表示します。
 | ID | テーブル識別子 |
 | USER_ID | テーブルを作成したユーザー |
 | COLCOUNT | 列数 |
+| TABLESPACE_ID | 物理tablespace識別子 |
+| DATABASE_NAME | 論理データベース名 |
+| FLAG | テーブル属性フラグ（内部データ） |
 
 ### V$COLUMNS
 ---
@@ -1113,19 +1135,44 @@ V$で始まるすべての仮想テーブルを表示します。
 | PAGE_VALUE_COUNT | 未使用 |
 | MINMAX_CACHE_SIZE | 未使用 |
 | MAX_CACHE_PART_COUNT | 未使用 |
+| TABLESPACE_ID | 物理tablespace識別子 |
+| PRECISION | DECIMALなどの全体桁数 |
+| SCALE | DECIMALなどの小数桁数 |
+| NEXTVAL | AUTO_INCREMENT列の次の値 |
+| EMBEDDING_SPACE | VECTOR列に宣言したEMBEDDING_SPACE名。VECTOR機能を含むビルドのみ提供 |
 
 ### V$RETENTION_JOB
 ---
 
-RETENTION POLICYが適用されたテーブルの情報を表示します。
+Retentionを適用したTAG、KV、LOGのテーブル別ジョブと状態を示します。
 
-| 列名 | 説明 |
-| ------------------- | ------------------------------------------ |
-| USER_NAME | ユーザー名 |
-| TABLE_NAME | 対象TAG TABLE名 |
-| POLICY_NAME | 適用されているPOLICY名 |
-| STATE | RETENTION状態（RUNNING/WAITING/STOPPED） |
-| LAST_DELETED_TIME | 最後に削除した時刻 |
+| 列 | 型 | 説明 |
+|---|---|---|
+| USER_NAME | VARCHAR | テーブル所有者 |
+| TABLE_NAME | VARCHAR | 適用先テーブル |
+| POLICY_NAME | VARCHAR | 適用したポリシー |
+| STATE | VARCHAR | RUNNING/WAITING/STOPPED |
+| LAST_DELETED_TIME | DATETIME | 最後に成功したDELETEのcutoff。開始・完了時刻ではない |
+| DATABASE_ID | ULONG | DB識別子 |
+| DATABASE_NAME | VARCHAR | DB名 |
+| START_TIME | DATETIME | 初回基準。START AT省略時はNULL |
+| NEXT_RUN_TIME | DATETIME | 現在の未完了回の予定。START AT省略時はNULL |
+
+START_TIMEとNEXT_RUN_TIMEは既存列の後に追加します。必要な列を明示して取得してください。
+両値は実際の開始・完了ではありません。新規ジョブでは等しく、実行・遅延・再試行中は予定が過去の場合があります。
+
+```sql
+SELECT DATABASE_NAME, TABLE_NAME, POLICY_NAME, STATE,
+       LAST_DELETED_TIME, START_TIME, NEXT_RUN_TIME
+  FROM V$RETENTION_JOB
+ ORDER BY DATABASE_NAME, TABLE_NAME;
+```
+
+START ATジョブは成功後、初回基準を維持して次の未来の予定枠へ進みます。
+再試行中の回を成功扱いして前進しません。
+Clusterでは実際のbrokerの状態と予定を確認してください。
+[保持ポリシー運用](../../../operations-configuration-recovery/policy-data-retention/#retention-schedule)も参照してください。
+
 
 ### V$USER_AUTH_KEYS
 ---
@@ -1144,3 +1191,4 @@ RETENTION POLICYが適用されたテーブルの情報を表示します。
 | VALID_AFTER | 鍵の有効期間の開始日 |
 | VALID_BEFORE | 鍵の有効期間の終了日 |
 | COMMENT | 鍵の説明 |
+| ADDITIONAL_INFO | 鍵に併せて保存した追加情報 |

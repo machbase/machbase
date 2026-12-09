@@ -3,7 +3,11 @@ type: docs
 title: '7.9 活用パターンとシナリオ'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/patterns-scenarios/
 ---
+
+{{< dbms_since >}}
 
 実際の分析では、時刻、ホスト、重要度、メッセージを併せて確認します。
 各機能を個別に試したら、「どのサーバーでどのエラーが増えたか」という問いに結び付けてみましょう。

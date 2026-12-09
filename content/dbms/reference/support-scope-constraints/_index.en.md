@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '16.6 Support Scope and Constraints'
+title: '19.6 Support Scope and Constraints'
 weight: 80
 toc: true
 aliases:
   - /dbms/reference/support-scope-constraints/limitations-functions/
+  - /dbms-8.9/reference/support-scope-constraints/
+  - /dbms-8.9/reference/support-scope-constraints/limitations-functions/
 ---
+
+{{< dbms_since >}}
 
 This section provides quick references to Machbase feature support by edition, table type, and SDK,
 along with known constraints. Use individual feature chapters for behavior and examples, and this
@@ -42,3 +46,14 @@ Support tables in this section use the following symbols.
 | O | Fully supported |
 | X | Not supported |
 | △ | Partially supported or subject to constraints |
+
+## AI Vector Search and Recursive CTE
+
+{{< dbms_since "v8.9.0" >}}
+
+Vector, BM25, and Hybrid search and recursive CTEs target TRANSACTION tables in Standard Edition.
+Their support is not extended to LOG and TAG tables or to Cluster Edition.
+
+- [Search methods and supported conditions](/dbms/ai-search-graphrag/getting-started/)
+- [Recursive CTE support scope](/dbms/reference/sql/syntax/cte-syntax/#recursive-cte)
+- [VECTOR integration per language](/dbms/ai-search-graphrag/application-integration/)

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.1.1 SQL 문법 사전'
+title: '19.1.1 SQL 문법 사전'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/
 ---
+
+{{< dbms_since >}}
 
 SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기와 최소 예시를 제공합니다.
 
@@ -28,7 +32,10 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 | [DELETE](./dml-syntax/#delete) | DML | 테이블 데이터 삭제 |
 | [LOAD DATA INFILE](./load-data-infile-syntax/) | DML | CSV 파일에서 직접 데이터 입력 |
 | [SELECT](./select-syntax/) | SELECT | 데이터 조회 (JOIN, GROUP BY, ORDER BY, LIMIT 포함) |
+| [SAVEPOINT / ROLLBACK TO / RELEASE](../../../rdb-table-usage/transaction/#transaction-savepoints) | 트랜잭션 | Standard에서 저장점 생성, 부분 롤백, 해제 |
 | [WITH / CTE](./cte-syntax/) | SELECT | Standard Edition의 비재귀 공통 테이블 표현식 |
+| [set operator](./set-operator-syntax/) | SELECT | `UNION`, `UNION ALL`, `INTERSECT`, `EXCEPT`로 결과 집합 결합 |
+| [SELECT hint](./select-hint-syntax/) | SELECT | `/*+ ... */` 블록으로 지정하는 옵티마이저와 샘플링 힌트 |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | SQL 공통 | `:name` 형식의 값 파라미터 |
 | [CAST](../functions/functions-full/#cast) | SQL 표현식 | 값을 지정한 데이터 타입으로 명시적으로 변환 |
 | [SAVE DATA INTO](./save-data-into-syntax/) | SELECT | 조회 결과를 CSV 파일로 저장 |
@@ -40,14 +47,20 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 | [AUTH KEY 관리](./user-auth-syntax/#auth-key) | 사용자 | 공개키 기반 인증 키 등록/관리 |
 | [ALTER SYSTEM](./system-session-alter-syntax/#alter-system) | 시스템 | 세션 제어, PVO Cache flush, 라이선스 설치 등 |
 | [ALTER SESSION](./system-session-alter-syntax/#alter-session) | 세션 | 세션별 파라미터 설정 |
+| [시계열 JOIN](./time-series-join-syntax/) | 분석 | ASOF, LT, NEAREST, INTERPOLATE, WINDOW, HORIZON, SPLICE |
+| [LATEST ON](./latest-on-syntax/) | 분석 | 그룹별 최신 관측 |
+| [SAMPLE BY / FILL](./sample-fill-syntax/) | 분석 | 시간 버킷 집계와 결측 처리 |
+| [SUBSAMPLE](./subsample-syntax/) | 분석 | 원본 관측 선택 |
+| [SOURCE / PROVENANCE](./source-provenance-syntax/) | 분석 | 원본 ID, clock, 결과 근거 |
 | [PIVOT](./pivot-syntax/) | 분석 | 행을 열로 변환하는 피벗 쿼리 |
+| [ROWS 프레임](./window-function-over-syntax/#rows-bnf) | 분석 | 이동과 누적 집계, 프레임 경계의 전체 BNF |
 | [WINDOW FUNCTION (OVER)](./window-function-over-syntax/) | 분석 | 윈도우 함수와 OVER 절 |
 | [SERIES BY](./series-syntax/) | 분석 | 연속 조건 만족 레코드 그룹화 |
 | [SEARCH / ESEARCH / REGEXP](./search-esearch-regexp-syntax/) | 검색 | 키워드 인덱스 기반 텍스트 검색 |
 | [ROLLUP REBUILD](./rollup-rebuild-syntax/) | 운영 | 롤업 결과 재계산 |
-| [DATABASE](./database-syntax/) | DDL/세션 | 논리 데이터베이스 생성·선택·삭제와 상태 확인 |
+| [DATABASE](./database-syntax/) | DDL/세션 | 논리 데이터베이스 생성, 선택, 삭제와 상태 확인 |
 | [AUTO_INCREMENT](./auto-increment-syntax/) | DDL | 64비트 PRIMARY KEY 자동값 생성 |
-| [EXEC procedure / SHOW ROLLUPGAP](./execute-procedure-syntax/) | 제어 | table flush·refresh와 ROLLUP 제어·상태 확인 |
+| [EXEC procedure / SHOW ROLLUPGAP](./execute-procedure-syntax/) | 제어 | table flush, refresh와 ROLLUP 제어, 상태 확인 |
 
 ## BNF 표기 규칙
 
@@ -62,3 +75,19 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 | `( ... )*` | 0회 이상 반복 |
 | `( ... )+` | 1회 이상 반복 |
 | `( ... )?` | 0회 또는 1회 |
+
+
+## AI 벡터 검색
+
+{{< dbms_since "v8.9.0" >}}
+
+- [VECTOR 타입](/kr/dbms/reference/sql/types/vector/)
+- [벡터, 텍스트, Hybrid 검색](/kr/dbms/reference/sql/syntax/search-syntax/)
+- [재귀 CTE](/dbms/reference/sql/syntax/cte-syntax/#재귀-cte)
+
+## DFQ 파일 직접 조회
+
+{{< dbms_since "v8.9.0" >}}
+
+- [READ 및 SQL 입력과 READ_INFER](./read-syntax/)
+- [포맷별 옵션과 실행 예제](/kr/dbms/dfq/formats/)

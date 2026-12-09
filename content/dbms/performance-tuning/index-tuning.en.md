@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '12.3 Index Tuning'
-weight: 30
+title: '15.3 Index Tuning'
+weight: 140
 toc: true
+aliases:
+  - /dbms-8.9/performance-tuning/index-tuning/
 ---
+
+{{< dbms_since >}}
 
 Add indexes only when they reduce read costs for actual predicates and join keys. Measure
 query latency, ingestion throughput, memory, and storage before and after creation.

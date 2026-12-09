@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.4 Machbase SQLCLI and ODBC'
+title: '14.4 Machbase SQLCLI and ODBC'
 weight: 40
 toc: true
 aliases:
   - /dbms/reference/sdk-api/cli-odbc/
+  - /dbms-8.9/development-tools-integration/cli-odbc/
+  - /dbms-8.9/reference/sdk-api/cli-odbc/
 ---
+
+{{< dbms_since >}}
 
 <a id="machbase-sqlcli"></a>
 <a id="odbc"></a>
@@ -218,6 +222,8 @@ and rounding against the target column precision and scale.
 
 ## ARRAY and Selected-Column Append
 
+{{< dbms_since "v8.7.0" >}}
+
 Machbase DBMS 8.7.0 supports typed ARRAY retrieval and binding with
 `SQL_MACHBASE_ARRAY_DESC`, and sparse input with `SQL_MACHBASE_SPARSE_ARRAY_DESC`.
 Standard Open can also pass a sparse descriptor to an ARRAY column.
@@ -255,3 +261,52 @@ list must end with `NULL`. `SQLAppendBatch()` does not support ARRAY. See
 [Sparse ARRAY and Selected-Column Append API](../data-input-load-export/array-append/)
 for descriptor definitions, whole-array and element NULL handling, and direct ODBC
 handle restrictions.
+
+<a id="genuinely-empty-and-null-binding"></a>
+
+## Genuinely Empty and NULL Binding
+
+{{< dbms_since "v8.9.0" >}}
+
+On a server and driver that support protocol 4.0.5, an explicit length indicator of 0 for a
+variable-length input is a genuinely empty value, not NULL. SQL_NULL_DATA is SQL NULL, and the
+existing NULL policy for an empty string sent with SQL_NTS is kept. Use a valid value buffer and
+indicator even when sending a zero-length value.
+The SQL literal `''` is not a way to produce a genuinely empty bind.
+
+Receive binaries with SQL_C_BINARY. Do not confuse the HEX display of SQL_C_CHAR or the CLI output
+with SQL's BLOB→character CAST. Distinguish a result indicator of 0 from SQL_NULL_DATA as well.
+A BLOB can be reported as SQL_BINARY by SQLDescribeCol and as SQL_BLOB in the type attribute of
+SQLColAttribute, and the lengths from both APIs denote the same result payload limit.
+
+The result of BLOB_TO_TEXT is TEXT and the result of TEXT_TO_BLOB is BLOB. The declared length of
+a non-constant result is 64 MiB, while a constant-folded result can shrink to the actual length.
+INSERTing into a storage carrier that cannot preserve a genuinely empty value raises an error and
+is not substituted with NULL.
+
+See [the character set conversion functions](/dbms/reference/sql/functions/functions-full/#blob_to_text)
+and [server and driver compatibility](/dbms/reference/support-scope-constraints/compatibility-xma-protocol/#transmitting-genuinely-empty-values).
+
+## Checking Buffer Size for a Variable-Length ARRAY
+
+{{< dbms_since "v8.9.0" >}}
+
+Use `SQL_C_MACHBASE_ARRAY` and `SQL_MACHBASE_ARRAY` for a typed bind in Machbase SQLCLI.
+In `SQL_MACHBASE_ARRAY_DESC`, count is the actual length and capacity is the number of buffer
+elements.
+Use SQL_NULL_DATA in element_indicators for an element NULL. Pass a whole-value NULL through the
+parameter indicator and an empty value as count=0.
+
+SQLGetData returns the actual length in count and the payload byte count in the indicator.
+When capacity is insufficient it returns SQL_SUCCESS_WITH_INFO, and you can re-fetch the same row
+with a larger buffer. The column size from SQLDescribeCol is the declared bound.
+SQL_DESC_OCTET_LENGTH is the payload byte bound, and SQL_DESC_TYPE_NAME is the declared type, such
+as `DECIMAL(12,4)[7]`.
+When the character output buffer is insufficient, 01004 is returned. On Windows, SQLColAttributeW
+and SQLGetDescFieldW return UTF-16 byte counts, and you must reserve space for the terminating NUL
+separately.
+
+With a standard character bind under unixODBC, you can use
+`CAST(TO_VECTOR(?,65536) AS FLOAT[65536])`. TO_VECTOR converts a NULL element to 0, so use a typed
+ARRAY bind to preserve element NULLs. You can read a character result in pieces with
+SQLGetData(SQL_C_CHAR).

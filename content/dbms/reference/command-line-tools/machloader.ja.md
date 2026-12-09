@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.3 machloader'
+title: '19.4.3 machloader'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machloader/
 ---
+
+{{< dbms_since >}}
 
 `machloader`は、CSVなどのテキストファイルとMachbaseサーバー間でデータをインポート/エクスポートする汎用ロードツールです。デフォルトでAPPENDモードを使用し、スキーマファイルによる複雑な変換にも対応します。
 
@@ -91,6 +95,8 @@ machloader -o -d output.csv -t sensor_data -a
 ```
 
 ### ARRAY列
+
+{{< dbms_since "v8.7.0" >}}
 
 Machbase DBMS 8.7.0のARRAY列は`[value,null,value]`形式でインポート/エクスポートします。
 ARRAY内部にカンマを含むため、CSVフィールドを囲み文字で囲みます。

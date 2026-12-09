@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.9 sdk-api-selection-rules'
+title: '19.8.9 sdk-api-selection-rules'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/sdk-api-selection-rules/
 ---
+
+{{< dbms_since >}}
 
 SDK 이름만으로 기능을 가정하지 않고 요구사항과 실제 지원 범위를 함께 확인합니다.
 
@@ -16,10 +20,10 @@ SDK 이름만으로 기능을 가정하지 않고 요구사항과 실제 지원 
 
 | 환경 | 정본 |
 |------|------|
-| C/C++ SQLCLI·ODBC | [SQLCLI와 ODBC](/dbms/development-tools-integration/cli-odbc/) |
+| C/C++ SQLCLI와 ODBC | [SQLCLI와 ODBC](/dbms/development-tools-integration/cli-odbc/) |
 | Java | [JDBC](/dbms/development-tools-integration/jdbc/) |
 | Python | [Python](/dbms/development-tools-integration/python/) |
-| Node.js·TypeScript | [Node.js / TypeScript](/dbms/development-tools-integration/node-js-typescript/) |
+| Node.js와 TypeScript | [Node.js / TypeScript](/dbms/development-tools-integration/node-js-typescript/) |
 | .NET | [.NET Connector](/dbms/development-tools-integration/net-connector/) |
 | Go | [Go](/dbms/development-tools-integration/go/) |
 

@@ -3,7 +3,12 @@ type: docs
 title: '5.4 Data Ingestion and Changes'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/data-input-mutation/
 ---
+
+{{< dbms_since >}}
+
 Ingest TAG data with SQL `INSERT`, Append APIs, or file-loading tools. Use SQL examples
 to check features and load small amounts; consider Append APIs first for continuous collection.
 

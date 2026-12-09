@@ -3,7 +3,11 @@ type: docs
 title: '10. VOLATILE 테이블 활용'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/
 ---
+
+{{< dbms_since >}}
 
 VOLATILE 테이블은 서버 프로세스 범위에서 공유되는 메모리 테이블입니다. 재시작 시 데이터
 소실, UPSERT와 재생성 가능한 캐시 패턴을 다룹니다.

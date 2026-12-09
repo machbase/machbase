@@ -3,7 +3,12 @@ type: docs
 title: '3.1 インストール前の準備'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/pre-install-preparation/
 ---
+
+{{< dbms_since >}}
+
 インストール前の準備では、実行ファイルのコピー先だけでなく、データの保存先、サーバーの実行アカウント、
 クライアントの接続経路を確定します。パッケージとOSの互換性を確認してから、ストレージ、ネットワーク、
 ライセンスを準備します。サポート範囲は提供されたパッケージのリリース情報と技術サポートポリシーで判断します。
@@ -209,10 +214,7 @@ ls $MACHBASE_HOME/conf/
 `machbase.conf.sample.standard`をコピーし、`machbase.conf`を含めます。実ファイルがないパッケージでは、
 Editionに合うサンプルをコピーして変更します。
 
-Standard/Edgeのサンプルには、TRANSACTIONの書き込み競合と耐久性ポリシーを制御する
-`TRANSACTION_BUSY_TIMEOUT_MS`、`TRANSACTION_SYNCHRONOUS`、`TRANSACTION_JOURNAL_MODE`が含まれます。
-TRANSACTIONテーブルを使用する場合はまずデフォルト値を使用し、同時書き込みと耐久性の要件を検討してから
-調整します。
+同じ行や一意キーへの書き込みでは、相手のトランザクションが終了するまで待機する場合があります。行もキーも重ならない書き込みは並行できます。ロック待機中のDMLにも `QUERY_TIMEOUT`（秒）とキャンセルが適用されます。オブジェクトのDDLロックには別の `DDL_LOCK_TIMEOUT`（秒）を使います。
 
 ---
 

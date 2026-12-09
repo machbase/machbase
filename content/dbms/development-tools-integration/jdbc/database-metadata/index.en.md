@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5.4 DatabaseMetaData'
+title: '14.5.4 DatabaseMetaData'
 weight: 40
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/database-metadata/
+  - /dbms-8.9/development-tools-integration/jdbc/database-metadata/
+  - /dbms-8.9/reference/sdk-api/jdbc/database-metadata/
 ---
+
+{{< dbms_since >}}
 
 `Connection.getMetaData()` returns information about the driver, server, schema objects,
 and JDBC capabilities. Result columns use JDBC standard names and ordering; read columns

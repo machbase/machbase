@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.6 監視と診断'
-weight: 60
+title: '16.6 監視と診断'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/diagnosis-observability/
 ---
+
+{{< dbms_since >}}
 
 運用診断では再現時刻と症状を記録し、サーバー状態、セッション・文、ストレージ・メモリ、
 関連ログを同じ時間軸で確認します。`M$` メタデータテーブルはスキーマ、`V$` 仮想テーブルは現在状態を提供します。

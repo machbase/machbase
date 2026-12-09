@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.1 machadmin'
+title: '19.4.1 machadmin'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machadmin/
 ---
+
+{{< dbms_since >}}
 
 `machadmin` starts and stops the Machbase server, creates and deletes databases, and checks server status.
 

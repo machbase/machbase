@@ -3,7 +3,11 @@ type: docs
 title: 'SEARCH / ESEARCH / REGEXP'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/search-esearch-regexp-syntax/
 ---
+
+{{< dbms_since >}}
 
 Search operators inspect different targets despite similar syntax.
 SEARCH and ESEARCH use KEYWORD index tokens; LIKE and REGEXP evaluate the original text.

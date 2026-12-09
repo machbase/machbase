@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '15.4 クエリと性能の問題'
-weight: 40
+title: '18.4 クエリと性能の問題'
+weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/troubleshooting/performance/
 ---
+
+{{< dbms_since >}}
 
 <a id="slow"></a>
 

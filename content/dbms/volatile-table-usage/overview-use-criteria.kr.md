@@ -6,7 +6,12 @@ toc: true
 aliases:
   - /dbms/volatile-table-usage/patterns-scenarios/
   - /dbms/volatile-table-usage/state-cache-temporary-aggregation/
+  - /dbms-8.9/volatile-table-usage/overview-use-criteria/
+  - /dbms-8.9/volatile-table-usage/patterns-scenarios/
+  - /dbms-8.9/volatile-table-usage/state-cache-temporary-aggregation/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 VOLATILE 테이블은 데이터를 메모리에 저장하는 임시 테이블입니다. 서버가 재시작되면 데이터가 소멸하므로, 재생성 가능한 최신 상태, 임시 집계, 세션 간 공유 캐시 용도로 사용합니다.
 
@@ -73,7 +78,7 @@ DROP TABLE ch10_overview;
 | 임시 조회 cache | 요청 또는 객체 ID | 영속 table | 전체 재구성 |
 
 최신 상태 갱신은 [데이터 입력과 변경](../data-input-mutation/)을, 임시 집계는
-[조회와 분석](../query-analysis/)을 참고합니다.
+[조회와 분석](../query-analysis/)을 참고하십시오.
 
 <a id="overview-volatile-not-use"></a>
 

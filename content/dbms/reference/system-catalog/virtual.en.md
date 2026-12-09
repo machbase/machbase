@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.3.2 Virtual Table Dictionary'
+title: '19.3.2 Virtual Table Dictionary'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/virtual/
 ---
+
+{{< dbms_since >}}
 
 Virtual tables (dynamic views) use the `V$` prefix and expose current Machbase server status as
 tables. They are read-only and return the latest state on each query.
@@ -103,7 +107,7 @@ Lists connected sessions and their status.
 | `CLIENT_TYPE` | Connected client type |
 | `USER_NAME` | Username |
 | `USER_IP` | User IP address |
-| `SQL_LOGGING` | Whether trace logging is enabled for the session |
+| `SQL_LOGGING` | SQL trace logging bitmask for the session. It initially inherits the server setting (default `11`). See [SET SQL_LOGGING](../../sql/syntax/system-session-alter-syntax/#set-sql_logging). |
 | `IDLE_TIMEOUT` | Idle session termination timeout in seconds |
 | `QUERY_TIMEOUT` | Query response timeout |
 
@@ -113,6 +117,13 @@ SELECT id, user_name, user_ip, client_type, login_time
   FROM v$session
  WHERE closed = 0
  ORDER BY login_time;
+```
+
+Use `V$PROPERTY.VALUE` to check the active server setting. Each row in `V$SESSION` shows that session’s mask.
+
+```sql
+SELECT NAME, VALUE FROM V$PROPERTY WHERE NAME = 'SQL_LOGGING';
+SELECT ID, SQL_LOGGING FROM V$SESSION;
 ```
 
 ## V$STMT

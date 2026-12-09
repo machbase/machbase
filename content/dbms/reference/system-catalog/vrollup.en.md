@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.3.3 V$ROLLUP Dictionary'
+title: '19.3.3 V$ROLLUP Dictionary'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/vrollup/
 ---
+
+{{< dbms_since >}}
 
 `V$ROLLUP` is a virtual table that shows the current status of Tag data rollup jobs. Use it to check
 rollup operation and monitor execution intervals and elapsed time.

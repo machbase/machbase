@@ -3,7 +3,11 @@ type: docs
 title: '2.4 Edition Concepts'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/core-concepts/concepts-edition/
 ---
+
+{{< dbms_since >}}
 
 The Edition determines the deployment architecture and supported features. Standard starts with
 one server; Cluster divides storage and processing among several nodes. Choose based on the
@@ -51,6 +55,9 @@ Design node counts, replication state, client reconnection, and recovery procedu
 | Main deployment structure | One DBMS server | Multiple nodes with separate roles |
 | TRANSACTION tables | Supported | Not supported |
 | Restore and Mount | Supported | Not supported |
+| Time-series analysis SQL (time joins, SAMPLE BY, SUBSAMPLE) | Supported | Not supported |
+| Direct file queries with DFQ (READ()) | Supported | Not supported |
+| AI vector and hybrid search | Supported | Not supported |
 | Capacity and processing expansion | Expand server resources and storage configuration | Expand distributed groups and node configuration |
 | Failure recovery design | Backups, recovery procedures, and server operations | Node and group replication, state, connection handling, and recovery procedures |
 

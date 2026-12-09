@@ -3,7 +3,11 @@ type: docs
 title: '7.2 Table Structure and Schema'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/table-structure-schema/
 ---
+
+{{< dbms_since >}}
 
 Putting an entire message in one column makes it quick to start collection. However, repeatedly
 parsing raw messages to count errors by device makes queries complex. Retain the raw message and

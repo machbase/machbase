@@ -1,12 +1,16 @@
 ---
 type: docs
-title: '16.8 AI Agent Reference'
+title: '19.8 AI Agent Reference'
 weight: 100
 toc: true
 description: 'Machbase DBMS 문서를 사용하는 AI 에이전트와 RAG 시스템을 위한 탐색 및 근거 가이드'
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/
 ---
 
-AI Agent Reference는 AI 에이전트와 RAG 시스템이 Machbase DBMS 8.7 문서에서 정확한
+{{< dbms_since >}}
+
+AI Agent Reference는 AI 에이전트와 RAG 시스템이 Machbase DBMS 통합 매뉴얼에서 정확한
 정본을 찾도록 돕는 탐색 계층입니다. SQL 문법, SDK 지원 여부와 운영 절차를 이 절에서
 다시 정의하지 않고 각 기능의 정본으로 연결합니다.
 
@@ -16,8 +20,8 @@ AI Agent Reference는 AI 에이전트와 RAG 시스템이 Machbase DBMS 8.7 문�
 |--------|------|
 | [Agent 사용 가이드](./guide-agent/) | 질문 분류, 검증 순서와 응답 원칙 |
 | [canonical-url-map](./canonical-url-map/) | 주제별 정규 문서 URL |
-| [task-map](./task-map/) | 사용자 작업별 읽기·검증 순서 |
-| [support-matrix](./support-matrix/) | Edition·테이블·SDK 지원표 정본 찾기 |
+| [task-map](./task-map/) | 사용자 작업별 읽기와 검증 순서 |
+| [support-matrix](./support-matrix/) | Edition, 테이블, SDK 지원표 정본 찾기 |
 | [constraints-index](./constraints-index/) | 제약과 오류 조건 정본 찾기 |
 | [evidence-map](./evidence-map/) | 주장 유형별 근거 선택 |
 | [terminology-disambiguation](./terminology-disambiguation/) | 혼동하기 쉬운 용어 확인 |

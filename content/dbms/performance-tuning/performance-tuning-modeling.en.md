@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '12.2 Data Modeling for Performance'
-weight: 20
+title: '15.2 Data Modeling for Performance'
+weight: 140
 toc: true
+aliases:
+  - /dbms-8.9/performance-tuning/performance-tuning-modeling/
 ---
+
+{{< dbms_since >}}
 
 Choose table types and schemas that fit the data lifecycle, query keys, and update patterns.
 Do not try to compensate for an unsuitable table type through configuration or indexes alone.

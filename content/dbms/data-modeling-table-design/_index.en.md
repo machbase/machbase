@@ -3,7 +3,11 @@ type: docs
 title: '4. Table Types and Schema Design'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/
 ---
+
+{{< dbms_since >}}
 
 This chapter translates the meaning of your data and its mutation/query requirements into
 Machbase DBMS tables and columns. Once the database is running, decide what one row represents.

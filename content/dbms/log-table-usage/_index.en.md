@@ -3,7 +3,11 @@ type: docs
 title: '7. LOG Table Usage'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/
 ---
+
+{{< dbms_since >}}
 
 Storing logs and finding the logs you need are different tasks. During incident analysis, questions
 often arise that were overlooked during ingestion: does this timestamp represent occurrence or

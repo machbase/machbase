@@ -3,13 +3,19 @@ type: docs
 title: 'ウィンドウ/系列関数'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/series/
 ---
+
+{{< dbms_since >}}
 
 このページでは、結果行に番号を付ける`ROWNUM()`と連続区間を区別する`SERIESNUM()`を説明します。
 `SERIES BY`は、ソート済みデータ内で条件を連続して満たす区間の分析に使用します。
 `LAG()`や`LEAD()`など`OVER`句を使用する関数は、
 [ウィンドウ関数構文](../../syntax/window-function-over-syntax/)を参照してください。
 
+移動・累積集計は[OVERとROWSの全構文](../../syntax/window-function-over-syntax/#rows-bnf)、
+元行の選択は[LTTB、MINMAX、M4、UNIFORM、CADENCE、SDT](../subsample/)を参照してください。
 ## クイックリファレンス
 
 | 関数 | 構文 | 説明 |

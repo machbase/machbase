@@ -1,23 +1,29 @@
 ---
 type: docs
-title: '11.3 SDK 기능 지원 범위'
+title: '14.3 SDK 기능 지원 범위'
 weight: 30
 toc: true
 aliases:
   - /dbms/development-tools-integration/support-scope-sdk/
   - /dbms/application-integration/support-scope-sdk/
   - /dbms/reference/support-scope-constraints/sdk/
+  - /dbms-8.9/development-tools-integration/sdk-support-scope/
+  - /dbms-8.9/development-tools-integration/support-scope-sdk/
+  - /dbms-8.9/application-integration/support-scope-sdk/
+  - /dbms-8.9/reference/support-scope-constraints/sdk/
 ---
 
+{{< dbms_since >}}
+
 애플리케이션 요구사항에 맞는 SDK를 선택할 수 있도록 기능별 지원 여부와 API 진입점을
-비교합니다. 설치, 연결, 함수와 실행 코드는 각 SDK 페이지를 참고합니다.
+비교합니다. 설치, 연결, 함수와 실행 코드는 각 SDK 페이지를 참고하십시오.
 
 SDK를 처음 고를 때는 [연동 방식 선택](../selection-integration-method/)을 먼저 읽고, 이
 페이지에서는 필요한 기능과 정확한 API 경로를 대조합니다.
 
 표의 "Go 네이티브"는 v1.8.4에서 확인한 이전 v1의 `machgo` API를 가리킵니다.
 [Go SDK](../go/)는 v2의 `database/sql` API를 설명하며, v2는 `machgo` 패키지를 더 이상 제공하지 않습니다.
-v1에서 확인한 기능이나 최소 버전을 v2에 그대로 적용하지 말고, 아래 ARRAY·선택 컬럼 Append처럼
+v1에서 확인한 기능이나 최소 버전을 v2에 그대로 적용하지 말고, 아래 ARRAY와 선택 컬럼 Append처럼
 v2를 기준으로 확인한 범위와 구분하십시오.
 
 <a id="support-scope-sdk-nullable-metadata"></a>
@@ -35,7 +41,7 @@ Machbase는 SELECT 결과 컬럼의 NULL 가능성을 `NO_NULLS`, `NULLABLE`, `U
 | Go `database/sql` | `Rows.ColumnTypeNullable()` |
 | Node.js | `ColumnMeta.nullable` |
 | .NET | `GetSchemaTable()`의 `AllowDBNull` |
-| SQLCLI·ODBC | 디스크립터의 nullable 속성 |
+| SQLCLI와 ODBC | 디스크립터의 nullable 속성 |
 
 표현식, 집계, VIEW와 JOIN 결과는 `UNKNOWN`이 될 수 있습니다. 직접 컬럼의 스키마 제약과
 조회 결과 메타데이터를 같은 것으로 가정하지 마십시오.
@@ -54,7 +60,7 @@ Machbase는 SELECT 결과 컬럼의 NULL 가능성을 `NO_NULLS`, `NULLABLE`, `U
 | .NET | O | 카탈로그 SQL |
 | ODBC | 별도 결과 API 없음 | `SQLPrimaryKeys()` |
 
-표현식·집계·외부 JOIN의 NULL 공급 측은 원본 컬럼의 PK 속성을 그대로 전달하지 않을 수
+표현식, 집계, 외부 JOIN의 NULL 공급 측은 원본 컬럼의 PK 속성을 그대로 전달하지 않을 수
 있습니다.
 
 <a id="support-scope-sdk-generated-rowid"></a>
@@ -64,7 +70,7 @@ Machbase는 SELECT 결과 컬럼의 NULL 가능성을 `NO_NULLS`, `NULLABLE`, `U
 Machbase 8.7.0 Standard Edition에서 성공한 단일 `INSERT ... VALUES`는 지원 SDK에 ROWID를
 제공할 수 있습니다.
 
-| SDK·도구 | 확인 방법 | 값이 없을 때 |
+| SDK와 도구 | 확인 방법 | 값이 없을 때 |
 |---|---|---|
 | machsql | `SHOW LAST ROWID` | `NULL` |
 | Machbase SQLCLI | `SQLGetGeneratedRowID()` | `SQL_NO_DATA` |
@@ -96,18 +102,20 @@ Machbase 8.7.0 Standard Edition에서 성공한 단일 `INSERT ... VALUES`는 �
 | Node 소스 `appendBatch()` | O | △ | △ | △ | O | NFX cce422d 소스 빌드 |
 | Node 소스 `appendOpen()` | O | O | △ | △ | △ | 범용 native/fallback, 테이블별 검증 필요 |
 
-표준 쿼리 연결과 Append 핸들의 생명 주기를 구분하고 close·flush 결과를
+표준 쿼리 연결과 Append 핸들의 생명 주기를 구분하고 close 및 flush 결과를
 확인합니다. `O`는 해당 source/test에서 확인된 범위이고 `△`는 범용 경로만 있어 테이블별
 회귀 검증이 더 필요한 범위입니다. Append extension은 표준 ODBC나 `database/sql` 기능이
 아닙니다.
 
 ### ARRAY와 선택 컬럼 Append
 
+{{< dbms_since "v8.7.0" >}}
+
 Machbase DBMS 8.7.0의 ARRAY 지원 범위는 다음과 같습니다.
 
-| SDK | 밀집 ARRAY 조회·입력 | 희소 ARRAY | 선택 컬럼 Append |
+| SDK | 밀집 ARRAY 조회와 입력 | 희소 ARRAY | 선택 컬럼 Append |
 |---|:---:|:---:|:---:|
-| SQLCLI·C++ | O | O | O |
+| SQLCLI와 C++ | O | O | O |
 | Machbase ODBC extension | O | O | O |
 | JDBC | O | O | O |
 | Python | O | O | O |
@@ -120,7 +128,7 @@ Machbase DBMS 8.7.0 서버와 ARRAY 기능이 포함된 SDK 빌드를 함께 사
 API는 유지됩니다. Node.js prepared 대체 경로도 `SparseArray`를 지원합니다. Go는
 [`neo-client` PR #17](https://github.com/machbase/neo-client/pull/17) 이후의 v2 main
 소스를 사용해야 하며 공개 v2 릴리스가 지정되기 전에는
-공개 모듈 버전만으로 지원을 가정하지 않습니다. 자세한 입력 방식과 API는
+공개 모듈 버전만으로 지원을 가정하지 마십시오. 자세한 입력 방식과 API는
 [Sparse ARRAY와 선택 컬럼 Append API](../data-input-load-export/array-append/)를
 참고하십시오.
 
@@ -128,14 +136,14 @@ API는 유지됩니다. Node.js prepared 대체 경로도 `SparseArray`를 지�
 
 ## AUTH KEY
 
-| SDK·도구 | 지원 |
+| SDK와 도구 | 지원 |
 |---|:---:|
 | machsql, Machbase SQLCLI, ODBC, JDBC | O |
 | Go 네이티브, Go `database/sql` | O (neo-client v1.5.0+) |
 | Python, Node.js, .NET | X |
 
-키 생성·등록·교체는 [AUTH KEY 인증](/dbms/security-access-control/authentication-auth-key/)을,
-연결 옵션은 지원 SDK 페이지를 참고합니다.
+키 생성, 등록, 교체는 [AUTH KEY 인증](/dbms/security-access-control/authentication-auth-key/)을,
+연결 옵션은 지원 SDK 페이지를 참고하십시오.
 
 <a id="support-scope-sdk-transaction-prepare-bind"></a>
 
@@ -162,7 +170,7 @@ Go `database/sql`, JDBC, Node.js, Python과 .NET 경로를 검증합니다. ODBC
 매트릭스에 포함되지 않으며 `?` 또는 이름 기반 SQL의 자리표시자를 표준 `SQLBindParameter()` 순번으로
 바인딩합니다. TAG UPDATE 조건 계약은
 [TAG 데이터 UPDATE bind](/dbms/reference/sql/syntax/dml-syntax/tag-data-update-syntax/#tag-data-update-predicate-bind)를
-참고합니다.
+참고하십시오.
 
 Transaction 열의 `△`는 전용 객체 대신 같은 연결에서 트랜잭션 SQL을 직접 실행하는
 경로입니다. Named bind 열의 `△`는 표준 이름 기반 바인딩 API가 아니라 드라이버 확장
@@ -172,7 +180,7 @@ Transaction 열의 `△`는 전용 객체 대신 같은 연결에서 트랜잭�
 
 | SDK | 이 문서의 확인 기준 |
 |---|---|
-| SQLCLI·JDBC·Python | NFX `cce422d2972`; Python 패키지 2.4 |
+| SQLCLI, JDBC, Python | NFX `cce422d2972`; Python 패키지 2.4 |
 | Node.js | NFX `cce422d2972` 소스 빌드 (`package.json` 1.0.1) |
 | .NET | Uni 8.0.55, limited 3.1.3, full 3.2.2 |
 | Go | released neo-client v1.8.4; AUTH KEY는 v1.5.0+, 데이터베이스 선택은 v1.8.3+ |
@@ -192,7 +200,7 @@ ARRAY와 선택 컬럼 Append의 확인 기준은 NFX
 
 | SDK | 상세 문서 |
 |---|---|
-| Machbase SQLCLI·ODBC | [SQLCLI와 ODBC](../cli-odbc/) |
+| Machbase SQLCLI와 ODBC | [SQLCLI와 ODBC](../cli-odbc/) |
 | JDBC | [JDBC](../jdbc/) |
 | Python | [Python](../python/) |
 | Node.js / TypeScript | [Node.js / TypeScript](../node-js-typescript/) |

@@ -3,11 +3,11 @@ type: docs
 title: '3. インストール、デプロイ、アップグレード'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/
 ---
 
-本章ではMachbase DBMS 8.7.0をインストールし、データを入力・検索できる状態か確認します。
-新しいサーバーの準備と、既存データを保持するアップグレードでは出発点が異なります。
-まず必要な機能とデプロイ環境を決め、状況に合う手順を選択します。
+{{< dbms_since "v8.5.0" >}} 8.5のパッケージ名と手順は[8.5インストールガイド](../../dbms-8.5/getting-started/installation/)を参照してください。以下の例では、インストールするサーバー系列に対応するパッケージを使用してください。
 
 第2章のデータモデルとEditionの違いはインストールにも影響します。TRANSACTIONテーブルやRestore・Mountが
 必要ならStandard Editionのサポート範囲を確認します。分散保存とレプリケーションが必要なら、Clusterの

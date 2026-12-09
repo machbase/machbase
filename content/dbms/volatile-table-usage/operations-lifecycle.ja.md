@@ -7,7 +7,13 @@ aliases:
   - /dbms/volatile-table-usage/memory-lifecycle/
   - /dbms/volatile-table-usage/restart-data-loss/
   - /dbms/volatile-table-usage/memory-monitoring-cache-rebuild/
+  - /dbms-8.9/volatile-table-usage/operations-lifecycle/
+  - /dbms-8.9/volatile-table-usage/memory-lifecycle/
+  - /dbms-8.9/volatile-table-usage/restart-data-loss/
+  - /dbms-8.9/volatile-table-usage/memory-monitoring-cache-rebuild/
 ---
+
+{{< dbms_since >}}
 
 VOLATILEテーブルの作成・ロード・使用・消失・再構築の手順を説明します。
 

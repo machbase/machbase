@@ -3,7 +3,11 @@ type: docs
 title: '7.1 Overview and Use Criteria'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/overview-use-criteria/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 Data with timestamps does not all need the same table type. Periodic temperature readings and a
 device reconnection event require different analysis. When choosing LOG, start with what each row

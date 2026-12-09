@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '12.5 Query and Analysis Tuning'
-weight: 50
+title: '15.5 Query and Analysis Tuning'
+weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/query-analysis/
+  - /dbms-8.9/performance-tuning/performance-query-tuning/
+  - /dbms-8.9/performance-tuning/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 Improve query performance by reducing rows and partitions read and sorting and aggregation
 work while preserving correct results. Compare execution time and result counts before and
@@ -96,8 +100,7 @@ key predicates.
 ## CTE
 
 CTEs improve readability but do not automatically improve performance. Inspect the plan for
-repeated CTE evaluation, filter pushdown into the CTE, and large intermediate results. Machbase
-8.7.0 Standard Edition supports non-recursive SELECT CTEs. Recursive CTEs are not supported.
+repeated CTE evaluation, filter pushdown into the CTE, and large intermediate results. DBMS 8.9 Standard Edition supports nonrecursive CTEs and WITH RECURSIVE.
 
 For syntax and examples, see [CTE](/dbms/reference/sql/syntax/cte-syntax/).
 
@@ -151,3 +154,85 @@ and [PIVOT](/dbms/reference/sql/syntax/pivot-syntax/).
 | VIEW, CTE, and set operations | [SQL Syntax Reference](/dbms/reference/sql/syntax/) |
 | Hints | [SELECT Hints](/dbms/reference/sql/syntax/select-hint-syntax/) |
 | Functions and aggregates | [Function Reference](/dbms/reference/sql/functions/) |
+
+## TRANSACTION Index Order and LIMIT
+
+In Linux Standard Edition, when the equality predicates and the sort key of a single TRANSACTION
+table match the order of a composite B-tree index, the rows can be read in index order. Once the rows
+passing the final predicate reach the LIMIT, reading ends, which avoids a full sort and unnecessary
+candidate reads.
+
+Run the following example in a dedicated exercise database. If an object of the same name exists,
+rename it first.
+
+```sql
+CREATE TRANSACTION TABLE SORT_SAMPLE(
+ ID VARCHAR(40) PRIMARY KEY,KIND VARCHAR(16),WS VARCHAR(40),BODY TEXT
+);
+CREATE INDEX I_SORT_SAMPLE ON SORT_SAMPLE(KIND,WS,ID) INDEX_TYPE BTREE;
+INSERT INTO SORT_SAMPLE VALUES('0003','job','w1','세 번째');
+INSERT INTO SORT_SAMPLE VALUES('0001','job','w1','첫 번째');
+INSERT INTO SORT_SAMPLE VALUES('0002','job','w1','두 번째');
+EXPLAIN SELECT ID,LENGTH(BODY) FROM SORT_SAMPLE
+ WHERE KIND='job' AND WS='w1' ORDER BY ID LIMIT 2;
+SELECT ID,BODY FROM SORT_SAMPLE
+ WHERE KIND='job' AND WS='w1' ORDER BY ID LIMIT 2;
+SELECT ID,BODY FROM SORT_SAMPLE
+ WHERE KIND='job' AND WS='w1' AND ID>'0002' ORDER BY ID LIMIT 2;
+```
+
+The first query returns 0001 and 0002, and the query after the last key returns 0003. The index puts
+the equality columns KIND and WS first and the sort key ID after them. Once you have checked the
+final result, clean up only the table you created, with `DROP TABLE SORT_SAMPLE`.
+
+### Applicable Conditions and the Execution Plan
+
+- The targets are a single table's direct signed-integer and VARCHAR sort keys with an ASC or DESC in the same direction.
+- JOINs, aggregates, windows, ROWNUM/SERIESNUM, subqueries, sort expressions, and mixed sort directions use the existing path.
+- Distinguish LENGTH, CAST, and constants in the SELECT list from expressions applied to the sort key itself.
+- Check the execution plan's `ORDERED INDEX`, its direction and keys, `FILTER=QP_FINAL`, and
+  `EARLY_STOP=QP_LIMIT`. When rows are dropped by a residual predicate, more candidates are read than
+  are returned.
+
+A deep OFFSET still has to pass through the preceding rows. An OFFSET of 4000 with a LIMIT of 200 has
+to pass 4,200 rows, for example, so for a continuing listing query a predicate on the key after the
+last one can be preferable.
+The example uses a unique ID. When paginating by a non-unique sort key, sort by a unique key as well
+and write a predicate matching the previous page's last key combination, to prevent omissions and
+duplicates.
+
+VARCHAR sort auxiliary information increases the index space and the write and build costs. Compare
+the actual query's results, its plan, and the time to a full fetch together. Do not read this
+optimization as a vector ANN search.
+
+## The Execution Plan of a Recursive CTE
+
+{{< dbms_since "v8.9.0" >}}
+
+`EXPLAIN` is a plan made before execution, while `EXPLAIN FULL` actually runs the query.
+On a large relationship graph, FULL needs the same resources as the query itself.
+
+| Display | Meaning |
+|---|---|
+| RECURSIVE CTE WORK | The immediately preceding working set the recursive term reads |
+| RECURSIVE CTE RESULT | The accumulated result the consumer reads |
+| ITERATIONS / ROWS / DUPLICATES | The post-execution iteration, row, and duplicate statistics |
+
+Do not read a 0 in a pre-execution plan as an estimated row count. A DUPLICATES=0 under UNION ALL
+does not mean there are no duplicates; it means accumulated deduplication is not counted. The same
+recursive producer shares its accumulated result, but that does not guarantee that ordinary
+nonrecursive CTEs are computed only once too.
+
+In [operating recursive queries and their execution plans](/dbms/ai-search-graphrag/operations/),
+check the depth, path width, read consistency, and memory constraints together.
+
+## The Cost of a DFQ File Query
+
+{{< dbms_since "v8.9.0" >}}
+
+READ measures separately the cost of inference at prepare, of opening and decoding the source, and of
+SQL analysis and the full fetch.
+Even with a small LIMIT, the cost of full schema inference or of a TEXT sort can remain. Depending on
+the memory budget, the supported sorts and aggregates use temporary disk, and not every decoder has
+the same spill policy.
+EXPLAIN FULL actually runs the query. See [DFQ operations](/dbms/dfq/operations/).

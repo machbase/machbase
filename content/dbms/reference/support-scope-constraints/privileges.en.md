@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.6.7 Feature Support by Privilege'
+title: '19.6.7 Feature Support by Privilege'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/reference/support-scope-constraints/privileges/
 ---
+
+{{< dbms_since >}}
 
 Machbase privileges are divided into **database privileges** and **table privileges** by scope.
 
@@ -38,6 +42,21 @@ Table privileges control DML on a specific table.
 | `INSERT` | INSERT into the table |
 | `DELETE` | DELETE from the table |
 | `UPDATE` | UPDATE the table |
+| ALL | SELECT, INSERT, DELETE, and UPDATE together |
+
+## DFQ Read Privileges
+
+{{< dbms_since "v8.9.0" >}}
+
+| Privilege | Operations allowed |
+|---|---|
+| `READ ON DIRECTORY` | Reading local files in that server directory and its subdirectories |
+| `READ ON ENDPOINT` | Reading remote files matching the combination of actual connection address and authentication source |
+
+In Standard Edition, privileges are granted per current database and per user. Reading through a view
+applies the executing user's READ privileges as well. For the granting, revoking, and verification
+procedures, see
+[DFQ file reads](/dbms/security-access-control/privileges/#dfq-file-reads).
 
 ## GRANT / REVOKE Syntax
 
@@ -70,19 +89,24 @@ REVOKE BACKUP ON DATABASE factory_a FROM backup_user;
 | Table INSERT | Table | INSERT |
 | Table UPDATE | Table | UPDATE |
 | Table DELETE | Table | DELETE |
+| Local file READ | Server directory | READ ON DIRECTORY and server OS read access |
+| Remote file READ | Remote endpoint | READ ON ENDPOINT and the corresponding authentication source |
 
 ## Checking Privileges
 
 ```sql
--- List users
-SELECT user_name, user_id FROM m$sys_users;
+SELECT NAME, USER_ID FROM M$SYS_USERS ORDER BY USER_ID;
 
--- Query database privileges
-SELECT * FROM m$sys_grant_databases WHERE grantee = 'APP_USER';
-
--- Query table privileges
-SELECT * FROM m$sys_grant_tables WHERE grantee = 'APP_USER';
+-- The privilege records of databases and tables
+SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
+  FROM M$SYS_USER_ACCESS
+ WHERE USER_NAME = 'APP_USER'
+ ORDER BY DB_NAME, OWNER_NAME, TABLE_NAME;
 ```
+
+SYS queries all privilege records while an ordinary user queries their own. For DFQ's file
+privileges, verify by
+[running a READ as the target account](/dbms/security-access-control/privileges/#dfq-privilege-verification).
 
 ## Detailed Reference
 

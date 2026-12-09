@@ -3,7 +3,11 @@ type: docs
 title: '8. TRANSACTIONテーブルの活用'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 元のログを蓄積する処理と、注文状態・在庫・機器情報を変更する処理では性質が異なります。
 状態を変更する業務では、「何行が変わったか」「途中で失敗するとどこまで戻るか」
@@ -11,8 +15,7 @@ toc: true
 
 TRANSACTIONテーブルは、このようなリレーショナルなクエリと変更のためのStandard Edition専用テーブルです。
 この章では、小さなサンプルで結果を確認しながら、スキーマ、更新、トランザクション、同時アクセス、復旧を説明します。
-内部ではSQLiteストレージを使用しますが、公開構文とサポート範囲はMachbase SQLを基準にしてください。
-SQLiteや他のRDBMSの全機能をそのまま使用できるわけではありません。
+公開構文とサポート範囲は、この章のMachbase SQLの説明を参照してください。
 
 <a id="필요한-작업부터-찾아보세요"></a>
 
@@ -29,7 +32,7 @@ SQLiteや他のRDBMSの全機能をそのまま使用できるわけではあり
 | [8.7 運用とデータライフサイクル](./operations-lifecycle/) | バッチ削除と運用確認の基準 |
 | [8.8 制約、エラー、トラブルシューティング](./constraints-errors-troubleshooting/) | 症状別の確認と再試行判断 |
 | [8.9 トランザクション](./transaction/) | 文の失敗・ROLLBACK・コミットの保証範囲 |
-| [8.10 ロック、競合、busy timeout](./locking-conflict-timeout/) | 2接続の競合とスナップショットの再試行 |
+| [8.10 ロックと競合の再試行](./locking-conflict-timeout/) | 2接続の競合とスナップショットの再試行 |
 | [8.11 JOINとリレーショナルクエリの設計](./join-relational-query/) | 結合で増加・除外される行の確認 |
 | [8.12 バックアップ、リストア、マウント](./backup-restore-mount/) | バックアップ時点のデータの実検証 |
 | [8.13 INSERT ON DUPLICATE KEY UPDATE](./insert-on-duplicate-key-update/) | 挿入・更新の分岐と重複処理 |

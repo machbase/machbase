@@ -1,13 +1,21 @@
 ---
 type: docs
-title: '14.4 AUTH KEY 認証'
-weight: 40
+title: '17.4 AUTH KEY 認証'
+weight: 160
 toc: true
+aliases:
+  - /dbms-8.9/security-access-control/authentication-auth-key/
 ---
+
+{{< dbms_since "v8.5.0" >}} Cluster Editionに対応。
+
+{{< dbms_since "v8.5.3" >}} Standard Editionに対応。
 
 AUTH KEY 認証は、サーバーに公開鍵を登録し、クライアントの秘密鍵でサーバーの challenge に署名する方式です。
 パスワードの代わりに秘密鍵を使えますが、秘密鍵の保護と交換は別途管理します。接続ごとに
 `AUTH_MODE=PASSWORD` または `AUTH_MODE=CHALLENGE` を選択します。
+
+{{< dbms_since "v8.5.10" >}} 8.5系では8.5.10からX.509証明書をAUTH KEYとして登録できます。[8.5の登録手順](../../../dbms-8.5/sql-reference/user-manage/#generate-auth-key-files)を参照してください。
 
 ## 準備
 

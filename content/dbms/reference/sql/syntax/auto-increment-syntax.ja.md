@@ -5,11 +5,15 @@ weight: 230
 toc: true
 aliases:
   - /dbms/rdb-table-usage/auto-increment/
+  - /dbms-8.9/reference/sql/syntax/auto-increment-syntax/
+  - /dbms-8.9/rdb-table-usage/auto-increment/
 ---
+
+{{< dbms_since >}}
 
 `AUTO_INCREMENT`は、単一の64ビット整数PRIMARY KEY値をサーバーが自動生成するための列属性です。
 
-<span class="badge-since">Machbase 8.7.0からLOOKUPとVOLATILEでもサポート</span>
+{{< dbms_since "v8.7.0" >}} Machbase 8.7.0からLOOKUPとVOLATILEでもサポート
 
 ## サポート範囲
 

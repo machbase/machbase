@@ -3,7 +3,12 @@ type: docs
 title: '9.11 SEQUENCE Columns'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/sequence-column/
 ---
+
+{{< dbms_since "v8.5.0" >}}
+
 This section covers configuring and using LOOKUP SEQUENCE columns.
 
 

@@ -129,7 +129,7 @@ weight: 0
 |CLIENT_TYPE|接続クライアントのタイプ|
 |USER_NAME|ユーザー名|
 |USER_IP|ユーザーIP|
-|SQL_LOGGING|セッションのログ設定。<br>1：解析、検証、最適化のエラー<br>2：DDL の実行結果<br>3：両方|
+| `SQL_LOGGING` | セッションのSQLトレースログ用ビットマスクです。初期値はサーバーの設定値（既定値`11`）を継承します。[SET SQL_LOGGING](../../sql-reference/sys-session-manage/#set-sql_logging)を参照してください。 |
 |SHOW_HIDDEN_COLS|SELECTで隠し列を表示するかどうか|
 |FEEDBACK_APPEND_ERROR|APPEND エラーをクライアントへ通知するか|
 |DEFAULT_DATE_FORMAT|Datetime取り込み時のデフォルト入力形式|
@@ -143,6 +143,13 @@ weight: 0
 |IDLE_TIMEOUT|接続後、指定時間クライアントが何もしなければセッションを終了|
 |QUERY_TIMEOUT|クエリ実行時の応答待機時間|
 
+
+`V$PROPERTY.VALUE`で現在のサーバー設定値を確認します。`V$SESSION`の各行は、該当するセッションのビットマスクを示します。
+
+```sql
+SELECT NAME, VALUE FROM V$PROPERTY WHERE NAME = 'SQL_LOGGING';
+SELECT ID, SQL_LOGGING FROM V$SESSION;
+```
 
 ### V$SESMEM {#vsesmem}
 ---

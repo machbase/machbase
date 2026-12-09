@@ -3,9 +3,13 @@ type: docs
 title: 'DML'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/
 ---
 
-DML(Data Manipulation Language)은 테이블에 데이터를 삽입·수정·삭제하는 구문입니다.
+{{< dbms_since >}}
+
+DML(Data Manipulation Language)은 테이블에 데이터를 삽입, 수정, 삭제하는 구문입니다.
 
 ## 테이블 유형별 DML 지원
 
@@ -54,7 +58,7 @@ VALUES ('sensor-01', 'building-A', 'celsius');
 
 ### ARRAY element target
 
-Machbase DBMS 8.7.0에서는 `INSERT ... VALUES`의 컬럼 목록에 고정 길이 `ARRAY`의 위치를
+Machbase DBMS 8.9에서는 `INSERT ... VALUES`의 컬럼 목록에 숫자 `ARRAY`의 위치를
 지정할 수 있습니다. position은 0부터 시작합니다. 지정하지 않은 요소는 element NULL로
 저장됩니다.
 
@@ -84,14 +88,14 @@ ARRAY 값 생성, sparse 입력과 Append 선택 target은
 
 | 테이블 타입 | duplicate 판정 key | 지원 범위 |
 |---|---|---|
-| TRANSACTION | PRIMARY KEY, 단일·복합 UNIQUE INDEX | Standard Edition |
+| TRANSACTION | PRIMARY KEY, 단일과 복합 UNIQUE INDEX | Standard Edition |
 | LOOKUP | PRIMARY KEY | 지원 |
 | VOLATILE | PRIMARY KEY | 지원 |
 | TAG METADATA | tag name PRIMARY KEY | 지원 |
 | TAG data, LOG | - | 미지원 |
 
 `SET`을 생략하면 INSERT 입력값으로 기존 non-key 컬럼을 갱신합니다. `SET`이 있으면 오른쪽
-표현식은 duplicate 기존 행을 기준으로 평가합니다. LOOKUP·VOLATILE·TRANSACTION에서는
+표현식은 duplicate 기존 행을 기준으로 평가합니다. LOOKUP, VOLATILE, TRANSACTION에서는
 PRIMARY KEY 자체를 갱신할 수 없습니다. TAG METADATA의 tag name과 시스템 관리 컬럼은
 [TAG 메타데이터](/dbms/tag-table-usage/tag-metadata/)의 변경 규칙을 따릅니다.
 
@@ -107,8 +111,8 @@ VALUES ('dev-001', '192.168.1.2', 'ONLINE')
 ON DUPLICATE KEY UPDATE;
 ```
 
-duplicate를 판정할 key가 없는 table에서의 UPSERT, key 변경, `VALUES(col)`·`EXCLUDED.col` 같은
-다른 DBMS 전용 표현은 오류입니다. TRANSACTION의 UNIQUE 충돌·transaction 예제는
+duplicate를 판정할 key가 없는 table에서의 UPSERT, key 변경, `VALUES(col)`, `EXCLUDED.col` 같은
+다른 DBMS 전용 표현은 오류입니다. TRANSACTION의 UNIQUE 충돌과 transaction 예제는
 [TRANSACTION upsert](/dbms/rdb-table-usage/insert-on-duplicate-key-update/)를 참고하십시오.
 
 ---
@@ -158,6 +162,8 @@ SELECT id, name, value FROM filtered;
 ---
 
 ## UPDATE
+
+TRANSACTION의 일반 UPDATE로 기본 키 값을 바꿀 수 있으며, 새 키에 NULL·중복 제약이 적용됩니다.
 
 ```sql
 update_stmt ::=
@@ -372,6 +378,8 @@ DELETE FROM device_state WHERE id = 1;
 - [DDL 문법 사전](../ddl-syntax/) - 테이블 생성 및 스키마 변경
 - [SELECT 문법 사전](../select-syntax/) - 데이터 조회
 - [WITH / CTE syntax](../cte-syntax/) - CTE를 사용한 INSERT SELECT
+- [TAG data UPDATE](./tag-data-update-syntax/) - 태그 데이터 보정 구문
+- [TAG data UPDATE의 WHERE/SET 제약](./tag-data-update-where-set-constraints/) - 허용되는 조건과 대상 컬럼
 - [LOOKUP predicate UPDATE](./lookup-predicate-update-syntax/) - 일반 조건식 갱신
 - [LOOKUP predicate DELETE](./lookup-predicate-delete-syntax/) - 일반 조건식 삭제
 - [LOAD DATA INFILE](../load-data-infile-syntax/) - CSV 파일 일괄 입력

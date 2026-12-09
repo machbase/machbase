@@ -3,7 +3,12 @@ type: docs
 title: '4.2 Schema Object Definitions'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/schema-objects-definition/
 ---
+
+{{< dbms_since >}}
+
 This page covers decisions for designing tables, columns, indexes, and views. Use the
 [SQL Syntax Reference](/dbms/reference/sql/syntax/) as the authoritative source for syntax
 and options rather than duplicating them here.
@@ -70,7 +75,7 @@ After adding a column, query both existing and newly inserted rows to check NULL
 behavior. Not all table types backfill existing rows with DEFAULT. Existing VOLATILE rows
 and automatically registered TAG metadata rows, for example, have separate rules. Check the
 actual type's DDL contract, including
-[ARRAY DEFAULT Rules](/dbms/reference/sql/types/array/#default와-기존-row).
+[ARRAY DEFAULT Rules](/dbms/reference/sql/types/array/#default-and-existing-rows).
 
 Also define application deployment and schema change order. Specify column lists where the
 ingestion path supports them, and compare positional Append and binding code with the new
@@ -99,7 +104,7 @@ display formats from storage types.
 | Network addresses | `IPV4`, `IPV6` | Consider address types instead of strings |
 | Structured documents | `JSON` | Check size limits, column promotion criteria, and table support |
 | Binary data | `BINARY` | Variable or fixed length depends on table type |
-| Fixed-size numeric collections | Numeric `ARRAY` | Distinguish element type/length, element NULLs, and whole-array NULL |
+| Numeric collections | Numeric `ARRAY` | Distinguish element type/length, element NULLs, and whole-array NULL |
 
 `VARCHAR(n)` measures bytes, which may differ from character counts for Korean text or emoji.
 Integer types reserve some boundary values for NULL, so do not assume general-purpose
@@ -163,7 +168,7 @@ see [JSON Support by Table Type](/dbms/reference/sql/types/table-types-type-supp
 | `TEXT` | Supported only in LOG and Standard Edition TRANSACTION. LOG TEXT columns cannot be used in `ORDER BY` or `GROUP BY`, or converted to VARCHAR with `MODIFY COLUMN`. Store sortable or aggregatable values separately as VARCHAR or numeric columns. |
 | `BINARY` | LOG supports variable-length values up to 64MB; TAG uses fixed-length `BINARY(n)` of 1–32,767 bytes. LOOKUP and VOLATILE do not support it. |
 | `DATETIME` | Represents 1970-01-01 through 2262-04-11 with nanosecond precision. Do not use arbitrary far-future dates to mean expiration or no expiration. |
-| `ARRAY` | Fixed-length, one-dimensional numeric arrays with cardinality 1–1024. Distinguish whole-array NULL from element NULL. |
+| `ARRAY` | One-dimensional numeric arrays with a declared upper bound of 1–65536 and actual lengths of 0–N. Distinguish whole-array NULL from element NULL. |
 
 For complete ranges and table support, use the [Data Type Reference](/dbms/reference/sql/types/).
 

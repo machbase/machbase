@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.10 operations-checklist'
+title: '19.8.10 operations-checklist'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/operations-checklist/
 ---
+
+{{< dbms_since >}}
 
 運用に関する回答では[運用、設定、復旧](/dbms/operations-configuration-recovery/)の手順を
 参照し、次の安全な順序に従います。

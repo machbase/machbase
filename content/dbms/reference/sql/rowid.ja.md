@@ -1,14 +1,17 @@
 ---
 type: docs
-title: '16.1.6 ROWID'
+title: '19.1.6 ROWID'
 weight: 60
 toc: true
 aliases:
   - /dbms/application-integration/rowid-generated-id/
   - /dbms/development-tools-integration/rowid-generated-id/
+  - /dbms-8.9/reference/sql/rowid/
+  - /dbms-8.9/application-integration/rowid-generated-id/
+  - /dbms-8.9/development-tools-integration/rowid-generated-id/
 ---
 
-<span class="badge-since">Machbase 8.7.0以降でサポート</span>
+{{< dbms_since "v8.7.0" >}} Machbase 8.7.0以降でサポート
 
 `ROWID`はテーブル内の1行を再検索するための64ビット識別子です。このページではSQLでの意味、
 テーブル別の参照条件、INSERTの実行結果、有効期間を定義します。SDK別のアクセスAPIとコードは、

@@ -3,11 +3,15 @@ type: docs
 title: 'TAG data UPDATE'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/tag-data-update-syntax/
 ---
+
+{{< dbms_since >}}
 
 Modify TAG time-series data with ordinary UPDATE. There is no separate UPDATE TAG TABLE keyword sequence.
 
-<span class="badge-since">Supported since Machbase 8.7.0</span>
+{{< dbms_since "v8.7.0" >}} Supported since Machbase 8.7.0
 
 TAG data UPDATE is supported only on logical TAG tables in Standard Edition.
 

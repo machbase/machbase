@@ -5,7 +5,11 @@ weight: 10
 toc: true
 aliases:
   - /dbms/rdb-table-usage/patterns-scenarios/
+  - /dbms-8.9/rdb-table-usage/overview-use-criteria/
+  - /dbms-8.9/rdb-table-usage/patterns-scenarios/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Device measurements accumulate continuously, while inspection state and inventory quantities require
 updates to existing values. Using one model for both can mix source-retention requirements with
@@ -27,8 +31,8 @@ indexes. It is Standard Edition only. The following three forms create the same 
 | CREATE TXN TABLE | Abbreviated type |
 
 Use CREATE TRANSACTION TABLE in public documentation and operational scripts to make the type
-explicit. CREATE RDB TABLE and CREATE TRX TABLE are unsupported. None of the three supported
-creation forms is available in Cluster. Specify CREATE LOG TABLE explicitly for LOG.
+explicit. These three forms are available in Standard Edition. Use CREATE LOG TABLE to create
+a LOG table.
 
 <a id="overview-rdb-use-criteria"></a>
 <a id="use-cases-rdb"></a>

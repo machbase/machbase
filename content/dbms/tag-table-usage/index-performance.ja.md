@@ -3,7 +3,12 @@ type: docs
 title: '5.6 インデックスと性能'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/index-performance/
 ---
+
+{{< dbms_since >}}
+
 TAGの検索では、まずタグ名と軸の範囲を絞り込むことが基本です。追加インデックスは、実際の検索条件と
 実行計画を測定して選択します。
 

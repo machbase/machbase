@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '16.6.6 ROLLUP Support'
+title: '19.6.6 ROLLUP Support'
 weight: 60
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/support-scope-rollup/
+  - /dbms-8.9/reference/support-scope-constraints/rollup/
+  - /dbms-8.9/tag-rollup-usage/support-scope-rollup/
 ---
+
+{{< dbms_since >}}
 
 <a id="support-scope-rollup-rebuild-cluster"></a>
 
@@ -68,8 +72,7 @@ Check ownership and operation scope in
 
 ## Composite FIRST/LAST support
 
-> Composite FIRST/LAST sort keys and ordered EXTENSION ROLLUPs are supported from Machbase 8.7.3.
-> Edition-specific restrictions are described below.
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} Composite FIRST/LAST and ordered EXTENSION ROLLUP are supported from 8.5.13 in the 8.5 series and 8.7.3 in the 8.7 series. Check the edition limits below.
 
 Composite source queries and numeric ordered EXTENSION ROLLUPs are supported in Standard
 and Cluster from 8.7.3. Custom ROLLUP creation and its worker are Standard-only; Cluster

@@ -3,7 +3,11 @@ type: docs
 title: '1.2 10-Minute Quick Start'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/getting-started/quick-start/
 ---
+
+{{< dbms_since >}}
 
 Connect to a running server, store one service-start event, and read it back. This example uses
 a LOG table for append-oriented event data and explains the SQL results and the two time columns.

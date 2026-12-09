@@ -3,7 +3,12 @@ type: docs
 title: '9.5 조회와 분석'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/query-analysis/
 ---
+
+{{< dbms_since >}}
+
 LOOKUP 테이블의 키 조회, 일반 조건 조회, TAG 데이터와의 JOIN을 실행 가능한 예제로 설명합니다.
 
 
@@ -60,11 +65,13 @@ WHERE site = 'SEOUL'
 ```
 
 자주 사용하는 일반 조건 컬럼에는 인덱스를 추가할 수 있습니다. 인덱스 설계와 생성 방법은
-[인덱스](/dbms/lookup-table-usage/index-performance/)를 참고합니다.
+[인덱스](/dbms/lookup-table-usage/index-performance/)를 참고하십시오.
 
 <a id="query-lookup-join"></a>
 
-## TAG·LOG 테이블과 JOIN
+<a id="taglog-테이블과-join"></a>
+
+## TAG 및 LOG 테이블과 JOIN
 
 LOOKUP 테이블은 TAG 또는 LOG 테이블의 원본 데이터에 설명 정보를 붙이는 용도로 자주 사용합니다.
 

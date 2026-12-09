@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2.4 タイムゾーン設定辞典'
+title: '19.2.4 タイムゾーン設定辞典'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/configuration-timezone/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 Machbaseでは、クライアントの接続オプションでタイムゾーンを指定できます。datetime値は内部で
 ナノ秒値として処理され、タイムゾーンオプションは文字列の入出力変換に影響します。

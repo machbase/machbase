@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.8 .NET Connector'
+title: '14.8 .NET Connector'
 weight: 80
 toc: true
 aliases:
   - /dbms/reference/sdk-api/net-connector/
+  - /dbms-8.9/development-tools-integration/net-connector/
+  - /dbms-8.9/reference/sdk-api/net-connector/
 ---
+
+{{< dbms_since >}}
 
 <a id="index"></a>
 
@@ -32,7 +36,7 @@ Machbase는 와이어 프로토콜 2.1~4.0을 지원하는 범용 ADO.NET 프로
 
 ## 설치
 
-설치된 Machbase 서버·클라이언트에는 `$MACHBASE_HOME/lib/` 경로에 범용 .NET 프로바이더가
+설치된 Machbase 서버와 클라이언트에는 `$MACHBASE_HOME/lib/` 경로에 범용 .NET 프로바이더가
 함께 배포됩니다. 표준 Linux 설치에는 예를 들어 `UniMachNetConnector-net50-8.0.55.dll`과
 `machNetConnector-40-net50-3.2.2.dll` 같은 프로토콜별 어셈블리가 포함될 수 있습니다.
 소스 프로젝트는 필요한 .NET SDK가 있을 때 추가 target-framework flavor도 빌드할 수 있습니다.
@@ -56,7 +60,7 @@ SERVER=127.0.0.1;PORT_NO=5656;UID=APP_A;PWD=secret;DATABASE=FACTORY_A
 
 표준 `Database` 설정 속성과 `ChangeDatabase()`를 current 카탈로그 전환 API로 보장하지
 않으므로 SQL `USE`와 `CURRENT_DATABASE()`를 사용합니다. 연결 풀 반환 시 카탈로그 초기화도
-자동으로 가정하지 않습니다. 자세한 제한은 [다중 데이터베이스 운영 가이드](/dbms/operations-configuration-recovery/multi-database/#97-net)를
+자동으로 가정하지 마십시오. 자세한 제한은 [다중 데이터베이스 운영 가이드](/dbms/operations-configuration-recovery/multi-database/#97-net)를
 참조하십시오.
 
 <a id="nuget-unified-connector"></a>
@@ -171,13 +175,13 @@ var connectionString = string.Format(
 
 서버 버전이 혼재된 환경이라면 `PROTOCOL=auto`를 지정해 UniMachNetConnector가 실행 시 적절한 레거시 프로토콜을 협상하도록 설정할 수 있습니다. 동작 방식은 다음과 같습니다.
 
-- `PROTOCOL=auto`는 4.0 → 3.0 → 2.2 → 2.1 순서로 핸드셰이크를 시도하며, 커넥션 문자열에 전달한 호스트·포트·사용자·비밀번호·데이터베이스·`CONNECT_TIMEOUT` 값을 그대로 사용합니다.
+- `PROTOCOL=auto`는 4.0 → 3.0 → 2.2 → 2.1 순서로 핸드셰이크를 시도하며, 커넥션 문자열에 전달한 호스트, 포트, 사용자, 비밀번호, 데이터베이스, `CONNECT_TIMEOUT` 값을 그대로 사용합니다.
 - `PROTOCOL=auto-full`은 서버 major가 4이면 등록된 `4.0-full` 디스크립터를 선택합니다.
   디스크립터가 없는 빌드에서만 limited 4.0을 선택하며, full 연결 실패 후 limited로 자동
   재시도하지 않습니다.
 - `SERVER=hostA:5700,hostB:6000`처럼 여러 호스트를 지정하면 순차적으로 시도하며, 실패 메시지에는 각 호스트/프로토콜 조합이 기록되어 문제 지점을 파악할 수 있습니다.
 - 자격 증명은 기존 레거시 드라이버와 동일하게 대문자로 변환됩니다. 기본 데이터베이스(`data`)를 사용하지 않는다면 `DATABASE=` 값을 명시하십시오.
-- `CONNECT_TIMEOUT` 값이 각 감지 라운드 트립에 적용됩니다. 예외 메시지에 `Protocol probe received an invalid response`가 보이면 포트·방화벽·TLS 설정을 다시 확인하십시오.
+- `CONNECT_TIMEOUT` 값이 각 감지 라운드 트립에 적용됩니다. 예외 메시지에 `Protocol probe received an invalid response`가 보이면 포트, 방화벽, TLS 설정을 다시 확인하십시오.
 
 이미 서버 버전을 알고 있다면 `PROTOCOL=2.1`, `3.0`, `4.0`, `4.0-full`처럼 명시적으로 지정해 자동 감지를 건너뛸 수도 있습니다.
 
@@ -492,7 +496,7 @@ foreach (DataRow row in schema.Rows)
 `DBNull.Value`는 `NOT NULL`을 의미하지 않습니다. NULL이 발생할 수 있는 것으로
 처리합니다. SQL 결과의 판정 규칙은
 [Nullable 메타데이터 지원 범위](/dbms/development-tools-integration/sdk-support-scope/#support-scope-sdk-nullable-metadata)를
-참고합니다.
+참고하십시오.
 
 Machbase SQL에서 `''`은 SQL `NULL`이므로 `GetSchemaTable()`의 `AllowDBNull`은 `true`이고
 해당 행에서 `IsDBNull()`은 `true`입니다. `''''`는 작은따옴표 한 글자이므로
@@ -748,7 +752,7 @@ string GetRowBuffer()
 
 ### 연결
 
-다음 예제는 환경 변수 비밀번호로 연결하고 LOG 테이블을 생성·입력·조회한 뒤 삭제합니다.
+다음 예제는 환경 변수 비밀번호로 연결하고 LOG 테이블을 만들어 데이터를 입력하고 조회한 뒤 삭제합니다.
 
 ```csharp
 using System;
@@ -892,6 +896,8 @@ finally
 
 ### ARRAY와 선택 컬럼 Append
 
+{{< dbms_since "v8.7.0" >}}
+
 Machbase DBMS 8.7.0 full/legacy 프로바이더는 ARRAY를 `object[]`로 반환합니다. 요소 NULL은
 배열 안의 `null`, 배열 전체 NULL은 `IsDBNull()`로 구분합니다.
 
@@ -904,7 +910,7 @@ var writer = append.AppendOpen("ARRAY_APPEND_FULL_EXAMPLE");
 이때 입력 행은 테이블의 컬럼 순서를 따릅니다. `ID LONG, A INT32[4]` 테이블에 희소 값,
 빈 희소 배열과 전체 NULL을 입력하는
 [일반 Open 예제](../data-input-load-export/array-append/#dotnet-full-open)에서
-`AppendData()`와 Close·결과 확인까지 설명합니다.
+`AppendData()`와 Close, 결과 확인까지 설명합니다.
 
 `AppendOpen()`의 `IList<string>` 오버로드에는 일반 컬럼이나
 `ARRAY_COLUMN[position]`을 전달할 수 있습니다. 행마다 다른 위치를 입력할 때는
@@ -945,7 +951,7 @@ Append 중 행 오류는 위 예제처럼 writer를 연 직후 delegate로 받�
 
 AppendOpen은 자동 flush 스레드를 시작합니다. 끄려면 이미 열린 writer에 대해
 `connection.SetConnectAppendFlush(false)`를 호출합니다. 자동 스레드 오류가 즉시 공개
-exception으로 전달되지 않을 수 있으므로 명시 flush·close와 callback/count 확인을 유지합니다.
+exception으로 전달되지 않을 수 있으므로 명시 flush, close와 callback/count 확인을 유지합니다.
 
 <a id="full-provider-apis-protocol-40-full"></a>
 
@@ -1082,3 +1088,28 @@ Console.WriteLine($"Visible tables: {count}");
 설정 기반 애플리케이션에서 팩터리를 자동으로 노출하려면 시작 시 `MachDbProviderFactory.Register()`를 한 번 호출해 `DbProviderFactories.GetFactory("Mach.Data")`가 동일한 인스턴스를 반환하도록 구성하십시오.
 
 `4.0-full` 프로토콜은 Machbase 7.x 이상 서버에서만 사용 가능합니다. 더 낮은 버전에서는 `PROTOCOL=4.0`(제한된 기능) 또는 2.x/3.x 프로토콜을 사용해야 합니다.
+
+## VECTOR 값과 바인딩
+
+{{< dbms_since "v8.9.0" >}}
+
+VECTOR의 native 바인딩에는 DBMS 8.9 Standard 서버와 CMI 4.0.5를 지원하는 SDK가 필요합니다.
+SQL ARRAY와 VECTOR는 별도 타입이며 같은 숫자 배열이라고 같은 전송 형식을 사용하지 않습니다.
+구형 서버가 native VECTOR를 지원하는 것으로 가정하지 마십시오.
+
+VECTOR를 지원하는 4.0과 4.0-full 또는 Universal provider를 사용합니다.
+`MachVector(float[]/double[])`, `MachDBType.VECTOR`, parameter, APPEND와
+`GetFieldValue<MachVector>()`, `GetFieldValue<float[]>()`를 사용할 수 있습니다.
+입력과 반환 배열은 독립 사본입니다. 명시적인 SQL NULL은
+`MachDBType.VECTOR`와 `DBNull.Value`로 지정합니다.
+
+Universal은 GetValue, GetValues, indexer, GetFieldType에서 공개 Universal 타입을 반환합니다.
+내부 provider의 assembly 타입에 의존하지 마십시오. 구형 provider에 VECTOR를 전달하면
+전송 전에 NotSupportedException으로 거부하며 프로토콜 자동 선택에도 이 경계가 적용됩니다.
+
+native VECTOR를 지원하지 않는 클라이언트에서는 숫자 JSON을 `TO_VECTOR(?,n)`으로 변환하고
+`VECTOR_TO_JSON(V)`로 읽는 명시적 경로를 사용할 수 있습니다. 이 방법도 VECTOR를 지원하는
+서버가 필요합니다.
+
+[언어별 실행 예제](/kr/dbms/ai-search-graphrag/application-integration/)와
+[VECTOR 타입](/kr/dbms/reference/sql/types/vector/)을 함께 참고하십시오.

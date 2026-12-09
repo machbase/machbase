@@ -3,7 +3,12 @@ type: docs
 title: '9.7 Operations and Data Lifecycle'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/operations-lifecycle/
 ---
+
+{{< dbms_since >}}
+
 This section covers LOOKUP backup, recovery, and data persistence.
 
 LOOKUP tables persist reference data on disk. Because values can change during operation, manage

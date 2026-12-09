@@ -3,7 +3,11 @@ type: docs
 title: '7.6 Indexes and Performance'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/index-performance/
 ---
+
+{{< dbms_since >}}
 
 If a query does not become faster after adding an index, first check whether it can use that index.
 Indexes reduce read cost but increase ingestion, storage, and background processing costs. Start

@@ -5,8 +5,11 @@ weight: 20
 toc: true
 aliases:
   - /dbms/tag-table-usage/time-distance-axis/
+  - /dbms-8.9/tag-table-usage/table-structure-schema/
+  - /dbms-8.9/tag-table-usage/time-distance-axis/
 ---
 
+{{< dbms_since >}}
 
 <a id="tag-table-design"></a>
 
@@ -587,6 +590,10 @@ INSERT INTO t_bin VALUES('oct1', '2024-01-01 00:00:03', O'012');
 `X'0A'`, `B'00001010'`, and `O'012'` all represent the one-byte value `0x0A`.
 
 ### Binary Literal Rules
+
+{{< dbms_since "v8.5.1" >}} Cluster Edition.
+
+{{< dbms_since "v8.5.6" >}} Standard Edition.
 
 #### Hexadecimal Literals
 

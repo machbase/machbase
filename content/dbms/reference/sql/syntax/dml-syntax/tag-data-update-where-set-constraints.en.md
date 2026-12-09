@@ -3,12 +3,16 @@ type: docs
 title: 'TAG data UPDATE WHERE/SET constraints'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/tag-data-update-where-set-constraints/
 ---
+
+{{< dbms_since >}}
 
 TAG data UPDATE requires an explicit target scope. WHERE must contain both tag selection and
 BASETIME predicates, and SET can target only actual data columns.
 
-<span class="badge-since">Supported since Machbase 8.7.0</span>
+{{< dbms_since "v8.7.0" >}} Supported since Machbase 8.7.0
 
 ## SET Restrictions
 

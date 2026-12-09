@@ -3,7 +3,11 @@ type: docs
 title: '1.1 Machbase DBMS Overview'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/getting-started/overview/
 ---
+
+{{< dbms_since >}}
 
 Machbase DBMS is a time-series database for storing and analyzing data that accumulates over time,
 such as sensor measurements, equipment events, and application logs. You choose
@@ -78,6 +82,9 @@ Machbase's time-series features can be used together for the following tasks.
 | Interpret data | Associate sensor codes with equipment names and locations | Reference data and JOIN |
 | Manage retention periods | Remove raw records past their retention period | Retention Policy on supported tables |
 | Protect data against failures | Verify backup and recovery procedures | Edition-specific backup and recovery features |
+| Combine observations with different timestamps | Compare temperature readings at 1-second intervals with vibration at 10-second intervals | Time joins, latest-value queries, and interval sampling |
+| Analyze files without loading them | Query CSV, Parquet, and HDF5 files on the server directly with SQL | DFQ (READ()) |
+| Search documents by meaning and cite evidence | Find documents related to a question and answer with citations | Vector and hybrid search, recursive SQL |
 
 ROLLUP computes statistics over ranges of raw data. Compression reduces the space needed to
 store data, while a Retention Policy deletes old records. These features serve different purposes;

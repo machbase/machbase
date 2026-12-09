@@ -3,9 +3,13 @@ type: docs
 title: 'SELECT'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/select-syntax/
 ---
 
-`SELECT`는 Machbase의 다양한 테이블에서 데이터를 조회·필터링·집계하는 구문입니다.
+{{< dbms_since >}}
+
+`SELECT`는 Machbase의 다양한 테이블에서 데이터를 조회, 필터링, 집계하는 구문입니다.
 
 ## SELECT 전체 문법
 
@@ -18,21 +22,42 @@ select_stmt ::=
     'SELECT' [ hint_clause ] target_list
     [ 'FROM' table_reference_list ]
     [ 'WHERE' condition_expr ]
-    [ 'DURATION' duration_expr ]
-    [ 'GROUP BY' expr_list [ 'HAVING' condition_expr ] ]
+    [ 'LATEST ON' timestamp_column 'PARTITION BY' key_list [ tie_clause ] ]
+    [ sample_clause ]
+    [ 'GROUP BY' expr_list ]
+    [ 'HAVING' condition_expr ]
+    [ subsample_clause ]
+    [ 'WITH PROVENANCE' [ 'AS' alias ] ]
     [ 'ORDER BY' expr_list [ 'ASC' | 'DESC' ] ]
     [ 'SERIES BY' condition_expr ]
     [ 'LIMIT' [ offset ',' ] row_count ]
+    [ 'DURATION' duration_expr ]
 
 -- 집합 연산자
 select_stmt 'UNION ALL' select_stmt
 ```
 
-`DURATION`은 `WHERE` 뒤, `GROUP BY`·`HAVING`·`ORDER BY`·`SERIES BY`·`LIMIT`보다 앞에 작성합니다.
+`DURATION`은 이 전체 문법에서 마지막에 작성합니다.
 위 문법에 나열된 순서는 SQL 절의 작성 순서이며, 내부 실행 순서를 의미하지 않습니다.
 
 `with_clause`는 Standard Edition에서 비재귀 CTE를 선언합니다. 전체 문법과 제한은
 [WITH / CTE syntax](../cte-syntax/)를 참고하십시오.
+
+### 시계열 조회 절
+
+Standard Edition에서 SAMPLE BY는 LATEST 뒤, GROUP BY 앞에 작성합니다.
+SUBSAMPLE은 HAVING 뒤, WITH PROVENANCE는 최종 ORDER BY 앞에 작성합니다.
+시간 JOIN과 입력의 TIMESTAMP 및 WITH SOURCE는 FROM 안에서 선언합니다.
+각 절의 전체 BNF와 인자 제약은 아래 레퍼런스에서 확인합니다.
+
+| 구문 | 문법 레퍼런스 |
+|---|---|
+| 시간축, 시간 JOIN, TIE | [TIMESTAMP와 시계열 JOIN](../time-series-join-syntax/) |
+| 그룹별 최신 행 | [LATEST ON](../latest-on-syntax/) |
+| 버킷, 채움, 시간대, 기대 키 | [SAMPLE BY / FILL](../sample-fill-syntax/) |
+| 원본 행 선택 | [SUBSAMPLE](../subsample-syntax/) |
+| 집계 윈도 프레임 | [OVER / ROWS](../window-function-over-syntax/#rows-bnf) |
+| 원본 선언과 근거 JSON | [WITH SOURCE / WITH PROVENANCE](../source-provenance-syntax/) |
 
 ### 대상 목록 (target_list)
 
@@ -60,9 +85,13 @@ table_reference ::=
   | view_name [ alias ]
 
 join_clause ::=
-    [ 'INNER' | 'LEFT OUTER' | 'RIGHT OUTER' ] 'JOIN' table_reference 'ON' condition_expr
+    [ 'INNER' | 'LEFT' [ 'OUTER' ] | 'RIGHT' [ 'OUTER' ] ] 'JOIN' table_reference 'ON' condition_expr
   | 'CROSS JOIN' table_reference
+  | time_series_join_clause
 ```
+
+시간 연산 입력에는 alias 뒤 TIMESTAMP와 WITH SOURCE를 선언할 수 있습니다.
+time_series_join_clause의 전체 문법은 [시계열 JOIN](../time-series-join-syntax/)을 따릅니다.
 
 ---
 
@@ -369,3 +398,17 @@ SAVE DATA INTO '/tmp/sensor_data.csv' HEADER ON AS SELECT * FROM sensor_log;
 - [PIVOT](../pivot-syntax/) - 행-열 변환 상세 예시
 - [SEARCH/ESEARCH/REGEXP](../search-esearch-regexp-syntax/) - 텍스트 검색 상세
 - [DURATION 상대 시간 표현](../../relative-time/) - 시간 범위 표현 전체 목록
+
+## 인용 파일 경로와 DFQ
+
+{{< dbms_since "v8.9.0" >}}
+
+```sql
+SELECT * FROM '/srv/dfq/sensor.csv' LIMIT 3;
+SELECT * FROM "/srv/dfq/sensor.csv" LIMIT 3;
+SELECT id,v FROM READ('/srv/dfq/sensor.csv','type.v=LONG') WHERE v>=30;
+```
+
+인용 이름은 기존 테이블과 뷰를 먼저 해석하고 정확히 없는 경우 파일 조회를 시도합니다.
+관계의 SELECT 권한 오류를 파일 조회로 대체하지 않습니다. 한정된 관계 이름과 인용되지
+않은 이름은 기존 SQL 관계 규칙을 따릅니다. 옵션이 필요하면 명시 [READ](../read-syntax/)를 사용합니다.

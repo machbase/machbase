@@ -3,7 +3,11 @@ type: docs
 title: '1.2 10分クイックスタート'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/getting-started/quick-start/
 ---
+
+{{< dbms_since >}}
 
 稼働中のサーバーに接続し、サービス開始イベントを1件保存して読み出します。
 追記型のイベントに適した LOG テーブルを使用し、SQL の実行結果と2つの時刻列の意味を確認します。

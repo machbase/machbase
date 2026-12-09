@@ -3,7 +3,12 @@ type: docs
 title: '9.6 Indexes and Performance'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/index-performance/
 ---
+
+{{< dbms_since >}}
+
 This section covers LOOKUP index structure and performance tuning.
 
 

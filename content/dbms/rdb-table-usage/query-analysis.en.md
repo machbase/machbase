@@ -3,7 +3,11 @@ type: docs
 title: '8.5 Query and Analysis'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/query-analysis/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Even syntactically valid SQL returns no rows when predicates differ from stored state values.
 Insufficient sort keys can also make equal-timestamp rows appear in a different order between
@@ -129,8 +133,7 @@ EXPLAIN SELECT order_id FROM ch8_query
 ```
 
 Align predicates with leading composite-index columns, but verify actual usage with EXPLAIN.
-Assuming Machbase delegates entire relational queries unchanged to internal SQLite can lead to
-incorrect interpretations of index selection and function predicates.
+Use EXPLAIN to check the actual access path.
 
 ```sql
 DROP TABLE ch8_query_json;

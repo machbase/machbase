@@ -1,20 +1,68 @@
 ---
 type: docs
-title: '8.10 ロック、競合、busy timeout'
+title: '8.10 ロックと競合の再試行'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/locking-conflict-timeout/
 ---
+
+{{< dbms_since "v8.9.0" >}}
+
+<a id="transaction-locking-conflict-rdb"></a>
+<a id="design-locking-conflict-rdb-busy-timeout-ddl-dml"></a>
+<a id="두-연결을-준비합니다"></a>
+<a id="같은-테이블의-서로-다른-행도-쓰기가-충돌합니다"></a>
+<a id="wal의-오래된-읽기-스냅샷은-대기로-해결되지-않습니다"></a>
+<a id="timeout은-보장된-대기-시간이-아닙니다"></a>
+<a id="오류-문자열-하나로-재시도하지-마세요"></a>
+<a id="실행-중인-작업을-찾아-원인을-좁힙니다"></a>
+
+同じ行や一意キーへの書き込みでは、相手のトランザクションが終了するまで待機する場合があります。行もキーも重ならない書き込みは並行できます。ロック待機中のDMLにも `QUERY_TIMEOUT`（秒）とキャンセルが適用されます。オブジェクトのDDLロックには別の `DDL_LOCK_TIMEOUT`（秒）を使います。
+
+明示的な `BEGIN` では、最初のデータアクセスで `REPEATABLE READ` のスナップショットが確定します。同じトランザクション内のTRANSACTIONテーブルは読み取り時点を共有し、自身の変更も参照できます。部分ロールバック後も読み取り時点は変わりません。
+
+## 2つの接続で待機を確認する
+
+専用のStandard実習DBに同じアカウントでAとBを接続します。Aで準備します。
+
+```sql
+CREATE TRANSACTION TABLE tx_lock_lab (id INTEGER PRIMARY KEY, qty INTEGER);
+INSERT INTO tx_lock_lab VALUES (1, 10);
+INSERT INTO tx_lock_lab VALUES (2, 20);
+BEGIN;
+UPDATE tx_lock_lab SET qty = 11 WHERE id = 1;
+```
+
+Aを開いたままBで実行します。ID 2の更新は完了します。Aがロックを保持したままなら、ID 1の更新は約2秒後にタイムアウトします。
+
+```sql
+ALTER SESSION SET QUERY_TIMEOUT = 2;
+UPDATE tx_lock_lab SET qty = 22 WHERE id = 2;
+UPDATE tx_lock_lab SET qty = 12 WHERE id = 1;
+```
+
+Aで `ROLLBACK` し、BでID 1の更新を再実行します。最終値はID 1が12、ID 2が22です。Bのタイムアウトを元の値に戻します。後片付けは次の実習後に行います。
+
+## スナップショットと再試行
+
+スナップショットの確定後に別接続がコミットしたキーへのupsertは、`2031 (Resource busy)` となる場合があります。失敗した文は取り消され、先行する変更と保存点は残ります。新しい読み取り時点が必要なら全体を `ROLLBACK` し、新しい `BEGIN` で読み取りからやり直します。デッドロックで中断したトランザクションも `ROLLBACK` で終了します。
+
+読み取り時点の確認は、Aで `BEGIN` してID 1を読み、BでID 1を30に更新してコミットします。Aは引き続き12を読みます。Aで `ROLLBACK` し、新たな `BEGIN` で読むと30になります。終了後は `DROP TABLE tx_lock_lab` で後片付けします。
+
+```sql
+SELECT ID, USER_NAME, QUERY_TIMEOUT, DDL_LOCK_TIMEOUT FROM V$SESSION;
+```
+
+## 8.7のロック動作
+
+{{< dbms_since "v8.7.0" >}}
 
 別々の行を変更しているのにResource busyが発生する場合、行ロックだけを考えると原因を特定しにくくなります。
 TRANSACTIONの書き込み競合は、同じテーブルの異なる行の間でも発生し得ます。
 待てば解消する競合と、トランザクションを再開始する必要がある競合を区別します。
 
-<a id="transaction-locking-conflict-rdb"></a>
-<a id="design-locking-conflict-rdb-busy-timeout-ddl-dml"></a>
-
-<a id="두-연결을-준비합니다"></a>
-
-## 実習環境
+### 実習環境
 
 この実習は、デフォルトのWAL設定を使用する検証用Standard環境を対象とします。
 A・Bは同じアカウント・データベースに接続した別々の接続です。
@@ -34,9 +82,7 @@ INSERT INTO ch8_lock VALUES (2, 20);
 TRANSACTION_JOURNAL_MODE=4がWALです。
 他の値の場合は、次のWALスナップショット実習と同じ結果を期待せず、環境を先に確認してください。
 
-<a id="같은-테이블의-서로-다른-행도-쓰기가-충돌합니다"></a>
-
-## 同時書き込みの競合
+### 同時書き込みの競合
 
 Aでトランザクションを開始し、終了せずに待ちます。
 
@@ -76,9 +122,7 @@ SELECT id, val FROM ch8_lock ORDER BY id;
 値は11・21になります。
 これは、同じテーブルの書き込み競合を一般的な行単位ロックと解釈してはいけないことを示します。
 
-<a id="wal의-오래된-읽기-스냅샷은-대기로-해결되지-않습니다"></a>
-
-## WALスナップショット競合
+### WALスナップショット競合
 
 前の手順がすべて完了したら、Aで読み取りトランザクションを開始します。
 
@@ -118,11 +162,9 @@ SELECT id, val FROM ch8_lock ORDER BY id;
 最終値は22・21です。
 業務で読み取った値を使って次の変更を計算した場合は、新しいトランザクションで読み取りと判断からやり直す必要があります。
 
-<a id="timeout은-보장된-대기-시간이-아닙니다"></a>
+### busy timeout
 
-## busy timeout
-
-サーバーのデフォルトのTRANSACTION_BUSY_TIMEOUT_MSは30000msで、新しいセッションにコピーされます。
+サーバーのデフォルトのTRANSACTION_BUSY_TIMEOUT_MSは0msで、新しいセッションにコピーされます。
 現在のセッションではALTER SESSIONで変更できます。
 
 | 値 | 一時的なロック競合の処理 |
@@ -135,9 +177,7 @@ SELECT id, val FROM ch8_lock ORDER BY id;
 -1をすべての競合に対する無限再試行と解釈しないでください。
 DDL_LOCK_TIMEOUTは別のDDLロック待機設定で、変更してもスナップショット競合は解決しません。
 
-<a id="오류-문자열-하나로-재시도하지-마세요"></a>
-
-## エラーと再試行
+### エラーと再試行
 
 メッセージにTRANSACTIONがあることだけで再試行すると、型・制約・権限エラーまで繰り返してしまいます。
 ドライバーのエラーコード、診断全文、操作の種類を併せて確認し、再試行可能なロック競合かを区別してください。
@@ -147,9 +187,7 @@ DDL_LOCK_TIMEOUTは別のDDLロック待機設定で、変更してもスナッ�
 接続消失やCOMMIT応答の消失は別のケースです。
 業務キーで処理済みかを確認せず、カウンター増加や注文処理を再実行すると、重複して反映される場合があります。
 
-<a id="실행-중인-작업을-찾아-원인을-좁힙니다"></a>
-
-## 競合の診断
+### 競合の診断
 
 ```sql
 SELECT id, user_name, user_ip, transaction_busy_timeout_ms

@@ -3,7 +3,12 @@ type: docs
 title: '3.2 Standard Editionのインストール'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/standard-edition/
 ---
+
+{{< dbms_since >}}
+
 Standard Editionは1台のサーバーでSQL処理とデータ保存を実行します。インストールは、パッケージの準備、
 サーバー実行環境の設定、データベース作成、ライセンス確認、起動、SQL検証の順に進めます。
 単一サーバーでも少量データだけを扱うわけではなく、スループットと保持期間に必要なリソースを

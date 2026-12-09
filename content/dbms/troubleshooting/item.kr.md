@@ -1,17 +1,21 @@
 ---
 type: docs
-title: '15.3 입력과 적재 문제'
-weight: 30
+title: '18.3 입력과 적재 문제'
+weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/troubleshooting/item/
 ---
+
+{{< dbms_since >}}
 
 <a id="failure"></a>
 
 ## 입력이 실패할 때
 
-클라이언트가 보고한 전체 오류, 대상 데이터베이스·테이블, 입력 방식, 마지막 성공 행을 먼저
+클라이언트가 보고한 전체 오류, 대상 데이터베이스와 테이블, 입력 방식, 마지막 성공 행을 먼저
 기록합니다. 오류 코드 의미는 [오류 코드 사전](/dbms/reference/error-codes/)에서
-확인하고 이 페이지의 고정 코드 표에 의존하지 않습니다.
+확인하고 이 페이지의 고정 코드 표에 의존하지 마십시오.
 
 ```sql
 DESC target_table;
@@ -22,7 +26,7 @@ SELECT NAME, TYPE, COLCOUNT
 
 다음을 확인합니다.
 
-- 입력 열 수·순서·타입과 NULL 허용 여부
+- 입력 열 수, 순서, 타입과 NULL 허용 여부
 - 현재 데이터베이스와 테이블 소유자
 - 사용자 `CONNECT`와 테이블 `INSERT` 권한
 - 시간 문자열 형식과 연결 시간대

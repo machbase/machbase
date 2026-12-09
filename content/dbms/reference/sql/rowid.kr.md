@@ -1,14 +1,17 @@
 ---
 type: docs
-title: '16.1.6 ROWID'
+title: '19.1.6 ROWID'
 weight: 60
 toc: true
 aliases:
   - /dbms/application-integration/rowid-generated-id/
   - /dbms/development-tools-integration/rowid-generated-id/
+  - /dbms-8.9/reference/sql/rowid/
+  - /dbms-8.9/application-integration/rowid-generated-id/
+  - /dbms-8.9/development-tools-integration/rowid-generated-id/
 ---
 
-<span class="badge-since">Machbase 8.7.0부터 지원되는 기능</span>
+{{< dbms_since "v8.7.0" >}} Machbase 8.7.0부터 지원되는 기능
 
 `ROWID`는 테이블 안의 한 행을 다시 찾기 위한 64비트 식별자입니다. 이 페이지는 SQL에서의
 의미, 테이블별 조회 조건, INSERT 실행 결과와 유효 기간을 정의합니다. SDK별 접근 API와
@@ -174,7 +177,7 @@ generated ROWID는 statement별 결과입니다. 연결 전체에서 최근 값�
 
 형식이 올바른 ROWID가 현재 테이블에 없으면 오류가 아니라 0행을 반환합니다. 삭제된 행,
 추가 조건과 일치하지 않는 행도 같습니다. 반면 NULL, 음수 PK, `UINT64_MAX`, 숫자로 변환할
-수 없는 값, TAG에서 지원하지 않는 범위·IN·OR·정렬 조건은 오류입니다.
+수 없는 값, TAG에서 지원하지 않는 범위, IN, OR, 정렬 조건은 오류입니다.
 
 ## 유효 기간과 재시도
 

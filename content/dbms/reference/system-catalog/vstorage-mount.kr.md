@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.3.4 V$STORAGE_MOUNT_DATABASES 사전'
+title: '19.3.4 V$STORAGE_MOUNT_DATABASES 사전'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/vstorage-mount/
 ---
+
+{{< dbms_since >}}
 
 `V$STORAGE_MOUNT_DATABASES`는 현재 인스턴스에 읽기 전용으로 연결된 backup database를
 표시합니다.

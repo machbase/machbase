@@ -3,7 +3,11 @@ type: docs
 title: '9.1 Overview and Use Criteria'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/overview-use-criteria/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 LOOKUP tables store relatively small, frequently referenced datasets such as code lists, device
 master data, thresholds, and settings. Data is persistent, but all rows used by SQL queries reside

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.1.1 SQL Syntax Dictionary'
+title: '19.1.1 SQL Syntax Dictionary'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/
 ---
+
+{{< dbms_since >}}
 
 The SQL Syntax Dictionary provides BNF notation and minimal examples for all SQL statements
 supported by Machbase.
@@ -29,7 +33,10 @@ supported by Machbase.
 | [DELETE](./dml-syntax/#delete) | DML | Delete table data |
 | [LOAD DATA INFILE](./load-data-infile-syntax/) | DML | Load CSV files directly |
 | [SELECT](./select-syntax/) | SELECT | Query data with JOIN, GROUP BY, ORDER BY, and LIMIT |
+| [SAVEPOINT / ROLLBACK TO / RELEASE](../../../rdb-table-usage/transaction/#transaction-savepoints) | Transaction | Create, roll back to, and release savepoints in Standard |
 | [WITH / CTE](./cte-syntax/) | SELECT | Nonrecursive common table expressions in Standard Edition |
+| [Set operator](./set-operator-syntax/) | SELECT | Combining result sets with `UNION`, `UNION ALL`, `INTERSECT`, and `EXCEPT` |
+| [SELECT hint](./select-hint-syntax/) | SELECT | Optimizer and sampling hints given in a `/*+ ... */` block |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | Common SQL | Value parameters in `:name` form |
 | [CAST](../functions/functions-full/#cast) | SQL expression | Explicitly convert values to a specified type |
 | [SAVE DATA INTO](./save-data-into-syntax/) | SELECT | Save query results to CSV |
@@ -41,7 +48,13 @@ supported by Machbase.
 | [AUTH KEY Management](./user-auth-syntax/#auth-key) | Users | Register/manage public-key authentication keys |
 | [ALTER SYSTEM](./system-session-alter-syntax/#alter-system) | System | Session control, PVO Cache flush, license installation, and more |
 | [ALTER SESSION](./system-session-alter-syntax/#alter-session) | Session | Configure session parameters |
+| [Time-Series JOIN](./time-series-join-syntax/) | Analysis | ASOF, LT, NEAREST, INTERPOLATE, WINDOW, HORIZON, SPLICE |
+| [LATEST ON](./latest-on-syntax/) | Analysis | The latest observation per group |
+| [SAMPLE BY / FILL](./sample-fill-syntax/) | Analysis | Time-bucket aggregation and missing-data handling |
+| [SUBSAMPLE](./subsample-syntax/) | Analysis | Selecting source observations |
+| [SOURCE / PROVENANCE](./source-provenance-syntax/) | Analysis | Source IDs, clocks, and result evidence |
 | [PIVOT](./pivot-syntax/) | Analysis | Convert rows to columns |
+| [ROWS frame](./window-function-over-syntax/#rows-bnf) | Analysis | The full BNF of moving and cumulative aggregates and of frame bounds |
 | [WINDOW FUNCTION (OVER)](./window-function-over-syntax/) | Analysis | Window functions and OVER |
 | [SERIES BY](./series-syntax/) | Analysis | Group consecutive records meeting conditions |
 | [SEARCH / ESEARCH / REGEXP](./search-esearch-regexp-syntax/) | Search | Keyword-index-based text search |
@@ -64,3 +77,18 @@ This dictionary uses the following Backus–Naur Form (BNF) conventions.
 | `( ... )*` | Zero or more repetitions |
 | `( ... )+` | One or more repetitions |
 | `( ... )?` | Zero or one occurrence |
+
+## AI Vector Search
+
+{{< dbms_since "v8.9.0" >}}
+
+- [The VECTOR type](/dbms/reference/sql/types/vector/)
+- [Vector, text, and Hybrid search](/dbms/reference/sql/syntax/search-syntax/)
+- [Recursive CTE](/dbms/reference/sql/syntax/cte-syntax/#recursive-cte)
+
+## Direct File Query with DFQ
+
+{{< dbms_since "v8.9.0" >}}
+
+- [READ, SQL input, and READ_INFER](./read-syntax/)
+- [Options and runnable examples per format](/dbms/dfq/formats/)

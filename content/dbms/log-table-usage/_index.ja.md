@@ -3,7 +3,11 @@ type: docs
 title: '7. LOGテーブルの活用'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/
 ---
+
+{{< dbms_since >}}
 
 ログを保存することと、必要なログを探し出すことは別の作業です。
 障害分析では、「この時刻は発生時刻か収集時刻か」「メッセージ内の単語がなぜ検索されないか」など、

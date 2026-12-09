@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5 JDBC'
+title: '14.5 JDBC'
 weight: 50
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/
+  - /dbms-8.9/development-tools-integration/jdbc/
+  - /dbms-8.9/reference/sdk-api/jdbc/
 ---
+
+{{< dbms_since >}}
 
 Machbase JDBC 드라이버는 Java 8을 기준으로 JDBC 4.2 핵심 API를 제공합니다. 표준 JDBC
 API로 서버에 연결하고 PreparedStatement, 타입 지정 조회와 바인딩, 데이터베이스
@@ -127,7 +131,9 @@ String url =
 
 ### 다중 호스트 연결
 
-Machbase 8.7.0 JDBC 드라이버는 하나의 URL에 여러 호스트를 지정할 수 있습니다.
+{{< dbms_since "v8.5.0" >}}
+
+하나의 JDBC URL에 여러 호스트를 지정할 수 있습니다.
 
 | 선택 방식 | 지정 방법 | 동작 |
 |-----------|-----------|------|
@@ -163,9 +169,8 @@ String url =
 ```
 
 - `,`와 `^` 구분자를 하나의 URL에서 함께 사용할 수 없습니다.
-- 연결 refused, 연결 시간 초과, 소켓 오류 등 연결 단계의 I/O 오류가 발생하면
-  다음 호스트로 연결을 시도합니다. 모든 호스트가 실패하면
-  `DriverManager.getConnection()`이 `SQLException`을 반환합니다.
+- 호스트가 연결을 거부하면 다음 호스트를 시도합니다. 모든 시도가 실패하면 `DriverManager.getConnection()`이 `SQLException`을 발생시킵니다.
+- {{< dbms_since "v8.7.0" >}} 연결 시간 초과나 소켓 오류처럼 연결 단계에서 발생하는 다른 I/O 오류에도 다음 호스트를 시도합니다.
 - `CONNECTION_TIMEOUT`은 호스트별 연결 시도에 적용됩니다. 따라서 전체 연결 대기 시간은
   호스트 수와 각 호스트의 응답 시간에 따라 길어질 수 있습니다.
 - `SOCKET_TIMEOUT`은 연결된 소켓의 읽기 대기 시간을 제한하며 호스트 선택 순서를 변경하지
@@ -300,3 +305,39 @@ System.out.println(metadata.getJDBCMinorVersion()); // 2
 | [DatabaseMetaData](./database-metadata/) | 테이블, 컬럼, 키, 인덱스와 기능 조회 |
 | [Append API](./append-api/) | `MachStatement` 기반 고속 입력 |
 | [마이그레이션과 문제 해결](./migration-troubleshooting/) | 이전 드라이버 전환, 미지원 기능과 오류 처리 |
+
+## VECTOR 값과 바인딩
+
+{{< dbms_since "v8.9.0" >}}
+
+VECTOR의 native 바인딩에는 DBMS 8.9 Standard 서버와 CMI 4.0.5를 지원하는 SDK가 필요합니다.
+SQL ARRAY와 VECTOR는 별도 타입이며 같은 숫자 배열이라고 같은 전송 형식을 사용하지 않습니다.
+구형 서버가 native VECTOR를 지원하는 것으로 가정하지 마십시오.
+
+| 항목 | 계약 |
+|---|---|
+| 입력 | `MachVector(float[])`, `MachVector(double[])`, VECTOR 대상의 숫자 배열 |
+| 조회 | `getObject()`는 MachVector, `getObject(i,float[].class)`는 float 배열, `getString()`은 숫자 JSON |
+| 메타데이터 | JDBC 타입 Types.OTHER, 타입 이름 VECTOR, precision은 차원 |
+| SQL NULL | `setObject(i,null)` 또는 VECTOR 대상 `setNull(i,Types.OTHER)`; 조회는 null, wasNull()은 true |
+| 값 검증 | 빈 배열, NULL 요소, 차원 초과, NaN/Infinity, FLOAT32 범위 초과 거부 |
+
+MachVector 생성과 toArray()는 독립 사본을 만듭니다. 짧은 비어 있지 않은 입력은 고정 차원에
+맞춰 0을 채웁니다. VECTOR 대상 문맥이 없는 `SELECT ?` 또는 정수 CAST 자리에 MachVector를
+바인딩하면 타입 오류로 거부합니다. ARRAY 대상으로 잘못 보내거나 NULL로 대체하지 않습니다.
+`addBatch()`는 각 시점의 값을 복사합니다. APPEND도 VECTOR 대상 메타데이터를 사용합니다.
+
+native VECTOR를 지원하지 않는 클라이언트에서는 숫자 JSON을 `TO_VECTOR(?,n)`으로 변환하고
+`VECTOR_TO_JSON(V)`로 읽는 명시적 경로를 사용할 수 있습니다. 이 방법도 VECTOR를 지원하는
+서버가 필요합니다.
+
+[언어별 실행 예제](/kr/dbms/ai-search-graphrag/application-integration/)와
+[VECTOR 타입](/kr/dbms/reference/sql/types/vector/)을 함께 참고하십시오.
+
+## DFQ 결과 메타데이터
+
+{{< dbms_since "v8.9.0" >}}
+
+READ 결과도 일반 SELECT처럼 ResultSetMetaData로 실제 반환 타입을 확인합니다.
+긴 TEXT, BINARY를 작은 표시 버퍼로 자르지 않고 LOB, stream 등 타입에 맞는 수신 API로
+읽습니다. [DFQ 클라이언트 안내](/kr/dbms/dfq/clients/)를 참고하십시오.

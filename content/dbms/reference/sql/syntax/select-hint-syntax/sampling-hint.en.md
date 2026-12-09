@@ -3,7 +3,11 @@ type: docs
 title: 'SAMPLING hint'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/select-hint-syntax/sampling-hint/
 ---
+
+{{< dbms_since >}}
 
 The SAMPLING hint extracts data at a specified rate.
 SamplingRate is a floating-point value; 1 means 100% of the data.

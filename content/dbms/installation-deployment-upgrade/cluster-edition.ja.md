@@ -3,7 +3,12 @@ type: docs
 title: '3.3 Cluster Editionのインストールとデプロイ'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/cluster-edition/
 ---
+
+{{< dbms_since >}}
+
 Cluster EditionはSQL接続、データ保存、レプリケーション、ノード管理を複数の役割に分けます。
 インストール前に各役割をどのホストへ配置するか、どのポートと保存パスを使うかを決めます。
 通常のSQL接続はBrokerへ、運用コマンドは該当する管理ノードへ送る必要があります。

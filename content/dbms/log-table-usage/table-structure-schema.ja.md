@@ -3,7 +3,11 @@ type: docs
 title: '7.2 テーブル構造とスキーマ'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/table-structure-schema/
 ---
+
+{{< dbms_since >}}
 
 メッセージ全体を1つのカラムに格納すれば、収集をすぐに開始できます。
 しかし、後から機器別のエラー件数を求めるために毎回原文を解析すると、クエリが複雑になります。

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '15.2 Server and Connection Problems'
-weight: 20
+title: '18.2 Server and Connection Problems'
+weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/troubleshooting/server-connection/
 ---
+
+{{< dbms_since >}}
 
 Isolate connection problems in this order: server startup, TCP connection, then user authentication.
 

@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '12.1 性能問題へのアプローチ'
-weight: 10
+title: '15.1 性能問題へのアプローチ'
+weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/checklist-performance-diagnosis/
+  - /dbms-8.9/performance-tuning/performance-approach/
+  - /dbms-8.9/performance-tuning/checklist-performance-diagnosis/
 ---
+
+{{< dbms_since >}}
 
 再現条件と基準値を確保してからボトルネックを絞り込みます。根拠なく複数の設定やインデックスを
 同時に変更すると、原因と効果を区別できません。

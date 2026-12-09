@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '15.2 サーバーと接続の問題'
-weight: 20
+title: '18.2 サーバーと接続の問題'
+weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/troubleshooting/server-connection/
 ---
+
+{{< dbms_since >}}
 
 接続問題は、サーバー起動、TCP 接続、ユーザー認証の順に切り分けます。
 

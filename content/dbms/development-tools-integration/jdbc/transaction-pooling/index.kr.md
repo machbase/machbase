@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5.3 트랜잭션과 커넥션 풀'
+title: '14.5.3 트랜잭션과 커넥션 풀'
 weight: 30
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/transaction-pooling/
+  - /dbms-8.9/development-tools-integration/jdbc/transaction-pooling/
+  - /dbms-8.9/reference/sdk-api/jdbc/transaction-pooling/
 ---
+
+{{< dbms_since >}}
 
 Machbase JDBC는 Standard Edition의 TRANSACTION 테이블에서 표준 JDBC 로컬 트랜잭션을
 지원합니다. Cluster Edition에는 TRANSACTION 테이블이 없으므로 이 페이지의 트랜잭션
@@ -80,10 +84,9 @@ ResultSet을 소비하거나 커밋 후 쿼리를 다시 실행합니다.
 | 독립 TAG DML | 트랜잭션에 참여하며 롤백할 수 있습니다. |
 | TRANSACTION 변경 후 LOG/TAG DML 또는 DDL | 오류가 발생합니다. |
 
-호환 경로로 auto-commit 재실행된 LOG DML은 이후 롤백 대상이 아닙니다. 롤백이
-필요한 데이터는 TRANSACTION 테이블을 사용합니다. 여러 TRANSACTION 테이블에 대한 정상
-커밋과 롤백은 지원하지만 백엔드 커밋 도중 장애가 발생했을 때 전역 원자성을
-보장하지 않습니다. 중요한 원자 작업은 하나의 TRANSACTION 테이블 범위로 설계합니다.
+호환 경로에서 자동 커밋된 LOG DML은 이후 롤백에 포함되지 않습니다.
+
+여러 TRANSACTION 테이블의 변경은 같은 연결에서 하나의 트랜잭션으로 커밋하거나 롤백합니다. 커밋 응답을 받지 못했다면 새 연결에서 업무 키로 결과를 확인한 뒤 재시도하십시오.
 
 ## DataSource
 

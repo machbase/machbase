@@ -1,15 +1,19 @@
 ---
 type: docs
-title: '16.6.4 TAGデータUPDATEサポート表'
+title: '19.6.4 TAGデータUPDATEサポート表'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/support-scope-constraints/tag-data-update/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 TAGテーブルの実際の時系列データは、`UPDATE table_name SET ... WHERE ...`で更新できます。
 このページではTAGデータUPDATEで許可するWHERE条件とSET対象をまとめます。
 メタデータの更新には別の`UPDATE ... METADATA`構文を使用します。
 
-<span class="badge-since">Machbase 8.7.0以降でサポート</span>
+{{< dbms_since "v8.7.0" >}} Machbase 8.7.0以降でサポート
 
 TAGデータUPDATEは、Standard Editionの論理TAGテーブルでのみサポートします。
 Cluster Editionと内部のrawコンポーネントテーブルへの直接UPDATEはサポートしません。

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.1 SQL 레퍼런스'
+title: '19.1 SQL 레퍼런스'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/
 ---
+
+{{< dbms_since >}}
 
 SQL 문법, 함수, 데이터 타입, 쿼리 힌트, 상대 시간 표현의 정확한 정의를 제공합니다.
 

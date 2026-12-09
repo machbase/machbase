@@ -5,7 +5,11 @@ weight: 60
 toc: true
 aliases:
   - /dbms/volatile-table-usage/red-black-index/
+  - /dbms-8.9/volatile-table-usage/index-performance/
+  - /dbms-8.9/volatile-table-usage/red-black-index/
 ---
+
+{{< dbms_since >}}
 
 This section explains how to create and choose indexes for VOLATILE tables.
 

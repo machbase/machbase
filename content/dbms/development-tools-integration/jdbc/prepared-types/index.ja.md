@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5.1 PreparedStatementと型'
+title: '14.5.1 PreparedStatementと型'
 weight: 10
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/prepared-types/
+  - /dbms-8.9/development-tools-integration/jdbc/prepared-types/
+  - /dbms-8.9/reference/sdk-api/jdbc/prepared-types/
 ---
+
+{{< dbms_since >}}
 
 PreparedStatementはSQLをサーバーでprepareし、パラメーターだけを変えて繰り返し実行します。
 Machbase JDBCは標準の位置指定パラメーターと名前付き拡張パラメーターを提供します。
@@ -176,3 +180,35 @@ statement.executeUpdate();
 解釈しないでください。SQL別の判定規則は
 [NULL許容性メタデータのサポート範囲](/dbms/development-tools-integration/sdk-support-scope/#support-scope-sdk-nullable-metadata)を
 参照してください。
+
+## 実際の空入力を明示的にバインドする {#빈-인코딩-입력을-명시적으로-바인딩}
+
+protocol 4.0.5対応のサーバーとドライバーを併用します。
+setString("")とsetText("")は従来のNULL規則です。
+実際の空テキストは長さ0のcharacter stream、空バイナリは空byte配列または長さ0のbinary streamで渡します。
+接続済みconnectionでの例です。
+
+```java
+try (PreparedStatement statement = connection.prepareStatement(
+        "SELECT TEXT_TO_BLOB(?, 'UTF-8')")) {
+    statement.setCharacterStream(1, new java.io.StringReader(""), 0);
+    try (java.sql.ResultSet result = statement.executeQuery()) {
+        result.next();
+        byte[] bytes = result.getBytes(1);
+        System.out.println(bytes.length);       // 0
+        System.out.println(result.wasNull());   // false
+    }
+}
+```
+
+同じパラメーターへsetNull(1, java.sql.Types.LONGVARCHAR)を指定するとNULLです。
+新ドライバーが旧サーバーへ空bindを送れなければ、送信前に未対応エラーを返し、NULLで代用しません。
+空値を保存できない列へのINSERTエラーと、SELECTや変換で空値を保つ動作は区別してください。
+
+## 可変長ARRAYの宣言と実長
+
+Connection.createArrayOf()とPreparedStatement.setArray()で実長の配列を渡します。
+空のJava配列とsetNull(index, Types.ARRAY)は異なります。
+SQL NULLを確認してからResultSet.getArray().getArray()で実要素を取得してください。
+ResultSetMetaData.getPrecision()は宣言上限です。実長は返された配列で確認します。
+大きい・可変長のARRAYには、拡張を合意するサーバーとJDBCを使ってください。

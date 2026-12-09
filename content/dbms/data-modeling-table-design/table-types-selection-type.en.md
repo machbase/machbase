@@ -3,7 +3,12 @@ type: docs
 title: '4.1 Choose a Table Type'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/table-types-selection-type/
 ---
+
+{{< dbms_since >}}
+
 Choose a table type that matches the data early in design. An unsuitable type can reduce
 performance and limit required functionality.
 

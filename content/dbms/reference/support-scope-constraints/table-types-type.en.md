@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '16.6.2 Feature Support by Table Type'
+title: '19.6.2 Feature Support by Table Type'
 weight: 20
 toc: true
 aliases:
   - /dbms/data-modeling-table-design/table-types-type-manageable/
+  - /dbms-8.9/reference/support-scope-constraints/table-types-type/
+  - /dbms-8.9/data-modeling-table-design/table-types-type-manageable/
 ---
+
+{{< dbms_since >}}
 
 Machbase provides five table types for different uses. Each supports features according to its design goals.
 

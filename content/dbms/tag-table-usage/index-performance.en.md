@@ -3,7 +3,12 @@ type: docs
 title: '5.6 Indexes and Performance'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/index-performance/
 ---
+
+{{< dbms_since >}}
+
 Start TAG queries by limiting tag names and axis ranges. Choose additional indexes only
 after measuring actual predicates and execution plans.
 

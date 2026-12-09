@@ -3,7 +3,11 @@ type: docs
 title: 'SAVE DATA INTO'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/save-data-into-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 `SAVE DATA INTO`は`SELECT`クエリの結果をCSVファイルに保存する構文です。
 

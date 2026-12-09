@@ -3,7 +3,12 @@ type: docs
 title: '5.4 データの入力と変更'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/data-input-mutation/
 ---
+
+{{< dbms_since >}}
+
 TAGデータはSQL `INSERT`、Append API、ファイルロードツールで入力します。SQLの例は機能確認と
 少量の入力に使用し、継続的な収集にはAppend APIを優先して検討します。
 

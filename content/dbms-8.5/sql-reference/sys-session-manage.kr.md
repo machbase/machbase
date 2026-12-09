@@ -222,30 +222,35 @@ ALTER SYSTEM FLUSH PVO_CACHE;
 
 개별 세션 단위로 자원을 관리하거나 설정을 변경할 때 사용하는 구문입니다.
 
-### SET SQL_LOGGING
-
-**alter_session_sql_logging_stmt:**
+### SET SQL_LOGGING {#set-sql_logging}
 
 ![alter_session_sql_logging_stmt](/images/sql/sys/alter_session_sql_logging_stmt.png)
 
+현재 세션의 비트마스크를 `0`부터 `15`까지 십진수로 설정합니다. 변경은 즉시
+적용됩니다. 새 세션은 [서버 설정값](../../configuration/property/#sql_logging)(기본값 `11`)을 상속합니다.
+
+| 비트값(십진수) | 기록 대상 |
+|---|---|
+| `1` | 파싱·검증·최적화를 포함한 SQL 준비 단계의 오류 |
+| `2` | 직접 실행 모드에서 성공한 DDL |
+| `4` | SELECT·INSERT 등 DML로 분류된 성공 문장 |
+| `8` | 성공한 DELETE 문장 |
+
+필요한 비트값을 더합니다. `3`은 `1 + 2`, `11`은 `1 + 2 + 8`이며, `15`는 네 비트를 모두 켭니다.
+`0`이면 이 SQL 로그를 끕니다. 일반 DELETE는 비트값 `8`에 해당합니다. 일부 ROLLUP DELETE는
+DML과 DELETE 분류에 모두 해당합니다.
+
 ```sql
-alter_session_sql_logging_stmt ::= 'ALTER SESSION SET SQL_LOGGING' '=' flag
+ALTER SESSION SET SQL_LOGGING = 15;
+SELECT ID, SQL_LOGGING FROM V$SESSION;
+ALTER SESSION SET SQL_LOGGING = 0;
 ```
 
-세션의 트레이스 로그에 메시지를 남길지 여부를 지정합니다.
-
-다음과 같은 비트 플래그 값을 사용할 수 있습니다.
-* 0x1: 파싱·검증·최적화 단계 로그
-* 0x2: DDL 수행 결과 로그
-
-따라서 값이 2이면 DDL 로그만 기록되고, 값이 3이면 오류와 DDL 로그가 함께 기록됩니다.
-아래는 세션의 로깅 플래그를 변경해 오류 로그를 남기는 예시입니다.
-
-```sql
-Mach> alter session set SQL_LOGGING=1;
-Altered successfully.
-Mach> exit
-```
+PREPARE 오류 기록에는 비트값 `1`이 필요합니다. SQL 실행 경로의 EXECUTE 오류는 해당 성공
+비트가 꺼져 있어도 비트마스크가 `0`보다 크면 기록됩니다. FETCH 경로의 오류 기록에는
+비트값 `2`가 필요합니다. DDL이 PREPARE 단계에서 실패하면 PREPARE 규칙을 따릅니다.
+관리 명령의 기록 여부는 문장 분류와 실행 경로에 따라 결정됩니다. 이 설정은 문장 단위
+트레이스 로그를 제어합니다. Append 호출과 행별 변경 이력의 감사는 별도로 구성합니다.
 
 ### SET DEFAULT_DATE_FORMAT
 

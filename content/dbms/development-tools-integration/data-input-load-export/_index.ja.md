@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.10 データの入力とエクスポート'
+title: '14.10 データの入力とエクスポート'
 weight: 100
 toc: true
 aliases:
   - /dbms/application-integration/data-input-load-export/
+  - /dbms-8.9/development-tools-integration/data-input-load-export/
+  - /dbms-8.9/application-integration/data-input-load-export/
 ---
+
+{{< dbms_since >}}
 
 SQL、Append API、ファイルツールからデータ量と運用方式に合う経路を選択します。このページは選択と
 検証のフローを説明します。全オプションは各ツール・SQLリファレンスを参照してください。

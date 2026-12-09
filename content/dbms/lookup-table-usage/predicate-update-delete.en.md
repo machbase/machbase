@@ -5,7 +5,11 @@ weight: 130
 toc: true
 aliases:
   - /dbms/lookup-table-usage/privilege-predicate-performance/
+  - /dbms-8.9/lookup-table-usage/predicate-update-delete/
+  - /dbms-8.9/lookup-table-usage/privilege-predicate-performance/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 LOOKUP tables can update or delete multiple rows using general predicates as well as primary keys.
 Check the target row count with the same predicate before making changes.

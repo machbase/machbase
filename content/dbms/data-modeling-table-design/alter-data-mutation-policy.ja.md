@@ -3,7 +3,11 @@ type: docs
 title: '4.3 データ変更ポリシー'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/alter-data-mutation-policy/
 ---
+
+{{< dbms_since >}}
 
 `UPDATE`、`DELETE`、`TRUNCATE` のサポートはタイプごとに異なります。このページではモデル選択に
 必要な方針をまとめます。正確な構文と制約はリンク先の SQL リファレンスを基準にしてください。

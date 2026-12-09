@@ -3,7 +3,11 @@ type: docs
 title: '9.10 PRIMARY KEYポリシー'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/primary-key-policy/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルのPRIMARY KEY設計原則とポリシーを説明します。
 SDKがSELECT結果からPKを判定する方法は、

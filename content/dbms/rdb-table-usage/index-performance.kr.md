@@ -3,7 +3,11 @@ type: docs
 title: '8.6 인덱스와 성능'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/index-performance/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 인덱스는 조회 속도뿐 아니라 데이터의 고유성을 결정하기도 합니다.
 업무 키를 보장할 인덱스와 읽기를 줄일 인덱스를 구분해야,
@@ -18,13 +22,13 @@ toc: true
 
 | 종류 | 용도 | 복합 컬럼 | NULL |
 |---|---|---|---|
-| PRIMARY KEY | 행 식별, 테이블당 하나 | 미지원 | 불허 |
+| PRIMARY KEY | 행 식별, 테이블당 하나 | 최대 16열 | 불허 |
 | UNIQUE INDEX | 업무 키의 고유성 | 지원 | NULL 포함 키끼리는 중복 아님 |
 | 일반 인덱스 | 조건 조회의 접근 경로 | 지원 | 고유성 검사 없음 |
 
 TRANSACTION 인덱스는 BTREE로 표시됩니다.
 컬럼의 PRIMARY KEY 또는 사후 CREATE PRIMARY KEY INDEX를 사용할 수 있습니다.
-LOG의 LSM·KEYWORD 인덱스 구문을 TRANSACTION에 그대로 적용하지 마세요.
+LOG의 LSM과 KEYWORD 인덱스 구문을 TRANSACTION에 그대로 적용하지 마세요.
 
 <a id="unique-index-rdb"></a>
 
@@ -51,7 +55,7 @@ SELECT id FROM ch8_index_account WHERE email IS NULL ORDER BY id;
 SHOW INDEX ch8_index_email;
 ```
 
-3·4번이 모두 존재하고 인덱스도 생성됩니다.
+3과 4번이 모두 존재하고 인덱스도 생성됩니다.
 반드시 값이 있어야 하는 업무 키라면 UNIQUE뿐 아니라 각 컬럼의 NOT NULL도 필요합니다.
 CREATE TABLE 내부에 UNIQUE를 붙이는 대신 별도 CREATE UNIQUE INDEX를 사용하세요.
 
@@ -78,7 +82,7 @@ INSERT INTO ch8_index_account VALUES (5, 'a@example.com', 1, 'gamma');
 SELECT id, email FROM ch8_index_account WHERE email = 'a@example.com' ORDER BY id;
 ```
 
-이제 1·5번이 모두 저장됩니다.
+이제 1과 5번이 모두 저장됩니다.
 중복이 있는 상태에서 인덱스를 재생성하면 실패합니다.
 
 ```sql
@@ -99,7 +103,9 @@ SELECT COUNT(*) AS remaining_rows FROM ch8_index_account;
 
 <a id="일반복합-인덱스는-실제-조건으로-비교합니다"></a>
 
-## 일반·복합 인덱스
+<a id="일반복합-인덱스"></a>
+
+## 일반과 복합 인덱스
 
 ```sql
 CREATE TRANSACTION TABLE ch8_index_event (
@@ -128,7 +134,7 @@ SELECT id FROM ch8_index_event
  ORDER BY id;
 ```
 
-결과는 생성 전후 의미가 같아야 하며 마지막 조회는 1·3번입니다.
+결과는 생성 전후 의미가 같아야 하며 마지막 조회는 1과 3번입니다.
 선두 컬럼을 조건에 맞추되 모든 복합 조건이 반드시 해당 인덱스를 사용한다고
 단정하지 마세요. Machbase의 계획 선택과 지원되는 조건 모양을 EXPLAIN으로 확인합니다.
 세 행의 실행 시간은 성능 벤치마크가 아닙니다.
@@ -148,7 +154,7 @@ SELECT id FROM ch8_index_event WHERE state->'$.status' = 'ALARM' ORDER BY id;
 SELECT id FROM ch8_index_event WHERE state->'$.code' = '500' ORDER BY id;
 ```
 
-상태 조회는 1번, code 조회는 1·3번입니다.
+상태 조회는 1번, code 조회는 1과 3번입니다.
 인덱스를 만들었다고 모든 JSON 함수 표현식이 이 경로를 사용하는 것은 아닙니다.
 화살표 경로와 숫자 추출 함수는 결과 타입과 비교 의미를 구분하세요.
 복잡한 조건이 자주 반복되면 일반 컬럼으로 분리한 설계도 비교할 수 있습니다.
@@ -158,10 +164,12 @@ JSON path UNIQUE INDEX를 만들 수 있는 경우에도 TRANSACTION UPSERT의 �
 
 <a id="읽기와-쓰기-비용을-함께-기록합니다"></a>
 
-## 읽기·쓰기 비용
+<a id="읽기쓰기-비용"></a>
 
-인덱스 생성 전후에 같은 데이터량·조건값·동시 입력률을 사용하세요.
-조회 시간뿐 아니라 INSERT·UPDATE·DELETE 처리량과 인덱스 공간도 함께 비교합니다.
+## 읽기와 쓰기 비용
+
+인덱스 생성 전후에 같은 데이터량, 조건값, 동시 입력률을 사용하세요.
+조회 시간뿐 아니라 INSERT, UPDATE, DELETE 처리량과 인덱스 공간도 함께 비교합니다.
 LIMIT은 반환량을 줄이지만 어떤 행을 반환할지 고정하려면 ORDER BY가 필요합니다.
 
 ```sql

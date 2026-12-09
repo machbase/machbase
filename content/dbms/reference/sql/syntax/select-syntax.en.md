@@ -3,7 +3,11 @@ type: docs
 title: 'SELECT'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/select-syntax/
 ---
+
+{{< dbms_since >}}
 
 `SELECT` retrieves, filters, and aggregates data from Machbase table types.
 
@@ -18,21 +22,43 @@ select_stmt ::=
     'SELECT' [ hint_clause ] target_list
     [ 'FROM' table_reference_list ]
     [ 'WHERE' condition_expr ]
-    [ 'DURATION' duration_expr ]
-    [ 'GROUP BY' expr_list [ 'HAVING' condition_expr ] ]
+    [ 'LATEST ON' timestamp_column 'PARTITION BY' key_list [ tie_clause ] ]
+    [ sample_clause ]
+    [ 'GROUP BY' expr_list ]
+    [ 'HAVING' condition_expr ]
+    [ subsample_clause ]
+    [ 'WITH PROVENANCE' [ 'AS' alias ] ]
     [ 'ORDER BY' expr_list [ 'ASC' | 'DESC' ] ]
     [ 'SERIES BY' condition_expr ]
     [ 'LIMIT' [ offset ',' ] row_count ]
+    [ 'DURATION' duration_expr ]
 
 -- Set operator
 select_stmt 'UNION ALL' select_stmt
 ```
 
-Place `DURATION` after WHERE and before GROUP BY, HAVING, ORDER BY, SERIES BY,
-and LIMIT. The syntax above shows clause order, not internal execution order.
+Write `DURATION` last in this whole syntax.
+The order listed above is the order in which the SQL clauses are written and does not mean the
+internal execution order.
 
 `with_clause` declares nonrecursive CTEs in Standard Edition. See
 [WITH / CTE Syntax](../cte-syntax/) for complete syntax and restrictions.
+
+### Time-Series Query Clauses
+
+In Standard Edition, write SAMPLE BY after LATEST and before GROUP BY.
+Write SUBSAMPLE after HAVING, and WITH PROVENANCE before the final ORDER BY.
+Declare the time-series JOIN and the input's TIMESTAMP and WITH SOURCE inside FROM.
+Check each clause's full BNF and argument constraints in the references below.
+
+| Syntax | Syntax reference |
+|---|---|
+| The time axis, time-series JOIN, and TIE | [TIMESTAMP and time-series JOIN](../time-series-join-syntax/) |
+| The latest row per group | [LATEST ON](../latest-on-syntax/) |
+| Buckets, filling, time zones, and expected keys | [SAMPLE BY / FILL](../sample-fill-syntax/) |
+| Selecting source rows | [SUBSAMPLE](../subsample-syntax/) |
+| The aggregate window frame | [OVER / ROWS](../window-function-over-syntax/#rows-bnf) |
+| Source declaration and the evidence JSON | [WITH SOURCE / WITH PROVENANCE](../source-provenance-syntax/) |
 
 ### Target List (target_list)
 
@@ -60,8 +86,9 @@ table_reference ::=
   | view_name [ alias ]
 
 join_clause ::=
-    [ 'INNER' | 'LEFT OUTER' | 'RIGHT OUTER' ] 'JOIN' table_reference 'ON' condition_expr
+    [ 'INNER' | 'LEFT' [ 'OUTER' ] | 'RIGHT' [ 'OUTER' ] ] 'JOIN' table_reference 'ON' condition_expr
   | 'CROSS JOIN' table_reference
+  | time_series_join_clause
 ```
 
 ---
@@ -371,3 +398,18 @@ SAVE DATA INTO '/tmp/sensor_data.csv' HEADER ON AS SELECT * FROM sensor_log;
 - [PIVOT](../pivot-syntax/) – Row-to-column examples
 - [SEARCH/ESEARCH/REGEXP](../search-esearch-regexp-syntax/) – Text search
 - [DURATION Relative Time Expressions](../../relative-time/) – Complete time-range expressions
+
+## Quoted File Paths and DFQ
+
+{{< dbms_since "v8.9.0" >}}
+
+```sql
+SELECT * FROM '/srv/dfq/sensor.csv' LIMIT 3;
+SELECT * FROM "/srv/dfq/sensor.csv" LIMIT 3;
+SELECT id,v FROM READ('/srv/dfq/sensor.csv','type.v=LONG') WHERE v>=30;
+```
+
+A quoted name resolves to an existing table or view first and attempts a file query only when there
+is exactly none. A SELECT privilege error on a relation is not substituted with a file query. A
+qualified relation name and an unquoted name follow the existing SQL relation rules. When you need
+options, use an explicit [READ](../read-syntax/).

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.2 Multiple Databases'
-weight: 20
+title: '16.2 Multiple Databases'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/multi-database/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Standard Edition lets you create multiple logical databases in one server to separate objects
 and access privileges. This page covers adoption and operations. Use the linked references for

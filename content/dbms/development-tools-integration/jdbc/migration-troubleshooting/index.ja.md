@@ -1,15 +1,21 @@
 ---
 type: docs
-title: '11.5.6 移行とトラブルシューティング'
+title: '14.5.6 移行とトラブルシューティング'
 weight: 60
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/migration-troubleshooting/
+  - /dbms-8.9/development-tools-integration/jdbc/migration-troubleshooting/
+  - /dbms-8.9/reference/sdk-api/jdbc/migration-troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 最新のMachbase JDBCはJava 8/JDBC 4.2を基準として、バージョン報告、メタデータ、型変換、
 トランザクション、リソースのライフサイクルを標準JDBC仕様に合わせています。
 以前の動作に依存するアプリケーションは、次の違いを確認してください。
+
+SQL保存点は1つの接続のStatementで実行できます。明示的なSQLのBEGINからCOMMITまたは全体ROLLBACKまで同じ接続を使います。`DatabaseMetaData.supportsSavepoints()` はJDBC APIの対応を示します。
 
 ## 旧ドライバーからの移行
 
@@ -35,7 +41,7 @@ SQLState `0A000`になるため、位置指定パラメーター`?`に切り替�
 
 次のJDBC任意機能はサポートしません。
 
-- セーブポイント
+- `Connection.setSavepoint()` などのJDBC保存点API
 - XAと分散トランザクション
 - ストアドプロシージャとCallableStatementの成功経路
 - スクロール可能または更新可能なResultSet
@@ -87,9 +93,7 @@ auto-commitとして再実行される場合があります。この入力は後
 
 ## 複数のTRANSACTIONテーブルをまとめてコミット
 
-通常のコミットとロールバックはサポートしますが、バックエンドのコミット中に障害が発生した場合、
-複数のTRANSACTIONテーブルの全体の原子性は保証しません。
-重要なアトミック操作は1つのTRANSACTIONテーブルの範囲で設計します。
+同じ接続で複数のTRANSACTIONテーブルを変更すると、1つのトランザクションとしてコミットまたはロールバックします。コミット応答を受け取れなかった場合は、新しい接続で業務キーから結果を確認してから再試行してください。
 
 ## ネットワークタイムアウトまたは接続エラー
 

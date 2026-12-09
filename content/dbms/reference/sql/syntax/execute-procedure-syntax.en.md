@@ -3,7 +3,11 @@ type: docs
 title: 'EXEC Procedures and ROLLUPGAP'
 weight: 240
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/execute-procedure-syntax/
 ---
+
+{{< dbms_since >}}
 
 This reference covers public Machbase table/ROLLUP control procedures and machsql status commands.
 

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.3.2 仮想テーブル辞典'
+title: '19.3.2 仮想テーブル辞典'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/virtual/
 ---
+
+{{< dbms_since >}}
 
 仮想テーブル（動的ビュー）は`V$`で始まり、Machbaseサーバーの現在の運用状態をテーブル形式で表します。読み取り専用で、クエリのたびに最新の状態を返します。
 
@@ -101,7 +105,7 @@ SELECT operation_id, database_name, state, last_error
 | `CLIENT_TYPE` | 接続クライアントのタイプ |
 | `USER_NAME` | ユーザー名 |
 | `USER_IP` | ユーザーIPアドレス |
-| `SQL_LOGGING` | 該当セッションのトレースログ記録の有効化 |
+| `SQL_LOGGING` | セッションのSQLトレースログ用ビットマスクです。初期値はサーバーの設定値（既定値`11`）を継承します。[SET SQL_LOGGING](../../sql/syntax/system-session-alter-syntax/#set-sql_logging)を参照してください。 |
 | `IDLE_TIMEOUT` | アイドル状態のセッションを終了するまでの時間（秒） |
 | `QUERY_TIMEOUT` | クエリ応答の待機時間 |
 
@@ -111,6 +115,13 @@ SELECT id, user_name, user_ip, client_type, login_time
   FROM v$session
  WHERE closed = 0
  ORDER BY login_time;
+```
+
+`V$PROPERTY.VALUE`で現在のサーバー設定値を確認します。`V$SESSION`の各行は、該当するセッションのビットマスクを示します。
+
+```sql
+SELECT NAME, VALUE FROM V$PROPERTY WHERE NAME = 'SQL_LOGGING';
+SELECT ID, SQL_LOGGING FROM V$SESSION;
 ```
 
 ## V$STMT

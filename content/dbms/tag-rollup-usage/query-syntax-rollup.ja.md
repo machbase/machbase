@@ -5,7 +5,11 @@ weight: 40
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/week-month-year-timezone-rollup/
+  - /dbms-8.9/tag-rollup-usage/query-syntax-rollup/
+  - /dbms-8.9/tag-rollup-usage/week-month-year-timezone-rollup/
 ---
+
+{{< dbms_since >}}
 
 <a id="query-syntax-rollup"></a>
 

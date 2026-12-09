@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '16.6.6 ROLLUPのサポート範囲'
+title: '19.6.6 ROLLUPのサポート範囲'
 weight: 60
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/support-scope-rollup/
+  - /dbms-8.9/reference/support-scope-constraints/rollup/
+  - /dbms-8.9/tag-rollup-usage/support-scope-rollup/
 ---
+
+{{< dbms_since >}}
 
 <a id="support-scope-rollup-rebuild-cluster"></a>
 
@@ -66,7 +70,7 @@ GRANT CREATE, DROP ON DATABASE MACHBASEDB TO rollup_user;
 
 ## 複合キーFIRST/LASTの対応範囲
 
-> 複合キーFIRST/LASTとソート付きEXTENSION ROLLUPはMachbase 8.7.3から対応します。エディション別の制約は以下を確認してください。
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} 複合キーのFIRST/LASTとソート付きEXTENSION ROLLUPは、8.5系では8.5.13から、8.7系では8.7.3から対応します。以下のエディション別制約を確認してください。
 
 複合キーの元データ照会と数値対象のソート付きEXTENSION ROLLUPは、8.7.3からStandard・Clusterで対応します。
 Custom ROLLUPの作成とworkerはStandard専用であり、Clusterは`ERR-02837`を返します。

@@ -3,7 +3,11 @@ type: docs
 title: 'SAVE DATA INTO'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/save-data-into-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 `SAVE DATA INTO`는 `SELECT` 쿼리 결과를 CSV 파일로 저장하는 구문입니다.
 

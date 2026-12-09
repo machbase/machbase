@@ -5,12 +5,16 @@ weight: 230
 toc: true
 aliases:
   - /dbms/rdb-table-usage/auto-increment/
+  - /dbms-8.9/reference/sql/syntax/auto-increment-syntax/
+  - /dbms-8.9/rdb-table-usage/auto-increment/
 ---
+
+{{< dbms_since >}}
 
 `AUTO_INCREMENT` is a column property that instructs the server to generate values for a single
 64-bit integer PRIMARY KEY.
 
-<span class="badge-since">LOOKUP and VOLATILE supported since Machbase 8.7.0</span>
+{{< dbms_since "v8.7.0" >}} LOOKUP and VOLATILE supported since Machbase 8.7.0
 
 ## Support Scope
 

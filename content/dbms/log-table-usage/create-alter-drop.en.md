@@ -3,7 +3,11 @@ type: docs
 title: '7.3 Create, Alter, and Drop'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since >}}
 
 Adding a column takes little SQL, but production changes also require checking which values appear
 in existing rows and whether existing ingestion programs continue to work. This section changes a

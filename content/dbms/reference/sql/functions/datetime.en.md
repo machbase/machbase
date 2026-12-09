@@ -3,7 +3,11 @@ type: docs
 title: 'Date/Time Functions'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/datetime/
 ---
+
+{{< dbms_since >}}
 
 Machbase DATETIME internally stores nanoseconds elapsed since 1970-01-01 00:00:00 UTC. Date/time
 functions convert these values to readable formats or perform arithmetic.

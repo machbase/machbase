@@ -1,13 +1,19 @@
 ---
 type: docs
-title: '11.3 SDK機能のサポート範囲'
+title: '14.3 SDK機能のサポート範囲'
 weight: 30
 toc: true
 aliases:
   - /dbms/development-tools-integration/support-scope-sdk/
   - /dbms/application-integration/support-scope-sdk/
   - /dbms/reference/support-scope-constraints/sdk/
+  - /dbms-8.9/development-tools-integration/sdk-support-scope/
+  - /dbms-8.9/development-tools-integration/support-scope-sdk/
+  - /dbms-8.9/application-integration/support-scope-sdk/
+  - /dbms-8.9/reference/support-scope-constraints/sdk/
 ---
+
+{{< dbms_since >}}
 
 アプリケーションの要件に合うSDKを選択できるように、機能別のサポート状況とAPIエントリーポイントを
 比較します。インストール、接続、関数、実行コードは各SDKページを参照してください。
@@ -99,6 +105,8 @@ SQLの意味とテーブルごとの制約は[ROWID](/dbms/reference/sql/rowid/)
 必要な範囲です。Append拡張は標準ODBCや`database/sql`の機能ではありません。
 
 ### ARRAYと選択列Append
+
+{{< dbms_since "v8.7.0" >}}
 
 Machbase DBMS 8.7.0のARRAYのサポート範囲は次のとおりです。
 

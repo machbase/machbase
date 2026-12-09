@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.8 .NET Connector'
+title: '14.8 .NET Connector'
 weight: 80
 toc: true
 aliases:
   - /dbms/reference/sdk-api/net-connector/
+  - /dbms-8.9/development-tools-integration/net-connector/
+  - /dbms-8.9/reference/sdk-api/net-connector/
 ---
+
+{{< dbms_since >}}
 
 <a id="index"></a>
 
@@ -913,6 +917,8 @@ finally
 
 ### ARRAY and Selected-Column Append
 
+{{< dbms_since "v8.7.0" >}}
+
 Machbase DBMS 8.7.0 full/legacy providers return ARRAY as `object[]`. Element NULL is
 `null` within the array; use `IsDBNull()` to identify whole-array NULL.
 
@@ -1108,3 +1114,31 @@ For automatic factory discovery in configuration-based applications, call
 
 Protocol `4.0-full` requires Machbase 7.x or later. For older servers, use
 `PROTOCOL=4.0` (limited features) or protocols 2.x/3.x.
+
+<a id="vector-values-and-binding"></a>
+
+## VECTOR Values and Binding
+
+{{< dbms_since "v8.9.0" >}}
+
+Native binding of a VECTOR requires a DBMS 8.9 Standard server and an SDK that supports CMI 4.0.5.
+SQL ARRAY and VECTOR are separate types; the same numeric array does not imply the same transport
+format. Do not assume an older server supports native VECTOR.
+
+Use the 4.0 and 4.0-full or Universal provider that supports VECTOR.
+You can use `MachVector(float[]/double[])`, `MachDBType.VECTOR`, parameters, APPEND, and
+`GetFieldValue<MachVector>()` and `GetFieldValue<float[]>()`.
+The input and returned arrays are independent copies. Specify an explicit SQL NULL with
+`MachDBType.VECTOR` and `DBNull.Value`.
+
+Universal returns public Universal types from GetValue, GetValues, the indexer, and GetFieldType.
+Do not depend on the assembly types of the internal provider. Passing a VECTOR to an older
+provider is rejected with a NotSupportedException before transmission, and this boundary applies
+to automatic protocol selection as well.
+
+On a client without native VECTOR support, you can use the explicit path of converting numeric
+JSON with `TO_VECTOR(?,n)` and reading it back with `VECTOR_TO_JSON(V)`. That approach also
+requires a server that supports VECTOR.
+
+See also [the runnable examples per language](/dbms/ai-search-graphrag/application-integration/)
+and [the VECTOR type](/dbms/reference/sql/types/vector/).

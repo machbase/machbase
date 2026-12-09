@@ -3,7 +3,11 @@ type: docs
 title: 'USER/AUTH'
 weight: 200
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/user-auth-syntax/
 ---
+
+{{< dbms_since >}}
 
 Syntax for creating/dropping users, changing passwords, granting/revoking
 privileges, and managing public-key AUTH KEY authentication.
@@ -115,6 +119,9 @@ CONNECT app_user/App#1234;
 
 ## GRANT / REVOKE
 
+The syntax below applies to database and table privileges. DFQ uses the separate syntax of
+[directory READ](#read-on-directory) and [endpoint READ](#read-on-endpoint).
+
 ```sql
 grant_stmt  ::= 'GRANT'  priv_list 'ON' object_ref 'TO'   user_name
 revoke_stmt ::= 'REVOKE' priv_list 'ON' object_ref 'FROM' user_name
@@ -178,14 +185,19 @@ Database privileges: `CONNECT`, `CREATE`, `DROP`, `ALTER`, `BACKUP`, `MOUNT`,
 
 ### Default Privileges for New Users
 
-New users have `SELECT`, `INSERT`, `DELETE`, `UPDATE`, `CREATE`, and `DROP`
-by default. Grant `ALTER`, `MOUNT`, and `BACKUP` explicitly.
+New users receive CONNECT, CREATE, and DROP on the default database MACHBASEDB.
+Grant table DML privileges separately to access another user's tables.
+CONNECT on other logical databases, administrative privileges, and DFQ READ privileges also require separate grants.
 
 ---
 
 <a id="auth-key"></a>
 
 ## AUTH KEY Management
+
+{{< dbms_since "v8.5.0" >}} Cluster Edition.
+
+{{< dbms_since "v8.5.3" >}} Standard Edition.
 
 An AUTH KEY is a public key registered in Machbase for challenge authentication
 instead of password authentication.
@@ -289,3 +301,46 @@ Main `V$USER_AUTH_KEYS` columns: `KEY_ID`, `USER_NAME`, `KEY_ALGO`, `KEY_PARAM`,
 
 - [User Management Guide](../../../../operations-configuration-recovery/) – Operational procedures and examples
 - [System/Session Management Syntax](../system-session-alter-syntax/) – ALTER SYSTEM and ALTER SESSION
+
+## Server Directory READ Privilege {#read-on-directory}
+
+{{< dbms_since "v8.9.0" >}}
+
+```sql
+GRANT READ ON DIRECTORY '/srv/dfq' TO analyst;
+REVOKE READ ON DIRECTORY '/srv/dfq' FROM analyst;
+```
+
+SYS permits an existing user of the current catalog to read an existing absolute directory and the
+ordinary files beneath it. Server OS permissions are required too, and the executing user is checked
+rather than the view's owner.
+A REVOKE applies from the next execution and the next file open, and does not forcibly terminate open
+queries.
+Check [the path, multi-file, and platform constraints](/dbms/dfq/operations/) alongside.
+
+## Remote ENDPOINT READ Privilege {#read-on-endpoint}
+
+{{< dbms_since "v8.9.0" >}}
+
+```text
+GRANT READ ON ENDPOINT 'scheme://host[:port]'
+    [PROFILE 'profile_name' | USING ENVIRONMENT | USING NETRC] TO user_name
+
+REVOKE READ ON ENDPOINT 'scheme://host[:port]'
+    [PROFILE 'profile_name' | USING ENVIRONMENT | USING NETRC] FROM user_name
+```
+
+SYS permits an existing user of the currently active, writable database, binding the remote address
+and the authentication source together.
+Omitting the authentication clause permits requests with no server credentials. For S3, name in the
+privilege the actual HTTP(S) address that `s3://` was translated into. An omitted port applies that
+scheme's default port.
+State the scheme, host, and port, and do not include a path, query, fragment, or account
+information.
+When revoking, name the kind of authentication and the profile used in the grant.
+
+When a view is queried, the executing user's privileges are checked. Privileges apply to the current
+database, and after a revocation even a prepared SQL statement is checked again on its next
+execution.
+
+See [the examples per authentication source and the view execution privileges](/dbms/dfq/operations/#endpoint-read-permissions).

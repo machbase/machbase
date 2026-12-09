@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.8 sql-generation-rules'
+title: '19.8.8 sql-generation-rules'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/sql-generation-rules/
 ---
+
+{{< dbms_since >}}
 
 AIがSQLを生成するときに適用する検証順序です。実際の構文は
 [SQLリファレンス](/dbms/reference/sql/)を正式な参照先とします。

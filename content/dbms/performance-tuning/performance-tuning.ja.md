@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '12.4 入力性能のチューニング'
-weight: 40
+title: '15.4 入力性能のチューニング'
+weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/data-input-performance/
+  - /dbms-8.9/performance-tuning/performance-tuning/
+  - /dbms-8.9/performance-tuning/data-input-performance/
 ---
+
+{{< dbms_since >}}
 
 入力性能は、経路、行サイズ、バッチ、同時実行、インデックス、ストレージの影響を受けます。
 代表データで経路全体のスループットとサーバー処理応答の遅延を測定して調整します。

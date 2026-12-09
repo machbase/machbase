@@ -1,14 +1,17 @@
 ---
 type: docs
-title: '16.1.6 ROWID'
+title: '19.1.6 ROWID'
 weight: 60
 toc: true
 aliases:
   - /dbms/application-integration/rowid-generated-id/
   - /dbms/development-tools-integration/rowid-generated-id/
+  - /dbms-8.9/reference/sql/rowid/
+  - /dbms-8.9/application-integration/rowid-generated-id/
+  - /dbms-8.9/development-tools-integration/rowid-generated-id/
 ---
 
-<span class="badge-since">Available since Machbase 8.7.0</span>
+{{< dbms_since "v8.7.0" >}} Available since Machbase 8.7.0
 
 `ROWID` is a 64-bit identifier used to locate a row within a table. This page defines its SQL
 meaning, per-table predicates, INSERT results, and lifetime. For SDK access APIs and code,

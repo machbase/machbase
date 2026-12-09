@@ -3,51 +3,54 @@ type: docs
 title: '数値ARRAY'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/types/array/
 ---
 
-Machbase DBMS 8.7.0は、同じ数値型の値を決まった個数保存する固定長1次元の`ARRAY`型をサポートします。
-センサーの座標や軸別の測定値など、1行に複数の数値をまとめて保存し、要素ごとに参照する場合に使用します。
+{{< dbms_since "v8.7.0" >}} 固定長の数値ARRAYは8.7.0から対応します。
 
-一部の位置だけを取り込む方法と選択列Append APIは、
-[Sparse ARRAYと選択列Append API](../../../../development-tools-integration/data-input-load-export/array-append/)を参照してください。
+{{< dbms_since "v8.9.0" >}} 可変長ARRAYと拡張された宣言上限に対応します。
+
+8.7系では1〜1,024要素の固定長に対応します。8.9系では最大65,536要素を宣言でき、各値は0要素から宣言した要素数まで格納できます。
+
+DBMS 8.9の数値ARRAYは、宣言上限以内で行ごとに長さが異なる1次元配列を保存します。
+センサー座標や軸別測定など、複数の数値を1行にまとめ、要素ごとに参照する用途に使います。
+一部の位置だけを入力する方法は[Sparse ARRAYと選択列Append](../../../../development-tools-integration/data-input-load-export/array-append/)を参照してください。
 
 ## 対応する型と宣言範囲
 
-列の宣言では、数値の要素型の後に`[cardinality]`を付けます。cardinalityは配列の要素数で、各行の
-非NULL要素数ではなく、列に宣言した固定長を表します。配列全体が存在しない状態（whole NULL）と、
-配列内の特定の値だけが存在しない状態（element NULL）は区別します。
+TYPE[N]のNは宣言上限cardinalityです。各行に0〜N要素を保存でき、実際の長さにはNULL要素も数えます。
+配列全体のNULLと、個別要素のNULLは異なります。
 
 | 要素型 | DDL例 | 説明 |
 |---|---|---|
-| `INT16` | `INT16[4]` | 16ビット符号付き整数 |
-| `UINT16` | `UINT16[4]` | 16ビット符号なし整数 |
-| `INT32` | `INT32[4]` | 32ビット符号付き整数 |
-| `UINT32` | `UINT32[4]` | 32ビット符号なし整数 |
-| `INT64` | `INT64[4]` | 64ビット符号付き整数 |
-| `UINT64` | `UINT64[4]` | 64ビット符号なし整数 |
-| `FLOAT` | `FLOAT[4]` | 単精度浮動小数点 |
-| `DOUBLE` | `DOUBLE[4]` | 倍精度浮動小数点 |
-| `DECIMAL(p,s)` | `DECIMAL(12,4)[4]` | 固定小数点数 |
+| INT16 | INT16[4] | 符号付き16ビット整数 |
+| UINT16 | UINT16[4] | 符号なし16ビット整数 |
+| INT32 | INT32[4] | 符号付き32ビット整数 |
+| UINT32 | UINT32[4] | 符号なし32ビット整数 |
+| INT64 | INT64[4] | 符号付き64ビット整数 |
+| UINT64 | UINT64[4] | 符号なし64ビット整数 |
+| FLOAT | FLOAT[4] | 単精度浮動小数点 |
+| DOUBLE | DOUBLE[4] | 倍精度浮動小数点 |
+| DECIMAL(p,s) | DECIMAL(12,4)[4] | 固定小数点 |
 
-- cardinalityの範囲は`1..1024`です。
-- `DECIMAL`のprecisionの範囲は`1..65`です。
-- `DECIMAL`のscaleの範囲は`0..30`で、precisionを超えることはできません。
+cardinalityは1〜65536、DECIMALのprecisionは1〜65、scaleは0〜30かつprecision以下です。
+StandardのLOG、TAG DATA、TAG METADATA、VOLATILE、LOOKUP、TRANSACTIONの通常列に、この長さ規則を適用します。
+列の追加・削除は以下のテーブル別条件に従います。
 
-次の別名は、対応する正規の要素型として扱います。
-
-| 別名 | 正規の型 |
+| 別名 | 正規の要素型 |
 |---|---|
-| `SHORT` | `INT16` |
-| `USHORT` | `UINT16` |
-| `INT`, `INTEGER` | `INT32` |
-| `UINTEGER` | `UINT32` |
-| `LONG` | `INT64` |
-| `ULONG` | `UINT64` |
-| `NUMERIC`, `DEC`, `FIXED`, `NUMBER` | `DECIMAL` |
+| SHORT | INT16 |
+| USHORT | UINT16 |
+| INT、INTEGER | INT32 |
+| UINTEGER | UINT32 |
+| LONG | INT64 |
+| ULONG | UINT64 |
+| NUMERIC、DEC、FIXED、NUMBER | DECIMAL |
 
 ## テーブルの作成と列の追加
 
-次の例は、4つのチャネル値、3つの累積値、2つの固定小数点値を保存します。
+4つのチャネル、3つの累積値、2つの固定小数点値を保存する例です。
 
 ```sql
 CREATE LOG TABLE SENSOR_ARRAY
@@ -59,8 +62,7 @@ CREATE LOG TABLE SENSOR_ARRAY
 );
 ```
 
-`ADD COLUMN`に対応する既存テーブルには、同じARRAY宣言を使用して列を追加できます。
-削除には既存の`DROP COLUMN`構文を使用します。
+ADD COLUMN対応テーブルには同じ宣言で列を追加し、DROP COLUMNで削除できます。
 
 ```sql
 ALTER TABLE SENSOR_ARRAY
@@ -76,9 +78,7 @@ ALTER TABLE SENSOR_ARRAY
     DROP COLUMN (LIMITS);
 ```
 
-`DECIMAL(12)[2]`のようにscaleを省略すると、`DECIMAL(12,0)[2]`として扱います。
-
-TAG METADATA ARRAYには`METADATA ADD COLUMN`と`METADATA DROP COLUMN`を使用します。
+DECIMAL(12)[2]はDECIMAL(12,0)[2]です。TAG METADATAにはMETADATA ADD/DROP COLUMNを使います。
 
 ```sql
 ALTER TABLE SENSOR_TAG METADATA
@@ -88,56 +88,45 @@ ALTER TABLE SENSOR_TAG METADATA
     DROP COLUMN (LIMITS);
 ```
 
-`ARRAY`は次の場所の通常のデータ列に使用できます。
+ARRAYはLOG、TAG DATAの通常DATA列、TAG METADATAの通常メタデータ列、VOLATILE、LOOKUP、
+Standard EditionのTRANSACTIONに使えます。
+ARRAYによって既存のDML範囲は変わりません。
+LOGのUPDATEは使えず、TAGのUPDATEも既存のDATA/METADATA経路に従います。
 
-- LOGテーブル
-- TAG DATAの通常のDATA列
-- TAG METADATAの通常のメタデータ列
-- VOLATILEテーブル
-- LOOKUPテーブル
-- Standard EditionのTRANSACTIONテーブル
+<a id="add-columnのサポート範囲"></a>
 
-`ARRAY`の追加によって各テーブルの既存のDML範囲が広がることはありません。例えばLOGテーブルの
-`UPDATE`は引き続き非対応であり、TAGテーブルの`UPDATE`も既存の許容されたDATAまたはMETADATA経路のみ使用できます。
+### ADD COLUMNの対応範囲
 
-### ADD COLUMNのサポート範囲
+| Edition | テーブル・列領域 | ARRAY ADD/DROP |
+|---|---|---|
+| Standard | LOG | 可 |
+| Standard | VOLATILE | 可 |
+| Standard | LOOKUP | 可 |
+| Standard | TRANSACTION | 可 |
+| Standard | TAG METADATA | 可 |
+| Standard | TAG DATAの通常列 | 不可 |
+| Cluster | LOG | 可 |
+| Cluster | その他・TAG METADATA | 不可 |
 
-| Edition | テーブルまたは列の領域 | ARRAY ADD/DROP |
-|---|---|:---:|
-| Standard | LOG | O |
-| Standard | VOLATILE | O |
-| Standard | LOOKUP | O |
-| Standard | TRANSACTION | O |
-| Standard | TAG METADATA | O |
-| Standard | TAG DATAの通常列 | X |
-| Cluster | LOG | O |
-| Cluster | その他のテーブルまたはTAG METADATA | X |
+TAG DATAの通常ARRAY列はCREATE TABLEで宣言できますが、ALTERで追加できません。
 
-TAG DATAの通常のARRAY列は`CREATE TABLE`で宣言できますが、ALTERでは追加できません。
-
+<a id="default-and-existing-rows"></a>
 <a id="default와-기존-row"></a>
 
 ### DEFAULTと既存行
 
-- DEFAULTがなければ、ALTER前から存在する行の新しいARRAY列は全体がNULLになります。
-- LOG、LOOKUP、TRANSACTION、TAG METADATAは、明示したARRAY DEFAULTを既存行に適用します。
-- VOLATILEはスカラー列の`ADD COLUMN`と同様、既存行をDEFAULTで書き直さないため、新しいARRAY列は全体がNULLになります。
-- Cluster LOGは、明示したARRAY DEFAULTを既存行に適用します。
-- DEFAULTの配列コンストラクターの要素数は、宣言したcardinalityと完全に一致する必要があります。
+DEFAULTがなければ、既存行の新ARRAY列は全体NULLです。
+LOG、LOOKUP、TRANSACTION、TAG METADATAとCluster LOGは、明示ARRAY DEFAULTを既存行へ適用します。
+VOLATILEは通常列と同様、既存行をDEFAULTで書き直さず、全体NULLのままです。
+DEFAULTの長さも宣言上限以内でなければなりません。
 
-ALTER後にTAG DATAのINSERTまたはAppendで新しいタグが自動登録される場合、新しいメタデータ行には
-ADD COLUMNのDEFAULTを適用しません。追加したARRAYメタデータ列は全体がNULLとして作成されます。
-このDEFAULTは、ALTER前から存在するメタデータ行にのみ適用します。
+ALTER後にTAG DATAのINSERT/Appendで新規タグを自動登録した場合、
+新メタデータ行へADD COLUMNのDEFAULTは適用せず、追加ARRAY列は全体NULLです。
+このDEFAULTはALTER前のメタデータ行に適用します。
 
-次の用途には`ARRAY`を使用できません。
-
-- PRIMARY KEY、UNIQUE、通常のインデックスキー
-- `AUTO_INCREMENT`、`SEQUENCE`
-- TAGテーブルのNAME、BASETIME、BASE DISTANCE、SUMMARIZED列
-
-TAG METADATA ARRAY列には自動インデックスを作成しません。明示的なインデックスも非対応です。
-
-次の宣言はサポートしません。
+PRIMARY KEY、UNIQUE、通常のインデックスキー、AUTO_INCREMENT、SEQUENCE、
+TAGのNAME、BASETIME、BASE DISTANCE、SUMMARIZEDにはARRAYを使えません。
+TAG METADATA ARRAYに自動・明示インデックスは作れません。以下の宣言も未対応です。
 
 ```sql
 INT32[]
@@ -148,9 +137,11 @@ INT32[2][3]
 DECIMAL[4](12,4)
 ```
 
-## ARRAY値の取り込み
+<a id="array値の取り込み"></a>
 
-`ARRAY[...]`と省略形`[...]`の両方を使用できます。
+## ARRAY値の入力
+
+ARRAY[...]と短縮形[...]を使えます。
 
 ```sql
 INSERT INTO SENSOR_ARRAY VALUES
@@ -168,61 +159,92 @@ INSERT INTO SENSOR_ARRAY VALUES
 INSERT INTO SENSOR_ARRAY VALUES (3, NULL, NULL, NULL);
 ```
 
-コンストラクターの要素数は対象列のcardinalityと完全に一致する必要があります。長さが異なる場合は、
-埋め合わせや切り詰めを行わず文を失敗させます。空の`[]`や`ARRAY[]`も、cardinalityが0の保存値としては使用できません。
+長さは宣言上限以内で、実際の長さを保ちます。型が確定した列の[]やARRAY[]は長さ0として保存します。
+各要素に数値変換、符号、範囲、DECIMALのprecision/scaleを適用します。
+1要素でも変換できなければ文全体を失敗させ、部分配列は保存しません。
 
-各要素に、対象数値型の変換、符号、範囲、`DECIMAL`のprecisionとscaleの規則を適用します。
-1つでも変換できない要素があれば文全体が失敗し、`ARRAY`の一部だけを保存することはありません。
+### 長さとNULLを確認する
+
+[作成・入力・後片付けの全SQL](/assets/dbms-8.9/array-read/array.sql)を専用DBで実行します。
+
+```sql
+CREATE LOG TABLE M89_ARRAY_LAB(ID INTEGER, A DOUBLE[65536]);
+INSERT INTO M89_ARRAY_LAB VALUES(1,[10.0,NULL,30.0]);
+INSERT INTO M89_ARRAY_LAB VALUES(2,[]);
+INSERT INTO M89_ARRAY_LAB VALUES(3,NULL);
+INSERT INTO M89_ARRAY_LAB VALUES(4,[NULL]);
+EXEC TABLE_FLUSH(M89_ARRAY_LAB);
+SELECT ID,ARRAY_LENGTH(A) AS N,ARRAY_VALID_MASK(A) AS MASK FROM M89_ARRAY_LAB ORDER BY ID;
+SELECT ARRAY_LENGTH(CAST([1,2] AS DOUBLE[4])) AS CAST_LENGTH;
+SELECT ARRAY_AT(ARRAY_SPARSE(INT32[65536],65535 => -3),65535) AS LAST_VALUE,
+       ARRAY_LENGTH(ARRAY_SPARSE(65535 => 7)) AS ARRAY_LENGTH_65K;
+SELECT ARRAY_LENGTH(ARRAY_SLICE(A,0,2,2)) AS SLICE_LENGTH,
+       ARRAY_AT(ARRAY_SLICE(A,0,2,2),1) AS SECOND_VALUE
+FROM M89_ARRAY_LAB WHERE ID=1;
+DROP TABLE M89_ARRAY_LAB;
+```
+
+| ID | 保存値 | N | MASK |
+|---|---|---|---|
+| 1 | [10.0,NULL,30.0] | 3 | 05 |
+| 2 | [] | 0 | 0バイトBINARY |
+| 3 | NULL | NULL | NULL |
+| 4 | [NULL] | 1 | 00 |
+
+CAST後の長さは2です。疎配列は位置65535に−3を持ち、長さは65,536です。
+stride=2のsliceは長さ2、2番目の値は30です。
 
 ### 数値の範囲
 
-整数型は内部のNULL番兵値を実際の値として保存できません。
+内部のNULL予約値は実要素に保存できません。
 
-| 型 | 保存可能な範囲 |
+| 型 | 保存範囲 |
 |---|---|
-| `INT16` | `-32767..32767` |
-| `UINT16` | `0..65534` |
-| `INT32` | `-2147483647..2147483647` |
-| `UINT32` | `0..4294967294` |
-| `INT64` | `-9223372036854775807..9223372036854775807` |
-| `UINT64` | `0..18446744073709551614` |
+| INT16 | -32767..32767 |
+| UINT16 | 0..65534 |
+| INT32 | -2147483647..2147483647 |
+| UINT32 | 0..4294967294 |
+| INT64 | -9223372036854775807..9223372036854775807 |
+| UINT64 | 0..18446744073709551614 |
 
-`FLOAT`と`DOUBLE`でも、NULL番兵値として予約された最大有限値は実際の要素として保存できません。
-それを超える入力のInfinity処理は、対応するスカラー型と同じです。
+FLOAT/DOUBLEの予約された最大有限NULL値も保存できません。
+それより大きな入力のInfinity処理は対応スカラー型と同じです。
 
-### 対象列がない場合のARRAY型推論
+<a id="対象列がない場合のarray型推論"></a>
 
-`SELECT [1,2,3]`など対象列のない文脈では、全要素から共通の型を推論します。
+### 対象がない場合の型推論
 
-- すべての非NULL要素が同じ型なら、その型を維持します。
-- 符号付き整数と符号なし整数は、すべての値を格納できる最小の整数型へ昇格します。
-- 符号付き整数と`UINT64`が混在する場合は`DECIMAL(20,0)`を使用します。
-- `DECIMAL`同士では、必要な整数桁数とscaleを組み合わせます。
-- `FLOAT`のみなら`FLOAT`を維持し、他の数値型と混在する場合は`DOUBLE`へ昇格します。
-- 空の配列、全要素がNULLの配列、非数値要素、入れ子の配列は推論エラーです。
+SELECT [1,2,3]のような文脈では全要素から共通型を推論します。
 
-INSERT、UPDATE、プリペアドパラメーターなど対象列がある場合は、対象列の要素型、cardinality、
-`DECIMAL`メタデータで各要素を検証します。
+- 非NULL要素が同型なら維持します。
+- 符号付き・符号なし整数は全値を表せる最小の整数型に昇格します。
+- 符号付き整数とUINT64の混合はDECIMAL(20,0)です。
+- DECIMAL同士は必要な整数桁とscaleを組み合わせます。
+- FLOATのみならFLOAT、他の数値との混合ならDOUBLEです。
+- 空配列、全要素NULL、非数値、入れ子配列は型推論エラーです。
 
-### 配列全体のNULLと要素のNULL
+対象列のあるINSERT、UPDATE、準備済みパラメーターでは、対象の要素型、cardinality、DECIMALメタデータで検証します。
 
-`ARRAY`自体のNULLと、NULL要素を持つ`ARRAY`は異なる値です。
+<a id="配列全体のnullと要素のnull"></a>
+
+### 配列全体のNULLと要素NULL
+
+全体NULLとNULL要素を持つ配列は異なります。
 
 ```sql
--- ARRAY自体がNULLです。
+-- ARRAY 자체가 NULL입니다.
 INSERT INTO SENSOR_ARRAY (ID, CHANNELS) VALUES (10, NULL);
 
--- ARRAYは存在し、4つの要素がすべてNULLです。
+-- ARRAY는 존재하며 네 요소가 모두 NULL입니다.
 INSERT INTO SENSOR_ARRAY (ID, CHANNELS)
 VALUES (11, [NULL, NULL, NULL, NULL]);
 ```
 
-`NOT NULL`は`ARRAY`全体のNULLのみを制限します。このため、全要素がNULLの`ARRAY`は
-`NOT NULL`列にも取り込めます。
+NOT NULLが制約するのは全体NULLです。全要素NULLの配列はNOT NULL列にも入力できます。
 
 ## 要素の参照
 
-要素の位置は0始まりです。cardinalityが4の場合、有効な位置は`0..3`です。
+位置は0基点です。実際の長さが4なら有効位置は0..3です。
 
 ```sql
 SELECT CHANNELS,
@@ -232,33 +254,49 @@ SELECT CHANNELS,
   FROM SENSOR_ARRAY;
 ```
 
-次の場合は、エラーではなくSQL `NULL`を返します。
-
-- 添字が負数、またはcardinality以上の場合
-- 添字の式がSQL NULLの場合
-- `ARRAY`全体がNULLの場合
-- 該当要素がNULLの場合
+位置が負数または実長以上、位置式がNULL、配列全体がNULL、該当要素がNULLの場合は、SQL NULLを返します。
 
 {{< callout type="warning" >}}
-要素の位置を表す`[位置]`は、引用符で囲んでいない単純な列名の後にのみ付けられます。
-`A[0]`は使用できますが、`T.A[0]`と`"A"[0]`は使用できません。
+位置の[添字]は引用しない単純列名にだけ付けられます。
+A[0]は使えますが、T.A[0]と"A"[0]は未対応です。
 {{< /callout >}}
 
 ## ARRAY_LENGTH
 
-`ARRAY_LENGTH()`は、配列全体がNULLでなければ、宣言された要素数（cardinality）を返します。
+配列全体がNULLでなければ、実際の要素数をLONGで返します。
 
 ```sql
 SELECT ID, ARRAY_LENGTH(CHANNELS)
   FROM SENSOR_ARRAY;
 ```
 
-すべての要素がNULLでもcardinalityを返します。配列全体がNULLならNULLを返します。
-型情報のない`ARRAY_LENGTH(NULL)`は引数の型を決定できないため、エラーになります。
+空配列は0、全要素NULLの配列も実長、全体NULLはNULLです。
+型情報のないARRAY_LENGTH(NULL)は型を決められずエラーになります。
+
+## 要素、区間、有効マスク {#array-functions}
+
+{{< dbms_since "v8.9.0" >}}
+
+| 関数 | 結果と境界 |
+|---|---|
+| ARRAY_AT(a,i) | 0基点。負数・実長以上はエラー。a[i]の範囲外NULLとは異なります。 |
+| ARRAY_SLICE(a,start,count[,stride]) | 同じ要素型でcount個。start/countは0以上、strideは1以上で既定1。 |
+| ARRAY_VALID_MASK(a) | 下位ビットから要素に対応するBINARY。有効要素は1、NULLと末尾余剰ビットは0。 |
+
+SLICEの最終位置が実長以上ならエラーです。count=0ではstartが実長と等しくても空配列になります。
+NULL配列はNULLですが、長さと無関係な引数エラーは検査します。
+空配列のmaskは0バイト、NULL配列のmaskはSQL NULLです。
+
+```sql
+SELECT ARRAY_AT(ARRAY_SPARSE(INT32[65536], 65535 => -3), 65535) AS LAST_VALUE,
+       ARRAY_LENGTH(ARRAY_SPARSE(65535 => 7)) AS ELEMENT_COUNT;
+```
+
+LAST_VALUE=−3、ELEMENT_COUNT=65536になります。
 
 ## ARRAY全体のCAST
 
-同じcardinalityの数値`ARRAY`は、`CAST(array_expression AS TYPE[N])`で全要素の型を変換できます。
+CAST(array_expression AS TYPE[N])で要素型をまとめて変換できます。
 
 ```sql
 SELECT CAST(CHANNELS AS INT32[4])
@@ -268,39 +306,29 @@ SELECT CAST(AMOUNTS AS DECIMAL(10,2)[2])
   FROM SENSOR_ARRAY;
 ```
 
-- 入力は数値`ARRAY`またはSQL `NULL`である必要があります。
-- 変換先には、このドキュメントの数値要素型と別名を使用できます。
-- 入力と変換先のcardinalityは完全に一致する必要があります。
-- 配列全体のNULLと各要素のNULLは変換後も保持します。
-- 各非NULL要素には、対応するスカラーCASTの数値変換規則を適用します。
-- `DECIMAL[N]`は`DECIMAL(10,0)[N]`、`DECIMAL(p)[N]`は`DECIMAL(p,0)[N]`として扱います。
-- 1つでも範囲や変換規則に違反する要素があれば、CASTとそれを含む文全体が失敗します。
+入力は数値ARRAYまたはSQL NULL、対象はこの文書の数値要素型と別名です。
+実長が対象上限以内なら長さを保持し、超えるとエラーです。
+全体NULLと要素NULLを維持し、非NULL要素には対応スカラーCASTの規則を適用します。
+DECIMAL[N]はDECIMAL(10,0)[N]、DECIMAL(p)[N]はDECIMAL(p,0)[N]です。
+1要素でも規則違反ならCASTと文全体を失敗させます。
 
-プリペアドステートメントでは、CASTの変換先がパラメーターと結果の要素型、cardinality、
-DECIMALの精度と小数桁数を決定します。同じ文にARRAY値、配列全体のNULL、一部の位置のみを指定する
-疎なARRAYを再バインドできます。
+準備済み文ではCAST対象が、パラメーターと結果の要素型、上限、DECIMAL precision/scaleを決めます。
+同じ文へARRAY、全体NULL、一部位置だけの疎ARRAYを再バインドできます。
 
 ```sql
 SELECT CAST(? AS INT32[3]);
 SELECT CAST(? AS DECIMAL(12,4)[3]);
 ```
 
-`CASE`や`UNION ALL`でARRAY結果を組み合わせるには、要素型、cardinality、DECIMALのprecision/scaleが
-すべて一致する必要があります。異なる場合は、明示的に同じARRAY型へCASTしてから組み合わせます。
-
-次の変換はサポートしません。
-
-- スカラー値をARRAYへ展開
-- ARRAYをスカラーへ縮小
-- 異なるcardinality間の埋め合わせや切り詰め
-- 文字列、日付、IP、BINARY、JSONのARRAYを変換先に指定
-
-構文、数値変換、エラー規則の詳細は[CAST関数](../../functions/functions-full/#cast)を参照してください。
+CASE/UNION ALLのARRAY結果は、要素型、cardinality、DECIMAL precision/scaleを合わせます。
+異なる場合は明示的に同型へCASTしてください。
+スカラーとARRAY間の変換、異なる上限間のpadding/truncation、文字列・日付・IP・BINARY・JSON ARRAY対象は未対応です。
+[CASTリファレンス](../../functions/functions-full/#cast)も参照してください。
 
 ## 比較と式
 
-`ARRAY`全体に`=`、`<>`、`IS NULL`、`IS NOT NULL`を使用できます。同じ位置のNULL要素同士は、
-`ARRAY`全体の等値比較では一致します。配列全体のNULLの比較は通常のSQL NULL規則に従います。
+配列全体に=、<>、IS NULL、IS NOT NULLを使えます。
+同じ位置のNULL要素は全体の等価比較で一致します。全体NULLは通常のSQL NULL規則です。
 
 ```sql
 SELECT ID
@@ -309,20 +337,14 @@ SELECT ID
     OR CHANNELS[1] IS NULL;
 ```
 
-要素の式は、対応する数値型の通常の式や述語で使用できます。ただし、`ARRAY`全体を次の場所で
-使用することはできません。
-
-- `DISTINCT`
-- `GROUP BY`
-- `ORDER BY`
-- 集約関数のDISTINCT引数
+要素式は通常の数値式・条件式で使えます。
+配列全体のDISTINCT、GROUP BY、ORDER BY、集計のDISTINCT引数は未対応です。
 
 ## VIEW、INSERT SELECT、CASE、upsert
 
-VIEWと`INSERT ... SELECT`は、要素型、cardinality、`DECIMAL`のprecisionとscaleを保持します。
-異なる数値`ARRAY`型へ取り込む場合は各要素を対象型へ変換し、1つでも変換できなければ文全体が失敗します。
-
-INSERTとUPDATEの`CASE`結果にも、対象`ARRAY`の規則を適用します。
+VIEWとINSERT SELECTは要素型、上限、DECIMAL精度を保持します。
+別の数値ARRAY型への入力は要素ごとに変換し、1要素でも変換不能なら文全体を失敗させます。
+INSERT/UPDATEのCASE結果にも対象ARRAYの規則を適用します。
 
 ```sql
 UPDATE SENSOR_LOOKUP
@@ -333,32 +355,28 @@ UPDATE SENSOR_LOOKUP
  WHERE ID = 1;
 ```
 
-LOOKUPやVOLATILEテーブルの重複キーupsertでも、直接の`ARRAY`、定数`CASE`、プリペアドステートメントの
-配列全体のバインドに同じ変換規則を適用します。upsertの右辺の式で既存行の列を参照できるかどうかは、
-各テーブルの既存のポリシーに従います。
+LOOKUP/VOLATILEのduplicate-key upsertでも、直接ARRAY、定数CASE、準備済み全体bindに同じ規則を適用します。
+upsertの右辺から既存列を参照できるかは、テーブルの既存規則に従います。
 
 ## メタデータと表示形式
 
-`DESC`とSQLエクスポートには正規の宣言形式を表示します。
+DESCとSQL exportはcanonical宣言を表示します。
 
 ```sql
 DESC SENSOR_ARRAY;
 ```
 
-システムカタログは`ARRAY`型コード、cardinality、precision、scaleを個別のフィールドに保持します。
-SQLCLIまたはODBCの`SQLColumns()`は次の情報を返します。
+カタログはtype code、cardinality、precision、scaleを個別に保持します。
+SQLCLI/ODBCのSQLColumns()はDATA_TYPE=SQL_MACHBASE_ARRAY、
+TYPE_NAMEにINT32[3]などの宣言、COLUMN_SIZEに上限、DECIMAL_DIGITSに要素scaleを返します。
+machsql、汎用ODBC text、Go database/sqlなどの文字列結果は[value,null,value]形式です。
+小文字nullは要素NULL、列のSQL NULLは全体NULLです。
 
-- `DATA_TYPE`: `SQL_MACHBASE_ARRAY`
-- `TYPE_NAME`: `INT32[3]`、`DECIMAL(12,4)[2]`などの正規の宣言形式
-- `COLUMN_SIZE`: cardinality
-- `DECIMAL_DIGITS`: `DECIMAL`要素のscale
+<a id="sdkでのarrayの読み書き"></a>
 
-`machsql`、汎用ODBCのテキスト参照、Goの`database/sql`など文字列結果が必要な経路では、
-`[value,null,value]`形式を使用します。小文字の`null`は要素のNULLで、列結果のSQL `NULL`は配列全体のNULLです。
+## SDKでの読込と書込
 
-## SDKでのARRAYの読み書き
-
-次の例では、共通のテーブルとデータを使用します。
+次の例は共通データを使います。
 
 ```sql
 CREATE LOG TABLE SDK_ARRAY_SAMPLE
@@ -377,12 +395,12 @@ INSERT INTO SDK_ARRAY_SAMPLE VALUES
 INSERT INTO SDK_ARRAY_SAMPLE (ID) VALUES (2);
 ```
 
-配列全体のNULLは各SDKのNULL値、要素のNULLはコレクション内部のNULL値で表します。
-`UINT64`と`DECIMAL`には、SDKが提供する精度を保持できる型を使用してください。
+全体NULLはSDKのNULL、要素NULLはコレクション内部のNULLで表します。
+UINT64/DECIMALには精度を保つ型を使ってください。
 
 ### C SQLCLI
 
-型付きフェッチには`SQL_C_MACHBASE_ARRAY`と`SQL_MACHBASE_ARRAY_DESC`を使用します。
+typed fetchにはSQL_C_MACHBASE_ARRAYとSQL_MACHBASE_ARRAY_DESCを使います。
 
 ```c
 SQLINTEGER values[3] = {0};
@@ -404,11 +422,10 @@ SQLFetch(stmt);
  * values[0] == 1, elements[1] == SQL_NULL_DATA, values[2] == -3 */
 ```
 
-配列全体がNULLの場合は`outer == SQL_NULL_DATA`で、`array.count == 0`です。NULL要素を区別するには
-`element_indicators`を指定します。`DECIMAL`を文字列で取得する場合は`element_c_type = SQL_C_CHAR`と
-要素バッファー間の`value_stride`を設定します。
-
-プリペアドINSERTでは`capacity`、`count`、`ColumnSize`に対象のcardinalityを設定します。
+全体NULLはouter == SQL_NULL_DATA、array.count == 0です。
+要素NULLにはelement_indicatorsを用意します。
+DECIMALを文字列で読む場合はelement_c_type=SQL_C_CHARとvalue_strideを指定します。
+準備済みINSERTではcapacityがバッファー容量、countが実長、ColumnSizeが宣言上限です。
 
 ```c
 array.count = 3;
@@ -420,14 +437,13 @@ SQLBindParameter(stmt, 1, SQL_PARAM_INPUT,
 SQLExecute(stmt);
 ```
 
-配列全体のNULLの取り込みは`outer = SQL_NULL_DATA`で指定します。ARRAYのパラメーターセット実行は
-現在サポートせず、`HYC00`を返します。従来の`SQLAppendBatch`もARRAY型コードがないためARRAYは非対応ですが、
-同じSQLSTATEが返される保証はありません。
+全体NULLはouter = SQL_NULL_DATAです。
+ARRAYのparameter-set executeは未対応でHYC00です。
+従来SQLAppendBatchもARRAY type codeがなく未対応ですが、同じSQLSTATEを保証するものではありません。
 
 ### C++
 
-C++ではSQLCLIの記述子ABIをそのまま使用します。バインドからフェッチ完了まで`vector`のアドレスが
-変わらないようにサイズを固定してください。
+SQLCLI descriptor ABIを使います。bindからfetch終了までvectorのアドレスが変わらないようにサイズを固定します。
 
 ```cpp
 std::vector<SQLINTEGER> values(3);
@@ -444,13 +460,12 @@ SQLBindCol(stmt, 1, SQL_C_MACHBASE_ARRAY,
            &array, sizeof(array), &outer);
 ```
 
-アプリケーションモデルでは、`std::optional<std::vector<std::optional<T>>>`の外側の`optional`で
-配列全体のNULLを、内側の`optional`で要素のNULLを表せます。
+モデルでは `std::optional<std::vector<std::optional<T>>>` の外側optionalで全体NULL、内側で要素NULLを表せます。
 
 ### Machbase ODBCと汎用ODBC
 
-Machbase専用ヘッダーを使用するODBC Cプログラムは、C SQLCLIと同じARRAY記述子を使用します。
-専用型を解釈しない汎用ツールでは、正規のテキスト形式で参照するか、各要素を個別に射影します。
+専用ヘッダーを使うODBC CはSQLCLIと同じdescriptorです。
+専用型を理解しないツールはcanonical textまたは要素ごとのprojectionを使います。
 
 ```sql
 SELECT ID, A_I32, A_I32[1], A_I32[2], A_I32[3]
@@ -460,7 +475,7 @@ SELECT ID, A_I32, A_I32[1], A_I32[2], A_I32[3]
 
 ### JDBC
 
-JDBCは`java.sql.Array`を返します。`UINT64`は`BigInteger`、`DECIMAL`は`BigDecimal`で保持します。
+java.sql.Arrayを返し、UINT64はBigInteger、DECIMALはBigDecimalで保ちます。
 
 ```java
 try (Connection con = DriverManager.getConnection(
@@ -477,13 +492,13 @@ try (Connection con = DriverManager.getConnection(
 }
 ```
 
-メタデータのJDBC型は`Types.ARRAY`、precisionはcardinality、`DECIMAL`のscaleは要素のscaleです。
-`Connection.createArrayOf()`で作成した値を`PreparedStatement.setArray()`に渡せます。
+JDBC型はTypes.ARRAY、precisionは上限、DECIMAL scaleは要素scaleです。
+Connection.createArrayOf()で作成した配列をPreparedStatement.setArray()へ渡せます。
 
 ### Python
 
-PythonはARRAYを`list`、要素のNULLをリスト内の`None`、配列全体のNULLを列自体の`None`として返します。
-`UINT64`は任意精度の`int`、`DECIMAL`は`Decimal`です。
+listを返し、要素NULLは内部None、全体NULLは列自体のNoneです。
+UINT64は任意精度int、DECIMALはDecimalです。
 
 ```python
 from decimal import Decimal
@@ -503,13 +518,12 @@ finally:
     conn.close()
 ```
 
-プリペアド`execute()`と`executemany()`は`list`や`tuple`をARRAYとしてエンコードします。
-`cursor.column_metadata`でARRAY型コード、cardinality、`DECIMAL`要素のメタデータを確認できます。
+準備済みexecute()/executemany()はlist/tupleをARRAYへエンコードします。
+cursor.column_metadataでtype code、上限、DECIMAL要素メタデータを確認できます。
 
 ### Node.js
 
-Node.jsはARRAYをJavaScriptの`Array`で返します。`INT64`と`UINT64`は`bigint`、
-`DECIMAL`は精度保持のため文字列で返します。
+JavaScript Arrayを返し、INT64/UINT64はbigint、DECIMALは精度保持の文字列です。
 
 ```javascript
 const { createConnection } = require('@machbase/ts-client');
@@ -529,13 +543,12 @@ try {
 }
 ```
 
-`JSON.stringify()`の前に`bigint`を文字列へ変換してください。`DECIMAL`文字列を`Number`へ強制変換しないでください。
-プリペアドステートメントの`getColumns()`で、ARRAYのcardinalityと要素のprecision/scaleメタデータを確認できます。
+JSON.stringify()前にbigintを文字列にし、DECIMALをNumberへ強制しないでください。
+準備済み文のgetColumns()で上限と要素精度を確認できます。
 
 ### .NET full/legacy provider
 
-MachConnector40 full/legacyプロバイダーはARRAYを`object[]`で返します。要素のNULLは配列内の`null`、
-配列全体のNULLは`IsDBNull()`で区別します。
+MachConnector40 full/legacyはobject[]を返します。要素NULLは配列内のnull、全体NULLはIsDBNull()で判別します。
 
 ```csharp
 using Mach.Data.MachClient;
@@ -553,17 +566,16 @@ reader.Read();
 Console.WriteLine(reader.IsDBNull(0));
 ```
 
-各要素は`short`、`ushort`、`int`、`uint`、`long`、`ulong`、`float`、`double`、`decimal`です。
-CLRの`decimal`の範囲外の値は、カルチャに依存しない文字列で返します。`GetSchemaTable()`は
-プロバイダー型、cardinality、要素のscale、`object[]`フィールド型を提供します。
+要素はshort、ushort、int、uint、long、ulong、float、double、decimalです。
+CLR decimal範囲外はinvariant文字列で返します。
+GetSchemaTable()はprovider type、上限、要素scale、object[] field typeを提供します。
 
 ### Go neo-client
 
-この項目は、`neo-client`がMachbase DBMSへ直接接続するSDK経路を扱い、Machbase Neoサーバーは対象外です。
-0始まりのARRAY APIは、[`neo-client` PR #17](https://github.com/machbase/neo-client/pull/17)以降の
-v2モジュールソースにあります。公開v2リリースが指定されるまでは、該当ソースのチェックアウトと
-`go.work`や`replace`などによる明示的なローカルモジュール接続が必要です。公開v1リリースに
-機能が含まれていると仮定しないでください。
+ここではNeoサーバーではなく、neo-clientがDBMSへ直接接続する経路を説明します。
+0基点ARRAY APIは[neo-client PR #17](https://github.com/machbase/neo-client/pull/17)以降のv2モジュールソースにあります。
+公開v2版が指定されるまでは、そのcheckoutをgo.workやreplaceで明示的に参照する必要があります。
+公開v1に機能があるとは仮定しないでください。
 
 ```go
 import (
@@ -599,20 +611,20 @@ for rows.Next() {
 return rows.Err()
 ```
 
-`database/sql`の結果は正規の文字列形式です。`sql.NullString`で配列全体のNULLを確認し、有効な値は
-`array.Scan(raw.String)`、配列全体のNULLは`array.Scan(nil)`で解析します。元の幅の狭い整数型と
-`FLOAT`型も保持するには、要素のメタデータから受け取り先を事前に作成します。
-`DECIMAL`のprecision/scaleは`NewSparseArrayWithMeta()`で指定します。
+database/sqlの結果はcanonical文字列です。
+sql.NullStringで全体NULLを判別し、有効ならarray.Scan(raw.String)、NULLならarray.Scan(nil)を使います。
+狭い整数とFLOATも保つ場合は要素メタデータからreceiverを作り、DECIMAL精度はNewSparseArrayWithMeta()に指定します。
+ColumnTypes().DatabaseTypeName()はARRAY型名、DecimalSize()は要素precision/scaleを返します。
+Length()は上限ではなくエンコード済みpayloadバイト長です。
+標準database/sqlメタデータだけで上限は直接取得できません。
 
-`ColumnTypes()`の`DatabaseTypeName()`はARRAY型名を、`DecimalSize()`は`DECIMAL`要素のprecision/scaleを
-提供します。現在の`Length()`はエンコードされたペイロードのバイト長であり、cardinalityとして使用しないでください。
-標準の`database/sql`メタデータだけではcardinalityを直接取得できません。
+<a id="コマンドラインツールとデータ移動"></a>
 
-## コマンドラインツールとデータ移動
+## コマンドラインとデータ移動
 
 ### machsql
 
-`machsql`は正規の`ARRAY`文字列を出力します。
+canonical文字列を出力します。
 
 ```sql
 SELECT ID, CHANNELS, ARRAY_LENGTH(CHANNELS), CHANNELS[1]
@@ -620,7 +632,7 @@ SELECT ID, CHANNELS, ARRAY_LENGTH(CHANNELS), CHANNELS[1]
  ORDER BY ID;
 ```
 
-SQLファイルに保存し、次のように実行できます。
+SQLファイルへ保存して実行できます。
 
 ```bash
 machsql -s 127.0.0.1 -P 5656 -u SYS -p MANAGER -f array_query.sql
@@ -628,28 +640,35 @@ machsql -s 127.0.0.1 -P 5656 -u SYS -p MANAGER -f array_query.sql
 
 ### machloader
 
-machloaderのテキスト入出力は正規の`[value,null,value]`形式を使用します。ARRAY内部に区切り文字や
-引用符が含まれるため、CSVではARRAYフィールドを囲み文字で囲みます。
+text入出力は[value,null,value]形式です。区切りや引用が内部にあるため、CSVではARRAYフィールドをenclosureで囲みます。
 
 ```csv
 1,"[1.5,null,3.5,4.5]"
 ```
 
-配列全体のNULLと、全要素がNULLの`ARRAY`が相互に変わらないことを、エクスポートと再インポートで確認します。
-CSVのテーブル自動作成では`ARRAY`を推論しないため、事前にテーブルを明示的に作成してください。
+全体NULLと全要素NULLが入れ替わらないかround tripで確認してください。
+CSV自動作成ではARRAYを推論しないため、テーブルを先に明示作成します。
 
-### バックアップ、復元、マウント
+<a id="バックアップ復元マウント"></a>
 
-バックアップと復元は、要素型、cardinality、`DECIMAL`のprecision/scale、NULL情報を保持します。
-マウント後のクエリも同じ結果とメタデータを提供します。ARRAYを含むデータのバックアップ、復元、マウントは
-Machbase DBMS 8.7.0環境で実行してください。
+### backup、restore、mount
+
+要素型、上限、DECIMAL精度、NULL情報を保持し、mountも同じ値とメタデータです。
+サーバーと物理データのMETA major/minorは一致する必要があります。
 
 ## バージョンとエラー処理
 
-- `ARRAY`型はMachbase DBMS 8.7.0でサポートします。
-- ARRAYのSQL要素位置とMachbase専用SDKのpositionは0始まりです。従来の1始まりのSQLやSDK呼び出しでは、各位置を1減らしてください。
-- Machbase DBMS 8.7.0サーバーとARRAY機能を含むSDKビルドを併用します。
-- 非対応のサーバーやSDKは、ARRAYを他の型へ自動変換せずエラーを返します。
-- cardinality、position、要素変換のエラーは文全体を失敗させ、ARRAYの一部だけを保存することはありません。
-- アプリケーションでは配列全体のNULLと全要素がNULLの`ARRAY`を別の値として扱ってください。
-- このドキュメントはMachbase DBMSのSQLとSDK機能を扱い、Machbase Neo、HTTP、TQL、ILPは対象外です。
+ARRAYは8.7.0で導入されました。
+SQL要素位置と専用SDK positionは0基点で、以前の1基点呼出しは1を引いて移行します。
+可変長と大きな配列には拡張を合意する8.9サーバー/SDKが必要です。
+未対応のサーバーやSDKへ他型で代用せず、エラーを返します。
+上限・位置・要素変換のエラーは文全体を失敗させます。全体NULLと全要素NULLは区別してください。
+この節はDBMSのSQL/SDKを対象とし、Neo、HTTP、TQL、ILPは対象外です。
+
+## 大きな配列の転送サイズ
+
+65,536要素のdense値は、6バイト長ヘッダー、8,192バイトNULLビットマップと要素からなります。
+INT32/FLOATは270,342、INT64/DOUBLEは532,486バイトです。
+DECIMALの要素サイズは宣言精度によります。これは個々のARRAY payloadのサイズです。
+[宣言・入力・結果のSQL](/assets/dbms-8.9/array-read/array.sql)と
+[DFQ JOIN実習](../../../../dfq/analysis-load/#read-storage-join)も参照してください。

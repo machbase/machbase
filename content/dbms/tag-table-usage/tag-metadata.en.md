@@ -3,8 +3,11 @@ type: docs
 title: '5.10 TAG Metadata'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/tag-metadata/
 ---
 
+{{< dbms_since >}}
 
 <a id="original-85-tag-metadata"></a>
 
@@ -56,7 +59,7 @@ Metadata stores only one row per tag name.
 
 ### Add and Drop ARRAY Metadata Columns
 
-Standard Edition can add and drop fixed-length numeric ARRAY columns in the METADATA
+Standard Edition can add and drop numeric ARRAY columns in the METADATA
 area of an existing TAG table.
 
 ```sql
@@ -344,6 +347,10 @@ Metadata predicates can delete multiple tags at once.
 DELETE FROM ch5_meta METADATA
  WHERE status = 'STOP';
 ```
+
+{{< dbms_since "v8.5.0" >}} Cluster Edition.
+
+{{< dbms_since "v8.5.4" >}} Standard Edition.
 
 Without `WHERE`, all metadata is targeted. The exercise still contains DATA for
 TEMP_OLD and TEMP_NEW, so the following full deletion intentionally fails.

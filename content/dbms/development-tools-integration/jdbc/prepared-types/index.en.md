@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5.1 PreparedStatement and Types'
+title: '14.5.1 PreparedStatement and Types'
 weight: 10
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/prepared-types/
+  - /dbms-8.9/development-tools-integration/jdbc/prepared-types/
+  - /dbms-8.9/reference/sdk-api/jdbc/prepared-types/
 ---
+
+{{< dbms_since >}}
 
 PreparedStatement prepares SQL on the server and executes it repeatedly with different parameter values.
 Machbase JDBC supports standard positional parameters and a named-parameter extension.
@@ -174,3 +178,43 @@ statement.executeUpdate();
 `parameterNullableUnknown`. Do not interpret `parameterNullableUnknown` as NOT NULL. See
 [Nullable Metadata Support](/dbms/development-tools-integration/sdk-support-scope/#support-scope-sdk-nullable-metadata)
 for rules for each SQL statement.
+
+<a id="binding-empty-encoding-input-explicitly"></a>
+
+## Binding Empty Encoding Input Explicitly
+
+Use a server and a driver that both support protocol 4.0.5. The existing NULL policy of
+setString("") and setText("") is kept. Pass genuinely empty text as a zero-length character
+stream, and a genuinely empty binary as an empty byte array or a zero-length binary stream.
+
+The following runs on a connected `connection`.
+
+```java
+try (PreparedStatement statement = connection.prepareStatement(
+        "SELECT TEXT_TO_BLOB(?, 'UTF-8')")) {
+    statement.setCharacterStream(1, new java.io.StringReader(""), 0);
+    try (java.sql.ResultSet result = statement.executeQuery()) {
+        result.next();
+        byte[] bytes = result.getBytes(1);
+        System.out.println(bytes.length);       // 0
+        System.out.println(result.wasNull());   // false
+    }
+}
+```
+
+Specifying `setNull(1, java.sql.Types.LONGVARCHAR)` for the same parameter makes the result NULL.
+If a new driver cannot send a genuinely empty bind to an old server, it returns an unsupported
+error before transmission.
+It never quietly turns it into NULL. Distinguish the error raised when INSERTing into a column that
+cannot store a genuinely empty value from the behavior that preserves empty values in SELECTs and
+function conversions.
+
+## Declared versus Actual Length of a Variable-Length ARRAY
+
+Pass an array of its actual length with `Connection.createArrayOf()` and
+`PreparedStatement.setArray()`. Distinguish an empty Java array from
+`setNull(index, Types.ARRAY)`.
+`ResultSet.getArray().getArray()` returns the actual elements. Check for SQL NULL first.
+`ResultSetMetaData.getPrecision()` is the declared bound; check the actual per-row length in the
+returned array. For large and variable lengths, use a server and a JDBC driver that negotiate the
+ARRAY extension.

@@ -5,7 +5,11 @@ weight: 70
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/first-last-rollup/
+  - /dbms-8.9/tag-rollup-usage/extension-rollup/
+  - /dbms-8.9/tag-rollup-usage/first-last-rollup/
 ---
+
+{{< dbms_since >}}
 
 <a id="rollup-extension"></a>
 
@@ -94,7 +98,7 @@ DROP TABLE ch6_ext;
 
 ## 複合キーFIRST/LASTとソート付きROLLUP
 
-> 複合キーFIRST/LASTとソート付きEXTENSION ROLLUPはMachbase 8.7.3から対応します。エディション別の制約は以下を確認してください。
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} 複合キーのFIRST/LASTとソート付きEXTENSION ROLLUPは、8.5系では8.5.13から、8.7系では8.7.3から対応します。以下のエディション別制約を確認してください。
 
 8.7.3以降のStandardは明示的なROWID補助キーにも対応します。以下の
 [Standard専用ROWID例](#standard-rowid-key)を参照してください。Clusterは非対応です。

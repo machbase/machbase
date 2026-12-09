@@ -3,7 +3,11 @@ type: docs
 title: '9.4 データ入力と変更'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/data-input-mutation/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルの入力、更新、削除を、一連の実行可能な例で説明します。
 

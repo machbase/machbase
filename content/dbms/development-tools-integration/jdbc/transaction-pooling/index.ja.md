@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5.3 トランザクションと接続プール'
+title: '14.5.3 トランザクションと接続プール'
 weight: 30
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/transaction-pooling/
+  - /dbms-8.9/development-tools-integration/jdbc/transaction-pooling/
+  - /dbms-8.9/reference/sdk-api/jdbc/transaction-pooling/
 ---
+
+{{< dbms_since >}}
 
 Machbase JDBCはStandard EditionのTRANSACTIONテーブルで標準JDBCのローカルトランザクションを
 サポートします。Cluster EditionにはTRANSACTIONテーブルがないため、このページのトランザクション
@@ -79,10 +83,9 @@ try (PreparedStatement statement = connection.prepareStatement(
 | 独立したTAG DML | トランザクションに参加し、ロールバックできます。 |
 | TRANSACTION変更後のLOG/TAG DMLまたはDDL | エラーになります。 |
 
-互換経路でauto-commit再実行されたLOG DMLは、後続のロールバック対象ではありません。
-ロールバックが必要なデータにはTRANSACTIONテーブルを使用します。複数のTRANSACTIONテーブルの
-通常のコミットとロールバックはサポートしますが、バックエンドのコミット中に障害が起きた場合の
-全体の原子性は保証しません。重要なアトミック操作は1つのTRANSACTIONテーブルの範囲で設計します。
+互換経路で自動コミットしたLOG DMLは、その後のロールバックの対象外です。
+
+同じ接続で複数のTRANSACTIONテーブルを変更すると、1つのトランザクションとしてコミットまたはロールバックします。コミット応答を受け取れなかった場合は、新しい接続で業務キーから結果を確認してから再試行してください。
 
 ## DataSource
 

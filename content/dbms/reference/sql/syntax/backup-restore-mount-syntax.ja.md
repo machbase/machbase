@@ -3,7 +3,11 @@ type: docs
 title: 'BACKUP / RESTORE / MOUNT'
 weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/backup-restore-mount-syntax/
 ---
+
+{{< dbms_since >}}
 
 Machbaseのバックアップ・リストア・マウント構文は、データを保護し、必要に応じて復旧や過去データの検索を行うために使用します。
 

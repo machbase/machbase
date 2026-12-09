@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.1.4 Relative Time Expressions'
+title: '19.1.4 Relative Time Expressions'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/relative-time/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 Relative time expressions specify offsets from a reference such as `NOW` or `SYSDATE` directly in
 SQL. They provide concise time-series windows without separate function calls.

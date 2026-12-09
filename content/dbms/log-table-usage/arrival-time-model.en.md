@@ -3,7 +3,11 @@ type: docs
 title: '7.10 _arrival_time Time Model'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/arrival-time-model/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 A source log may contain yesterday's timestamp while a query treats it as data collected today.
 Mixing event time and collection time can make valid ingestion look like missing data.

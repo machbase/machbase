@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.3.4 V$STORAGE_MOUNT_DATABASES辞典'
+title: '19.3.4 V$STORAGE_MOUNT_DATABASES辞典'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/vstorage-mount/
 ---
+
+{{< dbms_since >}}
 
 `V$STORAGE_MOUNT_DATABASES`は、現在のインスタンスに読み取り専用で接続したバックアップデータベースを表示します。
 

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2.2 Cluster Configuration Property Dictionary'
+title: '19.2.2 Cluster Configuration Property Dictionary'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/configuration-2/
 ---
+
+{{< dbms_since >}}
 
 Cluster Edition is configured through each node's configuration files in
 `$MACHBASE_COORDINATOR_HOME/conf/`, `$MACHBASE_BROKER_HOME/conf/`, and

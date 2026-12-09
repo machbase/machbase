@@ -5,8 +5,11 @@ weight: 80
 toc: true
 aliases:
   - /dbms/troubleshooting/update-delete/
+  - /dbms-8.9/tag-table-usage/constraints-errors-troubleshooting/
+  - /dbms-8.9/troubleshooting/update-delete/
 ---
 
+{{< dbms_since >}}
 
 The UPDATE exercises require Standard Edition. Create these tables first and run
 valid SQL separately from intentional failures. Do not include failure examples

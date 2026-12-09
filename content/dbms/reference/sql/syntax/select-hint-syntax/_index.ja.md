@@ -5,7 +5,11 @@ weight: 40
 toc: true
 aliases:
   - /dbms/reference/sql/hint-dictionary-select/
+  - /dbms-8.9/reference/sql/syntax/select-hint-syntax/
+  - /dbms-8.9/reference/sql/hint-dictionary-select/
 ---
+
+{{< dbms_since >}}
 
 SELECTヒントは`/*+ ... */`形式のコメントブロックで、オプティマイザーの動作を制御したり、サンプリングなどのデータ処理を指定したりします。
 

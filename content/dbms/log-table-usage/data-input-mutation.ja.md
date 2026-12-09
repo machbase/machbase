@@ -3,7 +3,11 @@ type: docs
 title: '7.4 データ入力'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/data-input-mutation/
 ---
+
+{{< dbms_since >}}
 
 1、2行の入力に成功しても、収集の準備が完了したとは限りません。
 継続的な収集では、送信バッファ、一部の行の失敗、切断後の再送も考慮する必要があります。

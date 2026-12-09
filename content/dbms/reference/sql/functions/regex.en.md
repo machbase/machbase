@@ -3,7 +3,11 @@ type: docs
 title: 'Regular Expression Functions'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/regex/
 ---
+
+{{< dbms_since >}}
 
 Machbase provides PCRE (Perl Compatible Regular Expressions) functions. All regular expression
 functions operate only on `VARCHAR` columns.

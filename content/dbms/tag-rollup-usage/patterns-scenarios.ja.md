@@ -3,7 +3,11 @@ type: docs
 title: '6.12 ROLLUPの活用シナリオ'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/tag-rollup-usage/patterns-scenarios/
 ---
+
+{{< dbms_since >}}
 
 <a id="storage-sensor-data-rollup"></a>
 

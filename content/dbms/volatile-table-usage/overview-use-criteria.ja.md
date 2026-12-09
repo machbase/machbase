@@ -6,7 +6,12 @@ toc: true
 aliases:
   - /dbms/volatile-table-usage/patterns-scenarios/
   - /dbms/volatile-table-usage/state-cache-temporary-aggregation/
+  - /dbms-8.9/volatile-table-usage/overview-use-criteria/
+  - /dbms-8.9/volatile-table-usage/patterns-scenarios/
+  - /dbms-8.9/volatile-table-usage/state-cache-temporary-aggregation/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 VOLATILEテーブルは、データをメモリに保存する一時テーブルです。
 サーバーを再起動するとデータが消失するため、再作成可能な最新状態、一時集計、セッション間の共有キャッシュに使用します。

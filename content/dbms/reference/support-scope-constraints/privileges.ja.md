@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.6.7 権限別機能サポート表'
+title: '19.6.7 権限別機能サポート表'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/reference/support-scope-constraints/privileges/
 ---
+
+{{< dbms_since >}}
 
 Machbaseの権限は、適用範囲に応じて**データベース権限**と**テーブル権限**に分かれます。
 
@@ -38,6 +42,20 @@ Machbaseの権限は、適用範囲に応じて**データベース権限**と**
 | `INSERT` | 特定テーブルへのINSERT |
 | `DELETE` | 特定テーブルのDELETE |
 | `UPDATE` | 特定テーブルのUPDATE |
+| ALL | SELECT、INSERT、DELETE、UPDATEの組み合わせ |
+
+## DFQのREAD権限
+
+{{< dbms_since "v8.9.0" >}}
+
+| 権限 | 許可する操作 |
+|---|---|
+| READ ON DIRECTORY | 指定サーバーディレクトリーと配下のローカルファイル読込 |
+| READ ON ENDPOINT | 実接続先と認証元の組み合わせに対応するリモート読込 |
+
+Standard Editionで、現在のDBと利用者ごとに付与します。
+VIEWでも実行者のREAD権限を検査します。
+[DFQファイル読込の権限](../../../security-access-control/privileges/#dfq-파일-읽기)で付与・回収・検証を確認してください。
 
 ## GRANT / REVOKE構文
 
@@ -70,19 +88,23 @@ REVOKE BACKUP ON DATABASE factory_a FROM backup_user;
 | テーブルのINSERT | テーブル | INSERT |
 | テーブルのUPDATE | テーブル | UPDATE |
 | テーブルのDELETE | テーブル | DELETE |
+| ローカルファイルのREAD | サーバーディレクトリー | READ ON DIRECTORYとサーバーOSの読込権限 |
+| リモートファイルのREAD | リモート接続先 | READ ON ENDPOINTと対応する認証元 |
 
 ## 権限の状態確認
 
 ```sql
--- ユーザー一覧
-SELECT user_name, user_id FROM m$sys_users;
+SELECT NAME, USER_ID FROM M$SYS_USERS ORDER BY USER_ID;
 
--- データベース権限を参照
-SELECT * FROM m$sys_grant_databases WHERE grantee = 'APP_USER';
-
--- テーブル権限を参照
-SELECT * FROM m$sys_grant_tables WHERE grantee = 'APP_USER';
+-- データベースとテーブルの権限記録
+SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
+  FROM M$SYS_USER_ACCESS
+ WHERE USER_NAME = 'APP_USER'
+ ORDER BY DB_NAME, OWNER_NAME, TABLE_NAME;
 ```
+
+SYSは全権限の記録、通常ユーザーは自身の記録を参照します。
+DFQのファイル権限は[対象アカウントでREADを実行](../../../security-access-control/privileges/#dfq-privilege-verification)して確認してください。
 
 ## 詳細リファレンス
 

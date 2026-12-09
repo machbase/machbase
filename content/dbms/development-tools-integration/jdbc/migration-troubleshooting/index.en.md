@@ -1,15 +1,21 @@
 ---
 type: docs
-title: '11.5.6 Migration and Troubleshooting'
+title: '14.5.6 Migration and Troubleshooting'
 weight: 60
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/migration-troubleshooting/
+  - /dbms-8.9/development-tools-integration/jdbc/migration-troubleshooting/
+  - /dbms-8.9/reference/sdk-api/jdbc/migration-troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 The current Machbase JDBC driver targets Java 8/JDBC 4.2 and aligns version reporting,
 metadata, type conversion, transactions, and resource lifecycles with standard JDBC contracts.
 Applications that rely on earlier behavior should review these differences.
+
+SQL savepoints can be issued with Statement on one connection. Keep the explicit SQL BEGIN and the final COMMIT or ROLLBACK on that connection. `DatabaseMetaData.supportsSavepoints()` reports support for the JDBC API.
 
 ## Migrate from an Earlier Driver
 
@@ -35,7 +41,7 @@ raises SQLState `0A000`; switch to positional `?` parameters.
 
 The following optional JDBC features are not supported:
 
-- Savepoints
+- JDBC savepoint APIs such as `Connection.setSavepoint()`
 - XA and distributed transactions
 - Stored procedures and successful CallableStatement execution
 - Scrollable or updatable ResultSets
@@ -48,7 +54,7 @@ The following optional JDBC features are not supported:
 
 Machbase DBMS 8.7.0 with an ARRAY-capable JDBC build supports `java.sql.Array`,
 `createArrayOf()`, and `setArray()`. Do not apply older drivers' ARRAY restrictions. Check
-the version and index conventions in [ARRAY and Selected-Column Append](../append-api/#array와-선택-컬럼).
+the version and index conventions in [ARRAY and Selected-Column Append](../append-api/#array-and-selected-columns).
 
 Unsupported features generally raise `SQLFeatureNotSupportedException` with SQLState
 `0A000`. Check DatabaseMetaData capabilities before calling a feature.
@@ -87,9 +93,7 @@ back later. Use TRANSACTION tables for data that requires rollback.
 
 ## Commit Multiple TRANSACTION Tables Together
 
-Normal commit and rollback are supported, but global atomicity across multiple TRANSACTION
-tables is not guaranteed if a failure occurs during backend commit. Keep critical atomic
-operations within one TRANSACTION table.
+Changes to multiple TRANSACTION tables on one connection commit or roll back as one transaction. If the commit response is lost, check the outcome by business key on a new connection before retrying.
 
 ## Network Timeout or Connection Error
 

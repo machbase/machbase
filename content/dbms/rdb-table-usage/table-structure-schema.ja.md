@@ -3,7 +3,11 @@ type: docs
 title: '8.2 テーブル構造とスキーマ'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/table-structure-schema/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 自動採番があれば重複の問題は解決したと考えがちです。
 しかし、同じ外部機器が異なる番号で2回登録されることは依然として可能です。
@@ -45,13 +49,7 @@ idはサーバーが付与します。連続番号や欠番のない発行を業
 
 ## PRIMARY KEYとUNIQUE
 
-TRANSACTIONのPRIMARY KEYはテーブルごとに1つで、単一列です。
-列の後にPRIMARY KEYを指定するか、既存テーブルにCREATE PRIMARY KEY INDEXで追加できます。
-NULLや重複を含むデータには作成できません。
-
-複数列の組み合わせを一意にするには、複合UNIQUE INDEXを使用します。
-他のDBMSのCREATE TABLE内のUNIQUE・FOREIGN KEY・テーブルレベルPRIMARY KEY構文を、そのまま持ち込まないでください。
-一意性はテーブル作成後にCREATE UNIQUE INDEXで指定します。
+テーブルごとに主キーを1つ定義できます。`PRIMARY KEY (B, A)` と `CREATE PRIMARY KEY INDEX` は最大16列に対応し、指定順を保持します。キー列はすべて非NULLで、組み合わせは一意である必要があります。列レベルとテーブルレベルの宣言は併用できません。複合主キーに `AUTO_INCREMENT` は使えません。
 
 UNIQUE INDEXのキーにNULLが含まれる場合、NULLを含むキー同士は重複とは見なされません。
 コードが必須かつ一意である必要がある場合は、例のようにNOT NULLも宣言してください。
@@ -82,7 +80,7 @@ VALUES ('ERP-01', 'Duplicate Pump');
 | 発生・変更時刻 | DATETIME | 元のタイムゾーンと変換書式 |
 | ネットワークアドレス | IPV4・IPV6 | アドレス形式と比較の意味 |
 | 追加属性 | JSON | 頻繁に検索するパスと型 |
-| 固定長の数値群 | 数値ARRAY | 要素型・長さ・列全体のNULLと要素のNULL |
+| 複数の数値 | 数値ARRAY | 要素型・長さ・列全体のNULLと要素のNULL |
 
 全体の範囲は[データ型リファレンス](/dbms/reference/sql/types/)、
 金額は[DECIMAL](/dbms/reference/sql/types/decimal-numeric-fixed-point/)を基準に確認してください。

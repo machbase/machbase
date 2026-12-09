@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '12.5 クエリと分析の性能調整'
-weight: 50
+title: '15.5 クエリと分析の性能調整'
+weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/query-analysis/
+  - /dbms-8.9/performance-tuning/performance-query-tuning/
+  - /dbms-8.9/performance-tuning/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 結果の正確さを維持しながら、読み出す行・パーティションとソート・集計の処理量を減らします。
 変更前後は同じデータ、条件、同時実行数で、実行時間と結果件数を比較します。
@@ -72,7 +76,7 @@ DROP TABLE perf_event_demo;
 
 ## EXPLAIN の利用
 
-`EXPLAIN` はクエリを実行せずに計画を表示します。`EXPLAIN FULL` は実行を伴う場合があるため、
+`EXPLAIN` はクエリを実行せずに計画を表示します。`EXPLAIN FULL` は実際にクエリーを実行するため、
 運用負荷のない限定的な環境で使用します。
 
 実行計画では次を確認します。
@@ -93,8 +97,8 @@ DROP TABLE perf_event_demo;
 ## CTE
 
 CTE は複雑なクエリを読みやすくしますが、自動的に性能を改善するわけではありません。同じ CTE の再評価、
-CTE 内へのフィルター適用、大きな中間結果の生成を実行計画で確認します。Machbase 8.7.0 は
-Standard Edition で非再帰 SELECT CTE をサポートし、再帰 CTE はサポートしません。
+CTE 内へのフィルター適用、大きな中間結果の生成を実行計画で確認します。DBMS 8.9の
+Standard Editionは非再帰CTEとWITH RECURSIVEをサポートします。
 
 構文と例は [CTE](/dbms/reference/sql/syntax/cte-syntax/)を参照してください。
 
@@ -148,3 +152,71 @@ PIVOT は出力カテゴリ数を限定し、想定外カテゴリの処理方�
 | VIEW・CTE・集合演算 | [SQL 構文リファレンス](/dbms/reference/sql/syntax/) |
 | ヒント | [SELECT ヒント](/dbms/reference/sql/syntax/select-hint-syntax/) |
 | 関数・集計 | [関数リファレンス](/dbms/reference/sql/functions/) |
+
+## TRANSACTIONインデックスの順序とLIMIT
+
+Linux Standard Editionでは、単一TRANSACTIONテーブルの等価条件と整列キーが複合B-treeの順序に合うと、
+インデックス順で読めます。最終条件を通過した行がLIMITに達したら終了し、全体ソートと不要な候補読込を減らします。
+次は専用の実習DBで実行してください。同名オブジェクトがあれば別名にします。
+
+```sql
+CREATE TRANSACTION TABLE SORT_SAMPLE(
+ ID VARCHAR(40) PRIMARY KEY,KIND VARCHAR(16),WS VARCHAR(40),BODY TEXT
+);
+CREATE INDEX I_SORT_SAMPLE ON SORT_SAMPLE(KIND,WS,ID) INDEX_TYPE BTREE;
+INSERT INTO SORT_SAMPLE VALUES('0003','job','w1','세 번째');
+INSERT INTO SORT_SAMPLE VALUES('0001','job','w1','첫 번째');
+INSERT INTO SORT_SAMPLE VALUES('0002','job','w1','두 번째');
+EXPLAIN SELECT ID,LENGTH(BODY) FROM SORT_SAMPLE
+ WHERE KIND='job' AND WS='w1' ORDER BY ID LIMIT 2;
+SELECT ID,BODY FROM SORT_SAMPLE
+ WHERE KIND='job' AND WS='w1' ORDER BY ID LIMIT 2;
+SELECT ID,BODY FROM SORT_SAMPLE
+ WHERE KIND='job' AND WS='w1' AND ID>'0002' ORDER BY ID LIMIT 2;
+```
+
+最初の照会は0001、0002、最後のキー以降の照会は0003を返します。
+等価条件のKINDとWSを先に置き、整列キーIDを続けています。
+確認後は、自分で作ったテーブルだけをDROP TABLE SORT_SAMPLEで削除してください。
+
+### 適用条件と実行計画
+
+- 単一テーブルの直接的な符号付き整数/VARCHARキーと、同方向のASCまたはDESCが対象です。
+- JOIN、集計、ウィンドウ、ROWNUM/SERIESNUM、サブクエリー、整列式、昇降順の混在は従来経路を使います。
+- SELECTのLENGTH、CAST、定数と、整列キーそのものに適用する式は区別してください。
+- ORDERED INDEX、方向とキー、FILTER=QP_FINAL、EARLY_STOP=QP_LIMITを確認します。
+  残余条件で除外される行があれば、返却件数より多くの候補を読みます。
+
+深いOFFSETは先頭からの行を通過する必要があります。
+OFFSET 4000、LIMIT 200なら4200行を通るため、連続する一覧では最後のキー以降を指定する方が有利な場合があります。
+例では一意のIDを使います。重複キーでページを分ける場合は一意キーも整列し、
+前ページ末尾のキーの組に合う条件で欠落と重複を防いでください。
+VARCHAR整列の補助情報はインデックス容量、書込・構築コストを増やします。
+結果、計画、全件fetchまでの時間を比較してください。これはベクトルANNの最適化ではありません。
+
+## 再帰CTEの実行計画
+
+{{< dbms_since "v8.9.0" >}}
+
+EXPLAINは実行前の計画、EXPLAIN FULLは実際の実行です。
+大きな関係グラフではFULLにも本来の問い合わせと同じリソースが必要です。
+
+| 表示 | 意味 |
+|---|---|
+| RECURSIVE CTE WORK | 再帰termが読む直前の作業集合 |
+| RECURSIVE CTE RESULT | consumerが読む累積結果 |
+| ITERATIONS / ROWS / DUPLICATES | 実行後の反復、行、重複の統計 |
+
+実行前の0を予想行数と解釈しないでください。
+UNION ALLのDUPLICATES=0は、重複なしではなく累積重複除去を数えていないことを示します。
+同じ再帰producerは累積結果を共有しますが、通常の非再帰CTEまで1回だけ計算される保証はありません。
+深さ、パス幅、読込一貫性、メモリ制約は[再帰照会の運用](../../ai-search-graphrag/operations/)も参照してください。
+
+## DFQファイル照会の処理量
+
+{{< dbms_since "v8.9.0" >}}
+
+prepare時の推論、sourceのopen/decode、SQL分析、全体fetchを分けて測定します。
+小さいLIMITでも全体スキーマ推論やTEXTソートのコストが残る場合があります。
+対応するソート・集計はメモリ予算に応じて一時ディスクを使いますが、全デコーダーが同じspill方針ではありません。
+EXPLAIN FULLは実際に問い合わせを実行します。[DFQ運用](../../dfq/operations/)を参照してください。

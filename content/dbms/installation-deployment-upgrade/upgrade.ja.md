@@ -3,7 +3,12 @@ type: docs
 title: '3.4 アップグレード'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/upgrade/
 ---
+
+{{< dbms_since >}}
+
 アップグレードは実行ファイルの交換だけでなく、既存のデータ、設定、アプリケーションが新バージョンで
 同じ意味で動作するかを確認する作業です。まず対応するバージョン間の経路を確認し、復元可能なバックアップと
 サービス再開基準を準備します。以下の8.7.0パッケージ名とパスは、提供された実際の配布物に合わせます。
@@ -336,3 +341,24 @@ machclusterctl status
 
 - メジャーバージョンのアップグレードではDBファイル形式が変わる場合があります。必ずリリースノートを確認し、事前にバックアップしてください。
 - `conf/machbase.conf`、`dbs/`、`meta/`、`package/`を削除・初期化しないでください。
+
+## 8.7から8.9へ移行する際の物理META
+
+{{< dbms_since "v8.9.0" >}}
+
+8.9はStandard META 19.0、Cluster META 18.0です。
+8.7のMETA 17.0のDB・バックアップは、起動、MOUNT、物理RESTOREに必要なmajor/minor一致条件を満たしません。
+論理エクスポートと再ロードを計画し、専用環境で結果を照合してから切り替えます。
+[バージョン別互換性](../../reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta)を参照してください。
+
+## ストレージ形式をまたぐデータ移行 {#storage-format-migration}
+
+旧形式のカタログは新しいストレージ形式へ自動変換されません。旧サーバーからスキーマとデータを論理エクスポートし、新規DBへ再ロードします。切り替え前に別の環境でキー制約と件数を確認してください。旧設定ファイルを再利用する場合は、次の項目を削除します。
+
+- `TRANSACTION_BUSY_TIMEOUT_MS`
+- `TRANSACTION_SYNCHRONOUS`
+- `TRANSACTION_JOURNAL_MODE`
+- `META_SYNCHRONOUS`
+- `META_JOURNAL_MODE`
+- `SQLITE_TRACE_FAILURE`
+- `SQLITE_LONG_TERM_INTERVAL`

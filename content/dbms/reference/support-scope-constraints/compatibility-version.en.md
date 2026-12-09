@@ -1,14 +1,20 @@
 ---
 type: docs
-title: '16.6.10 Version and Compatibility'
+title: '19.6.10 Version and Compatibility'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/reference/support-scope-constraints/compatibility-version/
 ---
+
+{{< dbms_since >}}
 
 This page covers Machbase 8.7.0 backward compatibility, upgrade considerations, and supported
 operating systems/platforms.
 
 ## 8.7.0 Backward Compatibility
+
+{{< dbms_since "v8.7.0" >}}
 
 ### Client Driver Compatibility
 
@@ -70,6 +76,8 @@ operating systems/platforms.
 <a id="removed-features-870"></a>
 
 ### Features Removed in 8.7.0
+
+{{< dbms_since "v8.5.0" >}} These features remain relevant to 8.5 installations. See the [8.5 configuration reference](../../../../dbms-8.5/configuration/property/) and the [8.5 system and session commands](../../../../dbms-8.5/sql-reference/sys-session-manage/) for the legacy settings and SQL.
 
 Machbase 8.7.0 does not provide the following features or interfaces. There is no compatibility
 layer for removed settings, SQL, or C APIs. Update configuration files, operational SQL, and
@@ -173,6 +181,8 @@ For conflict relationships and configuration, see
 
 ## Ordered ROLLUP Compatibility in 8.7.3
 
+{{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}}
+
 - Composite FIRST/LAST and ordered EXTENSION ROLLUPs (`EXTENSION ORDER BY`) are supported from 8.7.3,
   and from 8.5.13 in the 8.5 line.
 - Opening, MOUNTing, or restoring a database or backup that contains ordered ROLLUPs with 8.7.2 or
@@ -190,3 +200,80 @@ for details.
 For execution order, supported platforms, and prechecks, see
 [Upgrade](../../../installation-deployment-upgrade/upgrade/). This page maintains SQL, server, and
 client compatibility facts only.
+
+## 8.9 CAST and Character Set Conversion
+
+{{< dbms_since "v8.9.0" >}}
+
+| Item | 8.9 behavior and what to check when migrating |
+|---|---|
+| VARCHAR/CHAR CAST of valid UTF-8 | Preserved up to a complete character boundary within the byte length. If not even one character fits, the result is genuinely empty |
+| BLOB/BINARY→character CAST | UTF-8 decoding instead of HEX. Invalid UTF-8 and U+0000 are errors |
+| character→BLOB/BINARY CAST | The existing HEX input interpretation is kept. Use TEXT_TO_BLOB for ordinary character encoding |
+| CHAR | Remains an alias of VARCHAR with no space padding |
+| CAST TEXT/CLOB/BLOB/JSON | The existing 32,767-byte output limit is kept |
+| BLOB_TO_TEXT / TEXT_TO_BLOB | A charset argument is required, and the output maximum is 64 MiB |
+| number↔DATETIME | Epoch nanoseconds and the reserved NULL value of -1 are kept |
+
+An application that compared and stored the previous HEX CAST results must change its queries. For
+a non-UTF-8 source, specify the character set with BLOB_TO_TEXT, and when you need a HEX string
+for a small value, use an explicit TO_HEX. Handle receiving whole binaries through the driver's
+binary or stream API.
+
+Use a server and driver that support protocol 4.0.5 for genuinely empty binds and results. This is
+not a feature that changes the NULL meaning of SQL empty literals and existing empty-string binds
+wholesale. Build a Cluster from nodes of the same version that support the functions.
+
+See [CAST](../../sql/functions/functions-full/#cast) and
+[the encoding functions](/dbms/reference/sql/functions/functions-full/#blob_to_text).
+
+<a id="retention-start-at-compatibility"></a>
+
+## 8.9 Retention First-Run Time
+
+{{< dbms_since "v8.9.0" >}}
+
+DBMS 8.9 lets you specify START AT on a per-table ADD RETENTION and persists the first reference
+time and the next scheduled time. This requires a meta upgrade that stores the schedule
+information, and an upgraded DB cannot run on an older engine that does not support that meta.
+Confirm a backup of the source and the supported upgrade and restore paths beforehand.
+
+Existing jobs keep the previous behavior, with START_TIME and NEXT_RUN_TIME both NULL.
+The new feature does not assign an arbitrary start time to an existing job. A new assignment that
+omits START AT also keeps the existing initial wait, repetition, and error retry behavior.
+
+Build a Cluster from nodes of the same version that support the new syntax, meta, and schedule
+propagation. A physical restore keeps the stored schedule, runs the missed occurrence once, and
+then returns to the original period. The meta compatibility check on a MOUNT, the fact that the
+retention worker does not run there, and the existing logical RESTORE restrictions all remain.
+
+See [the input syntax](../../sql/syntax/retention-syntax/#retention-start-at-syntax) and
+[retention policy operations](/dbms/operations-configuration-recovery/policy-data-retention/#retention-start-at).
+
+If the schedule meta is incomplete, or the reference and scheduled times do not agree, the load is
+rejected as an error; it never falls back silently to the previous behavior. Resolve the cause of
+an upgrade error and retry with the same supported engine. If you add or modify the internal meta
+columns yourself, do not try to recover by opening the DB with an older engine.
+
+## Physical Data and ARRAY Compatibility in DBMS 8.9 {#dbms-89-array-meta}
+
+{{< dbms_since "v8.9.0" >}}
+
+| Family | Protocol | Standard META | Cluster META |
+|---|---:|---:|---:|
+| 8.5 / 8.5-cl | 4.0.2 | 14.0 | 14.0 |
+| 8.7 | 4.0.4 | 17.0 | 17.0 |
+| 8.9 | 4.0.5 | 19.0 | 18.0 |
+
+Starting the DB, mounting a backup, and performing a physical RESTORE all require that the META
+major and minor match between the server and the data. The physical data and backups of 8.7 are
+rejected in 8.9 as a version mismatch.
+Prepare a logical data export and reload in your upgrade plan and verify it in a dedicated
+environment.
+Existing small dense ARRAY values of the same META can be read.
+
+In 8.9, an existing `TYPE[N]` column can also store 0 to N elements. An application that requires
+exactly N elements must check the length before storing. Change result bindings and schema checks
+that fixed `ARRAY_LENGTH()` as INTEGER to LONG.
+
+When the storage format changes, follow the [logical export and reload procedure](../../../installation-deployment-upgrade/upgrade/#storage-format-migration).

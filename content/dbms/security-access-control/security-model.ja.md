@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '14.1 セキュリティモデルの概要'
-weight: 10
+title: '17.1 セキュリティモデルの概要'
+weight: 160
 toc: true
+aliases:
+  - /dbms-8.9/security-access-control/security-model/
 ---
+
+{{< dbms_since >}}
 
 Machbase のセキュリティモデルは、**ユーザーアカウント**、**権限（GRANT/REVOKE）**、
 **アクセス制御（IP/認証）**を階層的に組み合わせた構造です。
@@ -72,19 +76,24 @@ Machbase のセキュリティモデルは、**ユーザーアカウント**、*
 - **SYS は管理専用**: 日常のデータ検索や入力に SYS を使わないでください。
 - **用途別アカウント**: 読み取り、入力、デプロイ（DDL）、バックアップのアカウントを分けます。
 - **テーブル単位の制限**: 必要なテーブルに必要な DML 権限だけを付与します。
+- **DFQの元データの範囲を制限**: 必要なサーバーのディレクトリ、またはリモートのエンドポイントと
+  認証の出所だけを[付与します](../privileges/#dfq-file-reads)。
 - **定期点検**: 不要アカウントを削除し、過剰権限のアカウントを確認します。
 
 ```sql
 -- 読み取り専用アカウント
 CREATE USER reader IDENTIFIED BY 'Reader#Strong123';
+REVOKE DDL ON DATABASE MACHBASEDB FROM reader;
 GRANT SELECT ON sys.sensor_log TO reader;
 
 -- 入力専用アカウント
 CREATE USER writer IDENTIFIED BY 'Writer#Strong123';
+REVOKE DDL ON DATABASE MACHBASEDB FROM writer;
 GRANT SELECT, INSERT ON sys.sensor_log TO writer;
 
 -- DDL 専用アカウント（テーブルの作成・削除）
 CREATE USER deploy IDENTIFIED BY 'Deploy#Strong123';
+REVOKE DDL ON DATABASE MACHBASEDB FROM deploy;
 GRANT CONNECT ON DATABASE factory_a TO deploy;
 GRANT DDL ON DATABASE factory_a TO deploy;
 ```

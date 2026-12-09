@@ -3,7 +3,11 @@ type: docs
 title: 'SYSTEM/SESSION/ALTER SYSTEM'
 weight: 210
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/system-session-alter-syntax/
 ---
+
+{{< dbms_since >}}
 
 `ALTER SYSTEM` manages server-wide resources. `ALTER SESSION` sets parameters
 for the current session only.
@@ -213,19 +217,35 @@ alter_session_stmt ::=
     'ALTER SESSION SET' session_property_name '=' value
 ```
 
-### SET SQL_LOGGING
+### SET SQL_LOGGING {#set-sql_logging}
+
+{{< dbms_since "v8.5.0" >}}
+
+Set a decimal bitmask from `0` to `15` for the current session. The change takes effect
+immediately. A new session inherits the [server setting](../../../configuration/configuration/#sql_logging) (default `11`).
+
+| Bit (decimal) | Records written |
+|---|---|
+| `1` | Errors during SQL preparation, including parsing, validation, and optimization |
+| `2` | Successful DDL in direct execution mode |
+| `4` | Successful statements classified as DML, including SELECT and INSERT |
+| `8` | Successful DELETE statements |
+
+Add the desired bits. `3` combines `1 + 2`, `11` combines `1 + 2 + 8`, and `15` enables all four
+bits. `0` disables these SQL logs. Ordinary DELETE uses bit `8`. Some ROLLUP DELETE statements
+match both the DML and DELETE categories.
 
 ```sql
-ALTER SESSION SET SQL_LOGGING = flag
--- flag: Bitwise OR combination
--- 0x1: Parsing, validation, and optimization logs
--- 0x2: DDL execution result logs
+ALTER SESSION SET SQL_LOGGING = 15;
+SELECT ID, SQL_LOGGING FROM V$SESSION;
+ALTER SESSION SET SQL_LOGGING = 0;
 ```
 
-```sql
-ALTER SESSION SET SQL_LOGGING = 3;  -- Parsing + DDL logs
-ALTER SESSION SET SQL_LOGGING = 0;  -- Disable logging
-```
+PREPARE errors require bit `1`. EXECUTE errors on the SQL execution path are logged when the
+mask is greater than `0`, even when the corresponding success bit is clear. FETCH errors on
+the fetch path require bit `2`. A DDL statement that fails during PREPARE follows the PREPARE
+rule. Administrative commands follow their statement classification and execution path. The mask
+controls statement-level trace logging. Append calls and per-row changes require separate auditing.
 
 ### SET DEFAULT_DATE_FORMAT
 

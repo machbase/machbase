@@ -222,30 +222,35 @@ ALTER SYSTEM FLUSH PVO_CACHE;
 
 This is the syntax for managing resources or changing settings on a per-session basis.
 
-### SET SQL_LOGGING
-
-**alter_session_sql_logging_stmt:**
+### SET SQL_LOGGING {#set-sql_logging}
 
 ![alter_session_sql_logging_stmt](/images/sql/sys/alter_session_sql_logging_stmt.png)
 
+Set a decimal bitmask from `0` to `15` for the current session. The change takes effect
+immediately. A new session inherits the [server setting](../../configuration/property/#sql_logging) (default `11`).
+
+| Bit (decimal) | Records written |
+|---|---|
+| `1` | Errors during SQL preparation, including parsing, validation, and optimization |
+| `2` | Successful DDL in direct execution mode |
+| `4` | Successful statements classified as DML, including SELECT and INSERT |
+| `8` | Successful DELETE statements |
+
+Add the desired bits. `3` combines `1 + 2`, `11` combines `1 + 2 + 8`, and `15` enables all four
+bits. `0` disables these SQL logs. Ordinary DELETE uses bit `8`. Some ROLLUP DELETE statements
+match both the DML and DELETE categories.
+
 ```sql
-alter_session_sql_logging_stmt ::= 'ALTER SESSION SET SQL_LOGGING' '=' flag
+ALTER SESSION SET SQL_LOGGING = 15;
+SELECT ID, SQL_LOGGING FROM V$SESSION;
+ALTER SESSION SET SQL_LOGGING = 0;
 ```
 
-Determines whether to leave a message in the Trace Log of the session.
-
-You can use this message as a Bit Flag with the following values:
-* 0x1: Parsing, Validation, Optimization.
-* 0x2: It leaves the result of performing DDL.
-
-That is, when the value of the corresponding flag is 2, only the DDL is logged, and when the flag is 3, the error and DDL are logged together.
-Below is an example of changing the logging flag of the session and leaving error logging.
-
-```sql
-Mach> alter session set SQL_LOGGING=1;
-Altered successfully.
-Mach> exit
-```
+PREPARE errors require bit `1`. EXECUTE errors on the SQL execution path are logged when the
+mask is greater than `0`, even when the corresponding success bit is clear. FETCH errors on
+the fetch path require bit `2`. A DDL statement that fails during PREPARE follows the PREPARE
+rule. Administrative commands follow their statement classification and execution path. The mask
+controls statement-level trace logging. Append calls and per-row changes require separate auditing.
 
 ### SET DEFAULT_DATE_FORMAT
 

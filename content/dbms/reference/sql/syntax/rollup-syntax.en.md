@@ -3,7 +3,11 @@ type: docs
 title: 'ROLLUP'
 weight: 180
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/rollup-syntax/
 ---
+
+{{< dbms_since >}}
 
 ROLLUP stores and queries recurring aggregates for time-axis TAG tables. Query ordinary, conditional,
 and extended ROLLUPs with the public rollup() function; reaggregate user target TAG tables for
@@ -111,8 +115,7 @@ and [Query Syntax](/dbms/tag-rollup-usage/query-syntax-rollup/).
 
 ## Ordered EXTENSION definition
 
-> Composite FIRST/LAST sort keys and ordered EXTENSION ROLLUPs are supported from Machbase 8.7.3.
-> Edition-specific restrictions are described below.
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} Composite FIRST/LAST and ordered EXTENSION ROLLUP are supported from 8.5.13 in the 8.5 series and 8.7.3 in the 8.7 series. Check the edition limits below.
 
 ```text
 CREATE ROLLUP [IF NOT EXISTS] name

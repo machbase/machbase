@@ -5,12 +5,16 @@ weight: 230
 toc: true
 aliases:
   - /dbms/rdb-table-usage/auto-increment/
+  - /dbms-8.9/reference/sql/syntax/auto-increment-syntax/
+  - /dbms-8.9/rdb-table-usage/auto-increment/
 ---
+
+{{< dbms_since >}}
 
 `AUTO_INCREMENT`는 단일 64비트 정수 PRIMARY KEY 값을 서버가 자동으로 생성하도록 하는
 컬럼 속성입니다.
 
-<span class="badge-since">Machbase 8.7.0부터 LOOKUP과 VOLATILE에서도 지원</span>
+{{< dbms_since "v8.7.0" >}} Machbase 8.7.0부터 LOOKUP과 VOLATILE에서도 지원
 
 ## 지원 범위
 
@@ -21,7 +25,7 @@ aliases:
 | 컬럼 타입 | `LONG`, `INT64` |
 | 키 | 컬럼 단위 단일 `PRIMARY KEY` |
 
-테이블 단위·복합 PRIMARY KEY에는 사용할 수 없습니다. LOOKUP의 같은 컬럼에
+테이블 단위와 복합 PRIMARY KEY에는 사용할 수 없습니다. LOOKUP의 같은 컬럼에
 `PROPERTY(SEQUENCE)`를 함께 지정하거나 `NEXTVAL()`을 사용하지 않습니다.
 
 ```sql

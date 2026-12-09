@@ -3,11 +3,15 @@ type: docs
 title: '5.11 TAG data UPDATEとデータ補正'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/tag-data-update-correction/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 TAG DATAの補正には、元の値を直接変更する方法と、元の値を保持して検索時に補正値を適用する
 方法があります。ROLLUPへの影響も異なります。このページのUPDATE実習は
-Machbase DBMS 8.7.0 Standard Editionを前提とします。
+Machbase DBMS 8.9 Standard Editionを前提とします。
 
 <a id="correction-performance-bulk-considerations-tag-data-update"></a>
 

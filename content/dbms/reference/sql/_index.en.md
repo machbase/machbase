@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.1 SQL Reference'
+title: '19.1 SQL Reference'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/
 ---
+
+{{< dbms_since >}}
 
 Precise definitions of SQL syntax, functions, data types, query hints, and relative time expressions.
 

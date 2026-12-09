@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2 Configuration Reference'
+title: '19.2 Configuration Reference'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/
 ---
+
+{{< dbms_since >}}
 
 Machbase server behavior is controlled by properties in `$MACHBASE_HOME/conf/machbase.conf`. This
 section provides a quick reference to each property's allowed range and default value.
@@ -42,3 +46,11 @@ ALTER SYSTEM SET PVO_CACHE_MAX_MEMORY_SIZE = 536870912;
 
 Query `v$property` after a change to verify that it took effect. Attempting to change a property
 that requires a restart returns an error.
+
+## SQL Logging
+
+See [SQL_LOGGING](./configuration/#sql_logging) for SQL trace logging and the server default for new sessions.
+
+## IVF Memory Settings
+
+[VECTOR_IVF_MEMORY_LIMIT](./configuration/#vector_ivf_memory_limit) is the IVF-only memory budget applied at server startup.

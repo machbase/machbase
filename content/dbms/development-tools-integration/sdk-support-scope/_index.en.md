@@ -1,13 +1,19 @@
 ---
 type: docs
-title: '11.3 SDK Feature Support'
+title: '14.3 SDK Feature Support'
 weight: 30
 toc: true
 aliases:
   - /dbms/development-tools-integration/support-scope-sdk/
   - /dbms/application-integration/support-scope-sdk/
   - /dbms/reference/support-scope-constraints/sdk/
+  - /dbms-8.9/development-tools-integration/sdk-support-scope/
+  - /dbms-8.9/development-tools-integration/support-scope-sdk/
+  - /dbms-8.9/application-integration/support-scope-sdk/
+  - /dbms-8.9/reference/support-scope-constraints/sdk/
 ---
+
+{{< dbms_since >}}
 
 Compare feature support and API entry points to choose an SDK for your application.
 See each SDK page for installation, connections, functions, and runnable examples.
@@ -102,6 +108,8 @@ only a generic path is available and further table-specific regression testing i
 Append extensions are not standard ODBC or `database/sql` features.
 
 ### ARRAY and Selected-Column Append
+
+{{< dbms_since "v8.7.0" >}}
 
 Machbase DBMS 8.7.0 ARRAY support is as follows:
 

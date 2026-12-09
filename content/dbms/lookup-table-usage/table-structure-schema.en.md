@@ -3,7 +3,12 @@ type: docs
 title: '9.2 Table Structure and Schema'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/table-structure-schema/
 ---
+
+{{< dbms_since >}}
+
 This section covers LOOKUP table structure and schema design.
 
 

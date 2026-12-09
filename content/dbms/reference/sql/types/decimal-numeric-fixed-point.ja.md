@@ -3,7 +3,11 @@ type: docs
 title: 'DECIMALとNUMERIC固定小数点型'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/types/decimal-numeric-fixed-point/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 `DECIMAL`は10進数を誤差なく保存する正確な固定小数点型です。`NUMERIC`、`DEC`、`FIXED`、`NUMBER`は
 `DECIMAL`の別名であり、`DESC`、`SHOW`、結果メタデータでは正規名の`DECIMAL`と表示されます。

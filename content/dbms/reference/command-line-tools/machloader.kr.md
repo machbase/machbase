@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.3 machloader'
+title: '19.4.3 machloader'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machloader/
 ---
+
+{{< dbms_since >}}
 
 `machloader`는 텍스트 파일(CSV 등)과 Machbase 서버 간에 데이터를 가져오거나 내보내는 범용 데이터 로딩 도구입니다. APPEND 모드를 기본으로 지원하며 스키마 파일을 통해 복잡한 변환도 처리할 수 있습니다.
 
@@ -91,6 +95,8 @@ machloader -o -d output.csv -t sensor_data -a
 ```
 
 ### ARRAY 컬럼
+
+{{< dbms_since "v8.7.0" >}}
 
 Machbase DBMS 8.7.0의 ARRAY 컬럼은 `[value,null,value]` 형식으로 가져오고 내보냅니다.
 쉼표가 ARRAY 내부에 포함되므로 CSV 필드를 enclosure로 감쌉니다.

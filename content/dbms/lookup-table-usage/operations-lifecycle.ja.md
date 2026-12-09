@@ -3,7 +3,11 @@ type: docs
 title: '9.7 運用とデータライフサイクル'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/operations-lifecycle/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルのバックアップ・復旧とデータの永続性を説明します。
 

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.2 複数データベース'
-weight: 20
+title: '16.2 複数データベース'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/multi-database/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Standard Edition では、1つのサーバー内に複数の論理データベースを作成し、オブジェクトとアクセス権限を
 分離できます。このページでは導入と運用の流れを説明します。SQL 構文、権限、SDK オプション、

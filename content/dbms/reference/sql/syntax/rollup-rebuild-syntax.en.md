@@ -3,7 +3,11 @@ type: docs
 title: 'ROLLUP_REBUILD'
 weight: 190
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/rollup-rebuild-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 ROLLUP_REBUILD is a Standard Edition procedure that recalculates historical buckets for supported
 TAG aggregates. It is unavailable in Cluster Edition.

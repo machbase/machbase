@@ -5,8 +5,11 @@ weight: 20
 toc: true
 aliases:
   - /dbms/tag-table-usage/time-distance-axis/
+  - /dbms-8.9/tag-table-usage/table-structure-schema/
+  - /dbms-8.9/tag-table-usage/time-distance-axis/
 ---
 
+{{< dbms_since >}}
 
 <a id="tag-table-design"></a>
 
@@ -16,7 +19,7 @@ TAG 테이블 설계는 컬럼을 몇 개 둘지 정하는 일이 아니라, 무
 어떤 값을 어느 범위에 둘지 정하는 일입니다.
 
 컬럼 위치에 따라 정해지는 역할, 축 컬럼의 타입, 지정할 수 없는 타입은
-[생성, 변경, 삭제](../create-alter-drop/#original-85-creating-tag-tables)를 참고합니다.
+[생성, 변경, 삭제](../create-alter-drop/#original-85-creating-tag-tables)를 참고하십시오.
 이 페이지는 그 규칙 안에서 결정할 항목을 다룹니다.
 
 이 페이지의 DDL은 모델별 독립 예제입니다. 생성 순서가 필요한 실습은 해당 절 안에서
@@ -33,7 +36,7 @@ TAG 테이블 설계는 컬럼을 몇 개 둘지 정하는 일이 아니라, 무
 - [이진 데이터 컬럼 설계](#tag-table-design-design-column-binary)
 - [VARCHAR 스토리지 최적화](#tag-table-design-storage-varchar)
 - [스토리지 전략](#tag-table-design-strategy)
-- [LSL·USL 설계](#tag-table-design-lsl-usl)
+- [LSL과 USL 설계](#tag-table-design-lsl-usl)
 - [보정과 중복 정책](#correction-duplication-policy-summary)
 - [제약 및 지원 범위](#tag-schema-limitations-summary)
 
@@ -45,7 +48,7 @@ TAG는 같은 구조의 관측값이 여러 대상에서 계속 쌓이는 업무
 이동체, 검사 회차처럼 반복 관측 대상을 먼저 정하고, 그 대상별 이력을 시간 또는 거리 축으로
 조회할 수 있는지 확인합니다. 이 항목에서는 대상을 TAG로 모델링할지, 다른 테이블 타입으로
 나눌지를 확정합니다. 업무 모델 예시는 [활용 사례](../patterns-scenarios/#use-cases-tag)를
-참고합니다.
+참고하십시오.
 
 <a id="tag-name-column-design"></a>
 
@@ -77,7 +80,7 @@ CREATE TAG TABLE time_sensor (
 <a id="distance-axis-query-range"></a>
 
 ```sql
--- 거리·위치로 구간을 지정하는 거리축 TAG입니다.
+-- 거리와 위치로 구간을 지정하는 거리축 TAG입니다.
 CREATE TAG TABLE rail_sensor (
     name     VARCHAR(40) PRIMARY KEY,
     distance DOUBLE BASEDISTANCE,
@@ -86,7 +89,7 @@ CREATE TAG TABLE rail_sensor (
 ```
 
 `DURATION`, ROLLUP과 시간 함수는 BASETIME에만 적용됩니다. 거리 범위 조회는 일반 비교와
-`BETWEEN`을 사용하며, 실행 예제는 [조회와 분석](../query-analysis/)을 참고합니다.
+`BETWEEN`을 사용하며, 실행 예제는 [조회와 분석](../query-analysis/)을 참고하십시오.
 
 <a id="tag-table-design-design-column"></a>
 
@@ -152,7 +155,7 @@ METADATA 컬럼은 DATA 행마다 반복 저장할 값이 아니라 태그별 �
 METADATA를 분리하면 관측 이력은 유지하면서 태그의 현재 속성만 따로 조회하거나 변경할 수
 있습니다. 이 항목에서는 각 속성을 METADATA로 올릴지 DATA 컬럼으로 남길지 확정합니다.
 관측마다 값이 달라지면 DATA, 태그 수명 동안 대체로 고정이면 METADATA입니다. 입력, 조회,
-수정 예제는 [METADATA 사용](../tag-metadata/#original-85-tag-metadata)을 참고합니다.
+수정 예제는 [METADATA 사용](../tag-metadata/#original-85-tag-metadata)을 참고하십시오.
 
 <a id="json-metadata-column-design-summary"></a>
 
@@ -163,7 +166,7 @@ METADATA를 분리하면 관측 이력은 유지하면서 태그의 현재 속�
 조회할 수 있습니다. 이 항목에서는 METADATA를 개별 컬럼으로 둘지 JSON 문서 하나로 둘지
 확정합니다. 속성 집합이 고정이고 조건 조회가 잦으면 개별 컬럼이, 태그마다 속성 구성이
 다르면 JSON이 유리합니다. 자주 조건으로 사용하는 path는 인덱스 설계도 함께 검토합니다.
-자세한 문법과 예제는 [JSON METADATA](../tag-metadata/#metadata-design-json)를 참고합니다.
+자세한 문법과 예제는 [JSON METADATA](../tag-metadata/#metadata-design-json)를 참고하십시오.
 
 <a id="tag-table-design-design-column-binary"></a>
 
@@ -210,11 +213,11 @@ CREATE TAG TABLE temperature_sensor (
 
 ##### 다중 TAG 테이블
 
-컬럼 구성이 다르거나 보존 기간·접근 권한·운영 주기를 따로 관리해야 하면 테이블 분리를
+컬럼 구성이 다르거나 보존 기간, 접근 권한, 운영 주기를 따로 관리해야 하면 테이블 분리를
 검토합니다. 센서 수가 늘었다는 이유만으로 센서별 테이블을 만들지는 않습니다.
 
 ```sql
--- 온도·습도 센서 (DOUBLE 값)
+-- 온도와 습도 센서 (DOUBLE 값)
 CREATE TAG TABLE thermo_sensor (
     name  VARCHAR(64) PRIMARY KEY,
     time  DATETIME    BASETIME,
@@ -247,21 +250,23 @@ CREATE TAG TABLE vibration_sensor (
 <a id="tag-table-design-lsl-usl"></a>
 <a id="original-85-lsl-usl-limits"></a>
 
-### LSL·USL 설계
+<a id="lslusl-설계"></a>
+
+### LSL과 USL 설계
 
 LSL(Lower Specification Limit)은 하한 규격값, USL(Upper Specification Limit)은 상한
 규격값입니다. TAG 테이블의 METADATA 컬럼에 태그별 허용 범위를 설정하면 범위 밖 DATA
 입력을 차단할 수 있으므로, 태그마다 다른 입력 품질 기준을 적용할 수 있습니다.
 
 값을 보정하는 기능이 아니라 입력을 거부하는 기능입니다. 범위를 벗어난 입력은 수집 오류
-정책에 따라 기록·재처리해야 합니다.
+정책에 따라 기록하고 재처리해야 합니다.
 
 #### 제약 조건
 
 다음 제약 조건이 적용됩니다.
 
 * LSL/USL을 Cluster 전체에서 미지원으로 묶지 않습니다. 테이블 생성 시 한계 정의와
-  메타데이터 값 설정, DATA INSERT·Append의 한계 검사는 공통 경로입니다.
+  메타데이터 값 설정, DATA INSERT와 Append의 한계 검사는 공통 경로입니다.
   기존 METADATA에 한계 컬럼을 ALTER로 추가하는 아래 실습은 Standard Edition에서 수행합니다.
 * LSL/USL을 설정하려면 Tag 테이블의 세 번째 컬럼인 __Value__가 __SUMMARIZED__로 설정되어야 합니다.
 * LSL은 USL보다 작거나 같아야 하며, __Value__ 컬럼의 입력 값은 LSL과 USL 사이에 있어야 합니다 (포함). __(LSL <= Value <= USL)__
@@ -290,7 +295,7 @@ SUMMARIZED 선언 가능 여부와 숫자 한계 설정을 같은 조건으로 �
 #### LSL/USL 설정 및 사용
 
 다음 CREATE 예제들은 서로 다른 선택을 보여 줍니다. 기본 `example`만 이후
-INSERT·UPDATE 실습에서 사용하고, 대안 테이블은 별도로 생성합니다.
+INSERT와 UPDATE 실습에서 사용하고, 대안 테이블은 별도로 생성합니다.
 
 태그 메타데이터 테이블의 컬럼에 `LOWER LIMIT`(LSL) 또는 `UPPER LIMIT`(USL) 키워드를 지정합니다. Tag 테이블 생성 시 또는 메타데이터 컬럼 추가 시 설정할 수 있습니다.
 
@@ -500,11 +505,11 @@ Elapsed time: 0.001
 테이블에 보존할지, 보정 후 ROLLUP을 어떻게 재구성할지 결정합니다. DATA의 UPDATE는
 Standard Edition 전용이므로, Cluster Edition에서는 보정 대신 재입력과 재집계
 절차를 설계합니다. 자세한 내용은
-[데이터 보정](../tag-data-update-correction/#design-correction-tag)을 참고합니다.
+[데이터 보정](../tag-data-update-correction/#design-correction-tag)을 참고하십시오.
 
 같은 태그와 같은 축 값이 반복 입력될 수 있으면 중복을 허용할지, 수집 단계에서 제거할지,
 Machbase의 자동 중복 제거 기능을 사용할지 정합니다. 설정 변경과 운영 검증 절차는
-[자동 중복 제거](../operations-lifecycle/#original-85-duplication-removal)를 참고합니다.
+[자동 중복 제거](../operations-lifecycle/#original-85-duplication-removal)를 참고하십시오.
 
 <a id="tag-schema-limitations-summary"></a>
 
@@ -514,7 +519,7 @@ TAG 테이블은 반복 관측 이력에 맞춘 구조이므로 모든 SQL 기�
 지원하지 않습니다. 축 컬럼, METADATA, 값 보정, ROLLUP, Edition별 지원 범위는 설계 전에
 확인해야 합니다. 이 항목에서는 앞에서 정한 설계안이 지원 범위 안에 있는지 점검하고,
 벗어나면 해당 항목으로 돌아가 스키마를 조정합니다. 지원하지 않는 기능과 대표 오류는
-[제약 및 주의사항](../constraints-errors-troubleshooting/#limitations-tag)을 참고합니다.
+[제약 및 주의사항](../constraints-errors-troubleshooting/#limitations-tag)을 참고하십시오.
 
 <a id="original-85-binary-columns"></a>
 
@@ -523,9 +528,9 @@ TAG 테이블은 반복 관측 이력에 맞춘 구조이므로 모든 SQL 기�
 
 `BINARY(n)`은 Tag 테이블에서 센서 프레임용 고정 길이 바이너리 값을 저장합니다.
 TAG의 길이 생략형 `BINARY`는 32767바이트로 처리됩니다. 필요한 프레임 크기를 명시하면
-저장·전송 크기를 이해하기 쉽습니다. TAG 외 테이블에는 `BINARY(n)` 길이 지정형을
-선언할 수 없습니다. 길이는 1~32K-1
-(1~32767)바이트만 유효하며, 인덱스를 생성할 수 없습니다.
+저장과 전송 크기를 이해하기 쉽습니다. TAG 외 테이블에는 `BINARY(n)` 길이 지정형을
+선언할 수 없습니다. 길이는 1–32K-1
+(1–32767)바이트만 유효하며, 인덱스를 생성할 수 없습니다.
 
 명시적 binary literal로 `BINARY` 값을 입력합니다.
 
@@ -580,6 +585,10 @@ INSERT INTO t_bin VALUES('oct1', '2024-01-01 00:00:03', O'012');
 `X'0A'`, `B'00001010'`, `O'012'`는 모두 1바이트 값 `0x0A`를 의미합니다.
 
 ### Binary literal 규칙
+
+{{< dbms_since "v8.5.1" >}} Cluster Edition 지원.
+
+{{< dbms_since "v8.5.6" >}} Standard Edition 지원.
 
 #### 16진수 literal
 

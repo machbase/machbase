@@ -3,7 +3,11 @@ type: docs
 title: '8.9 トランザクション'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/transaction/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 複数のSQLを実行中に途中の文が失敗すると、それまでの変更も消えたと考えがちです。
 しかし、通常の制約エラーでは、失敗した文とトランザクション全体を区別して処理します。
@@ -47,9 +51,44 @@ SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
 ```
 
 確定後の値は7・23です。
-公開構文はBEGINであり、BEGIN TRANSACTION、ネストしたBEGIN、SAVEPOINTはサポートしていません。
+明示的なトランザクションは同じ接続でBEGINを実行して開始します。
 明示的なトランザクションがなければ、TRANSACTIONのDMLは文単位で処理されます。
 ドライバーの自動コミット・トランザクションAPIは別途確認してください。
+
+## 保存点まで部分ロールバックする {#transaction-savepoints}
+
+{{< dbms_since "v8.9.0" >}}
+
+```bnf
+savepoint_stmt ::= 'SAVEPOINT' name
+rollback_to_stmt ::= 'ROLLBACK' 'TO' [ 'SAVEPOINT' ] name
+release_stmt ::= 'RELEASE' [ 'SAVEPOINT' ] name
+```
+
+Standard Editionでは、同じ接続で明示的に `BEGIN` を実行してから `SAVEPOINT name` を使います。
+`ROLLBACK TO [SAVEPOINT] name` は後続の変更を取り消し、対象の保存点を残して後続の保存点を削除します。
+`RELEASE [SAVEPOINT] name` は対象と後続の保存点を解放します。トランザクションは続きます。
+同名の場合は最も新しい保存点を使います。それを解放すると以前の同名の保存点を参照できます。
+`COMMIT` または全体の `ROLLBACK` ですべての保存点が消えます。
+
+保存点コマンドの前にカーソルとAPPENDを閉じてください。ユーザー保存点が有効な間はDDLが変更前に拒否されます。
+`BEGIN`、`COMMIT`、全体の `ROLLBACK` の前にもTRANSACTION APPENDを閉じてください。
+
+```sql
+CREATE TRANSACTION TABLE tx_savepoint_lab (id INTEGER PRIMARY KEY, qty INTEGER);
+BEGIN;
+INSERT INTO tx_savepoint_lab VALUES (1, 10);
+SAVEPOINT before_trial;
+UPDATE tx_savepoint_lab SET qty = 99 WHERE id = 1;
+INSERT INTO tx_savepoint_lab VALUES (2, 20);
+ROLLBACK TO SAVEPOINT before_trial;
+RELEASE SAVEPOINT before_trial;
+COMMIT;
+SELECT id, qty FROM tx_savepoint_lab ORDER BY id;
+DROP TABLE tx_savepoint_lab;
+```
+
+結果は (1, 10) の1行です。
 
 <a id="문장-오류-뒤에도-앞선-변경은-남아-있을-수-있습니다"></a>
 
@@ -105,22 +144,14 @@ LOG・TAGのデータ削除や、CREATE・ALTER・DROPなどのスキーマ変�
 検索が許可されても、そのタイプがTRANSACTIONと同じスナップショット・ロールバック保証を得るわけではありません。
 元データの収集と業務状態の変更の間の整合性は、別途設計してください。
 
-TRANSACTIONテーブルの読み取りには、他のセッションの未コミット変更が見えないスナップショットを使用します。
-BEGIN呼び出し時に、すべてのテーブルで共通の読み取り時点が一括で固定されるとは考えないでください。
-読み取りから書き込みへの移行時の競合は、[ロックと再試行](../locking-conflict-timeout/)で説明します。
+明示的な `BEGIN` では、最初のデータアクセスで `REPEATABLE READ` のスナップショットが確定します。同じトランザクション内のTRANSACTIONテーブルは読み取り時点を共有し、自身の変更も参照できます。部分ロールバック後も読み取り時点は変わりません。
+[ロックと再試行](../locking-conflict-timeout/)の2接続実習も参照してください。
 
 <a id="여러-테이블과-장애-시-커밋을-구분하세요"></a>
 
 ## 複数テーブルのコミットと障害
 
-複数のTRANSACTIONテーブルのDMLをBEGINでまとめ、通常どおりCOMMIT・ROLLBACKすることはできます。
-ただし、現在のストレージはテーブルごとにハンドルを使用し、COMMITもハンドルごとに順次処理します。
-したがって、コミット中に障害が発生しても、複数テーブル全体が必ず一緒に確定または取り消されるアトミックコミットを保証すると解釈しないでください。
-
-複数テーブルの不可分な処理が必須の業務では、この制限を先に検討してください。
-コミット失敗や応答消失後にROLLBACKを送信したことだけで、すべてのテーブルが元に戻ったと判断せず、
-業務キーで反映状態を再確認する必要があります。
-この節の基本実習を1つのテーブルの2行で構成したのも、このためです。
+同じ接続で複数のTRANSACTIONテーブルを変更すると、1つのトランザクションとしてコミットまたはロールバックします。コミット応答を受け取れなかった場合は、新しい接続で業務キーから結果を確認してから再試行してください。
 
 <a id="열린-결과-집합을-닫고-종료합니다"></a>
 

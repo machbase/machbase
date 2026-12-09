@@ -1,14 +1,18 @@
 ---
 type: docs
-title: '11.10 데이터 입력과 반출'
+title: '14.10 데이터 입력과 반출'
 weight: 100
 toc: true
 aliases:
   - /dbms/application-integration/data-input-load-export/
+  - /dbms-8.9/development-tools-integration/data-input-load-export/
+  - /dbms-8.9/application-integration/data-input-load-export/
 ---
 
+{{< dbms_since >}}
+
 SQL, Append API, 파일 도구 중 데이터 양과 운영 방식에 맞는 경로를 선택합니다. 이 페이지는
-선택과 검증 흐름을 설명하며, 전체 옵션은 각 도구·SQL 레퍼런스를 참고합니다.
+선택과 검증 흐름을 설명하며, 전체 옵션은 각 도구와 SQL 레퍼런스를 참고하십시오.
 
 <a id="selection-input-method"></a>
 
@@ -20,30 +24,30 @@ SQL, Append API, 파일 도구 중 데이터 양과 운영 방식에 맞는 경�
 |------|-------------|-------------|
 | 단건 INSERT | 소량 입력, 즉시 오류 확인 | 영향 행 수, generated ID |
 | prepared 배치 | 같은 SQL의 반복 실행 | 항목별 결과와 실패 위치 |
-| Append API | 지속적인 TAG·LOG 대량 수집 | 서버 처리 응답, 성공·실패 건수 |
+| Append API | 지속적인 TAG와 LOG 대량 수집 | 서버 처리 응답, 성공과 실패 건수 |
 | `LOAD DATA INFILE` | 서버가 읽을 수 있는 파일 적재 | 서버 파일 권한, 입력 건수 |
-| `machloader`·`csvimport` | 클라이언트 파일 적재 | 로그·오류 행 파일, 입력·실패 건수 |
+| `machloader`, `csvimport` | 클라이언트 파일 적재 | 로그와 오류 행 파일, 입력과 실패 건수 |
 
 <a id="machloader-vs-csvimport-csvexport-tagmetaimport"></a>
 <a id="load-data-infile-vs-machloader"></a>
 
 ### 경로와 도구 비교
 
-| 경로·도구 | 실행 위치와 용도 |
+| 경로와 도구 | 실행 위치와 용도 |
 |---|---|
-| SDK Append | 애플리케이션이 지속적으로 여러 TAG·LOG 행 전송 |
+| SDK Append | 애플리케이션이 지속적으로 여러 TAG와 LOG 행 전송 |
 | SQL INSERT | 소량 입력과 일반 SQL 연동 |
 | `LOAD DATA INFILE` | 서버가 읽을 수 있는 파일을 SQL로 적재 |
-| `machloader` | 클라이언트 파일의 매핑·로그·오류 행 파일을 세밀하게 제어 |
-| `csvimport`·`csvexport` | 단순 CSV 입출력 래퍼 |
-| `tagmetaimport` | TAG 메타데이터를 일괄 등록·변경 |
+| `machloader` | 클라이언트 파일의 매핑, 로그, 오류 행 파일을 세밀하게 제어 |
+| `csvimport`, `csvexport` | 단순 CSV 입출력 래퍼 |
+| `tagmetaimport` | TAG 메타데이터를 일괄 등록과 변경 |
 
 `tagmetaimport`는 TAG 측정값 입력 도구가 아닙니다. 정확한 옵션은
 [명령행 도구](/dbms/reference/command-line-tools/)를 확인하십시오.
 
 <a id="selection-input-method-selection-input-method-guide"></a>
 
-원본 보존이 필요한 시계열·이벤트는 TAG 또는 LOG에 넣습니다. 관계형 변경은 TRANSACTION,
+원본 보존이 필요한 시계열과 이벤트는 TAG 또는 LOG에 넣습니다. 관계형 변경은 TRANSACTION,
 작은 참조 데이터는 LOOKUP, 재생성 가능한 메모리 캐시는 VOLATILE을 사용합니다. 테이블
 선택이 끝난 뒤 예상 건수, 지연 허용치, 재시도 단위, 중복 정책을 기준으로 입력 방식을
 결정합니다.
@@ -79,9 +83,9 @@ DROP TABLE integration_insert_demo;
 
 ## Append API
 
-Append는 각 SDK의 전용 API로 테이블을 열고 여러 행을 보낸 뒤 flush·close하는 흐름입니다.
+Append는 각 SDK의 전용 API로 테이블을 열고 여러 행을 보낸 뒤 flush와 close하는 흐름입니다.
 컬럼 순서와 타입을 대상 스키마에 맞추고, 일반 쿼리와 연결을 분리합니다. 언어별
-완전한 코드는 이 장의 SDK별 페이지를 참고합니다.
+완전한 코드는 이 장의 SDK별 페이지를 참고하십시오.
 
 Machbase DBMS 8.7.0에서는 Append Open 단계에서 입력할 컬럼이나 `ARRAY` 요소 대상을
 선택할 수 있습니다. 행마다 다른 ARRAY 위치를 입력할 때는 SDK의 희소 ARRAY 객체를
@@ -99,11 +103,11 @@ Machbase DBMS 8.7.0에서는 Append Open 단계에서 입력할 컬럼이나 `AR
 - 서버 호스트에 파일이 존재하는지
 - 서버 프로세스 계정이 파일을 읽을 수 있는지
 - 구분자, 인용 문자, 인코딩, 날짜 형식이 원본과 일치하는지
-- 실패 행을 식별할 로그·오류 행 파일을 어디에 남길지
+- 실패 행을 식별할 로그와 오류 행 파일을 어디에 남길지
 
 구문과 지원 옵션은
 [LOAD DATA INFILE](/dbms/reference/sql/syntax/load-data-infile-syntax/)을
-참고합니다.
+참고하십시오.
 
 <a id="file"></a>
 <a id="file-csv"></a>
@@ -128,7 +132,7 @@ NULL, 빈 문자열, 구분자가 포함된 문자열, 줄바꿈, DATETIME 형�
 
 헤더가 있으면 `-H`, 구분자가 쉼표가 아니면 `-D`, 날짜 형식이 다르면 `-F`를
 명시합니다. 전체 옵션은
-[machloader](/dbms/reference/command-line-tools/machloader/)를 참고합니다.
+[machloader](/dbms/reference/command-line-tools/machloader/)를 참고하십시오.
 
 <a id="import-csvimport"></a>
 <a id="file-import-csvimport"></a>
@@ -153,7 +157,7 @@ NULL, 빈 문자열, 구분자가 포함된 문자열, 줄바꿈, DATETIME 형�
 | `SAVE DATA INTO` | SQL 조건과 조회 컬럼 선택으로 서버 파일 생성 |
 | `machloader -o` | 테이블 단위 반출과 상세 옵션 사용 |
 | `csvexport` | 단순 CSV 반출 |
-| SDK SELECT | 애플리케이션이 행을 변환·전송해야 하는 경우 |
+| SDK SELECT | 애플리케이션이 행을 변환하고 전송해야 하는 경우 |
 
 <a id="export-ownership"></a>
 <a id="export-export-ownership"></a>
@@ -170,9 +174,9 @@ NULL, 빈 문자열, 구분자가 포함된 문자열, 줄바꿈, DATETIME 형�
 ## SAVE DATA INTO
 
 SQL 조건으로 결과를 반출할 때 사용합니다. 운영 경로에서 실행하기 전에 작은 결과와 별도
-검증 경로로 파일 생성·인코딩·헤더를 확인합니다. 전체 구문은
+검증 경로로 파일 생성, 인코딩, 헤더를 확인합니다. 전체 구문은
 [SAVE DATA INTO](/dbms/reference/sql/syntax/save-data-into-syntax/)를
-참고합니다.
+참고하십시오.
 
 <a id="export-machloader"></a>
 <a id="export-export-machloader"></a>
@@ -214,5 +218,5 @@ SQL 조건으로 결과를 반출할 때 사용합니다. 운영 경로에서 �
 4. 수정한 소량 파일로 재검증한 뒤 실패 행만 다시 입력합니다.
 5. 대상 테이블의 최종 건수와 시간 범위, 표본 행을 확인합니다.
 
-자격 증명과 원문 민감 데이터가 로그·오류 행 파일에 남을 수 있으므로 접근 권한과 보존 기간을
+자격 증명과 원문 민감 데이터가 로그 및 오류 행 파일에 남을 수 있으므로 접근 권한과 보존 기간을
 설정합니다.

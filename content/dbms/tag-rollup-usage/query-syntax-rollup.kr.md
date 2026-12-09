@@ -5,7 +5,11 @@ weight: 40
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/week-month-year-timezone-rollup/
+  - /dbms-8.9/tag-rollup-usage/query-syntax-rollup/
+  - /dbms-8.9/tag-rollup-usage/week-month-year-timezone-rollup/
 ---
+
+{{< dbms_since >}}
 
 <a id="query-syntax-rollup"></a>
 
@@ -53,27 +57,27 @@ SELECT name, rollup('min', 1, time) AS bucket,
 
 TEMP_01의 00:00은 COUNT=2, SUM=30, AVG=15이고 00:01은 1, 30, 30입니다.
 TEMP_02는 00:00의 1, 100, 100입니다. SELECT에서 name을 반환한다면 GROUP BY에도
-name을 넣습니다. name을 빼면 여러 태그를 합친 집계이므로 단위가 다른 센서를 섞지 않습니다.
+name을 넣습니다. name을 빼면 여러 태그를 합친 집계이므로 단위가 다른 센서를 섞지 마십시오.
 
 ## 후보 선택과 힌트
 
 1. ROLLUP_TABLE 힌트가 있으면 해당 후보의 호환성을 검사합니다.
-2. 자동 선택은 집계 컬럼·JSON 경로·모드와 요청 간격이 맞는 후보를 찾습니다.
+2. 자동 선택은 집계 컬럼, JSON 경로, 모드와 요청 간격이 맞는 후보를 찾습니다.
 3. 조건 없는 후보를 먼저 찾고, 없을 때 조건 후보를 포함해 탐색합니다.
-4. 아래의 정렬 정의·NULL 우선순위를 적용한 뒤, 적용 가능한 가장 큰 간격을 선택합니다. 같은 간격에서는 먼저 등록된 후보가 유지됩니다.
+4. 아래의 정렬 정의와 NULL 우선순위를 적용한 뒤, 적용 가능한 가장 큰 간격을 선택합니다. 같은 간격에서는 먼저 등록된 후보가 유지됩니다.
 
 일반/확장 여부만으로 “일반이 항상 우선”이라고 단정하지 않습니다.
 조건 ROLLUP만 있을 때는 필터된 데이터가 자동 선택될 수 있으므로 결과가 나타내는
 표본 집합을 확인합니다. 반드시 특정 집계를 사용해야 하면 힌트를 명시합니다.
 
-복합 FIRST/LAST(8.7.3 이상)는 저장된 키 목록·방향이 맞는 후보만 사용하며 기존 시간 전용
+복합 FIRST/LAST(8.7.3 이상)는 저장된 키 목록과 방향이 맞는 후보만 사용하며 기존 시간 전용
 EXT만으로는 충분하지 않습니다. 두 종류를 사용할 수 있는 일반 집계는 같은 WHERE 조건 범주에서
 NULL 허용 값 컬럼이면 정렬 정의 없는 후보를 우선합니다. NOT NULL이 확인되면 동등하게 취급하며,
 COUNT(*)는 NOT NULL을 추정하지 않습니다. 그 뒤 가장 큰 유효 주기를 선택합니다.
 전환 시 NULL 버킷 차이로 SUM/COUNT도 달라질 수 있으므로 함께 검산하십시오.
 [선택 규칙](../extension-rollup/#ordered-rollup-selection)을 확인하십시오.
 
-복합 FIRST/LAST는 EXTENSION 여부뿐 아니라 키·방향도 일치해야 합니다.
+복합 FIRST/LAST는 EXTENSION 여부뿐 아니라 키와 방향도 일치해야 합니다.
 존재하지만 맞지 않는 ROLLUP_TABLE 대상은 `ERR-02813`
 (`Token = ROLLUP ordering mismatch, Unit = 0`), 없는 대상은 `ERR-02025`입니다.
 다른 ROLLUP 검증 오류가 먼저 발생할 수도 있습니다.
@@ -89,7 +93,7 @@ SELECT /*+ ROLLUP_TABLE(ch6_query_sec) */
 
 현재 후보 간격 검사는 SEC 요청을 period초, MIN 요청을 period분으로 계산합니다.
 HOUR와 DAY/WEEK/MONTH/YEAR 요청은 후보 선택 단계에서 period시간을 기준으로 검사하고,
-선택된 통계를 요청한 달력·시간 버킷으로 다시 합칩니다.
+선택된 통계를 요청한 달력과 시간 버킷으로 다시 합칩니다.
 
 따라서 `rollup('day', 1, time)`을 위해 24 HOUR ROLLUP을 만들면 자동으로 사용할 수
 있다고 가정하면 안 됩니다. 해당 요청은 1시간 기준에 맞는 HOUR/MIN/SEC 후보를 검토합니다.
@@ -99,12 +103,14 @@ HOUR와 DAY/WEEK/MONTH/YEAR 요청은 후보 선택 단계에서 period시간을
 
 일반 숫자 ROLLUP은 MIN, MAX, SUM, COUNT, AVG, SUMSQ를 지원합니다.
 ROLLUP 조회의 FIRST/LAST에는 EXTENSION이 필요합니다. Custom 결과는 일반 TAG에
-저장되므로 [Custom 재집계](../custom-rollup/)의 합계·건수 규칙을 사용합니다.
+저장되므로 [Custom 재집계](../custom-rollup/)의 합계와 건수 규칙을 사용합니다.
 JSON 문서 전체 집계의 COUNT도 [JSON 절](../json-summarized-rollup/)에서 별도로 설명합니다.
 
 <a id="query-sumsq-stddev-rollup"></a>
 
-### SUMSQ와 분산·표준편차
+<a id="sumsq와-분산표준편차"></a>
+
+### SUMSQ와 분산 및 표준편차
 
 ROLLUP 조회는 STDDEV, STDDEV_POP, VARIANCE, VAR_POP을 직접 지원하지 않습니다.
 `rollup()` 조회에서 이 함수들을 사용하면
@@ -199,9 +205,9 @@ SELECT rollup('week', 1, time, '1970-01-05 00:00:00') AS bucket, AVG(value)
 ```
 
 월 조회는 2026-01-01 버킷에 SUM=60, COUNT=3, AVG=20을 반환합니다.
-월·년 origin은 시간대 해석 후 월의 1일이어야 하며 결과는 해당 월 경계의 자정입니다.
+월과 년 origin은 시간대 해석 후 월의 1일이어야 하며 결과는 해당 월 경계의 자정입니다.
 임의 날짜나 시각 오프셋으로 월간 업무 시작 시각을 옮기는 기능으로 해석하지 않습니다.
-일·주 같은 고정 간격의 origin과 월·년의 달력 계산을 구분합니다.
+일, 주 같은 고정 간격의 origin과 월, 년의 달력 계산을 구분합니다.
 
 문자열의 의미는 접속 시간대와 함께 확인합니다. DST를 자동으로 원하는 업무 달력에
 맞춰 준다고 가정하지 말고 경계 전후의 원본 DATE_BIN 집계와 비교합니다. 저장 집계를

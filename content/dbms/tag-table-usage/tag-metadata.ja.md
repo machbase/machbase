@@ -3,8 +3,11 @@ type: docs
 title: '5.10 TAGメタデータ'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/tag-metadata/
 ---
 
+{{< dbms_since >}}
 
 <a id="original-85-tag-metadata"></a>
 
@@ -55,7 +58,7 @@ METADATA (
 
 ### ARRAYメタデータ列の追加と削除
 
-Standard Editionでは、既存TAGテーブルのMETADATA領域に固定長の数値ARRAY列を
+Standard Editionでは、既存TAGテーブルのMETADATA領域に数値ARRAY列を
 追加・削除できます。
 
 ```sql
@@ -341,6 +344,10 @@ DELETE FROM ch5_meta METADATA
 DELETE FROM ch5_meta METADATA
  WHERE status = 'STOP';
 ```
+
+{{< dbms_since "v8.5.0" >}} Cluster Editionに対応。
+
+{{< dbms_since "v8.5.4" >}} Standard Editionに対応。
 
 `WHERE`句を省略すると全メタデータが対象です。この実習には前に入力したTEMP_OLD・TEMP_NEWの
 DATAが残っているため、以下の全削除は意図的に失敗します。

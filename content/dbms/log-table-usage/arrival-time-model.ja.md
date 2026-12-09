@@ -3,7 +3,11 @@ type: docs
 title: '7.10 _arrival_timeの時間モデル'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/arrival-time-model/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 元のログには昨日の時刻が記録されていても、クエリでは今日収集したデータとして扱われることがあります。
 発生時刻と収集時刻を混同すると、正常に取り込まれたデータも欠落したように見えます。

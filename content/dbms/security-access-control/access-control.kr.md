@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '14.5 접속 제어'
-weight: 50
+title: '17.5 접속 제어'
+weight: 160
 toc: true
+aliases:
+  - /dbms-8.9/security-access-control/access-control/
 ---
+
+{{< dbms_since >}}
 
 네트워크 접속 범위는 `GRANT_REMOTE_ACCESS`, `BIND_IP_ADDRESS`, 운영체제 또는 클라우드
 방화벽을 함께 사용해 제한합니다. 현재 값은 다음처럼 확인합니다.
@@ -21,7 +25,9 @@ SELECT NAME, VALUE
 
 ## 원격 접속 설정
 
-`GRANT_REMOTE_ACCESS`는 원격 클라이언트 접속 허용 여부를 제어합니다.
+`GRANT_REMOTE_ACCESS`는 원격 클라이언트가 Machbase에 연결할 수 있는지 제어합니다.
+Machbase 서버가 외부 파일에 접속할 때는 [DFQ ENDPOINT 권한](../privileges/#dfq-파일-읽기)을
+적용합니다.
 
 ```ini
 # 원격 접속 허용
@@ -35,7 +41,7 @@ GRANT_REMOTE_ACCESS = 0
 
 1. 애플리케이션, 모니터링, 백업 클라이언트의 접속 위치
 2. 로컬 관리 접속을 유지할 방법
-3. 재시작 후 원격·비상 접속을 모두 시험할 점검 순서
+3. 재시작 후 원격과 비상 접속을 모두 시험할 점검 순서
 
 `GRANT_REMOTE_ACCESS=1`만으로 모든 원격 주소를 허용하지 않도록 방화벽 허용 목록을 함께
 구성하십시오.

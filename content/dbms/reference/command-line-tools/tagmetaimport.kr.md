@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.5 tagmetaimport'
+title: '19.4.5 tagmetaimport'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/tagmetaimport/
 ---
+
+{{< dbms_since >}}
 
 `tagmetaimport`는 TAG 테이블의 메타데이터를 CSV 파일에서 일괄 가져오는 도구입니다. 대량의 TAG 이름과 메타데이터를 등록할 때 사용합니다. 기존 태그를 자동 갱신하거나
 파일 전체를 하나의 트랜잭션으로 반영하는 도구는 아닙니다.
@@ -27,7 +31,7 @@ tagmetaimport -h
 | `-H`, `--header` | CSV 파일의 첫 번째 행을 헤더로 인식 |
 | `-D`, `--delimiter=DELIMITER` | 필드 구분자 (기본값: `,`) |
 | `-E`, `--encoding=CHARSET` | 파일 인코딩 (기본값: UTF8) |
-| `-I`, `--silent` | 진행 출력을 줄임. 완료 요약의 성공·실패 건수는 확인 |
+| `-I`, `--silent` | 진행 출력을 줄임. 완료 요약의 성공과 실패 건수는 확인 |
 | `-h`, `--help` | 옵션 목록 출력 |
 
 ## 입력 파일 형식
@@ -122,5 +126,5 @@ VALUES ('sensor_005', 'volt', 'Panel-Room');
 - `BASETIME` 컬럼(`time`)과 `SUMMARIZED` 컬럼(`value`)은 메타데이터 파일에 포함하지 않습니다.
 
 기존 값 변경은 `UPDATE sensor_tag METADATA ...` 또는 명시적인 SQL UPSERT로 수행합니다.
-재현 가능한 신규 입력·재입력 실패 예제는 [메타데이터 일괄 등록](../../../tag-table-usage/tagmetaimport/)을
+재현 가능한 신규 입력과 재입력 실패 예제는 [메타데이터 일괄 등록](../../../tag-table-usage/tagmetaimport/)을
 참고하십시오. `_LAST_UPDATE_TIME`은 새 메타데이터 입력과 실제 값 변경 시 서버가 관리합니다.

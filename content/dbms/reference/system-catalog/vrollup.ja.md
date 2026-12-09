@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.3.3 V$ROLLUP辞典'
+title: '19.3.3 V$ROLLUP辞典'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/vrollup/
 ---
+
+{{< dbms_since >}}
 
 `V$ROLLUP`は、TagデータのRollupジョブの状態をリアルタイムに表示する仮想テーブルです。Rollupの正常動作の確認や実行間隔と所要時間の監視に使用します。
 

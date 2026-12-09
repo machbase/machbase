@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.1 Server and Database Operations'
-weight: 10
+title: '16.1 Server and Database Operations'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/server-database/
 ---
+
+{{< dbms_since >}}
 
 `machadmin` starts and stops server instances, creates and drops physical databases, installs
 licenses, and performs offline restores. Distinguish logical databases created with SQL

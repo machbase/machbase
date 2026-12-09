@@ -3,7 +3,11 @@ type: docs
 title: '5.9 Usage Patterns and Scenarios'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/patterns-scenarios/
 ---
+
+{{< dbms_since >}}
 
 Each example is independent. Check for conflicting objects before creating
 tables. Define tag names, the meaning of one observation, value units, and

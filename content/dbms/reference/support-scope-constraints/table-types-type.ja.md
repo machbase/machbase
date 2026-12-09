@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '16.6.2 テーブルタイプ別機能サポート表'
+title: '19.6.2 テーブルタイプ別機能サポート表'
 weight: 20
 toc: true
 aliases:
   - /dbms/data-modeling-table-design/table-types-type-manageable/
+  - /dbms-8.9/reference/support-scope-constraints/table-types-type/
+  - /dbms-8.9/data-modeling-table-design/table-types-type-manageable/
 ---
+
+{{< dbms_since >}}
 
 Machbaseは用途に応じて5種類のテーブルタイプを提供します。設計目的により、各タイプのサポート範囲は異なります。
 
@@ -38,7 +42,7 @@ Machbaseは用途に応じて5種類のテーブルタイプを提供します�
 | JSON path query | O | O | O | X | O |
 | **固定小数点** | | | | | |
 | DECIMAL / NUMERIC 列 | O | O | O | O | O |
-| **固定長ARRAY** | | | | | |
+| **数値ARRAY** | | | | | |
 | ARRAY列の作成 | O | O | O | O | O |
 | ARRAY ADD/DROP COLUMN | △ | O | O | O | O |
 | **インデックス** | | | | | |

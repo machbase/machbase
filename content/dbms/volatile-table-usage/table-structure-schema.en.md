@@ -3,7 +3,11 @@ type: docs
 title: '10.2 Table Structure and Schema'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/table-structure-schema/
 ---
+
+{{< dbms_since >}}
 
 This section covers primary key design and schema structure for VOLATILE tables.
 

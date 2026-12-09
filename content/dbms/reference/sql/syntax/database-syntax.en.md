@@ -3,7 +3,11 @@ type: docs
 title: 'DATABASE'
 weight: 220
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/database-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 This reference covers logical database lifecycle and session-selection syntax in Machbase 8.7.0
 Standard Edition. Database names identify catalogs, distinct from `machadmin -c` and `machadmin -d`,

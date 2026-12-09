@@ -3,7 +3,11 @@ type: docs
 title: '6.5 Conditional ROLLUP'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/tag-rollup-usage/conditional-rollup/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 <a id="original-85-rollup-conditional"></a>
 

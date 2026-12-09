@@ -48,7 +48,8 @@ ignoreFiles:
   - "content/fluid/*"
 
 params:
-  dbmsVersion: 8.7.3
+  dbmsVersion: "8.5.0–8.9.0"
+  dbmsDefaultVersion: "v8.5.0"
   latestNeoVer: v8.7.3
   examples_url: https://github.com/machbase/neo-server/tree/main/examples
   releases_url: https://github.com/machbase/neo-server/releases
@@ -93,16 +94,12 @@ menu:
       name: MACHBASE NEO
       pageRef: /neo
       weight: 20
-    - identifier: dbms-v89
-      name: DBMS v8.9
-      pageRef: /dbms-8.9
-      weight: 28
     - identifier: dbms
-      name: DBMS v8.7
+      name: DBMS(Unified)
       pageRef: /dbms
       weight: 30
     - identifier: dbms-v85
-      name: DBMS v8.5
+      name: DBMS(old v8.5)
       pageRef: /dbms-8.5
       weight: 34
     - identifier: apps

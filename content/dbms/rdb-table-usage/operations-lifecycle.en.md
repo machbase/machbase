@@ -3,7 +3,11 @@ type: docs
 title: '8.7 Operations and Data Lifecycle'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/operations-lifecycle/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Deleting old business data requires more than checking dates. Cancelled orders and orders still in
 progress have different retention criteria, and cleanup can conflict with other writes. Define
@@ -88,9 +92,7 @@ Do not estimate additional space only from the changed row count. For exercises,
 
 ## Checks After Cleanup
 
-Fewer rows do not necessarily reduce operating-system file size immediately or proportionally. Check
-business row counts, actual file usage, and retained backup volume separately. Do not connect
-directly to internal SQLite files or delete files arbitrarily to reclaim space.
+Use the documented cleanup and backup procedures to reclaim space.
 
 ```sql
 DROP TABLE ch8_cleanup;

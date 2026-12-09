@@ -3,7 +3,12 @@ type: docs
 title: '4.1 テーブルタイプの選択'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/table-types-selection-type/
 ---
+
+{{< dbms_since >}}
+
 タイプの選択を誤ると性能低下や機能制限につながるため、設計初期にデータの性質に合うタイプを決めます。
 
 - **[タイプ選択ガイド](/dbms/data-modeling-table-design/table-types-selection-type/#selection-decision)**

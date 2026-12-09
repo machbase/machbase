@@ -3,7 +3,11 @@ type: docs
 title: '8.3 Create, Alter, and Drop'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Schema changes require checking existing data and ingestion programs as well as command success. Old
 SQL after a rename or dropping an indexed column before its index can cause errors. This section
@@ -50,6 +54,18 @@ separate [AUTO_INCREMENT](/dbms/reference/sql/syntax/auto-increment-syntax/) exe
 <a id="alter-rdb-table"></a>
 
 <a id="새-컬럼이-기존-행에-어떻게-보이는지-확인합니다"></a>
+
+### Add a composite primary key to an existing table
+
+Add the key to a table that has no primary key yet. Existing NULL or duplicate key combinations cause creation to fail. The query returns (1, 2).
+
+```sql
+CREATE TRANSACTION TABLE tx_existing_key_lab (a INTEGER, b INTEGER);
+INSERT INTO tx_existing_key_lab VALUES (1, 2);
+CREATE PRIMARY KEY INDEX tx_existing_key_pk ON tx_existing_key_lab (b, a);
+SELECT a, b FROM tx_existing_key_lab ORDER BY b, a;
+DROP TABLE tx_existing_key_lab;
+```
 
 ## Adding Columns and Defaults
 

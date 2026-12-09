@@ -3,7 +3,11 @@ type: docs
 title: '3.4 Upgrade'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/upgrade/
 ---
+
+{{< dbms_since >}}
 
 An upgrade is more than replacing executables: it verifies that existing data, configuration, and
 applications retain their intended behavior on the new version. First confirm a supported version
@@ -355,3 +359,25 @@ package, configuration, and backup until verification is complete.
 - A major-version upgrade may change the database file format. Read the release notes and take a
   backup before upgrading.
 - Do not delete or initialize `conf/machbase.conf`, `dbs/`, `meta/`, or `package/`.
+
+## The Physical META When Moving from 8.7 to 8.9
+
+{{< dbms_since "v8.9.0" >}}
+
+8.9 uses Standard META 19.0 and Cluster META 18.0. An 8.7 database or backup on META 17.0 does not
+satisfy the major and minor matching conditions for startup, MOUNT, and a physical RESTORE.
+Plan a logical export and reload, compare the results in a dedicated environment, and only then
+switch over.
+See [compatibility by version](../../reference/support-scope-constraints/compatibility-version/#dbms-89-array-meta).
+
+## Migrate data across storage formats {#storage-format-migration}
+
+The new storage format does not automatically convert older catalogs. Export the schema and data logically from the old server, create a new database, and load the export. Check keys and row counts in a separate environment before switching over. Remove the following settings if reusing an old configuration file.
+
+- `TRANSACTION_BUSY_TIMEOUT_MS`
+- `TRANSACTION_SYNCHRONOUS`
+- `TRANSACTION_JOURNAL_MODE`
+- `META_SYNCHRONOUS`
+- `META_JOURNAL_MODE`
+- `SQLITE_TRACE_FAILURE`
+- `SQLITE_LONG_TERM_INTERVAL`

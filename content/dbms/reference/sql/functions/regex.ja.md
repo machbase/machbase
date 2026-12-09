@@ -3,7 +3,11 @@ type: docs
 title: '正規表現関数'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/regex/
 ---
+
+{{< dbms_since >}}
 
 MachbaseはPCRE（Perl Compatible Regular Expressions）に基づく正規表現関数を提供します。すべての正規表現関数は`VARCHAR`型の列でのみ動作します。
 

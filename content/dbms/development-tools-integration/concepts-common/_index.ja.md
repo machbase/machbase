@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.2 共通の連携概念'
+title: '14.2 共通の連携概念'
 weight: 20
 toc: true
 aliases:
   - /dbms/application-integration/concepts-common/
+  - /dbms-8.9/development-tools-integration/concepts-common/
+  - /dbms-8.9/application-integration/concepts-common/
 ---
+
+{{< dbms_since >}}
 
 ドライバーや言語に関係なく適用される、接続、バインディング、トランザクション、大量入力、エラー処理の
 原則を説明します。SDK別の関数名と完全なコードは、本章のSDK別ページを参照してください。

@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '16.6.2 테이블 타입별 기능 지원표'
+title: '19.6.2 테이블 타입별 기능 지원표'
 weight: 20
 toc: true
 aliases:
   - /dbms/data-modeling-table-design/table-types-type-manageable/
+  - /dbms-8.9/reference/support-scope-constraints/table-types-type/
+  - /dbms-8.9/data-modeling-table-design/table-types-type-manageable/
 ---
+
+{{< dbms_since >}}
 
 Machbase는 용도에 따라 다섯 가지 테이블 유형을 제공합니다. 각 테이블 유형은 설계 목적에 따라 지원하는 기능 범위가 다릅니다.
 
@@ -14,9 +18,9 @@ Machbase는 용도에 따라 다섯 가지 테이블 유형을 제공합니다. 
 | 테이블 유형 | 주요 용도 |
 |------------|----------|
 | **TAG** | 시계열 센서 데이터 고속 수집 및 집계 (ROLLUP) |
-| **LOG** | 로그·이벤트를 정의한 컬럼에 순차 저장, 텍스트 검색 |
+| **LOG** | 로그와 이벤트를 정의한 컬럼에 순차 저장, 텍스트 검색 |
 | **LOOKUP** | 메타데이터, 코드 테이블, 참조 데이터 (UPDATE/DELETE 지원) |
-| **VOLATILE** | 메모리 기반 서버 상태·캐시, 재시작 시 데이터 소멸 |
+| **VOLATILE** | 메모리 기반 서버 상태와 캐시, 재시작 시 데이터 소멸 |
 | **TRANSACTION** | 트랜잭션이 필요한 일반 관계형 데이터 |
 
 ## 테이블 유형별 기능 지원 종합 표
@@ -38,7 +42,7 @@ Machbase는 용도에 따라 다섯 가지 테이블 유형을 제공합니다. 
 | JSON path query | O | O | O | X | O |
 | **고정소수점** | | | | | |
 | DECIMAL / NUMERIC 컬럼 | O | O | O | O | O |
-| **고정 길이 ARRAY** | | | | | |
+| **숫자 ARRAY** | | | | | |
 | ARRAY 컬럼 생성 | O | O | O | O | O |
 | ARRAY ADD/DROP COLUMN | △ | O | O | O | O |
 | **인덱스** | | | | | |
@@ -81,7 +85,7 @@ Cluster Edition에서는 TAG data UPDATE를 사용할 수 없습니다.
 - `WHERE` 절에 BASETIME 컬럼 조건 포함
 - SET 대상은 실제 데이터 컬럼
 - `time` (BASETIME) 컬럼과 `name` 컬럼, 메타데이터 컬럼은 data UPDATE로 수정 불가
-- SET 우변에서 기존 행의 컬럼을 참조할 수 없으며, 상수·bind·column-free 식만 사용 가능
+- SET 우변에서 기존 행의 컬럼을 참조할 수 없으며, 상수, bind, column-free 식만 사용 가능
 
 ```sql
 -- 가능: 태그 조건과 시간 조건으로 데이터 컬럼 업데이트

@@ -3,7 +3,11 @@ type: docs
 title: '7.8 Constraints, Errors, and Troubleshooting'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/constraints-errors-troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 Repeating the same failed SQL can leave the cause unchanged while making the state harder to
 understand. First distinguish unsupported operations from invalid input or object-state issues. This
@@ -69,10 +73,6 @@ to verify, separately from the normal exercise.
 ```sql
 -- No KEYWORD index exists.
 SELECT event_id FROM ch7_error WHERE message SEARCH 'timeout';
-
--- Sorting and grouping TEXT itself are unsupported.
-SELECT message FROM ch7_error ORDER BY message;
-SELECT message, COUNT(*) FROM ch7_error GROUP BY message;
 
 -- LOG does not support general UPDATE or predicate-based DELETE.
 UPDATE ch7_error SET message = 'fixed' WHERE event_id = 1;

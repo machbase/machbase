@@ -3,7 +3,11 @@ type: docs
 title: 'LOOKUP predicate DELETE'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/lookup-predicate-delete-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 LOOKUP DELETE supports general WHERE predicates as well as primary key equality. Every matching row
 is deleted.

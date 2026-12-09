@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.9 machdeployeradmin'
+title: '19.4.9 machdeployeradmin'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machdeployeradmin/
 ---
+
+{{< dbms_since >}}
 
 `machdeployeradmin` directly manages Deployer nodes in Machbase Cluster Edition. A Deployer
 distributes packages and performs installation on each node as instructed by the Coordinator.

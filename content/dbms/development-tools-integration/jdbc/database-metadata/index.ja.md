@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5.4 DatabaseMetaData'
+title: '14.5.4 DatabaseMetaData'
 weight: 40
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/database-metadata/
+  - /dbms-8.9/development-tools-integration/jdbc/database-metadata/
+  - /dbms-8.9/reference/sdk-api/jdbc/database-metadata/
 ---
+
+{{< dbms_since >}}
 
 `Connection.getMetaData()`はドライバー、サーバー、スキーマオブジェクト、JDBC機能の情報を返します。
 結果列はJDBC標準の名前と順序を使用するため、数値の位置より列名で読み取ることを推奨します。

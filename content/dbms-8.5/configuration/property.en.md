@@ -97,6 +97,7 @@ These values are set when the Machbase server starts and are used continuously a
 - [TAG_TABLE_META_MAX_SIZE](#tag_table_meta_max_size)
 - [TAG_PARTITION_COUNT](#tag_partition_count)
 - [TAG_DATA_PART_SIZE](#tag_data_part_size)
+- [SQL_LOGGING](#sql_logging)
 - [TRACE_LOGFILE_COUNT](#trace_logfile_count)
 - [TRACE_LOGFILE_PATH](#trace_logfile_path)
 - [TRACE_LOGFILE_SIZE](#trace_logfile_size)
@@ -1028,6 +1029,27 @@ Determines the partition size of tag data storage.
 |Minimum|1048576 (1MB)|
 |Maximum|1073741824 (1GB)|
 |Default|16777216 (16MB)|
+
+## SQL_LOGGING {#sql_logging}
+
+||Value|
+|---|---|
+|Minimum|0|
+|Maximum|15|
+|Default|11|
+
+Set `SQL_LOGGING` in `machbase.conf` and restart the server to apply a new default.
+New sessions inherit the server value. `ALTER SYSTEM SET SQL_LOGGING` returns `ERR-02290`
+because this property requires a restart. Use [SET SQL_LOGGING](../../sql-reference/sys-session-manage/#set-sql_logging)
+to change the current session and see the bit definitions.
+
+```ini
+SQL_LOGGING = 11
+```
+
+SQL logging writes to the shared `machbase.trc` under `TRACE_LOGFILE_PATH`.
+`TRACE_LOG_LEVEL` selects internal module diagnostics. SQL logging controlled by
+`SQL_LOGGING` can still write entries when `TRACE_LOG_LEVEL` is `0`.
 
 ## TRACE_LOGFILE_COUNT
 

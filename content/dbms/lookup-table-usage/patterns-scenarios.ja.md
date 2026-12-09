@@ -5,7 +5,11 @@ weight: 90
 toc: true
 aliases:
   - /dbms/lookup-table-usage/reference-master-modeling/
+  - /dbms-8.9/lookup-table-usage/patterns-scenarios/
+  - /dbms-8.9/lookup-table-usage/reference-master-modeling/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルの活用パターンとシナリオを説明します。
 

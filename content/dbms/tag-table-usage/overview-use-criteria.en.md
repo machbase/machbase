@@ -3,7 +3,11 @@ type: docs
 title: '5.1 Overview and Selection Criteria'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/overview-use-criteria/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 Consider TAG for histories of repeated observations of sensors, equipment,
 or similar entities. Start by distinguishing one tag from one row. Multiple

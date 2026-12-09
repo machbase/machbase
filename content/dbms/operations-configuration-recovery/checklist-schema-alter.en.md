@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.7 Schema Change Checklist'
-weight: 80
+title: '16.7 Schema Change Checklist'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/checklist-schema-alter/
 ---
+
+{{< dbms_since >}}
 
 Before changing a production schema, check the following items in order.
 

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.7 terminology-disambiguation'
+title: '19.8.7 terminology-disambiguation'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/terminology-disambiguation/
 ---
+
+{{< dbms_since >}}
 
 사용자 용어를 일반 데이터베이스 의미로 추측하지 말고 Machbase 정본에서 확인합니다.
 

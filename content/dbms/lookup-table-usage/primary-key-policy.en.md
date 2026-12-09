@@ -3,7 +3,12 @@ type: docs
 title: '9.10 PRIMARY KEY Policy'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/primary-key-policy/
 ---
+
+{{< dbms_since >}}
+
 This section covers LOOKUP primary key design principles and policies. For how SDKs identify primary
 key columns in SELECT results, see
 [PRIMARY KEY Metadata Support](/dbms/development-tools-integration/sdk-support-scope/#support-scope-sdk-primary-key-metadata).

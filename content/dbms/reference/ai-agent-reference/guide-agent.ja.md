@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.1 エージェント利用ガイド'
+title: '19.8.1 エージェント利用ガイド'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/guide-agent/
 ---
+
+{{< dbms_since >}}
 
 このガイドは、正式なドキュメントを根拠にMachbaseの質問へ回答する手順を定義します。
 

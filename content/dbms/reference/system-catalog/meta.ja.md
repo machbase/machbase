@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.3.1 メタデータテーブル辞典'
+title: '19.3.1 メタデータテーブル辞典'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/meta/
 ---
+
+{{< dbms_since >}}
 
 メタデータテーブルは`M$`で始まり、テーブル定義、列、インデックス、ユーザーなどのMachbaseスキーマ情報を参照します。DDLの実行結果を自動反映する読み取り専用テーブルです。
 
@@ -25,7 +29,7 @@ toc: true
 | `M$SYS_TABLESPACE_DISKS` | テーブルスペースが使用するディスクパス |
 | `M$SYS_USERS` | 登録済みユーザー一覧 |
 | `M$SYS_VIEWS` | ビューを定義するSQLテキスト |
-| `M$SYS_USER_ACCESS` | テーブル別のユーザー権限 |
+| `M$SYS_USER_ACCESS` | データベースとテーブル別のユーザー権限。DFQの読み取り権限の確認は[DFQ権限の確認](/dbms/security-access-control/privileges/#dfq-privilege-verification)を参照 |
 | `M$RETENTION` | 保持ポリシー情報 |
 | `M$TABLES` | M$メタデータテーブル自体の一覧 |
 | `M$COLUMNS` | M$メタデータテーブルの列一覧 |

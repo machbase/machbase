@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.9 machdeployeradmin'
+title: '19.4.9 machdeployeradmin'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machdeployeradmin/
 ---
+
+{{< dbms_since >}}
 
 `machdeployeradmin`はMachbase Cluster EditionのDeployerノードを直接管理するツールです。DeployerはCoordinatorの指示に従って各ノードにパッケージを配布し、インストールを行います。
 

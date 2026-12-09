@@ -3,7 +3,11 @@ type: docs
 title: '7.1 概要と選択基準'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/overview-use-criteria/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 時刻を持つデータをすべて同じテーブルに保存する必要はありません。
 定期的に測定した温度と「デバイスが再接続した」というイベントでは、分析方法が異なります。

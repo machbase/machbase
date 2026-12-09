@@ -3,7 +3,11 @@ type: docs
 title: 'SERIES BY'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/series-syntax/
 ---
+
+{{< dbms_since >}}
 
 `SERIES BY`句はソート済みの結果集合から、特定条件を満たす連続した行の区間（series）を抽出します。連続区間の開始/終了時刻やパターンの分析に使用します。
 

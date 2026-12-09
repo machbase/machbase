@@ -6,7 +6,12 @@ toc: true
 aliases:
   - /dbms/tag-rollup-usage/state-check-rollup/
   - /dbms/tag-rollup-usage/operational-notes-rollup/
+  - /dbms-8.9/tag-rollup-usage/ingestion-control-rollup/
+  - /dbms-8.9/tag-rollup-usage/state-check-rollup/
+  - /dbms-8.9/tag-rollup-usage/operational-notes-rollup/
 ---
+
+{{< dbms_since >}}
 
 <a id="ingestion-start-stop-immediate-collect-rollup"></a>
 

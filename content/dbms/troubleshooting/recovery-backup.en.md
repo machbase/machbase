@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '15.5 Backup and Recovery Problems'
-weight: 50
+title: '18.5 Backup and Recovery Problems'
+weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/troubleshooting/recovery-backup/
 ---
+
+{{< dbms_since >}}
 
 <a id="failure-backup-restore"></a>
 

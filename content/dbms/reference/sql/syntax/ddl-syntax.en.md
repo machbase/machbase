@@ -3,7 +3,11 @@ type: docs
 title: 'DDL'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/ddl-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}} In the 8.5 series, a bare `CREATE TABLE` creates a LOG table. Use the explicit form for SQL shared with later versions. See the [8.5 CREATE TABLE reference](../../../../../dbms-8.5/sql-reference/ddl/#create-table).
 
 Data Definition Language (DDL) creates, modifies, and drops database objects such as tables,
 indexes, views, and ROLLUPs.
@@ -15,7 +19,7 @@ indexes, views, and ROLLUPs.
 ```sql
 create_table_stmt ::=
     'CREATE' table_type? 'TABLE' ['IF NOT EXISTS'] table_name
-    '(' column_def ( ',' column_def )* ')'
+    '(' column_def ( ',' column_def )* [ ',' table_primary_key ] ')'
     [ 'METADATA' '(' column_def ( ',' column_def )* ')' ]
     [ table_property_list ]
     [ 'TABLESPACE' tablespace_name ]
@@ -23,6 +27,8 @@ create_table_stmt ::=
 
 table_type ::= 'LOG' | 'TAG' | 'VOLATILE' | 'LOOKUP' | 'TRANSACTION' | 'TXN'
 -- Omitting table_type creates a TRANSACTION table.
+
+table_primary_key ::= 'PRIMARY KEY' '(' column_name ( ',' column_name )* ')'
 
 column_def ::= column_name column_type
                [ 'PRIMARY KEY' ]
@@ -60,6 +66,8 @@ table_property_list ::=
     ( ',' table_property_list )*
 ```
 
+Table-level primary keys apply to Standard Edition TRANSACTION tables. A table can have one primary key. `PRIMARY KEY (B, A)` and `CREATE PRIMARY KEY INDEX` support up to 16 columns in the specified order. All key columns must be non-NULL and the key combination must be unique. Use either a column-level or table-level declaration. `AUTO_INCREMENT` requires a single-column key.
+
 ### Table Types
 
 | Keyword | Description |
@@ -72,14 +80,13 @@ table_property_list ::=
 | `TRANSACTION`, `TXN` | **TRANSACTION** — Full and abbreviated names create the same type |
 
 CREATE TABLE without a type, CREATE TRANSACTION TABLE, and CREATE TXN TABLE all create TRANSACTION
-tables. Use CREATE LOG TABLE for LOG. Previous public names RDB and TRX are unsupported as
-table-type aliases. TRANSACTION is Standard Edition only; Cluster rejects all three creation forms.
+tables in Standard Edition. Use CREATE LOG TABLE to create a LOG table.
 
 DECIMAL is available for every table type. Precision is 1–65, scale is 0–30, and scale cannot exceed
 precision. See
 [DECIMAL and NUMERIC Fixed-Point Types](/dbms/reference/sql/types/decimal-numeric-fixed-point/).
 
-Machbase DBMS 8.7.0 ARRAY specifies a cardinality from 1..1024 after a numeric element type. For
+Machbase DBMS 8.9 ARRAY specifies an upper bound from 1..65536 after a numeric element type. For
 supported types and table-specific restrictions, see
 [Numeric ARRAY Types](/dbms/reference/sql/types/array/).
 
@@ -467,7 +474,6 @@ as earlier versions; no new implicit commits are introduced.
 |------|------|-----------|
 | DDL_LOCK_TIMEOUT | Seconds | Standard Edition DDL lock waits |
 | SESSION_QUERY_TIMEOUT_SEC / QUERY_TIMEOUT | Seconds | Query execution and response waits |
-| TRANSACTION_BUSY_TIMEOUT_MS | Milliseconds | Concurrent TRANSACTION write conflicts |
 
 ---
 

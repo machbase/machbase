@@ -3,7 +3,12 @@ type: docs
 title: '9.8 Constraints, Errors, and Troubleshooting'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/constraints-errors-troubleshooting/
 ---
+
+{{< dbms_since >}}
+
 This section covers LOOKUP limitations, possible errors, and troubleshooting.
 
 

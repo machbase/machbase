@@ -6,7 +6,12 @@ toc: true
 aliases:
   - /dbms/volatile-table-usage/patterns-scenarios/
   - /dbms/volatile-table-usage/state-cache-temporary-aggregation/
+  - /dbms-8.9/volatile-table-usage/overview-use-criteria/
+  - /dbms-8.9/volatile-table-usage/patterns-scenarios/
+  - /dbms-8.9/volatile-table-usage/state-cache-temporary-aggregation/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 VOLATILE tables store temporary data in memory. Data is lost when the server restarts, so use them
 for current state that can be rebuilt, temporary aggregates, and caches shared across sessions.

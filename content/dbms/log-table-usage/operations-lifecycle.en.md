@@ -3,7 +3,11 @@ type: docs
 title: '7.7 Operations and Data Lifecycle'
 weight: 70
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/operations-lifecycle/
 ---
+
+{{< dbms_since >}}
 
 If ingestion works but disk usage keeps growing, check the deletion criteria. LOG removes older data
 regions rather than selecting individual rows by business predicates. Check both the retention
@@ -184,3 +188,13 @@ delete a wider period simply because disk usage does not decrease immediately.
 If deletion results differ from expectations, first check the cutoff timestamp and assigned policy.
 For data subject to retention obligations, stop further deletion and agree on the scope with the
 responsible owner.
+
+### Scheduling the First Deletion Run for the Night
+
+{{< dbms_since "v8.9.0" >}}
+
+The exercise above is the existing method, with START AT omitted. To start the first deletion job at
+a time of your choosing, such as during the night, specify START AT when attaching the policy. To
+change the time of an already attached job, you must detach it first.
+See [setting the time, restarts, and status queries](/dbms/operations-configuration-recovery/policy-data-retention/#retention-start-at).
+START AT does not change the LOG table's _ARRIVAL_TIME deletion basis or the DURATION.

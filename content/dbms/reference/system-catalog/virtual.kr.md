@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.3.2 가상 테이블 사전'
+title: '19.3.2 가상 테이블 사전'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/virtual/
 ---
+
+{{< dbms_since >}}
 
 가상 테이블(동적 뷰)은 `V$` 접두사를 가지며 Machbase 서버의 실시간 운영 상태를 테이블 형태로 표현합니다. 읽기 전용이며 쿼리할 때마다 최신 상태를 반환합니다.
 
@@ -25,12 +29,12 @@ toc: true
 | 스토리지 | `V$STORAGE_TABLES` | 테이블별 스토리지 사용량 |
 | 스토리지 | `V$STORAGE_MOUNT_DATABASES` | 마운트된 백업 데이터베이스 |
 | 태그 Rollup | `V$ROLLUP` | Rollup 작업 상태 |
-| TAG 테이블 | `V$<TABLE>_STAT` | 테이블별 tag·축 통계. 실제 이름은 TAG 테이블 이름에 따라 생성 |
+| TAG 테이블 | `V$<TABLE>_STAT` | 테이블별 tag와 축 통계. 실제 이름은 TAG 테이블 이름에 따라 생성 |
 | 라이선스 | `V$LICENSE_INFO` | 라이선스 정보 |
 | 잠금 | `V$MUTEX` | 잠금 현황 |
 
 `V$<TABLE>_STAT`은 TAG 테이블마다 동적으로 생성되므로 고정된 전역 가상 테이블 목록과
-구분합니다. 시간축·거리축별 컬럼 이름과 타입은
+구분합니다. 시간축 및 거리축별 컬럼 이름과 타입은
 [TAG별 통계 뷰](/dbms/tag-table-usage/query-analysis/#tag-stat-axis-schema)를 참고하십시오.
 
 ## V$VERSION
@@ -102,7 +106,7 @@ SELECT operation_id, database_name, state, last_error
 | `CLIENT_TYPE` | 접속 클라이언트 타입 |
 | `USER_NAME` | 사용자 이름 |
 | `USER_IP` | 사용자 IP 주소 |
-| `SQL_LOGGING` | 해당 세션의 Trace Log 기록 여부 |
+| `SQL_LOGGING` | 세션별 SQL 트레이스 로그 비트마스크. 초기값은 서버 설정값(기본값 `11`)을 상속합니다. [SET SQL_LOGGING](../../sql/syntax/system-session-alter-syntax/#set-sql_logging)을 참고하세요. |
 | `IDLE_TIMEOUT` | 유휴 상태 세션 종료 시간 (초) |
 | `QUERY_TIMEOUT` | 쿼리 응답 대기 시간 |
 
@@ -112,6 +116,13 @@ SELECT id, user_name, user_ip, client_type, login_time
   FROM v$session
  WHERE closed = 0
  ORDER BY login_time;
+```
+
+`V$PROPERTY.VALUE`에서 현재 적용 중인 서버 설정값을 확인합니다. `V$SESSION`의 각 행은 해당 세션의 비트마스크를 표시합니다.
+
+```sql
+SELECT NAME, VALUE FROM V$PROPERTY WHERE NAME = 'SQL_LOGGING';
+SELECT ID, SQL_LOGGING FROM V$SESSION;
 ```
 
 ## V$STMT

@@ -3,7 +3,12 @@ type: docs
 title: '5.3 Create, Alter, and Drop'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since >}}
+
 TAG tables require a tag identifier and one axis column. This page provides runnable
 basic examples and links to the SQL reference for complete options.
 
@@ -90,7 +95,7 @@ ALTER TABLE ch5_tag_ddl METADATA
     DROP COLUMN (limits);
 ```
 
-Standard Edition can add fixed-length numeric ARRAY columns to TAG METADATA.
+Standard Edition can add numeric ARRAY columns to TAG METADATA.
 Existing metadata rows receive the specified ARRAY DEFAULT. Rows automatically
 registered by TAG DATA input after ALTER do not reapply that DEFAULT; the new
 ARRAY column is whole NULL.

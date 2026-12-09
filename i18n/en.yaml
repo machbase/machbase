@@ -1,5 +1,7 @@
 onThisPage: "On this page"
 showcases: Showcases
+dbms: "DBMS(Unified)"
+dbms-v85: "DBMS(old v8.5)"
 editThisPage: "Edit this page on GitHub →"
 lastUpdated: "Last updated on"
 

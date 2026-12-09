@@ -1,12 +1,16 @@
 ---
 type: docs
-title: '16. リファレンス'
-weight: 160
+title: '19. リファレンス'
+weight: 190
 toc: true
+aliases:
+  - /dbms-8.9/reference/
 ---
 
+{{< dbms_since >}}
+
 構文、関数、設定、システムカタログの正確な定義を確認するための総合リファレンスです。
-SDK/APIドキュメントは第11章「開発とアプリケーション連携」を、概念や使用例は各機能の章を参照してください。
+SDK/APIドキュメントは第14章「開発とアプリケーション連携」を、概念や使用例は各機能の章を参照してください。
 
 ## 構成
 
@@ -15,7 +19,7 @@ SDK/APIドキュメントは第11章「開発とアプリケーション連携�
 | [SQLリファレンス](./sql/) | SQL構文辞典、関数辞典、データ型、ヒント、相対時間式 |
 | [設定リファレンス](./configuration/) | machbase.confのプロパティ、動的に変更できるプロパティ一覧 |
 | [コマンドラインツール](./command-line-tools/) | machsql、machadmin、machloaderなどのCLIツールのオプション |
-| [開発ツール連携](../development-tools-integration/) | Go、Python、Java、CのクライアントSDK/API（第11章） |
+| [開発ツール連携](../development-tools-integration/) | Go、Python、Java、CのクライアントSDK/API（第14章） |
 | [システムカタログ](./system-catalog/) | V$、M$SYSビュー一覧と列の説明 |
 | [エラーコード](./error-codes/) | エラー番号、メッセージ、原因、対処方法 |
 | [サポート範囲と制約](./support-scope-constraints/) | テーブルタイプ別の機能サポート可否と既知の制約 |

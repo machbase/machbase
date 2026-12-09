@@ -3,7 +3,11 @@ type: docs
 title: 'WITH / CTE'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/cte-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 A Common Table Expression (CTE) names a `SELECT` result within one SQL statement.
 Use it to split complex inline views into stages or join aggregate results
@@ -13,6 +17,8 @@ Machbase 8.7.0 Standard Edition supports nonrecursive SELECT CTEs. A CTE exists
 only within its SQL statement and is not stored as a database object.
 
 ## Support Scope
+
+Except for the recursive CTE row, this table describes nonrecursive CTEs.
 
 | Feature | Supported | Description |
 |---|:---:|---|
@@ -26,7 +32,7 @@ only within its SQL statement and is not stored as a database object.
 | EXPLAIN | O | `EXPLAIN`, `EXPLAIN FULL`, `EXPLAIN TRACE` |
 | `UNION ALL`, PIVOT | O | Existing `SELECT` scope and restrictions apply |
 | Table types | O | Queries LOG, TAG, LOOKUP, VOLATILE, and TRANSACTION |
-| Recursive CTEs | X | No `WITH RECURSIVE`, self-reference, or mutual recursion |
+| Recursive CTEs | O | WITH RECURSIVE in Standard TRANSACTION SELECT |
 | Materialization control | X | No `MATERIALIZED` or `NOT MATERIALIZED` |
 | Data-modifying CTEs | X | No DML or DDL in CTE bodies |
 
@@ -275,8 +281,8 @@ Referencing a CTE multiple times does not multiply its original parameter count.
 
 ### Declaration Order
 
-Later CTEs can reference earlier CTEs. Forward references, self-references,
-and mutual references are unsupported.
+Later CTEs can reference earlier CTEs. In nonrecursive CTEs, forward references,
+self-references, and mutual references are unsupported.
 
 ### Names Shared with Real Tables
 
@@ -302,11 +308,12 @@ outside its SELECT. If its name matches an outer CTE, the inner one takes preced
 
 ## Execution and Performance
 
-Machbase plans CTE references by expanding them into existing inline-view
+Machbase plans nonrecursive CTE references by expanding them into existing inline-view
 forms. It does not guarantee materialization into temporary tables or
 single evaluation.
 
-Multiple references to one CTE may be planned and executed independently.
+Multiple references to one nonrecursive CTE may be planned and executed independently.
+Recursive CTEs share the accumulated result of the same producer; each consumer reads it independently.
 
 ```sql
 WITH recent_data AS (
@@ -349,10 +356,8 @@ another table or VIEW.
 
 ## Limitations
 
-The following are unsupported:
-
-- `WITH RECURSIVE` and recursive CTEs
-- Self-reference or mutual recursion even without `RECURSIVE`
+The following limitations describe nonrecursive CTEs:
+- Self-reference without RECURSIVE, or mutual recursion between CTEs
 - Forward references
 - `MATERIALIZED`, `NOT MATERIALIZED`
 - Recursive syntax `SEARCH DEPTH FIRST`, `SEARCH BREADTH FIRST`, `CYCLE`
@@ -360,7 +365,6 @@ The following are unsupported:
 - INSERT, UPDATE, DELETE, MERGE, or DDL inside a CTE
 - `UNION`, `INTERSECT`, `EXCEPT`
 - `UNION ALL` between literal SELECTs without FROM
-- `EXISTS` expressions
 - `FREQUENCY` inside a CTE
 - CTEs in custom `CREATE ROLLUP ... AS (...)` queries
 
@@ -375,20 +379,20 @@ LOOKUP, VOLATILE, and TRANSACTION follow their existing rules.
 | Column-count mismatch | Match explicit columns to SELECT result columns. |
 | Duplicate column name | Remove duplicates from the explicit list. |
 | Forward reference | Declare the referenced CTE first. |
-| Self-reference | Remove recursion or use fixed-depth SQL/application iteration. |
+| Self-reference | Check WITH RECURSIVE and the supported recursive structure. |
 | Table not found | Check whether a qualified name resolves to a real TABLE/VIEW instead of a CTE. |
 | Expansion limit exceeded | Reduce reference chains or separate intermediate objects. |
 | VIEW bind error | Remove `?` from VIEW/CTE definitions and apply predicates when querying. |
-| Syntax error | Check for unsupported recursion, materialization, or leading WITH/DML forms. |
+| Syntax error | Check the recursive support scope, materialization, and leading WITH/DML forms. |
 
 ## Migrate from Other DBMSs
 
 | Source feature | Machbase approach |
 |---|---|
-| PostgreSQL/MySQL `WITH RECURSIVE` | Use fixed-depth SQL or application iteration. |
+| PostgreSQL/MySQL WITH RECURSIVE | Adapt the query to the recursive CTE scope below. |
 | PostgreSQL/SQLite `MATERIALIZED` | Remove the keyword; do not assume single evaluation. |
 | PostgreSQL/SQLite `NOT MATERIALIZED` | Remove the keyword and inspect EXPLAIN. |
-| Oracle recursive subquery factoring | Migrate only nonrecursive CTEs without self-reference. |
+| Oracle recursive subquery factoring | Use WITH RECURSIVE with an anchor and one direct self-reference in the recursive term. Replace SEARCH/CYCLE with depth and path conditions. |
 | SQL Server `WITH ... UPDATE/DELETE/MERGE` | Separate CTE and DML; follow table-specific rules. |
 | Recursive `SEARCH` or `CYCLE` | Handle paths and cycle detection in applications or stored columns. |
 
@@ -401,3 +405,54 @@ LOOKUP, VOLATILE, and TRANSACTION follow their existing rules.
 - [PIVOT Syntax](../pivot-syntax/)
 - [Window Functions and OVER](../window-function-over-syntax/)
 - [Query Analysis and EXPLAIN](/dbms/performance-tuning/performance-query-tuning/)
+
+<a id="recursive-cte"></a>
+
+## Recursive CTE
+
+{{< dbms_since "v8.9.0" >}}
+
+A recursive CTE that actually performs self-reference is used in TRANSACTION SELECT of the
+Standard Edition.
+Even when you write `WITH RECURSIVE`, a definition without a self-reference is handled as an
+ordinary non-recursive CTE.
+In that case the keyword alone does not restrict the input table to TRANSACTION.
+For example, `WITH RECURSIVE` can be used with a LOOKUP table definition that has no
+self-reference.
+When several definitions are declared together, the support conditions apply according to whether
+each definition actually recurses.
+
+```sql
+WITH RECURSIVE R(N) AS (
+ SELECT CAST(1 AS LONG)
+ UNION ALL SELECT N+1 FROM R WHERE N<5
+) SELECT N FROM R ORDER BY N;
+```
+
+`UNION` removes duplicates based on the whole tuple of the accumulated result. `UNION ALL` keeps
+duplicates, so give it a termination condition.
+
+| Item | Current scope |
+|---|---|
+| Recursive structure | An anchor plus a recursive term with one direct self-reference, UNION or UNION ALL |
+| Mixed CTEs | Non-recursive and recursive CTEs can be defined together in the same WITH RECURSIVE |
+| Several consumers | Each reads the accumulated result of the same recursive producer independently |
+| Integers | Promote to LONG or ULONG to avoid narrowing the range during iteration. Match the type of ID references too |
+| DECIMAL | Keep the anchor's precision and scale and CAST recursive values into the same domain |
+| String paths | Declare a sufficient VARCHAR width in the anchor and recursive term. For long paths, check the cost and whether truncation occurs |
+| Accumulated deduplication under recursive UNION | Integers, reals, DECIMAL, DATETIME, VARCHAR, BINARY, IP |
+| Types excluded from recursive UNION | TEXT, CLOB, BLOB, JSON, ARRAY, and VECTOR raise an explicit error |
+| UNION ALL payload | No accumulated deduplication. The type range is what ordinary row transport supports; verify large values, NULLs, and types with a real query |
+
+**Not supported:** mutual recursion, an outer correlated reference from the producer, and
+aggregates, windows, sorting, LIMIT, subqueries, SEARCH/CYCLE, or Cluster propagation inside the
+recursive term. That does not mean the same features are forbidden in the final consumer or in a
+non-recursive CTE. For example, GROUP BY and ORDER BY in the final consumer, and NOT EXISTS for
+picking a representative path, can be used as in the exercises above.
+
+Do not read this as supporting every recursive extension of PostgreSQL or SQL Server's
+MAXRECURSION option. The depth 0 to 4 limit in the demo CLI is an application policy and does not
+mean the SQL engine's global maximum iteration count is 4. The parser's CTE expansion limit and
+the recursive iterations and depth at run time are different concepts as well.
+
+[Recursive SQL exercises](/dbms/ai-search-graphrag/recursive-sql/)

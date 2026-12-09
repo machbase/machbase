@@ -3,7 +3,12 @@ type: docs
 title: '4.4 アンチパターン'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/table-types-patterns-type-anti/
 ---
+
+{{< dbms_since >}}
+
 アンチパターンとは、特定のタイプを使うこと自体ではなく、データの意味や要件に合わない使い方です。
 各例の前提が業務に当てはまるか確認し、代替案を選びます。同じスキーマでも、現在状態には適し、
 履歴の蓄積には適さない場合があります。
@@ -213,6 +218,10 @@ CREATE TRANSACTION TABLE order_history (
 UPDATE order_history SET status = 'SHIPPED' WHERE order_id = 1001;
 ```
 
+上のスキーマには `order_id` にキーやインデックスがないため、このUPDATEは全行を走査します。実際の
+設計では、条件に使う列にPRIMARY KEYやインデックスを置いてください。選択の基準は
+[インデックスと性能](/dbms/rdb-table-usage/index-performance/)にあります。
+
 ### アンチパターン4: 時系列を TRANSACTION に保存
 
 TRANSACTION も時間列と Append API を使用できますが、TAG 専用の時間軸ストレージや ROLLUP はありません。
@@ -324,6 +333,14 @@ FROM sensor_history
 WHERE time >= NOW - 86400000000000
 GROUP BY name, hour;
 ```
+
+このクエリは直近24時間を、タグごとに1時間あたり1行でまとめて返します。一つのタグを24時間照会すると
+最大24行です。
+
+`time` が `BASETIME` 軸であるため、期間の条件が読み取る範囲を直接狭めます。同じクエリを繰り返すなら
+時間単位のROLLUPを作っておけますが、ROLLUPは自動では使われず、照会で `rollup()` を明示する必要が
+あります。詳しくは
+[ROLLUPの概要と使用基準](/dbms/tag-rollup-usage/overview-use-criteria/)にあります。
 
 ### TRANSACTION が適する場合
 

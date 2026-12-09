@@ -5,7 +5,11 @@ weight: 40
 toc: true
 aliases:
   - /dbms/volatile-table-usage/on-duplicate-key-update/
+  - /dbms-8.9/volatile-table-usage/data-input-mutation/
+  - /dbms-8.9/volatile-table-usage/on-duplicate-key-update/
 ---
+
+{{< dbms_since >}}
 
 This section provides runnable examples of `INSERT`, duplicate-key updates, and `DELETE` for VOLATILE tables.
 

@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5.5 Append API'
+title: '14.5.5 Append API'
 weight: 50
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/append-api/
+  - /dbms-8.9/development-tools-integration/jdbc/append-api/
+  - /dbms-8.9/reference/sdk-api/jdbc/append-api/
 ---
+
+{{< dbms_since >}}
 
 Machbase Append APIは複数行を連続して入力する大量入力APIです。JDBCでは`MachStatement`の
 拡張メソッドを使用します。このページはLOG入力の例を中心に説明します。他のテーブルタイプの

@@ -1,12 +1,15 @@
 ---
 type: docs
-title: '11.9 Go'
+title: '14.9 Go'
 weight: 90
 toc: true
 aliases:
   - /dbms/reference/sdk-api/go/
+  - /dbms-8.9/development-tools-integration/go/
+  - /dbms-8.9/reference/sdk-api/go/
 ---
 
+{{< dbms_since >}}
 
 ## neo-client 개요
 
@@ -19,7 +22,7 @@ aliases:
 `neo-client`는 다음 패키지를 제공합니다.
 
 - `client`(모듈 루트, import 경로 `github.com/machbase/neo-client/v2`): 표준 `database/sql`
-  드라이버, `Appender`, 구조체 스캔·Named 매개변수 헬퍼
+  드라이버, `Appender`, 구조체 스캔과 Named 매개변수 헬퍼
 - `api`: Machbase 전용 데이터 타입과 옵션 정의
 - `machnet`: `client`가 내부적으로 사용하는 저수준 프로토콜/전송 구현으로, 응용 코드에서
   직접 import할 필요는 거의 없음
@@ -342,6 +345,8 @@ append 워크로드에는 별도 연결을 사용하십시오.
 
 ### ARRAY와 선택 컬럼 Append
 
+{{< dbms_since "v8.7.0" >}}
+
 일반 `appender.Connect(ctx, dsn, table)`에서 컬럼 인자를 생략하고 ARRAY 컬럼 값으로
 `api.NewSparseArray()`가 만든 객체를 전달할 수 있습니다. 고정된 요소 선택과는 다릅니다.
 
@@ -542,7 +547,7 @@ if err != nil {
 전달한 값이 적용되고, named 인자와 positional 인자를 섞을 수 없습니다. `client.NamedArgs`는
 구조체 또는 map으로부터 `sql.Named` 목록을 만듭니다.
 
-Machbase 8.5.x에 연결한 경우에는 해당 서버 버전이 지원하는 테이블·데이터 타입과 함께 위치
+Machbase 8.5 계열에 연결한 경우에는 해당 서버 버전이 지원하는 테이블 및 데이터 타입과 함께 위치
 기반 `?` 매개변수를 사용하십시오. Named 매개변수와 Machbase 8.7 데이터 타입은 사용할 수
 없으며, nullable 컬럼 정보를 알 수 없는 경우(`ColumnType.Nullable()`이 `ok=false` 반환)가
 있을 수 있습니다.
@@ -585,3 +590,22 @@ go run ./_example/scanbytag.go -s 127.0.0.1:5656 -u sys -p manager
 - 파라미터 타입은 드라이버 구현을 따릅니다. 일반적인 SQL 타입, `time.Time`, `[]byte`,
   `net.IP`, `api.Decimal`을 지원하지만 `bool` 파라미터는 지원하지 않습니다.
 
+## VECTOR 값과 바인딩
+
+{{< dbms_since "v8.9.0" >}}
+
+VECTOR의 native 바인딩에는 DBMS 8.9 Standard 서버와 CMI 4.0.5를 지원하는 SDK가 필요합니다.
+SQL ARRAY와 VECTOR는 별도 타입이며 같은 숫자 배열이라고 같은 전송 형식을 사용하지 않습니다.
+구형 서버가 native VECTOR를 지원하는 것으로 가정하지 마십시오.
+
+`database/sql` 예제의 VECTOR 값은 DBMS 8.9를 지원하는 neo-client/v2 SDK로 바인딩합니다.
+서버와 SDK를 함께 갱신하고 실제 대상 컬럼이 VECTOR인지 확인합니다.
+JSON 변환 경로를 쓸 때도 서버에 VECTOR SQL 기능이 있어야 합니다.
+숫자 배열을 기존 ARRAY 인자로 보내는 것과 VECTOR 인자를 보내는 것은 구분합니다.
+
+native VECTOR를 지원하지 않는 클라이언트에서는 숫자 JSON을 `TO_VECTOR(?,n)`으로 변환하고
+`VECTOR_TO_JSON(V)`로 읽는 명시적 경로를 사용할 수 있습니다. 이 방법도 VECTOR를 지원하는
+서버가 필요합니다.
+
+[언어별 실행 예제](/kr/dbms/ai-search-graphrag/application-integration/)와
+[VECTOR 타입](/kr/dbms/reference/sql/types/vector/)을 함께 참고하십시오.

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.8 sql-generation-rules'
+title: '19.8.8 sql-generation-rules'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/sql-generation-rules/
 ---
+
+{{< dbms_since >}}
 
 Apply the following verification sequence when generating SQL. The
 [SQL Reference](/dbms/reference/sql/) defines the actual syntax.

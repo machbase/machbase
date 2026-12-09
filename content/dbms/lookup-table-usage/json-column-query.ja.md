@@ -3,7 +3,11 @@ type: docs
 title: '9.12 JSON列とJSONクエリ'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/json-column-query/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルのJSON列のサポート範囲と、JSON条件によるクエリを説明します。
 

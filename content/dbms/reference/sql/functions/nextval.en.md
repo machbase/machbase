@@ -3,7 +3,11 @@ type: docs
 title: 'NEXTVAL Function'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/nextval/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 `NEXTVAL` returns the next automatic value for a LOOKUP table SEQUENCE column as `INT64`.
 It can be used only in an `INSERT` value expression.

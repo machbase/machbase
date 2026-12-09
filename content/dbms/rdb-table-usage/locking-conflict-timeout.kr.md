@@ -1,20 +1,68 @@
 ---
 type: docs
-title: '8.10 잠금, 충돌, busy timeout'
+title: '8.10 잠금과 충돌 재시도'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/locking-conflict-timeout/
 ---
+
+{{< dbms_since "v8.9.0" >}}
+
+<a id="transaction-locking-conflict-rdb"></a>
+<a id="design-locking-conflict-rdb-busy-timeout-ddl-dml"></a>
+<a id="두-연결을-준비합니다"></a>
+<a id="같은-테이블의-서로-다른-행도-쓰기가-충돌합니다"></a>
+<a id="wal의-오래된-읽기-스냅샷은-대기로-해결되지-않습니다"></a>
+<a id="timeout은-보장된-대기-시간이-아닙니다"></a>
+<a id="오류-문자열-하나로-재시도하지-마세요"></a>
+<a id="실행-중인-작업을-찾아-원인을-좁힙니다"></a>
+
+같은 행이나 고유 키의 쓰기 잠금은 상대 트랜잭션이 끝날 때까지 대기할 수 있습니다. 서로 겹치지 않는 행과 키는 동시에 변경할 수 있습니다. 잠금을 기다리는 DML에도 `QUERY_TIMEOUT`(초)과 취소가 적용됩니다. 객체의 DDL 잠금 대기는 별도 `DDL_LOCK_TIMEOUT`(초)을 사용합니다.
+
+명시적 `BEGIN`에서는 첫 데이터 접근 시점에 `REPEATABLE READ` 스냅샷을 고정합니다. 같은 트랜잭션의 TRANSACTION 테이블은 읽기 시점을 공유하며 자신의 변경도 조회할 수 있습니다. 저장점까지 롤백해도 읽기 시점은 바뀌지 않습니다.
+
+## 두 연결로 잠금 확인
+
+전용 Standard 실습 DB에서 같은 계정과 데이터베이스로 A와 B를 엽니다. A에서 준비합니다.
+
+```sql
+CREATE TRANSACTION TABLE tx_lock_lab (id INTEGER PRIMARY KEY, qty INTEGER);
+INSERT INTO tx_lock_lab VALUES (1, 10);
+INSERT INTO tx_lock_lab VALUES (2, 20);
+BEGIN;
+UPDATE tx_lock_lab SET qty = 11 WHERE id = 1;
+```
+
+A를 열어 둔 채 B에서 실행합니다. ID 2의 변경은 완료됩니다. ID 1의 변경은 A가 잠금을 해제하지 않으면 약 2초 뒤 시간 초과가 발생합니다.
+
+```sql
+ALTER SESSION SET QUERY_TIMEOUT = 2;
+UPDATE tx_lock_lab SET qty = 22 WHERE id = 2;
+UPDATE tx_lock_lab SET qty = 12 WHERE id = 1;
+```
+
+A에서 `ROLLBACK`하고, B에서 ID 1의 UPDATE를 다시 실행합니다. 최종 값은 ID 1이 12, ID 2가 22입니다. B의 시간 제한을 원래 값으로 복원합니다. 정리는 아래 스냅샷 실습 뒤에 수행합니다.
+
+## 스냅샷과 재시도
+
+오래된 스냅샷에서 다른 연결이 나중에 커밋한 키에 upsert하면 `2031 (Resource busy)`이 발생할 수 있습니다. 실패한 문장은 취소되지만 이전 변경과 사용자 저장점은 남습니다. 새 읽기 시점이 필요하면 전체 `ROLLBACK` 후 새 `BEGIN`에서 읽기부터 다시 수행합니다. 교착으로 중단된 트랜잭션도 `ROLLBACK`으로 종료합니다.
+
+첫 읽기 시점을 확인하려면 A에서 `BEGIN` 후 ID 1을 조회합니다. B에서 ID 1을 30으로 갱신해 커밋합니다. A의 두 번째 조회는 여전히 12입니다. A에서 `ROLLBACK` 후 새 `BEGIN`에서 조회하면 30입니다. 실습 후 트랜잭션을 닫고 `DROP TABLE tx_lock_lab`을 실행합니다.
+
+```sql
+SELECT ID, USER_NAME, QUERY_TIMEOUT, DDL_LOCK_TIMEOUT FROM V$SESSION;
+```
+
+## 8.7의 잠금 동작
+
+{{< dbms_since "v8.7.0" >}}
 
 서로 다른 행을 바꾸는데도 Resource busy가 발생하면 행 잠금만 떠올려서는 원인을 찾기
 어렵습니다. TRANSACTION의 쓰기 충돌은 같은 테이블의 다른 행 사이에서도 발생할 수
 있습니다. 기다리면 풀리는 충돌과 트랜잭션을 새로 시작해야 하는 충돌을 구분해 보겠습니다.
 
-<a id="transaction-locking-conflict-rdb"></a>
-<a id="design-locking-conflict-rdb-busy-timeout-ddl-dml"></a>
-
-<a id="두-연결을-준비합니다"></a>
-
-## 실습 환경
+### 실습 환경
 
 이 실습은 기본 WAL 설정인 검증용 Standard 환경을 기준으로 합니다.
 A·B는 같은 계정·데이터베이스에 접속한 서로 다른 연결입니다.
@@ -34,9 +82,7 @@ INSERT INTO ch8_lock VALUES (2, 20);
 TRANSACTION_JOURNAL_MODE=4가 WAL입니다.
 다른 값이면 아래 WAL 스냅샷 실습의 결과를 그대로 기대하지 말고 환경부터 확인하세요.
 
-<a id="같은-테이블의-서로-다른-행도-쓰기가-충돌합니다"></a>
-
-## 동시 쓰기 충돌
+### 동시 쓰기 충돌
 
 A에서 트랜잭션을 열고 종료하지 않은 채 기다립니다.
 
@@ -76,9 +122,7 @@ SELECT id, val FROM ch8_lock ORDER BY id;
 이제 값은 11·21입니다.
 같은 테이블의 쓰기 충돌을 일반적인 행 단위 잠금으로 해석하면 안 된다는 것을 보여 줍니다.
 
-<a id="wal의-오래된-읽기-스냅샷은-대기로-해결되지-않습니다"></a>
-
-## WAL 스냅샷 충돌
+### WAL 스냅샷 충돌
 
 이전 단계가 모두 끝난 뒤 A에서 읽기 트랜잭션을 엽니다.
 
@@ -119,11 +163,9 @@ SELECT id, val FROM ch8_lock ORDER BY id;
 업무에서 읽은 값으로 다음 변경을 계산했다면 새로운 트랜잭션에서 읽기와 판단부터
 다시 해야 합니다.
 
-<a id="timeout은-보장된-대기-시간이-아닙니다"></a>
+### busy timeout
 
-## busy timeout
-
-서버 기본 TRANSACTION_BUSY_TIMEOUT_MS는 30000ms이고 새 세션에 복사됩니다.
+서버 기본 TRANSACTION_BUSY_TIMEOUT_MS는 0ms이고 새 세션에 복사됩니다.
 현재 세션은 ALTER SESSION으로 바꿀 수 있습니다.
 
 | 값 | 일시적인 잠금 충돌 처리 |
@@ -137,9 +179,7 @@ SELECT id, val FROM ch8_lock ORDER BY id;
 DDL_LOCK_TIMEOUT은 별도의 DDL 잠금 대기 설정이며 이를 바꾼다고 스냅샷 충돌이
 해결되지는 않습니다.
 
-<a id="오류-문자열-하나로-재시도하지-마세요"></a>
-
-## 오류와 재시도
+### 오류와 재시도
 
 메시지에 TRANSACTION이 있다는 이유만으로 재시도하면 타입·제약·권한 오류까지 반복하게
 됩니다. 드라이버의 오류 코드와 전체 진단, 작업 종류를 함께 보고 재시도 가능한 잠금
@@ -150,9 +190,7 @@ DDL_LOCK_TIMEOUT은 별도의 DDL 잠금 대기 설정이며 이를 바꾼다고
 연결 유실이나 COMMIT 응답 유실은 별도 경우입니다. 이미 처리되었는지 업무 키로 확인하지
 않고 카운터 증가나 주문 처리를 다시 실행하면 중복 반영될 수 있습니다.
 
-<a id="실행-중인-작업을-찾아-원인을-좁힙니다"></a>
-
-## 충돌 진단
+### 충돌 진단
 
 ```sql
 SELECT id, user_name, user_ip, transaction_busy_timeout_ms

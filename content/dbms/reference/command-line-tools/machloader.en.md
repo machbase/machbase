@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.3 machloader'
+title: '19.4.3 machloader'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machloader/
 ---
+
+{{< dbms_since >}}
 
 `machloader` imports and exports data between text files, such as CSV, and a Machbase server. It
 uses APPEND mode by default and supports more complex conversions through schema files.
@@ -92,6 +96,8 @@ machloader -o -d output.csv -t sensor_data -a
 ```
 
 ### ARRAY Columns
+
+{{< dbms_since "v8.7.0" >}}
 
 Machbase DBMS 8.7.0 imports and exports ARRAY columns as `[value,null,value]`.
 Enclose the CSV field because the ARRAY contains commas.

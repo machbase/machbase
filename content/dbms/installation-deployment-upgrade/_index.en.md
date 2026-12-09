@@ -3,12 +3,11 @@ type: docs
 title: '3. Installation, Deployment, and Upgrade'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/
 ---
 
-This chapter prepares Machbase DBMS 8.7.0 for use and checks that it can accept and query data.
-Installing a new server and upgrading a server that already contains data have different starting
-points. First decide which features and deployment environment you need, then choose the matching
-procedure.
+{{< dbms_since "v8.5.0" >}} For 8.5 package names and setup steps, follow the [8.5 installation guide](../../dbms-8.5/getting-started/installation/). Use the matching package for your server series in the examples below.
 
 The data models and Edition differences introduced in Chapter 2 also affect deployment. Check
 Standard Edition support if you need TRANSACTION tables, Restore, or Mount. If you need distributed

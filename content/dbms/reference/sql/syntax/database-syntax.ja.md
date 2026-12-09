@@ -3,7 +3,11 @@ type: docs
 title: 'DATABASE'
 weight: 220
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/database-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Machbase 8.7.0 Standard Editionの論理データベースのライフサイクルとセッション選択の構文です。
 データベース名はカタログ名であり、サーバーインスタンスの物理ストレージを管理する`machadmin -c`、`machadmin -d`とは区別します。

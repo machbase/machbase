@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5.5 Append API'
+title: '14.5.5 Append API'
 weight: 50
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/append-api/
+  - /dbms-8.9/development-tools-integration/jdbc/append-api/
+  - /dbms-8.9/reference/sdk-api/jdbc/append-api/
 ---
+
+{{< dbms_since >}}
 
 The Machbase Append API ingests many rows in sequence. JDBC exposes it through
 `MachStatement` extension methods. This page focuses on LOG ingestion; check the
@@ -81,6 +85,8 @@ try (MachStatement statement =
         statement.getAppendFailureCount());
 }
 ```
+
+<a id="array-and-selected-columns"></a>
 
 <a id="array와-선택-컬럼"></a>
 

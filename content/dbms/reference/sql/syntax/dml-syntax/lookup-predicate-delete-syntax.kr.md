@@ -3,7 +3,11 @@ type: docs
 title: 'LOOKUP predicate DELETE'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/lookup-predicate-delete-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 LOOKUP 테이블의 `DELETE`는 primary key equality 조건뿐 아니라 일반 predicate를
 `WHERE` 절에 사용할 수 있습니다. 조건에 맞는 모든 row가 삭제됩니다.

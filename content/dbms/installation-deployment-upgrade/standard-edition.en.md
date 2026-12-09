@@ -3,7 +3,11 @@ type: docs
 title: '3.2 Standard Edition Installation'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/installation-deployment-upgrade/standard-edition/
 ---
+
+{{< dbms_since >}}
 
 Standard Edition handles SQL and storage on one server. Install in this order: prepare the
 package, configure the execution environment, create the database, check the license, start

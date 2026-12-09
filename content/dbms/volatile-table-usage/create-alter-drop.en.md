@@ -3,7 +3,11 @@ type: docs
 title: '10.3 Create, Alter, and Drop'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since >}}
 
 This section explains how to create and drop VOLATILE tables and how their persistence differs from
 other table types.
@@ -67,6 +71,8 @@ column as `PRIMARY KEY` when key-based updates or deletes are required.
 
 ### AUTO_INCREMENT PRIMARY KEY
 
+{{< dbms_since "v8.7.0" >}}
+
 To have the server generate a numeric PRIMARY KEY, specify `AUTO_INCREMENT` on a single `LONG` or
 `INT64` column.
 
@@ -91,7 +97,7 @@ through an SDK, see [ROWID and INSERT Result IDs](/dbms/reference/sql/rowid/).
 
 ### Adding and Dropping Columns
 
-In Standard Edition, you can add and drop fixed-length numeric ARRAY columns in VOLATILE tables.
+In Standard Edition, you can add and drop numeric ARRAY columns in VOLATILE tables.
 
 ```sql
 ALTER TABLE ch10_ddl

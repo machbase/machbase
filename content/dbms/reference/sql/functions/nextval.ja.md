@@ -3,7 +3,11 @@ type: docs
 title: 'NEXTVAL関数'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/nextval/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 `NEXTVAL`は、LOOKUPテーブルのSEQUENCE列の次の自動増分値を`INT64`で返します。
 `INSERT`の値の式でのみ使用できます。

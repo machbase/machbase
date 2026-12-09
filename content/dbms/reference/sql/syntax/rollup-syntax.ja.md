@@ -3,7 +3,11 @@ type: docs
 title: 'ROLLUP'
 weight: 180
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/rollup-syntax/
 ---
+
+{{< dbms_since >}}
 
 ROLLUPは時間軸TAGの繰り返し集計を保存・参照する機能です。通常・条件付き・拡張ROLLUPは
 公開の`rollup()`関数で参照し、Customはユーザーの出力先TAGを再集計して参照します。
@@ -103,7 +107,7 @@ SELECTでnameを返すタグ別集計は、GROUP BYにもnameを含めます。�
 
 ## ソート付きEXTENSIONの定義
 
-> 複合キーFIRST/LASTとソート付きEXTENSION ROLLUPはMachbase 8.7.3から対応します。エディション別の制約は以下を確認してください。
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} 複合キーのFIRST/LASTとソート付きEXTENSION ROLLUPは、8.5系では8.5.13から、8.7系では8.7.3から対応します。以下のエディション別制約を確認してください。
 
 ```text
 CREATE ROLLUP [IF NOT EXISTS] name

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.13 전체 본문과 RAG 문서 인덱스'
+title: '19.8.13 전체 본문과 RAG 문서 인덱스'
 weight: 130
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/llms-full-txt-chunk-index/
 ---
+
+{{< dbms_since >}}
 
 현재 DBMS 매뉴얼은 전체 Markdown 본문과 페이지 단위 JSON 인덱스를 제공합니다.
 

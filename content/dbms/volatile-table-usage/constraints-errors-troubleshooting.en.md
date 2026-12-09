@@ -3,7 +3,11 @@ type: docs
 title: '10.8 Constraints, Errors, and Troubleshooting'
 weight: 80
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/constraints-errors-troubleshooting/
 ---
+
+{{< dbms_since >}}
 
 This section covers VOLATILE table limitations, possible errors, and troubleshooting. Most issues
 involve memory limits, primary key design, unsupported column types, or data loss after restart.

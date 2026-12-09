@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.3 設定の運用'
-weight: 30
+title: '16.3 設定の運用'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/configuration/
 ---
+
+{{< dbms_since >}}
 
 設定変更は、現在値、変更理由、適用方法、検証値、ロールバックを記録し、1項目ずつ行います。
 設定プロパティの全一覧とデフォルト値は、現行リリースの
@@ -156,7 +160,7 @@ epoch の単位と `DATETIME` の精度は別に確認し、同じ値を入力�
 
 ## SDK 接続のタイムゾーン
 
-対応オプション名は SDK によって異なります。[11章 開発とアプリケーション連携](/dbms/development-tools-integration/)
+対応オプション名は SDK によって異なります。[14章 開発とアプリケーション連携](/dbms/development-tools-integration/)
 でドライバーの接続オプションを確認し、入力・クエリ・接続プールの再利用後も同じタイムゾーンが
 適用されることを検証します。
 

@@ -3,9 +3,13 @@ type: docs
 title: '10.3 생성, 변경, 삭제'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/create-alter-drop/
 ---
 
-VOLATILE 테이블의 생성·삭제 방법과 다른 테이블 타입과의 영속성 차이를 다룹니다.
+{{< dbms_since >}}
+
+VOLATILE 테이블의 생성 및 삭제 방법과 다른 테이블 타입과의 영속성 차이를 다룹니다.
 
 
 <a id="original-85-creating-volatile-tables"></a>
@@ -30,7 +34,9 @@ drop table vtable;
 
 <a id="differences-persistence-ddl"></a>
 
-## 영속성 차이·DDL
+<a id="영속성-차이ddl"></a>
+
+## 영속성 차이와 DDL
 
 VOLATILE 테이블은 다른 테이블 타입과 달리 메모리에만 존재합니다.
 
@@ -66,6 +72,8 @@ CREATE VOLATILE TABLE ch10_ddl (
 
 ### AUTO_INCREMENT PRIMARY KEY
 
+{{< dbms_since "v8.7.0" >}}
+
 서버가 숫자 PRIMARY KEY를 생성해야 하면 단일 `LONG` 또는 `INT64` 컬럼에
 `AUTO_INCREMENT`를 지정합니다.
 
@@ -91,7 +99,7 @@ VOLATILE 테이블은 서버 재시작 시 데이터가 사라지므로 다음 �
 
 ### 컬럼 추가와 삭제
 
-Standard Edition에서는 VOLATILE 테이블에 고정 길이 숫자 ARRAY 컬럼을 추가하고 삭제할
+Standard Edition에서는 VOLATILE 테이블에 숫자 ARRAY 컬럼을 추가하고 삭제할
 수 있습니다.
 
 ```sql

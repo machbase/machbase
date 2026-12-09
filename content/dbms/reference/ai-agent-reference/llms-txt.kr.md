@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.12 llms.txt'
+title: '19.8.12 llms.txt'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/llms-txt/
 ---
+
+{{< dbms_since >}}
 
 `llms.txt`는 LLM이 현재 Machbase DBMS 매뉴얼의 구조와 주요 정본을 빠르게 찾도록 제공하는
 UTF-8 plain-text 목차입니다.

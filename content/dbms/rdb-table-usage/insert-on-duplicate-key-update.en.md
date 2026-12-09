@@ -3,7 +3,11 @@ type: docs
 title: '8.13 TRANSACTION INSERT ON DUPLICATE KEY UPDATE'
 weight: 130
 toc: true
+aliases:
+  - /dbms-8.9/rdb-table-usage/insert-on-duplicate-key-update/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 Inserting when absent and updating when present seems simple, but the definition of a duplicate
 determines which row changes. Retransmitting counter increments can apply one event twice. Check

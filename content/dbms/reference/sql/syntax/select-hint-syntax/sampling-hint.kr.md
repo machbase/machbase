@@ -3,7 +3,11 @@ type: docs
 title: 'SAMPLING hint'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/select-hint-syntax/sampling-hint/
 ---
+
+{{< dbms_since >}}
 
 `SAMPLING` 힌트는 지정한 비율에 따라 데이터를 추출합니다.
 추출 비율은 실수 값인 `SamplingRate`로 지정하며, `1`은 전체 데이터의 100%를 의미합니다.

@@ -3,7 +3,11 @@ type: docs
 title: '7.4 Data Input'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/data-input-mutation/
 ---
+
+{{< dbms_since >}}
 
 Successfully inserting one or two rows does not complete ingestion preparation. Continuous
 collection must account for send buffers, partial row failures, and retransmission after

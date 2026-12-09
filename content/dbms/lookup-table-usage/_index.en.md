@@ -3,7 +3,11 @@ type: docs
 title: '9. LOOKUP Table Usage'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/
 ---
+
+{{< dbms_since >}}
 
 LOOKUP tables load persistently stored reference and master data into memory at server startup,
 providing fast access by PRIMARY KEY. This chapter covers the memory-resident architecture, JSON and

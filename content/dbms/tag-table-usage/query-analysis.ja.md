@@ -3,7 +3,11 @@ type: docs
 title: '5.5 検索と分析'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 TAGテーブルから時系列データを検索する主なパターンを説明します。時間軸・距離軸の範囲検索、
 複数タグの検索、統計ビューの活用を含みます。
@@ -288,7 +292,7 @@ STATはバックグラウンドのインデックス・統計処理状態を反�
 元データのSELECTと合わせて行います。すぐに統計を確認する実習では、TABLE_FLUSHの後に
 INDEX_FLUSHで処理を待ちます。
 
-<span class="badge-since">BASE DISTANCEの軸別STATスキーマはMachbase 8.7.0からサポート</span>
+{{< dbms_since "v8.7.0" >}} BASE DISTANCEの軸別STATスキーマはMachbase 8.7.0からサポート
 
 軸に関する列名と型はTAGテーブルの軸によって異なります。
 

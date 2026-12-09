@@ -3,7 +3,12 @@ type: docs
 title: '9.11 SEQUENCE 컬럼'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/sequence-column/
 ---
+
+{{< dbms_since "v8.5.0" >}}
+
 LOOKUP 테이블의 SEQUENCE 컬럼 설정과 활용을 다룹니다.
 
 

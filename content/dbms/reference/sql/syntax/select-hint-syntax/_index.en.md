@@ -5,7 +5,11 @@ weight: 40
 toc: true
 aliases:
   - /dbms/reference/sql/hint-dictionary-select/
+  - /dbms-8.9/reference/sql/syntax/select-hint-syntax/
+  - /dbms-8.9/reference/sql/hint-dictionary-select/
 ---
+
+{{< dbms_since >}}
 
 SELECT hints use /*+ ... */ comment blocks to control optimizer behavior or specify processing such
 as sampling.

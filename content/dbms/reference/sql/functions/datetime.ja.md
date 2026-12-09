@@ -3,7 +3,11 @@ type: docs
 title: '日付/時刻関数'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/functions/datetime/
 ---
+
+{{< dbms_since >}}
 
 Machbaseの`DATETIME`型は、1970-01-01 00:00:00 UTCからの経過時間をナノ秒値で内部保存します。日付/時刻関数は、この値を読みやすい形式へ変換したり、算術演算を行ったりします。
 

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2.2 クラスター設定プロパティ辞典'
+title: '19.2.2 クラスター設定プロパティ辞典'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/configuration-2/
 ---
+
+{{< dbms_since >}}
 
 Cluster Editionでは、`$MACHBASE_COORDINATOR_HOME/conf/`、`$MACHBASE_BROKER_HOME/conf/`、`$MACHBASE_WAREHOUSE_HOME/conf/`にある各ノードの設定ファイルでクラスターの動作を制御します。
 

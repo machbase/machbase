@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.3 task-map'
+title: '19.8.3 task-map'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/task-map/
 ---
+
+{{< dbms_since >}}
 
 ユーザーの作業ごとに、正式な参照先の確認順序と完了条件を示します。
 

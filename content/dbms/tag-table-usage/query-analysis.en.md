@@ -3,7 +3,11 @@ type: docs
 title: '5.5 Queries and Analysis'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 This page covers common TAG time-series query patterns: time and distance ranges,
 multiple tags, and statistics views.
@@ -292,7 +296,7 @@ column. STAT reflects background index/statistics processing, so verify recent
 input with source SELECT queries as well. Exercises needing immediate statistics
 use TABLE_FLUSH followed by INDEX_FLUSH to wait for processing.
 
-<span class="badge-since">Axis-specific BASE DISTANCE STAT schemas are supported since Machbase 8.7.0</span>
+{{< dbms_since "v8.7.0" >}} Axis-specific BASE DISTANCE STAT schemas are supported since Machbase 8.7.0
 
 Axis-related column names and types depend on the TAG axis.
 

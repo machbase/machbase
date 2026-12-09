@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '13.4 ALTER SYSTEM の運用'
-weight: 40
+title: '16.4 ALTER SYSTEM の運用'
+weight: 150
 toc: true
+aliases:
+  - /dbms-8.9/operations-configuration-recovery/alter-system/
 ---
+
+{{< dbms_since >}}
 
 `ALTER SYSTEM` はインスタンス全体に影響する可能性がある管理コマンドです。実行前に対象、権限、
 進行中の処理、ロールバックまたは解除コマンドを確認します。構文全体は

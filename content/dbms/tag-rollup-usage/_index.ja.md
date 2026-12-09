@@ -3,7 +3,11 @@ type: docs
 title: '6. TAGテーブルのROLLUP活用'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/tag-rollup-usage/
 ---
+
+{{< dbms_since >}}
 
 ROLLUPは時間軸TAGのデータを事前集計し、検索時に統計を合算して繰り返し分析のコストを減らす機能です。
 この章ではMachbase DBMS 8.7.0の基本・条件付き・拡張・JSON・Custom ROLLUPを区別し、

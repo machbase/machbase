@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.2 Common Integration Concepts'
+title: '14.2 Common Integration Concepts'
 weight: 20
 toc: true
 aliases:
   - /dbms/application-integration/concepts-common/
+  - /dbms-8.9/development-tools-integration/concepts-common/
+  - /dbms-8.9/application-integration/concepts-common/
 ---
+
+{{< dbms_since >}}
 
 This page covers connection, binding, transaction, bulk ingestion, and error-handling
 principles shared across drivers and languages. See the SDK pages for function names

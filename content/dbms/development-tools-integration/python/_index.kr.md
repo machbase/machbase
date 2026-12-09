@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.6 Python'
+title: '14.6 Python'
 weight: 60
 toc: true
 aliases:
   - /dbms/reference/sdk-api/python/
+  - /dbms-8.9/development-tools-integration/python/
+  - /dbms-8.9/reference/sdk-api/python/
 ---
+
+{{< dbms_since >}}
 
 ## 개요
 
@@ -40,7 +44,7 @@ cur.execute('USE FACTORY_B')
 ```
 
 기존 호환 `machbase.open()`에는 데이터베이스 인자가 없습니다. multi-database 작업에는 최신
-`connect()`를 사용하십시오. 자세한 연결 풀·문장 바인딩 규칙은
+`connect()`를 사용하십시오. 자세한 연결 풀과 문장 바인딩 규칙은
 [다중 데이터베이스 운영 가이드](/dbms/operations-configuration-recovery/multi-database/#94-python)를
 참조하십시오.
 
@@ -87,7 +91,7 @@ PY
 
 ## 빠르게 시작하기
 
-다음 DB-API 예제는 샘플 LOG 테이블을 만들고 입력·조회한 뒤 테이블과 연결을 정리합니다.
+다음 DB-API 예제는 샘플 LOG 테이블을 만들고 데이터를 입력한 뒤 조회하고 테이블과 연결을 정리합니다.
 비밀번호는 환경 변수로 전달합니다.
 
 ```python
@@ -165,7 +169,7 @@ for column in cursor.description:
 `None`은 `NOT NULL`을 의미하지 않으므로 NULL이 발생할 수 있는 것으로 처리합니다.
 SQL 결과의 판정 규칙은
 [Nullable 메타데이터 지원 범위](/dbms/development-tools-integration/sdk-support-scope/#support-scope-sdk-nullable-metadata)를
-참고합니다.
+참고하십시오.
 
 Machbase SQL에서 `''`은 SQL `NULL`이므로 `null_ok`는 `True`입니다. 다만 Python
 connector는 문자열 SQL `NULL`을 기존 호환성에 따라 Python 빈 문자열 `""`으로 반환할 수
@@ -185,7 +189,7 @@ for column in cursor.column_metadata:
 ```
 
 `cursor.description`의 DB-API 표준 일곱 번째 값(`null_ok`)은 그대로 NULL 가능 여부만
-나타냅니다. 표현식·집계식·외부 조인의 NULL 공급 측 컬럼은 PK가 아니므로
+나타냅니다. 표현식, 집계식, 외부 조인의 NULL 공급 측 컬럼은 PK가 아니므로
 `is_primary_key`가 `False`입니다. 이전 버전 서버 또는 SDK와 연결한 경우에는 PK 플래그가
 제공되지 않을 수 있습니다.
 
@@ -392,7 +396,7 @@ select_cur = conn.cursor(prepared=True)
 | `machbase` | `appendDataByTime(table_name, rows_or_types, values=None, format='YYYY-MM-DD HH24:MI:SS', aTimes=None, on_ack=None)` | 명시적 타임스탬프로 행을 추가합니다. 타입 리스트를 생략하려면 두 번째 인자로 행을 전달하고 `aTimes`로 타임스탬프를 지정합니다. 호출 시 데이터 패킷을 즉시 전송합니다. | `1` 또는 `0` |
 | `machbase` | `appendFlush()` | 이미 전송된 Append 데이터의 아직 받지 않은 서버 응답을 확인하는 동기화 지점입니다. 전송 지연 버퍼를 비우는 API가 아닙니다. | `1` 또는 `0` |
 | `machbase` | `appendClose()` | Append 세션을 종료합니다. | `1` 또는 `0` |
-| `machbase` | `append(table_name, rows_or_types, aValues=None, format='YYYY-MM-DD HH24:MI:SS')` | 열기·추가·닫기를 한 번에 처리하는 편의 함수입니다. 타입 리스트를 생략하려면 두 번째 인자로 행을 전달합니다. | `1` 또는 `0` |
+| `machbase` | `append(table_name, rows_or_types, aValues=None, format='YYYY-MM-DD HH24:MI:SS')` | 열기, 추가, 닫기를 한 번에 처리하는 편의 함수입니다. 타입 리스트를 생략하려면 두 번째 인자로 행을 전달합니다. | `1` 또는 `0` |
 | `machbase` | `appendByTime(table_name, rows_or_types, aValues=None, format='YYYY-MM-DD HH24:MI:SS', aTimes=None)` | 타임스탬프 인지 Append를 위한 편의 함수입니다. 타입 리스트를 생략하려면 두 번째 인자로 행을 전달하고 `aTimes`로 타임스탬프를 지정합니다. | `1` 또는 `0` |
 
 ## DB-API 스타일 API (2.4)
@@ -403,11 +407,11 @@ select_cur = conn.cursor(prepared=True)
 | `cursor(dictionary=True, raw=False, prepared=False)` | 일반 또는 준비된 커서 생성 | `MachbaseCursor` 또는 `MachbasePreparedCursor` |
 | `cursor.execute(sql, params=None)` | SQL 실행 | `cursor` |
 | `cursor.executemany(sql, seq_of_params)` | 같은 SQL을 여러 매핑 또는 sequence로 실행 | 실행 횟수 |
-| `cursor.fetchone()` | 한 건 조회 | `tuple | dict | None` |
+| `cursor.fetchone()` | 한 건 조회 | `tuple \| dict \| None` |
 | `cursor.fetchmany(size)` | 최대 `size`건 조회 | `list` |
 | `cursor.fetchall()` | 전체 조회 | `list` |
-| `cursor.description` | 결과 컬럼 메타데이터. 일곱 번째 값은 `null_ok`입니다. | `tuple | None` |
-| `cursor.lastrowid` | 성공한 단일 INSERT의 ROWID. 지원되지 않는 입력 방식이나 실패 후에는 `None`입니다. | `int | None` |
+| `cursor.description` | 결과 컬럼 메타데이터. 일곱 번째 값은 `null_ok`입니다. | `tuple \| None` |
+| `cursor.lastrowid` | 성공한 단일 INSERT의 ROWID. 지원되지 않는 입력 방식이나 실패 후에는 `None`입니다. | `int \| None` |
 | `cursor.close()` | 커서 종료 | `None` |
 | `cursor.rowcount` | 영향 행 수 | `int` |
 | `connection.append(table, rows, *, types=None, times=None, date_format=..., strict=False, columns=None)` | Append로 행을 추가합니다. `columns`는 선택 컬럼 또는 ARRAY 요소 대상을 지정합니다. | 입력 행 수 |
@@ -522,7 +526,7 @@ conn.close()
 `getSessionId()`, `count()`, `checkBit()`와 같은 API는 예전 네이티브 패키지에는 있었지만
 현재 pure-Python 구현에서는 제공되지 않습니다. 필요 시 2.4 DB-API 예제를 참고하십시오.
 
-각 스크립트에서 호스트·포트·계정 정보를 환경에 맞게 수정하십시오. 모든 예제는 독립 실행이 가능하며 `python3 script.py` 형태로 실행할 수 있습니다.
+각 스크립트에서 호스트, 포트, 계정 정보를 환경에 맞게 수정하십시오. 모든 예제는 독립 실행이 가능하며 `python3 script.py` 형태로 실행할 수 있습니다.
 
 ### 연결 관리
 
@@ -872,6 +876,8 @@ if __name__ == '__main__':
 
 ## ARRAY와 선택 컬럼 Append
 
+{{< dbms_since "v8.7.0" >}}
+
 Machbase DBMS 8.7.0은 ARRAY를 Python `list`로 반환하며 prepared 입력에는 `list` 또는
 `tuple`을 사용할 수 있습니다. 요소 NULL은 컬렉션 내부의 `None`, 배열 전체 NULL은
 컬럼 자체의 `None`입니다.
@@ -885,7 +891,7 @@ sparse = SparseArray(4).set(1, 200).set(3, 400)
 connection.append("ARRAY_APPEND_FULL_EXAMPLE", [[2, sparse]])
 ```
 
-이 코드는 `ID LONG, A INT32[4]` 테이블과 열린 연결을 전제로 합니다. 전체 NULL·빈 희소
+이 코드는 `ID LONG, A INT32[4]` 테이블과 열린 연결을 전제로 합니다. 전체 NULL과 빈 희소
 배열과 결과 확인을 포함한 [일반 입력 예제](../data-input-load-export/array-append/#python-full-open)를
 참고하십시오. legacy wrapper는
 [`appendOpen(table)` 예제](../data-input-load-export/array-append/#python-legacy-full-open)를 제공합니다.
@@ -924,3 +930,54 @@ finally:
 NULL 구분, 검증과 기존 호환 API 예제는
 [Sparse ARRAY와 선택 컬럼 Append API](../data-input-load-export/array-append/)를
 참고하십시오.
+
+## VECTOR 값과 바인딩
+
+{{< dbms_since "v8.9.0" >}}
+
+VECTOR의 native 바인딩에는 DBMS 8.9 Standard 서버와 CMI 4.0.5를 지원하는 SDK가 필요합니다.
+SQL ARRAY와 VECTOR는 별도 타입이며 같은 숫자 배열이라고 같은 전송 형식을 사용하지 않습니다.
+구형 서버가 native VECTOR를 지원하는 것으로 가정하지 마십시오.
+
+| 항목 | 계약 |
+|---|---|
+| 입력 | VECTOR 대상에 list, tuple, SparseArray 또는 숫자 JSON 텍스트 |
+| 조회 결과 | 독립적인 Python list, SQL NULL은 None |
+| 짧은 고정 차원 입력 | 부족한 요소를 0으로 채움 |
+| 입력 요소 None | 0으로 보정. 컬럼 전체 None인 SQL NULL과 구분 |
+| 값 검증 | 유한 FLOAT32 값과 대상 차원에 맞춰 입력 |
+
+`cursor(prepared=True)`의 바인딩과 APPEND에서도 대상 컬럼의 VECTOR 메타데이터를 사용합니다.
+프로토콜 내부 상수를 직접 바꾸지 않습니다.
+
+native VECTOR를 지원하지 않는 클라이언트에서는 숫자 JSON을 `TO_VECTOR(?,n)`으로 변환하고
+`VECTOR_TO_JSON(V)`로 읽는 명시적 경로를 사용할 수 있습니다. 이 방법도 VECTOR를 지원하는
+서버가 필요합니다.
+
+[언어별 실행 예제](/kr/dbms/ai-search-graphrag/application-integration/)와
+[VECTOR 타입](/kr/dbms/reference/sql/types/vector/)을 함께 참고하십시오.
+
+## DFQ의 스트리밍 수신
+
+{{< dbms_since "v8.9.0" >}}
+
+`cursor(stream=True)` 또는 `cursor(stream=True,prepared=True)`로 큰 파일 조회 결과를
+순차 소비할 수 있습니다. fetchmany로 처리하고 finally에서 cursor와 연결을 닫습니다.
+EOF 전 rowcount=-1과 EOF 후 소비 행 수를 구분합니다. fetchall은 남은 결과를 모두
+수신합니다. [실행 예제](/kr/dbms/dfq/clients/)를 참고하십시오.
+
+## 길이가 다른 숫자 ARRAY 읽기
+
+{{< dbms_since "v8.9.0" >}}
+
+일반 fetch는 ARRAY를 Python list로 반환합니다. `fetchone_typed()`의 `ArrayValue`는
+`actual_length`, `declared_max_elements`, `element_type`, `dtype`, `shape`와
+`max_value_bytes`를 제공합니다. `values`는 cursor를 닫아도 사용할 수 있는 tuple입니다.
+`null_mask`의 True는 NULL 원소입니다. NumPy를 설치하면 `to_numpy()`로 masked array의
+복사본을 만들 수 있으며 DECIMAL은 Decimal 객체를 유지합니다.
+
+`None` bind는 배열 전체 NULL, 빈 list bind는 빈 배열입니다. `stream=True`에서
+`arraysize`는 FETCH 행 수 상한입니다. 최대 1,000행이며 투영 ARRAY의 선언 payload 상한
+합계에 따라 요청을 약 8 MiB 이하로 줄입니다. 한 행의 상한이 이를 넘으면 한 행씩 받습니다.
+`fetchmany(size)`는 필요한 FETCH를 이어서 수행합니다.
+[실행 가능한 Python 예제](/assets/dbms-8.9/array-read/python-array.py)를 참고하십시오.

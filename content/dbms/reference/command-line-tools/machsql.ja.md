@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.4.2 machsql'
+title: '19.4.2 machsql'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/command-line-tools/machsql/
 ---
+
+{{< dbms_since >}}
 
 `machsql`は、ターミナルでSQLクエリを対話的に実行するクライアントツールです。SQLスクリプトの実行、結果のファイル保存、公開鍵認証にも対応します。
 
@@ -191,6 +195,8 @@ DESC ACCOUNT;
 
 ## ARRAYの表示とDESC
 
+{{< dbms_since "v8.7.0" >}}
+
 Machbase DBMS 8.7.0の`DESC`はARRAY列を`INT32[3]`、`DECIMAL(12,4)[2]`などの正規の宣言形式で
 表示します。クエリ結果は`[value,null,value]`形式です。小文字の`null`は要素のNULLを表し、
 列の値全体がNULLの場合は通常のSQL `NULL`として表示します。
@@ -204,6 +210,8 @@ SELECT ID, CHANNELS, ARRAY_LENGTH(CHANNELS), CHANNELS[1]
 ARRAYの宣言、NULLの区別、式は、[数値ARRAY型](/dbms/reference/sql/types/array/)を参照してください。
 
 ## Named Bind Parameter
+
+{{< dbms_since "v8.7.0" >}}
 
 `machsql`の`PREPARE` SQLでは`:name`マーカーを使用できます。値は名前ではなく、
 SQL内の出現順に`$1`、`$2`、...の変数へ指定します。
@@ -249,3 +257,30 @@ Mach> SHOW TABLE sensor_data;
 machsql -s 127.0.0.1 -u SYS -p MANAGER \
     -f report.sql -o report_output.csv -i
 ```
+
+## DFQファイルの説明とヘルプ
+
+{{< dbms_since "v8.9.0" >}}
+
+```sql
+DESC '/srv/dfq/sensor.csv';
+DESC '/srv/dfq/sensor.h5';
+HELP READ;
+HELP READ PARQUET;
+HELP READ SQL;
+```
+
+DESCはサーバーファイルを開き、構造、列、代表的な照会を説明します。
+同名の実リレーションがあれば既存DESCを優先します。
+内部対象が複数ある場合は一覧を調べ、READのdataset、array、targetなどで選びます。
+HELPはmachsql内蔵の静的ヘルプで、ファイルは開きません。
+[ファイルの探索](../../../dfq/inspect/)と[READ構文](../../sql/syntax/read-syntax/)も参照してください。
+
+## 大きなARRAYの表示とエクスポート
+
+{{< dbms_since "v8.9.0" >}}
+
+DESCは要素型と宣言上限を表示します。表示幅を超えるARRAYには...が出る場合があります。
+SELECTをSQLファイルへ保存し、`machsql -f export_samples.sql -o samples.csv -i` で全要素をCSVへ出力します。
+FLOAT/DOUBLEのNaN、±Inf、要素NULL、負の0を保って再ロードする場合は、
+同じスキーマと `machloader -i -I` のINSERT方式を使ってください。

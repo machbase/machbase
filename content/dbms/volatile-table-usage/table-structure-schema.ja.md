@@ -3,7 +3,11 @@ type: docs
 title: '10.2 テーブル構造とスキーマ'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/table-structure-schema/
 ---
+
+{{< dbms_since >}}
 
 VOLATILEテーブルのPRIMARY KEY設計とスキーマ構成を説明します。
 

@@ -3,7 +3,12 @@ type: docs
 title: '4.4 안티패턴'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/data-modeling-table-design/table-types-patterns-type-anti/
 ---
+
+{{< dbms_since >}}
+
 안티패턴은 특정 테이블을 사용했다는 사실보다 데이터의 의미와 요구사항에 맞지 않는
 방식으로 사용한 경우를 뜻합니다. 아래 예제의 전제가 자신의 업무에도 적용되는지 확인한 뒤
 대안을 선택하십시오. 같은 스키마라도 현재 상태 관리에는 맞고 이력 누적에는 맞지 않을 수 있습니다.
@@ -72,7 +77,7 @@ CREATE VOLATILE TABLE sensor_latest (
 |-|-----------------|-----------------|
 | 같은 센서 키로 이력 누적 | X (예제의 센서 키가 행을 식별) | O (태그 이름 아래 여러 계측 행 저장) |
 | 지속 입력 경로 | 행 식별자 중심 | 시계열 Append API 사용 가능 |
-| 시간 범위 조회 | 일반 조건 조회 | 태그·시간 축 조회 |
+| 시간 범위 조회 | 일반 조건 조회 | 태그와 시간 축 조회 |
 
 <a id="per-sensor-create"></a>
 
@@ -112,7 +117,7 @@ CREATE TAG TABLE sensor_temp_03 (
 
 센서 이름을 PRIMARY KEY로 하는 하나의 TAG 테이블에 모든 센서 데이터를 저장합니다.
 
-이 원칙은 같은 컬럼 구조·권한·보관 정책을 공유하는 센서 집합에 적용합니다. 측정 단위,
+이 원칙은 같은 컬럼 구조, 권한, 보관 정책을 공유하는 센서 집합에 적용합니다. 측정 단위,
 스키마, 접근 권한이나 보관 기간을 독립적으로 관리해야 한다면 테이블을 나누는 것이
 적절할 수 있습니다. 센서 수 자체를 테이블 분리 기준으로 삼지 않는 것이 핵심입니다.
 
@@ -214,6 +219,14 @@ CREATE TRANSACTION TABLE order_history (
 UPDATE order_history SET status = 'SHIPPED' WHERE order_id = 1001;
 ```
 
+주문 한 건의 상태만 바꾸는 이 UPDATE가 LOOKUP으로는 어려웠던 작업입니다. LOOKUP은 PRIMARY
+KEY가 필수이고 명시적 트랜잭션에 참여하지 않으므로, 여러 변경을 함께 확정해야 하는 주문
+처리에는 맞지 않습니다.
+
+위 스키마에는 `order_id`에 키나 인덱스가 없어 이 UPDATE가 전체 행을 훑습니다. 실제 설계에서는
+조건으로 쓰는 컬럼에 PRIMARY KEY나 인덱스를 두십시오. 선택 기준은
+[인덱스와 성능](/dbms/rdb-table-usage/index-performance/)에 있습니다.
+
 ### 안티패턴 4: 시계열 데이터를 TRANSACTION 테이블에 저장
 
 TRANSACTION에도 시간 컬럼과 Append API를 사용할 수 있지만 TAG 전용 시간축 저장 구조와
@@ -283,8 +296,8 @@ VOLATILE에는 재시작 후 재생성하거나 폐기할 수 있는 데이터�
 
 ### 문제
 
-센서·IoT 계측값 같은 지속적인 시계열 데이터를 TRANSACTION 테이블에 저장하는 패턴입니다.
-관계형 갱신이 필요하지 않다면 TAG 테이블의 태그·시간 축과 ROLLUP을 활용할 수 없으므로
+센서와 IoT 계측값 같은 지속적인 시계열 데이터를 TRANSACTION 테이블에 저장하는 패턴입니다.
+관계형 갱신이 필요하지 않다면 TAG 테이블의 태그 및 시간 축과 ROLLUP을 활용할 수 없으므로
 해당 기능이 필요한 조회와 운영 요구에 맞지 않을 수 있습니다. 반대로 측정값 등록을
 다른 업무 변경과 하나의 트랜잭션으로 묶어야 하면 TRANSACTION을 선택할 이유가 있습니다.
 
@@ -328,6 +341,14 @@ FROM sensor_history
 WHERE time >= NOW - 86400000000000
 GROUP BY name, hour;
 ```
+
+이 조회는 최근 24시간을 태그별 시간당 한 행으로 묶어 돌려줍니다. 한 태그를 24시간 조회하면
+최대 24행입니다.
+
+`time`이 `BASETIME` 축이므로 기간 조건이 읽을 범위를 직접 좁힙니다. 같은 조회를 반복한다면
+시간 단위 ROLLUP을 만들어 둘 수 있는데, ROLLUP은 자동으로 사용되지 않고 조회에서
+`rollup()`을 명시해야 합니다. 자세한 내용은
+[ROLLUP 개요와 사용 기준](/dbms/tag-rollup-usage/overview-use-criteria/)에 있습니다.
 
 ### TRANSACTION 테이블이 적합한 경우
 

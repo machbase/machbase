@@ -3,7 +3,11 @@ type: docs
 title: 'LOOKUPの述語DELETE'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/lookup-predicate-delete-syntax/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 LOOKUPテーブルの`DELETE`は、主キーの等価条件だけでなく、一般の述語を`WHERE`句で使用できます。
 条件に一致するすべての行が削除されます。

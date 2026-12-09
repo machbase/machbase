@@ -3,7 +3,11 @@ type: docs
 title: 'ROLLUP_REBUILD'
 weight: 190
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/rollup-rebuild-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 ROLLUP_REBUILDは、対応するTAG集計の過去のバケットを再計算するStandard Editionのプロシージャーです。
 Cluster Editionではサポートしません。

@@ -3,7 +3,11 @@ type: docs
 title: '7.3 作成、変更、削除'
 weight: 30
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/create-alter-drop/
 ---
+
+{{< dbms_since >}}
 
 カラム追加のSQLは短くても、運用では既存行に表示される値と、既存の入力プログラムが引き続き動作するかを確認する必要があります。
 この節では、データがある状態でスキーマを変更し、その結果を確認します。

@@ -1,10 +1,14 @@
 ---
 type: docs
-title: '16.3.5 전체 가상 테이블 레퍼런스'
+title: '19.3.5 전체 가상 테이블 레퍼런스'
 weight: 80
 toc: true
 tocSort: true
+aliases:
+  - /dbms-8.9/reference/system-catalog/virtual-table-full/
 ---
+
+{{< dbms_since >}}
 
 Virtual Table은 Machbase 서버의 운영 정보를 테이블 형태로 제공하는 읽기 전용 가상 테이블이며, 이름이 `V$`로 시작합니다. 서버 상태를 조회하거나 다른 테이블과 JOIN하여 운영 데이터를 분석하는 데 활용합니다. INSERT, UPDATE, DELETE는 지원하지 않습니다.
 
@@ -118,15 +122,17 @@ MACHBASE 서버에 접속된 세션 정보를 표시합니다.
 | CURRENT_DB_ID                     | 세션의 현재 논리 데이터베이스 식별자                                                                                                  |
 | CURRENT_DB_NAME                   | 세션의 현재 데이터베이스 이름                                                                                                          |
 | USER_IP                            | 사용자 IP                                                                                                                           |
-| SQL_LOGGING                        | 해당 세션의 Trace Log 에 메시지를 남길지 여부<br>Parsing, Validation, Optimization 단계에서 발생하는 에러를 남깁니다.<br>DDL을 수행한 결과를 남깁니다.<br>(위의 두 케이스 모두 남깁니다) |
+| `SQL_LOGGING` | 세션별 SQL 트레이스 로그 비트마스크. 초기값은 서버 설정값(기본값 `11`)을 상속합니다. [SET SQL_LOGGING](../../sql/syntax/system-session-alter-syntax/#set-sql_logging)을 참고하세요. |
 | SHOW_HIDDEN_COLS                   | SELECT 시, 숨겨진 컬럼을 나타낼 것인지 여부                                                                                                     |
 | FEEDBACK_APPEND_ERROR              | APPEND 시 에러를 찾으면 곧바로 실패할 것인지 여부                                                                                                  |
 | DEFAULT_DATE_FORMAT                | Datetime 입력 시 기본 입력 포맷                                                                                                           |
+| AUTH_USER_NAME                     | 인증에 사용한 사용자 이름                                                                                                                |
+| TIMEZONE                           | 세션에 적용된 타임존 이름                                                                                                                |
+| TIMEZONE_OFFSET                    | 세션 타임존의 UTC 기준 오프셋                                                                                                            |
 | MAX_QPX_MEM                        | 쿼리 수행 시 가용할 최대 메모리 크기                                                                                                            |
 | IDLE_TIMEOUT                       | 세션 연결 후 해당 시간 동안 Client 가 아무일도 하지 않을 시 세션 종료                                                                                     |
 | QUERY_TIMEOUT                      | 쿼리 수행 시 응답 대기 시간                                                                                                                 |
 | DDL_LOCK_TIMEOUT (Standard Only)   | 충돌한 DDL 잠금을 기다릴 시간(초). `0`이면 즉시 오류를 반환합니다. |
-| TRANSACTION_BUSY_TIMEOUT_MS                | TRANSACTION 쓰기 충돌 시 대기할 시간(밀리초). `-1`은 계속 대기하고 `0`은 즉시 오류를 반환합니다. |
 
 ### V$SESMEM
 ---
@@ -249,6 +255,7 @@ catalog 식별자이며 물리 `TABLESPACE_ID`와 동일하지 않습니다.
 | 컬럼 이름 | 설명 |
 |-----------|------|
 | DATABASE_ID | 논리 데이터베이스 식별자 |
+| TABLESPACE_ID | 물리 tablespace 식별자 |
 | SOURCE_DATABASE_ID | mounted backup 원본 데이터베이스 식별자 |
 | NAME | 데이터베이스 이름 또는 mounted alias |
 | KIND | `ACTIVE` 또는 `MOUNTED` |
@@ -271,6 +278,7 @@ database lifecycle operation의 상태와 오류를 표시합니다.
 | 컬럼 이름 | 설명 |
 |-----------|------|
 | OPERATION_ID | operation 식별자 |
+| OPERATION_TYPE | operation 종류(`CREATE`, `ALTER`, `DROP`, `BACKUP`, `RESTORE`, `MOUNT`, `UMOUNT`) |
 | DATABASE_ID | 대상 논리 데이터베이스 식별자 |
 | DATABASE_NAME | 대상 데이터베이스 이름 |
 | STATE | operation 상태 |
@@ -846,12 +854,16 @@ Tagdata 테이블의 Rollup 정보를 표시합니다.
 | 컬럼 이름          | 설명                                                      |
 | -------------- | ------------------------------------------------------- |
 | DATABASE_ID    | 논리 데이터베이스 식별자                                  |
+| DATABASE_NAME  | 논리 데이터베이스 이름                                    |
+| TABLESPACE_ID  | 물리 tablespace 식별자                                    |
 | ID             | Rollup 작업 ID                                            |
+| ROLLUP_NAME    | Rollup 이름                                               |
 | ROLLUP_TABLE   | Rollup 테이블 이름                                         |
 | SOURCE_TABLE   | 집계 대상 테이블 이름(TAG/ROLLUP)                                |
 | COLUMN_NAME    | 집계 대상 값 컬럼                                               |
 | ROOT_TABLE     | 최상위 소스 태그 테이블 이름                                        |
 | USER_ID        | 소유자 User ID                                             |
+| OWNER_NAME     | 소유자 이름                                                |
 | INTERVAL_TIME  | 데이터 집계 간격(밀리초)                                         |
 | WAKEUP_INTERVAL| Rollup 작업의 실행 주기(밀리초)                                  |
 | LAST_WAKEUP_TIME| 최근 wakeup 시각                                            |
@@ -901,7 +913,11 @@ Tagdata 테이블의 Rollup 정보를 표시합니다.
 | LOCK_COUNT     | 뮤텍스를 획득한 스레드 개수            | RW Mutex는 2 이상이 될 수 있습니다.                                                                                    |
 | PEND_COUNT     | 뮤텍스를 획득하려고 대기 중인 스레드 개수    | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                                          |
 | TRY_COUNT      | 뮤텍스를 획득하려고 시도한 회수          | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                                          |
+| READ_TRY_COUNT | 읽기 잠금을 획득하려고 시도한 회수      | RW Mutex만 해당. TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                           |
+| WRITE_TRY_COUNT | 쓰기 잠금을 획득하려고 시도한 회수     | RW Mutex만 해당. TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                           |
 | CONFLICT_COUNT | 뮤텍스 획득에 실패한 회수             | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                                          |
+| READ_CONFLICT_COUNT | 읽기 잠금 획득에 실패한 회수       | RW Mutex만 해당. TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                           |
+| WRITE_CONFLICT_COUNT | 쓰기 잠금 획득에 실패한 회수      | RW Mutex만 해당. TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집                                                           |
 | WAIT_MSEC      | 뮤텍스 획득 대기 시간의 총합           | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집<br>RW Mutex에는 기록하지 않음                                                    |
 | WAIT_AVG_MSEC  | 뮤텍스 획득 시도 후 성공까지의 평균 시간    | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집<br>RW Mutex에는 기록하지 않음                                                    |
 | HELD_MSEC      | 뮤텍스를 획득한 이후 해제할 때까지의 시간 총합 | TRACE_MUTEX_WAIT_STATUS=1일 때에만 수집<br>RW Mutex에는 기록하지 않음                                                    |
@@ -933,6 +949,9 @@ Cluster 각 Node 의 상태를 표시합니다. 1건만 표시됩니다.
 | -------- | ------------------------------------------------------------- |
 | NODETYPE | Node 의 유형. 쿼리로 조회 가능한 Type 은 두 가지 뿐입니다.<br>Broker<br>Warehouse |
 | STATE    | Node 의 상태                                                     |
+| HOST     | 해당 Node 의 host                                                |
+| COORD_HOST | Coordinator 의 host                                            |
+| COORD_HTTP_ADMIN_PORT | Coordinator 의 HTTP admin 포트                       |
 
 ### V$DDL_INFO
 ---
@@ -974,9 +993,9 @@ Replication 작동 시, Sender 의 정보를 표시합니다.
 | HOSTNAME           | Replication 이 작동되는 Node 의 Hostname |
 | ID                 | Sender 식별자                         |
 | STATUS             | Sender Thread 의 작동상태               |
-| PAYLOAD_RECV_COUNT | Sender 로부터 받은 페이로드 개수              |
-| PAYLOAD_RECV_BYTES | Sender 로부터 받은 페이로드 크기 총합           |
-| QUEUE_REMAIN_COUNT | Receive Queue 에 남은 버퍼의 개수          |
+| PAYLOAD_SENT_COUNT | Sender 가 보낸 페이로드 개수                |
+| PAYLOAD_SENT_BYTES | Sender 가 보낸 페이로드 크기 총합             |
+| QUEUE_REMAIN_COUNT | Send Queue 에 남은 버퍼의 개수             |
 | NET_SEND_COUNT     | 전체 전송 횟수                           |
 | NET_SEND_SIZE      | 전체 전송 크기 총합                        |
 | NET_RECV_COUNT     | 전체 수신 횟수                           |
@@ -1088,12 +1107,15 @@ V$로 시작하는 모든 Virtual Table 을 표시합니다.
 
 | 컬럼 이름       | 설명           |
 | ----------- | ------------ |
-| NAME        | 테이블 이름       |
-| TYPE        | 테이블 유형       |
-| DATABASE_ID | 데이터베이스 식별자   |
-| ID          | 테이블 식별자      |
-| USER_ID     | 테이블을 생성한 사용자 |
-| COLCOUNT    | 컬럼의 갯수       |
+| NAME          | 테이블 이름                    |
+| TYPE          | 테이블 유형                    |
+| DATABASE_ID   | 논리 데이터베이스 식별자             |
+| TABLESPACE_ID | 물리 tablespace 식별자         |
+| DATABASE_NAME | 논리 데이터베이스 이름              |
+| ID            | 테이블 식별자                   |
+| USER_ID       | 테이블을 생성한 사용자              |
+| COLCOUNT      | 컬럼의 갯수                    |
+| FLAG          | 테이블 속성 플래그(비공개 데이터)       |
 
 ### V$COLUMNS
 ---
@@ -1104,9 +1126,14 @@ Virtual Table 의 컬럼 정보를 표시합니다.
 | -------------------- | ---------- |
 | NAME                 | 컬럼명        |
 | TYPE                 | 컬럼의 데이터 타입 |
-| DATABASE_ID          | 데이터베이스 식별자 |
+| DATABASE_ID          | 논리 데이터베이스 식별자 |
+| TABLESPACE_ID        | 물리 tablespace 식별자 |
 | ID                   | 컬럼의 식별자    |
 | LENGTH               | 컬럼의 크기     |
+| PRECISION            | DECIMAL 등의 전체 자릿수 |
+| SCALE                | DECIMAL 등의 소수 자릿수 |
+| NEXTVAL              | AUTO_INCREMENT 컬럼의 다음 값 |
+| EMBEDDING_SPACE      | VECTOR 컬럼에 선언한 EMBEDDING_SPACE 이름. VECTOR 기능을 포함한 빌드에서만 제공 |
 | TABLE_ID             | 테이블 식별자    |
 | FLAG                 | 비공개 데이터    |
 | PART_PAGE_COUNT      | (사용되지 않음)  |
@@ -1117,15 +1144,35 @@ Virtual Table 의 컬럼 정보를 표시합니다.
 ### V$RETENTION_JOB
 ---
 
-RETENTION POLICY가 적용된 테이블 정보를 표시합니다.
+Retention이 적용된 TAG, KV, LOG 테이블별 작업과 실행 상태를 표시합니다.
 
-| 컬럼 이름         | 설명                                     |
-|-------------------|------------------------------------------|
-| USER_NAME         | 사용자 이름                              |
-| TABLE_NAME        | 대상 TAG TABLE 이름                      |
-| POLICY_NAME       | 적용되어 있는 POLICY 이름                |
-| STATE             | RETENTION 상태 (RUNNING/WAITING/STOPPED) |
-| LAST_DELETED_TIME | 마지막으로 삭제된 시간                   |
+| 컬럼 이름 | 타입 | 설명 |
+|---|---|---|
+| USER_NAME | VARCHAR | 테이블 소유 사용자 |
+| TABLE_NAME | VARCHAR | 정책이 연결된 대상 테이블 |
+| POLICY_NAME | VARCHAR | 적용한 정책 이름 |
+| STATE | VARCHAR | 작업 상태(RUNNING/WAITING/STOPPED) |
+| LAST_DELETED_TIME | DATETIME | 마지막 성공한 DELETE의 cutoff. 작업 시작과 완료 시각이 아님 |
+| DATABASE_ID | ULONG | 데이터베이스 식별자 |
+| DATABASE_NAME | VARCHAR | 데이터베이스 이름 |
+| START_TIME | DATETIME | 최초 실행 기준. START AT 생략 작업에서는 NULL |
+| NEXT_RUN_TIME | DATETIME | 현재 미완료 회차의 예정 시각. START AT 생략 작업에서는 NULL |
+
+START_TIME과 NEXT_RUN_TIME은 기존 컬럼 뒤에 추가됩니다. 결과에 의존하는 프로그램은 필요한
+컬럼을 명시합니다. 두 값은 실제 실행 시작과 완료 시각이 아닙니다. 신규 작업은 둘이 같으며,
+실행 중, 지연, 재시도 상태에서는 NEXT_RUN_TIME이 과거일 수 있습니다.
+
+```sql
+SELECT DATABASE_NAME, TABLE_NAME, POLICY_NAME, STATE,
+       LAST_DELETED_TIME, START_TIME, NEXT_RUN_TIME
+  FROM V$RETENTION_JOB
+ ORDER BY DATABASE_NAME, TABLE_NAME;
+```
+
+START AT 작업이 성공하면 최초 기준을 유지한 다음 미래 슬롯으로 NEXT_RUN_TIME이 이동합니다.
+오류 재시도 중인 회차를 성공으로 간주해 전진시키지 않습니다. Cluster에서는 실제 실행 broker의
+예정 시각과 상태를 확인합니다.
+[보존 정책 운영](/kr/dbms/operations-configuration-recovery/policy-data-retention/#retention-schedule)을 참고하십시오.
 
 ### V$USER_AUTH_KEYS
 ---
@@ -1144,3 +1191,4 @@ Challenge 인증에 등록된 공개 키 정보를 표시합니다.
 | VALID_AFTER | 키 유효 시작일 |
 | VALID_BEFORE | 키 유효 종료일 |
 | COMMENT | 키 설명 |
+| ADDITIONAL_INFO | 키에 함께 저장한 추가 정보 |

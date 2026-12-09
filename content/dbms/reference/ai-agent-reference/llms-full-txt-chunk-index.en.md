@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.13 Full Text and RAG Document Index'
+title: '19.8.13 Full Text and RAG Document Index'
 weight: 130
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/llms-full-txt-chunk-index/
 ---
+
+{{< dbms_since >}}
 
 The current DBMS manual provides full Markdown text and a page-level JSON index.
 

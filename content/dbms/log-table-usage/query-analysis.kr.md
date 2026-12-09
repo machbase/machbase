@@ -3,7 +3,11 @@ type: docs
 title: '7.5 조회와 분석'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/log-table-usage/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 시간 범위를 조금만 다르게 잡아도 조회 건수가 달라집니다.
 특히 하루씩 나누어 집계할 때 끝 시각을 양쪽 구간에 모두 포함하면 경계의 행이 중복됩니다.
@@ -36,7 +40,7 @@ SELECT _arrival_time, event_id, device, value
  ORDER BY _arrival_time, event_id;
 ```
 
-결과는 1·2·3·4번 순서입니다. 2·3번처럼 같은 시각의 행도 있으므로
+결과는 1, 2, 3, 4번 순서입니다. 2와 3번처럼 같은 시각의 행도 있으므로
 순서를 고정하려면 시간뿐 아니라 이벤트 번호까지 정렬 기준에 넣습니다.
 이 번호는 예제에서 직접 관리하는 값이며 LOG의 자동 고유 키가 아닙니다.
 
@@ -52,7 +56,7 @@ SELECT event_id, value
  ORDER BY event_id;
 ```
 
-1·2·3번이 선택됩니다. 다음 구간을 12:00부터 시작하면 4번은 그 구간에서만 집계됩니다.
+1, 2, 3번이 선택됩니다. 다음 구간을 12:00부터 시작하면 4번은 그 구간에서만 집계됩니다.
 `BETWEEN`은 양 끝을 포함하므로 이런 연속 구간과 의미가 다릅니다.
 사용자 정의 `event_time`을 기준으로 분석할 때도 같은 WHERE 패턴을 사용하면 됩니다.
 
@@ -85,12 +89,12 @@ SELECT event_id FROM ch7_query
 
 `DURATION 1 HOUR`처럼 기준 시각을 생략하면 현재 시각을 기준으로 합니다.
 따라서 오래된 고정 시각 실습에 그대로 사용하면 결과가 없을 수 있습니다.
-문법 위치는 WHERE 다음, GROUP BY·ORDER BY 앞입니다.
+문법 위치는 WHERE 다음, GROUP BY와 ORDER BY 앞입니다.
 
 실수하기 쉬운 부분은 DURATION이 모든 시간 컬럼에 적용되는 조건이라고 생각하는 것입니다.
 DURATION은 LOG 전용이며 `_arrival_time`을 사용합니다. TAG의 시간 컬럼이나 사용자
 DATETIME 조건은 WHERE로 지정하세요. 자세한 문법은
-[상대 시간·DURATION 사전](/dbms/reference/sql/relative-time/#log-duration)을 참고하세요.
+[상대 시간과 DURATION 사전](/dbms/reference/sql/relative-time/#log-duration)을 참고하십시오.
 
 <a id="스캔-방향과-최종-정렬을-구분합니다"></a>
 
@@ -112,10 +116,10 @@ SELECT event_id FROM ch7_query
  ORDER BY event_id;
 ```
 
-첫 결과는 4·3·2·1번이고, 같은 시각을 지정한 두 번째 결과는 2·3번입니다.
+첫 결과는 4, 3, 2, 1번이고, 같은 시각을 지정한 두 번째 결과는 2와 3번입니다.
 여기서는 스캔 방향과 별개로 ORDER BY를 명시해 출력 순서를 고정했습니다.
 
-하지만 집계·조인 등까지 포함한 최종 결과의 순서가 필요하다면 ORDER BY를 명시하세요.
+하지만 집계와 조인 등까지 포함한 최종 결과의 순서가 필요하다면 ORDER BY를 명시하세요.
 특히 LIMIT만 사용해서 어떤 행이 나올지 추측하지 않는 것이 좋습니다.
 
 전역 `TABLE_SCAN_DIRECTION`은 다른 쿼리에도 영향을 줄 수 있습니다.

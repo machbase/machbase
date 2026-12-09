@@ -3,7 +3,11 @@ type: docs
 title: '6.6 Custom ROLLUP'
 weight: 60
 toc: true
+aliases:
+  - /dbms-8.9/tag-rollup-usage/custom-rollup/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 <span class="badge-since">Standard Edition専用</span>
 
@@ -180,7 +184,7 @@ EXT_TYPE=2はCustomを表し、PREDICATEにはSELECT本文が記録されます�
 
 ## 複合キーを保持したOHLC再集計
 
-> 複合キーFIRST/LASTとソート付きEXTENSION ROLLUPはMachbase 8.7.3から対応します。エディション別の制約は以下を確認してください。
+> {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} 複合キーのFIRST/LASTとソート付きEXTENSION ROLLUPは、8.5系では8.5.13から、8.7系では8.7.3から対応します。以下のエディション別制約を確認してください。
 
 この例のCustom作成はStandard専用です。通常のTAGに保存済みの要約行を再集計する
 SELECTは別の操作であり、Clusterでも対応します。マージ時も元の時刻と補助キーの

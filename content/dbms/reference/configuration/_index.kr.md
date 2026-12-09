@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2 설정 레퍼런스'
+title: '19.2 설정 레퍼런스'
 weight: 20
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/
 ---
+
+{{< dbms_since >}}
 
 Machbase 서버는 `$MACHBASE_HOME/conf/machbase.conf` 파일에 정의된 프로퍼티를 통해 동작을 제어합니다. 이 섹션은 각 프로퍼티의 허용 범위와 기본값을 빠르게 찾아볼 수 있는 레퍼런스입니다.
 
@@ -40,3 +44,11 @@ ALTER SYSTEM SET PVO_CACHE_MAX_MEMORY_SIZE = 536870912;
 ```
 
 변경 후 `v$property`를 조회하면 적용 여부를 확인할 수 있습니다. 재시작이 필요한 프로퍼티를 동적으로 변경하면 오류가 반환됩니다.
+
+## SQL 로그 설정
+
+SQL 트레이스 로그와 새 세션에 적용되는 서버 기본값은 [SQL_LOGGING](./configuration/#sql_logging)을 참고하세요.
+
+## IVF 메모리 설정
+
+[VECTOR_IVF_MEMORY_LIMIT](./configuration/#vector_ivf_memory_limit)은 서버 시작 시 적용하는 IVF 전용 메모리 예산입니다.

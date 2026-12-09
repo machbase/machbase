@@ -1,12 +1,17 @@
 ---
 type: docs
-title: '11. Development and Application Integration'
-weight: 110
+title: '14. Development and Application Integration'
+weight: 140
 toc: true
 aliases:
   - /dbms/reference/sdk-api/
   - /dbms/application-integration/
+  - /dbms-8.9/development-tools-integration/
+  - /dbms-8.9/reference/sdk-api/
+  - /dbms-8.9/application-integration/
 ---
+
+{{< dbms_since >}}
 
 Choose an integration method for your application, then review SDK installation, APIs,
 and shared operational principles. Use SDK pages for language-specific implementations

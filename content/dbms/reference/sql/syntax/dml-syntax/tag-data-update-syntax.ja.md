@@ -3,12 +3,16 @@ type: docs
 title: 'TAGデータのUPDATE'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/dml-syntax/tag-data-update-syntax/
 ---
+
+{{< dbms_since >}}
 
 TAGテーブルの時系列データは、通常の`UPDATE`文で変更します。
 `UPDATE TAG TABLE`という別のキーワードは使用しません。
 
-<span class="badge-since">Machbase 8.7.0からサポートする機能</span>
+{{< dbms_since "v8.7.0" >}} Machbase 8.7.0からサポートする機能
 
 TAGデータのUPDATEは、Standard Editionの論理TAGテーブルだけでサポートします。
 

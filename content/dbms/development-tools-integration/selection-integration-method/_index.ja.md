@@ -1,12 +1,17 @@
 ---
 type: docs
-title: '11.1 連携方式の選択'
+title: '14.1 連携方式の選択'
 weight: 10
 toc: true
 aliases:
   - /dbms/application-integration/selection-integration-method/
   - /dbms/application-integration/guide-drivers/
+  - /dbms-8.9/development-tools-integration/selection-integration-method/
+  - /dbms-8.9/application-integration/selection-integration-method/
+  - /dbms-8.9/application-integration/guide-drivers/
 ---
+
+{{< dbms_since >}}
 
 プロジェクトの言語、入力特性、デプロイ環境に合う連携方式を選択します。
 
@@ -53,7 +58,7 @@ Appendのサポートだけでドライバーを決定しません。フラッ�
 | SDKのインストール・接続・API・完全なコード | 本章のSDK別ページ |
 | 共通の認証・バインディング・トランザクション・再試行 | [共通の連携概念](../concepts-common/) |
 | SDK別の機能サポート状況 | [SDK機能のサポート範囲](../sdk-support-scope/) |
-| SQL・設定・コマンドラインの詳細 | [第16章 リファレンス](/dbms/reference/) |
+| SQL・設定・コマンドラインの詳細 | [第19章 リファレンス](/dbms/reference/) |
 | 入力・エクスポート方式の選択 | [データの入力とエクスポート](../data-input-load-export/) |
 
 連携方式を選んだら、該当SDKページのインストールと接続例を実行します。

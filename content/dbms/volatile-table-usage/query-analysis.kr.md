@@ -3,7 +3,11 @@ type: docs
 title: '10.5 조회와 분석'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 VOLATILE 테이블의 키 조회, 일반 조건 조회, 임시 집계를 실행 가능한 예제로 설명합니다.
 

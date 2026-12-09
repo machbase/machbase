@@ -3,7 +3,11 @@ type: docs
 title: '1. Getting Started'
 weight: 10
 toc: true
+aliases:
+  - /dbms-8.9/getting-started/
 ---
+
+{{< dbms_since >}}
 
 This chapter is a starting point for readers new to databases and for developers coming from
 another DBMS. It introduces how Machbase DBMS 8.7.0 stores data, then walks through the basic SQL

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.13 全文とRAGドキュメントインデックス'
+title: '19.8.13 全文とRAGドキュメントインデックス'
 weight: 130
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/llms-full-txt-chunk-index/
 ---
+
+{{< dbms_since >}}
 
 現行のDBMSマニュアルは、全文Markdownとページ単位のJSONインデックスを提供します。
 

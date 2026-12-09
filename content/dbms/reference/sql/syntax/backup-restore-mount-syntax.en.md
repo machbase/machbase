@@ -3,7 +3,11 @@ type: docs
 title: 'BACKUP / RESTORE / MOUNT syntax'
 weight: 170
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/backup-restore-mount-syntax/
 ---
+
+{{< dbms_since >}}
 
 Machbase backup, restore, and mount statements protect data, recover it when needed, and query
 historical data.

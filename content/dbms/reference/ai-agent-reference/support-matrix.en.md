@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.4 support-matrix'
+title: '19.8.4 support-matrix'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/support-matrix/
 ---
+
+{{< dbms_since >}}
 
 This page identifies the relevant dimensions of a support question and links to current canonical tables.
 

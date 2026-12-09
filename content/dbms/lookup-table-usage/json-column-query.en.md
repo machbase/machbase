@@ -3,7 +3,12 @@ type: docs
 title: '9.12 JSON Columns and Queries'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/json-column-query/
 ---
+
+{{< dbms_since >}}
+
 This section covers LOOKUP JSON column support and JSON predicate queries.
 
 

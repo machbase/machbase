@@ -3,7 +3,11 @@ type: docs
 title: '9. LOOKUPテーブルの活用'
 weight: 90
 toc: true
+aliases:
+  - /dbms-8.9/lookup-table-usage/
 ---
+
+{{< dbms_since >}}
 
 LOOKUPテーブルは、永続保存した基準情報やマスターデータをサーバー起動時にメモリへロードし、
 PRIMARY KEYをキーに高速参照するテーブルです。

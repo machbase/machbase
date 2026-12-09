@@ -3,11 +3,15 @@ type: docs
 title: '5.11 TAG data UPDATE와 데이터 보정'
 weight: 110
 toc: true
+aliases:
+  - /dbms-8.9/tag-table-usage/tag-data-update-correction/
 ---
+
+{{< dbms_since "v8.7.0" >}}
 
 TAG DATA 보정은 원본 값을 직접 바꾸는 방식과 원본을 보존하고 조회 시 보정값을 적용하는
 방식으로 나눕니다. 두 방식은 ROLLUP에 미치는 영향도 다릅니다. 이 페이지의 UPDATE 실습은
-Machbase DBMS 8.7.0 Standard Edition을 전제로 합니다.
+Machbase DBMS 8.9 Standard Edition을 전제로 합니다.
 
 <a id="correction-performance-bulk-considerations-tag-data-update"></a>
 
@@ -57,13 +61,13 @@ value=25.0, status=1이고 TEMP-02의 20.0은 유지됩니다. 사전 COUNT는 �
 
 태그 선택에는 `=`, `IN`, `LIKE`를 사용할 수 있습니다. 넓은 패턴이나 긴 시간 범위를
 수정하기 전에 대상 이름과 건수를 확인하고 작은 범위로 나눕니다. 여러 태그는 순차
-처리될 수 있으므로 실패했을 때 문장 전체가 원자적으로 취소됐다고 가정하지 않습니다.
+처리될 수 있으므로 실패했을 때 문장 전체가 원자적으로 취소됐다고 가정하지 마십시오.
 수정된 값과 남은 대상을 다시 조회한 뒤 재시도합니다.
 
 연속된 시간 구간은 `>= 시작 AND < 끝`으로 정의하면 경계 행을 중복 처리하지 않습니다.
 하루 전체를 `23:59:59`까지로 지정하면 그 뒤의 소수 초 데이터를 놓칠 수 있습니다.
 정확한 허용 조건과 바인딩은 [TAG UPDATE](../../reference/sql/syntax/dml-syntax/tag-data-update-syntax/)를
-참고합니다.
+참고하십시오.
 
 ### ROLLUP 재구성
 
@@ -106,7 +110,7 @@ SELECT name, raw_value, is_corrected,
 raw_value는 99.0, is_corrected는 1, effective_value는 NULL입니다. 플래그가 0이면
 원본을 사용합니다. 이 방식은 조회식으로 값을 선택하며 raw_value는 바꾸지 않습니다.
 기본 ROLLUP이 이 CASE 식을 자동 집계하거나 raw_value의 재구성만으로 보정을 반영한다고
-가정하지 말고, 유효값을 집계하는 별도 조회·집계 모델을 정합니다.
+가정하지 말고, 유효값을 집계하는 별도 조회와 집계 모델을 정합니다.
 
 ## 보정 이력과 검증
 
@@ -124,7 +128,7 @@ CREATE LOG TABLE ch5_correction_log (
 ```
 
 TAG 수정과 LOG 이력 기록은 하나의 TRANSACTION 트랜잭션으로 묶이지 않습니다.
-순서·부분 실패·재시도 시 같은 작업을 식별할 번호를 애플리케이션에서 설계합니다.
+순서, 부분 실패, 재시도 시 같은 작업을 식별할 번호를 애플리케이션에서 설계합니다.
 테이블 생성만으로 감사 이력이 자동 기록되지는 않습니다.
 
 정정 뒤 원본/유효값, 영향 행 수, 구간 통계와 보고서를 확인합니다. 완료 후 이번 실습에서

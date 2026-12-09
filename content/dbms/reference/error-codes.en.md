@@ -1,12 +1,18 @@
 ---
 type: docs
-title: '16.7 Error Code Dictionary'
-weight: 90
+title: '19.7 Error Code Dictionary'
+weight: 180
 toc: true
+aliases:
+  - /dbms-8.9/reference/error-codes/
 ---
 
+{{< dbms_since >}}
+
 Machbase errors appear in machsql, driver exceptions, and server trace logs. This page provides
-common errors and the complete error message catalog for Machbase 8.7.0.
+common errors, the complete error message catalog, and the separate error-code space that
+`READ()` uses. The complete catalog was generated from the 8.7.0 NFX catalog, excluding entries
+for features removed in 8.9.
 
 Depending on the execution path, errors appear as strings such as `ERR-02010: ...` or as driver-specific
 exceptions. Message wording may change as the product evolves. Applications should handle
@@ -54,6 +60,42 @@ for the detailed conditions of ordered ROLLUP errors.
 |------|--------|-----------|
 | `ERR-01007` | `There is no available disk space for writing <%lld>bytes to the file<%s>, errno = %d.` | Insufficient disk space for data files |
 | `ERR-01346` | `Current Allocate Memory / PROCESS_MAX_SIZE (%llu/%llu), increase PROCESS_MAX_SIZE property and restart.` | `PROCESS_MAX_SIZE` limit exceeded |
+
+<a id="read-error-codes"></a>
+
+## READ Error Codes
+
+{{< dbms_since "v8.9.0" >}}
+
+Errors raised while querying files with `READ()` use the string identifiers below rather than
+`ERR-xxxxx`, which is why searching the complete catalog does not find them. The checking procedures
+per symptom are in [DFQ troubleshooting and support scope](/dbms/dfq/troubleshooting/).
+
+| Group | Code | Meaning |
+|---|---|---|
+| Input and options | `INVALID_OPTION` | Option name, value, count, or allowed mode does not match |
+| Input and options | `OPTION_CONFLICT` | The same setting was given twice, or mutually exclusive options were combined |
+| Input and options | `UNKNOWN_TARGET` | The `target` value is not in the reader's inventory |
+| Input and options | `ROW_NOT_FOUND` | The parent row named by `row` does not exist |
+| Input and options | `FIELD_NOT_FOUND` | The selected field is not declared by the source schema |
+| Input and options | `MISSING_VALUE` | The value at the given path is absent from the source |
+| Source access | `ACCESS_DENIED` | Path leaves the granted directory or passes through a link |
+| Source access | `IO_ERROR` | I/O failure while opening, reading, or completing work |
+| Source access | `CORRUPT_DATA` | Source framing, compression, or CRC is damaged |
+| Source access | `UNSUPPORTED_FORMAT` | Format or logical type the reader does not support |
+| Source access | `UNSUPPORTED_ENCODING` | Unsupported character encoding, for example a UTF-32 BOM |
+| Schema | `SCHEMA_UNAVAILABLE` | Schema cannot be determined: empty input, insufficient sample, or no target selected |
+| Schema | `SCHEMA_CHANGED` | Structure differs between prepare and execution. Prepare again |
+| Schema | `SCHEMA_MISMATCH` | Columns or types from several sources cannot be combined |
+| Schema | `MAPPING_CHANGED` | `expected_mapping` does not match the effective settings |
+| Value representation | `NATIVE_VALUE_UNREPRESENTABLE` | Value cannot be represented in the native SQL type. Read it with `columns=envelope` or similar |
+| Consistency and limits | `SOURCE_CHANGED` | The source changed during the query |
+| Consistency and limits | `SNAPSHOT_UNAVAILABLE` | The read context needed to re-read is no longer valid |
+| Consistency and limits | `LIMIT_EXCEEDED` | Record, column, value size, or work budget limit exceeded |
+| Consistency and limits | `CANCELED` | The query or file description was canceled |
+
+These are identifiers, not message strings. Branch on the identifier rather than on the detail
+message that follows it.
 
 ## Using the Complete Catalog
 
@@ -119,8 +161,6 @@ removed features.
 | <code>ERR-00078</code> | <code>ERR_DIR_PATH_TOO_LONG3</code> | <code>Path&lt;%s/%s/%s&gt; is too long, errno = %d.</code> |
 | <code>ERR-00079</code> | <code>ERR_DIR_NOT_EXIST</code> | <code>The directory does not exist in this path&lt;%s&gt;, errno = %d.</code> |
 | <code>ERR-00080</code> | <code>ERR_DIR_REMOVE_WITH_INFO</code> | <code>Failed to call removedir (%s), errno = %d.</code> |
-| <code>ERR-00091</code> | <code>ULL_ERR_PMD_SQLITE3_ERROR</code> | <code>%1$s failed: &#91;%2$d: %3$s&#93;.</code> |
-| <code>ERR-00092</code> | <code>ULL_ERR_PMD_SQLITE3_DISK_FULL</code> | <code>%1$s failed because the metadata store is full: &#91;%2$d: %3$s&#93;.</code> |
 | <code>ERR-00121</code> | <code>ERR_STACK_CREATE</code> | <code>Stack create failed, errno = %d.</code> |
 | <code>ERR-00122</code> | <code>ERR_STACK_PUSH</code> | <code>Stack push failed, errno = %d.</code> |
 | <code>ERR-00123</code> | <code>ERR_STACK_POP</code> | <code>Stack pop failed, errno = %d.</code> |

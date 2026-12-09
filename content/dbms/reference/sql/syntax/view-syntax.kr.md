@@ -3,7 +3,11 @@ type: docs
 title: 'VIEW'
 weight: 140
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/view-syntax/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 VIEW는 `SELECT` 결과를 이름 있는 논리 객체로 저장해 재사용하는 기능입니다. 데이터를 별도로 저장하지 않으며, 조회 시 저장된 정의 SQL이 내부적으로 다시 전개되어 실행됩니다.
 
@@ -81,6 +85,8 @@ WHERE id <= 10;
 
 ### CTE를 포함한 VIEW
 
+{{< dbms_since "v8.7.0" >}}
+
 ```sql
 CREATE VIEW v_customer_city_summary AS
 WITH city_summary AS (
@@ -98,6 +104,8 @@ VIEW를 조회하는 `SELECT`에 작성합니다.
 <a id="view-user-context"></a>
 
 ## VIEW 사용자 컨텍스트
+
+{{< dbms_since "v8.7.0" >}}
 
 Machbase 8.7.0부터 VIEW 내부에서 `CURRENT_*`와 `SESSION_*` 함수를 사용해 definer와 caller를
 구분할 수 있습니다. 다음 예제에서 `VIEW_OWNER`는 VIEW를 만들고, `VIEW_CALLER`는 부여받은
@@ -136,7 +144,7 @@ VIEW_OWNER    VIEW_CALLER   DIFF
 
 VIEW 내부의 `CURRENT_*`는 VIEW owner를 반환하고, `SESSION_*`는 연결한 caller를 반환합니다.
 일반 SQL에서는 두 계열이 같은 사용자를 반환합니다. 함수 계약은
-[사용자 컨텍스트 함수](../../functions/functions-full/#current-session-user)를 참고합니다.
+[사용자 컨텍스트 함수](../../functions/functions-full/#current-session-user)를 참고하십시오.
 
 ```sql
 CONNECT view_owner/VIEW_OWNER;

@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2.4 Timezone Configuration Dictionary'
+title: '19.2.4 Timezone Configuration Dictionary'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/configuration-timezone/
 ---
+
+{{< dbms_since "v8.5.0" >}}
 
 Machbase supports a timezone option for client connections. Internally, datetime values are
 processed as nanosecond values; the timezone option affects conversion to and from strings.

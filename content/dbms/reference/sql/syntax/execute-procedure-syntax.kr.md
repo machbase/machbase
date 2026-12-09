@@ -3,9 +3,13 @@ type: docs
 title: 'EXEC procedure와 ROLLUPGAP'
 weight: 240
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/execute-procedure-syntax/
 ---
 
-Machbase가 공개하는 table·ROLLUP 제어 procedure와 machsql 상태 명령을 설명합니다.
+{{< dbms_since >}}
+
+Machbase가 공개하는 table 및 ROLLUP 제어 procedure와 machsql 상태 명령을 설명합니다.
 
 ## 공통 EXEC 형식
 
@@ -14,7 +18,7 @@ execute_procedure_stmt ::=
     'EXEC' procedure_name [ '(' argument_list ')' ]
 ```
 
-procedure별 인자 수는 고정됩니다. 이름이 없거나, 인자 수·타입이 다르거나, 대상 객체가
+procedure별 인자 수는 고정됩니다. 이름이 없거나, 인자 수와 타입이 다르거나, 대상 객체가
 존재하지 않으면 오류를 반환합니다.
 
 <a id="table-flush"></a>
@@ -138,7 +142,7 @@ SHOW ROLLUPGAP;
 `SHOW ROLLUPGAP`은 서버 SQL이 아니라 **machsql 전용 client 명령**입니다. JDBC, ODBC와 SDK의
 일반 SQL 실행 API에 같은 문자열을 보내지 마십시오.
 
-Standard 출력에는 source·ROLLUP table, source END_RID, ROLLUP END_RID, `GAP`, 상태와 wakeup
+Standard 출력에는 source와 ROLLUP table, source END_RID, ROLLUP END_RID, `GAP`, 상태와 wakeup
 시간이 포함됩니다. Cluster 출력에는 `HOSTNAME`이 추가되어 노드별 상태를 표시합니다.
 `GAP = SRC_END_RID - ROLLUP_END_RID`이며, 계층의 모든 source→ROLLUP 행이 0인지 확인해야
 전체 계층이 따라잡았다고 판단할 수 있습니다.

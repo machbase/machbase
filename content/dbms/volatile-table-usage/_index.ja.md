@@ -3,7 +3,11 @@ type: docs
 title: '10. VOLATILEテーブルの活用'
 weight: 100
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/
 ---
+
+{{< dbms_since >}}
 
 VOLATILEテーブルは、サーバープロセス内で共有されるメモリテーブルです。
 再起動時のデータ消失、UPSERT、再作成可能なキャッシュパターンを説明します。

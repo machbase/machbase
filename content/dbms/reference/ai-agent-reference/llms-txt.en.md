@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.8.12 llms.txt'
+title: '19.8.12 llms.txt'
 weight: 120
 toc: true
+aliases:
+  - /dbms-8.9/reference/ai-agent-reference/llms-txt/
 ---
+
+{{< dbms_since >}}
 
 `llms.txt` is a UTF-8 plain-text contents map that helps LLMs quickly find the structure and
 main canonical pages of the current Machbase DBMS manual.

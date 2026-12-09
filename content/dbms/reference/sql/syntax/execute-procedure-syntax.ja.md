@@ -3,7 +3,11 @@ type: docs
 title: 'EXECプロシージャとROLLUPGAP'
 weight: 240
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/execute-procedure-syntax/
 ---
+
+{{< dbms_since >}}
 
 Machbaseが公開するテーブル・ROLLUP制御プロシージャと、machsqlの状態確認コマンドを説明します。
 

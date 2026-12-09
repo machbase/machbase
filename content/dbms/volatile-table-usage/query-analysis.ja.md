@@ -3,7 +3,11 @@ type: docs
 title: '10.5 クエリと分析'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/volatile-table-usage/query-analysis/
 ---
+
+{{< dbms_since >}}
 
 VOLATILEテーブルのキー検索、一般条件検索、一時集計を実行可能な例で説明します。
 

@@ -3,7 +3,11 @@ type: docs
 title: 'SEARCH / ESEARCH / REGEXP'
 weight: 50
 toc: true
+aliases:
+  - /dbms-8.9/reference/sql/syntax/search-esearch-regexp-syntax/
 ---
+
+{{< dbms_since >}}
 
 検索演算子は構文が似ていても検査対象が異なります。SEARCH・ESEARCHはKEYWORDインデックスの
 トークンを使用し、LIKE・REGEXPは元のテキストに対して条件を評価します。

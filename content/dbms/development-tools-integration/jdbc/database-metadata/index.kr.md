@@ -1,11 +1,15 @@
 ---
 type: docs
-title: '11.5.4 DatabaseMetaData'
+title: '14.5.4 DatabaseMetaData'
 weight: 40
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/database-metadata/
+  - /dbms-8.9/development-tools-integration/jdbc/database-metadata/
+  - /dbms-8.9/reference/sdk-api/jdbc/database-metadata/
 ---
+
+{{< dbms_since >}}
 
 `Connection.getMetaData()`는 드라이버, 서버, 스키마 객체와 JDBC 기능 정보를
 반환합니다. 결과 컬럼은 JDBC 표준 이름과 순서를 사용하므로 숫자 위치보다 컬럼 이름으로
@@ -84,7 +88,7 @@ try (ResultSet indexes = metadata.getIndexInfo(
 }
 ```
 
-PRIMARY KEY 여부를 `ResultSetMetaData.isNullable()` 값으로 추정하지 않습니다.
+PRIMARY KEY 여부를 `ResultSetMetaData.isNullable()` 값으로 추정하지 마십시오.
 `getPrimaryKeys()`와 `getIndexInfo()`를 사용합니다.
 
 SELECT 결과의 직접 컬럼에 대한 PK 여부는 Machbase JDBC 확장인

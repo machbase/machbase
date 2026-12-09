@@ -1,9 +1,13 @@
 ---
 type: docs
-title: '16.2.3 PVO Cacheプロパティ辞典'
+title: '19.2.3 PVO Cacheプロパティ辞典'
 weight: 40
 toc: true
+aliases:
+  - /dbms-8.9/reference/configuration/pvo-cache/
 ---
+
+{{< dbms_since >}}
 
 PVO Statement Cacheは、SQLの解析・検証・最適化の結果と実行計画を再利用し、繰り返し実行するSQLの
 処理コストを削減します。公開の根拠がない略語の正式名称は定義しません。Standard Editionでのみ動作します。
