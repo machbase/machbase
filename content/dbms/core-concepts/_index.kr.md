@@ -30,3 +30,11 @@ aliases:
 절차는 본문에서 연결한 상세 문서에서 확인합니다. 개념을 익힌 뒤
 [테이블 타입 선택과 스키마 설계](../data-modeling-table-design/)에서 자신의 데이터에
 적용하십시오.
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+Linux, macOS, Windows의 Standard Edition에서 지원합니다. Parquet 출력에는 Arrow, HDF5 출력에는 HDF5 라이브러리, 원격 저장에는 libcurl이 포함된 빌드가 필요합니다.
+
+[DFE](/kr/dbms/dfe/) · [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/)

@@ -75,3 +75,20 @@ SAVE DATA INTO '/tmp/tag_export.csv'
 ## 関連ドキュメント
 
 - [LOAD DATA INFILE syntax](../load-data-infile-syntax/) — ファイルからテーブルへのデータ取り込み
+
+## 用途別SQLの選択
+
+{{< dbms_since "v8.9.0" >}}
+
+| 目的 | SQL |
+| --- | --- |
+| 外部ファイルの照会 | [READ](/ja/dbms/reference/sql/syntax/read-syntax/) |
+| 選択行の取り込み | `INSERT … SELECT … FROM READ(...)` |
+| CSV | [SAVE DATA INTO](/ja/dbms/reference/sql/syntax/save-data-into-syntax/) / [LOAD DATA INFILE](/ja/dbms/reference/sql/syntax/load-data-infile-syntax/) |
+| 8形式への出力 | [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/) |
+| ファイル変換 | `COPY (SELECT … FROM READ(...)) TO FILE …` |
+| DBのバックアップ | [BACKUP](/ja/dbms/reference/sql/syntax/backup-restore-mount-syntax/) |
+
+COPYはクエリ結果を保存します。DBの復旧用にはBACKUPを使用します。
+
+[DFE](/ja/dbms/dfe/)

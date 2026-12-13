@@ -35,7 +35,7 @@ SELECT *
 - 존재하는 그룹의 빈 COUNT 셀은 0입니다. 중복 IN 키는 ERR-02385입니다.
 
 복수 집계, 집계 결과 식, 동적 열, 그룹 구성의 전체 실행 예제는
-[13.8 PIVOT으로 시계열 비교하기](../../../../time-series-sql/pivot/)를 참고하십시오.
+[14.8 PIVOT으로 시계열 비교하기](../../../../time-series-sql/pivot/)를 참고하십시오.
 
 ### PIVOT 전체 BNF {#pivot-bnf}
 

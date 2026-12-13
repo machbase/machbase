@@ -61,3 +61,13 @@ SAMPLE 한도는 양의 값이며 잘못된 alias, 중복, 0, 음수 한도는 �
 일반 사용자에게는 디렉터리 READ 권한과 서버 OS 파일 읽기 권한이 필요합니다.
 VIEW를 통하더라도 파일은 실행 사용자 기준으로 검사합니다. 열린 cursor와 새 실행의
 권한 및 원본 검사 시점은 [권한과 운영](/kr/dbms/dfq/operations/)을 참고하십시오.
+
+## 배열 옵션
+
+| 옵션 | 포맷 | 기본값 | 동작 |
+| --- | --- | --- | --- |
+| `nan_as_null` | NPY, NPZ, HDF5 | false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
+| `arrays_as_columns` | NPZ | false | 길이가 같은 1차원 스칼라 배열을 위치별로 결합합니다. `array=`와 함께 사용할 수 없습니다. |
+| `fill_value_as_null` | HDF5 | false | 숫자 데이터셋에 명시한 동일 타입의 `_FillValue`를 NULL로 읽습니다. |
+
+[13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)

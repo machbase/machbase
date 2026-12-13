@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.2 LT JOIN: The Preceding State, Excluding the Same Time'
+title: '14.1.2 LT JOIN: The Preceding State, Excluding the Same Time'
 weight: 20
 toc: true
 aliases:

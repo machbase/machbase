@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.3.2 Virtual Table Dictionary'
+title: '20.3.2 Virtual Table Dictionary'
 weight: 20
 toc: true
 aliases:

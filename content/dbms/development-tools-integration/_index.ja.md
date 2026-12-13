@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '14. 開発とアプリケーション連携'
-weight: 140
+title: '15. 開発とアプリケーション連携'
+weight: 150
 toc: true
 aliases:
   - /dbms/reference/sdk-api/
@@ -62,3 +62,11 @@ NULL・PRIMARY KEYメタデータ、ROWID、Append、AUTH KEYのSDK別サポー�
 <a id="support-scope-sdk-auth-key"></a>
 <a id="support-scope-sdk-transaction-prepare-bind"></a>
 <a id="sdk"></a>
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+COPYを文として実行し、影響行数を確認します。組み込みAPIの結果列数は0です。COPYにfetchを呼ぶとエラーになります。内容の確認には別のSELECTとREADを使います。
+
+[13.10 アプリケーションでのCOPY実行](/ja/dbms/dfe/clients/) · [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/)

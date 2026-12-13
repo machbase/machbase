@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.6 HORIZON JOIN: 複数のオフセット時刻で取得する'
+title: '14.1.6 HORIZON JOIN: 複数のオフセット時刻で取得する'
 weight: 60
 toc: true
 aliases:

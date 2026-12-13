@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.6 태그 집합의 특정 시각 조회'
+title: '14.3.6 태그 집합의 특정 시각 조회'
 weight: 60
 toc: true
 aliases:

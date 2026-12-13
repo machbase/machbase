@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6 관측과 진단'
+title: '17.6 관측과 진단'
 weight: 150
 toc: true
 aliases:

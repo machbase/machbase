@@ -1,0 +1,111 @@
+---
+type: docs
+title: '13.8 DFQ와 DFE를 이용한 파일 변환'
+weight: 80
+toc: true
+aliases:
+  - /dbms-8.9/dfe/conversion/
+---
+
+{{< dbms_since "v8.9.0" >}}
+
+13.1의 `mixed.csv`에서 시작합니다. DFQ로 입력을 읽고 COPY로 선택한 컬럼을 새 파일에 저장합니다. 테이블 생성 없이 다음 순서대로 실행합니다.
+
+[13.1 시작하기](../getting-started/) · [04-conversion.sql](/assets/dbms-8.9/dfe/sql/04-conversion.sql)
+
+| DFQ → READ | DFE → COPY |
+| --- | --- |
+| CSV, TSV, JSON, JSONL, Parquet, NPY, NPZ, HDF5, MCAP, LeRobot | CSV, TSV, JSON, JSONL, Parquet, NPY, NPZ, HDF5 |
+
+MCAP과 LeRobot은 지원되는 스칼라 필드를 먼저 선택합니다. CSV를 필터링해 TSV로 저장하는 예제는 다음 절을 참고하세요. [13.3 로컬 파일과 file URI](../local/)
+
+## CSV → Parquet → JSON / JSONL
+
+```sql
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.csv',
+              'format=csv', 'header=true', 'null_values=NULL',
+              'type.id=LONG', 'type.v=LONG')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.parquet'
+FORMAT PARQUET;
+
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.parquet',
+                  'format=parquet')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.json'
+FORMAT JSON;
+
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.parquet',
+                  'format=parquet')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.jsonl'
+FORMAT JSONL;
+```
+
+## Parquet → NPZ → HDF5 → NPY
+
+```sql
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.parquet',
+                  'format=parquet')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.npz'
+FORMAT NPZ;
+
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.npz',
+                  'format=npz', 'arrays_as_columns=true',
+                  'nan_as_null=true')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.h5'
+FORMAT HDF5;
+
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.h5',
+                  'format=hdf5', 'group=/', 'nan_as_null=true',
+                  'fill_value_as_null=true')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.npy'
+FORMAT NPY;
+
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/mixed.npy',
+              'format=npy', 'nan_as_null=true', 'type.v=LONG');
+```
+
+마지막 결과는 4, 3, 30, 10입니다. `arrays_as_columns`로 같은 위치의 NPZ 값을 결합합니다. v를 LONG으로 복원하기 전에 NaN을 NULL로 읽습니다.
+
+## S3 → CSV / CSV → S3
+
+[13.6 S3 객체 저장](../s3/) · [06-s3.sql](/assets/dbms-8.9/dfe/sql/06-s3.sql)
+
+```sql
+COPY (
+    SELECT device_id, AVG(reading) AS avg_v
+    FROM READ('s3://sensor-archive/daily/events.parquet',
+              'format=parquet', 'source.s3.profile=archive-writer')
+    GROUP BY device_id ORDER BY device_id
+)
+TO FILE '/srv/export/remote-summary.csv'
+FORMAT CSV;
+
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.csv',
+              'format=csv', 'header=true', 'null_values=NULL',
+              'type.id=LONG', 'type.v=LONG')
+    ORDER BY id
+)
+TO FILE 's3://sensor-archive/daily/mixed.parquet'
+FORMAT PARQUET
+WITH ('target.s3.profile=archive-writer');
+```

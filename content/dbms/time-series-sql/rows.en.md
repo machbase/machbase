@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.6 The ROWS Window Frame'
+title: '14.6 The ROWS Window Frame'
 weight: 60
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.1 시간 구간별 집계'
+title: '14.3.1 시간 구간별 집계'
 weight: 10
 toc: true
 aliases:

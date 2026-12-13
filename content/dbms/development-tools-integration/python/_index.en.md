@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.6 Python'
+title: '15.6 Python'
 weight: 60
 toc: true
 aliases:

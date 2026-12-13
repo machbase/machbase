@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1 Time-Series JOIN'
+title: '14.1 Time-Series JOIN'
 weight: 10
 toc: true
 aliases:
@@ -21,14 +21,14 @@ below.
 
 | Topic |
 |---|
-| [13.1.1 ASOF JOIN: the state just before an event](./asof/) |
-| [13.1.2 LT JOIN: the preceding state, excluding the same time](./lt/) |
-| [13.1.3 NEAREST JOIN: the nearest observed value](./nearest/) |
-| [13.1.4 INTERPOLATE JOIN: linear interpolation between measurements](./interpolate/) |
-| [13.1.5 WINDOW JOIN: aggregation over an event's time window](./window/) |
-| [13.1.6 HORIZON JOIN: querying several offset times](./horizon/) |
-| [13.1.7 Comparing an ordinary JOIN with a time-series JOIN](./ordinary/) |
-| [13.1.8 SPLICE JOIN: the change points of both sides](./splice/) |
+| [14.1.1 ASOF JOIN: the state just before an event](./asof/) |
+| [14.1.2 LT JOIN: the preceding state, excluding the same time](./lt/) |
+| [14.1.3 NEAREST JOIN: the nearest observed value](./nearest/) |
+| [14.1.4 INTERPOLATE JOIN: linear interpolation between measurements](./interpolate/) |
+| [14.1.5 WINDOW JOIN: aggregation over an event's time window](./window/) |
+| [14.1.6 HORIZON JOIN: querying several offset times](./horizon/) |
+| [14.1.7 Comparing an ordinary JOIN with a time-series JOIN](./ordinary/) |
+| [14.1.8 SPLICE JOIN: the change points of both sides](./splice/) |
 
 ## Common Exercise Data
 

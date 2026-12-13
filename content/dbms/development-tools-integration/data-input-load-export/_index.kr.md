@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.10 데이터 입력과 반출'
+title: '15.10 데이터 입력과 반출'
 weight: 100
 toc: true
 aliases:
@@ -154,6 +154,7 @@ NULL, 빈 문자열, 구분자가 포함된 문자열, 줄바꿈, DATETIME 형�
 
 | 방식 | 적합한 경우 |
 |------|-------------|
+| [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/) (8.9.0) | SELECT 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 하나로 저장할 때 COPY를 사용합니다. |
 | `SAVE DATA INTO` | SQL 조건과 조회 컬럼 선택으로 서버 파일 생성 |
 | `machloader -o` | 테이블 단위 반출과 상세 옵션 사용 |
 | `csvexport` | 단순 CSV 반출 |
@@ -167,6 +168,14 @@ NULL, 빈 문자열, 구분자가 포함된 문자열, 줄바꿈, DATETIME 형�
 `SAVE DATA INTO`의 경로와 파일 권한은 서버 프로세스 기준입니다. machloader와 csvexport가
 만드는 파일은 도구를 실행한 OS 사용자 기준입니다. 상대 경로를 피하고, 기존 파일 덮어쓰기
 정책과 사용 가능한 디스크 공간을 먼저 확인합니다.
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+서버가 SELECT 결과를 파일 하나로 저장합니다. READ를 사용하면 파일을 변환할 수 있고 테이블도 직접 조회할 수 있습니다. 로컬 출력에는 실행마다 새 서버 경로를 사용합니다.
+
+[13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/) · [13.9 테이블 데이터 추출과 분석 결과 저장](/kr/dbms/dfe/table-export/) · [13.10 애플리케이션에서 COPY 실행하기](/kr/dbms/dfe/clients/)
 
 <a id="export-sql-save-data-into"></a>
 <a id="export-export-sql-save-data-into"></a>

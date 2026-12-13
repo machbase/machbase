@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.8 バックアップ・リストア・マウント'
+title: '17.8 バックアップ・リストア・マウント'
 weight: 150
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.5 Data Retention Policies'
+title: '17.5 Data Retention Policies'
 weight: 150
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.2 Cluster Configuration Property Dictionary'
+title: '20.2.2 Cluster Configuration Property Dictionary'
 weight: 20
 toc: true
 aliases:

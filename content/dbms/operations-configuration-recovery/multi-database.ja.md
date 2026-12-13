@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.2 複数データベース'
+title: '17.2 複数データベース'
 weight: 150
 toc: true
 aliases:

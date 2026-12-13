@@ -88,3 +88,9 @@ you actually installed includes the reader.
 The `/tmp/dfq-read-lab/sql/errors.sql` created by the exercise service compares a missing target
 file, a wrong TLS option and CA file, a revision mismatch, and a wrong S3 option.
 Confirm the working queries first and run the error SQL statement by statement.
+
+## DFE · COPY
+
+READ accepts 10 input formats. COPY supports 8 output formats. MCAP and LeRobot are input only.
+
+[13.12 Troubleshooting and limits](/dbms/dfe/troubleshooting/)

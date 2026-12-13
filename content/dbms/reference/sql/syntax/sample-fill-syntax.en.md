@@ -93,5 +93,5 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-See [13.3 Range, filling, and time zones](../../../../time-series-sql/sample/) and
-[13.5 Expected keys and cross PREV](../../../../time-series-sql/sampling-advanced/).
+See [14.3 Range, filling, and time zones](../../../../time-series-sql/sample/) and
+[14.5 Expected keys and cross PREV](../../../../time-series-sql/sampling-advanced/).

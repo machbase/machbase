@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '17.2 계정 관리'
+title: '18.2 계정 관리'
 weight: 160
 toc: true
 aliases:

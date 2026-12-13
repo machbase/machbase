@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '18.2 サーバーと接続の問題'
+title: '19.2 サーバーと接続の問題'
 weight: 170
 toc: true
 aliases:

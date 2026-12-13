@@ -30,3 +30,11 @@ helps you choose tables, indexes, ROLLUP, and retention policies for their inten
 The examples use small data sets to explain concepts. Follow the links in each section for
 feature-specific SQL, support limits, and operational procedures. Then apply the concepts to your
 own data in [Table Type Selection and Schema Design](../data-modeling-table-design/).
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+Available in Standard Edition on Linux, macOS and Windows. The build must include Arrow for Parquet, HDF5 for HDF5 output and libcurl for remote destinations.
+
+[DFE](/dbms/dfe/) · [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/)

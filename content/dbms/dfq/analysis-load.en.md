@@ -137,3 +137,9 @@ The TEXT result limit is 64 MiB, and CSV's whole-record budget applies separatel
 A TEXT Top-N keeps LIMIT+OFFSET candidates, but the comparison cost over the whole input remains. It
 uses temporary disk depending on the memory budget, and a small LIMIT does not remove the cost of
 reading the file, inferring the schema, and sorting it all.
+
+## DFE · COPY
+
+Use COPY to save a SELECT result as one local file, S3 object or HTTPS upload.
+
+[13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)

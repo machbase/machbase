@@ -36,7 +36,7 @@ SELECT *
 - 存在するグループの空のCOUNTセルは0です。重複INキーはERR-02385です。
 
 複数集約、集約結果の式、動的列、グループ構成の全実行例は、
-[13.8 PIVOTで時系列を比較する](../../../../time-series-sql/pivot/)を参照してください。
+[14.8 PIVOTで時系列を比較する](../../../../time-series-sql/pivot/)を参照してください。
 
 ### PIVOTの全BNF {#pivot-bnf}
 

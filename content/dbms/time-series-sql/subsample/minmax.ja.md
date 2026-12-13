@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.2 MINMAX: 区間ごとの極値を保つ'
+title: '14.4.2 MINMAX: 区間ごとの極値を保つ'
 weight: 20
 toc: true
 aliases:

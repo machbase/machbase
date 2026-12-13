@@ -113,7 +113,7 @@ SUM(value) OVER (
 이 식은 같은 name에서 현재 행과 앞 두 행을 더합니다. 프레임은 파티션 경계에서 잘립니다.
 UNBOUNDED PRECEDING, CURRENT ROW, N PRECEDING/FOLLOWING, UNBOUNDED FOLLOWING을
 프레임 위치에 맞게 사용합니다. N은 0 이상의 정수입니다.
-전체 데이터와 이동 및 누적 집계 결과는 [13.6 ROWS 윈도 프레임](../../../../time-series-sql/rows/)을 참고하십시오.
+전체 데이터와 이동 및 누적 집계 결과는 [14.6 ROWS 윈도 프레임](../../../../time-series-sql/rows/)을 참고하십시오.
 시간 범위의 집계는 [WINDOW JOIN](../../../../time-series-sql/joins/window/)에서 설명합니다.
 
 결과 행에 번호를 붙이는 `ROWNUM()`과 연속 구간 번호를 구하는 `SERIESNUM()`은

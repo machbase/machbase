@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.4 입력 범위와 출력 범위'
+title: '14.3.4 입력 범위와 출력 범위'
 weight: 40
 toc: true
 aliases:

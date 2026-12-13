@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.4 入力範囲と出力範囲'
+title: '14.3.4 入力範囲と出力範囲'
 weight: 40
 toc: true
 aliases:

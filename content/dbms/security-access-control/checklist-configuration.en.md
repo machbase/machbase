@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '17.6 Security Configuration Checklist'
+title: '18.6 Security Configuration Checklist'
 weight: 160
 toc: true
 aliases:

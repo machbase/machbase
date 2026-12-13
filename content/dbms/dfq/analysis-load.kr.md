@@ -131,3 +131,9 @@ TEXT 결과 상한은 64 MiB이며 CSV의 레코드 전체 예산은 별도로 �
 
 TEXT Top-N은 LIMIT+OFFSET개의 후보를 보관하지만 전체 입력의 비교 비용이 남습니다. 메모리 예산에 따라 임시 디스크를
 사용하며 작은 LIMIT이 파일 읽기, 스키마 추론, 전체 정렬 비용을 모두 없애지는 않습니다.
+
+## DFE · COPY
+
+SELECT 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 하나로 저장할 때 COPY를 사용합니다.
+
+[13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)

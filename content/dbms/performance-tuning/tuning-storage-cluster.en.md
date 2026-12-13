@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.7 Storage and Cluster Tuning'
+title: '16.7 Storage and Cluster Tuning'
 weight: 140
 toc: true
 aliases:

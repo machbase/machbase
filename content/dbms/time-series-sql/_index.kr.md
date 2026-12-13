@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '13. 시계열 분석 SQL'
-weight: 130
+title: '14. 시계열 분석 SQL'
+weight: 140
 toc: true
 aliases:
   - /dbms-8.9/time-series-sql/
@@ -15,15 +15,15 @@ aliases:
 
 | 절 | 내용 |
 |---|---|
-| [13.1 시계열 JOIN](./joins/) | 이벤트 시점의 상태, 보간, 시간창, 변화 시점 |
-| [13.2 LATEST ON](./latest/) | 태그와 그룹별 최신 관측 |
-| [13.3 SAMPLE BY와 FILL](./sample/) | 시간 집계, 결측 처리, 범위, 정렬 |
-| [13.4 SUBSAMPLE](./subsample/) | 원본 관측을 선택하는 여섯 가지 방법 |
-| [13.5 샘플링 추가 활용](./sampling-advanced/) | 기대 키, 교차 PREV, 윈도 형태 |
-| [13.6 ROWS 윈도 프레임](./rows/) | 이동과 누적 집계 |
-| [13.7 선택 집계와 보정 합계](./aggregates/) | 기준 행 선택과 합계 오차 보정 |
-| [13.8 PIVOT](./pivot/) | 시리즈를 비교 열로 변환 |
-| [13.9 SOURCE와 PROVENANCE](./provenance/) | 계산에 사용한 원본 관측 추적 |
+| [14.1 시계열 JOIN](./joins/) | 이벤트 시점의 상태, 보간, 시간창, 변화 시점 |
+| [14.2 LATEST ON](./latest/) | 태그와 그룹별 최신 관측 |
+| [14.3 SAMPLE BY와 FILL](./sample/) | 시간 집계, 결측 처리, 범위, 정렬 |
+| [14.4 SUBSAMPLE](./subsample/) | 원본 관측을 선택하는 여섯 가지 방법 |
+| [14.5 샘플링 추가 활용](./sampling-advanced/) | 기대 키, 교차 PREV, 윈도 형태 |
+| [14.6 ROWS 윈도 프레임](./rows/) | 이동과 누적 집계 |
+| [14.7 선택 집계와 보정 합계](./aggregates/) | 기준 행 선택과 합계 오차 보정 |
+| [14.8 PIVOT](./pivot/) | 시리즈를 비교 열로 변환 |
+| [14.9 SOURCE와 PROVENANCE](./provenance/) | 계산에 사용한 원본 관측 추적 |
 
 ## SQL 문법과 함수 레퍼런스
 

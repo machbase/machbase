@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1 SQLリファレンス'
+title: '20.1 SQLリファレンス'
 weight: 10
 toc: true
 aliases:

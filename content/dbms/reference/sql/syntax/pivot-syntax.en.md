@@ -37,7 +37,7 @@ SELECT *
 
 For complete runnable examples of several aggregates, aggregate result expressions, dynamic columns,
 and group composition, see
-[13.8 Comparing Time Series with PIVOT](../../../../time-series-sql/pivot/).
+[14.8 Comparing Time Series with PIVOT](../../../../time-series-sql/pivot/).
 
 ### Full PIVOT BNF {#pivot-bnf}
 

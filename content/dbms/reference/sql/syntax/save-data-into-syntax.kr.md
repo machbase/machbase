@@ -76,3 +76,20 @@ SAVE DATA INTO '/tmp/tag_export.csv'
 ## 관련 문서
 
 - [LOAD DATA INFILE syntax](../load-data-infile-syntax/) — 파일에서 테이블로 데이터 입력
+
+## 작업별 데이터 이동 SQL 선택
+
+{{< dbms_since "v8.9.0" >}}
+
+| 목적 | SQL |
+| --- | --- |
+| 외부 파일 조회 | [READ](/kr/dbms/reference/sql/syntax/read-syntax/) |
+| 선택한 행 적재 | `INSERT … SELECT … FROM READ(...)` |
+| CSV | [SAVE DATA INTO](/kr/dbms/reference/sql/syntax/save-data-into-syntax/) / [LOAD DATA INFILE](/kr/dbms/reference/sql/syntax/load-data-infile-syntax/) |
+| 8종 포맷으로 내보내기 | [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/) |
+| 파일 변환 | `COPY (SELECT … FROM READ(...)) TO FILE …` |
+| DB 백업 | [BACKUP](/kr/dbms/reference/sql/syntax/backup-restore-mount-syntax/) |
+
+COPY는 조회 결과를 저장합니다. DB 복구용 상태를 보존하려면 BACKUP을 사용합니다.
+
+[DFE](/kr/dbms/dfe/)

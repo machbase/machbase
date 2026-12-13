@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.8.3 task-map'
+title: '20.8.3 task-map'
 weight: 30
 toc: true
 aliases:
@@ -21,5 +21,6 @@ aliases:
 | 性能診断 | [性能改善の進め方](/dbms/performance-tuning/performance-approach/) → 症状別チューニング | 基準値と変更後の測定値の比較 |
 | 障害診断 | [トラブルシューティング](/dbms/troubleshooting/) → [エラーコード](/dbms/reference/error-codes/) | 原因、対処、再発防止策の記録 |
 | バックアップ・復旧 | [バックアップ・復旧](/dbms/operations-configuration-recovery/backup-restore-mount/) | 復元またはMOUNTによる参照の検証 |
+| COPYでクエリ結果を出力 | [DFE](/ja/dbms/dfe/) → [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/) | 保存行数と再照会結果を確認 |
 
 書き込み・削除・再起動を含む作業では、対象と影響範囲を確定してから実行手順を選択します。

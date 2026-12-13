@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4 SUBSAMPLE: Reducing Source Observations'
+title: '14.4 SUBSAMPLE: Reducing Source Observations'
 weight: 40
 toc: true
 aliases:
@@ -38,12 +38,12 @@ TS13_SUB from [the common exercise setup](../#exercise-setup) has 8 rows at 1-se
 
 | Section | What it keeps | Looks at the value |
 |---|---|---|
-| [13.4.1 LTTB](./lttb/) | Picks the points where the line bends most, preserving the shape of the curve | O |
-| [13.4.2 MINMAX](./minmax/) | Keeps only the minimum and maximum per range, preserving the vertical extent | O |
-| [13.4.3 M4](./m4/) | Keeps the first row, last row, minimum, and maximum of each range | O |
-| [13.4.4 UNIFORM](./uniform/) | Picks row positions evenly regardless of value, keeping exactly the requested count | X |
-| [13.4.5 CADENCE](./cadence/) | Thins at a fixed spacing, one row every n rows | X |
-| [13.4.6 SDT](./sdt/) | Discards observations that can be recovered by a straight line within the tolerance | O |
+| [14.4.1 LTTB](./lttb/) | Picks the points where the line bends most, preserving the shape of the curve | O |
+| [14.4.2 MINMAX](./minmax/) | Keeps only the minimum and maximum per range, preserving the vertical extent | O |
+| [14.4.3 M4](./m4/) | Keeps the first row, last row, minimum, and maximum of each range | O |
+| [14.4.4 UNIFORM](./uniform/) | Picks row positions evenly regardless of value, keeping exactly the requested count | X |
+| [14.4.5 CADENCE](./cadence/) | Thins at a fixed spacing, one row every n rows | X |
+| [14.4.6 SDT](./sdt/) | Discards observations that can be recovered by a straight line within the tolerance | O |
 
 ## Which One to Choose
 

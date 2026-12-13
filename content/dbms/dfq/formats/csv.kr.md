@@ -443,3 +443,7 @@ CSV/TSV 레코드는 디코딩된 필드 바이트와 필드별 terminator 1바�
 이름과 대소문자를 무시하고 비교해 겹치면 `c2_2`, `c2_3` 순서로 고유 이름을
 만듭니다. SELECT와 `type.<컬럼명>`에는 이 이름을 사용합니다.
 [원격 실습](../../remote-read/)에서 생성한 `/tmp/dfq-read-lab/sql/http.sql`로 확인합니다.
+
+## DFE · COPY
+
+[COPY → CSV](/kr/dbms/dfe/formats/csv/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)

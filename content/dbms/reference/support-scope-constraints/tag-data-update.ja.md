@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.4 TAGデータUPDATEサポート表'
+title: '20.6.4 TAGデータUPDATEサポート表'
 weight: 40
 toc: true
 aliases:

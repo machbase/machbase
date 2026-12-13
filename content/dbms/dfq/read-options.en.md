@@ -108,3 +108,23 @@ are errors. Check the source, row, field path, and element position in the conve
 | MCAP | A fixed- or variable-length numeric array in a parsed message field |
 
 Download [the exercise SQL and files](../analysis-load/#read-storage-join) to confirm.
+
+## Reading array exports
+
+| Option | Format | Default | Effect |
+| --- | --- | --- | --- |
+| `nan_as_null` | NPY, NPZ, HDF5 | false | Convert all NaNs to SQL NULL before type conversion, including genuine NaNs. |
+| `arrays_as_columns` | NPZ | false | Join equal-length 1-D scalar arrays by index. Cannot be combined with `array=`. |
+| `fill_value_as_null` | HDF5 | false | Apply the explicit, same-type `_FillValue` of a numeric dataset. |
+
+[13.4 Output formats](/dbms/dfe/formats/) → `out.npz`
+
+```sql
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/out.npz',
+              'format=npz', 'arrays_as_columns=true',
+              'nan_as_null=true');
+```
+
+[13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)

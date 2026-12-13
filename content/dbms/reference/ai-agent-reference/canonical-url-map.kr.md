@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.8.2 canonical-url-map'
+title: '20.8.2 canonical-url-map'
 weight: 20
 toc: true
 aliases:
@@ -31,6 +31,9 @@ Machbase DBMS 통합 매뉴얼의 주요 canonical URL입니다. 세부 페이�
 | LOG | `/dbms/log-table-usage/` |
 | TRANSACTION | `/dbms/rdb-table-usage/` |
 | LOOKUP | `/dbms/lookup-table-usage/` |
+| DFQ | `/dbms/dfq/` |
+| DFE | `/dbms/dfe/` |
+| COPY | `/dbms/reference/sql/syntax/copy-syntax/` |
 | VOLATILE | `/dbms/volatile-table-usage/` |
 
 <a id="개발운영레퍼런스"></a>

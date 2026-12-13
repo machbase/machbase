@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.1 설정 프로퍼티 사전'
+title: '20.2.1 설정 프로퍼티 사전'
 weight: 10
 toc: true
 aliases:
@@ -241,9 +241,9 @@ SEARCH는 작업당 검색 예산의 1/8을 예약하고 최대 8개 작업을 �
 
 | 프로퍼티 | 기본값 | 의미 |
 |---|---|---|
-| `READ_REMOTE_CA_FILE` | 플랫폼 기본 CA | TLS 인증서 검증용 서버 PEM 파일. Windows 기본 파일은 `MACHBASE_HOME/conf/read-remote-ca.pem` |
+| `READ_REMOTE_CA_FILE` | 플랫폼 기본 CA | READ 및 COPY의 TLS 인증서 검증용 서버 PEM 파일. Windows 기본 파일은 `MACHBASE_HOME/conf/read-remote-ca.pem` |
 | `READ_REMOTE_NETRC_FILE` | 미지정 | FTP와 FTPS에 사용하는 서버 측 .netrc 파일 |
-| `READ_REMOTE_MAX_SPOOL_BYTES` | `1000000000000` | SQL 문 하나가 동시에 사용하는 READ 임시 저장 바이트 한도. 범위는 1~9,223,372,036,854,775,807 |
+| `READ_REMOTE_MAX_SPOOL_BYTES` | `1000000000000` | 문장별 원격 READ 입력, 배열 변환, HTTPS PUT 임시 파일의 동시 사용량 합계 한도. 범위는 1~9,223,372,036,854,775,807 |
 
 임시 저장에는 원격 파일, 중첩 SQL 입력과 같은 문에서 사용하는 다른 READ 임시
 저장도 포함됩니다. [인증 파일과 임시 공간 운영](/kr/dbms/dfq/operations/#remote-read-spool)을 참고하십시오.

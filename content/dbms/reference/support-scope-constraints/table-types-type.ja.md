@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.2 テーブルタイプ別機能サポート表'
+title: '20.6.2 テーブルタイプ別機能サポート表'
 weight: 20
 toc: true
 aliases:

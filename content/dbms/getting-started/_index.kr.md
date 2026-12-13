@@ -38,3 +38,11 @@ DBMS 서버와 접속 도구인 `machsql`이 필요합니다. 설치와 접속 �
 유입되는 대량 데이터의 입력 방식과 오류 처리는
 [데이터 입력과 반출](/dbms/development-tools-integration/data-input-load-export/)에서
 이어 학습합니다.
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+SELECT 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 하나로 저장할 때 COPY를 사용합니다.
+
+[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/)

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.5 データ保持ポリシー'
+title: '17.5 データ保持ポリシー'
 weight: 150
 toc: true
 aliases:

@@ -76,3 +76,20 @@ SAVE DATA INTO '/tmp/tag_export.csv'
 ## Related Documentation
 
 - [LOAD DATA INFILE Syntax](../load-data-infile-syntax/) — Load data from files into tables
+
+## Choosing a data transfer statement
+
+{{< dbms_since "v8.9.0" >}}
+
+| Task | SQL |
+| --- | --- |
+| Query a file | [READ](/dbms/reference/sql/syntax/read-syntax/) |
+| Load selected rows | `INSERT … SELECT … FROM READ(...)` |
+| CSV | [SAVE DATA INTO](/dbms/reference/sql/syntax/save-data-into-syntax/) / [LOAD DATA INFILE](/dbms/reference/sql/syntax/load-data-infile-syntax/) |
+| Export to 8 formats | [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/) |
+| Convert files | `COPY (SELECT … FROM READ(...)) TO FILE …` |
+| Database backup | [BACKUP](/dbms/reference/sql/syntax/backup-restore-mount-syntax/) |
+
+COPY saves query results. Use BACKUP to preserve database state for recovery.
+
+[DFE](/dbms/dfe/)

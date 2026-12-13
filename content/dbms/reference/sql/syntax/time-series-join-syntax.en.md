@@ -145,7 +145,7 @@ NULL time are preserved with NULLs on the other side.
 
 ## Runnable Examples
 
-Run this after [the common exercise setup for Chapter 13](../../../../time-series-sql/#exercise-setup).
+Run this after [the common exercise setup for Chapter 14](../../../../time-series-sql/#exercise-setup).
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -155,4 +155,4 @@ TOLERANCE 5s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-See [the full results and edge-case examples per JOIN in 13.1](../../../../time-series-sql/joins/).
+See [the full results and edge-case examples per JOIN in 14.1](../../../../time-series-sql/joins/).

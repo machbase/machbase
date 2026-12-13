@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.5 WINDOW JOIN: 이벤트 시간창의 집계'
+title: '14.1.5 WINDOW JOIN: 이벤트 시간창의 집계'
 weight: 50
 toc: true
 aliases:

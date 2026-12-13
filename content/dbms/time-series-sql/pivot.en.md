@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.8 Comparing Time Series with PIVOT'
+title: '14.8 Comparing Time Series with PIVOT'
 weight: 80
 toc: true
 aliases:

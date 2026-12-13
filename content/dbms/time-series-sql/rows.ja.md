@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.6 ROWSウィンドウフレーム'
+title: '14.6 ROWSウィンドウフレーム'
 weight: 60
 toc: true
 aliases:

@@ -80,3 +80,9 @@ DESC '/srv/dfq/sensor.csv';
 
 로컬 파일 URI, HTTP(S), FTP(S), TFTP, S3 파일로 시작하려면
 [로컬 URI와 원격 파일 읽기](../remote-read/)의 실습을 참고하십시오.
+
+## DFE · COPY
+
+SELECT 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 하나로 저장할 때 COPY를 사용합니다.
+
+[13.1 시작하기](/kr/dbms/dfe/getting-started/)

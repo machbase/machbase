@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.2 LATEST ON: タグごとの最新値を取得する'
+title: '14.2 LATEST ON: タグごとの最新値を取得する'
 weight: 20
 toc: true
 aliases:

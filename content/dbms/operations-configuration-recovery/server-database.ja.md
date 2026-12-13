@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.1 サーバーとデータベースの運用'
+title: '17.1 サーバーとデータベースの運用'
 weight: 150
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.8 PIVOTで時系列を比較する'
+title: '14.8 PIVOTで時系列を比較する'
 weight: 80
 toc: true
 aliases:

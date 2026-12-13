@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '18.2 Server and Connection Problems'
+title: '19.2 Server and Connection Problems'
 weight: 170
 toc: true
 aliases:

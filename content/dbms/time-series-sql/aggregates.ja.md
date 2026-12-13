@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.7 選択集計と補正合計'
+title: '14.7 選択集計と補正合計'
 weight: 70
 toc: true
 aliases:

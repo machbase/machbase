@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '18.7 ROLLUP 문제'
+title: '19.7 ROLLUP 문제'
 weight: 170
 toc: true
 aliases:

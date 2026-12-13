@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.5 CADENCE: 일정 행 간격으로 선택'
+title: '14.4.5 CADENCE: 일정 행 간격으로 선택'
 weight: 50
 toc: true
 aliases:

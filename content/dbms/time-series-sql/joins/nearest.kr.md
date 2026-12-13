@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.3 NEAREST JOIN: 가장 가까운 관측값'
+title: '14.1.3 NEAREST JOIN: 가장 가까운 관측값'
 weight: 30
 toc: true
 aliases:

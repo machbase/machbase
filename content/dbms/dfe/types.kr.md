@@ -1,0 +1,41 @@
+---
+type: docs
+title: '13.5 데이터 타입과 NULL 처리'
+weight: 50
+toc: true
+aliases:
+  - /dbms-8.9/dfe/types/
+---
+
+{{< dbms_since "v8.9.0" >}}
+
+NULL이 있는 컬럼과 DECIMAL 정밀도를 보존하려면 Parquet을 사용하세요. 텍스트로 교환할 때는 NULL 표기, 시간대, 바이너리 인코딩을 먼저 정합니다.
+
+UTF-8 텍스트의 줄 끝은 LF입니다. DECIMAL은 고정소수점, DATETIME은 소수점 아래 9자리의 UTC ISO 시각, 바이너리는 소문자 16진수로 씁니다. 잘못된
+UTF-8이나 비유한 실수는 저장 전에 오류가 발생합니다.
+
+## CSV / TSV
+
+SQL NULL은 인용하지 않습니다. `"NULL"`은 문자열 NULL, `""`은 빈 문자열입니다. 인용된 필드 안의 큰따옴표는 두 번 씁니다. 예제를 다시 읽을 때
+header와 null_values를 지정합니다.
+
+## JSON / JSONL
+
+SQL NULL은 JSON null입니다. DECIMAL, DATETIME, 바이너리는 JSON 문자열이 됩니다. 키가 컬럼 하나를 식별하도록 서로 다른 별칭을 사용하세요.
+
+## NPY, NPZ, HDF5
+
+[mixed.csv](../getting-started/) · v에 NULL이 있어 float64로 승격됩니다. nan_as_null=true로 NULL을 복원합니다. 실제 NaN도 결측값이 되므로 주의하세요. NULL이 있는 문자열은 Parquet을 사용합니다.
+
+| SQL 타입 | 저장 규칙 |
+| --- | --- |
+| 정수 | NULL이 없으면 폭과 부호를 유지합니다. NULL이 있으면 모든 정상 값을 float64로 정확히 표현할 수 있어야 합니다. |
+| FLOAT, DOUBLE | 폭을 유지합니다. 실제 NaN과 SQL NULL이 함께 있으면 거부합니다. |
+| DATETIME | NumPy → `datetime64[ns]`, NaT / HDF5 → UTC epoch INT64 ns, `units`, `_FillValue` |
+| VARCHAR, TEXT, DECIMAL | NumPy는 고정 폭 Unicode, HDF5는 가변 길이 UTF-8입니다. DECIMAL은 고정소수점 문자열입니다. NULL은 거부합니다. |
+| BINARY | NumPy는 동일 길이, HDF5는 가변 길이 바이트 배열입니다. NULL은 거부합니다. |
+
+NULL과 함께 저장할 때 `9007199254740993`은 정확히 변환할 수 없어 실패하고 `9007199254740994`는 성공합니다. 마지막 행에서 첫 NULL이
+나와도 앞선 값까지 검사합니다. 행을 제외해도 되는 경우에만 WHERE v IS NOT NULL로 필터링합니다.
+
+[READ](/kr/dbms/dfq/read-options/) · [13.4 출력 포맷별 상세 사용법](../formats/) · [13.8 DFQ와 DFE를 이용한 파일 변환](../conversion/)

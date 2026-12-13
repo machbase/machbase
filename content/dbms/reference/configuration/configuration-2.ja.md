@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.2 クラスター設定プロパティ辞典'
+title: '20.2.2 クラスター設定プロパティ辞典'
 weight: 20
 toc: true
 aliases:

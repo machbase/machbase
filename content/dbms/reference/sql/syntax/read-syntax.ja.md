@@ -63,3 +63,13 @@ SAMPLEの上限は正の値です。別名違い、重複、0、負の上限は�
 ファイル読み取り権限が必要です。VIEW経由でも実行ユーザーで検査します。
 開いているcursorと新しい実行における権限・原本の検査タイミングは、
 [権限と運用](../../../../dfq/operations/)を参照してください。
+
+## 配列オプション
+
+| オプション | 形式 | 既定値 | 動作 |
+| --- | --- | --- | --- |
+| `nan_as_null` | NPY, NPZ, HDF5 | false | 型変換前に通常のNaNを含むすべてのNaNをSQL NULLとして読みます。 |
+| `arrays_as_columns` | NPZ | false | 同じ長さの1次元スカラー配列を位置ごとに結合します。`array=`とは併用できません。 |
+| `fill_value_as_null` | HDF5 | false | 数値データセットに明示された同じ型の`_FillValue`をNULLにします。 |
+
+[13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)

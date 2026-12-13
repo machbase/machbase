@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.7 通常のJOINと時系列JOINを比較する'
+title: '14.1.7 通常のJOINと時系列JOINを比較する'
 weight: 70
 toc: true
 aliases:

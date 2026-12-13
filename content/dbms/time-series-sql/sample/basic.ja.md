@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.1 時間区間ごとに集計する'
+title: '14.3.1 時間区間ごとに集計する'
 weight: 10
 toc: true
 aliases:

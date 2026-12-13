@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.4 タイムゾーン設定辞典'
+title: '20.2.4 タイムゾーン設定辞典'
 weight: 50
 toc: true
 aliases:

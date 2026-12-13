@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.9 SOURCEとPROVENANCE: 元の観測を追跡する'
+title: '14.9 SOURCEとPROVENANCE: 元の観測を追跡する'
 weight: 90
 toc: true
 aliases:

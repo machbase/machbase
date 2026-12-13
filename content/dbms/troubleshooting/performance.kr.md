@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '18.4 쿼리와 성능 문제'
+title: '19.4 쿼리와 성능 문제'
 weight: 170
 toc: true
 aliases:

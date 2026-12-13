@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.8 SPLICE JOIN: The Change Points of Both Sides'
+title: '14.1.8 SPLICE JOIN: The Change Points of Both Sides'
 weight: 80
 toc: true
 aliases:

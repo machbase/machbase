@@ -104,3 +104,23 @@ readerごとのレコード・作業メモリの上限を適用します。nativ
 | MCAP | 解釈したメッセージフィールドの固定長・可変長数値配列 |
 
 [実習SQLとファイル](../analysis-load/#read-storage-join)をダウンロードして確認できます。
+
+## 配列出力の再照会
+
+| オプション | 形式 | 既定値 | 動作 |
+| --- | --- | --- | --- |
+| `nan_as_null` | NPY, NPZ, HDF5 | false | 型変換前に通常のNaNを含むすべてのNaNをSQL NULLとして読みます。 |
+| `arrays_as_columns` | NPZ | false | 同じ長さの1次元スカラー配列を位置ごとに結合します。`array=`とは併用できません。 |
+| `fill_value_as_null` | HDF5 | false | 数値データセットに明示された同じ型の`_FillValue`をNULLにします。 |
+
+[13.4 出力形式別の使い方](/ja/dbms/dfe/formats/) → `out.npz`
+
+```sql
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/out.npz',
+              'format=npz', 'arrays_as_columns=true',
+              'nan_as_null=true');
+```
+
+[13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)

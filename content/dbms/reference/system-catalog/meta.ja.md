@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.3.1 メタデータテーブル辞典'
+title: '20.3.1 メタデータテーブル辞典'
 weight: 10
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.6 Querying a Tag Set at a Specific Time'
+title: '14.3.6 Querying a Tag Set at a Specific Time'
 weight: 60
 toc: true
 aliases:

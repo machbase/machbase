@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.8.3 task-map'
+title: '20.8.3 task-map'
 weight: 30
 toc: true
 aliases:
@@ -21,5 +21,6 @@ aliases:
 | 성능 진단 | [성능 접근법](/dbms/performance-tuning/performance-approach/) → 증상별 튜닝 | 기준값과 변경 후 측정 비교 |
 | 장애 진단 | [문제 해결](/dbms/troubleshooting/) → [오류 코드](/dbms/reference/error-codes/) | 원인, 조치, 재발 방지 기록 |
 | 백업과 복구 | [백업과 복구](/dbms/operations-configuration-recovery/backup-restore-mount/) | 복원 또는 MOUNT 조회 검증 |
+| COPY로 조회 결과 내보내기 | [DFE](/kr/dbms/dfe/) → [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/) | 저장 행 수와 재조회 결과 확인 |
 
 작업에 쓰기, 삭제, 재시작이 포함되면 대상과 영향 범위를 확정한 뒤 실행 절차를 선택합니다.

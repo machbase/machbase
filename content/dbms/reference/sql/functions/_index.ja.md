@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1.3 関数辞典'
+title: '20.1.3 関数辞典'
 weight: 30
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.10.1 Sparse ARRAY and Selected-Column Append API'
+title: '15.10.1 Sparse ARRAY and Selected-Column Append API'
 weight: 10
 toc: true
 aliases:

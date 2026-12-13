@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1.3 Function Dictionary'
+title: '20.1.3 Function Dictionary'
 weight: 30
 toc: true
 aliases:

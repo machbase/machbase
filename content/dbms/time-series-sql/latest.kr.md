@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.2 LATEST ON: 태그별 최신값 조회'
+title: '14.2 LATEST ON: 태그별 최신값 조회'
 weight: 20
 toc: true
 aliases:

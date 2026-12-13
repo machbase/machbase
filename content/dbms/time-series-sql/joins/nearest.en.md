@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.3 NEAREST JOIN: The Nearest Observed Value'
+title: '14.1.3 NEAREST JOIN: The Nearest Observed Value'
 weight: 30
 toc: true
 aliases:

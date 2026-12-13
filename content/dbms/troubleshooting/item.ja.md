@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '18.3 入力とロードの問題'
+title: '19.3 入力とロードの問題'
 weight: 170
 toc: true
 aliases:

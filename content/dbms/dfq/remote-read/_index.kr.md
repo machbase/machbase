@@ -57,3 +57,9 @@ x86-64와 ARM64, Windows x86-64 배포에서 사용합니다. 위치를 읽을 �
 
 HTTP(S)와 S3의 Parquet는 조건에 따라 부분 읽기를 사용합니다.
 [전송과 임시 공간](../operations/#remote-read-spool)에서 전체 다운로드 조건과 전송 통계 확인 방법을 설명합니다.
+
+## DFE · COPY
+
+S3 입력은 source.s3.profile, 출력은 target.s3.profile을 사용합니다. COPY의 원격 대상은 S3와 HTTPS PUT입니다.
+
+[13.6 S3 객체 저장](/kr/dbms/dfe/s3/) · [13.7 HTTPS PUT](/kr/dbms/dfe/https/)

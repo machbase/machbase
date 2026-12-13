@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.4 Timezone 설정 사전'
+title: '20.2.4 Timezone 설정 사전'
 weight: 50
 toc: true
 aliases:

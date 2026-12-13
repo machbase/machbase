@@ -33,7 +33,7 @@ NULLを含まず候補を一意に区別するBYキーを指定すると、FIRST
 
 複合キーでVARCHARが末尾以外にある構成では、同じグループを最新の1行に絞れない場合が
 あります。検証済みの「数値キー、最後にVARCHAR」の構成と境界条件の例は、
-[13.2 LATEST ON](../../../../time-series-sql/latest/)を参照してください。
+[14.2 LATEST ON](../../../../time-series-sql/latest/)を参照してください。
 
 ## 実行例
 

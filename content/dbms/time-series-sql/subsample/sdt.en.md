@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.6 SDT: Compressing Observations by Tolerance'
+title: '14.4.6 SDT: Compressing Observations by Tolerance'
 weight: 60
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.3.5 검색 인덱스 상태와 IVF 메모리'
+title: '20.3.5 검색 인덱스 상태와 IVF 메모리'
 weight: 80
 toc: true
 aliases:

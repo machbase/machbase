@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.2 Common Integration Concepts'
+title: '15.2 Common Integration Concepts'
 weight: 20
 toc: true
 aliases:

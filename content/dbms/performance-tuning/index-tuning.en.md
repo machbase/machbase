@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.3 Index Tuning'
+title: '16.3 Index Tuning'
 weight: 140
 toc: true
 aliases:

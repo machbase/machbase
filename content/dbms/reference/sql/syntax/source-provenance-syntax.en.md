@@ -70,4 +70,4 @@ ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2
 WITH PROVENANCE AS P;
 ```
 
-See [13.9 Reading the full JSON and READ source provenance](../../../../time-series-sql/provenance/).
+See [14.9 Reading the full JSON and READ source provenance](../../../../time-series-sql/provenance/).

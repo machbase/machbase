@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.5 샘플링 추가 활용'
+title: '14.5 샘플링 추가 활용'
 weight: 50
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1.2 데이터 타입 사전'
+title: '20.1.2 데이터 타입 사전'
 weight: 20
 toc: true
 aliases:

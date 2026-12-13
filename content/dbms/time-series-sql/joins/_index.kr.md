@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1 시계열 JOIN'
+title: '14.1 시계열 JOIN'
 weight: 10
 toc: true
 aliases:
@@ -18,14 +18,14 @@ aliases:
 
 | 주제 |
 |---|
-| [13.1.1 ASOF JOIN: 이벤트 시점의 직전 상태](./asof/) |
-| [13.1.2 LT JOIN: 같은 시각을 제외한 직전 상태](./lt/) |
-| [13.1.3 NEAREST JOIN: 가장 가까운 관측값](./nearest/) |
-| [13.1.4 INTERPOLATE JOIN: 실측 사이의 선형 보간](./interpolate/) |
-| [13.1.5 WINDOW JOIN: 이벤트 시간창의 집계](./window/) |
-| [13.1.6 HORIZON JOIN: 여러 오프셋 시각의 조회](./horizon/) |
-| [13.1.7 일반 JOIN과 시계열 JOIN 비교](./ordinary/) |
-| [13.1.8 SPLICE JOIN: 양쪽 관측의 변화 시점](./splice/) |
+| [14.1.1 ASOF JOIN: 이벤트 시점의 직전 상태](./asof/) |
+| [14.1.2 LT JOIN: 같은 시각을 제외한 직전 상태](./lt/) |
+| [14.1.3 NEAREST JOIN: 가장 가까운 관측값](./nearest/) |
+| [14.1.4 INTERPOLATE JOIN: 실측 사이의 선형 보간](./interpolate/) |
+| [14.1.5 WINDOW JOIN: 이벤트 시간창의 집계](./window/) |
+| [14.1.6 HORIZON JOIN: 여러 오프셋 시각의 조회](./horizon/) |
+| [14.1.7 일반 JOIN과 시계열 JOIN 비교](./ordinary/) |
+| [14.1.8 SPLICE JOIN: 양쪽 관측의 변화 시점](./splice/) |
 
 ## 공통 실습 데이터
 

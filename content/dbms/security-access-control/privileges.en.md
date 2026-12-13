@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '17.3 Privilege Management'
+title: '18.3 Privilege Management'
 weight: 160
 toc: true
 aliases:
@@ -301,3 +301,27 @@ user to the database where the privilege was granted and running the same READ.
 
 See [the DIRECTORY privilege syntax](/dbms/reference/sql/syntax/user-auth-syntax/#read-on-directory)
 and [the ENDPOINT privilege syntax](/dbms/reference/sql/syntax/user-auth-syntax/#read-on-endpoint).
+
+## GRANT COPY / REVOKE COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+In the current database, SYS grants COPY on the destination to an existing user. Table and view inputs require query privileges. READ sources need their own READ grant. Each execution checks the grant again, even for prepared statements.
+
+DIRECTORY covers the absolute directory and its descendants. ENDPOINT matches the HTTPS scheme, host, effective port and credential source. The default port is 443. Omit paths, queries and host patterns. Enforce object key restrictions at the storage service.
+
+```sql
+GRANT READ ON DIRECTORY '/srv/export' TO exporter;
+GRANT COPY ON DIRECTORY '/srv/export' TO exporter;
+GRANT COPY ON ENDPOINT 'https://upload.example:443' TO exporter;
+GRANT COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' TO exporter;
+GRANT COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT TO exporter;
+
+REVOKE READ ON DIRECTORY '/srv/export' FROM exporter;
+REVOKE COPY ON DIRECTORY '/srv/export' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://upload.example:443' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM exporter;
+```
+
+[13.11 Privileges and operations](/dbms/dfe/operations/)

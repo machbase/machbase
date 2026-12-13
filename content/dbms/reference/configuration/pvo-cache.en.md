@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.3 PVO Cache Property Dictionary'
+title: '20.2.3 PVO Cache Property Dictionary'
 weight: 40
 toc: true
 aliases:

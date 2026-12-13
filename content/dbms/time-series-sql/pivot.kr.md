@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.8 PIVOT으로 시계열 비교하기'
+title: '14.8 PIVOT으로 시계열 비교하기'
 weight: 80
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.8.3 task-map'
+title: '20.8.3 task-map'
 weight: 30
 toc: true
 aliases:
@@ -21,6 +21,7 @@ This map links user tasks to canonical reading order and completion criteria.
 | Performance diagnosis | [Performance Approach](/dbms/performance-tuning/performance-approach/) → Symptom-specific tuning | Baseline and post-change measurements compared |
 | Failure diagnosis | [Troubleshooting](/dbms/troubleshooting/) → [Error Codes](/dbms/reference/error-codes/) | Cause, action, and recurrence prevention recorded |
 | Backup/recovery | [Backup/Recovery](/dbms/operations-configuration-recovery/backup-restore-mount/) | Restore or mounted queries verified |
+| Export query results with COPY | [DFE](/dbms/dfe/) → [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/) | Verify saved count and read back the file |
 
 For tasks involving writes, deletion, or restarts, establish the target and impact scope before
 selecting the procedure.

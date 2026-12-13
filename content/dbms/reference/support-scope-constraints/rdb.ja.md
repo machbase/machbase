@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.3 TRANSACTION機能サポート表'
+title: '20.6.3 TRANSACTION機能サポート表'
 weight: 30
 toc: true
 aliases:

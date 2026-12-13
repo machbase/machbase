@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1.2 データ型辞典'
+title: '20.1.2 データ型辞典'
 weight: 20
 toc: true
 aliases:

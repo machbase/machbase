@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.4 INTERPOLATE JOIN: Linear Interpolation between Measurements'
+title: '14.1.4 INTERPOLATE JOIN: Linear Interpolation between Measurements'
 weight: 40
 toc: true
 aliases:

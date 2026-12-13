@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '18.3 입력과 적재 문제'
+title: '19.3 입력과 적재 문제'
 weight: 170
 toc: true
 aliases:

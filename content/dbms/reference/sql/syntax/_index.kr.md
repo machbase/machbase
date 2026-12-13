@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1.1 SQL 문법 사전'
+title: '20.1.1 SQL 문법 사전'
 weight: 10
 toc: true
 aliases:
@@ -38,6 +38,7 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 | [SELECT hint](./select-hint-syntax/) | SELECT | `/*+ ... */` 블록으로 지정하는 옵티마이저와 샘플링 힌트 |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | SQL 공통 | `:name` 형식의 값 파라미터 |
 | [CAST](../functions/functions-full/#cast) | SQL 표현식 | 값을 지정한 데이터 타입으로 명시적으로 변환 |
+| [COPY TO FILE](./copy-syntax/) | DFE | COPY로 조회 결과 내보내기 |
 | [SAVE DATA INTO](./save-data-into-syntax/) | SELECT | 조회 결과를 CSV 파일로 저장 |
 | [BACKUP](./backup-restore-mount-syntax/#backup) | 운영 | 데이터베이스 또는 테이블 백업 |
 | [RESTORE](./backup-restore-mount-syntax/#restore) | 운영 | 논리 데이터베이스 복원과 `machadmin -r`을 사용하는 오프라인 복원 |
@@ -91,3 +92,9 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 
 - [READ 및 SQL 입력과 READ_INFER](./read-syntax/)
 - [포맷별 옵션과 실행 예제](/kr/dbms/dfq/formats/)
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+[COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/) · [DFE](/kr/dbms/dfe/)

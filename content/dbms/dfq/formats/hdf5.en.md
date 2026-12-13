@@ -53,6 +53,8 @@ sensor.h5
 |---|---|---|---|
 | `dataset` | Not specified | The string and type rules described below | An HDF5 dataset path beginning with / |
 | `group` | Not specified | The string and type rules described below | An HDF5 group path beginning with / |
+| `nan_as_null` | false | true, false | Convert all NaNs to SQL NULL before type conversion, including genuine NaNs. |
+| `fill_value_as_null` | false | true, false | Apply the explicit, same-type `_FillValue` of a numeric dataset. |
 | `names` | Not specified | A comma-separated list using CSV quoting | Names the output columns in source order |
 | `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of * |
 | `filename` | false | true / false | Adds a column with the source file name |
@@ -567,3 +569,15 @@ Reads a compound numeric array field and the supported variable-length numeric d
 State the return type as, for example, `type.payload=DOUBLE[65536]`. For how a nested array or an
 input beyond the declared bound is handled, see
 [READ's numeric list conversion](../../read-options/#typed-numeric-array).
+
+## DFE · COPY
+
+```sql
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/out.h5',
+              'format=hdf5', 'group=/', 'nan_as_null=true',
+              'fill_value_as_null=true');
+```
+
+[COPY → HDF5](/dbms/dfe/formats/hdf5/) · [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)

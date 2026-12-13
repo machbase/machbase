@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.2 다중 데이터베이스'
+title: '17.2 다중 데이터베이스'
 weight: 150
 toc: true
 aliases:

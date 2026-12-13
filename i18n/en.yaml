@@ -20,3 +20,4 @@ llmsReferences: Primary References
 llmsAI: AI and RAG
 llmsFullTitle: Machbase DBMS Manual — Full Text
 llmsFullDescription: "Markdown corpus of the current published English DBMS {{ .Version }} pages in navigation order."
+dfe: "DFE (Direct File Export)"

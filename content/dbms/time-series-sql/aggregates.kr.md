@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.7 선택 집계와 보정 합계'
+title: '14.7 선택 집계와 보정 합계'
 weight: 70
 toc: true
 aliases:

@@ -50,6 +50,8 @@ sensor.h5
 |---|---|---|---|
 | `dataset` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | /로 시작하는 HDF5 dataset 경로 |
 | `group` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | /로 시작하는 HDF5 group 경로 |
+| `nan_as_null` | false | true, false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
+| `fill_value_as_null` | false | true, false | 숫자 데이터셋에 명시한 동일 타입의 `_FillValue`를 NULL로 읽습니다. |
 | `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
 | `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
 | `filename` | false | true / false | 출처 파일명 컬럼 추가 |
@@ -487,3 +489,15 @@ SQL, VLEN, 작업 buffer는 예산에 계상하지만 공식 HDF5 내부 heap �
 compound 수치 배열 필드와 지원되는 가변 길이 수치 데이터셋을 읽습니다.
 반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
 처리는 [READ의 숫자 목록 변환](../../read-options/#typed-numeric-array)을 참고하십시오.
+
+## DFE · COPY
+
+```sql
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/out.h5',
+              'format=hdf5', 'group=/', 'nan_as_null=true',
+              'fill_value_as_null=true');
+```
+
+[COPY → HDF5](/kr/dbms/dfe/formats/hdf5/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)

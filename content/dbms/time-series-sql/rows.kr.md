@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.6 ROWS 윈도 프레임'
+title: '14.6 ROWS 윈도 프레임'
 weight: 60
 toc: true
 aliases:

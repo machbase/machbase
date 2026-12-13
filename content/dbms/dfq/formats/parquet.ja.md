@@ -348,3 +348,7 @@ best_effort実行は、Arrowバッチキャッシュに値が残っていても�
 Parquetの1次元数値LISTを投影すると、実際の長さと要素のNULLを保ちます。
 返却型は `type.payload=DOUBLE[65536]` のように指定します。
 入れ子配列や宣言上限を超える入力は、[READの数値リスト変換](../../read-options/#typed-numeric-array)を参照してください。
+
+## DFE · COPY
+
+[COPY → PARQUET](/ja/dbms/dfe/formats/parquet/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.6 タグ集合の特定時刻の値を取得する'
+title: '14.3.6 タグ集合の特定時刻の値を取得する'
 weight: 60
 toc: true
 aliases:

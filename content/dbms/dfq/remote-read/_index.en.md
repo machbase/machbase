@@ -61,3 +61,9 @@ Use READ results in [joins or table loads](../analysis-load/).
 
 HTTP(S) and S3 Parquet can use partial reads. See [Transfer and temporary space](../operations/#remote-read-spool)
 for full-download conditions and transfer statistics.
+
+## DFE · COPY
+
+For S3 use source.s3.profile for READ and target.s3.profile for COPY. COPY supports S3 and HTTPS PUT for remote output.
+
+[13.6 Saving objects to S3](/dbms/dfe/s3/) · [13.7 HTTPS PUT](/dbms/dfe/https/)

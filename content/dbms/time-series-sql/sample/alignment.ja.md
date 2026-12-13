@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.5 ALIGN TOとタイムゾーン'
+title: '14.3.5 ALIGN TOとタイムゾーン'
 weight: 50
 toc: true
 aliases:

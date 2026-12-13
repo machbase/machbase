@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2 Configuration Reference'
+title: '20.2 Configuration Reference'
 weight: 20
 toc: true
 aliases:

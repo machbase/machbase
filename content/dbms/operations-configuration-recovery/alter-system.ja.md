@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.4 ALTER SYSTEM の運用'
+title: '17.4 ALTER SYSTEM の運用'
 weight: 150
 toc: true
 aliases:

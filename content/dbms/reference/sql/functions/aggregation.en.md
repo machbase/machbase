@@ -53,7 +53,7 @@ are not a substitute for an exact DECIMAL sum.
 KSUM and NSUM exclude NULL and non-finite input, and give NULL when there is no valid input or the
 result is non-finite.
 For the full data and result comparisons, see
-[13.7 Selection Aggregates and Corrected Sums](../../../../time-series-sql/aggregates/).
+[14.7 Selection Aggregates and Corrected Sums](../../../../time-series-sql/aggregates/).
 
 ---
 

@@ -113,7 +113,7 @@ SUM(value) OVER (
 同じnameの現在行と前2行を加算します。フレームはパーティション境界で切られます。
 UNBOUNDED PRECEDING、CURRENT ROW、N PRECEDING/FOLLOWING、UNBOUNDED FOLLOWINGを、
 フレーム位置に応じて指定します。Nは0以上の整数です。
-全データと移動・累積集計の結果は[13.6 ROWS](../../../../time-series-sql/rows/)を、
+全データと移動・累積集計の結果は[14.6 ROWS](../../../../time-series-sql/rows/)を、
 時間範囲の集約は[WINDOW JOIN](../../../../time-series-sql/joins/window/)を参照してください。
 
 行番号の`ROWNUM()`と連続区間番号の`SERIESNUM()`は、

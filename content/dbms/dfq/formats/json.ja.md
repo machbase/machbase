@@ -375,3 +375,7 @@ rejectsのPATHは元のレコード位置を表すメタデータで、records=�
 JSONの数値リストにLONGやDECIMALの要素型を指定すると、その型の精度を保持できます。
 返却型は `type.payload=DOUBLE[65536]` のように指定します。
 入れ子配列や宣言上限を超える入力は、[READの数値リスト変換](../../read-options/#typed-numeric-array)を参照してください。
+
+## DFE · COPY
+
+[COPY → JSON](/ja/dbms/dfe/formats/json/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)

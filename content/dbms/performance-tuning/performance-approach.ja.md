@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.1 性能問題へのアプローチ'
+title: '16.1 性能問題へのアプローチ'
 weight: 140
 toc: true
 aliases:

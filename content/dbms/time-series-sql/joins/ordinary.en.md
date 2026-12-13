@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.7 Comparing an Ordinary JOIN with a Time-Series JOIN'
+title: '14.1.7 Comparing an Ordinary JOIN with a Time-Series JOIN'
 weight: 70
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '18.1 問題解決へのアプローチ'
+title: '19.1 問題解決へのアプローチ'
 weight: 170
 toc: true
 aliases:

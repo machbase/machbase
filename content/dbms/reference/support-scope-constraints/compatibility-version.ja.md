@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.10 バージョンと互換性'
+title: '20.6.10 バージョンと互換性'
 weight: 100
 toc: true
 aliases:

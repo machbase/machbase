@@ -9,6 +9,12 @@ aliases:
 
 {{< dbms_since "v8.9.0" >}}
 
+DFQ reads external files. To write a query result, combine READ with COPY in [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
+
+```text
+File → READ (DFQ) → SELECT → COPY (DFE) → File
+```
+
 DFQ (Direct File Query) explores, queries, and analyzes files directly with SQL, without loading
 them into the DB.
 Start with a small CSV the first time, and when working with real files consult that format's

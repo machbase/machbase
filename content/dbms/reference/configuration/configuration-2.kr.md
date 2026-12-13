@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.2 클러스터 설정 프로퍼티 사전'
+title: '20.2.2 클러스터 설정 프로퍼티 사전'
 weight: 20
 toc: true
 aliases:

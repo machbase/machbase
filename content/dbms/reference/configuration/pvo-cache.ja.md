@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.3 PVO Cacheプロパティ辞典'
+title: '20.2.3 PVO Cacheプロパティ辞典'
 weight: 40
 toc: true
 aliases:

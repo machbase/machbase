@@ -335,3 +335,32 @@ VIEW를 조회할 때는 실행 사용자의 권한을 검사합니다. 권한�
 적용하며, 회수 후에는 준비된 SQL도 다음 실행에서 다시 검사합니다.
 
 [인증 출처별 예제와 VIEW 실행 권한](/kr/dbms/dfq/operations/#endpoint-read-permissions)을 참고하십시오.
+
+## GRANT COPY / REVOKE COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다. 준비된 문장도 실행마다 권한을 다시 확인합니다.
+
+```bnf
+<grant> ::= "GRANT" "COPY" "ON" <scope> "TO" <user>
+<revoke> ::= "REVOKE" "COPY" "ON" <scope> "FROM" <user>
+<scope> ::= "DIRECTORY" <absolute-directory> | "ENDPOINT" <https-origin> <auth>
+<auth> ::= ε | "PROFILE" <profile-string> | "USING" "ENVIRONMENT"
+```
+
+```sql
+GRANT READ ON DIRECTORY '/srv/export' TO exporter;
+GRANT COPY ON DIRECTORY '/srv/export' TO exporter;
+GRANT COPY ON ENDPOINT 'https://upload.example:443' TO exporter;
+GRANT COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' TO exporter;
+GRANT COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT TO exporter;
+
+REVOKE READ ON DIRECTORY '/srv/export' FROM exporter;
+REVOKE COPY ON DIRECTORY '/srv/export' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://upload.example:443' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM exporter;
+```
+
+[13.11 권한과 운영](/kr/dbms/dfe/operations/)

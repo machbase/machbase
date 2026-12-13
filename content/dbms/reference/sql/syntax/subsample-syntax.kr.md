@@ -77,5 +77,5 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FROM TS13_SUB) s WHERE KEEP ORDER BY TIME;
 ```
 
-[13.4 알고리즘별 그림과 전체 결과](../../../../time-series-sql/subsample/) 및
+[14.4 알고리즘별 그림과 전체 결과](../../../../time-series-sql/subsample/) 및
 [윈도 형태의 추가 활용](../../../../time-series-sql/sampling-advanced/)을 참고하십시오.

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.4 UNIFORM: Even Selection by Row Position'
+title: '14.4.4 UNIFORM: Even Selection by Row Position'
 weight: 40
 toc: true
 aliases:

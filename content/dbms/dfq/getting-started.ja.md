@@ -82,3 +82,9 @@ DESC '/srv/dfq/sensor.csv';
 
 file URI、HTTP(S)、FTP(S)、TFTP、S3から始める場合は、
 [ローカルURIとリモートファイルの実習](../remote-read/)を参照してください。
+
+## DFE · COPY
+
+SELECTの結果をローカルファイル、S3オブジェクト、HTTPSアップロードのいずれか1つに保存するにはCOPYを使います。
+
+[13.1 はじめに](/ja/dbms/dfe/getting-started/)

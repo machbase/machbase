@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.3.5 検索インデックスの状態とIVFメモリ'
+title: '20.3.5 検索インデックスの状態とIVFメモリ'
 weight: 80
 toc: true
 aliases:

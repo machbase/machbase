@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.3.4 V$STORAGE_MOUNT_DATABASES 사전'
+title: '20.3.4 V$STORAGE_MOUNT_DATABASES 사전'
 weight: 50
 toc: true
 aliases:

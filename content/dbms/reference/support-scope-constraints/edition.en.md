@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.1 Feature Support by Edition'
+title: '20.6.1 Feature Support by Edition'
 weight: 10
 toc: true
 aliases:

@@ -330,3 +330,32 @@ S3はs3://から変換した実際のHTTP(S)アドレスを指定します。
 VIEWも実行者の権限で検査し、現在のDBだけに適用します。
 回収後は準備済みSQLも次回実行時に再検査します。
 [認証元別の例とVIEW権限](../../../../dfq/operations/#endpoint-read-permissions)を参照してください。
+
+## GRANT COPY / REVOKE COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+現在のデータベースでSYSが既存ユーザーに宛先のCOPY権限を付与します。テーブルやビューには照会権限、READ入力には別途READ権限が必要です。準備済みの文も実行のたびに権限を確認します。
+
+```bnf
+<grant> ::= "GRANT" "COPY" "ON" <scope> "TO" <user>
+<revoke> ::= "REVOKE" "COPY" "ON" <scope> "FROM" <user>
+<scope> ::= "DIRECTORY" <absolute-directory> | "ENDPOINT" <https-origin> <auth>
+<auth> ::= ε | "PROFILE" <profile-string> | "USING" "ENVIRONMENT"
+```
+
+```sql
+GRANT READ ON DIRECTORY '/srv/export' TO exporter;
+GRANT COPY ON DIRECTORY '/srv/export' TO exporter;
+GRANT COPY ON ENDPOINT 'https://upload.example:443' TO exporter;
+GRANT COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' TO exporter;
+GRANT COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT TO exporter;
+
+REVOKE READ ON DIRECTORY '/srv/export' FROM exporter;
+REVOKE COPY ON DIRECTORY '/srv/export' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://upload.example:443' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM exporter;
+```
+
+[13.11 権限と運用](/ja/dbms/dfe/operations/)

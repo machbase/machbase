@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '17.3 権限管理'
+title: '18.3 権限管理'
 weight: 160
 toc: true
 aliases:
@@ -291,3 +291,27 @@ REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
 
 [DIRECTORY権限の構文](/dbms/reference/sql/syntax/user-auth-syntax/#read-on-directory)と
 [ENDPOINT権限の構文](/dbms/reference/sql/syntax/user-auth-syntax/#read-on-endpoint)を参照してください。
+
+## GRANT COPY / REVOKE COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+現在のデータベースでSYSが既存ユーザーに宛先のCOPY権限を付与します。テーブルやビューには照会権限、READ入力には別途READ権限が必要です。準備済みの文も実行のたびに権限を確認します。
+
+DIRECTORYは絶対パスのディレクトリと配下に適用されます。ENDPOINTはHTTPSスキーム、ホスト、実効ポート、認証情報の取得元を照合します。既定ポートは443です。パス、クエリ、ホストパターンは指定できません。オブジェクトキーの制限はストレージ側で設定します。
+
+```sql
+GRANT READ ON DIRECTORY '/srv/export' TO exporter;
+GRANT COPY ON DIRECTORY '/srv/export' TO exporter;
+GRANT COPY ON ENDPOINT 'https://upload.example:443' TO exporter;
+GRANT COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' TO exporter;
+GRANT COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT TO exporter;
+
+REVOKE READ ON DIRECTORY '/srv/export' FROM exporter;
+REVOKE COPY ON DIRECTORY '/srv/export' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://upload.example:443' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM exporter;
+```
+
+[13.11 権限と運用](/ja/dbms/dfe/operations/)

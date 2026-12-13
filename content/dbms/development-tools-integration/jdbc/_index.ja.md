@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.5 JDBC'
+title: '15.5 JDBC'
 weight: 50
 toc: true
 aliases:

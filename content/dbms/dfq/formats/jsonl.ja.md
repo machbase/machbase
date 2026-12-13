@@ -375,3 +375,7 @@ rejectsのPATHは元のレコード位置を表すメタデータで、records=�
 JSONLの各行の数値リストを投影します。空リストは空配列で、nullは配列全体のSQL NULLです。
 返却型は `type.payload=DOUBLE[65536]` のように指定します。
 入れ子配列や宣言上限を超える入力は、[READの数値リスト変換](../../read-options/#typed-numeric-array)を参照してください。
+
+## DFE · COPY
+
+[COPY → JSONL](/ja/dbms/dfe/formats/jsonl/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)

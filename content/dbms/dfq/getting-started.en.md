@@ -85,3 +85,9 @@ to select a file explicitly, use READ. An unquoted name is the name of an existi
 
 To start with a local file URI, or with HTTP(S), FTP(S), TFTP, or S3 files, see the exercises in
 [Reading Local URIs and Remote Files](../remote-read/).
+
+## DFE · COPY
+
+Use COPY to save a SELECT result as one local file, S3 object or HTTPS upload.
+
+[13.1 Getting started](/dbms/dfe/getting-started/)

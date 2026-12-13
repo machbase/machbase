@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.2 FILL方針を比較する'
+title: '14.3.2 FILL方針を比較する'
 weight: 20
 toc: true
 aliases:

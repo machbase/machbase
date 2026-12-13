@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.2 LT JOIN・同時刻を除いた直前状態'
+title: '14.1.2 LT JOIN・同時刻を除いた直前状態'
 weight: 20
 toc: true
 aliases:

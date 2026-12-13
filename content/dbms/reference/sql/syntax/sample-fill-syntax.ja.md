@@ -89,5 +89,5 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-[13.3の範囲、補完、タイムゾーン](../../../../time-series-sql/sample/)と
-[13.5の期待キー、別名参照のPREV](../../../../time-series-sql/sampling-advanced/)も参照してください。
+[14.3の範囲、補完、タイムゾーン](../../../../time-series-sql/sample/)と
+[14.5の期待キー、別名参照のPREV](../../../../time-series-sql/sampling-advanced/)も参照してください。

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1.6 ROWID'
+title: '20.1.6 ROWID'
 weight: 60
 toc: true
 aliases:

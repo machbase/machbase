@@ -1,0 +1,69 @@
+---
+type: docs
+title: '13.4.2 TSV'
+weight: 20
+toc: true
+aliases:
+  - /dbms-8.9/dfe/formats/tsv/
+---
+
+{{< dbms_since "v8.9.0" >}}
+
+コマンドライン向けのヘッダー付きタブ区切りテキスト.
+
+[13.1 はじめに](/ja/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+
+## mixed.csvの出力
+
+```sql
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.csv',
+              'format=csv', 'header=true', 'null_values=NULL',
+              'type.id=LONG', 'type.v=LONG')
+    ORDER BY id
+)
+TO FILE '/srv/export/out.tsv'
+FORMAT TSV;
+```
+
+```text
+"id"	"v"
+1	10
+2	NULL
+3	20
+4	0
+```
+
+0行 → ヘッダーのみ
+
+## DFQでの再照会
+
+```sql
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/out.tsv',
+              'format=tsv', 'header=true', 'null_values=NULL',
+              'type.id=LONG', 'type.v=LONG');
+```
+
+期待値 → `4, 3, 30, 10`
+
+SQL NULLは引用符なしで出力します。
+`"NULL"`は文字列NULL、`""`は空文字列です。
+引用されたフィールド内の二重引用符は2つ重ねます。
+この例の再照会ではheaderとnull_valuesを指定します。
+
+UTF-8テキストの改行はLFです。
+DECIMALは固定小数点、DATETIMEは小数部9桁のUTC ISO時刻、バイナリは小文字の16進数で表します。
+不正なUTF-8や非有限の浮動小数点値は公開前にエラーになります。
+
+## /srv/exportでPythonを使って確認
+
+```python
+import pandas as pd
+df = pd.read_csv('out.tsv', sep='\t', keep_default_na=False, na_values=['NULL'])
+values = df['v'].tolist()
+print(values)
+```
+
+[DFQ TSV](/ja/dbms/dfq/formats/tsv/) · [13.4 出力形式別の使い方](/ja/dbms/dfe/formats/) · [13.5 データ型とNULLの処理](/ja/dbms/dfe/types/)

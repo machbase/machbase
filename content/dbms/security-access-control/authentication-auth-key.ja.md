@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '17.4 AUTH KEY 認証'
+title: '18.4 AUTH KEY 認証'
 weight: 160
 toc: true
 aliases:

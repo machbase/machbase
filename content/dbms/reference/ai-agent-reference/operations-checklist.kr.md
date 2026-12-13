@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.8.10 operations-checklist'
+title: '20.8.10 operations-checklist'
 weight: 100
 toc: true
 aliases:

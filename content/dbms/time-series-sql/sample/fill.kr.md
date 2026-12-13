@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.2 FILL 정책 비교'
+title: '14.3.2 FILL 정책 비교'
 weight: 20
 toc: true
 aliases:

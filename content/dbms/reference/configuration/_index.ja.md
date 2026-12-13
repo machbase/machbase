@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2 設定リファレンス'
+title: '20.2 設定リファレンス'
 weight: 20
 toc: true
 aliases:

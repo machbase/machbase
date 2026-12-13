@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.10 Version and Compatibility'
+title: '20.6.10 Version and Compatibility'
 weight: 100
 toc: true
 aliases:

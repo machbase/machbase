@@ -37,3 +37,11 @@ DBMS server and its SQL client, `machsql`. The prerequisites in
 The example uses a small SQL `INSERT` so you can inspect the result directly. For continuous,
 high-volume ingestion and error handling, continue with
 [Data Input and Export](/dbms/development-tools-integration/data-input-load-export/).
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+Use COPY to save a SELECT result as one local file, S3 object or HTTPS upload.
+
+[13.1 Getting started](/dbms/dfe/getting-started/) · [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/)

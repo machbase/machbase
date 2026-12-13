@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.4 Input Range and Output Range'
+title: '14.3.4 Input Range and Output Range'
 weight: 40
 toc: true
 aliases:

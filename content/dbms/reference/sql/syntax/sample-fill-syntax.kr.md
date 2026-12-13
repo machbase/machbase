@@ -86,5 +86,5 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-[13.3 범위, 채움, 시간대](../../../../time-series-sql/sample/)와
-[13.5 기대 키와 교차 PREV](../../../../time-series-sql/sampling-advanced/)를 참고하십시오.
+[14.3 범위, 채움, 시간대](../../../../time-series-sql/sample/)와
+[14.5 기대 키와 교차 PREV](../../../../time-series-sql/sampling-advanced/)를 참고하십시오.

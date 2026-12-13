@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.9 Server and SDK Compatibility'
+title: '20.6.9 Server and SDK Compatibility'
 weight: 90
 toc: true
 aliases:

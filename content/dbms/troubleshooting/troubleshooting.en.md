@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '18.1 Troubleshooting Approach'
+title: '19.1 Troubleshooting Approach'
 weight: 170
 toc: true
 aliases:

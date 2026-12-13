@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.5 クエリと分析の性能調整'
+title: '16.5 クエリと分析の性能調整'
 weight: 140
 toc: true
 aliases:

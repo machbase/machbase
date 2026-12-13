@@ -137,7 +137,7 @@ NULLキーまたはNULL時刻の元の行は、反対側をNULLにして保持�
 
 ## 実行例
 
-[13章の共通実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
+[14章の共通実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -147,4 +147,4 @@ TOLERANCE 5s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-[13.1のJOIN別の全結果と境界例](../../../../time-series-sql/joins/)を参照してください。
+[14.1のJOIN別の全結果と境界例](../../../../time-series-sql/joins/)を参照してください。

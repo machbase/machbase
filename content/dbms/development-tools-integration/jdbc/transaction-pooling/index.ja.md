@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.5.3 トランザクションと接続プール'
+title: '15.5.3 トランザクションと接続プール'
 weight: 30
 toc: true
 aliases:

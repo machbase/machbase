@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.6 監視と診断'
+title: '17.6 監視と診断'
 weight: 150
 toc: true
 aliases:

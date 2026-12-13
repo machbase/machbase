@@ -392,3 +392,7 @@ NULL for the whole array.
 State the return type as, for example, `type.payload=DOUBLE[65536]`. For how a nested array or an
 input beyond the declared bound is handled, see
 [READ's numeric list conversion](../../read-options/#typed-numeric-array).
+
+## DFE · COPY
+
+[COPY → JSONL](/dbms/dfe/formats/jsonl/) · [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)

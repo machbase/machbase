@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.7 権限別機能サポート表'
+title: '20.6.7 権限別機能サポート表'
 weight: 70
 toc: true
 aliases:

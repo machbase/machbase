@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.5 Query and Analysis Tuning'
+title: '16.5 Query and Analysis Tuning'
 weight: 140
 toc: true
 aliases:

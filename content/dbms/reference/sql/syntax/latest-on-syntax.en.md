@@ -33,7 +33,7 @@ with non-NULL, unique BY keys. The final ORDER BY is the output order.
 
 In a composite key, an arrangement where VARCHAR is not last may fail to reduce the same group to
 a single latest row. For verified numeric keys, the VARCHAR-last ordering, and the edge cases, see
-[13.2 LATEST ON](../../../../time-series-sql/latest/).
+[14.2 LATEST ON](../../../../time-series-sql/latest/).
 
 ## Runnable Examples
 

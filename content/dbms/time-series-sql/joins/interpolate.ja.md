@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.4 INTERPOLATE JOIN: 実測値の間を線形補間する'
+title: '14.1.4 INTERPOLATE JOIN: 実測値の間を線形補間する'
 weight: 40
 toc: true
 aliases:

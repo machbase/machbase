@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6 サポート範囲と制約'
+title: '20.6 サポート範囲と制約'
 weight: 80
 toc: true
 aliases:

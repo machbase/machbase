@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.3 NEAREST JOIN・最も近い観測'
+title: '14.1.3 NEAREST JOIN・最も近い観測'
 weight: 30
 toc: true
 aliases:

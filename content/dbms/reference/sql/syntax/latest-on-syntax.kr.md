@@ -32,7 +32,7 @@ WHERE 뒤, SAMPLE BY와 GROUP BY 앞에 둡니다. LATEST 컬럼은 지정 DATET
 
 복합 키에서 VARCHAR가 마지막이 아닌 구성은 같은 그룹을 최신 한 행으로 줄이지 못할 수
 있습니다. 검증된 수치 키와 마지막 VARCHAR 순서 및 경계 사례는
-[13.2 LATEST ON](../../../../time-series-sql/latest/)을 참고하십시오.
+[14.2 LATEST ON](../../../../time-series-sql/latest/)을 참고하십시오.
 
 ## 실행 예제
 

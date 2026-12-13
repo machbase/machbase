@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.3.5 Search Index State and IVF Memory'
+title: '20.3.5 Search Index State and IVF Memory'
 weight: 80
 toc: true
 aliases:

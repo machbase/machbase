@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.2 LT JOIN: 같은 시각을 제외한 직전 상태'
+title: '14.1.2 LT JOIN: 같은 시각을 제외한 직전 상태'
 weight: 20
 toc: true
 aliases:

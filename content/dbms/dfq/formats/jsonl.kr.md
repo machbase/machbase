@@ -365,3 +365,7 @@ rejects의 PATH는 원문에서 레코드 위치를 표시하는 메타데이터
 JSONL 각 행의 숫자 목록을 투영합니다. 빈 목록은 빈 배열이며 null 값은 배열 전체의 SQL NULL입니다.
 반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
 처리는 [READ의 숫자 목록 변환](../../read-options/#typed-numeric-array)을 참고하십시오.
+
+## DFE · COPY
+
+[COPY → JSONL](/kr/dbms/dfe/formats/jsonl/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)

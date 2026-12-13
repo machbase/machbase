@@ -476,3 +476,7 @@ compared case-insensitively against the existing ones, and on a collision unique
 `c2_2`, `c2_3`, and so on. Use these names in SELECT and in `type.<column name>`.
 Confirm it with the `/tmp/dfq-read-lab/sql/http.sql` created by
 [the remote exercises](../../remote-read/).
+
+## DFE · COPY
+
+[COPY → CSV](/dbms/dfe/formats/csv/) · [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)

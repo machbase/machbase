@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '17. アカウント・権限・アクセス制御'
-weight: 170
+title: '18. アカウント・権限・アクセス制御'
+weight: 180
 toc: true
 aliases:
   - /dbms-8.9/security-access-control/
@@ -16,12 +16,12 @@ aliases:
 
 | 順序 | 節 | 説明 |
 |-----:|------|------|
-| 17.1 | [セキュリティモデルの概要](./security-model/) | セキュリティ構造、初期アカウント、権限、AUTH KEY 認証 |
-| 17.2 | [アカウント管理](./account/) | ユーザー作成・削除・パスワード変更、ポリシー（NONE/LOW/HIGH） |
-| 17.3 | [権限管理](./privileges/) | GRANT/REVOKE、テーブルとデータベースの権限、[DFQファイルの読み取り](./privileges/#dfq-file-reads) |
-| 17.4 | [AUTH KEY 認証](./authentication-auth-key/) | 公開鍵 challenge 認証、鍵の生成・登録・管理 |
-| 17.5 | [アクセス制御](./access-control/) | リモート接続の許可とバインド IP |
-| 17.6 | [セキュリティ設定チェックリスト](./checklist-configuration/) | 運用デプロイ前の点検 |
+| 18.1 | [セキュリティモデルの概要](./security-model/) | セキュリティ構造、初期アカウント、権限、AUTH KEY 認証 |
+| 18.2 | [アカウント管理](./account/) | ユーザー作成・削除・パスワード変更、ポリシー（NONE/LOW/HIGH） |
+| 18.3 | [権限管理](./privileges/) | GRANT/REVOKE、テーブルとデータベースの権限、[DFQファイルの読み取り](./privileges/#dfq-file-reads) |
+| 18.4 | [AUTH KEY 認証](./authentication-auth-key/) | 公開鍵 challenge 認証、鍵の生成・登録・管理 |
+| 18.5 | [アクセス制御](./access-control/) | リモート接続の許可とバインド IP |
+| 18.6 | [セキュリティ設定チェックリスト](./checklist-configuration/) | 運用デプロイ前の点検 |
 
 ## セキュリティの4領域
 

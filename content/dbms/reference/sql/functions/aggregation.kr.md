@@ -49,7 +49,7 @@ aliases:
 NULL이면 그대로 반환합니다. FIRST_NOT_NULL/LAST_NOT_NULL은 입력의 명시적 정렬 순서가
 필요합니다. KSUM/NSUM은 DOUBLE로 변환해 누적하므로 정확한 DECIMAL 합계의 대체가 아닙니다.
 KSUM과 NSUM은 NULL과 비유한 입력을 제외하고 유효 입력이 없거나 결과가 비유한 값이면 NULL입니다.
-전체 데이터와 결과 비교는 [13.7 선택 집계와 보정 합계](../../../../time-series-sql/aggregates/)를 참고하십시오.
+전체 데이터와 결과 비교는 [14.7 선택 집계와 보정 합계](../../../../time-series-sql/aggregates/)를 참고하십시오.
 
 ---
 

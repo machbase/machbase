@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.6 SDT: 許容偏差で観測を圧縮する'
+title: '14.4.6 SDT: 許容偏差で観測を圧縮する'
 weight: 60
 toc: true
 aliases:

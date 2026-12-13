@@ -68,4 +68,4 @@ ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2
 WITH PROVENANCE AS P;
 ```
 
-[13.9 전체 JSON 해석과 READ 원본 출처](../../../../time-series-sql/provenance/)를 참고하십시오.
+[14.9 전체 JSON 해석과 READ 원본 출처](../../../../time-series-sql/provenance/)를 참고하십시오.

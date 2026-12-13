@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.10 データの入力とエクスポート'
+title: '15.10 データの入力とエクスポート'
 weight: 100
 toc: true
 aliases:
@@ -150,6 +150,7 @@ Machbase DBMS 8.7.0では、Append Open時に入力する列や`ARRAY`要素の�
 
 | 方式 | 適している場合 |
 |------|-------------|
+| [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/) (8.9.0) | SELECTの結果をローカルファイル、S3オブジェクト、HTTPSアップロードのいずれか1つに保存するにはCOPYを使います。 |
 | `SAVE DATA INTO` | SQL条件と検索列を選択してサーバーファイルを作成 |
 | `machloader -o` | テーブル単位のエクスポートと詳細オプションの使用 |
 | `csvexport` | 単純なCSVエクスポート |
@@ -163,6 +164,14 @@ Machbase DBMS 8.7.0では、Append Open時に入力する列や`ARRAY`要素の�
 `SAVE DATA INTO`のパスとファイル権限はサーバープロセス基準です。machloaderとcsvexportの
 出力ファイルは、ツールを実行したOSユーザー基準です。相対パスを避け、既存ファイルの上書きポリシーと
 利用可能なディスク容量を先に確認します。
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+サーバーがSELECTの結果を1ファイルに保存します。READによる形式変換やテーブルの直接照会に対応します。ローカル出力には実行ごとに新しいサーバーパスを使います。
+
+[13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/) · [13.9 テーブルデータの抽出と分析結果の保存](/ja/dbms/dfe/table-export/) · [13.10 アプリケーションでのCOPY実行](/ja/dbms/dfe/clients/)
 
 <a id="export-sql-save-data-into"></a>
 <a id="export-export-sql-save-data-into"></a>

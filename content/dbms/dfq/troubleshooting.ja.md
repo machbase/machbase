@@ -81,3 +81,9 @@ macOSの対応readerは11.0以降が対象です。実際のパッケージにre
 実習で生成する`/tmp/dfq-read-lab/sql/errors.sql`では、存在しないファイル、
 不正なTLSオプション・CA、revision不一致、不正なS3オプションを比較します。
 先に正常なクエリを確認し、エラーSQLは1文ずつ実行してください。
+
+## DFE · COPY
+
+READは10種類、COPY出力は8種類です。MCAPとLeRobotは入力専用です。
+
+[13.12 トラブルシューティングと制限事項](/ja/dbms/dfe/troubleshooting/)

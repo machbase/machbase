@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '17.3 권한 관리'
+title: '18.3 권한 관리'
 weight: 160
 toc: true
 aliases:
@@ -293,3 +293,27 @@ REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
 
 [DIRECTORY 권한 문법](/kr/dbms/reference/sql/syntax/user-auth-syntax/#서버-디렉터리-read-권한)과
 [ENDPOINT 권한 문법](/kr/dbms/reference/sql/syntax/user-auth-syntax/#read-on-endpoint)을 참고하십시오.
+
+## GRANT COPY / REVOKE COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다. 준비된 문장도 실행마다 권한을 다시 확인합니다.
+
+DIRECTORY는 절대경로로 지정한 디렉터리와 그 하위에 적용됩니다. ENDPOINT는 HTTPS 스킴, 호스트, 유효 포트, 자격증명 출처를 비교합니다. 기본 포트는 443입니다. 경로, 쿼리, 호스트 패턴은 지정할 수 없습니다. 객체 키 제한은 스토리지에서 설정합니다.
+
+```sql
+GRANT READ ON DIRECTORY '/srv/export' TO exporter;
+GRANT COPY ON DIRECTORY '/srv/export' TO exporter;
+GRANT COPY ON ENDPOINT 'https://upload.example:443' TO exporter;
+GRANT COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' TO exporter;
+GRANT COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT TO exporter;
+
+REVOKE READ ON DIRECTORY '/srv/export' FROM exporter;
+REVOKE COPY ON DIRECTORY '/srv/export' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://upload.example:443' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' FROM exporter;
+REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM exporter;
+```
+
+[13.11 권한과 운영](/kr/dbms/dfe/operations/)

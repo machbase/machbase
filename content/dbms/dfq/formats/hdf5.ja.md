@@ -51,6 +51,8 @@ sensor.h5
 |---|---|---|---|
 | `dataset` | 未指定 | 後述の文字列・型の規則を参照 | /で始まるHDF5 datasetのパス。 |
 | `group` | 未指定 | 後述の文字列・型の規則を参照 | /で始まるHDF5 groupのパス。 |
+| `nan_as_null` | false | true, false | 型変換前に通常のNaNを含むすべてのNaNをSQL NULLとして読みます。 |
+| `fill_value_as_null` | false | true, false | 数値データセットに明示された同じ型の`_FillValue`をNULLにします。 |
 | `names` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 元の順序に従って出力列名を指定します。 |
 | `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。 |
 | `filename` | false | true / false | 出所のファイル名列を追加します。 |
@@ -477,3 +479,15 @@ Attribute VLENの内部一時割り当てには公開DXPL callbackを使えず�
 compoundの数値配列フィールドと、対応する可変長の数値datasetを読みます。
 返却型は `type.payload=DOUBLE[65536]` のように指定します。
 入れ子配列や宣言上限を超える入力は、[READの数値リスト変換](../../read-options/#typed-numeric-array)を参照してください。
+
+## DFE · COPY
+
+```sql
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/out.h5',
+              'format=hdf5', 'group=/', 'nan_as_null=true',
+              'fill_value_as_null=true');
+```
+
+[COPY → HDF5](/ja/dbms/dfe/formats/hdf5/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)

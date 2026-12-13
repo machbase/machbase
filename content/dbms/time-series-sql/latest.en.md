@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.2 LATEST ON: Querying the Latest Value per Tag'
+title: '14.2 LATEST ON: Querying the Latest Value per Tag'
 weight: 20
 toc: true
 aliases:

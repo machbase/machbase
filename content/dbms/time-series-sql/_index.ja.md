@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '13. 時系列分析SQL'
-weight: 130
+title: '14. 時系列分析SQL'
+weight: 140
 toc: true
 aliases:
   - /dbms-8.9/time-series-sql/
@@ -16,15 +16,15 @@ aliases:
 
 | 節 | 内容 |
 |---|---|
-| [13.1 時系列JOIN](./joins/) | イベント時点の状態、補間、時間窓、変化時点 |
-| [13.2 LATEST ON](./latest/) | タグ・グループごとの最新観測 |
-| [13.3 SAMPLE BYとFILL](./sample/) | 時間集計、欠測処理、範囲、整列 |
-| [13.4 SUBSAMPLE](./subsample/) | 元の観測を選ぶ6つの方法 |
-| [13.5 サンプリングの追加機能](./sampling-advanced/) | 期待キー、相互参照するPREV、ウィンドウ形式 |
-| [13.6 ROWSウィンドウフレーム](./rows/) | 移動集計と累積集計 |
-| [13.7 選択集計と補正合計](./aggregates/) | 基準に合う行の選択と合計の誤差補正 |
-| [13.8 PIVOT](./pivot/) | 系列を比較用の列に展開 |
-| [13.9 SOURCEとPROVENANCE](./provenance/) | 計算に使った元の観測を追跡 |
+| [14.1 時系列JOIN](./joins/) | イベント時点の状態、補間、時間窓、変化時点 |
+| [14.2 LATEST ON](./latest/) | タグ・グループごとの最新観測 |
+| [14.3 SAMPLE BYとFILL](./sample/) | 時間集計、欠測処理、範囲、整列 |
+| [14.4 SUBSAMPLE](./subsample/) | 元の観測を選ぶ6つの方法 |
+| [14.5 サンプリングの追加機能](./sampling-advanced/) | 期待キー、相互参照するPREV、ウィンドウ形式 |
+| [14.6 ROWSウィンドウフレーム](./rows/) | 移動集計と累積集計 |
+| [14.7 選択集計と補正合計](./aggregates/) | 基準に合う行の選択と合計の誤差補正 |
+| [14.8 PIVOT](./pivot/) | 系列を比較用の列に展開 |
+| [14.9 SOURCEとPROVENANCE](./provenance/) | 計算に使った元の観測を追跡 |
 
 ## SQL構文と関数リファレンス
 

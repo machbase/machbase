@@ -37,6 +37,7 @@ LeRobotの例は、このセンサーファイルとは別のデータです。
 | オプション | 既定値 | 許可する値・範囲 | 役割 |
 |---|---|---|---|
 | `array` | 未指定 | 後述の文字列・型の規則を参照 | NPZメンバー名から最後の.npyを除いた論理名。NPYには指定しません。 |
+| `nan_as_null` | false | true, false | 型変換前に通常のNaNを含むすべてのNaNをSQL NULLとして読みます。 |
 | `names` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 元の順序に従って出力列名を指定します。 |
 | `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。 |
 | `filename` | false | true / false | 出所のファイル名列を追加します。 |
@@ -274,7 +275,7 @@ FROM READ('/srv/dfq/bad.npy',
 標準プロファイルprofile=npy.standard@1、profile=npz.standard@1は形式だけを固定し、
 dtype、shape、NPZメンバーまでは固定しません。
 同じプロファイルで1D整数配列も2D実数配列も読めます。
-NPZに複数の配列がある場合は、プロファイルを使ってもarray=で選択します。
+NPZに複数の配列から1つだけ読む場合は、プロファイルを使ってもarray=で選択します。
 
 `FROM 'ファイル名'` と `DESC 'ファイル名'` もファイル認識を試みます。
 同名の実テーブルやビューがあれば、そのリレーションを優先します。
@@ -291,7 +292,7 @@ structuredフィールド内のrecordとsubarrayはJSONで保ちます。
 
 ### NPZ内の配列の選択と一覧
 
-NPZの配列が1つなら自動選択します。複数ならarray=名前が必要です。
+NPZの配列が1つなら自動選択します。複数なら`array=名前`で1つを選ぶか、`arrays_as_columns=true`で互換性のある配列を結合します。
 名前は大文字・小文字を区別し、ZIPメンバー名の**最後の.npyだけを除いた値**です。
 mainとmain.npyは別の選択です。.npyというメンバーの空の論理名は `'array='` で明示できます。
 
@@ -429,3 +430,14 @@ NPZ内部のdeflateとは区別してください。
 NPYの構造化レコードの1次元数値配列フィールドを選択します。
 返却型は `type.payload=DOUBLE[65536]` のように指定します。
 入れ子配列や宣言上限を超える入力は、[READの数値リスト変換](../../read-options/#typed-numeric-array)を参照してください。
+
+## DFE · COPY
+
+```sql
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/out.npy',
+              'format=npy', 'nan_as_null=true', 'type.v=LONG');
+```
+
+[COPY → NPY](/ja/dbms/dfe/formats/npy/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)

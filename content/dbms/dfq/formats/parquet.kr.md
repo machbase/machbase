@@ -364,3 +364,7 @@ envelope, 탐색, canonical raw 경로도 statement 작업 메모리와 READ 깊
 Parquet 1차원 숫자 LIST를 투영하면 실제 길이와 원소 NULL을 유지합니다.
 반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
 처리는 [READ의 숫자 목록 변환](../../read-options/#typed-numeric-array)을 참고하십시오.
+
+## DFE · COPY
+
+[COPY → PARQUET](/kr/dbms/dfe/formats/parquet/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)

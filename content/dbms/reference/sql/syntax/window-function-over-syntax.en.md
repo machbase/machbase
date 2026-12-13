@@ -136,7 +136,7 @@ clipped at the partition boundary.
 Use UNBOUNDED PRECEDING, CURRENT ROW, N PRECEDING/FOLLOWING, and UNBOUNDED FOLLOWING in the
 positions where each is allowed. N is an integer of 0 or more.
 For the full data and the moving and cumulative aggregate results, see
-[13.6 The ROWS Window Frame](../../../../time-series-sql/rows/).
+[14.6 The ROWS Window Frame](../../../../time-series-sql/rows/).
 Aggregation over a time range is covered in
 [WINDOW JOIN](../../../../time-series-sql/joins/window/).
 

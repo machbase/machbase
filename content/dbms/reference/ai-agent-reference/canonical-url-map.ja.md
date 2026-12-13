@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.8.2 canonical-url-map'
+title: '20.8.2 canonical-url-map'
 weight: 20
 toc: true
 aliases:
@@ -9,7 +9,7 @@ aliases:
 
 {{< dbms_since >}}
 
-Machbase DBMS 8.7ドキュメントの主な正規URLです。詳細ページは各章の目次から探し、
+Machbase DBMSドキュメントの主な正規URLです。詳細ページは各章の目次から探し、
 旧URLよりも以下の正式な参照先を優先します。
 
 ## はじめにと基本概念
@@ -31,6 +31,9 @@ Machbase DBMS 8.7ドキュメントの主な正規URLです。詳細ページは
 | LOG | `/dbms/log-table-usage/` |
 | TRANSACTION | `/dbms/rdb-table-usage/` |
 | LOOKUP | `/dbms/lookup-table-usage/` |
+| DFQ | `/dbms/dfq/` |
+| DFE | `/dbms/dfe/` |
+| COPY | `/dbms/reference/sql/syntax/copy-syntax/` |
 | VOLATILE | `/dbms/volatile-table-usage/` |
 
 ## 開発・運用・リファレンス

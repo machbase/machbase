@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.5 LOOKUP SQL/JSONサポート表'
+title: '20.6.5 LOOKUP SQL/JSONサポート表'
 weight: 50
 toc: true
 aliases:

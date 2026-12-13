@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.3 LINEAR and MAX GAP'
+title: '14.3.3 LINEAR and MAX GAP'
 weight: 30
 toc: true
 aliases:

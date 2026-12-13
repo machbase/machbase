@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.4 UNIFORM: 행 위치의 균등 선택'
+title: '14.4.4 UNIFORM: 행 위치의 균등 선택'
 weight: 40
 toc: true
 aliases:

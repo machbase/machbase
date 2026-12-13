@@ -12,7 +12,7 @@ aliases:
 
 처음 사용하는 독자는 1장에서 SQL 실습을 진행하고 2장에서 데이터 모델과 저장 및 운영 원리를
 익힙니다. 시스템을 설계할 때는 4장의 테이블 선택 기준을 확인한 뒤 필요한 테이블 장으로
-이동합니다. 이미 사용 중인 기능의 정확한 문법이나 지원 범위는 19장에서 찾을 수 있습니다.
+이동합니다. 이미 사용 중인 기능의 정확한 문법이나 지원 범위는 20장에서 찾을 수 있습니다.
 
 ## 버전 태그 확인하기
 
@@ -47,10 +47,11 @@ aliases:
 | 10 | [VOLATILE 테이블 활용](./volatile-table-usage/) | 메모리 테이블, UPSERT, 상태 캐시, 재시작과 데이터 소실 | {{< dbms_since >}} |
 | 11 | [AI 벡터 검색과 GraphRAG](./ai-search-graphrag/) | 벡터와 Hybrid 검색, 재귀 SQL, 근거 기반 답변 | {{< dbms_since "v8.9.0" >}} |
 | 12 | [DFQ(DIRECT FILE QUERY)](./dfq/) | 로컬, 원격 파일 직접 조회, 포맷별 옵션, 원문 추출 | {{< dbms_since "v8.9.0" >}} |
-| 13 | [시계열 분석 SQL](./time-series-sql/) | 시간 JOIN, 최신값, 샘플링, 윈도 집계, 출처 추적 | {{< dbms_since "v8.9.0" >}} |
-| 14 | [개발 및 애플리케이션 연동](./development-tools-integration/) | 연동 방식, 공통 개념과 언어별 SDK/API | {{< dbms_since >}} |
-| 15 | [성능 튜닝](./performance-tuning/) | 쿼리 성능, 수집 성능, 캐시 튜닝 | {{< dbms_since >}} |
-| 16 | [운영, 설정, 복구](./operations-configuration-recovery/) | 서버 관리, 백업, Cluster 운영 | {{< dbms_since >}} |
-| 17 | [계정, 권한, 접속 제어](./security-access-control/) | 계정, 권한, AUTH KEY와 접속 제어 | {{< dbms_since >}} |
-| 18 | [문제 해결](./troubleshooting/) | 오류 진단 및 해결 방법 | {{< dbms_since >}} |
-| 19 | [레퍼런스](./reference/) | SQL 문법, 함수, 설정, 시스템 카탈로그 | {{< dbms_since >}} |
+| 13 | [DFE(DIRECT FILE EXPORT)](./dfe/) | COPY로 조회 결과를 로컬 파일, S3, HTTPS에 저장 | {{< dbms_since "v8.9.0" >}} |
+| 14 | [시계열 분석 SQL](./time-series-sql/) | 시간 JOIN, 최신값, 샘플링, 윈도 집계, 출처 추적 | {{< dbms_since "v8.9.0" >}} |
+| 15 | [개발 및 애플리케이션 연동](./development-tools-integration/) | 연동 방식, 공통 개념과 언어별 SDK/API | {{< dbms_since >}} |
+| 16 | [성능 튜닝](./performance-tuning/) | 쿼리 성능, 수집 성능, 캐시 튜닝 | {{< dbms_since >}} |
+| 17 | [운영, 설정, 복구](./operations-configuration-recovery/) | 서버 관리, 백업, Cluster 운영 | {{< dbms_since >}} |
+| 18 | [계정, 권한, 접속 제어](./security-access-control/) | 계정, 권한, AUTH KEY와 접속 제어 | {{< dbms_since >}} |
+| 19 | [문제 해결](./troubleshooting/) | 오류 진단 및 해결 방법 | {{< dbms_since >}} |
+| 20 | [레퍼런스](./reference/) | SQL 문법, 함수, 설정, 시스템 카탈로그 | {{< dbms_since >}} |

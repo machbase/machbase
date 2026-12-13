@@ -50,6 +50,8 @@ arrays.npz (ZIP)
 | Option | Default | Allowed values and range | Role |
 |---|---|---|---|
 | `array` | Not specified | The string and type rules described below | The logical name of an NPZ member with the final .npy removed |
+| `nan_as_null` | false | true, false | Convert all NaNs to SQL NULL before type conversion, including genuine NaNs. |
+| `arrays_as_columns` | false | true, false | Join equal-length 1-D scalar arrays by index. Cannot be combined with `array=`. |
 | `names` | Not specified | A comma-separated list using CSV quoting | Names the output columns in source order |
 | `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of * |
 | `filename` | false | true / false | Adds a column with the source file name |
@@ -299,7 +301,7 @@ The per-format standard profiles `profile=npy.standard@1` and `profile=npz.stand
 format; they do not pin the array's dtype, shape, or the NPZ member.
 
 The same profile can read a 1-D integer array and a 2-D real array alike. When an NPZ holds several
-arrays, select the member with `array=` even under a profile.
+arrays, select a single member with `array=` even under a profile.
 
 `FROM 'file name'` and `DESC 'file name'` also attempt file recognition. When a real table or view of
 the same name exists, that relation is resolved first. A user other than SYS needs READ privileges on
@@ -318,8 +320,7 @@ are kept in a raw byte extraction.
 
 ### Selecting and Listing the Arrays inside an NPZ
 
-When an NPZ holds a single array it is selected automatically. With two or more, `array=name` is
-required.
+When an NPZ holds a single array it is selected automatically. For multiple arrays, select one with `array=name` or combine compatible members with `arrays_as_columns=true`.
 The name is case-sensitive and is the ZIP member name with **only the final `.npy` removed**.
 So `main` and `main.npy` are different selections. The empty logical name of a member called `.npy`
 can be stated as `'array='`.
@@ -479,3 +480,15 @@ Selects a one-dimensional numeric array field from a structured record in an NPZ
 State the return type as, for example, `type.payload=DOUBLE[65536]`. For how a nested array or an
 input beyond the declared bound is handled, see
 [READ's numeric list conversion](../../read-options/#typed-numeric-array).
+
+## DFE · COPY
+
+```sql
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/out.npz',
+              'format=npz', 'arrays_as_columns=true',
+              'nan_as_null=true');
+```
+
+[COPY → NPZ](/dbms/dfe/formats/npz/) · [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)

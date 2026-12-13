@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.1 ASOF JOIN・イベント時点の直前状態'
+title: '14.1.1 ASOF JOIN・イベント時点の直前状態'
 weight: 10
 toc: true
 aliases:

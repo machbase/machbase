@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.8.12 llms.txt'
+title: '20.8.12 llms.txt'
 weight: 120
 toc: true
 aliases:

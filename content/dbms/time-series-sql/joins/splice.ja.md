@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.8 SPLICE JOIN: 両側の観測の変化時点を並べる'
+title: '14.1.8 SPLICE JOIN: 両側の観測の変化時点を並べる'
 weight: 80
 toc: true
 aliases:

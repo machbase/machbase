@@ -85,3 +85,9 @@ macOS의 해당 reader 배포는 11.0 이상을 대상으로 합니다. 실제 �
 실습 서비스가 생성한 `/tmp/dfq-read-lab/sql/errors.sql`은 대상이 없는 파일,
 잘못된 TLS 옵션과 CA 파일, revision 불일치와 잘못된 S3 옵션을 비교합니다.
 정상 조회를 먼저 확인하고 오류 SQL은 문장별로 실행합니다.
+
+## DFE · COPY
+
+READ 입력은 10종, COPY 출력은 8종입니다. MCAP과 LeRobot은 입력 전용입니다.
+
+[13.12 문제 해결과 지원 범위](/kr/dbms/dfe/troubleshooting/)

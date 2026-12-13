@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.5.1 PreparedStatement와 타입'
+title: '15.5.1 PreparedStatement와 타입'
 weight: 10
 toc: true
 aliases:

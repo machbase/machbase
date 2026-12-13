@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.4 INTERPOLATE JOIN: 실측 사이의 선형 보간'
+title: '14.1.4 INTERPOLATE JOIN: 실측 사이의 선형 보간'
 weight: 40
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.1 LTTB: 곡선의 굴곡 보존'
+title: '14.4.1 LTTB: 곡선의 굴곡 보존'
 weight: 10
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.5 CADENCE: 一定の行間隔で選ぶ'
+title: '14.4.5 CADENCE: 一定の行間隔で選ぶ'
 weight: 50
 toc: true
 aliases:

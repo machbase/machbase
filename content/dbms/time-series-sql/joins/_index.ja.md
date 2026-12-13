@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1 時系列JOIN'
+title: '14.1 時系列JOIN'
 weight: 10
 toc: true
 aliases:
@@ -17,14 +17,14 @@ aliases:
 
 | 主題 |
 |---|
-| [13.1.1 ASOF JOIN: イベント時点の直前の状態](./asof/) |
-| [13.1.2 LT JOIN: 同時刻を除いた直前の状態](./lt/) |
-| [13.1.3 NEAREST JOIN: 最も近い観測値](./nearest/) |
-| [13.1.4 INTERPOLATE JOIN: 実測値の間を線形補間する](./interpolate/) |
-| [13.1.5 WINDOW JOIN: イベントの時間窓を集計する](./window/) |
-| [13.1.6 HORIZON JOIN: 複数のオフセット時刻で取得する](./horizon/) |
-| [13.1.7 通常のJOINと時系列JOINを比較する](./ordinary/) |
-| [13.1.8 SPLICE JOIN: 両側の観測の変化時点を並べる](./splice/) |
+| [14.1.1 ASOF JOIN: イベント時点の直前の状態](./asof/) |
+| [14.1.2 LT JOIN: 同時刻を除いた直前の状態](./lt/) |
+| [14.1.3 NEAREST JOIN: 最も近い観測値](./nearest/) |
+| [14.1.4 INTERPOLATE JOIN: 実測値の間を線形補間する](./interpolate/) |
+| [14.1.5 WINDOW JOIN: イベントの時間窓を集計する](./window/) |
+| [14.1.6 HORIZON JOIN: 複数のオフセット時刻で取得する](./horizon/) |
+| [14.1.7 通常のJOINと時系列JOINを比較する](./ordinary/) |
+| [14.1.8 SPLICE JOIN: 両側の観測の変化時点を並べる](./splice/) |
 
 ## 共通の実習データ
 

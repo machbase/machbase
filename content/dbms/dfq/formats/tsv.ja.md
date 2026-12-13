@@ -498,3 +498,7 @@ TEXTの1セル64 MiBの上限とは別に、CSV/TSVレコードはデコード�
 既存名と大文字・小文字を無視して衝突する場合は、c2_2、c2_3の順に一意な名前を作ります。
 SELECTとtype.列名にはこの名前を使ってください。
 [リモート実習](../../remote-read/)で生成する `/tmp/dfq-read-lab/sql/http.sql` で確認できます。
+
+## DFE · COPY
+
+[COPY → TSV](/ja/dbms/dfe/formats/tsv/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)

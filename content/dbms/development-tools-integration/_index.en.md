@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '14. Development and Application Integration'
-weight: 140
+title: '15. Development and Application Integration'
+weight: 150
 toc: true
 aliases:
   - /dbms/reference/sdk-api/
@@ -65,3 +65,11 @@ Append, and AUTH KEY support by SDK.
 <a id="support-scope-sdk-auth-key"></a>
 <a id="support-scope-sdk-transaction-prepare-bind"></a>
 <a id="sdk"></a>
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+Execute COPY as a statement and check the affected row count. The embedded API reports zero result columns. Do not fetch from COPY. To inspect the data, run a separate SELECT with READ.
+
+[13.10 Running COPY in applications](/dbms/dfe/clients/) · [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/)

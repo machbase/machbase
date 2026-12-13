@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.9 Cluster の運用'
+title: '17.9 Cluster の運用'
 weight: 150
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.6 HORIZON JOIN: Querying Several Offset Times'
+title: '14.1.6 HORIZON JOIN: Querying Several Offset Times'
 weight: 60
 toc: true
 aliases:

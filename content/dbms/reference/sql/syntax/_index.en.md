@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1.1 SQL Syntax Dictionary'
+title: '20.1.1 SQL Syntax Dictionary'
 weight: 10
 toc: true
 aliases:
@@ -39,6 +39,7 @@ supported by Machbase.
 | [SELECT hint](./select-hint-syntax/) | SELECT | Optimizer and sampling hints given in a `/*+ ... */` block |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | Common SQL | Value parameters in `:name` form |
 | [CAST](../functions/functions-full/#cast) | SQL expression | Explicitly convert values to a specified type |
+| [COPY TO FILE](./copy-syntax/) | DFE | Export query results with COPY |
 | [SAVE DATA INTO](./save-data-into-syntax/) | SELECT | Save query results to CSV |
 | [BACKUP](./backup-restore-mount-syntax/#backup) | Operations | Back up databases or tables |
 | [RESTORE](./backup-restore-mount-syntax/#restore) | Operations | Logical database restore and offline restore using `machadmin -r` |
@@ -92,3 +93,9 @@ This dictionary uses the following Backus–Naur Form (BNF) conventions.
 
 - [READ, SQL input, and READ_INFER](./read-syntax/)
 - [Options and runnable examples per format](/dbms/dfq/formats/)
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+[COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/) · [DFE](/dbms/dfe/)

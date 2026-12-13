@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.1 設定プロパティ辞典'
+title: '20.2.1 設定プロパティ辞典'
 weight: 10
 toc: true
 aliases:
@@ -235,9 +235,9 @@ Standard Editionのサーバーmachbase.confに指定します。
 
 | プロパティ | 既定 | 意味 |
 |---|---|---|
-| READ_REMOTE_CA_FILE | プラットフォームの既定CA | TLS検証用のサーバーPEM。WindowsはMACHBASE_HOME/conf/read-remote-ca.pem |
+| READ_REMOTE_CA_FILE | プラットフォームの既定CA | READとCOPYのTLS検証用サーバーPEM。WindowsはMACHBASE_HOME/conf/read-remote-ca.pem |
 | READ_REMOTE_NETRC_FILE | 未指定 | FTP/FTPS用のサーバー.netrc |
-| READ_REMOTE_MAX_SPOOL_BYTES | 1000000000000 | 1文が同時に使うREAD一時領域。1〜9,223,372,036,854,775,807バイト |
+| READ_REMOTE_MAX_SPOOL_BYTES | 1000000000000 | 1文で同時に使うリモートREAD入力、配列変換、HTTPS PUTの一時領域の合計上限。1〜9,223,372,036,854,775,807バイト |
 
 リモートファイル、入れ子SQL入力、同じ文の他のREAD一時保存も含みます。
 [認証ファイルと一時領域](../../../dfq/operations/#remote-read-spool)を参照してください。

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.6 PVO Cache and Memory Tuning'
+title: '16.6 PVO Cache and Memory Tuning'
 weight: 140
 toc: true
 aliases:

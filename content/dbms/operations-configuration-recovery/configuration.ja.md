@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.3 設定の運用'
+title: '17.3 設定の運用'
 weight: 150
 toc: true
 aliases:
@@ -160,7 +160,7 @@ epoch の単位と `DATETIME` の精度は別に確認し、同じ値を入力�
 
 ## SDK 接続のタイムゾーン
 
-対応オプション名は SDK によって異なります。[14章 開発とアプリケーション連携](/dbms/development-tools-integration/)
+対応オプション名は SDK によって異なります。[15章 開発とアプリケーション連携](/dbms/development-tools-integration/)
 でドライバーの接続オプションを確認し、入力・クエリ・接続プールの再利用後も同じタイムゾーンが
 適用されることを検証します。
 

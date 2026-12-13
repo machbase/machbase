@@ -224,3 +224,11 @@ LIMIT 5;
 | selected_files | 選択したファイル数 |
 | row_groups | 実際に読んだrow group数 |
 | transferred_bytes | リモートから転送したバイト数 |
+
+## DFE · COPY
+
+現在のデータベースでSYSが既存ユーザーに宛先のCOPY権限を付与します。テーブルやビューには照会権限、READ入力には別途READ権限が必要です。準備済みの文も実行のたびに権限を確認します。
+
+READ_REMOTE_MAX_SPOOL_BYTESは1文が同時に使う一時領域を制限します（既定1,000,000,000,000バイト）。DBS_PATH配下のリモートREAD入力、NPY・NPZ・HDF5作業ファイル、HTTPS出力を合算します。宛先の空き容量も確認してください。
+
+[13.11 権限と運用](/ja/dbms/dfe/operations/)

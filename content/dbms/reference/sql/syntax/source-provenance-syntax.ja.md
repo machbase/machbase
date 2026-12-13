@@ -69,4 +69,4 @@ ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2
 WITH PROVENANCE AS P;
 ```
 
-[13.9のJSONの読み方とREADの出所](../../../../time-series-sql/provenance/)を参照してください。
+[14.9のJSONの読み方とREADの出所](../../../../time-series-sql/provenance/)を参照してください。

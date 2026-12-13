@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.9 Go'
+title: '15.9 Go'
 weight: 90
 toc: true
 aliases:

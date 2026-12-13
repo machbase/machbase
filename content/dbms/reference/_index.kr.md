@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '19. 레퍼런스'
-weight: 190
+title: '20. 레퍼런스'
+weight: 200
 toc: true
 aliases:
   - /dbms-8.9/reference/
@@ -10,7 +10,7 @@ aliases:
 {{< dbms_since >}}
 
 문법, 함수, 설정, 시스템 카탈로그의 정확한 정의를 빠르게 찾아보는 종합 레퍼런스입니다.
-SDK/API 문서는 14장 개발 및 애플리케이션 연동에서, 개념이나 사용 예시는 각 기능 장에서
+SDK/API 문서는 15장 개발 및 애플리케이션 연동에서, 개념이나 사용 예시는 각 기능 장에서
 확인하십시오.
 
 ## 구성
@@ -20,7 +20,7 @@ SDK/API 문서는 14장 개발 및 애플리케이션 연동에서, 개념이나
 | [SQL 레퍼런스](./sql/) | SQL 문법 사전, 함수 사전, 데이터 타입, 힌트, 상대 시간 표현 |
 | [설정 레퍼런스](./configuration/) | machbase.conf 속성, 동적 변경 가능 속성 목록 |
 | [명령줄 도구](./command-line-tools/) | machsql, machadmin, machloader 등 CLI 도구 옵션 |
-| [개발 도구 연동](../development-tools-integration/) | Go, Python, Java, C 클라이언트 SDK/API (14장) |
+| [개발 도구 연동](../development-tools-integration/) | Go, Python, Java, C 클라이언트 SDK/API (15장) |
 | [시스템 카탈로그](./system-catalog/) | V$, M$SYS 뷰 목록 및 컬럼 설명 |
 | [에러 코드](./error-codes/) | 에러 코드 번호, 메시지, 원인 및 조치 방법 |
 | [지원 범위 및 제약](./support-scope-constraints/) | 테이블 유형별 기능 지원 여부, 알려진 제약 사항 |

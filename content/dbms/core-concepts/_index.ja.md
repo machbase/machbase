@@ -28,3 +28,11 @@ aliases:
 例では概念説明用の小さなデータセットを使います。機能別の SQL、サポート範囲、運用手順は、
 本文からリンクした詳細文書を参照してください。概念を理解したら、
 [テーブルタイプの選択とスキーマ設計](../data-modeling-table-design/)で実データに適用します。
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+Linux、macOS、WindowsのStandard Editionで利用できます。Parquet出力にはArrow、HDF5出力にはHDF5ライブラリ、リモート保存にはlibcurlを含むビルドが必要です。
+
+[DFE](/ja/dbms/dfe/) · [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/)

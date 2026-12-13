@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.7 エラーコード辞典'
+title: '20.7 エラーコード辞典'
 weight: 180
 toc: true
 aliases:

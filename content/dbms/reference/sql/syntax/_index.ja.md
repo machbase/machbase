@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1.1 SQL構文リファレンス'
+title: '20.1.1 SQL構文リファレンス'
 weight: 10
 toc: true
 aliases:
@@ -38,6 +38,7 @@ SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構
 | [SELECT ヒント](./select-hint-syntax/) | SELECT | `/*+ ... */` ブロックで指定するオプティマイザとサンプリングのヒント |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | SQL共通 | `:name`形式の値パラメーター |
 | [CAST](../functions/functions-full/#cast) | SQL式 | 値を指定したデータ型へ明示的に変換 |
+| [COPY TO FILE](./copy-syntax/) | DFE | COPYでクエリ結果を出力 |
 | [SAVE DATA INTO](./save-data-into-syntax/) | SELECT | クエリ結果をCSVファイルに保存 |
 | [BACKUP](./backup-restore-mount-syntax/#backup) | 運用 | データベースまたはテーブルのバックアップ |
 | [RESTORE](./backup-restore-mount-syntax/#restore) | 運用 | 論理データベースのリストアと、`machadmin -r`によるオフライン復旧 |
@@ -90,3 +91,9 @@ SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構
 
 - [READとSQL入力、READ_INFER](./read-syntax/)
 - [フォーマットごとのオプションと実行例](/dbms/dfq/formats/)
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+[COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/) · [DFE](/ja/dbms/dfe/)

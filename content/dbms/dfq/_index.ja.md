@@ -9,6 +9,12 @@ aliases:
 
 {{< dbms_since "v8.9.0" >}}
 
+DFQは外部ファイルを読みます。照会結果を保存するにはREADとCOPYを組み合わせます。[13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
+
+```text
+File → READ (DFQ) → SELECT → COPY (DFE) → File
+```
+
 DFQ（Direct File Query）は、ファイルをDBに取り込まず、SQLで直接探索・照会・分析する
 機能です。初めて使う場合は小さなCSVから始めてください。実際のファイルを扱うときは、
 その形式のオプション表と組み合わせ例を確認します。

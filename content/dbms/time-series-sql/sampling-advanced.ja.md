@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.5 サンプリングの追加機能'
+title: '14.5 サンプリングの追加機能'
 weight: 50
 toc: true
 aliases:

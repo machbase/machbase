@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.3 PVO Cache 프로퍼티 사전'
+title: '20.2.3 PVO Cache 프로퍼티 사전'
 weight: 40
 toc: true
 aliases:

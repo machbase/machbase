@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.8.2 canonical-url-map'
+title: '20.8.2 canonical-url-map'
 weight: 20
 toc: true
 aliases:
@@ -9,7 +9,7 @@ aliases:
 
 {{< dbms_since >}}
 
-These are the main canonical URLs for Machbase DBMS 8.7 documentation. Find detailed pages
+These are the main canonical URLs for Machbase DBMS documentation. Find detailed pages
 in each chapter's contents, and prefer the canonical pages below over legacy URLs.
 
 ## Getting Started and Concepts
@@ -31,6 +31,9 @@ in each chapter's contents, and prefer the canonical pages below over legacy URL
 | LOG | `/dbms/log-table-usage/` |
 | TRANSACTION | `/dbms/rdb-table-usage/` |
 | LOOKUP | `/dbms/lookup-table-usage/` |
+| DFQ | `/dbms/dfq/` |
+| DFE | `/dbms/dfe/` |
+| COPY | `/dbms/reference/sql/syntax/copy-syntax/` |
 | VOLATILE | `/dbms/volatile-table-usage/` |
 
 ## Development, Operations, and Reference

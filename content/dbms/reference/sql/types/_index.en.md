@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1.2 Data Type Dictionary'
+title: '20.1.2 Data Type Dictionary'
 weight: 20
 toc: true
 aliases:

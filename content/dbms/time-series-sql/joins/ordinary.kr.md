@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.7 일반 JOIN과 시계열 JOIN 비교'
+title: '14.1.7 일반 JOIN과 시계열 JOIN 비교'
 weight: 70
 toc: true
 aliases:

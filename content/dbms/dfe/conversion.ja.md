@@ -1,0 +1,111 @@
+---
+type: docs
+title: '13.8 DFQとDFEによるファイル変換'
+weight: 80
+toc: true
+aliases:
+  - /dbms-8.9/dfe/conversion/
+---
+
+{{< dbms_since "v8.9.0" >}}
+
+13.1の`mixed.csv`から始めます。DFQで入力を読み、COPYで選択した列を新しいファイルに保存します。テーブルを作らずに次の順で実行します。
+
+[13.1 はじめに](../getting-started/) · [04-conversion.sql](/assets/dbms-8.9/dfe/sql/04-conversion.sql)
+
+| DFQ → READ | DFE → COPY |
+| --- | --- |
+| CSV, TSV, JSON, JSONL, Parquet, NPY, NPZ, HDF5, MCAP, LeRobot | CSV, TSV, JSON, JSONL, Parquet, NPY, NPZ, HDF5 |
+
+MCAPとLeRobotでは対応するスカラー項目を選びます。CSVを絞り込んでTSVに保存する例はこちらです。[13.3 ローカルファイルとfile URI](../local/)
+
+## CSV → Parquet → JSON / JSONL
+
+```sql
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.csv',
+              'format=csv', 'header=true', 'null_values=NULL',
+              'type.id=LONG', 'type.v=LONG')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.parquet'
+FORMAT PARQUET;
+
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.parquet',
+                  'format=parquet')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.json'
+FORMAT JSON;
+
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.parquet',
+                  'format=parquet')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.jsonl'
+FORMAT JSONL;
+```
+
+## Parquet → NPZ → HDF5 → NPY
+
+```sql
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.parquet',
+                  'format=parquet')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.npz'
+FORMAT NPZ;
+
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.npz',
+                  'format=npz', 'arrays_as_columns=true',
+                  'nan_as_null=true')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.h5'
+FORMAT HDF5;
+
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.h5',
+                  'format=hdf5', 'group=/', 'nan_as_null=true',
+                  'fill_value_as_null=true')
+    ORDER BY id
+)
+TO FILE '/srv/export/mixed.npy'
+FORMAT NPY;
+
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/mixed.npy',
+              'format=npy', 'nan_as_null=true', 'type.v=LONG');
+```
+
+最終結果は4、3、30、10です。`arrays_as_columns`でNPZの同じ位置の値を結合します。vをLONGに戻す前にNaNをNULLとして読み取ります。
+
+## S3 → CSV / CSV → S3
+
+[13.6 S3へのオブジェクト保存](../s3/) · [06-s3.sql](/assets/dbms-8.9/dfe/sql/06-s3.sql)
+
+```sql
+COPY (
+    SELECT device_id, AVG(reading) AS avg_v
+    FROM READ('s3://sensor-archive/daily/events.parquet',
+              'format=parquet', 'source.s3.profile=archive-writer')
+    GROUP BY device_id ORDER BY device_id
+)
+TO FILE '/srv/export/remote-summary.csv'
+FORMAT CSV;
+
+COPY (
+    SELECT id, v FROM READ('/srv/export/mixed.csv',
+              'format=csv', 'header=true', 'null_values=NULL',
+              'type.id=LONG', 'type.v=LONG')
+    ORDER BY id
+)
+TO FILE 's3://sensor-archive/daily/mixed.parquet'
+FORMAT PARQUET
+WITH ('target.s3.profile=archive-writer');
+```

@@ -226,3 +226,11 @@ LIMIT 5;
 | selected_files | 선택한 파일 수 |
 | row_groups | 실제로 읽은 row group 수 |
 | transferred_bytes | 실제 원격 전송 바이트 수 |
+
+## DFE · COPY
+
+현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다. 준비된 문장도 실행마다 권한을 다시 확인합니다.
+
+READ_REMOTE_MAX_SPOOL_BYTES는 한 문장이 동시에 사용하는 임시 저장량을 제한합니다(기본 1,000,000,000,000바이트). DBS_PATH 아래의 원격 READ 입력, NPY·NPZ·HDF5 작업 파일, HTTPS 출력을 합산합니다. 대상 파일시스템의 여유 공간도 확인합니다.
+
+[13.11 권한과 운영](/kr/dbms/dfe/operations/)

@@ -135,7 +135,7 @@ FROM은 TO 이하입니다. TO 이하까지 생성합니다. 각 기준 시각�
 
 ## 실행 예제
 
-[13장 공통 실습 준비](../../../../time-series-sql/#실습-준비) 후 실행합니다.
+[14장 공통 실습 준비](../../../../time-series-sql/#실습-준비) 후 실행합니다.
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -145,4 +145,4 @@ TOLERANCE 5s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-[13.1의 JOIN별 전체 결과와 경계 예제](../../../../time-series-sql/joins/)를 참고하십시오.
+[14.1의 JOIN별 전체 결과와 경계 예제](../../../../time-series-sql/joins/)를 참고하십시오.

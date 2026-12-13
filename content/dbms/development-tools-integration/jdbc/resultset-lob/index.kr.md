@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.5.2 ResultSet, Statement와 LOB'
+title: '15.5.2 ResultSet, Statement와 LOB'
 weight: 20
 toc: true
 aliases:

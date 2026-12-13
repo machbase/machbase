@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.1 LTTB: 曲線の形を保つ'
+title: '14.4.1 LTTB: 曲線の形を保つ'
 weight: 10
 toc: true
 aliases:

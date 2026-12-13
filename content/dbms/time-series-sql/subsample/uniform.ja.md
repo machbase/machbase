@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.4 UNIFORM: 行位置から均等に選ぶ'
+title: '14.4.4 UNIFORM: 行位置から均等に選ぶ'
 weight: 40
 toc: true
 aliases:

@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '16. 운영, 설정, 복구'
-weight: 160
+title: '17. 운영, 설정, 복구'
+weight: 170
 toc: true
 aliases:
   - /dbms-8.9/operations-configuration-recovery/
@@ -16,18 +16,26 @@ Machbase 서버의 시작과 종료, 설정 변경, 관측, 백업과 복원, Cl
 
 | 순서 | 섹션 | 내용 |
 |-----:|------|------|
-| 16.1 | [서버와 데이터베이스 운영](./server-database/) | 서버 시작과 종료, 데이터베이스 생성과 삭제, 라이선스 |
-| 16.2 | [다중 데이터베이스](./multi-database/) | 논리 데이터베이스, 권한, 백업과 복원, 클라이언트 연동 |
-| 16.3 | [설정 운영](./configuration/) | 설정 파일, 메모리, 네트워크, 스토리지, 타임존 |
-| 16.4 | [ALTER SYSTEM 운영](./alter-system/) | 런타임 설정 변경과 시스템 제어 |
-| 16.5 | [데이터 보존 정책](./policy-data-retention/) | 보존 기간, 실행 주기, 최초 시각, 일정 점검과 해제 |
-| 16.6 | [관측과 진단](./diagnosis-observability/) | 시스템 뷰, 로그, 세션, 용량과 장애 징후 |
-| 16.7 | [스키마 변경 체크리스트](./checklist-schema-alter/) | DDL 전후 영향 분석과 검증 절차 |
-| 16.8 | [백업, 복원, 마운트](./backup-restore-mount/) | 온라인 백업, 오프라인 복원, 읽기 전용 마운트 |
-| 16.9 | [Cluster 운영](./cluster/) | 토폴로지, 노드 추가와 제거, 상태 관리 |
+| 17.1 | [서버와 데이터베이스 운영](./server-database/) | 서버 시작과 종료, 데이터베이스 생성과 삭제, 라이선스 |
+| 17.2 | [다중 데이터베이스](./multi-database/) | 논리 데이터베이스, 권한, 백업과 복원, 클라이언트 연동 |
+| 17.3 | [설정 운영](./configuration/) | 설정 파일, 메모리, 네트워크, 스토리지, 타임존 |
+| 17.4 | [ALTER SYSTEM 운영](./alter-system/) | 런타임 설정 변경과 시스템 제어 |
+| 17.5 | [데이터 보존 정책](./policy-data-retention/) | 보존 기간, 실행 주기, 최초 시각, 일정 점검과 해제 |
+| 17.6 | [관측과 진단](./diagnosis-observability/) | 시스템 뷰, 로그, 세션, 용량과 장애 징후 |
+| 17.7 | [스키마 변경 체크리스트](./checklist-schema-alter/) | DDL 전후 영향 분석과 검증 절차 |
+| 17.8 | [백업, 복원, 마운트](./backup-restore-mount/) | 온라인 백업, 오프라인 복원, 읽기 전용 마운트 |
+| 17.9 | [Cluster 운영](./cluster/) | 토폴로지, 노드 추가와 제거, 상태 관리 |
 
 일상 점검에는 [서버와 데이터베이스 운영](./server-database/), [설정 운영](./configuration/),
 [관측과 진단](./diagnosis-observability/)을 사용합니다. 다중 데이터베이스를 도입할 때는
 [다중 데이터베이스](./multi-database/)를 먼저 확인합니다. 스키마 또는 설정을 변경할 때는
 [ALTER SYSTEM 운영](./alter-system/)과 [스키마 변경 체크리스트](./checklist-schema-alter/)를,
 장애 복구와 백업 검증에는 [백업, 복원, 마운트](./backup-restore-mount/)를 확인합니다.
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+READ_REMOTE_MAX_SPOOL_BYTES는 한 문장이 동시에 사용하는 임시 저장량을 제한합니다(기본 1,000,000,000,000바이트). DBS_PATH 아래의 원격 READ 입력, NPY·NPZ·HDF5 작업 파일, HTTPS 출력을 합산합니다. 대상 파일시스템의 여유 공간도 확인합니다.
+
+[13.11 권한과 운영](/kr/dbms/dfe/operations/) · [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/)

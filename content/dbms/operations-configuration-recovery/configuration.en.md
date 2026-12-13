@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.3 Configuration Management'
+title: '17.3 Configuration Management'
 weight: 150
 toc: true
 aliases:
@@ -165,7 +165,7 @@ Document both the time zone and date format of the source CSV.
 ## SDK connection time zones
 
 Option names differ by SDK. Check the driver's connection options in
-[Chapter 14: Development and Application Integration](/dbms/development-tools-integration/).
+[Chapter 15: Development and Application Integration](/dbms/development-tools-integration/).
 Verify that the same time zone applies during writes, reads, and connection pool reuse.
 
 ## Change record

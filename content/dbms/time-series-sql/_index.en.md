@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '13. Time-Series Analysis SQL'
-weight: 130
+title: '14. Time-Series Analysis SQL'
+weight: 140
 toc: true
 aliases:
   - /dbms-8.9/time-series-sql/
@@ -17,15 +17,15 @@ this chapter are described for the Standard Edition.
 
 | Section | Content |
 |---|---|
-| [13.1 Time-Series JOIN](./joins/) | State at an event time, interpolation, time windows, and change points |
-| [13.2 LATEST ON](./latest/) | The latest observation per tag and per group |
-| [13.3 SAMPLE BY and FILL](./sample/) | Time aggregation, missing-data handling, range, and alignment |
-| [13.4 SUBSAMPLE](./subsample/) | Six ways to select source observations |
-| [13.5 Further Sampling Uses](./sampling-advanced/) | Expected keys, cross PREV, and the window form |
-| [13.6 The ROWS Window Frame](./rows/) | Moving and cumulative aggregation |
-| [13.7 Selection Aggregates and Corrected Sums](./aggregates/) | Choosing a reference row and correcting summation error |
-| [13.8 PIVOT](./pivot/) | Turning series into comparison columns |
-| [13.9 SOURCE and PROVENANCE](./provenance/) | Tracing the source observations used in a computation |
+| [14.1 Time-Series JOIN](./joins/) | State at an event time, interpolation, time windows, and change points |
+| [14.2 LATEST ON](./latest/) | The latest observation per tag and per group |
+| [14.3 SAMPLE BY and FILL](./sample/) | Time aggregation, missing-data handling, range, and alignment |
+| [14.4 SUBSAMPLE](./subsample/) | Six ways to select source observations |
+| [14.5 Further Sampling Uses](./sampling-advanced/) | Expected keys, cross PREV, and the window form |
+| [14.6 The ROWS Window Frame](./rows/) | Moving and cumulative aggregation |
+| [14.7 Selection Aggregates and Corrected Sums](./aggregates/) | Choosing a reference row and correcting summation error |
+| [14.8 PIVOT](./pivot/) | Turning series into comparison columns |
+| [14.9 SOURCE and PROVENANCE](./provenance/) | Tracing the source observations used in a computation |
 
 ## SQL Syntax and Function Reference
 

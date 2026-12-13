@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '17.5 アクセス制御'
+title: '18.5 アクセス制御'
 weight: 160
 toc: true
 aliases:

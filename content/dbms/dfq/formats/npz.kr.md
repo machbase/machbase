@@ -47,6 +47,8 @@ arrays.npz (ZIP)
 | 옵션 | 기본값 | 허용값과 범위 | 역할 |
 |---|---|---|---|
 | `array` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | NPZ member의 마지막 .npy를 제거한 논리 이름 |
+| `nan_as_null` | false | true, false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
+| `arrays_as_columns` | false | true, false | 길이가 같은 1차원 스칼라 배열을 위치별로 결합합니다. `array=`와 함께 사용할 수 없습니다. |
 | `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
 | `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
 | `filename` | false | true / false | 출처 파일명 컬럼 추가 |
@@ -291,7 +293,7 @@ FROM READ('/srv/dfq/bad.npz',
 고정하지는 않습니다.
 
 같은 프로파일로 1D 정수 배열과 2D 실수 배열을 각각 읽을 수 있습니다. NPZ에
-여러 배열이 있으면 프로파일을 사용해도 `array=`로 멤버를 선택합니다.
+여러 배열 중 하나만 읽으려면 프로파일을 사용해도 `array=`로 멤버를 선택합니다.
 
 `FROM '파일명'`과 `DESC '파일명'`도 파일 인식을 시도합니다. 같은 이름의 실제 테이블이나
 뷰가 있으면 그 관계를 먼저 해석합니다. SYS 이외 사용자는 서버 디렉터리에 대한
@@ -309,7 +311,7 @@ structured 필드 안의 record와 subarray는 JSON으로 보존합니다. paddi
 
 ### NPZ 안의 배열 선택과 목록
 
-NPZ에 배열이 하나면 자동으로 선택합니다. 둘 이상이면 `array=이름`이 필요합니다.
+NPZ에 배열이 하나면 자동으로 선택합니다. 둘 이상이면 `array=이름`으로 하나를 선택하거나 `arrays_as_columns=true`로 호환되는 배열을 결합합니다.
 이름은 대소문자를 구분하고 ZIP 멤버 이름의 **마지막 `.npy`만 제거**한 것입니다.
 따라서 `main`과 `main.npy`는 다른 선택입니다. `.npy`라는 멤버의 빈 논리 이름은
 `'array='`로 명시할 수 있습니다.
@@ -465,3 +467,15 @@ float16과 float128, 의미 없는 단독 void dtype, 암호화 ZIP, 중복 논�
 NPZ 멤버의 구조화 레코드에서 1차원 수치 배열 필드를 선택합니다.
 반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
 처리는 [READ의 숫자 목록 변환](../../read-options/#typed-numeric-array)을 참고하십시오.
+
+## DFE · COPY
+
+```sql
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/out.npz',
+              'format=npz', 'arrays_as_columns=true',
+              'nan_as_null=true');
+```
+
+[COPY → NPZ](/kr/dbms/dfe/formats/npz/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)

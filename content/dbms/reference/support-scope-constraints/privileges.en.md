@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.7 Feature Support by Privilege'
+title: '20.6.7 Feature Support by Privilege'
 weight: 70
 toc: true
 aliases:

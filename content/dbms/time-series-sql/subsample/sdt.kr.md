@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.6 SDT: 허용 편차로 관측 압축'
+title: '14.4.6 SDT: 허용 편차로 관측 압축'
 weight: 60
 toc: true
 aliases:

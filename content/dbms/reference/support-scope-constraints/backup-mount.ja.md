@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.6.8 バックアップ/マウントサポート表'
+title: '20.6.8 バックアップ/マウントサポート表'
 weight: 80
 toc: true
 aliases:

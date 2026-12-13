@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.4 Machbase SQLCLI and ODBC'
+title: '15.4 Machbase SQLCLI and ODBC'
 weight: 40
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.4 コマンドラインツールリファレンス'
+title: '20.4 コマンドラインツールリファレンス'
 weight: 40
 toc: true
 aliases:

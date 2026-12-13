@@ -57,3 +57,9 @@ DBMS 8.9の`CAST(binary_value AS TEXT)`はUTF-8デコードです。非UTF-8デ�
 [BLOB_TO_TEXT](../../reference/sql/functions/functions-full/#blob_to_text)でcharsetを指定します。
 実際の空結果のindicator=0はSQL NULLと区別します。空の値の転送にはprotocol 4.0.5対応の
 サーバーとドライバーが必要です。
+
+## DFE · COPY
+
+COPYを文として実行し、影響行数を確認します。組み込みAPIの結果列数は0です。COPYにfetchを呼ぶとエラーになります。内容の確認には別のSELECTとREADを使います。
+
+[13.10 アプリケーションでのCOPY実行](/ja/dbms/dfe/clients/)

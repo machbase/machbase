@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.2.1 Configuration Property Dictionary'
+title: '20.2.1 Configuration Property Dictionary'
 weight: 10
 toc: true
 aliases:
@@ -242,9 +242,9 @@ The following items are set in the server's `machbase.conf` in Standard Edition.
 
 | Property | Default | Meaning |
 |---|---|---|
-| `READ_REMOTE_CA_FILE` | The platform default CA | The server PEM file for TLS certificate verification. The Windows default file is `MACHBASE_HOME/conf/read-remote-ca.pem` |
+| `READ_REMOTE_CA_FILE` | The platform default CA | Server PEM bundle for READ and COPY TLS verification. The Windows default file is `MACHBASE_HOME/conf/read-remote-ca.pem` |
 | `READ_REMOTE_NETRC_FILE` | Not specified | The server-side .netrc file used for FTP and FTPS |
-| `READ_REMOTE_MAX_SPOOL_BYTES` | `1000000000000` | The byte limit on the READ spool a single SQL statement uses at one time. The range is 1 to 9,223,372,036,854,775,807 |
+| `READ_REMOTE_MAX_SPOOL_BYTES` | `1000000000000` | Combined limit per statement for remote READ inputs, array conversion and HTTPS PUT spool files. The range is 1 to 9,223,372,036,854,775,807 |
 
 The spool also includes the other READ spools a statement uses, such as those for remote files and
 nested SQL input. See [operating the authentication files and the spool space](/dbms/dfq/operations/#remote-read-spool).

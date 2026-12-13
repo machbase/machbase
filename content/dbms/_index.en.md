@@ -13,7 +13,7 @@ SQL for Machbase DBMS 8.5, 8.7, and 8.9.
 If you are new to Machbase, work through the SQL exercises in Chapter 1, then learn data models
 and storage and operational principles in Chapter 2. For system design, review table selection
 in Chapter 4 before moving to the relevant table chapter. For exact syntax or feature support,
-use Chapter 19.
+use Chapter 20.
 
 ## Read the Version Badges
 
@@ -48,10 +48,11 @@ for when support ended, and the [v8.5 manual archive](../dbms-8.5/) for the orig
 | 10 | [VOLATILE Table Usage](./volatile-table-usage/) | Memory tables, UPSERT, state cache, restart and data loss | {{< dbms_since >}} |
 | 11 | [AI Vector Search and GraphRAG](./ai-search-graphrag/) | Vector and hybrid search, recursive SQL, evidence-based answers | {{< dbms_since "v8.9.0" >}} |
 | 12 | [DFQ (DIRECT FILE QUERY)](./dfq/) | Direct queries of local and remote files, format options, raw extraction | {{< dbms_since "v8.9.0" >}} |
-| 13 | [Time-Series Analysis SQL](./time-series-sql/) | Time joins, latest values, sampling, window aggregates, provenance | {{< dbms_since "v8.9.0" >}} |
-| 14 | [Development and Application Integration](./development-tools-integration/) | Integration methods, common concepts, language-specific SDKs/APIs | {{< dbms_since >}} |
-| 15 | [Performance Tuning](./performance-tuning/) | Query, ingestion, and cache tuning | {{< dbms_since >}} |
-| 16 | [Operations, Configuration, and Recovery](./operations-configuration-recovery/) | Server management, backup, Cluster operations | {{< dbms_since >}} |
-| 17 | [Accounts, Privileges, and Access Control](./security-access-control/) | Accounts, privileges, AUTH KEY, access control | {{< dbms_since >}} |
-| 18 | [Troubleshooting](./troubleshooting/) | Diagnostics and resolution | {{< dbms_since >}} |
-| 19 | [Reference](./reference/) | SQL syntax, functions, configuration, system catalogs | {{< dbms_since >}} |
+| 13 | [DFE(DIRECT FILE EXPORT)](./dfe/) | Export query results to local files, S3 or HTTPS with COPY | {{< dbms_since "v8.9.0" >}} |
+| 14 | [Time-Series Analysis SQL](./time-series-sql/) | Time joins, latest values, sampling, window aggregates, provenance | {{< dbms_since "v8.9.0" >}} |
+| 15 | [Development and Application Integration](./development-tools-integration/) | Integration methods, common concepts, language-specific SDKs/APIs | {{< dbms_since >}} |
+| 16 | [Performance Tuning](./performance-tuning/) | Query, ingestion, and cache tuning | {{< dbms_since >}} |
+| 17 | [Operations, Configuration, and Recovery](./operations-configuration-recovery/) | Server management, backup, Cluster operations | {{< dbms_since >}} |
+| 18 | [Accounts, Privileges, and Access Control](./security-access-control/) | Accounts, privileges, AUTH KEY, access control | {{< dbms_since >}} |
+| 19 | [Troubleshooting](./troubleshooting/) | Diagnostics and resolution | {{< dbms_since >}} |
+| 20 | [Reference](./reference/) | SQL syntax, functions, configuration, system catalogs | {{< dbms_since >}} |

@@ -86,3 +86,11 @@ LOAD DATA INFILE '/tmp/korean_data.csv' INTO TABLE Korean_table ENCODED BY MS949
 ## 관련 문서
 
 - [SAVE DATA INTO syntax](../save-data-into-syntax/) — SELECT 결과를 파일로 저장
+
+## DFQ / DFE
+
+{{< dbms_since "v8.9.0" >}}
+
+일부 행을 선별해 적재하려면 지원하는 테이블에서 `INSERT … SELECT … FROM READ(...)`를 사용합니다. 파일에 저장하려면 COPY를 사용합니다.
+
+[DFQ](/kr/dbms/dfq/analysis-load/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)

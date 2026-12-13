@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.5 Further Sampling Uses'
+title: '14.5 Further Sampling Uses'
 weight: 50
 toc: true
 aliases:

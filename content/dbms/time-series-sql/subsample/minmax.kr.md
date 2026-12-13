@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.2 MINMAX: 구간별 극값 보존'
+title: '14.4.2 MINMAX: 구간별 극값 보존'
 weight: 20
 toc: true
 aliases:

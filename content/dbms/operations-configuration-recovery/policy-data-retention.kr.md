@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.5 데이터 보존 정책'
+title: '17.5 데이터 보존 정책'
 weight: 150
 toc: true
 aliases:

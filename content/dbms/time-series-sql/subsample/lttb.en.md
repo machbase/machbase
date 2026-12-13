@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.1 LTTB: Preserving the Curvature of a Line'
+title: '14.4.1 LTTB: Preserving the Curvature of a Line'
 weight: 10
 toc: true
 aliases:

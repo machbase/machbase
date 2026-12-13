@@ -62,3 +62,9 @@ For non-UTF-8 data, specify a charset to
 [BLOB_TO_TEXT](/dbms/reference/sql/functions/functions-full/#blob_to_text).
 A genuinely empty result's indicator=0 is distinct from SQL NULL, and transmitting empty values
 requires a server and driver that support protocol 4.0.5.
+
+## DFE · COPY
+
+Execute COPY as a statement and check the affected row count. The embedded API reports zero result columns. Do not fetch from COPY. To inspect the data, run a separate SELECT with READ.
+
+[13.10 Running COPY in applications](/dbms/dfe/clients/)

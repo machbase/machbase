@@ -101,3 +101,23 @@ reader별 레코드와 작업 예산을 함께 적용합니다. native에서 표
 | MCAP | 해석한 메시지 필드의 고정 길이 또는 가변 길이 숫자 배열 |
 
 [실습 SQL과 파일](../analysis-load/#read-storage-join)을 내려받아 확인합니다.
+
+## 배열 출력 재조회
+
+| 옵션 | 포맷 | 기본값 | 동작 |
+| --- | --- | --- | --- |
+| `nan_as_null` | NPY, NPZ, HDF5 | false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
+| `arrays_as_columns` | NPZ | false | 길이가 같은 1차원 스칼라 배열을 위치별로 결합합니다. `array=`와 함께 사용할 수 없습니다. |
+| `fill_value_as_null` | HDF5 | false | 숫자 데이터셋에 명시한 동일 타입의 `_FillValue`를 NULL로 읽습니다. |
+
+[13.4 출력 포맷별 상세 사용법](/kr/dbms/dfe/formats/) → `out.npz`
+
+```sql
+SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
+       SUM(v) AS sum_v, AVG(v) AS avg_v
+FROM READ('/srv/export/out.npz',
+              'format=npz', 'arrays_as_columns=true',
+              'nan_as_null=true');
+```
+
+[13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)

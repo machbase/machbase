@@ -59,3 +59,9 @@ x86-64・ARM64、Windows x86-64配布版で使用できます。場所に接続�
 
 HTTP(S)とS3のParquetでは条件に応じて部分読み込みを行います。
 全体をダウンロードする条件や転送統計は[転送と一時領域](../operations/#remote-read-spool)を参照してください。
+
+## DFE · COPY
+
+S3入力はsource.s3.profile、出力はtarget.s3.profileです。COPYのリモート宛先はS3とHTTPS PUTです。
+
+[13.6 S3へのオブジェクト保存](/ja/dbms/dfe/s3/) · [13.7 HTTPS PUT](/ja/dbms/dfe/https/)

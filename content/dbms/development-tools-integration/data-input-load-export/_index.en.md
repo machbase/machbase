@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '14.10 Data Ingestion and Export'
+title: '15.10 Data Ingestion and Export'
 weight: 100
 toc: true
 aliases:
@@ -153,6 +153,7 @@ column. For production loads, create the table explicitly and verify its schema 
 
 | Method | Suitable for |
 |------|-------------|
+| [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/) (8.9.0) | Use COPY to save a SELECT result as one local file, S3 object or HTTPS upload. |
 | `SAVE DATA INTO` | Create server files with SQL filters and selected columns |
 | `machloader -o` | Table exports with detailed options |
 | `csvexport` | Simple CSV export |
@@ -166,6 +167,14 @@ column. For production loads, create the table explicitly and verify its schema 
 `SAVE DATA INTO` paths and permissions are relative to the server process. Files from
 machloader and csvexport use the OS account running the tool. Avoid relative paths,
 and check overwrite policy and available disk space first.
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+The server creates one file from a SELECT. Use READ to convert files or query a table directly. Desktop tools should use a fresh server-side path for each local export.
+
+[13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/) · [13.9 Exporting table data and aggregates](/dbms/dfe/table-export/) · [13.10 Running COPY in applications](/dbms/dfe/clients/)
 
 <a id="export-sql-save-data-into"></a>
 <a id="export-export-sql-save-data-into"></a>

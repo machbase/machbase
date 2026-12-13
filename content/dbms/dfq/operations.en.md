@@ -256,3 +256,11 @@ Transfer volume depends on file layout, column selection, and predicates.
 | selected_files | Number of selected files |
 | row_groups | Number of row groups read |
 | transferred_bytes | Bytes transferred from remote sources |
+
+## DFE · COPY
+
+In the current database, SYS grants COPY on the destination to an existing user. Table and view inputs require query privileges. READ sources need their own READ grant. Each execution checks the grant again, even for prepared statements.
+
+READ_REMOTE_MAX_SPOOL_BYTES limits concurrent temporary storage per statement (default 1,000,000,000,000 bytes). Add together remote READ inputs, NPY/NPZ/HDF5 work files and HTTPS output under DBS_PATH. Check free space on the destination filesystem too.
+
+[13.11 Privileges and operations](/dbms/dfe/operations/)

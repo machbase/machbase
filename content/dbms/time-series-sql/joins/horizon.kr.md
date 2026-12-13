@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.6 HORIZON JOIN: 여러 오프셋 시각의 조회'
+title: '14.1.6 HORIZON JOIN: 여러 오프셋 시각의 조회'
 weight: 60
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.4 ALTER SYSTEM Operations'
+title: '17.4 ALTER SYSTEM Operations'
 weight: 150
 toc: true
 aliases:

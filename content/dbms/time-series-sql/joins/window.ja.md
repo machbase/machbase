@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.5 WINDOW JOIN: イベントの時間窓を集計する'
+title: '14.1.5 WINDOW JOIN: イベントの時間窓を集計する'
 weight: 50
 toc: true
 aliases:

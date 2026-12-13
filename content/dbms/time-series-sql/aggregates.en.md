@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.7 Selection Aggregates and Corrected Sums'
+title: '14.7 Selection Aggregates and Corrected Sums'
 weight: 70
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '16.4 ALTER SYSTEM 운영'
+title: '17.4 ALTER SYSTEM 운영'
 weight: 150
 toc: true
 aliases:

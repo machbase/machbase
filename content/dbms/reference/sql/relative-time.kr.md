@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '19.1.4 상대 시간 표현'
+title: '20.1.4 상대 시간 표현'
 weight: 40
 toc: true
 aliases:

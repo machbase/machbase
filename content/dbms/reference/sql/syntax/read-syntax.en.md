@@ -68,3 +68,13 @@ An ordinary user needs directory READ privileges and server OS file read permiss
 Files are checked against the executing user even through a VIEW. For when the privilege and source
 checks happen on an open cursor and on a new execution, see
 [privileges and operations](/dbms/dfq/operations/).
+
+## Array options
+
+| Option | Format | Default | Effect |
+| --- | --- | --- | --- |
+| `nan_as_null` | NPY, NPZ, HDF5 | false | Convert all NaNs to SQL NULL before type conversion, including genuine NaNs. |
+| `arrays_as_columns` | NPZ | false | Join equal-length 1-D scalar arrays by index. Cannot be combined with `array=`. |
+| `fill_value_as_null` | HDF5 | false | Apply the explicit, same-type `_FillValue` of a numeric dataset. |
+
+[13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)

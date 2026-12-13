@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.2 Data Modeling for Performance'
+title: '16.2 Data Modeling for Performance'
 weight: 140
 toc: true
 aliases:

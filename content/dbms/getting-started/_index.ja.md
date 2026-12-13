@@ -37,3 +37,11 @@ Machbase DBMS 8.7.0 がどのようなデータをどう保存するかを確認
 演習では、動作を確認しやすい少量の SQL `INSERT` を使用します。継続的に到着する大量データの
 入力方式とエラー処理は、[データの入力とエクスポート](/dbms/development-tools-integration/data-input-load-export/)
 で続けて学べます。
+
+## DFE · COPY
+
+{{< dbms_since "v8.9.0" >}}
+
+SELECTの結果をローカルファイル、S3オブジェクト、HTTPSアップロードのいずれか1つに保存するにはCOPYを使います。
+
+[13.1 はじめに](/ja/dbms/dfe/getting-started/) · [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/)

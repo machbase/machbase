@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.9 SOURCE와 PROVENANCE: 원본 관측 추적'
+title: '14.9 SOURCE와 PROVENANCE: 원본 관측 추적'
 weight: 90
 toc: true
 aliases:

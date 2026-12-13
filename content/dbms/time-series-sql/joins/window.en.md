@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.5 WINDOW JOIN: Aggregation over an Event''s Time Window'
+title: '14.1.5 WINDOW JOIN: Aggregation over an Event''s Time Window'
 weight: 50
 toc: true
 aliases:

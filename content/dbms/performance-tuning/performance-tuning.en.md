@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '15.4 Ingestion Performance Tuning'
+title: '16.4 Ingestion Performance Tuning'
 weight: 140
 toc: true
 aliases:

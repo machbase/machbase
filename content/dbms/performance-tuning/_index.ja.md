@@ -1,7 +1,7 @@
 ---
 type: docs
-title: '15. 性能チューニング'
-weight: 150
+title: '16. 性能チューニング'
+weight: 160
 toc: true
 aliases:
   - /dbms-8.9/performance-tuning/
@@ -24,13 +24,13 @@ aliases:
 
 | 順序 | 節 | 内容 |
 |-----:|------|------|
-| 15.1 | [性能問題へのアプローチ](./performance-approach/) | 基準値、ボトルネック分類、実行計画、システムビュー |
-| 15.2 | [モデリングの性能調整](./performance-tuning-modeling/) | テーブルタイプとスキーマ設計の確認 |
-| 15.3 | [インデックスのチューニング](./index-tuning/) | タイプ別のインデックス選択と書き込みコスト |
-| 15.4 | [入力性能のチューニング](./performance-tuning/) | 入力経路の選択、Append運用、ファイル適載、ボトルネック分類 |
-| 15.5 | [クエリと分析の性能調整](./performance-query-tuning/) | 時間条件、実行計画、ROLLUP、ウィンドウ関数 |
-| 15.6 | [キャッシュとメモリのチューニング](./cache-tuning-memory/) | PVO Cache、Min-Max Cache、メモリ使用量 |
-| 15.7 | [ストレージと Cluster のチューニング](./tuning-storage-cluster/) | ディスク I/O、チェックポイント、Cluster 構成 |
+| 16.1 | [性能問題へのアプローチ](./performance-approach/) | 基準値、ボトルネック分類、実行計画、システムビュー |
+| 16.2 | [モデリングの性能調整](./performance-tuning-modeling/) | テーブルタイプとスキーマ設計の確認 |
+| 16.3 | [インデックスのチューニング](./index-tuning/) | タイプ別のインデックス選択と書き込みコスト |
+| 16.4 | [入力性能のチューニング](./performance-tuning/) | 入力経路の選択、Append運用、ファイル適載、ボトルネック分類 |
+| 16.5 | [クエリと分析の性能調整](./performance-query-tuning/) | 時間条件、実行計画、ROLLUP、ウィンドウ関数 |
+| 16.6 | [キャッシュとメモリのチューニング](./cache-tuning-memory/) | PVO Cache、Min-Max Cache、メモリ使用量 |
+| 16.7 | [ストレージと Cluster のチューニング](./tuning-storage-cluster/) | ディスク I/O、チェックポイント、Cluster 構成 |
 
 スループットと応答時間は、ハードウェア、データ分布、スキーマ、インデックス、同時利用者数に依存します。
 設定例は出発点として使い、運用ワークロードで検証してください。

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.1.8 SPLICE JOIN: 양쪽 관측의 변화 시점'
+title: '14.1.8 SPLICE JOIN: 양쪽 관측의 변화 시점'
 weight: 80
 toc: true
 aliases:

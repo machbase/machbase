@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.3.5 ALIGN TO와 시간대'
+title: '14.3.5 ALIGN TO와 시간대'
 weight: 50
 toc: true
 aliases:

@@ -1,6 +1,6 @@
 ---
 type: docs
-title: '13.4.2 MINMAX: Preserving Extremes per Range'
+title: '14.4.2 MINMAX: Preserving Extremes per Range'
 weight: 20
 toc: true
 aliases:
