@@ -4,7 +4,7 @@ title: 'WITH / CTE'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/cte-syntax/
+  - /dbms-9.0/reference/sql/syntax/cte-syntax/
 ---
 
 {{< dbms_since "v8.7.0" >}}
@@ -410,7 +410,7 @@ LOOKUP, VOLATILE, and TRANSACTION follow their existing rules.
 
 ## Recursive CTE
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 A recursive CTE that actually performs self-reference is used in TRANSACTION SELECT of the
 Standard Edition.

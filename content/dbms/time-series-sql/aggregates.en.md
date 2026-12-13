@@ -4,10 +4,10 @@ title: '14.7 Selection Aggregates and Corrected Sums'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/aggregates/
+  - /dbms-9.0/time-series-sql/aggregates/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 This section covers two separate problems.
 
@@ -90,7 +90,7 @@ The order is fixed with `ORDER BY ID`. Read the four results one by one.
 That last result matters especially. It does not move on to another row that has a value, so a NULL
 from `ARG_MAX` can mean "the selected row's value is NULL" rather than "there was no candidate".
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/aggregates/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/aggregates/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/aggregates/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/aggregates/01.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;
@@ -112,7 +112,7 @@ Only the order is reversed with `ORDER BY ID DESC`, yet three results change.
 The data is the same yet the result differs, so always fix the input order with an `ORDER BY` when
 using these functions. Without one the result can change from run to run.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/aggregates/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/aggregates/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/aggregates/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/aggregates/02.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID DESC) s;
@@ -132,7 +132,7 @@ Rows whose V is NULL are filtered first with `WHERE V IS NOT NULL`.
 That is because the row with Q=4 left the input, making 2 the largest remaining key.
 When you want "the largest key among rows that have a value", filter the input up front like this.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/aggregates/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/aggregates/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/aggregates/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/aggregates/03.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE V IS NOT NULL ORDER BY ID) s;
@@ -151,7 +151,7 @@ The single row with K=2 has NULL for both V and Q, so all four results are NULL.
 `FIRST_NOT_NULL` is NULL because there is no non-NULL value, and `ARG_MIN` and `ARG_MAX` are NULL
 because there is no valid key.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/aggregates/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/aggregates/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/aggregates/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/aggregates/04.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE K=2 ORDER BY ID) s;
@@ -171,7 +171,7 @@ The result matches example 4, so a NULL alone cannot distinguish "there was no i
 was input and the value was NULL".
 When you must tell them apart, query `COUNT(*)` alongside.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/aggregates/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/aggregates/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/aggregates/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/aggregates/05.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE ID<0 ORDER BY ID) s;
@@ -192,7 +192,7 @@ precision as they are**.
 An ARRAY payload is likewise preserved.
 That means no digits are shaved off when you select a money column.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/aggregates/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/aggregates/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/aggregates/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/aggregates/06.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(P),LAST_NOT_NULL(P),ARG_MIN(P,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;
@@ -221,7 +221,7 @@ KSUM is not always better than SUM, nor is NSUM always exact.
 For sums whose values differ widely in magnitude, compare all three results on your real data like
 this.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/aggregates/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/aggregates/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/aggregates/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/aggregates/07.json)
 
 ```sql
 SELECT SUM(V),KSUM(V),NSUM(V) FROM (SELECT ID,V FROM TS13_SUM ORDER BY ID) s;
@@ -241,7 +241,7 @@ NULLs are excluded from the addition, and when the magnitudes do not differ much
 agree.
 That means there is no particular need for a corrected sum over ordinary measurement values.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/aggregates/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/aggregates/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/aggregates/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/aggregates/08.json)
 
 ```sql
 SELECT KSUM(V),NSUM(V) FROM TS13_AGG WHERE K=1;
@@ -259,7 +259,7 @@ The result is **1 rows**.
 An ARRAY cannot be ordered on a single scale and so cannot serve as a comparison key.
 An ARRAY can be the value but not the key, so the types supported for value and for key differ.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/aggregates/09.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/aggregates/09.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/aggregates/09.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/aggregates/09.json)
 
 ```sql
 SELECT ARG_MIN(V,AR) FROM TS13_RAW;
@@ -278,7 +278,7 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 Called with one argument there is no way to know what to select by, so it is rejected.
 When you simply need the maximum value, use `MAX`.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/aggregates/10.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/aggregates/10.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/aggregates/10.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/aggregates/10.json)
 
 ```sql
 SELECT ARG_MAX(V) FROM TS13_AGG;

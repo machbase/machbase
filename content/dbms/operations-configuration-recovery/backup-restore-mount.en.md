@@ -4,7 +4,7 @@ title: '17.8 Backup, Restore, and Mount'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/backup-restore-mount/
+  - /dbms-9.0/operations-configuration-recovery/backup-restore-mount/
 ---
 
 {{< dbms_since >}}
@@ -188,7 +188,7 @@ and edition restrictions.
 
 ## Backing Up and Restoring the Retention Schedule
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 A physical backup includes each table's retention START_TIME, the original basis, and NEXT_RUN_TIME,
 the next scheduled occurrence. After restoring through a supported physical restore path, the

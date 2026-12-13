@@ -4,10 +4,10 @@ title: '11.8 Application Integration'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/application-integration/
+  - /dbms-9.0/ai-search-graphrag/application-integration/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Pick and run only the example for the language you use. The recursive Python example needs the
 graph exercise tables.
@@ -16,10 +16,10 @@ Bind the IDs, KB, and depth you put into SQL instead of concatenating them into 
 Reusing a `prepared=True` cursor lets you run the same SQL several times, changing only the start
 point and the depth.
 
-Save the following code as `89_recursive.py`. To run it, DBMS 8.9 and the Python SDK must be
+Save the following code as `89_recursive.py`. To run it, DBMS 9.0 and the Python SDK must be
 installed and the tables from 11.5 must still be in place.
 
-[Download the full code: 89_recursive.py](/assets/dbms-8.9/89_recursive.py)
+[Download the full code: 89_recursive.py](/assets/dbms-9.0/89_recursive.py)
 
 <details>
 <summary>Show the full code</summary>
@@ -169,7 +169,7 @@ output is `[0.25, -1.0, 0.0]`.
 
 ### Node.js / TypeScript
 
-Create a dedicated directory and install the Node.js SDK package for DBMS 8.9.
+Create a dedicated directory and install the Node.js SDK package for DBMS 9.0.
 
 ```bash
 mkdir m89-node
@@ -264,7 +264,7 @@ The older 2.x and 3.0 providers have no native VECTOR support.
 
 ### Go database/sql
 
-Install the `neo-client/v2` that supports DBMS 8.9. Set `M89_GO_SDK_VERSION` to the SDK release
+Install the `neo-client/v2` that supports DBMS 9.0. Set `M89_GO_SDK_VERSION` to the SDK release
 version you will use.
 
 ```bash

@@ -5,8 +5,8 @@ weight: 100
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/delete-partial-rebuild-rollup/
-  - /dbms-8.9/tag-rollup-usage/rollup-rebuild/
-  - /dbms-8.9/tag-rollup-usage/delete-partial-rebuild-rollup/
+  - /dbms-9.0/tag-rollup-usage/rollup-rebuild/
+  - /dbms-9.0/tag-rollup-usage/delete-partial-rebuild-rollup/
 ---
 
 {{< dbms_since "v8.5.0" >}}

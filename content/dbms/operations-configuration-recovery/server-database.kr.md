@@ -4,7 +4,7 @@ title: '17.1 서버와 데이터베이스 운영'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/server-database/
+  - /dbms-9.0/operations-configuration-recovery/server-database/
 ---
 
 {{< dbms_since >}}

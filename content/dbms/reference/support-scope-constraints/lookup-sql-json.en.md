@@ -4,7 +4,7 @@ title: '20.6.5 LOOKUP SQL/JSON Support'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/lookup-sql-json/
+  - /dbms-9.0/reference/support-scope-constraints/lookup-sql-json/
 ---
 
 {{< dbms_since >}}

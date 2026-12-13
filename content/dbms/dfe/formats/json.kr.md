@@ -4,14 +4,14 @@ title: '13.4.3 JSON'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/json/
+  - /dbms-9.0/dfe/formats/json/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 문서 전체를 읽는 JSON 도구용 객체 배열 하나.
 
-[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 ## mixed.csv 내보내기
 

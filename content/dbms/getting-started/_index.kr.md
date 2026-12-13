@@ -4,13 +4,13 @@ title: '1. 처음 시작하기'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/getting-started/
+  - /dbms-9.0/getting-started/
 ---
 
 {{< dbms_since >}}
 
 이 장은 데이터베이스를 처음 다루는 독자와 다른 DBMS를 사용하다 Machbase를 접하는
-독자를 위한 출발점입니다. Machbase DBMS 8.9에서 어떤 데이터를 어떻게 저장하는지
+독자를 위한 출발점입니다. Machbase DBMS 9.0에서 어떤 데이터를 어떻게 저장하는지
 살펴보고, 이벤트 한 건을 입력하고 조회하는 실습으로 기본 SQL 흐름을 익힙니다.
 
 데이터베이스를 설치하지 않아도 개요부터 읽을 수 있습니다. 실습을 시작할 때는 실행 중인
@@ -41,7 +41,7 @@ DBMS 서버와 접속 도구인 `machsql`이 필요합니다. 설치와 접속 �
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 SELECT 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 하나로 저장할 때 COPY를 사용합니다.
 

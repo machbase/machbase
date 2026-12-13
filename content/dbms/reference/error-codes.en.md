@@ -4,7 +4,7 @@ title: '20.7 Error Code Dictionary'
 weight: 180
 toc: true
 aliases:
-  - /dbms-8.9/reference/error-codes/
+  - /dbms-9.0/reference/error-codes/
 ---
 
 {{< dbms_since >}}
@@ -12,7 +12,7 @@ aliases:
 Machbase errors appear in machsql, driver exceptions, and server trace logs. This page provides
 common errors, the complete error message catalog, and the separate error-code space that
 `READ()` uses. The complete catalog was generated from the 8.7.0 NFX catalog, excluding entries
-for features removed in 8.9.
+for features removed in 9.0.
 
 Depending on the execution path, errors appear as strings such as `ERR-02010: ...` or as driver-specific
 exceptions. Message wording may change as the product evolves. Applications should handle
@@ -65,7 +65,7 @@ for the detailed conditions of ordered ROLLUP errors.
 
 ## READ Error Codes
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Errors raised while querying files with `READ()` use the string identifiers below rather than
 `ERR-xxxxx`, which is why searching the complete catalog does not find them. The checking procedures

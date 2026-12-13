@@ -1,4 +1,4 @@
-"""8.9 Standard: 실제 문장 임베딩, tenant 검색, 근거 프롬프트와 문서 교체."""
+"""9.0 Standard: 실제 문장 임베딩, tenant 검색, 근거 프롬프트와 문서 교체."""
 import argparse
 from contextlib import closing
 import json

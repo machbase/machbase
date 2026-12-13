@@ -4,10 +4,10 @@ title: '12.8 Analysis and Loading into Tables'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/dfq/analysis-load/
+  - /dbms-9.0/dfq/analysis-load/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Apply WHERE, aggregates, JOINs, and sorting to a READ result. Inspect the file contents and store
 them in a table only when you need to. Querying a file creates no DB table by itself.
@@ -26,13 +26,13 @@ and check the plan and the resources.
 ## Joining File Observations with a Stored Table {#read-storage-join}
 
 Using the file's observation time as the reference, query the most recent stored value per device.
-Download [the full exercise material](/assets/dbms-8.9/array-read/samples.zip). Use a dedicated
-exercise DB and place [anchors.csv](/assets/dbms-8.9/array-read/anchors.csv) and
-[payload.jsonl](/assets/dbms-8.9/array-read/payload.jsonl) in `/srv/dfq/array-read/` on the server.
+Download [the full exercise material](/assets/dbms-9.0/array-read/samples.zip). Use a dedicated
+exercise DB and place [anchors.csv](/assets/dbms-9.0/array-read/anchors.csv) and
+[payload.jsonl](/assets/dbms-9.0/array-read/payload.jsonl) in `/srv/dfq/array-read/` on the server.
 The executing account must be able to read that path.
 If you placed them elsewhere, change the paths in the SQL.
 
-Run [the full SQL](/assets/dbms-8.9/array-read/read-join.sql) with `machsql -f read-join.sql`.
+Run [the full SQL](/assets/dbms-9.0/array-read/read-join.sql) with `machsql -f read-join.sql`.
 
 ```sql
 CREATE LOG TABLE M89_READ_HISTORY(ID LONG, DEVICE VARCHAR(32), TM DATETIME, A DOUBLE[65536]);
@@ -67,8 +67,8 @@ value is an empty array, and in the third there is no matching device. ASOF sele
 stored row at or before the file's reference time for the same device. Candidates at the same time
 are settled with `TIE LAST BY R.ID`.
 The JSONL query returns lengths of 3, 0, and SQL NULL, and the first mask is the hexadecimal `05`.
-Use [the deliberate error SQL](/assets/dbms-8.9/array-read/array-errors.sql) and
-[the JSONL with a bad element](/assets/dbms-8.9/array-read/bad-payload.jsonl) to check the list
+Use [the deliberate error SQL](/assets/dbms-9.0/array-read/array-errors.sql) and
+[the JSONL with a bad element](/assets/dbms-9.0/array-read/bad-payload.jsonl) to check the list
 bound and the conversion diagnostics.
 
 When reading relative ticks, keep the integer values with CSV's `type.tick=LONG`. In a VIEW, apply
@@ -80,8 +80,8 @@ LOG or TAG. Check the selection rules in [the time-series JOINs](../../time-seri
 
 ### Aligning Relative Ticks to a TAG Time Axis
 
-Place [ticks.csv](/assets/dbms-8.9/array-read/ticks.csv) in the same server path and run
-[the full SQL](/assets/dbms-8.9/array-read/relative-join.sql).
+Place [ticks.csv](/assets/dbms-9.0/array-read/ticks.csv) in the same server path and run
+[the full SQL](/assets/dbms-9.0/array-read/relative-join.sql).
 
 ```sql
 CREATE TAG TABLE M89_READ_TAG(DEVICE VARCHAR(32) PRIMARY KEY, TM DATETIME BASETIME,

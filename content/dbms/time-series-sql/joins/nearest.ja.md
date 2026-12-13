@@ -4,10 +4,10 @@ title: '14.1.3 NEAREST JOIN・最も近い観測'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/nearest/
+  - /dbms-9.0/time-series-sql/joins/nearest/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 [ASOF](../asof/)・[LT](../lt/)が過去だけを見るのに対し、NEARESTは**前後の時間差が最小**の
 実測を選びます。未来の観測を待つ必要があるため、即時判定には使えません。
@@ -44,7 +44,7 @@ aliases:
 1秒差を選び、値は484です。41秒も未来42秒の1764です。46秒は44・48秒が同じ2秒差なので
 過去44秒の1936を選びます。60秒は最寄りが50秒で10秒差となりNULLです。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/nearest/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/nearest/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -70,7 +70,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 0秒の許容差では10秒・30秒だけが同時刻の観測を選び、残りはNULLです。
 NEARESTは同時刻を許可するため、[LT例2](../lt/#example-2)のような全行NULLにはなりません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/nearest/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/nearest/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -95,7 +95,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 境界を含むため46秒は2秒差の44秒を選びます。21・41秒は未来側が1秒差なので上限以内です。
 60秒だけは10秒差でNULLになります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/nearest/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/nearest/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -120,7 +120,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 距離制限を外すと60秒も50秒の2500を選び、全イベントに値が付きます。どれだけ離れていても
 最寄りの観測を使うため、距離自体に意味がある分析では許容差を指定してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/nearest/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/nearest/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -145,7 +145,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 例4で選んだイベント1の100、イベント2の484がm.VALUE>500で除外され、4行になります。
 他の候補を再選択しないので、この2イベントは結果から消えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/nearest/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/nearest/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -167,7 +167,7 @@ WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
 46秒だけを照会し、前後の同距離を確認します。44秒と48秒がいずれも2秒差で、
 過去44秒の1936を選びます。同距離時の結果はこの規則で判断してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/nearest/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/nearest/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=5 ORDER BY e.ID;
@@ -185,7 +185,7 @@ SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE FROM TS13_EVENT 
 その中から行を選ぶ必要があります。FIRSTは324です。最寄り時刻の選択と、
 同時刻内で1行を選ぶ処理は別の段階です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/nearest/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/nearest/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/07.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -204,7 +204,7 @@ TOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;
 TIE LAST BY r.SEQは同じ18秒グループからSEQの大きい325を選びます。
 VALUEの大小やINSERT順には依存しません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/nearest/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/nearest/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/08.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -223,7 +223,7 @@ TOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;
 TIE省略時はERRORです。同時刻の2候補を任意に選ばず診断します。
 例7・8のFIRST/LASTと一意な順序キーを指定してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/nearest/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/09.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/nearest/09.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/09.json)
 
 ```sql
 SELECT r.VALUE FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;
@@ -240,7 +240,7 @@ Function [E_TIE_CONFLICT] argument data type does not match.
 TIMEという列名だけではLOGの時間軸は決まりません。LOGと派生入力には
 TIMESTAMP(TIME)を指定します。例7のように宣言すれば正常に実行できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/nearest/10.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/10.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/nearest/10.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/10.json)
 
 ```sql
 SELECT e.ID,r.VALUE FROM TS13_EVENT e NEAREST JOIN TS13_TIES r ON e.NAME=r.NAME;

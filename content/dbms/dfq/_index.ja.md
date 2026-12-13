@@ -4,10 +4,10 @@ title: '12. DFQ(DIRECT FILE QUERY)'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/dfq/
+  - /dbms-9.0/dfq/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DFQは外部ファイルを読みます。照会結果を保存するにはREADとCOPYを組み合わせます。[13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
 
@@ -48,8 +48,8 @@ DBのTEXT/BINARY → 内側のSELECT → セルごとのREAD ──────�
 | [12.11 トラブルシューティングとサポート範囲](./troubleshooting/) | エラーの原因と対処、形式のサポート表 |
 | [12.12 ローカルURIとリモートファイルの読み取り](./remote-read/) | file URI、HTTP(S)、FTP(S)、TFTP、S3の実習 |
 
-サーバーに[実習ファイル](/assets/dbms-8.9/dfq/samples.zip)を用意してから始めます。
+サーバーに[実習ファイル](/assets/dbms-9.0/dfq/samples.zip)を用意してから始めます。
 形式ごとに目的別の例と、正常系・エラー系のSQLをダウンロードできます。
 
-[SQL例の一括ダウンロード](/assets/dbms-8.9/dfq/sql-examples.zip)も利用できます。
+[SQL例の一括ダウンロード](/assets/dbms-9.0/dfq/sql-examples.zip)も利用できます。
 各形式フォルダーの最後の2ファイルが、エラーを確認するSQLです。

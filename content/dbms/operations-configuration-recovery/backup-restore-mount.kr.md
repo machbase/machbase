@@ -4,7 +4,7 @@ title: '17.8 백업, 복원, 마운트'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/backup-restore-mount/
+  - /dbms-9.0/operations-configuration-recovery/backup-restore-mount/
 ---
 
 {{< dbms_since >}}
@@ -188,7 +188,7 @@ VOLATILE은 서버 재시작에 유지되지 않는 메모리 테이블입니다
 
 ## Retention 일정의 백업과 복원
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 물리 백업에는 테이블별 Retention의 최초 기준 START_TIME과 다음 예정 NEXT_RUN_TIME이
 포함됩니다. 지원되는 물리 복원 경로로 복원한 뒤에는 다음 규칙을 적용합니다.

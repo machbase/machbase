@@ -4,7 +4,7 @@ title: '20.4.9 machdeployeradmin'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/reference/command-line-tools/machdeployeradmin/
+  - /dbms-9.0/reference/command-line-tools/machdeployeradmin/
 ---
 
 {{< dbms_since >}}

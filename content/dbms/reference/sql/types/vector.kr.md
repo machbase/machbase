@@ -4,10 +4,10 @@ title: 'VECTOR'
 weight: 95
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/types/vector/
+  - /dbms-9.0/reference/sql/types/vector/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 `VECTOR(n)`은 1~65,536개의 유한 FLOAT32 요소를 저장합니다.
 Standard Edition의 TRANSACTION 테이블에서 사용합니다.

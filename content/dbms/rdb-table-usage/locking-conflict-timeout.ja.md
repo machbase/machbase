@@ -4,10 +4,10 @@ title: '8.10 ロックと競合の再試行'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/locking-conflict-timeout/
+  - /dbms-9.0/rdb-table-usage/locking-conflict-timeout/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 <a id="transaction-locking-conflict-rdb"></a>
 <a id="design-locking-conflict-rdb-busy-timeout-ddl-dml"></a>

@@ -4,10 +4,10 @@ title: '14.1.6 HORIZON JOIN: 여러 오프셋 시각의 조회'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/horizon/
+  - /dbms-9.0/time-series-sql/joins/horizon/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 "알람 1분 전, 알람 시점, 알람 1분 후의 상태를 나란히 보고 싶다"는 요구를 한 번에 처리합니다.
 HORIZON JOIN은 이벤트마다 여러 시간 오프셋을 더해 조회 시각을 만들고,
@@ -63,7 +63,7 @@ HORIZON JOIN은 이벤트마다 여러 시간 오프셋을 더해 조회 시각�
 QUERY_S와 MOTOR_S를 나란히 보면 조회 시각과 실제로 선택된 관측 시각의 차이가 드러납니다.
 81초 조회가 50초 값을 가져온 것처럼, 오프셋이 멀면 한참 전의 값이 올 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/horizon/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -94,7 +94,7 @@ LIST(-1m,0,1m) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 10초 이벤트는 9초, 11초, 13초에서 각각 8초(64), 10초(100), 12초(144)를 선택합니다.
 `TO`를 포함하는 오프셋을 원하면 `STEP`으로 정확히 도달하도록 값을 맞추십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/horizon/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -123,7 +123,7 @@ RANGE FROM -1s TO 4s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offs
 HORIZON은 오프셋이 0 하나일 때 ASOF와 같아지므로,
 비교 기준선을 만들 때 이 형태를 함께 조회하면 편리합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/horizon/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -151,7 +151,7 @@ LIST(0) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 오프셋을 더해도 그 사이에 관측이 없으면 값이 바뀌지 않습니다.
 전후 비교에 의미 있는 오프셋은 실제 수집 주기보다 커야 합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/horizon/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -179,7 +179,7 @@ LIST(-1s,0,1s) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 `FROM`과 `TO`를 같게 두면 `LIST(1s)`와 같은 결과입니다.
 46초 이벤트는 47초에서 조회해 44초의 1936을 선택합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/horizon/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -205,7 +205,7 @@ RANGE FROM 1s TO 1s STEP 1s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offse
 `FROM`에서 `STEP`을 더해 `TO`에 정확히 도달하므로 예제 2와 달리 상한이 빠지지 않습니다.
 10초 이벤트는 8초, 10초, 12초에서 각각 64, 100, 144를 선택합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/horizon/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -233,7 +233,7 @@ RANGE FROM -2s TO 2s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offs
 LIST는 중복 없이 오름차순으로 적어야 합니다.
 `LIST(0,1s)`처럼 작은 값부터 쓰십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/horizon/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/07.json)
 
 ```sql
 SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1s,0) AS h;
@@ -252,7 +252,7 @@ SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1s
 오프셋은 `ns`, `us`, `ms`, `s`, `m`, `h`, `d` 중 하나의 단일 단위여야 합니다.
 `30d`처럼 고정 기간으로 바꿔 지정하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/horizon/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/horizon/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/08.json)
 
 ```sql
 SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1mo) AS h;

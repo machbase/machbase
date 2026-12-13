@@ -4,10 +4,10 @@ title: '20.3.5 Search Index State and IVF Memory'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/reference/system-catalog/search-indexes/
+  - /dbms-9.0/reference/system-catalog/search-indexes/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Read-only views for inspecting the search indexes and IVF resources of the Standard Edition.
 

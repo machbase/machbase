@@ -4,10 +4,10 @@ title: '14.1.2 LT JOIN: The Preceding State, Excluding the Same Time'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/lt/
+  - /dbms-9.0/time-series-sql/joins/lt/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 It is almost the same as [ASOF JOIN](../asof/), with one difference.
 ASOF accepts an observation at **the same time** as the event as a candidate, whereas LT looks only
@@ -57,7 +57,7 @@ The results for the 21-, 41-, and 46-second events, whose times do not coincide 
 ASOF.
 The 60-second event is 10 seconds from 50 seconds, exceeds the tolerance, and is NULL.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/lt/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/lt/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/lt/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/lt/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -85,7 +85,7 @@ All six rows are NULL, because LT and `TOLERANCE 0s` together are contradictory.
 No observation can be strictly before the event and yet 0 seconds away from it.
 To use an observation at the same time, use ASOF rather than LT.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/lt/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/lt/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/lt/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/lt/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -112,7 +112,7 @@ The tolerance boundary is inclusive. The 10-, 30-, and 46-second events each fin
 seconds earlier, satisfy `TOLERANCE 2s`, and select 64, 784, and 1936.
 The 21- and 41-second events, whose nearest is 3 seconds earlier, are NULL.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/lt/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/lt/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/lt/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/lt/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -140,7 +140,7 @@ The 60-second event selects the 2500 at 50 seconds too.
 The "strictly before" condition still holds, however, so the 10-second event is still the 64 at 8
 seconds.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/lt/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/lt/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/lt/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/lt/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -169,7 +169,7 @@ rows.
 An older observation satisfying the predicate is not sought in their place, so the two events do
 not become NULL — they disappear.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/lt/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/lt/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/lt/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/lt/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -196,7 +196,7 @@ Example 5 gives 4 rows and this one gives 6 rows including NULLs.
 Use this form when you need "the preceding value that satisfies the predicate", and the form in
 example 5 when you want only "the cases where the preceding value satisfies the predicate".
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/lt/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/lt/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/lt/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/lt/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -225,7 +225,7 @@ When the 21-second event picks that 18-second group there are two candidates, so
 chosen.
 `TIE FIRST BY r.SEQ` selects the smaller SEQ, 324.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/lt/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/lt/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/lt/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/lt/07.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -246,7 +246,7 @@ The result is **1 rows**.
 The basis is the value of the designated ordering key, not the magnitude of VALUE or the INSERT
 order.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/lt/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/lt/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/lt/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/lt/08.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -267,7 +267,7 @@ With no TIE specified the default is `TIE ERROR`.
 There are two candidates at 18 seconds, so rather than picking one arbitrarily it reports an error.
 Specify FIRST or LAST with a unique ordering key, as in examples 7 and 8.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/lt/09.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/lt/09.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/lt/09.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/lt/09.json)
 
 ```sql
 SELECT r.VALUE FROM TS13_EVENT e LT JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;
@@ -288,7 +288,7 @@ LOG and derived queries must declare which column is the time axis explicitly wi
 `TIMESTAMP(TIME)`.
 Declaring it as in example 7 makes it run normally.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/lt/10.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/lt/10.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/lt/10.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/lt/10.json)
 
 ```sql
 SELECT e.ID,r.VALUE FROM TS13_EVENT e LT JOIN TS13_TIES r ON e.NAME=r.NAME;

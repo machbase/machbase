@@ -4,15 +4,15 @@ title: '13.8 Converting files with DFQ and DFE'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/dfe/conversion/
+  - /dbms-9.0/dfe/conversion/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Start with `mixed.csv` from 13.1. DFQ reads each input and COPY writes the selected columns to a
 new file. The steps below run in order without creating a table.
 
-[13.1 Getting started](../getting-started/) · [04-conversion.sql](/assets/dbms-8.9/dfe/sql/04-conversion.sql)
+[13.1 Getting started](../getting-started/) · [04-conversion.sql](/assets/dbms-9.0/dfe/sql/04-conversion.sql)
 
 | DFQ → READ | DFE → COPY |
 | --- | --- |
@@ -89,7 +89,7 @@ NaN to NULL before restoring v to LONG.
 
 ## S3 → CSV / CSV → S3
 
-[13.6 Saving objects to S3](../s3/) · [06-s3.sql](/assets/dbms-8.9/dfe/sql/06-s3.sql)
+[13.6 Saving objects to S3](../s3/) · [06-s3.sql](/assets/dbms-9.0/dfe/sql/06-s3.sql)
 
 ```sql
 COPY (

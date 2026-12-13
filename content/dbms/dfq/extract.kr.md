@@ -4,10 +4,10 @@ title: '12.5 구조화된 값과 원문 추출'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/dfq/extract/
+  - /dbms-9.0/dfq/extract/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 출력 컬럼을 구성하는 것과 원래 구조 및 바이트를 보존하는 것은 별도의 작업입니다.
 

@@ -5,8 +5,8 @@ weight: 100
 toc: true
 aliases:
   - /dbms/application-integration/data-input-load-export/
-  - /dbms-8.9/development-tools-integration/data-input-load-export/
-  - /dbms-8.9/application-integration/data-input-load-export/
+  - /dbms-9.0/development-tools-integration/data-input-load-export/
+  - /dbms-9.0/application-integration/data-input-load-export/
 ---
 
 {{< dbms_since >}}
@@ -150,7 +150,7 @@ Machbase DBMS 8.7.0では、Append Open時に入力する列や`ARRAY`要素の�
 
 | 方式 | 適している場合 |
 |------|-------------|
-| [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/) (8.9.0) | SELECTの結果をローカルファイル、S3オブジェクト、HTTPSアップロードのいずれか1つに保存するにはCOPYを使います。 |
+| [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/) (9.0.0) | SELECTの結果をローカルファイル、S3オブジェクト、HTTPSアップロードのいずれか1つに保存するにはCOPYを使います。 |
 | `SAVE DATA INTO` | SQL条件と検索列を選択してサーバーファイルを作成 |
 | `machloader -o` | テーブル単位のエクスポートと詳細オプションの使用 |
 | `csvexport` | 単純なCSVエクスポート |
@@ -167,7 +167,7 @@ Machbase DBMS 8.7.0では、Append Open時に入力する列や`ARRAY`要素の�
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 サーバーがSELECTの結果を1ファイルに保存します。READによる形式変換やテーブルの直接照会に対応します。ローカル出力には実行ごとに新しいサーバーパスを使います。
 

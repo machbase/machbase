@@ -4,7 +4,7 @@ title: '16.3 인덱스 튜닝'
 weight: 140
 toc: true
 aliases:
-  - /dbms-8.9/performance-tuning/index-tuning/
+  - /dbms-9.0/performance-tuning/index-tuning/
 ---
 
 {{< dbms_since >}}

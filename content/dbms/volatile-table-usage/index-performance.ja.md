@@ -5,8 +5,8 @@ weight: 60
 toc: true
 aliases:
   - /dbms/volatile-table-usage/red-black-index/
-  - /dbms-8.9/volatile-table-usage/index-performance/
-  - /dbms-8.9/volatile-table-usage/red-black-index/
+  - /dbms-9.0/volatile-table-usage/index-performance/
+  - /dbms-9.0/volatile-table-usage/red-black-index/
 ---
 
 {{< dbms_since >}}

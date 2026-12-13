@@ -4,7 +4,7 @@ title: '7.4 データ入力'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/data-input-mutation/
+  - /dbms-9.0/log-table-usage/data-input-mutation/
 ---
 
 {{< dbms_since >}}

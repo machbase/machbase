@@ -6,9 +6,9 @@ toc: true
 aliases:
   - /dbms/tag-rollup-usage/state-check-rollup/
   - /dbms/tag-rollup-usage/operational-notes-rollup/
-  - /dbms-8.9/tag-rollup-usage/ingestion-control-rollup/
-  - /dbms-8.9/tag-rollup-usage/state-check-rollup/
-  - /dbms-8.9/tag-rollup-usage/operational-notes-rollup/
+  - /dbms-9.0/tag-rollup-usage/ingestion-control-rollup/
+  - /dbms-9.0/tag-rollup-usage/state-check-rollup/
+  - /dbms-9.0/tag-rollup-usage/operational-notes-rollup/
 ---
 
 {{< dbms_since >}}

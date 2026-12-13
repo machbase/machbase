@@ -4,7 +4,7 @@ title: '20.1 SQL 레퍼런스'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/
+  - /dbms-9.0/reference/sql/
 ---
 
 {{< dbms_since >}}

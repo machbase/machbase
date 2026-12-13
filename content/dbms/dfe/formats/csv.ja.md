@@ -4,14 +4,14 @@ title: '13.4.1 CSV'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/csv/
+  - /dbms-9.0/dfe/formats/csv/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ヘッダー付きのカンマ区切りで表計算ソフトと連携.
 
-[13.1 はじめに](/ja/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 はじめに](/ja/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 ## mixed.csvの出力
 

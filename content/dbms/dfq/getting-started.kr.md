@@ -4,18 +4,18 @@ title: '12.1 시작하기'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/dfq/getting-started/
+  - /dbms-9.0/dfq/getting-started/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DFQ(Direct File Query)는 파일을 DB에 적재하지 않고 SQL로 조회하는 기능입니다.
-DBMS 8.9 Standard Edition에서 `READ()`를 사용합니다. 파일 경로는 클라이언트가 아니라
+DBMS 9.0 Standard Edition에서 `READ()`를 사용합니다. 파일 경로는 클라이언트가 아니라
 **DB 서버**에서 해석합니다. 데이터셋 다운로드와 미디어 디코딩은 클라이언트의 역할입니다.
 
 ## 1. 실습 파일 준비
 
-[샘플 묶음](/assets/dbms-8.9/dfq/samples.zip)을 DB 서버에 내려받습니다.
+[샘플 묶음](/assets/dbms-9.0/dfq/samples.zip)을 DB 서버에 내려받습니다.
 서버 관리자가 읽을 수 있는 전용 디렉터리에 풉니다. 다음 /srv/dfq는 예제 경로입니다.
 
 ```bash
@@ -35,7 +35,7 @@ unzip samples.zip -d /srv/dfq
 | day | 2026-11-01 |
 | pose.x / items | JSON과 Parquet의 중첩 구조 |
 
-[센서 파일 생성 코드](/assets/dbms-8.9/dfq/generate_samples.py)도 제공합니다.
+[센서 파일 생성 코드](/assets/dbms-9.0/dfq/generate_samples.py)도 제공합니다.
 생성 코드를 실행하려면 NumPy, PyArrow, h5py, mcap이 필요합니다. **제공된 파일을 READ로
 조회하는 서버에는 이 Python 패키지가 필요하지 않습니다.** LeRobot 데이터셋은 ZIP에
 별도로 포함되어 있으며 이 생성 코드의 출력이 아닙니다.

@@ -4,7 +4,7 @@ title: 'LOOKUPの述語DELETE'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/dml-syntax/lookup-predicate-delete-syntax/
+  - /dbms-9.0/reference/sql/syntax/dml-syntax/lookup-predicate-delete-syntax/
 ---
 
 {{< dbms_since "v8.7.0" >}}

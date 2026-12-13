@@ -4,7 +4,7 @@ title: 'PIVOT'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/pivot-syntax/
+  - /dbms-9.0/reference/sql/syntax/pivot-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
@@ -16,7 +16,7 @@ PIVOTは行方向の値を列方向へ展開する構文です。GROUP BYの集�
 
 ## 構文
 
-{{< dbms_since "v8.9.0" >}} 単一の集約と固定のINリストは8.5系でも利用できます。複数の集約、別名、明示的なGROUP BY、IN (SELECT ...)は8.9系から利用できます。
+{{< dbms_since "v9.0.0" >}} 単一の集約と固定のINリストは8.5系でも利用できます。複数の集約、別名、明示的なGROUP BY、IN (SELECT ...)は9.0系から利用できます。
 
 ```sql
 SELECT *
@@ -40,7 +40,7 @@ SELECT *
 
 ### PIVOTの全BNF {#pivot-bnf}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 εは省略、expression_listはカンマで区切った1つ以上のSQL式です。
 

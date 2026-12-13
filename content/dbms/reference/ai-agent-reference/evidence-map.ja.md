@@ -4,7 +4,7 @@ title: '20.8.6 evidence-map'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/evidence-map/
+  - /dbms-9.0/reference/ai-agent-reference/evidence-map/
 ---
 
 {{< dbms_since >}}

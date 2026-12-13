@@ -4,7 +4,7 @@ title: '19. 문제 해결'
 weight: 190
 toc: true
 aliases:
-  - /dbms-8.9/troubleshooting/
+  - /dbms-9.0/troubleshooting/
 ---
 
 {{< dbms_since >}}
@@ -35,7 +35,7 @@ TAG와 LOOKUP의 UPDATE, DELETE 조건 오류는 각 테이블 장의 제약, �
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 COPY가 COMPLETION_UNKNOWN을 반환하면 재시도 전에 원격 객체를 확인합니다.
 

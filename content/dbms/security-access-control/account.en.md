@@ -4,7 +4,7 @@ title: '18.2 Account Management'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/security-access-control/account/
+  - /dbms-9.0/security-access-control/account/
 ---
 
 {{< dbms_since >}}

@@ -7,10 +7,10 @@ aliases:
   - /dbms/development-tools-integration/support-scope-sdk/
   - /dbms/application-integration/support-scope-sdk/
   - /dbms/reference/support-scope-constraints/sdk/
-  - /dbms-8.9/development-tools-integration/sdk-support-scope/
-  - /dbms-8.9/development-tools-integration/support-scope-sdk/
-  - /dbms-8.9/application-integration/support-scope-sdk/
-  - /dbms-8.9/reference/support-scope-constraints/sdk/
+  - /dbms-9.0/development-tools-integration/sdk-support-scope/
+  - /dbms-9.0/development-tools-integration/support-scope-sdk/
+  - /dbms-9.0/application-integration/support-scope-sdk/
+  - /dbms-9.0/reference/support-scope-constraints/sdk/
 ---
 
 {{< dbms_since >}}

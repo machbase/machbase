@@ -6,9 +6,9 @@ toc: true
 aliases:
   - /dbms/application-integration/rowid-generated-id/
   - /dbms/development-tools-integration/rowid-generated-id/
-  - /dbms-8.9/reference/sql/rowid/
-  - /dbms-8.9/application-integration/rowid-generated-id/
-  - /dbms-8.9/development-tools-integration/rowid-generated-id/
+  - /dbms-9.0/reference/sql/rowid/
+  - /dbms-9.0/application-integration/rowid-generated-id/
+  - /dbms-9.0/development-tools-integration/rowid-generated-id/
 ---
 
 {{< dbms_since "v8.7.0" >}} Machbase 8.7.0부터 지원되는 기능

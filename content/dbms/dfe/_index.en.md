@@ -4,10 +4,10 @@ title: '13. DFE(DIRECT FILE EXPORT)'
 weight: 130
 toc: true
 aliases:
-  - /dbms-8.9/dfe/
+  - /dbms-9.0/dfe/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DFE (Direct File Export) writes the result of a SELECT to one file or object. Use COPY to export a
 table, a view, an aggregate or rows read from another file.
@@ -38,6 +38,6 @@ in a table, see 13.9.
 - [13.11 Privileges and operations](./operations/)
 - [13.12 Troubleshooting and limits](./troubleshooting/)
 
-[Sample CSV files](/assets/dbms-8.9/dfe/samples.zip) · [SQL and Python examples](/assets/dbms-8.9/dfe/sql-examples.zip)
+[Sample CSV files](/assets/dbms-9.0/dfe/samples.zip) · [SQL and Python examples](/assets/dbms-9.0/dfe/sql-examples.zip)
 
 [DFQ](/dbms/dfq/) · [COPY SQL](/dbms/reference/sql/syntax/copy-syntax/)

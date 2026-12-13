@@ -4,7 +4,7 @@ title: '2.2 저장 및 실행 구조'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/core-concepts/storage-execution-architecture/
+  - /dbms-9.0/core-concepts/storage-execution-architecture/
 ---
 
 {{< dbms_since >}}

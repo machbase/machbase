@@ -4,14 +4,14 @@ title: '5.11 TAG Data UPDATE and Correction'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/tag-table-usage/tag-data-update-correction/
+  - /dbms-9.0/tag-table-usage/tag-data-update-correction/
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
 TAG DATA correction can directly replace original values or preserve originals
 and apply corrected values at query time. These approaches affect ROLLUP
-differently. UPDATE exercises require Machbase DBMS 8.9 Standard Edition.
+differently. UPDATE exercises require Machbase DBMS 9.0 Standard Edition.
 
 <a id="correction-performance-bulk-considerations-tag-data-update"></a>
 

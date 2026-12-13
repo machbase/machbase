@@ -4,10 +4,10 @@ title: '12. DFQ(DIRECT FILE QUERY)'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/dfq/
+  - /dbms-9.0/dfq/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DFQ reads external files. To write a query result, combine READ with COPY in [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
 
@@ -49,8 +49,8 @@ TEXT/BINARY in the DB → an inner SELECT → a per-cell READ ─┘
 | [12.11 Troubleshooting and Support Scope](./troubleshooting/) | Error causes, resolutions, and the format support table |
 | [12.12 Reading Local URIs and Remote Files](./remote-read/) | file URIs and HTTP(S), FTP(S), TFTP, and S3 exercises |
 
-Begin after placing [the exercise files](/assets/dbms-8.9/dfq/samples.zip) on the server.
+Begin after placing [the exercise files](/assets/dbms-9.0/dfq/samples.zip) on the server.
 Each format has examples by purpose, with downloads for both the working and the error SQL.
 
-[A bundle of all the example SQL](/assets/dbms-8.9/dfq/sql-examples.zip) is provided as well. The
+[A bundle of all the example SQL](/assets/dbms-9.0/dfq/sql-examples.zip) is provided as well. The
 error SQL is the last two files in each format's folder.

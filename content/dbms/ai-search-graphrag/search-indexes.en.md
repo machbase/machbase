@@ -4,10 +4,10 @@ title: '11.2 Search Methods and Index Selection'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/search-indexes/
+  - /dbms-9.0/ai-search-graphrag/search-indexes/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 After the first search exercise, choose a search method and an index. Semantic search finds
 nearby vectors, BM25 computes keyword relevance, and Hybrid search combines the two results.

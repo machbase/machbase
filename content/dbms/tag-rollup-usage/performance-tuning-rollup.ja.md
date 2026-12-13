@@ -4,7 +4,7 @@ title: '6.11 ROLLUPのパフォーマンスチューニング'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/tag-rollup-usage/performance-tuning-rollup/
+  - /dbms-9.0/tag-rollup-usage/performance-tuning-rollup/
 ---
 
 {{< dbms_since >}}

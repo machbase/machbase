@@ -4,10 +4,10 @@ title: '12.6 Several Files and Compressed Files'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/dfq/multiple-files/
+  - /dbms-9.0/dfq/multiple-files/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Supported local inputs accept file lists and globs. S3 Parquet accepts [object lists and prefix discovery](../remote-read/s3/#s3-parquet-multiple). Check the format’s schema compatibility and compression support before combining files.
 

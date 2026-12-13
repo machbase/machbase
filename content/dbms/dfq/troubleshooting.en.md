@@ -4,10 +4,10 @@ title: '12.11 Troubleshooting and Support Scope'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/dfq/troubleshooting/
+  - /dbms-9.0/dfq/troubleshooting/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Read the error name together with the stage it arose in, the file, the target, and the row. Before
 skipping errors indiscriminately or forcing success by changing the type to VARCHAR, confirm what

@@ -4,10 +4,10 @@ title: '14.4.1 LTTB: 곡선의 굴곡 보존'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/lttb/
+  - /dbms-9.0/time-series-sql/subsample/lttb/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 차트에서 선의 **모양**을 가장 잘 살려 주는 알고리즘입니다.
 LTTB는 Largest Triangle Three Buckets의 약자로, 각 구간에서
@@ -57,7 +57,7 @@ LTTB는 Largest Triangle Three Buckets의 약자로, 각 구간에서
 절 형태를 쓸 때는 지정한 시각 컬럼을 SELECT 목록에 직접 포함해야 합니다(예제 5).
 아래 SQL의 TIME_NS는 표시 시간대에 영향받지 않는 원본 시각을 확인하려고 넣은 컬럼입니다.
 
-![원본 신호와 LTTB 선택점 비교](/assets/dbms-8.9/time-series-sql/plots/lttb.svg)
+![원본 신호와 LTTB 선택점 비교](/assets/dbms-9.0/time-series-sql/plots/lttb.svg)
 
 회색 선은 원본, 색 점은 선택 관측입니다.
 
@@ -83,7 +83,7 @@ LTTB는 Largest Triangle Three Buckets의 약자로, 각 구간에서
 M4는 구간의 첫·끝·최소·최대를 규칙대로 뽑았고, LTTB는 삼각형 면적이 가장 큰 점을 찾았습니다.
 값이 더 완만한 데이터에서는 두 결과가 갈립니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/lttb/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/lttb/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4) ORDER BY TIME;
@@ -104,7 +104,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 `target` 2는 중간 구간이 0개(`2 - 2`)이므로 양끝만 남습니다.
 LTTB에서 지정할 수 있는 가장 작은 값이며, 이때 굴곡 정보는 모두 사라집니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/lttb/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/lttb/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,2) ORDER BY TIME;
@@ -123,7 +123,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 `target` 12는 입력 8행보다 크므로 솎아낼 것이 없어 8행이 그대로 나옵니다.
 행 수를 줄이려면 `target`을 실제 데이터 양보다 작게 지정해야 합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/lttb/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/lttb/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,12) ORDER BY TIME;
@@ -149,7 +149,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 알고리즘별 하한은 LTTB와 MINMAX, M4, UNIFORM의 `target`이 2,
 CADENCE의 `stride`가 1, SDT의 허용 편차가 유한한 0 이상입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/lttb/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/lttb/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,1);
@@ -168,7 +168,7 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,1);
 어떤 시점이 선택됐는지 결과에서 확인할 수 없기 때문입니다.
 예제 1처럼 `TIME`을 SELECT에 포함하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/lttb/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/lttb/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4);
@@ -187,7 +187,7 @@ SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4);
 최고점 ID 3(V=7)이 선택되고, 예제 1에서 함께 남았던 최저점 ID 4(V=-1)는 빠집니다.
 `target`을 줄일 때 어떤 특징이 먼저 사라지는지 확인하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/lttb/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/lttb/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,3) ORDER BY TIME;
@@ -210,7 +210,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 `gap`을 실제 수집 주기보다 작게 잡으면 이렇게 솎아내기가 전혀 되지 않으므로,
 정상 수집 주기보다 넉넉한 값을 지정하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/lttb/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/lttb/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/07.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM (SELECT ID,FROM_TIMESTAMP(1798729200000000000+ID*2000000000) AS TIME,V FROM TS13_SUB) S TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'1s') ORDER BY TIME;
@@ -236,7 +236,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM (SELECT ID,FROM_TIMESTAMP(17
 `1ms`나 `1ns`까지 받는 SAMPLE BY의 간격 단위와 범위가 다르므로,
 두 기능의 단위를 같은 것으로 가정하지 마십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/lttb/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/lttb/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/08.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'500ms') ORDER BY TIME;

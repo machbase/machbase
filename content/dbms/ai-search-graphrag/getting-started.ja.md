@@ -4,10 +4,10 @@ title: '11.1 はじめる'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/getting-started/
+  - /dbms-9.0/ai-search-graphrag/getting-started/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 この節では、数値ベクトルで検索SQLを身につけます。埋め込みモデルとLLMは必要ありません。
 
@@ -59,7 +59,7 @@ machsql -s "$M89_HOST" -P "$M89_PORT" -u "$M89_USER" \
 
 | 演習 | ランタイムの準備 |
 |---|---|
-| SQL | DBMS 8.9 Standard サーバー、machsql |
+| SQL | DBMS 9.0 Standard サーバー、machsql |
 | Python RAG | Python3.10以上、該当するPython SDK、下記の固定した埋め込みパッケージ |
 | JDBC | Java8互換の例題、最新の machbase.jar |
 | Node | Node18以上、VECTORが反映された ts-client |
@@ -81,13 +81,13 @@ native VECTOR SDKの演習では、サーバーとSDKの両方がCMI 4.0.5をサ
 
 最初の三つの数値は、文の意味を表した実際の埋め込みではなく、SQLの動作を確認するための仮のベクトルです。
 
-[コード全体のダウンロード: 89_quickstart.sql](/assets/dbms-8.9/89_quickstart.sql)
+[コード全体のダウンロード: 89_quickstart.sql](/assets/dbms-9.0/89_quickstart.sql)
 
 <details>
 <summary>コード全体を見る</summary>
 
 ```sql
--- 8.9 検索演習: 新しい専用DBで一度だけ実行する。M89_DOCSは最後まで残す。
+-- 9.0 検索演習: 新しい専用DBで一度だけ実行する。M89_DOCSは最後まで残す。
 CREATE TRANSACTION TABLE M89_DOCS (
  ID INTEGER PRIMARY KEY, TENANT INTEGER, DOC_ID INTEGER, BODY TEXT,
  V VECTOR(3) PROPERTY(EMBEDDING_SPACE='m89-numeric-v1')

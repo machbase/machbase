@@ -4,7 +4,7 @@ title: '7.6 インデックスとパフォーマンス'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/index-performance/
+  - /dbms-9.0/log-table-usage/index-performance/
 ---
 
 {{< dbms_since >}}

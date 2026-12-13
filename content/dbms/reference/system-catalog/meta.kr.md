@@ -4,7 +4,7 @@ title: '20.3.1 메타 테이블 사전'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/system-catalog/meta/
+  - /dbms-9.0/reference/system-catalog/meta/
 ---
 
 {{< dbms_since >}}

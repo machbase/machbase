@@ -4,10 +4,10 @@ title: '14.6 ROWSウィンドウフレーム'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/rows/
+  - /dbms-9.0/time-series-sql/rows/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 移動平均や累積合計を計算します。現在行から前後の何**行**を一緒に集計するかを指定します。
 
@@ -66,7 +66,7 @@ TS13_MOTORはID 101〜118の18行で、VALUEは0、16、64、100、144、256、3
 ID 101は自身の0、ID 102は `0 + 16 = 16` です。
 行不足でもNULLにはなりません。区間先頭の移動平均は標本が少ない点に注意してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/rows/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/rows/01.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS RESULT
@@ -93,7 +93,7 @@ ID 105で例1と違いが現れます。移動合計は `64 + 100 + 144 = 308` �
 累積合計は `0 + 16 + 64 + 100 + 144 = 324` です。
 生産量の累計などに使います。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/rows/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/rows/02.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RESULT
@@ -121,7 +121,7 @@ ID 103は `(16 + 64 + 100) / 3 = 60` です。
 未来行を使うため、その時点でのリアルタイム計算には適しません。
 ノイズを抑えて傾向を見る事後分析に使ってください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/rows/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/rows/03.json)
 
 ```sql
 SELECT ID,AVG(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS RESULT
@@ -148,7 +148,7 @@ FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 末尾2行では該当行がなく、フレームは空でCOUNTは0です。
 空フレームのAVGやSUMはNULLになるため、COUNTと併せると空であることを確認できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/rows/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/rows/04.json)
 
 ```sql
 SELECT ID,COUNT(*) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 FOLLOWING AND 2 FOLLOWING) AS RESULT
@@ -173,7 +173,7 @@ FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 `ROWS 2 PRECEDING` は `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` の短縮形です。
 結果は例1と同じです。上限を省略すると現在行までになります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/rows/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/rows/05.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS 2 PRECEDING) AS RESULT
@@ -199,7 +199,7 @@ FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 最初のID 101は全体の合計15916、ID 103は先頭の0と16を除いた15900になります。
 残りの作業量など、後ろ側を合計する場合に使えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/rows/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/rows/06.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS RESULT
@@ -226,7 +226,7 @@ TS13_TIESには同時刻の行があり、`ORDER BY TIME` だけでは順序が�
 `OVER(ORDER BY TIME, ID ...)` のように、補助キーを**OVER内**に追加してください。
 最終ORDER BYを変えても解決しません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/rows/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/rows/07.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(ORDER BY TIME ROWS 1 PRECEDING) FROM TS13_TIES;
@@ -243,7 +243,7 @@ Function [E_TIE_CONFLICT] argument data type does not match.
 幅は0以上です。`-1 PRECEDING` は定義できず拒否されます。
 整数型の文定数または整数バインドで指定し、行ごとに変わる式は使わないでください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/rows/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/rows/08.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(ORDER BY TIME,ID ROWS BETWEEN -1 PRECEDING AND CURRENT ROW) FROM TS13_MOTOR;
@@ -262,7 +262,7 @@ SELECT ID,SUM(VALUE) OVER(ORDER BY TIME,ID ROWS BETWEEN -1 PRECEDING AND CURRENT
 直前に表示された装置Aの末尾値を使うことはありません。
 PARTITION BYを省くと別装置の値が1つの移動平均に混ざるため、装置別計算では必ず指定してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/rows/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/rows/09.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/rows/09.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/rows/09.json)
 
 ```sql
 SELECT NAME,ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS RESULT

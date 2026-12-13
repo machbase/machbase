@@ -4,10 +4,10 @@ title: '11.4 Traversing Relationships with Recursive SQL'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/recursive-sql/
+  - /dbms-9.0/ai-search-graphrag/recursive-sql/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 A recursive CTE uses the result of the previous iteration as the input to the next one.
 
@@ -55,7 +55,7 @@ That does not mean a plain non-recursive CTE is always materialized exactly once
 
 ## Relationship Traversal Exercise
 
-[Download the relationship traversal SQL](/assets/dbms-8.9/89_recursive_queries.sql)
+[Download the relationship traversal SQL](/assets/dbms-9.0/89_recursive_queries.sql)
 
 Run the block below with `89_recursive_queries.sql` after running the setup file. Only the first
 numeric iteration can run without the tables.
@@ -63,7 +63,7 @@ numeric iteration can run without the tables.
 The traversal examples in this section exist to explain the recursive syntax. The SQL that also
 carries the document permissions and version filters a service needs is in 11.6.
 
-[Download the full code: example-4-1.sql](/assets/dbms-8.9/example-4-1.sql)
+[Download the full code: example-4-1.sql](/assets/dbms-9.0/example-4-1.sql)
 
 <details>
 <summary>Show the full code</summary>

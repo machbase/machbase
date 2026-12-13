@@ -4,10 +4,10 @@ title: '12.9 アプリケーションで結果を受け取る'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/dfq/clients/
+  - /dbms-9.0/dfq/clients/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 大きな結果はクライアントに全体を蓄積せず、順次消費します。Pythonの既定cursorによる
 全結果受信と、任意指定のストリーミングを区別してください。
@@ -53,7 +53,7 @@ SQL_C_BINARYの実バイトも区別します。大きなファイルのrawチ�
 ## バイナリ表示とSQL変換
 
 SQL_C_BINARYやJDBC getBytesで得たバイトと、CHAR getter・CLIのHEX表示は異なります。
-DBMS 8.9の`CAST(binary_value AS TEXT)`はUTF-8デコードです。非UTF-8データには
+DBMS 9.0の`CAST(binary_value AS TEXT)`はUTF-8デコードです。非UTF-8データには
 [BLOB_TO_TEXT](../../reference/sql/functions/functions-full/#blob_to_text)でcharsetを指定します。
 実際の空結果のindicator=0はSQL NULLと区別します。空の値の転送にはprotocol 4.0.5対応の
 サーバーとドライバーが必要です。

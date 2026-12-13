@@ -4,7 +4,7 @@ title: '20.4.1 machadmin'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/command-line-tools/machadmin/
+  - /dbms-9.0/reference/command-line-tools/machadmin/
 ---
 
 {{< dbms_since >}}

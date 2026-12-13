@@ -4,7 +4,7 @@ title: '3.1 설치 전 준비'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/installation-deployment-upgrade/pre-install-preparation/
+  - /dbms-9.0/installation-deployment-upgrade/pre-install-preparation/
 ---
 
 {{< dbms_since >}}

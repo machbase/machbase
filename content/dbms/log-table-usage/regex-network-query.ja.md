@@ -4,7 +4,7 @@ title: '7.12 ネットワーク型のクエリ'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/regex-network-query/
+  - /dbms-9.0/log-table-usage/regex-network-query/
 ---
 
 {{< dbms_since "v8.5.0" >}}

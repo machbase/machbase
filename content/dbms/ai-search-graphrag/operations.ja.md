@@ -4,10 +4,10 @@ title: '11.9 運用と性能管理'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/operations/
+  - /dbms-9.0/ai-search-graphrag/operations/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 検索と関係探索をサービスに適用する際に必要な、変更の反映、読み取り一貫性、資源管理と復旧の手順です。
 
@@ -201,7 +201,7 @@ Exactの経路でのみ動作するため、MOUNT対象にREBUILDは行いませ
 | 旧SDK → 新サーバー | VECTORのSQL関数があるサーバーであれば、JSONの数値文字列/TO_VECTORとVECTOR_TO_JSONの経路を使用 |
 
 DBの起動、バックアップのMOUNT、物理復元には、サーバーとデータのMETAのmajor、minorがいずれも一致している必要が
-あります。8.7の物理データとバックアップはMETAバージョンが異なるため8.9では拒否されます。したがって8.7から上がってくる
+あります。8.7の物理データとバックアップはMETAバージョンが異なるため9.0では拒否されます。したがって8.7から上がってくる
 アップグレードは、論理的なデータの搬出と再適載として計画し、専用の環境で事前に確認します。
 
 旧ストレージ形式のカタログを移行するには、論理エクスポートと再ロードが必要です。 [ストレージ形式をまたぐデータ移行](../../installation-deployment-upgrade/upgrade/#storage-format-migration)

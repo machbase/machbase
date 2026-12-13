@@ -4,12 +4,12 @@ title: '14.8 PIVOT으로 시계열 비교하기'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/pivot/
+  - /dbms-9.0/time-series-sql/pivot/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-{{< dbms_since >}} 단일 집계와 고정 IN 목록은 8.5 계열에서도 지원합니다. 여러 집계, 별칭, 명시적 GROUP BY, IN (SELECT ...)는 8.9 계열부터 지원합니다.
+{{< dbms_since >}} 단일 집계와 고정 IN 목록은 8.5 계열에서도 지원합니다. 여러 집계, 별칭, 명시적 GROUP BY, IN (SELECT ...)는 9.0 계열부터 지원합니다.
 
 시계열은 보통 "태그 이름, 시각, 값" 형태의 세로형으로 저장됩니다.
 그런데 설비 세 대의 온도를 나란히 비교하려면 태그별로 **열**이 필요합니다.
@@ -86,7 +86,7 @@ K=3인 행이 하나도 없어 K3은 NULL입니다.
 `GROUP BY`를 쓰지 않았고 파생 조회가 K와 V만 반환하므로
 남는 그룹 키가 없어 전체가 1행으로 집계됩니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/pivot/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/pivot/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/pivot/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/pivot/01.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (1 AS K1,2 AS K2,3 AS K3));
@@ -106,7 +106,7 @@ K3이 예제 1에서는 NULL이었지만 여기서는 **0**입니다.
 "행이 0건이었다"는 COUNT의 답은 0이고, "더할 값이 없었다"는 SUM의 답은 NULL입니다.
 빈 셀을 0으로 표시하고 싶다면 COUNT를 함께 조회해 구분하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/pivot/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/pivot/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/pivot/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/pivot/02.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(COUNT(V) FOR K IN (1 AS K1,2 AS K2,3 AS K3));
@@ -126,7 +126,7 @@ SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(COUNT(V) FOR K IN (1 AS K1,2 AS
 키 하나마다 집계식 순서대로 열이 붙으므로, 키별로 묶여 출력됩니다.
 K3은 TOTAL이 NULL이고 N은 0으로, 예제 1과 2의 차이가 한 행에 함께 보입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/pivot/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/pivot/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/pivot/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/pivot/03.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) AS TOTAL,COUNT(V) AS N FOR K IN (1 AS K1,2 AS K2,3 AS K3));
@@ -145,7 +145,7 @@ SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) AS TOTAL,COUNT(V) AS N F
 K1은 `74 / 3 + 1 = 25.66666667`, K2는 `12 / 2 + 1 = 7`입니다.
 보정값을 더하거나 단위를 바꿔 출력할 때 사용합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/pivot/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/pivot/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/pivot/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/pivot/04.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(AVG(V)+1 AS ADJUSTED FOR K IN (1 AS K1,2 AS K2));
@@ -164,7 +164,7 @@ IN 목록을 `2 AS K2, 1 AS K1` 순서로 적으면 결과 열도 K2, K1 순서�
 키 값의 크기나 이름순이 아니라 **적은 순서**를 따릅니다.
 화면에 보여 줄 순서대로 IN 목록을 작성하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/pivot/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/pivot/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/pivot/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/pivot/05.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (2 AS K2,1 AS K1));
@@ -184,7 +184,7 @@ SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (2 AS K2,1 AS K
 이 열 구성은 prepare 시점에 고정되므로, 나중에 K=3 데이터가 들어와도
 같은 준비문을 재실행하는 것만으로는 열이 추가되지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/pivot/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/pivot/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/pivot/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/pivot/06.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (SELECT DISTINCT K FROM TS13_PIVOT ORDER BY K));
@@ -207,7 +207,7 @@ ID 1–3은 K1에, ID 4–5는 K2에 값이 들어갑니다.
 같은 결과가 나옵니다. 즉 비교표를 만들려면 파생 조회에서 ID를 빼거나
 `GROUP BY`로 원하는 축만 지정해야 합니다. 예제 1이 그 형태입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/pivot/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/pivot/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/pivot/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/pivot/07.json)
 
 ```sql
 SELECT * FROM (SELECT ID,K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS K1,2 AS K2) GROUP BY ID) ORDER BY ID;
@@ -230,7 +230,7 @@ SELECT * FROM (SELECT ID,K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS K1,2 AS
 별칭이 달라도 어느 열에 값을 넣을지 정할 수 없기 때문입니다.
 IN 목록의 키는 서로 달라야 합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/pivot/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/pivot/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/pivot/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/pivot/08.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS A,1 AS B));
@@ -249,7 +249,7 @@ SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS A,1 AS B))
 이 조회는 "어떤 키로 열을 만들지"만 정하므로 한 열이어야 합니다.
 `SELECT DISTINCT K ...`처럼 키 열 하나만 반환하도록 작성하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/pivot/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/pivot/09.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/pivot/09.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/pivot/09.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(SELECT K,V FROM TS13_PIVOT));

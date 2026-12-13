@@ -4,7 +4,7 @@ title: '17.3 設定の運用'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/configuration/
+  - /dbms-9.0/operations-configuration-recovery/configuration/
 ---
 
 {{< dbms_since >}}

@@ -4,7 +4,7 @@ title: 'VIEW'
 weight: 140
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/view-syntax/
+  - /dbms-9.0/reference/sql/syntax/view-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}

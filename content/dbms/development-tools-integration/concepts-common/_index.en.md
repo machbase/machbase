@@ -5,8 +5,8 @@ weight: 20
 toc: true
 aliases:
   - /dbms/application-integration/concepts-common/
-  - /dbms-8.9/development-tools-integration/concepts-common/
-  - /dbms-8.9/application-integration/concepts-common/
+  - /dbms-9.0/development-tools-integration/concepts-common/
+  - /dbms-9.0/application-integration/concepts-common/
 ---
 
 {{< dbms_since >}}

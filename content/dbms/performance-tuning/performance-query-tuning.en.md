@@ -5,8 +5,8 @@ weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/query-analysis/
-  - /dbms-8.9/performance-tuning/performance-query-tuning/
-  - /dbms-8.9/performance-tuning/query-analysis/
+  - /dbms-9.0/performance-tuning/performance-query-tuning/
+  - /dbms-9.0/performance-tuning/query-analysis/
 ---
 
 {{< dbms_since >}}
@@ -100,7 +100,7 @@ key predicates.
 ## CTE
 
 CTEs improve readability but do not automatically improve performance. Inspect the plan for
-repeated CTE evaluation, filter pushdown into the CTE, and large intermediate results. DBMS 8.9 Standard Edition supports nonrecursive CTEs and WITH RECURSIVE.
+repeated CTE evaluation, filter pushdown into the CTE, and large intermediate results. DBMS 9.0 Standard Edition supports nonrecursive CTEs and WITH RECURSIVE.
 
 For syntax and examples, see [CTE](/dbms/reference/sql/syntax/cte-syntax/).
 
@@ -207,7 +207,7 @@ optimization as a vector ANN search.
 
 ## The Execution Plan of a Recursive CTE
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 `EXPLAIN` is a plan made before execution, while `EXPLAIN FULL` actually runs the query.
 On a large relationship graph, FULL needs the same resources as the query itself.
@@ -228,7 +228,7 @@ check the depth, path width, read consistency, and memory constraints together.
 
 ## The Cost of a DFQ File Query
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READ measures separately the cost of inference at prepare, of opening and decoding the source, and of
 SQL analysis and the full fetch.

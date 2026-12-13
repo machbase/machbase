@@ -4,12 +4,12 @@ title: '14.8 PIVOTで時系列を比較する'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/pivot/
+  - /dbms-9.0/time-series-sql/pivot/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-{{< dbms_since >}} 単一の集約と固定のINリストは8.5系でも利用できます。複数の集約、別名、明示的なGROUP BY、IN (SELECT ...)は8.9系から利用できます。
+{{< dbms_since >}} 単一の集約と固定のINリストは8.5系でも利用できます。複数の集約、別名、明示的なGROUP BY、IN (SELECT ...)は9.0系から利用できます。
 
 時系列は通常、タグ名・時刻・値の縦形式で保存します。
 複数設備の温度を並べて比較したい場合は、タグごとの**列**が必要です。
@@ -66,7 +66,7 @@ K1は `20 + 24 + 30 = 74`、K2は `5 + 7 = 12` です。
 K=3の入力はなく、K3はNULLです。
 GROUP BYを省略し、派生入力がKとVだけなので、残るグループキーはなく全体が1行になります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/pivot/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/pivot/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/pivot/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/pivot/01.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (1 AS K1,2 AS K2,3 AS K3));
@@ -85,7 +85,7 @@ SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (1 AS K1,2 AS K
 行が0件というCOUNTの答えは0、加える値がないというSUMの答えはNULLです。
 空セルの意味を区別するにはCOUNTも取得してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/pivot/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/pivot/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/pivot/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/pivot/02.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(COUNT(V) FOR K IN (1 AS K1,2 AS K2,3 AS K3));
@@ -104,7 +104,7 @@ K1_TOTAL、K1_N、K2_TOTAL、K2_N…の順です。
 キーごとに集計式の順で列が並びます。
 K3はTOTALがNULL、Nが0で、例1と例2の違いを同じ行で確認できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/pivot/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/pivot/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/pivot/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/pivot/03.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) AS TOTAL,COUNT(V) AS N FOR K IN (1 AS K1,2 AS K2,3 AS K3));
@@ -122,7 +122,7 @@ SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) AS TOTAL,COUNT(V) AS N F
 K1は `74 / 3 + 1 = 25.66666667`、K2は `12 / 2 + 1 = 7` です。
 補正値の加算や単位変換に使えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/pivot/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/pivot/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/pivot/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/pivot/04.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(AVG(V)+1 AS ADJUSTED FOR K IN (1 AS K1,2 AS K2));
@@ -140,7 +140,7 @@ INを `2 AS K2, 1 AS K1` と書くと、出力もK2、K1の順です。
 キーの大小や名前順ではなく、指定した順序に従います。
 表示したい順序でINを記述してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/pivot/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/pivot/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/pivot/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/pivot/05.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (2 AS K2,1 AS K1));
@@ -158,7 +158,7 @@ SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (2 AS K2,1 AS K
 別名がないため、列名はキー値そのものの1と2です。
 この構成はprepare時に固定され、後からK=3のデータを追加しても、同じ準備済み文の再実行だけでは列は増えません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/pivot/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/pivot/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/pivot/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/pivot/06.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (SELECT DISTINCT K FROM TS13_PIVOT ORDER BY K));
@@ -179,7 +179,7 @@ ID 1〜3はK1、ID 4〜5はK2に入ります。
 この入力ではGROUP BYを省略しても、残ったIDが自動グループキーとなり同じ結果です。
 比較表を作るには、例1のように派生入力からIDを除くか、GROUP BYで必要な軸だけを指定してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/pivot/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/pivot/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/pivot/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/pivot/07.json)
 
 ```sql
 SELECT * FROM (SELECT ID,K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS K1,2 AS K2) GROUP BY ID) ORDER BY ID;
@@ -200,7 +200,7 @@ SELECT * FROM (SELECT ID,K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS K1,2 AS
 `IN(1 AS A, 1 AS B)` は同じキー1が重複し、エラーになります。
 別名が違っても、IN一覧のキーは相互に異なる必要があります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/pivot/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/pivot/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/pivot/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/pivot/08.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS A,1 AS B));
@@ -218,7 +218,7 @@ SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS A,1 AS B))
 この問い合わせは列を作るキーだけを返すもので、1列である必要があります。
 `SELECT DISTINCT K ...` のように記述してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/pivot/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/pivot/09.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/pivot/09.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/pivot/09.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(SELECT K,V FROM TS13_PIVOT));

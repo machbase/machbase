@@ -4,10 +4,10 @@ title: '13.3 Local files and file URIs'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/dfe/local/
+  - /dbms-9.0/dfe/local/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 The server resolves relative paths against its working directory. For predictable results, create
 the parent directory first and use an absolute path. The server account needs write access.
@@ -24,7 +24,7 @@ examples use Windows drives.
 
 ## Save the two largest values
 
-[13.1 Getting started](../getting-started/) · [02-local.sql](/assets/dbms-8.9/dfe/sql/02-local.sql)
+[13.1 Getting started](../getting-started/) · [02-local.sql](/assets/dbms-9.0/dfe/sql/02-local.sql)
 
 ```sql
 COPY (

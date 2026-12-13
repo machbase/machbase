@@ -4,10 +4,10 @@ title: '14.3.3 LINEAR and MAX GAP'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/linear-gap/
+  - /dbms-9.0/time-series-sql/sample/linear-gap/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 LINEAR fills an empty bucket with the value on the straight line between the values on either
 side.
@@ -69,7 +69,7 @@ Check [the common setup and cleanup](../../#exercise-setup) first. The SQL below
 Between 0 and 2 seconds (a 2-second gap) 1 second = 22, and between 2 and 5 seconds (a 3-second
 gap) 3 seconds = 26 and 4 seconds = 28, so all 6 rows are filled.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/linear-gap/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/linear-gap/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -97,7 +97,7 @@ The result is **6 rows**.
 The boundary is inclusive, so the result matches example 1.
 Use this example as the reference when checking whether a boundary value is inclusive.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/linear-gap/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/linear-gap/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -129,7 +129,7 @@ This is the most important example for showing that `MAX GAP` is **the gap betwe
 buckets, not the distance to the emitted point**. The gap between 0 and 2 seconds (2 seconds), by
 contrast, is allowed, so 1 second = 22 survives.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/linear-gap/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/linear-gap/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -157,7 +157,7 @@ The result is **6 rows**.
 Only the observed 0, 2, and 5 seconds have values and the rest are NULL.
 Setting `MAX GAP` below the collection period makes FILL effectively the same as `FILL(NULL)`.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/linear-gap/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/linear-gap/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -187,7 +187,7 @@ LINEAR fills only **between** two observations and does not extend the line outw
 It does not carry the trend past the last observation, so compute a forecast separately if you
 need one.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/linear-gap/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/linear-gap/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -220,7 +220,7 @@ impossible.
 It does not skip a NULL endpoint to look for a more distant observation as evidence.
 3 and 4 seconds interpolate normally to 26 and 28 between 2 seconds (24) and 5 seconds (30).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/linear-gap/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/linear-gap/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -249,7 +249,7 @@ That is because there is no default meaning "interpolate without limit".
 No session setting substitutes for it either, so it must always be stated.
 Making unlimited interpolation the default would quietly fill long outages.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/linear-gap/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/linear-gap/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -273,7 +273,7 @@ Months differ in length, so the same `1mo` would range from 28 to 31 days.
 Specify a fixed duration such as `30d`.
 The two arguments differ in that the interval of SAMPLE BY accepts `mo` while `MAX GAP` does not.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/linear-gap/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/linear-gap/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

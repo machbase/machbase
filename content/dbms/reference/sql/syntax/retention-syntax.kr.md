@@ -4,7 +4,7 @@ title: 'RETENTION'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/retention-syntax/
+  - /dbms-9.0/reference/sql/syntax/retention-syntax/
 ---
 
 {{< dbms_since >}}
@@ -72,9 +72,9 @@ ALTER TABLE sensor_tag ADD RETENTION policy_1d_1h;
 
 ### START AT 입력 계약
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-START AT은 DBMS 8.9의 테이블별 Retention 작업에 최초 실행 기준을 지정합니다.
+START AT은 DBMS 9.0의 테이블별 Retention 작업에 최초 실행 기준을 지정합니다.
 CREATE RETENTION에는 지정하지 않습니다. 생략하면 기존 실행과 오류 재시도 방식을 유지합니다.
 
 | 형식 | 의미와 검증 |

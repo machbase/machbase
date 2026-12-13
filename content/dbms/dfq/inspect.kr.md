@@ -4,10 +4,10 @@ title: '12.2 파일 구조와 컬럼 확인하기'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/dfq/inspect/
+  - /dbms-9.0/dfq/inspect/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 파일을 처음 받았을 때는 내부 대상과 실제 반환 컬럼을 먼저 확인합니다.
 

@@ -4,10 +4,10 @@ title: '14. 시계열 분석 SQL'
 weight: 140
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/
+  - /dbms-9.0/time-series-sql/
 ---
 
-{{< dbms_since "v8.9.0" >}} 이 장의 실습에는 Machbase DBMS 8.9 Standard Edition을 사용하세요.
+{{< dbms_since "v9.0.0" >}} 이 장의 실습에는 Machbase DBMS 9.0 Standard Edition을 사용하세요.
 
 시각이 서로 다른 센서 관측을 결합하고, 태그별 최신 상태를 조회하며, 일정한 시간 간격의 통계와 차트용 관측을 만듭니다. 이 장의 기능은 Standard Edition을 기준으로 설명합니다.
 
@@ -40,8 +40,8 @@ aliases:
 
 ## 실습 준비
 
-[전체 실습 자료](/assets/dbms-8.9/time-series-sql/samples.zip)를 내려받아 풉니다.
-실습용 DB에서 [setup.sql](/assets/dbms-8.9/time-series-sql/setup.sql)을 한 번 실행하면
+[전체 실습 자료](/assets/dbms-9.0/time-series-sql/samples.zip)를 내려받아 풉니다.
+실습용 DB에서 [setup.sql](/assets/dbms-9.0/time-series-sql/setup.sql)을 한 번 실행하면
 이 장의 모든 예제 데이터를 준비할 수 있습니다. TS13_ 이름의 테이블을 사용하므로
 같은 이름의 기존 객체가 없는 DB에서 진행합니다. 운영 데이터와 분리한 실습 DB를 사용합니다.
 
@@ -54,11 +54,11 @@ machsql -s 127.0.0.1 -u SYS -p MANAGER --timezone +0900 -f joins/asof/01.sql
 
 서버 포트가 기본값과 다르면 `-P`로 지정합니다. 기본 인증정보와 다르면 -u와 -p로 해당 실습 계정을 지정합니다.
 개별 예제는 공통 setup 이후 독립적으로 실행할 수 있습니다.
-[정상 예제 전체 SQL](/assets/dbms-8.9/time-series-sql/all-normal.sql)은 준비, 정상 조회, 정리를
+[정상 예제 전체 SQL](/assets/dbms-9.0/time-series-sql/all-normal.sql)은 준비, 정상 조회, 정리를
 순서대로 수행하므로 이미 setup을 실행한 DB에 중복 실행하지 않습니다.
 오류 예제는 각 페이지에서 따로 실행합니다.
 
-실습 후 [cleanup.sql](/assets/dbms-8.9/time-series-sql/cleanup.sql)을 실행하면
+실습 후 [cleanup.sql](/assets/dbms-9.0/time-series-sql/cleanup.sql)을 실행하면
 이 장에서 만든 테이블을 제거합니다. 자동 검증은 자료의 README와 verify_samples.py를 참고하십시오.
 
 ## 시각과 결과표

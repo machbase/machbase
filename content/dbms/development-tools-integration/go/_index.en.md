@@ -5,8 +5,8 @@ weight: 90
 toc: true
 aliases:
   - /dbms/reference/sdk-api/go/
-  - /dbms-8.9/development-tools-integration/go/
-  - /dbms-8.9/reference/sdk-api/go/
+  - /dbms-9.0/development-tools-integration/go/
+  - /dbms-9.0/reference/sdk-api/go/
 ---
 
 {{< dbms_since >}}
@@ -588,14 +588,14 @@ go run ./_example/scanbytag.go -s 127.0.0.1:5656 -u sys -p manager
 
 ## VECTOR Values and Binding
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-Native binding of a VECTOR requires a DBMS 8.9 Standard server and an SDK that supports CMI 4.0.5.
+Native binding of a VECTOR requires a DBMS 9.0 Standard server and an SDK that supports CMI 4.0.5.
 SQL ARRAY and VECTOR are separate types; the same numeric array does not imply the same transport
 format. Do not assume an older server supports native VECTOR.
 
 Bind the VECTOR values of the `database/sql` example with the neo-client/v2 SDK that supports
-DBMS 8.9. Update the server and the SDK together and confirm that the actual target column is a
+DBMS 9.0. Update the server and the SDK together and confirm that the actual target column is a
 VECTOR. Even when using the JSON conversion path, the server must have the VECTOR SQL features.
 Distinguish sending a numeric array as an existing ARRAY argument from sending it as a VECTOR
 argument.

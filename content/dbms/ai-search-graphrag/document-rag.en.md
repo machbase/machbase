@@ -4,10 +4,10 @@ title: '11.3 Building Search and RAG over Your Own Documents'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/document-rag/
+  - /dbms-9.0/ai-search-graphrag/document-rag/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Split documents into chunks, embed both the documents and the question with the same model, and
 search. This uses tables separate from the SQL search exercises.
@@ -21,7 +21,7 @@ final LLM call either, so you have to connect to the SDK of the service you use 
 
 ### Installation
 
-In a fresh Python virtual environment, install the DBMS 8.9 Python SDK wheel. Set
+In a fresh Python virtual environment, install the DBMS 9.0 Python SDK wheel. Set
 `M89_PYTHON_WHEEL` to the path of the installer file.
 
 ```bash
@@ -46,13 +46,13 @@ existing vectors. Choose a new SPACE name and re-embed the whole document set.
 
 ### The Full `89_rag.py` Code
 
-[Download the full code: 89_rag.py](/assets/dbms-8.9/89_rag.py)
+[Download the full code: 89_rag.py](/assets/dbms-9.0/89_rag.py)
 
 <details>
 <summary>Show the full code</summary>
 
 ```python
-"""8.9 Standard: real sentence embedding, tenant search, evidence prompt, and document replacement."""
+"""9.0 Standard: real sentence embedding, tenant search, evidence prompt, and document replacement."""
 import argparse
 from contextlib import closing
 import json

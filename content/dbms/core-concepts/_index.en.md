@@ -4,7 +4,7 @@ title: '2. Core Concepts'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/core-concepts/
+  - /dbms-9.0/core-concepts/
 ---
 
 {{< dbms_since >}}
@@ -33,7 +33,7 @@ own data in [Table Type Selection and Schema Design](../data-modeling-table-desi
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Available in Standard Edition on Linux, macOS and Windows. The build must include Arrow for Parquet, HDF5 for HDF5 output and libcurl for remote destinations.
 

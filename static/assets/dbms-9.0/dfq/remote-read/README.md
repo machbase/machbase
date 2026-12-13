@@ -1,6 +1,6 @@
-# DBMS 8.9 READ 로컬 URI·원격 파일 실습
+# DBMS 9.0 READ 로컬 URI·원격 파일 실습
 
-DBMS 8.9 Standard Edition의 전용 실습 설치와 DB를 준비합니다. 같은 설치를 사용하는
+DBMS 9.0 Standard Edition의 전용 실습 설치와 DB를 준비합니다. 같은 설치를 사용하는
 다른 서비스가 없는 상태에서 진행합니다. 파일의 주소는 Machbase 서버 기준이므로 이 자료의
 실습 서비스는 **Machbase 서버와 같은 호스트**에서 실행합니다. Linux 실습에는 Python 3.10
 이상, OpenSSL 명령이 필요합니다. Python과 패키지는 실습 서버를 구동하는 데 사용합니다.

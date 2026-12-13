@@ -4,10 +4,10 @@ title: '12.3 Common READ Usage'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/dfq/read-options/
+  - /dbms-9.0/dfq/read-options/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Each option is passed as a `'name=value'` SQL string. Do not confuse a JSON object of input settings
 with the DATA, _META, and DETAILS JSON representations in the result. A `config={...}` input is not

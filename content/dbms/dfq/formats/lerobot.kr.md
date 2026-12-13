@@ -4,16 +4,16 @@ title: '12.4.10 LeRobot'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/lerobot/
+  - /dbms-9.0/dfq/formats/lerobot/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 서버에 준비한 LeRobot v2.1/v3.0 디렉터리를 하나의 데이터셋으로 읽습니다. 포함된 학습용 샘플은 200 step과 2 episode입니다. 상태 및 동작 값은 학습용 합성 데이터이며 영상 프레임과 물리적으로 동기화된 측정값이 아닙니다. 미디어 참조와 미디어 디코딩은 별개입니다.
 
 ## 실습 준비
 
-[실습 파일 묶음](/assets/dbms-8.9/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
+[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
 경로가 다르면 SQL의 `/srv/dfq`를 실제 서버 경로로 바꿉니다. 접속과 권한 준비는
 [시작하기](../../getting-started/)를 참고하십시오. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
@@ -92,7 +92,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=steps',
 | --- |
 | 200 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/01.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/01.sql)
 
 <a id="example-2"></a>
 
@@ -116,7 +116,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=steps',
 | 42 | 1 | 101 |
 | 42 | 2 | 102 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/02.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/02.sql)
 
 <a id="example-3"></a>
 
@@ -139,7 +139,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=episodes',
 | 10 | 100 |
 | 42 | 100 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/03.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/03.sql)
 
 <a id="example-4"></a>
 
@@ -162,7 +162,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=tasks',
 | 0 | pick red block |
 | 1 | place blue block 한글 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/04.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/04.sql)
 
 <a id="example-5"></a>
 
@@ -185,7 +185,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=media',
 | videos/observation.images.front/chunk-000/file-000.mp4 | videos/observation.images.front/chunk-000/file-000.mp4 | video |
 | videos/observation.images.wrist/chunk-000/file-000.mp4 | videos/observation.images.wrist/chunk-000/file-000.mp4 | video |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/05.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/05.sql)
 
 <a id="example-6"></a>
 
@@ -210,7 +210,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=steps',
 | frame_index | LONG |
 | index | LONG |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/06.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/06.sql)
 
 <a id="example-7"></a>
 
@@ -232,7 +232,7 @@ FROM READ('/srv/dfq/lerobot/v21', 'format=lerobot', 'target=steps',
 | --- |
 | 200 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/07.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/07.sql)
 
 <a id="example-8"></a>
 
@@ -248,7 +248,7 @@ SELECT _OFFSET,_LENGTH,_LAST,_CONTENT FROM READ('/srv/dfq/lerobot/v30','format=l
 
 바이트열은 _OFFSET 순으로 합칩니다. _LENGTH의 합은 제공한 원본 미디어 파일의 크기와 같아야 합니다. _CONTENT의 화면상 hex와 실제 BINARY bytes를 구분합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/08.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/08.sql)
 
 <a id="example-9"></a>
 
@@ -264,7 +264,7 @@ SELECT * FROM READ('/srv/dfq/lerobot/v30','format=lerobot','target=steps','row=0
 
 샘플 action의 두 성분이 순서대로 반환됩니다.
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/09.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/09.sql)
 
 ## 오류와 해결
 
@@ -279,7 +279,7 @@ FROM READ('/srv/dfq/lerobot/v30',
 
 예상 오류: `INVALID_OPTION`. 등록되지 않은 옵션은 무시되지 않고 INVALID_OPTION으로 거부됩니다. 옵션표의 이름을 사용합니다.
 
-[오류 SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/10.sql)
+[오류 SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/10.sql)
 
 ### 형식 또는 선택 조건 오류
 
@@ -292,7 +292,7 @@ FROM READ('/srv/dfq/lerobot/v30',
 
 예상 오류: `INVALID_OPTION`. LeRobot은 동기 reader입니다. parallel=auto 또는 false를 사용합니다.
 
-[오류 SQL 다운로드](/assets/dbms-8.9/dfq/lerobot/11.sql)
+[오류 SQL 다운로드](/assets/dbms-9.0/dfq/lerobot/11.sql)
 
 ## 타입, 구조, 표현의 상세 규칙
 

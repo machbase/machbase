@@ -4,7 +4,7 @@ title: '5.1 개요와 사용 기준'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/tag-table-usage/overview-use-criteria/
+  - /dbms-9.0/tag-table-usage/overview-use-criteria/
 ---
 
 {{< dbms_since "v8.5.0" >}}

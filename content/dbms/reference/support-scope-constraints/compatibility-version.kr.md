@@ -4,7 +4,7 @@ title: '20.6.10 버전 및 호환성'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/compatibility-version/
+  - /dbms-9.0/reference/support-scope-constraints/compatibility-version/
 ---
 
 {{< dbms_since >}}
@@ -56,7 +56,7 @@ Machbase 8.7.0 버전의 하위 호환성, 업그레이드 주의사항, 지원 
   종료하는 환경에서는 8.7.0 JDBC 드라이버로 교체하고
   [다중 호스트 연결](/dbms/development-tools-integration/jdbc/#jdbc-multi-host)의 URL과
   timeout 설정을 확인하십시오.
-- 8.7에서 숫자 ARRAY와 선택 컬럼 Append가 도입되었습니다. 8.9의 가변 길이와 대형 ARRAY에는
+- 8.7에서 숫자 ARRAY와 선택 컬럼 Append가 도입되었습니다. 9.0의 가변 길이와 대형 ARRAY에는
   연결 시 확장 기능을 협상하는 서버와 SDK를 사용합니다. Cluster Edition은 모든 노드를
   함께 업그레이드합니다. 자세한 SQL과 API는
   [숫자 ARRAY 타입](/dbms/reference/sql/types/array/)과
@@ -203,11 +203,11 @@ Standard Edition에서 같은 객체나 직접 관련된 객체의 DDL이 충돌
 
 실행 순서, 지원 플랫폼과 사전 점검은 [업그레이드](../../../installation-deployment-upgrade/upgrade/)를 참고하십시오. 이 페이지는 SQL, server, client 호환성 사실만 유지합니다.
 
-## 8.9 CAST와 문자셋 변환
+## 9.0 CAST와 문자셋 변환
 
-{{< dbms_version_status "changed" "v8.9.0" >}}
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
-| 항목 | 8.9 동작과 이전 시 확인할 점 |
+| 항목 | 9.0 동작과 이전 시 확인할 점 |
 |---|---|
 | 유효 UTF-8의 VARCHAR/CHAR CAST | 바이트 길이 안의 완전한 문자 경계까지 보존. 한 문자도 들어가지 않으면 실제 빈 결과 |
 | BLOB/BINARY→문자 CAST | HEX 대신 UTF-8 디코딩. 잘못된 UTF-8과 U+0000은 오류 |
@@ -230,11 +230,11 @@ BLOB_TO_TEXT로 문자셋을 지정하고, 작은 값의 HEX 문자열이 필요
 
 <a id="retention-start-at-compatibility"></a>
 
-## 8.9 Retention 최초 실행 시각
+## 9.0 Retention 최초 실행 시각
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-DBMS 8.9는 테이블별 ADD RETENTION에 START AT을 지정하고 최초 기준과 다음 예정 시각을
+DBMS 9.0은 테이블별 ADD RETENTION에 START AT을 지정하고 최초 기준과 다음 예정 시각을
 영속화합니다. 이 일정 정보를 저장하는 메타 업그레이드가 필요하며, 업그레이드된 DB는 해당
 메타를 지원하지 않는 구버전 엔진으로 실행할 수 없습니다. 사전에 원본 백업과 지원되는
 업그레이드와 복원 경로를 확인합니다.
@@ -255,22 +255,22 @@ Cluster는 새 문법, 메타, 일정 전파를 지원하는 같은 버전의 �
 동일 엔진으로 재시도합니다. 내부 메타 컬럼을 직접 추가하거나 수정하면 구버전 엔진으로
 열어 복구하지 않습니다.
 
-## DBMS 8.9의 물리 데이터와 ARRAY 호환성 {#dbms-89-array-meta}
+## DBMS 9.0의 물리 데이터와 ARRAY 호환성 {#dbms-90-array-meta}
 
-{{< dbms_version_status "changed" "v8.9.0" >}}
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
 | 계열 | 프로토콜 | Standard META | Cluster META |
 |---|---:|---:|---:|
 | 8.5 / 8.5-cl | 4.0.2 | 14.0 | 14.0 |
 | 8.7 | 4.0.4 | 17.0 | 17.0 |
-| 8.9 | 4.0.5 | 19.0 | 18.0 |
+| 9.0 | 4.0.5 | 19.0 | 18.0 |
 
 DB 기동, 백업 MOUNT, 물리 RESTORE에는 서버와 데이터의 META major, minor가 모두
-일치해야 합니다. 8.7 물리 데이터와 백업은 8.9에서 버전 불일치로 거부됩니다.
+일치해야 합니다. 8.7 물리 데이터와 백업은 9.0에서 버전 불일치로 거부됩니다.
 업그레이드 계획에서 논리적 데이터 반출과 재적재를 준비하고 전용 환경에서 확인합니다.
 동일 META의 기존 작은 dense ARRAY 값은 읽을 수 있습니다.
 
-8.9에서는 기존 `TYPE[N]` 컬럼에도 0~N개를 저장할 수 있습니다. 정확히 N개가 필요한
+9.0에서는 기존 `TYPE[N]` 컬럼에도 0~N개를 저장할 수 있습니다. 정확히 N개가 필요한
 애플리케이션은 저장 전에 길이를 검사합니다. `ARRAY_LENGTH()`를 INTEGER로 고정한
 결과 바인딩 및 스키마 검사는 LONG으로 변경합니다.
 

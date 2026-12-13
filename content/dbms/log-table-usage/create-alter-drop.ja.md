@@ -4,7 +4,7 @@ title: '7.3 作成、変更、削除'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/create-alter-drop/
+  - /dbms-9.0/log-table-usage/create-alter-drop/
 ---
 
 {{< dbms_since >}}

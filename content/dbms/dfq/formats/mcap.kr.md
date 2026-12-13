@@ -4,16 +4,16 @@ title: '12.4.8 MCAP'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/mcap/
+  - /dbms-9.0/dfq/formats/mcap/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 파일 안의 메시지, 토픽, 스키마, 첨부, 메타데이터를 선택합니다. 샘플은 /sensor 토픽의 JSON 메시지 5개이며 본문에 id와 v가 있습니다.
 
 ## 실습 준비
 
-[실습 파일 묶음](/assets/dbms-8.9/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
+[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
 경로가 다르면 SQL의 `/srv/dfq`를 실제 서버 경로로 바꿉니다. 접속과 권한 준비는
 [시작하기](../../getting-started/)를 참고하십시오. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
 센서 샘플의 id=1–5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
@@ -94,7 +94,7 @@ FROM READ('/srv/dfq/sensor.mcap', 'format=mcap', 'topic=/sensor') ;
 | --- | --- |
 | 5 | 150 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/mcap/01.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/mcap/01.sql)
 
 <a id="example-2"></a>
 
@@ -119,7 +119,7 @@ FROM READ('/srv/dfq/sensor.mcap', 'format=mcap', 'topic=/sensor',
 | 2 | 20 | 1000000001 | 1 |
 | 3 | 30 | 1000000002 | 2 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/mcap/02.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/mcap/02.sql)
 
 <a id="example-3"></a>
 
@@ -145,7 +145,7 @@ FROM READ('/srv/dfq/sensor.mcap', 'format=mcap', 'topic=/sensor',
 | 2 | 20.0 |
 | 3 | 30.0 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/mcap/03.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/mcap/03.sql)
 
 <a id="example-4"></a>
 
@@ -169,7 +169,7 @@ FROM READ('/srv/dfq/sensor.mcap', 'format=mcap', 'topic=/sensor',
 | --- |
 | {"id":1,"v":10} |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/mcap/04.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/mcap/04.sql)
 
 <a id="example-5"></a>
 
@@ -191,7 +191,7 @@ FROM READ('/srv/dfq/sensor.mcap', 'format=mcap', 'target=topics',
 | --- | --- | --- | --- | --- | --- |
 | /srv/dfq/sensor.mcap | 1 | /sensor | 1 | Sensor | json |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/mcap/05.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/mcap/05.sql)
 
 <a id="example-6"></a>
 
@@ -215,7 +215,7 @@ FROM READ('/srv/dfq/sensor.mcap', 'format=mcap', 'topic=/sensor',
 | id | LONG |
 | v | LONG |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/mcap/06.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/mcap/06.sql)
 
 <a id="example-7"></a>
 
@@ -235,7 +235,7 @@ FROM READ('/srv/dfq/sensor.mcap', 'format=mcap', 'topic=/sensor',
 
 반환 컬럼: `_SOURCE`, `_TARGET`, `_ROW`, `_FIELD`, `_OFFSET`, `_LENGTH`, `_TOTAL_SIZE`, `_LAST`, `_CONTENT`, `_META`. 반환 행 수: 2.
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/mcap/07.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/mcap/07.sql)
 
 ## 오류와 해결
 
@@ -250,7 +250,7 @@ FROM READ('/srv/dfq/sensor.mcap',
 
 예상 오류: `INVALID_OPTION`. 등록되지 않은 옵션은 무시되지 않고 INVALID_OPTION으로 거부됩니다. 옵션표의 이름을 사용합니다.
 
-[오류 SQL 다운로드](/assets/dbms-8.9/dfq/mcap/08.sql)
+[오류 SQL 다운로드](/assets/dbms-9.0/dfq/mcap/08.sql)
 
 ### 형식 또는 선택 조건 오류
 
@@ -262,7 +262,7 @@ FROM READ('/srv/dfq/bad.mcap',
 
 예상 오류: `CORRUPT_DATA`. 손상된 파일은 정상 빈 결과가 아닙니다. 원본 형식과 파일 내용을 확인합니다.
 
-[오류 SQL 다운로드](/assets/dbms-8.9/dfq/mcap/09.sql)
+[오류 SQL 다운로드](/assets/dbms-9.0/dfq/mcap/09.sql)
 
 ## 타입, 구조, 표현의 상세 규칙
 

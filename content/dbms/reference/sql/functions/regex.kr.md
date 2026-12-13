@@ -4,7 +4,7 @@ title: '정규식 함수'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/regex/
+  - /dbms-9.0/reference/sql/functions/regex/
 ---
 
 {{< dbms_since >}}

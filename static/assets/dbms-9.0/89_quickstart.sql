@@ -1,4 +1,4 @@
--- 8.9 검색 실습: 새 전용 DB에서 한 번 실행한다. M89_DOCS는 마지막에 남긴다.
+-- 9.0 검색 실습: 새 전용 DB에서 한 번 실행한다. M89_DOCS는 마지막에 남긴다.
 CREATE TRANSACTION TABLE M89_DOCS (
  ID INTEGER PRIMARY KEY, TENANT INTEGER, DOC_ID INTEGER, BODY TEXT,
  V VECTOR(3) PROPERTY(EMBEDDING_SPACE='m89-numeric-v1')

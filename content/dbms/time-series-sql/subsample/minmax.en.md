@@ -4,10 +4,10 @@ title: '14.4.2 MINMAX: Preserving Extremes per Range'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/minmax/
+  - /dbms-9.0/time-series-sql/subsample/minmax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 In a signal that swings quickly, such as vibration or current, averaging erases the peaks.
 MINMAX keeps only two rows per time range — **the minimum row and the maximum row** — preserving
@@ -47,7 +47,7 @@ The full definition of the writing order and argument restrictions is in
 When using the clause form, the designated time column must be included directly in the SELECT list (example 5).
 TIME_NS in the SQL below is a column added to check the source time, unaffected by the display time zone.
 
-![The source signal compared with the points MINMAX selects](/assets/dbms-8.9/time-series-sql/plots/minmax.svg)
+![The source signal compared with the points MINMAX selects](/assets/dbms-9.0/time-series-sql/plots/minmax.svg)
 
 The grey line is the source and the coloured points are the selected observations.
 
@@ -70,7 +70,7 @@ first range and IDs 4 to 7 in the second.
 From the first range, the minimum ID 0 (V=0) and the maximum ID 3 (V=7) are selected, and from the
 second, the minimum ID 4 (V=-1) and the maximum ID 5 (V=5).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/minmax/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/minmax/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,4) ORDER BY TIME;
@@ -94,7 +94,7 @@ Note that the first observation ID 0 and the last observation ID 7 are absent fr
 MINMAX does not preserve the two ends, so drawing a line from this result leaves only the stretch
 between 3 and 4 seconds and does not reveal the whole span.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/minmax/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/minmax/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,2) ORDER BY TIME;
@@ -115,7 +115,7 @@ One minimum and one maximum are picked per range, selecting IDs 0 and 1, IDs 3 a
 and 6, for 6 rows.
 Adding ranges follows the changes in value more closely, but the last ID 7 still drops out here.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/minmax/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/minmax/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,6) ORDER BY TIME;
@@ -139,7 +139,7 @@ The result is **6 rows**.
 The per-algorithm lower bounds are a `target` of 2 for MINMAX, M4, and LTTB, while
 CADENCE's `stride` is 1, and SDT's tolerance is a finite value of 0 or more.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/minmax/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/minmax/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,1);
@@ -158,7 +158,7 @@ It is rejected because the time column designated with `TIMESTAMP()` is absent f
 That is because the result would not show which times were selected.
 Include `TIME` in the SELECT as in example 1.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/minmax/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/minmax/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,4);

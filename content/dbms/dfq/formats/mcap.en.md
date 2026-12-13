@@ -4,17 +4,17 @@ title: '12.4.8 MCAP'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/mcap/
+  - /dbms-9.0/dfq/formats/mcap/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Selects the messages, topics, schemas, attachments, and metadata inside a file. The sample has 5 JSON
 messages on the /sensor topic, with id and v in their bodies.
 
 ## Exercise Setup
 
-Unpack [the exercise file bundle](/assets/dbms-8.9/dfq/samples.zip) into `/srv/dfq` on **the DB
+Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB
 server**.
 If your path differs, replace `/srv/dfq` in the SQL with the actual server path. For connection and
 privilege setup, see [Getting Started](../../getting-started/). Every SQL statement uses the same
@@ -101,7 +101,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- |
 | 5 | 150 |
 
-[Download SQL](/assets/dbms-8.9/dfq/mcap/01.sql)
+[Download SQL](/assets/dbms-9.0/dfq/mcap/01.sql)
 
 <a id="example-2"></a>
 
@@ -126,7 +126,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 20 | 1000000001 | 1 |
 | 3 | 30 | 1000000002 | 2 |
 
-[Download SQL](/assets/dbms-8.9/dfq/mcap/02.sql)
+[Download SQL](/assets/dbms-9.0/dfq/mcap/02.sql)
 
 <a id="example-3"></a>
 
@@ -152,7 +152,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 20.0 |
 | 3 | 30.0 |
 
-[Download SQL](/assets/dbms-8.9/dfq/mcap/03.sql)
+[Download SQL](/assets/dbms-9.0/dfq/mcap/03.sql)
 
 <a id="example-4"></a>
 
@@ -176,7 +176,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- |
 | {"id":1,"v":10} |
 
-[Download SQL](/assets/dbms-8.9/dfq/mcap/04.sql)
+[Download SQL](/assets/dbms-9.0/dfq/mcap/04.sql)
 
 <a id="example-5"></a>
 
@@ -198,7 +198,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- | --- | --- | --- | --- |
 | /srv/dfq/sensor.mcap | 1 | /sensor | 1 | Sensor | json |
 
-[Download SQL](/assets/dbms-8.9/dfq/mcap/05.sql)
+[Download SQL](/assets/dbms-9.0/dfq/mcap/05.sql)
 
 <a id="example-6"></a>
 
@@ -222,7 +222,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | id | LONG |
 | v | LONG |
 
-[Download SQL](/assets/dbms-8.9/dfq/mcap/06.sql)
+[Download SQL](/assets/dbms-9.0/dfq/mcap/06.sql)
 
 <a id="example-7"></a>
 
@@ -243,7 +243,7 @@ FROM READ('/srv/dfq/sensor.mcap', 'format=mcap', 'topic=/sensor',
 
 Returned columns: `_SOURCE`, `_TARGET`, `_ROW`, `_FIELD`, `_OFFSET`, `_LENGTH`, `_TOTAL_SIZE`, `_LAST`, `_CONTENT`, `_META`. Returned rows: 2.
 
-[Download SQL](/assets/dbms-8.9/dfq/mcap/07.sql)
+[Download SQL](/assets/dbms-9.0/dfq/mcap/07.sql)
 
 ## Errors and Resolutions
 
@@ -259,7 +259,7 @@ FROM READ('/srv/dfq/sensor.mcap',
 Expected error: `INVALID_OPTION`. An unregistered option is not ignored but rejected with
 INVALID_OPTION. Use the names in the option table.
 
-[Download the error SQL](/assets/dbms-8.9/dfq/mcap/08.sql)
+[Download the error SQL](/assets/dbms-9.0/dfq/mcap/08.sql)
 
 ### A Format or Selection Predicate Error
 
@@ -272,7 +272,7 @@ FROM READ('/srv/dfq/bad.mcap',
 Expected error: `CORRUPT_DATA`. A corrupted file is not a normal empty result. Check the source
 format and the file contents.
 
-[Download the error SQL](/assets/dbms-8.9/dfq/mcap/09.sql)
+[Download the error SQL](/assets/dbms-9.0/dfq/mcap/09.sql)
 
 ## Detailed Rules for Types, Structure, and Representation
 

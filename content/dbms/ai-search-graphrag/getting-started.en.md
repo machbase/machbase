@@ -4,10 +4,10 @@ title: '11.1 Getting Started'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/getting-started/
+  - /dbms-9.0/ai-search-graphrag/getting-started/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 This section teaches the search SQL using numeric vectors. No embedding model or LLM is needed.
 
@@ -61,7 +61,7 @@ machsql -s "$M89_HOST" -P "$M89_PORT" -u "$M89_USER" \
 
 | Exercise | Runtime to prepare |
 |---|---|
-| SQL | A DBMS 8.9 Standard server and machsql |
+| SQL | A DBMS 9.0 Standard server and machsql |
 | Python RAG | Python 3.10 or later, the matching Python SDK, and the pinned embedding package below |
 | JDBC | A Java 8 compatible example and the latest machbase.jar |
 | Node | Node 18 or later and a ts-client that includes VECTOR |
@@ -86,13 +86,13 @@ end.
 The first three numbers are not real embeddings of sentence meaning; they are synthetic vectors
 for checking SQL behavior.
 
-[Download the full code: 89_quickstart.sql](/assets/dbms-8.9/89_quickstart.sql)
+[Download the full code: 89_quickstart.sql](/assets/dbms-9.0/89_quickstart.sql)
 
 <details>
 <summary>Show the full code</summary>
 
 ```sql
--- 8.9 search exercise: run once on a new dedicated DB. Keep M89_DOCS at the end.
+-- 9.0 search exercise: run once on a new dedicated DB. Keep M89_DOCS at the end.
 CREATE TRANSACTION TABLE M89_DOCS (
  ID INTEGER PRIMARY KEY, TENANT INTEGER, DOC_ID INTEGER, BODY TEXT,
  V VECTOR(3) PROPERTY(EMBEDDING_SPACE='m89-numeric-v1')

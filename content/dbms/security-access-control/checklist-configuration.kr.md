@@ -4,7 +4,7 @@ title: '18.6 보안 설정 체크리스트'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/security-access-control/checklist-configuration/
+  - /dbms-9.0/security-access-control/checklist-configuration/
 ---
 
 {{< dbms_since >}}

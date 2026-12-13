@@ -4,14 +4,14 @@ title: '17.5 데이터 보존 정책'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/policy-data-retention/
+  - /dbms-9.0/operations-configuration-recovery/policy-data-retention/
 ---
 
 {{< dbms_since >}}
 
 Retention Policy는 TAG, KV, LOG 테이블에서 기준 시각보다 오래된 데이터를 주기적으로
 삭제합니다. `DURATION`은 보존 기간이고 `INTERVAL`은 삭제 작업의 실행 주기입니다.
-DBMS 8.9에서는 테이블에 연결할 때 `START AT`으로 최초 실행 기준 시각도 지정할 수 있습니다.
+DBMS 9.0에서는 테이블에 연결할 때 `START AT`으로 최초 실행 기준 시각도 지정할 수 있습니다.
 TRANSACTION, VOLATILE, LOOKUP 테이블에는 적용할 수 없습니다.
 
 ```text
@@ -82,7 +82,7 @@ SELECT USER_NAME, TABLE_NAME, POLICY_NAME, STATE
 
 ### 최초 실행 시각 지정
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 설정 | 역할 | 지정 위치 |
 |---|---|---|

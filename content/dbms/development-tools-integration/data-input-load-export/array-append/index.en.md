@@ -4,12 +4,12 @@ title: '15.10.1 Sparse ARRAY and Selected-Column Append API'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/development-tools-integration/data-input-load-export/array-append/
+  - /dbms-9.0/development-tools-integration/data-input-load-export/array-append/
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-Machbase DBMS 8.9 supports populating selected positions in a numeric `ARRAY`. Use
+Machbase DBMS 9.0 supports populating selected positions in a numeric `ARRAY`. Use
 a sparse ARRAY when positions vary by row. When multiple Append rows populate the same
 positions, specify selected columns during Append Open.
 
@@ -1724,11 +1724,11 @@ table with the same name. To rerun, start with the setup SQL.
 
 ## Versions and Limitations
 
-- `ARRAY` and selected-column Append are Machbase DBMS 8.9 features.
+- `ARRAY` and selected-column Append are Machbase DBMS 9.0 features.
 - Public ARRAY element positions are 0-based. Subtract 1 from sparse ARRAY and selected-target
   positions used by earlier development versions with 1-based positions. Do not change
   separately defined 1-based standard APIs such as JDBC parameter positions.
-- Use a Machbase DBMS 8.9 server with an SDK build that includes ARRAY support.
+- Use a Machbase DBMS 9.0 server with an SDK build that includes ARRAY support.
 - Existing full-row Append Open function and method signatures and semantics are unchanged.
 - C API column-name lists are NULL-terminated arrays without a separate count.
 - Invalid element counts, duplicate or out-of-range positions, duplicate targets, whole/element
@@ -1737,9 +1737,9 @@ table with the same name. To rerun, start with the setup SQL.
   that includes the feature.
 - SDKs must not include failed rows in success counts.
 
-## Appending to Selected Positions of a Large 8.9 ARRAY
+## Appending to Selected Positions of a Large 9.0 ARRAY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 On a connection that has negotiated the array extension, targets up to `PAYLOAD[65535]`, within the
 declared bound, can be specified. Positions 0 through 1,023 are transmitted in the existing format,

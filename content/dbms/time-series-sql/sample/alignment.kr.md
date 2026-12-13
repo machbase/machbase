@@ -4,10 +4,10 @@ title: '14.3.5 ALIGN TO와 시간대'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/alignment/
+  - /dbms-9.0/time-series-sql/sample/alignment/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 "일별 집계"를 하려면 먼저 **하루가 언제 시작하는지** 정해야 합니다.
 서울의 자정과 방콕의 자정은 같은 순간이 아니므로, 같은 데이터에서도
@@ -86,7 +86,7 @@ WHERE에 쓴 날짜 문자열의 해석이나 결과 DATETIME의 표시 시간�
 버킷 시작은 2026-12-31 00:00 UTC인 `1798675200000000000`입니다.
 관측 18건이 모두 이 하루에 들어갑니다. 아래 예제들과 이 값을 비교하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/01.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -109,7 +109,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 데이터는 그대로인데 하루의 시작점이 달라졌습니다.
 같은 데이터의 "일별 집계"가 지역마다 다른 답을 주는 이유입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/02.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -132,7 +132,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 서울 기준보다 22시간 이른 날에서 시작합니다.
 리포트의 "하루"가 어느 지역 기준인지 관계자와 먼저 합의하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/03.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -155,7 +155,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 그래서 버킷 시작이 예제 2보다 23시간 30분 이른 `1798644600000000000`입니다.
 교대 근무가 00:30에 시작하는 공장처럼 업무상 하루가 자정과 다를 때 사용합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/04.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -178,7 +178,7 @@ A와 B를 함께 2초 버킷으로 집계했습니다.
 A는 0, 2, 4초에서 20, 24, 30이고 B는 0, 4초에서 10, 16입니다.
 버킷 시각이 같으므로 두 설비의 값을 같은 행에 놓고 비교할 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -209,7 +209,7 @@ B의 첫 관측은 1초이므로 B의 버킷은 **1초와 3초**가 됩니다.
 여러 설비를 함께 볼 때는 `CALENDAR`를, 설비 하나의 가동 시작점부터
 구간을 세고 싶을 때는 `FIRST OBSERVATION`을 쓰십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -237,7 +237,7 @@ SAMPLE BY 2s   ALIGN TO FIRST OBSERVATION
 0초 관측은 원점보다 이르므로 출력에 나타나지 않습니다.
 달력 경계와 다른 원점이 필요할 때 이렇게 `FROM`으로 축을 직접 정합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -264,7 +264,7 @@ SAMPLE BY 2s FROM FROM_TIMESTAMP(1798729201000000000) TO FROM_TIMESTAMP(17987292
 시계를 1시간 앞당기는 날이라 그 하루가 짧아진 것입니다.
 일별 집계의 분모를 24시간으로 가정해 계산하면 이 날짜에서 틀립니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/08.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -290,7 +290,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 달력 기준 집계가 필요하면 `ALIGN TO CALENDAR`를 쓰고,
 정확히 24시간 단위가 필요하면 고정 기간을 쓰는 다른 방법을 선택하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/09.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/09.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/09.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -316,7 +316,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 `'Asia/Seoul'`처럼 IANA 지역 이름이나 `'UTC'`를 사용하십시오.
 경계를 일정하게 옮기려면 `WITH OFFSET`을 쓰십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/10.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/10.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/10.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/10.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -337,7 +337,7 @@ SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE '+09:00'
 
 OFFSET은 유효한 HH:MI 형식의 경계 이동입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/alignment/11.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/11.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/alignment/11.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/11.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

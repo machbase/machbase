@@ -4,12 +4,12 @@ title: '14.1.7 通常のJOINと時系列JOINを比較する'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/ordinary/
+  - /dbms-9.0/time-series-sql/joins/ordinary/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-{{< dbms_since >}} この章の演習は8.9 Standard Editionを使用します。通常のJOIN構文は8.5系でも利用できます。
+{{< dbms_since >}} この章の演習は9.0 Standard Editionを使用します。通常のJOIN構文は8.5系でも利用できます。
 
 通常のJOINで時系列JOINと同じ処理を試みたときの違いを説明します。
 時系列データを結合する方法を選ぶための比較です。
@@ -71,7 +71,7 @@ LEFT JOINの後で、右側の列がNULLでないことをWHEREで要求する�
 時系列JOINなら、この候補から1つを選ぶ場面です。
 左のID 2（K=B）は対応先がなく、ID 3（K=NULL）も右のNULLキーと一致しないため、INNERの結果には入りません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/01.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
@@ -90,7 +90,7 @@ ONに `r.V>5` を加えると、V=5のID 101が候補から外れて1行にな�
 INNERには未一致行を保持する側がないため、条件をONとWHEREのどちらに置いても結果は同じです。
 LEFTとRIGHTでは違いが出ます（例6、10）。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/02.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
@@ -107,7 +107,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K
 INNER JOINはもともとNULL補完行を作らないため、WHEREで両側のIDがNULLでないことを要求しても例1と同じです。
 この条件が結果を変えるのはLEFTとRIGHTです（例7、11）。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/03.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
@@ -129,7 +129,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K
 時系列JOINがイベントごとに1行を選ぶことによる違いです。
 時刻条件を付けずキーだけで結合すると、結果行数は入力件数の積に増えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e INNER JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
@@ -154,7 +154,7 @@ LEFT JOINは対応先がない左行も保持するため4行になります。
 ID 1は101と102の2行に展開され、ID 2とID 3は右側がNULLになります。
 ID 3（K=NULL）が右のNULLキーと一致しない点も確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/05.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
@@ -176,7 +176,7 @@ ID 1は102だけに一致し、ID 2とID 3はNULL補完行として維持され�
 ONの条件は候補を絞るだけで、左行を消さないためです。
 「条件を満たす右行があれば付け、なければ空にする」という処理です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/06.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
@@ -198,7 +198,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=
 3行だった例6と比較してください。JOINの種類や条件が似ていても結果が変わります。
 LEFT JOINで左行が消えた場合は、WHEREが右側の列に条件を付けていないか確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/07.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
@@ -217,7 +217,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=
 未一致がなければ、LEFTとINNERの違いは現れません。
 違いを確かめるにはTS13_L、TS13_Rのように未一致を含むデータを使います。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/08.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e LEFT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
@@ -242,7 +242,7 @@ RIGHT JOINは右の未一致行を保持するため4行になります。
 K=CのID 103とK=NULLのID 104は、左側がNULLの行として残ります。
 例5のLEFTと比較すると、保持する側が入れ替わっていることが分かります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/09.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/09.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/09.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
@@ -266,7 +266,7 @@ V=5のID 101は条件を満たさず対応先を失います。それでもRIGHT
 保持側自身の値をONで制限すると、行は減らず対応関係だけが失われます。
 右の行数を減らしたい場合は、WHEREまたは入力サブクエリーで絞ってください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/10.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/10.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/10.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/10.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
@@ -287,7 +287,7 @@ WHEREで条件を付けると、左側がNULLの行はすべて除外され、2�
 RIGHT JOINでも、最終WHEREで左側の値を要求するとINNERと同じ結果になります。
 4行だった例10と比較してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/11.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/11.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/11.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/11.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
@@ -309,7 +309,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K
 「その時点の値を1つ」取得するなら[ASOF](../asof/)、[LT](../lt/)、[NEAREST](../nearest/)、
 「区間を集計する」なら[WINDOW](../window/)を使ってください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/ordinary/12.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/12.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/ordinary/12.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/12.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e RIGHT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;

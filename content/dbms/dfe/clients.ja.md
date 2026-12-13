@@ -4,10 +4,10 @@ title: '13.10 アプリケーションでのCOPY実行'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/dfe/clients/
+  - /dbms-9.0/dfe/clients/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 COPYを文として実行し、影響行数を確認します。組み込みAPIの結果列数は0です。COPYにfetchを呼ぶとエラーになります。内容の確認には別のSELECTとREADを使います。
 

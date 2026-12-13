@@ -4,19 +4,19 @@ title: '11.7 Ollamaで根拠のある回答を作る'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/ollama/
+  - /dbms-9.0/ai-search-graphrag/ollama/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ローカルのOllamaとDBMSをつなぎ、根拠を引用する回答を生成します。前の節のモデルなしのSQL
 演習とは別に実行します。
 
 ## 例題のインストール
 
-[GraphRAG 例題パッケージのダウンロード](/assets/dbms-8.9/graph-rag-example.zip)
+[GraphRAG 例題パッケージのダウンロード](/assets/dbms-9.0/graph-rag-example.zip)
 
-11.1節の接続用環境変数とDBMS 8.9 Python SDKを準備します。Ollamaをインストールしてから次のコマンドを実行します。
+11.1節の接続用環境変数とDBMS 9.0 Python SDKを準備します。Ollamaをインストールしてから次のコマンドを実行します。
 
 ```bash
 unzip graph-rag-example.zip

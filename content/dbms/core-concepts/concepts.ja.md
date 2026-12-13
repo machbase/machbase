@@ -4,7 +4,7 @@ title: '2.1 データモデルの概念'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/core-concepts/concepts/
+  - /dbms-9.0/core-concepts/concepts/
 ---
 
 {{< dbms_since >}}

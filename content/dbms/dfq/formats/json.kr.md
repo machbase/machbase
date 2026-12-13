@@ -4,16 +4,16 @@ title: '12.4.3 JSON'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/json/
+  - /dbms-9.0/dfq/formats/json/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 객체는 한 행, 최상위 배열은 원소별 행으로 읽습니다. 샘플은 5개 객체의 배열이며 pose와 items가 중첩값입니다.
 
 ## 실습 준비
 
-[실습 파일 묶음](/assets/dbms-8.9/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
+[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
 경로가 다르면 SQL의 `/srv/dfq`를 실제 서버 경로로 바꿉니다. 접속과 권한 준비는
 [시작하기](../../getting-started/)를 참고하십시오. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
@@ -85,7 +85,7 @@ FROM READ('/srv/dfq/sensor.json', 'format=json', 'type.id=LONG',
 | --- | --- |
 | 5 | 150 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/json/01.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/json/01.sql)
 
 <a id="example-2"></a>
 
@@ -107,7 +107,7 @@ FROM READ('/srv/dfq/wrapped.json', 'format=json', 'records=items',
 | --- | --- |
 | 5 | 150 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/json/02.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/json/02.sql)
 
 <a id="example-3"></a>
 
@@ -133,7 +133,7 @@ FROM READ('/srv/dfq/sensor.json', 'format=json', 'project.key=id',
 | 2 | 1.0 | 2 |
 | 3 | 1.5 | 3 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/json/03.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/json/03.sql)
 
 <a id="example-4"></a>
 
@@ -158,7 +158,7 @@ FROM READ('/srv/dfq/sensor.json', 'format=json', 'type.day=DATE',
 | 2 | 2026-11-01 09:00:00 |
 | 3 | 2026-11-01 09:00:00 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/json/04.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/json/04.sql)
 
 <a id="example-5"></a>
 
@@ -176,7 +176,7 @@ FROM READ('/srv/dfq/sensor.json', 'format=json', 'mode=elements',
 
 반환 컬럼: `_SOURCE`, `_TARGET`, `_ROW`, `_TIME_NS`, `_CLOCK`, `DATA`, `_META`, `_REFS`, `_ELEMENT`, `_INDEX`. 반환 행 수: 2.
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/json/05.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/json/05.sql)
 
 <a id="example-6"></a>
 
@@ -200,7 +200,7 @@ FROM READ('/srv/dfq/sensor.json', 'format=json', 'columns=envelope',
 | --- |
 | {"x":0.5} |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/json/06.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/json/06.sql)
 
 <a id="example-7"></a>
 
@@ -223,7 +223,7 @@ FROM READ('/srv/dfq/sensor.json.gz', 'format=json', 'compression=gzip',
 | --- | --- |
 | 5 | 150 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/json/07.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/json/07.sql)
 
 <a id="example-8"></a>
 
@@ -248,7 +248,7 @@ FROM READ('/srv/dfq/sensor.json', 'format=json', 'project.key=id',
 | 2 | 1 | 20 |
 | 3 | 2 | 30 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/json/08.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/json/08.sql)
 
 ## 오류와 해결
 
@@ -263,7 +263,7 @@ FROM READ('/srv/dfq/sensor.json',
 
 예상 오류: `INVALID_OPTION`. 등록되지 않은 옵션은 무시되지 않고 INVALID_OPTION으로 거부됩니다. 옵션표의 이름을 사용합니다.
 
-[오류 SQL 다운로드](/assets/dbms-8.9/dfq/json/09.sql)
+[오류 SQL 다운로드](/assets/dbms-9.0/dfq/json/09.sql)
 
 ### 형식 또는 선택 조건 오류
 
@@ -275,7 +275,7 @@ FROM READ('/srv/dfq/bad.json',
 
 예상 오류: `CORRUPT_DATA`. 손상된 파일은 정상 빈 결과가 아닙니다. 원본 형식과 파일 내용을 확인합니다.
 
-[오류 SQL 다운로드](/assets/dbms-8.9/dfq/json/10.sql)
+[오류 SQL 다운로드](/assets/dbms-9.0/dfq/json/10.sql)
 
 ## 타입, 구조, 표현의 상세 규칙
 

@@ -5,7 +5,7 @@ weight: 70
 toc: true
 tocSort: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/functions-full/
+  - /dbms-9.0/reference/sql/functions/functions-full/
 ---
 
 {{< dbms_since >}}
@@ -21,7 +21,7 @@ NULL 처리는 각 함수의 설명을 따릅니다. 선택 집계는 NULL을 �
 
 ## FIRST_NOT_NULL {#first_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <first_not_null_call> ::= "FIRST_NOT_NULL" "(" <value> ")"
@@ -47,7 +47,7 @@ RESULT는 20입니다.
 
 ## LAST_NOT_NULL {#last_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <last_not_null_call> ::= "LAST_NOT_NULL" "(" <value> ")"
@@ -73,7 +73,7 @@ RESULT는 40입니다.
 
 ## ARG_MIN {#arg_min}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
@@ -100,7 +100,7 @@ RESULT는 20입니다.
 
 ## ARG_MAX {#arg_max}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
@@ -127,7 +127,7 @@ RESULT는 NULL입니다.
 
 ## KSUM {#ksum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <ksum_call> ::= "KSUM" "(" <value> ")"
@@ -154,7 +154,7 @@ RESULT는 0입니다.
 
 ## NSUM {#nsum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <nsum_call> ::= "NSUM" "(" <value> ")"
@@ -397,7 +397,7 @@ SELECT ARRAY_LENGTH(ARRAY[10, NULL, 30]);
 
 ## ARRAY_AT / ARRAY_SLICE / ARRAY_VALID_MASK
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 `ARRAY_AT(a,i)`는 0부터 시작하는 위치의 원소를 반환하며 범위 밖에서 오류를 반환합니다.
 `ARRAY_SLICE(a,start,count[,stride])`는 같은 원소 타입을 유지하며 지정한 개수만큼 선택합니다.
@@ -587,7 +587,7 @@ BITOR(i1, i6)
 
 ## BLOB_TO_TEXT
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 BLOB/BINARY의 바이트를 지정한 문자셋에서 UTF-8 TEXT로 디코딩합니다.
 
@@ -1023,7 +1023,7 @@ precision/scale이 모두 같아야 합니다. 서로 다르면 각 결과를 �
 
 ### 호환성
 
-{{< dbms_version_status "changed" "v8.9.0" >}} DBMS 8.9에서는 BLOB/BINARY의 문자 CAST가 HEX 표현 대신 UTF-8 디코딩을 수행합니다.
+{{< dbms_version_status "changed" "v9.0.0" >}} DBMS 9.0에서는 BLOB/BINARY의 문자 CAST가 HEX 표현 대신 UTF-8 디코딩을 수행합니다.
 이전 HEX 결과에 의존한 SQL은 작은 값의 명시적 [TO_HEX](#to_hex) 또는 클라이언트의
 바이너리 수신과 HEX 표시 경로로 변경합니다. 비 UTF-8 입력에는 charset을 지정합니다.
 유효 UTF-8의 길이 제한은 문자 경계를 보존하도록 바뀌며, 문자보다 작은 길이는 실제 빈
@@ -2662,7 +2662,7 @@ SYSDATE                         NOW
 
 ## TEXT_TO_BLOB
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 VARCHAR/TEXT/CLOB의 UTF-8 문자를 지정한 문자셋의 BLOB으로 인코딩합니다.
 
@@ -4518,7 +4518,7 @@ Mach> SELECT user_id,
 
 ## 시계열 선택 윈도 함수 {#subsample-functions}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [LTTB(timestamp, value, target[, gap])](../subsample/#lttb)는 삼각형 면적으로 굴곡을 선택합니다. gap으로 나눈 구간의 양끝을 보존하면 target을 넘을 수 있습니다.
 - [MINMAX(timestamp, value, target)](../subsample/#minmax)는 시간 구간별 최소와 최대 원본 행을 선택합니다. 끝 관측을 반드시 보존하지 않습니다.

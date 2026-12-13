@@ -4,10 +4,10 @@ title: '14.1.6 HORIZON JOIN: Querying Several Offset Times'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/horizon/
+  - /dbms-9.0/time-series-sql/joins/horizon/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 It handles the request "I want to see the state one minute before the alarm, at the alarm, and one
 minute after, side by side" in a single query.
@@ -68,7 +68,7 @@ the observation actually selected.
 As the 81-second query fetching the 50-second value shows, a distant offset can bring back a value
 from long before.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/horizon/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/horizon/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -101,7 +101,7 @@ The 10-second event selects 8 seconds (64), 10 seconds (100), and 12 seconds (14
 seconds.
 When you want an offset that includes `TO`, choose the values so that `STEP` lands on it exactly.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/horizon/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/horizon/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -130,7 +130,7 @@ The result matches [ASOF example 4](../asof/#example-4).
 HORIZON becomes the same as ASOF when the only offset is 0, which makes this form convenient to
 query alongside as a comparison baseline.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/horizon/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/horizon/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -160,7 +160,7 @@ Adding an offset does not change the value when no observation falls in between.
 An offset meaningful for before-and-after comparison must be larger than the actual collection
 period.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/horizon/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/horizon/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -188,7 +188,7 @@ The first 8 of **18 rows**.
 Setting `FROM` equal to `TO` gives the same result as `LIST(1s)`.
 The 46-second event queries at 47 seconds and selects the 1936 at 44 seconds.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/horizon/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/horizon/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -215,7 +215,7 @@ Adding `STEP` from `FROM` lands exactly on `TO`, so unlike example 2 the upper b
 dropped.
 The 10-second event selects 64, 100, and 144 at 8, 10, and 12 seconds.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/horizon/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/horizon/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -243,7 +243,7 @@ The first 8 of **18 rows**.
 A LIST must be written in ascending order without duplicates.
 Write it from the smallest value, as in `LIST(0,1s)`.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/horizon/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/horizon/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/07.json)
 
 ```sql
 SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1s,0) AS h;
@@ -262,7 +262,7 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 An offset must be a single unit from `ns`, `us`, `ms`, `s`, `m`, `h`, and `d`.
 Change it to a fixed duration such as `30d`.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/horizon/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/horizon/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/08.json)
 
 ```sql
 SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1mo) AS h;

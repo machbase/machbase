@@ -4,14 +4,14 @@ title: '13.4.7 NPZ'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/npz/
+  - /dbms-9.0/dfe/formats/npz/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 列ごとのNPYをDEFLATEで圧縮したZIPファイル.
 
-[13.1 はじめに](/ja/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 はじめに](/ja/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 ## mixed.csvの出力
 

@@ -4,7 +4,7 @@ title: '20.1.2 데이터 타입 사전'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/types/
+  - /dbms-9.0/reference/sql/types/
 ---
 
 {{< dbms_since >}}
@@ -113,7 +113,7 @@ CREATE TRANSACTION TABLE invoice (
 
 ## ARRAY 타입
 
-Machbase DBMS 8.9의 숫자 ARRAY는 선언 상한 안에서 행마다 0개부터 N개까지 저장하는
+Machbase DBMS 9.0의 숫자 ARRAY는 선언 상한 안에서 행마다 0개부터 N개까지 저장하는
 1차원 배열입니다. 요소 타입 뒤에 최대 길이 cardinality를 지정합니다.
 
 ```sql
@@ -304,7 +304,7 @@ DECIMAL은 모든 public 테이블 타입에서 지원합니다. TRANSACTION 테
 
 ## AI 벡터 검색
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [VECTOR 타입](/kr/dbms/reference/sql/types/vector/)
 - [벡터, 텍스트, Hybrid 검색](/kr/dbms/reference/sql/syntax/search-syntax/)
@@ -312,7 +312,7 @@ DECIMAL은 모든 public 테이블 타입에서 지원합니다. TRANSACTION 테
 
 ## DFQ와 TEXT SQL 연산
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READ뿐 아니라 Standard의 일반 테이블, VIEW, CTE에서도 지원되는 TEXT 문자열 함수와
 전체 길이 정렬, GROUP BY, DISTINCT를 사용합니다. LENGTH, INSTR, SUBSTR 등은 기존 바이트

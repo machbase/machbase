@@ -5,8 +5,8 @@ weight: 80
 toc: true
 aliases:
   - /dbms/troubleshooting/update-delete/
-  - /dbms-8.9/tag-table-usage/constraints-errors-troubleshooting/
-  - /dbms-8.9/troubleshooting/update-delete/
+  - /dbms-9.0/tag-table-usage/constraints-errors-troubleshooting/
+  - /dbms-9.0/troubleshooting/update-delete/
 ---
 
 {{< dbms_since >}}

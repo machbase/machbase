@@ -4,12 +4,12 @@ title: '13.1 Getting started'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/dfe/getting-started/
+  - /dbms-9.0/dfe/getting-started/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-[Sample CSV files](/assets/dbms-8.9/dfe/samples.zip) · [SQL and Python examples](/assets/dbms-8.9/dfe/sql-examples.zip)
+[Sample CSV files](/assets/dbms-9.0/dfe/samples.zip) · [SQL and Python examples](/assets/dbms-9.0/dfe/sql-examples.zip)
 
 Unpack both archives on the DB server. From the extracted directory, run the following as the
 server account with permission to create an empty exercise directory. Adapt the absolute paths on
@@ -61,4 +61,4 @@ In a fresh test database, run SQL files 01–05 in order instead of repeating th
 File 05 creates `dfe_events` and `dfe_sensor`. Edit remote targets in 06–07 before use. Run only
 selected statements in 08 (SYS privileges) and 09 (expected errors).
 
-[01-quickstart.sql](/assets/dbms-8.9/dfe/sql/01-quickstart.sql) · [13.3 Local files and file URIs](../local/) · [13.4 Output formats](../formats/) · [13.8 Converting files with DFQ and DFE](../conversion/) · [13.9 Exporting table data and aggregates](../table-export/)
+[01-quickstart.sql](/assets/dbms-9.0/dfe/sql/01-quickstart.sql) · [13.3 Local files and file URIs](../local/) · [13.4 Output formats](../formats/) · [13.8 Converting files with DFQ and DFE](../conversion/) · [13.9 Exporting table data and aggregates](../table-export/)

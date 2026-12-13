@@ -4,7 +4,7 @@ title: '20.2.3 PVO Cache Property Dictionary'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/reference/configuration/pvo-cache/
+  - /dbms-9.0/reference/configuration/pvo-cache/
 ---
 
 {{< dbms_since >}}

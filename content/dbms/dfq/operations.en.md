@@ -4,10 +4,10 @@ title: '12.10 Privileges and Operations'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/dfq/operations/
+  - /dbms-9.0/dfq/operations/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Querying a local file requires both DB and server OS privileges. A remote query uses the privileges
 for the actual connection address and the credential source. READ privileges through a VIEW are
@@ -231,7 +231,7 @@ See [resolving remote READ errors](../troubleshooting/#remote-read-errors).
 
 ### Check transfer volume {#remote-parquet-io}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 This public S3 example runs without AWS credentials. Ordinary database users need the ENDPOINT
 grant for anonymous requests. `EXPLAIN FULL` executes the query.

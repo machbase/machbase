@@ -4,16 +4,16 @@ title: '12.4.5 PARQUET'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/parquet/
+  - /dbms-9.0/dfq/formats/parquet/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 宣言された列の型と入れ子のSTRUCT/LISTを保って照会します。実習データはid、v、label、day、pose、itemsの6フィールド、5行です。
 
 ## 実習の準備
 
-[実習ファイル一式](/assets/dbms-8.9/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。
+[実習ファイル一式](/assets/dbms-9.0/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。
 別の場所を使う場合は、SQLの `/srv/dfq` を実際のサーバーパスに置き換えてください。
 接続と権限は[はじめに](../../getting-started/)を参照してください。
 各SQLは同じ入力を使い、個別の準備コマンドは不要です。
@@ -81,7 +81,7 @@ FROM READ('/srv/dfq/sensor.parquet', 'format=parquet', 'parallel=false') ;
 | --- | --- |
 | 5 | 150 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/parquet/01.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/parquet/01.sql)
 
 <a id="example-2"></a>
 
@@ -106,7 +106,7 @@ FROM READ('/srv/dfq/sensor.parquet', 'format=parquet', 'project.key=id',
 | 2 | 1.0 | 2 |
 | 3 | 1.5 | 3 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/parquet/02.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/parquet/02.sql)
 
 <a id="example-3"></a>
 
@@ -130,7 +130,7 @@ FROM READ('/srv/dfq/sensor.parquet', 'format=parquet', 'filename=true',
 | 2 | 20 | /srv/dfq/sensor.parquet |
 | 3 | 30 | /srv/dfq/sensor.parquet |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/parquet/03.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/parquet/03.sql)
 
 <a id="example-4"></a>
 
@@ -152,7 +152,7 @@ FROM READ('format=parquet', 'sources=/srv/dfq/part-1.parquet,/srv/dfq/part-2.par
 | --- | --- |
 | 10 | 300 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/parquet/04.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/parquet/04.sql)
 
 <a id="example-5"></a>
 
@@ -176,7 +176,7 @@ FROM READ('/srv/dfq/sensor.parquet', 'format=parquet', 'columns=envelope',
 | --- |
 | {"x":0.5} |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/parquet/05.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/parquet/05.sql)
 
 <a id="example-6"></a>
 
@@ -200,7 +200,7 @@ FROM READ('/srv/dfq/sensor.parquet', 'format=parquet', 'mode=inspect',
 | v | LONG |
 | label | TEXT |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/parquet/06.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/parquet/06.sql)
 
 <a id="example-7"></a>
 
@@ -218,7 +218,7 @@ FROM READ('/srv/dfq/sensor.parquet', 'format=parquet', 'mode=elements',
 
 返却列： `_SOURCE`, `_TARGET`, `_ROW`, `_TIME_NS`, `_CLOCK`, `DATA`, `_META`, `_REFS`, `_ELEMENT`, `_INDEX`. 返却行数： 2.
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/parquet/07.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/parquet/07.sql)
 
 ## エラーと対処
 
@@ -233,7 +233,7 @@ FROM READ('/srv/dfq/sensor.parquet',
 
 想定するエラー： `INVALID_OPTION`. 未登録のオプションは無視せず、INVALID_OPTIONで拒否します。オプション表の名前を使ってください。
 
-[エラー例のSQLをダウンロード](/assets/dbms-8.9/dfq/parquet/08.sql)
+[エラー例のSQLをダウンロード](/assets/dbms-9.0/dfq/parquet/08.sql)
 
 ### 形式や選択条件に誤りがある場合
 
@@ -245,7 +245,7 @@ FROM READ('/srv/dfq/bad.parquet',
 
 想定するエラー： `CORRUPT_DATA`. 破損したファイルは正常な空結果とは扱いません。元の形式とファイル内容を確認してください。
 
-[エラー例のSQLをダウンロード](/assets/dbms-8.9/dfq/parquet/09.sql)
+[エラー例のSQLをダウンロード](/assets/dbms-9.0/dfq/parquet/09.sql)
 
 
 ## 型・構造・表現の詳細規則

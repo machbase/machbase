@@ -4,7 +4,7 @@ title: '20.6.3 TRANSACTION 기능 지원표'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/rdb/
+  - /dbms-9.0/reference/support-scope-constraints/rdb/
 ---
 
 {{< dbms_since "v8.7.0" >}}

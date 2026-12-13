@@ -4,7 +4,7 @@ title: 'JSON型のテーブルタイプ別サポート範囲'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/types/table-types-type-support-scope-json/
+  - /dbms-9.0/reference/sql/types/table-types-type-support-scope-json/
 ---
 
 {{< dbms_since >}}

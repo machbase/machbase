@@ -4,7 +4,7 @@ title: '20.8.10 operations-checklist'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/operations-checklist/
+  - /dbms-9.0/reference/ai-agent-reference/operations-checklist/
 ---
 
 {{< dbms_since >}}

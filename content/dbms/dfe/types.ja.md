@@ -4,10 +4,10 @@ title: '13.5 データ型とNULLの処理'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/dfe/types/
+  - /dbms-9.0/dfe/types/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 NULLを含む列やDECIMALの精度を保持するにはParquetを選びます。テキストで交換するときはNULL表現、タイムゾーン、バイナリの符号化を確認します。
 

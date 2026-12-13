@@ -5,8 +5,8 @@ weight: 40
 toc: true
 aliases:
   - /dbms/reference/sql/hint-dictionary-select/
-  - /dbms-8.9/reference/sql/syntax/select-hint-syntax/
-  - /dbms-8.9/reference/sql/hint-dictionary-select/
+  - /dbms-9.0/reference/sql/syntax/select-hint-syntax/
+  - /dbms-9.0/reference/sql/hint-dictionary-select/
 ---
 
 {{< dbms_since >}}

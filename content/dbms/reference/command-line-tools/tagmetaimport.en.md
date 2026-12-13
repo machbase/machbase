@@ -4,7 +4,7 @@ title: '20.4.5 tagmetaimport'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/reference/command-line-tools/tagmetaimport/
+  - /dbms-9.0/reference/command-line-tools/tagmetaimport/
 ---
 
 {{< dbms_since >}}

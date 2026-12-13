@@ -4,17 +4,17 @@ title: 'Numeric ARRAY Types'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/types/array/
+  - /dbms-9.0/reference/sql/types/array/
 ---
 
 {{< dbms_since "v8.7.0" >}} Fixed-length numeric ARRAYs since 8.7.0.
 
-{{< dbms_since "v8.9.0" >}} Variable-length ARRAYs and the extended declaration limit.
+{{< dbms_since "v9.0.0" >}} Variable-length ARRAYs and the extended declaration limit.
 
-The 8.7 series accepts fixed cardinalities from 1 through 1,024. In the 8.9 series, the declaration
+The 8.7 series accepts fixed cardinalities from 1 through 1,024. In the 9.0 series, the declaration
 limit is 65,536 and each value may have 0 through the declared number of elements.
 
-Machbase DBMS 8.9 supports one-dimensional numeric ARRAYs whose actual length may vary
+Machbase DBMS 9.0 supports one-dimensional numeric ARRAYs whose actual length may vary
 from row to row within the declared upper bound. Use them to store multiple numeric values in one row,
 such as sensor coordinates or per-axis measurements, and query individual elements.
 
@@ -196,7 +196,7 @@ no partial ARRAY is stored.
 
 ### Checking an Array's Length and NULLs
 
-Run [the full creation, input, and cleanup SQL](/assets/dbms-8.9/array-read/array.sql) in a dedicated
+Run [the full creation, input, and cleanup SQL](/assets/dbms-9.0/array-read/array.sql) in a dedicated
 exercise database.
 
 ```sql
@@ -313,7 +313,7 @@ determined.
 
 ## Elements, Ranges, and the Valid Mask {#array-functions}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | Function | Result and bounds |
 |---|---|
@@ -746,7 +746,7 @@ data must have matching META major and minor versions.
 - ARRAY is supported in Machbase DBMS 8.7.0.
 - SQL ARRAY element positions and Machbase-specific SDK positions are 0-based. Decrement
   positions in legacy 1-based SQL and SDK calls by one.
-- Variable-length and large arrays require an 8.9 server and SDK that negotiate ARRAY extensions.
+- Variable-length and large arrays require an 9.0 server and SDK that negotiate ARRAY extensions.
 - Unsupported servers or SDKs return errors instead of automatically converting ARRAYs to
   other types.
 - Cardinality, position, or element conversion errors fail the entire statement; no partial ARRAY
@@ -762,5 +762,5 @@ the elements.
 INT32 and FLOAT come to 270,342 bytes, and INT64 and DOUBLE to 532,486 bytes. For DECIMAL, the
 element size varies with the declared precision. These are the sizes of an individual ARRAY payload.
 
-See [the SQL that checks the declaration, the input, and the result](/assets/dbms-8.9/array-read/array.sql)
+See [the SQL that checks the declaration, the input, and the result](/assets/dbms-9.0/array-read/array.sql)
 and [the DFQ JOIN exercise](../../../../dfq/analysis-load/#read-storage-join).

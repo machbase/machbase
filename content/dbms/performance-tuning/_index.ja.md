@@ -4,7 +4,7 @@ title: '16. 性能チューニング'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/performance-tuning/
+  - /dbms-9.0/performance-tuning/
 ---
 
 {{< dbms_since >}}

@@ -4,10 +4,10 @@ title: '14.3.5 ALIGN TO and Time Zones'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/alignment/
+  - /dbms-9.0/time-series-sql/sample/alignment/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 To produce a "daily aggregate" you must first decide **when a day begins**.
 Midnight in Seoul and midnight in Bangkok are not the same moment, so even on the same data the
@@ -93,7 +93,7 @@ The reference time of the exercise data is 2027-01-01 00:00 +09:00, which is 202
 UTC, so the bucket start is 2026-12-31 00:00 UTC, or `1798675200000000000`.
 All 18 observations fall into this one day. Compare this value with the examples below.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/01.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -116,7 +116,7 @@ That is 15 hours later than example 1 and exactly equal to the reference time.
 The data is unchanged, but the start of the day has moved.
 This is why a "daily aggregate" over the same data gives a different answer in each zone.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/02.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -139,7 +139,7 @@ Midnight arrives 2 hours later than in Seoul, so the day containing the referenc
 hours earlier than it does on the Seoul basis.
 Agree with your stakeholders up front on which zone defines "a day" in a report.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/03.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -163,7 +163,7 @@ started at 00:30 the previous day**.
 So the bucket start is `1798644600000000000`, 23 hours 30 minutes earlier than in example 2.
 Use it when a business day differs from midnight, as in a plant whose shift starts at 00:30.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/04.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -187,7 +187,7 @@ A gives 20, 24, and 30 at 0, 2, and 4 seconds, and B gives 10 and 16 at 0 and 4 
 The bucket times match, so the values of the two machines can be placed in the same row and
 compared.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -219,7 +219,7 @@ side.
 Use `CALENDAR` when viewing several machines together, and `FIRST OBSERVATION` when you want to
 count intervals from one machine's start of operation.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -249,7 +249,7 @@ The 0-second observation is earlier than the origin and does not appear in the o
 When you need an origin other than the calendar boundary, set the axis directly with `FROM` like
 this.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -276,7 +276,7 @@ Computing the difference between the bucket start values, the first day is 86400
 The clock moves forward an hour that day, which shortens it.
 A daily aggregate that assumes a denominator of 24 hours gets this date wrong.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/08.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -302,7 +302,7 @@ That is because the clock moves back an hour and the same wall-clock time passes
 Use `ALIGN TO CALENDAR` when you need a calendar-based aggregate, and choose another approach using
 a fixed duration when you need exactly 24-hour units.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/09.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/09.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/09.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/09.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -328,7 +328,7 @@ A numeric offset carries no DST transition information and cannot determine cale
 Use an IANA zone name such as `'Asia/Seoul'`, or `'UTC'`.
 To shift the boundary by a constant amount, use `WITH OFFSET`.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/10.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/10.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/10.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/10.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -349,7 +349,7 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 
 OFFSET is a boundary shift in a valid HH:MI format.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/alignment/11.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/11.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/alignment/11.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/11.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

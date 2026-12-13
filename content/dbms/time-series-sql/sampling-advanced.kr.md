@@ -4,10 +4,10 @@ title: '14.5 샘플링 추가 활용'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sampling-advanced/
+  - /dbms-9.0/time-series-sql/sampling-advanced/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 세 가지 추가 기능을 다룹니다.
 
@@ -72,7 +72,7 @@ Z에는 관측이 하나도 없어 모든 버킷이 NULL입니다.
 값이 없는 키에 가짜 근거를 만들지 않으므로, "데이터가 안 올라온 설비"를
 화면에서 누락시키지 않고 NULL로 드러낼 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/advanced/sampling/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -102,7 +102,7 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
 "측정값이 0이었다"로 오해될 수 있습니다.
 미관측 키를 0으로 채울 때는 그 0의 뜻이 업무상 맞는지 확인하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/advanced/sampling/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -132,7 +132,7 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
 A도 관측이 있는 0, 2, 5초 3행만 남습니다.
 `EXPECT KEYS`는 FILL이 행을 만들어 줄 때만 효과가 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/advanced/sampling/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -158,7 +158,7 @@ A는 0초 관측이 있어 20부터 30까지 채워지지만,
 B의 첫 관측은 1초이므로 0초 버킷은 왼쪽 끝점이 없어 NULL입니다.
 한 쿼리 안에서도 키별로 보간 가능 구간이 다릅니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/advanced/sampling/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -193,7 +193,7 @@ TS13_MIX의 0초 버킷에는 10과 30이 들어가 AVG는 20, MAX는 30입니�
 두 출력에 서로 다른 `MAX AGE`를 줄 수 있으며,
 채운 값이 새 근거 시각이 되지는 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/advanced/sampling/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/05.json)
 
 ```sql
 SELECT CAST((TO_TIMESTAMP(BUCKET)-1798729200000000000)/1000000000 AS LONG) AS SECOND,A,B
@@ -221,7 +221,7 @@ FROM (SELECT TIME AS BUCKET,AVG(V) AS A,MAX(V) AS B FROM TS13_MIX TIMESTAMP(TIME
 `KEEP`을 거르지 않고 그대로 조회하면 어느 행이 선택됐는지 전체를 볼 수 있어,
 알고리즘의 선택 결과를 검증할 때 유용합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/advanced/sampling/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/06.json)
 
 ```sql
 SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FROM TS13_SUB) s WHERE KEEP ORDER BY TIME;
@@ -244,7 +244,7 @@ SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FR
 어느 구간을 채울지 출력 범위로 직접 알려 줘야 합니다.
 시리즈 키도 하나여야 합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/advanced/sampling/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/07.json)
 
 ```sql
 SELECT NAME,TIME,MAX(VALUE) FROM TS13_FILL SAMPLE BY 1s FILL(NULL) EXPECT KEYS('A','Z');
@@ -263,7 +263,7 @@ SELECT NAME,TIME,MAX(VALUE) FROM TS13_FILL SAMPLE BY 1s FILL(NULL) EXPECT KEYS('
 교차 PREV는 같은 SELECT에 **공개된 집계 별칭**만 참조할 수 있습니다.
 오류 메시지가 문제의 별칭 이름을 그대로 알려 주므로 오타를 찾기 쉽습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/advanced/sampling/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/advanced/sampling/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/08.json)
 
 ```sql
 SELECT TIME,AVG(V) AS A FROM TS13_MIX TIMESTAMP(TIME) SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729203000000000) FILL(PREV(MISSING) MAX AGE 2s);

@@ -4,7 +4,7 @@ title: 'ROLLUP_REBUILD'
 weight: 190
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/rollup-rebuild-syntax/
+  - /dbms-9.0/reference/sql/syntax/rollup-rebuild-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}

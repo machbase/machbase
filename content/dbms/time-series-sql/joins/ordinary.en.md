@@ -4,12 +4,12 @@ title: '14.1.7 Comparing an Ordinary JOIN with a Time-Series JOIN'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/ordinary/
+  - /dbms-9.0/time-series-sql/joins/ordinary/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-{{< dbms_since >}} The chapter exercises use 8.9 Standard Edition. Ordinary JOIN syntax is available from the 8.5 series.
+{{< dbms_since >}} The chapter exercises use 9.0 Standard Edition. Ordinary JOIN syntax is available from the 8.5 series.
 
 This shows what changes if you try to do the same work with an ordinary JOIN instead of a
 time-series JOIN.
@@ -85,7 +85,7 @@ A time-series JOIN would have picked just one of them here.
 Left-hand ID 2 (K=B) has no match and is excluded by INNER, and ID 3 (K=NULL) does not match the
 right-hand NULL key and is excluded as well.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/01.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
@@ -106,7 +106,7 @@ INNER has no preserved side, so the result is the same whether the predicate sit
 `WHERE`.
 The difference appears with LEFT and RIGHT (examples 6 and 10).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/02.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
@@ -125,7 +125,7 @@ An INNER JOIN never creates NULL-extended rows in the first place, so requiring 
 both IDs be non-NULL gives the same result as example 1.
 That predicate matters with LEFT and RIGHT (examples 7 and 11).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/03.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
@@ -150,7 +150,7 @@ That difference is what it means for a time-series JOIN to guarantee "one row pe
 Joining on keys alone without a time condition grows the result row count as the product of the data
 volumes.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e INNER JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
@@ -177,7 +177,7 @@ ID 1 expands into two rows with 101 and 102, while ID 2 and ID 3 have their righ
 with NULLs.
 Note that ID 3 (K=NULL) is not paired with the right-hand NULL key.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/05.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
@@ -202,7 +202,7 @@ rows.
 This form means "attach a right-hand row that satisfies the predicate, and leave it empty if there
 is none".
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/06.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
@@ -228,7 +228,7 @@ results differ.
 When left-hand rows disappear despite a LEFT JOIN, check whether the `WHERE` holds a predicate on a
 right-hand column.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/07.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
@@ -248,7 +248,7 @@ Every event in the common data has a match, so LEFT gives the same 108 rows as I
 With no unmatched rows, the difference between LEFT and INNER does not show.
 That is why checking the difference needs data with unmatched rows, such as TS13_L and TS13_R.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/08.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e LEFT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
@@ -274,7 +274,7 @@ A RIGHT JOIN conversely preserves unmatched right-hand rows, giving 4 rows.
 ID 103 with K=C and ID 104 with K=NULL remain with NULLs on the left.
 Comparing with the LEFT result of example 5 shows that the preserved side has swapped.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/09.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/09.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/09.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/09.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
@@ -301,7 +301,7 @@ pairing.
 To reduce the right-hand row count, put the predicate in the `WHERE` or filter it in the input
 subquery.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/10.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/10.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/10.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/10.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
@@ -324,7 +324,7 @@ A RIGHT JOIN too becomes the same as INNER once the final `WHERE` requires a val
 column.
 Compare this with the 4 rows of example 10.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/11.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/11.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/11.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/11.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
@@ -348,7 +348,7 @@ you use.
 When you need "one value at that moment", use [ASOF](../asof/), [LT](../lt/), or
 [NEAREST](../nearest/); when you need "an aggregate over a span", use [WINDOW](../window/).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/ordinary/12.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/12.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/ordinary/12.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/12.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e RIGHT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;

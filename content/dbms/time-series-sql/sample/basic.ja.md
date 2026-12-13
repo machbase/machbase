@@ -4,10 +4,10 @@ title: '14.3.1 時間区間ごとに集計する'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/basic/
+  - /dbms-9.0/time-series-sql/sample/basic/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 1秒ごとのセンサー値を1年分そのまま取得すると、数千万行になります。
 SAMPLE BYは時間軸を一定のバケットに分け、「1分ごとの平均」「1時間ごとの最大値」にまとめます。
@@ -51,7 +51,7 @@ FILLを指定していないため、観測のない1、3、4秒は行自体が�
 各バケットに観測は1つだけで、AVGは元の値と同じです。
 空の区間も0や直前値で埋めるには[FILL](../fill/)を使ってください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/basic/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/basic/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/basic/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/basic/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -76,7 +76,7 @@ SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 AVGやMAXだけでは計算の根拠となった件数が分かりません。
 観測が少ない区間を探すときはCOUNTも取得してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/basic/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/basic/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/basic/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/basic/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -101,7 +101,7 @@ SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 出力時刻は実測時刻ではなく区間の開始時刻です。
 チャートの横軸に使う場合も、この違いに注意してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/basic/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/basic/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/basic/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/basic/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -125,7 +125,7 @@ SAMPLE BY 2s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 値は `(20 + 24 + 30) / 3 = 24.66666667` です。
 間隔を広げると行数は減りますが、区間内の変化は平均に混ざって見えなくなります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/basic/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/basic/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/basic/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/basic/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -148,7 +148,7 @@ SAMPLE BY 10s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 違いは1バケットに複数の観測がある場合に現れます。
 集計関数を選ぶ前に、例2のCOUNTでバケット内の件数を確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/basic/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/basic/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/basic/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/basic/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -174,7 +174,7 @@ Aは0、2、5秒の3行、Bは1、4秒の2行で、合計5行です。
 装置ごとに共通のバケット集合を用意するには、[FILL](../fill/)と
 [EXPECT KEYS](../../sampling-advanced/)を使ってください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/basic/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/basic/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/basic/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/basic/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -199,7 +199,7 @@ SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 間隔は0より大きい値が必要です。`0s` は幅がなく区間を作れないため拒否されます。
 エラーメッセージには、利用できる単位と指定例も表示されます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/basic/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/basic/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/basic/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/basic/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -220,7 +220,7 @@ SAMPLE BY 0s
 数値と単位は続けて記述します。`1 s` のように空白を入れると、1つの間隔として解釈されません。
 `1s`、`15m`、`1mo` のように指定してください。診断は例7と同じです。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/basic/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/basic/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/basic/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/basic/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

@@ -4,10 +4,10 @@ title: '12.4 形式別の詳しい使い方'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/
+  - /dbms-9.0/dfq/formats/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 対応形式のオプション、制約、組み合わせ例を確認します。同じオプション名でも、
 readerによって既定値と併用条件が異なります。形式を選んだ後、各ページの目的別一覧から

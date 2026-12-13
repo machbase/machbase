@@ -4,7 +4,7 @@ title: '6.8 JSON SUMMARIZED ROLLUP'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/tag-rollup-usage/json-summarized-rollup/
+  - /dbms-9.0/tag-rollup-usage/json-summarized-rollup/
 ---
 
 {{< dbms_since >}}

@@ -4,10 +4,10 @@ title: '11.9 Operations and Performance Management'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/operations/
+  - /dbms-9.0/ai-search-graphrag/operations/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 How changes become visible to search, read consistency, resource management, and recovery
 procedures for putting search and relationship traversal into a service.
@@ -211,7 +211,7 @@ The backup scope is as follows.
 
 Starting the DB, mounting a backup, and performing a physical restore all require that the META
 major and minor match between the server and the data. The physical data and backups of 8.7 have
-a different META version and are rejected in 8.9, so plan an upgrade from 8.7 as a logical export
+a different META version and are rejected in 9.0, so plan an upgrade from 8.7 as a logical export
 and reload, and verify it beforehand in a dedicated environment.
 
 Older catalogs require a logical migration when moving to the new storage format. [Migrate across storage formats](../../installation-deployment-upgrade/upgrade/#storage-format-migration)

@@ -4,10 +4,10 @@ title: '12.10 권한과 운영'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/dfq/operations/
+  - /dbms-9.0/dfq/operations/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 로컬 파일 조회에는 DB와 서버 OS 권한이 필요합니다. 원격 조회는 실제 접속 주소와
 인증 출처의 권한을 사용합니다. VIEW의 READ 권한은 실행 사용자 기준으로 검사합니다.
@@ -201,7 +201,7 @@ SHA-256 일관성 검증을 요청한 조회도 전체 파일을 받습니다. �
 
 ### 전송량 확인 {#remote-parquet-io}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 아래 공개 S3 예제는 AWS 자격증명 없이 실행할 수 있습니다. 일반 DB 계정은 익명 요청에 대한
 ENDPOINT 권한이 필요합니다. `EXPLAIN FULL`은 실제로 조회를 실행합니다.

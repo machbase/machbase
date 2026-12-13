@@ -4,10 +4,10 @@ title: '12.3 READの共通の使い方'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/dfq/read-options/
+  - /dbms-9.0/dfq/read-options/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 オプションはそれぞれ`'name=value'`というSQL文字列で渡します。入力設定のJSON
 オブジェクトと、結果のDATA、_META、DETAILSのJSON表現を混同しないでください。

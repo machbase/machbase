@@ -4,7 +4,7 @@ title: '5.12 tagmetaimport and Bulk Metadata Registration'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/tag-table-usage/tagmetaimport/
+  - /dbms-9.0/tag-table-usage/tagmetaimport/
 ---
 
 {{< dbms_since >}}
@@ -56,7 +56,7 @@ header; do not assume headers automatically map arbitrary column orders.
 ## 3. Import and Verify
 
 Adjust the address/account to the exercise server and run with the
-`MACHBASE_HOME` and library environment of the installed 8.9 package.
+`MACHBASE_HOME` and library environment of the installed 9.0 package.
 
 ```bash
 tagmetaimport -s 127.0.0.1 -P 5656 -u SYS -p MANAGER \

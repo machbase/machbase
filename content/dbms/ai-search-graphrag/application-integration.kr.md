@@ -4,20 +4,20 @@ title: '11.8 애플리케이션 연동'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/application-integration/
+  - /dbms-9.0/ai-search-graphrag/application-integration/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 사용하는 언어의 예제만 선택해 실행합니다. 재귀 Python 예제에는 그래프 실습 테이블이 필요합니다.
 
 SQL에 넣는 ID, KB, 깊이는 문자열로 이어 붙이지 말고 바인딩합니다. `prepared=True` 커서를
 재사용하면 같은 SQL을 시작점과 깊이만 바꿔 여러 번 실행할 수 있습니다.
 
-다음 코드를 `89_recursive.py`로 저장합니다. 실행하려면 DBMS 8.9와 Python SDK가 설치되어
+다음 코드를 `89_recursive.py`로 저장합니다. 실행하려면 DBMS 9.0과 Python SDK가 설치되어
 있고 11.5절의 테이블이 남아 있어야 합니다.
 
-[전체 코드 다운로드: 89_recursive.py](/assets/dbms-8.9/89_recursive.py)
+[전체 코드 다운로드: 89_recursive.py](/assets/dbms-9.0/89_recursive.py)
 
 <details>
 <summary>전체 코드 보기</summary>
@@ -162,7 +162,7 @@ classpath 구분자는 Linux와 macOS에서 `:`, Windows native Java에서 `;`�
 
 ### Node.js / TypeScript
 
-전용 디렉터리를 만들고 DBMS 8.9용 Node.js SDK 패키지를 설치합니다.
+전용 디렉터리를 만들고 DBMS 9.0용 Node.js SDK 패키지를 설치합니다.
 
 ```bash
 mkdir m89-node
@@ -256,7 +256,7 @@ using (var reader = cmd.ExecuteReader()) {
 
 ### Go database/sql
 
-DBMS 8.9를 지원하는 `neo-client/v2`를 설치합니다. `M89_GO_SDK_VERSION`에는 사용할 SDK 릴리스 버전을 지정합니다.
+DBMS 9.0을 지원하는 `neo-client/v2`를 설치합니다. `M89_GO_SDK_VERSION`에는 사용할 SDK 릴리스 버전을 지정합니다.
 
 ```bash
 mkdir m89-go

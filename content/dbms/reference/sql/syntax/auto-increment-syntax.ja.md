@@ -5,8 +5,8 @@ weight: 230
 toc: true
 aliases:
   - /dbms/rdb-table-usage/auto-increment/
-  - /dbms-8.9/reference/sql/syntax/auto-increment-syntax/
-  - /dbms-8.9/rdb-table-usage/auto-increment/
+  - /dbms-9.0/reference/sql/syntax/auto-increment-syntax/
+  - /dbms-9.0/rdb-table-usage/auto-increment/
 ---
 
 {{< dbms_since >}}

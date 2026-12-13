@@ -4,10 +4,10 @@ title: '12.5 構造化した値と原文の抽出'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/dfq/extract/
+  - /dbms-9.0/dfq/extract/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 出力列を構成することと、元の構造・バイトを保持することは別の作業です。
 

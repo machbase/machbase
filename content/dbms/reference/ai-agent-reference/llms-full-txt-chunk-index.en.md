@@ -4,7 +4,7 @@ title: '20.8.13 Full Text and RAG Document Index'
 weight: 130
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/llms-full-txt-chunk-index/
+  - /dbms-9.0/reference/ai-agent-reference/llms-full-txt-chunk-index/
 ---
 
 {{< dbms_since >}}

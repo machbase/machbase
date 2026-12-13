@@ -4,7 +4,7 @@ title: '10.8 Constraints, Errors, and Troubleshooting'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/volatile-table-usage/constraints-errors-troubleshooting/
+  - /dbms-9.0/volatile-table-usage/constraints-errors-troubleshooting/
 ---
 
 {{< dbms_since >}}

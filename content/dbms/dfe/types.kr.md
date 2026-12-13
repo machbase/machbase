@@ -4,10 +4,10 @@ title: '13.5 데이터 타입과 NULL 처리'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/dfe/types/
+  - /dbms-9.0/dfe/types/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 NULL이 있는 컬럼과 DECIMAL 정밀도를 보존하려면 Parquet을 사용하세요. 텍스트로 교환할 때는 NULL 표기, 시간대, 바이너리 인코딩을 먼저 정합니다.
 

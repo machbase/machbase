@@ -4,7 +4,7 @@ title: '20.6.7 Feature Support by Privilege'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/privileges/
+  - /dbms-9.0/reference/support-scope-constraints/privileges/
 ---
 
 {{< dbms_since >}}
@@ -46,7 +46,7 @@ Table privileges control DML on a specific table.
 
 ## DFQ Read Privileges
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | Privilege | Operations allowed |
 |---|---|

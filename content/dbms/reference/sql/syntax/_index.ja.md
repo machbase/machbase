@@ -4,7 +4,7 @@ title: '20.1.1 SQL構文リファレンス'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/
+  - /dbms-9.0/reference/sql/syntax/
 ---
 
 {{< dbms_since >}}
@@ -79,7 +79,7 @@ SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構
 
 ## AIベクトル検索
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [VECTOR型](/dbms/reference/sql/types/vector/)
 - [ベクトル、テキスト、Hybrid検索](/dbms/reference/sql/syntax/search-syntax/)
@@ -87,13 +87,13 @@ SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構
 
 ## DFQによるファイルの直接照会
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [READとSQL入力、READ_INFER](./read-syntax/)
 - [フォーマットごとのオプションと実行例](/dbms/dfq/formats/)
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/) · [DFE](/ja/dbms/dfe/)

@@ -4,10 +4,10 @@ title: '12.9 애플리케이션에서 결과 받기'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/dfq/clients/
+  - /dbms-9.0/dfq/clients/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 결과가 크면 클라이언트에 전체를 한 번에 쌓지 않고 순차 소비합니다.
 기본 Python cursor의 전체 결과 수신과 선택적인 스트리밍을 구분합니다.
@@ -52,7 +52,7 @@ SQL_C_BINARY의 실제 바이트도 구분합니다. 큰 파일의 raw 청크는
 ## 바이너리 표시와 SQL 변환
 
 SQL_C_BINARY 또는 JDBC getBytes로 읽은 바이트와 CHAR getter 및 CLI의 HEX 표시는 별개입니다.
-DBMS 8.9에서 `CAST(binary_value AS TEXT)`는 UTF-8 디코딩이며 HEX 표현이 아닙니다.
+DBMS 9.0에서 `CAST(binary_value AS TEXT)`는 UTF-8 디코딩이며 HEX 표현이 아닙니다.
 비 UTF-8 데이터는 [BLOB_TO_TEXT](/kr/dbms/reference/sql/functions/functions-full/#blob_to_text)에
 charset을 지정합니다. 실제 빈 결과의 indicator=0은 SQL NULL과 구분하며, 빈 값 전송에는
 protocol 4.0.5를 지원하는 서버와 드라이버가 필요합니다.

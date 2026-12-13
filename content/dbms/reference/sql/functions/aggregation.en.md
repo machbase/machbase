@@ -4,7 +4,7 @@ title: 'Aggregate Functions'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/aggregation/
+  - /dbms-9.0/reference/sql/functions/aggregation/
 ---
 
 {{< dbms_since >}}
@@ -59,7 +59,7 @@ For the full data and result comparisons, see
 
 ## FIRST_NOT_NULL {#first_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <first_not_null_call> ::= "FIRST_NOT_NULL" "(" <value> ")"
@@ -86,7 +86,7 @@ RESULT is 20.
 
 ## LAST_NOT_NULL {#last_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <last_not_null_call> ::= "LAST_NOT_NULL" "(" <value> ")"
@@ -114,7 +114,7 @@ RESULT is 40.
 
 ## ARG_MIN {#arg_min}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
@@ -143,7 +143,7 @@ RESULT is 20.
 
 ## ARG_MAX {#arg_max}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
@@ -172,7 +172,7 @@ RESULT is NULL.
 
 ## KSUM {#ksum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <ksum_call> ::= "KSUM" "(" <value> ")"
@@ -201,7 +201,7 @@ RESULT is 0.
 
 ## NSUM {#nsum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <nsum_call> ::= "NSUM" "(" <value> ")"

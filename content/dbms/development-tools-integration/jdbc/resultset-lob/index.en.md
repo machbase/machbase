@@ -5,8 +5,8 @@ weight: 20
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/resultset-lob/
-  - /dbms-8.9/development-tools-integration/jdbc/resultset-lob/
-  - /dbms-8.9/reference/sdk-api/jdbc/resultset-lob/
+  - /dbms-9.0/development-tools-integration/jdbc/resultset-lob/
+  - /dbms-9.0/reference/sdk-api/jdbc/resultset-lob/
 ---
 
 {{< dbms_since >}}
@@ -193,6 +193,6 @@ metadata length can shrink to the actual value length. Check the type and length
 ResultSetMetaData, and do not mistake a small receiving or display buffer for the maximum size of the
 whole result.
 
-In DBMS 8.9, a character CAST of BLOB or BINARY is a UTF-8 decode. When you need a HEX display, use
+In DBMS 9.0, a character CAST of BLOB or BINARY is a UTF-8 decode. When you need a HEX display, use
 TO_HEX on a small value or the client's binary display.
 See [the function dictionary](/dbms/reference/sql/functions/functions-full/#blob_to_text).

@@ -4,10 +4,10 @@ title: '13.4 출력 포맷별 상세 사용법'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/
+  - /dbms-9.0/dfe/formats/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 각 예제는 `mixed.csv`를 서로 다른 파일로 저장합니다. 결과를 읽을 도구에 맞춰 포맷을 선택하세요.
 
@@ -24,7 +24,7 @@ aliases:
 
 ## 8개 파일 확인하기
 
-[13.1 시작하기](../getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 시작하기](../getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 03-formats.sql을 한 번 실행합니다. 서버에서 예제 압축을 푼 경로로 이동해 Python 환경을 준비하고 검증합니다. 각 줄의 끝은 `4 3 30 10.0`입니다.
 

@@ -4,10 +4,10 @@ title: '14.1.4 INTERPOLATE JOIN: 実測値の間を線形補間する'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/interpolate/
+  - /dbms-9.0/time-series-sql/joins/interpolate/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 前の3種類のJOINは、保存された観測を1つ**選択**します。
 INTERPOLATE JOINは、基準時刻を挟む2つの実測値から値を**計算**します。
@@ -67,7 +67,7 @@ ARRAYの両端点は、実際の要素数が等しくなければなりません
 46秒は44秒（1936）と48秒（2304）から2120になります。
 60秒は右側の実測がなくNULLです。最後の値を延長して外挿することはありません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/interpolate/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/interpolate/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,m.VALUE AS INTERPOLATED_VALUE
@@ -94,7 +94,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 `MAX GAP 4s` は境界を含むため、例1と同じ結果になります。
 上限値を含むことを確認する際の基準として使えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/interpolate/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/interpolate/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.VALUE AS INTERPOLATED_VALUE
@@ -121,7 +121,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 10秒と30秒には同時刻の実測があり、もう一方の実測が不要なため値が残ります。
 観測の少ない区間を無理に補間しないよう、`MAX GAP` は実際の収集周期に合わせて指定してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/interpolate/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/interpolate/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.VALUE AS INTERPOLATED_VALUE
@@ -148,7 +148,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 同時刻の実測があれば補間は不要で、もう一方の実測を探さないためです。
 `MAX GAP` は補間が必要な場合に適用されます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/interpolate/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/interpolate/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/04.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 1ns WHERE e.ID=1;
@@ -170,7 +170,7 @@ ID 2は2秒と5秒の間の3秒地点で、Vは26です。
 ID 3は最後の実測である5秒より後の9秒なので右端点がなく、ID 4はKが2で対応する右入力がないため、
 どちらもNULLになります。整数とARRAYはDOUBLE系に昇格し、DECIMALは整数桁を維持して精度を拡張します。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/interpolate/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/interpolate/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/05.json)
 
 ```sql
 SELECT l.ID,r.V,r.AR,r.D FROM TS13_REF l TIMESTAMP(TIME) WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_RAW r TIMESTAMP(TIME) WITH SOURCE(ID(ID)) ON l.K=r.K COLUMNS(r.V,r.AR,r.D) MAX GAP 4s ORDER BY l.ID;
@@ -191,7 +191,7 @@ SELECT l.ID,r.V,r.AR,r.D FROM TS13_REF l TIMESTAMP(TIME) WITH SOURCE(ID(ID)) INT
 左のイベントは残り、値だけがNULLになります。
 補間の根拠がない値を0や直前値で自動的に置き換えることはありません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/interpolate/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/interpolate/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/06.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN (SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE ID<0) m TIMESTAMP(TIME) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2;
@@ -208,7 +208,7 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN (SELECT NAME,TIME,ID,VALU
 `MAX GAP` は0より大きい値が必要です。0では補間を許可する区間がなく、指定は拒否されます。
 `5m` のような正の固定期間、または括弧内に正の整数ナノ秒式を指定してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/interpolate/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/interpolate/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/07.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 0s;
@@ -226,7 +226,7 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.
 補間値は2つの実測値から計算した値なので、出所を1つの元行IDで表せないためです。
 状態コードなど補間できない列が必要な場合は、[ASOF](../asof/)または[LT](../lt/)で別に取得してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/interpolate/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/interpolate/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/08.json)
 
 ```sql
 SELECT e.ID,m.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;

@@ -5,8 +5,8 @@ weight: 50
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/append-api/
-  - /dbms-8.9/development-tools-integration/jdbc/append-api/
-  - /dbms-8.9/reference/sdk-api/jdbc/append-api/
+  - /dbms-9.0/development-tools-integration/jdbc/append-api/
+  - /dbms-9.0/reference/sdk-api/jdbc/append-api/
 ---
 
 {{< dbms_since >}}

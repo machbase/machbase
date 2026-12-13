@@ -4,10 +4,10 @@ title: '14.4.2 MINMAX: 구간별 극값 보존'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/minmax/
+  - /dbms-9.0/time-series-sql/subsample/minmax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 진동이나 전류처럼 값이 빠르게 오르내리는 신호에서는 평균을 내면 봉우리가 사라집니다.
 MINMAX는 시간 구간마다 **최솟값 행과 최댓값 행** 두 개만 남겨 신호의 위아래 폭을 유지합니다.
@@ -44,7 +44,7 @@ MINMAX는 시간 구간마다 **최솟값 행과 최댓값 행** 두 개만 남�
 절 형태를 쓸 때는 지정한 시각 컬럼을 SELECT 목록에 직접 포함해야 합니다(예제 5).
 아래 SQL의 TIME_NS는 표시 시간대에 영향받지 않는 원본 시각을 확인하려고 넣은 컬럼입니다.
 
-![원본 신호와 MINMAX 선택점 비교](/assets/dbms-8.9/time-series-sql/plots/minmax.svg)
+![원본 신호와 MINMAX 선택점 비교](/assets/dbms-9.0/time-series-sql/plots/minmax.svg)
 
 회색 선은 원본, 색 점은 선택 관측입니다.
 
@@ -67,7 +67,7 @@ MINMAX는 시간 구간마다 **최솟값 행과 최댓값 행** 두 개만 남�
 앞 구간에서 최솟값 ID 0(V=0)과 최댓값 ID 3(V=7),
 뒤 구간에서 최솟값 ID 4(V=-1)와 최댓값 ID 5(V=5)가 선택됩니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/minmax/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/minmax/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,4) ORDER BY TIME;
@@ -90,7 +90,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 MINMAX는 양 끝을 보존하지 않으므로 이 결과로 선을 그리면
 3초와 4초 사이 구간만 남아 전체 구간이 드러나지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/minmax/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/minmax/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,2) ORDER BY TIME;
@@ -110,7 +110,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 구간마다 최소와 최대를 하나씩 골라 ID 0과 1, ID 3과 4, ID 5와 6이 선택되어 6행입니다.
 구간을 늘리면 값의 변화를 더 촘촘히 따라가지만, 여기서도 마지막 ID 7은 빠집니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/minmax/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/minmax/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,6) ORDER BY TIME;
@@ -134,7 +134,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 알고리즘별 하한은 MINMAX와 M4, LTTB의 `target`이 2,
 CADENCE의 `stride`가 1, SDT의 허용 편차가 유한한 0 이상입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/minmax/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/minmax/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,1);
@@ -153,7 +153,7 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,1);
 어떤 시점이 선택됐는지 결과에서 확인할 수 없기 때문입니다.
 예제 1처럼 `TIME`을 SELECT에 포함하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/minmax/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/minmax/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,4);

@@ -4,7 +4,7 @@ title: '18.1 セキュリティモデルの概要'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/security-access-control/security-model/
+  - /dbms-9.0/security-access-control/security-model/
 ---
 
 {{< dbms_since >}}

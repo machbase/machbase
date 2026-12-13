@@ -4,7 +4,7 @@ title: '20.6.4 TAGデータUPDATEサポート表'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/tag-data-update/
+  - /dbms-9.0/reference/support-scope-constraints/tag-data-update/
 ---
 
 {{< dbms_since "v8.7.0" >}}

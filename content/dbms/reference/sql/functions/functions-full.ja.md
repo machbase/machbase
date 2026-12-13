@@ -5,7 +5,7 @@ weight: 70
 toc: true
 tocSort: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/functions-full/
+  - /dbms-9.0/reference/sql/functions/functions-full/
 ---
 
 {{< dbms_since >}}
@@ -21,7 +21,7 @@ aliases:
 
 ## FIRST_NOT_NULL {#first_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <first_not_null_call> ::= "FIRST_NOT_NULL" "(" <value> ")"
@@ -48,7 +48,7 @@ RESULTは20です。
 
 ## LAST_NOT_NULL {#last_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <last_not_null_call> ::= "LAST_NOT_NULL" "(" <value> ")"
@@ -75,7 +75,7 @@ RESULTは40です。
 
 ## ARG_MIN {#arg_min}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
@@ -103,7 +103,7 @@ RESULTは20です。
 
 ## ARG_MAX {#arg_max}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
@@ -131,7 +131,7 @@ RESULTはNULLです。
 
 ## KSUM {#ksum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <ksum_call> ::= "KSUM" "(" <value> ")"
@@ -159,7 +159,7 @@ RESULTは0です。
 
 ## NSUM {#nsum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <nsum_call> ::= "NSUM" "(" <value> ")"
@@ -400,7 +400,7 @@ SELECT ARRAY_LENGTH(ARRAY[10, NULL, 30]);
 
 ## ARRAY_AT / ARRAY_SLICE / ARRAY_VALID_MASK
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 `ARRAY_AT(a,i)`は0始まりの位置の要素を返し、範囲外ではエラーになります。
 `ARRAY_SLICE(a,start,count[,stride])`は同じ要素型を保って指定個数を選択します。
@@ -919,7 +919,7 @@ SELECT CAST(? AS DECIMAL(12,2)) AS amount;
 
 ### 互換性
 
-{{< dbms_version_status "changed" "v8.9.0" >}} 8.9のBLOB/BINARYから文字へのCASTはUTF-8でデコードします。従来のHEX結果に依存するSQLは、
+{{< dbms_version_status "changed" "v9.0.0" >}} 9.0のBLOB/BINARYから文字へのCASTはUTF-8でデコードします。従来のHEX結果に依存するSQLは、
 小さな値の[TO_HEX](#to_hex)、またはクライアントのバイナリ受信とHEX表示に変更します。
 非UTF-8入力にはcharsetを指定します。有効UTF-8の長さ制限は文字境界を保ち、
 1文字より小さな長さでは実際の空結果になります。文字→バイナリのHEX入力、
@@ -4314,7 +4314,7 @@ Mach> SELECT user_id,
 
 ## 時系列の選択ウィンドウ関数 {#subsample-functions}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 関数 | 選択基準 |
 |---|---|
@@ -4330,7 +4330,7 @@ Mach> SELECT user_id,
 
 ## BLOB_TO_TEXT {#blob_to_text}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 BLOB/BINARYのバイトを指定の文字セットからUTF-8 TEXTにデコードします。
 
@@ -4413,7 +4413,7 @@ StandardとClusterに対応します。Clusterは対応する同じバージョ�
 
 ## TEXT_TO_BLOB {#text_to_blob}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 VARCHAR/TEXT/CLOBのUTF-8文字を、指定文字セットのBLOBにエンコードします。
 

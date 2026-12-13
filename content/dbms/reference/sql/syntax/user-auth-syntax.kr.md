@@ -4,7 +4,7 @@ title: 'USER/AUTH'
 weight: 200
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/user-auth-syntax/
+  - /dbms-9.0/reference/sql/syntax/user-auth-syntax/
 ---
 
 {{< dbms_since >}}
@@ -300,7 +300,7 @@ SELECT key_id, user_name, key_algo, key_param, activated, valid_before, comment
 
 ## 서버 디렉터리 READ 권한
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```sql
 GRANT READ ON DIRECTORY '/srv/dfq' TO analyst;
@@ -314,7 +314,7 @@ REVOKE는 다음 실행과 새 파일 open부터 적용하고 열린 질의를 �
 
 ## 원격 ENDPOINT READ 권한 {#read-on-endpoint}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```text
 GRANT READ ON ENDPOINT 'scheme://host[:port]'
@@ -338,7 +338,7 @@ VIEW를 조회할 때는 실행 사용자의 권한을 검사합니다. 권한�
 
 ## GRANT COPY / REVOKE COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다. 준비된 문장도 실행마다 권한을 다시 확인합니다.
 

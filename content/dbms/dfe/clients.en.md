@@ -4,10 +4,10 @@ title: '13.10 Running COPY in applications'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/dfe/clients/
+  - /dbms-9.0/dfe/clients/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Execute COPY as a statement and check the affected row count. The embedded API reports zero result
 columns. Do not fetch from COPY. To inspect the data, run a separate SELECT with READ.

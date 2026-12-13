@@ -4,7 +4,7 @@ title: '9.10 PRIMARY KEY 정책'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/lookup-table-usage/primary-key-policy/
+  - /dbms-9.0/lookup-table-usage/primary-key-policy/
 ---
 
 {{< dbms_since >}}

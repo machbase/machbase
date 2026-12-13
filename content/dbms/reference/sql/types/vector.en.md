@@ -4,10 +4,10 @@ title: 'VECTOR'
 weight: 95
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/types/vector/
+  - /dbms-9.0/reference/sql/types/vector/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 `VECTOR(n)` stores 1 to 65,536 finite FLOAT32 elements.
 It is used in TRANSACTION tables of the Standard Edition.

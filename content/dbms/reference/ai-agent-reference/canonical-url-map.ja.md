@@ -4,7 +4,7 @@ title: '20.8.2 canonical-url-map'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/canonical-url-map/
+  - /dbms-9.0/reference/ai-agent-reference/canonical-url-map/
 ---
 
 {{< dbms_since >}}

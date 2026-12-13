@@ -4,7 +4,7 @@ title: '18.5 Access Control'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/security-access-control/access-control/
+  - /dbms-9.0/security-access-control/access-control/
 ---
 
 {{< dbms_since >}}

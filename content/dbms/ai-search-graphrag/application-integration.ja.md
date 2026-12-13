@@ -4,20 +4,20 @@ title: '11.8 アプリケーション連携'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/application-integration/
+  - /dbms-9.0/ai-search-graphrag/application-integration/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 利用する言語の例題だけを選んで実行します。再帰のPython例題にはグラフ演習のテーブルが必要です。
 
 SQLに入れるID、KB、深さは文字列で連結せずバインドします。`prepared=True` のカーソルを
 再利用すれば、同じSQLを開始点と深さだけ変えて何度でも実行できます。
 
-次のコードを `89_recursive.py` として保存します。実行するには、DBMS 8.9とPython SDKがインストールされて
+次のコードを `89_recursive.py` として保存します。実行するには、DBMS 9.0とPython SDKがインストールされて
 いて、11.5節のテーブルが残っている必要があります。
 
-[コード全体のダウンロード: 89_recursive.py](/assets/dbms-8.9/89_recursive.py)
+[コード全体のダウンロード: 89_recursive.py](/assets/dbms-9.0/89_recursive.py)
 
 <details>
 <summary>コード全体を見る</summary>
@@ -162,7 +162,7 @@ classpathの区切り文字は、LinuxとmacOSでは `:`、Windowsのnative Java
 
 ### Node.js / TypeScript
 
-専用のディレクトリを作り、DBMS 8.9用のNode.js SDKパッケージをインストールします。
+専用のディレクトリを作り、DBMS 9.0用のNode.js SDKパッケージをインストールします。
 
 ```bash
 mkdir m89-node
@@ -256,7 +256,7 @@ using (var reader = cmd.ExecuteReader()) {
 
 ### Go database/sql
 
-DBMS 8.9をサポートする `neo-client/v2` をインストールします。`M89_GO_SDK_VERSION` には、使用するSDKのリリースバージョンを指定します。
+DBMS 9.0をサポートする `neo-client/v2` をインストールします。`M89_GO_SDK_VERSION` には、使用するSDKのリリースバージョンを指定します。
 
 ```bash
 mkdir m89-go

@@ -4,7 +4,7 @@ title: '7.7 運用とデータライフサイクル'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/operations-lifecycle/
+  - /dbms-9.0/log-table-usage/operations-lifecycle/
 ---
 
 {{< dbms_since >}}
@@ -188,7 +188,7 @@ DROP TABLE ch7_retention;
 
 ### 初回削除を夜間から開始する
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 上の実習はSTART ATを省略する従来方式です。
 夜間などの指定時刻から初回削除を開始するには、関連付け時にSTART ATを指定します。

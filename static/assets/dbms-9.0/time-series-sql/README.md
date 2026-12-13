@@ -1,6 +1,6 @@
 # 시계열 분석 SQL 실습 자료
 
-Machbase DBMS 8.9 Standard Edition용입니다. 정상 SQL 163개와 의도적 오류 SQL
+Machbase DBMS 9.0 Standard Edition용입니다. 정상 SQL 163개와 의도적 오류 SQL
 51개를 포함합니다. SQL 실행 전에 같은 이름의 TS13_ 테이블이 없는 전용 실습 DB를 준비합니다.
 
 ## SQL로 따라 하기

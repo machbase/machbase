@@ -4,10 +4,10 @@ title: '11.6 관계를 활용한 GraphRAG 검색'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/graph-search/
+  - /dbms-9.0/ai-search-graphrag/graph-search/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 [그래프 실습 데이터](../knowledge-model/)를 먼저 준비합니다. 관계로 문서 후보를 좁힌 다음 Hybrid 검색으로 순위를 결정합니다.
 
@@ -22,7 +22,7 @@ aliases:
 
 다음 세 SQL은 각각 별칭 확인, 개념 Hybrid 검색, 그래프 제한 없는 문서 Hybrid 검색입니다. 예제의 질문 벡터는 합성 `[1,0,0]`입니다.
 
-[전체 코드 다운로드: 89_graph_seeds.sql](/assets/dbms-8.9/89_graph_seeds.sql)
+[전체 코드 다운로드: 89_graph_seeds.sql](/assets/dbms-9.0/89_graph_seeds.sql)
 
 <details>
 <summary>전체 코드 보기</summary>
@@ -163,7 +163,7 @@ ORDER BY R.__SEARCH_SCORE DESC,R.chunk_id;
 길지만 생략한 부분이 없으므로 `89_graph_rag.sql`로 저장해 그대로 실행할 수 있습니다.
 
 
-[전체 코드 다운로드: 89_graph_rag.sql](/assets/dbms-8.9/89_graph_rag.sql)
+[전체 코드 다운로드: 89_graph_rag.sql](/assets/dbms-9.0/89_graph_rag.sql)
 
 <details>
 <summary>전체 코드 보기</summary>

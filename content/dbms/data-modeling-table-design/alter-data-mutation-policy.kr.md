@@ -4,7 +4,7 @@ title: '4.3 데이터 변경 정책'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/data-modeling-table-design/alter-data-mutation-policy/
+  - /dbms-9.0/data-modeling-table-design/alter-data-mutation-policy/
 ---
 
 {{< dbms_since >}}

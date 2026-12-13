@@ -4,7 +4,7 @@ title: 'PIVOT'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/pivot-syntax/
+  - /dbms-9.0/reference/sql/syntax/pivot-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
@@ -16,7 +16,7 @@ readable reports.
 
 ## Syntax
 
-{{< dbms_since "v8.9.0" >}} A single aggregate with a static IN list is available from the 8.5 series. The 8.9 series adds multiple aggregates, aliases, explicit GROUP BY and IN (SELECT ...).
+{{< dbms_since "v9.0.0" >}} A single aggregate with a static IN list is available from the 8.5 series. The 9.0 series adds multiple aggregates, aliases, explicit GROUP BY and IN (SELECT ...).
 
 ```sql
 SELECT *
@@ -41,7 +41,7 @@ and group composition, see
 
 ### Full PIVOT BNF {#pivot-bnf}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Below, ε means omission, and expression_list is one or more SQL expressions separated by commas.
 

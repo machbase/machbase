@@ -4,14 +4,14 @@ title: '13.4.2 TSV'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/tsv/
+  - /dbms-9.0/dfe/formats/tsv/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Tab-separated text with a header for command-line tools.
 
-[13.1 Getting started](/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 Getting started](/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 ## Export mixed.csv
 

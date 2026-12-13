@@ -4,7 +4,7 @@ title: '10.3 Create, Alter, and Drop'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/volatile-table-usage/create-alter-drop/
+  - /dbms-9.0/volatile-table-usage/create-alter-drop/
 ---
 
 {{< dbms_since >}}

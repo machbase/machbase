@@ -4,7 +4,7 @@ title: '7.11 テキスト検索とKEYWORDインデックス'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/text-search-keyword-index/
+  - /dbms-9.0/log-table-usage/text-search-keyword-index/
 ---
 
 {{< dbms_since "v8.5.0" >}}

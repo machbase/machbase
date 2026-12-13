@@ -4,10 +4,10 @@ title: '11.4 재귀 SQL로 관계 탐색하기'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/recursive-sql/
+  - /dbms-9.0/ai-search-graphrag/recursive-sql/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 재귀 CTE는 직전 반복의 결과를 다음 반복의 입력으로 사용합니다.
 
@@ -52,7 +52,7 @@ CTE까지 항상 한 번만 물리화된다는 뜻은 아닙니다.
 
 ## 관계 탐색 실습
 
-[관계 탐색 SQL 다운로드](/assets/dbms-8.9/89_recursive_queries.sql)
+[관계 탐색 SQL 다운로드](/assets/dbms-9.0/89_recursive_queries.sql)
 
 다음 블록은 설정 파일을 실행한 뒤 `89_recursive_queries.sql`로 실행합니다. 첫 숫자 반복만은
 테이블 없이도 실행할 수 있습니다.
@@ -60,7 +60,7 @@ CTE까지 항상 한 번만 물리화된다는 뜻은 아닙니다.
 이 절의 순회 예제는 재귀 문법을 설명하기 위한 것입니다. 서비스에 필요한 문서 권한과 버전
 필터까지 갖춘 SQL은 11.6절에 있습니다.
 
-[전체 코드 다운로드: example-4-1.sql](/assets/dbms-8.9/example-4-1.sql)
+[전체 코드 다운로드: example-4-1.sql](/assets/dbms-9.0/example-4-1.sql)
 
 <details>
 <summary>전체 코드 보기</summary>

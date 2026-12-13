@@ -4,10 +4,10 @@ title: '12.12 ローカルURIとリモートファイルの読み取り'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/dfq/remote-read/
+  - /dbms-9.0/dfq/remote-read/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ファイルをDBに取り込む前に`READ()`で内容と型を確認できます。ファイルの**場所**を
 パスまたはURIで指定し、**データ形式**を`format`で指定します。同じCSVをローカル
@@ -20,7 +20,7 @@ aliases:
 | FTP(S)・TFTPファイル | `ftp://archive.example/events.csv`、`ftps://archive.example/events.csv`、`tftp://boot.example/events.csv` | [FTP、FTPS、TFTP](./ftp-tftp/) |
 | AWS S3または互換ストレージ | `s3://robot-data/episodes/part-001.parquet` | [S3と互換ストレージ](./s3/) |
 
-この機能はMachbase DBMS 8.9 Standard EditionのLinux x86-64・ARM64、macOS
+この機能はMachbase DBMS 9.0 Standard EditionのLinux x86-64・ARM64、macOS
 x86-64・ARM64、Windows x86-64配布版で使用できます。場所に接続できても、配布版に
 必要な形式のreaderとオプションがあるか確認してください。ファイルへのアクセスと
 ネットワーク接続はMachbaseの**サーバー**が行います。相対パス、認証ファイル、
@@ -32,8 +32,8 @@ x86-64・ARM64、Windows x86-64配布版で使用できます。場所に接続�
 
 ## 同じデータで実習する
 
-1. [実習資料一式](/assets/dbms-8.9/dfq/remote-read/samples.zip)をダウンロードします。
-2. 資料の[実行手順](/assets/dbms-8.9/dfq/remote-read/README.md)に従い、Machbaseサーバーと
+1. [実習資料一式](/assets/dbms-9.0/dfq/remote-read/samples.zip)をダウンロードします。
+2. 資料の[実行手順](/assets/dbms-9.0/dfq/remote-read/README.md)に従い、Machbaseサーバーと
    同じホストに実習専用DBMSを用意し、次のコマンドで実習サービスを開始します。
    `/tmp/dfq-read-lab`は、まだ存在しないパスを指定してください。
 

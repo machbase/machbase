@@ -4,14 +4,14 @@ title: '13.4.5 PARQUET'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/parquet/
+  - /dbms-9.0/dfe/formats/parquet/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 분석용 타입 정보와 Zstd 압축을 갖춘 컬럼 저장.
 
-[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 ## mixed.csv 내보내기
 

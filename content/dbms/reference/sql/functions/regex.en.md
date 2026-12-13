@@ -4,7 +4,7 @@ title: 'Regular Expression Functions'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/regex/
+  - /dbms-9.0/reference/sql/functions/regex/
 ---
 
 {{< dbms_since >}}

@@ -4,10 +4,10 @@ title: '14.3.1 시간 구간별 집계'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/basic/
+  - /dbms-9.0/time-series-sql/sample/basic/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 1초에 한 번 쌓인 센서 값을 그대로 1년치 조회하면 수천만 행이 됩니다.
 SAMPLE BY는 시간축을 일정한 버킷으로 묶어 "분당 평균", "시간당 최대"처럼 줄여 줍니다.
@@ -49,7 +49,7 @@ TAG는 BASETIME을 기본 시간축으로 사용합니다. LOG와 파생 입력�
 버킷마다 관측이 하나뿐이라 AVG 값은 원래 관측값과 같습니다.
 빈 구간도 0이나 직전 값으로 채우려면 [FILL](../fill/)을 사용하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/basic/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/basic/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/basic/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/basic/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -75,7 +75,7 @@ SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 AVG나 MAX 값만 보면 몇 건을 근거로 계산한 평균인지 알 수 없으므로,
 표본이 희박한 구간을 찾을 때는 COUNT를 함께 조회하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/basic/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/basic/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/basic/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/basic/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -101,7 +101,7 @@ SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 출력 시각은 관측 시각이 아니라 버킷의 시작 시각입니다.
 차트의 x축을 이 값으로 쓸 때는 구간의 시작을 가리킨다는 점을 유의하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/basic/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/basic/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/basic/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/basic/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -126,7 +126,7 @@ SAMPLE BY 2s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 값은 (20 + 24 + 30) / 3 = 24.66666667입니다.
 간격을 넓히면 행 수는 줄지만 구간 안의 변화는 평균에 섞여 보이지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/basic/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/basic/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/basic/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/basic/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -150,7 +150,7 @@ SAMPLE BY 10s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 두 집계의 차이는 한 버킷에 여러 관측이 들어갈 때 드러나므로,
 집계 함수를 고를 때는 예제 2의 COUNT로 버킷당 건수를 먼저 확인하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/basic/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/basic/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/basic/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/basic/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -176,7 +176,7 @@ A는 0, 2, 5초에서 3행, B는 1, 4초에서 2행이 나와 모두 5행입니�
 시리즈별로 관측이 있는 버킷만 반환하므로, A에는 1초 행이 없고 B에는 0초 행이 없습니다.
 장치마다 같은 버킷 집합을 채워야 한다면 [FILL](../fill/)과 [EXPECT KEYS](../../sampling-advanced/)를 사용하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/basic/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/basic/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/basic/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/basic/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -202,7 +202,7 @@ SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 간격은 0보다 커야 합니다. `0s`는 버킷 폭이 없어 구간을 만들 수 없으므로 거부됩니다.
 오류 메시지가 허용 단위와 작성 예시를 함께 알려 줍니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/basic/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/basic/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/basic/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/basic/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -224,7 +224,7 @@ SAMPLE BY 0s
 숫자와 단위는 반드시 붙여 써야 합니다. `1 s`처럼 공백을 넣으면 하나의 간격으로 읽지 못합니다.
 `1s`, `15m`, `1mo`처럼 지정하십시오. 예제 7과 같은 진단이 나옵니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/basic/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/basic/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/basic/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/basic/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

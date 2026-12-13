@@ -5,8 +5,8 @@ weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/data-input-performance/
-  - /dbms-8.9/performance-tuning/performance-tuning/
-  - /dbms-8.9/performance-tuning/data-input-performance/
+  - /dbms-9.0/performance-tuning/performance-tuning/
+  - /dbms-9.0/performance-tuning/data-input-performance/
 ---
 
 {{< dbms_since >}}

@@ -4,7 +4,7 @@ title: '20.3.3 V$ROLLUP辞典'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/system-catalog/vrollup/
+  - /dbms-9.0/reference/system-catalog/vrollup/
 ---
 
 {{< dbms_since >}}

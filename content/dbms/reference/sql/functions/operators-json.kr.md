@@ -4,7 +4,7 @@ title: 'JSON 함수와 JSON dot 표기법'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/operators-json/
+  - /dbms-9.0/reference/sql/functions/operators-json/
 ---
 
 {{< dbms_since >}}

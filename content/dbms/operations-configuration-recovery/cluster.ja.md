@@ -4,7 +4,7 @@ title: '17.9 Cluster の運用'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/cluster/
+  - /dbms-9.0/operations-configuration-recovery/cluster/
 ---
 
 {{< dbms_since >}}
@@ -141,9 +141,9 @@ Edition 別の SQL、ROLLUP、バックアップ、ALTER SYSTEM の対応は
 
 ## Retentionの開始基準とフェイルオーバー {#retention-schedule-cluster}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-8.9のSTART ATは要求を処理するbrokerが最初の絶対時刻を確定し、伝播します。
+9.0のSTART ATは要求を処理するbrokerが最初の絶対時刻を確定し、伝播します。
 各ノードで今日/明日を再判定して異なる基準にはしません。
 対応する同じ版のノードで構成し、旧版と新しい予定情報の混在実行を前提にしないでください。
 

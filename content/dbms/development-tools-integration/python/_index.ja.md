@@ -5,8 +5,8 @@ weight: 60
 toc: true
 aliases:
   - /dbms/reference/sdk-api/python/
-  - /dbms-8.9/development-tools-integration/python/
-  - /dbms-8.9/reference/sdk-api/python/
+  - /dbms-9.0/development-tools-integration/python/
+  - /dbms-9.0/reference/sdk-api/python/
 ---
 
 {{< dbms_since >}}
@@ -928,9 +928,9 @@ finally:
 
 ## VECTORの値とバインディング
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-VECTORのnativeバインディングには、DBMS 8.9 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
+VECTORのnativeバインディングには、DBMS 9.0 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
 SQL ARRAYとVECTORは別の型であり、同じ数値配列だからといって同じ転送形式を使うわけではありません。
 旧来のサーバーがnative VECTORをサポートしていると想定しないでください。
 
@@ -954,7 +954,7 @@ native VECTORをサポートしないクライアントでは、数値JSONを `T
 
 ## DFQのストリーミング受信
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 `cursor(stream=True)` または `cursor(stream=True,prepared=True)` で、大きなファイルの照会結果を
 順に消費できます。fetchmanyで処理し、finallyでcursorと接続を閉じます。
@@ -963,7 +963,7 @@ EOF前の rowcount=-1 と、EOF後の消費した行数を区別します。fetc
 
 ## 長さの異なる数値ARRAYの読み取り
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 通常のfetchはARRAYをPythonのlistとして返します。`fetchone_typed()` の `ArrayValue` は
 `actual_length`、`declared_max_elements`、`element_type`、`dtype`、`shape`、
@@ -975,4 +975,4 @@ EOF前の rowcount=-1 と、EOF後の消費した行数を区別します。fetc
 `arraysize` がFETCHの行数の上限です。最大1,000行で、投影したARRAYの宣言payloadの上限の
 合計に応じて、要求を約8 MiB以下に減らします。1行の上限がこれを超える場合は1行ずつ受け取ります。
 `fetchmany(size)` は必要なFETCHを続けて行います。
-[実行可能なPythonの例](/assets/dbms-8.9/array-read/python-array.py)を参照してください。
+[実行可能なPythonの例](/assets/dbms-9.0/array-read/python-array.py)を参照してください。

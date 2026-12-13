@@ -4,10 +4,10 @@ title: '14.4 SUBSAMPLE: 元の観測を間引く'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/
+  - /dbms-9.0/time-series-sql/subsample/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 チャートの解像度に対して大量の点を送ると、見た目はほとんど変わらず、ネットワークとブラウザーの負荷だけが増えます。
 SUBSAMPLEは**残す観測を選び**、出力行数を減らします。

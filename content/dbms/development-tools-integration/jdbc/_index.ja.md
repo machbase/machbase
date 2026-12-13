@@ -5,8 +5,8 @@ weight: 50
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/
-  - /dbms-8.9/development-tools-integration/jdbc/
-  - /dbms-8.9/reference/sdk-api/jdbc/
+  - /dbms-9.0/development-tools-integration/jdbc/
+  - /dbms-9.0/reference/sdk-api/jdbc/
 ---
 
 {{< dbms_since >}}
@@ -304,9 +304,9 @@ System.out.println(metadata.getJDBCMinorVersion()); // 2
 
 ## VECTORの値とバインディング
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-VECTORのnativeバインディングには、DBMS 8.9 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
+VECTORのnativeバインディングには、DBMS 9.0 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
 SQL ARRAYとVECTORは別の型であり、同じ数値配列だからといって同じ転送形式を使うわけではありません。
 旧来のサーバーがnative VECTORをサポートしていると想定しないでください。
 
@@ -332,7 +332,7 @@ native VECTORをサポートしないクライアントでは、数値JSONを `T
 
 ## DFQの結果のメタデータ
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READの結果も通常のSELECTと同様に、ResultSetMetaDataで実際の返却型を確認します。
 長いTEXTやBINARYを小さな表示バッファで切らず、LOBやstreamなど型に合った受信APIで

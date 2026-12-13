@@ -4,7 +4,7 @@ title: '20.4.2 machsql'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/command-line-tools/machsql/
+  - /dbms-9.0/reference/command-line-tools/machsql/
 ---
 
 {{< dbms_since >}}
@@ -268,7 +268,7 @@ machsql -s 127.0.0.1 -u SYS -p MANAGER \
 
 ## DFQ File Descriptions and Help
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```sql
 DESC '/srv/dfq/sensor.csv';
@@ -287,7 +287,7 @@ See [the detailed file exploration procedure](/dbms/dfq/inspect/) and
 
 ## Displaying and Exporting Large ARRAYs
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DESC shows the element type and the declared bound. An ARRAY wider than the screen can be shown with
 a `...`. Save the SELECT in a SQL file and write every element to CSV with

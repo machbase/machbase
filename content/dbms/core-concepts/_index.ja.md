@@ -4,7 +4,7 @@ title: '2. 基本概念'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/core-concepts/
+  - /dbms-9.0/core-concepts/
 ---
 
 {{< dbms_since >}}
@@ -31,7 +31,7 @@ aliases:
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Linux、macOS、WindowsのStandard Editionで利用できます。Parquet出力にはArrow、HDF5出力にはHDF5ライブラリ、リモート保存にはlibcurlを含むビルドが必要です。
 

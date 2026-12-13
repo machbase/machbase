@@ -5,8 +5,8 @@ weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/checklist-performance-diagnosis/
-  - /dbms-8.9/performance-tuning/performance-approach/
-  - /dbms-8.9/performance-tuning/checklist-performance-diagnosis/
+  - /dbms-9.0/performance-tuning/performance-approach/
+  - /dbms-9.0/performance-tuning/checklist-performance-diagnosis/
 ---
 
 {{< dbms_since >}}

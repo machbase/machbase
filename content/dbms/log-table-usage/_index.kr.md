@@ -4,7 +4,7 @@ title: '7. LOG 테이블 활용'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/
+  - /dbms-9.0/log-table-usage/
 ---
 
 {{< dbms_since >}}
@@ -44,7 +44,7 @@ LOG는 원본 이벤트를 계속 추가하는 모델입니다. 저장한 행을
 
 ## 실습 환경
 
-이 장의 예제는 DBMS 8.9 문서 기준이며, 별도 표시가 없는 SQL 실습은 Standard Edition의
+이 장의 예제는 DBMS 9.0 문서 기준이며, 별도 표시가 없는 SQL 실습은 Standard Edition의
 검증용 환경을 기준으로 합니다. 테이블과 인덱스를 만들 수 있는 계정을 사용하세요.
 Cluster 환경은 [Edition별 차이](/dbms/reference/support-scope-constraints/edition/)와
 해당 운영 절차를 함께 확인해야 합니다.

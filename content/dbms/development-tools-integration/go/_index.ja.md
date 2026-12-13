@@ -5,8 +5,8 @@ weight: 90
 toc: true
 aliases:
   - /dbms/reference/sdk-api/go/
-  - /dbms-8.9/development-tools-integration/go/
-  - /dbms-8.9/reference/sdk-api/go/
+  - /dbms-9.0/development-tools-integration/go/
+  - /dbms-9.0/reference/sdk-api/go/
 ---
 
 {{< dbms_since >}}
@@ -580,13 +580,13 @@ go run ./_example/scanbytag.go -s 127.0.0.1:5656 -u sys -p manager
 
 ## VECTORの値とバインディング
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-VECTORのnativeバインディングには、DBMS 8.9 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
+VECTORのnativeバインディングには、DBMS 9.0 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
 SQL ARRAYとVECTORは別の型であり、同じ数値配列だからといって同じ転送形式を使うわけではありません。
 旧来のサーバーがnative VECTORをサポートしていると想定しないでください。
 
-`database/sql` の例題のVECTORの値は、DBMS 8.9をサポートする neo-client/v2 SDKでバインドします。
+`database/sql` の例題のVECTORの値は、DBMS 9.0をサポートする neo-client/v2 SDKでバインドします。
 サーバーとSDKを併せて更新し、実際の対象列がVECTORであるかを確認します。
 JSON変換の経路を使う場合も、サーバーにVECTORのSQL機能が必要です。
 数値配列を既存のARRAYの引数として送ることと、VECTORの引数として送ることは区別します。

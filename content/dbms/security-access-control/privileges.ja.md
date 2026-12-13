@@ -4,7 +4,7 @@ title: '18.3 権限管理'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/security-access-control/privileges/
+  - /dbms-9.0/security-access-control/privileges/
 ---
 
 {{< dbms_since >}}
@@ -232,7 +232,7 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 ## DFQファイルの読み取り {#dfq-파일-읽기}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard EditionではSYSが、現在のデータベースの利用者にDFQ権限を付与します。
 照会するデータベースで利用者の `CONNECT` 権限と、読み取る場所の `READ` 権限を確認します。
@@ -294,7 +294,7 @@ REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
 
 ## GRANT COPY / REVOKE COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 現在のデータベースでSYSが既存ユーザーに宛先のCOPY権限を付与します。テーブルやビューには照会権限、READ入力には別途READ権限が必要です。準備済みの文も実行のたびに権限を確認します。
 

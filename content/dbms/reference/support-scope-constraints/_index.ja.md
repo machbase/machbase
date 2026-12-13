@@ -5,8 +5,8 @@ weight: 80
 toc: true
 aliases:
   - /dbms/reference/support-scope-constraints/limitations-functions/
-  - /dbms-8.9/reference/support-scope-constraints/
-  - /dbms-8.9/reference/support-scope-constraints/limitations-functions/
+  - /dbms-9.0/reference/support-scope-constraints/
+  - /dbms-9.0/reference/support-scope-constraints/limitations-functions/
 ---
 
 {{< dbms_since >}}
@@ -49,7 +49,7 @@ SDKの機能はサーバーとクライアントのバージョンを併せて�
 
 ## AIベクトル検索と再帰CTE
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ベクトル、BM25、Hybrid検索と再帰CTEは、Standard EditionのTRANSACTIONテーブルを対象とします。
 LOG/TAGテーブルやCluster Editionへサポート範囲を拡大することはありません。

@@ -4,10 +4,10 @@ title: '14.7 선택 집계와 보정 합계'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/aggregates/
+  - /dbms-9.0/time-series-sql/aggregates/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 두 가지 서로 다른 문제를 다룹니다.
 
@@ -83,7 +83,7 @@ Q는 4, 2, 2, NULL입니다. K=2인 한 행은 V와 Q가 모두 NULL입니다.
 마지막 결과가 특히 중요합니다. 값이 있는 다른 행으로 넘어가지 않으므로,
 `ARG_MAX`가 NULL이면 "후보가 없다"가 아니라 "고른 행의 값이 NULL이다"일 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/aggregates/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/aggregates/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/aggregates/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/aggregates/01.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;
@@ -105,7 +105,7 @@ SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT
 같은 데이터인데 결과가 달라지므로, 이 함수들을 쓸 때는 반드시 `ORDER BY`로
 입력 순서를 고정하십시오. 순서를 지정하지 않으면 실행마다 결과가 바뀔 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/aggregates/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/aggregates/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/aggregates/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/aggregates/02.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID DESC) s;
@@ -125,7 +125,7 @@ SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT
 Q=4인 행이 입력에서 빠지면서 남은 최대 key가 2가 되었기 때문입니다.
 "값이 있는 행 중 key가 가장 큰 것"을 원한다면 이렇게 입력에서 미리 거르십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/aggregates/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/aggregates/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/aggregates/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/aggregates/03.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE V IS NOT NULL ORDER BY ID) s;
@@ -144,7 +144,7 @@ K=2인 행 하나는 V와 Q가 모두 NULL이어서 네 결과가 전부 NULL입
 `FIRST_NOT_NULL`은 비NULL 값이 없어 NULL이고,
 `ARG_MIN`과 `ARG_MAX`는 유효한 key가 없어 NULL입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/aggregates/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/aggregates/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/aggregates/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/aggregates/04.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE K=2 ORDER BY ID) s;
@@ -164,7 +164,7 @@ SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT
 "입력은 있었지만 값이 NULL이었다"를 구분할 수 없습니다.
 둘을 구분해야 하면 `COUNT(*)`를 함께 조회하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/aggregates/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/aggregates/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/aggregates/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/aggregates/05.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE ID<0 ORDER BY ID) s;
@@ -184,7 +184,7 @@ DECIMAL 컬럼 P로 같은 집계를 수행하면 20.25, 40.25, 20.25가 나옵�
 ARRAY payload도 마찬가지로 보존됩니다.
 금액 컬럼을 선택할 때 자리수가 깎이지 않는다는 뜻입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/aggregates/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/aggregates/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/aggregates/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/aggregates/06.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(P),LAST_NOT_NULL(P),ARG_MIN(P,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;
@@ -212,7 +212,7 @@ SELECT FIRST_NOT_NULL(P),LAST_NOT_NULL(P),ARG_MIN(P,Q) FROM (SELECT ID,K,V,Q,P F
 KSUM이 항상 SUM보다 낫고 NSUM이 항상 정확한 것은 아닙니다.
 값의 크기 차이가 큰 합계에서는 이렇게 실제 데이터로 세 결과를 비교해 보십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/aggregates/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/aggregates/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/aggregates/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/aggregates/07.json)
 
 ```sql
 SELECT SUM(V),KSUM(V),NSUM(V) FROM (SELECT ID,V FROM TS13_SUM ORDER BY ID) s;
@@ -231,7 +231,7 @@ K=1인 V는 NULL, 20, 30, 40이고 KSUM과 NSUM이 모두 90입니다.
 NULL은 제외하고 더하며, 자릿수 차이가 크지 않으면 두 알고리즘의 결과가 같습니다.
 평범한 계측값 합계에서는 굳이 보정 합계를 쓸 필요가 없다는 뜻입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/aggregates/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/aggregates/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/aggregates/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/aggregates/08.json)
 
 ```sql
 SELECT KSUM(V),NSUM(V) FROM TS13_AGG WHERE K=1;
@@ -250,7 +250,7 @@ ARRAY는 크기를 한 줄로 세울 수 없어 비교 key로 쓸 수 없습니�
 value로는 ARRAY를 쓸 수 있지만 key로는 쓸 수 없다는 점에서,
 value와 key의 지원 타입이 다릅니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/aggregates/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/aggregates/09.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/aggregates/09.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/aggregates/09.json)
 
 ```sql
 SELECT ARG_MIN(V,AR) FROM TS13_RAW;
@@ -269,7 +269,7 @@ SELECT ARG_MIN(V,AR) FROM TS13_RAW;
 인자 하나로 호출하면 무엇을 기준으로 고를지 알 수 없어 거부됩니다.
 단순히 최댓값만 필요하면 `MAX`를 쓰십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/aggregates/10.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/aggregates/10.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/aggregates/10.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/aggregates/10.json)
 
 ```sql
 SELECT ARG_MAX(V) FROM TS13_AGG;

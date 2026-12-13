@@ -4,7 +4,7 @@ title: '17.7 스키마 변경 체크리스트'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/checklist-schema-alter/
+  - /dbms-9.0/operations-configuration-recovery/checklist-schema-alter/
 ---
 
 {{< dbms_since >}}

@@ -4,10 +4,10 @@ title: '14.1.3 NEAREST JOIN: The Nearest Observed Value'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/nearest/
+  - /dbms-9.0/time-series-sql/joins/nearest/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 [ASOF](../asof/) and [LT](../lt/) look only into the event's past, whereas NEAREST **looks both
 ways and picks the observation with the smallest time difference**.
@@ -58,7 +58,7 @@ For the 46-second event, 44 and 48 seconds are both 2 seconds away, so it picks 
 The 60-second event's nearest observation is only the one at 50 seconds, which exceeds the
 tolerance, so it is NULL.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/nearest/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/nearest/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -88,7 +88,7 @@ Unlike LT, NEAREST accepts the same time as a candidate, so the result does not 
 NULL.
 Compare this with [LT example 2](../lt/#example-2).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/nearest/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/nearest/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -116,7 +116,7 @@ seconds away.
 For the 21- and 41-second events the future side is 1 second away and falls within 2 seconds.
 Only the 60-second event, 10 seconds away, is excluded and NULL.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/nearest/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/nearest/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -144,7 +144,7 @@ The 60-second event selects the 2500 at 50 seconds, 10 seconds away.
 With no limit even a very distant observation fills in as the "nearest" value, so specify a
 tolerance in analyses where the distance itself matters.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/nearest/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/nearest/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -173,7 +173,7 @@ rows.
 Another candidate satisfying the predicate is not sought in their place, so the two events do not
 become NULL — they disappear.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/nearest/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/nearest/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -198,7 +198,7 @@ Querying just the 46-second event confirms the tie handling.
 the earlier 1936 at 44 seconds is selected.
 Do not guess which side wins at an equal time difference; rely on this rule.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/nearest/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/nearest/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=5 ORDER BY e.ID;
@@ -218,7 +218,7 @@ Even after the nearest time for the 21-second event is settled as 18 seconds the
 candidates, so an order must be chosen. `TIE FIRST BY r.SEQ` selects the smaller SEQ, 324.
 "Picking the nearest time" and "picking one row within that time" are separate steps.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/nearest/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/nearest/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/07.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -239,7 +239,7 @@ The result is **1 rows**.
 The basis is the value of the designated ordering key, not the magnitude of VALUE or the INSERT
 order.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/nearest/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/nearest/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/08.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -260,7 +260,7 @@ With no TIE specified the default is `TIE ERROR`.
 There are two candidates at 18 seconds, so rather than picking one arbitrarily it reports an error.
 Specify FIRST or LAST with a unique ordering key, as in examples 7 and 8.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/nearest/09.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/09.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/nearest/09.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/09.json)
 
 ```sql
 SELECT r.VALUE FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;
@@ -281,7 +281,7 @@ LOG and derived queries must declare which column is the time axis explicitly wi
 `TIMESTAMP(TIME)`.
 Declaring it as in example 7 makes it run normally.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/nearest/10.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/10.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/nearest/10.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/10.json)
 
 ```sql
 SELECT e.ID,r.VALUE FROM TS13_EVENT e NEAREST JOIN TS13_TIES r ON e.NAME=r.NAME;

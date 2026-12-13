@@ -4,7 +4,7 @@ title: '20.3.2 가상 테이블 사전'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/system-catalog/virtual/
+  - /dbms-9.0/reference/system-catalog/virtual/
 ---
 
 {{< dbms_since >}}

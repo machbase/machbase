@@ -4,10 +4,10 @@ title: '14.4.1 LTTB: Preserving the Curvature of a Line'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/lttb/
+  - /dbms-9.0/time-series-sql/subsample/lttb/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 This is the algorithm that best preserves the **shape** of a line in a chart.
 LTTB stands for Largest Triangle Three Buckets, and in each range it picks the one point that
@@ -61,7 +61,7 @@ The full definition of the writing order and argument restrictions is in
 When using the clause form, the designated time column must be included directly in the SELECT list (example 5).
 TIME_NS in the SQL below is a column added to check the source time, unaffected by the display time zone.
 
-![The source signal compared with the points LTTB selects](/assets/dbms-8.9/time-series-sql/plots/lttb.svg)
+![The source signal compared with the points LTTB selects](/assets/dbms-9.0/time-series-sql/plots/lttb.svg)
 
 The grey line is the source and the coloured points are the selected observations.
 
@@ -90,7 +90,7 @@ M4 took the first, last, minimum, and maximum of the range by rule, while LTTB s
 point with the largest triangle area.
 On data that changes more gently the two results diverge.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/lttb/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/lttb/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4) ORDER BY TIME;
@@ -111,7 +111,7 @@ The result is **4 rows**.
 A `target` of 2 leaves 0 intermediate ranges (`2 - 2`), so only the two ends remain.
 It is the smallest value LTTB accepts, and all curvature information is lost at that point.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/lttb/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/lttb/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,2) ORDER BY TIME;
@@ -131,7 +131,7 @@ A `target` of 12 is larger than the 8 input rows, so there is nothing to thin an
 out as they are.
 To reduce the row count, `target` must be set below the actual data volume.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/lttb/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/lttb/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,12) ORDER BY TIME;
@@ -157,7 +157,7 @@ The result is **8 rows**.
 The per-algorithm lower bounds are a `target` of 2 for LTTB, MINMAX, M4, and UNIFORM, while
 CADENCE's `stride` is 1, and SDT's tolerance is a finite value of 0 or more.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/lttb/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/lttb/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,1);
@@ -176,7 +176,7 @@ It is rejected because the time column designated with `TIMESTAMP()` is absent f
 That is because the result would not show which times were selected.
 Include `TIME` in the SELECT as in example 1.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/lttb/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/lttb/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4);
@@ -197,7 +197,7 @@ The highest point ID 3 (V=7) is selected, and the lowest ID 4 (V=-1), which also
 example 1, drops out.
 Observe which feature disappears first as you reduce `target`.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/lttb/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/lttb/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,3) ORDER BY TIME;
@@ -221,7 +221,7 @@ remain.
 Setting `gap` below the actual collection period prevents any thinning at all, as here, so specify
 a value comfortably larger than the normal collection period.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/lttb/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/lttb/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/07.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM (SELECT ID,FROM_TIMESTAMP(1798729200000000000+ID*2000000000) AS TIME,V FROM TS13_SUB) S TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'1s') ORDER BY TIME;
@@ -247,7 +247,7 @@ Only `s`, `m`, `h`, and `d` can be used in `gap`, so `500ms` is rejected.
 The unit range differs from that of SAMPLE BY, which accepts even `1ms` and `1ns`, so do not assume
 the units of the two features are the same.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/lttb/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/lttb/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/08.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'500ms') ORDER BY TIME;

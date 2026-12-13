@@ -4,7 +4,7 @@ title: '1.2 10-Minute Quick Start'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/getting-started/quick-start/
+  - /dbms-9.0/getting-started/quick-start/
 ---
 
 {{< dbms_since >}}

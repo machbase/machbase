@@ -4,10 +4,10 @@ title: '14.3.3 LINEARとMAX GAP'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/linear-gap/
+  - /dbms-9.0/time-series-sql/sample/linear-gap/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 LINEARは空のバケットを前後の値を結ぶ直線上の値で埋めます。
 MAX GAPは「どれだけ離れた区間まで補間してよいか」の上限です。
@@ -56,7 +56,7 @@ LINEARの系列キーは、非表示のGROUPキーを含め最大1つです。
 `MAX GAP 4s` は両方の間隔を許可します。
 0秒と2秒の間隔2秒では1秒が22、2秒と5秒の間隔3秒では3秒が26、4秒が28になり、6行すべてが埋まります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/linear-gap/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/linear-gap/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -82,7 +82,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 `MAX GAP 3s` は2秒と5秒の間隔3秒と**ちょうど同じ**です。
 上限を含むため結果は例1と同じになります。境界値の扱いを確認する基準として使えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/linear-gap/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/linear-gap/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -112,7 +112,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 MAX GAPが出力点までの距離ではなく、**2つの観測バケット間の間隔**であることを確認できます。
 0秒と2秒の間隔2秒は許可されるので、1秒の22は残ります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/linear-gap/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/linear-gap/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -139,7 +139,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 観測のある0、2、5秒だけに値があり、それ以外はNULLです。
 MAX GAPを収集周期より小さくすると、実質的に `FILL(NULL)` と同じになります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/linear-gap/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/linear-gap/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -167,7 +167,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 LINEARが埋めるのは2つの観測の間だけで、外側へ直線を延ばすことはありません。
 最終観測以降の傾向を予測したい場合は、別途計算してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/linear-gap/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/linear-gap/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -198,7 +198,7 @@ TS13_NULLの0秒には観測がありますが、値はNULLです。
 NULLの端点を飛び越えて、さらに遠い観測を探すことはありません。
 3秒と4秒は2秒（24）と5秒（30）の間で、26と28に補間されます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/linear-gap/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/linear-gap/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -225,7 +225,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 無制限に補間する既定値はなく、セッション設定で代用される値もないため、毎回明示してください。
 この制約により、長時間の欠測区間が意図せず補間されることを防ぎます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/linear-gap/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/linear-gap/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -248,7 +248,7 @@ MAX GAPには固定長の期間が必要なので月単位は使えません。
 `30d` のような固定期間を指定してください。
 SAMPLE BYの間隔はmoを受け付けますが、MAX GAPは受け付けません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/linear-gap/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/linear-gap/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/linear-gap/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/linear-gap/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

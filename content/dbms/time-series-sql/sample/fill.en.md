@@ -4,10 +4,10 @@ title: '14.3.2 Comparing FILL Policies'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/fill/
+  - /dbms-9.0/time-series-sql/sample/fill/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 When a sensor pauses or the network drops, the buckets for that period have no observations.
 With SAMPLE BY alone such buckets **vanish from the result entirely**, so the chart line breaks or
@@ -65,7 +65,7 @@ rows.
 No rows are created for the 1-, 3-, and 4-second buckets, so from the result alone you cannot tell
 whether there was no measurement at those times or whether they fell outside the query range.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/fill/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/fill/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/fill/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/fill/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -92,7 +92,7 @@ The result shows that there was no measurement at 1, 3, and 4 seconds, which mak
 choice for finding gaps.
 It completes the bucket set without inventing any values.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/fill/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/fill/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/fill/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/fill/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -122,7 +122,7 @@ Used on an average of temperature or pressure, however, it becomes indistinguish
 that genuinely measured 0, and it drags the range average below the true value. A constant is
 checked against the aggregate output type.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/fill/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/fill/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/fill/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/fill/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -152,7 +152,7 @@ The result is **6 rows**.
 inclusive**, so it is filled.
 This suits a signal that holds its value until the next change, such as a valve state.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/fill/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/fill/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/fill/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/fill/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -183,7 +183,7 @@ The age of 4 seconds is computed from the originally observed bucket at 2 second
 seconds, so it is 2 seconds and exceeds `MAX AGE 1s`. That is why PREV does not chain on
 indefinitely.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/fill/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/fill/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/fill/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/fill/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -215,7 +215,7 @@ The gap between 2 and 5 seconds is 3 seconds, within `MAX GAP 4s`, so interpolat
 An interpolated value is not a measurement, so when you must distinguish it from a source
 observation, use [SOURCE and PROVENANCE](../../provenance/) alongside.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/fill/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/fill/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/fill/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/fill/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -245,7 +245,7 @@ An empty bucket's average becomes NULL and its count 0. Since there was no measu
 is unknown, but saying the count is 0 is exactly right.
 When counting the policies, the time column and the series keys are not included.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/fill/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/fill/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/fill/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/fill/07.json)
 
 ```sql
 SELECT CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V,N FROM (
@@ -272,7 +272,7 @@ PREV must always be given a `MAX AGE` duration.
 Without a duration there is no way to decide how long to hold the value, so it is rejected.
 There is no default that carries a value to the end without a duration.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/fill/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/fill/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/fill/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/fill/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -296,7 +296,7 @@ allowed, so it is rejected.
 Specify a positive fixed duration such as `2s` or `1m30s`. Months and years have no fixed length
 and cannot be used.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/fill/09.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/fill/09.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/fill/09.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/fill/09.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

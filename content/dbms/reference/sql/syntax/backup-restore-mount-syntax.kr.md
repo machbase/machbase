@@ -4,7 +4,7 @@ title: 'BACKUP / RESTORE / MOUNT'
 weight: 170
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/backup-restore-mount-syntax/
+  - /dbms-9.0/reference/sql/syntax/backup-restore-mount-syntax/
 ---
 
 {{< dbms_since >}}

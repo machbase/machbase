@@ -4,10 +4,10 @@ title: '14.1.4 INTERPOLATE JOIN: 실측 사이의 선형 보간'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/interpolate/
+  - /dbms-9.0/time-series-sql/joins/interpolate/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 앞의 세 JOIN은 저장된 관측 하나를 **고릅니다**.
 INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계산합니다**.
@@ -64,7 +64,7 @@ INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계
 46초는 44초(1936)와 48초(2304) 사이에서 2120이 계산됩니다.
 60초 이벤트는 오른쪽 실측이 없어 NULL입니다. 끝값을 연장하는 외삽은 하지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/interpolate/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,m.VALUE AS INTERPOLATED_VALUE
@@ -92,7 +92,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 `MAX GAP 4s`는 경계를 포함하므로 예제 1과 결과가 같습니다.
 경계값이 포함인지 확인할 때 이 예제를 기준으로 삼으십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/interpolate/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.VALUE AS INTERPOLATED_VALUE
@@ -120,7 +120,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 반면 10초와 30초는 같은 시각의 실측이 있어 두 번째 실측이 필요하지 않으므로 그대로 남습니다.
 측정이 드문 구간에서 억지로 보간하지 않으려면 `MAX GAP`을 실제 수집 주기에 맞춰 지정하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/interpolate/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.VALUE AS INTERPOLATED_VALUE
@@ -148,7 +148,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 같은 시각의 실측이 있으면 보간할 필요가 없어 두 번째 실측을 찾지 않기 때문입니다.
 `MAX GAP`은 보간이 필요한 경우에만 적용되는 한계입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/interpolate/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/04.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 1ns WHERE e.ID=1;
@@ -173,7 +173,7 @@ ID 3은 마지막 실측 5초를 넘어선 9초라서 오른쪽 끝점이 없고
 ID 4는 K가 2여서 짝이 되는 오른쪽 입력이 없으므로 둘 다 NULL입니다.
 정수와 ARRAY는 DOUBLE 계열로 승격되고 DECIMAL은 정수 자리수를 유지한 채 정밀도가 확장됩니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/interpolate/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/05.json)
 
 ```sql
 SELECT l.ID,r.V,r.AR,r.D FROM TS13_REF l TIMESTAMP(TIME) WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_RAW r TIMESTAMP(TIME) WITH SOURCE(ID(ID)) ON l.K=r.K COLUMNS(r.V,r.AR,r.D) MAX GAP 4s ORDER BY l.ID;
@@ -195,7 +195,7 @@ SELECT l.ID,r.V,r.AR,r.D FROM TS13_REF l TIMESTAMP(TIME) WITH SOURCE(ID(ID)) INT
 그래도 왼쪽 이벤트는 유지되고 값만 NULL입니다.
 보간할 근거가 없을 때 0이나 직전 값으로 조용히 대체하지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/interpolate/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/06.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN (SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE ID<0) m TIMESTAMP(TIME) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2;
@@ -213,7 +213,7 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN (SELECT NAME,TIME,ID,VALU
 `MAX GAP`은 0보다 커야 합니다. 0은 보간을 허용할 구간이 없다는 뜻이어서 거부합니다.
 `5m`처럼 양수 고정 기간을 쓰거나, 괄호 안에 양수 정수 나노초 식을 지정하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/interpolate/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/07.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 0s;
@@ -233,7 +233,7 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.
 두 실측 사이에서 계산된 값이므로 ID 하나를 붙일 수 없습니다.
 상태 코드처럼 보간할 수 없는 컬럼이 필요하면 [ASOF](../asof/)나 [LT](../lt/)로 따로 조회하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/interpolate/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/interpolate/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/08.json)
 
 ```sql
 SELECT e.ID,m.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;

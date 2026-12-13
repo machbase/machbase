@@ -4,7 +4,7 @@ title: '20.3.4 V$STORAGE_MOUNT_DATABASES Dictionary'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/reference/system-catalog/vstorage-mount/
+  - /dbms-9.0/reference/system-catalog/vstorage-mount/
 ---
 
 {{< dbms_since >}}

@@ -4,7 +4,7 @@ title: '集約関数'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/aggregation/
+  - /dbms-9.0/reference/sql/functions/aggregation/
 ---
 
 {{< dbms_since >}}
@@ -49,7 +49,7 @@ aliases:
 
 ## FIRST_NOT_NULL {#first_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <first_not_null_call> ::= "FIRST_NOT_NULL" "(" <value> ")"
@@ -76,7 +76,7 @@ RESULTは20です。
 
 ## LAST_NOT_NULL {#last_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <last_not_null_call> ::= "LAST_NOT_NULL" "(" <value> ")"
@@ -103,7 +103,7 @@ RESULTは40です。
 
 ## ARG_MIN {#arg_min}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
@@ -131,7 +131,7 @@ RESULTは20です。
 
 ## ARG_MAX {#arg_max}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
@@ -159,7 +159,7 @@ RESULTはNULLです。
 
 ## KSUM {#ksum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <ksum_call> ::= "KSUM" "(" <value> ")"
@@ -187,7 +187,7 @@ RESULTは0です。
 
 ## NSUM {#nsum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <nsum_call> ::= "NSUM" "(" <value> ")"

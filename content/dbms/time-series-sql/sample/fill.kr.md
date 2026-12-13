@@ -4,10 +4,10 @@ title: '14.3.2 FILL 정책 비교'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/fill/
+  - /dbms-9.0/time-series-sql/sample/fill/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 센서가 잠시 멈추거나 네트워크가 끊기면 그 시간대의 버킷에는 관측이 없습니다.
 SAMPLE BY만 쓰면 그런 버킷은 결과에서 **아예 빠지므로**, 차트에서 선이 끊기거나
@@ -55,7 +55,7 @@ PREV는 채운 버킷을 새 관측으로 간주하지 않습니다. 최대 나�
 1, 3, 4초 버킷은 행이 만들어지지 않으므로, 결과만 보면 그 시각에 측정이 없었는지
 아니면 조회 범위 밖이었는지 구분할 수 없습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/fill/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/fill/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/fill/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/fill/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -80,7 +80,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 1, 3, 4초에 측정이 없었다는 사실이 결과에 드러나므로, 결측 구간을 찾을 때 가장 안전합니다.
 값을 꾸며내지 않으면서 버킷 집합은 빠짐없이 채우는 방식입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/fill/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/fill/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/fill/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/fill/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -109,7 +109,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 그러나 온도나 압력 평균에 쓰면 실제로 0을 측정한 버킷과 구분할 수 없게 되고
 구간 평균이 실제보다 낮아집니다. 상수는 집계 출력 타입으로 검사합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/fill/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/fill/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/fill/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/fill/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -138,7 +138,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 4초는 관측 버킷 2초로부터 정확히 2초 떨어져 있지만 **경계를 포함**하므로 채워집니다.
 밸브 상태처럼 다음 변화까지 값이 유지되는 신호에 적합합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/fill/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/fill/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/fill/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/fill/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -167,7 +167,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 4초의 나이는 3초가 아니라 원래 관측 버킷인 2초로부터 계산하므로 2초가 되어
 `MAX AGE 1s`를 넘깁니다. 그래서 PREV가 연쇄적으로 무한히 이어지지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/fill/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/fill/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/fill/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/fill/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -196,7 +196,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 2초와 5초 사이 간격이 3초로 `MAX GAP 4s` 이내여서 보간이 허용됐습니다.
 보간값은 측정값이 아니므로, 원본 관측과 구분해야 하면 [SOURCE와 PROVENANCE](../../provenance/)를 함께 쓰십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/fill/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/fill/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/fill/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/fill/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -225,7 +225,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 건수는 0이라고 말하는 것이 정확하기 때문입니다.
 정책 개수를 셀 때 시각 컬럼과 시리즈 키는 포함하지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/fill/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/fill/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/fill/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/fill/07.json)
 
 ```sql
 SELECT CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V,N FROM (
@@ -252,7 +252,7 @@ PREV는 `MAX AGE` 기간을 반드시 함께 지정해야 합니다.
 기간이 없으면 값을 언제까지 유지할지 정할 수 없어 거부합니다.
 기간을 두지 않고 끝까지 끌고 가는 기본값은 제공하지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/fill/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/fill/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/fill/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/fill/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -274,7 +274,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 `MAX GAP`은 0보다 커야 합니다. 0은 보간을 허용할 구간이 없다는 뜻이므로 거부합니다.
 `2s`나 `1m30s`처럼 양수 고정 기간을 지정하십시오. 월이나 년은 길이가 일정하지 않아 쓸 수 없습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/fill/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/fill/09.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/fill/09.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/fill/09.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

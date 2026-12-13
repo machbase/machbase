@@ -4,17 +4,17 @@ title: '12.4.6 NPY'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/npy/
+  - /dbms-9.0/dfq/formats/npy/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Forms SQL rows and columns from a NumPy array's dtype and shape. The sample sensor.npy holds 5
 structured records with the fields id and v.
 
 ## Exercise Setup
 
-Unpack [the exercise file bundle](/assets/dbms-8.9/dfq/samples.zip) into `/srv/dfq` on **the DB
+Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB
 server**.
 If your path differs, replace `/srv/dfq` in the SQL with the actual server path. For connection and
 privilege setup, see [Getting Started](../../getting-started/). Every SQL statement uses the same
@@ -84,7 +84,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- |
 | 5 | 150 |
 
-[Download SQL](/assets/dbms-8.9/dfq/npy/01.sql)
+[Download SQL](/assets/dbms-9.0/dfq/npy/01.sql)
 
 <a id="example-2"></a>
 
@@ -108,7 +108,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 20 |
 | 3 | 30 |
 
-[Download SQL](/assets/dbms-8.9/dfq/npy/02.sql)
+[Download SQL](/assets/dbms-9.0/dfq/npy/02.sql)
 
 <a id="example-3"></a>
 
@@ -132,7 +132,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 20 |
 | 3 | 30 |
 
-[Download SQL](/assets/dbms-8.9/dfq/npy/03.sql)
+[Download SQL](/assets/dbms-9.0/dfq/npy/03.sql)
 
 <a id="example-4"></a>
 
@@ -148,7 +148,7 @@ FROM READ('/srv/dfq/sensor.npy', 'format=npy', 'mode=inspect',
 
 Returned columns: `SOURCE`, `ARRAY_NAME`, `DTYPE`, `SHAPE`, `FORTRAN_ORDER`, `COMPRESSION`, `STORED_BYTES`, `UNCOMPRESSED_BYTES`, `VALIDATION`. Returned rows: 1.
 
-[Download SQL](/assets/dbms-8.9/dfq/npy/04.sql)
+[Download SQL](/assets/dbms-9.0/dfq/npy/04.sql)
 
 <a id="example-5"></a>
 
@@ -171,7 +171,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- |
 | {"id":1,"v":10} |
 
-[Download SQL](/assets/dbms-8.9/dfq/npy/05.sql)
+[Download SQL](/assets/dbms-9.0/dfq/npy/05.sql)
 
 <a id="example-6"></a>
 
@@ -194,7 +194,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 3 |
 | 4 | 5 |
 
-[Download SQL](/assets/dbms-8.9/dfq/npy/06.sql)
+[Download SQL](/assets/dbms-9.0/dfq/npy/06.sql)
 
 <a id="example-7"></a>
 
@@ -215,7 +215,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- |
 | 5 | 150 |
 
-[Download SQL](/assets/dbms-8.9/dfq/npy/07.sql)
+[Download SQL](/assets/dbms-9.0/dfq/npy/07.sql)
 
 ## Errors and Resolutions
 
@@ -231,7 +231,7 @@ FROM READ('/srv/dfq/sensor.npy',
 Expected error: `INVALID_OPTION`. An unregistered option is not ignored but rejected with
 INVALID_OPTION. Use the names in the option table.
 
-[Download the error SQL](/assets/dbms-8.9/dfq/npy/08.sql)
+[Download the error SQL](/assets/dbms-9.0/dfq/npy/08.sql)
 
 ### A Format or Selection Predicate Error
 
@@ -244,7 +244,7 @@ FROM READ('/srv/dfq/bad.npy',
 Expected error: `CORRUPT_DATA`. A corrupted file is not a normal empty result. Check the source
 format and the file contents.
 
-[Download the error SQL](/assets/dbms-8.9/dfq/npy/09.sql)
+[Download the error SQL](/assets/dbms-9.0/dfq/npy/09.sql)
 
 ## Detailed Rules for Types, Structure, and Representation
 

@@ -4,7 +4,7 @@ title: '8.11 JOIN and Relational Query Design'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/join-relational-query/
+  - /dbms-9.0/rdb-table-usage/join-relational-query/
 ---
 
 {{< dbms_since "v8.7.0" >}}

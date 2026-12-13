@@ -4,7 +4,7 @@ title: '5.4 データの入力と変更'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/tag-table-usage/data-input-mutation/
+  - /dbms-9.0/tag-table-usage/data-input-mutation/
 ---
 
 {{< dbms_since >}}

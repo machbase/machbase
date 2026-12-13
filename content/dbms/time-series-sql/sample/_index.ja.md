@@ -4,10 +4,10 @@ title: '14.3 SAMPLE BYとFILL'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/
+  - /dbms-9.0/time-series-sql/sample/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 1秒ごとの値を1年分そのまま取得すると数千万行になります。
 SAMPLE BYは時間軸を一定区間に分け、1分ごとの平均や1時間ごとの最大値に集計します。

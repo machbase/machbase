@@ -4,10 +4,10 @@ title: '13. DFE(DIRECT FILE EXPORT)'
 weight: 130
 toc: true
 aliases:
-  - /dbms-8.9/dfe/
+  - /dbms-9.0/dfe/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DFE(Direct File Export)는 SELECT 결과를 파일 또는 객체 하나로 저장합니다. COPY로 테이블, 뷰, 집계 결과 또는 다른 파일에서 읽은 행을 내보낼 수 있습니다.
 
@@ -36,6 +36,6 @@ libcurl이 포함된 빌드가 필요합니다.
 - [13.11 권한과 운영](./operations/)
 - [13.12 문제 해결과 지원 범위](./troubleshooting/)
 
-[실습 CSV 파일](/assets/dbms-8.9/dfe/samples.zip) · [SQL과 Python 예제](/assets/dbms-8.9/dfe/sql-examples.zip)
+[실습 CSV 파일](/assets/dbms-9.0/dfe/samples.zip) · [SQL과 Python 예제](/assets/dbms-9.0/dfe/sql-examples.zip)
 
 [DFQ](/kr/dbms/dfq/) · [COPY SQL](/kr/dbms/reference/sql/syntax/copy-syntax/)

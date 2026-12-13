@@ -4,7 +4,7 @@ title: '20.1.1 SQL Syntax Dictionary'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/
+  - /dbms-9.0/reference/sql/syntax/
 ---
 
 {{< dbms_since >}}
@@ -81,7 +81,7 @@ This dictionary uses the following Backus–Naur Form (BNF) conventions.
 
 ## AI Vector Search
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [The VECTOR type](/dbms/reference/sql/types/vector/)
 - [Vector, text, and Hybrid search](/dbms/reference/sql/syntax/search-syntax/)
@@ -89,13 +89,13 @@ This dictionary uses the following Backus–Naur Form (BNF) conventions.
 
 ## Direct File Query with DFQ
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [READ, SQL input, and READ_INFER](./read-syntax/)
 - [Options and runnable examples per format](/dbms/dfq/formats/)
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/) · [DFE](/dbms/dfe/)

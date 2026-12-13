@@ -4,7 +4,7 @@ title: '5.5 조회와 분석'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/tag-table-usage/query-analysis/
+  - /dbms-9.0/tag-table-usage/query-analysis/
 ---
 
 {{< dbms_since >}}

@@ -4,7 +4,7 @@ title: '1.1 Machbase DBMS Overview'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/getting-started/overview/
+  - /dbms-9.0/getting-started/overview/
 ---
 
 {{< dbms_since >}}

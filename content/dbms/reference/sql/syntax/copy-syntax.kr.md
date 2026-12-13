@@ -4,10 +4,10 @@ title: 'COPY TO FILE'
 weight: 231
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/copy-syntax/
+  - /dbms-9.0/reference/sql/syntax/copy-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DFE(Direct File Export)는 SELECT 결과를 파일 또는 객체 하나로 저장합니다. COPY로 테이블, 뷰, 집계 결과 또는 다른 파일에서 읽은 행을 내보낼 수 있습니다.
 

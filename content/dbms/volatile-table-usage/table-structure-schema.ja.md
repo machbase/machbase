@@ -4,7 +4,7 @@ title: '10.2 テーブル構造とスキーマ'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/volatile-table-usage/table-structure-schema/
+  - /dbms-9.0/volatile-table-usage/table-structure-schema/
 ---
 
 {{< dbms_since >}}

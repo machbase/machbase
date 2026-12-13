@@ -4,10 +4,10 @@ title: '12. DFQ(DIRECT FILE QUERY)'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/dfq/
+  - /dbms-9.0/dfq/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DFQ는 외부 파일을 읽습니다. 조회 결과를 저장하려면 READ와 COPY를 함께 사용합니다. [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)
 
@@ -47,7 +47,7 @@ DB의 TEXT/BINARY → 내부 SELECT → 셀별 READ ─────────�
 | [12.11 문제 해결과 지원 범위](./troubleshooting/) | 오류 원인, 해결과 포맷 지원표 |
 | [12.12 로컬 URI와 원격 파일 읽기](./remote-read/) | file URI와 HTTP(S), FTP(S), TFTP, S3 실습 |
 
-[실습 파일](/assets/dbms-8.9/dfq/samples.zip)을 서버에 준비한 뒤 시작합니다.
+[실습 파일](/assets/dbms-9.0/dfq/samples.zip)을 서버에 준비한 뒤 시작합니다.
 각 포맷에는 목적별 예제와 정상 및 오류 SQL 다운로드가 있습니다.
 
-[전체 예제 SQL 묶음](/assets/dbms-8.9/dfq/sql-examples.zip)도 제공합니다. 오류 SQL은 각 포맷 폴더의 마지막 두 파일입니다.
+[전체 예제 SQL 묶음](/assets/dbms-9.0/dfq/sql-examples.zip)도 제공합니다. 오류 SQL은 각 포맷 폴더의 마지막 두 파일입니다.

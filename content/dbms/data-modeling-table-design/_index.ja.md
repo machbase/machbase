@@ -4,7 +4,7 @@ title: '4. テーブルタイプとスキーマ設計'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/data-modeling-table-design/
+  - /dbms-9.0/data-modeling-table-design/
 ---
 
 {{< dbms_since >}}

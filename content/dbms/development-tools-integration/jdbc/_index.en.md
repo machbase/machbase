@@ -5,8 +5,8 @@ weight: 50
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/
-  - /dbms-8.9/development-tools-integration/jdbc/
-  - /dbms-8.9/reference/sdk-api/jdbc/
+  - /dbms-9.0/development-tools-integration/jdbc/
+  - /dbms-9.0/reference/sdk-api/jdbc/
 ---
 
 {{< dbms_since >}}
@@ -310,9 +310,9 @@ System.out.println(metadata.getJDBCMinorVersion()); // 2
 
 ## VECTOR Values and Binding
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-Native binding of a VECTOR requires a DBMS 8.9 Standard server and an SDK that supports CMI 4.0.5.
+Native binding of a VECTOR requires a DBMS 9.0 Standard server and an SDK that supports CMI 4.0.5.
 SQL ARRAY and VECTOR are separate types; the same numeric array does not imply the same transport
 format. Do not assume an older server supports native VECTOR.
 
@@ -339,7 +339,7 @@ and [the VECTOR type](/dbms/reference/sql/types/vector/).
 
 ## DFQ Result Metadata
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 A READ result, like an ordinary SELECT, has its actual return types checked through
 ResultSetMetaData.

@@ -4,7 +4,7 @@ title: '20.1.4 상대 시간 표현'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/relative-time/
+  - /dbms-9.0/reference/sql/relative-time/
 ---
 
 {{< dbms_since "v8.5.0" >}}

@@ -5,8 +5,8 @@ weight: 40
 toc: true
 aliases:
   - /dbms/reference/sdk-api/cli-odbc/
-  - /dbms-8.9/development-tools-integration/cli-odbc/
-  - /dbms-8.9/reference/sdk-api/cli-odbc/
+  - /dbms-9.0/development-tools-integration/cli-odbc/
+  - /dbms-9.0/reference/sdk-api/cli-odbc/
 ---
 
 {{< dbms_since >}}
@@ -266,7 +266,7 @@ ARRAY 요소 대상과 희소 디스크립터의 위치는 0부터 시작하는 
 
 ## 실제 빈 값과 NULL 바인딩
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 protocol 4.0.5를 지원하는 서버와 드라이버에서 가변 길이 입력의 명시적인 길이 indicator 0은
 NULL이 아닌 실제 빈 값입니다. SQL_NULL_DATA는 SQL NULL이며, SQL_NTS로 보낸 빈 문자열의
@@ -287,7 +287,7 @@ BLOB_TO_TEXT의 결과는 TEXT, TEXT_TO_BLOB의 결과는 BLOB입니다. 비상�
 
 ## 가변 길이 ARRAY의 버퍼 크기 확인
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Machbase SQLCLI의 typed bind에 `SQL_C_MACHBASE_ARRAY`와 `SQL_MACHBASE_ARRAY`를 사용합니다.
 `SQL_MACHBASE_ARRAY_DESC`의 count는 실제 길이, capacity는 버퍼 원소 수입니다.

@@ -4,16 +4,16 @@ title: '12.4.2 TSV'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/tsv/
+  - /dbms-9.0/dfq/formats/tsv/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 탭으로 구분된 입력을 독립적인 TSV 형식으로 읽습니다. delimiter는 탭으로 고정하며 CSV의 다른 구분자 옵션을 그대로 적용하지 않습니다.
 
 ## 실습 준비
 
-[실습 파일 묶음](/assets/dbms-8.9/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
+[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
 경로가 다르면 SQL의 `/srv/dfq`를 실제 서버 경로로 바꿉니다. 접속과 권한 준비는
 [시작하기](../../getting-started/)를 참고하십시오. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
@@ -109,7 +109,7 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'header=true',
 | --- | --- |
 | 5 | 150 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/01.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/01.sql)
 
 <a id="example-2"></a>
 
@@ -135,7 +135,7 @@ FROM READ('/srv/dfq/no-header.tsv', 'format=tsv', 'header=false',
 | 2 | 20 |
 | 3 | 30 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/02.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/02.sql)
 
 <a id="example-3"></a>
 
@@ -160,7 +160,7 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'type.day=DATE',
 | 2 | 2026-11-01 09:00:00 |
 | 3 | 2026-11-01 09:00:00 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/03.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/03.sql)
 
 <a id="example-4"></a>
 
@@ -185,7 +185,7 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'project.key=id',
 | 2 | 20 |
 | 3 | 30 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/04.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/04.sql)
 
 <a id="example-5"></a>
 
@@ -209,7 +209,7 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'column.source_file=meta.source',
 | 2 | /srv/dfq/sensor.tsv | 3 |
 | 3 | /srv/dfq/sensor.tsv | 4 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/05.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/05.sql)
 
 <a id="example-6"></a>
 
@@ -232,7 +232,7 @@ FROM READ('format=tsv', 'sources=/srv/dfq/part-1.tsv,/srv/dfq/part-2.tsv',
 | --- | --- |
 | 10 | 300 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/06.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/06.sql)
 
 <a id="example-7"></a>
 
@@ -255,7 +255,7 @@ FROM READ('/srv/dfq/sensor.tsv.gz', 'format=tsv', 'compression=gzip',
 | --- | --- |
 | 5 | 150 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/07.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/07.sql)
 
 <a id="example-8"></a>
 
@@ -280,7 +280,7 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'type.label=TEXT',
 | 2 | 8 |
 | 3 | 8 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/08.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/08.sql)
 
 <a id="example-9"></a>
 
@@ -308,7 +308,7 @@ FROM READ('/srv/dfq/locale.tsv',
 | --- | --- |
 | 2 | 3234.75 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/09.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/09.sql)
 
 <a id="example-10"></a>
 
@@ -340,7 +340,7 @@ FROM READ('/srv/dfq/nulls.tsv',
 | 2 | NULL |
 | 3 | NULL |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/10.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/10.sql)
 
 <a id="example-11"></a>
 
@@ -368,7 +368,7 @@ FROM READ('/srv/dfq/comments.tsv',
 | --- | --- |
 | 2 | 30 |
 
-[SQL 다운로드](/assets/dbms-8.9/dfq/tsv/11.sql)
+[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/11.sql)
 
 ## 오류와 해결
 
@@ -383,7 +383,7 @@ FROM READ('/srv/dfq/sensor.tsv',
 
 예상 오류: `INVALID_OPTION`. 등록되지 않은 옵션은 무시되지 않고 INVALID_OPTION으로 거부됩니다. 옵션표의 이름을 사용합니다.
 
-[오류 SQL 다운로드](/assets/dbms-8.9/dfq/tsv/12.sql)
+[오류 SQL 다운로드](/assets/dbms-9.0/dfq/tsv/12.sql)
 
 ### 형식 또는 선택 조건 오류
 
@@ -397,7 +397,7 @@ FROM READ('/srv/dfq/sensor.tsv',
 
 예상 오류: `INVALID_OPTION`. names는 header=false와 조합합니다. 헤더가 있으면 원래 이름을 사용하거나 헤더를 데이터로 읽는 방식을 명시합니다.
 
-[오류 SQL 다운로드](/assets/dbms-8.9/dfq/tsv/13.sql)
+[오류 SQL 다운로드](/assets/dbms-9.0/dfq/tsv/13.sql)
 
 ## 타입, 구조, 표현의 상세 규칙
 

@@ -4,7 +4,7 @@ title: '3.5 Installation Validation Checklist'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/installation-deployment-upgrade/validation-checklist/
+  - /dbms-9.0/installation-deployment-upgrade/validation-checklist/
 ---
 
 {{< dbms_since >}}

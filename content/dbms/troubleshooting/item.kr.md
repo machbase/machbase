@@ -4,7 +4,7 @@ title: '19.3 입력과 적재 문제'
 weight: 170
 toc: true
 aliases:
-  - /dbms-8.9/troubleshooting/item/
+  - /dbms-9.0/troubleshooting/item/
 ---
 
 {{< dbms_since >}}

@@ -4,7 +4,7 @@ title: '20.8.9 sdk-api-selection-rules'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/sdk-api-selection-rules/
+  - /dbms-9.0/reference/ai-agent-reference/sdk-api-selection-rules/
 ---
 
 {{< dbms_since >}}

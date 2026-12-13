@@ -4,12 +4,12 @@ title: '13.1 はじめに'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/dfe/getting-started/
+  - /dbms-9.0/dfe/getting-started/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-[実習用CSVファイル](/assets/dbms-8.9/dfe/samples.zip) · [SQLとPythonの例](/assets/dbms-8.9/dfe/sql-examples.zip)
+[実習用CSVファイル](/assets/dbms-9.0/dfe/samples.zip) · [SQLとPythonの例](/assets/dbms-9.0/dfe/sql-examples.zip)
 
 DBサーバーで両方のアーカイブを同じ場所に展開します。空の実習用ディレクトリを作成できるサーバー実行ユーザーで、展開先から次を実行します。Windowsでは絶対パスを変更してください。
 
@@ -59,4 +59,4 @@ FROM READ('/srv/export/mixed.csv',
 05は`dfe_events`と`dfe_sensor`を作成します。
 06〜07はリモートの宛先を変更してから使用し、08（SYS権限管理）と09（エラー再現）は必要な文だけを実行します。
 
-[01-quickstart.sql](/assets/dbms-8.9/dfe/sql/01-quickstart.sql) · [13.3 ローカルファイルとfile URI](../local/) · [13.4 出力形式別の使い方](../formats/) · [13.8 DFQとDFEによるファイル変換](../conversion/) · [13.9 テーブルデータの抽出と分析結果の保存](../table-export/)
+[01-quickstart.sql](/assets/dbms-9.0/dfe/sql/01-quickstart.sql) · [13.3 ローカルファイルとfile URI](../local/) · [13.4 出力形式別の使い方](../formats/) · [13.8 DFQとDFEによるファイル変換](../conversion/) · [13.9 テーブルデータの抽出と分析結果の保存](../table-export/)

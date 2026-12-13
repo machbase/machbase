@@ -4,10 +4,10 @@ title: '11.5 개념, 관계, 근거 모델 만들기'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/knowledge-model/
+  - /dbms-9.0/ai-search-graphrag/knowledge-model/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 문서에서 추출한 개념과 관계를 원문 근거에 연결합니다. 전용 GRAPH 테이블이 아니라 일반 TRANSACTION 테이블을 사용합니다.
 
@@ -36,7 +36,7 @@ aliases:
 
 ## 실습 준비
 
-DBMS 8.9 Standard **전용 실습 서버**를 준비합니다. 이미 실행 중이라면 DB 생성과 서버 시작을
+DBMS 9.0 Standard **전용 실습 서버**를 준비합니다. 이미 실행 중이라면 DB 생성과 서버 시작을
 다시 할 필요가 없습니다.
 
 기존 업무 객체와 이름이 충돌하지 않는지 확인한 뒤, 아래 SQL을 파일로 저장해
@@ -95,7 +95,7 @@ M89_G_NODE의 9행은 한 테이블에 세 종류를 함께 담은 것입니다.
 이 그래프는 학습용 가상 데이터이며, 실제 설비를 판정하는 지식이 아닙니다.
 
 
-[전체 코드 다운로드: 89_graph_setup.sql](/assets/dbms-8.9/89_graph_setup.sql)
+[전체 코드 다운로드: 89_graph_setup.sql](/assets/dbms-9.0/89_graph_setup.sql)
 
 <details>
 <summary>전체 코드 보기</summary>

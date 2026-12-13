@@ -4,16 +4,16 @@ title: '数値ARRAY'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/types/array/
+  - /dbms-9.0/reference/sql/types/array/
 ---
 
 {{< dbms_since "v8.7.0" >}} 固定長の数値ARRAYは8.7.0から対応します。
 
-{{< dbms_since "v8.9.0" >}} 可変長ARRAYと拡張された宣言上限に対応します。
+{{< dbms_since "v9.0.0" >}} 可変長ARRAYと拡張された宣言上限に対応します。
 
-8.7系では1〜1,024要素の固定長に対応します。8.9系では最大65,536要素を宣言でき、各値は0要素から宣言した要素数まで格納できます。
+8.7系では1〜1,024要素の固定長に対応します。9.0系では最大65,536要素を宣言でき、各値は0要素から宣言した要素数まで格納できます。
 
-DBMS 8.9の数値ARRAYは、宣言上限以内で行ごとに長さが異なる1次元配列を保存します。
+DBMS 9.0の数値ARRAYは、宣言上限以内で行ごとに長さが異なる1次元配列を保存します。
 センサー座標や軸別測定など、複数の数値を1行にまとめ、要素ごとに参照する用途に使います。
 一部の位置だけを入力する方法は[Sparse ARRAYと選択列Append](../../../../development-tools-integration/data-input-load-export/array-append/)を参照してください。
 
@@ -165,7 +165,7 @@ INSERT INTO SENSOR_ARRAY VALUES (3, NULL, NULL, NULL);
 
 ### 長さとNULLを確認する
 
-[作成・入力・後片付けの全SQL](/assets/dbms-8.9/array-read/array.sql)を専用DBで実行します。
+[作成・入力・後片付けの全SQL](/assets/dbms-9.0/array-read/array.sql)を専用DBで実行します。
 
 ```sql
 CREATE LOG TABLE M89_ARRAY_LAB(ID INTEGER, A DOUBLE[65536]);
@@ -275,7 +275,7 @@ SELECT ID, ARRAY_LENGTH(CHANNELS)
 
 ## 要素、区間、有効マスク {#array-functions}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 関数 | 結果と境界 |
 |---|---|
@@ -660,7 +660,7 @@ CSV自動作成ではARRAYを推論しないため、テーブルを先に明示
 
 ARRAYは8.7.0で導入されました。
 SQL要素位置と専用SDK positionは0基点で、以前の1基点呼出しは1を引いて移行します。
-可変長と大きな配列には拡張を合意する8.9サーバー/SDKが必要です。
+可変長と大きな配列には拡張を合意する9.0サーバー/SDKが必要です。
 未対応のサーバーやSDKへ他型で代用せず、エラーを返します。
 上限・位置・要素変換のエラーは文全体を失敗させます。全体NULLと全要素NULLは区別してください。
 この節はDBMSのSQL/SDKを対象とし、Neo、HTTP、TQL、ILPは対象外です。
@@ -670,5 +670,5 @@ SQL要素位置と専用SDK positionは0基点で、以前の1基点呼出しは
 65,536要素のdense値は、6バイト長ヘッダー、8,192バイトNULLビットマップと要素からなります。
 INT32/FLOATは270,342、INT64/DOUBLEは532,486バイトです。
 DECIMALの要素サイズは宣言精度によります。これは個々のARRAY payloadのサイズです。
-[宣言・入力・結果のSQL](/assets/dbms-8.9/array-read/array.sql)と
+[宣言・入力・結果のSQL](/assets/dbms-9.0/array-read/array.sql)と
 [DFQ JOIN実習](../../../../dfq/analysis-load/#read-storage-join)も参照してください。

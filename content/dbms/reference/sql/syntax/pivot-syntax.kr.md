@@ -4,7 +4,7 @@ title: 'PIVOT'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/pivot-syntax/
+  - /dbms-9.0/reference/sql/syntax/pivot-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
@@ -15,7 +15,7 @@ aliases:
 
 ## 문법
 
-{{< dbms_since "v8.9.0" >}} 단일 집계와 고정 IN 목록은 8.5 계열에서도 지원합니다. 여러 집계, 별칭, 명시적 GROUP BY, IN (SELECT ...)는 8.9 계열부터 지원합니다.
+{{< dbms_since "v9.0.0" >}} 단일 집계와 고정 IN 목록은 8.5 계열에서도 지원합니다. 여러 집계, 별칭, 명시적 GROUP BY, IN (SELECT ...)는 9.0 계열부터 지원합니다.
 
 ```sql
 SELECT *
@@ -39,7 +39,7 @@ SELECT *
 
 ### PIVOT 전체 BNF {#pivot-bnf}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 아래 ε는 생략이며 expression_list는 하나 이상의 쉼표로 구분한 SQL 식입니다.
 

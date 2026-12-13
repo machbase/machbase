@@ -4,7 +4,7 @@ title: 'INDEX'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/index-syntax/
+  - /dbms-9.0/reference/sql/syntax/index-syntax/
 ---
 
 {{< dbms_since >}}
@@ -203,7 +203,7 @@ DROP INDEX idx_status;
 
 ## TRANSACTIONの検索インデックス {#transaction-search-indexes}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard EditionのTRANSACTIONに、テキスト列のBM25とVECTOR列のHNSW/IVFを作成できます。
 構文の角括弧は省略可能な項目で、実際のSQLには入力しません。

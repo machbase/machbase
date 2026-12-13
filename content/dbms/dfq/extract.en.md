@@ -4,10 +4,10 @@ title: '12.5 Extracting Structured Values and Raw Text'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/dfq/extract/
+  - /dbms-9.0/dfq/extract/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Composing the output columns and preserving the original structure and bytes are separate tasks.
 

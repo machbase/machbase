@@ -4,7 +4,7 @@ title: '1.3 Basic Command Cheatsheet'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/getting-started/command-cheatsheet/
+  - /dbms-9.0/getting-started/command-cheatsheet/
 ---
 
 {{< dbms_since >}}

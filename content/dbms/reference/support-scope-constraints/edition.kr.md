@@ -4,7 +4,7 @@ title: '20.6.1 Edition별 기능 지원표'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/edition/
+  - /dbms-9.0/reference/support-scope-constraints/edition/
 ---
 
 {{< dbms_since >}}
@@ -32,7 +32,7 @@ Machbase는 단일 서버용 **Standard Edition**과 다중 노드 수평 확장
 | MOUNT DATABASE | O | X | Cluster Edition 미지원 |
 | UMOUNT DATABASE | O | X | Cluster Edition 미지원 |
 | machadmin -r 복구 | O | X | Cluster Edition 미지원 |
-| **8.9 분석 및 검색** | | | |
+| **9.0 분석 및 검색** | | | |
 | 시계열 분석 SQL (시간 JOIN, LATEST ON, SAMPLE BY, SUBSAMPLE, WITH SOURCE) | O | X | Cluster Edition 미지원 |
 | DFQ 파일 직접 조회 (`READ()`) | O | X | Cluster Edition 미지원 |
 | VECTOR 타입과 벡터/키워드/Hybrid 검색 | O | X | Cluster Edition 미지원. TRANSACTION 테이블을 사용 |

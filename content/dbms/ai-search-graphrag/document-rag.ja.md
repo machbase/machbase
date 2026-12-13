@@ -4,10 +4,10 @@ title: '11.3 自分の文書で検索とRAGを作る'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/document-rag/
+  - /dbms-9.0/ai-search-graphrag/document-rag/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 文書をチャンクに分け、同じモデルで文書と質問を埋め込んで検索します。SQL検索の演習とは別のテーブルを使用します。
 
@@ -19,7 +19,7 @@ aliases:
 
 ### インストール
 
-新しいPython仮想環境で、DBMS 8.9 Python SDKのwheelをインストールします。`M89_PYTHON_WHEEL` にインストールファイルのパスを指定します。
+新しいPython仮想環境で、DBMS 9.0 Python SDKのwheelをインストールします。`M89_PYTHON_WHEEL` にインストールファイルのパスを指定します。
 
 ```bash
 python3 -m venv m89-venv
@@ -42,13 +42,13 @@ python -c 'import machbaseAPI; print(machbaseAPI.__file__)'
 
 ### `89_rag.py` のコード全体
 
-[コード全体のダウンロード: 89_rag.py](/assets/dbms-8.9/89_rag.py)
+[コード全体のダウンロード: 89_rag.py](/assets/dbms-9.0/89_rag.py)
 
 <details>
 <summary>コード全体を見る</summary>
 
 ```python
-"""8.9 Standard: 実際の文の埋め込み、tenant検索、根拠プロンプトと文書の差し替え。"""
+"""9.0 Standard: 実際の文の埋め込み、tenant検索、根拠プロンプトと文書の差し替え。"""
 import argparse
 from contextlib import closing
 import json

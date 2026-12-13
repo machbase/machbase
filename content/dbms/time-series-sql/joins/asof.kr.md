@@ -4,10 +4,10 @@ title: '14.1.1 ASOF JOIN: 이벤트 시점의 직전 상태'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/asof/
+  - /dbms-9.0/time-series-sql/joins/asof/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 "알람이 울린 그 순간, 모터 회전수는 얼마였는가?" 같은 질문에 답하는 JOIN입니다.
 이벤트와 상태는 보통 서로 다른 시각에 기록되므로 시각이 정확히 일치하는 행은 거의 없습니다.
@@ -52,7 +52,7 @@ ASOF JOIN은 이벤트가 발생한 순간에 유효했던 최신 상태를 찾�
 60초 이벤트가 쓸 수 있는 가장 늦은 관측은 50초뿐이어서 10초 차이로 허용차를 넘겨 NULL입니다.
 오른쪽이 NULL이어도 왼쪽 이벤트 6행은 모두 남습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/asof/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/asof/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/asof/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/asof/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -80,7 +80,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 10초와 30초 이벤트만 같은 초의 관측(104, 111)을 찾고, 3초나 2초 차이가 나는 나머지는 모두 NULL입니다.
 허용차를 0으로 두면 ASOF가 사실상 동일 시각 조회로 좁혀집니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/asof/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/asof/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/asof/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/asof/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -108,7 +108,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 반면 3초 차이인 21초와 41초 이벤트는 제외되어 NULL입니다.
 경계값이 포함인지 확인할 때 이 예제를 기준으로 삼으십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/asof/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/asof/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/asof/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/asof/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -136,7 +136,7 @@ TOLERANCE를 생략하면 과거 방향 시간차에 제한이 없습니다.
 아무리 오래된 상태라도 값을 반드시 채워야 할 때만 생략하십시오.
 측정이 멈춘 구간에서는 한참 전의 값이 현재 상태처럼 보일 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/asof/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/asof/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/asof/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/asof/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -164,7 +164,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 이때 조건을 만족하는 더 오래된 관측을 다시 찾지는 않으므로,
 이벤트 1과 2는 NULL로 남는 것이 아니라 결과에서 아예 빠집니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/asof/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/asof/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/asof/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/asof/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -189,7 +189,7 @@ WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
 조건은 같지만 예제 5는 4행, 이 예제는 NULL을 포함한 6행입니다.
 조건을 **후보 제한**에 쓸 것인지 **결과 필터**에 쓸 것인지 먼저 정하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/asof/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/asof/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/asof/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/asof/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -218,7 +218,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 `TIE FIRST BY r.SEQ`는 SEQ가 작은 쪽인 324를 선택합니다.
 순서 키는 비어 있지 않고 그룹 안에서 고유해야 합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/asof/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/asof/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/asof/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/asof/07.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -239,7 +239,7 @@ TOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;
 기준은 VALUE의 크기나 INSERT 순서가 아니라 지정한 순서 키의 값입니다.
 어느 쪽이 업무상 "나중 기록"인지는 데이터를 넣는 쪽에서 SEQ로 표현해야 합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/asof/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/asof/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/asof/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/asof/08.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -260,7 +260,7 @@ TIE를 지정하지 않으면 기본값은 `TIE ERROR`입니다.
 18초에 후보가 둘이므로 둘 중 하나를 조용히 고르지 않고 오류로 알립니다.
 예제 7이나 8처럼 FIRST 또는 LAST와 고유한 순서 키를 지정해 해결하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/asof/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/asof/09.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/asof/09.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/asof/09.json)
 
 ```sql
 SELECT r.VALUE FROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;
@@ -279,7 +279,7 @@ Function [E_TIE_CONFLICT] argument data type does not match.
 TAG 테이블은 BASETIME을 시간축으로 쓰는 반면, LOG와 파생 조회는 어느 컬럼이 시간축인지
 `TIMESTAMP(TIME)`으로 직접 선언해야 합니다. 예제 7처럼 선언하면 정상 실행됩니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/asof/10.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/asof/10.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/asof/10.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/asof/10.json)
 
 ```sql
 SELECT e.ID,r.VALUE FROM TS13_EVENT e ASOF JOIN TS13_TIES r ON e.NAME=r.NAME;

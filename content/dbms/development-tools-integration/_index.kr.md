@@ -6,9 +6,9 @@ toc: true
 aliases:
   - /dbms/reference/sdk-api/
   - /dbms/application-integration/
-  - /dbms-8.9/development-tools-integration/
-  - /dbms-8.9/reference/sdk-api/
-  - /dbms-8.9/application-integration/
+  - /dbms-9.0/development-tools-integration/
+  - /dbms-9.0/reference/sdk-api/
+  - /dbms-9.0/application-integration/
 ---
 
 {{< dbms_since >}}
@@ -68,7 +68,7 @@ NULL과 PRIMARY KEY 메타데이터, ROWID, Append와 AUTH KEY의 SDK별 지원 
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 COPY를 일반 문장으로 실행하고 영향 행 수를 확인합니다. 임베디드 API의 결과 컬럼 수는 0입니다. COPY에 fetch를 호출하면 오류가 발생합니다. 데이터 확인에는 별도의 SELECT와 READ를 사용합니다.
 

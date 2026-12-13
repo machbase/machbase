@@ -4,7 +4,7 @@ title: '9.8 제약, 오류, 문제 해결'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/lookup-table-usage/constraints-errors-troubleshooting/
+  - /dbms-9.0/lookup-table-usage/constraints-errors-troubleshooting/
 ---
 
 {{< dbms_since >}}

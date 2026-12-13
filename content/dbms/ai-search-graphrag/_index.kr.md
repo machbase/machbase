@@ -4,12 +4,12 @@ title: '11. AI 벡터 검색과 GraphRAG'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/
+  - /dbms-9.0/ai-search-graphrag/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-Machbase DBMS 8.9의 벡터, 키워드, Hybrid 검색으로 문서를 찾고, 재귀 SQL로 개념 간 관계를 탐색해 근거 있는 답변을 구성합니다. Standard Edition의 TRANSACTION 테이블을 사용합니다.
+Machbase DBMS 9.0의 벡터, 키워드, Hybrid 검색으로 문서를 찾고, 재귀 SQL로 개념 간 관계를 탐색해 근거 있는 답변을 구성합니다. Standard Edition의 TRANSACTION 테이블을 사용합니다.
 
 ## 읽는 순서
 

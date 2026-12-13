@@ -4,7 +4,7 @@ title: '20.1.2 データ型辞典'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/types/
+  - /dbms-9.0/reference/sql/types/
 ---
 
 {{< dbms_since >}}
@@ -112,7 +112,7 @@ CREATE TRANSACTION TABLE invoice (
 
 ## ARRAY型
 
-DBMS 8.9の数値ARRAYは、宣言上限以内で行ごとに0〜N要素を保存する1次元配列です。
+DBMS 9.0の数値ARRAYは、宣言上限以内で行ごとに0〜N要素を保存する1次元配列です。
 要素型の後に要素数（cardinality）を指定します。
 
 ```sql
@@ -302,7 +302,7 @@ DECIMALはすべての公開テーブルタイプでサポートします。TRAN
 
 ## AIベクトル検索
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [VECTOR型](/dbms/reference/sql/types/vector/)
 - [ベクトル、テキスト、Hybrid検索](/dbms/reference/sql/syntax/search-syntax/)
@@ -310,7 +310,7 @@ DECIMALはすべての公開テーブルタイプでサポートします。TRAN
 
 ## DFQとTEXTのSQL演算
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READだけでなく、StandardのTRANSACTIONなど通常のテーブル、VIEW、CTEでもサポートされるTEXT文字列
 関数と、全長でのソート、GROUP BY、DISTINCTを使用します。LENGTH、INSTR、SUBSTRなどは既存のバイトの

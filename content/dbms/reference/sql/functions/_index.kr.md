@@ -4,7 +4,7 @@ title: '20.1.3 함수 사전'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/
+  - /dbms-9.0/reference/sql/functions/
 ---
 
 {{< dbms_since >}}

@@ -5,8 +5,8 @@ weight: 80
 toc: true
 aliases:
   - /dbms/reference/sdk-api/net-connector/
-  - /dbms-8.9/development-tools-integration/net-connector/
-  - /dbms-8.9/reference/sdk-api/net-connector/
+  - /dbms-9.0/development-tools-integration/net-connector/
+  - /dbms-9.0/reference/sdk-api/net-connector/
 ---
 
 {{< dbms_since >}}
@@ -1119,9 +1119,9 @@ Protocol `4.0-full` requires Machbase 7.x or later. For older servers, use
 
 ## VECTOR Values and Binding
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-Native binding of a VECTOR requires a DBMS 8.9 Standard server and an SDK that supports CMI 4.0.5.
+Native binding of a VECTOR requires a DBMS 9.0 Standard server and an SDK that supports CMI 4.0.5.
 SQL ARRAY and VECTOR are separate types; the same numeric array does not imply the same transport
 format. Do not assume an older server supports native VECTOR.
 

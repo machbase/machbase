@@ -4,7 +4,7 @@ title: 'LOAD DATA INFILE'
 weight: 130
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/load-data-infile-syntax/
+  - /dbms-9.0/reference/sql/syntax/load-data-infile-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
@@ -89,7 +89,7 @@ LOAD DATA INFILE '/tmp/korean_data.csv' INTO TABLE Korean_table ENCODED BY MS949
 
 ## DFQ / DFE
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 일부 행을 선별해 적재하려면 지원하는 테이블에서 `INSERT … SELECT … FROM READ(...)`를 사용합니다. 파일에 저장하려면 COPY를 사용합니다.
 

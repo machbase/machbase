@@ -4,10 +4,10 @@ title: '12.8 분석과 테이블 적재'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/dfq/analysis-load/
+  - /dbms-9.0/dfq/analysis-load/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READ 결과에 WHERE, 집계, JOIN, 정렬을 적용합니다. 파일 내용을 확인하고 필요할 때만
 테이블에 저장합니다. 파일 조회 자체는 DB 테이블을 생성하지 않습니다.
@@ -26,12 +26,12 @@ SELECT A.id,A.v,B.label FROM READ('/srv/dfq/sensor.csv') A
 ## 파일 관측을 저장 테이블과 결합하기 {#read-storage-join}
 
 파일의 관측 시각을 기준으로 장치별 직전 저장값을 조회합니다.
-[전체 실습 자료](/assets/dbms-8.9/array-read/samples.zip)를 내려받습니다. 전용 실습 DB를 사용하고
-[anchors.csv](/assets/dbms-8.9/array-read/anchors.csv)와 [payload.jsonl](/assets/dbms-8.9/array-read/payload.jsonl)을 서버의
+[전체 실습 자료](/assets/dbms-9.0/array-read/samples.zip)를 내려받습니다. 전용 실습 DB를 사용하고
+[anchors.csv](/assets/dbms-9.0/array-read/anchors.csv)와 [payload.jsonl](/assets/dbms-9.0/array-read/payload.jsonl)을 서버의
 `/srv/dfq/array-read/`에 저장합니다. 실행 계정은 이 경로를 읽을 수 있어야 합니다.
 다른 경로에 저장했다면 SQL의 경로를 바꿉니다.
 
-[전체 SQL](/assets/dbms-8.9/array-read/read-join.sql)을 `machsql -f read-join.sql`로 실행합니다.
+[전체 SQL](/assets/dbms-9.0/array-read/read-join.sql)을 `machsql -f read-join.sql`로 실행합니다.
 
 ```sql
 CREATE LOG TABLE M89_READ_HISTORY(ID LONG, DEVICE VARCHAR(32), TM DATETIME, A DOUBLE[65536]);
@@ -65,8 +65,8 @@ LEFT와 ASOF 예제 모두 위 세 행을 반환합니다. 두 번째 행은 일
 세 번째 행은 일치하는 장치가 없습니다. ASOF는 같은 장치에서 파일의 기준 시각 이하인
 최신 저장 행을 선택합니다. 동일 시각의 후보는 `TIE LAST BY R.ID`로 결정합니다.
 JSONL 조회는 3, 0, SQL NULL의 길이를 반환하며 첫 마스크는 16진수 `05`입니다.
-[의도적 오류 SQL](/assets/dbms-8.9/array-read/array-errors.sql)과
-[잘못된 원소의 JSONL](/assets/dbms-8.9/array-read/bad-payload.jsonl)로 목록 상한 및 변환
+[의도적 오류 SQL](/assets/dbms-9.0/array-read/array-errors.sql)과
+[잘못된 원소의 JSONL](/assets/dbms-9.0/array-read/bad-payload.jsonl)로 목록 상한 및 변환
 진단을 확인합니다.
 
 상대 tick을 읽을 때는 CSV의 `type.tick=LONG`으로 정수 값을 유지합니다. VIEW에서
@@ -77,8 +77,8 @@ JSONL 조회는 3, 0, SQL NULL의 길이를 반환하며 첫 마스크는 16진�
 
 ### 상대 tick을 TAG 시간축에 맞추기
 
-[ticks.csv](/assets/dbms-8.9/array-read/ticks.csv)를 같은 서버 경로에 저장하고,
-[전체 SQL](/assets/dbms-8.9/array-read/relative-join.sql)을 실행합니다.
+[ticks.csv](/assets/dbms-9.0/array-read/ticks.csv)를 같은 서버 경로에 저장하고,
+[전체 SQL](/assets/dbms-9.0/array-read/relative-join.sql)을 실행합니다.
 
 ```sql
 CREATE TAG TABLE M89_READ_TAG(DEVICE VARCHAR(32) PRIMARY KEY, TM DATETIME BASETIME,

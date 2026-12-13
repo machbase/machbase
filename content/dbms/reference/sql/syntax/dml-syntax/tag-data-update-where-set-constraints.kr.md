@@ -4,7 +4,7 @@ title: 'TAG data UPDATE WHERE/SET constraints'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/dml-syntax/tag-data-update-where-set-constraints/
+  - /dbms-9.0/reference/sql/syntax/dml-syntax/tag-data-update-where-set-constraints/
 ---
 
 {{< dbms_since >}}

@@ -4,7 +4,7 @@ title: 'window function / OVER'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/window-function-over-syntax/
+  - /dbms-9.0/reference/sql/syntax/window-function-over-syntax/
 ---
 
 {{< dbms_since >}}
@@ -71,7 +71,7 @@ numbers result rows, and `SERIESNUM()`, which numbers consecutive groups.
 
 ### Full BNF of OVER and ROWS {#rows-bnf}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 In the Standard Edition, append OVER after a call to a supported aggregate function. Below, ε means
 omission.
@@ -117,7 +117,7 @@ COUNT(*).
 
 ### Aggregate Window Functions and the ROWS Frame
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 In the Standard Edition you can use OVER and a ROWS frame with aggregates such as SUM, AVG, MIN,
 MAX, and COUNT. PARTITION BY and ORDER BY can take several keys and sort directions.

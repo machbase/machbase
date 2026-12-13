@@ -4,7 +4,7 @@ title: '20.4 Command-Line Tool Reference'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/reference/command-line-tools/
+  - /dbms-9.0/reference/command-line-tools/
 ---
 
 {{< dbms_since >}}

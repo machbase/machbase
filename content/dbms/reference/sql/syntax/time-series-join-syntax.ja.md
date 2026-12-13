@@ -4,10 +4,10 @@ title: '時系列JOIN / TIMESTAMP / TIE'
 weight: 81
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/time-series-join-syntax/
+  - /dbms-9.0/reference/sql/syntax/time-series-join-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard Editionで使用します。BNFのεは省略を表します。expression、column、alias、
 sourceは、それぞれSELECTの式、列、別名、テーブルまたは派生クエリです。

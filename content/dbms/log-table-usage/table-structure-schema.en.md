@@ -4,7 +4,7 @@ title: '7.2 Table Structure and Schema'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/table-structure-schema/
+  - /dbms-9.0/log-table-usage/table-structure-schema/
 ---
 
 {{< dbms_since >}}

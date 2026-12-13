@@ -4,7 +4,7 @@ title: 'TAGデータのUPDATE'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/dml-syntax/tag-data-update-syntax/
+  - /dbms-9.0/reference/sql/syntax/dml-syntax/tag-data-update-syntax/
 ---
 
 {{< dbms_since >}}

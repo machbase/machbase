@@ -4,10 +4,10 @@ title: '13.12 문제 해결과 지원 범위'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/dfe/troubleshooting/
+  - /dbms-9.0/dfe/troubleshooting/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Linux, macOS, Windows의 Standard Edition에서 지원합니다. Parquet 출력에는 Arrow, HDF5 출력에는 HDF5 라이브러리, 원격 저장에는
 libcurl이 포함된 빌드가 필요합니다.
@@ -25,7 +25,7 @@ libcurl이 포함된 빌드가 필요합니다.
 
 ## 자주 발생하는 오류 재현하기
 
-[09-errors.sql](/assets/dbms-8.9/dfe/sql/09-errors.sql)
+[09-errors.sql](/assets/dbms-9.0/dfe/sql/09-errors.sql)
 
 01과 03을 실행한 뒤 한 문장씩 테스트합니다. 차례대로 기존 파일 충돌, 로컬 모드 문법 오류, NPZ 옵션 충돌이 발생합니다.
 

@@ -4,7 +4,7 @@ title: '6.1 ROLLUPの概要と選択基準'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/tag-rollup-usage/overview-use-criteria/
+  - /dbms-9.0/tag-rollup-usage/overview-use-criteria/
 ---
 
 {{< dbms_since "v8.5.0" >}}

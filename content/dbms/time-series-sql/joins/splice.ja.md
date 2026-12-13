@@ -4,10 +4,10 @@ title: '14.1.8 SPLICE JOIN: 両側の観測の変化時点を並べる'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/splice/
+  - /dbms-9.0/time-series-sql/joins/splice/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ここまでのJOINは左行を基準に結果を作ってきました。
 SPLICE JOINは片側を基準にせず、**両側の時刻を合わせた時間軸**を作ります。
@@ -50,7 +50,7 @@ motorは0秒からありますが、最初のeventは10秒です。
 event 1（10秒）はmotor 104、105、106、107と対応して4行に現れます。
 10秒のevent発生後にmotorが12、16、18秒でさらに3回変化するためです。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/splice/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/splice/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/splice/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/splice/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -77,7 +77,7 @@ FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 「イベントが一度でも発生した後」の区間を調べる場合に使います。
 両側の全区間を確認するなら、例1のようにフィルターなしで取得してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/splice/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/splice/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/splice/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/splice/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -106,7 +106,7 @@ event 2（21秒）だけを取得すると4行になります。
 結果のevent行数を発生件数として数えると重複して過大になります。
 発生件数は元のテーブルを直接集計してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/splice/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/splice/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/splice/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/splice/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -129,7 +129,7 @@ WHERE e.ID=2 ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 motorは0秒から記録され、すべてのevent時刻ですでに直前の状態が存在するためです。
 片側の記録が遅く始まる場合は、その前の区間がNULLになります（例5）。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/splice/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/splice/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/splice/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/splice/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -148,7 +148,7 @@ WHERE m.ID IS NULL ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 SPLICEは両側の時刻を合わせるため、片側だけが存在する区間も残します。
 この3行は「まだイベントがなかった」ことを示しています。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/splice/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/splice/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/splice/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/splice/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -171,7 +171,7 @@ event 6（60秒）は1行だけです。60秒以降にmotorの観測がないた
 10秒前の値が現在の状態として見えるので、時間軸の末尾ではmotor側の時刻も取得し、
 状態がどれだけ古いかを確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/splice/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/splice/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/splice/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/splice/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -191,7 +191,7 @@ WHERE e.ID=6 ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 SPLICEのONは、どの系列同士を組み合わせるかを決める等価比較である必要があります。
 値の条件で候補を絞る場合は、右入力サブクエリーのWHEREに記述してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/splice/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/splice/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/splice/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/splice/07.json)
 
 ```sql
 SELECT e.ID FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.VALUE>m.VALUE;
@@ -209,7 +209,7 @@ TS13_LとTS13_RはLOGテーブルで、時間軸が自動では決まりませ�
 両側に `TIMESTAMP(TIME)` を指定してください。
 SPLICEは両入力の時刻を合わせるため、片側だけの指定では足りません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/splice/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/splice/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/splice/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/splice/08.json)
 
 ```sql
 SELECT l.ID FROM TS13_L l SPLICE JOIN TS13_R r ON l.K=r.K;

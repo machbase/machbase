@@ -4,10 +4,10 @@ title: '12.9 Receiving Results in an Application'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/dfq/clients/
+  - /dbms-9.0/dfq/clients/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 When the result is large, consume it sequentially rather than stacking it all in the client at once.
 Distinguish the default Python cursor's whole-result fetch from optional streaming.
@@ -57,7 +57,7 @@ reader's types.
 
 The bytes read through SQL_C_BINARY or JDBC getBytes are separate from the HEX a CHAR getter or the
 CLI displays.
-In DBMS 8.9, `CAST(binary_value AS TEXT)` is a UTF-8 decoding, not a HEX representation.
+In DBMS 9.0, `CAST(binary_value AS TEXT)` is a UTF-8 decoding, not a HEX representation.
 For non-UTF-8 data, specify a charset to
 [BLOB_TO_TEXT](/dbms/reference/sql/functions/functions-full/#blob_to_text).
 A genuinely empty result's indicator=0 is distinct from SQL NULL, and transmitting empty values

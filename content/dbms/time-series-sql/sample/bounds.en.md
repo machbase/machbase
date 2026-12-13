@@ -4,10 +4,10 @@ title: '14.3.4 Input Range and Output Range'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/bounds/
+  - /dbms-9.0/time-series-sql/sample/bounds/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 There are two places that set a time range, and they do different jobs. That distinction is the
 point of this section.
@@ -68,7 +68,7 @@ So only the 3 rows at 0, 2, and 5 seconds come out, and 1, 3, and 4 seconds in b
 absent.
 To have the query span appear in the result as it is, `FROM` and `TO` must be set explicitly.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/bounds/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/bounds/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -96,7 +96,7 @@ that slot is not emitted either.
 To see through 5 seconds, set `TO` to 6 seconds.
 The complaint that "the last time is missing" almost always comes from this half-open range.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/bounds/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/bounds/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -124,7 +124,7 @@ The output starts at 1 second, and the first bucket at 1 second is filled with 2
 output range — served as interpolation evidence and produced the 22 between 20 and 24.
 This is why you specify "a wide input and a narrow output".
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/bounds/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/bounds/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -152,7 +152,7 @@ disappears and it becomes NULL.
 FILL does not read back an observation that `WHERE` removed.
 When the first bucket of a span is unexpectedly NULL, check the `WHERE` range first.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/bounds/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/bounds/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -178,7 +178,7 @@ The result is **4 rows**.
 That follows from the rule that `TO` is excluded; it is not an error.
 To see a single bucket, set `TO` one interval later.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/bounds/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/bounds/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -201,7 +201,7 @@ The -1-second bucket has no preceding observation to inherit and is NULL, while 
 onward the observations and PREV filling give 20, 20, and 24.
 Widening the output range earlier than the start of the data does not fill that span.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/bounds/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/bounds/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -227,7 +227,7 @@ When the start is later than the end, as with `FROM` 6 seconds and `TO` 0 second
 Unlike `FROM = TO`, which means an empty range (example 5), a reversed range is treated as an
 error.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/bounds/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/bounds/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -251,7 +251,7 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 When using `FROM`/`TO`, use `ALIGN TO CALENDAR` or the default alignment.
 For the differences between the alignment modes, see [bucket alignment](../alignment/).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/bounds/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/bounds/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

@@ -4,12 +4,12 @@ title: '13.9 테이블 데이터 추출과 분석 결과 저장'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/dfe/table-export/
+  - /dbms-9.0/dfe/table-export/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-[13.1 시작하기](../getting-started/) · [05-table-export.sql](/assets/dbms-8.9/dfe/sql/05-table-export.sql)
+[13.1 시작하기](../getting-started/) · [05-table-export.sql](/assets/dbms-9.0/dfe/sql/05-table-export.sql)
 
 테이블 생성 권한이 있는 테스트 DB에서 `events.csv`의 세 행을 새 VOLATILE 테이블에 적재합니다. FROM_TIMESTAMP로 epoch 나노초를
 DATETIME으로 변환합니다.

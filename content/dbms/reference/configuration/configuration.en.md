@@ -4,7 +4,7 @@ title: '20.2.1 Configuration Property Dictionary'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/configuration/configuration/
+  - /dbms-9.0/reference/configuration/configuration/
 ---
 
 {{< dbms_since >}}
@@ -206,7 +206,7 @@ ALTER SYSTEM SET SESSION_QUERY_TIMEOUT_SEC = 30;
 
 ## VECTOR_IVF_MEMORY_LIMIT
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | Item | Value |
 |---|---|
@@ -236,7 +236,7 @@ read the reserved, actually used, and leftover amounts separately.
 
 ## Remote READ Settings {#read-remote-properties}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 The following items are set in the server's `machbase.conf` in Standard Edition.
 

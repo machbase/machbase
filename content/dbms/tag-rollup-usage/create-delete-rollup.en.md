@@ -4,7 +4,7 @@ title: '6.3 Create and Delete ROLLUP'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/tag-rollup-usage/create-delete-rollup/
+  - /dbms-9.0/tag-rollup-usage/create-delete-rollup/
 ---
 
 {{< dbms_since >}}

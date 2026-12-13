@@ -4,10 +4,10 @@ title: '14.1.4 INTERPOLATE JOIN: Linear Interpolation between Measurements'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/interpolate/
+  - /dbms-9.0/time-series-sql/joins/interpolate/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 The three preceding JOINs **pick** one stored observation.
 INTERPOLATE JOIN **computes** a value from the two measurements that straddle the reference time.
@@ -77,7 +77,7 @@ and 46 seconds computes 2120 between 44 seconds (1936) and 48 seconds (2304).
 The 60-second event has no measurement on the right and is NULL. It never extrapolates by extending
 an end value.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/interpolate/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/interpolate/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,m.VALUE AS INTERPOLATED_VALUE
@@ -106,7 +106,7 @@ all exactly 4 seconds.
 `MAX GAP 4s` includes the boundary, so the result matches example 1.
 Use this example as the reference when checking whether a boundary value is inclusive.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/interpolate/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/interpolate/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.VALUE AS INTERPOLATED_VALUE
@@ -137,7 +137,7 @@ measurement, and survive unchanged.
 To avoid forcing interpolation across sparsely measured spans, set `MAX GAP` to match the actual
 collection period.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/interpolate/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/interpolate/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.VALUE AS INTERPOLATED_VALUE
@@ -166,7 +166,7 @@ That is because a measurement at the same time needs no interpolation, so no sec
 sought.
 `MAX GAP` is a limit that applies only when interpolation is actually needed.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/interpolate/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/interpolate/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/04.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 1ns WHERE e.ID=1;
@@ -192,7 +192,7 @@ ID 4 has K of 2 with no matching right-hand input, so both are NULL.
 Integers and ARRAYs are promoted into the DOUBLE family, and DECIMAL keeps its integer digits while
 its precision is widened.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/interpolate/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/interpolate/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/05.json)
 
 ```sql
 SELECT l.ID,r.V,r.AR,r.D FROM TS13_REF l TIMESTAMP(TIME) WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_RAW r TIMESTAMP(TIME) WITH SOURCE(ID(ID)) ON l.K=r.K COLUMNS(r.V,r.AR,r.D) MAX GAP 4s ORDER BY l.ID;
@@ -215,7 +215,7 @@ The left-hand events are still kept, with only their values NULL.
 When there is no evidence to interpolate from, nothing is quietly substituted with 0 or the
 preceding value.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/interpolate/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/interpolate/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/06.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN (SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE ID<0) m TIMESTAMP(TIME) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2;
@@ -235,7 +235,7 @@ is rejected.
 Use a positive fixed duration such as `5m`, or give a positive integer nanosecond expression in
 parentheses.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/interpolate/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/interpolate/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/07.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 0s;
@@ -257,7 +257,7 @@ It is computed between two measurements, so no single ID can be attached to it.
 When you need a column that cannot be interpolated, such as a status code, query it separately with
 [ASOF](../asof/) or [LT](../lt/).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/interpolate/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/interpolate/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/interpolate/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/08.json)
 
 ```sql
 SELECT e.ID,m.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;

@@ -4,10 +4,10 @@ title: 'READ / DFQ'
 weight: 230
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/read-syntax/
+  - /dbms-9.0/reference/sql/syntax/read-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READ is a table function that queries files and datasets, or one column of a supported SELECT result,
 as a relation. It is used in Standard Edition and is not called as a scalar function.

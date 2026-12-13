@@ -5,8 +5,8 @@ weight: 20
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/resultset-lob/
-  - /dbms-8.9/development-tools-integration/jdbc/resultset-lob/
-  - /dbms-8.9/reference/sdk-api/jdbc/resultset-lob/
+  - /dbms-9.0/development-tools-integration/jdbc/resultset-lob/
+  - /dbms-9.0/reference/sdk-api/jdbc/resultset-lob/
 ---
 
 {{< dbms_since >}}
@@ -193,6 +193,6 @@ SQL NULL은 null과 wasNull()=true로 구분합니다.
 실제 값 길이로 줄어들 수 있습니다. ResultSetMetaData로 타입과 길이를 확인하고 작은
 수신 및 표시 버퍼를 결과 전체의 최대 크기로 오해하지 않습니다.
 
-DBMS 8.9의 BLOB/BINARY 문자 CAST는 UTF-8 디코딩입니다. HEX 표시가 필요하면 작은 값의
+DBMS 9.0의 BLOB/BINARY 문자 CAST는 UTF-8 디코딩입니다. HEX 표시가 필요하면 작은 값의
 TO_HEX 또는 클라이언트의 바이너리 표시를 사용합니다.
 [함수 사전](/kr/dbms/reference/sql/functions/functions-full/#blob_to_text)을 참고하십시오.

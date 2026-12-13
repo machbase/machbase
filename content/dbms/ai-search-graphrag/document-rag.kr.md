@@ -4,10 +4,10 @@ title: '11.3 내 문서로 검색과 RAG 만들기'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/document-rag/
+  - /dbms-9.0/ai-search-graphrag/document-rag/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 문서를 청크로 나누고 같은 모델로 문서와 질문을 임베딩해 검색합니다. SQL 검색 실습과 별도의 테이블을 사용합니다.
 
@@ -19,7 +19,7 @@ aliases:
 
 ### 설치
 
-새 Python 가상환경에서, DBMS 8.9 Python SDK wheel을 설치합니다. `M89_PYTHON_WHEEL`에 설치 파일 경로를 지정합니다.
+새 Python 가상환경에서, DBMS 9.0 Python SDK wheel을 설치합니다. `M89_PYTHON_WHEEL`에 설치 파일 경로를 지정합니다.
 
 ```bash
 python3 -m venv m89-venv
@@ -42,13 +42,13 @@ python -c 'import machbaseAPI; print(machbaseAPI.__file__)'
 
 ### `89_rag.py` 전체 코드
 
-[전체 코드 다운로드: 89_rag.py](/assets/dbms-8.9/89_rag.py)
+[전체 코드 다운로드: 89_rag.py](/assets/dbms-9.0/89_rag.py)
 
 <details>
 <summary>전체 코드 보기</summary>
 
 ```python
-"""8.9 Standard: 실제 문장 임베딩, tenant 검색, 근거 프롬프트와 문서 교체."""
+"""9.0 Standard: 실제 문장 임베딩, tenant 검색, 근거 프롬프트와 문서 교체."""
 import argparse
 from contextlib import closing
 import json

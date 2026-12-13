@@ -5,8 +5,8 @@ weight: 170
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/constraints-errors-troubleshooting/rollup-troubleshooting/
-  - /dbms-8.9/troubleshooting/rollup/
-  - /dbms-8.9/tag-rollup-usage/constraints-errors-troubleshooting/rollup-troubleshooting/
+  - /dbms-9.0/troubleshooting/rollup/
+  - /dbms-9.0/tag-rollup-usage/constraints-errors-troubleshooting/rollup-troubleshooting/
 ---
 
 {{< dbms_since >}}

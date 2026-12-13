@@ -24,7 +24,7 @@
   --version-badge-fg: #1e3a8a;
 }
 
-.dbms-version-8-9 {
+.dbms-version-9-0 {
   --version-badge-bg: #ede9fe;
   --version-badge-fg: #4c1d95;
 }
@@ -39,7 +39,7 @@
   --version-badge-fg: #dbeafe;
 }
 
-.dark .dbms-version-8-9 {
+.dark .dbms-version-9-0 {
   --version-badge-bg: #4c1d95;
   --version-badge-fg: #ede9fe;
 }

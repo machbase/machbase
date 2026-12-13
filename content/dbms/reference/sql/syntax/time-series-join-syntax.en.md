@@ -4,10 +4,10 @@ title: 'Time-Series JOIN / TIMESTAMP / TIE'
 weight: 81
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/time-series-join-syntax/
+  - /dbms-9.0/reference/sql/syntax/time-series-join-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Used in the Standard Edition. In the BNF, ε means omission. expression, column, alias, and
 source mean a SELECT expression, a column, an alias, and a table or derived query

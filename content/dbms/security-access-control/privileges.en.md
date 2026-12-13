@@ -4,7 +4,7 @@ title: '18.3 Privilege Management'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/security-access-control/privileges/
+  - /dbms-9.0/security-access-control/privileges/
 ---
 
 {{< dbms_since >}}
@@ -236,7 +236,7 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 ## DFQ File Reads
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 In Standard Edition, SYS grants DFQ privileges to a user of the current database.
 Check the user's `CONNECT` privilege on the database to be queried and the `READ` privilege on the
@@ -304,7 +304,7 @@ and [the ENDPOINT privilege syntax](/dbms/reference/sql/syntax/user-auth-syntax/
 
 ## GRANT COPY / REVOKE COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 In the current database, SYS grants COPY on the destination to an existing user. Table and view inputs require query privileges. READ sources need their own READ grant. Each execution checks the grant again, even for prepared statements.
 

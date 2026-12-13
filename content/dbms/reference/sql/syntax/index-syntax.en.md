@@ -4,7 +4,7 @@ title: 'INDEX'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/index-syntax/
+  - /dbms-9.0/reference/sql/syntax/index-syntax/
 ---
 
 {{< dbms_since >}}
@@ -17,7 +17,7 @@ execution plans.
 
 ## CREATE INDEX
 
-The general index syntax is as follows. For the DBMS 8.9 search index options, see
+The general index syntax is as follows. For the DBMS 9.0 search index options, see
 [TRANSACTION Search Indexes](#transaction-search-indexes).
 
 ```sql
@@ -213,7 +213,7 @@ using it before dropping it.
 
 ## TRANSACTION Search Indexes {#transaction-search-indexes}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Create the following search indexes on a TRANSACTION table of the Standard Edition.
 BM25 targets a text column, while HNSW and IVF target a VECTOR column.

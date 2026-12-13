@@ -4,7 +4,7 @@ title: 'ウィンドウ関数 / OVER'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/window-function-over-syntax/
+  - /dbms-9.0/reference/sql/syntax/window-function-over-syntax/
 ---
 
 {{< dbms_since >}}
@@ -57,7 +57,7 @@ OVERは必須ですが、括弧内のPARTITION BYとORDER BYは省略できま�
 
 ### OVERとROWSの全BNF {#rows-bnf}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard Editionでは、対応する集約関数呼び出しの後にOVERを記述できます。
 εは省略を表します。expressionとaggregate_callは通常の式と対応する集約呼び出しで、
@@ -97,7 +97,7 @@ COUNT(*)も含みます。
 
 ### 集約ウィンドウ関数とROWSフレーム
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard Editionでは、SUM、AVG、MIN、MAX、COUNTなどにOVERとROWSフレームを使えます。
 PARTITION BYとORDER BYには複数のキーとソート方向を指定できます。

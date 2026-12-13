@@ -4,10 +4,10 @@ title: '14.5 Further Sampling Uses'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sampling-advanced/
+  - /dbms-9.0/time-series-sql/sampling-advanced/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 This section covers three further features.
 
@@ -78,7 +78,7 @@ Z has no observations at all, so every bucket is NULL.
 No fake evidence is invented for a key with no values, so "a machine that reported no data" can be
 surfaced as NULL rather than dropped from the screen.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/advanced/sampling/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/advanced/sampling/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -108,7 +108,7 @@ For an aggregate that counts rows 0 is right, but for a MAX value as here it can
 measurement was 0".
 When filling unobserved keys with 0, confirm that 0 means the right thing for your work.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/advanced/sampling/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/advanced/sampling/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -138,7 +138,7 @@ So even with Z written in `EXPECT KEYS`, Z does not appear in the result at all,
 its 3 observed rows at 0, 2, and 5 seconds.
 `EXPECT KEYS` has an effect only when FILL creates rows.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/advanced/sampling/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/advanced/sampling/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -164,7 +164,7 @@ A has an observation at 0 seconds and fills from 20 through 30, but B's first ob
 second, so its 0-second bucket has no left endpoint and is NULL.
 Even within one query, the interpolable span differs per key.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/advanced/sampling/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/advanced/sampling/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -201,7 +201,7 @@ over again and gives 40 for both.
 The two outputs can be given different `MAX AGE` values, and a filled value never becomes a new
 evidence time.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/advanced/sampling/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/advanced/sampling/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/05.json)
 
 ```sql
 SELECT CAST((TO_TIMESTAMP(BUCKET)-1798729200000000000)/1000000000 AS LONG) AS SECOND,A,B
@@ -230,7 +230,7 @@ The resulting IDs 0, 3, 4, and 7 match
 Querying `KEEP` without filtering shows which rows were selected across the whole input, which is
 useful for verifying an algorithm's selection.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/advanced/sampling/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/advanced/sampling/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/06.json)
 
 ```sql
 SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FROM TS13_SUB) s WHERE KEEP ORDER BY TIME;
@@ -253,7 +253,7 @@ A key with no observations offers no basis at all for creating buckets, so you m
 span to fill through the output range.
 There must also be a single series key.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/advanced/sampling/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/advanced/sampling/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/07.json)
 
 ```sql
 SELECT NAME,TIME,MAX(VALUE) FROM TS13_FILL SAMPLE BY 1s FILL(NULL) EXPECT KEYS('A','Z');
@@ -272,7 +272,7 @@ The `MISSING` alias that `PREV(MISSING)` points at is absent from the SELECT, so
 A cross PREV can reference only **a public aggregate alias** in the same SELECT.
 The error message names the offending alias as written, which makes a typo easy to find.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/advanced/sampling/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/advanced/sampling/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/08.json)
 
 ```sql
 SELECT TIME,AVG(V) AS A FROM TS13_MIX TIMESTAMP(TIME) SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729203000000000) FILL(PREV(MISSING) MAX AGE 2s);

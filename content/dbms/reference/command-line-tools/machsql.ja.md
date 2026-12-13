@@ -4,7 +4,7 @@ title: '20.4.2 machsql'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/command-line-tools/machsql/
+  - /dbms-9.0/reference/command-line-tools/machsql/
 ---
 
 {{< dbms_since >}}
@@ -260,7 +260,7 @@ machsql -s 127.0.0.1 -u SYS -p MANAGER \
 
 ## DFQファイルの説明とヘルプ
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```sql
 DESC '/srv/dfq/sensor.csv';
@@ -278,7 +278,7 @@ HELPはmachsql内蔵の静的ヘルプで、ファイルは開きません。
 
 ## 大きなARRAYの表示とエクスポート
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DESCは要素型と宣言上限を表示します。表示幅を超えるARRAYには...が出る場合があります。
 SELECTをSQLファイルへ保存し、`machsql -f export_samples.sql -o samples.csv -i` で全要素をCSVへ出力します。

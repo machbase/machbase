@@ -4,10 +4,10 @@ title: '12.12 Reading Local URIs and Remote Files'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/dfq/remote-read/
+  - /dbms-9.0/dfq/remote-read/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Before loading a file into the DB, check its content and types with `READ()`. Designate the file's
 **location** as a path or a URI and its **data format** with `format`. If you were reading a CSV from
@@ -22,7 +22,7 @@ by changing only the location.
 | AWS S3 or a compatible store | `s3://robot-data/episodes/part-001.parquet` | [S3 and compatible stores](./s3/) |
 
 This feature is available in the Linux x86-64 and ARM64, macOS x86-64 and ARM64, and Windows x86-64
-distributions of Machbase DBMS 8.9 Standard Edition. Even when a location can be read, check which
+distributions of Machbase DBMS 9.0 Standard Edition. Even when a location can be read, check which
 format readers and options the distribution installs. File access and network connections are made by
 the Machbase **server**. Relative paths, credential files, environment variables, and `127.0.0.1`
 are all relative to the server too.
@@ -33,8 +33,8 @@ with `source=`. When the format can be detected automatically, `format` can be o
 
 ## Working through the Exercises on the Same Data
 
-1. Download [the full exercise material](/assets/dbms-8.9/dfq/remote-read/samples.zip).
-2. Following the bundle's [run instructions](/assets/dbms-8.9/dfq/remote-read/README.md), prepare a
+1. Download [the full exercise material](/assets/dbms-9.0/dfq/remote-read/samples.zip).
+2. Following the bundle's [run instructions](/assets/dbms-9.0/dfq/remote-read/README.md), prepare a
    dedicated DBMS on the same host as the Machbase server and start the exercise services with the
    command below.
    `/tmp/dfq-read-lab` must be a path that does not yet exist.

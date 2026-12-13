@@ -4,19 +4,19 @@ title: '11.7 Ollama로 근거 있는 답변 만들기'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/ollama/
+  - /dbms-9.0/ai-search-graphrag/ollama/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 로컬 Ollama와 DBMS를 연결해 근거를 인용하는 답변을 생성합니다. 앞 절의 모델 없는 SQL
 실습과는 별도로 실행합니다.
 
 ## 예제 설치
 
-[GraphRAG 예제 패키지 다운로드](/assets/dbms-8.9/graph-rag-example.zip)
+[GraphRAG 예제 패키지 다운로드](/assets/dbms-9.0/graph-rag-example.zip)
 
-11.1절의 접속 환경변수와 DBMS 8.9 Python SDK를 준비합니다. Ollama를 설치한 뒤 다음 명령을 실행합니다.
+11.1절의 접속 환경변수와 DBMS 9.0 Python SDK를 준비합니다. Ollama를 설치한 뒤 다음 명령을 실행합니다.
 
 ```bash
 unzip graph-rag-example.zip

@@ -4,10 +4,10 @@ title: '13.11 権限と運用'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/dfe/operations/
+  - /dbms-9.0/dfe/operations/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 現在のデータベースでSYSが既存ユーザーに宛先のCOPY権限を付与します。テーブルやビューには照会権限、READ入力には別途READ権限が必要です。準備済みの文も実行のたびに権限を確認します。
 
@@ -21,7 +21,7 @@ ENDPOINTはHTTPSスキーム、ホスト、実効ポート、認証情報の取�
 
 08は文ごとに使います。ファイル全体を実行すると、付与した権限がすぐに取り消されます。
 
-[08-privileges.sql](/assets/dbms-8.9/dfe/sql/08-privileges.sql)
+[08-privileges.sql](/assets/dbms-9.0/dfe/sql/08-privileges.sql)
 
 必要な宛先の文だけを実行します。S3は設定に合わせてPROFILEまたはUSING ENVIRONMENTを選びます。HTTPS PUTではどちらも省略します。
 

@@ -4,10 +4,10 @@ title: '12.4.10 LeRobot'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/lerobot/
+  - /dbms-9.0/dfq/formats/lerobot/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Reads a LeRobot v2.1 or v3.0 directory placed on the server as a single dataset. The learning sample
 included has 200 steps and 2 episodes. The state and action values are synthetic learning data, not
@@ -16,7 +16,7 @@ separate things.
 
 ## Exercise Setup
 
-Unpack [the exercise file bundle](/assets/dbms-8.9/dfq/samples.zip) into `/srv/dfq` on **the DB
+Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB
 server**.
 If your path differs, replace `/srv/dfq` in the SQL with the actual server path. For connection and
 privilege setup, see [Getting Started](../../getting-started/). Every SQL statement uses the same
@@ -101,7 +101,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- |
 | 200 |
 
-[Download SQL](/assets/dbms-8.9/dfq/lerobot/01.sql)
+[Download SQL](/assets/dbms-9.0/dfq/lerobot/01.sql)
 
 <a id="example-2"></a>
 
@@ -125,7 +125,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 42 | 1 | 101 |
 | 42 | 2 | 102 |
 
-[Download SQL](/assets/dbms-8.9/dfq/lerobot/02.sql)
+[Download SQL](/assets/dbms-9.0/dfq/lerobot/02.sql)
 
 <a id="example-3"></a>
 
@@ -148,7 +148,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 10 | 100 |
 | 42 | 100 |
 
-[Download SQL](/assets/dbms-8.9/dfq/lerobot/03.sql)
+[Download SQL](/assets/dbms-9.0/dfq/lerobot/03.sql)
 
 <a id="example-4"></a>
 
@@ -171,7 +171,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 0 | pick red block |
 | 1 | place blue block 한글 |
 
-[Download SQL](/assets/dbms-8.9/dfq/lerobot/04.sql)
+[Download SQL](/assets/dbms-9.0/dfq/lerobot/04.sql)
 
 <a id="example-5"></a>
 
@@ -194,7 +194,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | videos/observation.images.front/chunk-000/file-000.mp4 | videos/observation.images.front/chunk-000/file-000.mp4 | video |
 | videos/observation.images.wrist/chunk-000/file-000.mp4 | videos/observation.images.wrist/chunk-000/file-000.mp4 | video |
 
-[Download SQL](/assets/dbms-8.9/dfq/lerobot/05.sql)
+[Download SQL](/assets/dbms-9.0/dfq/lerobot/05.sql)
 
 <a id="example-6"></a>
 
@@ -219,7 +219,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | frame_index | LONG |
 | index | LONG |
 
-[Download SQL](/assets/dbms-8.9/dfq/lerobot/06.sql)
+[Download SQL](/assets/dbms-9.0/dfq/lerobot/06.sql)
 
 <a id="example-7"></a>
 
@@ -241,7 +241,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- |
 | 200 |
 
-[Download SQL](/assets/dbms-8.9/dfq/lerobot/07.sql)
+[Download SQL](/assets/dbms-9.0/dfq/lerobot/07.sql)
 
 <a id="example-8"></a>
 
@@ -259,7 +259,7 @@ Returned columns: `_OFFSET`, `_LENGTH`, `_LAST`, `_CONTENT`. Returned rows: 1.
 Assemble the byte stream in _OFFSET order. The sum of _LENGTH must equal the size of the source media
 file provided. Distinguish the hex shown on screen for _CONTENT from the actual BINARY bytes.
 
-[Download SQL](/assets/dbms-8.9/dfq/lerobot/08.sql)
+[Download SQL](/assets/dbms-9.0/dfq/lerobot/08.sql)
 
 <a id="example-9"></a>
 
@@ -276,7 +276,7 @@ Returned columns: `_SOURCE`, `_TARGET`, `_ROW`, `_TIME_NS`, `_CLOCK`, `DATA`, `_
 
 The two components of the sample action are returned in order.
 
-[Download SQL](/assets/dbms-8.9/dfq/lerobot/09.sql)
+[Download SQL](/assets/dbms-9.0/dfq/lerobot/09.sql)
 
 ## Errors and Resolutions
 
@@ -292,7 +292,7 @@ FROM READ('/srv/dfq/lerobot/v30',
 Expected error: `INVALID_OPTION`. An unregistered option is not ignored but rejected with
 INVALID_OPTION. Use the names in the option table.
 
-[Download the error SQL](/assets/dbms-8.9/dfq/lerobot/10.sql)
+[Download the error SQL](/assets/dbms-9.0/dfq/lerobot/10.sql)
 
 ### A Format or Selection Predicate Error
 
@@ -305,7 +305,7 @@ FROM READ('/srv/dfq/lerobot/v30',
 
 Expected error: `INVALID_OPTION`. LeRobot is a synchronous reader. Use parallel=auto or false.
 
-[Download the error SQL](/assets/dbms-8.9/dfq/lerobot/11.sql)
+[Download the error SQL](/assets/dbms-9.0/dfq/lerobot/11.sql)
 
 ## Detailed Rules for Types, Structure, and Representation
 

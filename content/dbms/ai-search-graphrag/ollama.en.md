@@ -4,19 +4,19 @@ title: '11.7 Building Evidence-Based Answers with Ollama'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/ollama/
+  - /dbms-9.0/ai-search-graphrag/ollama/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Connect a local Ollama to the DBMS and generate answers that cite their evidence. Run this
 separately from the model-free SQL exercises in the previous sections.
 
 ## Installing the Example
 
-[Download the GraphRAG example package](/assets/dbms-8.9/graph-rag-example.zip)
+[Download the GraphRAG example package](/assets/dbms-9.0/graph-rag-example.zip)
 
-Prepare the connection environment variables from 11.1 and the DBMS 8.9 Python SDK. Install
+Prepare the connection environment variables from 11.1 and the DBMS 9.0 Python SDK. Install
 Ollama, then run the following commands.
 
 ```bash

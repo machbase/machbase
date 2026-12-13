@@ -4,7 +4,7 @@ title: '17.9 Cluster Operations'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/cluster/
+  - /dbms-9.0/operations-configuration-recovery/cluster/
 ---
 
 {{< dbms_since >}}
@@ -145,9 +145,9 @@ For edition-specific support for SQL, ROLLUP, backups, and ALTER SYSTEM, see
 
 ## Retention Start Reference and Failover
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-In DBMS 8.9, START AT has the broker that handles the original request fix the first absolute time
+In DBMS 9.0, START AT has the broker that handles the original request fix the first absolute time
 and propagate it. Nodes do not each re-decide today or tomorrow and end up with different start
 references. Build the cluster from nodes of the same version that support the feature, and do not
 assume mixed operation of older nodes with the new schedule information.

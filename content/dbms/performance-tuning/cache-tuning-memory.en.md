@@ -5,8 +5,8 @@ weight: 140
 toc: true
 aliases:
   - /dbms/tag-table-usage/tag-cache-operations/
-  - /dbms-8.9/performance-tuning/cache-tuning-memory/
-  - /dbms-8.9/tag-table-usage/tag-cache-operations/
+  - /dbms-9.0/performance-tuning/cache-tuning-memory/
+  - /dbms-9.0/tag-table-usage/tag-cache-operations/
 ---
 
 {{< dbms_since >}}

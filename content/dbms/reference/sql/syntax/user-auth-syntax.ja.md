@@ -4,7 +4,7 @@ title: 'USER/AUTH'
 weight: 200
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/user-auth-syntax/
+  - /dbms-9.0/reference/sql/syntax/user-auth-syntax/
 ---
 
 {{< dbms_since >}}
@@ -297,7 +297,7 @@ SELECT key_id, user_name, key_algo, key_param, activated, valid_before, comment
 
 ## サーバーディレクトリーのREAD権限 {#read-on-directory}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```sql
 GRANT READ ON DIRECTORY '/srv/dfq' TO analyst;
@@ -311,7 +311,7 @@ REVOKEは次の実行と新しいファイルopenから適用し、開いた問�
 
 ## リモートENDPOINTのREAD権限 {#read-on-endpoint}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```text
 GRANT READ ON ENDPOINT 'scheme://host[:port]'
@@ -333,7 +333,7 @@ VIEWも実行者の権限で検査し、現在のDBだけに適用します。
 
 ## GRANT COPY / REVOKE COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 現在のデータベースでSYSが既存ユーザーに宛先のCOPY権限を付与します。テーブルやビューには照会権限、READ入力には別途READ権限が必要です。準備済みの文も実行のたびに権限を確認します。
 

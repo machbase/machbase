@@ -4,10 +4,10 @@ title: '14.4.4 UNIFORM: 행 위치의 균등 선택'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/uniform/
+  - /dbms-9.0/time-series-sql/subsample/uniform/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 UNIFORM은 값을 전혀 보지 않고 **행의 순서 위치**만으로 고르게 솎아냅니다.
 전체 추세를 대략 훑어보거나, 값이 어떻든 일정한 개수만 받아야 할 때 씁니다.
@@ -43,7 +43,7 @@ UNIFORM은 값을 전혀 보지 않고 **행의 순서 위치**만으로 고르�
 절 형태를 쓸 때는 지정한 시각 컬럼을 SELECT 목록에 직접 포함해야 합니다(예제 5).
 아래 SQL의 TIME_NS는 표시 시간대에 영향받지 않는 원본 시각을 확인하려고 넣은 컬럼입니다.
 
-![원본 신호와 UNIFORM 선택점 비교](/assets/dbms-8.9/time-series-sql/plots/uniform.svg)
+![원본 신호와 UNIFORM 선택점 비교](/assets/dbms-9.0/time-series-sql/plots/uniform.svg)
 
 회색 선은 원본, 색 점은 선택 관측입니다.
 
@@ -66,7 +66,7 @@ UNIFORM은 값을 전혀 보지 않고 **행의 순서 위치**만으로 고르�
 같은 데이터에서 [M4 예제 1](../m4/#example-1)은 ID 0, 3, 4, 7을 고릅니다.
 두 결과를 비교하면 "위치로 고르기"와 "모양으로 고르기"의 차이가 드러납니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/uniform/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/uniform/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4) ORDER BY TIME;
@@ -88,7 +88,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 UNIFORM은 양끝을 항상 포함하므로 조회 구간의 시작과 끝 시각을 확인할 때 쓸 수 있습니다.
 다만 두 점 사이의 변화는 전부 사라집니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/uniform/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/uniform/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(2) ORDER BY TIME;
@@ -108,7 +108,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 행 수를 줄이는 것이 목적이라면 `target`을 실제 데이터 양보다 작게 잡아야 합니다.
 화면 가로 픽셀 수처럼 고정값을 쓰면 데이터가 적은 구간에서는 아무 효과가 없습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/uniform/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/uniform/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(12) ORDER BY TIME;
@@ -134,7 +134,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 알고리즘별 하한은 UNIFORM과 LTTB, MINMAX, M4의 `target`이 2,
 CADENCE의 `stride`가 1, SDT의 허용 편차가 유한한 0 이상입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/uniform/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/uniform/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(1);
@@ -153,7 +153,7 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(1);
 어떤 시점이 선택됐는지 결과에서 확인할 수 없기 때문입니다.
 예제 1처럼 `TIME`을 SELECT에 포함하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/uniform/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/uniform/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4);

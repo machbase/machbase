@@ -4,7 +4,7 @@ title: '20.2.2 클러스터 설정 프로퍼티 사전'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/configuration/configuration-2/
+  - /dbms-9.0/reference/configuration/configuration-2/
 ---
 
 {{< dbms_since >}}

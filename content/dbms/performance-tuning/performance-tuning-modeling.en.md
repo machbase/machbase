@@ -4,7 +4,7 @@ title: '16.2 Data Modeling for Performance'
 weight: 140
 toc: true
 aliases:
-  - /dbms-8.9/performance-tuning/performance-tuning-modeling/
+  - /dbms-9.0/performance-tuning/performance-tuning-modeling/
 ---
 
 {{< dbms_since >}}

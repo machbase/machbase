@@ -4,7 +4,7 @@ title: '2. 핵심 개념'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/core-concepts/
+  - /dbms-9.0/core-concepts/
 ---
 
 {{< dbms_since >}}
@@ -33,7 +33,7 @@ aliases:
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Linux, macOS, Windows의 Standard Edition에서 지원합니다. Parquet 출력에는 Arrow, HDF5 출력에는 HDF5 라이브러리, 원격 저장에는 libcurl이 포함된 빌드가 필요합니다.
 

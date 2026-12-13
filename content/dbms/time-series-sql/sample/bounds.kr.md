@@ -4,10 +4,10 @@ title: '14.3.4 입력 범위와 출력 범위'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/bounds/
+  - /dbms-9.0/time-series-sql/sample/bounds/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 시간 범위를 정하는 자리가 두 곳이고 역할이 다릅니다. 이 구분이 이 절의 핵심입니다.
 
@@ -60,7 +60,7 @@ aliases:
 그래서 0, 2, 5초 3행만 나오고 사이의 1, 3, 4초는 없습니다.
 조회 구간을 결과에 그대로 드러내려면 `FROM`과 `TO`를 직접 지정해야 합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/bounds/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/bounds/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -86,7 +86,7 @@ SAMPLE BY 1s  FILL(NONE)
 5초까지 보려면 `TO`를 6초로 지정하십시오.
 "마지막 시각이 빠졌다"는 문제는 대부분 이 반열린 구간 때문입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/bounds/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/bounds/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -114,7 +114,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 보간 근거로 쓰여 20과 24 사이의 22가 계산된 것입니다.
 이것이 "입력은 넓게, 출력은 좁게" 지정하는 이유입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/bounds/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/bounds/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -141,7 +141,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729201000000000) TO FROM_TIMESTAMP(17987292
 FILL은 `WHERE`가 제거한 관측을 다시 읽지 않습니다.
 구간 첫 버킷이 예상과 달리 NULL이면 `WHERE` 범위부터 확인하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/bounds/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/bounds/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -167,7 +167,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729201000000000) TO FROM_TIMESTAMP(17987292
 `TO`가 제외라는 규칙의 결과이며 오류가 아닙니다.
 한 버킷만 보려면 `TO`를 간격만큼 뒤로 지정하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/bounds/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/bounds/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -190,7 +190,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729202000000000) TO FROM_TIMESTAMP(17987292
 0초부터는 관측과 PREV 채움으로 20, 20, 24가 나옵니다.
 출력 범위를 데이터 시작보다 앞으로 넓혀도 그 구간이 채워지지는 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/bounds/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/bounds/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -215,7 +215,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729199000000000) TO FROM_TIMESTAMP(17987292
 `FROM` 6초, `TO` 0초처럼 시작이 끝보다 늦으면 거부됩니다.
 빈 구간을 뜻하는 `FROM = TO`(예제 5)와 달리 역순은 오류로 처리합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/bounds/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/bounds/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -239,7 +239,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729206000000000) TO FROM_TIMESTAMP(17987292
 `FROM`/`TO`를 쓸 때는 `ALIGN TO CALENDAR`나 기본 정렬을 사용하십시오.
 정렬 방식의 차이는 [버킷 정렬](../alignment/)에서 확인하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/bounds/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/bounds/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

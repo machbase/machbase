@@ -5,8 +5,8 @@ weight: 40
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/database-metadata/
-  - /dbms-8.9/development-tools-integration/jdbc/database-metadata/
-  - /dbms-8.9/reference/sdk-api/jdbc/database-metadata/
+  - /dbms-9.0/development-tools-integration/jdbc/database-metadata/
+  - /dbms-9.0/reference/sdk-api/jdbc/database-metadata/
 ---
 
 {{< dbms_since >}}

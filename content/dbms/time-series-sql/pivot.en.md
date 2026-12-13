@@ -4,12 +4,12 @@ title: '14.8 Comparing Time Series with PIVOT'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/pivot/
+  - /dbms-9.0/time-series-sql/pivot/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-{{< dbms_since >}} A single aggregate with a static IN list is available from the 8.5 series. The 8.9 series adds multiple aggregates, aliases, explicit GROUP BY and IN (SELECT ...).
+{{< dbms_since >}} A single aggregate with a static IN list is available from the 8.5 series. The 9.0 series adds multiple aggregates, aliases, explicit GROUP BY and IN (SELECT ...).
 
 Time series are usually stored in the tall form of "tag name, time, value".
 Comparing the temperatures of three machines side by side, however, needs a **column** per tag.
@@ -87,7 +87,7 @@ There is no row with K=3, so K3 is NULL.
 No `GROUP BY` is used and the derived query returns only K and V, so no group key is left and
 everything aggregates into 1 row.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/pivot/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/pivot/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/pivot/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/pivot/01.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (1 AS K1,2 AS K2,3 AS K3));
@@ -107,7 +107,7 @@ K3 was NULL in example 1 but is **0** here.
 COUNT's answer to "there were 0 rows" is 0, and SUM's answer to "there was nothing to add" is NULL.
 When you want empty cells shown as 0, query COUNT alongside to tell them apart.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/pivot/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/pivot/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/pivot/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/pivot/02.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(COUNT(V) FOR K IN (1 AS K1,2 AS K2,3 AS K3));
@@ -129,7 +129,7 @@ key.
 For K3, TOTAL is NULL and N is 0, so the difference between examples 1 and 2 appears together in
 one row.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/pivot/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/pivot/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/pivot/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/pivot/03.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) AS TOTAL,COUNT(V) AS N FOR K IN (1 AS K1,2 AS K2,3 AS K3));
@@ -148,7 +148,7 @@ A cell can hold an expression over an aggregate result, such as `AVG(V)+1`.
 K1 gives `74 / 3 + 1 = 25.66666667` and K2 gives `12 / 2 + 1 = 7`.
 Use it to add a correction or to emit a converted unit.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/pivot/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/pivot/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/pivot/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/pivot/04.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(AVG(V)+1 AS ADJUSTED FOR K IN (1 AS K1,2 AS K2));
@@ -168,7 +168,7 @@ K1.
 It follows **the order written**, not the magnitude or the name of the key values.
 Write the IN list in the order you want to display.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/pivot/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/pivot/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/pivot/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/pivot/05.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (2 AS K2,1 AS K1));
@@ -188,7 +188,7 @@ No aliases are given, so the column names are the key values themselves, `1` and
 That column layout is fixed at prepare time, so even when K=3 data arrives later, re-executing the
 same prepared statement alone does not add a column.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/pivot/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/pivot/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/pivot/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/pivot/06.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (SELECT DISTINCT K FROM TS13_PIVOT ORDER BY K));
@@ -211,7 +211,7 @@ Had `GROUP BY` been omitted here, the ID left in the input would automatically h
 key and given the same result. In other words, to build a comparison table you must either drop ID
 from the derived query or name only the axis you want with `GROUP BY`. Example 1 is that form.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/pivot/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/pivot/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/pivot/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/pivot/07.json)
 
 ```sql
 SELECT * FROM (SELECT ID,K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS K1,2 AS K2) GROUP BY ID) ORDER BY ID;
@@ -234,7 +234,7 @@ The result is **5 rows**.
 Even with different aliases there is no way to decide which column the value goes into.
 The keys in an IN list must differ from each other.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/pivot/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/pivot/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/pivot/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/pivot/08.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS A,1 AS B));
@@ -253,7 +253,7 @@ The SELECT of the dynamic IN returns two columns, K and V, and is rejected.
 That query decides only "which keys become columns", so it must return a single column.
 Write it to return just the key column, as in `SELECT DISTINCT K ...`.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/pivot/09.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/pivot/09.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/pivot/09.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/pivot/09.json)
 
 ```sql
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(SELECT K,V FROM TS13_PIVOT));

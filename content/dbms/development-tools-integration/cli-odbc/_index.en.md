@@ -5,8 +5,8 @@ weight: 40
 toc: true
 aliases:
   - /dbms/reference/sdk-api/cli-odbc/
-  - /dbms-8.9/development-tools-integration/cli-odbc/
-  - /dbms-8.9/reference/sdk-api/cli-odbc/
+  - /dbms-9.0/development-tools-integration/cli-odbc/
+  - /dbms-9.0/reference/sdk-api/cli-odbc/
 ---
 
 {{< dbms_since >}}
@@ -266,7 +266,7 @@ handle restrictions.
 
 ## Genuinely Empty and NULL Binding
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 On a server and driver that support protocol 4.0.5, an explicit length indicator of 0 for a
 variable-length input is a genuinely empty value, not NULL. SQL_NULL_DATA is SQL NULL, and the
@@ -289,7 +289,7 @@ and [server and driver compatibility](/dbms/reference/support-scope-constraints/
 
 ## Checking Buffer Size for a Variable-Length ARRAY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Use `SQL_C_MACHBASE_ARRAY` and `SQL_MACHBASE_ARRAY` for a typed bind in Machbase SQLCLI.
 In `SQL_MACHBASE_ARRAY_DESC`, count is the actual length and capacity is the number of buffer

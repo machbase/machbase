@@ -4,7 +4,7 @@ title: '1.4 次に読む文書の選択'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/getting-started/choose-next-doc/
+  - /dbms-9.0/getting-started/choose-next-doc/
 ---
 
 {{< dbms_since >}}

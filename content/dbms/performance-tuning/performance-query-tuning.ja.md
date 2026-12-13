@@ -5,8 +5,8 @@ weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/query-analysis/
-  - /dbms-8.9/performance-tuning/performance-query-tuning/
-  - /dbms-8.9/performance-tuning/query-analysis/
+  - /dbms-9.0/performance-tuning/performance-query-tuning/
+  - /dbms-9.0/performance-tuning/query-analysis/
 ---
 
 {{< dbms_since >}}
@@ -97,7 +97,7 @@ DROP TABLE perf_event_demo;
 ## CTE
 
 CTE は複雑なクエリを読みやすくしますが、自動的に性能を改善するわけではありません。同じ CTE の再評価、
-CTE 内へのフィルター適用、大きな中間結果の生成を実行計画で確認します。DBMS 8.9の
+CTE 内へのフィルター適用、大きな中間結果の生成を実行計画で確認します。DBMS 9.0の
 Standard Editionは非再帰CTEとWITH RECURSIVEをサポートします。
 
 構文と例は [CTE](/dbms/reference/sql/syntax/cte-syntax/)を参照してください。
@@ -196,7 +196,7 @@ VARCHAR整列の補助情報はインデックス容量、書込・構築コス�
 
 ## 再帰CTEの実行計画
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 EXPLAINは実行前の計画、EXPLAIN FULLは実際の実行です。
 大きな関係グラフではFULLにも本来の問い合わせと同じリソースが必要です。
@@ -214,7 +214,7 @@ UNION ALLのDUPLICATES=0は、重複なしではなく累積重複除去を数�
 
 ## DFQファイル照会の処理量
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 prepare時の推論、sourceのopen/decode、SQL分析、全体fetchを分けて測定します。
 小さいLIMITでも全体スキーマ推論やTEXTソートのコストが残る場合があります。

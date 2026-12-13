@@ -4,7 +4,7 @@ title: '16.7 스토리지와 Cluster 튜닝'
 weight: 140
 toc: true
 aliases:
-  - /dbms-8.9/performance-tuning/tuning-storage-cluster/
+  - /dbms-9.0/performance-tuning/tuning-storage-cluster/
 ---
 
 {{< dbms_since >}}

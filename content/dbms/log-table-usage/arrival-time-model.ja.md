@@ -4,7 +4,7 @@ title: '7.10 _arrival_timeの時間モデル'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/arrival-time-model/
+  - /dbms-9.0/log-table-usage/arrival-time-model/
 ---
 
 {{< dbms_since "v8.5.0" >}}

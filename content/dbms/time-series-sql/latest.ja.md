@@ -4,10 +4,10 @@ title: '14.2 LATEST ON: タグごとの最新値を取得する'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/latest/
+  - /dbms-9.0/time-series-sql/latest/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 「現在、各設備はどの状態か」を取得し、ダッシュボードの初期表示などに使います。
 通常のSQLではグループごとのMAX(TIME)を求めて元の入力と再結合しますが、
@@ -56,7 +56,7 @@ REGIONはalphaとgammaがN、betaがSです。
 alphaは10秒の5、betaは12秒の42、gammaは唯一の観測である8秒の18です。
 選択基準は値の大きさではなく**時刻**です。betaの42が選ばれたのは最大値だからではありません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/latest/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/latest/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/latest/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/latest/01.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS  LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -77,7 +77,7 @@ TIMEが10秒未満という条件で、alphaの10秒とbetaの12秒が入力か�
 LATEST ONはWHERE通過後の入力を使うため、全体の最新ではなく**範囲内の最新**になります。
 特定の過去時点で各設備がどの状態だったかを調べる場合に使えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/latest/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/latest/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/latest/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/latest/02.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE TIME<FROM_TIMESTAMP(1798729210000000000) LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -97,7 +97,7 @@ SELECT NAME,VALUE FROM TS13_STATUS WHERE TIME<FROM_TIMESTAMP(1798729210000000000
 キー条件はグループを絞るだけで選択基準は変えません。
 ダッシュボードに表示する設備だけを取得するときの形です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/latest/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/latest/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/latest/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/latest/03.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME IN ('alpha','gamma') LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -115,7 +115,7 @@ SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME IN ('alpha','gamma') LATEST ON TIM
 `REGION='N'` ではalphaとgammaが残り、Sのbetaはグループごと外れます。
 時刻以外の属性でも入力を絞れます。残ったグループの最新値は変わりません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/latest/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/latest/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/latest/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/latest/04.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE REGION='N' LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -136,7 +136,7 @@ beta（30、42）とgamma（18）は適格な行がなく結果から消えま�
 タグの直近の観測が条件に合わなければ、条件に合う**古い**観測が最新のように見えることがあります。
 現在の状態が異常な設備を探す用途には、この形を使わないでください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/latest/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/latest/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/latest/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/latest/05.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE VALUE<10 LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -155,7 +155,7 @@ LATEST ONは入力がないグループの行を作りません。
 設備一覧を固定して表示するには、その一覧のテーブルを左側にしてJOINしてください。
 0行の結果と、値がNULLの行は異なります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/latest/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/latest/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/latest/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/latest/06.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME='missing' LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -173,7 +173,7 @@ SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME='missing' LATEST ON TIME PARTITION
 数値キーKを先に、可変長文字列REGIONを最後に置いています。
 この順序でないと、同じグループが1行にまとまらない場合があります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/latest/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/latest/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/latest/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/latest/07.json)
 
 ```sql
 SELECT K,REGION,VALUE FROM TS13_KEYS TIMESTAMP(TIME) LATEST ON TIME PARTITION BY K,REGION ORDER BY K,REGION;
@@ -193,7 +193,7 @@ SELECT K,REGION,VALUE FROM TS13_KEYS TIMESTAMP(TIME) LATEST ON TIME PARTITION BY
 増加する整数でも時刻の代わりには使えません。
 LATESTに指定する列は、宣言したDATETIME時間軸と同じにしてください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/latest/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/latest/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/latest/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/latest/08.json)
 
 ```sql
 SELECT ID FROM TS13_TIES TIMESTAMP(TIME) LATEST ON ID PARTITION BY K;
@@ -211,7 +211,7 @@ TS13_TIESには、同じKの18秒の行が2つあります。
 最新候補が複数あり最後を判断できない場合、任意に選ばずエラーを返します。
 [ASOF JOINのTIE例](../joins/asof/#example-7)のように、NULLでなく一意な順序キーを指定し、FIRSTまたはLASTで解決します。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/latest/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/latest/09.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/latest/09.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/latest/09.json)
 
 ```sql
 SELECT l.ID FROM TS13_TIES l TIMESTAMP(TIME) WHERE l.TIME<FROM_TIMESTAMP(1798729220000000000) LATEST ON TIME PARTITION BY K;

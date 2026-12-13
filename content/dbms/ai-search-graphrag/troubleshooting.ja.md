@@ -4,10 +4,10 @@ title: '11.10 トラブルシューティングと演習の整理'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/troubleshooting/
+  - /dbms-9.0/ai-search-graphrag/troubleshooting/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 演習の結果が想定と異なる場合は、下の表で症状を探します。後半の整理コマンドは、その演習で
 自分が作ったオブジェクトにのみ実行します。
@@ -68,7 +68,7 @@ DROP TABLE IF EXISTS M89_SDK;
 
 | 症状 | 確認する内容 |
 |---|---|
-| WITH RECURSIVE そのものが拒否される | WITH RECURSIVEをサポートするDBMS 8.9サーバーか、実際の接続先 host/port と Standard 版か |
+| WITH RECURSIVE そのものが拒否される | WITH RECURSIVEをサポートするDBMS 9.0サーバーか、実際の接続先 host/port と Standard 版か |
 | 循環で終わらない | UNIONの出力タプル全体に depth/path を入れたか、UNION ALL に深さと訪問条件があるか |
 | 同じノードが何度も出る | 平行なedge、異なる経路、UNION ALL の意図した結果か |
 | 文字列の経路が切れる、または型のエラー | anchorとrecursive termのCASTと長さ、整数IDのLONG型 |

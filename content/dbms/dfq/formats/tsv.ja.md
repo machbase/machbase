@@ -4,16 +4,16 @@ title: '12.4.2 TSV'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/tsv/
+  - /dbms-9.0/dfq/formats/tsv/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 タブ区切り入力を独立したTSV形式で読みます。delimiterはタブに固定し、CSV用の別の区切りをそのまま適用しません。
 
 ## 実習の準備
 
-[実習ファイル一式](/assets/dbms-8.9/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。
+[実習ファイル一式](/assets/dbms-9.0/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。
 別の場所を使う場合は、SQLの `/srv/dfq` を実際のサーバーパスに置き換えてください。
 接続と権限は[はじめに](../../getting-started/)を参照してください。
 各SQLは同じ入力を使い、個別の準備コマンドは不要です。
@@ -111,7 +111,7 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'header=true',
 | --- | --- |
 | 5 | 150 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/01.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/01.sql)
 
 <a id="example-2"></a>
 
@@ -137,7 +137,7 @@ FROM READ('/srv/dfq/no-header.tsv', 'format=tsv', 'header=false',
 | 2 | 20 |
 | 3 | 30 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/02.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/02.sql)
 
 <a id="example-3"></a>
 
@@ -162,7 +162,7 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'type.day=DATE',
 | 2 | 2026-11-01 09:00:00 |
 | 3 | 2026-11-01 09:00:00 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/03.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/03.sql)
 
 <a id="example-4"></a>
 
@@ -187,7 +187,7 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'project.key=id',
 | 2 | 20 |
 | 3 | 30 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/04.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/04.sql)
 
 <a id="example-5"></a>
 
@@ -211,7 +211,7 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'column.source_file=meta.source',
 | 2 | /srv/dfq/sensor.tsv | 3 |
 | 3 | /srv/dfq/sensor.tsv | 4 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/05.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/05.sql)
 
 <a id="example-6"></a>
 
@@ -234,7 +234,7 @@ FROM READ('format=tsv', 'sources=/srv/dfq/part-1.tsv,/srv/dfq/part-2.tsv',
 | --- | --- |
 | 10 | 300 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/06.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/06.sql)
 
 <a id="example-7"></a>
 
@@ -257,7 +257,7 @@ FROM READ('/srv/dfq/sensor.tsv.gz', 'format=tsv', 'compression=gzip',
 | --- | --- |
 | 5 | 150 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/07.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/07.sql)
 
 <a id="example-8"></a>
 
@@ -282,7 +282,7 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'type.label=TEXT',
 | 2 | 8 |
 | 3 | 8 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/08.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/08.sql)
 
 <a id="example-9"></a>
 
@@ -310,7 +310,7 @@ FROM READ('/srv/dfq/locale.tsv',
 | --- | --- |
 | 2 | 3234.75 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/09.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/09.sql)
 
 <a id="example-10"></a>
 
@@ -342,7 +342,7 @@ FROM READ('/srv/dfq/nulls.tsv',
 | 2 | NULL |
 | 3 | NULL |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/10.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/10.sql)
 
 <a id="example-11"></a>
 
@@ -370,7 +370,7 @@ FROM READ('/srv/dfq/comments.tsv',
 | --- | --- |
 | 2 | 30 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/tsv/11.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/tsv/11.sql)
 
 ## エラーと対処
 
@@ -385,7 +385,7 @@ FROM READ('/srv/dfq/sensor.tsv',
 
 想定するエラー： `INVALID_OPTION`. 未登録のオプションは無視せず、INVALID_OPTIONで拒否します。オプション表の名前を使ってください。
 
-[エラー例のSQLをダウンロード](/assets/dbms-8.9/dfq/tsv/12.sql)
+[エラー例のSQLをダウンロード](/assets/dbms-9.0/dfq/tsv/12.sql)
 
 ### 形式や選択条件に誤りがある場合
 
@@ -399,7 +399,7 @@ FROM READ('/srv/dfq/sensor.tsv',
 
 想定するエラー： `INVALID_OPTION`. namesはheader=falseと併用します。ヘッダーがある場合は元の名前を使うか、ヘッダーをデータとして読む設定を明示してください。
 
-[エラー例のSQLをダウンロード](/assets/dbms-8.9/dfq/tsv/13.sql)
+[エラー例のSQLをダウンロード](/assets/dbms-9.0/dfq/tsv/13.sql)
 
 
 ## 型・構造・表現の詳細規則

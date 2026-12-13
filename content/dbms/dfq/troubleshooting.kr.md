@@ -4,10 +4,10 @@ title: '12.11 문제 해결과 지원 범위'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/dfq/troubleshooting/
+  - /dbms-9.0/dfq/troubleshooting/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 오류 이름과 발생 단계, 파일, target, row를 함께 확인합니다. 오류를 무조건 skip하거나
 타입을 VARCHAR로 바꿔 성공시키기 전에 원래 데이터 의미를 확인합니다.

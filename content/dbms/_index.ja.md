@@ -4,10 +4,10 @@ title: 'Machbase DBMS 統合マニュアル'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/
+  - /dbms-9.0/
 ---
 
-このマニュアルでは、Machbase DBMS 8.5、8.7、8.9のインストール、テーブルの利用方法、
+このマニュアルでは、Machbase DBMS 8.5、8.7、9.0のインストール、テーブルの利用方法、
 アプリケーション開発、運用、セキュリティ、SQL構文を説明します。
 
 初めて利用する場合は、1章の SQL 演習を実行し、2章でデータモデルとストレージ・運用の原理を学びます。
@@ -24,7 +24,7 @@ aliases:
 |---|---|---|
 | {{< dbms_since "v8.5.0" >}} | 8.5.0以前 | [TAGテーブル](./tag-table-usage/overview-use-criteria/)、[LOGテーブル](./log-table-usage/overview-use-criteria/) |
 | {{< dbms_since "v8.7.0" >}} | 8.7.0 | [数値ARRAY](./reference/sql/types/array/)、[LOOKUP・VOLATILEのAUTO_INCREMENT](./reference/sql/syntax/auto-increment-syntax/) |
-| {{< dbms_since "v8.9.0" >}} | 8.9.0 | [S3の複数Parquetファイルの照会](./dfq/remote-read/s3/#s3-parquet-multiple)、[ベクトル検索](./ai-search-graphrag/) |
+| {{< dbms_since "v9.0.0" >}} | 9.0.0 | [S3の複数Parquetファイルの照会](./dfq/remote-read/s3/#s3-parquet-multiple)、[ベクトル検索](./ai-search-graphrag/) |
 
 例を実行する前に、機能ごとの最小パッチバージョン、エディション、その他の制約を確認してください。
 動作変更は[バージョンと互換性](./reference/support-scope-constraints/compatibility-version/)で、
@@ -45,10 +45,10 @@ aliases:
 | 8 | [TRANSACTION テーブルの利用](./rdb-table-usage/) | TRANSACTION スキーマ、DML、トランザクション、JOIN、バックアップ・リストア | {{< dbms_since "v8.7.0" >}} |
 | 9 | [LOOKUP テーブルの利用](./lookup-table-usage/) | 参照データ、PRIMARY KEY、JSON、一般的な述語を使う DML、JOIN | {{< dbms_since >}} |
 | 10 | [VOLATILE テーブルの利用](./volatile-table-usage/) | インメモリテーブル、UPSERT、状態キャッシュ、再起動とデータ消失 | {{< dbms_since >}} |
-| 11 | [AIベクトル検索とGraphRAG](./ai-search-graphrag/) | ベクトル・Hybrid検索、再帰SQL、根拠に基づく回答 | {{< dbms_since "v8.9.0" >}} |
-| 12 | [DFQ(DIRECT FILE QUERY)](./dfq/) | ローカル・リモートファイルの直接照会、形式別オプション、元データの抽出 | {{< dbms_since "v8.9.0" >}} |
-| 13 | [DFE(DIRECT FILE EXPORT)](./dfe/) | COPYでクエリ結果をローカルファイル、S3、HTTPSに保存 | {{< dbms_since "v8.9.0" >}} |
-| 14 | [時系列分析SQL](./time-series-sql/) | 時間JOIN、最新値、サンプリング、ウィンドウ集計、出所の追跡 | {{< dbms_since "v8.9.0" >}} |
+| 11 | [AIベクトル検索とGraphRAG](./ai-search-graphrag/) | ベクトル・Hybrid検索、再帰SQL、根拠に基づく回答 | {{< dbms_since "v9.0.0" >}} |
+| 12 | [DFQ(DIRECT FILE QUERY)](./dfq/) | ローカル・リモートファイルの直接照会、形式別オプション、元データの抽出 | {{< dbms_since "v9.0.0" >}} |
+| 13 | [DFE(DIRECT FILE EXPORT)](./dfe/) | COPYでクエリ結果をローカルファイル、S3、HTTPSに保存 | {{< dbms_since "v9.0.0" >}} |
+| 14 | [時系列分析SQL](./time-series-sql/) | 時間JOIN、最新値、サンプリング、ウィンドウ集計、出所の追跡 | {{< dbms_since "v9.0.0" >}} |
 | 15 | [開発とアプリケーション連携](./development-tools-integration/) | 連携方式、共通概念、言語別SDK/API | {{< dbms_since >}} |
 | 16 | [性能チューニング](./performance-tuning/) | クエリー、取り込み、キャッシュの調整 | {{< dbms_since >}} |
 | 17 | [運用・設定・復旧](./operations-configuration-recovery/) | サーバー管理、バックアップ、Cluster運用 | {{< dbms_since >}} |

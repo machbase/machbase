@@ -4,10 +4,10 @@ title: '12.2 ファイル構造と列の確認'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/dfq/inspect/
+  - /dbms-9.0/dfq/inspect/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 初めて受け取ったファイルは、内部の対象と実際に返す列を先に確認します。
 

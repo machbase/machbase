@@ -4,16 +4,16 @@ title: '13.7 HTTPS PUT'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/dfe/https/
+  - /dbms-9.0/dfe/https/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 PUT本文を保存するサーバーの最終HTTPS URLを使用します。
 例のURLをアップロード先に変更し、`dfe_events`を用意します。
 PROFILEやUSING ENVIRONMENTを付けずに接続先にCOPY権限を付与します。
 
-[13.9 テーブルデータの抽出と分析結果の保存](../table-export/) · [13.11 権限と運用](../operations/) · [07-https.sql](/assets/dbms-8.9/dfe/sql/07-https.sql)
+[13.9 テーブルデータの抽出と分析結果の保存](../table-export/) · [13.11 権限と運用](../operations/) · [07-https.sql](/assets/dbms-9.0/dfe/sql/07-https.sql)
 
 ```sql
 COPY (

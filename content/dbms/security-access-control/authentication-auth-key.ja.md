@@ -4,7 +4,7 @@ title: '18.4 AUTH KEY 認証'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/security-access-control/authentication-auth-key/
+  - /dbms-9.0/security-access-control/authentication-auth-key/
 ---
 
 {{< dbms_since "v8.5.0" >}} Cluster Editionに対応。

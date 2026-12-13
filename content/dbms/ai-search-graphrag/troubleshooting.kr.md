@@ -4,10 +4,10 @@ title: '11.10 문제 해결과 실습 정리'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/troubleshooting/
+  - /dbms-9.0/ai-search-graphrag/troubleshooting/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 실습 결과가 예상과 다를 때 아래 표에서 증상을 찾습니다. 뒤쪽 정리 명령은 해당 실습으로
 직접 만든 객체에만 실행합니다.
@@ -68,7 +68,7 @@ DROP TABLE IF EXISTS M89_SDK;
 
 | 증상 | 확인할 내용 |
 |---|---|
-| WITH RECURSIVE 자체가 거부됨 | WITH RECURSIVE를 지원하는 DBMS 8.9 서버인지, 실제 접속 host/port와 Standard 판인지 |
+| WITH RECURSIVE 자체가 거부됨 | WITH RECURSIVE를 지원하는 DBMS 9.0 서버인지, 실제 접속 host/port와 Standard 판인지 |
 | 순환에서 끝나지 않음 | UNION의 전체 튜플에 depth/path를 넣었는지, UNION ALL에 깊이와 방문 조건이 있는지 |
 | 같은 노드가 여러 번 나옴 | 평행 edge, 서로 다른 경로, UNION ALL의 의도된 결과인지 |
 | 문자열 경로가 잘리거나 타입 오류 | anchor와 recursive term의 CAST와 길이, 정수 ID의 LONG 타입 |

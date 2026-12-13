@@ -4,7 +4,7 @@ title: '18. アカウント・権限・アクセス制御'
 weight: 180
 toc: true
 aliases:
-  - /dbms-8.9/security-access-control/
+  - /dbms-9.0/security-access-control/
 ---
 
 {{< dbms_since >}}

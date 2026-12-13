@@ -4,10 +4,10 @@ title: '14.2 LATEST ON: 태그별 최신값 조회'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/latest/
+  - /dbms-9.0/time-series-sql/latest/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 "지금 각 설비의 상태는?"처럼 대시보드 첫 화면에 쓰는 조회입니다.
 태그마다 가장 최근 한 행만 필요한데, 일반 SQL로 쓰면 그룹별 MAX(TIME)을 구한 뒤
@@ -51,7 +51,7 @@ alpha와 gamma의 REGION은 N, beta는 S입니다.
 alpha는 10초의 5, beta는 12초의 42, gamma는 관측이 하나뿐이라 8초의 18입니다.
 값의 크기가 아니라 **시각**으로 고르므로, beta의 42가 가장 큰 값이라서 선택된 것이 아닙니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/latest/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/latest/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/latest/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/latest/01.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS  LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -74,7 +74,7 @@ LATEST ON은 WHERE를 통과한 입력에서 계산하므로, 범위를 좁히�
 전체 데이터의 최신값이 아니라 **그 범위 안의 최신값**이 나옵니다.
 "특정 시점에 각 설비가 어떤 상태였는지" 조회할 때 이 성질을 사용합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/latest/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/latest/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/latest/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/latest/02.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE TIME<FROM_TIMESTAMP(1798729210000000000) LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -95,7 +95,7 @@ SELECT NAME,VALUE FROM TS13_STATUS WHERE TIME<FROM_TIMESTAMP(1798729210000000000
 키 조건은 그룹을 덜어낼 뿐 선택 기준을 바꾸지 않기 때문입니다.
 대시보드에서 화면에 보이는 설비만 조회할 때 쓰는 형태입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/latest/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/latest/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/latest/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/latest/03.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME IN ('alpha','gamma') LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -114,7 +114,7 @@ SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME IN ('alpha','gamma') LATEST ON TIM
 `REGION='N'`은 alpha와 gamma만 남깁니다. beta는 REGION이 S여서 그룹째 사라집니다.
 시각이 아닌 속성 컬럼으로도 입력을 좁힐 수 있고, 남은 그룹의 최신값은 그대로입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/latest/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/latest/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/latest/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/latest/04.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE REGION='N' LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -137,7 +137,7 @@ beta(30, 42)와 gamma(18)는 조건을 만족하는 행이 하나도 없어 결�
 조건을 만족하는 더 **오래된** 관측이 최신값처럼 나타날 수 있습니다.
 "현재 상태가 비정상인 설비"를 찾는 용도로 이 형태를 쓰지 마십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/latest/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/latest/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/latest/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/latest/05.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE VALUE<10 LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -157,7 +157,7 @@ LATEST ON은 입력이 없는 그룹의 행을 만들어 주지 않습니다.
 화면에 설비 목록을 고정해 보여 주려면 설비 목록을 담은 테이블을 왼쪽에 두고
 JOIN해야 합니다. 결과가 0행인 것과 값이 NULL인 것은 다릅니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/latest/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/latest/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/latest/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/latest/06.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME='missing' LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -176,7 +176,7 @@ SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME='missing' LATEST ON TIME PARTITION
 수치 키 K를 앞에, 가변 길이 문자열 키 REGION을 마지막에 두었습니다.
 이 순서를 지키지 않으면 같은 그룹이 한 행으로 합쳐지지 않을 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/latest/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/latest/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/latest/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/latest/07.json)
 
 ```sql
 SELECT K,REGION,VALUE FROM TS13_KEYS TIMESTAMP(TIME) LATEST ON TIME PARTITION BY K,REGION ORDER BY K,REGION;
@@ -197,7 +197,7 @@ SELECT K,REGION,VALUE FROM TS13_KEYS TIMESTAMP(TIME) LATEST ON TIME PARTITION BY
 두 컬럼이 달라서 거부됩니다. 증가하는 정수 컬럼을 시각 대신 쓸 수는 없습니다.
 LATEST에 지정하는 컬럼은 선언한 DATETIME 시간축과 같아야 합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/latest/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/latest/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/latest/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/latest/08.json)
 
 ```sql
 SELECT ID FROM TS13_TIES TIMESTAMP(TIME) LATEST ON ID PARTITION BY K;
@@ -217,7 +217,7 @@ SELECT ID FROM TS13_TIES TIMESTAMP(TIME) LATEST ON ID PARTITION BY K;
 임의로 하나를 고르지 않고 오류로 알립니다.
 [ASOF JOIN의 TIE 예제](../joins/asof/#example-7)처럼 비어 있지 않고 고유한 순서 키로 FIRST 또는 LAST를 지정해 해결하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/latest/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/latest/09.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/latest/09.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/latest/09.json)
 
 ```sql
 SELECT l.ID FROM TS13_TIES l TIMESTAMP(TIME) WHERE l.TIME<FROM_TIMESTAMP(1798729220000000000) LATEST ON TIME PARTITION BY K;

@@ -4,10 +4,10 @@ title: '14.1 Time-Series JOIN'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/
+  - /dbms-9.0/time-series-sql/joins/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Machine events and sensor measurements are recorded at different times, so rows whose times match
 exactly are rare.

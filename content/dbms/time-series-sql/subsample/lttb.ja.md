@@ -4,10 +4,10 @@ title: '14.4.1 LTTB: 曲線の形を保つ'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/lttb/
+  - /dbms-9.0/time-series-sql/subsample/lttb/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 LTTBはチャートの線の**形**を保つためのアルゴリズムです。
 Largest Triangle Three Bucketsの略で、各区間から見た目の曲がり方に大きく寄与する1点を選びます。
@@ -51,7 +51,7 @@ NULLやNaNの行も候補に含めます。句の順序と引数の制約は、
 句形式では、指定した時刻列をSELECTに直接含める必要があります（例5）。
 以下のTIME_NSは、表示タイムゾーンに左右されず元の時刻を確認するための列です。
 
-![元の信号とLTTBの選択点](/assets/dbms-8.9/time-series-sql/plots/lttb.svg)
+![元の信号とLTTBの選択点](/assets/dbms-9.0/time-series-sql/plots/lttb.svg)
 
 灰色の線は元の信号、色付きの点は選択した観測です。
 
@@ -77,7 +77,7 @@ NULLやNaNの行も候補に含めます。句の順序と引数の制約は、
 M4は区間の先頭・末尾・最小・最大を選び、LTTBは三角形の面積が最大の点を探します。
 より緩やかなデータでは結果が異なります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/lttb/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/lttb/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4) ORDER BY TIME;
@@ -97,7 +97,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 targetが2なら中間区間は `2 - 2 = 0` 個で、両端だけが残ります。
 指定できる最小値ですが、曲線の変化はすべて失われます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/lttb/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/lttb/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,2) ORDER BY TIME;
@@ -115,7 +115,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 targetの12は入力8行より大きく、間引く必要がないため8行すべてを返します。
 行数を減らすには、targetを実際の入力件数より小さく指定してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/lttb/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/lttb/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,12) ORDER BY TIME;
@@ -140,7 +140,7 @@ targetは2以上です。両端の2行を保持できない1は拒否されま�
 LTTB、MINMAX、M4、UNIFORMのtargetの下限は2、CADENCEのstrideは1、
 SDTの許容偏差は有限の0以上です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/lttb/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/lttb/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,1);
@@ -157,7 +157,7 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,1);
 TIMESTAMP()で指定した時刻列がSELECTに含まれていないためエラーになります。
 結果から選択時刻を確認できないためです。例1のようにTIMEをSELECTに含めてください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/lttb/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/lttb/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4);
@@ -175,7 +175,7 @@ targetを3にすると中間区間は `3 - 2 = 1` 個で、中間点は1つだ�
 最高点ID 3（V=7）が選ばれ、例1で残った最低点ID 4（V=−1）は外れます。
 targetを小さくするとどの特徴が失われるか、結果を比較してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/lttb/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/lttb/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,3) ORDER BY TIME;
@@ -196,7 +196,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 区間ごとに両端を残すので、target=4でも8行すべてが返ります。
 gapを通常の収集周期より小さくすると間引けなくなるため、正常な収集間隔より余裕のある値を選んでください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/lttb/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/lttb/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/07.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM (SELECT ID,FROM_TIMESTAMP(1798729200000000000+ID*2000000000) AS TIME,V FROM TS13_SUB) S TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'1s') ORDER BY TIME;
@@ -220,7 +220,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM (SELECT ID,FROM_TIMESTAMP(17
 gapで使える単位はs/m/h/dだけで、`500ms` は拒否されます。
 1msや1nsを受け付けるSAMPLE BYとは、単位の範囲が異なります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/lttb/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/lttb/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/lttb/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/lttb/08.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'500ms') ORDER BY TIME;

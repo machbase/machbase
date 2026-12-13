@@ -4,7 +4,7 @@ title: '20.4.8 machcoordinatoradmin'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/reference/command-line-tools/machcoordinatoradmin/
+  - /dbms-9.0/reference/command-line-tools/machcoordinatoradmin/
 ---
 
 {{< dbms_since >}}

@@ -5,8 +5,8 @@ weight: 60
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/migration-troubleshooting/
-  - /dbms-8.9/development-tools-integration/jdbc/migration-troubleshooting/
-  - /dbms-8.9/reference/sdk-api/jdbc/migration-troubleshooting/
+  - /dbms-9.0/development-tools-integration/jdbc/migration-troubleshooting/
+  - /dbms-9.0/reference/sdk-api/jdbc/migration-troubleshooting/
 ---
 
 {{< dbms_since >}}

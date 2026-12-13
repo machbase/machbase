@@ -4,10 +4,10 @@ title: '12.3 READ 공통 사용법'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/dfq/read-options/
+  - /dbms-9.0/dfq/read-options/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 옵션은 각각 `'name=value'` SQL 문자열로 전달합니다. 입력 설정의 JSON 객체와 결과의
 DATA, _META, DETAILS JSON 표현을 혼동하지 마십시오. `config={...}` 입력은 허용하지 않습니다.

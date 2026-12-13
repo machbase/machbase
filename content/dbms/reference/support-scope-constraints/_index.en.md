@@ -5,8 +5,8 @@ weight: 80
 toc: true
 aliases:
   - /dbms/reference/support-scope-constraints/limitations-functions/
-  - /dbms-8.9/reference/support-scope-constraints/
-  - /dbms-8.9/reference/support-scope-constraints/limitations-functions/
+  - /dbms-9.0/reference/support-scope-constraints/
+  - /dbms-9.0/reference/support-scope-constraints/limitations-functions/
 ---
 
 {{< dbms_since >}}
@@ -49,7 +49,7 @@ Support tables in this section use the following symbols.
 
 ## AI Vector Search and Recursive CTE
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Vector, BM25, and Hybrid search and recursive CTEs target TRANSACTION tables in Standard Edition.
 Their support is not extended to LOG and TAG tables or to Cluster Edition.

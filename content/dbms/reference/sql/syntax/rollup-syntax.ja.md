@@ -4,7 +4,7 @@ title: 'ROLLUP'
 weight: 180
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/rollup-syntax/
+  - /dbms-9.0/reference/sql/syntax/rollup-syntax/
 ---
 
 {{< dbms_since >}}

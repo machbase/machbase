@@ -4,10 +4,10 @@ title: '14.1.3 NEAREST JOIN: 가장 가까운 관측값'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/nearest/
+  - /dbms-9.0/time-series-sql/joins/nearest/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 [ASOF](../asof/)와 [LT](../lt/)는 이벤트보다 과거만 보지만,
 NEAREST는 **전후를 모두 보고 시간차가 가장 작은** 관측을 고릅니다.
@@ -52,7 +52,7 @@ NEAREST는 **전후를 모두 보고 시간차가 가장 작은** 관측을 고�
 46초 이벤트는 44초와 48초가 모두 2초 차이여서 과거인 44초의 1936을 고릅니다.
 60초 이벤트는 가장 가까운 관측이 50초뿐이어서 허용차를 넘겨 NULL입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/nearest/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -81,7 +81,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 LT와 달리 NEAREST는 같은 시각을 후보로 받으므로 결과가 전부 NULL이 되지는 않습니다.
 [LT 예제 2](../lt/#example-2)와 비교해 보십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/nearest/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -108,7 +108,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 21초와 41초 이벤트는 미래 쪽이 1초 차이여서 2초 이내에 들어옵니다.
 60초 이벤트만 10초 차이로 제외되어 NULL입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/nearest/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -136,7 +136,7 @@ TOLERANCE를 생략하면 거리 제한이 없어져 모든 이벤트가 값을 
 제한이 없으면 아무리 먼 관측이라도 "가장 가까운" 값으로 채워지므로,
 거리 자체가 의미 있는 분석에서는 허용차를 지정하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/nearest/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -163,7 +163,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 예제 4에서 이벤트 1과 2가 고른 100과 484가 `m.VALUE>500`에 걸러져 4행만 남습니다.
 조건을 만족하는 다른 후보를 다시 찾지 않으므로 두 이벤트는 NULL이 아니라 사라집니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/nearest/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -187,7 +187,7 @@ WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
 과거 44초와 미래 48초가 모두 2초 차이로 같은 거리인데, 과거인 44초의 1936이 선택됩니다.
 시간차가 같을 때 어느 쪽이 나올지 추측하지 말고 이 규칙에 기대십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/nearest/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=5 ORDER BY e.ID;
@@ -207,7 +207,7 @@ SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE FROM TS13_EVENT 
 순서를 정해야 합니다. `TIE FIRST BY r.SEQ`는 SEQ가 작은 324를 선택합니다.
 "가장 가까운 시각 고르기"와 "그 시각 안에서 한 행 고르기"는 별개의 단계입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/nearest/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/07.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -227,7 +227,7 @@ TOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;
 `TIE LAST BY r.SEQ`는 같은 18초 그룹에서 SEQ가 큰 325를 선택합니다.
 기준은 VALUE의 크기나 INSERT 순서가 아니라 지정한 순서 키의 값입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/nearest/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/08.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -248,7 +248,7 @@ TIE를 지정하지 않으면 기본값은 `TIE ERROR`입니다.
 18초에 후보가 둘이므로 하나를 임의로 고르지 않고 오류로 알립니다.
 예제 7이나 8처럼 FIRST 또는 LAST와 고유한 순서 키를 지정하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/nearest/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/09.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/09.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/09.json)
 
 ```sql
 SELECT r.VALUE FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;
@@ -267,7 +267,7 @@ Function [E_TIE_CONFLICT] argument data type does not match.
 LOG와 파생 조회는 `TIMESTAMP(TIME)`으로 어느 컬럼이 시간축인지 직접 선언해야 합니다.
 예제 7처럼 선언하면 정상 실행됩니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/nearest/10.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/nearest/10.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/10.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/10.json)
 
 ```sql
 SELECT e.ID,r.VALUE FROM TS13_EVENT e NEAREST JOIN TS13_TIES r ON e.NAME=r.NAME;

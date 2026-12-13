@@ -4,14 +4,14 @@ title: '13.4.1 CSV'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/csv/
+  - /dbms-9.0/dfe/formats/csv/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 헤더와 쉼표 구분 필드로 스프레드시트와 교환.
 
-[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 ## mixed.csv 내보내기
 

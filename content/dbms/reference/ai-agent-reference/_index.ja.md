@@ -5,7 +5,7 @@ weight: 100
 toc: true
 description: 'Machbase DBMSドキュメントを使用するAIエージェントとRAGシステムのための参照先と根拠のガイド'
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/
+  - /dbms-9.0/reference/ai-agent-reference/
 ---
 
 {{< dbms_since >}}

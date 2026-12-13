@@ -4,10 +4,10 @@ title: '11.5 Modeling Concepts, Relationships, and Evidence'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/knowledge-model/
+  - /dbms-9.0/ai-search-graphrag/knowledge-model/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Link the concepts and relationships extracted from documents to their source evidence. This uses
 ordinary TRANSACTION tables, not a dedicated GRAPH table.
@@ -38,7 +38,7 @@ user question
 
 ## Preparing the Exercise
 
-Prepare a **dedicated exercise server** running DBMS 8.9 Standard. If one is already running,
+Prepare a **dedicated exercise server** running DBMS 9.0 Standard. If one is already running,
 you do not need to create the DB or start the server again.
 
 After confirming that the names do not collide with existing business objects, save the SQL
@@ -99,7 +99,7 @@ The data deliberately contains the situations you will check in later sections.
 This graph is synthetic learning data, not knowledge for judging real equipment.
 
 
-[Download the full code: 89_graph_setup.sql](/assets/dbms-8.9/89_graph_setup.sql)
+[Download the full code: 89_graph_setup.sql](/assets/dbms-9.0/89_graph_setup.sql)
 
 <details>
 <summary>Show the full code</summary>

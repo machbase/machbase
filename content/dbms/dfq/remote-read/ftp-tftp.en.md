@@ -4,10 +4,10 @@ title: '12.12.2 FTP, FTPS, TFTP'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/dfq/remote-read/ftp-tftp/
+  - /dbms-9.0/dfq/remote-read/ftp-tftp/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Check which transfer method the file server offers and choose the `READ` address accordingly. For how
 to use the CA and account files installed on the server, see

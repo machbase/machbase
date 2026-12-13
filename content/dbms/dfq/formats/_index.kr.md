@@ -4,10 +4,10 @@ title: '12.4 포맷별 상세 사용법'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/
+  - /dbms-9.0/dfq/formats/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 지원 포맷의 옵션, 제약, 조합 예제를 확인합니다. 같은 옵션 이름이라도 reader마다 기본값과
 허용 조합이 다릅니다. 포맷을 선택한 뒤 해당 페이지의 작업별 빠른 찾기를 사용합니다.

@@ -4,10 +4,10 @@ title: '選択ウィンドウ関数 / SUBSAMPLE'
 weight: 25
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/subsample/
+  - /dbms-9.0/reference/sql/functions/subsample/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 元の各行に、選択するかどうかをBOOLで返すウィンドウ関数です。句形式のSUBSAMPLEでは
 時刻引数を省略し、選択された行だけを返します。以下はウィンドウ関数の呼び出し形式です。

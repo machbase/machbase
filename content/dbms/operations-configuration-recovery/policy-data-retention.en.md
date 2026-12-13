@@ -4,7 +4,7 @@ title: '17.5 Data Retention Policies'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/policy-data-retention/
+  - /dbms-9.0/operations-configuration-recovery/policy-data-retention/
 ---
 
 {{< dbms_since >}}
@@ -80,7 +80,7 @@ use `_ARRIVAL_TIME`. Deletion runs at the configured interval, not immediately u
 
 ### Specifying the First-Run Time
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | Setting | Role | Where it is specified |
 |---|---|---|

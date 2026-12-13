@@ -4,7 +4,7 @@ title: '20.8.4 support-matrix'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/support-matrix/
+  - /dbms-9.0/reference/ai-agent-reference/support-matrix/
 ---
 
 {{< dbms_since >}}

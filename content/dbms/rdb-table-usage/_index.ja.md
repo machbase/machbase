@@ -4,7 +4,7 @@ title: '8. TRANSACTIONテーブルの活用'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/
+  - /dbms-9.0/rdb-table-usage/
 ---
 
 {{< dbms_since "v8.7.0" >}}

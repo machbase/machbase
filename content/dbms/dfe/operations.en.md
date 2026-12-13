@@ -4,10 +4,10 @@ title: '13.11 Privileges and operations'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/dfe/operations/
+  - /dbms-9.0/dfe/operations/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 In the current database, SYS grants COPY on the destination to an existing user. Table and view
 inputs require query privileges. READ sources need their own READ grant. Each execution checks the
@@ -21,7 +21,7 @@ patterns. Enforce object key restrictions at the storage service.
 
 Use 08 as a statement reference. Running the entire file immediately revokes the grants.
 
-[08-privileges.sql](/assets/dbms-8.9/dfe/sql/08-privileges.sql)
+[08-privileges.sql](/assets/dbms-9.0/dfe/sql/08-privileges.sql)
 
 Run only the statements for the intended destinations. For S3, match PROFILE or USING ENVIRONMENT
 to the server configuration. HTTPS PUT uses neither clause.

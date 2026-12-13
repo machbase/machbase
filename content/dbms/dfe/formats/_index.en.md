@@ -4,10 +4,10 @@ title: '13.4 Output formats'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/
+  - /dbms-9.0/dfe/formats/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Each example exports `mixed.csv` to its own file. Select a format for the tool that will consume
 the result.
@@ -25,7 +25,7 @@ the result.
 
 ## Check all eight files
 
-[13.1 Getting started](../getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 Getting started](../getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 Run 03-formats.sql once. From the extracted examples directory on the server, set up a Python
 environment and run the verifier. Each line should end in `4 3 30 10.0`.

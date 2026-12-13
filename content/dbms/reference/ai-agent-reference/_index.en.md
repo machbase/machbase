@@ -5,7 +5,7 @@ weight: 100
 toc: true
 description: 'Navigation and evidence guide for AI agents and RAG systems using Machbase DBMS documentation'
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/
+  - /dbms-9.0/reference/ai-agent-reference/
 ---
 
 {{< dbms_since >}}

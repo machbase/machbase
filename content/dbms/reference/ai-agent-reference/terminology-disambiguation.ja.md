@@ -4,7 +4,7 @@ title: '20.8.7 terminology-disambiguation'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/terminology-disambiguation/
+  - /dbms-9.0/reference/ai-agent-reference/terminology-disambiguation/
 ---
 
 {{< dbms_since >}}

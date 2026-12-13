@@ -4,7 +4,7 @@ title: 'window function / OVER'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/window-function-over-syntax/
+  - /dbms-9.0/reference/sql/syntax/window-function-over-syntax/
 ---
 
 {{< dbms_since >}}
@@ -58,7 +58,7 @@ LEAD(value_expression, offset) OVER (
 
 ### OVER와 ROWS 전체 BNF {#rows-bnf}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard Edition에서 지원 집계 함수의 호출 뒤에 OVER를 붙입니다. 아래 ε는 생략입니다.
 expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*)도 포함합니다.
@@ -97,7 +97,7 @@ expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*
 
 ### 집계 윈도 함수와 ROWS 프레임
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard Edition에서는 SUM, AVG, MIN, MAX, COUNT 등의 집계에 OVER와 ROWS 프레임을
 사용할 수 있습니다. PARTITION BY 및 ORDER BY에 복수 키와 정렬 방향을 지정할 수 있습니다.

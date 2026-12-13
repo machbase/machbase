@@ -4,10 +4,10 @@ title: '11.6 GraphRAG Search Using Relationships'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/graph-search/
+  - /dbms-9.0/ai-search-graphrag/graph-search/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Prepare the [graph exercise data](../knowledge-model/) first. Narrow the document candidates by
 relationship, then decide the ranking with a Hybrid search.
@@ -27,7 +27,7 @@ The three SQL statements below are, in order, an alias check, a Hybrid search ov
 a Hybrid search over documents without a graph restriction. The question vector in the example is
 the synthetic `[1,0,0]`.
 
-[Download the full code: 89_graph_seeds.sql](/assets/dbms-8.9/89_graph_seeds.sql)
+[Download the full code: 89_graph_seeds.sql](/assets/dbms-9.0/89_graph_seeds.sql)
 
 <details>
 <summary>Show the full code</summary>
@@ -173,7 +173,7 @@ to returning the evidence in a single statement. It is long, but nothing is elid
 save it as `89_graph_rag.sql` and run it as is.
 
 
-[Download the full code: 89_graph_rag.sql](/assets/dbms-8.9/89_graph_rag.sql)
+[Download the full code: 89_graph_rag.sql](/assets/dbms-9.0/89_graph_rag.sql)
 
 <details>
 <summary>Show the full code</summary>

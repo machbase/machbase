@@ -4,10 +4,10 @@ title: '14.6 The ROWS Window Frame'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/rows/
+  - /dbms-9.0/time-series-sql/rows/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 This computes moving averages and cumulative sums.
 You specify how many **rows** before and after the current row to aggregate together.
@@ -81,7 +81,7 @@ ID 101 has only its own value, 0, and ID 102 gives `0 + 16 = 16`.
 A short frame does not become NULL, so note that moving averages near the start of a span rest on
 few samples.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/rows/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/rows/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/rows/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/rows/01.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS RESULT
@@ -109,7 +109,7 @@ It diverges from example 1 at ID 105: the moving sum is `64 + 100 + 144 = 308` w
 sum is `0 + 16 + 64 + 100 + 144 = 324`.
 Use it for values that build up from the beginning, such as a production total.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/rows/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/rows/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/rows/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/rows/02.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RESULT
@@ -139,7 +139,7 @@ The first row, ID 101, has no preceding row and averages just 2 rows as `(0 + 16
 Because it uses future rows it is unsuited to real-time computation.
 Use it in after-the-fact analysis where you want to smooth noise and see the trend.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/rows/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/rows/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/rows/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/rows/03.json)
 
 ```sql
 SELECT ID,AVG(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS RESULT
@@ -169,7 +169,7 @@ is 0.
 COUNT is 0 on an empty frame while AVG and SUM are NULL, so reading both results together tells you
 whether the frame was empty.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/rows/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/rows/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/rows/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/rows/04.json)
 
 ```sql
 SELECT ID,COUNT(*) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 FOLLOWING AND 2 FOLLOWING) AS RESULT
@@ -196,7 +196,7 @@ The first 8 of **18 rows**.
 The result is exactly the same as example 1.
 With no upper bound written, the default runs to the current row.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/rows/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/rows/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/rows/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/rows/05.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS 2 PRECEDING) AS RESULT
@@ -224,7 +224,7 @@ The value at the first row, ID 101, is the grand total of 15916, and ID 103 give
 preceding 0 and 16 removed.
 Use it for values that accumulate towards the end, such as "work remaining".
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/rows/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/rows/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/rows/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/rows/06.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS RESULT
@@ -252,7 +252,7 @@ There is no way to know which row is "the preceding row", so it is rejected.
 A secondary key must be added **inside the OVER**, as in `OVER(ORDER BY TIME, ID ...)`.
 Fixing the final `ORDER BY` at the end does not resolve it.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/rows/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/rows/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/rows/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/rows/07.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(ORDER BY TIME ROWS 1 PRECEDING) FROM TS13_TIES;
@@ -271,7 +271,7 @@ A frame width must be 0 or more. `-1 PRECEDING` has no definable meaning and is 
 The width must be an integer statement constant or an integer bind; an expression that varies per
 row cannot be used.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/rows/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/rows/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/rows/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/rows/08.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(ORDER BY TIME,ID ROWS BETWEEN -1 PRECEDING AND CURRENT ROW) FROM TS13_MOTOR;
@@ -292,7 +292,7 @@ in the last value of device A emitted before it.
 Without `PARTITION BY`, values from different devices mix into one moving average, so always specify
 it.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/rows/09.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/rows/09.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/rows/09.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/rows/09.json)
 
 ```sql
 SELECT NAME,ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS RESULT

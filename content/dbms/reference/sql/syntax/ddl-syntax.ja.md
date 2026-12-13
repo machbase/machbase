@@ -4,7 +4,7 @@ title: 'DDL'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/ddl-syntax/
+  - /dbms-9.0/reference/sql/syntax/ddl-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}} 8.5系では、テーブルタイプを省略した`CREATE TABLE`でLOGテーブルが作成されます。後続バージョンとSQLを共有する場合はテーブルタイプを明記してください。[8.5 DDLリファレンス](../../../../../dbms-8.5/sql-reference/ddl/)を参照してください。
@@ -89,7 +89,7 @@ TRANSACTIONはStandard Edition専用のため、Cluster Editionでは3つの作�
 `DECIMAL`はすべてのテーブルタイプで使用できます。精度は`1～65`、小数桁数は`0～30`で、小数桁数は精度を超えられません。
 詳細は[DECIMALとNUMERIC固定小数点型](/dbms/reference/sql/types/decimal-numeric-fixed-point/)を参照してください。
 
-DBMS 8.9のARRAYは、数値要素型の後に1〜65536の最大要素数を指定します。
+DBMS 9.0のARRAYは、数値要素型の後に1〜65536の最大要素数を指定します。
 サポート型とテーブル別の制約は、[数値ARRAY型](/dbms/reference/sql/types/array/)を参照してください。
 
 ### 例

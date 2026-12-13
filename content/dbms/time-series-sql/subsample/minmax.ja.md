@@ -4,10 +4,10 @@ title: '14.4.2 MINMAX: 区間ごとの極値を保つ'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/minmax/
+  - /dbms-9.0/time-series-sql/subsample/minmax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 振動や電流のように上下動の速い信号を平均すると、ピークが見えなくなります。
 MINMAXは時間区間ごとに**最小値の行と最大値の行**を残し、振幅を保ちます。
@@ -40,7 +40,7 @@ NULLやNaNの行も候補に含めます。句の順序と引数の制約は、
 句形式では、指定した時刻列をSELECTに直接含める必要があります（例5）。
 以下のTIME_NSは、表示タイムゾーンに左右されず元の時刻を確認するための列です。
 
-![元の信号とMINMAXの選択点](/assets/dbms-8.9/time-series-sql/plots/minmax.svg)
+![元の信号とMINMAXの選択点](/assets/dbms-9.0/time-series-sql/plots/minmax.svg)
 
 灰色の線は元の信号、色付きの点は選択した観測です。
 
@@ -62,7 +62,7 @@ target=4では `4 / 2 = 2` 区間です。
 7秒の範囲を半分に分けると、前半はID 0〜3、後半はID 4〜7になります。
 前半では最小のID 0（V=0）と最大のID 3（V=7）、後半では最小のID 4（V=−1）と最大のID 5（V=5）を選びます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/minmax/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,4) ORDER BY TIME;
@@ -83,7 +83,7 @@ target=2では1区間なので、全体の最大ID 3（V=7）と最小ID 4（V=�
 先頭のID 0と末尾のID 7はありません。
 MINMAXは両端を保持しないため、この結果で線を描くと3秒から4秒までしか表示されません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/minmax/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,2) ORDER BY TIME;
@@ -102,7 +102,7 @@ target=6では `6 / 2 = 3` 区間です。
 各区間の最小と最大としてID 0と1、ID 3と4、ID 5と6の計6行を選びます。
 区間を増やすと変化を細かく追えますが、この場合も最後のID 7は外れます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/minmax/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,6) ORDER BY TIME;
@@ -124,7 +124,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 targetは2以上です。1では最小と最大を指定できずエラーになります。
 MINMAX、M4、LTTBのtargetは2以上、CADENCEのstrideは1以上、SDTの許容偏差は有限の0以上です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/minmax/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,1);
@@ -141,7 +141,7 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,1);
 TIMESTAMP()で指定した時刻列がSELECTに含まれていないためエラーになります。
 結果から選択時刻を確認できないためです。例1のようにTIMEをSELECTに含めてください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/minmax/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/minmax/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/minmax/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,4);

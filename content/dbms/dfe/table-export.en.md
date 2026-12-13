@@ -4,12 +4,12 @@ title: '13.9 Exporting table data and aggregates'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/dfe/table-export/
+  - /dbms-9.0/dfe/table-export/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-[13.1 Getting started](../getting-started/) · [05-table-export.sql](/assets/dbms-8.9/dfe/sql/05-table-export.sql)
+[13.1 Getting started](../getting-started/) · [05-table-export.sql](/assets/dbms-9.0/dfe/sql/05-table-export.sql)
 
 Use a test DB with permission to create tables. Load the three rows from `events.csv` into a new
 VOLATILE table. FROM_TIMESTAMP converts epoch nanoseconds to DATETIME.

@@ -4,10 +4,10 @@ title: '13.12 トラブルシューティングと制限事項'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/dfe/troubleshooting/
+  - /dbms-9.0/dfe/troubleshooting/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Linux、macOS、WindowsのStandard Editionで利用できます。
 Parquet出力にはArrow、HDF5出力にはHDF5ライブラリ、リモート保存にはlibcurlを含むビルドが必要です。
@@ -25,7 +25,7 @@ Parquet出力にはArrow、HDF5出力にはHDF5ライブラリ、リモート保
 
 ## よくあるエラーの再現
 
-[09-errors.sql](/assets/dbms-8.9/dfe/sql/09-errors.sql)
+[09-errors.sql](/assets/dbms-9.0/dfe/sql/09-errors.sql)
 
 01と03の後に1文ずつ実行します。順番に既存ファイルの競合、ローカルモードの構文エラー、NPZオプションの競合になります。
 

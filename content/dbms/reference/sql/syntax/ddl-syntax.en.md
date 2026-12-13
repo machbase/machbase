@@ -4,7 +4,7 @@ title: 'DDL'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/ddl-syntax/
+  - /dbms-9.0/reference/sql/syntax/ddl-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}} In the 8.5 series, a bare `CREATE TABLE` creates a LOG table. Use the explicit form for SQL shared with later versions. See the [8.5 CREATE TABLE reference](../../../../../dbms-8.5/sql-reference/ddl/#create-table).
@@ -89,7 +89,7 @@ DECIMAL is available for every table type. Precision is 1–65, scale is 0–30,
 precision. See
 [DECIMAL and NUMERIC Fixed-Point Types](/dbms/reference/sql/types/decimal-numeric-fixed-point/).
 
-Machbase DBMS 8.9 ARRAY specifies an upper bound from 1..65536 after a numeric element type. For
+Machbase DBMS 9.0 ARRAY specifies an upper bound from 1..65536 after a numeric element type. For
 supported types and table-specific restrictions, see
 [Numeric ARRAY Types](/dbms/reference/sql/types/array/).
 

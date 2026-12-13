@@ -4,7 +4,7 @@ title: '20.8.12 llms.txt'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/llms-txt/
+  - /dbms-9.0/reference/ai-agent-reference/llms-txt/
 ---
 
 {{< dbms_since >}}

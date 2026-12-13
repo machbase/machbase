@@ -4,7 +4,7 @@ title: 'Named Bind Parameter'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/named-bind-parameter-syntax/
+  - /dbms-9.0/reference/sql/syntax/named-bind-parameter-syntax/
 ---
 
 {{< dbms_since "v8.7.0" >}}

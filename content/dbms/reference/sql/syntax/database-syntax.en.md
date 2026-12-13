@@ -4,7 +4,7 @@ title: 'DATABASE'
 weight: 220
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/database-syntax/
+  - /dbms-9.0/reference/sql/syntax/database-syntax/
 ---
 
 {{< dbms_since "v8.7.0" >}}

@@ -4,10 +4,10 @@ title: '12.8 分析とテーブルへの取り込み'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/dfq/analysis-load/
+  - /dbms-9.0/dfq/analysis-load/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READ結果にWHERE、集約、JOIN、ソートを適用できます。内容を確認し、必要になった時点で
 テーブルに保存します。ファイルの照会自体ではDBテーブルは作られません。
@@ -25,13 +25,13 @@ SELECT A.id,A.v,B.label FROM READ('/srv/dfq/sensor.csv') A
 ## ファイルの観測と保存テーブルを結合する {#read-storage-join}
 
 ファイルの観測時刻を基準に、装置ごとの直前の保存値を取得します。
-[実習資料一式](/assets/dbms-8.9/array-read/samples.zip)をダウンロードしてください。
-専用実習DBを使い、[anchors.csv](/assets/dbms-8.9/array-read/anchors.csv)と
-[payload.jsonl](/assets/dbms-8.9/array-read/payload.jsonl)をサーバーの
+[実習資料一式](/assets/dbms-9.0/array-read/samples.zip)をダウンロードしてください。
+専用実習DBを使い、[anchors.csv](/assets/dbms-9.0/array-read/anchors.csv)と
+[payload.jsonl](/assets/dbms-9.0/array-read/payload.jsonl)をサーバーの
 `/srv/dfq/array-read/`に保存します。実行アカウントにこのパスの読み取り権限が必要です。
 別のパスに置いた場合はSQLのパスも変更します。
 
-[全SQL](/assets/dbms-8.9/array-read/read-join.sql)を`machsql -f read-join.sql`で実行します。
+[全SQL](/assets/dbms-9.0/array-read/read-join.sql)を`machsql -f read-join.sql`で実行します。
 
 ```sql
 CREATE LOG TABLE M89_READ_HISTORY(ID LONG, DEVICE VARCHAR(32), TM DATETIME, A DOUBLE[65536]);
@@ -65,8 +65,8 @@ LEFTとASOFは、ともにこの3行を返します。2行目は一致した保�
 一致する装置がありません。ASOFは同じ装置でファイルの基準時刻以下の最新保存行を
 選びます。同時刻の候補は`TIE LAST BY R.ID`で選択します。
 JSONLの長さは3、0、SQL NULLで、最初のマスクは16進数`05`です。
-[意図的なエラーSQL](/assets/dbms-8.9/array-read/array-errors.sql)と
-[不正要素のJSONL](/assets/dbms-8.9/array-read/bad-payload.jsonl)でリスト上限と
+[意図的なエラーSQL](/assets/dbms-9.0/array-read/array-errors.sql)と
+[不正要素のJSONL](/assets/dbms-9.0/array-read/bad-payload.jsonl)でリスト上限と
 変換診断を確認できます。
 
 相対tickを読むときはCSVの`type.tick=LONG`で整数を保持します。VIEWで
@@ -77,8 +77,8 @@ ONに含めます。READ同士、READとLOG/TAGで同じ時間軸指定を使い
 
 ### 相対tickをTAGの時間軸に合わせる
 
-[ticks.csv](/assets/dbms-8.9/array-read/ticks.csv)を同じサーバーパスに保存し、
-[全SQL](/assets/dbms-8.9/array-read/relative-join.sql)を実行します。
+[ticks.csv](/assets/dbms-9.0/array-read/ticks.csv)を同じサーバーパスに保存し、
+[全SQL](/assets/dbms-9.0/array-read/relative-join.sql)を実行します。
 
 ```sql
 CREATE TAG TABLE M89_READ_TAG(DEVICE VARCHAR(32) PRIMARY KEY, TM DATETIME BASETIME,

@@ -4,10 +4,10 @@ title: '13.3 로컬 파일과 file URI'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/dfe/local/
+  - /dbms-9.0/dfe/local/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 상대경로는 서버 프로세스의 작업 디렉터리를 기준으로 해석합니다. 부모 디렉터리를 먼저 만들고 절대경로를 사용하세요. 서버 실행 계정에 쓰기 권한이 필요합니다.
 
@@ -22,7 +22,7 @@ Unix에서 처음 두 경로는 같은 파일입니다. URI에서 공백은 %20�
 
 ## 가장 큰 값 두 개 저장하기
 
-[13.1 시작하기](../getting-started/) · [02-local.sql](/assets/dbms-8.9/dfe/sql/02-local.sql)
+[13.1 시작하기](../getting-started/) · [02-local.sql](/assets/dbms-9.0/dfe/sql/02-local.sql)
 
 ```sql
 COPY (

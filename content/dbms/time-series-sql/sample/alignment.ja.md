@@ -4,10 +4,10 @@ title: '14.3.5 ALIGN TOとタイムゾーン'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/alignment/
+  - /dbms-9.0/time-series-sql/sample/alignment/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 日別集計では、最初に**1日がいつ始まるか**を決めます。
 ソウルの午前0時とバンコクの午前0時は同じ瞬間ではありません。
@@ -75,7 +75,7 @@ TIME ZONEには製品に含まれるIANA地域名を指定します。
 バケット開始は2026-12-31 00:00 UTC、`1798675200000000000` になります。
 18観測がすべてこの1日に入り、以下の例との比較基準になります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/01.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -96,7 +96,7 @@ Asia/Seoulではバケット開始が `1798729200000000000` になります。
 例1より15時間後で、実習の基準時刻と一致します。
 同じデータでも1日の始点が変わり、地域ごとに日別集計の答えが変わる理由が分かります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/02.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -117,7 +117,7 @@ Asia/Bangkok（UTC+7）の午前0時の境界は `1798650000000000000` です。
 午前0時になる瞬間がソウルより2時間後なので、基準時刻を含むバケットはソウル基準より22時間前から始まります。
 レポートでいう1日がどの地域を基準とするか、あらかじめ決めてください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/03.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -139,7 +139,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 開始値は例2より23時間30分前の `1798644600000000000` です。
 交代勤務が00:30に始まる工場など、業務上の1日が午前0時から始まらない場合に使えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/04.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -161,7 +161,7 @@ CALENDARなので両系列が同じ境界の0、2、4秒を使います。
 Aは0、2、4秒に20、24、30、Bは0、4秒に10、16です。
 バケット時刻がそろっているため、2つの設備を同じ時点で比較できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -190,7 +190,7 @@ Bの最初の観測は1秒なので、バケットは**1秒と3秒**になりま
 系列ごとに原点が違うと、バケット時刻がずれて直接比較できません。
 複数設備の比較にはCALENDAR、1設備の稼働開始から区間を数える場合はFIRST OBSERVATIONを使います。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -217,7 +217,7 @@ FROMを1秒にすると、原点が1秒となり `[1,3)`、`[3,5)`、`[5,7)` に
 0秒の観測は原点より前なので出力されません。
 暦境界とは異なる原点が必要な場合は、このようにFROMで直接指定できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -242,7 +242,7 @@ Europe/Berlinの春の夏時間移行を確認します。
 時計を1時間進めるため、その暦日は短くなります。
 日別集計の分母を常に24時間とすると、この日の計算を誤ります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/08.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -267,7 +267,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 暦に基づく集計にはALIGN TO CALENDARを使います。
 正確な24時間単位が必要な場合は、固定期間を使う方法を選んでください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/09.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/09.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/09.json)
 
 ```sql
 SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
@@ -292,7 +292,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 `'Asia/Seoul'` のようなIANA地域名、または `'UTC'` を使ってください。
 境界を一定量動かすにはWITH OFFSETを指定します。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/10.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/10.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/10.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/10.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -312,7 +312,7 @@ SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE '+09:00'
 
 OFFSETには、有効なHH:MI形式で境界の移動量を指定します。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/alignment/11.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/alignment/11.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/alignment/11.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/alignment/11.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

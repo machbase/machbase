@@ -4,10 +4,10 @@ title: '12.12.2 FTP、FTPS、TFTP'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/dfq/remote-read/ftp-tftp/
+  - /dbms-9.0/dfq/remote-read/ftp-tftp/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ファイルサーバーが提供する転送方式を確認し、`READ`アドレスを選びます。
 サーバーのCAとアカウントファイルを使う手順は、

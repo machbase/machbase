@@ -4,7 +4,7 @@ title: '8.6 インデックスとパフォーマンス'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/index-performance/
+  - /dbms-9.0/rdb-table-usage/index-performance/
 ---
 
 {{< dbms_since "v8.7.0" >}}

@@ -4,14 +4,14 @@ title: '13.4.6 NPY'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/npy/
+  - /dbms-9.0/dfe/formats/npy/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 행마다 레코드 하나인 little-endian C 순서의 구조화 배열.
 
-[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 ## mixed.csv 내보내기
 

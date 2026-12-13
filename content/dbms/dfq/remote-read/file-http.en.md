@@ -4,10 +4,10 @@ title: '12.12.1 File URIs and HTTP(S)'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/dfq/remote-read/file-http/
+  - /dbms-9.0/dfq/remote-read/file-http/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Check the same CSV as a server file first, then query it over HTTP. Under HTTPS the server
 certificate's trust chain and host name are verified. To trust the exercise certificate, specify the
@@ -178,6 +178,6 @@ FROM READ('source=s3://noaa-ghcn-pds/csv.gz/1763.csv.gz',
 
 The Barley JSON query returns 120 rows and the NOAA file 730. When the public files are updated, or
 the server's outbound connectivity is restricted, reproduce the results with the local exercises.
-[The public data SQL](/assets/dbms-8.9/dfq/remote-read/sql/public.sql) ·
+[The public data SQL](/assets/dbms-9.0/dfq/remote-read/sql/public.sql) ·
 [The Vega Barley source](https://github.com/vega/vega-datasets/blob/main/data/barley.json) ·
 [NOAA GHCN public data](https://registry.opendata.aws/noaa-ghcn/)

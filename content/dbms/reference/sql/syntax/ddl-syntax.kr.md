@@ -4,7 +4,7 @@ title: 'DDL'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/ddl-syntax/
+  - /dbms-9.0/reference/sql/syntax/ddl-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}} 8.5 계열에서는 테이블 타입을 생략한 `CREATE TABLE`이 LOG 테이블을 만듭니다. 이후 버전과 공유하는 SQL에서는 테이블 타입을 명시하세요. [8.5 DDL 레퍼런스](../../../../../dbms-8.5/sql-reference/ddl/)를 참고하세요.
@@ -89,7 +89,7 @@ LOG 테이블을 만들 때는 `CREATE LOG TABLE`을 사용합니다.
 scale은 precision보다 클 수 없습니다. 자세한 내용은 [DECIMAL과 NUMERIC 고정소수점
 타입](/dbms/reference/sql/types/decimal-numeric-fixed-point/)을 참고하십시오.
 
-Machbase DBMS 8.9의 `ARRAY`는 숫자 요소 타입 뒤에 `1..65536` 범위의 최대 원소 수를
+Machbase DBMS 9.0의 `ARRAY`는 숫자 요소 타입 뒤에 `1..65536` 범위의 최대 원소 수를
 지정합니다. 지원 타입과 테이블별 제약은
 [숫자 ARRAY 타입](/dbms/reference/sql/types/array/)을 참고하십시오.
 

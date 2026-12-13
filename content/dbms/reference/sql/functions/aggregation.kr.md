@@ -4,7 +4,7 @@ title: '집계 함수'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/aggregation/
+  - /dbms-9.0/reference/sql/functions/aggregation/
 ---
 
 {{< dbms_since >}}
@@ -55,7 +55,7 @@ KSUM과 NSUM은 NULL과 비유한 입력을 제외하고 유효 입력이 없거
 
 ## FIRST_NOT_NULL {#first_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <first_not_null_call> ::= "FIRST_NOT_NULL" "(" <value> ")"
@@ -81,7 +81,7 @@ RESULT는 20입니다.
 
 ## LAST_NOT_NULL {#last_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <last_not_null_call> ::= "LAST_NOT_NULL" "(" <value> ")"
@@ -107,7 +107,7 @@ RESULT는 40입니다.
 
 ## ARG_MIN {#arg_min}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
@@ -134,7 +134,7 @@ RESULT는 20입니다.
 
 ## ARG_MAX {#arg_max}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
@@ -161,7 +161,7 @@ RESULT는 NULL입니다.
 
 ## KSUM {#ksum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <ksum_call> ::= "KSUM" "(" <value> ")"
@@ -188,7 +188,7 @@ RESULT는 0입니다.
 
 ## NSUM {#nsum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <nsum_call> ::= "NSUM" "(" <value> ")"

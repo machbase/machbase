@@ -4,7 +4,7 @@ title: 'NEXTVAL関数'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/nextval/
+  - /dbms-9.0/reference/sql/functions/nextval/
 ---
 
 {{< dbms_since "v8.5.0" >}}

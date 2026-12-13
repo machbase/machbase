@@ -4,10 +4,10 @@ title: '13.4 出力形式別の使い方'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/
+  - /dbms-9.0/dfe/formats/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 各例では`mixed.csv`を別々のファイルに保存します。結果を利用するツールに合わせて形式を選びます。
 
@@ -24,7 +24,7 @@ aliases:
 
 ## 8ファイルの検証
 
-[13.1 はじめに](../getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 はじめに](../getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 03-formats.sqlを1回実行します。サーバーで例を展開した場所からPython環境を用意して検証します。各行の末尾は`4 3 30 10.0`になります。
 

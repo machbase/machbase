@@ -4,7 +4,7 @@ title: 'DML'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/dml-syntax/
+  - /dbms-9.0/reference/sql/syntax/dml-syntax/
 ---
 
 {{< dbms_since >}}
@@ -58,7 +58,7 @@ VALUES ('sensor-01', 'building-A', 'celsius');
 
 ### ARRAY要素の指定
 
-Machbase DBMS 8.9では、`INSERT ... VALUES`の列リストに数値`ARRAY`の位置を指定できます。
+Machbase DBMS 9.0では、`INSERT ... VALUES`の列リストに数値`ARRAY`の位置を指定できます。
 位置は0始まりで、指定しない要素は要素のNULLとして保存されます。
 
 ```sql

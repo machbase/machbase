@@ -4,7 +4,7 @@ title: '1.1 Machbase DBMS 개요'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/getting-started/overview/
+  - /dbms-9.0/getting-started/overview/
 ---
 
 {{< dbms_since >}}
@@ -97,7 +97,7 @@ Retention Policy는 오래된 데이터를 삭제하는 정책입니다. 세 기
 | TRANSACTION | 행 단위 변경과 트랜잭션이 필요한 업무 데이터 | Standard Edition에서 관계형 DML과 트랜잭션이 필요한지 확인합니다. |
 | VOLATILE | 재시작 후 다시 만들 수 있는 공유 상태 | 서버 종료로 데이터가 사라져도 복원할 수 있는지 확인합니다. |
 
-Machbase DBMS 8.9에서 LOG 테이블은 `CREATE LOG TABLE`로 명시합니다. 유형을 생략한
+Machbase DBMS 9.0에서 LOG 테이블은 `CREATE LOG TABLE`로 명시합니다. 유형을 생략한
 `CREATE TABLE`은 TRANSACTION 테이블을 생성하며, TRANSACTION 테이블은 Standard
 Edition에서 지원합니다.
 

@@ -4,10 +4,10 @@ title: '14.5 サンプリングの追加機能'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sampling-advanced/
+  - /dbms-9.0/time-series-sql/sampling-advanced/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 この節では3つの機能を扱います。
 
@@ -66,7 +66,7 @@ EXPECT KEYS('A','Z')がZを追加するためです。AとZが各6バケット�
 Zには観測がなく、全バケットがNULLです。根拠のない値を作らず、
 データが届かない設備も画面から消さずに示すことができます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/advanced/sampling/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/advanced/sampling/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -94,7 +94,7 @@ FILL(0)ではZの全バケットが0です。
 件数なら0で適切ですが、この例のMAXでは「測定値が0だった」と誤認されることがあります。
 未観測キーを0で埋める場合は、その意味が用途に合うか確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/advanced/sampling/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/advanced/sampling/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -122,7 +122,7 @@ FILL(NONE)は空バケットの行を作りません。
 EXPECT KEYSにZを指定してもZは現れず、Aも観測のある0、2、5秒の3行だけです。
 EXPECT KEYSで未観測キーを見せるには、空の行を作るFILL方針を使ってください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/advanced/sampling/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/advanced/sampling/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -146,7 +146,7 @@ AとBの入力に期待キーを加え、3キー×6バケットの18行を返し
 Aは0秒の観測があり20〜30を埋められますが、Bの最初の観測は1秒で、0秒は左端点がなくNULLです。
 同じ問い合わせでも、補間できる範囲はキーによって異なります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/advanced/sampling/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/advanced/sampling/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
@@ -179,7 +179,7 @@ TS13_MIXの0秒には10と30があり、AVGは20、MAXは30です。
 2秒は観測40があって両方40、空の3秒も相互参照して両方40です。
 出力ごとに異なるMAX AGEを指定できます。補完した値が新しい根拠時刻になることはありません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/advanced/sampling/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/advanced/sampling/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/05.json)
 
 ```sql
 SELECT CAST((TO_TIMESTAMP(BUCKET)-1798729200000000000)/1000000000 AS LONG) AS SECOND,A,B
@@ -205,7 +205,7 @@ ID 0、3、4、7は[LTTB句の例1](../subsample/lttb/#example-1)と同じです
 KEEPで絞らず取得すれば、全行について選択されたかを確認できます。
 アルゴリズムの選択結果の検証にも使えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/advanced/sampling/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/advanced/sampling/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/06.json)
 
 ```sql
 SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FROM TS13_SUB) s WHERE KEEP ORDER BY TIME;
@@ -226,7 +226,7 @@ FROMとTOなしでEXPECT KEYSを指定するとエラーになります。
 観測がないキーには軸を決める根拠がないため、埋める区間を明示する必要があります。
 系列キーも1つにしてください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/advanced/sampling/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/advanced/sampling/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/07.json)
 
 ```sql
 SELECT NAME,TIME,MAX(VALUE) FROM TS13_FILL SAMPLE BY 1s FILL(NULL) EXPECT KEYS('A','Z');
@@ -244,7 +244,7 @@ PREV(MISSING)が参照するMISSINGという別名がSELECTにないため、エ
 参照できるのは同じSELECTに公開した集計別名です。
 診断に問題の別名が表示されるので、入力ミスも確認できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/advanced/sampling/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/advanced/sampling/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/advanced/sampling/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/advanced/sampling/08.json)
 
 ```sql
 SELECT TIME,AVG(V) AS A FROM TS13_MIX TIMESTAMP(TIME) SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729203000000000) FILL(PREV(MISSING) MAX AGE 2s);

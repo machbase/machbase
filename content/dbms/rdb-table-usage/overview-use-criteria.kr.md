@@ -5,8 +5,8 @@ weight: 10
 toc: true
 aliases:
   - /dbms/rdb-table-usage/patterns-scenarios/
-  - /dbms-8.9/rdb-table-usage/overview-use-criteria/
-  - /dbms-8.9/rdb-table-usage/patterns-scenarios/
+  - /dbms-9.0/rdb-table-usage/overview-use-criteria/
+  - /dbms-9.0/rdb-table-usage/patterns-scenarios/
 ---
 
 {{< dbms_since "v8.7.0" >}}

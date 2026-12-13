@@ -4,10 +4,10 @@ title: '13. DFE(DIRECT FILE EXPORT)'
 weight: 130
 toc: true
 aliases:
-  - /dbms-8.9/dfe/
+  - /dbms-9.0/dfe/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DFE（Direct File Export）はSELECTの結果を1つのファイルまたはオブジェクトに保存します。COPYでテーブル、ビュー、集計結果、別のファイルから読み取った行を出力できます。
 
@@ -36,6 +36,6 @@ Parquet出力にはArrow、HDF5出力にはHDF5ライブラリ、リモート保
 - [13.11 権限と運用](./operations/)
 - [13.12 トラブルシューティングと制限事項](./troubleshooting/)
 
-[実習用CSVファイル](/assets/dbms-8.9/dfe/samples.zip) · [SQLとPythonの例](/assets/dbms-8.9/dfe/sql-examples.zip)
+[実習用CSVファイル](/assets/dbms-9.0/dfe/samples.zip) · [SQLとPythonの例](/assets/dbms-9.0/dfe/sql-examples.zip)
 
 [DFQ](/ja/dbms/dfq/) · [COPY SQL](/ja/dbms/reference/sql/syntax/copy-syntax/)

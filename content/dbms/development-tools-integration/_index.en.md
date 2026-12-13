@@ -6,9 +6,9 @@ toc: true
 aliases:
   - /dbms/reference/sdk-api/
   - /dbms/application-integration/
-  - /dbms-8.9/development-tools-integration/
-  - /dbms-8.9/reference/sdk-api/
-  - /dbms-8.9/application-integration/
+  - /dbms-9.0/development-tools-integration/
+  - /dbms-9.0/reference/sdk-api/
+  - /dbms-9.0/application-integration/
 ---
 
 {{< dbms_since >}}
@@ -68,7 +68,7 @@ Append, and AUTH KEY support by SDK.
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Execute COPY as a statement and check the affected row count. The embedded API reports zero result columns. Do not fetch from COPY. To inspect the data, run a separate SELECT with READ.
 

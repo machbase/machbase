@@ -4,10 +4,10 @@ title: '12.11 トラブルシューティングとサポート範囲'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/dfq/troubleshooting/
+  - /dbms-9.0/dfq/troubleshooting/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 エラー名、発生段階、ファイル、target、rowを合わせて確認します。無条件にskipしたり、
 型をVARCHARに変えたりする前に、元データの意味を確認してください。

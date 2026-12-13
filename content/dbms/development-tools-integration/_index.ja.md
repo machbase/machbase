@@ -6,9 +6,9 @@ toc: true
 aliases:
   - /dbms/reference/sdk-api/
   - /dbms/application-integration/
-  - /dbms-8.9/development-tools-integration/
-  - /dbms-8.9/reference/sdk-api/
-  - /dbms-8.9/application-integration/
+  - /dbms-9.0/development-tools-integration/
+  - /dbms-9.0/reference/sdk-api/
+  - /dbms-9.0/application-integration/
 ---
 
 {{< dbms_since >}}
@@ -65,7 +65,7 @@ NULL・PRIMARY KEYメタデータ、ROWID、Append、AUTH KEYのSDK別サポー�
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 COPYを文として実行し、影響行数を確認します。組み込みAPIの結果列数は0です。COPYにfetchを呼ぶとエラーになります。内容の確認には別のSELECTとREADを使います。
 

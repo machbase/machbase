@@ -4,7 +4,7 @@ title: '17.9 Cluster 운영'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/cluster/
+  - /dbms-9.0/operations-configuration-recovery/cluster/
 ---
 
 {{< dbms_since >}}
@@ -149,9 +149,9 @@ Broker 비활성화, Warehouse 그룹 읽기 전용, 노드 scrap 같은 상태 
 
 ## Retention 시작 기준과 장애 전환
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-DBMS 8.9의 START AT은 원래 요청을 처리하는 broker에서 최초 절대 시각을 확정해 전파합니다.
+DBMS 9.0의 START AT은 원래 요청을 처리하는 broker에서 최초 절대 시각을 확정해 전파합니다.
 노드마다 오늘/내일을 다시 판단해 시작 기준을 다르게 만들지 않습니다. 관련 기능을 지원하는
 동일 버전의 노드로 구성하며 구버전 노드와 새 일정 정보의 혼합 실행을 가정하지 마십시오.
 

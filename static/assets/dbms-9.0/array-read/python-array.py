@@ -1,4 +1,4 @@
-"""Run against a dedicated Machbase 8.9 Standard lab database."""
+"""Run against a dedicated Machbase 9.0 Standard lab database."""
 import os
 
 from machbaseAPI import connect

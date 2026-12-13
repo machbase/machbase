@@ -5,8 +5,8 @@ weight: 20
 toc: true
 aliases:
   - /dbms/data-modeling-table-design/table-types-type-manageable/
-  - /dbms-8.9/reference/support-scope-constraints/table-types-type/
-  - /dbms-8.9/data-modeling-table-design/table-types-type-manageable/
+  - /dbms-9.0/reference/support-scope-constraints/table-types-type/
+  - /dbms-9.0/data-modeling-table-design/table-types-type-manageable/
 ---
 
 {{< dbms_since >}}

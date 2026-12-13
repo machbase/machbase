@@ -4,7 +4,7 @@ title: 'Window/Series Functions'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/series/
+  - /dbms-9.0/reference/sql/functions/series/
 ---
 
 {{< dbms_since >}}

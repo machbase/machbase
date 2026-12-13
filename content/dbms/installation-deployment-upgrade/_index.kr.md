@@ -4,7 +4,7 @@ title: '3. 설치, 배포, 업그레이드'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/installation-deployment-upgrade/
+  - /dbms-9.0/installation-deployment-upgrade/
 ---
 
 {{< dbms_since "v8.5.0" >}} 8.5의 패키지 이름과 설치 절차는 [8.5 설치 가이드](../../dbms-8.5/getting-started/installation/)를 따르세요. 아래 예제에서는 설치할 서버 계열의 패키지를 사용하세요.

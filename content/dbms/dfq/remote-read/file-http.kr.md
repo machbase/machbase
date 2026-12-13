@@ -4,10 +4,10 @@ title: '12.12.1 파일 URI와 HTTP(S)'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/dfq/remote-read/file-http/
+  - /dbms-9.0/dfq/remote-read/file-http/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 같은 CSV를 먼저 서버 파일로 확인한 뒤 HTTP로 조회합니다. HTTPS에서는 서버 인증서의
 신뢰 체인과 호스트명을 검사합니다. 실습 인증서를 신뢰하려면 생성된 PEM을 SYS의
@@ -176,6 +176,6 @@ FROM READ('source=s3://noaa-ghcn-pds/csv.gz/1763.csv.gz',
 
 Barley JSON의 조회 결과는 120행, NOAA 파일은 730행입니다. 공개 파일이 갱신되거나
 서버의 외부 연결이 제한된 경우에는 로컬 실습으로 결과를 재현합니다.
-[공개 데이터 SQL](/assets/dbms-8.9/dfq/remote-read/sql/public.sql) ·
+[공개 데이터 SQL](/assets/dbms-9.0/dfq/remote-read/sql/public.sql) ·
 [Vega Barley 원본](https://github.com/vega/vega-datasets/blob/main/data/barley.json) ·
 [NOAA GHCN 공개 데이터](https://registry.opendata.aws/noaa-ghcn/)

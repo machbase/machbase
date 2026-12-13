@@ -4,12 +4,12 @@ title: '13.1 시작하기'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/dfe/getting-started/
+  - /dbms-9.0/dfe/getting-started/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-[실습 CSV 파일](/assets/dbms-8.9/dfe/samples.zip) · [SQL과 Python 예제](/assets/dbms-8.9/dfe/sql-examples.zip)
+[실습 CSV 파일](/assets/dbms-9.0/dfe/samples.zip) · [SQL과 Python 예제](/assets/dbms-9.0/dfe/sql-examples.zip)
 
 DB 서버에서 두 압축 파일을 같은 위치에 풉니다. 빈 실습 디렉터리를 만들 권한이 있는 서버 실행 계정으로 압축을 푼 위치에서 다음을 실행합니다. Windows에서는
 절대경로를 변경하세요.
@@ -58,4 +58,4 @@ FROM READ('/srv/export/mixed.csv',
 새 테스트 DB에서 본문 예제와 중복되지 않게 SQL 파일 01~05를 순서대로 실행합니다. 05는 `dfe_events`와 `dfe_sensor` 테이블을 만듭니다.
 06~07은 원격 주소를 수정한 뒤 실행합니다. 08(SYS 권한 관리)과 09(오류 재현)는 필요한 문장만 골라 실행합니다.
 
-[01-quickstart.sql](/assets/dbms-8.9/dfe/sql/01-quickstart.sql) · [13.3 로컬 파일과 file URI](../local/) · [13.4 출력 포맷별 상세 사용법](../formats/) · [13.8 DFQ와 DFE를 이용한 파일 변환](../conversion/) · [13.9 테이블 데이터 추출과 분석 결과 저장](../table-export/)
+[01-quickstart.sql](/assets/dbms-9.0/dfe/sql/01-quickstart.sql) · [13.3 로컬 파일과 file URI](../local/) · [13.4 출력 포맷별 상세 사용법](../formats/) · [13.8 DFQ와 DFE를 이용한 파일 변환](../conversion/) · [13.9 테이블 데이터 추출과 분석 결과 저장](../table-export/)

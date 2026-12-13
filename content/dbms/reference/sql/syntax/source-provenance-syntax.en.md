@@ -4,10 +4,10 @@ title: 'TIMESTAMP / WITH SOURCE / WITH PROVENANCE'
 weight: 85
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/source-provenance-syntax/
+  - /dbms-9.0/reference/sql/syntax/source-provenance-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Used in the Standard Edition. In the BNF, ε means omission. expression, column, alias, and
 source mean a SELECT expression, a column, an alias, and a table or derived query

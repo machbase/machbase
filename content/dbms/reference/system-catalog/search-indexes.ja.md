@@ -4,10 +4,10 @@ title: '20.3.5 検索インデックスの状態とIVFメモリ'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/reference/system-catalog/search-indexes/
+  - /dbms-9.0/reference/system-catalog/search-indexes/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard Editionの検索インデックスとIVFの資源を照会する読み取り専用のビューです。
 

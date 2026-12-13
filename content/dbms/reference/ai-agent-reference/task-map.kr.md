@@ -4,7 +4,7 @@ title: '20.8.3 task-map'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/task-map/
+  - /dbms-9.0/reference/ai-agent-reference/task-map/
 ---
 
 {{< dbms_since >}}

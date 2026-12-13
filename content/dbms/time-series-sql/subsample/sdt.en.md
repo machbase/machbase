@@ -4,10 +4,10 @@ title: '14.4.6 SDT: Compressing Observations by Tolerance'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/sdt/
+  - /dbms-9.0/time-series-sql/subsample/sdt/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 SDT (Swinging Door Trending) has a different goal from the other algorithms.
 You specify **"how much error is acceptable"** rather than "how many rows to keep".
@@ -56,7 +56,7 @@ The full definition of the writing order and argument restrictions is in
 When using the clause form, the designated time column must be included directly in the SELECT list (example 5).
 TIME_NS in the SQL below is a column added to check the source time, unaffected by the display time zone.
 
-![The source signal compared with the points SDT selects](/assets/dbms-8.9/time-series-sql/plots/sdt.svg)
+![The source signal compared with the points SDT selects](/assets/dbms-9.0/time-series-sql/plots/sdt.svg)
 
 The grey line is the source and the coloured points are the selected observations. The SDT figure shows a bending signal at a tolerance of 0.
 
@@ -79,7 +79,7 @@ The values 0, 4, 2, 7, -1, 5, 1, 3 form a zigzag signal that changes direction a
 At a tolerance of 0 no observation can be replaced by a straight line, so all 8 rows remain.
 SDT reduces a highly variable signal hardly at all.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/sdt/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/sdt/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
@@ -107,7 +107,7 @@ From 20 to 24 the value rises at a nearly constant slope, so the three intermedi
 The jump from 24 to 30, by contrast, cannot be explained within 0.5 degrees, so ID 5 remains.
 Compressing gentle rises while preserving sharp ones is exactly SDT's purpose.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/sdt/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/sdt/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5) ORDER BY TIME;
@@ -130,7 +130,7 @@ tolerance of 0 only the 2 end rows remain.
 Comparing with example 1 shows that the same tolerance of 0 gives entirely different results
 depending on the shape of the data.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/sdt/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/sdt/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
@@ -151,7 +151,7 @@ Infinity and NaN cannot be used either.
 The per-algorithm lower bounds are a finite tolerance of 0 or more for SDT, a `target` of 2 for
 LTTB, MINMAX, M4, and UNIFORM, and a `stride` of 1 for CADENCE.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/sdt/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/sdt/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,-1);
@@ -170,7 +170,7 @@ It is rejected because the time column designated with `TIMESTAMP()` is absent f
 That is because the result would not show which times were selected.
 Include `TIME` in the SELECT as in example 2.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/sdt/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/sdt/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5);
@@ -192,7 +192,7 @@ a tolerance of 0.
 The same data gives 3 rows at a tolerance of 0.5 and 6 rows at a tolerance of 0.
 When choosing `compdev`, compare two values like this to see the actual compression ratio.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/sdt/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/sdt/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;

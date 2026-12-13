@@ -4,7 +4,7 @@ title: '10. VOLATILE 테이블 활용'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/volatile-table-usage/
+  - /dbms-9.0/volatile-table-usage/
 ---
 
 {{< dbms_since >}}

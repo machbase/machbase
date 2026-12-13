@@ -4,10 +4,10 @@ title: '12.7 SQL 결과를 입력으로 조회'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/dfq/sql-source/
+  - /dbms-9.0/dfq/sql-source/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 파일 대신 SELECT가 반환하는 TEXT/BINARY 셀을 READ의 입력으로 사용할 수 있습니다.
 각 셀은 독립 입력이며 셀 문자열을 서로 이어 붙이지 않습니다.

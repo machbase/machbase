@@ -4,14 +4,14 @@ title: '13.4.8 HDF5'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/hdf5/
+  - /dbms-9.0/dfe/formats/hdf5/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 루트 그룹에 공통 행 차원을 가진 청크 단위 무압축 데이터셋.
 
-[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 ## mixed.csv 내보내기
 

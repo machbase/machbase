@@ -4,10 +4,10 @@ title: '14.1.5 WINDOW JOIN: イベントの時間窓を集計する'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/window/
+  - /dbms-9.0/time-series-sql/joins/window/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 前のJOINはイベントごとに観測を**1行**返します。
 WINDOW JOINは、イベント時刻を基準とした時間窓の観測を**すべて集めて集計**します。
@@ -61,7 +61,7 @@ NULL境界は空の窓になり、負の幅は0に補正されます。上下限
 窓の始点がデータの開始より前なら、存在する観測だけを集計します。
 初期区間は標本が少ないため、平均とともにNも確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/window/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/window/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/window/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -89,7 +89,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 それ以外の窓は空なので `COUNT(*)` は0、AVGはNULLになります。
 0行とNULLの平均は、その時刻に観測がなかったことを示します。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/window/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/window/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/window/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -116,7 +116,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 10秒では `[7, 10]` に8秒と10秒が入り平均82、30秒では `[27, 30]` に28秒と30秒が入り平均842です。
 下限を含むかどうかは、21秒のイベントで確認できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/window/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/window/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/window/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -143,7 +143,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 21、41、60秒の窓は空で、`COUNT(*)` は0、平均はNULLになります。
 窓幅が収集周期より狭いと、空の窓が増えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/window/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/window/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/window/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -171,7 +171,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 NULLがなくなります。すでに行があった10、30、46秒の結果は変わりません。
 追加する観測は窓の外にあるため、区間平均の意味が変わる点に注意してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/window/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/window/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/window/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -198,7 +198,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 平均は `(1764 + 1936) / 2 = 1850` です。例4の2秒窓では1行だけで1936でした。
 窓幅によって標本数も平均も変わるため、Nを併せて確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/window/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/window/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/window/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -225,7 +225,7 @@ WINDOW JOINの境界はイベント時刻を基準とする有限範囲である
 `60s PRECEDING` のような具体的な期間を指定してください。
 先頭から累積したい場合は、[ROWSウィンドウフレーム](../../rows/)を使います。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/window/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/window/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/window/07.json)
 
 ```sql
 SELECT COUNT(*) FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW;
@@ -244,7 +244,7 @@ SELECT COUNT(*) FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANG
 `AVG(m.VALUE)` や `MAX(m.VALUE)` で集計してください。
 1行だけ必要なら[ASOF](../asof/)を使います。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/window/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/window/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/window/08.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN 1s PRECEDING AND CURRENT ROW;

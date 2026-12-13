@@ -4,10 +4,10 @@ title: '14.1.2 LT JOIN・同時刻を除いた直前状態'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/lt/
+  - /dbms-9.0/time-series-sql/joins/lt/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 [ASOF JOIN](../asof/)は同時刻の観測も候補にしますが、LTはイベント時刻より**厳密に前**の
 観測だけを選びます。「変化の直前の値」が必要なときに使います。10秒に設備が停止し、
@@ -44,7 +44,7 @@ aliases:
 30秒では28秒の784を選びます。同時刻に重ならない21・41・46秒はASOFと同じです。
 60秒は最後の50秒との差10秒が許容差を超えるためNULLです。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/lt/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/lt/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/lt/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/lt/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -70,7 +70,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 6行すべてがNULLです。「厳密に前」でありながら差が0の観測は存在しません。
 同時刻も使う場合はASOFを指定してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/lt/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/lt/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/lt/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/lt/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -95,7 +95,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 10・30・46秒イベントはそれぞれ2秒前の観測を見つけ、64、784、1936を選びます。
 許容差は境界を含みます。直前でも3秒差の21・41秒はNULLです。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/lt/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/lt/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/lt/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/lt/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -120,7 +120,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 過去方向の制限がなくなり、全イベントが値を得ます。60秒も50秒の2500を選びます。
 厳密に前という規則は変わらないので、10秒イベントは8秒の64です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/lt/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/lt/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/lt/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/lt/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -145,7 +145,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 選択後のWHEREで例4の64と324が除外され、4行だけ残ります。適格な古い観測を
 探し直さないため、イベント1・2はNULLで残らず結果から消えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/lt/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/lt/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/lt/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/lt/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -168,7 +168,7 @@ WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
 例5の4行に対してNULL込みで6行になります。「条件を満たす直前値」にはこちらを、
 「直前値が条件を満たす場合だけ」には例5を使います。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/lt/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/lt/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/lt/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/lt/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -194,7 +194,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 18秒グループにSEQ 1の324とSEQ 2の325があるため、21秒で候補時刻を決めた後も
 行の順序が必要です。TIE FIRST BY r.SEQは小さいSEQの324を選びます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/lt/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/lt/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/lt/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/lt/07.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -213,7 +213,7 @@ TOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;
 同じ18秒グループでTIE LAST BY r.SEQは大きいSEQの325を選びます。基準は
 VALUEの大小やINSERT順ではなく指定した順序キーです。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/lt/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/lt/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/lt/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/lt/08.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -232,7 +232,7 @@ TOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;
 TIEの既定値はERRORです。18秒の2候補から任意に選ばず診断します。
 例7・8のようにFIRST/LASTと一意な順序キーを指定します。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/lt/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/lt/09.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/lt/09.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/lt/09.json)
 
 ```sql
 SELECT r.VALUE FROM TS13_EVENT e LT JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;
@@ -249,7 +249,7 @@ Function [E_TIE_CONFLICT] argument data type does not match.
 LOGのTS13_TIESはTIME列があっても時間軸を自動選択しません。
 LOGや派生クエリはTIMESTAMP(TIME)を宣言します。例7の指定で正常に実行できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/lt/10.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/lt/10.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/lt/10.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/lt/10.json)
 
 ```sql
 SELECT e.ID,r.VALUE FROM TS13_EVENT e LT JOIN TS13_TIES r ON e.NAME=r.NAME;

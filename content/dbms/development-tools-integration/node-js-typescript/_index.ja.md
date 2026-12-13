@@ -5,8 +5,8 @@ weight: 70
 toc: true
 aliases:
   - /dbms/reference/sdk-api/node-js-typescript/
-  - /dbms-8.9/development-tools-integration/node-js-typescript/
-  - /dbms-8.9/reference/sdk-api/node-js-typescript/
+  - /dbms-9.0/development-tools-integration/node-js-typescript/
+  - /dbms-9.0/reference/sdk-api/node-js-typescript/
 ---
 
 {{< dbms_since >}}
@@ -730,9 +730,9 @@ LOGテーブルには`appendBatch`、段階的な入力には`appendOpen`/`appen
 
 ## VECTORの値とバインディング
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-VECTORのnativeバインディングには、DBMS 8.9 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
+VECTORのnativeバインディングには、DBMS 9.0 StandardサーバーとCMI 4.0.5をサポートするSDKが必要です。
 SQL ARRAYとVECTORは別の型であり、同じ数値配列だからといって同じ転送形式を使うわけではありません。
 旧来のサーバーがnative VECTORをサポートしていると想定しないでください。
 

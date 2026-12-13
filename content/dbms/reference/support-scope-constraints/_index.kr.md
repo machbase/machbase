@@ -5,8 +5,8 @@ weight: 80
 toc: true
 aliases:
   - /dbms/reference/support-scope-constraints/limitations-functions/
-  - /dbms-8.9/reference/support-scope-constraints/
-  - /dbms-8.9/reference/support-scope-constraints/limitations-functions/
+  - /dbms-9.0/reference/support-scope-constraints/
+  - /dbms-9.0/reference/support-scope-constraints/limitations-functions/
 ---
 
 {{< dbms_since >}}
@@ -48,7 +48,7 @@ version을 함께 확인합니다. 기능별 오류 진단은 [문제 해결](/d
 
 ## AI 벡터 검색과 재귀 CTE
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 벡터, BM25, Hybrid 검색과 재귀 CTE는 Standard Edition의 TRANSACTION 테이블을 대상으로 합니다.
 LOG/TAG 테이블과 Cluster Edition으로 지원 범위를 확대하지 않습니다.

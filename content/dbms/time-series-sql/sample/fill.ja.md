@@ -4,10 +4,10 @@ title: '14.3.2 FILL方針を比較する'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/fill/
+  - /dbms-9.0/time-series-sql/sample/fill/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 センサーの停止やネットワーク切断があると、その時間帯のバケットには観測がありません。
 SAMPLE BYだけでは空のバケットが**結果から消える**ため、チャートの線が途切れたり、
@@ -59,7 +59,7 @@ PREVにはMAX AGE、LINEARにはMAX GAPの正の固定期間が必須です。
 `FILL(NONE)` はFILLの省略と同じで、観測のある0、2、5秒の3行だけを返します。
 1、3、4秒には行が作られないため、結果だけでは未観測なのか照会範囲外なのかを区別できません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/fill/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/fill/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/fill/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/fill/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -83,7 +83,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 1、3、4秒に測定がなかったことが分かるため、欠測区間を確認する場合に適しています。
 値を推測せず、バケットの集合を埋める方法です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/fill/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/fill/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/fill/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/fill/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -111,7 +111,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 温度や圧力の平均に使うと、実測の0と区別できず、区間平均も実際より小さくなります。
 定数は集計出力の型で検査されます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/fill/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/fill/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/fill/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/fill/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -139,7 +139,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 4秒は元の観測バケットからちょうど2秒後ですが、**上限を含む**ため埋められます。
 バルブ状態など、次の変化まで値を保持する信号に向いています。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/fill/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/fill/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/fill/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/fill/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -167,7 +167,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 4秒の経過時間は3秒ではなく元の観測バケットの2秒から測り、2秒になるため `MAX AGE 1s` を超えます。
 この規則により、PREVが無期限に連鎖することはありません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/fill/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/fill/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/fill/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/fill/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -195,7 +195,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 2秒と5秒の間隔は3秒で、MAX GAPの4秒以内なので補間できます。
 実測値と計算値を区別するには、[SOURCEとPROVENANCE](../../provenance/)を併用してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/fill/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/fill/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/fill/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/fill/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -222,7 +222,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 空のバケットの平均はNULL、件数は0です。観測がなければ平均は不明ですが、件数は0と判断できるためです。
 方針の個数に時刻列と系列キーは含めません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/fill/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/fill/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/fill/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/fill/07.json)
 
 ```sql
 SELECT CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V,N FROM (
@@ -248,7 +248,7 @@ PREVには `MAX AGE` の期間を必ず指定します。
 省略すると、いつまで保持してよいか決められずエラーになります。
 無期限に直前値を保持する既定値はありません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/fill/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/fill/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/fill/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/fill/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -270,7 +270,7 @@ MAX GAPは0より大きい値が必要です。0では補間を許可する区�
 `2s` や `1m30s` のような正の固定期間を使ってください。
 月と年は長さが一定でないため使えません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/fill/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/fill/09.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/fill/09.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/fill/09.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

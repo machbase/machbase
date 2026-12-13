@@ -4,7 +4,7 @@ title: '5.7 運用とデータライフサイクル'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/tag-table-usage/operations-lifecycle/
+  - /dbms-9.0/tag-table-usage/operations-lifecycle/
 ---
 
 {{< dbms_since >}}

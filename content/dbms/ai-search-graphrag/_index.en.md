@@ -4,12 +4,12 @@ title: '11. AI Vector Search and GraphRAG'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/
+  - /dbms-9.0/ai-search-graphrag/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-Find documents with the vector, keyword, and Hybrid search in Machbase DBMS 8.9, then follow
+Find documents with the vector, keyword, and Hybrid search in Machbase DBMS 9.0, then follow
 relationships between concepts with recursive SQL to build answers backed by evidence. This
 chapter uses TRANSACTION tables in Standard Edition.
 

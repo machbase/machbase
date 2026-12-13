@@ -4,7 +4,7 @@ title: '20.6.9 サーバーとSDKの互換性'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/compatibility-xma-protocol/
+  - /dbms-9.0/reference/support-scope-constraints/compatibility-xma-protocol/
 ---
 
 {{< dbms_since >}}
@@ -119,7 +119,7 @@ SQLGetInfo(conn, SQL_DRIVER_VER, buf, sizeof(buf), NULL);
 
 ## 実際の空値の転送 {#실제-빈-값의-전송}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 入力 | 意味 |
 |---|---|
@@ -139,11 +139,11 @@ Clusterは該当関数に対応する同じ版で構成します。
 [SQLCLI](../../../development-tools-integration/cli-odbc/)と
 [JDBCバインド](../../../development-tools-integration/jdbc/prepared-types/)も参照してください。
 
-## DBMS 8.9の数値ARRAY拡張のネゴシエーション {#array-extension-negotiation}
+## DBMS 9.0の数値ARRAY拡張のネゴシエーション {#array-extension-negotiation}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-8.9のプロトコルは4.0.5です。
+9.0のプロトコルは4.0.5です。
 SQLCLI、JDBC、Pythonとサーバーは接続時にARRAY拡張を合意してから、可変長と大きな宣言メタデータを使います。
 未合意のクライアントは上限1,024以下で宣言長と等しい従来dense値、または配列全体NULLを処理します。
 短い値・空値・1,024超のメタデータは互換エラーです。

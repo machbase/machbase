@@ -4,7 +4,7 @@ title: '7. LOG Table Usage'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/
+  - /dbms-9.0/log-table-usage/
 ---
 
 {{< dbms_since >}}

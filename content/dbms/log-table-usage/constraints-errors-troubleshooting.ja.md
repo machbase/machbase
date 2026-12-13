@@ -4,7 +4,7 @@ title: '7.8 制約、エラー、トラブルシューティング'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/constraints-errors-troubleshooting/
+  - /dbms-9.0/log-table-usage/constraints-errors-troubleshooting/
 ---
 
 {{< dbms_since >}}

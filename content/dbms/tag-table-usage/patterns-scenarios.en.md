@@ -4,7 +4,7 @@ title: '5.9 Usage Patterns and Scenarios'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/tag-table-usage/patterns-scenarios/
+  - /dbms-9.0/tag-table-usage/patterns-scenarios/
 ---
 
 {{< dbms_since >}}

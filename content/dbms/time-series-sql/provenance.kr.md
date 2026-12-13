@@ -4,10 +4,10 @@ title: '14.9 SOURCE와 PROVENANCE: 원본 관측 추적'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/provenance/
+  - /dbms-9.0/time-series-sql/provenance/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 시계열 JOIN의 결과에는 저장된 값과 계산된 값이 섞입니다.
 `324`라는 숫자만 보면 그것이 3초 전의 실측인지, 보간으로 만든 추정값인지,
@@ -97,7 +97,7 @@ JSON을 파싱할 때 숫자 타입으로 바로 읽지 말고 문자열로 받�
 출처 JSON의 `delta_ns`는 `18초 − 21초`이므로 **음수**인 -3초입니다.
 값 324만 보면 몇 초 전 관측인지 알 수 없지만, 출처를 보면 3초 전임이 드러납니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/provenance/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/01.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -120,7 +120,7 @@ WITH PROVENANCE AS P;
 부호만 보고도 과거를 썼는지 미래를 썼는지 알 수 있으므로,
 사후 분석 결과를 실시간 판정에 재사용할 때 이 부호를 검사하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/provenance/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/02.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -143,7 +143,7 @@ WITH PROVENANCE AS P;
 출처 JSON의 `status`와 `value_null`이 두 경우를 구분해 줍니다.
 값만 집계하면 둘이 똑같이 보이므로, 결측률을 계산할 때는 출처를 함께 보십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/provenance/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/03.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -166,7 +166,7 @@ WITH PROVENANCE AS P;
 출처의 원본 ID를 보면 어느 행이 쓰였는지 확인할 수 있어,
 ASOF와 LT 중 어느 쪽을 썼는지 결과만으로 되짚을 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/provenance/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/04.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -189,7 +189,7 @@ WITH PROVENANCE AS P;
 계산값에 가짜 원본 ID를 붙이지 않으므로,
 `selected`가 없다는 것만으로도 이 값이 보간값임을 알 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/provenance/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/05.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2 WITH PROVENANCE AS P;
@@ -211,7 +211,7 @@ clock 선언은 **이름표일 뿐 시각을 변환하지 않습니다**.
 `utc`라고 적어도 값이 UTC로 바뀌지는 않으므로,
 실제 변환과 보정은 입력 단계에서 미리 수행하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/provenance/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/06.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2 WITH PROVENANCE AS P;
@@ -231,7 +231,7 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulatio
 이 예제에는 `WITH PROVENANCE`가 없는데도 거부됩니다.
 clock 비교 규칙은 출처 JSON 출력과 무관하게 `WITH SOURCE` 선언만으로 적용됩니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/provenance/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/07.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc')) ON e.NAME=m.NAME WHERE e.ID=2;
@@ -251,7 +251,7 @@ ID는 원본 행을 구분하는 키인데 NULL은 어느 행도 식별하지 �
 비어 있지 않고 행마다 고유한 값을 ID로 지정하십시오.
 물리 행 위치처럼 재적재 시 달라지는 값은 쓰지 마십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/provenance/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/provenance/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/provenance/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/08.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(CAST(NULL AS LONG))) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME WHERE e.ID=2 WITH PROVENANCE AS P;

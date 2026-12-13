@@ -5,8 +5,8 @@ weight: 100
 toc: true
 aliases:
   - /dbms/application-integration/data-input-load-export/
-  - /dbms-8.9/development-tools-integration/data-input-load-export/
-  - /dbms-8.9/application-integration/data-input-load-export/
+  - /dbms-9.0/development-tools-integration/data-input-load-export/
+  - /dbms-9.0/application-integration/data-input-load-export/
 ---
 
 {{< dbms_since >}}
@@ -154,7 +154,7 @@ NULL, 빈 문자열, 구분자가 포함된 문자열, 줄바꿈, DATETIME 형�
 
 | 방식 | 적합한 경우 |
 |------|-------------|
-| [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/) (8.9.0) | SELECT 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 하나로 저장할 때 COPY를 사용합니다. |
+| [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/) (9.0.0) | SELECT 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 하나로 저장할 때 COPY를 사용합니다. |
 | `SAVE DATA INTO` | SQL 조건과 조회 컬럼 선택으로 서버 파일 생성 |
 | `machloader -o` | 테이블 단위 반출과 상세 옵션 사용 |
 | `csvexport` | 단순 CSV 반출 |
@@ -171,7 +171,7 @@ NULL, 빈 문자열, 구분자가 포함된 문자열, 줄바꿈, DATETIME 형�
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 서버가 SELECT 결과를 파일 하나로 저장합니다. READ를 사용하면 파일을 변환할 수 있고 테이블도 직접 조회할 수 있습니다. 로컬 출력에는 실행마다 새 서버 경로를 사용합니다.
 

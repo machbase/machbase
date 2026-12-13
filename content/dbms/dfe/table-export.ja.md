@@ -4,12 +4,12 @@ title: '13.9 テーブルデータの抽出と分析結果の保存'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/dfe/table-export/
+  - /dbms-9.0/dfe/table-export/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-[13.1 はじめに](../getting-started/) · [05-table-export.sql](/assets/dbms-8.9/dfe/sql/05-table-export.sql)
+[13.1 はじめに](../getting-started/) · [05-table-export.sql](/assets/dbms-9.0/dfe/sql/05-table-export.sql)
 
 テーブル作成権限のあるテストDBで`events.csv`の3行を新しいVOLATILEテーブルに取り込みます。FROM_TIMESTAMPでエポックナノ秒をDATETIMEに変換します。
 

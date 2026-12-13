@@ -4,7 +4,7 @@ title: '17. 運用・設定・復旧'
 weight: 170
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/
+  - /dbms-9.0/operations-configuration-recovery/
 ---
 
 {{< dbms_since >}}
@@ -34,7 +34,7 @@ Machbase サーバーの起動・停止、設定変更、監視、バックア�
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READ_REMOTE_MAX_SPOOL_BYTESは1文が同時に使う一時領域を制限します（既定1,000,000,000,000バイト）。DBS_PATH配下のリモートREAD入力、NPY・NPZ・HDF5作業ファイル、HTTPS出力を合算します。宛先の空き容量も確認してください。
 

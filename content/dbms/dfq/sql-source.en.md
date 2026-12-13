@@ -4,10 +4,10 @@ title: '12.7 Querying a SQL Result as Input'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/dfq/sql-source/
+  - /dbms-9.0/dfq/sql-source/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Instead of a file, a TEXT or BINARY cell returned by a SELECT can serve as READ's input.
 Each cell is an independent input, and cell strings are never concatenated.

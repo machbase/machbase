@@ -4,7 +4,7 @@ title: '10.5 クエリと分析'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/volatile-table-usage/query-analysis/
+  - /dbms-9.0/volatile-table-usage/query-analysis/
 ---
 
 {{< dbms_since >}}

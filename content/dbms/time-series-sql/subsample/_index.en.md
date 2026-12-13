@@ -4,10 +4,10 @@ title: '14.4 SUBSAMPLE: Reducing Source Observations'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/
+  - /dbms-9.0/time-series-sql/subsample/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 A single chart can plot at most as many points as the screen has horizontal pixels.
 Sending hundreds of thousands of rows as they are only slows the network and the browser; the

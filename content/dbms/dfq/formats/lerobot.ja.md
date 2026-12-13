@@ -4,10 +4,10 @@ title: '12.4.10 LeRobot'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/lerobot/
+  - /dbms-9.0/dfq/formats/lerobot/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 サーバーに用意したLeRobot v2.1/v3.0ディレクトリーを1つのデータセットとして読みます。
 同梱の学習用サンプルは200 step、2 episodeです。
@@ -16,7 +16,7 @@ aliases:
 
 ## 実習の準備
 
-[実習ファイル一式](/assets/dbms-8.9/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。
+[実習ファイル一式](/assets/dbms-9.0/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。
 別の場所を使う場合は、SQLの `/srv/dfq` を実際のサーバーパスに置き換えてください。
 接続と権限は[はじめに](../../getting-started/)を参照してください。
 各SQLは同じ入力を使い、個別の準備コマンドは不要です。
@@ -97,7 +97,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=steps',
 | --- |
 | 200 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/01.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/01.sql)
 
 <a id="example-2"></a>
 
@@ -121,7 +121,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=steps',
 | 42 | 1 | 101 |
 | 42 | 2 | 102 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/02.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/02.sql)
 
 <a id="example-3"></a>
 
@@ -144,7 +144,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=episodes',
 | 10 | 100 |
 | 42 | 100 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/03.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/03.sql)
 
 <a id="example-4"></a>
 
@@ -167,7 +167,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=tasks',
 | 0 | pick red block |
 | 1 | place blue block 한글 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/04.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/04.sql)
 
 <a id="example-5"></a>
 
@@ -190,7 +190,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=media',
 | videos/observation.images.front/chunk-000/file-000.mp4 | videos/observation.images.front/chunk-000/file-000.mp4 | video |
 | videos/observation.images.wrist/chunk-000/file-000.mp4 | videos/observation.images.wrist/chunk-000/file-000.mp4 | video |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/05.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/05.sql)
 
 <a id="example-6"></a>
 
@@ -215,7 +215,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=steps',
 | frame_index | LONG |
 | index | LONG |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/06.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/06.sql)
 
 <a id="example-7"></a>
 
@@ -237,7 +237,7 @@ FROM READ('/srv/dfq/lerobot/v21', 'format=lerobot', 'target=steps',
 | --- |
 | 200 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/07.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/07.sql)
 
 <a id="example-8"></a>
 
@@ -253,7 +253,7 @@ SELECT _OFFSET,_LENGTH,_LAST,_CONTENT FROM READ('/srv/dfq/lerobot/v30','format=l
 
 バイト列は_OFFSET順に結合します。_LENGTHの合計が元メディアファイルのサイズと一致することを確認してください。_CONTENTの画面上のhex表示と実際のBINARYバイトは区別します。
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/08.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/08.sql)
 
 <a id="example-9"></a>
 
@@ -269,7 +269,7 @@ SELECT * FROM READ('/srv/dfq/lerobot/v30','format=lerobot','target=steps','row=0
 
 サンプルactionの2要素を順に返します。
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/09.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/09.sql)
 
 ## エラーと対処
 
@@ -284,7 +284,7 @@ FROM READ('/srv/dfq/lerobot/v30',
 
 想定するエラー： `INVALID_OPTION`. 未登録のオプションは無視せず、INVALID_OPTIONで拒否します。オプション表の名前を使ってください。
 
-[エラー例のSQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/10.sql)
+[エラー例のSQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/10.sql)
 
 ### 形式や選択条件に誤りがある場合
 
@@ -297,7 +297,7 @@ FROM READ('/srv/dfq/lerobot/v30',
 
 想定するエラー： `INVALID_OPTION`. LeRobotは同期リーダーです。parallel=autoまたはfalseを使ってください。
 
-[エラー例のSQLをダウンロード](/assets/dbms-8.9/dfq/lerobot/11.sql)
+[エラー例のSQLをダウンロード](/assets/dbms-9.0/dfq/lerobot/11.sql)
 
 
 ## 型・構造・表現の詳細規則

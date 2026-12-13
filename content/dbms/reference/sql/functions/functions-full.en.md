@@ -5,7 +5,7 @@ weight: 70
 toc: true
 tocSort: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/functions-full/
+  - /dbms-9.0/reference/sql/functions/functions-full/
 ---
 
 {{< dbms_since >}}
@@ -22,7 +22,7 @@ that either exclude NULLs or keep a selected NULL.
 
 ## FIRST_NOT_NULL {#first_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <first_not_null_call> ::= "FIRST_NOT_NULL" "(" <value> ")"
@@ -49,7 +49,7 @@ RESULT is 20.
 
 ## LAST_NOT_NULL {#last_not_null}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <last_not_null_call> ::= "LAST_NOT_NULL" "(" <value> ")"
@@ -77,7 +77,7 @@ RESULT is 40.
 
 ## ARG_MIN {#arg_min}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_min_call> ::= "ARG_MIN" "(" <value> "," <key> ")"
@@ -106,7 +106,7 @@ RESULT is 20.
 
 ## ARG_MAX {#arg_max}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <arg_max_call> ::= "ARG_MAX" "(" <value> "," <key> ")"
@@ -135,7 +135,7 @@ RESULT is NULL.
 
 ## KSUM {#ksum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <ksum_call> ::= "KSUM" "(" <value> ")"
@@ -164,7 +164,7 @@ RESULT is 0.
 
 ## NSUM {#nsum}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <nsum_call> ::= "NSUM" "(" <value> ")"
@@ -414,7 +414,7 @@ see [Numeric ARRAY Types](/dbms/reference/sql/types/array/).
 
 ## ARRAY_AT / ARRAY_SLICE / ARRAY_VALID_MASK
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 `ARRAY_AT(a,i)` returns the element at a 0-based position and returns an error out of range.
 `ARRAY_SLICE(a,start,count[,stride])` keeps the same element type and selects the stated number of
@@ -607,7 +607,7 @@ BITOR(i1, i6)
 
 ## BLOB_TO_TEXT
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Decodes the bytes of a BLOB or BINARY from the specified character set into UTF-8 TEXT.
 
@@ -1055,7 +1055,7 @@ is provided.
 
 ### Compatibility
 
-{{< dbms_version_status "changed" "v8.9.0" >}} In DBMS 8.9, a character CAST of BLOB or BINARY performs a UTF-8 decode instead of a HEX
+{{< dbms_version_status "changed" "v9.0.0" >}} In DBMS 9.0, a character CAST of BLOB or BINARY performs a UTF-8 decode instead of a HEX
 representation.
 Change SQL that relied on the earlier HEX result to an explicit [TO_HEX](#to_hex) on a small value,
 or to the client's binary receipt and HEX display path. For non-UTF-8 input, state the charset.
@@ -2713,7 +2713,7 @@ SYSDATE                         NOW
 
 ## TEXT_TO_BLOB
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Encodes the UTF-8 characters of a VARCHAR/TEXT/CLOB into a BLOB in the specified character set.
 
@@ -4586,7 +4586,7 @@ Mach> SELECT user_id,
 
 ## Time-Series Selection Window Functions {#subsample-functions}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [LTTB(timestamp, value, target[, gap])](../subsample/#lttb) selects the inflections by triangular area. Preserving both ends of each span divided by gap can exceed the target.
 - [MINMAX(timestamp, value, target)](../subsample/#minmax) selects the minimum and maximum source rows per time span. It does not necessarily preserve the end observations.

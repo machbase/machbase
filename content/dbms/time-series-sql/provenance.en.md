@@ -4,10 +4,10 @@ title: '14.9 SOURCE and PROVENANCE: Tracing Source Observations'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/provenance/
+  - /dbms-9.0/time-series-sql/provenance/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 The result of a time-series JOIN mixes stored values with computed ones.
 From the number `324` alone you cannot tell whether it is a measurement from 3 seconds ago, an
@@ -113,7 +113,7 @@ seconds.
 From the value 324 alone you cannot tell how many seconds old the observation is; the provenance
 reveals it is 3 seconds.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/provenance/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/provenance/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/provenance/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/provenance/01.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -136,7 +136,7 @@ Its `delta_ns` is **positive**, +1 second.
 The sign alone tells you whether the past or the future was used, so check it when reusing
 after-the-fact analysis results for real-time decisions.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/provenance/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/provenance/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/provenance/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/provenance/02.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -160,7 +160,7 @@ The `status` and `value_null` in the provenance JSON distinguish the two cases.
 Aggregating values alone makes them look identical, so read the provenance alongside when computing
 a missing-data rate.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/provenance/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/provenance/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/provenance/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/provenance/03.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -183,7 +183,7 @@ There was an observation at that same 10 seconds, but LT looks only strictly ear
 The source ID in the provenance shows which row was used, so you can work out from the result alone
 whether ASOF or LT was used.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/provenance/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/provenance/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/provenance/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/provenance/04.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -207,7 +207,7 @@ So the provenance holds the two endpoints `left` and `right` instead of `selecte
 No fake source ID is attached to a computed value, so the absence of `selected` alone tells you
 this value is interpolated.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/provenance/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/provenance/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/provenance/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/provenance/05.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2 WITH PROVENANCE AS P;
@@ -229,7 +229,7 @@ A clock declaration is **only a label and converts no times**.
 Writing `utc` does not turn the values into UTC, so perform the actual conversion and correction at
 the input stage.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/provenance/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/provenance/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/provenance/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/provenance/06.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2 WITH PROVENANCE AS P;
@@ -250,7 +250,7 @@ This example is rejected even though it has no `WITH PROVENANCE`.
 The clock comparison rule applies from the `WITH SOURCE` declaration alone, independently of
 provenance JSON output.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/provenance/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/provenance/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/provenance/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/provenance/07.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc')) ON e.NAME=m.NAME WHERE e.ID=2;
@@ -270,7 +270,7 @@ An ID is the key that distinguishes source rows, and NULL identifies no row at a
 Designate a non-empty value that is unique per row as the ID.
 Do not use a value that changes on reload, such as a physical row position.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/provenance/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/provenance/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/provenance/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/provenance/08.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(CAST(NULL AS LONG))) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME WHERE e.ID=2 WITH PROVENANCE AS P;

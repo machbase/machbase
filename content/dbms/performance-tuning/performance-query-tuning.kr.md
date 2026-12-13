@@ -5,8 +5,8 @@ weight: 140
 toc: true
 aliases:
   - /dbms/performance-tuning/query-analysis/
-  - /dbms-8.9/performance-tuning/performance-query-tuning/
-  - /dbms-8.9/performance-tuning/query-analysis/
+  - /dbms-9.0/performance-tuning/performance-query-tuning/
+  - /dbms-9.0/performance-tuning/query-analysis/
 ---
 
 {{< dbms_since >}}
@@ -100,7 +100,7 @@ DROP TABLE perf_event_demo;
 
 CTE는 복잡한 쿼리를 읽기 쉽게 만들지만 자동으로 성능을 개선하지는 않습니다. 같은 CTE가
 반복 평가되는지, 필터가 CTE 안쪽까지 적용되는지, 큰 중간 결과가 만들어지는지 실행 계획으로
-확인합니다. DBMS 8.9 Standard Edition은 비재귀 CTE와 WITH RECURSIVE를 지원합니다.
+확인합니다. DBMS 9.0 Standard Edition은 비재귀 CTE와 WITH RECURSIVE를 지원합니다.
 
 구문과 예제는 [CTE](/dbms/reference/sql/syntax/cte-syntax/)를 참고하십시오.
 
@@ -202,7 +202,7 @@ VARCHAR 정렬 보조 정보는 인덱스 공간과 쓰기 및 구축 비용을 
 
 ## 재귀 CTE의 실행 계획
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 `EXPLAIN`은 실행 전 계획이며 `EXPLAIN FULL`은 실제로 질의를 실행합니다.
 큰 관계망에서는 FULL에도 쿼리와 같은 자원이 필요합니다.
@@ -222,7 +222,7 @@ VARCHAR 정렬 보조 정보는 인덱스 공간과 쓰기 및 구축 비용을 
 
 ## DFQ 파일 조회의 비용
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READ는 prepare의 추론, source open과 decode, SQL 분석과 전체 fetch의 비용을 구분해 측정합니다.
 LIMIT이 작아도 전체 스키마 추론이나 TEXT 정렬 비용이 남을 수 있습니다. 메모리 예산에 따라

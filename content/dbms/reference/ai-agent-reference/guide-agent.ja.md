@@ -4,7 +4,7 @@ title: '20.8.1 エージェント利用ガイド'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/guide-agent/
+  - /dbms-9.0/reference/ai-agent-reference/guide-agent/
 ---
 
 {{< dbms_since >}}

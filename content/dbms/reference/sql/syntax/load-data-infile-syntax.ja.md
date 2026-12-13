@@ -4,7 +4,7 @@ title: 'LOAD DATA INFILE'
 weight: 130
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/load-data-infile-syntax/
+  - /dbms-9.0/reference/sql/syntax/load-data-infile-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
@@ -90,7 +90,7 @@ LOAD DATA INFILE '/tmp/korean_data.csv' INTO TABLE Korean_table ENCODED BY MS949
 
 ## DFQ / DFE
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 行を絞って取り込むには対応テーブルで`INSERT … SELECT … FROM READ(...)`を使います。ファイル保存にはCOPYを使います。
 

@@ -4,10 +4,10 @@ title: '11.4 再帰SQLで関係を探索する'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/recursive-sql/
+  - /dbms-9.0/ai-search-graphrag/recursive-sql/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 再帰CTEは、直前の反復の結果を次の反復の入力として使用します。
 
@@ -52,7 +52,7 @@ CTEまで常に一度だけ実体化されるという意味ではありませ�
 
 ## 関係探索の演習
 
-[関係探索SQLのダウンロード](/assets/dbms-8.9/89_recursive_queries.sql)
+[関係探索SQLのダウンロード](/assets/dbms-9.0/89_recursive_queries.sql)
 
 次のブロックは、設定ファイルを実行してから `89_recursive_queries.sql` として実行します。最初の数値反復だけは、
 テーブルなしでも実行できます。
@@ -60,7 +60,7 @@ CTEまで常に一度だけ実体化されるという意味ではありませ�
 この節の巡回例は、再帰構文を説明するためのものです。サービスに必要な文書権限とバージョンの
 フィルタまで備えたSQLは11.6節にあります。
 
-[コード全体のダウンロード: example-4-1.sql](/assets/dbms-8.9/example-4-1.sql)
+[コード全体のダウンロード: example-4-1.sql](/assets/dbms-9.0/example-4-1.sql)
 
 <details>
 <summary>コード全体を見る</summary>

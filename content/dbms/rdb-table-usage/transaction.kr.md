@@ -4,7 +4,7 @@ title: '8.9 트랜잭션'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/transaction/
+  - /dbms-9.0/rdb-table-usage/transaction/
 ---
 
 {{< dbms_since "v8.7.0" >}}
@@ -58,7 +58,7 @@ SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
 
 ## 저장점으로 일부 변경 되돌리기 {#transaction-savepoints}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 savepoint_stmt ::= 'SAVEPOINT' name

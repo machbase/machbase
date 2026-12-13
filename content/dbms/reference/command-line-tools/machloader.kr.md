@@ -4,7 +4,7 @@ title: '20.4.3 machloader'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/command-line-tools/machloader/
+  - /dbms-9.0/reference/command-line-tools/machloader/
 ---
 
 {{< dbms_since >}}

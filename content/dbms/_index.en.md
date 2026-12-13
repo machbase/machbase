@@ -4,11 +4,11 @@ title: 'Machbase DBMS Unified Manual'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/
+  - /dbms-9.0/
 ---
 
 This manual covers installation, table usage, application development, operations, security, and
-SQL for Machbase DBMS 8.5, 8.7, and 8.9.
+SQL for Machbase DBMS 8.5, 8.7, and 9.0.
 
 If you are new to Machbase, work through the SQL exercises in Chapter 1, then learn data models
 and storage and operational principles in Chapter 2. For system design, review table selection
@@ -25,7 +25,7 @@ The 8.5.0 tag includes features already available before 8.5. Later tags give th
 |---|---|---|
 | {{< dbms_since "v8.5.0" >}} | 8.5.0 or earlier | [TAG tables](./tag-table-usage/overview-use-criteria/), [LOG tables](./log-table-usage/overview-use-criteria/) |
 | {{< dbms_since "v8.7.0" >}} | 8.7.0 | [Numeric ARRAYs](./reference/sql/types/array/), [AUTO_INCREMENT for LOOKUP and VOLATILE](./reference/sql/syntax/auto-increment-syntax/) |
-| {{< dbms_since "v8.9.0" >}} | 8.9.0 | [S3 multi-file Parquet queries](./dfq/remote-read/s3/#s3-parquet-multiple), [Vector Search](./ai-search-graphrag/) |
+| {{< dbms_since "v9.0.0" >}} | 9.0.0 | [S3 multi-file Parquet queries](./dfq/remote-read/s3/#s3-parquet-multiple), [Vector Search](./ai-search-graphrag/) |
 
 Check the exact patch, edition, and other limits next to the feature before running an example.
 See [Version and Compatibility](./reference/support-scope-constraints/compatibility-version/) for
@@ -46,10 +46,10 @@ for when support ended, and the [v8.5 manual archive](../dbms-8.5/) for the orig
 | 8 | [TRANSACTION Table Usage](./rdb-table-usage/) | TRANSACTION schema, DML, transactions, JOIN, backup and recovery | {{< dbms_since "v8.7.0" >}} |
 | 9 | [LOOKUP Table Usage](./lookup-table-usage/) | Reference data, primary keys, JSON, predicate DML, and joins | {{< dbms_since >}} |
 | 10 | [VOLATILE Table Usage](./volatile-table-usage/) | Memory tables, UPSERT, state cache, restart and data loss | {{< dbms_since >}} |
-| 11 | [AI Vector Search and GraphRAG](./ai-search-graphrag/) | Vector and hybrid search, recursive SQL, evidence-based answers | {{< dbms_since "v8.9.0" >}} |
-| 12 | [DFQ (DIRECT FILE QUERY)](./dfq/) | Direct queries of local and remote files, format options, raw extraction | {{< dbms_since "v8.9.0" >}} |
-| 13 | [DFE(DIRECT FILE EXPORT)](./dfe/) | Export query results to local files, S3 or HTTPS with COPY | {{< dbms_since "v8.9.0" >}} |
-| 14 | [Time-Series Analysis SQL](./time-series-sql/) | Time joins, latest values, sampling, window aggregates, provenance | {{< dbms_since "v8.9.0" >}} |
+| 11 | [AI Vector Search and GraphRAG](./ai-search-graphrag/) | Vector and hybrid search, recursive SQL, evidence-based answers | {{< dbms_since "v9.0.0" >}} |
+| 12 | [DFQ (DIRECT FILE QUERY)](./dfq/) | Direct queries of local and remote files, format options, raw extraction | {{< dbms_since "v9.0.0" >}} |
+| 13 | [DFE(DIRECT FILE EXPORT)](./dfe/) | Export query results to local files, S3 or HTTPS with COPY | {{< dbms_since "v9.0.0" >}} |
+| 14 | [Time-Series Analysis SQL](./time-series-sql/) | Time joins, latest values, sampling, window aggregates, provenance | {{< dbms_since "v9.0.0" >}} |
 | 15 | [Development and Application Integration](./development-tools-integration/) | Integration methods, common concepts, language-specific SDKs/APIs | {{< dbms_since >}} |
 | 16 | [Performance Tuning](./performance-tuning/) | Query, ingestion, and cache tuning | {{< dbms_since >}} |
 | 17 | [Operations, Configuration, and Recovery](./operations-configuration-recovery/) | Server management, backup, Cluster operations | {{< dbms_since >}} |

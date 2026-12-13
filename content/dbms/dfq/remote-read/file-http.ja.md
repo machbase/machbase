@@ -4,10 +4,10 @@ title: '12.12.1 ファイルURIとHTTP(S)'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/dfq/remote-read/file-http/
+  - /dbms-9.0/dfq/remote-read/file-http/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 同じCSVをサーバーファイルで確認し、続いてHTTPで照会します。HTTPSはサーバー証明書の
 信頼チェーンとホスト名を検査します。実習証明書を信頼するには、生成したPEMをSYSの
@@ -177,6 +177,6 @@ FROM READ('source=s3://noaa-ghcn-pds/csv.gz/1763.csv.gz',
 
 Barley JSONは120行、NOAAファイルは730行を返します。公開ファイルが更新された場合や、
 サーバーからの外部接続が制限される場合は、ローカル実習で結果を再現してください。
-[公開データSQL](/assets/dbms-8.9/dfq/remote-read/sql/public.sql) ·
+[公開データSQL](/assets/dbms-9.0/dfq/remote-read/sql/public.sql) ·
 [Vega Barley原本](https://github.com/vega/vega-datasets/blob/main/data/barley.json) ·
 [NOAA GHCN公開データ](https://registry.opendata.aws/noaa-ghcn/)

@@ -4,7 +4,7 @@ title: '19.1 문제 해결 접근법'
 weight: 170
 toc: true
 aliases:
-  - /dbms-8.9/troubleshooting/troubleshooting/
+  - /dbms-9.0/troubleshooting/troubleshooting/
 ---
 
 {{< dbms_since >}}

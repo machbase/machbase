@@ -4,16 +4,16 @@ title: '숫자 ARRAY'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/types/array/
+  - /dbms-9.0/reference/sql/types/array/
 ---
 
 {{< dbms_since "v8.7.0" >}} 고정 길이 숫자 ARRAY는 8.7.0부터 지원합니다.
 
-{{< dbms_since "v8.9.0" >}} 가변 길이 ARRAY와 확장된 선언 한도를 지원합니다.
+{{< dbms_since "v9.0.0" >}} 가변 길이 ARRAY와 확장된 선언 한도를 지원합니다.
 
-8.7 계열은 1~1,024개 원소의 고정 길이만 지원합니다. 8.9 계열은 최대 65,536개로 선언할 수 있으며, 각 값은 0개부터 선언한 수까지 원소를 담을 수 있습니다.
+8.7 계열은 1~1,024개 원소의 고정 길이만 지원합니다. 9.0 계열은 최대 65,536개로 선언할 수 있으며, 각 값은 0개부터 선언한 수까지 원소를 담을 수 있습니다.
 
-Machbase DBMS 8.9의 숫자 `ARRAY`는 선언 상한 안에서 행마다 길이가 다른 1차원 배열을 저장합니다. 센서의 좌표, 축별 측정값처럼 하나의 행에 여러 숫자
+Machbase DBMS 9.0의 숫자 `ARRAY`는 선언 상한 안에서 행마다 길이가 다른 1차원 배열을 저장합니다. 센서의 좌표, 축별 측정값처럼 하나의 행에 여러 숫자
 값을 함께 저장하고 요소별로 조회할 때 사용합니다.
 
 일부 위치만 입력하는 방법과 선택 컬럼 Append API는
@@ -195,7 +195,7 @@ INSERT INTO SENSOR_ARRAY VALUES (3, NULL, NULL, NULL);
 
 ### 배열의 길이와 NULL 확인
 
-[전체 생성, 입력, 정리 SQL](/assets/dbms-8.9/array-read/array.sql)을 전용 실습 DB에서 실행합니다.
+[전체 생성, 입력, 정리 SQL](/assets/dbms-9.0/array-read/array.sql)을 전용 실습 DB에서 실행합니다.
 
 ```sql
 CREATE LOG TABLE M89_ARRAY_LAB(ID INTEGER, A DOUBLE[65536]);
@@ -309,7 +309,7 @@ SELECT ID, ARRAY_LENGTH(CHANNELS)
 
 ## 원소, 구간, 유효 마스크 {#array-functions}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 함수 | 결과와 경계 |
 |---|---|
@@ -741,7 +741,7 @@ backup과 restore는 요소 타입, cardinality, `DECIMAL` precision/scale과 NU
 - `ARRAY` 타입은 Machbase DBMS 8.7.0에서 지원합니다.
 - ARRAY의 SQL 요소 위치와 Machbase 전용 SDK position은 0-based입니다. 기존 1-based
   SQL과 SDK 호출은 위치를 1씩 낮춰야 합니다.
-- 가변 길이와 대형 배열에는 배열 확장 기능을 협상하는 8.9 서버와 SDK를 함께 사용합니다.
+- 가변 길이와 대형 배열에는 배열 확장 기능을 협상하는 9.0 서버와 SDK를 함께 사용합니다.
 - 지원하지 않는 서버 또는 SDK에서는 ARRAY를 다른 타입으로 자동 변환하지 않고 오류를
   반환합니다.
 - cardinality, position 또는 요소 변환 오류는 문장 전체를 실패시키며 부분 ARRAY를
@@ -756,5 +756,5 @@ backup과 restore는 요소 타입, cardinality, `DECIMAL` precision/scale과 NU
 INT32, FLOAT는 270,342바이트이며 INT64, DOUBLE은 532,486바이트입니다. DECIMAL은
 선언 정밀도에 따라 원소 크기가 달라집니다. 이 값은 개별 ARRAY payload의 크기입니다.
 
-[선언, 입력, 결과를 확인하는 SQL](/assets/dbms-8.9/array-read/array.sql)과
+[선언, 입력, 결과를 확인하는 SQL](/assets/dbms-9.0/array-read/array.sql)과
 [DFQ JOIN 실습](../../../../dfq/analysis-load/#read-storage-join)을 참고하십시오.

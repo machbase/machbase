@@ -4,7 +4,7 @@ title: '20. Reference'
 weight: 200
 toc: true
 aliases:
-  - /dbms-8.9/reference/
+  - /dbms-9.0/reference/
 ---
 
 {{< dbms_since >}}

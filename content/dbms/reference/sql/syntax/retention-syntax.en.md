@@ -4,7 +4,7 @@ title: 'RETENTION syntax'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/retention-syntax/
+  - /dbms-9.0/reference/sql/syntax/retention-syntax/
 ---
 
 {{< dbms_since >}}
@@ -72,9 +72,9 @@ ALTER TABLE sensor_tag ADD RETENTION policy_1d_1h;
 
 ### The START AT Input Contract
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-START AT specifies the first-run reference for a per-table retention job in DBMS 8.9.
+START AT specifies the first-run reference for a per-table retention job in DBMS 9.0.
 It is not specified on CREATE RETENTION. When omitted, the existing execution and error retry
 behavior is kept.
 

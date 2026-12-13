@@ -4,7 +4,7 @@ title: '7.12 네트워크 타입 조회'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/regex-network-query/
+  - /dbms-9.0/log-table-usage/regex-network-query/
 ---
 
 {{< dbms_since "v8.5.0" >}}

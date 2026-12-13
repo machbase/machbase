@@ -4,10 +4,10 @@ title: '14.1.6 HORIZON JOIN: 複数のオフセット時刻で取得する'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/horizon/
+  - /dbms-9.0/time-series-sql/joins/horizon/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 「アラームの1分前、発生時、1分後の状態を並べて比較したい」という処理を1回の問い合わせで行えます。
 HORIZON JOINはイベントごとに複数の時間オフセットを加えて照会時刻を作り、
@@ -58,7 +58,7 @@ RANGEの次の値がTOを超えたら生成を止めます。上の例は−1秒
 QUERY_SとMOTOR_Sを並べると、照会時刻と実際に選ばれた観測時刻の違いを確認できます。
 81秒で50秒の値を取得するように、遠いオフセットではかなり古い値を選ぶことがあります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/horizon/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/horizon/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -88,7 +88,7 @@ LIST(-1m,0,1m) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 10秒のイベントは9秒、11秒、13秒で照会し、それぞれ8秒（64）、10秒（100）、12秒（144）を選びます。
 TOを含めたい場合は、STEPでちょうど到達する値を指定してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/horizon/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/horizon/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -115,7 +115,7 @@ RANGE FROM -1s TO 4s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offs
 結果は[ASOFの例4](../asof/#example-4)と同じです。
 オフセット0だけのHORIZONはASOFと等しく、比較の基準として使えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/horizon/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/horizon/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -142,7 +142,7 @@ LIST(0) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 オフセットを加えても、その間に観測がなければ値は変わりません。
 前後を比較する際は、実際の収集周期も考慮してオフセットを選んでください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/horizon/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/horizon/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -169,7 +169,7 @@ LIST(-1s,0,1s) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 FROMとTOが同じなら `LIST(1s)` と同じになります。
 46秒のイベントは47秒で照会し、44秒の1936を選びます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/horizon/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/horizon/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -194,7 +194,7 @@ RANGE FROM 1s TO 1s STEP 1s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offse
 FROMにSTEPを加えるとTOへちょうど到達するため、例2とは異なり上限も生成されます。
 10秒のイベントは8秒、10秒、12秒で、それぞれ64、100、144を選びます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/horizon/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/horizon/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
@@ -220,7 +220,7 @@ RANGE FROM -2s TO 2s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offs
 `LIST(1s,0)` は降順なので拒否されます。
 LISTは重複のない昇順で指定してください。正しい指定は `LIST(0,1s)` です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/horizon/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/horizon/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/07.json)
 
 ```sql
 SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1s,0) AS h;
@@ -238,7 +238,7 @@ SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1s
 `ns`、`us`、`ms`、`s`、`m`、`h`、`d` のいずれか1単位で指定します。
 必要に応じて `30d` のような固定期間を使ってください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/joins/horizon/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/joins/horizon/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/horizon/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/joins/horizon/08.json)
 
 ```sql
 SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1mo) AS h;

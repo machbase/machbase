@@ -4,7 +4,7 @@ title: '19.6 Cluster の問題'
 weight: 170
 toc: true
 aliases:
-  - /dbms-8.9/troubleshooting/cluster/
+  - /dbms-9.0/troubleshooting/cluster/
 ---
 
 {{< dbms_since >}}

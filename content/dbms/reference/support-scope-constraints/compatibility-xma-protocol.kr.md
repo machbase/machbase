@@ -4,7 +4,7 @@ title: '20.6.9 서버와 SDK 호환성'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/compatibility-xma-protocol/
+  - /dbms-9.0/reference/support-scope-constraints/compatibility-xma-protocol/
 ---
 
 {{< dbms_since >}}
@@ -72,7 +72,7 @@ AUTH_SIG_SCHEME=ECDSA;
 
 ### ARRAY와 선택 컬럼 Append
 
-숫자 ARRAY와 선택 컬럼 Append는 8.7에서 도입했습니다. 8.9에서 가변 길이와 대형
+숫자 ARRAY와 선택 컬럼 Append는 8.7에서 도입했습니다. 9.0에서 가변 길이와 대형
 ARRAY를 사용하려면 서버와 SDK가 [ARRAY 확장 기능](#array-extension-negotiation)을
 협상해야 합니다. 지원되지 않는 ARRAY 메타데이터나 값은 호환 오류를 반환합니다.
 
@@ -127,7 +127,7 @@ SQLGetInfo(conn, SQL_DRIVER_VER, buf, sizeof(buf), NULL);
 
 ## 실제 빈 값의 전송
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 입력 | 의미 |
 |---|---|
@@ -149,11 +149,11 @@ INSERT는 오류입니다. Cluster는 관련 함수를 지원하는 같은 버�
 [SQLCLI 바인딩](/kr/dbms/development-tools-integration/cli-odbc/#실제-빈-값과-null-바인딩)과
 [JDBC 예제](/kr/dbms/development-tools-integration/jdbc/prepared-types/#빈-인코딩-입력을-명시적으로-바인딩)를 참고하십시오.
 
-## DBMS 8.9 숫자 ARRAY 확장 협상 {#array-extension-negotiation}
+## DBMS 9.0 숫자 ARRAY 확장 협상 {#array-extension-negotiation}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-8.9의 프로토콜 버전은 4.0.5입니다. 연결 시 SQLCLI, JDBC, Python과 서버가 ARRAY 확장
+9.0의 프로토콜 버전은 4.0.5입니다. 연결 시 SQLCLI, JDBC, Python과 서버가 ARRAY 확장
 기능을 협상해야 가변 길이와 큰 ARRAY 선언 메타데이터를 사용할 수 있습니다.
 미협상 클라이언트는 상한 1,024 이하의 기존 선언 길이와 같은 dense 값 또는 전체 NULL을
 처리합니다. 짧거나 빈 값과 상한 1,024를 넘는 ARRAY 메타데이터에는 호환 오류가 발생합니다.

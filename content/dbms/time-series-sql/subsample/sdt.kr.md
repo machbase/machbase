@@ -4,10 +4,10 @@ title: '14.4.6 SDT: 허용 편차로 관측 압축'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/sdt/
+  - /dbms-9.0/time-series-sql/subsample/sdt/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 SDT(Swinging Door Trending)는 다른 알고리즘과 목표가 다릅니다.
 "몇 개로 줄일지"가 아니라 **"얼마나 틀려도 괜찮은지"**를 지정합니다.
@@ -53,7 +53,7 @@ SDT(Swinging Door Trending)는 다른 알고리즘과 목표가 다릅니다.
 절 형태를 쓸 때는 지정한 시각 컬럼을 SELECT 목록에 직접 포함해야 합니다(예제 5).
 아래 SQL의 TIME_NS는 표시 시간대에 영향받지 않는 원본 시각을 확인하려고 넣은 컬럼입니다.
 
-![원본 신호와 SDT 선택점 비교](/assets/dbms-8.9/time-series-sql/plots/sdt.svg)
+![원본 신호와 SDT 선택점 비교](/assets/dbms-9.0/time-series-sql/plots/sdt.svg)
 
 회색 선은 원본, 색 점은 선택 관측입니다. SDT 그림은 편차 0의 굴곡 신호입니다.
 
@@ -76,7 +76,7 @@ SDT(Swinging Door Trending)는 다른 알고리즘과 목표가 다릅니다.
 허용 편차가 0이면 직선으로 대신할 수 있는 관측이 하나도 없어 8행이 모두 남습니다.
 SDT는 변동이 심한 신호에서는 거의 줄여 주지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/sdt/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
@@ -104,7 +104,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 반면 24에서 30으로 뛰는 변화는 0.5도로 설명할 수 없어 ID 5가 남습니다.
 완만한 상승은 압축하고 급상승은 보존하는 것이 SDT의 목적입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/sdt/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5) ORDER BY TIME;
@@ -126,7 +126,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUB
 허용 편차가 0이어도 양끝 2행만 남습니다.
 예제 1과 비교하면 같은 편차 0에서도 데이터 모양에 따라 결과가 전혀 달라집니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/sdt/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
@@ -147,7 +147,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SU
 알고리즘별 하한은 SDT의 편차가 유한한 0 이상,
 LTTB와 MINMAX, M4, UNIFORM의 `target`이 2, CADENCE의 `stride`가 1입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/sdt/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,-1);
@@ -166,7 +166,7 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,-1);
 어떤 시점이 선택됐는지 결과에서 확인할 수 없기 때문입니다.
 예제 2처럼 `TIME`을 SELECT에 포함하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/sdt/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5);
@@ -186,7 +186,7 @@ SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5);
 같은 데이터가 편차 0.5에서는 3행, 편차 0에서는 6행이 됩니다.
 `compdev`를 정할 때는 이렇게 두 값을 비교해 실제 압축률을 확인하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/sdt/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/sdt/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;

@@ -5,8 +5,8 @@ weight: 40
 toc: true
 aliases:
   - /dbms/rdb-table-usage/sdk-append-scope/
-  - /dbms-8.9/rdb-table-usage/data-input-mutation/
-  - /dbms-8.9/rdb-table-usage/sdk-append-scope/
+  - /dbms-9.0/rdb-table-usage/data-input-mutation/
+  - /dbms-9.0/rdb-table-usage/sdk-append-scope/
 ---
 
 {{< dbms_since "v8.7.0" >}}

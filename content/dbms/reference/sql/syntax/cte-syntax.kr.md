@@ -4,7 +4,7 @@ title: 'WITH / CTE'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/cte-syntax/
+  - /dbms-9.0/reference/sql/syntax/cte-syntax/
 ---
 
 {{< dbms_since "v8.7.0" >}}
@@ -414,7 +414,7 @@ CTE는 테이블 유형별 DML 기능을 확장하지 않습니다. LOG, TAG, LO
 
 ## 재귀 CTE
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 실제로 자기 참조를 수행하는 재귀 CTE는 Standard Edition의 TRANSACTION SELECT에서 사용합니다.
 `WITH RECURSIVE`를 명시해도 정의에 자기 참조가 없으면 일반 비재귀 CTE로 처리합니다.

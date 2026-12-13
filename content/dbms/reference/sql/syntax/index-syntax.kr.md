@@ -4,7 +4,7 @@ title: 'INDEX'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/index-syntax/
+  - /dbms-9.0/reference/sql/syntax/index-syntax/
 ---
 
 {{< dbms_since >}}
@@ -16,7 +16,7 @@ aliases:
 
 ## CREATE INDEX
 
-일반 인덱스 문법은 다음과 같습니다. DBMS 8.9의 검색 인덱스 옵션은
+일반 인덱스 문법은 다음과 같습니다. DBMS 9.0의 검색 인덱스 옵션은
 [TRANSACTION 검색 인덱스](#transaction-검색-인덱스)를 참고하십시오.
 
 ```sql
@@ -214,7 +214,7 @@ DROP INDEX idx_status;
 
 ## TRANSACTION 검색 인덱스 {#transaction-search-indexes}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard Edition의 TRANSACTION 테이블에 다음 검색 인덱스를 생성합니다.
 BM25는 텍스트 컬럼, HNSW와 IVF는 VECTOR 컬럼을 대상으로 합니다.

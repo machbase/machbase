@@ -4,10 +4,10 @@ title: '14.4.6 SDT: 許容偏差で観測を圧縮する'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/sdt/
+  - /dbms-9.0/time-series-sql/subsample/sdt/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 SDT（Swinging Door Trending）は、目標件数ではなく**許容できる誤差**を指定します。
 
@@ -51,7 +51,7 @@ compdevは定数でなければならず、バインドパラメーターは使�
 句形式では、指定した時刻列をSELECTに直接含める必要があります（例5）。
 以下のTIME_NSは、表示タイムゾーンに左右されず元の時刻を確認するための列です。
 
-![元の信号とSDTの選択点](/assets/dbms-8.9/time-series-sql/plots/sdt.svg)
+![元の信号とSDTの選択点](/assets/dbms-9.0/time-series-sql/plots/sdt.svg)
 
 灰色の線は元の信号、色付きの点は選択した観測です。
 
@@ -75,7 +75,7 @@ SDTの図は、許容偏差0で変化の大きい信号を処理した結果で�
 許容偏差0では直線で代用できる観測がなく、8行すべてが残ります。
 変動の大きい信号では、SDTでほとんど圧縮できない場合があります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/sdt/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
@@ -102,7 +102,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 24から30への急上昇は0.5度で説明できず、ID 5が残ります。
 緩やかな上昇を圧縮し、急上昇を保持する動作です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/sdt/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5) ORDER BY TIME;
@@ -122,7 +122,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUB
 中間の観測はすべて両端を結ぶ直線上にあり、偏差0でも両端の2行だけになります。
 例1と比べると、同じ偏差0でも信号の形によって結果が変わることが分かります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/sdt/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
@@ -140,7 +140,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SU
 許容偏差は0以上で、負数、無限大、NaNは指定できません。
 SDTの偏差は有限の0以上、LTTB、MINMAX、M4、UNIFORMのtargetは2以上、CADENCEのstrideは1以上です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/sdt/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,-1);
@@ -157,7 +157,7 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,-1);
 TIMESTAMP()で指定した時刻列がSELECTにないためエラーになります。
 選択時刻を結果から確認できないためです。例2のようにTIMEをSELECTに含めてください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/sdt/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5);
@@ -176,7 +176,7 @@ SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5);
 同じデータでも偏差0.5では3行、偏差0では6行になります。
 compdevを決める際は、このように複数の値で実際の圧縮率を比較してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/sdt/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/sdt/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/sdt/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;

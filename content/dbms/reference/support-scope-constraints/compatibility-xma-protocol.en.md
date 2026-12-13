@@ -4,7 +4,7 @@ title: '20.6.9 Server and SDK Compatibility'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/compatibility-xma-protocol/
+  - /dbms-9.0/reference/support-scope-constraints/compatibility-xma-protocol/
 ---
 
 {{< dbms_since >}}
@@ -74,7 +74,7 @@ Check the client's behavior in
 ### ARRAY and Selected-column Append
 
 Numeric ARRAYs and selected-column Append were introduced in 8.7. To use variable-length and large
-ARRAYs in 8.9, the server and the SDK must negotiate the
+ARRAYs in 9.0, the server and the SDK must negotiate the
 [ARRAY extension feature](#array-extension-negotiation). Unsupported ARRAY metadata or values
 return a compatibility error.
 
@@ -132,7 +132,7 @@ SQLGetInfo(conn, SQL_DRIVER_VER, buf, sizeof(buf), NULL);
 
 ## Transmitting Genuinely Empty Values
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | Input | Meaning |
 |---|---|
@@ -157,11 +157,11 @@ that supports the related functions.
 See [SQLCLI binding](/dbms/development-tools-integration/cli-odbc/#genuinely-empty-and-null-binding)
 and [the JDBC example](/dbms/development-tools-integration/jdbc/prepared-types/#binding-empty-encoding-input-explicitly).
 
-## ARRAY Extension Negotiation in DBMS 8.9 {#array-extension-negotiation}
+## ARRAY Extension Negotiation in DBMS 9.0 {#array-extension-negotiation}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-The protocol version of 8.9 is 4.0.5. SQLCLI, JDBC, Python, and the server must negotiate the
+The protocol version of 9.0 is 4.0.5. SQLCLI, JDBC, Python, and the server must negotiate the
 ARRAY extension feature at connection time before variable-length and large ARRAY declaration
 metadata can be used.
 A client that has not negotiated handles the existing declared lengths up to the bound of 1,024

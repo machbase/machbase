@@ -4,7 +4,7 @@ title: '6. ROLLUP for TAG Tables'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/tag-rollup-usage/
+  - /dbms-9.0/tag-rollup-usage/
 ---
 
 {{< dbms_since >}}

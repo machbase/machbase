@@ -4,10 +4,10 @@ title: '12.6 複数ファイルと圧縮ファイル'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/dfq/multiple-files/
+  - /dbms-9.0/dfq/multiple-files/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 対応するローカル入力ではファイル一覧とglobを使えます。S3 Parquetは[オブジェクト一覧とprefix探索](../remote-read/s3/#s3-parquet-multiple)に対応します。複数ファイルを読む前に、形式ごとのスキーマ互換性と圧縮の対応を確認してください。
 

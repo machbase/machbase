@@ -4,7 +4,7 @@ title: 'RETENTION'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/retention-syntax/
+  - /dbms-9.0/reference/sql/syntax/retention-syntax/
 ---
 
 {{< dbms_since >}}
@@ -78,9 +78,9 @@ ALTER TABLE sensor_tag ADD RETENTION policy_1d_1h;
 
 ### START ATの入力規則
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-DBMS 8.9ではテーブルごとのRetentionジョブの初回基準を指定できます。
+DBMS 9.0ではテーブルごとのRetentionジョブの初回基準を指定できます。
 CREATE RETENTIONには指定しません。省略時は既存の実行・再試行方式です。
 
 | 形式 | 意味と検証 |

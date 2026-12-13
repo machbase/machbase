@@ -4,7 +4,7 @@ title: '9.7 Operations and Data Lifecycle'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/lookup-table-usage/operations-lifecycle/
+  - /dbms-9.0/lookup-table-usage/operations-lifecycle/
 ---
 
 {{< dbms_since >}}

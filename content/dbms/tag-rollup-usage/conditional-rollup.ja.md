@@ -4,7 +4,7 @@ title: '6.5 条件付きROLLUP'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/tag-rollup-usage/conditional-rollup/
+  - /dbms-9.0/tag-rollup-usage/conditional-rollup/
 ---
 
 {{< dbms_since "v8.5.0" >}}

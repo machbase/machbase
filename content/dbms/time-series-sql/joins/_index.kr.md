@@ -4,10 +4,10 @@ title: '14.1 시계열 JOIN'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/
+  - /dbms-9.0/time-series-sql/joins/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 설비 이벤트와 센서 측정은 서로 다른 시각에 기록되므로, 시각이 정확히 일치하는 행은 거의 없습니다.
 "알람이 울린 그 순간의 회전수"를 일반 JOIN으로 구하려면 그룹별 최대 시각을 구한 뒤 다시 조인해야 합니다.

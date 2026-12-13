@@ -4,7 +4,7 @@ title: '윈도우/시리즈 함수'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/series/
+  - /dbms-9.0/reference/sql/functions/series/
 ---
 
 {{< dbms_since >}}

@@ -4,7 +4,7 @@ title: '20.4.7 machclusterctl'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/reference/command-line-tools/machclusterctl/
+  - /dbms-9.0/reference/command-line-tools/machclusterctl/
 ---
 
 {{< dbms_since >}}

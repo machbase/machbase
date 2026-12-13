@@ -4,10 +4,10 @@ title: '12.6 여러 파일과 압축 파일'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/dfq/multiple-files/
+  - /dbms-9.0/dfq/multiple-files/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 파일 목록과 glob은 지원되는 로컬 입력에 적용합니다. S3 Parquet는 [객체 목록과 prefix 탐색](../remote-read/s3/#s3-parquet-multiple)을 지원합니다. 파일 목록을 사용하기 전에 포맷별 스키마 호환 조건과 압축 지원을 확인하십시오.
 

@@ -4,7 +4,7 @@ title: 'SELECT'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/select-syntax/
+  - /dbms-9.0/reference/sql/syntax/select-syntax/
 ---
 
 {{< dbms_since >}}
@@ -401,7 +401,7 @@ SAVE DATA INTO '/tmp/sensor_data.csv' HEADER ON AS SELECT * FROM sensor_log;
 
 ## 인용 파일 경로와 DFQ
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```sql
 SELECT * FROM '/srv/dfq/sensor.csv' LIMIT 3;

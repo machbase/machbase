@@ -4,7 +4,7 @@ title: 'DECIMAL과 NUMERIC 고정소수점'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/types/decimal-numeric-fixed-point/
+  - /dbms-9.0/reference/sql/types/decimal-numeric-fixed-point/
 ---
 
 {{< dbms_since "v8.7.0" >}}

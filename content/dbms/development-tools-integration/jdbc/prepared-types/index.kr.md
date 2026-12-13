@@ -5,8 +5,8 @@ weight: 10
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/prepared-types/
-  - /dbms-8.9/development-tools-integration/jdbc/prepared-types/
-  - /dbms-8.9/reference/sdk-api/jdbc/prepared-types/
+  - /dbms-9.0/development-tools-integration/jdbc/prepared-types/
+  - /dbms-9.0/reference/sdk-api/jdbc/prepared-types/
 ---
 
 {{< dbms_since >}}

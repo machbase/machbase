@@ -4,7 +4,7 @@ title: '20.3 System Catalog Reference'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/system-catalog/
+  - /dbms-9.0/reference/system-catalog/
 ---
 
 {{< dbms_since >}}
@@ -46,7 +46,7 @@ SELECT name FROM v$tables WHERE name LIKE 'V$%' ORDER BY name;
 
 ## Search Index Diagnostics
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 In [20.3.5 Search Index State and IVF Memory](./search-indexes/), check the columns and state
 interpretation of V$TEXT_INDEXES, V$VECTOR_INDEXES, and V$VECTOR_IVF_MEMORY.

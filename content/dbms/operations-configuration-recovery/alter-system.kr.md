@@ -4,7 +4,7 @@ title: '17.4 ALTER SYSTEM 운영'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/alter-system/
+  - /dbms-9.0/operations-configuration-recovery/alter-system/
 ---
 
 {{< dbms_since >}}

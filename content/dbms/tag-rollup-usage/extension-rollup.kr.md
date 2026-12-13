@@ -5,8 +5,8 @@ weight: 70
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/first-last-rollup/
-  - /dbms-8.9/tag-rollup-usage/extension-rollup/
-  - /dbms-8.9/tag-rollup-usage/first-last-rollup/
+  - /dbms-9.0/tag-rollup-usage/extension-rollup/
+  - /dbms-9.0/tag-rollup-usage/first-last-rollup/
 ---
 
 {{< dbms_since >}}

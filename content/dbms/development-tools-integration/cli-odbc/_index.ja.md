@@ -5,8 +5,8 @@ weight: 40
 toc: true
 aliases:
   - /dbms/reference/sdk-api/cli-odbc/
-  - /dbms-8.9/development-tools-integration/cli-odbc/
-  - /dbms-8.9/reference/sdk-api/cli-odbc/
+  - /dbms-9.0/development-tools-integration/cli-odbc/
+  - /dbms-9.0/reference/sdk-api/cli-odbc/
 ---
 
 {{< dbms_since >}}
@@ -260,7 +260,7 @@ ARRAY要素の対象とスパースディスクリプターの位置は0始ま�
 
 ## 実際の空値とNULLのバインド {#실제-빈-값과-null-바인딩}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 protocol 4.0.5対応のサーバーとドライバーでは、可変長入力の明示長indicator=0はNULLではなく実際の空値です。
 SQL_NULL_DATAはSQL NULL、SQL_NTSで送る空文字列は従来のNULL規則です。
@@ -279,7 +279,7 @@ BLOB_TO_TEXTはTEXT、TEXT_TO_BLOBはBLOBを返します。
 
 ## 可変長ARRAYのバッファーサイズ
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 typed bindにはSQL_C_MACHBASE_ARRAYとSQL_MACHBASE_ARRAYを使います。
 SQL_MACHBASE_ARRAY_DESCのcountは実長、capacityはバッファーの要素数です。

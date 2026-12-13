@@ -4,7 +4,7 @@ title: '1. はじめに'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/getting-started/
+  - /dbms-9.0/getting-started/
 ---
 
 {{< dbms_since >}}
@@ -40,7 +40,7 @@ Machbase DBMS 8.7.0 がどのようなデータをどう保存するかを確認
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 SELECTの結果をローカルファイル、S3オブジェクト、HTTPSアップロードのいずれか1つに保存するにはCOPYを使います。
 

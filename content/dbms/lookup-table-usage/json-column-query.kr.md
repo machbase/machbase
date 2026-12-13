@@ -4,7 +4,7 @@ title: '9.12 JSON 컬럼과 JSON 조회'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/lookup-table-usage/json-column-query/
+  - /dbms-9.0/lookup-table-usage/json-column-query/
 ---
 
 {{< dbms_since >}}

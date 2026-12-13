@@ -4,10 +4,10 @@ title: '14. 時系列分析SQL'
 weight: 140
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/
+  - /dbms-9.0/time-series-sql/
 ---
 
-{{< dbms_since "v8.9.0" >}} この章の演習にはMachbase DBMS 8.9 Standard Editionを使用します。
+{{< dbms_since "v9.0.0" >}} この章の演習にはMachbase DBMS 9.0 Standard Editionを使用します。
 
 異なる時刻のセンサー観測を結合し、タグごとの最新状態を取得し、
 一定時間ごとの統計やチャート用の観測を作ります。この章はStandard Editionを基準に説明します。
@@ -41,8 +41,8 @@ aliases:
 
 ## 実習の準備 {#실습-준비}
 
-[実習資料一式](/assets/dbms-8.9/time-series-sql/samples.zip)をダウンロードして展開します。
-実習用DBで[setup.sql](/assets/dbms-8.9/time-series-sql/setup.sql)を1回実行すると、
+[実習資料一式](/assets/dbms-9.0/time-series-sql/samples.zip)をダウンロードして展開します。
+実習用DBで[setup.sql](/assets/dbms-9.0/time-series-sql/setup.sql)を1回実行すると、
 全例のデータを準備できます。TS13_で始まるテーブルを作るため、同名の既存オブジェクトがないDBを使ってください。
 運用データから分離した実習用DBで実行します。
 
@@ -55,10 +55,10 @@ machsql -s 127.0.0.1 -u SYS -p MANAGER --timezone +0900 -f joins/asof/01.sql
 
 サーバーポートが既定と異なる場合は-P、認証情報が異なる場合は-uと-pで実習用アカウントを指定します。
 個別例は共通setupの後でそれぞれ独立に実行できます。
-[正常系の全SQL](/assets/dbms-8.9/time-series-sql/all-normal.sql)は準備、正常系の照会、後片付けを順に行うため、
+[正常系の全SQL](/assets/dbms-9.0/time-series-sql/all-normal.sql)は準備、正常系の照会、後片付けを順に行うため、
 setup済みDBに重複して実行しないでください。エラー例は各ページから別に実行します。
 
-実習後は[cleanup.sql](/assets/dbms-8.9/time-series-sql/cleanup.sql)で作成したテーブルを削除できます。
+実習後は[cleanup.sql](/assets/dbms-9.0/time-series-sql/cleanup.sql)で作成したテーブルを削除できます。
 自動検証は資料のREADMEとverify_samples.pyを参照してください。
 
 ## 時刻と結果表

@@ -4,7 +4,7 @@ title: '7.9 Patterns and Scenarios'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/patterns-scenarios/
+  - /dbms-9.0/log-table-usage/patterns-scenarios/
 ---
 
 {{< dbms_since >}}

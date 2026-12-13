@@ -4,10 +4,10 @@ title: '14.6 ROWS 윈도 프레임'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/rows/
+  - /dbms-9.0/time-series-sql/rows/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 이동 평균과 누적 합계를 계산합니다.
 현재 행을 기준으로 앞뒤 몇 **행**을 함께 집계할지 지정합니다.
@@ -74,7 +74,7 @@ ID 101은 자기 값 0뿐이고 ID 102는 `0 + 16 = 16`입니다.
 프레임이 부족하다고 NULL이 되지 않으므로, 구간 앞쪽의 이동 평균은
 표본 수가 적다는 점을 유의하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/rows/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/rows/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/rows/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/rows/01.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS RESULT
@@ -102,7 +102,7 @@ ID 105에서 예제 1과 갈립니다. 이동 합계는 `64 + 100 + 144 = 308`�
 누적 합계는 `0 + 16 + 64 + 100 + 144 = 324`입니다.
 생산량 누계처럼 처음부터 쌓아 올리는 값에 사용합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/rows/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/rows/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/rows/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/rows/02.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RESULT
@@ -132,7 +132,7 @@ ID 103은 `(16 + 64 + 100) / 3 = 60`입니다.
 미래 행을 쓰므로 실시간 계산에는 적합하지 않습니다.
 잡음을 줄여 추세를 보려는 사후 분석에 사용하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/rows/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/rows/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/rows/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/rows/03.json)
 
 ```sql
 SELECT ID,AVG(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS RESULT
@@ -161,7 +161,7 @@ FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 빈 프레임에서 COUNT는 0이지만 AVG나 SUM은 NULL이므로,
 두 결과를 함께 보면 프레임이 비었는지 판별할 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/rows/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/rows/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/rows/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/rows/04.json)
 
 ```sql
 SELECT ID,COUNT(*) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 FOLLOWING AND 2 FOLLOWING) AS RESULT
@@ -188,7 +188,7 @@ FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 결과가 예제 1과 완전히 같습니다.
 상한을 적지 않으면 현재 행까지가 기본입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/rows/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/rows/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/rows/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/rows/05.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS 2 PRECEDING) AS RESULT
@@ -216,7 +216,7 @@ FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 ID 103은 앞의 0과 16이 빠진 15900입니다.
 "남은 작업량"처럼 뒤쪽으로 쌓는 값에 사용합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/rows/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/rows/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/rows/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/rows/06.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS RESULT
@@ -244,7 +244,7 @@ FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 `OVER(ORDER BY TIME, ID ...)`처럼 **OVER 안에** 보조 키를 추가해야 합니다.
 맨 끝의 최종 `ORDER BY`를 고쳐도 해결되지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/rows/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/rows/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/rows/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/rows/07.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(ORDER BY TIME ROWS 1 PRECEDING) FROM TS13_TIES;
@@ -263,7 +263,7 @@ Function [E_TIE_CONFLICT] argument data type does not match.
 폭은 정수형 문장 상수이거나 정수 바인드여야 하며,
 행마다 달라지는 식은 쓸 수 없습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/rows/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/rows/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/rows/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/rows/08.json)
 
 ```sql
 SELECT ID,SUM(VALUE) OVER(ORDER BY TIME,ID ROWS BETWEEN -1 PRECEDING AND CURRENT ROW) FROM TS13_MOTOR;
@@ -283,7 +283,7 @@ SELECT ID,SUM(VALUE) OVER(ORDER BY TIME,ID ROWS BETWEEN -1 PRECEDING AND CURRENT
 앞서 출력된 장치 A의 마지막 값을 끌어오지 않습니다.
 `PARTITION BY`를 빼면 서로 다른 장치의 값이 한 이동 평균에 섞이므로 반드시 지정하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/rows/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/rows/09.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/rows/09.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/rows/09.json)
 
 ```sql
 SELECT NAME,ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS RESULT

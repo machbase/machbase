@@ -4,7 +4,7 @@ title: '5.10 TAGメタデータ'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/tag-table-usage/tag-metadata/
+  - /dbms-9.0/tag-table-usage/tag-metadata/
 ---
 
 {{< dbms_since >}}

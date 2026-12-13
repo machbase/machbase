@@ -4,7 +4,7 @@ title: '9. LOOKUPテーブルの活用'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/lookup-table-usage/
+  - /dbms-9.0/lookup-table-usage/
 ---
 
 {{< dbms_since >}}

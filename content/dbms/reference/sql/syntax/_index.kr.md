@@ -4,7 +4,7 @@ title: '20.1.1 SQL 문법 사전'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/
+  - /dbms-9.0/reference/sql/syntax/
 ---
 
 {{< dbms_since >}}
@@ -80,7 +80,7 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 
 ## AI 벡터 검색
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [VECTOR 타입](/kr/dbms/reference/sql/types/vector/)
 - [벡터, 텍스트, Hybrid 검색](/kr/dbms/reference/sql/syntax/search-syntax/)
@@ -88,13 +88,13 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 
 ## DFQ 파일 직접 조회
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [READ 및 SQL 입력과 READ_INFER](./read-syntax/)
 - [포맷별 옵션과 실행 예제](/kr/dbms/dfq/formats/)
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/) · [DFE](/kr/dbms/dfe/)

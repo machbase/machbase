@@ -5,8 +5,8 @@ weight: 20
 toc: true
 aliases:
   - /dbms/tag-table-usage/time-distance-axis/
-  - /dbms-8.9/tag-table-usage/table-structure-schema/
-  - /dbms-8.9/tag-table-usage/time-distance-axis/
+  - /dbms-9.0/tag-table-usage/table-structure-schema/
+  - /dbms-9.0/tag-table-usage/time-distance-axis/
 ---
 
 {{< dbms_since >}}

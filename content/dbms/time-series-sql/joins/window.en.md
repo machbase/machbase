@@ -4,10 +4,10 @@ title: '14.1.5 WINDOW JOIN: Aggregation over an Event''s Time Window'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/window/
+  - /dbms-9.0/time-series-sql/joins/window/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 The preceding JOINs return **a single row** of observation per event.
 WINDOW JOIN **gathers and aggregates all** the observations within a time window around the event
@@ -75,7 +75,7 @@ As the events move later, the rows entering the window grow 4 → 7 → 11 → 1
 When the window starts before the data does, only the observations that exist are aggregated, so
 check N alongside to see that averages in the early span rest on few samples.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/window/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/window/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/window/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/window/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -104,7 +104,7 @@ Only the 10- and 30-second events, which have an observation in the same second,
 for the rest the window is empty, `COUNT(*)` is 0, and AVG is NULL.
 A row count of 0 together with a NULL average means "there was no measurement at that moment".
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/window/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/window/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/window/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/window/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -134,7 +134,7 @@ The 10-second event gathers 2 rows at 8 and 10 seconds from `[7, 10]` for an ave
 30-second event gathers 2 rows at 28 and 30 seconds from `[27, 30]` for 842.
 Use the 21-second event as the reference when checking whether the lower bound is inclusive.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/window/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/window/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/window/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/window/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -164,7 +164,7 @@ The windows of the 21-, 41-, and 60-second events are empty, so `COUNT(*)` is 0 
 NULL.
 When the window is narrower than the collection period, empty windows like these appear often.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/window/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/window/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/window/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/window/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -196,7 +196,7 @@ The results of the 10-, 30-, and 46-second events, whose windows already held ro
 The added row is an observation from outside the window, so note that the meaning of the span
 average changes.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/window/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/window/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/window/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/window/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -225,7 +225,7 @@ seconds for an average of `(1764 + 1936) / 2 = 1850`.
 In the 2-second window of example 4 there was only 1 row, giving 1936.
 Changing the window width changes both the sample count and the average, so check N alongside.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/window/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/window/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/window/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/window/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -255,7 +255,7 @@ Specify a concrete duration such as `60s PRECEDING`.
 When you need an aggregate that accumulates from the beginning, use
 [the ROWS window frame](../../rows/).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/window/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/window/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/window/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/window/07.json)
 
 ```sql
 SELECT COUNT(*) FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW;
@@ -275,7 +275,7 @@ Several rows can enter the window, so there is no way to decide whose value to s
 Aggregate it, as in `AVG(m.VALUE)` or `MAX(m.VALUE)`, or use [ASOF](../asof/) when you need just
 one row.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/window/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/window/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/window/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/window/08.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN 1s PRECEDING AND CURRENT ROW;

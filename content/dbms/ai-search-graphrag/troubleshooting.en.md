@@ -4,10 +4,10 @@ title: '11.10 Troubleshooting and Exercise Cleanup'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/troubleshooting/
+  - /dbms-9.0/ai-search-graphrag/troubleshooting/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 When an exercise does not behave as expected, find the symptom in the table below. Run the
 cleanup commands at the end only against objects you created in that exercise.
@@ -68,7 +68,7 @@ Stop only the dedicated server you started for the exercise, with `machadmin -s`
 
 | Symptom | What to check |
 |---|---|
-| WITH RECURSIVE itself is rejected | Whether the server is a DBMS 8.9 that supports WITH RECURSIVE, the host and port you actually connected to, and whether it is the Standard edition |
+| WITH RECURSIVE itself is rejected | Whether the server is a DBMS 9.0 that supports WITH RECURSIVE, the host and port you actually connected to, and whether it is the Standard edition |
 | A cycle never terminates | Whether depth or path is part of the whole output tuple under UNION, and whether UNION ALL has depth and visit conditions |
 | The same node appears several times | Whether this is a parallel edge, a different path, or the intended result of UNION ALL |
 | String paths are truncated, or type errors appear | CAST and length in the anchor and recursive term, and the LONG type for integer IDs |

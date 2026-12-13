@@ -4,7 +4,7 @@ title: 'set operator'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/set-operator-syntax/
+  - /dbms-9.0/reference/sql/syntax/set-operator-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}

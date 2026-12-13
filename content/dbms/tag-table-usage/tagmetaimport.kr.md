@@ -4,7 +4,7 @@ title: '5.12 tagmetaimport와 메타데이터 일괄 등록'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/tag-table-usage/tagmetaimport/
+  - /dbms-9.0/tag-table-usage/tagmetaimport/
 ---
 
 {{< dbms_since >}}
@@ -55,7 +55,7 @@ TEMP_003,Building-B/F3,READY
 
 ## 3. 입력과 결과 확인
 
-주소와 계정은 실제 실습 서버에 맞추고, 사용하는 8.9 패키지의 `MACHBASE_HOME`과
+주소와 계정은 실제 실습 서버에 맞추고, 사용하는 9.0 패키지의 `MACHBASE_HOME`과
 라이브러리 환경에서 실행합니다.
 
 ```bash

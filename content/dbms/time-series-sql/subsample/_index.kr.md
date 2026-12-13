@@ -4,10 +4,10 @@ title: '14.4 SUBSAMPLE: 원본 관측값 줄이기'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/
+  - /dbms-9.0/time-series-sql/subsample/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 차트 한 장에 찍을 수 있는 점은 화면 가로 픽셀 수만큼입니다.
 수십만 행을 그대로 보내면 네트워크와 브라우저만 느려지고 그림은 같습니다.

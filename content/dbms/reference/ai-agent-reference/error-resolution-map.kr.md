@@ -4,7 +4,7 @@ title: '20.8.11 error-resolution-map'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/error-resolution-map/
+  - /dbms-9.0/reference/ai-agent-reference/error-resolution-map/
 ---
 
 {{< dbms_since >}}

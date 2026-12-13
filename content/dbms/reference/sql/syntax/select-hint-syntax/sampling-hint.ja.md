@@ -4,7 +4,7 @@ title: 'SAMPLINGヒント'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/select-hint-syntax/sampling-hint/
+  - /dbms-9.0/reference/sql/syntax/select-hint-syntax/sampling-hint/
 ---
 
 {{< dbms_since >}}

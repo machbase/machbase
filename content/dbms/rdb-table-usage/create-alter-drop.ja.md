@@ -4,7 +4,7 @@ title: '8.3 作成、変更、削除'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/create-alter-drop/
+  - /dbms-9.0/rdb-table-usage/create-alter-drop/
 ---
 
 {{< dbms_since "v8.7.0" >}}

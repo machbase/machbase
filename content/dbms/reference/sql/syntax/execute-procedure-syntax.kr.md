@@ -4,7 +4,7 @@ title: 'EXEC procedure와 ROLLUPGAP'
 weight: 240
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/execute-procedure-syntax/
+  - /dbms-9.0/reference/sql/syntax/execute-procedure-syntax/
 ---
 
 {{< dbms_since >}}

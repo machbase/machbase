@@ -4,10 +4,10 @@ title: '14.1.5 WINDOW JOIN: 이벤트 시간창의 집계'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/window/
+  - /dbms-9.0/time-series-sql/joins/window/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 앞의 JOIN들은 이벤트마다 관측 **한 행**을 돌려줍니다.
 WINDOW JOIN은 이벤트 시각을 기준으로 한 시간창 안의 관측을 **모두 모아 집계**합니다.
@@ -66,7 +66,7 @@ WINDOW JOIN은 이벤트 시각을 기준으로 한 시간창 안의 관측을 *
 창의 시작이 데이터 시작보다 앞서면 있는 관측만 집계하므로, 초기 구간의 평균은
 표본 수가 적다는 점을 N으로 함께 확인하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/window/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/window/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/window/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/window/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -95,7 +95,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 나머지는 창이 비어 `COUNT(*)`가 0, AVG는 NULL입니다.
 0행과 NULL 평균이 함께 나오면 "그 시점에 측정이 없었다"는 뜻입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/window/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/window/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/window/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/window/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -124,7 +124,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 30초 이벤트는 `[27, 30]`에서 28초와 30초 2행을 모아 842가 됩니다.
 하한이 포함인지 확인할 때 21초 이벤트를 기준으로 삼으십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/window/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/window/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/window/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/window/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -152,7 +152,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 21, 41, 60초 이벤트의 창이 비어 `COUNT(*)`가 0이고 평균은 NULL입니다.
 창 폭이 수집 주기보다 좁으면 이렇게 빈 창이 자주 생깁니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/window/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/window/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/window/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/window/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -182,7 +182,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 창에 이미 행이 있던 10, 30, 46초 이벤트의 결과는 변하지 않습니다.
 추가된 행은 창 밖의 관측이므로, 구간 평균의 의미가 달라지는 점을 유의하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/window/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/window/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/window/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/window/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -211,7 +211,7 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 예제 4의 2초 창에서는 1행뿐이어서 1936이었습니다.
 창 폭을 바꾸면 표본 수와 평균이 함께 달라지므로 N을 함께 확인하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/window/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/window/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/window/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/window/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -240,7 +240,7 @@ WINDOW JOIN은 `UNBOUNDED` 경계를 지원하지 않습니다.
 `60s PRECEDING`처럼 구체적인 기간을 지정하십시오.
 처음부터 누적하는 집계가 필요하면 [ROWS 윈도 프레임](../../rows/)을 사용하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/window/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/window/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/window/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/window/07.json)
 
 ```sql
 SELECT COUNT(*) FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW;
@@ -260,7 +260,7 @@ SELECT COUNT(*) FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANG
 `AVG(m.VALUE)`나 `MAX(m.VALUE)`처럼 집계하거나,
 한 행만 필요하면 [ASOF](../asof/)를 사용하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/window/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/window/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/window/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/window/08.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN 1s PRECEDING AND CURRENT ROW;

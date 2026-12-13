@@ -4,7 +4,7 @@ title: '7.7 운영과 데이터 생명주기'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/operations-lifecycle/
+  - /dbms-9.0/log-table-usage/operations-lifecycle/
 ---
 
 {{< dbms_since >}}
@@ -192,7 +192,7 @@ DROP TABLE ch7_retention;
 
 ### 최초 삭제 실행을 야간으로 지정
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 위 실습은 START AT을 생략한 기존 방식입니다. 최초 삭제 작업을 야간 등 원하는 시각부터
 시작하려면 연결 시 START AT을 지정합니다. 이미 연결된 작업의 시각을 바꾸려면 먼저

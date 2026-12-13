@@ -4,7 +4,7 @@ title: '20.2.1 설정 프로퍼티 사전'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/configuration/configuration/
+  - /dbms-9.0/reference/configuration/configuration/
 ---
 
 {{< dbms_since >}}
@@ -206,7 +206,7 @@ ALTER SYSTEM SET SESSION_QUERY_TIMEOUT_SEC = 30;
 
 ## VECTOR_IVF_MEMORY_LIMIT
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 항목 | 값 |
 |---|---|
@@ -235,7 +235,7 @@ SEARCH는 작업당 검색 예산의 1/8을 예약하고 최대 8개 작업을 �
 
 ## 원격 READ 설정 {#read-remote-properties}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 다음 항목은 Standard Edition의 서버 `machbase.conf`에 지정합니다.
 

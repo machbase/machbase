@@ -4,7 +4,7 @@ title: '2.2 ストレージと実行の構造'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/core-concepts/storage-execution-architecture/
+  - /dbms-9.0/core-concepts/storage-execution-architecture/
 ---
 
 {{< dbms_since >}}

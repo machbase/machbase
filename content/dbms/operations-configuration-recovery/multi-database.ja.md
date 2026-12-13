@@ -4,7 +4,7 @@ title: '17.2 複数データベース'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/multi-database/
+  - /dbms-9.0/operations-configuration-recovery/multi-database/
 ---
 
 {{< dbms_since "v8.7.0" >}}

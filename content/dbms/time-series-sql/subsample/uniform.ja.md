@@ -4,10 +4,10 @@ title: '14.4.4 UNIFORM: 行位置から均等に選ぶ'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/uniform/
+  - /dbms-9.0/time-series-sql/subsample/uniform/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 UNIFORMは値を見ず、**行の順序上の位置**だけで均等に間引きます。
 大まかな傾向を確認したい場合や、値にかかわらず一定件数を受け取りたい場合に使います。
@@ -40,7 +40,7 @@ NULL時刻とNULL、NaN、Infの値を候補から除外します。
 句形式では、指定した時刻列をSELECTに直接含める必要があります（例5）。
 以下のTIME_NSは、表示タイムゾーンに左右されず元の時刻を確認するための列です。
 
-![元の信号とUNIFORMの選択点](/assets/dbms-8.9/time-series-sql/plots/uniform.svg)
+![元の信号とUNIFORMの選択点](/assets/dbms-9.0/time-series-sql/plots/uniform.svg)
 
 灰色の線は元の信号、色付きの点は選択した観測です。
 
@@ -63,7 +63,7 @@ NULL時刻とNULL、NaN、Infの値を候補から除外します。
 同じデータの[M4の例1](../m4/#example-1)はID 0、3、4、7です。
 結果を比べると、位置で選ぶ場合と形を重視する場合の違いが分かります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/uniform/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/uniform/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4) ORDER BY TIME;
@@ -84,7 +84,7 @@ target=2では最初と最後の行だけが残ります。
 UNIFORMは両端を必ず含めるため、照会区間の開始時刻と終了時刻を確認できます。
 ただし、その間の変化はすべて失われます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/uniform/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/uniform/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(2) ORDER BY TIME;
@@ -103,7 +103,7 @@ target=12は入力8行より大きく、間引く必要がないため8行すべ
 行数を減らすには実際の件数より小さいtargetを指定してください。
 画面の横幅ピクセル数などの固定値では、データが少ない区間では間引かれません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/uniform/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/uniform/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(12) ORDER BY TIME;
@@ -127,7 +127,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 targetは2以上で、両端を保持できない1は拒否されます。
 UNIFORM、LTTB、MINMAX、M4のtargetは2以上、CADENCEのstrideは1以上、SDTの許容偏差は有限の0以上です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/uniform/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/uniform/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(1);
@@ -144,7 +144,7 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(1);
 TIMESTAMP()で指定した時刻列がSELECTにないためエラーになります。
 結果から選択時刻を確認できないためです。例1のようにTIMEをSELECTに含めてください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/uniform/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/uniform/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4);

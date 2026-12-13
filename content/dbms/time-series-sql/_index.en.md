@@ -4,10 +4,10 @@ title: '14. Time-Series Analysis SQL'
 weight: 140
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/
+  - /dbms-9.0/time-series-sql/
 ---
 
-{{< dbms_since "v8.9.0" >}} Use Machbase DBMS 8.9 Standard Edition to run this chapter’s exercises.
+{{< dbms_since "v9.0.0" >}} Use Machbase DBMS 9.0 Standard Edition to run this chapter’s exercises.
 
 Combine sensor observations taken at different times, query the latest state per tag, and produce
 statistics at regular time intervals along with observations suited to charts. The features in
@@ -42,8 +42,8 @@ this chapter are described for the Standard Edition.
 
 ## Exercise Setup
 
-Download and unpack [the full exercise material](/assets/dbms-8.9/time-series-sql/samples.zip).
-Running [setup.sql](/assets/dbms-8.9/time-series-sql/setup.sql) once in an exercise DB prepares
+Download and unpack [the full exercise material](/assets/dbms-9.0/time-series-sql/samples.zip).
+Running [setup.sql](/assets/dbms-9.0/time-series-sql/setup.sql) once in an exercise DB prepares
 all the example data for this chapter. It uses tables named TS13_, so work in a DB that has no
 existing objects of the same names. Use an exercise DB kept separate from production data.
 
@@ -57,12 +57,12 @@ machsql -s 127.0.0.1 -u SYS -p MANAGER --timezone +0900 -f joins/asof/01.sql
 If the server port differs from the default, specify it with `-P`. If the credentials differ from
 the defaults, specify your exercise account with -u and -p.
 Individual examples can be run independently once the common setup is done.
-[The full SQL of the working examples](/assets/dbms-8.9/time-series-sql/all-normal.sql) performs
+[The full SQL of the working examples](/assets/dbms-9.0/time-series-sql/all-normal.sql) performs
 setup, the working queries, and cleanup in order, so do not run it again on a DB where setup has
 already run.
 Run the error examples separately on each page.
 
-After the exercises, running [cleanup.sql](/assets/dbms-8.9/time-series-sql/cleanup.sql) removes
+After the exercises, running [cleanup.sql](/assets/dbms-9.0/time-series-sql/cleanup.sql) removes
 the tables created in this chapter. For automated verification, see the material's README and
 verify_samples.py.
 

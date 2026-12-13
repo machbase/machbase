@@ -4,7 +4,7 @@ title: '8.8 제약, 오류, 문제 해결'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/constraints-errors-troubleshooting/
+  - /dbms-9.0/rdb-table-usage/constraints-errors-troubleshooting/
 ---
 
 {{< dbms_since "v8.7.0" >}}

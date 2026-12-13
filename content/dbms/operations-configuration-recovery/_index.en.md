@@ -4,7 +4,7 @@ title: '17. Operations, Configuration, and Recovery'
 weight: 170
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/
+  - /dbms-9.0/operations-configuration-recovery/
 ---
 
 {{< dbms_since >}}
@@ -37,7 +37,7 @@ see [Backup, Restore, and Mount](./backup-restore-mount/).
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READ_REMOTE_MAX_SPOOL_BYTES limits concurrent temporary storage per statement (default 1,000,000,000,000 bytes). Add together remote READ inputs, NPY/NPZ/HDF5 work files and HTTPS output under DBS_PATH. Check free space on the destination filesystem too.
 

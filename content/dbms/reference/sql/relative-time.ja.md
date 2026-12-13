@@ -4,7 +4,7 @@ title: '20.1.4 相対時間式'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/relative-time/
+  - /dbms-9.0/reference/sql/relative-time/
 ---
 
 {{< dbms_since "v8.5.0" >}}

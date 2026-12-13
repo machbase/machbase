@@ -4,14 +4,14 @@ title: '13.8 DFQとDFEによるファイル変換'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/dfe/conversion/
+  - /dbms-9.0/dfe/conversion/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 13.1の`mixed.csv`から始めます。DFQで入力を読み、COPYで選択した列を新しいファイルに保存します。テーブルを作らずに次の順で実行します。
 
-[13.1 はじめに](../getting-started/) · [04-conversion.sql](/assets/dbms-8.9/dfe/sql/04-conversion.sql)
+[13.1 はじめに](../getting-started/) · [04-conversion.sql](/assets/dbms-9.0/dfe/sql/04-conversion.sql)
 
 | DFQ → READ | DFE → COPY |
 | --- | --- |
@@ -87,7 +87,7 @@ FROM READ('/srv/export/mixed.npy',
 
 ## S3 → CSV / CSV → S3
 
-[13.6 S3へのオブジェクト保存](../s3/) · [06-s3.sql](/assets/dbms-8.9/dfe/sql/06-s3.sql)
+[13.6 S3へのオブジェクト保存](../s3/) · [06-s3.sql](/assets/dbms-9.0/dfe/sql/06-s3.sql)
 
 ```sql
 COPY (

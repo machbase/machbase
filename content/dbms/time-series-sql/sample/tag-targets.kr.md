@@ -4,10 +4,10 @@ title: '14.3.6 태그 집합의 특정 시각 조회'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/tag-targets/
+  - /dbms-9.0/time-series-sql/sample/tag-targets/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 "특정 시각에 모든 설비가 각각 어떤 값이었는가"를 조회하는 방법입니다.
 대시보드에서 시간 슬라이더를 특정 지점에 놓았을 때 보여 줄 값을 구하는 상황입니다.
@@ -59,7 +59,7 @@ aliases:
 과거 18초는 3초 차이, 미래 22초는 1초 차이이므로 22초의 484가 선택됩니다.
 `METADATA`에서 태그를 뽑아 왼쪽에 두었으므로 결과는 태그 수만큼 나옵니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/tag-targets/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/01.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -83,7 +83,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 NEAREST는 동점일 때 과거를 선택하므로 44초의 1936이 나옵니다.
 같은 거리에서 어느 쪽이 나올지 추측하지 말고 이 규칙에 기대십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/tag-targets/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/02.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -108,7 +108,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 화면에 설비는 그대로 두고 값만 "데이터 없음"으로 표시할 수 있습니다.
 허용차를 넓히면 10초 전의 값이 현재 값처럼 보이므로, NULL로 두는 편이 안전한 경우가 많습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/tag-targets/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/03.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -132,7 +132,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 10초에는 실제 관측이 있어 100이 나옵니다.
 추정값을 전혀 섞지 않고 실측만 보여 줘야 할 때 사용합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/tag-targets/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/04.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -156,7 +156,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 예제 1은 같은 21초에서 484를 반환했습니다. 허용차만 달랐습니다.
 "실측만 허용"과 "가까운 값 허용" 중 무엇이 업무에 맞는지 먼저 정하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/tag-targets/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/05.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -183,7 +183,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 이 보간은 **원본 관측 사이**를 잇습니다.
 SAMPLE 버킷의 평균을 보간하는 [LINEAR](../linear-gap/)와는 다른 연산입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/tag-targets/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/06.json)
 
 ```sql
 SELECT t.NAME,m.VALUE AS INTERPOLATED_VALUE
@@ -205,7 +205,7 @@ INTERPOLATE JOIN TS13_MOTOR m ON t.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;
 컬럼 이름만으로 시간축을 추론하지 않기 때문입니다.
 `t TIMESTAMP(TARGET_TIME)`처럼 어느 컬럼이 기준 시각인지 직접 적으십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/tag-targets/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/07.json)
 
 ```sql
 SELECT t.NAME FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA) t NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;
@@ -224,7 +224,7 @@ SELECT t.NAME FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TI
 문자열은 세션의 날짜 형식과 시간대 설정에 따라 다르게 해석될 수 있기 때문입니다.
 `FROM_TIMESTAMP`나 `TO_DATE`로 DATETIME을 만들어 노출하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/sample/tag-targets/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/tag-targets/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/08.json)
 
 ```sql
 SELECT t.NAME FROM (SELECT NAME,'2027-01-01' AS TARGET_TIME FROM TS13_MOTOR METADATA) t TIMESTAMP(TARGET_TIME) NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;

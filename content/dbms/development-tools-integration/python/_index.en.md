@@ -5,8 +5,8 @@ weight: 60
 toc: true
 aliases:
   - /dbms/reference/sdk-api/python/
-  - /dbms-8.9/development-tools-integration/python/
-  - /dbms-8.9/reference/sdk-api/python/
+  - /dbms-9.0/development-tools-integration/python/
+  - /dbms-9.0/reference/sdk-api/python/
 ---
 
 {{< dbms_since >}}
@@ -938,9 +938,9 @@ for NULL distinctions, validation, and legacy API examples.
 
 ## VECTOR Values and Binding
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-Native binding of a VECTOR requires a DBMS 8.9 Standard server and an SDK that supports CMI 4.0.5.
+Native binding of a VECTOR requires a DBMS 9.0 Standard server and an SDK that supports CMI 4.0.5.
 SQL ARRAY and VECTOR are separate types; the same numeric array does not imply the same transport
 format. Do not assume an older server supports native VECTOR.
 
@@ -964,7 +964,7 @@ and [the VECTOR type](/dbms/reference/sql/types/vector/).
 
 ## Streaming Receipt in DFQ
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 With `cursor(stream=True)` or `cursor(stream=True,prepared=True)` you can consume the result of a
 large file query sequentially. Process it with fetchmany and close the cursor and the connection in a
@@ -974,7 +974,7 @@ all the remaining results. See [the runnable examples](/dbms/dfq/clients/).
 
 ## Reading Numeric ARRAYs of Differing Lengths
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 An ordinary fetch returns an ARRAY as a Python list. The `ArrayValue` of `fetchone_typed()` provides
 `actual_length`, `declared_max_elements`, `element_type`, `dtype`, `shape`, and `max_value_bytes`.
@@ -987,4 +987,4 @@ A `None` bind is a wholly NULL array, and an empty list bind is an empty array. 
 roughly 8 MiB or less according to the sum of the declared payload bounds of the projected ARRAYs.
 When a single row's bound exceeds that, rows are received one at a time.
 `fetchmany(size)` goes on performing the FETCHes it needs.
-See [the runnable Python example](/assets/dbms-8.9/array-read/python-array.py).
+See [the runnable Python example](/assets/dbms-9.0/array-read/python-array.py).

@@ -4,10 +4,10 @@ title: '14.1.8 SPLICE JOIN: The Change Points of Both Sides'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/splice/
+  - /dbms-9.0/time-series-sql/joins/splice/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 The JOINs so far produced **one result per left-hand row**.
 SPLICE JOIN does not anchor on one side; it builds **a time axis that merges the times of both
@@ -59,7 +59,7 @@ Event 1 (10 seconds) pairs with motor 104, 105, 106, and 107 and appears across 
 That is because after the event arrived at 10 seconds, motor changed three more times at 12, 16, and
 18 seconds.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/splice/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/splice/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/splice/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/splice/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -87,7 +87,7 @@ Filtering the first 3 event-less rows with `e.ID IS NOT NULL` leaves 19 rows.
 This is the form to use when you want only "the span after an event has occurred at least once".
 Conversely, to see both sides, query without a filter as in example 1.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/splice/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/splice/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/splice/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/splice/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -117,7 +117,7 @@ At the 21-second event, motor's preceding state, the 324 at 18 seconds, is attac
 Counting event rows to derive the number of occurrences over-counts them through duplication, so
 aggregate the source table directly when you need a count.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/splice/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/splice/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/splice/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/splice/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -142,7 +142,7 @@ That is because motor is recorded from 0 seconds, so a preceding state already e
 event time.
 Conversely, when one side starts recording late, NULLs appear in that span (example 5).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/splice/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/splice/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/splice/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/splice/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -162,7 +162,7 @@ Querying `e.ID IS NULL` gives the 3 rows at 0, 4, and 8 seconds where only motor
 SPLICE merges both sides, so a span where only one side exists still appears in the result.
 Those 3 rows show the fact that "no event had occurred yet".
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/splice/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/splice/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/splice/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/splice/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -186,7 +186,7 @@ The value carries the 2500 at 50 seconds, motor's last observation.
 A value from 10 seconds earlier appears as the current state, so at the end of the time axis, query
 motor's time alongside to see how old the state is.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/splice/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/splice/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/splice/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/splice/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -207,7 +207,7 @@ An inequality predicate such as `ON e.VALUE>m.VALUE` is rejected.
 SPLICE has to decide "which series pair with which", so the ON must be an equality comparison.
 To narrow the input with a value predicate, put it in the WHERE of the right-hand input subquery.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/splice/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/splice/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/splice/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/splice/07.json)
 
 ```sql
 SELECT e.ID FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.VALUE>m.VALUE;
@@ -226,7 +226,7 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 Both sides must declare the time axis with `TIMESTAMP(TIME)`.
 SPLICE merges the times of the two inputs, so declaring it on only one side is not enough.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/splice/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/splice/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/splice/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/splice/08.json)
 
 ```sql
 SELECT l.ID FROM TS13_L l SPLICE JOIN TS13_R r ON l.K=r.K;

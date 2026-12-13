@@ -4,10 +4,10 @@ title: '14.4.5 CADENCE: 一定の行間隔で選ぶ'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/cadence/
+  - /dbms-9.0/time-series-sql/subsample/cadence/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 CADENCEは「n行に1行」の固定間隔で間引きます。
 値や時刻の大きさではなく行順を数える単純な方式で、ログの概観や一定比率の標本抽出に適しています。
@@ -46,7 +46,7 @@ NULL時刻とNULL、NaN、Infの値を候補から除外します。
 句形式では、指定した時刻列をSELECTに直接含める必要があります（例5）。
 以下のTIME_NSは、表示タイムゾーンに左右されず元の時刻を確認するための列です。
 
-![元の信号とCADENCEの選択点](/assets/dbms-8.9/time-series-sql/plots/cadence.svg)
+![元の信号とCADENCEの選択点](/assets/dbms-9.0/time-series-sql/plots/cadence.svg)
 
 灰色の線は元の信号、色付きの点は選択した観測です。
 
@@ -69,7 +69,7 @@ NULL時刻とNULL、NaN、Infの値を候補から除外します。
 次の位置9は範囲を超えるため、最後のID 7を追加して4行になります。
 ID 6とID 7が連続するのは、末尾も保持するためです。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/cadence/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3) ORDER BY TIME;
@@ -89,7 +89,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 seed=0は省略時と同じです。2行ごとにID 0、2、4、6を選び、最後のID 7も加わって5行になります。
 strideを小さくすると結果の件数は増えます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/cadence/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(2,0) ORDER BY TIME;
@@ -110,7 +110,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 stride=1は1行ごとの選択なので、入力8行がすべて残ります。
 間引かない場合と同じで、行数は減りません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/cadence/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(1) ORDER BY TIME;
@@ -134,7 +134,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 strideは1以上です。0では間隔がなく、エラーになります。
 CADENCEのstrideは1以上、LTTB、MINMAX、M4、UNIFORMのtargetは2以上、SDTの許容偏差は有限の0以上です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/cadence/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(0);
@@ -151,7 +151,7 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(0);
 TIMESTAMP()で指定した時刻列がSELECTにないためエラーになります。
 結果から選択時刻を確認できないためです。例1のようにTIMEをSELECTに含めてください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/cadence/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3);
@@ -169,7 +169,7 @@ seed=1は最初の選択位置を `stride + seed = 4` にずらします。
 ID 3の代わりにID 4を選び、次の位置は末尾に到達するため、両端ID 0とID 7を合わせて3行です。
 例1と比較すると、seedが選択位置をずらす効果を確認できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/subsample/cadence/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3,1) ORDER BY TIME;

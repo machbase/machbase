@@ -4,10 +4,10 @@ title: 'COPY TO FILE'
 weight: 231
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/copy-syntax/
+  - /dbms-9.0/reference/sql/syntax/copy-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DFE (Direct File Export) writes the result of a SELECT to one file or object. Use COPY to export a
 table, a view, an aggregate or rows read from another file.

@@ -4,7 +4,7 @@ title: '20.6.8 Backup/Mount Support'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/backup-mount/
+  - /dbms-9.0/reference/support-scope-constraints/backup-mount/
 ---
 
 {{< dbms_since >}}
@@ -45,7 +45,7 @@ A full-instance image containing multiple active databases cannot be used as inp
 
 ## Retention Schedule Preservation
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 A physical backup and restore include the original basis and the next scheduled time of a START AT
 job.

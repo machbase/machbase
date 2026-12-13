@@ -4,10 +4,10 @@ title: '벡터, 텍스트, Hybrid 검색'
 weight: 95
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/search-syntax/
+  - /dbms-9.0/reference/sql/syntax/search-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 아래 `[ ]`는 선택 항목 표시이며 실제 SQL에는 입력하지 않습니다.
 

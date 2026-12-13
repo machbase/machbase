@@ -4,7 +4,7 @@ title: '19.5 バックアップと復旧の問題'
 weight: 170
 toc: true
 aliases:
-  - /dbms-8.9/troubleshooting/recovery-backup/
+  - /dbms-9.0/troubleshooting/recovery-backup/
 ---
 
 {{< dbms_since >}}

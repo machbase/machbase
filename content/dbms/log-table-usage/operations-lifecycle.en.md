@@ -4,7 +4,7 @@ title: '7.7 Operations and Data Lifecycle'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/log-table-usage/operations-lifecycle/
+  - /dbms-9.0/log-table-usage/operations-lifecycle/
 ---
 
 {{< dbms_since >}}
@@ -191,7 +191,7 @@ responsible owner.
 
 ### Scheduling the First Deletion Run for the Night
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 The exercise above is the existing method, with START AT omitted. To start the first deletion job at
 a time of your choosing, such as during the night, specify START AT when attaching the policy. To

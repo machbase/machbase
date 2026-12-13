@@ -4,7 +4,7 @@ title: '8.7 Operations and Data Lifecycle'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/operations-lifecycle/
+  - /dbms-9.0/rdb-table-usage/operations-lifecycle/
 ---
 
 {{< dbms_since "v8.7.0" >}}

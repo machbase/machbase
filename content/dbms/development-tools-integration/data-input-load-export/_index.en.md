@@ -5,8 +5,8 @@ weight: 100
 toc: true
 aliases:
   - /dbms/application-integration/data-input-load-export/
-  - /dbms-8.9/development-tools-integration/data-input-load-export/
-  - /dbms-8.9/application-integration/data-input-load-export/
+  - /dbms-9.0/development-tools-integration/data-input-load-export/
+  - /dbms-9.0/application-integration/data-input-load-export/
 ---
 
 {{< dbms_since >}}
@@ -153,7 +153,7 @@ column. For production loads, create the table explicitly and verify its schema 
 
 | Method | Suitable for |
 |------|-------------|
-| [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/) (8.9.0) | Use COPY to save a SELECT result as one local file, S3 object or HTTPS upload. |
+| [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/) (9.0.0) | Use COPY to save a SELECT result as one local file, S3 object or HTTPS upload. |
 | `SAVE DATA INTO` | Create server files with SQL filters and selected columns |
 | `machloader -o` | Table exports with detailed options |
 | `csvexport` | Simple CSV export |
@@ -170,7 +170,7 @@ and check overwrite policy and available disk space first.
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 The server creates one file from a SELECT. Use READ to convert files or query a table directly. Desktop tools should use a fresh server-side path for each local export.
 

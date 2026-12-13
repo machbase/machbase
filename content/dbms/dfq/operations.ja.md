@@ -4,10 +4,10 @@ title: '12.10 権限と運用'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/dfq/operations/
+  - /dbms-9.0/dfq/operations/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ローカルファイルの照会にはDBとサーバーOSの権限が必要です。リモート照会は実際の接続先と
 認証情報の取得元に対する権限を使います。VIEWのREAD権限は実行ユーザーで検査します。
@@ -199,7 +199,7 @@ READ_REMOTE_MAX_SPOOL_BYTESの既定値は**1 TB（1,000,000,000,000バイト）
 
 ### 転送量を確認する {#remote-parquet-io}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 以下の公開S3の例はAWS認証情報なしで実行できます。一般DBユーザーには匿名リクエスト用の
 ENDPOINT権限が必要です。`EXPLAIN FULL` はクエリを実行します。

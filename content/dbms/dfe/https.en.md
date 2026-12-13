@@ -4,16 +4,16 @@ title: '13.7 HTTPS PUT'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/dfe/https/
+  - /dbms-9.0/dfe/https/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Use the final HTTPS URL of a server that stores the PUT body. Replace the example URL with your
 upload URL. Prepare `dfe_events` and grant COPY on the origin without PROFILE or USING
 ENVIRONMENT.
 
-[13.9 Exporting table data and aggregates](../table-export/) · [13.11 Privileges and operations](../operations/) · [07-https.sql](/assets/dbms-8.9/dfe/sql/07-https.sql)
+[13.9 Exporting table data and aggregates](../table-export/) · [13.11 Privileges and operations](../operations/) · [07-https.sql](/assets/dbms-9.0/dfe/sql/07-https.sql)
 
 ```sql
 COPY (

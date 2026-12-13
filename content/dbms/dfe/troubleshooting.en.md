@@ -4,10 +4,10 @@ title: '13.12 Troubleshooting and limits'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/dfe/troubleshooting/
+  - /dbms-9.0/dfe/troubleshooting/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Available in Standard Edition on Linux, macOS and Windows. The build must include Arrow for
 Parquet, HDF5 for HDF5 output and libcurl for remote destinations.
@@ -25,7 +25,7 @@ Parquet, HDF5 for HDF5 output and libcurl for remote destinations.
 
 ## Reproduce common errors
 
-[09-errors.sql](/assets/dbms-8.9/dfe/sql/09-errors.sql)
+[09-errors.sql](/assets/dbms-9.0/dfe/sql/09-errors.sql)
 
 After 01 and 03, run one statement at a time. Expect an existing file, an invalid local mode and
 conflicting NPZ options, respectively.

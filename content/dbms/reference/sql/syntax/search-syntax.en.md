@@ -4,10 +4,10 @@ title: 'Vector, Text, and Hybrid Search'
 weight: 95
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/search-syntax/
+  - /dbms-9.0/reference/sql/syntax/search-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 The `[ ]` below marks optional items; do not type them in the actual SQL.
 

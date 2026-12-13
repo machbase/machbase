@@ -4,10 +4,10 @@ title: '12.12.2 FTP, FTPS, TFTP'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/dfq/remote-read/ftp-tftp/
+  - /dbms-9.0/dfq/remote-read/ftp-tftp/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 파일 서버가 제공하는 전송 방식을 확인하고 `READ` 주소를 선택합니다. 서버에 설치한
 CA와 계정 파일을 사용하는 절차는 [TLS와 계정 파일](../../operations/#remote-read-auth)을

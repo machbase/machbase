@@ -4,10 +4,10 @@ title: '14.7 選択集計と補正合計'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/aggregates/
+  - /dbms-9.0/time-series-sql/aggregates/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 この節では2つの問題を扱います。
 
@@ -81,7 +81,7 @@ ORDER BY IDで順序を固定しています。
 ARG_MAXがNULLでも、候補なしとは限りません。
 選んだ行の値がNULLという場合があり、別の非NULL候補に切り替えることはありません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/aggregates/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/aggregates/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/aggregates/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/aggregates/01.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;
@@ -102,7 +102,7 @@ ARG_MIN(V,Q)も、同じQ=2のうち、この順序で先に現れる行のV=30�
 同じデータでも結果が変わるため、ORDER BYで入力順を固定してください。
 指定しない場合は実行ごとに結果が変わることがあります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/aggregates/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/aggregates/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/aggregates/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/aggregates/02.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID DESC) s;
@@ -121,7 +121,7 @@ SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT
 Q=4の行が入力から外れ、残る最大keyが2になるためです。
 「値がある行の中でkeyが最大の行」を選ぶには、このように先に絞ります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/aggregates/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/aggregates/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/aggregates/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/aggregates/03.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE V IS NOT NULL ORDER BY ID) s;
@@ -138,7 +138,7 @@ SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT
 K=2の1行はVもQもNULLで、4つの結果はすべてNULLです。
 FIRST_NOT_NULLには非NULL値がなく、ARG_MINとARG_MAXには有効keyがありません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/aggregates/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/aggregates/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/aggregates/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/aggregates/04.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE K=2 ORDER BY ID) s;
@@ -156,7 +156,7 @@ ID<0で入力を0行にすると、同じくすべてNULLです。
 例4と同じ結果なので、NULLだけでは入力なしとNULL入力を区別できません。
 区別する必要がある場合はCOUNT(*)も取得してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/aggregates/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/aggregates/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/aggregates/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/aggregates/05.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE ID<0 ORDER BY ID) s;
@@ -174,7 +174,7 @@ DECIMAL列Pに同じ選択集計を適用すると、20.25、40.25、20.25にな
 DOUBLEへ変換せず、**元の型と精度を保持**します。ARRAYのペイロードも同様です。
 金額を選択する場合にも、元の桁数を保てます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/aggregates/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/aggregates/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/aggregates/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/aggregates/06.json)
 
 ```sql
 SELECT FIRST_NOT_NULL(P),LAST_NOT_NULL(P),ARG_MIN(P,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;
@@ -200,7 +200,7 @@ DOUBLEでは1e16に1を足しても小さい1を表現できず、そこから1e
 KSUMが常にSUMより優れるわけではなく、NSUMも常に正確とは限りません。
 桁の差が大きい合計では、実データで3つを比較してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/aggregates/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/aggregates/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/aggregates/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/aggregates/07.json)
 
 ```sql
 SELECT SUM(V),KSUM(V),NSUM(V) FROM (SELECT ID,V FROM TS13_SUM ORDER BY ID) s;
@@ -218,7 +218,7 @@ K=1のVはNULL、20、30、40で、KSUMもNSUMも90です。
 NULLを除外して加算し、桁の差が大きくなければ結果は同じになります。
 通常の計測値では、必ずしも補正合計が必要とは限りません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/aggregates/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/aggregates/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/aggregates/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/aggregates/08.json)
 
 ```sql
 SELECT KSUM(V),NSUM(V) FROM TS13_AGG WHERE K=1;
@@ -235,7 +235,7 @@ SELECT KSUM(V),NSUM(V) FROM TS13_AGG WHERE K=1;
 ARRAYはこの比較keyとして大小を並べられず、指定すると拒否されます。
 valueには使えてもkeyには使えない点に注意してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/aggregates/09.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/aggregates/09.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/aggregates/09.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/aggregates/09.json)
 
 ```sql
 SELECT ARG_MIN(V,AR) FROM TS13_RAW;
@@ -252,7 +252,7 @@ SELECT ARG_MIN(V,AR) FROM TS13_RAW;
 ARG_MAXにはvalueとkeyの2引数が必要です。
 1引数では選択基準がないため拒否されます。単なる最大値が必要ならMAXを使ってください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/aggregates/10.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/aggregates/10.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/aggregates/10.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/aggregates/10.json)
 
 ```sql
 SELECT ARG_MAX(V) FROM TS13_AGG;

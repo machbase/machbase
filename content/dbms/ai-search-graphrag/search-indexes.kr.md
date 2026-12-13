@@ -4,10 +4,10 @@ title: '11.2 검색 방식과 인덱스 선택'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/search-indexes/
+  - /dbms-9.0/ai-search-graphrag/search-indexes/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 첫 검색 실습을 마친 뒤 검색 방식과 인덱스를 선택합니다. 의미 검색은 가까운 벡터를 찾고,
 BM25는 키워드 관련도를 계산하며, Hybrid 검색은 두 결과를 결합합니다.

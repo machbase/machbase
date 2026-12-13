@@ -6,9 +6,9 @@ toc: true
 aliases:
   - /dbms/volatile-table-usage/patterns-scenarios/
   - /dbms/volatile-table-usage/state-cache-temporary-aggregation/
-  - /dbms-8.9/volatile-table-usage/overview-use-criteria/
-  - /dbms-8.9/volatile-table-usage/patterns-scenarios/
-  - /dbms-8.9/volatile-table-usage/state-cache-temporary-aggregation/
+  - /dbms-9.0/volatile-table-usage/overview-use-criteria/
+  - /dbms-9.0/volatile-table-usage/patterns-scenarios/
+  - /dbms-9.0/volatile-table-usage/state-cache-temporary-aggregation/
 ---
 
 {{< dbms_since "v8.5.0" >}}

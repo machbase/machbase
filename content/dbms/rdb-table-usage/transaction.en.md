@@ -4,7 +4,7 @@ title: '8.9 Transactions'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/transaction/
+  - /dbms-9.0/rdb-table-usage/transaction/
 ---
 
 {{< dbms_since "v8.7.0" >}}
@@ -55,7 +55,7 @@ by statement. Check driver autocommit and transaction APIs separately.
 
 ## Roll back part of a transaction {#transaction-savepoints}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 savepoint_stmt ::= 'SAVEPOINT' name

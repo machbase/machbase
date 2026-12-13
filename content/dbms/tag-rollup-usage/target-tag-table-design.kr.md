@@ -4,7 +4,7 @@ title: '6.2 ROLLUP 대상 TAG 테이블 설계'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/tag-rollup-usage/target-tag-table-design/
+  - /dbms-9.0/tag-rollup-usage/target-tag-table-design/
 ---
 
 {{< dbms_since >}}

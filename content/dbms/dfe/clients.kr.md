@@ -4,10 +4,10 @@ title: '13.10 애플리케이션에서 COPY 실행하기'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/dfe/clients/
+  - /dbms-9.0/dfe/clients/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 COPY를 일반 문장으로 실행하고 영향 행 수를 확인합니다. 임베디드 API의 결과 컬럼 수는 0입니다. COPY에 fetch를 호출하면 오류가 발생합니다. 데이터 확인에는
 별도의 SELECT와 READ를 사용합니다.

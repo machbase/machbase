@@ -4,10 +4,10 @@ title: '선택 윈도 함수 / SUBSAMPLE'
 weight: 25
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/subsample/
+  - /dbms-9.0/reference/sql/functions/subsample/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 선택 여부 BOOL을 각 원본 행에 반환하는 윈도 함수입니다. 절 형태의 SUBSAMPLE은
 시각 인자를 생략하며 선택된 행만 반환합니다. 아래 문법은 윈도 함수 호출 형식입니다.

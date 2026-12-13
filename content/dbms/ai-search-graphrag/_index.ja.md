@@ -4,12 +4,12 @@ title: '11. AIベクトル検索とGraphRAG'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/
+  - /dbms-9.0/ai-search-graphrag/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-Machbase DBMS 8.9のベクトル、キーワード、Hybrid検索で文書を探し、再帰SQLで概念間の関係を探索して根拠のある回答を構成します。Standard EditionのTRANSACTIONテーブルを使用します。
+Machbase DBMS 9.0のベクトル、キーワード、Hybrid検索で文書を探し、再帰SQLで概念間の関係を探索して根拠のある回答を構成します。Standard EditionのTRANSACTIONテーブルを使用します。
 
 ## 読む順序
 

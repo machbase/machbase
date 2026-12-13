@@ -5,8 +5,8 @@ weight: 20
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/resultset-lob/
-  - /dbms-8.9/development-tools-integration/jdbc/resultset-lob/
-  - /dbms-8.9/reference/sdk-api/jdbc/resultset-lob/
+  - /dbms-9.0/development-tools-integration/jdbc/resultset-lob/
+  - /dbms-9.0/reference/sdk-api/jdbc/resultset-lob/
 ---
 
 {{< dbms_since >}}
@@ -187,6 +187,6 @@ BLOB_TO_TEXTのTEXTはgetString/character stream、TEXT_TO_BLOBのBLOBはgetByte
 CAST(... AS CHAR(n))はVARCHARの別名で、空白を埋めません。
 非定数の文字コード関数の宣言長は64 MiBですが、定数畳み込みでは実長へ縮む場合があります。
 ResultSetMetaDataで型と長さを確認し、受信・表示用の小さいバッファーを全体上限と混同しないでください。
-8.9のBLOB/BINARYから文字へのCASTはUTF-8デコードです。
+9.0のBLOB/BINARYから文字へのCASTはUTF-8デコードです。
 HEXが必要なら小さい値のTO_HEXまたはクライアントのバイナリ表示を使います。
 [関数リファレンス](../../../reference/sql/functions/functions-full/#blob_to_text)を参照してください。

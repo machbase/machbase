@@ -4,7 +4,7 @@ title: '19. トラブルシューティング'
 weight: 190
 toc: true
 aliases:
-  - /dbms-8.9/troubleshooting/
+  - /dbms-9.0/troubleshooting/
 ---
 
 {{< dbms_since >}}
@@ -34,7 +34,7 @@ TAG・LOOKUP の UPDATE・DELETE 条件エラーは、各テーブルの制約�
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 COPYでCOMPLETION_UNKNOWNが返ったら再試行前にオブジェクトを確認します。
 

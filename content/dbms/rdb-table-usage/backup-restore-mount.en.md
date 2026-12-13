@@ -4,7 +4,7 @@ title: '8.12 TRANSACTION Backup, Restore, and Mount'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/backup-restore-mount/
+  - /dbms-9.0/rdb-table-usage/backup-restore-mount/
 ---
 
 {{< dbms_since "v8.7.0" >}}

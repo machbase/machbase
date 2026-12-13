@@ -4,7 +4,7 @@ title: '18.3 권한 관리'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/security-access-control/privileges/
+  - /dbms-9.0/security-access-control/privileges/
 ---
 
 {{< dbms_since >}}
@@ -234,7 +234,7 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 ## DFQ 파일 읽기
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard Edition에서 SYS가 현재 데이터베이스의 사용자에게 DFQ 권한을 부여합니다.
 조회할 데이터베이스에서 사용자의 `CONNECT` 권한과 읽을 위치의 `READ` 권한을 확인합니다.
@@ -296,7 +296,7 @@ REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
 
 ## GRANT COPY / REVOKE COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다. 준비된 문장도 실행마다 권한을 다시 확인합니다.
 

@@ -4,10 +4,10 @@ title: 'READ / DFQ'
 weight: 230
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/read-syntax/
+  - /dbms-9.0/reference/sql/syntax/read-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 READはファイル、データセット、または対応するSELECT結果の1列を、リレーションとして
 照会するテーブル関数です。Standard Editionで使用します。スカラー関数としては呼び出せません。

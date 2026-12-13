@@ -4,10 +4,10 @@ title: '14.9 SOURCEとPROVENANCE: 元の観測を追跡する'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/provenance/
+  - /dbms-9.0/time-series-sql/provenance/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 時系列JOINの結果には、保存された値と計算した値が混在します。
 324という数値だけでは、3秒前の実測なのか、補間した推定値なのかを判断できません。
@@ -93,7 +93,7 @@ contributorsは最終値に実際に寄与した根拠で、全入力観測の�
 delta_nsは18秒−21秒で、**負の3秒**になります。
 値だけでは分からない、3秒前の実測を使ったという情報を確認できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/provenance/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/provenance/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/provenance/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/provenance/01.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -114,7 +114,7 @@ WITH PROVENANCE AS P;
 delta_nsは**正の1秒**です。
 符号で過去か未来かを判断できるため、事後分析の結果をリアルタイム判定に転用する場合は、この符号も確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/provenance/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/provenance/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/provenance/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/provenance/02.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -136,7 +136,7 @@ WITH PROVENANCE AS P;
 JSONのstatusとvalue_nullで区別できます。
 値だけの集計では同じに見えるため、欠測率を計算するときは出所も確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/provenance/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/provenance/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/provenance/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/provenance/03.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -157,7 +157,7 @@ WITH PROVENANCE AS P;
 10秒にも観測がありますが、LTは厳密に前の時刻だけを使うためです。
 元のIDを確認すると、ASOFとLTのどちらの選択規則を使ったかも追跡できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/provenance/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/provenance/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/provenance/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/provenance/04.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
@@ -178,7 +178,7 @@ WITH PROVENANCE AS P;
 出所にはselectedではなくleftとrightの両端点が入ります。
 計算値に架空の元IDを付けないため、単一の選択観測と補間値を区別できます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/provenance/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/provenance/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/provenance/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/provenance/05.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2 WITH PROVENANCE AS P;
@@ -198,7 +198,7 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_
 クロック宣言は**名前を付けるだけで時刻は変換しません**。
 utcと宣言しても値は変わらないため、実際の変換と補正は入力時に行ってください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/provenance/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/provenance/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/provenance/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/provenance/06.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2 WITH PROVENANCE AS P;
@@ -217,7 +217,7 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulatio
 この例にはWITH PROVENANCEがありませんが、同じ検査が働きます。
 比較規則はJSON出力とは独立し、WITH SOURCEの宣言で適用されます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/provenance/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/provenance/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/provenance/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/provenance/07.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc')) ON e.NAME=m.NAME WHERE e.ID=2;
@@ -235,7 +235,7 @@ Syntax error: near token (E_CLOCK_DOMAIN).
 IDは元の行を識別するキーなので、行ごとに一意でNULLでない値を指定してください。
 再ロードで変わる物理行位置などは使わないでください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/provenance/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/provenance/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/provenance/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/provenance/08.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(CAST(NULL AS LONG))) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME WHERE e.ID=2 WITH PROVENANCE AS P;

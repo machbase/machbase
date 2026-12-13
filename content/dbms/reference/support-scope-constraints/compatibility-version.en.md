@@ -4,7 +4,7 @@ title: '20.6.10 Version and Compatibility'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/compatibility-version/
+  - /dbms-9.0/reference/support-scope-constraints/compatibility-version/
 ---
 
 {{< dbms_since >}}
@@ -209,11 +209,11 @@ For execution order, supported platforms, and prechecks, see
 [Upgrade](../../../installation-deployment-upgrade/upgrade/). This page maintains SQL, server, and
 client compatibility facts only.
 
-## 8.9 CAST and Character Set Conversion
+## 9.0 CAST and Character Set Conversion
 
-{{< dbms_version_status "changed" "v8.9.0" >}}
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
-| Item | 8.9 behavior and what to check when migrating |
+| Item | 9.0 behavior and what to check when migrating |
 |---|---|
 | VARCHAR/CHAR CAST of valid UTF-8 | Preserved up to a complete character boundary within the byte length. If not even one character fits, the result is genuinely empty |
 | BLOB/BINARY→character CAST | UTF-8 decoding instead of HEX. Invalid UTF-8 and U+0000 are errors |
@@ -237,11 +237,11 @@ See [CAST](../../sql/functions/functions-full/#cast) and
 
 <a id="retention-start-at-compatibility"></a>
 
-## 8.9 Retention First-Run Time
+## 9.0 Retention First-Run Time
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-DBMS 8.9 lets you specify START AT on a per-table ADD RETENTION and persists the first reference
+DBMS 9.0 lets you specify START AT on a per-table ADD RETENTION and persists the first reference
 time and the next scheduled time. This requires a meta upgrade that stores the schedule
 information, and an upgraded DB cannot run on an older engine that does not support that meta.
 Confirm a backup of the source and the supported upgrade and restore paths beforehand.
@@ -263,24 +263,24 @@ rejected as an error; it never falls back silently to the previous behavior. Res
 an upgrade error and retry with the same supported engine. If you add or modify the internal meta
 columns yourself, do not try to recover by opening the DB with an older engine.
 
-## Physical Data and ARRAY Compatibility in DBMS 8.9 {#dbms-89-array-meta}
+## Physical Data and ARRAY Compatibility in DBMS 9.0 {#dbms-90-array-meta}
 
-{{< dbms_version_status "changed" "v8.9.0" >}}
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
 | Family | Protocol | Standard META | Cluster META |
 |---|---:|---:|---:|
 | 8.5 / 8.5-cl | 4.0.2 | 14.0 | 14.0 |
 | 8.7 | 4.0.4 | 17.0 | 17.0 |
-| 8.9 | 4.0.5 | 19.0 | 18.0 |
+| 9.0 | 4.0.5 | 19.0 | 18.0 |
 
 Starting the DB, mounting a backup, and performing a physical RESTORE all require that the META
 major and minor match between the server and the data. The physical data and backups of 8.7 are
-rejected in 8.9 as a version mismatch.
+rejected in 9.0 as a version mismatch.
 Prepare a logical data export and reload in your upgrade plan and verify it in a dedicated
 environment.
 Existing small dense ARRAY values of the same META can be read.
 
-In 8.9, an existing `TYPE[N]` column can also store 0 to N elements. An application that requires
+In 9.0, an existing `TYPE[N]` column can also store 0 to N elements. An application that requires
 exactly N elements must check the length before storing. Change result bindings and schema checks
 that fixed `ARRAY_LENGTH()` as INTEGER to LONG.
 

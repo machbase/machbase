@@ -5,8 +5,8 @@ weight: 30
 toc: true
 aliases:
   - /dbms/core-concepts/terminology-distinction/
-  - /dbms-8.9/core-concepts/features-concepts/
-  - /dbms-8.9/core-concepts/terminology-distinction/
+  - /dbms-9.0/core-concepts/features-concepts/
+  - /dbms-9.0/core-concepts/terminology-distinction/
 ---
 
 {{< dbms_since >}}

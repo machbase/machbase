@@ -4,10 +4,10 @@ title: '14.3.4 入力範囲と出力範囲'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/bounds/
+  - /dbms-9.0/time-series-sql/sample/bounds/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 時間範囲の指定箇所は2つあり、役割が異なります。
 
@@ -58,7 +58,7 @@ FROMとTOがなければ、出力軸は観測があるバケットから作ら�
 そのため0、2、5秒の3行だけが返り、1、3、4秒はありません。
 照会区間をそのまま結果に示したい場合は、FROMとTOを明示してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/bounds/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/bounds/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -83,7 +83,7 @@ TOは**含まれない**ため5秒バケットはなく、その観測値30も�
 5秒を含めるにはTOを6秒にします。
 最後の時刻が欠けたように見える場合は、この半開区間の規則を確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/bounds/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/bounds/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -110,7 +110,7 @@ WHEREが0秒の観測を除外していないため、出力範囲外の0秒の2
 20と24の間の22が計算されます。
 これが入力を広く、出力を狭く指定する理由です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/bounds/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/bounds/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -136,7 +136,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729201000000000) TO FROM_TIMESTAMP(17987292
 FILLはWHEREで除いた観測を読み直しません。
 最初の出力が想定外にNULLなら、まずWHEREの入力範囲を確認してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/bounds/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/bounds/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -161,7 +161,7 @@ FROMもTOも2秒です。`[2, 2)` は空なので0行になります。
 TOを含まない規則による正常な結果です。
 1バケットを出力するには、TOを間隔分だけ後に指定してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/bounds/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/bounds/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -183,7 +183,7 @@ FROMを最初の観測より前の−1秒にしています。
 0秒以降は実測とPREVにより20、20、24になります。
 出力範囲をデータ開始より前へ広げても、その区間の値が自動で得られるわけではありません。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/bounds/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/bounds/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -207,7 +207,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729199000000000) TO FROM_TIMESTAMP(17987292
 FROMが6秒、TOが0秒のように開始が終了より後だとエラーになります。
 空の区間を表すFROM = TO（例5）とは異なります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/bounds/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/bounds/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -230,7 +230,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729206000000000) TO FROM_TIMESTAMP(17987292
 FROM/TOを使う場合は `ALIGN TO CALENDAR` または既定の整列を使ってください。
 違いは[バケットの整列](../alignment/)を参照してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/bounds/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/bounds/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/bounds/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/bounds/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

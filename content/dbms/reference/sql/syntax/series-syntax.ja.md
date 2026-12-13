@@ -4,7 +4,7 @@ title: 'SERIES BY'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/series-syntax/
+  - /dbms-9.0/reference/sql/syntax/series-syntax/
 ---
 
 {{< dbms_since >}}

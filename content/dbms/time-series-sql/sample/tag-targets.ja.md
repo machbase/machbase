@@ -4,10 +4,10 @@ title: '14.3.6 タグ集合の特定時刻の値を取得する'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/tag-targets/
+  - /dbms-9.0/time-series-sql/sample/tag-targets/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ダッシュボードの時間スライダーをある時点に合わせたときなど、
 「特定の時刻に各設備がどの値だったか」を取得する方法です。
@@ -52,7 +52,7 @@ METADATAから対象タグの集合を作り、各タグに目標時刻を付け
 過去の18秒は3秒差、未来の22秒は1秒差なので、22秒の484を選びます。
 METADATAから作ったタグ一覧を左に置くため、結果はタグの件数だけ返ります。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/tag-targets/01.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/01.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/01.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/01.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -75,7 +75,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 NEARESTは同距離なら過去を選ぶので、44秒の1936になります。
 候補が同距離の場合は、この規則に従って選択されます。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/tag-targets/02.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/02.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/02.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/02.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -99,7 +99,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 画面上の設備を残し、値だけを「データなし」と表示できます。
 許容差を広げると10秒前の値が現在値に見えるため、用途によってはNULLにする方が適切です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/tag-targets/03.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/03.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/03.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/03.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -122,7 +122,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 10秒には実測があり100を返します。
 推定を混ぜず、その時刻の実測だけを表示したい場合に使います。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/tag-targets/04.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/04.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/04.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/04.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -145,7 +145,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 例1は同じ21秒でも許容差が異なり、484を返しました。
 完全一致の実測だけが必要か、近い実測も許可するかを用途に合わせて選んでください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/tag-targets/05.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/05.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/05.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/05.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -171,7 +171,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 補間するのは**元の観測の間**です。
 SAMPLEバケットの平均を補間する[LINEAR](../linear-gap/)とは別の処理です。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/tag-targets/06.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/06.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/06.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/06.json)
 
 ```sql
 SELECT t.NAME,m.VALUE AS INTERPOLATED_VALUE
@@ -192,7 +192,7 @@ INTERPOLATE JOIN TS13_MOTOR m ON t.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;
 列名から時間軸を推測しないためです。
 `t TIMESTAMP(TARGET_TIME)` のように、基準時刻に使う列を明示してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/tag-targets/07.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/07.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/07.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/07.json)
 
 ```sql
 SELECT t.NAME FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA) t NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;
@@ -210,7 +210,7 @@ SELECT t.NAME FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TI
 文字列はセッションの日付形式やタイムゾーン設定によって解釈が変わります。
 FROM_TIMESTAMPまたはTO_DATEでDATETIMEを作って公開してください。
 
-[SQLをダウンロード](/assets/dbms-8.9/time-series-sql/sample/tag-targets/08.sql) · [全結果JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/08.json)
+[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/08.sql) · [全結果JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/08.json)
 
 ```sql
 SELECT t.NAME FROM (SELECT NAME,'2027-01-01' AS TARGET_TIME FROM TS13_MOTOR METADATA) t TIMESTAMP(TARGET_TIME) NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;

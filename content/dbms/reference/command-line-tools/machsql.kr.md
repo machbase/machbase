@@ -4,7 +4,7 @@ title: '20.4.2 machsql'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/command-line-tools/machsql/
+  - /dbms-9.0/reference/command-line-tools/machsql/
 ---
 
 {{< dbms_since >}}
@@ -266,7 +266,7 @@ machsql -s 127.0.0.1 -u SYS -p MANAGER \
 
 ## DFQ 파일 설명과 도움말
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```sql
 DESC '/srv/dfq/sensor.csv';
@@ -283,7 +283,7 @@ target 등으로 선택합니다. HELP는 machsql에 포함된 정적 도움말�
 
 ## 대형 ARRAY 화면 출력과 내보내기
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DESC는 원소 타입과 선언 상한을 표시합니다. 화면에서 폭을 넘은 ARRAY는 `...`을 표시할 수
 있습니다. SELECT를 SQL 파일에 저장하고 `machsql -f export_samples.sql -o samples.csv -i`로

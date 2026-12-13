@@ -4,10 +4,10 @@ title: 'ベクトル、テキスト、Hybrid検索'
 weight: 95
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/search-syntax/
+  - /dbms-9.0/reference/sql/syntax/search-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 以下の `[ ]` は任意項目であることの表示で、実際のSQLには入力しません。
 

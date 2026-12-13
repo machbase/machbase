@@ -4,14 +4,14 @@ title: '13.4.4 JSONL'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/jsonl/
+  - /dbms-9.0/dfe/formats/jsonl/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 한 줄에 한 객체씩 순차 처리.
 
-[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 시작하기](/kr/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 ## mixed.csv 내보내기
 

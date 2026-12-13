@@ -4,10 +4,10 @@ title: '12.7 SQL結果を入力として照会する'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/dfq/sql-source/
+  - /dbms-9.0/dfq/sql-source/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ファイルの代わりに、SELECTが返すTEXT/BINARYセルをREADの入力にできます。
 各セルは独立した入力です。セル同士の文字列を連結して解釈することはありません。

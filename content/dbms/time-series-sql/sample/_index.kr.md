@@ -4,10 +4,10 @@ title: '14.3 SAMPLE BY와 FILL'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/
+  - /dbms-9.0/time-series-sql/sample/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 1초에 한 번 쌓인 값을 1년치 그대로 조회하면 수천만 행이 됩니다.
 SAMPLE BY는 시간축을 일정한 구간으로 묶어 "분당 평균", "시간당 최대"처럼 줄입니다.

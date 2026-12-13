@@ -4,7 +4,7 @@ title: '3.2 Standard Edition Installation'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/installation-deployment-upgrade/standard-edition/
+  - /dbms-9.0/installation-deployment-upgrade/standard-edition/
 ---
 
 {{< dbms_since >}}

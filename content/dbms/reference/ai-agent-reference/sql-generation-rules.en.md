@@ -4,7 +4,7 @@ title: '20.8.8 sql-generation-rules'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/sql-generation-rules/
+  - /dbms-9.0/reference/ai-agent-reference/sql-generation-rules/
 ---
 
 {{< dbms_since >}}

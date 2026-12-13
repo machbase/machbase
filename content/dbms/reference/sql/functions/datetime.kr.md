@@ -4,7 +4,7 @@ title: '날짜/시간 함수'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/datetime/
+  - /dbms-9.0/reference/sql/functions/datetime/
 ---
 
 {{< dbms_since >}}

@@ -4,7 +4,7 @@ title: '20.6.7 권한별 기능 지원표'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/privileges/
+  - /dbms-9.0/reference/support-scope-constraints/privileges/
 ---
 
 {{< dbms_since >}}
@@ -46,7 +46,7 @@ Machbase는 데이터베이스, 테이블과 DFQ 파일 원본의 범위에 따�
 
 ## DFQ 읽기 권한
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 권한 | 허용하는 작업 |
 |---|---|

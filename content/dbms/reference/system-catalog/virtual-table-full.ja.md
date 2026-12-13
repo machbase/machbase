@@ -5,7 +5,7 @@ weight: 90
 toc: true
 tocSort: true
 aliases:
-  - /dbms-8.9/reference/system-catalog/virtual-table-full/
+  - /dbms-9.0/reference/system-catalog/virtual-table-full/
 ---
 
 {{< dbms_since >}}

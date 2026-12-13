@@ -4,7 +4,7 @@ title: '3. Installation, Deployment, and Upgrade'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/installation-deployment-upgrade/
+  - /dbms-9.0/installation-deployment-upgrade/
 ---
 
 {{< dbms_since "v8.5.0" >}} For 8.5 package names and setup steps, follow the [8.5 installation guide](../../dbms-8.5/getting-started/installation/). Use the matching package for your server series in the examples below.

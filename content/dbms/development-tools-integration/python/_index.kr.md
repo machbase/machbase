@@ -5,8 +5,8 @@ weight: 60
 toc: true
 aliases:
   - /dbms/reference/sdk-api/python/
-  - /dbms-8.9/development-tools-integration/python/
-  - /dbms-8.9/reference/sdk-api/python/
+  - /dbms-9.0/development-tools-integration/python/
+  - /dbms-9.0/reference/sdk-api/python/
 ---
 
 {{< dbms_since >}}
@@ -933,9 +933,9 @@ NULL 구분, 검증과 기존 호환 API 예제는
 
 ## VECTOR 값과 바인딩
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-VECTOR의 native 바인딩에는 DBMS 8.9 Standard 서버와 CMI 4.0.5를 지원하는 SDK가 필요합니다.
+VECTOR의 native 바인딩에는 DBMS 9.0 Standard 서버와 CMI 4.0.5를 지원하는 SDK가 필요합니다.
 SQL ARRAY와 VECTOR는 별도 타입이며 같은 숫자 배열이라고 같은 전송 형식을 사용하지 않습니다.
 구형 서버가 native VECTOR를 지원하는 것으로 가정하지 마십시오.
 
@@ -959,7 +959,7 @@ native VECTOR를 지원하지 않는 클라이언트에서는 숫자 JSON을 `TO
 
 ## DFQ의 스트리밍 수신
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 `cursor(stream=True)` 또는 `cursor(stream=True,prepared=True)`로 큰 파일 조회 결과를
 순차 소비할 수 있습니다. fetchmany로 처리하고 finally에서 cursor와 연결을 닫습니다.
@@ -968,7 +968,7 @@ EOF 전 rowcount=-1과 EOF 후 소비 행 수를 구분합니다. fetchall은 �
 
 ## 길이가 다른 숫자 ARRAY 읽기
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 일반 fetch는 ARRAY를 Python list로 반환합니다. `fetchone_typed()`의 `ArrayValue`는
 `actual_length`, `declared_max_elements`, `element_type`, `dtype`, `shape`와
@@ -980,4 +980,4 @@ EOF 전 rowcount=-1과 EOF 후 소비 행 수를 구분합니다. fetchall은 �
 `arraysize`는 FETCH 행 수 상한입니다. 최대 1,000행이며 투영 ARRAY의 선언 payload 상한
 합계에 따라 요청을 약 8 MiB 이하로 줄입니다. 한 행의 상한이 이를 넘으면 한 행씩 받습니다.
 `fetchmany(size)`는 필요한 FETCH를 이어서 수행합니다.
-[실행 가능한 Python 예제](/assets/dbms-8.9/array-read/python-array.py)를 참고하십시오.
+[실행 가능한 Python 예제](/assets/dbms-9.0/array-read/python-array.py)를 참고하십시오.

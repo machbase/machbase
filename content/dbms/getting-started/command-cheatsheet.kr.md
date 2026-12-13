@@ -4,7 +4,7 @@ title: '1.3 기본 명령 치트시트'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/getting-started/command-cheatsheet/
+  - /dbms-9.0/getting-started/command-cheatsheet/
 ---
 
 {{< dbms_since >}}
@@ -38,7 +38,7 @@ aliases:
 그대로 실행할 수 있는 SQL은 [빠른 시작](../quick-start/)에 있습니다.
 `DROP TABLE`은 테이블의 데이터도 삭제하므로 정리할 실습 테이블인지 먼저 확인합니다.
 
-Machbase DBMS 8.9의 `CREATE TABLE`은 유형을 생략하면 TRANSACTION 테이블을 생성합니다.
+Machbase DBMS 9.0의 `CREATE TABLE`은 유형을 생략하면 TRANSACTION 테이블을 생성합니다.
 TRANSACTION은 Standard Edition에서 지원합니다. 사용하려는 유형을 명시하면 예제의 의도가
 분명해집니다. 전체 명령은 [machsql 레퍼런스](../../reference/command-line-tools/machsql/)를
 참고하십시오.

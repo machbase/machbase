@@ -4,7 +4,7 @@ title: '17.8 バックアップ・リストア・マウント'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/backup-restore-mount/
+  - /dbms-9.0/operations-configuration-recovery/backup-restore-mount/
 ---
 
 {{< dbms_since >}}
@@ -182,7 +182,7 @@ VOLATILE は再起動後にデータが残らないインメモリテーブル�
 
 ## Retention予定のバックアップと復元 {#retention-backup-schedule}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 物理バックアップはテーブル別のSTART_TIMEとNEXT_RUN_TIMEを含みます。
 対応する物理復元後、予定が未来なら待ち、過去なら1回実行して元の基準の次の未来枠へ戻ります。

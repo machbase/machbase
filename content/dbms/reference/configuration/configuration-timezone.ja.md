@@ -4,7 +4,7 @@ title: '20.2.4 タイムゾーン設定辞典'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/reference/configuration/configuration-timezone/
+  - /dbms-9.0/reference/configuration/configuration-timezone/
 ---
 
 {{< dbms_since "v8.5.0" >}}

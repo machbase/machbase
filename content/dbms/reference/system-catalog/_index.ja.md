@@ -4,7 +4,7 @@ title: '20.3 システムカタログリファレンス'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/system-catalog/
+  - /dbms-9.0/reference/system-catalog/
 ---
 
 {{< dbms_since >}}
@@ -45,7 +45,7 @@ SELECT name FROM v$tables WHERE name LIKE 'V$%' ORDER BY name;
 
 ## 検索インデックスの診断
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 [20.3.5 検索インデックスの状態とIVFメモリ](./search-indexes/)で、V$TEXT_INDEXES、
 V$VECTOR_INDEXES、V$VECTOR_IVF_MEMORY の列と状態の解釈を確認します。

@@ -4,10 +4,10 @@ title: 'Selection Window Functions / SUBSAMPLE'
 weight: 25
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/subsample/
+  - /dbms-9.0/reference/sql/functions/subsample/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 These are window functions that return a BOOL on each source row indicating whether it was
 selected. The clause form of SUBSAMPLE omits the time argument and returns only the selected rows.

@@ -4,10 +4,10 @@ title: '14.2 LATEST ON: Querying the Latest Value per Tag'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/latest/
+  - /dbms-9.0/time-series-sql/latest/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 This is the query for a dashboard's opening screen, as in "what is the state of each machine right
 now?".
@@ -63,7 +63,7 @@ alpha gives the 5 at 10 seconds, beta the 42 at 12 seconds, and gamma, with only
 the 18 at 8 seconds.
 It picks by **time**, not by magnitude, so beta's 42 was not selected for being the largest value.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/latest/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/latest/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/latest/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/latest/01.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS  LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -87,7 +87,7 @@ LATEST ON computes over the input that passed WHERE, so narrowing the range yiel
 value within that range** rather than of the whole data.
 Use this property to query "what state each machine was in at a particular moment".
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/latest/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/latest/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/latest/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/latest/02.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE TIME<FROM_TIMESTAMP(1798729210000000000) LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -109,7 +109,7 @@ example 1.
 That is because a key predicate merely removes groups and does not change the selection basis.
 This is the form to use when a dashboard queries only the machines visible on screen.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/latest/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/latest/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/latest/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/latest/03.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME IN ('alpha','gamma') LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -129,7 +129,7 @@ The result is **2 rows**.
 The input can be narrowed by an attribute column rather than a time, and the latest values of the
 remaining groups are unchanged.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/latest/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/latest/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/latest/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/latest/04.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE REGION='N' LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -152,7 +152,7 @@ So when a tag's most recent observation fails the predicate, an **older** observ
 that does satisfy it can appear in the result as if it were the latest value.
 Do not use this form to find "machines whose current state is abnormal".
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/latest/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/latest/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/latest/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/latest/05.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE VALUE<10 LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -172,7 +172,7 @@ LATEST ON does not create a row for a group with no input.
 To show a fixed machine list on screen, put a table holding that list on the left and JOIN.
 A result of 0 rows is not the same as a value of NULL.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/latest/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/latest/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/latest/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/latest/06.json)
 
 ```sql
 SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME='missing' LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
@@ -191,7 +191,7 @@ The three groups (1,N), (2,S), and (3,N) each yield a latest row, giving 3 rows.
 The numeric key K comes first and the variable-length string key REGION last.
 Without that order, a group may fail to collapse into a single row.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/latest/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/latest/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/latest/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/latest/07.json)
 
 ```sql
 SELECT K,REGION,VALUE FROM TS13_KEYS TIMESTAMP(TIME) LATEST ON TIME PARTITION BY K,REGION ORDER BY K,REGION;
@@ -213,7 +213,7 @@ TIME.
 The two columns differ, so it is rejected. An increasing integer column cannot stand in for a time.
 The column designated in LATEST must be the same as the declared DATETIME time axis.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/latest/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/latest/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/latest/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/latest/08.json)
 
 ```sql
 SELECT ID FROM TS13_TIES TIMESTAMP(TIME) LATEST ON ID PARTITION BY K;
@@ -234,7 +234,7 @@ than picking one arbitrarily it reports an error.
 Resolve it by specifying FIRST or LAST with a non-empty, unique ordering key, as in
 [the TIE example of ASOF JOIN](../joins/asof/#example-7).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/latest/09.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/latest/09.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/latest/09.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/latest/09.json)
 
 ```sql
 SELECT l.ID FROM TS13_TIES l TIMESTAMP(TIME) WHERE l.TIME<FROM_TIMESTAMP(1798729220000000000) LATEST ON TIME PARTITION BY K;

@@ -4,7 +4,7 @@ title: '4.4 안티패턴'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/data-modeling-table-design/table-types-patterns-type-anti/
+  - /dbms-9.0/data-modeling-table-design/table-types-patterns-type-anti/
 ---
 
 {{< dbms_since >}}

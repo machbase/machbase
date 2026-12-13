@@ -4,12 +4,12 @@ title: '14.1.7 일반 JOIN과 시계열 JOIN 비교'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/ordinary/
+  - /dbms-9.0/time-series-sql/joins/ordinary/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
-{{< dbms_since >}} 이 장의 실습은 8.9 Standard Edition을 사용합니다. 일반 JOIN 문법은 8.5 계열에서도 지원합니다.
+{{< dbms_since >}} 이 장의 실습은 9.0 Standard Edition을 사용합니다. 일반 JOIN 문법은 8.5 계열에서도 지원합니다.
 
 시계열 JOIN을 쓰지 않고 일반 JOIN으로 같은 일을 하려 하면 무엇이 달라지는지 보여 줍니다.
 이 절은 비교용이며, 시계열 데이터에 일반 JOIN을 쓰라는 안내가 아닙니다.
@@ -80,7 +80,7 @@ K=A인 왼쪽 ID 1이 오른쪽 ID 101과 102 **둘 다**와 짝지어져 2행�
 왼쪽 ID 2(K=B)는 짝이 없어 INNER에서 제외되고,
 ID 3(K=NULL)도 오른쪽 NULL 키와 일치하지 않아 제외됩니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/01.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
@@ -100,7 +100,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K
 INNER에는 보존할 측이 없으므로 조건을 `ON`에 두든 `WHERE`에 두든 결과가 같습니다.
 차이는 LEFT와 RIGHT에서 나타납니다(예제 6, 10).
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/02.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
@@ -119,7 +119,7 @@ INNER JOIN은 애초에 NULL 확장 행을 만들지 않으므로,
 `WHERE`에서 양쪽 ID가 NULL이 아니기를 요구해도 예제 1과 결과가 같습니다.
 이 조건이 의미를 갖는 것은 LEFT와 RIGHT입니다(예제 7, 11).
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/03.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
@@ -142,7 +142,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K
 시계열 JOIN이 "이벤트마다 한 행"을 보장한다는 것이 이 차이입니다.
 시각 조건 없이 키만으로 조인하면 결과 행 수가 데이터 양의 곱으로 늘어납니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e INNER JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
@@ -168,7 +168,7 @@ LEFT JOIN이므로 짝이 없는 왼쪽 행도 남아 4행이 됩니다.
 ID 1은 101과 102 두 행으로 펼쳐지고, ID 2와 ID 3은 오른쪽이 NULL로 채워집니다.
 ID 3(K=NULL)이 오른쪽 NULL 키와 짝지어지지 않는다는 점을 확인하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/05.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
@@ -191,7 +191,7 @@ ID 1은 102와만 짝지어지고, ID 2와 ID 3은 여전히 NULL 확장으로 �
 조건을 `ON`에 두면 후보만 줄고 왼쪽 행은 사라지지 않기 때문입니다.
 "조건을 만족하는 오른쪽이 있으면 붙이고, 없으면 비워 둔다"가 이 형태입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/06.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
@@ -214,7 +214,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=
 예제 6의 3행과 비교하십시오. JOIN 종류도 조건 내용도 비슷한데 결과가 다릅니다.
 LEFT JOIN을 썼는데 왼쪽 행이 사라지면 `WHERE`에 오른쪽 컬럼 조건이 있는지 확인하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/07.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/07.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/07.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
@@ -234,7 +234,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=
 미매칭이 없으면 LEFT와 INNER의 차이가 드러나지 않습니다.
 그래서 차이를 확인할 때는 TS13_L과 TS13_R처럼 미매칭이 있는 데이터가 필요합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/08.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/08.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/08.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/08.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e LEFT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
@@ -260,7 +260,7 @@ RIGHT JOIN은 반대로 짝이 없는 오른쪽 행을 보존해 4행이 됩니�
 K=C인 ID 103과 K=NULL인 ID 104가 왼쪽 NULL로 남습니다.
 예제 5의 LEFT 결과와 비교하면 보존되는 쪽이 바뀐 것을 알 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/09.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/09.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/09.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/09.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
@@ -285,7 +285,7 @@ V=5인 ID 101은 조건을 만족하지 못해 짝을 잃었지만, RIGHT가 보
 보존 측 자신의 값을 `ON`에서 제한하면 행이 줄지 않고 짝만 끊어집니다.
 오른쪽 행 수를 줄이려면 `WHERE`에 두거나 입력 서브쿼리에서 걸러야 합니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/10.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/10.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/10.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/10.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
@@ -307,7 +307,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K
 RIGHT JOIN도 최종 `WHERE`가 왼쪽 컬럼의 값을 요구하면 INNER와 같아집니다.
 예제 10의 4행과 비교하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/11.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/11.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/11.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/11.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
@@ -330,7 +330,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K
 "그 시점의 값 하나"가 필요하면 [ASOF](../asof/), [LT](../lt/), [NEAREST](../nearest/)를,
 "구간의 집계"가 필요하면 [WINDOW](../window/)를 사용하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/joins/ordinary/12.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/joins/ordinary/12.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/12.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/12.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e RIGHT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;

@@ -4,7 +4,7 @@ title: '4.5 Modeling Patterns'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/data-modeling-table-design/patterns-modeling/
+  - /dbms-9.0/data-modeling-table-design/patterns-modeling/
 ---
 
 {{< dbms_since >}}

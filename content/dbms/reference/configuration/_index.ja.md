@@ -4,7 +4,7 @@ title: '20.2 設定リファレンス'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/configuration/
+  - /dbms-9.0/reference/configuration/
 ---
 
 {{< dbms_since >}}

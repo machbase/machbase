@@ -4,7 +4,7 @@ title: '20.6.8 백업/마운트 지원표'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/backup-mount/
+  - /dbms-9.0/reference/support-scope-constraints/backup-mount/
 ---
 
 {{< dbms_since >}}
@@ -45,7 +45,7 @@ aliases:
 
 ## Retention 일정 보존
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 물리 백업 및 복원에는 START AT 작업의 최초 기준과 다음 예정 시각이 포함됩니다.
 복원 후 다음 예정이 지났으면 한 번 실행하고 원래 주기의 다음 미래 슬롯으로 돌아갑니다.

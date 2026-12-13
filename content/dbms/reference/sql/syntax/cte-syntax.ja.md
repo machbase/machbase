@@ -4,7 +4,7 @@ title: 'WITH / CTE'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/cte-syntax/
+  - /dbms-9.0/reference/sql/syntax/cte-syntax/
 ---
 
 {{< dbms_since "v8.7.0" >}}
@@ -396,7 +396,7 @@ CTEはテーブルタイプ別のDML機能を拡張しません。LOG、TAG、LO
 
 ## 再帰CTE {#recursive-cte}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 実際に自己参照する再帰CTEは、Standard EditionのTRANSACTION SELECTで使います。
 WITH RECURSIVEを付けても自己参照がなければ通常の非再帰CTEです。

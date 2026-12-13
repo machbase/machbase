@@ -4,7 +4,7 @@ title: '17.6 관측과 진단'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/diagnosis-observability/
+  - /dbms-9.0/operations-configuration-recovery/diagnosis-observability/
 ---
 
 {{< dbms_since >}}

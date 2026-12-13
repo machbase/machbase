@@ -4,7 +4,7 @@ title: '20.8.5 constraints-index'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/constraints-index/
+  - /dbms-9.0/reference/ai-agent-reference/constraints-index/
 ---
 
 {{< dbms_since >}}

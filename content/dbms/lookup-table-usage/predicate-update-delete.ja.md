@@ -5,8 +5,8 @@ weight: 130
 toc: true
 aliases:
   - /dbms/lookup-table-usage/privilege-predicate-performance/
-  - /dbms-8.9/lookup-table-usage/predicate-update-delete/
-  - /dbms-8.9/lookup-table-usage/privilege-predicate-performance/
+  - /dbms-9.0/lookup-table-usage/predicate-update-delete/
+  - /dbms-9.0/lookup-table-usage/privilege-predicate-performance/
 ---
 
 {{< dbms_since "v8.7.0" >}}

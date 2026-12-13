@@ -4,7 +4,7 @@ title: '4.2 Schema Object Definitions'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/data-modeling-table-design/schema-objects-definition/
+  - /dbms-9.0/data-modeling-table-design/schema-objects-definition/
 ---
 
 {{< dbms_since >}}

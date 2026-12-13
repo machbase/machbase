@@ -4,7 +4,7 @@ title: '20.1.2 Data Type Dictionary'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/types/
+  - /dbms-9.0/reference/sql/types/
 ---
 
 {{< dbms_since >}}
@@ -113,7 +113,7 @@ aggregation, and client mappings, see [DECIMAL and NUMERIC Fixed-point Types](de
 
 ## ARRAY Types
 
-Machbase DBMS 8.9 supports one-dimensional numeric ARRAYs with 0 through N elements per row,
+Machbase DBMS 9.0 supports one-dimensional numeric ARRAYs with 0 through N elements per row,
 where N is the declared upper bound.
 Specify cardinality after the element type.
 
@@ -305,7 +305,7 @@ Cluster Edition supports DECIMAL columns in LOG/TAG tables and DDL propagation.
 
 ## AI Vector Search
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 - [The VECTOR type](/dbms/reference/sql/types/vector/)
 - [Vector, text, and Hybrid search](/dbms/reference/sql/syntax/search-syntax/)
@@ -313,7 +313,7 @@ Cluster Edition supports DECIMAL columns in LOG/TAG tables and DDL propagation.
 
 ## DFQ and TEXT SQL Operations
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 The TEXT string functions, and full-length ordering, GROUP BY, and DISTINCT, are supported not only in
 READ but in Standard's ordinary tables, views, and CTEs. LENGTH, INSTR, SUBSTR, and the others keep

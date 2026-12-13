@@ -4,7 +4,7 @@ title: '6.6 Custom ROLLUP'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/tag-rollup-usage/custom-rollup/
+  - /dbms-9.0/tag-rollup-usage/custom-rollup/
 ---
 
 {{< dbms_since "v8.5.0" >}}

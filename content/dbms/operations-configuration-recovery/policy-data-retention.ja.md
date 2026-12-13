@@ -4,14 +4,14 @@ title: '17.5 データ保持ポリシー'
 weight: 150
 toc: true
 aliases:
-  - /dbms-8.9/operations-configuration-recovery/policy-data-retention/
+  - /dbms-9.0/operations-configuration-recovery/policy-data-retention/
 ---
 
 {{< dbms_since >}}
 
 Retention PolicyはTAG、KV、LOGで基準時刻より古いデータを定期的に削除します。
 DURATIONは保持期間、INTERVALは実行間隔です。
-DBMS 8.9では、テーブルへの関連付け時にSTART ATで初回実行の基準時刻も指定できます。
+DBMS 9.0では、テーブルへの関連付け時にSTART ATで初回実行の基準時刻も指定できます。
 TRANSACTION、VOLATILE、LOOKUPには適用できません。
 
 ```text
@@ -81,7 +81,7 @@ SELECT USER_NAME, TABLE_NAME, POLICY_NAME, STATE
 
 ### 初回実行時刻を指定する
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 設定 | 役割 | 指定場所 |
 |---|---|---|

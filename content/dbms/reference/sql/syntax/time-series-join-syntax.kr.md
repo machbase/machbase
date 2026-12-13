@@ -4,10 +4,10 @@ title: '시계열 JOIN / TIMESTAMP / TIE'
 weight: 81
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/time-series-join-syntax/
+  - /dbms-9.0/reference/sql/syntax/time-series-join-syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard Edition에서 사용합니다. BNF의 ε는 생략입니다. expression, column, alias, source는
 각각 SELECT의 식, 컬럼, 별칭, 테이블 또는 파생 조회를 뜻합니다. 타입, 범위와 조합 제한은

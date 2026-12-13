@@ -4,17 +4,17 @@ title: '12.4.5 PARQUET'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/parquet/
+  - /dbms-9.0/dfq/formats/parquet/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Queries while preserving the declared column types and nested STRUCT and LIST. The sample has 6
 fields — id, v, label, day, pose, items — and 5 rows.
 
 ## Exercise Setup
 
-Unpack [the exercise file bundle](/assets/dbms-8.9/dfq/samples.zip) into `/srv/dfq` on **the DB
+Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB
 server**.
 If your path differs, replace `/srv/dfq` in the SQL with the actual server path. For connection and
 privilege setup, see [Getting Started](../../getting-started/). Every SQL statement uses the same
@@ -85,7 +85,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- |
 | 5 | 150 |
 
-[Download SQL](/assets/dbms-8.9/dfq/parquet/01.sql)
+[Download SQL](/assets/dbms-9.0/dfq/parquet/01.sql)
 
 <a id="example-2"></a>
 
@@ -110,7 +110,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 1.0 | 2 |
 | 3 | 1.5 | 3 |
 
-[Download SQL](/assets/dbms-8.9/dfq/parquet/02.sql)
+[Download SQL](/assets/dbms-9.0/dfq/parquet/02.sql)
 
 <a id="example-3"></a>
 
@@ -134,7 +134,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 20 | /srv/dfq/sensor.parquet |
 | 3 | 30 | /srv/dfq/sensor.parquet |
 
-[Download SQL](/assets/dbms-8.9/dfq/parquet/03.sql)
+[Download SQL](/assets/dbms-9.0/dfq/parquet/03.sql)
 
 <a id="example-4"></a>
 
@@ -156,7 +156,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- |
 | 10 | 300 |
 
-[Download SQL](/assets/dbms-8.9/dfq/parquet/04.sql)
+[Download SQL](/assets/dbms-9.0/dfq/parquet/04.sql)
 
 <a id="example-5"></a>
 
@@ -180,7 +180,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- |
 | {"x":0.5} |
 
-[Download SQL](/assets/dbms-8.9/dfq/parquet/05.sql)
+[Download SQL](/assets/dbms-9.0/dfq/parquet/05.sql)
 
 <a id="example-6"></a>
 
@@ -204,7 +204,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | v | LONG |
 | label | TEXT |
 
-[Download SQL](/assets/dbms-8.9/dfq/parquet/06.sql)
+[Download SQL](/assets/dbms-9.0/dfq/parquet/06.sql)
 
 <a id="example-7"></a>
 
@@ -222,7 +222,7 @@ FROM READ('/srv/dfq/sensor.parquet', 'format=parquet', 'mode=elements',
 
 Returned columns: `_SOURCE`, `_TARGET`, `_ROW`, `_TIME_NS`, `_CLOCK`, `DATA`, `_META`, `_REFS`, `_ELEMENT`, `_INDEX`. Returned rows: 2.
 
-[Download SQL](/assets/dbms-8.9/dfq/parquet/07.sql)
+[Download SQL](/assets/dbms-9.0/dfq/parquet/07.sql)
 
 ## Errors and Resolutions
 
@@ -238,7 +238,7 @@ FROM READ('/srv/dfq/sensor.parquet',
 Expected error: `INVALID_OPTION`. An unregistered option is not ignored but rejected with
 INVALID_OPTION. Use the names in the option table.
 
-[Download the error SQL](/assets/dbms-8.9/dfq/parquet/08.sql)
+[Download the error SQL](/assets/dbms-9.0/dfq/parquet/08.sql)
 
 ### A Format or Selection Predicate Error
 
@@ -251,7 +251,7 @@ FROM READ('/srv/dfq/bad.parquet',
 Expected error: `CORRUPT_DATA`. A corrupted file is not a normal empty result. Check the source
 format and the file contents.
 
-[Download the error SQL](/assets/dbms-8.9/dfq/parquet/09.sql)
+[Download the error SQL](/assets/dbms-9.0/dfq/parquet/09.sql)
 
 ## Detailed Rules for Types, Structure, and Representation
 

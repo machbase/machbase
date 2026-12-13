@@ -4,7 +4,7 @@ title: '8. TRANSACTION 테이블 활용'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/rdb-table-usage/
+  - /dbms-9.0/rdb-table-usage/
 ---
 
 {{< dbms_since "v8.7.0" >}}
@@ -44,7 +44,7 @@ TRANSACTION 테이블은 이런 관계형 조회와 변경을 위한 Standard Ed
 
 ## 실습 환경과 실행 단위
 
-SQL 실습은 DBMS 8.9 Standard Edition의 검증 환경을 기준으로 합니다.
+SQL 실습은 DBMS 9.0 Standard Edition의 검증 환경을 기준으로 합니다.
 각 절에서 `ch8_` 접두사의 객체를 준비하고 정리하므로 다른 절의 실행 결과에 의존하지
 않습니다. 테이블과 인덱스 생성 권한이 필요하며, 백업 실습에는 별도의 권한과 서버 경로가
 필요합니다.

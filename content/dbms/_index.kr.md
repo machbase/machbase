@@ -4,10 +4,10 @@ title: 'Machbase DBMS 통합 매뉴얼'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/
+  - /dbms-9.0/
 ---
 
-이 매뉴얼은 Machbase DBMS 8.5, 8.7, 8.9의 설치, 테이블 활용, 애플리케이션 개발,
+이 매뉴얼은 Machbase DBMS 8.5, 8.7, 9.0의 설치, 테이블 활용, 애플리케이션 개발,
 운영, 보안 및 SQL 문법을 설명합니다.
 
 처음 사용하는 독자는 1장에서 SQL 실습을 진행하고 2장에서 데이터 모델과 저장 및 운영 원리를
@@ -24,7 +24,7 @@ aliases:
 |---|---|---|
 | {{< dbms_since "v8.5.0" >}} | 8.5.0 또는 이전 | [TAG 테이블](./tag-table-usage/overview-use-criteria/), [LOG 테이블](./log-table-usage/overview-use-criteria/) |
 | {{< dbms_since "v8.7.0" >}} | 8.7.0 | [숫자 ARRAY](./reference/sql/types/array/), [LOOKUP·VOLATILE의 AUTO_INCREMENT](./reference/sql/syntax/auto-increment-syntax/) |
-| {{< dbms_since "v8.9.0" >}} | 8.9.0 | [S3 다중 Parquet 조회](./dfq/remote-read/s3/#s3-parquet-multiple), [벡터 검색](./ai-search-graphrag/) |
+| {{< dbms_since "v9.0.0" >}} | 9.0.0 | [S3 다중 Parquet 조회](./dfq/remote-read/s3/#s3-parquet-multiple), [벡터 검색](./ai-search-graphrag/) |
 
 예제를 실행하기 전에 기능 설명에 명시된 최소 패치 버전, 에디션 및 기타 제약을 확인하세요.
 버전별 동작 변경은 [버전과 호환성](./reference/support-scope-constraints/compatibility-version/)에서,
@@ -45,10 +45,10 @@ aliases:
 | 8 | [TRANSACTION 테이블 활용](./rdb-table-usage/) | TRANSACTION 스키마, DML, 트랜잭션, JOIN, 백업과 복원 | {{< dbms_since "v8.7.0" >}} |
 | 9 | [LOOKUP 테이블 활용](./lookup-table-usage/) | 기준 정보, PRIMARY KEY, JSON, 일반 predicate DML, JOIN | {{< dbms_since >}} |
 | 10 | [VOLATILE 테이블 활용](./volatile-table-usage/) | 메모리 테이블, UPSERT, 상태 캐시, 재시작과 데이터 소실 | {{< dbms_since >}} |
-| 11 | [AI 벡터 검색과 GraphRAG](./ai-search-graphrag/) | 벡터와 Hybrid 검색, 재귀 SQL, 근거 기반 답변 | {{< dbms_since "v8.9.0" >}} |
-| 12 | [DFQ(DIRECT FILE QUERY)](./dfq/) | 로컬, 원격 파일 직접 조회, 포맷별 옵션, 원문 추출 | {{< dbms_since "v8.9.0" >}} |
-| 13 | [DFE(DIRECT FILE EXPORT)](./dfe/) | COPY로 조회 결과를 로컬 파일, S3, HTTPS에 저장 | {{< dbms_since "v8.9.0" >}} |
-| 14 | [시계열 분석 SQL](./time-series-sql/) | 시간 JOIN, 최신값, 샘플링, 윈도 집계, 출처 추적 | {{< dbms_since "v8.9.0" >}} |
+| 11 | [AI 벡터 검색과 GraphRAG](./ai-search-graphrag/) | 벡터와 Hybrid 검색, 재귀 SQL, 근거 기반 답변 | {{< dbms_since "v9.0.0" >}} |
+| 12 | [DFQ(DIRECT FILE QUERY)](./dfq/) | 로컬, 원격 파일 직접 조회, 포맷별 옵션, 원문 추출 | {{< dbms_since "v9.0.0" >}} |
+| 13 | [DFE(DIRECT FILE EXPORT)](./dfe/) | COPY로 조회 결과를 로컬 파일, S3, HTTPS에 저장 | {{< dbms_since "v9.0.0" >}} |
+| 14 | [시계열 분석 SQL](./time-series-sql/) | 시간 JOIN, 최신값, 샘플링, 윈도 집계, 출처 추적 | {{< dbms_since "v9.0.0" >}} |
 | 15 | [개발 및 애플리케이션 연동](./development-tools-integration/) | 연동 방식, 공통 개념과 언어별 SDK/API | {{< dbms_since >}} |
 | 16 | [성능 튜닝](./performance-tuning/) | 쿼리 성능, 수집 성능, 캐시 튜닝 | {{< dbms_since >}} |
 | 17 | [운영, 설정, 복구](./operations-configuration-recovery/) | 서버 관리, 백업, Cluster 운영 | {{< dbms_since >}} |

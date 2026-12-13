@@ -4,7 +4,7 @@ title: '19. Troubleshooting'
 weight: 190
 toc: true
 aliases:
-  - /dbms-8.9/troubleshooting/
+  - /dbms-9.0/troubleshooting/
 ---
 
 {{< dbms_since >}}
@@ -37,7 +37,7 @@ prevention measures in the operations log.
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 If COPY reports COMPLETION_UNKNOWN, check the object before retrying.
 

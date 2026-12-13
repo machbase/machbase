@@ -1,4 +1,4 @@
-# DBMS 8.9 숫자 ARRAY와 READ JOIN 실습
+# DBMS 9.0 숫자 ARRAY와 READ JOIN 실습
 
 Standard Edition의 전용 실습 DB에서 실행합니다.
 

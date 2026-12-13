@@ -4,7 +4,7 @@ title: '19.4 쿼리와 성능 문제'
 weight: 170
 toc: true
 aliases:
-  - /dbms-8.9/troubleshooting/performance/
+  - /dbms-9.0/troubleshooting/performance/
 ---
 
 {{< dbms_since >}}

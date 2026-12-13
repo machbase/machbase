@@ -6,9 +6,9 @@ toc: true
 aliases:
   - /dbms/application-integration/selection-integration-method/
   - /dbms/application-integration/guide-drivers/
-  - /dbms-8.9/development-tools-integration/selection-integration-method/
-  - /dbms-8.9/application-integration/selection-integration-method/
-  - /dbms-8.9/application-integration/guide-drivers/
+  - /dbms-9.0/development-tools-integration/selection-integration-method/
+  - /dbms-9.0/application-integration/selection-integration-method/
+  - /dbms-9.0/application-integration/guide-drivers/
 ---
 
 {{< dbms_since >}}

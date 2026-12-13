@@ -4,10 +4,10 @@ title: '13.3 ローカルファイルとfile URI'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/dfe/local/
+  - /dbms-9.0/dfe/local/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 相対パスはサーバープロセスの作業ディレクトリを基準に解決します。親ディレクトリを先に作成し、絶対パスを使います。サーバー実行ユーザーに書き込み権限が必要です。
 
@@ -22,7 +22,7 @@ Unixでは最初の2つは同じファイルを指します。URIの空白は%20
 
 ## 上位2件の保存
 
-[13.1 はじめに](../getting-started/) · [02-local.sql](/assets/dbms-8.9/dfe/sql/02-local.sql)
+[13.1 はじめに](../getting-started/) · [02-local.sql](/assets/dbms-9.0/dfe/sql/02-local.sql)
 
 ```sql
 COPY (

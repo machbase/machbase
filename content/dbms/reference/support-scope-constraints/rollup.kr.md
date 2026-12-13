@@ -5,8 +5,8 @@ weight: 60
 toc: true
 aliases:
   - /dbms/tag-rollup-usage/support-scope-rollup/
-  - /dbms-8.9/reference/support-scope-constraints/rollup/
-  - /dbms-8.9/tag-rollup-usage/support-scope-rollup/
+  - /dbms-9.0/reference/support-scope-constraints/rollup/
+  - /dbms-9.0/tag-rollup-usage/support-scope-rollup/
 ---
 
 {{< dbms_since >}}

@@ -4,14 +4,14 @@ title: '13.4.8 HDF5'
 weight: 80
 toc: true
 aliases:
-  - /dbms-8.9/dfe/formats/hdf5/
+  - /dbms-9.0/dfe/formats/hdf5/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Uncompressed, chunked datasets in the root group with a shared row dimension.
 
-[13.1 Getting started](/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-8.9/dfe/sql/03-formats.sql)
+[13.1 Getting started](/dbms/dfe/getting-started/) · [03-formats.sql](/assets/dbms-9.0/dfe/sql/03-formats.sql)
 
 ## Export mixed.csv
 

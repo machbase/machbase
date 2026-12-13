@@ -4,18 +4,18 @@ title: '12.1 Getting Started'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/dfq/getting-started/
+  - /dbms-9.0/dfq/getting-started/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 DFQ (Direct File Query) queries files with SQL without loading them into the DB.
-Use `READ()` in DBMS 8.9 Standard Edition. File paths are resolved on **the DB server**, not on the
+Use `READ()` in DBMS 9.0 Standard Edition. File paths are resolved on **the DB server**, not on the
 client. Downloading datasets and decoding media are the client's job.
 
 ## 1. Preparing the Exercise Files
 
-Download [the sample bundle](/assets/dbms-8.9/dfq/samples.zip) onto the DB server.
+Download [the sample bundle](/assets/dbms-9.0/dfq/samples.zip) onto the DB server.
 Unpack it into a dedicated directory the server administrator can read. The /srv/dfq below is an
 example path.
 
@@ -37,7 +37,7 @@ error examples.
 | day | 2026-11-01 |
 | pose.x / items | Nested structures in JSON and Parquet |
 
-[The code that generates the sensor files](/assets/dbms-8.9/dfq/generate_samples.py) is provided as
+[The code that generates the sensor files](/assets/dbms-9.0/dfq/generate_samples.py) is provided as
 well.
 Running it requires NumPy, PyArrow, h5py, and mcap. **A server that queries the provided files with
 READ does not need these Python packages.** The LeRobot dataset is included separately in the ZIP

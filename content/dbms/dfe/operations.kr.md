@@ -4,10 +4,10 @@ title: '13.11 권한과 운영'
 weight: 110
 toc: true
 aliases:
-  - /dbms-8.9/dfe/operations/
+  - /dbms-9.0/dfe/operations/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다.
 준비된 문장도 실행마다 권한을 다시 확인합니다.
@@ -19,7 +19,7 @@ DIRECTORY는 절대경로로 지정한 디렉터리와 그 하위에 적용됩�
 
 08은 문장별로 사용하세요. 파일 전체를 실행하면 부여한 권한을 즉시 회수합니다.
 
-[08-privileges.sql](/assets/dbms-8.9/dfe/sql/08-privileges.sql)
+[08-privileges.sql](/assets/dbms-9.0/dfe/sql/08-privileges.sql)
 
 사용할 대상에 해당하는 문장만 실행합니다. S3는 서버 설정에 맞춰 PROFILE 또는 USING ENVIRONMENT를 선택합니다. HTTPS PUT은 두 절을 모두 생략합니다.
 

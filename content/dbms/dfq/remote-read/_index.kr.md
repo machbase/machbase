@@ -4,10 +4,10 @@ title: '12.12 로컬 URI와 원격 파일 읽기'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/dfq/remote-read/
+  - /dbms-9.0/dfq/remote-read/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 파일을 DB에 적재하기 전에 `READ()`로 내용과 타입을 확인합니다. 파일의 **위치**는
 경로나 URI로 지정하고 **데이터 형식**은 `format`으로 지정합니다. 예를 들어 CSV를
@@ -20,7 +20,7 @@ aliases:
 | FTP(S)와 TFTP 파일 | `ftp://archive.example/events.csv`, `ftps://archive.example/events.csv`, `tftp://boot.example/events.csv` | [FTP, FTPS, TFTP](./ftp-tftp/) |
 | AWS S3 또는 호환 저장소 | `s3://robot-data/episodes/part-001.parquet` | [S3와 호환 저장소](./s3/) |
 
-이 기능은 Machbase DBMS 8.9 Standard Edition의 Linux x86-64와 ARM64, macOS
+이 기능은 Machbase DBMS 9.0 Standard Edition의 Linux x86-64와 ARM64, macOS
 x86-64와 ARM64, Windows x86-64 배포에서 사용합니다. 위치를 읽을 수 있어도 해당
 배포에 설치된 포맷 reader와 옵션을 확인합니다. 파일 접근과 네트워크 연결은 Machbase
 **서버**가 수행합니다. 상대경로, 인증 파일, 환경변수와 `127.0.0.1`도 서버 기준입니다.
@@ -31,8 +31,8 @@ x86-64와 ARM64, Windows x86-64 배포에서 사용합니다. 위치를 읽을 �
 
 ## 같은 데이터로 실습하기
 
-1. [전체 실습 자료](/assets/dbms-8.9/dfq/remote-read/samples.zip)를 내려받습니다.
-2. 묶음의 [실행 안내](/assets/dbms-8.9/dfq/remote-read/README.md)에 따라 Machbase 서버와
+1. [전체 실습 자료](/assets/dbms-9.0/dfq/remote-read/samples.zip)를 내려받습니다.
+2. 묶음의 [실행 안내](/assets/dbms-9.0/dfq/remote-read/README.md)에 따라 Machbase 서버와
    같은 호스트에서 전용 DBMS를 준비하고 아래 명령으로 실습 서비스를 시작합니다.
    `/tmp/dfq-read-lab`은 아직 존재하지 않는 경로여야 합니다.
 

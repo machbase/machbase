@@ -4,7 +4,7 @@ title: '9.1 Overview and Use Criteria'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/lookup-table-usage/overview-use-criteria/
+  - /dbms-9.0/lookup-table-usage/overview-use-criteria/
 ---
 
 {{< dbms_since "v8.5.0" >}}

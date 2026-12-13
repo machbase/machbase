@@ -4,7 +4,7 @@ title: '20.6.1 Feature Support by Edition'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/edition/
+  - /dbms-9.0/reference/support-scope-constraints/edition/
 ---
 
 {{< dbms_since >}}
@@ -34,7 +34,7 @@ to scalability and high availability requirements.
 | MOUNT DATABASE | O | X | Not supported in Cluster Edition |
 | UMOUNT DATABASE | O | X | Not supported in Cluster Edition |
 | machadmin -r restore | O | X | Not supported in Cluster Edition |
-| **8.9 Analysis and Search** | | | |
+| **9.0 Analysis and Search** | | | |
 | Time-series analysis SQL (time JOIN, LATEST ON, SAMPLE BY, SUBSAMPLE, WITH SOURCE) | O | X | Not supported in Cluster Edition |
 | DFQ direct file query (`READ()`) | O | X | Not supported in Cluster Edition |
 | VECTOR type with vector, keyword, and Hybrid search | O | X | Not supported in Cluster Edition. Uses TRANSACTION tables |

@@ -5,8 +5,8 @@ weight: 30
 toc: true
 aliases:
   - /dbms/reference/sdk-api/jdbc/transaction-pooling/
-  - /dbms-8.9/development-tools-integration/jdbc/transaction-pooling/
-  - /dbms-8.9/reference/sdk-api/jdbc/transaction-pooling/
+  - /dbms-9.0/development-tools-integration/jdbc/transaction-pooling/
+  - /dbms-9.0/reference/sdk-api/jdbc/transaction-pooling/
 ---
 
 {{< dbms_since >}}

@@ -4,10 +4,10 @@ title: '14.3.1 Aggregation per Time Range'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/basic/
+  - /dbms-9.0/time-series-sql/sample/basic/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Querying a year of sensor values collected once a second returns tens of millions of rows.
 SAMPLE BY groups the time axis into regular buckets and reduces it to things like "the average per
@@ -61,7 +61,7 @@ created for them at all.
 Each bucket holds just one observation, so the AVG equals the original observed value.
 To fill the empty ranges with 0 or the preceding value, use [FILL](../fill/).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/basic/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/basic/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/basic/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/basic/01.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -87,7 +87,7 @@ That means each bucket received exactly one source observation.
 Looking at AVG or MAX alone does not tell you how many observations the average rests on, so query
 COUNT alongside when hunting for sparsely sampled ranges.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/basic/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/basic/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/basic/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/basic/02.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -113,7 +113,7 @@ The 5-second observation falls into `[4,6)`, so BUCKET is emitted as **4** rathe
 The emitted time is the bucket's start time, not the observation time.
 When using this value as a chart's x axis, keep in mind that it points at the start of the range.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/basic/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/basic/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/basic/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/basic/03.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -139,7 +139,7 @@ The value is (20 + 24 + 30) / 3 = 24.66666667.
 Widening the interval reduces the row count, but the variation inside the range is blended into
 the average and becomes invisible.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/basic/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/basic/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/basic/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/basic/04.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -165,7 +165,7 @@ The difference between the two aggregates shows up only when a bucket holds seve
 so when choosing an aggregate function, first check the count per bucket with COUNT as in
 example 2.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/basic/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/basic/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/basic/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/basic/05.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -193,7 +193,7 @@ no 0-second row.
 If every device must fill the same bucket set, use [FILL](../fill/) and
 [EXPECT KEYS](../../sampling-advanced/).
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/basic/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/basic/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/basic/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/basic/06.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -220,7 +220,7 @@ The interval must be greater than 0. `0s` has no bucket width and cannot form a 
 rejected.
 The error message states the permitted units and an example of how to write one.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/basic/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/basic/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/basic/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/basic/07.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
@@ -243,7 +243,7 @@ The number and the unit must be written joined. Inserting a space, as in `1 s`, 
 being read as a single interval.
 Specify it as `1s`, `15m`, or `1mo`. The diagnostic is the same as in example 7.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/basic/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/basic/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/basic/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/basic/08.json)
 
 ```sql
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (

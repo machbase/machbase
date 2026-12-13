@@ -4,10 +4,10 @@ title: '12.4 Per-Format Detail'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/
+  - /dbms-9.0/dfq/formats/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Check the options, constraints, and combination examples of the supported formats. Even for the same
 option name, the default and the permitted combinations differ per reader. Pick a format, then use

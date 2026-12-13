@@ -4,10 +4,10 @@ title: '11.5 概念、関係、根拠のモデルを作る'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/knowledge-model/
+  - /dbms-9.0/ai-search-graphrag/knowledge-model/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 文書から抽出した概念と関係を、原文の根拠に結び付けます。専用のGRAPHテーブルではなく、通常のTRANSACTIONテーブルを使用します。
 
@@ -36,7 +36,7 @@ aliases:
 
 ## 演習の準備
 
-DBMS 8.9 Standard の**専用演習サーバー**を用意します。すでに稼働している場合は、DBの作成とサーバーの起動を
+DBMS 9.0 Standard の**専用演習サーバー**を用意します。すでに稼働している場合は、DBの作成とサーバーの起動を
 再度行う必要はありません。
 
 既存の業務オブジェクトと名前が衝突しないことを確認してから、以下のSQLをファイルに保存して
@@ -95,7 +95,7 @@ M89_G_NODEの9行は、一つのテーブルに三種類を併せて入れたも
 このグラフは学習用の仮想データであり、実際の設備を判定するための知識ではありません。
 
 
-[コード全体のダウンロード: 89_graph_setup.sql](/assets/dbms-8.9/89_graph_setup.sql)
+[コード全体のダウンロード: 89_graph_setup.sql](/assets/dbms-9.0/89_graph_setup.sql)
 
 <details>
 <summary>コード全体を見る</summary>

@@ -4,10 +4,10 @@ title: '14.1 時系列JOIN'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/
+  - /dbms-9.0/time-series-sql/joins/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 設備イベントとセンサー測定は別の時刻に記録され、完全に同時刻の行はほとんどありません。
 「アラーム発生時の回転数」を通常のJOINで求めるには、グループごとの最大時刻を求めて再結合します。

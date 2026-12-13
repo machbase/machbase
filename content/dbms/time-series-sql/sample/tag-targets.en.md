@@ -4,10 +4,10 @@ title: '14.3.6 Querying a Tag Set at a Specific Time'
 weight: 60
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/tag-targets/
+  - /dbms-9.0/time-series-sql/sample/tag-targets/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 This is how to ask "what value did every machine have at a specific time".
 It is the situation of deriving the values to show when a dashboard's time slider is placed at a
@@ -65,7 +65,7 @@ at 22 seconds is selected.
 The tags were drawn from `METADATA` and placed on the left, so the result has as many rows as there
 are tags.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/tag-targets/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/tag-targets/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/01.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -89,7 +89,7 @@ From the target time of 46 seconds, 44 and 48 seconds are both 2 seconds away, a
 NEAREST chooses the earlier one on a tie, so the 1936 at 44 seconds comes out.
 Do not guess which side wins at equal distance; rely on this rule.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/tag-targets/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/tag-targets/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/02.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -116,7 +116,7 @@ The machine can stay on screen with only its value shown as "no data".
 Widening the tolerance would make a value from 10 seconds ago look like the current one, so leaving
 it NULL is often the safer choice.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/tag-targets/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/tag-targets/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/03.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -140,7 +140,7 @@ The result is **1 rows**.
 There is a real observation at 10 seconds, so 100 comes out.
 Use it when you must show only measurements with no estimates mixed in at all.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/tag-targets/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/tag-targets/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/04.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -165,7 +165,7 @@ that time.
 Example 1 returned 484 for the same 21 seconds. Only the tolerance differed.
 Decide up front whether "measurements only" or "nearest value allowed" fits your work.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/tag-targets/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/tag-targets/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/05.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -195,7 +195,7 @@ This interpolation joins **between source observations**.
 It is a different operation from [LINEAR](../linear-gap/), which interpolates the averages of
 SAMPLE buckets.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/tag-targets/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/tag-targets/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/06.json)
 
 ```sql
 SELECT t.NAME,m.VALUE AS INTERPOLATED_VALUE
@@ -218,7 +218,7 @@ there is no `TIMESTAMP()` declaration.
 That is because the time axis is never inferred from a column name alone.
 State which column is the reference time explicitly, as in `t TIMESTAMP(TARGET_TIME)`.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/tag-targets/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/tag-targets/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/07.json)
 
 ```sql
 SELECT t.NAME FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA) t NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;
@@ -238,7 +238,7 @@ That is because a string can be parsed differently depending on the session's da
 zone settings.
 Build a DATETIME with `FROM_TIMESTAMP` or `TO_DATE` and expose that.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/sample/tag-targets/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/sample/tag-targets/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/sample/tag-targets/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/08.json)
 
 ```sql
 SELECT t.NAME FROM (SELECT NAME,'2027-01-01' AS TARGET_TIME FROM TS13_MOTOR METADATA) t TIMESTAMP(TARGET_TIME) NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;

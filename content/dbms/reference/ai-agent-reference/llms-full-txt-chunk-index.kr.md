@@ -4,7 +4,7 @@ title: '20.8.13 전체 본문과 RAG 문서 인덱스'
 weight: 130
 toc: true
 aliases:
-  - /dbms-8.9/reference/ai-agent-reference/llms-full-txt-chunk-index/
+  - /dbms-9.0/reference/ai-agent-reference/llms-full-txt-chunk-index/
 ---
 
 {{< dbms_since >}}

@@ -4,7 +4,7 @@ title: '20.2.1 設定プロパティ辞典'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/reference/configuration/configuration/
+  - /dbms-9.0/reference/configuration/configuration/
 ---
 
 {{< dbms_since >}}
@@ -204,7 +204,7 @@ ALTER SYSTEM SET SESSION_QUERY_TIMEOUT_SEC = 30;
 
 ## VECTOR_IVF_MEMORY_LIMIT
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 項目 | 値 |
 |---|---|
@@ -229,7 +229,7 @@ SEARCHは1作業に予算の1/8を予約し、最大8作業を受け付けます
 
 ## リモートREAD設定 {#read-remote-properties}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Standard Editionのサーバーmachbase.confに指定します。
 

@@ -4,16 +4,16 @@ title: '12.4.7 NPZ'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/npz/
+  - /dbms-9.0/dfq/formats/npz/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ZIP内のNPY配列を選択して取得します。arrays.npzにはmainとmatrixの2配列があるため、データ照会にはarrayを指定してください。
 
 ## 実習の準備
 
-[実習ファイル一式](/assets/dbms-8.9/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。
+[実習ファイル一式](/assets/dbms-9.0/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。
 別の場所を使う場合は、SQLの `/srv/dfq` を実際のサーバーパスに置き換えてください。
 接続と権限は[はじめに](../../getting-started/)を参照してください。
 各SQLは同じ入力を使い、個別の準備コマンドは不要です。
@@ -93,7 +93,7 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=main',
 | --- | --- |
 | 5 | 150 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/npz/01.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/npz/01.sql)
 
 <a id="example-2"></a>
 
@@ -118,7 +118,7 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=main',
 | 2 | 20 |
 | 3 | 30 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/npz/02.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/npz/02.sql)
 
 <a id="example-3"></a>
 
@@ -143,7 +143,7 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=main',
 | 2 | 20 |
 | 3 | 30 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/npz/03.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/npz/03.sql)
 
 <a id="example-4"></a>
 
@@ -159,7 +159,7 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'mode=inspect',
 
 返却列： `SOURCE`, `ARRAY_NAME`, `DTYPE`, `SHAPE`, `FORTRAN_ORDER`, `COMPRESSION`, `STORED_BYTES`, `UNCOMPRESSED_BYTES`, `VALIDATION`. 返却行数： 2.
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/npz/04.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/npz/04.sql)
 
 <a id="example-5"></a>
 
@@ -183,7 +183,7 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=main',
 | --- |
 | {"id":1,"v":10} |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/npz/05.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/npz/05.sql)
 
 <a id="example-6"></a>
 
@@ -207,7 +207,7 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=matrix',
 | 2 | 3 |
 | 4 | 5 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/npz/06.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/npz/06.sql)
 
 <a id="example-7"></a>
 
@@ -229,7 +229,7 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=main',
 | --- | --- |
 | 5 | 150 |
 
-[SQLをダウンロード](/assets/dbms-8.9/dfq/npz/07.sql)
+[SQLをダウンロード](/assets/dbms-9.0/dfq/npz/07.sql)
 
 ## エラーと対処
 
@@ -245,7 +245,7 @@ FROM READ('/srv/dfq/arrays.npz',
 
 想定するエラー： `INVALID_OPTION`. 未登録のオプションは無視せず、INVALID_OPTIONで拒否します。オプション表の名前を使ってください。
 
-[エラー例のSQLをダウンロード](/assets/dbms-8.9/dfq/npz/08.sql)
+[エラー例のSQLをダウンロード](/assets/dbms-9.0/dfq/npz/08.sql)
 
 ### 形式や選択条件に誤りがある場合
 
@@ -257,7 +257,7 @@ FROM READ('/srv/dfq/bad.npz',
 
 想定するエラー： `CORRUPT_DATA`. 破損したファイルは正常な空結果とは扱いません。元の形式とファイル内容を確認してください。
 
-[エラー例のSQLをダウンロード](/assets/dbms-8.9/dfq/npz/09.sql)
+[エラー例のSQLをダウンロード](/assets/dbms-9.0/dfq/npz/09.sql)
 
 
 ## 型・構造・表現の詳細規則

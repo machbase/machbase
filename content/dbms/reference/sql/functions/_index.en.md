@@ -4,7 +4,7 @@ title: '20.1.3 Function Dictionary'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/functions/
+  - /dbms-9.0/reference/sql/functions/
 ---
 
 {{< dbms_since >}}

@@ -4,10 +4,10 @@ title: '14.1.1 ASOF JOIN: The State Just Before an Event'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/joins/asof/
+  - /dbms-9.0/time-series-sql/joins/asof/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 This is the JOIN that answers questions like "what was the motor speed at the moment the alarm
 sounded?".
@@ -67,7 +67,7 @@ The latest observation available to the 60-second event is the one at 50 seconds
 which exceeds the tolerance, so it is NULL.
 Even with NULLs on the right, all 6 left-hand event rows remain.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/asof/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/asof/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/asof/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/asof/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
@@ -96,7 +96,7 @@ Only the 10- and 30-second events find an observation in the same second (104 an
 3 or 2 seconds away, are all NULL.
 Setting the tolerance to 0 narrows ASOF effectively to a same-time lookup.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/asof/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/asof/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/asof/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/asof/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -124,7 +124,7 @@ The tolerance boundary is **inclusive**. The 46-second event is exactly 2 second
 The 21- and 41-second events, 3 seconds away, are excluded and NULL.
 Use this example as the reference when checking whether a boundary value is inclusive.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/asof/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/asof/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/asof/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/asof/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -153,7 +153,7 @@ seconds earlier, so the NULL disappears.
 Omit it only when a value must be filled no matter how old the state is.
 Across a measurement outage a value from long ago can look like the current state.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/asof/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/asof/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/asof/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/asof/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -181,7 +181,7 @@ In example 4 events 1 and 2 picked 100 and 324, which `m.VALUE>500` filters out,
 An older observation satisfying the predicate is not sought in their place, so events 1 and 2 do not
 remain as NULL — they drop out of the result entirely.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/asof/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/asof/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/asof/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/asof/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -209,7 +209,7 @@ The predicate is the same, yet example 5 gives 4 rows and this one gives 6 rows 
 Decide up front whether a predicate is for **restricting candidates** or for **filtering
 results**.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/asof/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/asof/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/asof/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/asof/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
@@ -239,7 +239,7 @@ chosen.
 `TIE FIRST BY r.SEQ` selects the smaller SEQ, 324.
 The ordering key must be non-empty and unique within the group.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/asof/07.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/asof/07.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/asof/07.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/asof/07.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -262,7 +262,7 @@ order.
 Which one counts as "the later record" for the business has to be expressed in SEQ by whoever
 inserts the data.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/asof/08.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/asof/08.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/asof/08.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/asof/08.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
@@ -283,7 +283,7 @@ With no TIE specified the default is `TIE ERROR`.
 There are two candidates at 18 seconds, so rather than quietly picking one it reports an error.
 Resolve it by specifying FIRST or LAST with a unique ordering key, as in examples 7 and 8.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/asof/09.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/asof/09.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/asof/09.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/asof/09.json)
 
 ```sql
 SELECT r.VALUE FROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;
@@ -304,7 +304,7 @@ A TAG table uses BASETIME as its time axis, whereas LOG and derived queries must
 column is the time axis explicitly with `TIMESTAMP(TIME)`. Declaring it as in example 7 makes it
 run normally.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/joins/asof/10.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/joins/asof/10.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/joins/asof/10.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/joins/asof/10.json)
 
 ```sql
 SELECT e.ID,r.VALUE FROM TS13_EVENT e ASOF JOIN TS13_TIES r ON e.NAME=r.NAME;

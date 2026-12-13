@@ -4,7 +4,7 @@ title: '1. Getting Started'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/getting-started/
+  - /dbms-9.0/getting-started/
 ---
 
 {{< dbms_since >}}
@@ -40,7 +40,7 @@ high-volume ingestion and error handling, continue with
 
 ## DFE · COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Use COPY to save a SELECT result as one local file, S3 object or HTTPS upload.
 

@@ -4,7 +4,7 @@ title: '2.4 Edition の概念'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/core-concepts/concepts-edition/
+  - /dbms-9.0/core-concepts/concepts-edition/
 ---
 
 {{< dbms_since >}}

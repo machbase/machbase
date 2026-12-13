@@ -4,10 +4,10 @@ title: '11.1 시작하기'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/getting-started/
+  - /dbms-9.0/ai-search-graphrag/getting-started/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 이 절에서는 숫자 벡터로 검색 SQL을 익힙니다. 임베딩 모델과 LLM은 필요하지 않습니다.
 
@@ -59,7 +59,7 @@ machsql -s "$M89_HOST" -P "$M89_PORT" -u "$M89_USER" \
 
 | 실습 | 런타임 준비 |
 |---|---|
-| SQL | DBMS 8.9 Standard 서버, machsql |
+| SQL | DBMS 9.0 Standard 서버, machsql |
 | Python RAG | Python3.10 이상, 해당 Python SDK, 아래 고정 임베딩 패키지 |
 | JDBC | Java8 호환 예제, 최신 machbase.jar |
 | Node | Node18 이상, VECTOR가 반영된 ts-client |
@@ -81,13 +81,13 @@ native VECTOR SDK 실습에는 서버와 SDK 양쪽이 모두 CMI 4.0.5를 지�
 
 첫 세 숫자는 문장 의미를 표현한 실제 임베딩이 아니라 SQL 동작을 확인하기 위한 가상 벡터입니다.
 
-[전체 코드 다운로드: 89_quickstart.sql](/assets/dbms-8.9/89_quickstart.sql)
+[전체 코드 다운로드: 89_quickstart.sql](/assets/dbms-9.0/89_quickstart.sql)
 
 <details>
 <summary>전체 코드 보기</summary>
 
 ```sql
--- 8.9 검색 실습: 새 전용 DB에서 한 번 실행한다. M89_DOCS는 마지막에 남긴다.
+-- 9.0 검색 실습: 새 전용 DB에서 한 번 실행한다. M89_DOCS는 마지막에 남긴다.
 CREATE TRANSACTION TABLE M89_DOCS (
  ID INTEGER PRIMARY KEY, TENANT INTEGER, DOC_ID INTEGER, BODY TEXT,
  V VECTOR(3) PROPERTY(EMBEDDING_SPACE='m89-numeric-v1')

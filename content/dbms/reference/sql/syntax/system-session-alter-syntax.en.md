@@ -4,7 +4,7 @@ title: 'SYSTEM/SESSION/ALTER SYSTEM'
 weight: 210
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/system-session-alter-syntax/
+  - /dbms-9.0/reference/sql/syntax/system-session-alter-syntax/
 ---
 
 {{< dbms_since >}}

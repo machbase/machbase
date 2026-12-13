@@ -4,7 +4,7 @@ title: '3. インストール、デプロイ、アップグレード'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/installation-deployment-upgrade/
+  - /dbms-9.0/installation-deployment-upgrade/
 ---
 
 {{< dbms_since "v8.5.0" >}} 8.5のパッケージ名と手順は[8.5インストールガイド](../../dbms-8.5/getting-started/installation/)を参照してください。以下の例では、インストールするサーバー系列に対応するパッケージを使用してください。

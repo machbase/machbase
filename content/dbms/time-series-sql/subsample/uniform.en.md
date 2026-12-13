@@ -4,10 +4,10 @@ title: '14.4.4 UNIFORM: Even Selection by Row Position'
 weight: 40
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/uniform/
+  - /dbms-9.0/time-series-sql/subsample/uniform/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 UNIFORM never looks at the value and thins evenly using only **the ordinal position of the row**.
 Use it to skim the overall trend, or when you must receive a fixed count whatever the values are.
@@ -47,7 +47,7 @@ The full definition of the writing order and argument restrictions is in
 When using the clause form, the designated time column must be included directly in the SELECT list (example 5).
 TIME_NS in the SQL below is a column added to check the source time, unaffected by the display time zone.
 
-![The source signal compared with the points UNIFORM selects](/assets/dbms-8.9/time-series-sql/plots/uniform.svg)
+![The source signal compared with the points UNIFORM selects](/assets/dbms-9.0/time-series-sql/plots/uniform.svg)
 
 The grey line is the source and the coloured points are the selected observations.
 
@@ -72,7 +72,7 @@ On the same data, [M4 example 1](../m4/#example-1) picks IDs 0, 3, 4, and 7.
 Comparing the two results shows the difference between "picking by position" and "picking by
 shape".
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/uniform/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/uniform/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4) ORDER BY TIME;
@@ -95,7 +95,7 @@ UNIFORM always includes both ends, so it can be used to check the start and end 
 range.
 Everything that changes between the two points is lost, however.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/uniform/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/uniform/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(2) ORDER BY TIME;
@@ -117,7 +117,7 @@ If the point is to reduce the row count, `target` must be set below the actual d
 Using a fixed value such as the screen's horizontal pixel count has no effect at all on ranges
 with little data.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/uniform/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/uniform/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(12) ORDER BY TIME;
@@ -143,7 +143,7 @@ The result is **8 rows**.
 The per-algorithm lower bounds are a `target` of 2 for UNIFORM, LTTB, MINMAX, and M4, while
 CADENCE's `stride` is 1, and SDT's tolerance is a finite value of 0 or more.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/uniform/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/uniform/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(1);
@@ -162,7 +162,7 @@ It is rejected because the time column designated with `TIMESTAMP()` is absent f
 That is because the result would not show which times were selected.
 Include `TIME` in the SELECT as in example 1.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/uniform/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/uniform/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/uniform/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/uniform/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4);

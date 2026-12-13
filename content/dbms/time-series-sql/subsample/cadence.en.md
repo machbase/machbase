@@ -4,10 +4,10 @@ title: '14.4.5 CADENCE: Selecting at a Fixed Row Spacing'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/cadence/
+  - /dbms-9.0/time-series-sql/subsample/cadence/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 CADENCE thins at a fixed spacing, as in "one row every n rows".
 It looks at neither the value nor the time and only counts row order, which makes it the simplest
@@ -52,7 +52,7 @@ The full definition of the writing order and argument restrictions is in
 When using the clause form, the designated time column must be included directly in the SELECT list (example 5).
 TIME_NS in the SQL below is a column added to check the source time, unaffected by the display time zone.
 
-![The source signal compared with the points CADENCE selects](/assets/dbms-8.9/time-series-sql/plots/cadence.svg)
+![The source signal compared with the points CADENCE selects](/assets/dbms-9.0/time-series-sql/plots/cadence.svg)
 
 The grey line is the source and the coloured points are the selected observations.
 
@@ -76,7 +76,7 @@ The next position is the 9th row, which is beyond the data, so the last row ID 7
 rows.
 ID 6 and ID 7 come out one row apart because the last row is always preserved.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/cadence/01.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/01.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/cadence/01.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3) ORDER BY TIME;
@@ -98,7 +98,7 @@ A `seed` of 0 is the same as omitting it. Every 2 rows IDs 0, 2, 4, and 6 are pi
 row ID 7 is added, giving 5 rows.
 Reducing stride increases the result row count.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/cadence/02.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/02.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/cadence/02.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(2,0) ORDER BY TIME;
@@ -120,7 +120,7 @@ The result is **5 rows**.
 A `stride` of 1 picks every single row, so all 8 input rows remain.
 That is the same as not thinning at all, so the result is not reduced.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/cadence/03.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/03.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/cadence/03.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(1) ORDER BY TIME;
@@ -146,7 +146,7 @@ The result is **8 rows**.
 The per-algorithm lower bounds are a `stride` of 1 for CADENCE, a `target` of 2 for LTTB, MINMAX,
 M4, and UNIFORM, and a finite tolerance of 0 or more for SDT.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/cadence/04.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/04.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/cadence/04.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(0);
@@ -165,7 +165,7 @@ It is rejected because the time column designated with `TIMESTAMP()` is absent f
 That is because the result would not show which times were selected.
 Include `TIME` in the SELECT as in example 1.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/cadence/05.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/05.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/cadence/05.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3);
@@ -185,7 +185,7 @@ So ID 4 is selected instead of ID 3, the next position is beyond the range, and 
 ID 0 and the last row ID 7 are added, giving 3 rows.
 Comparing with example 1 shows how `seed` shifts every selected position.
 
-[Download SQL](/assets/dbms-8.9/time-series-sql/subsample/cadence/06.sql) · [Full result JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/06.json)
+[Download SQL](/assets/dbms-9.0/time-series-sql/subsample/cadence/06.sql) · [Full result JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3,1) ORDER BY TIME;

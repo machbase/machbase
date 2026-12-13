@@ -4,10 +4,10 @@ title: '14.3 SAMPLE BY and FILL'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/sample/
+  - /dbms-9.0/time-series-sql/sample/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Querying a year of values collected once a second returns tens of millions of rows.
 SAMPLE BY groups the time axis into regular ranges and reduces it to things like "the average per

@@ -4,7 +4,7 @@ title: '20.6.10 バージョンと互換性'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/compatibility-version/
+  - /dbms-9.0/reference/support-scope-constraints/compatibility-version/
 ---
 
 {{< dbms_since >}}
@@ -164,11 +164,11 @@ Standard Editionで同じオブジェクトや直接関連するオブジェク�
 実行順序、対応プラットフォーム、事前確認は[アップグレード](../../../installation-deployment-upgrade/upgrade/)を参照してください。
 このページではSQL・サーバー・クライアントの互換性に関する事実のみを管理します。
 
-## 8.9のCASTと文字コード変換
+## 9.0のCASTと文字コード変換
 
-{{< dbms_version_status "changed" "v8.9.0" >}}
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
-| 項目 | 8.9の動作と移行時の確認 |
+| 項目 | 9.0の動作と移行時の確認 |
 |---|---|
 | 有効UTF-8のVARCHAR/CHAR CAST | バイト長内の完全な文字境界まで保持。1文字も入らなければ実際の空結果 |
 | BLOB/BINARYから文字CAST | HEXでなくUTF-8デコード。不正UTF-8とU+0000はエラー |
@@ -188,9 +188,9 @@ Clusterは対応する同じ版のノードで構成します。
 
 <a id="retention-start-at-compatibility"></a>
 
-## 8.9のRetention初回実行時刻
+## 9.0のRetention初回実行時刻
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 テーブル別のADD RETENTIONへSTART ATを指定し、基準と次回予定を永続化します。
 予定を保存するメタデータの更新が必要で、更新後のDBを未対応の旧エンジンでは実行できません。
@@ -208,20 +208,20 @@ MOUNT時のメタ互換検査とworker非実行、従来の論理RESTORE制約�
 原因を解消し、対応する同じエンジンで再試行します。
 内部メタ列を直接変更したり、旧版エンジンで開いて復旧したりしないでください。
 
-## DBMS 8.9の物理データとARRAY互換性 {#dbms-89-array-meta}
+## DBMS 9.0の物理データとARRAY互換性 {#dbms-90-array-meta}
 
-{{< dbms_version_status "changed" "v8.9.0" >}}
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
 | 系列 | プロトコル | Standard META | Cluster META |
 |---|---|---|---|
 | 8.5 / 8.5-cl | 4.0.2 | 14.0 | 14.0 |
 | 8.7 | 4.0.4 | 17.0 | 17.0 |
-| 8.9 | 4.0.5 | 19.0 | 18.0 |
+| 9.0 | 4.0.5 | 19.0 | 18.0 |
 
 起動、バックアップMOUNT、物理RESTOREにはMETAのmajor/minor両方の一致が必要です。
-8.7の物理データ・バックアップは8.9で不一致として拒否します。
+8.7の物理データ・バックアップは9.0で不一致として拒否します。
 論理エクスポートと再ロードを計画し、専用環境で検証してください。同じMETAの小さいdense ARRAYは読めます。
-8.9では既存TYPE[N]列にも0〜N要素を保存できます。
+9.0では既存TYPE[N]列にも0〜N要素を保存できます。
 正確にN要素が必要なアプリは保存前に長さを検査してください。
 ARRAY_LENGTHのINTEGER固定の結果バインドやスキーマ検査はLONGへ変更します。
 

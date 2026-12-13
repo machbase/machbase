@@ -4,7 +4,7 @@ title: '20.6.7 権限別機能サポート表'
 weight: 70
 toc: true
 aliases:
-  - /dbms-8.9/reference/support-scope-constraints/privileges/
+  - /dbms-9.0/reference/support-scope-constraints/privileges/
 ---
 
 {{< dbms_since >}}
@@ -46,7 +46,7 @@ Machbaseの権限は、適用範囲に応じて**データベース権限**と**
 
 ## DFQのREAD権限
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 権限 | 許可する操作 |
 |---|---|

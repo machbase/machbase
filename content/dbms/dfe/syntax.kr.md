@@ -4,10 +4,10 @@ title: '13.2 COPY 기본 문법과 저장 모드'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/dfe/syntax/
+  - /dbms-9.0/dfe/syntax/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```bnf
 <copy> ::= "COPY" "(" <select> ")" "TO" "FILE" <destination>

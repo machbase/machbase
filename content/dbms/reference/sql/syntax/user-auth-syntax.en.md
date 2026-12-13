@@ -4,7 +4,7 @@ title: 'USER/AUTH'
 weight: 200
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/user-auth-syntax/
+  - /dbms-9.0/reference/sql/syntax/user-auth-syntax/
 ---
 
 {{< dbms_since >}}
@@ -304,7 +304,7 @@ Main `V$USER_AUTH_KEYS` columns: `KEY_ID`, `USER_NAME`, `KEY_ALGO`, `KEY_PARAM`,
 
 ## Server Directory READ Privilege {#read-on-directory}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```sql
 GRANT READ ON DIRECTORY '/srv/dfq' TO analyst;
@@ -320,7 +320,7 @@ Check [the path, multi-file, and platform constraints](/dbms/dfq/operations/) al
 
 ## Remote ENDPOINT READ Privilege {#read-on-endpoint}
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 ```text
 GRANT READ ON ENDPOINT 'scheme://host[:port]'
@@ -347,7 +347,7 @@ See [the examples per authentication source and the view execution privileges](/
 
 ## GRANT COPY / REVOKE COPY
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 In the current database, SYS grants COPY on the destination to an existing user. Table and view inputs require query privileges. READ sources need their own READ grant. Each execution checks the grant again, even for prepared statements.
 

@@ -4,10 +4,10 @@ title: '13.5 Data types and NULLs'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/dfe/types/
+  - /dbms-9.0/dfe/types/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Choose Parquet to preserve nullable columns and DECIMAL precision. For text consumers, agree on
 the NULL marker, time zone and binary encoding before exporting.

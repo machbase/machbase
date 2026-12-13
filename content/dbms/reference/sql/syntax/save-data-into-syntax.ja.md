@@ -4,7 +4,7 @@ title: 'SAVE DATA INTO'
 weight: 100
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/save-data-into-syntax/
+  - /dbms-9.0/reference/sql/syntax/save-data-into-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
@@ -78,7 +78,7 @@ SAVE DATA INTO '/tmp/tag_export.csv'
 
 ## 用途別SQLの選択
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 | 目的 | SQL |
 | --- | --- |

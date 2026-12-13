@@ -4,7 +4,7 @@ title: '20.3.2 仮想テーブル辞典'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/system-catalog/virtual/
+  - /dbms-9.0/reference/system-catalog/virtual/
 ---
 
 {{< dbms_since >}}

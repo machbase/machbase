@@ -4,7 +4,7 @@ title: 'DML'
 weight: 120
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/dml-syntax/
+  - /dbms-9.0/reference/sql/syntax/dml-syntax/
 ---
 
 {{< dbms_since >}}
@@ -58,7 +58,7 @@ VALUES ('sensor-01', 'building-A', 'celsius');
 
 ### ARRAY element target
 
-Machbase DBMS 8.9 permits numeric ARRAY positions in an INSERT ... VALUES column list.
+Machbase DBMS 9.0 permits numeric ARRAY positions in an INSERT ... VALUES column list.
 Positions start at 0. Unspecified elements are stored as element NULL.
 
 ```sql

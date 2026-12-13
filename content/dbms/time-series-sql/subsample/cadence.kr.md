@@ -4,10 +4,10 @@ title: '14.4.5 CADENCE: 일정 행 간격으로 선택'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/time-series-sql/subsample/cadence/
+  - /dbms-9.0/time-series-sql/subsample/cadence/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 CADENCE는 "n행마다 한 행"처럼 고정 간격으로 솎아냅니다.
 값도 시각도 보지 않고 행 순서만 세므로 가장 단순하고 비용이 낮습니다.
@@ -49,7 +49,7 @@ CADENCE는 "n행마다 한 행"처럼 고정 간격으로 솎아냅니다.
 절 형태를 쓸 때는 지정한 시각 컬럼을 SELECT 목록에 직접 포함해야 합니다(예제 5).
 아래 SQL의 TIME_NS는 표시 시간대에 영향받지 않는 원본 시각을 확인하려고 넣은 컬럼입니다.
 
-![원본 신호와 CADENCE 선택점 비교](/assets/dbms-8.9/time-series-sql/plots/cadence.svg)
+![원본 신호와 CADENCE 선택점 비교](/assets/dbms-9.0/time-series-sql/plots/cadence.svg)
 
 회색 선은 원본, 색 점은 선택 관측입니다.
 
@@ -72,7 +72,7 @@ CADENCE는 "n행마다 한 행"처럼 고정 간격으로 솎아냅니다.
 다음 위치는 9행째로 데이터 범위를 넘으므로, 마지막 행 ID 7이 더해져 4행이 됩니다.
 ID 6과 ID 7이 한 행 간격으로 붙어 나오는 것은 마지막 행을 항상 보존하기 때문입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/01.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/01.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/cadence/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3) ORDER BY TIME;
@@ -94,7 +94,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 마지막 행 ID 7이 더해져 5행이 됩니다.
 stride를 줄이면 결과 행 수가 늘어납니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/02.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/02.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/cadence/02.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(2,0) ORDER BY TIME;
@@ -116,7 +116,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 `stride` 1은 한 행마다 고르는 것이므로 입력 8행이 모두 남습니다.
 솎아내지 않는 것과 같아 결과가 줄지 않습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/03.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/cadence/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(1) ORDER BY TIME;
@@ -142,7 +142,7 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 알고리즘별 하한은 CADENCE의 `stride`가 1, LTTB와 MINMAX, M4, UNIFORM의 `target`이 2,
 SDT의 허용 편차가 유한한 0 이상입니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/04.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/04.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/cadence/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(0);
@@ -161,7 +161,7 @@ SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(0);
 어떤 시점이 선택됐는지 결과에서 확인할 수 없기 때문입니다.
 예제 1처럼 `TIME`을 SELECT에 포함하십시오.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/05.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/05.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/cadence/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3);
@@ -181,7 +181,7 @@ SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3);
 첫 행 ID 0과 마지막 행 ID 7만 더해져 3행이 됩니다.
 예제 1과 비교하면 `seed`가 전체 선택 위치를 어떻게 밀어내는지 알 수 있습니다.
 
-[SQL 다운로드](/assets/dbms-8.9/time-series-sql/subsample/cadence/06.sql) · [전체 결과 JSON](/assets/dbms-8.9/time-series-sql/subsample/cadence/06.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/subsample/cadence/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/subsample/cadence/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3,1) ORDER BY TIME;

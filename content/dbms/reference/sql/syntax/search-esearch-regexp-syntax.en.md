@@ -4,7 +4,7 @@ title: 'SEARCH / ESEARCH / REGEXP'
 weight: 50
 toc: true
 aliases:
-  - /dbms-8.9/reference/sql/syntax/search-esearch-regexp-syntax/
+  - /dbms-9.0/reference/sql/syntax/search-esearch-regexp-syntax/
 ---
 
 {{< dbms_since >}}

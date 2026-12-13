@@ -4,7 +4,7 @@ title: '18.5 접속 제어'
 weight: 160
 toc: true
 aliases:
-  - /dbms-8.9/security-access-control/access-control/
+  - /dbms-9.0/security-access-control/access-control/
 ---
 
 {{< dbms_since >}}

@@ -4,10 +4,10 @@ title: '11.9 운영과 성능 관리'
 weight: 90
 toc: true
 aliases:
-  - /dbms-8.9/ai-search-graphrag/operations/
+  - /dbms-9.0/ai-search-graphrag/operations/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 검색과 관계 탐색을 서비스에 적용할 때 필요한 변경 반영, 읽기 일관성, 자원 관리와 복구 절차입니다.
 
@@ -201,7 +201,7 @@ Exact 경로로만 동작하므로, MOUNT 대상에 REBUILD하지 않습니다.
 | 구 SDK → 신 서버 | VECTOR SQL 함수가 있는 서버라면 JSON 숫자 문자열/TO_VECTOR와 VECTOR_TO_JSON 경로 사용 |
 
 DB 기동, 백업 MOUNT, 물리 복원에는 서버와 데이터의 META major, minor가 모두 일치해야
-합니다. 8.7의 물리 데이터와 백업은 META 버전이 달라 8.9에서 거부되므로, 8.7에서 올라오는
+합니다. 8.7의 물리 데이터와 백업은 META 버전이 달라 9.0에서 거부되므로, 8.7에서 올라오는
 업그레이드는 논리적 데이터 반출과 재적재로 계획하고 전용 환경에서 미리 확인합니다.
 
 이전 저장소 형식의 카탈로그는 새 저장소로 자동 변환되지 않습니다. [저장소 형식 간 데이터 이관](../../installation-deployment-upgrade/upgrade/#storage-format-migration)

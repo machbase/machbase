@@ -4,7 +4,7 @@ title: '20.2.2 クラスター設定プロパティ辞典'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/reference/configuration/configuration-2/
+  - /dbms-9.0/reference/configuration/configuration-2/
 ---
 
 {{< dbms_since >}}

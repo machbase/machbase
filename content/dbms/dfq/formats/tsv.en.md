@@ -4,17 +4,17 @@ title: '12.4.2 TSV'
 weight: 20
 toc: true
 aliases:
-  - /dbms-8.9/dfq/formats/tsv/
+  - /dbms-9.0/dfq/formats/tsv/
 ---
 
-{{< dbms_since "v8.9.0" >}}
+{{< dbms_since "v9.0.0" >}}
 
 Reads tab-separated input as an independent TSV format. The delimiter is fixed to the tab, and CSV's
 other delimiter options do not carry over.
 
 ## Exercise Setup
 
-Unpack [the exercise file bundle](/assets/dbms-8.9/dfq/samples.zip) into `/srv/dfq` on **the DB
+Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB
 server**.
 If your path differs, replace `/srv/dfq` in the SQL with the actual server path. For connection and
 privilege setup, see [Getting Started](../../getting-started/). Every SQL statement uses the same
@@ -113,7 +113,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- |
 | 5 | 150 |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/01.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/01.sql)
 
 <a id="example-2"></a>
 
@@ -139,7 +139,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 20 |
 | 3 | 30 |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/02.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/02.sql)
 
 <a id="example-3"></a>
 
@@ -164,7 +164,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 2026-11-01 09:00:00 |
 | 3 | 2026-11-01 09:00:00 |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/03.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/03.sql)
 
 <a id="example-4"></a>
 
@@ -189,7 +189,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 20 |
 | 3 | 30 |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/04.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/04.sql)
 
 <a id="example-5"></a>
 
@@ -213,7 +213,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | /srv/dfq/sensor.tsv | 3 |
 | 3 | /srv/dfq/sensor.tsv | 4 |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/05.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/05.sql)
 
 <a id="example-6"></a>
 
@@ -236,7 +236,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- |
 | 10 | 300 |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/06.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/06.sql)
 
 <a id="example-7"></a>
 
@@ -259,7 +259,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- |
 | 5 | 150 |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/07.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/07.sql)
 
 <a id="example-8"></a>
 
@@ -284,7 +284,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | 8 |
 | 3 | 8 |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/08.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/08.sql)
 
 <a id="example-9"></a>
 
@@ -313,7 +313,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- |
 | 2 | 3234.75 |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/09.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/09.sql)
 
 <a id="example-10"></a>
 
@@ -346,7 +346,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | 2 | NULL |
 | 3 | NULL |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/10.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/10.sql)
 
 <a id="example-11"></a>
 
@@ -375,7 +375,7 @@ The first up to 3 rows are shown below. Long values are abbreviated in the previ
 | --- | --- |
 | 2 | 30 |
 
-[Download SQL](/assets/dbms-8.9/dfq/tsv/11.sql)
+[Download SQL](/assets/dbms-9.0/dfq/tsv/11.sql)
 
 ## Errors and Resolutions
 
@@ -391,7 +391,7 @@ FROM READ('/srv/dfq/sensor.tsv',
 Expected error: `INVALID_OPTION`. An unregistered option is not ignored but rejected with
 INVALID_OPTION. Use the names in the option table.
 
-[Download the error SQL](/assets/dbms-8.9/dfq/tsv/12.sql)
+[Download the error SQL](/assets/dbms-9.0/dfq/tsv/12.sql)
 
 ### A Format or Selection Predicate Error
 
@@ -406,7 +406,7 @@ FROM READ('/srv/dfq/sensor.tsv',
 Expected error: `INVALID_OPTION`. names is combined with header=false. When there is a header, either
 use the original names or state how the header is to be read as data.
 
-[Download the error SQL](/assets/dbms-8.9/dfq/tsv/13.sql)
+[Download the error SQL](/assets/dbms-9.0/dfq/tsv/13.sql)
 
 ## Detailed Rules for Types, Structure, and Representation
 

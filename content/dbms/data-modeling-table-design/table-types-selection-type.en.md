@@ -4,7 +4,7 @@ title: '4.1 Choose a Table Type'
 weight: 10
 toc: true
 aliases:
-  - /dbms-8.9/data-modeling-table-design/table-types-selection-type/
+  - /dbms-9.0/data-modeling-table-design/table-types-selection-type/
 ---
 
 {{< dbms_since >}}

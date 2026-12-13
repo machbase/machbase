@@ -4,7 +4,7 @@ title: '3.3 Cluster Editionのインストールとデプロイ'
 weight: 30
 toc: true
 aliases:
-  - /dbms-8.9/installation-deployment-upgrade/cluster-edition/
+  - /dbms-9.0/installation-deployment-upgrade/cluster-edition/
 ---
 
 {{< dbms_since >}}
