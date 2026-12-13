@@ -97,3 +97,9 @@ SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構
 {{< dbms_since "v9.0.0" >}}
 
 [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/) · [DFE](/ja/dbms/dfe/)
+
+## STREAM SQL
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 Standard Editionでは`STREAM_CREATE`でINSERT … SELECT処理を登録し、`STREAM_START`、`STREAM_STOP`、`STREAM_EXECUTE`、`STREAM_DROP`で管理しました。アプリケーションへ移行する前にクエリと実行周期を記録します。
+
+[8.5 STREAM SQL](../../../../dbms-8.5/advanced-features/create-delete/) · [8.5からの移行](../../../reference/support-scope-constraints/compatibility-version/#removed-features-870)

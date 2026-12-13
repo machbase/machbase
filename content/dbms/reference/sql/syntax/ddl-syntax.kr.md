@@ -485,6 +485,7 @@ ALTER SESSION SET DDL_LOCK_TIMEOUT = 10;
 |------|------|-----------|
 | `DDL_LOCK_TIMEOUT` | 초 | Standard Edition의 DDL 잠금 대기 |
 | `SESSION_QUERY_TIMEOUT_SEC` / `QUERY_TIMEOUT` | 초 | 쿼리 실행 및 응답 대기 |
+| `TRANSACTION_BUSY_TIMEOUT_MS` | ms | {{< dbms_version_status "unsupported" "v9.0.0" >}} 8.7에서 재시도 가능한 TRANSACTION 쓰기 충돌의 대기 시간입니다. |
 
 ---
 

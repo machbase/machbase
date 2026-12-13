@@ -108,7 +108,7 @@ then stop the server and remove the existing database using a validated procedur
 restoration of a logical database in 8.7.0 Standard Edition uses the separate SQL statement
 `RESTORE DATABASE`. Distinguish the targets and prerequisites of the two methods.
 
-- Plan to stop the service and all clients and Collectors.
+- Plan to stop the service and clients. If the source runs Collector (8.5 or 8.7), stop it too. ({{< dbms_version_status "unsupported" "v9.0.0" >}})
 - Secure a separate backup of current data and a rollback path.
 - Verify the exact backup and chain to restore.
 - Check compatibility of the release, edition, and configuration.

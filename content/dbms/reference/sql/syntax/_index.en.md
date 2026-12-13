@@ -99,3 +99,9 @@ This dictionary uses the following Backus–Naur Form (BNF) conventions.
 {{< dbms_since "v9.0.0" >}}
 
 [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/) · [DFE](/dbms/dfe/)
+
+## STREAM SQL
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} In 8.5 Standard Edition, `STREAM_CREATE` registered an INSERT … SELECT operation. Use `STREAM_START`, `STREAM_STOP`, `STREAM_EXECUTE` and `STREAM_DROP` to control it. Record the query and schedule before migrating it to an application.
+
+[8.5 STREAM SQL](../../../../dbms-8.5/advanced-features/create-delete/) · [Migration from 8.5](../../../reference/support-scope-constraints/compatibility-version/#removed-features-870)

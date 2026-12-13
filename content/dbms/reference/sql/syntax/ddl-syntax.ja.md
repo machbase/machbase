@@ -475,6 +475,7 @@ DDLのコミットと復旧動作は以前のバージョンと同じで、新�
 |------|------|-----------|
 | `DDL_LOCK_TIMEOUT` | 秒 | Standard EditionのDDLロック待機 |
 | `SESSION_QUERY_TIMEOUT_SEC` / `QUERY_TIMEOUT` | 秒 | クエリ実行と応答待機 |
+| `TRANSACTION_BUSY_TIMEOUT_MS` | ms | {{< dbms_version_status "unsupported" "v9.0.0" >}} 8.7で再試行可能なTRANSACTION書き込み競合の待機時間です。 |
 
 ---
 

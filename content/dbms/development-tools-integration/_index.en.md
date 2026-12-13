@@ -73,3 +73,9 @@ Append, and AUTH KEY support by SDK.
 Execute COPY as a statement and check the affected row count. The embedded API reports zero result columns. Do not fetch from COPY. To inspect the data, run a separate SELECT with READ.
 
 [13.10 Running COPY in applications](/dbms/dfe/clients/) · [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/)
+
+## DB HTTP/REST
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} The 8.5 server accepted SQL and Append requests at `/machbase` and `/machiot` on port 5657 by default. Move those calls to a supported SDK. The Coordinator management endpoint `/admin/` remains available.
+
+[Migration from 8.5](../reference/support-scope-constraints/compatibility-version/#removed-features-870)

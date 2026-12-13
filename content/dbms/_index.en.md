@@ -27,10 +27,12 @@ The 8.5.0 tag includes features already available before 8.5. Later tags give th
 | {{< dbms_since "v8.7.0" >}} | 8.7.0 | [Numeric ARRAYs](./reference/sql/types/array/), [AUTO_INCREMENT for LOOKUP and VOLATILE](./reference/sql/syntax/auto-increment-syntax/) |
 | {{< dbms_since "v9.0.0" >}} | 9.0.0 | [S3 multi-file Parquet queries](./dfq/remote-read/s3/#s3-parquet-multiple), [Vector Search](./ai-search-graphrag/) |
 
-Check the exact patch, edition, and other limits next to the feature before running an example.
-See [Version and Compatibility](./reference/support-scope-constraints/compatibility-version/) for
-behavior changes, [Features Removed in 8.7.0](./reference/support-scope-constraints/compatibility-version/#removed-features-870)
-for when support ended, and the [v8.5 manual archive](../dbms-8.5/) for the original procedures.
+An unsupported badge gives the first version that no longer provides an item. Earlier instructions remain available for installations that still use it.
+
+- {{< dbms_version_status "unsupported" "v8.7.0" >}} [DB HTTP/REST, WebAdmin, STREAM, Result Cache, MachCLI](./reference/support-scope-constraints/compatibility-version/#removed-features-870)
+- {{< dbms_version_status "unsupported" "v9.0.0" >}} [Collector and legacy storage settings](./reference/support-scope-constraints/compatibility-version/#removed-features-900)
+
+Check the minimum patch version and edition before running examples. See [Version and Compatibility](./reference/support-scope-constraints/compatibility-version/) and the [8.5 archive](../dbms-8.5/).
 
 ## Manual Structure
 

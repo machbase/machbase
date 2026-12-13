@@ -98,3 +98,9 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 {{< dbms_since "v9.0.0" >}}
 
 [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/) · [DFE](/kr/dbms/dfe/)
+
+## STREAM SQL
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 Standard Edition에서는 `STREAM_CREATE`로 INSERT … SELECT 작업을 등록하고 `STREAM_START`, `STREAM_STOP`, `STREAM_EXECUTE`, `STREAM_DROP`으로 제어했습니다. 애플리케이션으로 이전하기 전에 쿼리와 실행 주기를 기록하세요.
+
+[8.5 STREAM SQL](../../../../dbms-8.5/advanced-features/create-delete/) · [8.5에서 이전하기](../../../reference/support-scope-constraints/compatibility-version/#removed-features-870)

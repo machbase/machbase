@@ -133,6 +133,7 @@ MACHBASE 서버에 접속된 세션 정보를 표시합니다.
 | IDLE_TIMEOUT                       | 세션 연결 후 해당 시간 동안 Client 가 아무일도 하지 않을 시 세션 종료                                                                                     |
 | QUERY_TIMEOUT                      | 쿼리 수행 시 응답 대기 시간                                                                                                                 |
 | DDL_LOCK_TIMEOUT (Standard Only)   | 충돌한 DDL 잠금을 기다릴 시간(초). `0`이면 즉시 오류를 반환합니다. |
+| TRANSACTION_BUSY_TIMEOUT_MS | {{< dbms_version_status "unsupported" "v9.0.0" >}} 8.7 쓰기 잠금 대기 시간(밀리초). |
 
 ### V$SESMEM
 ---

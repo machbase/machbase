@@ -54,3 +54,15 @@ If `$MACHBASE_HOME/bin` is in PATH, run each tool by name.
 export PATH=$MACHBASE_HOME/bin:$PATH
 machadmin -e
 ```
+
+## WebAdmin / MWA
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 provided WebAdmin and the static ClusterAdmin UI. Replace startup scripts and use the server or cluster command-line tools.
+
+[Migration from 8.5](../../reference/support-scope-constraints/compatibility-version/#removed-features-870)
+
+## Collector
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} The 8.5 and 8.7 Collector package included `machcollector`, `machcollectord`, `machcollectoradmin` and the `machregex` utility. Record source paths, parsing rules and destinations before upgrading.
+
+[Support ending in 9.0.0](../support-scope-constraints/compatibility-version/#removed-features-900)

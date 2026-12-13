@@ -345,3 +345,22 @@ SELECT name, value FROM v$property WHERE name = 'TRACE_LOG_LEVEL';
 
 - [ALTER SYSTEM Operations Guide](../../../../operations-configuration-recovery/alter-system/) – Procedures and command behavior
 - [GRANT/REVOKE](../user-auth-syntax/#grant-revoke) – ALTER SYSTEM privileges
+
+## TRANSACTION_BUSY_TIMEOUT_MS
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} In 8.7, set the wait for retryable write conflicts on the current connection and check it in V$SESSION. Run the following only on 8.7.
+
+```sql
+ALTER SESSION SET TRANSACTION_BUSY_TIMEOUT_MS = 0;
+SELECT ID, TRANSACTION_BUSY_TIMEOUT_MS FROM V$SESSION;
+```
+
+In 9.0, `QUERY_TIMEOUT` limits the duration of a query, including DML lock waits. `DDL_LOCK_TIMEOUT` controls DDL waits in Standard Edition. Both use seconds. Do not copy the old millisecond value directly.
+
+[Properties no longer supported in 9.0.0](../../../configuration/configuration/#removed-properties-900)
+
+## ALTER SYSTEM FLUSH RESULT_CACHE
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} In 8.5, `ALTER SYSTEM FLUSH RESULT_CACHE` cleared cached query results. Use `V$RS_CACHE_LIST` and `V$RS_CACHE_STAT` to inspect them. PVO Cache still reuses execution plans and does not store query results.
+
+[Migration from 8.5](../../../../reference/support-scope-constraints/compatibility-version/#removed-features-870)

@@ -477,6 +477,7 @@ as earlier versions; no new implicit commits are introduced.
 |------|------|-----------|
 | DDL_LOCK_TIMEOUT | Seconds | Standard Edition DDL lock waits |
 | SESSION_QUERY_TIMEOUT_SEC / QUERY_TIMEOUT | Seconds | Query execution and response waits |
+| `TRANSACTION_BUSY_TIMEOUT_MS` | ms | {{< dbms_version_status "unsupported" "v9.0.0" >}} 8.7 retryable TRANSACTION write conflicts. |
 
 ---
 

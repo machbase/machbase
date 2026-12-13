@@ -53,3 +53,15 @@ PATHに`$MACHBASE_HOME/bin`が登録されていれば、ツール名だけで�
 export PATH=$MACHBASE_HOME/bin:$PATH
 machadmin -e
 ```
+
+## WebAdmin / MWA
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5のWebAdminと静的ClusterAdmin UIを利用した手順と起動スクリプトは、サーバーとクラスタのコマンドラインツールへ移行します。
+
+[8.5からの移行](../../reference/support-scope-constraints/compatibility-version/#removed-features-870)
+
+## Collector
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 8.5と8.7では`machcollector`、`machcollectord`、`machcollectoradmin`と正規表現ツール`machregex`を使用しました。更新前に収集パス、解析規則、宛先を記録します。
+
+[9.0.0以降でサポートされない機能](../support-scope-constraints/compatibility-version/#removed-features-900)

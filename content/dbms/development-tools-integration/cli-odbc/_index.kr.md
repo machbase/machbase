@@ -304,3 +304,9 @@ UTF-16 바이트 수를 반환하며 종단 NUL 공간을 별도로 확보합니
 unixODBC에서 표준 문자 bind를 쓰면 `CAST(TO_VECTOR(?,65536) AS FLOAT[65536])`을 사용할 수
 있습니다. TO_VECTOR는 NULL 원소를 0으로 변환하므로 NULL 원소 보존에는 typed ARRAY bind를
 사용합니다. SQLGetData(SQL_C_CHAR)로 문자 결과를 나누어 읽을 수 있습니다.
+
+## MachCLI
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 애플리케이션은 `machcli.h`를 포함하고 `MachCLI*()`를 호출했습니다. 해당 호출을 Machbase SQLCLI(`machbase_sqlcli.h`) 또는 ODBC로 이관한 뒤 다시 빌드하세요. MachEngine의 `Mach*()` API는 계속 지원합니다.
+
+[8.5에서 이전하기](../../reference/support-scope-constraints/compatibility-version/#removed-features-870)

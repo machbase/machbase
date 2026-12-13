@@ -180,11 +180,11 @@ SELECT name, value, deflt
 These catalogs apply to 8.5 installations. See [Features Removed in 8.7.0](../../support-scope-constraints/compatibility-version/#removed-features-870)
 for replacements and the upgrade check.
 
-| Feature | Catalogs |
-|---|---|
-| DB HTTP/REST | `V$HTTP_STATUS` |
-| Result Cache | `V$RS_CACHE_LIST`, `V$RS_CACHE_STAT` |
-| STREAM SQL | `SYS_STREAM_STMTS`, `V$STREAMS` |
+| Feature | Catalogs | Support status |
+|---|---|---|
+| DB HTTP/REST | `V$HTTP_STATUS` | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| Result Cache | `V$RS_CACHE_LIST`, `V$RS_CACHE_STAT` | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| STREAM SQL | `SYS_STREAM_STMTS`, `V$STREAMS` | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
 
 See the archived [8.5 system catalogs](../../../../dbms-8.5/configuration/virtual-table/) for the previous columns and examples.
 
@@ -253,3 +253,13 @@ SELECT name
 ```
 
 > Virtual tables are read-only. Tables available only in Cluster Edition, such as V$NODE_STATUS and V$REPLICATION, cannot be queried in Standard Edition.
+
+## Catalog changes in 9.0.0 {#removed-catalogs-900}
+
+| Catalog item | Earlier use | Support status |
+| --- | --- | --- |
+| `SYS_COLLECTORS` | Registered Collectors | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `SYS_COLLECTORMANAGERS` | Collector managers and connection addresses | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `V$SESSION.TRANSACTION_BUSY_TIMEOUT_MS` | 8.7 session write wait in milliseconds | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+
+[Support ending in 9.0.0](../../support-scope-constraints/compatibility-version/#removed-features-900)

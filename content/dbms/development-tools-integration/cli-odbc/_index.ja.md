@@ -295,3 +295,9 @@ SQL_DESC_TYPE_NAMEはDECIMAL(12,4)[7]などの宣言型です。
 unixODBCの標準文字bindでは `CAST(TO_VECTOR(?,65536) AS FLOAT[65536])` を使えます。
 ただしTO_VECTORはNULL要素を0にするため、NULLを保つ場合はtyped ARRAY bindを使います。
 SQLGetData(SQL_C_CHAR)で文字結果を分割して取得できます。
+
+## MachCLI
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5では`machcli.h`を組み込み、`MachCLI*()`を呼び出しました。Machbase SQLCLI（`machbase_sqlcli.h`）またはODBCへ移行し、再ビルドします。MachEngineの`Mach*()` APIは引き続き利用できます。
+
+[8.5からの移行](../../reference/support-scope-constraints/compatibility-version/#removed-features-870)

@@ -73,3 +73,9 @@ NULL과 PRIMARY KEY 메타데이터, ROWID, Append와 AUTH KEY의 SDK별 지원 
 COPY를 일반 문장으로 실행하고 영향 행 수를 확인합니다. 임베디드 API의 결과 컬럼 수는 0입니다. COPY에 fetch를 호출하면 오류가 발생합니다. 데이터 확인에는 별도의 SELECT와 READ를 사용합니다.
 
 [13.10 애플리케이션에서 COPY 실행하기](/kr/dbms/dfe/clients/) · [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/)
+
+## DB HTTP/REST
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 서버는 기본 포트 5657의 `/machbase`와 `/machiot`에서 SQL과 Append 요청을 받았습니다. 해당 호출은 지원되는 SDK로 이전하세요. Coordinator 관리용 `/admin/`은 계속 지원합니다.
+
+[8.5에서 이전하기](../reference/support-scope-constraints/compatibility-version/#removed-features-870)

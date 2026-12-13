@@ -23,6 +23,8 @@ aliases:
 
 ### 8.7.0アップグレードの事前確認
 
+{{< dbms_version_status "unsupported" "v8.7.0" >}} [サポートが終了した8.5のプロパティ](../../reference/configuration/configuration/#removed-properties-870)
+
 8.5から8.7.0にアップグレードする場合は、バイナリ交換前に次の依存関係を調査し、対応する方式へ移行します。
 
 1. 廃止された`HTTP_AUTH`、`HTTP_ENABLE`、`HTTP_MAX_MEM`、`HTTP_PORT_NO`、`RS_CACHE_*`、
@@ -353,6 +355,8 @@ machclusterctl status
 
 ## ストレージ形式をまたぐデータ移行 {#storage-format-migration}
 
+{{< dbms_version_status "unsupported" "v9.0.0" >}} [9.0.0以降でサポートされないプロパティ](../../reference/configuration/configuration/#removed-properties-900)
+
 旧形式のカタログは新しいストレージ形式へ自動変換されません。旧サーバーからスキーマとデータを論理エクスポートし、新規DBへ再ロードします。切り替え前に別の環境でキー制約と件数を確認してください。旧設定ファイルを再利用する場合は、次の項目を削除します。
 
 - `TRANSACTION_BUSY_TIMEOUT_MS`
@@ -362,3 +366,7 @@ machclusterctl status
 - `META_JOURNAL_MODE`
 - `SQLITE_TRACE_FAILURE`
 - `SQLITE_LONG_TERM_INTERVAL`
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 8.5と8.7の`COLLECTOR_TIMEOUT_SEC`はCollectorのタイムアウト（既定30秒）を設定しました。9.0でも設定ファイルの互換性のためキーを受け付け、`V$PROPERTY`に表示しますが、値は使用しません。
+
+[9.0.0以降でサポートされない機能](../../reference/support-scope-constraints/compatibility-version/#removed-features-900)

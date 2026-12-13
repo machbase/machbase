@@ -25,6 +25,8 @@ transition, prepare a restorable backup, and define service-resumption criteria.
 
 ### Machbase 8.7.0 pre-upgrade check
 
+{{< dbms_version_status "unsupported" "v8.7.0" >}} [Retired 8.5 properties](../../reference/configuration/configuration/#removed-properties-870)
+
 When upgrading from 8.5 to 8.7.0, identify the following dependencies and migrate them to supported
 alternatives before replacing binaries.
 
@@ -372,6 +374,8 @@ See [compatibility by version](../../reference/support-scope-constraints/compati
 
 ## Migrate data across storage formats {#storage-format-migration}
 
+{{< dbms_version_status "unsupported" "v9.0.0" >}} [Properties no longer supported in 9.0.0](../../reference/configuration/configuration/#removed-properties-900)
+
 The new storage format does not automatically convert older catalogs. Export the schema and data logically from the old server, create a new database, and load the export. Check keys and row counts in a separate environment before switching over. Remove the following settings if reusing an old configuration file.
 
 - `TRANSACTION_BUSY_TIMEOUT_MS`
@@ -381,3 +385,7 @@ The new storage format does not automatically convert older catalogs. Export the
 - `META_JOURNAL_MODE`
 - `SQLITE_TRACE_FAILURE`
 - `SQLITE_LONG_TERM_INTERVAL`
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 9.0 accepts `COLLECTOR_TIMEOUT_SEC` in `machbase.conf` for compatibility and still lists it in `V$PROPERTY`. Its value has no effect. In 8.5 and 8.7 it set the Collector timeout in seconds (default 30).
+
+[Support ending in 9.0.0](../../reference/support-scope-constraints/compatibility-version/#removed-features-900)

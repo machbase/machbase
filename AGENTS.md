@@ -27,3 +27,11 @@
 ## Localization & Terminology Coordination
 - Align Korean wording with glossary entries under `i18n/`; add new terminology there before publishing.
 - Keep English and Korean structures synchronized by staging source material under `content/en/` and mirroring section bundles in `content/kr/neo/`.
+
+## DBMS version history
+- Preserve documentation for features, properties, SQL, APIs, tools, catalogs and error codes available
+  in any DBMS release from 8.5 onward, including their original behavior and examples.
+- When support ends, mark the affected entry in every locale with
+  `{{< dbms_version_status "unsupported" "vX.Y.Z" >}}` using the first confirmed unsupported version.
+  Explain the migration path and link the compatibility reference. Use `changed` for behavior changes
+  when the interface remains available. Distinguish ignored configuration keys from rejected keys.

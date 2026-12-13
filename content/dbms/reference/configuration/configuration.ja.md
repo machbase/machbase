@@ -134,6 +134,10 @@ Cluster Editionではこのプロパティを提供しません。
 
 ## TRANSACTION設定
 
+{{< dbms_since "v9.0.0" >}}
+
+[9.0.0以降でサポートされないプロパティ](#removed-properties-900)
+
 同じ行や一意キーへの書き込みでは、相手のトランザクションが終了するまで待機する場合があります。行もキーも重ならない書き込みは並行できます。ロック待機中のDMLにも `QUERY_TIMEOUT`（秒）とキャンセルが適用されます。オブジェクトのDDLロックには別の `DDL_LOCK_TIMEOUT`（秒）を使います。
 
 [2接続での実習](/dbms/rdb-table-usage/locking-conflict-timeout/)
@@ -177,11 +181,46 @@ SQLログは`TRACE_LOGFILE_PATH`配下の共通の`machbase.trc`に記録され�
 以下のプロパティは 8.5 系で使用します。以降のバージョンのサーバーを起動する前に
 `machbase.conf` から削除してください。移行先は[8.7.0 で削除された機能](../../support-scope-constraints/compatibility-version/#removed-features-870)を参照してください。
 
-| 機能 | プロパティ |
-|---|---|
-| DB HTTP/REST | `HTTP_AUTH`, `HTTP_ENABLE`, `HTTP_MAX_MEM`, `HTTP_PORT_NO` |
-| Result Cache | `RS_CACHE_APPROXIMATE_RESULT_ENABLE`, `RS_CACHE_ENABLE`, `RS_CACHE_MAX_MEMORY_PER_QUERY`, `RS_CACHE_MAX_MEMORY_SIZE`, `RS_CACHE_MAX_RECORD_PER_QUERY`, `RS_CACHE_TIME_BOUND_MSEC` |
-| STREAM SQL | `STREAM_THREAD_COUNT`, `STREAM_WAIT_MS` |
+以下は8.5サーバーの組み込み既定値です。配布設定ファイルでは異なる場合があります。Cluster管理用の`HTTP_ADMIN_PORT`などは残してください。
+
+| プロパティ | 旧既定値 | 従来の用途 | サポート状況 |
+| --- | --- | --- | --- |
+| `HTTP_AUTH` | 0 | DB HTTP認証 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `HTTP_ENABLE` | 1 | DB HTTPサービスの有効化 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `HTTP_MAX_MEM` | 512 MiB | HTTPのメモリ上限 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `HTTP_PORT_NO` | 5657 | DB HTTP待受ポート | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_APPROXIMATE_RESULT_ENABLE` | 0 | 近似結果のキャッシュ利用 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_ENABLE` | 1 | 結果キャッシュの有効化 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_MAX_MEMORY_PER_QUERY` | 16 MiB | クエリ別キャッシュメモリ上限 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_MAX_MEMORY_SIZE` | 512 MiB | キャッシュ全体のメモリ上限 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_MAX_RECORD_PER_QUERY` | 10,000 | クエリ別の行数上限 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_TIME_BOUND_MSEC` | 1,000 ms | キャッシュ対象の実行時間しきい値 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `STREAM_THREAD_COUNT` | 4 | STREAMワーカースレッド数 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `STREAM_WAIT_MS` | 10 ms | STREAM待機間隔 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+
+## 9.0.0以降でサポートされないプロパティ {#removed-properties-900}
+
+9.0の起動前に`machbase.conf`から次の7つのキーを取り除きます。旧サーバー用の設定ファイルは別に保管します。
+
+| プロパティ | 旧既定値 | 従来の用途 | サポート状況 |
+| --- | --- | --- | --- |
+| `TRANSACTION_BUSY_TIMEOUT_MS` | 30,000 → 0 ms | 8.7で再試行できる書き込み競合の待機時間です。-1は解除またはキャンセルまで待ち、0は即時に返します。 | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `TRANSACTION_SYNCHRONOUS` | 2 | 8.7のTRANSACTION耐久性。1 = NORMAL、2 = FULL。 | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `TRANSACTION_JOURNAL_MODE` | 4 | 8.7のTRANSACTIONジャーナルモード（0〜4）。0 = DELETE、4 = WAL。 | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `META_SYNCHRONOUS` | Standard 2 / Cluster 1 | メタデータの同期レベル（0〜3） | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `META_JOURNAL_MODE` | Standard 0 / Cluster 4 | メタデータのジャーナルモード（0〜5） | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `SQLITE_TRACE_FAILURE` | 1 | SQLite失敗時のトレース設定（0または1） | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `SQLITE_LONG_TERM_INTERVAL` | 1,000,000 | SQLite長時間処理の基準間隔 | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+
+`TRANSACTION_BUSY_TIMEOUT_MS`の既定値は8.7.0〜8.7.2では30,000ミリ秒、8.7.3以降の8.7系では0ミリ秒です。
+
+9.0の`QUERY_TIMEOUT`はDMLのロック待ちを含むクエリ実行時間を制限します。Standard EditionのDDL待機には`DDL_LOCK_TIMEOUT`を使います。どちらも秒単位なので、旧設定のミリ秒値をそのまま転記しないでください。
+
+### COLLECTOR_TIMEOUT_SEC
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 8.5と8.7の`COLLECTOR_TIMEOUT_SEC`はCollectorのタイムアウト（既定30秒）を設定しました。9.0でも設定ファイルの互換性のためキーを受け付け、`V$PROPERTY`に表示しますが、値は使用しません。
+
+[9.0.0以降でサポートされない機能](../../support-scope-constraints/compatibility-version/#removed-features-900)
 
 ## プロパティの参照例
 

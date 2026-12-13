@@ -9,7 +9,7 @@ aliases:
 
 {{< dbms_since >}}
 
-Machbase 8.7.0の後方互換性、アップグレード時の注意事項、対応OS/プラットフォームをまとめます。
+8.5または8.7から移行する前に互換性を確認してください。非対応の表示は、その機能をサポートしなくなった最初のバージョンを示します。
 
 ## 8.7.0の後方互換性
 
@@ -226,3 +226,20 @@ MOUNT時のメタ互換検査とworker非実行、従来の論理RESTORE制約�
 ARRAY_LENGTHのINTEGER固定の結果バインドやスキーマ検査はLONGへ変更します。
 
 ストレージ形式が変わる場合は、META番号とは別に[論理エクスポートと再ロードの手順](../../../installation-deployment-upgrade/upgrade/#storage-format-migration)に従ってください。
+
+## 9.0.0以降でサポートされない機能 {#removed-features-900}
+
+8.5から直接移行する場合は[8.7.0以降の非対応項目](#removed-features-870)も確認してください。
+
+| 旧インターフェース | サポート状況 | 移行方法 |
+| --- | --- | --- |
+| Collector (`machcollector`, `machcollectord`, `machcollectoradmin`, `machregex`) | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 旧サーバーで収集元、解析規則、宛先を記録し、アプリケーションまたは対応ローダーに移行します。 |
+| `SYS_COLLECTORS`, `SYS_COLLECTORMANAGERS` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 切り替え前に定義を保存し、このカタログを参照する監視SQLを修正します。 |
+| `META_SYNCHRONOUS`, `META_JOURNAL_MODE`, `SQLITE_TRACE_FAILURE`, `SQLITE_LONG_TERM_INTERVAL` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 新しい設定ファイルから旧メタデータとSQLiteの設定を取り除きます。 |
+| `TRANSACTION_BUSY_TIMEOUT_MS`, `TRANSACTION_SYNCHRONOUS`, `TRANSACTION_JOURNAL_MODE` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 8.7の設定を取り除き、TRANSACTION_BUSY_TIMEOUT_MSを使うALTER SESSIONとV$SESSION照会を修正します。 |
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 8.5と8.7の`COLLECTOR_TIMEOUT_SEC`はCollectorのタイムアウト（既定30秒）を設定しました。9.0でも設定ファイルの互換性のためキーを受け付け、`V$PROPERTY`に表示しますが、値は使用しません。
+
+9.0の`QUERY_TIMEOUT`はDMLのロック待ちを含むクエリ実行時間を制限します。Standard EditionのDDL待機には`DDL_LOCK_TIMEOUT`を使います。どちらも秒単位なので、旧設定のミリ秒値をそのまま転記しないでください。
+
+[9.0.0以降でサポートされないプロパティ](../../configuration/configuration/#removed-properties-900) · [9.0.0のカタログ変更](../../system-catalog/virtual/#removed-catalogs-900)

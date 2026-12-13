@@ -136,6 +136,10 @@ Cluster Edition does not provide this property.
 
 ## TRANSACTION Settings
 
+{{< dbms_since "v9.0.0" >}}
+
+[Properties no longer supported in 9.0.0](#removed-properties-900)
+
 Writes to the same row or unique key can wait for the other transaction to finish. Writes to disjoint rows and keys can proceed concurrently. `QUERY_TIMEOUT` (seconds) and cancellation apply to DML waiting for locks. Object DDL locks have a separate `DDL_LOCK_TIMEOUT` (seconds).
 
 [Two-connection exercise](/dbms/rdb-table-usage/locking-conflict-timeout/)
@@ -179,11 +183,46 @@ SQL logging writes to the shared `machbase.trc` under `TRACE_LOGFILE_PATH`.
 These properties apply to 8.5 installations. Remove them from `machbase.conf` before
 starting a newer server. For replacements, see [Features Removed in 8.7.0](../../support-scope-constraints/compatibility-version/#removed-features-870).
 
-| Feature | Properties |
-|---|---|
-| DB HTTP/REST | `HTTP_AUTH`, `HTTP_ENABLE`, `HTTP_MAX_MEM`, `HTTP_PORT_NO` |
-| Result Cache | `RS_CACHE_APPROXIMATE_RESULT_ENABLE`, `RS_CACHE_ENABLE`, `RS_CACHE_MAX_MEMORY_PER_QUERY`, `RS_CACHE_MAX_MEMORY_SIZE`, `RS_CACHE_MAX_RECORD_PER_QUERY`, `RS_CACHE_TIME_BOUND_MSEC` |
-| STREAM SQL | `STREAM_THREAD_COUNT`, `STREAM_WAIT_MS` |
+Defaults below are built into the 8.5 server. A shipped configuration can override them. Keep Cluster administration settings such as `HTTP_ADMIN_PORT`.
+
+| Property | Earlier default | Earlier use | Support status |
+| --- | --- | --- | --- |
+| `HTTP_AUTH` | 0 | DB HTTP authentication | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `HTTP_ENABLE` | 1 | Enable the DB HTTP service | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `HTTP_MAX_MEM` | 512 MiB | HTTP memory limit | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `HTTP_PORT_NO` | 5657 | DB HTTP listener port | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_APPROXIMATE_RESULT_ENABLE` | 0 | Allow approximate cached results | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_ENABLE` | 1 | Enable the result cache | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_MAX_MEMORY_PER_QUERY` | 16 MiB | Memory per cached query | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_MAX_MEMORY_SIZE` | 512 MiB | Total cache memory limit | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_MAX_RECORD_PER_QUERY` | 10,000 | Row limit per query | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_TIME_BOUND_MSEC` | 1,000 ms | Query time threshold for caching | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `STREAM_THREAD_COUNT` | 4 | STREAM worker threads | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `STREAM_WAIT_MS` | 10 ms | STREAM wait interval | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+
+## Properties no longer supported in 9.0.0 {#removed-properties-900}
+
+Remove these seven keys from `machbase.conf` before starting 9.0. Keep a copy of the old file for the previous server.
+
+| Property | Earlier default | Earlier use | Support status |
+| --- | --- | --- | --- |
+| `TRANSACTION_BUSY_TIMEOUT_MS` | 30,000 → 0 ms | Retryable write conflicts in 8.7. −1 waits until release or cancellation, 0 returns immediately. | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `TRANSACTION_SYNCHRONOUS` | 2 | 8.7 TRANSACTION durability. 1 = NORMAL, 2 = FULL. | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `TRANSACTION_JOURNAL_MODE` | 4 | 8.7 TRANSACTION journal mode (0–4). 0 = DELETE, 4 = WAL. | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `META_SYNCHRONOUS` | Standard 2 / Cluster 1 | Metadata synchronization level (0–3) | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `META_JOURNAL_MODE` | Standard 0 / Cluster 4 | Metadata journal mode (0–5) | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `SQLITE_TRACE_FAILURE` | 1 | SQLite failure tracing (0 or 1) | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `SQLITE_LONG_TERM_INTERVAL` | 1,000,000 | SQLite long-running operation interval | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+
+The default for `TRANSACTION_BUSY_TIMEOUT_MS` was 30,000 ms in 8.7.0–8.7.2 and 0 ms in 8.7.3 and later 8.7 releases.
+
+In 9.0, `QUERY_TIMEOUT` limits the duration of a query, including DML lock waits. `DDL_LOCK_TIMEOUT` controls DDL waits in Standard Edition. Both use seconds. Do not copy the old millisecond value directly.
+
+### COLLECTOR_TIMEOUT_SEC
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 9.0 accepts `COLLECTOR_TIMEOUT_SEC` in `machbase.conf` for compatibility and still lists it in `V$PROPERTY`. Its value has no effect. In 8.5 and 8.7 it set the Collector timeout in seconds (default 30).
+
+[Support ending in 9.0.0](../../support-scope-constraints/compatibility-version/#removed-features-900)
 
 ## Property Query Examples
 

@@ -178,11 +178,11 @@ SELECT name, value, deflt
 以下のカタログは 8.5 系で使用します。移行先とアップグレード後の確認手順は
 [8.7.0 で削除された機能](../../support-scope-constraints/compatibility-version/#removed-features-870)を参照してください。
 
-| 機能 | カタログ |
-|---|---|
-| DB HTTP/REST | `V$HTTP_STATUS` |
-| Result Cache | `V$RS_CACHE_LIST`, `V$RS_CACHE_STAT` |
-| STREAM SQL | `SYS_STREAM_STMTS`, `V$STREAMS` |
+| 機能 | カタログ | サポート状況 |
+|---|---|---|
+| DB HTTP/REST | `V$HTTP_STATUS` | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| Result Cache | `V$RS_CACHE_LIST`, `V$RS_CACHE_STAT` | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| STREAM SQL | `SYS_STREAM_STMTS`, `V$STREAMS` | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
 
 従来の列と照会の例は[8.5 システムカタログ](../../../../dbms-8.5/configuration/virtual-table/)を参照してください。
 
@@ -251,3 +251,13 @@ SELECT name
 ```
 
 > 仮想テーブルは読み取り専用です。Cluster Editionでのみ提供するテーブル（V$NODE_STATUS、V$REPLICATIONなど）は、Standard Editionでは参照できません。
+
+## 9.0.0のカタログ変更 {#removed-catalogs-900}
+
+| カタログ項目 | 従来の用途 | サポート状況 |
+| --- | --- | --- |
+| `SYS_COLLECTORS` | 登録済みCollector | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `SYS_COLLECTORMANAGERS` | Collectorマネージャーと接続先 | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `V$SESSION.TRANSACTION_BUSY_TIMEOUT_MS` | 8.7のセッション書き込み待機時間（ミリ秒） | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+
+[9.0.0以降でサポートされない機能](../../support-scope-constraints/compatibility-version/#removed-features-900)

@@ -340,3 +340,22 @@ SELECT name, value FROM v$property WHERE name = 'TRACE_LOG_LEVEL';
 
 - [ALTER SYSTEM運用ガイド](../../../../operations-configuration-recovery/alter-system/) - 詳細な運用手順とコマンド別の動作説明
 - [GRANT/REVOKE](../user-auth-syntax/#grant-revoke) - ALTER SYSTEM権限の付与
+
+## TRANSACTION_BUSY_TIMEOUT_MS
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 8.7では接続ごとの書き込み競合の待機時間を設定し、V$SESSIONで確認します。次のSQLは8.7でのみ実行してください。
+
+```sql
+ALTER SESSION SET TRANSACTION_BUSY_TIMEOUT_MS = 0;
+SELECT ID, TRANSACTION_BUSY_TIMEOUT_MS FROM V$SESSION;
+```
+
+9.0の`QUERY_TIMEOUT`はDMLのロック待ちを含むクエリ実行時間を制限します。Standard EditionのDDL待機には`DDL_LOCK_TIMEOUT`を使います。どちらも秒単位なので、旧設定のミリ秒値をそのまま転記しないでください。
+
+[9.0.0以降でサポートされないプロパティ](../../../configuration/configuration/#removed-properties-900)
+
+## ALTER SYSTEM FLUSH RESULT_CACHE
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5では`ALTER SYSTEM FLUSH RESULT_CACHE`でキャッシュした検索結果を消去し、`V$RS_CACHE_LIST`と`V$RS_CACHE_STAT`で状態を確認しました。引き続き利用できるPVO Cacheは実行計画を再利用し、検索結果は保存しません。
+
+[8.5からの移行](../../../../reference/support-scope-constraints/compatibility-version/#removed-features-870)

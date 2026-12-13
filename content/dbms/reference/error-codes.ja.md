@@ -11,8 +11,7 @@ aliases:
 
 Machbaseのエラーは、machsql、ドライバーの例外メッセージ、サーバーのトレースログに表示されます。
 このページでは代表的なエラー、すべてのエラーメッセージ、そして`READ()`が使用する別のエラー
-コード体系を示します。全一覧は8.7.0のNFXカタログから生成し、9.0で削除された機能の項目は
-除外しています。
+コード体系を示します。旧バージョンのメッセージにはサポートが終了したバージョンを表示します。
 
 エラーメッセージは、実行経路に応じて`ERR-02010: ...`形式の文字列、またはドライバー固有の例外として
 返されます。メッセージの文言は製品の改善に伴って変わる場合があるため、アプリケーションでは
@@ -107,13 +106,63 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 エラー識別子、メッセージの一部を検索できます。メッセージだけで原因や再試行の可否を判断できない場合は、
 [トラブルシューティング](/dbms/troubleshooting/)と該当機能のドキュメントの制約も確認してください。
 
+## 8.5のHTTPとSTREAMのエラー {#legacy-errors-85}
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5のログを読むときに使います。後のバージョンでは同じ番号を別の機能に使うことがあるため、シンボルも照合してください。
+
+| コード | シンボル | 原文メッセージ |
+| --- | --- | --- |
+| <code>ERR-02800</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_TOO_LONG</code> | <code>The stream query is too long. (max=2048)</code> |
+| <code>ERR-02801</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_TYPE_ERROR</code> | <code>The stream query is not applicable.</code> |
+| <code>ERR-02802</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_TABLEINFO</code> | <code>Cannot get table information.</code> |
+| <code>ERR-02803</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_NO_LOGTABLE</code> | <code>Specified stream query statement has no LOG table.</code> |
+| <code>ERR-02804</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_MANY_LOGTABLE</code> | <code>Specified stream query statement has more than 1 LOG tables.</code> |
+| <code>ERR-02805</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_ID_NOT_FOUND</code> | <code>The stream query (%s) is not found.</code> |
+| <code>ERR-02806</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_DUPLICATED_NAME</code> | <code>The stream query (%s) already exists.</code> |
+| <code>ERR-02807</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_ALREADY_RUNNING</code> | <code>The stream query (%s) is already started.</code> |
+| <code>ERR-02808</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_STOPPED</code> | <code>The stream query (%s) is already stopped.</code> |
+| <code>ERR-02809</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_IS_STILL_RUNNING</code> | <code>The stream query (%s) is still running.</code> |
+| <code>ERR-02810</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_IS_NOT_RUNNABLE</code> | <code>Cannot execute the stream query (%s).</code> |
+| <code>ERR-02811</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_IS_AUTOMATIC</code> | <code>The stream query (%s) is executed automatically by the system.</code> |
+| <code>ERR-02812</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_NOT_A_CQL</code> | <code>The Frequency clause is not allowed here.</code> |
+| <code>ERR-02836</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_STOP_TIMEOUT</code> | <code>Timeout waiting for stream query (%s) to stop (exceeded 3 seconds).</code> |
+| <code>ERR-03100</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_NO_APPEND_IN_CLUSTER</code> | <code>Append Operation is not supported in Cluster Edition</code> |
+| <code>ERR-03101</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_NUMBER</code> | <code>Can't convert (%s) to number</code> |
+| <code>ERR-03102</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_IN_DECODE_BASE64</code> | <code>Can't decode in base64</code> |
+| <code>ERR-03103</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_JSON_TYPE</code> | <code>not supported JSON type (%d) </code> |
+| <code>ERR-03104</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_COLUMN_COUNT_IN_TABLE</code> | <code>Column count for append is not matched with Meta </code> |
+| <code>ERR-03105</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_TABLE_TYPE_FOR_APPEND</code> | <code>The table type for append is not valid</code> |
+| <code>ERR-03106</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_JSON_FORMAT</code> | <code>the JSON format is not valid</code> |
+| <code>ERR-03107</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_META_FOR_APPEND</code> | <code>Can't get the meta info for append table</code> |
+| <code>ERR-03108</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_NETWORK_ERROR</code> | <code>Can't read data from or write data into network buffer</code> |
+| <code>ERR-03109</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_WRONG_URL</code> | <code>The URL (%s) is not valid format</code> |
+| <code>ERR-03110</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_PROXY_TIMEOUT</code> | <code>Timeout in waiting for response</code> |
+| <code>ERR-03111</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_PROXY_CONNECT</code> | <code>Can't connect to proxy server (%s:%d) </code> |
+| <code>ERR-03112</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_TAGNAME_INVALID</code> | <code>Tag name in JSON must be string type </code> |
+| <code>ERR-03113</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_TAGNAME_NO_EXIST</code> | <code>Tag name (%s) does not exist in meta list </code> |
+| <code>ERR-03114</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_EXCEED_MEMORY_LIMIT</code> | <code>The HTTP memory request exceeded the limit of (%lld). Change the property (HTTP_MAX_MEM) and restart server</code> |
+| <code>ERR-03115</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_TABLENAME_NO_EXIST</code> | <code>Table name is omitted from the JSON format </code> |
+| <code>ERR-03116</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_WRONG_BASE64_FORMAT</code> | <code>Wrong Base64 Format Received </code> |
+| <code>ERR-03117</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_ONLY_BASIC_AUTHORIZATION_NEEDED</code> | <code>Only Basic Authorization Accept To Login.</code> |
+| <code>ERR-03118</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_NO_AUTHORIZATION_HEADER</code> | <code>There is No Authorization Header.</code> |
+| <code>ERR-03119</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_NULL_VALUE_IN_TAG_DEFAULT_COLUMN</code> | <code>The value of tag default column&lt;%d&gt; must not be NULL</code> |
+| <code>ERR-03120</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_TIMEZONE</code> | <code>The timezone (%s) is invalid.</code> |
+| <code>ERR-03121</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_FAIL_TO_GET_JSON_OBJECT</code> | <code>Fail to get json object</code> |
+| <code>ERR-03122</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_ARGUMENT_MISSING</code> | <code>There is no argument for Rest API</code> |
+| <code>ERR-03123</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_COUNT_VALUE</code> | <code>Count value is not valid for Rest API</code> |
+| <code>ERR-03124</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_INTERVAL_VALUE</code> | <code>Interval value is not valid for Rest API</code> |
+| <code>ERR-03125</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_INTERVAL_TYPE</code> | <code>Interval type is not valid for Rest API</code> |
+| <code>ERR-03126</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_INVALID_REQUEST</code> | <code>The requested URL for the REST API is not valid</code> |
+| <code>ERR-03127</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_NOT_SUPPORT_REQUEST</code> | <code>The requested URL for the REST API is not supported</code> |
+| <code>ERR-03128</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_MM_HTTP_TAGSTAT_DISABLED</code> | <code>TAG_STAT is not available for table %s.</code> |
+
 <!-- BEGIN GENERATED NFX ERROR CATALOG -->
 
 <a id="full-error-catalog"></a>
 
 ## 全エラーメッセージ
 
-以下の 1,062 件は、Machbase 8.7.0 NFX エラーカタログから、削除された機能の項目を除いた一覧です。
+以下の1,086件は8.7のエラーカタログを保持したものです。9.0サーバーの診断時はコード横のサポート状況を確認してください。
 
 ### `ERR-00000`–`ERR-00999` (157)
 
@@ -158,6 +207,8 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 | <code>ERR-00078</code> | <code>ERR_DIR_PATH_TOO_LONG3</code> | <code>Path&lt;%s/%s/%s&gt; is too long, errno = %d.</code> |
 | <code>ERR-00079</code> | <code>ERR_DIR_NOT_EXIST</code> | <code>The directory does not exist in this path&lt;%s&gt;, errno = %d.</code> |
 | <code>ERR-00080</code> | <code>ERR_DIR_REMOVE_WITH_INFO</code> | <code>Failed to call removedir (%s), errno = %d.</code> |
+| <code>ERR-00091</code> | <code>ULL_ERR_PMD_SQLITE3_ERROR</code> {{< dbms_version_status "unsupported" "v9.0.0" >}}<br>9.0 → <code>ERR_PM_STORAGE_OPERATION</code> | <code>%1$s failed: &#91;%2$d: %3$s&#93;.</code> |
+| <code>ERR-00092</code> | <code>ULL_ERR_PMD_SQLITE3_DISK_FULL</code> {{< dbms_version_status "unsupported" "v9.0.0" >}}<br>9.0 → <code>ERR_PM_STORAGE_FULL</code> | <code>%1$s failed because the metadata store is full: &#91;%2$d: %3$s&#93;.</code> |
 | <code>ERR-00121</code> | <code>ERR_STACK_CREATE</code> | <code>Stack create failed, errno = %d.</code> |
 | <code>ERR-00122</code> | <code>ERR_STACK_PUSH</code> | <code>Stack push failed, errno = %d.</code> |
 | <code>ERR-00123</code> | <code>ERR_STACK_POP</code> | <code>Stack pop failed, errno = %d.</code> |
@@ -471,7 +522,7 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 | <code>ERR-01951</code> | <code>ERR_SM_FUNCTION_CALL</code> | <code>Failed to call function &lt;%s&gt;, errno=%d</code> |
 | <code>ERR-01952</code> | <code>ERR_SM_TABLE_RESOURCE_BUSY</code> | <code>Table (0x%llx) resource busy (%s).</code> |
 
-### `ERR-02000`–`ERR-02999` (420)
+### `ERR-02000`–`ERR-02999` (442)
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -577,8 +628,13 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 | <code>ERR-02099</code> | <code>ERR_QP_JOIN_OR</code> | <code>Error in joining tables. The OR condition for a join predicate is not allowed.</code> |
 | <code>ERR-02100</code> | <code>ERR_QP_JOIN_FUNCTION_EXPR</code> | <code>Error in joining tables. The join predicate cannot use functions.</code> |
 | <code>ERR-02101</code> | <code>ERR_QP_JOIN_PERMUTATION</code> | <code>Error in joining tables. Cannot join without join predicate.</code> |
-| <code>ERR-02104</code> | <code>ERR_QP_COLLECTOR_NO_TEMPLATE_EXISTS</code> | <code>The template file (%s) does not exist.</code> |
-| <code>ERR-02105</code> | <code>ERR_QP_COLLECTOR_TEMPLATE_FORMAT_INVALID</code> | <code>The template format (%s : %s : %d) is invalid.</code> |
+| <code>ERR-02102</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_NOT_EXIST</code> | <code>Collector (%s.%s) does not exist.</code> |
+| <code>ERR-02103</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_ALREADY_EXISTS</code> | <code>The collector (%s.%s) already exists.</code> |
+| <code>ERR-02104</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_NO_TEMPLATE_EXISTS</code> | <code>The template file (%s) does not exist.</code> |
+| <code>ERR-02105</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_TEMPLATE_FORMAT_INVALID</code> | <code>The template format (%s : %s : %d) is invalid.</code> |
+| <code>ERR-02106</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_ALREADY_RUNNING</code> | <code>The collector (%s.%s) is already running.</code> |
+| <code>ERR-02107</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_ALREADY_STOPPED</code> | <code>The collector (%s.%s) is not running.</code> |
+| <code>ERR-02108</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_TEMPLATE_LOAD_INVALILD_VALUE</code> | <code>Error in loading collector template. The value (%s) is invalid.</code> |
 | <code>ERR-02109</code> | <code>ERR_QP_JOIN_LOG_LOG</code> | <code>Cannot join two or more LOG tables.</code> |
 | <code>ERR-02110</code> | <code>ERR_QP_KEYWD_MIN_LENGTH</code> | <code>Search condition argument is too short. It needs more than (%d) characters.</code> |
 | <code>ERR-02111</code> | <code>ERR_QP_NO_SUCH_COMMAND</code> | <code>Invalid option.</code> |
@@ -663,6 +719,8 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 | <code>ERR-02190</code> | <code>ERR_QP_UPDATE_DELETE_WHERE_INVALID_CONDITION</code> | <code>Invalid UPDATE/DELETE condition. Specify it as (primary key column) = (value)</code> |
 | <code>ERR-02191</code> | <code>ERR_QP_DELETE_WHERE_UNSUPPORTED</code> | <code>WHERE clause in DELETE statement is not supported yet.</code> |
 | <code>ERR-02192</code> | <code>ERR_QP_KEYWORD_INDEX_TYPE</code> | <code>Index type for keyword index only supports keyword bitmap or keyword LSM.</code> |
+| <code>ERR-02193</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_NO_REGEX_EXISTS</code> | <code>Error in creating collector. The regular expression file (%s) does not exist.</code> |
+| <code>ERR-02194</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_NO_REGEX_PATH</code> | <code>Error in creating collector. The regular expression file path has not specified.</code> |
 | <code>ERR-02195</code> | <code>ERR_QP_BUFFER_OVERFLOW</code> | <code>Buffer size insufficient.</code> |
 | <code>ERR-02196</code> | <code>ERR_QP_NO_FILE_TO_LOAD</code> | <code>Error in loading data. File (%s) does not exist.</code> |
 | <code>ERR-02197</code> | <code>ERR_QP_LOAD_TABLE_ALREADY_EXISTS</code> | <code>Error in loading data with automatic mode. The table (%s) already exists.</code> |
@@ -677,12 +735,25 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 | <code>ERR-02206</code> | <code>ERR_QP_NO_SUPPORT_TBS_NON_AUTO</code> | <code>Tablespace name cannot be specified in non automode</code> |
 | <code>ERR-02207</code> | <code>ERR_QP_SAVE_FILE_ALREADY_EXISTS</code> | <code>Error in saving table into file (%s). File already exists.</code> |
 | <code>ERR-02208</code> | <code>ERR_QP_EXPR_TYPE</code> | <code>Expression argument type does not match.</code> |
+| <code>ERR-02209</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_NO_HOST</code> | <code>Cannot connect to collector manager (%s:%d) because it does not exist.</code> |
+| <code>ERR-02210</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_CREATE</code> | <code>Error in executing CREATE command. The collector manager (%s) returns error.</code> |
+| <code>ERR-02211</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_DROP</code> | <code>Error in executing DROP command. The collector manager (%s) returns error.</code> |
+| <code>ERR-02212</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_ALREADY_RUNNING</code> | <code>Error in running collector manager. The collector manager (%s) is already running.</code> |
+| <code>ERR-02213</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_ALREADY_STOPPED</code> | <code>Error in stopping collector manager. The collector manager (%s) is not running.</code> |
+| <code>ERR-02214</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_ALREADY_STARTED</code> | <code>Error in starting collector manager. The collector manager (%s) is already started.</code> |
+| <code>ERR-02215</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_START</code> | <code>Error in starting command execution. The collector manager (%s) returns error.</code> |
+| <code>ERR-02216</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_CREATE</code> | <code>Error in executing collector CREATE command. The collector (%s.%s) returns error.</code> |
+| <code>ERR-02217</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_META_RECEIVE_FAILURE</code> | <code>Error in receiving meta data from collector manager (%s-%s:%d).</code> |
+| <code>ERR-02218</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_NOT_EXISTS</code> | <code>Collector manager (%s) does not exist.</code> |
+| <code>ERR-02219</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_ALREADY_EXISTS</code> | <code>Error in creating collector manager. The collector manager (%s) already exists.</code> |
+| <code>ERR-02220</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_EXECUTE_COMMAND</code> | <code>Error in executing command. The collector manager (%s) returns error.</code> |
 | <code>ERR-02221</code> | <code>ERR_QP_NO_MANAGER_NAME_SETTED</code> | <code>Manager name is not specified.</code> |
 | <code>ERR-02222</code> | <code>ERR_QP_RECEIVE_DIFF_PROTOCOL</code> | <code>Error in read protocol. Send %s protocol, but received %d protocol.</code> |
-| <code>ERR-02223</code> | <code>ERR_QP_COLLECTORMANAGER_CONNECT</code> | <code>Unable to establish connection with collectormanager (%s).</code> |
-| <code>ERR-02224</code> | <code>ERR_QP_NO_COLLECTOR_NAME_SETTED</code> | <code>Manager name is not specified.</code> |
+| <code>ERR-02223</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTORMANAGER_CONNECT</code> | <code>Unable to establish connection with collectormanager (%s).</code> |
+| <code>ERR-02224</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_NO_COLLECTOR_NAME_SETTED</code> | <code>Manager name is not specified.</code> |
 | <code>ERR-02225</code> | <code>ERR_QP_SET_COLUMN_UNIT_ERROR</code> | <code>Invalid set column unit.</code> |
 | <code>ERR-02226</code> | <code>ERR_QP_INVALID_CHARACTER</code> | <code>Invalid character (&#x27;%c&#x27;).</code> |
+| <code>ERR-02227</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_SOURCE_ALREADY_EXISTS</code> | <code>The collector source (%s.%s) already exists.</code> |
 | <code>ERR-02228</code> | <code>ERR_QP_UNSUPPORT_PROCEDURE</code> | <code>Invalid procedure (%s).</code> |
 | <code>ERR-02229</code> | <code>ERR_QP_INVALID_ARG_VALUE</code> | <code>Invalid argument value for function (%s).</code> |
 | <code>ERR-02230</code> | <code>ERR_QP_PROCEDURE_WRONG_NUMBER_OF_ARGUMENTS</code> | <code>Wrong number of arguments in call to &#x27;%s&#x27;.</code> |
@@ -699,6 +770,8 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 | <code>ERR-02241</code> | <code>ERR_QP_UNSUPPORTED_JOIN_TABLES</code> | <code>Join between LOG table and fixed table is not supported in Cluster Edition.</code> |
 | <code>ERR-02242</code> | <code>ERR_QP_EQUIJOIN_WITH_LOGTABLE_JOIN</code> | <code>Only equality predicates are supported when joining LOG tables in Cluster Edition.</code> |
 | <code>ERR-02243</code> | <code>ERR_QP_UNSUPPORTED_ROW_BASED_DELETE</code> | <code>DELETE statement with the number of rows is not supported in Cluster Edition.</code> |
+| <code>ERR-02244</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_CALLOC_COLUMN_META</code> | <code>Failed to allocate collector column metadata.</code> |
+| <code>ERR-02245</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_ALLOC_COLUMN_TARGET</code> | <code>Failed to allocate collector column target.</code> |
 | <code>ERR-02246</code> | <code>ERR_QP_IDENTIFIER_TOO_LONG</code> | <code>Identifier %.&#42;s is too long.</code> |
 | <code>ERR-02247</code> | <code>ERR_QP_DATETIME_NOT_PROPER</code> | <code>DATETIME earlier than 1970-01-01 00:00:00 (UTC) is not valid.</code> |
 | <code>ERR-02248</code> | <code>ERR_QP_INSUFFICIENT_COLUMN_DEF</code> | <code>Insufficient column definitions.</code> |
@@ -994,11 +1067,13 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 | <code>ERR-04021</code> | <code>CMI_OS_NOT_SUPPORT_FUNCTION</code> | <code>Function&#91;%s&#93; is not supported in this OS&#91;%s&#93;</code> |
 | <code>ERR-04999</code> | <code>ERR_QP_ROLLUP_NOT_SUPPORTED_ON_DISTANCE_AXIS</code> | <code>ROLLUP is not supported on DISTANCE axis TAG table.</code> |
 
-### `ERR-05000`–`ERR-05999` (1)
+### `ERR-05000`–`ERR-05999` (3)
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
-| <code>ERR-05002</code> | <code>AD_MANAGER_GENERATE_ERROR</code> | <code>msg does not used</code> |
+| <code>ERR-05000</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>AD_COLLECTOR_ERR_NO_RUNNING_EXISTS</code> | <code>No such running collector(%s) exists.</code> |
+| <code>ERR-05001</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>AD_COLLECTOR_ERR_ALREADY_RUNNING</code> | <code>Collector(%s) is already running.</code> |
+| <code>ERR-05002</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>AD_MANAGER_GENERATE_ERROR</code> | <code>msg does not used</code> |
 
 ### `ERR-06000`–`ERR-06999` (35)
 

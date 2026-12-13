@@ -179,11 +179,11 @@ SELECT name, value, deflt
 다음 카탈로그는 8.5 계열에서 사용합니다. 대체 기능과 업그레이드 후 확인 절차는
 [8.7.0에서 제거된 기능](../../support-scope-constraints/compatibility-version/#removed-features-870)을 참고하세요.
 
-| 기능 | 카탈로그 |
-|---|---|
-| DB HTTP/REST | `V$HTTP_STATUS` |
-| Result Cache | `V$RS_CACHE_LIST`, `V$RS_CACHE_STAT` |
-| STREAM SQL | `SYS_STREAM_STMTS`, `V$STREAMS` |
+| 기능 | 카탈로그 | 지원 상태 |
+|---|---|---|
+| DB HTTP/REST | `V$HTTP_STATUS` | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| Result Cache | `V$RS_CACHE_LIST`, `V$RS_CACHE_STAT` | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| STREAM SQL | `SYS_STREAM_STMTS`, `V$STREAMS` | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
 
 기존 컬럼과 조회 예제는 [8.5 시스템 카탈로그](../../../../dbms-8.5/configuration/virtual-table/)에서 확인하세요.
 
@@ -252,3 +252,13 @@ SELECT name
 ```
 
 > 가상 테이블은 읽기 전용입니다. 클러스터 에디션에서만 제공되는 테이블(V$NODE_STATUS, V$REPLICATION 등)은 Standard 에디션에서 조회되지 않습니다.
+
+## 9.0.0의 카탈로그 변경 {#removed-catalogs-900}
+
+| 카탈로그 항목 | 이전 용도 | 지원 상태 |
+| --- | --- | --- |
+| `SYS_COLLECTORS` | 등록된 Collector | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `SYS_COLLECTORMANAGERS` | Collector 관리자와 접속 주소 | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `V$SESSION.TRANSACTION_BUSY_TIMEOUT_MS` | 8.7 세션의 쓰기 대기 시간(밀리초) | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+
+[9.0.0부터 지원이 종료된 기능](../../support-scope-constraints/compatibility-version/#removed-features-900)

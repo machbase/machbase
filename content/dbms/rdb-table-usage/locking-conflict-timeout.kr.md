@@ -58,6 +58,8 @@ SELECT ID, USER_NAME, QUERY_TIMEOUT, DDL_LOCK_TIMEOUT FROM V$SESSION;
 
 {{< dbms_since "v8.7.0" >}}
 
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 아래 예제는 8.7 저장 엔진 기준입니다. 9.0에서는 TRANSACTION 저널 설정, `ALTER SESSION SET TRANSACTION_BUSY_TIMEOUT_MS`, 해당 V$SESSION 컬럼을 지원하지 않습니다. 9.0에서는 위의 두 연결 실습을 사용하세요.
+
 서로 다른 행을 바꾸는데도 Resource busy가 발생하면 행 잠금만 떠올려서는 원인을 찾기
 어렵습니다. TRANSACTION의 쓰기 충돌은 같은 테이블의 다른 행 사이에서도 발생할 수
 있습니다. 기다리면 풀리는 충돌과 트랜잭션을 새로 시작해야 하는 충돌을 구분해 보겠습니다.
@@ -165,7 +167,7 @@ SELECT id, val FROM ch8_lock ORDER BY id;
 
 ### busy timeout
 
-서버 기본 TRANSACTION_BUSY_TIMEOUT_MS는 0ms이고 새 세션에 복사됩니다.
+새 세션은 서버의 TRANSACTION_BUSY_TIMEOUT_MS를 상속합니다. 기본값은 8.7.0~8.7.2에서 30,000ms였으며 8.7.3부터 0ms로 변경되었습니다.
 현재 세션은 ALTER SESSION으로 바꿀 수 있습니다.
 
 | 값 | 일시적인 잠금 충돌 처리 |

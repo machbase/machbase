@@ -9,8 +9,7 @@ aliases:
 
 {{< dbms_since >}}
 
-This page covers Machbase 8.7.0 backward compatibility, upgrade considerations, and supported
-operating systems/platforms.
+Check compatibility before migrating from 8.5 or 8.7. Each unsupported badge identifies the first version without that feature.
 
 ## 8.7.0 Backward Compatibility
 
@@ -285,3 +284,20 @@ exactly N elements must check the length before storing. Change result bindings 
 that fixed `ARRAY_LENGTH()` as INTEGER to LONG.
 
 When the storage format changes, follow the [logical export and reload procedure](../../../installation-deployment-upgrade/upgrade/#storage-format-migration).
+
+## Support ending in 9.0.0 {#removed-features-900}
+
+For a direct upgrade from 8.5, also review the [8.7.0 removals](#removed-features-870).
+
+| Earlier interface | Support status | Migration |
+| --- | --- | --- |
+| Collector (`machcollector`, `machcollectord`, `machcollectoradmin`, `machregex`) | {{< dbms_version_status "unsupported" "v9.0.0" >}} | Record sources, parsing rules and destinations on the previous server. Move ingestion to an application or a supported loader. |
+| `SYS_COLLECTORS`, `SYS_COLLECTORMANAGERS` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | Export the definitions before replacing the server. Remove queries against these catalogs from monitoring. |
+| `META_SYNCHRONOUS`, `META_JOURNAL_MODE`, `SQLITE_TRACE_FAILURE`, `SQLITE_LONG_TERM_INTERVAL` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | Remove the old metadata and SQLite settings from the new configuration. |
+| `TRANSACTION_BUSY_TIMEOUT_MS`, `TRANSACTION_SYNCHRONOUS`, `TRANSACTION_JOURNAL_MODE` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | Remove the 8.7 settings. Update ALTER SESSION statements and V$SESSION queries that use TRANSACTION_BUSY_TIMEOUT_MS. |
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 9.0 accepts `COLLECTOR_TIMEOUT_SEC` in `machbase.conf` for compatibility and still lists it in `V$PROPERTY`. Its value has no effect. In 8.5 and 8.7 it set the Collector timeout in seconds (default 30).
+
+In 9.0, `QUERY_TIMEOUT` limits the duration of a query, including DML lock waits. `DDL_LOCK_TIMEOUT` controls DDL waits in Standard Edition. Both use seconds. Do not copy the old millisecond value directly.
+
+[Properties no longer supported in 9.0.0](../../configuration/configuration/#removed-properties-900) · [Catalog changes in 9.0.0](../../system-catalog/virtual/#removed-catalogs-900)

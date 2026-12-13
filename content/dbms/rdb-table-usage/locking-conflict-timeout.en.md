@@ -58,6 +58,8 @@ SELECT ID, USER_NAME, QUERY_TIMEOUT, DDL_LOCK_TIMEOUT FROM V$SESSION;
 
 {{< dbms_since "v8.7.0" >}}
 
+{{< dbms_version_status "unsupported" "v9.0.0" >}} The examples below use the 8.7 storage engine. In 9.0, the TRANSACTION journal settings, `ALTER SESSION SET TRANSACTION_BUSY_TIMEOUT_MS` and the corresponding V$SESSION column are unavailable. Use the two-connection example above.
+
 If different rows still produce Resource busy, thinking only in terms of row locks can obscure the
 cause. TRANSACTION write conflicts can occur between different rows of the same table. Distinguish
 conflicts resolved by waiting from those requiring a new transaction.
@@ -163,7 +165,7 @@ read and business decision in the new transaction.
 
 ### busy timeout
 
-The server default TRANSACTION_BUSY_TIMEOUT_MS is 0 ms and is copied to new sessions. Change the
+New sessions inherit the server value of TRANSACTION_BUSY_TIMEOUT_MS. The default was 30,000 ms in 8.7.0–8.7.2 and 0 ms in 8.7.3 and later 8.7 releases. Change the
 current session with ALTER SESSION.
 
 | Value | Handling of temporary lock conflicts |

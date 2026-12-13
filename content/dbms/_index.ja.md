@@ -26,10 +26,12 @@ aliases:
 | {{< dbms_since "v8.7.0" >}} | 8.7.0 | [数値ARRAY](./reference/sql/types/array/)、[LOOKUP・VOLATILEのAUTO_INCREMENT](./reference/sql/syntax/auto-increment-syntax/) |
 | {{< dbms_since "v9.0.0" >}} | 9.0.0 | [S3の複数Parquetファイルの照会](./dfq/remote-read/s3/#s3-parquet-multiple)、[ベクトル検索](./ai-search-graphrag/) |
 
-例を実行する前に、機能ごとの最小パッチバージョン、エディション、その他の制約を確認してください。
-動作変更は[バージョンと互換性](./reference/support-scope-constraints/compatibility-version/)で、
-サポート終了と移行方法は[8.7.0 で削除された機能](./reference/support-scope-constraints/compatibility-version/#removed-features-870)で確認できます。
-当時の手順は[v8.5マニュアルのアーカイブ](../dbms-8.5/)で確認できます。
+非対応の表示は、その項目が初めて使えなくなったバージョンを示します。旧環境の運用には該当バージョンの説明と例を参照してください。
+
+- {{< dbms_version_status "unsupported" "v8.7.0" >}} [DB HTTP/REST, WebAdmin, STREAM, Result Cache, MachCLI](./reference/support-scope-constraints/compatibility-version/#removed-features-870)
+- {{< dbms_version_status "unsupported" "v9.0.0" >}} [Collectorと旧ストレージの設定](./reference/support-scope-constraints/compatibility-version/#removed-features-900)
+
+実行前に最小パッチバージョンとエディションを確認してください。[バージョンと互換性](./reference/support-scope-constraints/compatibility-version/)と[8.5のアーカイブ](../dbms-8.5/)も参照してください。
 
 ## マニュアルの構成
 

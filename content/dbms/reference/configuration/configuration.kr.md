@@ -136,6 +136,10 @@ Cluster Edition은 이 프로퍼티를 제공하지 않습니다.
 
 ## TRANSACTION 설정
 
+{{< dbms_since "v9.0.0" >}}
+
+[9.0.0부터 지원이 종료된 프로퍼티](#removed-properties-900)
+
 같은 행이나 고유 키의 쓰기 잠금은 상대 트랜잭션이 끝날 때까지 대기할 수 있습니다. 서로 겹치지 않는 행과 키는 동시에 변경할 수 있습니다. 잠금을 기다리는 DML에도 `QUERY_TIMEOUT`(초)과 취소가 적용됩니다. 객체의 DDL 잠금 대기는 별도 `DDL_LOCK_TIMEOUT`(초)을 사용합니다.
 
 [두 연결 실습](/dbms/rdb-table-usage/locking-conflict-timeout/)
@@ -179,11 +183,46 @@ SQL 로그는 `TRACE_LOGFILE_PATH` 아래의 공용 `machbase.trc`에 기록됩�
 다음 프로퍼티는 8.5 계열에서 사용합니다. 이후 버전의 서버를 시작하기 전에
 `machbase.conf`에서 제거하세요. 대체 기능은 [8.7.0에서 제거된 기능](../../support-scope-constraints/compatibility-version/#removed-features-870)을 참고하세요.
 
-| 기능 | 프로퍼티 |
-|---|---|
-| DB HTTP/REST | `HTTP_AUTH`, `HTTP_ENABLE`, `HTTP_MAX_MEM`, `HTTP_PORT_NO` |
-| Result Cache | `RS_CACHE_APPROXIMATE_RESULT_ENABLE`, `RS_CACHE_ENABLE`, `RS_CACHE_MAX_MEMORY_PER_QUERY`, `RS_CACHE_MAX_MEMORY_SIZE`, `RS_CACHE_MAX_RECORD_PER_QUERY`, `RS_CACHE_TIME_BOUND_MSEC` |
-| STREAM SQL | `STREAM_THREAD_COUNT`, `STREAM_WAIT_MS` |
+아래는 8.5 서버 내장 기본값입니다. 배포 설정 파일의 값은 다를 수 있습니다. Cluster 관리용 `HTTP_ADMIN_PORT` 등은 유지합니다.
+
+| 프로퍼티 | 이전 기본값 | 이전 용도 | 지원 상태 |
+| --- | --- | --- | --- |
+| `HTTP_AUTH` | 0 | DB HTTP 인증 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `HTTP_ENABLE` | 1 | DB HTTP 서비스 활성화 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `HTTP_MAX_MEM` | 512 MiB | HTTP 메모리 한도 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `HTTP_PORT_NO` | 5657 | DB HTTP 수신 포트 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_APPROXIMATE_RESULT_ENABLE` | 0 | 근사 결과 캐시 사용 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_ENABLE` | 1 | 결과 캐시 활성화 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_MAX_MEMORY_PER_QUERY` | 16 MiB | 쿼리별 캐시 메모리 한도 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_MAX_MEMORY_SIZE` | 512 MiB | 전체 캐시 메모리 한도 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_MAX_RECORD_PER_QUERY` | 10,000 | 쿼리별 결과 행 수 한도 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `RS_CACHE_TIME_BOUND_MSEC` | 1,000 ms | 캐시 대상 쿼리의 실행 시간 기준 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `STREAM_THREAD_COUNT` | 4 | STREAM 작업 스레드 수 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+| `STREAM_WAIT_MS` | 10 ms | STREAM 대기 간격 | {{< dbms_version_status "unsupported" "v8.7.0" >}} |
+
+## 9.0.0부터 지원이 종료된 프로퍼티 {#removed-properties-900}
+
+9.0 서버를 시작하기 전에 `machbase.conf`에서 다음 7개 키를 제거합니다. 이전 서버용 설정 파일은 따로 보관합니다.
+
+| 프로퍼티 | 이전 기본값 | 이전 용도 | 지원 상태 |
+| --- | --- | --- | --- |
+| `TRANSACTION_BUSY_TIMEOUT_MS` | 30,000 → 0 ms | 8.7에서 재시도 가능한 쓰기 충돌의 대기 시간입니다. -1은 해제 또는 취소까지 대기하고 0은 즉시 반환합니다. | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `TRANSACTION_SYNCHRONOUS` | 2 | 8.7 TRANSACTION 내구성 수준입니다. 1 = NORMAL, 2 = FULL. | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `TRANSACTION_JOURNAL_MODE` | 4 | 8.7 TRANSACTION 저널 모드(0~4)입니다. 0 = DELETE, 4 = WAL. | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `META_SYNCHRONOUS` | Standard 2 / Cluster 1 | 메타데이터 동기화 수준(0~3) | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `META_JOURNAL_MODE` | Standard 0 / Cluster 4 | 메타데이터 저널 모드(0~5) | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `SQLITE_TRACE_FAILURE` | 1 | SQLite 실패 추적 설정(0 또는 1) | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+| `SQLITE_LONG_TERM_INTERVAL` | 1,000,000 | SQLite 장시간 작업 기준 간격 | {{< dbms_version_status "unsupported" "v9.0.0" >}} |
+
+`TRANSACTION_BUSY_TIMEOUT_MS` 기본값은 8.7.0~8.7.2에서 30,000ms였으며 8.7.3부터 0ms로 변경되었습니다.
+
+9.0에서 `QUERY_TIMEOUT`은 DML 잠금 대기를 포함한 쿼리 실행 시간을 제한합니다. Standard Edition의 DDL 잠금 대기에는 `DDL_LOCK_TIMEOUT`을 사용합니다. 두 값 모두 초 단위이므로 이전 밀리초 값을 그대로 옮기지 마세요.
+
+### COLLECTOR_TIMEOUT_SEC
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 8.5와 8.7에서 `COLLECTOR_TIMEOUT_SEC`는 Collector의 제한 시간(기본 30초)을 설정했습니다. 9.0에서도 설정 파일 호환을 위해 키를 허용하며 `V$PROPERTY`에 표시하지만 값은 사용하지 않습니다.
+
+[9.0.0부터 지원이 종료된 기능](../../support-scope-constraints/compatibility-version/#removed-features-900)
 
 ## 프로퍼티 조회 예시
 

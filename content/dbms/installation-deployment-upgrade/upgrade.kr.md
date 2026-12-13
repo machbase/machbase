@@ -24,6 +24,8 @@ aliases:
 
 ### 8.7.0 업그레이드 사전 점검
 
+{{< dbms_version_status "unsupported" "v8.7.0" >}} [지원 종료된 8.5 프로퍼티](../../reference/configuration/configuration/#removed-properties-870)
+
 8.5에서 8.7.0으로 업그레이드할 때는 바이너리를 교체하기 전에 다음 의존성을 조사하고
 지원되는 방식으로 전환합니다.
 
@@ -357,6 +359,8 @@ machclusterctl status
 
 ## 저장소 형식 변경 전 데이터 이관 {#storage-format-migration}
 
+{{< dbms_version_status "unsupported" "v9.0.0" >}} [9.0.0부터 지원이 종료된 프로퍼티](../../reference/configuration/configuration/#removed-properties-900)
+
 구형 카탈로그는 새 저장소로 자동 변환되지 않습니다. 이전 서버에서 스키마와 데이터를 논리적으로 내보내고, 새 DB를 생성한 뒤 재적재합니다. 전환 전에 별도 환경에서 키 제약과 행 수를 확인하십시오. 기존 설정 파일을 재사용한다면 다음 항목을 제거합니다.
 
 - `TRANSACTION_BUSY_TIMEOUT_MS`
@@ -366,3 +370,7 @@ machclusterctl status
 - `META_JOURNAL_MODE`
 - `SQLITE_TRACE_FAILURE`
 - `SQLITE_LONG_TERM_INTERVAL`
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 8.5와 8.7에서 `COLLECTOR_TIMEOUT_SEC`는 Collector의 제한 시간(기본 30초)을 설정했습니다. 9.0에서도 설정 파일 호환을 위해 키를 허용하며 `V$PROPERTY`에 표시하지만 값은 사용하지 않습니다.
+
+[9.0.0부터 지원이 종료된 기능](../../reference/support-scope-constraints/compatibility-version/#removed-features-900)

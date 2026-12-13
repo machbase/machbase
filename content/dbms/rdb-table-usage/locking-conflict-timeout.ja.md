@@ -58,6 +58,8 @@ SELECT ID, USER_NAME, QUERY_TIMEOUT, DDL_LOCK_TIMEOUT FROM V$SESSION;
 
 {{< dbms_since "v8.7.0" >}}
 
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 以下は8.7のストレージエンジン用です。9.0ではTRANSACTIONのジャーナル設定、`ALTER SESSION SET TRANSACTION_BUSY_TIMEOUT_MS`、対応するV$SESSION列は使用できません。9.0では上記の2接続の例を使用してください。
+
 別々の行を変更しているのにResource busyが発生する場合、行ロックだけを考えると原因を特定しにくくなります。
 TRANSACTIONの書き込み競合は、同じテーブルの異なる行の間でも発生し得ます。
 待てば解消する競合と、トランザクションを再開始する必要がある競合を区別します。
@@ -164,7 +166,7 @@ SELECT id, val FROM ch8_lock ORDER BY id;
 
 ### busy timeout
 
-サーバーのデフォルトのTRANSACTION_BUSY_TIMEOUT_MSは0msで、新しいセッションにコピーされます。
+新しいセッションはサーバーのTRANSACTION_BUSY_TIMEOUT_MSを継承します。既定値は8.7.0〜8.7.2では30,000ミリ秒、8.7.3以降の8.7系では0ミリ秒です。
 現在のセッションではALTER SESSIONで変更できます。
 
 | 値 | 一時的なロック競合の処理 |

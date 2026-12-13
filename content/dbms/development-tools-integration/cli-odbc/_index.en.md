@@ -310,3 +310,9 @@ With a standard character bind under unixODBC, you can use
 `CAST(TO_VECTOR(?,65536) AS FLOAT[65536])`. TO_VECTOR converts a NULL element to 0, so use a typed
 ARRAY bind to preserve element NULLs. You can read a character result in pieces with
 SQLGetData(SQL_C_CHAR).
+
+## MachCLI
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} In 8.5, applications included `machcli.h` and called `MachCLI*()`. Port these calls to Machbase SQLCLI (`machbase_sqlcli.h`) or ODBC and rebuild. The MachEngine `Mach*()` API remains available.
+
+[Migration from 8.5](../../reference/support-scope-constraints/compatibility-version/#removed-features-870)

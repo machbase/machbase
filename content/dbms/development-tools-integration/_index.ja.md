@@ -70,3 +70,9 @@ NULL・PRIMARY KEYメタデータ、ROWID、Append、AUTH KEYのSDK別サポー�
 COPYを文として実行し、影響行数を確認します。組み込みAPIの結果列数は0です。COPYにfetchを呼ぶとエラーになります。内容の確認には別のSELECTとREADを使います。
 
 [13.10 アプリケーションでのCOPY実行](/ja/dbms/dfe/clients/) · [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/)
+
+## DB HTTP/REST
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5サーバーでは既定ポート5657の`/machbase`と`/machiot`でSQLとAppendを受け付けました。対応SDKに移行してください。Coordinator管理用の`/admin/`は引き続き利用できます。
+
+[8.5からの移行](../reference/support-scope-constraints/compatibility-version/#removed-features-870)
