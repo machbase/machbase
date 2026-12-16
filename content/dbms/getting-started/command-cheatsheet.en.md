@@ -14,6 +14,18 @@ session. Adjust the server address, port, and account for your environment. `MAN
 examples is the initial practice password used in the quick start. If it has been changed, use
 the account's current password.
 
+## Check the connection and current time
+
+{{< dbms_since "v9.0.0" >}}
+
+Run one statement at a time before creating a table. Expect 1, then the current date, local time and
+current instant.
+
+```sql
+SELECT 1;
+SELECT CURRENT_DATE, LOCALTIME, CURRENT_TIMESTAMP;
+```
+
 ## Commands to Run in the Terminal
 
 | Task | Command |

@@ -754,3 +754,78 @@ native VECTORをサポートしないクライアントでは、数値JSONを `T
 
 [言語別の実行例](/dbms/ai-search-graphrag/application-integration/)と
 [VECTOR型](/dbms/reference/sql/types/vector/)を併せて参照してください。
+
+## 型、取り消しと診断
+
+{{< dbms_since "v9.0.0" >}}
+
+左から BOOLEAN、DATE、TIME、TIMESTAMP WITHOUT TIME ZONE の順です。
+
+| 操作 | API と値 |
+|---|---|
+| 型 | `boolean, YYYY-MM-DD, HH:mm:ss.fffffffff, localTimestamp` |
+| ナノ秒の取得 | `timeNanoseconds(t)` |
+| 入力型と NULL | `stmt.getParameters(), {type: 'date', value: null}` |
+| 取り消し | `await stmt.cancel(), await conn.cancel()` |
+| 診断 | `e.sqlState, e.errno, e.position, e.columnNumber, e.parameterNumber` |
+
+[取り消し結果と接続の再利用](../concepts-common/#cancel90) · [エラー位置](../../reference/error-codes/#sqlstate)
+
+## 期間とページ件数のバインド {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[実習データの準備](../concepts-common/#paging90)
+
+接続済みの conn で実行します。最初の結果は 2 と 3 です。
+
+```javascript
+const page = await conn.prepare(
+    "SELECT ID FROM MB90_Q45S ORDER BY ID OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+);
+try {
+    const [rows] = await page.execute([1, 2]);
+    console.log(rows.map(row => row.ID));
+} finally {
+    await page.close();
+}
+
+const span = await conn.prepare("SELECT ? * INTERVAL '1 minute' AS D");
+try {
+    const [rows] = await span.execute([90]);
+    console.log(rows[0].D);
+} finally {
+    await span.close();
+}
+```
+
+残りの結果 · `01:30:00`
+
+## 実行中の検索の取り消し {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+実習専用接続で時間のかかる検索文を sql として渡します。200ミリ秒後に取り消しを要求し、元の実行結果で完了と取り消しを区別します。3027を確認後に同じ接続で SELECT 1 を実行します。
+
+```javascript
+async function run(conn, sql) {
+    const stmt = await conn.prepare(sql);
+    try {
+        const result = stmt.execute([]).then(() => null, err => err);
+        await new Promise(resolve => setTimeout(resolve, 200));
+        try {
+            await stmt.cancel();
+        } finally {
+            const err = await result;
+            if (err && !String(err.message).includes("3027")) throw err;
+            if (err) console.log(err.message);
+        }
+    } finally {
+        await stmt.close();
+    }
+    const [rows] = await conn.query("SELECT 1 AS ok");
+    console.log(rows[0]);
+}
+```
+
+Promise とコールバックの両方が使えます。接続で現在実行中の要求には `conn.cancel()` を使います。

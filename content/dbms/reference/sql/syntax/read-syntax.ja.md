@@ -73,3 +73,11 @@ SAMPLEの上限は正の値です。別名違い、重複、0、負の上限は�
 | `fill_value_as_null` | HDF5 | false | 数値データセットに明示された同じ型の`_FillValue`をNULLにします。 |
 
 [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
+
+## 時刻列の指定
+
+{{< dbms_since "v9.0.0" >}}
+
+時刻だけなら TIME、現地日時なら LOCAL_TIMESTAMP、瞬間なら DATETIME を指定します。
+
+[CSV の例](../../../../dfq/read-options/#file90)

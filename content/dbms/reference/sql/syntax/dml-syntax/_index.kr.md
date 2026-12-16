@@ -383,3 +383,11 @@ DELETE FROM device_state WHERE id = 1;
 - [LOOKUP predicate UPDATE](./lookup-predicate-update-syntax/) - 일반 조건식 갱신
 - [LOOKUP predicate DELETE](./lookup-predicate-delete-syntax/) - 일반 조건식 삭제
 - [LOAD DATA INFILE](../load-data-infile-syntax/) - CSV 파일 일괄 입력
+
+## 기본값과 NULL 입력
+
+{{< dbms_since "v9.0.0" >}}
+
+기본값을 사용할 컬럼은 INSERT 대상에서 생략하세요. NULL을 직접 입력하면 NULL 허용 컬럼에 그대로 저장됩니다. BOOLEAN에는 정수 0과 1도 입력할 수 있습니다.
+
+[입력 예제](../../../../data-modeling-table-design/schema-objects-definition/#schedule)

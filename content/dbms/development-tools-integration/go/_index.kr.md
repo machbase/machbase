@@ -609,3 +609,65 @@ native VECTOR를 지원하지 않는 클라이언트에서는 숫자 JSON을 `TO
 
 [언어별 실행 예제](/kr/dbms/ai-search-graphrag/application-integration/)와
 [VECTOR 타입](/kr/dbms/reference/sql/types/vector/)을 함께 참고하십시오.
+
+## 실행 취소
+
+{{< dbms_since "v9.0.0" >}}
+
+machnet에서 `conn.SupportsCancel()`로 지원 여부를 확인하고 `stmt.Cancel(ctx)` 또는 `conn.Cancel(ctx)`를 호출합니다. 구형
+서버에서 Context 취소는 연결을 닫을 수 있습니다.
+
+[연결 재사용](../concepts-common/#cancel90)
+
+## 실행 중인 조회 취소 {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+실습 전용 연결에서 실행 시간이 긴 조회문을 sql에 전달하세요. 이 예제는 200밀리초 뒤에 취소를 요청합니다. 정상 완료와 취소는 원래 실행 결과로 구별합니다. 취소된 경우
+오류 3027을 확인한 뒤 같은 연결에서 SELECT 1을 실행합니다. c는 machnet 연결입니다. 실행이 먼저 끝나면 해당 결과를 반환합니다.
+
+```go
+package example
+
+import (
+	"context"
+	"fmt"
+	"github.com/machbase/neo-client/v2/machnet"
+	"time"
+)
+
+func run(c *machnet.ConnHandle, sql string) error {
+	if !c.SupportsCancel() {
+		return machnet.ErrCancelNotSupported
+	}
+	s, err := c.AllocStmt()
+	if err != nil {
+		return err
+	}
+	defer s.Free()
+	ctx, stop := context.WithTimeout(context.Background(), 5*time.Second)
+	defer stop()
+	done := make(chan error, 1)
+	go func() { done <- s.ExecDirect(ctx, sql) }()
+	select {
+	case err := <-done:
+		return err
+	case <-time.After(200 * time.Millisecond):
+		cancelErr := s.Cancel(ctx)
+		err = <-done
+		if cancelErr != nil {
+			return cancelErr
+		}
+	}
+	code, _ := s.Error()
+	if err != nil && code != 3027 {
+		return err
+	}
+	if err = s.ExecDirect(ctx, "SELECT 1"); err != nil {
+		return err
+	}
+	row, err := s.Fetch(ctx)
+	fmt.Println(code, row)
+	return err
+}
+```

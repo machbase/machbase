@@ -16,6 +16,8 @@ Machbase의 `DATETIME` 타입은 1970-01-01 00:00:00 UTC 이후 경과한 나노
 | 함수 | 문법 | 설명 |
 |------|------|------|
 | SYSDATE / NOW | `SYSDATE`, `NOW` | 현재 시스템 시간 반환 |
+| [CURRENT_TIMESTAMP, LOCALTIME, UTC_DATE](#clocks) | `CURRENT_TIMESTAMP`, `LOCALTIME(3)`, `UTC_DATE()` | {{< dbms_since "v9.0.0" >}} 기준 시각과 지역 선택 |
+| [AT TIME ZONE](../../../../time-series-sql/time-zones/) | `expr AT TIME ZONE 'UTC'` | {{< dbms_since "v9.0.0" >}} 지역 시각 변환 |
 | TO_DATE | `TO_DATE(str [, fmt])` | 문자열을 DATETIME으로 변환 |
 | TO_DATE_SAFE | `TO_DATE_SAFE(str [, fmt])` | 변환 실패 시 NULL 반환 |
 | TO_CHAR | `TO_CHAR(col [, fmt])` | DATETIME을 문자열로 변환 |
@@ -293,3 +295,167 @@ to_timestamp(c1)
 -- 현재 시각에서 1ms (1,000,000 ns) 전
 SELECT FROM_TIMESTAMP(SYSDATE - 1000000) FROM t;
 ```
+
+## 현재 시각 선택 {#clocks}
+
+{{< dbms_since "v9.0.0" >}}
+
+명시적 트랜잭션에서는 BEGIN 시각이 기준입니다. 그 밖에는 문장 시작 시각을 사용합니다. 현재 문장이나 함수 호출마다 시각이 필요하면 아래 표에서 기준을 선택하세요.
+
+| 함수 | 타입 | 기준 |
+|---|---|---|
+| `CURRENT_TIMESTAMP`, `TRANSACTION_TIMESTAMP()`, `NOW()` | DATETIME | 기준 순간 |
+| `STATEMENT_TIMESTAMP()` | DATETIME | 문장 시작 |
+| `CLOCK_TIMESTAMP()` | DATETIME | 호출 시점 |
+| `CURRENT_DATE`, `LOCALTIME`, `LOCALTIMESTAMP` | DATE, TIME, TIMESTAMP WITHOUT TIME ZONE | 세션 지역 |
+| `UTC_DATE()`, `UTC_TIME()`, `UTC_TIMESTAMP()` | DATE, TIME, TIMESTAMP WITHOUT TIME ZONE | UTC |
+
+```sql
+SELECT CURRENT_TIMESTAMP, TRANSACTION_TIMESTAMP(), NOW(),
+       STATEMENT_TIMESTAMP(), CLOCK_TIMESTAMP();
+SELECT UTC_DATE(), UTC_TIME(3), UTC_TIMESTAMP(6), LOCALTIMESTAMP;
+```
+
+괄호 없는 기존 `NOW`와 `SYSDATE`는 한 실행에서 처음 읽은 시각을 재사용합니다. `CURRENT_TIMESTAMP(p)`, `LOCALTIME(p)`,
+`LOCALTIMESTAMP(p)`, `UTC_TIME(p)`, `UTC_TIMESTAMP(p)`의 p는 0–9이며 기본값은 9입니다. 소수 초를 반올림합니다.
+
+### 기준 시각의 수명
+
+```sql
+SELECT NOW = SYSDATE AS legacy_same;
+SELECT NOW() = CURRENT_TIMESTAMP AS same_instant;
+SELECT CURRENT_TIMESTAMP = TRANSACTION_TIMESTAMP() AS same_tx;
+SELECT CURRENT_DATE = CAST(CURRENT_TIMESTAMP AS DATE) AS same_day;
+SELECT LOCALTIME = CAST(CURRENT_TIMESTAMP AS TIME) AS same_time;
+SELECT CURRENT_TIMESTAMP(0), CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(9);
+SELECT LOCALTIME(0), LOCALTIME(6), LOCALTIME;
+BEGIN;
+SELECT CURRENT_TIMESTAMP AS tx_start, STATEMENT_TIMESTAMP() AS stmt_start;
+SELECT NOW() AS tx_start, STATEMENT_TIMESTAMP() AS stmt_start;
+COMMIT;
+SELECT CURRENT_TIMESTAMP AS next_start;
+```
+
+앞의 다섯 비교는 참입니다. BEGIN 안의 두 tx_start는 같고 stmt_start는 문장마다 결정됩니다. SAVEPOINT로 되돌려도 BEGIN 시각은 유지됩니다. 준비
+시점에는 고정되지 않으며 같은 커서의 FETCH는 새 실행이 아닙니다.
+
+정밀도는 원래 값에서 바로 반올림합니다. LOCALTIME은 자정에서 순환하고 CURRENT_DATE는 반올림 전 날짜를 사용합니다. 자정 근처에는 초 단위로 반올림한 시점의
+날짜와 다를 수 있습니다. 밀리초 단위는 `CURRENT_TIMESTAMP(3)`을 씁니다. CLOCK_TIMESTAMP()는 시스템 시계 해상도 안에서 같은 값이 나올 수
+있습니다.
+
+```sql
+ALTER SESSION SET TIMEZONE = 'Asia/Seoul';
+SELECT CURRENT_DATE, UTC_DATE(), LOCALTIME, UTC_TIME(3);
+SELECT CURRENT_TIMESTAMP, LOCALTIMESTAMP, UTC_TIMESTAMP();
+SELECT (UTC_TIMESTAMP() AT TIME ZONE 'UTC') = CURRENT_TIMESTAMP AS same_instant;
+```
+
+마지막 비교는 참입니다. UTC_TIMESTAMP()를 UTC 지역의 시각으로 해석하면 같은 기준 순간이 됩니다.
+
+## ISO 8601 및 RFC 3339 입력 {#iso90}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+날짜와 시각은 공백 또는 `T`로 구분합니다. `Z`는 UTC, `+09:00`은 UTC보다 9시간 앞선 지역을 뜻합니다. 시차를 생략하면 세션 시간대를 사용합니다. 소수 초는
+1–9자리입니다.
+
+```sql
+SELECT TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.1Z')) -
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00Z')) AS elapsed_ns;
+```
+
+결과는 100,000,000나노초입니다. 기존 입력의 `.1`이 1밀리초라면 `YYYY-MM-DD HH24:MI:SS.mmm`을 명시하세요. ISO 서식 끝의 Z를 문자로 붙였던
+현지 시각은 입력과 서식에서 Z를 제거하세요. [이전
+안내](../../../support-scope-constraints/compatibility-version/#upgrade90)
+
+### 소수 초 표시
+
+`mmm`, `uuu`, `nnn`은 차례로 밀리초, 마이크로초, 나노초 부분을 표시합니다. UTC로 설정한 실습 연결에서 확인합니다.
+
+```sql
+ALTER SESSION SET TIMEZONE = 'UTC';
+SELECT TO_CHAR(TO_DATE('2024-05-06T16:30:00.123456789Z'),
+               'YYYY-MM-DD HH24:MI:SS.mmmuuunnn') AS utc_text,
+       TO_CHAR(TIME '12:34:56.123456789', 'HH24:MI:SS.mmmuuu') AS clock_text;
+```
+
+| utc_text | clock_text |
+|---|---|
+| 2024-05-06 16:30:00.123456789 | 12:34:56.123456 |
+
+## AT TIME ZONE {#at-zone}
+
+{{< dbms_since "v9.0.0" >}}
+
+`expression AT TIME ZONE zone`
+
+| expression | 결과 |
+|---|---|
+| DATETIME | TIMESTAMP WITHOUT TIME ZONE |
+| TIMESTAMP WITHOUT TIME ZONE | DATETIME |
+| NULL | NULL |
+
+지역 이름 또는 고정 시차를 지정합니다. 잘못된 지역은 오류이며 현재 설정은 유지됩니다. 아래 TO_CHAR의 세 번째 인자도 다른 지역을 표시할 때 유용합니다. 결과는
+`2024-05-07 01:30:00.123.456.789`입니다.
+
+```sql
+SELECT TO_CHAR(TO_DATE('2024-05-06T16:30:00.123456789Z'),
+               'YYYY-MM-DD HH24:MI:SS.mmm.uuu.nnn', 'Asia/Seoul') AS label;
+```
+
+## 입력 서식 선택 {#format90}
+
+{{< dbms_since "v9.0.0" >}}
+
+자동 인식은 날짜와 시각 사이에 T, t 또는 공백 한 칸을 받습니다. 시각 바로 뒤에는 Z, z, ±HH:MM, ±HHMM 또는 ±HH를 쓸 수 있습니다. 시차의 시간은
+00–23, 분은 00–59입니다.
+
+```sql
+ALTER SESSION SET TIMEZONE = 'UTC';
+SELECT TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00Z')) AS UTC_NS,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T16:00:00+09:00')) AS SEOUL_NS;
+SELECT TO_CHAR(TO_DATE('2024-05-06T07:00:00.123456Z'),
+               'YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn') AS T;
+SELECT TO_CHAR(
+    TO_DATE('06/05/2024 16:07:08', 'DD/MM/YYYY HH24:MI:SS'),
+    'YYYY-MM-DD HH24:MI:SS'
+) AS formatted_time;
+SELECT TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.123456Z')) AS auto_ns,
+       TO_TIMESTAMP(TO_DATE('2024-05-06 07:00:00 123:456:000 +00:00',
+                            'YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn TZH:TZM')) AS format_ns;
+```
+
+두 나노초 비교에서 각각 `1714978800000000000`과 `1714978800123456000`이 양쪽에 표시됩니다. MM은 월이고 MI는 분입니다. YY의 00–69는
+2000–2069년, 70–99는 1970–1999년입니다.
+
+```sql
+SELECT TO_DATE('2024-05-06 16:00:00 +09:00', 'YYYY-MM-DD HH24:MI:SS TZH:TZM');
+SELECT TO_DATE('2024-05-06 16:00:00 +0900',  'YYYY-MM-DD HH24:MI:SS TZHTZM');
+SELECT TO_DATE('2024-05-06 16:00:00 +09',    'YYYY-MM-DD HH24:MI:SS TZH');
+SELECT TO_DATE('2024-05-06T07:00:00Z',       'YYYY-MM-DDTHH24:MI:SSZ');
+```
+
+각 시차 표기는 같은 UTC 07시입니다. 소수 초는 오른쪽을 0으로 채워 나노초로 바꿉니다. 아래 결과의 마지막 9자리는 100000000, 120000000, …,
+123456789입니다.
+
+```sql
+SELECT TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.1Z')) AS ns1,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.12Z')) AS ns2,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.123Z')) AS ns3,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.1234Z')) AS ns4,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.12345Z')) AS ns5,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.123456Z')) AS ns6,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.1234567Z')) AS ns7,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.12345678Z')) AS ns8,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.123456789Z')) AS ns9;
+```
+
+잘못된 날짜, 24시, 윤초, 소수 초 10자리 이상, +24:00, +09:60, 접미사 중복은 거절됩니다. 변환은 300, INSERT는 2233 오류가 날 수 있습니다. 아래
+결과는 NULL입니다. SAMPLE BY의 ISO 경계에는 대문자 T와 Z 또는 ±HH:MM을 사용합니다.
+
+```sql
+SELECT TO_DATE_SAFE('2024-02-30T07:00:00Z');
+```
+
+시간대 기호는 서식 끝에 한 번만 씁니다. TZH는 부호와 두 자리 시, TZM은 분이며 단독으로 사용할 수 없습니다. 입력의 공백을 서식에도 넣으세요. 자릿수가 달라지는 소수
+초는 자동 인식을 사용합니다.

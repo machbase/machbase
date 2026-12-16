@@ -48,7 +48,7 @@ LeRobotの例は、このセンサーファイルとは別のデータです。
 | `sources` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 順序付きのファイル一覧。位置引数やsourceと併用できません。 |
 | `sample_size` | -1 | 後述の文字列・型の規則を参照 | 正のレコード数、または-1（全件）。 |
 | `max_record_bytes` | 67108864 | 1〜9223372036854775807 | デコード後のUTF-8レコードのバイト数上限。 |
-| `type.*` | 未指定 | VARCHAR,TEXT,LONG,ULONG,SHORT,INTEGER,USHORT,UINTEGER,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON | 列ごとのSQL型。*には対象の列名を指定します。 |
+| `type.*` | 未指定 | VARCHAR,TEXT,LONG,ULONG,SHORT,INTEGER,USHORT,UINTEGER,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,LOCAL_TIMESTAMP | 列ごとのSQL型。*には対象の列名を指定します。 |
 | `dateformat` | 未指定 | 後述の文字列・型の規則を参照 | 共通の日付解釈形式。 |
 | `dateformat.*` | 未指定 | 後述の文字列・型の規則を参照 | 列ごとの日付形式。共通形式より優先します。 |
 | `timestampformat` | 未指定 | 後述の文字列・型の規則を参照 | 共通の時刻解釈形式。 |
@@ -379,3 +379,29 @@ JSONの数値リストにLONGやDECIMALの要素型を指定すると、その�
 ## DFE · COPY
 
 [COPY → JSON](/ja/dbms/dfe/formats/json/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
+
+## 時刻列の読み込み
+
+{{< dbms_since "v9.0.0" >}}
+
+現地の予約日時は `LOCAL_TIMESTAMP` で読みます。時差付きの測定値には DATETIME を指定します。
+
+[列の型指定](../../read-options/#file90)
+
+### COPY と READ で精度を確認
+
+Standard Edition でサーバーが書き込める未使用のパスを両方の文に指定します。
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.json' FORMAT JSON;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.json', 'format=json',
+    'type.b=BOOLEAN','type.d=DATE','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[形式別の保存型](../../../dfe/types/#file90)

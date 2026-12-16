@@ -284,3 +284,20 @@ DESCは要素型と宣言上限を表示します。表示幅を超えるARRAY�
 SELECTをSQLファイルへ保存し、`machsql -f export_samples.sql -o samples.csv -i` で全要素をCSVへ出力します。
 FLOAT/DOUBLEのNaN、±Inf、要素NULL、負の0を保って再ロードする場合は、
 同じスキーマと `machloader -i -I` のINSERT方式を使ってください。
+
+## 論理値の表示
+
+{{< dbms_since "v9.0.0" >}}
+
+BOOLEAN と論理式は true、false または NULL と表示されます。整数の 0、1 と区別し、SQL は1文ずつ送信します。
+
+[実行単位](../../sql/syntax/#one-statement)
+
+CSV 出力の NULL は空欄です。TIME の精度はサーバーで文字列にした値と比較します。
+
+```sql
+SELECT CURRENT_DATE AS d, LOCALTIME AS tm, TRUE AS b, NOW() AS ts
+FETCH FIRST ROW ONLY;
+SELECT LOCALTIME(9) AS clock_value,
+       CAST(LOCALTIME(9) AS VARCHAR(18)) AS clock_text;
+```

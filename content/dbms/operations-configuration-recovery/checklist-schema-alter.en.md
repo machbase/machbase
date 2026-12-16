@@ -189,3 +189,16 @@ SELECT i.NAME AS INDEX_NAME, i.TYPE AS INDEX_TYPE
 
 - [Data Retention Policies](/dbms/operations-configuration-recovery/policy-data-retention/)
 - [Operations and Configuration](/dbms/operations-configuration-recovery/)
+
+## DDL and prior commits
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+Commit or roll back pending work before DDL. Release savepoints, close cursors and APPEND, then
+inspect rows and schema separately after an error.
+
+[Check the committed rows](../../rdb-table-usage/transaction/#ddl90)
+
+A replacement can issue DROP, CREATE and INSERT in sequence. Each DDL commits independently. Keep a
+recoverable copy. Before resuming, verify existing columns and indexes and run only the missing
+steps.

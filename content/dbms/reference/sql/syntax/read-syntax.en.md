@@ -78,3 +78,11 @@ checks happen on an open cursor and on a new execution, see
 | `fill_value_as_null` | HDF5 | false | Apply the explicit, same-type `_FillValue` of a numeric dataset. |
 
 [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
+
+## Specify time columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Use TIME for time of day, LOCAL_TIMESTAMP for local dates with times and DATETIME for instants.
+
+[CSV example](../../../../dfq/read-options/#file90)

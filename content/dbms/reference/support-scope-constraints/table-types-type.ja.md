@@ -127,3 +127,12 @@ SELECT * FROM sensor_data
 WHERE name = 'sensor01'
   AND time BETWEEN TO_DATE('2024-01-01') AND TO_DATE('2024-01-02');
 ```
+
+## 新しい列型
+
+{{< dbms_since "v9.0.0" >}}
+
+TAG、LOG、LOOKUP、VOLATILE、TRANSACTION の通常列に BOOLEAN、DATE、TIME、TIMESTAMP WITHOUT TIME ZONE を指定できます。TAG
+の BASETIME は DATETIME を使います。TRANSACTION は Standard で利用します。
+
+[型の範囲と制約](../../sql/types/)

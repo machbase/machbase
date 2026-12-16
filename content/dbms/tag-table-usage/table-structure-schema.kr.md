@@ -745,3 +745,11 @@ DROP TABLE t_limit;
 DROP TABLE t_dst;
 DROP TABLE t_src;
 ```
+
+## 상태와 일정 컬럼
+
+{{< dbms_since "v9.0.0" >}}
+
+BASETIME에는 측정 순간을 나타내는 DATETIME을 유지합니다. 점검일 DATE와 매일의 시작 시각 TIME은 별도 데이터 또는 메타데이터 컬럼으로 둡니다.
+
+[타입별 범위와 제약](../../reference/sql/types/)

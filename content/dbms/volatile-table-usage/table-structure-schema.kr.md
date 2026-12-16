@@ -92,3 +92,11 @@ VOLATILE 테이블은 데이터를 메모리에만 두고, 서버 재시작 시 
 DROP TABLE ch10_schema_hourly;
 DROP TABLE ch10_schema_state;
 ```
+
+## 상태와 일정 컬럼
+
+{{< dbms_since "v9.0.0" >}}
+
+장치의 최근 상태는 BOOLEAN으로 저장합니다. 아직 수신하지 못한 NULL과 중지 상태인 FALSE를 구분하세요. Cluster에서는 입력 전 NULL을 별도로 검사합니다.
+
+[타입별 범위와 제약](../../reference/sql/types/)

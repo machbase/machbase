@@ -103,3 +103,11 @@ LOG의 INSERT와 Append는 TRANSACTION 테이블 트랜잭션의 ROLLBACK 대상
 
 막히면 전체 배치보다 실패한 원본 한 행부터 확인해 보세요.
 필드 값, 대상 타입, 사용한 입력 API를 함께 보면 원인을 찾기 수월합니다.
+
+## 시차가 있는 입력
+
+{{< dbms_since "v9.0.0" >}}
+
+입력에 붙은 Z와 시차를 먼저 확인하세요. 시차가 없는 DATETIME은 입력 세션의 지역에 따라 해석합니다. 자동 인식에서 .1은 100밀리초입니다.
+
+[ISO 8601](../../reference/sql/functions/datetime/#iso90)

@@ -71,9 +71,7 @@ AUTH_SIG_SCHEME=ECDSA;
 
 ### ARRAYと選択列Append
 
-固定長の数値ARRAYと選択列AppendはMachbase DBMS 8.7.0でサポートします。DBMS 8.7.0サーバーと
-ARRAY機能を含むSDKビルドを併用してください。旧バージョンのサーバーや対応していないSDKは、
-ARRAYのメタデータや値を従来のスカラー型で代用せず、該当リクエストをエラーとして処理します。
+数値 ARRAY と選択列 APPEND は 8.7 から利用できます。9.0 では [Native バージョン別の対応](#array-extension-negotiation)を確認してください。
 
 ARRAYのSQL要素位置とMachbase専用SDKのpositionは0始まりです。従来の1始まりのSQL、
 疎なオブジェクト、添字付きAppendターゲットでは、各位置を1減らしてください。保存データと
@@ -139,15 +137,11 @@ Clusterは該当関数に対応する同じ版で構成します。
 [SQLCLI](../../../development-tools-integration/cli-odbc/)と
 [JDBCバインド](../../../development-tools-integration/jdbc/prepared-types/)も参照してください。
 
-## DBMS 9.0の数値ARRAY拡張のネゴシエーション {#array-extension-negotiation}
+## 9.0 の数値 ARRAY と Native バージョン {#array-extension-negotiation}
 
 {{< dbms_since "v9.0.0" >}}
 
-9.0のプロトコルは4.0.5です。
-SQLCLI、JDBC、Pythonとサーバーは接続時にARRAY拡張を合意してから、可変長と大きな宣言メタデータを使います。
-未合意のクライアントは上限1,024以下で宣言長と等しい従来dense値、または配列全体NULLを処理します。
-短い値・空値・1,024超のメタデータは互換エラーです。
-SDK名やプロトコル番号だけで合意成功とは判断しないでください。
+サーバーと SDK がともに Native 4.0.5 以上なら可変長と大きな ARRAY のメタデータを自動的に使用します。個別の機能フラグは不要です。8.7（4.0.4）は上限1,024以下で宣言長と同じ dense 値と配列全体の NULL に対応します。短い値、空配列、上限1,024超のメタデータは互換性エラーになります。
 
 | 値 | dense長ヘッダー |
 |---|---|
@@ -157,4 +151,17 @@ SDK名やプロトコル番号だけで合意成功とは判断しないでく�
 
 長さはbig-endianで、その後にビットマップと要素が続きます。
 SQLCLI/JDBC/Pythonの疎入力は1,025要素から、要素NULLを保つ拡張denseで送信できます。
-合意済みAPPENDでは配列位置1,024から32ビット位置形式を使います。
+Native 4.0.5 の APPENDでは配列位置1,024から32ビット位置形式を使います。
+
+## Native ドライバーでの型情報の更新
+
+{{< dbms_since "v9.0.0" >}}
+
+接続要求と応答がともに 4.0.5 以上なら地域規則、新しい型、動的入力が有効です。サーバーは選択地域の時差切り替え規則を文字列フィールド `0x45` で送ります。
+
+| 段階 | ドライバーの処理 |
+|---|---|
+| Prepare | `CMD_UNKNOWN_TYPE` (184) は長さと scale が 0 の記述専用値 |
+| NULL | 型なしは `CMD_NUL_TYPE` (24)。型付きは方向に `0x80` を設定し実際の型を送り両方の長さを 0 にする |
+| `""` | ビットを設定せず割り当て長 1、値長 0 |
+| Execute | `CMI_P_COLUMNS_ID` があれば0行でも読み取り前に結果情報を更新。入力情報と名前は維持 |

@@ -31,3 +31,12 @@ This page identifies the relevant dimensions of a support question and links to 
 
 When answering support questions, provide the edition, table type, server and SDK versions, and
 prerequisites along with `O/△/X`.
+
+## New column types
+
+{{< dbms_since "v9.0.0" >}}
+
+TAG, LOG, LOOKUP, VOLATILE and TRANSACTION accept BOOLEAN, DATE, TIME and TIMESTAMP WITHOUT TIME
+ZONE as regular columns. Keep TAG BASETIME as DATETIME. TRANSACTION requires Standard.
+
+[Type ranges and constraints](../../sql/types/)

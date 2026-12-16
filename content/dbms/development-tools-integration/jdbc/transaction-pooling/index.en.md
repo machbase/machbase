@@ -182,3 +182,36 @@ Return logical Connections promptly with try-with-resources. Do not retain retur
 An actual network timeout raises an exception in SQLState class `08` and invalidates the
 physical connection. Obtain a new connection instead of reusing Statements or ResultSets from
 the failed connection. I/O failures in active transactions are not retried automatically.
+
+## DDL and prior commits
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+Even with auto-commit disabled, DDL commits previous changes. Calling rollback() after an exception
+cannot reverse that commit. Discard the connection if resumption fails.
+
+[Check the committed rows](../../../rdb-table-usage/transaction/#ddl90)
+
+## DDL with manual commit
+
+{{< dbms_since "v9.0.0" >}}
+
+Use a dedicated Standard connection `conn`. Preparing CREATE leaves the transaction pending.
+Execution commits row 1 and keeps auto-commit disabled. Both tables and only row 1 survive rollback.
+
+```java
+conn.setAutoCommit(false);
+try (Statement s = conn.createStatement()) {
+    s.execute("CREATE TABLE MB90_j49(id INTEGER)");
+    s.execute("INSERT INTO MB90_j49 VALUES(1)");
+    try (PreparedStatement p =
+             conn.prepareStatement("CREATE TABLE MB90_j49_log(id INTEGER)")) {
+        p.execute();
+    }
+    s.execute("INSERT INTO MB90_j49 VALUES(2)");
+    conn.rollback();
+}
+```
+
+After checking, drop `MB90_j49_log` and `MB90_j49` and close the connection. For batches register
+one statement per `addBatch()` and call `executeBatch()`.

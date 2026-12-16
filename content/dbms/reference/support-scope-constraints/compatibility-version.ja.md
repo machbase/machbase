@@ -11,6 +11,24 @@ aliases:
 
 8.5または8.7から移行する前に互換性を確認してください。非対応の表示は、その機能をサポートしなくなった最初のバージョンを示します。
 
+## 9.0 への SQL とアプリケーションの移行 {#upgrade90}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+8.5 または 8.7 から移行する前に更新処理と入力ファイルを確認します。次の変更は既存プログラムの結果に影響します。
+
+| 項目 | 以前の動作または依存関係 | 9.0 での確認 |
+|---|---|---|
+| [DDL](../../../rdb-table-usage/transaction/#ddl90) | トランザクション中は拒否 | 先行変更が確定するため処理を分離 |
+| [SQL](../../sql/syntax/#one-statement) | 複数の文を一括送信 | 2850 を避けるため1文ずつ送信 |
+| [DATETIME](../../sql/functions/datetime/#iso90) | `.1` が1ミリ秒 | 自動認識は100ミリ秒のため書式を指定 |
+| ISO | 現地時刻末尾の文字 Z | UTC を示すため現地時刻では削除 |
+| [READ](../../../dfq/read-options/#file90) | INTEGER, DATETIME, LONG | BOOLEAN、DATE、TIME の対応を確認 |
+| [SQLSTATE](../../error-codes/#sqlstate) | 42000、23000 のみ比較 | 詳細コードまたは先頭2文字で分類 |
+
+9.0 のサーバーと SDK で Native 4.0.5 を使います。8.7 の 4.0.4 接続では新しい日時型を ISO 文字列で交換します。既存の列名は `"TRUE"`、`"FALSE"`
+のように引用します。Broker と Warehouse の版を揃え、新しい型を保存した DB を旧版で開かないでください。
+
 ## 8.7.0の後方互換性
 
 {{< dbms_since "v8.7.0" >}}
@@ -30,7 +48,7 @@ aliases:
 - 8.7.0サーバーのBASE DISTANCE TAG統計ビューは、軸列を`*_DISTANCE`という名前と元の`DOUBLE`、`LONG`、`ULONG`型で提供します。従来の`*_TIME`名はエイリアスとして提供せず、既存テーブルもサーバー再起動後に新しいスキーマを使用します。BASE TIME TAGの`*_TIME DATETIME`スキーマは維持します。アプリケーションのSQLと結果マッピングは[TAG別統計ビュー](/dbms/tag-table-usage/query-analysis/#tag-stat-axis-schema)の変換表に従って変更してください。
 - 8.7.0 Standard EditionではSELECT/JOIN計画の改善により、テーブルのスキャン順序とソートしていない結果の返却順序が旧バージョンと異なる場合があります。結果の順序が必要な場合は`ORDER BY`を使用し、アップグレード後は[SELECT/JOINオプティマイザー](/dbms/performance-tuning/performance-query-tuning/#select-join-optimizer)の手順に従って結果と実行計画を併せて確認してください。
 - 8.7.0 JDBCドライバーは、複数ホストURLで接続段階のI/Oエラーが発生すると次のホストへの接続を試みます。旧ドライバーが最初のホストの一部のソケットエラーで接続を終了する環境では、8.7.0 JDBCドライバーに置き換え、[複数ホストへの接続](/dbms/development-tools-integration/jdbc/#jdbc-multi-host)のURLとタイムアウト設定を確認してください。
-- Machbase DBMS 8.7.0は、固定長の数値ARRAYと選択列Appendをサポートします。ARRAYを使用するアプリケーションはDBMS 8.7.0サーバーと対応機能を含むSDKビルドを併用し、Cluster Editionでは全ノードを一緒にアップグレードしてください。SQLとAPIの詳細は[数値ARRAY型](/dbms/reference/sql/types/array/)と[Sparse ARRAYと選択列Append API](/dbms/development-tools-integration/data-input-load-export/array-append/)を参照してください。
+- Machbase DBMS 8.7.0は、固定長の数値ARRAYと選択列Appendをサポートします。9.0 の可変長と大きな ARRAY にはサーバーと SDK の両方で Native 4.0.5 以上が必要です。ARRAYを使用するアプリケーションはDBMS 8.7.0サーバーと対応機能を含むSDKビルドを併用し、Cluster Editionでは全ノードを一緒にアップグレードしてください。SQLとAPIの詳細は[数値ARRAY型](/dbms/reference/sql/types/array/)と[Sparse ARRAYと選択列Append API](/dbms/development-tools-integration/data-input-load-export/array-append/)を参照してください。
 - ARRAY列は、Standard EditionのLOG、VOLATILE、LOOKUP、TRANSACTION、TAG METADATAとCluster EditionのLOGテーブルで`ADD COLUMN`と`DROP COLUMN`をサポートします。既存行へのDEFAULT適用のテーブル別の違いは[DDL構文](/dbms/reference/sql/syntax/ddl-syntax/#add-column)を確認してください。
 - ARRAYの公開の位置指定は0始まりです。初期の1始まりのARRAY SQL、疎なオブジェクト、添字付きAppendターゲットを使用するコードでは、各位置を1減らしてください。保存済みARRAYデータと密なARRAYの要素順序は変わらないため、データ移行は不要です。
 - サーバーとSDKのバージョンの組み合わせによる機能差は、[サーバーとSDKの互換性](../compatibility-xma-protocol/)を参照してください。

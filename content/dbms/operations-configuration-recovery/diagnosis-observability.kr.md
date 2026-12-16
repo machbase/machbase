@@ -206,3 +206,12 @@ OS available 메모리, swap과 `V$SYSMEM`, 캐시와 쿼리 동시성을 함께
 - 이미 시도한 조치와 결과
 
 자격 증명, AUTH KEY, 개인정보와 원문 민감 데이터는 지원 자료에서 제거합니다.
+
+## 취소 요청이 전달되지 않을 때
+
+{{< dbms_since "v9.0.0" >}}
+
+취소 요청에는 별도 TCP 연결이 필요합니다. MAX_SESSION_COUNT의 여유와 Cluster에서 원래 Broker로 전달되는지 확인하세요. 서버가 원래 연결의 종료를
+감지하면 실행 또는 잠금 대기 중인 문장을 취소합니다.
+
+[실행 취소](../../development-tools-integration/concepts-common/#cancel90)

@@ -496,3 +496,88 @@ ALTER SESSION SET DDL_LOCK_TIMEOUT = 10;
 - [GRANT/REVOKE](../user-auth-syntax/#grant-revoke) - DDL 실행에 필요한 권한 부여
 - [ALTER SESSION](../system-session-alter-syntax/#alter-session) - 현재 세션의 DDL 잠금 대기 시간 설정
 - [스키마 변경 체크리스트](/dbms/operations-configuration-recovery/checklist-schema-alter/) - 운영 중 DDL 실행과 충돌 대응
+
+## DDL과 선행 커밋
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+CREATE, ALTER, DROP, TRUNCATE 외에도 인덱스, VIEW, 계정, GRANT, REVOKE, 데이터베이스, 테이블스페이스 및 지원되는
+ROLLUP·RETENTION DDL에는 선행 커밋이 적용됩니다. DELETE로 지운 TRANSACTION 행은 롤백할 수 있지만 TRUNCATE는 확정됩니다.
+
+[커밋 결과 확인하기](../../../../rdb-table-usage/transaction/#ddl90)
+
+## 날짜와 시간 기본값
+
+{{< dbms_since "v9.0.0" >}}
+
+| 타입 | DEFAULT 예 |
+|---|---|
+| BOOLEAN | `TRUE`, `FALSE` |
+| DATE | `CURRENT_DATE`, `UTC_DATE()` |
+| TIME | `LOCALTIME`, `UTC_TIME(3)` |
+| DATETIME | `CURRENT_TIMESTAMP`, `NOW()` |
+| TIMESTAMP WITHOUT TIME ZONE | `LOCALTIMESTAMP`, `UTC_TIMESTAMP()` |
+
+기본값을 적용할 컬럼은 INSERT 목록에서 생략합니다. 명시적인 NULL은 기본값으로 바뀌지 않습니다. 시간대 없는 TIMESTAMP에는 상수 DEFAULT를 사용할 수
+없습니다. [예제](../../../../data-modeling-table-design/schema-objects-definition/#schedule)
+
+## 준비와 실행의 경계
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+`SQLPrepare`와 `MachPrepare`는 커밋하지 않습니다. 객체와 권한 검사는 실행까지 미뤄질 수 있습니다. 트랜잭션 밖에서 준비해도 실행할 때 BEGIN이 열려 있으면 `SQLExecute`, `MachExecute`와 직접 실행에 선행 커밋이 적용됩니다.
+
+ALTER SESSION, ALTER SYSTEM, EXPLAIN, 백업·복원, MOUNT·UMOUNT, 인덱스 완료 대기, 트랜잭션 제어문에는 이 규칙을 적용하지 않습니다. 각
+명령의 실행 조건과 에디션별 제약은 유지됩니다.
+
+[실패 단계별 복구](../../../../rdb-table-usage/transaction/#ddl-outcome)
+
+### 기존 행과 새 행의 현재 시각
+
+Standard Edition에서 실행합니다. id 1의 비교는 모두 참이고 id 2의 same_ts는 NULL입니다. `DEFAULT SYSDATE`는 유지됩니다.
+`STATEMENT_TIMESTAMP()`, `CLOCK_TIMESTAMP()`와 임의의 산술식은 동적 기본값으로 지정할 수 없습니다.
+
+```sql
+CREATE TRANSACTION TABLE MB90_audit_clock (
+    id INTEGER PRIMARY KEY,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP(3),
+    local_day DATE DEFAULT CURRENT_DATE,
+    local_tm TIME(6) DEFAULT LOCALTIME(6)
+);
+BEGIN;
+INSERT INTO MB90_audit_clock(id) VALUES (1);
+INSERT INTO MB90_audit_clock(id, created_at) VALUES (2, NULL);
+SELECT id, created_at = CURRENT_TIMESTAMP(3) AS same_ts,
+       local_day = CURRENT_DATE AS same_day,
+       local_tm = LOCALTIME(6) AS same_tm
+FROM MB90_audit_clock ORDER BY id;
+COMMIT;
+```
+
+```sql
+CREATE TRANSACTION TABLE MB90_ck45 (
+    id INTEGER PRIMARY KEY, ts DATETIME DEFAULT NOW()
+);
+INSERT INTO MB90_ck45(id) SELECT 1 UNION ALL SELECT 2;
+SELECT COUNT(*), COUNT(DISTINCT ts) FROM MB90_ck45;
+DROP TABLE MB90_ck45;
+```
+
+INSERT SELECT 결과는 2행, 서로 다른 시각은 1개입니다. 별도 Execute 호출에 같은 기준값이 필요하면 명시적 트랜잭션을 사용합니다.
+
+```sql
+ALTER TABLE MB90_audit_clock ADD COLUMN (
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO MB90_audit_clock(id) VALUES (3);
+SELECT id, created_at, updated_at FROM MB90_audit_clock ORDER BY id;
+SELECT c.name, c.default_clock
+FROM M$SYS_COLUMNS c, M$SYS_TABLES t
+WHERE t.id = c.table_id AND t.database_id = c.database_id
+  AND t.name = 'MB90_AUDIT_CLOCK' AND c.default_clock IS NOT NULL
+ORDER BY c.id;
+DROP TABLE MB90_audit_clock;
+```
+
+기존 두 행에는 ALTER 시점의 값이 한 번 저장됩니다. 3번 행은 INSERT 시점입니다. 재시작이나 UPDATE로 재계산되지 않습니다.
+`M$SYS_COLUMNS.DEFAULT_CLOCK`은 기본식 이름과 정밀도를 표시합니다.

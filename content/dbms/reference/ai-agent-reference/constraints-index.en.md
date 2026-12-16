@@ -24,3 +24,12 @@ For constraint questions, check the target object and execution path as well as 
 
 When an error occurs, preserve the complete SQL, schema, edition, server version, and error code,
 then compare them with the allowed conditions in the canonical reference.
+
+## 9.0 SQL checks
+
+{{< dbms_since "v9.0.0" >}}
+
+Send one statement per request. Explain the prior commit when combining DDL and DML. Use DATETIME
+for TAG BASETIME and type NULL parameters explicitly.
+
+[Compatibility](../../support-scope-constraints/compatibility-version/#upgrade90)

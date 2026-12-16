@@ -147,3 +147,11 @@ DROP TABLE ch9_pk_country;
 DROP TABLE ch9_pk_price;
 DROP TABLE ch9_pk_country_code;
 ```
+
+## 키 속성 확인
+
+{{< dbms_since "v9.0.0" >}}
+
+기본 키 컬럼은 IS_PRIMARY_KEY로, 기본 키를 구성하는 인덱스는 RDB_KIND로 확인합니다. 보조 인덱스의 이름으로 종류를 추측하지 마세요.
+
+[카탈로그 조회](../../reference/system-catalog/meta/#keys90)

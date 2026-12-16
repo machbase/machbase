@@ -28,10 +28,17 @@ select_stmt ::=
     [ 'HAVING' condition_expr ]
     [ subsample_clause ]
     [ 'WITH PROVENANCE' [ 'AS' alias ] ]
-    [ 'ORDER BY' expr_list [ 'ASC' | 'DESC' ] ]
+    [ 'ORDER BY' sort_key [ ',' sort_key ]* ]
     [ 'SERIES BY' condition_expr ]
-    [ 'LIMIT' [ offset ',' ] row_count ]
+    [ page_clause ]
     [ 'DURATION' duration_expr ]
+
+sort_key ::= expr [ 'ASC' | 'DESC' ] [ 'NULLS FIRST' | 'NULLS LAST' ]
+page_clause ::= 'LIMIT' [ offset ',' ] row_count
+              | 'LIMIT' ( row_count | 'ALL' ) [ 'OFFSET' offset ]
+              | 'OFFSET' offset [ 'ROW' | 'ROWS' ] [ fetch_clause ]
+              | fetch_clause [ 'OFFSET' offset [ 'ROW' | 'ROWS' ] ]
+fetch_clause ::= 'FETCH' ( 'FIRST' | 'NEXT' ) [ row_count ] ( 'ROW' | 'ROWS' ) 'ONLY'
 
 -- Set operator
 select_stmt 'UNION ALL' select_stmt
@@ -108,6 +115,47 @@ SELECT SYSDATE;
 
 ---
 
+### Check row counts with predicates
+
+Predicates, date arithmetic, sorting and paging work on Standard and Cluster. The EXISTS example below targets Standard.
+
+{{< dbms_since "v9.0.0" >}}
+
+Without FROM, start with one row. FALSE and NULL discard it. LIMIT 0 and OFFSET 1 also return no
+rows.
+
+```sql
+SELECT 1 AS n;
+SELECT 1 AS n WHERE TRUE;
+SELECT 1 AS n WHERE FALSE;
+SELECT 1 AS n WHERE NULL;
+SELECT 1 AS n LIMIT 0;
+SELECT 1 AS n OFFSET 1;
+SELECT 1 AS n WHERE TRUE OFFSET 0 ROWS FETCH NEXT ROW ONLY;
+```
+
+An ungrouped aggregate still produces one row on empty input. The first query returns 0 and NULL.
+HAVING or LIMIT can remove that result.
+
+```sql
+SELECT COUNT(*) AS n, SUM(1) AS s WHERE FALSE;
+SELECT COUNT(*) AS n WHERE FALSE LIMIT 0;
+SELECT COUNT(*) AS n HAVING COUNT(*) = 1;
+SELECT 1 AS n HAVING FALSE;
+```
+
+An empty scalar subquery yields NULL. The second query returns false and true. Both final queries
+return 2.
+
+```sql
+SELECT (SELECT 2 WHERE TRUE) AS v,
+       (SELECT 3 WHERE FALSE) AS n;
+SELECT EXISTS(SELECT 1 WHERE FALSE) AS a,
+       NOT EXISTS(SELECT 1 OFFSET 1) AS b;
+SELECT 1 AS i WHERE FALSE UNION ALL SELECT 2 AS i;
+SELECT 1 AS i UNION ALL SELECT 2 AS i OFFSET 1 ROWS;
+```
+
 ## WHERE Clause
 
 ```sql
@@ -180,7 +228,7 @@ HAVING AVG(value) > 50.0;
 ## ORDER BY
 
 ```sql
-'ORDER BY' expr_list [ 'ASC' | 'DESC' ]
+'ORDER BY' sort_key [ ',' sort_key ]*
 ```
 
 ```sql
@@ -189,6 +237,48 @@ SELECT name, value FROM sensor_log ORDER BY name ASC, value DESC;
 ```
 
 ---
+
+### NULL placement and multiple keys {#order90}
+
+{{< dbms_since "v9.0.0" >}}
+
+Create this LOOKUP table once for ordering, paging and window examples. Choose an unused name and
+run each statement separately.
+
+```sql
+CREATE LOOKUP TABLE MB90_Q45S (
+    id INTEGER PRIMARY KEY, v INTEGER, s VARCHAR(24)
+);
+INSERT INTO MB90_Q45S VALUES (1, NULL, NULL);
+INSERT INTO MB90_Q45S VALUES (2, 30, 'c');
+INSERT INTO MB90_Q45S VALUES (3, 10, 'a');
+INSERT INTO MB90_Q45S VALUES (4, NULL, NULL);
+INSERT INTO MB90_Q45S VALUES (5, 20, 'b');
+```
+
+```sql
+SELECT id, v FROM MB90_Q45S ORDER BY v ASC NULLS FIRST, id;
+SELECT id, v FROM MB90_Q45S ORDER BY v ASC NULLS LAST, id;
+SELECT id, v FROM MB90_Q45S ORDER BY v DESC NULLS FIRST, id;
+SELECT id, v FROM MB90_Q45S ORDER BY v DESC NULLS LAST, id;
+```
+
+| ORDER BY v | id |
+|---|---|
+| ASC NULLS FIRST | 1, 4, 3, 5, 2 |
+| ASC NULLS LAST | 3, 5, 2, 1, 4 |
+| DESC NULLS FIRST | 1, 4, 2, 5, 3 |
+| DESC NULLS LAST | 2, 5, 3, 1, 4 |
+
+NULL sorts first by default for ascending order and last for descending order. Specify placement per
+key. End with a unique id to break ties consistently.
+
+```sql
+SELECT id, v, s FROM MB90_Q45S
+ORDER BY v DESC NULLS LAST, s ASC NULLS FIRST, id;
+SELECT id FROM MB90_Q45S ORDER BY v, id;
+SELECT id FROM MB90_Q45S ORDER BY v DESC, id;
+```
 
 ## LIMIT
 
@@ -205,6 +295,61 @@ SELECT * FROM sensor_log LIMIT 10, 10;
 ```
 
 ---
+
+### OFFSET, FETCH {#page90}
+
+{{< dbms_since "v9.0.0" >}}
+
+Using the five [sample rows](#order90), skip the first row and take two. The first two queries yield 2 and 3. The parenthesized counts yield 3 and 4.
+
+```sql
+SELECT id FROM MB90_Q45S ORDER BY id OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY;
+SELECT id FROM MB90_Q45S ORDER BY id FETCH FIRST 2 ROWS ONLY OFFSET 1;
+SELECT id FROM MB90_Q45S ORDER BY id OFFSET (2) ROWS FETCH NEXT (2) ROWS ONLY;
+```
+
+| OFFSET / FETCH | LIMIT | id |
+|---|---|---|
+| `FETCH FIRST ROW ONLY` | `LIMIT 1` | 1 |
+| `OFFSET 1 ROW FETCH NEXT 2 ROWS ONLY` | `LIMIT 2 OFFSET 1`, `LIMIT 1,2` | 2, 3 |
+| `OFFSET 3` | `LIMIT ALL OFFSET 3` | 4, 5 |
+| `FETCH FIRST 0 ROWS ONLY` | `LIMIT 0` | ∅ |
+
+Use integer counts from 0 to 9223372036854775807, NULL or positional or named binds, optionally in
+one pair of parentheses. Avoid negatives, fractions, columns and arithmetic. NULL means zero for
+OFFSET and no bound for FETCH. LIMIT binds retain their own rules. Use LIMIT ALL for no bound.
+
+```sql
+SELECT 1 OFFSET NULL FETCH NEXT NULL ROWS ONLY;
+SELECT 1 FETCH FIRST 0 ROWS ONLY;
+```
+
+The results contain one and zero rows. Combining LIMIT with FETCH, repeating OFFSET, WITH TIES and
+PERCENT are unsupported. The pages below contain ids (3, 5), (2, 1) and (4).
+
+```sql
+SELECT id, v FROM MB90_Q45S ORDER BY v ASC NULLS LAST, id
+OFFSET 0 ROWS FETCH NEXT 2 ROWS ONLY;
+SELECT id, v FROM MB90_Q45S ORDER BY v ASC NULLS LAST, id
+OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY;
+SELECT id, v FROM MB90_Q45S ORDER BY v ASC NULLS LAST, id
+OFFSET 4 ROWS FETCH NEXT 2 ROWS ONLY;
+```
+
+The CTE retains 2, 3 and 4. The outer SELECT reverses that order and skips one row to return 3.
+
+```sql
+WITH c AS (
+    SELECT id FROM MB90_Q45S ORDER BY id OFFSET 1 ROWS FETCH FIRST 3 ROWS ONLY
+)
+SELECT id FROM c ORDER BY id DESC OFFSET 1 FETCH NEXT ROW ONLY;
+```
+
+Drop the table after the [window](../window-function-over-syntax/#peers90) and [SDK](../../../../development-tools-integration/concepts-common/#paging90) examples.
+
+```sql
+DROP TABLE MB90_Q45S;
+```
 
 ## DURATION
 

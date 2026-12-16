@@ -108,3 +108,11 @@ DROP TABLE ch8_schema;
 정리 전 건수는 1입니다.
 스키마 변경은 [생성, 변경, 삭제](../create-alter-drop/), 조회 경로는
 [인덱스 설계](../index-performance/)에서 이어서 확인하세요.
+
+## 상태와 일정 컬럼
+
+{{< dbms_since "v9.0.0" >}}
+
+예약 현지 일시는 TIMESTAMP WITHOUT TIME ZONE에 저장하고 지역 이름을 별도 컬럼에 둡니다. 예약을 실제 처리한 순간은 DATETIME에 기록하세요.
+
+[타입별 범위와 제약](../../reference/sql/types/)

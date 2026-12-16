@@ -218,3 +218,41 @@ Pass an array of its actual length with `Connection.createArrayOf()` and
 `ResultSetMetaData.getPrecision()` is the declared bound; check the actual per-row length in the
 returned array. For large and variable lengths, use a server and a JDBC driver that negotiate the
 ARRAY extension.
+
+## Resolve ambiguous inputs
+
+{{< dbms_since "v9.0.0" >}}
+
+An ambiguous input is reported as UNKNOWN at prepare time. If it remains ambiguous at execution,
+error 2851 can occur. Bind a typed NULL or specify the target with CAST.
+
+[Type inference](../../concepts-common/#bind90)
+
+## Bind intervals and page sizes {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[Prepare sample data](../../concepts-common/#paging90)
+
+Run on an open connection conn. The first result contains 2 and 3.
+
+```java
+String sql = "SELECT id FROM MB90_Q45S ORDER BY id " +
+             "OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+try (PreparedStatement p = conn.prepareStatement(sql)) {
+    p.setLong(1, 1L);
+    p.setLong(2, 2L);
+    try (ResultSet r = p.executeQuery()) {
+        while (r.next()) System.out.println(r.getInt(1));
+    }
+}
+try (PreparedStatement p = conn.prepareStatement(
+        "SELECT CAST(? AS INTERVAL) AS span")) {
+    p.setString(1, "90 minutes");
+    try (ResultSet r = p.executeQuery()) {
+        if (r.next()) System.out.println(r.getString(1));
+    }
+}
+```
+
+Remaining results · `01:30:00`

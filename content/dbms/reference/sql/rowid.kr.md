@@ -132,6 +132,13 @@ CREATE VOLATILE TABLE volatile_orders (
 LOOKUP의 `PROPERTY(SEQUENCE)`와 `NEXTVAL()`은 `AUTO_INCREMENT`와 별개의 기능입니다. 두
 방식을 같은 컬럼에 함께 지정하지 않습니다.
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+9.0에서는 대상 DDL 실행 전에 미커밋 변경을 확정합니다.
+
+[커밋 결과 확인하기](../../../rdb-table-usage/transaction/#ddl90)
+
+8.5 및 8.7 계열에 적용되는 제한입니다.
 명시적 트랜잭션이 진행 중일 때는 TRANSACTION 테이블 DDL을 실행할 수 없습니다.
 `CREATE TRANSACTION TABLE`이 `ERR-02362`로 실패하면 먼저 `COMMIT` 또는 `ROLLBACK`한 뒤
 다시 실행합니다.

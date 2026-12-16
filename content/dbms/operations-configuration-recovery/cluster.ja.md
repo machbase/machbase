@@ -154,3 +154,12 @@ Edition 別の SQL、ROLLUP、バックアップ、ALTER SYSTEM の対応は
 フェイルオーバー時に完了未確認の回や、DELETEと予定保存の間の障害では再実行する場合があります。
 厳密に1度だけの保証はありません。過去分を連続実行せず、元の周期の未来枠へ戻ります。
 [初回時刻、予定、再起動の規則](../policy-data-retention/#retention-restart)も参照してください。
+
+## 取り消し要求が届かない場合
+
+{{< dbms_since "v9.0.0" >}}
+
+取り消しには別の TCP 接続が必要です。MAX_SESSION_COUNT の空きと Cluster の元の Broker
+への経路を確認します。サーバーが切断を検出すると実行中またはロック待ちの文を取り消します。
+
+[実行の取り消し](../../development-tools-integration/concepts-common/#cancel90)

@@ -147,3 +147,12 @@ DROP TABLE ch9_pk_country;
 DROP TABLE ch9_pk_price;
 DROP TABLE ch9_pk_country_code;
 ```
+
+## Inspect keys
+
+{{< dbms_since "v9.0.0" >}}
+
+Use IS_PRIMARY_KEY for column membership and RDB_KIND for index kind. An index name alone cannot
+identify a primary key.
+
+[Catalog query](../../reference/system-catalog/meta/#keys90)

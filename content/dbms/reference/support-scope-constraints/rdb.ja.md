@@ -30,7 +30,7 @@ Cluster EditionでLOGテーブルを作成する場合は`CREATE LOG TABLE`を�
 | INSERT ... ON DUPLICATE KEY UPDATE | O | PRIMARY KEY・UNIQUE INDEXの競合時に既存行を更新 |
 | **トランザクション** | | |
 | Transaction (COMMIT/ROLLBACK) | O | 単独の`BEGIN`、`COMMIT`、`ROLLBACK` |
-| TRANSACTION TRUNCATEのROLLBACK | O | 明示的トランザクション内の全行削除として処理 |
+| TRANSACTION TRUNCATEのROLLBACK | 8.7 O / 9.0 X | {{< dbms_version_status "changed" "v9.0.0" >}} 8.7 —  明示的トランザクション内の全行削除として処理 · [9.0](../../../rdb-table-usage/transaction/#ddl90) |
 | SQL保存点 | O | 明示的なBEGIN内のSAVEPOINT、ROLLBACK TO、RELEASE |
 | **クエリ機能** | | |
 | Prepared Statement | O | |

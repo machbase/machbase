@@ -746,3 +746,12 @@ DROP TABLE t_limit;
 DROP TABLE t_dst;
 DROP TABLE t_src;
 ```
+
+## Status and schedule columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Keep DATETIME for the measurement instant in BASETIME. Store the inspection DATE and daily start
+TIME in separate data or metadata columns.
+
+[Type ranges and constraints](../../reference/sql/types/)

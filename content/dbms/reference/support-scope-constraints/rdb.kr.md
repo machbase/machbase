@@ -30,7 +30,7 @@ Edition에서 LOG 테이블을 만들 때는 `CREATE LOG TABLE`을 사용합니�
 | INSERT ... ON DUPLICATE KEY UPDATE | O | PRIMARY KEY와 UNIQUE INDEX 충돌 시 기존 row 갱신 |
 | **트랜잭션** | | |
 | Transaction (COMMIT/ROLLBACK) | O | plain `BEGIN`, `COMMIT`, `ROLLBACK` |
-| TRANSACTION TRUNCATE의 ROLLBACK | O | 명시적 트랜잭션 안의 전체 행 삭제로 처리 |
+| TRANSACTION TRUNCATE의 ROLLBACK | 8.7 O / 9.0 X | {{< dbms_version_status "changed" "v9.0.0" >}} 8.7 —  명시적 트랜잭션 안의 전체 행 삭제로 처리 · [9.0](../../../rdb-table-usage/transaction/#ddl90) |
 | SQL 저장점 | O | 명시적 BEGIN 안의 SAVEPOINT, ROLLBACK TO, RELEASE |
 | **쿼리 기능** | | |
 | Prepared Statement | O | |

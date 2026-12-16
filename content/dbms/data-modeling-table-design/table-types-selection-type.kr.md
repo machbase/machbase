@@ -200,3 +200,12 @@ SELECT COUNT(*) FROM order_history WHERE order_id = 12345;
 `0`입니다. 이 예제의 `amount`는 수량 변경과 별도로 유지하는 예시 금액이며 자동 재계산되지
 않습니다. 실제 주문 모델에서는 단가, 수량, 합계의 관계와 함께 변경할 컬럼을 명시합니다.
 실습을 끝내면 이 예제에서 만든 테이블만 `DROP TABLE`로 정리합니다.
+
+## 상태와 시각 구분하기
+
+{{< dbms_since "v9.0.0" >}}
+
+가동 여부는 BOOLEAN, 생산일은 DATE, 매일 반복되는 시작 시각은 TIME으로 저장합니다. 예약표의 현지 일시는 TIMESTAMP WITHOUT TIME ZONE, 센서가
+측정한 순간은 DATETIME을 사용합니다.
+
+[타입별 범위와 제약](../../reference/sql/types/)

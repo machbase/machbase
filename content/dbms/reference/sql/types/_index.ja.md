@@ -30,6 +30,10 @@ MachbaseがサポートするSQLデータ型を説明します。
 | `DECIMAL(M,D)` | precisionにより可変 | exact fixed-point, M: 1–65, D: 0–30 | - |
 | `ARRAY` | 要素型と要素数により可変 | 1次元数値配列。宣言上限1〜65536、実長0〜N | 配列全体のNULLと要素のNULLを区別 |
 | `DATETIME` | 8 bytes | 1970-01-01 ~ 2262-04-11 (ナノ秒精度) | - |
+| [BOOLEAN](./boolean/) {{< dbms_since "v9.0.0" >}} | — | TRUE, FALSE | NULL |
+| [DATE](./date/) {{< dbms_since "v9.0.0" >}} | — | 0001-01-01 – 9999-12-31 | NULL |
+| [TIME](./time/) {{< dbms_since "v9.0.0" >}} | — | 00:00:00 – 23:59:59.999999999 | NULL |
+| [TIMESTAMP WITHOUT TIME ZONE](./local-timestamp/) {{< dbms_since "v9.0.0" >}} | — | DATE + TIME | NULL |
 | `VARCHAR(n)` | 可変 | 最大nバイト（LOGの宣言範囲: 1–32,767） | - |
 | `IPV4` | 4 bytes | 0.0.0.0 ~ 255.255.255.255 | - |
 | `IPV6` | 16 bytes | 0000:...:0000 ~ FFFF:...:FFFF | - |
@@ -267,6 +271,10 @@ Machbaseのデータ型とSQL標準型、C型の対応関係です。
 | `double` | SQL_DOUBLE | SQL_FLOAT, SQL_DOUBLE | SQL_C_DOUBLE | `double` |
 | `decimal` | SQL_DECIMAL | SQL_DECIMAL, SQL_NUMERIC | SQL_C_NUMERIC | decimal-preserving value |
 | `datetime` | SQL_TIMESTAMP | SQL_TYPE_TIMESTAMP | SQL_C_TYPE_TIMESTAMP | `char *` (YYYY-MM-DD ...) |
+| `boolean` | SQL_BIT | SQL_BIT | SQL_C_BIT | SQLCHAR |
+| `date` | SQL_TYPE_DATE | SQL_TYPE_DATE | SQL_C_TYPE_DATE | SQL_DATE_STRUCT |
+| `time` | SQL_TYPE_TIME | SQL_TYPE_TIME | SQL_C_TYPE_TIME / SQL_C_MACHBASE_TIME_NS | SQL_TIME_STRUCT / SQLBIGINT |
+| `timestamp without time zone` | SQL_TYPE_TIMESTAMP | SQL_TYPE_TIMESTAMP | SQL_C_TYPE_TIMESTAMP | SQL_TIMESTAMP_STRUCT |
 | `varchar` | SQL_VARCHAR | SQL_VARCHAR | SQL_C_CHAR | `char *` |
 | `ipv4` | SQL_IPV4 | SQL_VARCHAR | SQL_C_CHAR | `char *` (IP文字列) |
 | `ipv6` | SQL_IPV6 | SQL_VARCHAR | SQL_C_CHAR | `char *` (IP文字列) |
@@ -290,6 +298,7 @@ Machbaseのデータ型とSQL標準型、C型の対応関係です。
 | DOUBLE | O | O | O | O | O |
 | DECIMAL / NUMERIC | O | O | O | O | O |
 | DATETIME | O | O | O | O | O |
+| BOOLEAN, DATE, TIME, TIMESTAMP WITHOUT TIME ZONE (9.0) | O | O | O | O | O |
 | VARCHAR | O | O | O | O | O |
 | IPV4 | O | O | O | O | O |
 | IPV6 | O | O | O | O | O |

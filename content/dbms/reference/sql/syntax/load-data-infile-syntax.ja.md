@@ -95,3 +95,11 @@ LOAD DATA INFILE '/tmp/korean_data.csv' INTO TABLE Korean_table ENCODED BY MS949
 行を絞って取り込むには対応テーブルで`INSERT … SELECT … FROM READ(...)`を使います。ファイル保存にはCOPYを使います。
 
 [DFQ](/ja/dbms/dfq/analysis-load/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
+
+## 時差付きの入力
+
+{{< dbms_since "v9.0.0" >}}
+
+まず Z と明示した時差を確認します。時差のない DATETIME は入力セッションの地域に従います。自動認識で .1 は100ミリ秒です。
+
+[ISO 8601](../../functions/datetime/#iso90)

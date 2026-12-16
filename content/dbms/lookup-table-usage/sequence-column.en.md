@@ -106,3 +106,13 @@ DROP TABLE ch9_sequence;
 - The starting value must be positive (`SEQUENCE=1` or higher) and less than 4,294,967,295.
 - The server stores a counter that only increases. Deleting the row with the largest seq does not reuse its number, so gaps can occur.
 - Without PRIMARY KEY on the SEQUENCE column, duplicate values can be inserted directly without `NEXTVAL()`. Make it the PRIMARY KEY if uniqueness is required.
+
+## Interpret NEXTVAL
+
+{{< dbms_since "v9.0.0" >}}
+
+LOOKUP AUTO_INCREMENT shows the next number. Reading it does not reserve it. SEQUENCE has
+IS_AUTO_INCREMENT set to 0. VOLATILE resets at restart and TRANSACTION can report NEXTVAL as 0 even
+after inserts.
+
+[Column properties](../../reference/system-catalog/meta/#keys90)

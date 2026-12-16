@@ -188,3 +188,14 @@ SELECT i.NAME AS INDEX_NAME, i.TYPE AS INDEX_TYPE
 **다음으로 읽을 내용:**
 - [데이터 보존 정책](/dbms/operations-configuration-recovery/policy-data-retention/)
 - [운영 및 구성](/dbms/operations-configuration-recovery/)
+
+## DDL과 선행 커밋
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+DDL 전에 보류 중인 변경을 COMMIT 또는 ROLLBACK합니다. 저장점과 열린 커서, APPEND를 정리하고 오류 후에는 행과 스키마를 각각 확인합니다.
+
+[커밋 결과 확인하기](../../rdb-table-usage/transaction/#ddl90)
+
+테이블 교체 작업은 DROP, CREATE, INSERT처럼 여러 단계로 이루어질 수 있습니다. 각 DDL은 개별 확정됩니다. 복구할 사본을 확보하고, 재개 시 기존 객체의 컬럼과
+인덱스 정의까지 확인한 뒤 누락된 단계만 실행하세요.

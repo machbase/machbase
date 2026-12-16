@@ -230,3 +230,50 @@ VIEW는 반복해서 사용하는 조회에 이름을 부여하지만 결과 자
 
 VIEW 생성, 조회, 삭제와 제한은 [VIEW SQL 사전](/dbms/reference/sql/syntax/)을
 참고하십시오.
+
+## 근무 일정과 실제 측정 시각 {#schedule}
+
+{{< dbms_since "v9.0.0" >}}
+
+출근 예정일과 시각은 따로 저장하면 날짜별로 찾기 쉽습니다. 현지 예약 일시는 한 컬럼에, 실제 측정 순간은 DATETIME에 기록합니다. 새 이름을 사용하고 같은 연결에서 한
+문장씩 실행하세요.
+
+```sql
+CREATE LOG TABLE doc90_plan (
+    id INTEGER, enabled BOOLEAN DEFAULT TRUE, work_day DATE,
+    starts_at TIME(6) DEFAULT TIME '09:00',
+    booked TIMESTAMP WITHOUT TIME ZONE DEFAULT LOCALTIMESTAMP,
+    measured_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO doc90_plan (id, work_day) VALUES (1, DATE '2024-02-29');
+INSERT INTO doc90_plan (id, enabled, starts_at) VALUES (2, 0, NULL);
+INSERT INTO doc90_plan (id, starts_at) VALUES (3, TIME '08:30:00.123456789');
+SELECT id, enabled, starts_at FROM doc90_plan ORDER BY id;
+```
+
+| id | enabled | starts_at |
+|---|---|---|
+| 1 | true | 09:00:00.000000 |
+| 2 | false | NULL |
+| 3 | true | 08:30:00.123457 |
+
+1번은 생략한 컬럼에 기본값을 사용합니다. 2번은 명시한 NULL을 유지합니다. 3번의 시작 시각은 소수 초 여섯 자리로 반올림됩니다.
+
+최근 6시간의 측정값을 조회합니다. 끝 시각을 제외하면 연속된 구간의 경계에서 행을 두 번 세지 않습니다.
+
+```sql
+SELECT id, measured_at FROM doc90_plan
+WHERE measured_at >= NOW() - INTERVAL '6 hours' AND measured_at < NOW()
+ORDER BY measured_at, id;
+```
+
+ID 순으로 첫 행을 건너뛰면 2와 3이 나옵니다. 실습 후 테이블을 삭제합니다.
+
+```sql
+SELECT id FROM doc90_plan ORDER BY id
+OFFSET 1 ROW FETCH NEXT 2 ROWS ONLY;
+```
+
+```sql
+DROP TABLE doc90_plan;
+```

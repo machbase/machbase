@@ -12,6 +12,32 @@ aliases:
 Preserve state and evidence before reproducing a problem, then narrow the cause from the
 smallest possible scope.
 
+## Diagnose SQL execution
+
+{{< dbms_since "v9.0.0" >}}
+
+| Symptom | Check |
+|---|---|---|
+| 2850 | Send one statement at a time |
+| 2851 | Bind NULL with a type |
+| 2857–2859 | Release savepoints, cursors or APPEND |
+| 3044 | Check region spelling. Previous zone retained |
+| Rows remain after rollback | Check for a commit before DDL |
+| Date off by one day | Check Z, explicit offsets and session zone |
+
+[Locate errors](../../reference/error-codes/#sqlstate) · [Check the committed
+rows](../../rdb-table-usage/transaction/#ddl90)
+
+### Date and paging errors
+
+| Error | Action |
+|---|---|
+| 2135 | Compare a numeric column with a value to form a predicate |
+| 2229 | Check precision 0–9. Add durations to dates before comparison |
+| 300, 2040 | Check hour 24, TIME with offsets and DATETIME limits |
+| 2852, 2853 | Check FETCH count, OFFSET range and argument order. Start at OFFSET 0 |
+| 2854–2856 | Check minutes, repeated units, fractional precision and divisor |
+
 ## Five-step troubleshooting procedure
 
 1. Record the failure time, executed command, complete error message, and `ERR-` code.

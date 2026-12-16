@@ -137,9 +137,15 @@ SELECT COUNT(*) AS after_rollback FROM ch8_product;
 DROP TABLE ch8_product;
 ```
 
-件数はそれぞれ0と1です。現在のTRANSACTIONのTRUNCATEは全行削除として処理され、明示的なトランザクション内でロールバックできます。
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+9.0 では両方とも0行です。TRUNCATE は ROLLBACK で取り消せません。取り消す場合は TRANSACTION テーブルで DELETE を使い、その後 DDL を実行しないでください。
+
+**8.7** — 件数はそれぞれ0と1です。TRANSACTIONのTRUNCATEは全行削除として処理され、明示的なトランザクション内でロールバックできます。
 この動作をLOG・TAGのTRUNCATEに拡大して適用しないでください。
 最後のDROPは、データ・定義・関連インデックスを削除します。
+
+[9.0 への移行](../../reference/support-scope-constraints/compatibility-version/#upgrade90)
 
 <a id="rdb-ddl-operation-notes"></a>
 
@@ -147,7 +153,6 @@ DROP TABLE ch8_product;
 
 ## DDL運用上の注意事項
 
-上記のTRUNCATEの動作と、CREATE・ALTER・DROPなどのスキーマ操作を区別する必要があります。
 スキーマ変更をBEGIN内に置けば後でROLLBACKできるとは考えないでください。
 同じテーブルのアクティブなトランザクションや開いているカーソルはDDLを妨げる場合があるため、先に結果セットと業務トランザクションを終了します。
 

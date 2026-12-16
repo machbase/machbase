@@ -163,3 +163,11 @@ Standard EditionでROWID対応サーバーに接続すると、`supportsGetGener
 `getRowIdLifetime()`は`ROWID_VALID_OTHER`を返します。非対応サーバーまたはCluster Editionでは、
 それぞれ`false`と`ROWID_UNSUPPORTED`を返します。使用例は
 [ROWIDとINSERT結果ID](/dbms/reference/sql/rowid/)を参照してください。
+
+## キー属性の確認
+
+{{< dbms_since "v9.0.0" >}}
+
+主キー列は IS_PRIMARY_KEY、索引の種類は RDB_KIND で確認します。索引名だけで判定しないでください。
+
+[カタログ照会](../../../reference/system-catalog/meta/#keys90)

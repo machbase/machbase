@@ -23,3 +23,12 @@ Verify user terminology in canonical Machbase documentation instead of assuming 
 
 Preserve product object names and SQL keywords in responses. If the user's general term differs
 from a Machbase object, clarify the distinction first.
+
+## Model status and time
+
+{{< dbms_since "v9.0.0" >}}
+
+Use BOOLEAN for operating status, DATE for production day and TIME for a recurring start time. Store
+a local appointment in TIMESTAMP WITHOUT TIME ZONE and a sensor observation instant in DATETIME.
+
+[Type ranges and constraints](../../sql/types/)

@@ -211,3 +211,11 @@ Machbase 8.7.0の名前指定SDK APIには、この機能に対応するクラ�
 本番コードでは、エラー文字列よりSQLSTATE、エラーコード、例外型を優先して確認してください。
 バージョンの組み合わせごとの動作とSDK別のエラーコードは、
 [クライアント・サーバープロトコル互換性](../../../support-scope-constraints/compatibility-xma-protocol/)を参照してください。
+
+## 入力型が未確定の場合
+
+{{< dbms_since "v9.0.0" >}}
+
+準備時に型が決まらなければ UNKNOWN です。実行時も決まらない場合は2851が発生します。型付き NULL または CAST を使います。
+
+[型推論](../../../../development-tools-integration/concepts-common/#bind90)

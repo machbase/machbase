@@ -28,3 +28,12 @@ aliases:
 
 サポート可否を回答するときは、`O/△/X`だけでなくEdition、テーブルタイプ、サーバーとSDKの
 バージョン、必須条件も併せて示します。
+
+## 新しい列型
+
+{{< dbms_since "v9.0.0" >}}
+
+TAG、LOG、LOOKUP、VOLATILE、TRANSACTION の通常列に BOOLEAN、DATE、TIME、TIMESTAMP WITHOUT TIME ZONE を指定できます。TAG
+の BASETIME は DATETIME を使います。TRANSACTION は Standard で利用します。
+
+[型の範囲と制約](../../sql/types/)

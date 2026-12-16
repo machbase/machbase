@@ -28,6 +28,23 @@ v2固有の確認基準と区別してください。
 
 <a id="support-scope-sdk-nullable-metadata"></a>
 
+## 9.0 SDK の選択
+
+{{< dbms_since "v9.0.0" >}}
+
+サーバーと SDK の Native 4.0.5 対応を確認します。新しい型と取り消しに使う API は次のとおりです。
+
+| SDK | TIME | NULL | 取り消し |
+|---|---|---|---|
+| [SQLCLI](../cli-odbc/) | SQL_C_MACHBASE_TIME_NS | SQL_NULL_DATA | SQLCancel |
+| [JDBC](../jdbc/) | LocalTime | setNull | cancel |
+| [Python](../python/) | NanoTime | TypedNull | cursor.cancel |
+| [Node.js](../node-js-typescript/) | timeNanoseconds | type, value | stmt.cancel |
+| [.NET](../net-connector/) | GetTimeNanoseconds | DBNull.Value | Cancel |
+
+旧サーバーでは ODBC と JDBC は再ログインし、.NET は文を解放します。Python、Node.js、Go の明示的な取り消しは未対応エラーです。[Go](../go/) では
+SupportsCancel を確認します。
+
 ## NULL許容性のメタデータ
 
 MachbaseはSELECT結果列のNULL許容性を`NO_NULLS`、`NULLABLE`、`UNKNOWN`で区別します。
@@ -202,3 +219,23 @@ ARRAYと選択列Appendの確認基準は、NFX
 | Node.js / TypeScript | [Node.js / TypeScript](../node-js-typescript/) |
 | .NET Connector | [.NET Connector](../net-connector/) |
 | Go | [Go](../go/) |
+
+## 型の互換性と精度
+
+{{< dbms_since "v9.0.0" >}}
+
+4.0.4 以前は従来の BOOL と DATE、TIME の ISO 文字列を返し NULL を保持します。旧 SHORT バインドの BOOLEAN 入力は 0 と 1 のみです。新しい型の
+APPEND には双方で4.0.5以上が必要です。
+
+- SQLCLI · SQL_TIME_STRUCT は秒まで、SQL_C_MACHBASE_TIME_NS は午前0時からのナノ秒です。SQL_C_CHAR の論理値は 1 と 0 です。SQL_APPEND_TYPE_DATE (11) は DATETIME です。
+- JDBC · CMD_DATE_TYPE (6) は従来の DATETIME です。新規コードは CMD_DATETIME_TYPE と CMD_DATEONLY_TYPE を区別します。
+- .NET · TimeOnly と DateTime は7桁です。9桁には GetTimeNanoseconds または GetString を使います。.NET 6 より前は午前0時の Unspecified DateTime と TimeSpan を使います。
+
+| TIMESTAMP WITHOUT TIME ZONE | API |
+|---|---|
+| SQLCLI | `SQL_TIMESTAMP_STRUCT.fraction` (ns) |
+| JDBC | `setObject(i, localDateTime)`, `getObject(i, LocalDateTime.class)` |
+| Python | `machbaseAPI.LocalTimestamp.parse(text)`, `nanosecond`, `isoformat_ns()` |
+| Node.js | `localTimestamp` (ISO) |
+| .NET | `DateTimeKind.Unspecified`, `GetString(i)` |
+| Embedded | `MachEngineLocalTimestamp` |

@@ -106,3 +106,11 @@ according to the application idempotency policy. Do not infer commit success fro
 Reusing Statements, ResultSets, or DatabaseMetaData from a closed logical Connection in the
 next connection lease raises SQLState `08003`. Keep each lease's objects within its
 try-with-resources scope.
+
+## Detailed error fields
+
+{{< dbms_since "v9.0.0" >}}
+
+Classify using `SQLException.getSQLState()`. On `MachErrorDetails.from(e)` read `getPosition()`,
+`getColumnNumber()` and `getParameterNumber()`. Missing values are null. Restrict log access because
+messages can contain sensitive input.

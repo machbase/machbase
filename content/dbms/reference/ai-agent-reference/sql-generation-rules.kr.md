@@ -30,3 +30,12 @@ AI가 SQL을 생성할 때 적용할 검증 순서입니다. 실제 문법은
 
 오류가 발생하면 문법을 임의로 변형하지 말고 전체 오류와 schema를
 [문제 해결](/dbms/troubleshooting/) 절차로 확인합니다.
+
+## 9.0 SQL 검증
+
+{{< dbms_since "v9.0.0" >}}
+
+한 요청에 한 문장만 전송합니다. DDL과 DML을 함께 생성할 때는 선행 커밋을 설명합니다. TAG BASETIME에는 DATETIME을 사용하고 NULL 바인드 타입을
+명시하세요.
+
+[호환성](../../support-scope-constraints/compatibility-version/#upgrade90)

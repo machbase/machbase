@@ -229,3 +229,53 @@ recorded with the original event.
 
 For view creation, querying, deletion, and restrictions, see the
 [VIEW SQL Reference](/dbms/reference/sql/syntax/).
+
+## Schedules and observed times {#schedule}
+
+{{< dbms_since "v9.0.0" >}}
+
+Separate work dates and start times for daily scheduling. Store the local appointment in one column
+and the observed instant in DATETIME. Choose an unused name and run one statement at a time on the
+same connection.
+
+```sql
+CREATE LOG TABLE doc90_plan (
+    id INTEGER, enabled BOOLEAN DEFAULT TRUE, work_day DATE,
+    starts_at TIME(6) DEFAULT TIME '09:00',
+    booked TIMESTAMP WITHOUT TIME ZONE DEFAULT LOCALTIMESTAMP,
+    measured_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO doc90_plan (id, work_day) VALUES (1, DATE '2024-02-29');
+INSERT INTO doc90_plan (id, enabled, starts_at) VALUES (2, 0, NULL);
+INSERT INTO doc90_plan (id, starts_at) VALUES (3, TIME '08:30:00.123456789');
+SELECT id, enabled, starts_at FROM doc90_plan ORDER BY id;
+```
+
+| id | enabled | starts_at |
+|---|---|---|
+| 1 | true | 09:00:00.000000 |
+| 2 | false | NULL |
+| 3 | true | 08:30:00.123457 |
+
+Row 1 takes the defaults for omitted columns. Row 2 retains the explicit NULL. Row 3 rounds the
+start time to six fractional digits.
+
+Read the last six hours. Excluding the upper bound avoids counting a boundary row twice in adjacent
+windows.
+
+```sql
+SELECT id, measured_at FROM doc90_plan
+WHERE measured_at >= NOW() - INTERVAL '6 hours' AND measured_at < NOW()
+ORDER BY measured_at, id;
+```
+
+Skip the first row in ID order to get 2 and 3. Drop the example table when finished.
+
+```sql
+SELECT id FROM doc90_plan ORDER BY id
+OFFSET 1 ROW FETCH NEXT 2 ROWS ONLY;
+```
+
+```sql
+DROP TABLE doc90_plan;
+```

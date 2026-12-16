@@ -212,3 +212,40 @@ Connection.createArrayOf()とPreparedStatement.setArray()で実長の配列を�
 SQL NULLを確認してからResultSet.getArray().getArray()で実要素を取得してください。
 ResultSetMetaData.getPrecision()は宣言上限です。実長は返された配列で確認します。
 大きい・可変長のARRAYには、拡張を合意するサーバーとJDBCを使ってください。
+
+## 入力型が未確定の場合
+
+{{< dbms_since "v9.0.0" >}}
+
+準備時に型が決まらなければ UNKNOWN です。実行時も決まらない場合は2851が発生します。型付き NULL または CAST を使います。
+
+[型推論](../../concepts-common/#bind90)
+
+## 期間とページ件数のバインド {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[実習データの準備](../../concepts-common/#paging90)
+
+接続済みの conn で実行します。最初の結果は 2 と 3 です。
+
+```java
+String sql = "SELECT id FROM MB90_Q45S ORDER BY id " +
+             "OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+try (PreparedStatement p = conn.prepareStatement(sql)) {
+    p.setLong(1, 1L);
+    p.setLong(2, 2L);
+    try (ResultSet r = p.executeQuery()) {
+        while (r.next()) System.out.println(r.getInt(1));
+    }
+}
+try (PreparedStatement p = conn.prepareStatement(
+        "SELECT CAST(? AS INTERVAL) AS span")) {
+    p.setString(1, "90 minutes");
+    try (ResultSet r = p.executeQuery()) {
+        if (r.next()) System.out.println(r.getString(1));
+    }
+}
+```
+
+残りの結果 · `01:30:00`

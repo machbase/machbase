@@ -185,3 +185,62 @@ JOINのONに直接呼び出さないでください。計算値で絞り込む�
 - [ウィンドウ／系列関数](../../functions/series/) — ROWNUM()とSERIESNUM()
 - [PIVOT](../pivot-syntax/) — 行を列に変換
 - [SERIES BY](../series-syntax/) — 連続区間の抽出
+
+## NULL を末尾に置く
+
+{{< dbms_since "v9.0.0" >}}
+
+優先度がない行は2番になります。OVER 内の並べ替えは順位を決めます。表示順を保証するには外側にも ORDER BY を指定します。
+
+```sql
+SELECT id, ROW_NUMBER() OVER (ORDER BY priority NULLS LAST, id) AS rn
+FROM (SELECT 1 AS id, 10 AS priority UNION ALL SELECT 2, CAST(NULL AS INTEGER)) s;
+```
+
+## NULL の同順位とフレーム {#peers90}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[並べ替えの例](../select-syntax/#order90)を使用します。ウィンドウは 3、5、2、1、4 の順で計算し、結果は id 順に表示します。
+
+```sql
+SELECT id, ROW_NUMBER() OVER (ORDER BY v NULLS LAST, id) AS rn
+FROM MB90_Q45S ORDER BY id;
+SELECT id, RANK() OVER (ORDER BY v NULLS LAST) AS r,
+       DENSE_RANK() OVER (ORDER BY v NULLS LAST) AS d
+FROM MB90_Q45S ORDER BY id;
+```
+
+id 1 と 4 はともに NULL です。補助キーで行番号は 4 と 5 に分かれます。v だけで順位を決めると RANK と DENSE_RANK は両方とも 4 です。
+
+```sql
+SELECT id, LAG(id) OVER (ORDER BY v NULLS LAST, id) AS p,
+       LEAD(id) OVER (ORDER BY v NULLS LAST, id) AS n
+FROM MB90_Q45S ORDER BY id;
+SELECT id, FIRST_VALUE(id) OVER (ORDER BY v NULLS LAST, id) AS f,
+       LAST_VALUE(id) OVER (ORDER BY v NULLS LAST, id) AS l
+FROM MB90_Q45S ORDER BY id;
+```
+
+LAG と LEAD は既定で1行移動します。id 3 の前と id 4 の後は NULL です。FIRST_VALUE は 3、LAST_VALUE は現在のフレーム末尾の id です。
+
+```sql
+SELECT id, SUM(id) OVER (
+    ORDER BY v NULLS LAST
+    RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+) AS total FROM MB90_Q45S ORDER BY id;
+SELECT id, SUM(id) OVER (
+    ORDER BY v NULLS LAST, id
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+) AS total FROM MB90_Q45S ORDER BY id;
+```
+
+| id | RANGE | ROWS |
+|---|---|---|
+| 1 | 15 | 11 |
+| 2 | 10 | 10 |
+| 3 | 3 | 3 |
+| 4 | 15 | 15 |
+| 5 | 8 | 8 |
+
+RANGE は同じキーの行をまとめて含めます。ROWS は id 1 の時点で id 4 をまだ加算していません。

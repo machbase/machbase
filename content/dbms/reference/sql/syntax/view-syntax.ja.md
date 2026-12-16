@@ -229,3 +229,11 @@ ORDER BY time;
 
 - [SELECT syntax](../select-syntax/) — FROM句でVIEWを使用
 - [WITH / CTE syntax](../cte-syntax/) — CTEを含むVIEW定義
+
+## 元の列の変更
+
+{{< dbms_since "v9.0.0" >}}
+
+ERR-02861 ではビューと元テーブルの列定義を比較し、現在の定義に合わせてビューを再作成します。
+
+[エラーコード](../../../error-codes/)

@@ -606,3 +606,67 @@ requires a server that supports VECTOR.
 
 See also [the runnable examples per language](/dbms/ai-search-graphrag/application-integration/)
 and [the VECTOR type](/dbms/reference/sql/types/vector/).
+
+## Cancel execution
+
+{{< dbms_since "v9.0.0" >}}
+
+With machnet, check `conn.SupportsCancel()` before calling `stmt.Cancel(ctx)` or `conn.Cancel(ctx)`.
+Context cancellation can close the connection on older servers.
+
+[Connection reuse](../concepts-common/#cancel90)
+
+## Cancel a running query {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+Pass a long-running query as sql on a dedicated connection. This example requests cancellation after
+200 ms. Use the original call to distinguish completion from cancellation. After error 3027, run
+SELECT 1 on the same connection. Use a machnet connection c. If the query finishes first, the
+function returns its result.
+
+```go
+package example
+
+import (
+	"context"
+	"fmt"
+	"github.com/machbase/neo-client/v2/machnet"
+	"time"
+)
+
+func run(c *machnet.ConnHandle, sql string) error {
+	if !c.SupportsCancel() {
+		return machnet.ErrCancelNotSupported
+	}
+	s, err := c.AllocStmt()
+	if err != nil {
+		return err
+	}
+	defer s.Free()
+	ctx, stop := context.WithTimeout(context.Background(), 5*time.Second)
+	defer stop()
+	done := make(chan error, 1)
+	go func() { done <- s.ExecDirect(ctx, sql) }()
+	select {
+	case err := <-done:
+		return err
+	case <-time.After(200 * time.Millisecond):
+		cancelErr := s.Cancel(ctx)
+		err = <-done
+		if cancelErr != nil {
+			return cancelErr
+		}
+	}
+	code, _ := s.Error()
+	if err != nil && code != 3027 {
+		return err
+	}
+	if err = s.ExecDirect(ctx, "SELECT 1"); err != nil {
+		return err
+	}
+	row, err := s.Fetch(ctx)
+	fmt.Println(code, row)
+	return err
+}
+```

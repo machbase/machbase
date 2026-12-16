@@ -147,3 +147,11 @@ DROP TABLE cluster_check_test;
 
 - サーバーログ: `$MACHBASE_HOME/trc/machbase.trc`
 - [運用・障害診断](/dbms/operations-configuration-recovery/diagnosis-observability/)を参照
+
+## 9.0 への移行確認
+
+{{< dbms_since "v9.0.0" >}}
+
+DDL 失敗後の保存行、入力の小数秒と Z、要求ごとの文数を確認します。新 SDK で結果型とエラーコードも検証します。
+
+[9.0 の変更](../../reference/support-scope-constraints/compatibility-version/#upgrade90)

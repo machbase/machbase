@@ -201,3 +201,12 @@ SELECT COUNT(*) FROM order_history WHERE order_id = 12345;
 この例の `amount` は数量変更と別に維持する金額で、自動再計算されません。実際の注文モデルでは
 単価・数量・合計の関係と、一緒に変更する列を明示します。終了後、例で作ったテーブルだけを
 `DROP TABLE` で削除します。
+
+## 状態と日時の区別
+
+{{< dbms_since "v9.0.0" >}}
+
+稼働状態は BOOLEAN、製造日は DATE、毎日の開始時刻は TIME を使います。予約の現地日時は TIMESTAMP WITHOUT TIME ZONE、測定した瞬間は DATETIME
+に保存します。
+
+[型の範囲と制約](../../reference/sql/types/)

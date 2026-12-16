@@ -30,6 +30,10 @@ NULL 표현에 예약된 값은 일반 데이터로 사용할 수 없습니다. 
 | `DECIMAL(M,D)` | precision에 따라 가변 | exact fixed-point, M: 1–65, D: 0–30 | - |
 | `ARRAY` | 요소 타입과 cardinality에 따라 가변 | 가변 길이 1차원 숫자 배열, 선언 상한 1–65,536 | whole NULL과 element NULL 구분 |
 | `DATETIME` | 8 bytes | 1970-01-01 ~ 2262-04-11 (나노초 정밀도) | - |
+| [BOOLEAN](./boolean/) {{< dbms_since "v9.0.0" >}} | — | TRUE, FALSE | NULL |
+| [DATE](./date/) {{< dbms_since "v9.0.0" >}} | — | 0001-01-01 – 9999-12-31 | NULL |
+| [TIME](./time/) {{< dbms_since "v9.0.0" >}} | — | 00:00:00 – 23:59:59.999999999 | NULL |
+| [TIMESTAMP WITHOUT TIME ZONE](./local-timestamp/) {{< dbms_since "v9.0.0" >}} | — | DATE + TIME | NULL |
 | `VARCHAR(n)` | 가변 | 최대 n 바이트 (LOG 선언 범위: 1–32,767) | - |
 | `IPV4` | 4 bytes | 0.0.0.0 ~ 255.255.255.255 | - |
 | `IPV6` | 16 bytes | 0000:...:0000 ~ FFFF:...:FFFF | - |
@@ -268,6 +272,10 @@ Machbase 데이터 타입과 SQL 표준 타입 및 C 타입의 대응 관계입�
 | `double` | SQL_DOUBLE | SQL_FLOAT, SQL_DOUBLE | SQL_C_DOUBLE | `double` |
 | `decimal` | SQL_DECIMAL | SQL_DECIMAL, SQL_NUMERIC | SQL_C_NUMERIC | decimal-preserving value |
 | `datetime` | SQL_TIMESTAMP | SQL_TYPE_TIMESTAMP | SQL_C_TYPE_TIMESTAMP | `char *` (YYYY-MM-DD ...) |
+| `boolean` | SQL_BIT | SQL_BIT | SQL_C_BIT | SQLCHAR |
+| `date` | SQL_TYPE_DATE | SQL_TYPE_DATE | SQL_C_TYPE_DATE | SQL_DATE_STRUCT |
+| `time` | SQL_TYPE_TIME | SQL_TYPE_TIME | SQL_C_TYPE_TIME / SQL_C_MACHBASE_TIME_NS | SQL_TIME_STRUCT / SQLBIGINT |
+| `timestamp without time zone` | SQL_TYPE_TIMESTAMP | SQL_TYPE_TIMESTAMP | SQL_C_TYPE_TIMESTAMP | SQL_TIMESTAMP_STRUCT |
 | `varchar` | SQL_VARCHAR | SQL_VARCHAR | SQL_C_CHAR | `char *` |
 | `ipv4` | SQL_IPV4 | SQL_VARCHAR | SQL_C_CHAR | `char *` (IP 문자열) |
 | `ipv6` | SQL_IPV6 | SQL_VARCHAR | SQL_C_CHAR | `char *` (IP 문자열) |
@@ -291,6 +299,7 @@ Machbase 데이터 타입과 SQL 표준 타입 및 C 타입의 대응 관계입�
 | DOUBLE | O | O | O | O | O |
 | DECIMAL / NUMERIC | O | O | O | O | O |
 | DATETIME | O | O | O | O | O |
+| BOOLEAN, DATE, TIME, TIMESTAMP WITHOUT TIME ZONE (9.0) | O | O | O | O | O |
 | VARCHAR | O | O | O | O | O |
 | IPV4 | O | O | O | O | O |
 | IPV6 | O | O | O | O | O |

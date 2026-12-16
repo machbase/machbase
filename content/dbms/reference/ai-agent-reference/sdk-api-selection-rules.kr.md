@@ -29,3 +29,12 @@ SDK 이름만으로 기능을 가정하지 않고 요구사항과 실제 지원 
 
 서버와 SDK version 조합은 [호환성](/dbms/reference/support-scope-constraints/compatibility-xma-protocol/)을
 함께 확인합니다.
+
+## 타입을 결정할 수 없는 입력
+
+{{< dbms_since "v9.0.0" >}}
+
+SQL만으로 타입이 정해지지 않으면 준비 시 UNKNOWN으로 보고됩니다. 실행 때도 타입을 정할 수 없으면 2851이 발생합니다. 타입을 지정한 NULL을 전달하거나 CAST로
+대상 타입을 정하세요.
+
+[타입 추론](../../../development-tools-integration/concepts-common/#bind90)

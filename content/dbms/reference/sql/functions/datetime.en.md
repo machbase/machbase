@@ -17,6 +17,8 @@ functions convert these values to readable formats or perform arithmetic.
 | Function | Syntax | Description |
 |------|------|------|
 | SYSDATE / NOW | `SYSDATE`, `NOW` | Return current system time |
+| [CURRENT_TIMESTAMP, LOCALTIME, UTC_DATE](#clocks) | `CURRENT_TIMESTAMP`, `LOCALTIME(3)`, `UTC_DATE()` | {{< dbms_since "v9.0.0" >}} Choose clock and region |
+| [AT TIME ZONE](../../../../time-series-sql/time-zones/) | `expr AT TIME ZONE 'UTC'` | {{< dbms_since "v9.0.0" >}} Convert local times |
 | TO_DATE | `TO_DATE(str [, fmt])` | Convert a string to DATETIME |
 | TO_DATE_SAFE | `TO_DATE_SAFE(str [, fmt])` | Return NULL on conversion failure |
 | TO_CHAR | `TO_CHAR(col [, fmt])` | Convert DATETIME to a string |
@@ -298,3 +300,175 @@ Nanosecond arithmetic example:
 -- 1ms (1,000,000 ns) before the current time
 SELECT FROM_TIMESTAMP(SYSDATE - 1000000) FROM t;
 ```
+
+## Choose a clock {#clocks}
+
+{{< dbms_since "v9.0.0" >}}
+
+The reference instant is the start of BEGIN in an explicit transaction and the statement start
+otherwise. Choose a clock by how often its value should change.
+
+| Function | Type | Clock |
+|---|---|---|
+| `CURRENT_TIMESTAMP`, `TRANSACTION_TIMESTAMP()`, `NOW()` | DATETIME | Reference instant |
+| `STATEMENT_TIMESTAMP()` | DATETIME | Statement start |
+| `CLOCK_TIMESTAMP()` | DATETIME | Evaluation |
+| `CURRENT_DATE`, `LOCALTIME`, `LOCALTIMESTAMP` | DATE, TIME, TIMESTAMP WITHOUT TIME ZONE | Session zone |
+| `UTC_DATE()`, `UTC_TIME()`, `UTC_TIMESTAMP()` | DATE, TIME, TIMESTAMP WITHOUT TIME ZONE | UTC |
+
+```sql
+SELECT CURRENT_TIMESTAMP, TRANSACTION_TIMESTAMP(), NOW(),
+       STATEMENT_TIMESTAMP(), CLOCK_TIMESTAMP();
+SELECT UTC_DATE(), UTC_TIME(3), UTC_TIMESTAMP(6), LOCALTIMESTAMP;
+```
+
+Legacy `NOW` without parentheses and `SYSDATE` reuse the first clock reading in an execution.
+`CURRENT_TIMESTAMP(p)`, `LOCALTIME(p)`, `LOCALTIMESTAMP(p)`, `UTC_TIME(p)` and `UTC_TIMESTAMP(p)`
+round fractional seconds to 0–9 digits (default 9).
+
+### How long the reference time lasts
+
+```sql
+SELECT NOW = SYSDATE AS legacy_same;
+SELECT NOW() = CURRENT_TIMESTAMP AS same_instant;
+SELECT CURRENT_TIMESTAMP = TRANSACTION_TIMESTAMP() AS same_tx;
+SELECT CURRENT_DATE = CAST(CURRENT_TIMESTAMP AS DATE) AS same_day;
+SELECT LOCALTIME = CAST(CURRENT_TIMESTAMP AS TIME) AS same_time;
+SELECT CURRENT_TIMESTAMP(0), CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(9);
+SELECT LOCALTIME(0), LOCALTIME(6), LOCALTIME;
+BEGIN;
+SELECT CURRENT_TIMESTAMP AS tx_start, STATEMENT_TIMESTAMP() AS stmt_start;
+SELECT NOW() AS tx_start, STATEMENT_TIMESTAMP() AS stmt_start;
+COMMIT;
+SELECT CURRENT_TIMESTAMP AS next_start;
+```
+
+The five comparisons return true. The two tx_start values inside BEGIN match. Each statement sets
+its own stmt_start. A savepoint rollback preserves the BEGIN time. Preparation does not freeze a
+clock and fetching another row does not start a new execution.
+
+Each precision rounds the original value directly. LOCALTIME wraps at midnight. CURRENT_DATE uses
+the unrounded date, which can differ from a rounded timestamp near midnight. Use
+`CURRENT_TIMESTAMP(3)` for milliseconds. CLOCK_TIMESTAMP() may repeat within the system clock
+resolution.
+
+```sql
+ALTER SESSION SET TIMEZONE = 'Asia/Seoul';
+SELECT CURRENT_DATE, UTC_DATE(), LOCALTIME, UTC_TIME(3);
+SELECT CURRENT_TIMESTAMP, LOCALTIMESTAMP, UTC_TIMESTAMP();
+SELECT (UTC_TIMESTAMP() AT TIME ZONE 'UTC') = CURRENT_TIMESTAMP AS same_instant;
+```
+
+The last comparison is true. Interpreting UTC_TIMESTAMP() in UTC recovers the reference instant.
+
+## ISO 8601 and RFC 3339 input {#iso90}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+Separate date and time with a space or `T`. `Z` means UTC and `+09:00` means nine hours ahead of
+UTC. Without an offset the session zone applies. Fractional seconds accept 1–9 digits.
+
+```sql
+SELECT TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.1Z')) -
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00Z')) AS elapsed_ns;
+```
+
+The difference is 100,000,000 ns. Specify `YYYY-MM-DD HH24:MI:SS.mmm` if legacy `.1` means one
+millisecond. For local times with a literal trailing Z, remove Z from both the ISO input and its
+format. [Migration](../../../support-scope-constraints/compatibility-version/#upgrade90)
+
+### Display fractional seconds
+
+Use `mmm`, `uuu` and `nnn` for the millisecond, microsecond and nanosecond groups. Run this on a
+test connection set to UTC.
+
+```sql
+ALTER SESSION SET TIMEZONE = 'UTC';
+SELECT TO_CHAR(TO_DATE('2024-05-06T16:30:00.123456789Z'),
+               'YYYY-MM-DD HH24:MI:SS.mmmuuunnn') AS utc_text,
+       TO_CHAR(TIME '12:34:56.123456789', 'HH24:MI:SS.mmmuuu') AS clock_text;
+```
+
+| utc_text | clock_text |
+|---|---|
+| 2024-05-06 16:30:00.123456789 | 12:34:56.123456 |
+
+## AT TIME ZONE {#at-zone}
+
+{{< dbms_since "v9.0.0" >}}
+
+`expression AT TIME ZONE zone`
+
+| expression | Result |
+|---|---|
+| DATETIME | TIMESTAMP WITHOUT TIME ZONE |
+| TIMESTAMP WITHOUT TIME ZONE | DATETIME |
+| NULL | NULL |
+
+Specify an IANA region or fixed offset. Invalid zones raise an error and leave session settings
+intact. The third argument to TO_CHAR also formats in a chosen zone. This example returns
+`2024-05-07 01:30:00.123.456.789`.
+
+```sql
+SELECT TO_CHAR(TO_DATE('2024-05-06T16:30:00.123456789Z'),
+               'YYYY-MM-DD HH24:MI:SS.mmm.uuu.nnn', 'Asia/Seoul') AS label;
+```
+
+## Choose an input format {#format90}
+
+{{< dbms_since "v9.0.0" >}}
+
+Auto-detection accepts T, t or one space between date and time. Append Z, z, ±HH:MM, ±HHMM or ±HH
+directly after the time. Offset hours range from 00 to 23 and minutes from 00 to 59.
+
+```sql
+ALTER SESSION SET TIMEZONE = 'UTC';
+SELECT TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00Z')) AS UTC_NS,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T16:00:00+09:00')) AS SEOUL_NS;
+SELECT TO_CHAR(TO_DATE('2024-05-06T07:00:00.123456Z'),
+               'YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn') AS T;
+SELECT TO_CHAR(
+    TO_DATE('06/05/2024 16:07:08', 'DD/MM/YYYY HH24:MI:SS'),
+    'YYYY-MM-DD HH24:MI:SS'
+) AS formatted_time;
+SELECT TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.123456Z')) AS auto_ns,
+       TO_TIMESTAMP(TO_DATE('2024-05-06 07:00:00 123:456:000 +00:00',
+                            'YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn TZH:TZM')) AS format_ns;
+```
+
+The two comparisons yield matching pairs of `1714978800000000000` and `1714978800123456000`
+respectively. MM denotes month and MI minute. YY maps 00–69 to 2000–2069 and 70–99 to 1970–1999.
+
+```sql
+SELECT TO_DATE('2024-05-06 16:00:00 +09:00', 'YYYY-MM-DD HH24:MI:SS TZH:TZM');
+SELECT TO_DATE('2024-05-06 16:00:00 +0900',  'YYYY-MM-DD HH24:MI:SS TZHTZM');
+SELECT TO_DATE('2024-05-06 16:00:00 +09',    'YYYY-MM-DD HH24:MI:SS TZH');
+SELECT TO_DATE('2024-05-06T07:00:00Z',       'YYYY-MM-DDTHH24:MI:SSZ');
+```
+
+All four offsets produce 07:00 UTC. Fractional seconds are padded on the right with zeros. The last
+nine digits below are 100000000, 120000000, …, 123456789.
+
+```sql
+SELECT TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.1Z')) AS ns1,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.12Z')) AS ns2,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.123Z')) AS ns3,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.1234Z')) AS ns4,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.12345Z')) AS ns5,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.123456Z')) AS ns6,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.1234567Z')) AS ns7,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.12345678Z')) AS ns8,
+       TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.123456789Z')) AS ns9;
+```
+
+Invalid dates, hour 24, leap seconds, ten or more fractional digits, +24:00, +09:60 and duplicate
+suffixes are rejected. Conversion can raise 300 and INSERT can raise 2233. The safe conversion below
+returns NULL. For SAMPLE BY ISO boundaries use uppercase T with Z or ±HH:MM.
+
+```sql
+SELECT TO_DATE_SAFE('2024-02-30T07:00:00Z');
+```
+
+Use a zone token once at the end. TZH requires a sign and two hour digits. TZM supplies minutes and
+cannot stand alone. Match spaces in the input. Use automatic detection for variable fractional
+precision.

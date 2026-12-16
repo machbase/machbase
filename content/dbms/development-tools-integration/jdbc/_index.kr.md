@@ -341,3 +341,54 @@ native VECTOR를 지원하지 않는 클라이언트에서는 숫자 JSON을 `TO
 READ 결과도 일반 SELECT처럼 ResultSetMetaData로 실제 반환 타입을 확인합니다.
 긴 TEXT, BINARY를 작은 표시 버퍼로 자르지 않고 LOB, stream 등 타입에 맞는 수신 API로
 읽습니다. [DFQ 클라이언트 안내](/kr/dbms/dfq/clients/)를 참고하십시오.
+
+## 타입, 실행 취소와 진단
+
+{{< dbms_since "v9.0.0" >}}
+
+왼쪽부터 BOOLEAN, DATE, TIME, TIMESTAMP WITHOUT TIME ZONE 순서입니다.
+
+| 작업 | API 및 값 |
+|---|---|
+| 타입 | `Boolean, LocalDate, LocalTime, LocalDateTime` |
+| 나노초 확인 | `getObject(i, LocalTime.class)` |
+| 입력 타입과 NULL | `getParameterMetaData(), setNull(1, Types.DATE)` |
+| 취소 | `stmt.cancel(), stmt.setQueryTimeout(5)` |
+| 오류 진단 | `e.getSQLState(), MachErrorDetails.from(e)` |
+
+[취소 결과와 연결 재사용](../concepts-common/#cancel90) · [오류 위치](../../reference/error-codes/#sqlstate)
+
+## 실행 중인 조회 취소 {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+실습 전용 연결에서 실행 시간이 긴 조회문을 sql에 전달하세요. 이 예제는 200밀리초 뒤에 취소를 요청합니다. 정상 완료와 취소는 원래 실행 결과로 구별합니다. 취소된 경우
+오류 3027을 확인한 뒤 같은 연결에서 SELECT 1을 실행합니다.
+
+```java
+import java.sql.*;
+public class Cancel {
+    public static void run(Connection conn, String sql) throws Exception {
+        try (Statement stmt = conn.createStatement()) {
+            Thread timer = new Thread(() -> {
+                try { Thread.sleep(200); stmt.cancel(); }
+                catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                catch (SQLException e) { throw new RuntimeException(e); }
+            });
+            timer.start();
+            try (ResultSet r = stmt.executeQuery(sql)) {
+                System.out.println(r.next());
+            } catch (SQLException e) {
+                if (e.getErrorCode() != 3027) throw e;
+                System.out.println(e.getErrorCode());
+            } finally {
+                timer.interrupt();
+                timer.join();
+            }
+            try (ResultSet r = stmt.executeQuery("SELECT 1")) {
+                if (r.next()) System.out.println(r.getInt(1));
+            }
+        }
+    }
+}
+```

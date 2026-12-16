@@ -134,6 +134,8 @@ MACHBASEサーバーに接続したセッションの情報を表示します。
 | AUTH_USER_NAME | 認証に使用したユーザー名 |
 | TIMEZONE | セッションに適用されたタイムゾーン名 |
 | TIMEZONE_OFFSET | セッションタイムゾーンのUTCオフセット |
+| STANDARD_CONFORMING_STRINGS | {{< dbms_since "v9.0.0" >}} バックスラッシュを保持 |
+| DETAILED_ERRORS | {{< dbms_since "v9.0.0" >}} エラー位置の表示 |
 
 ### V$SESMEM
 ---

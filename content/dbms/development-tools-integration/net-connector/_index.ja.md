@@ -1130,3 +1130,80 @@ native VECTORをサポートしないクライアントでは、数値JSONを `T
 
 [言語別の実行例](/dbms/ai-search-graphrag/application-integration/)と
 [VECTOR型](/dbms/reference/sql/types/vector/)を併せて参照してください。
+
+## 型、取り消しと診断
+
+{{< dbms_since "v9.0.0" >}}
+
+左から BOOLEAN、DATE、TIME、TIMESTAMP WITHOUT TIME ZONE の順です。
+
+| 操作 | API と値 |
+|---|---|
+| 型 | `bool, DateOnly, TimeOnly, DateTimeKind.Unspecified` |
+| ナノ秒の取得 | `GetTimeNanoseconds(i), GetString(i)` |
+| 入力型と NULL | `GetParameterType(0), DbType.Date, DBNull.Value` |
+| 取り消し | `command.Cancel()` |
+| 診断 | `e.SqlState, e.MachErrorCode, e.Position, e.ColumnNumber, e.ParameterNumber` |
+
+[取り消し結果と接続の再利用](../concepts-common/#cancel90) · [エラー位置](../../reference/error-codes/#sqlstate)
+
+## 期間とページ件数のバインド {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[実習データの準備](../concepts-common/#paging90)
+
+接続済みの conn で実行します。最初の結果は 2 と 3 です。
+
+```csharp
+using var cmd = conn.CreateCommand();
+cmd.CommandText = "SELECT id FROM MB90_Q45S ORDER BY id " +
+                  "OFFSET @off ROWS FETCH NEXT @cnt ROWS ONLY";
+foreach (var (name, value) in new[] { ("@off", 1L), ("@cnt", 2L) })
+{
+    var arg = cmd.CreateParameter();
+    arg.ParameterName = name;
+    arg.Value = value;
+    cmd.Parameters.Add(arg);
+}
+cmd.Prepare();
+using (var rows = cmd.ExecuteReader())
+{
+    while (rows.Read()) Console.WriteLine(rows.GetValue(0));
+}
+
+using var span = conn.CreateCommand();
+span.CommandText = "SELECT CAST(@period AS INTERVAL)";
+var period = span.CreateParameter();
+period.ParameterName = "@period";
+period.Value = "1 hour";
+span.Parameters.Add(period);
+span.Prepare();
+Console.WriteLine(span.ExecuteScalar());
+```
+
+残りの結果 · `01:00:00`
+
+## 実行中の検索の取り消し {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+実習専用接続で時間のかかる検索文を sql として渡します。200ミリ秒後に取り消しを要求し、元の実行結果で完了と取り消しを区別します。3027を確認後に同じ接続で SELECT 1 を実行します。
+開いた conn を使い System.Data.Common をインポートします。
+
+```csharp
+using var cmd = conn.CreateCommand();
+cmd.CommandText = sql;
+using var stop = new CancellationTokenSource();
+var timer = Task.Run(async () => {
+    try { await Task.Delay(200, stop.Token); cmd.Cancel(); }
+    catch (OperationCanceledException) { }
+});
+try { Console.WriteLine(cmd.ExecuteScalar()); }
+catch (DbException e) when (e.Message.Contains("03027")) {
+    Console.WriteLine(e.Message);
+}
+finally { stop.Cancel(); await timer; }
+cmd.CommandText = "SELECT 1";
+Console.WriteLine(cmd.ExecuteScalar());
+```

@@ -236,3 +236,12 @@ LOOKUP, VOLATILE, TRANSACTION의 DATETIME은 일반 컬럼이며 LOG, TAG의 특
 
 행이 저장된 순서와 결과를 보여 줄 순서도 구분합니다. 결과 순서가 중요하면
 `ORDER BY`를 명시하고, 동일 시각의 행까지 구분해야 하면 추가 정렬 기준을 정합니다.
+
+## 상태와 시각 구분하기
+
+{{< dbms_since "v9.0.0" >}}
+
+가동 여부는 BOOLEAN, 생산일은 DATE, 매일 반복되는 시작 시각은 TIME으로 저장합니다. 예약표의 현지 일시는 TIMESTAMP WITHOUT TIME ZONE, 센서가
+측정한 순간은 DATETIME을 사용합니다.
+
+[타입별 범위와 제약](../../reference/sql/types/)

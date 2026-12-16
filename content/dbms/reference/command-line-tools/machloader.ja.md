@@ -225,3 +225,17 @@ machloader -i -d bigdata.csv -t sensor_data \
 # テーブル全体のエクスポート
 machloader -o -d export_20240101.csv -t sensor_data -H -a
 ```
+
+## 時差付きの入力
+
+{{< dbms_since "v9.0.0" >}}
+
+まず Z と明示した時差を確認します。時差のない DATETIME は入力セッションの地域に従います。自動認識で .1 は100ミリ秒です。
+
+[ISO 8601](../../sql/functions/datetime/#iso90)
+
+## 書式ファイルで日時を保持する
+
+{{< dbms_since "v9.0.0" >}}
+
+`-c` で生成する書式ファイルは boolean、date、time (p)、local_timestamp (p) を使います。出力 (-o) と入力 (-i) に `-f` で同じファイルを指定します。DATEFORMAT は DATETIME だけに適用されます。時差のない値は `-z Asia/Seoul` などで地域を指定します。

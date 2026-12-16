@@ -315,3 +315,11 @@ REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM ex
 ```
 
 [13.11 権限と運用](/ja/dbms/dfe/operations/)
+
+## DDL と先行コミット
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+DDL の権限エラー時も以前の DML がコミット済みの場合があります。権限を確認し未反映の処理だけを再実行します。
+
+[コミット結果の確認](../../rdb-table-usage/transaction/#ddl90)

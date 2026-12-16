@@ -212,3 +212,12 @@ DROP TABLE ch8_lock;
 
 Closing example connections A and B removes the effect of B's session timeout. In production, moving
 external API calls and long computations outside BEGIN can itself reduce waits.
+
+## DDL and prior commits
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+A DDL lock timeout can follow a successful DML commit. Check the key on a separate connection before
+repeating an INSERT.
+
+[Check the committed rows](../transaction/#ddl90)

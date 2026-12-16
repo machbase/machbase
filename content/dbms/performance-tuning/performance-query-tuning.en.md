@@ -236,3 +236,11 @@ Even with a small LIMIT, the cost of full schema inference or of a TEXT sort can
 the memory budget, the supported sorts and aggregates use temporary disk, and not every decoder has
 the same spill policy.
 EXPLAIN FULL actually runs the query. See [DFQ operations](/dbms/dfq/operations/).
+
+## Page boundaries
+
+{{< dbms_since "v9.0.0" >}}
+
+OFFSET skips rows and FETCH limits the returned count. Add a unique sort key if timestamps repeat.
+
+[SELECT](../../reference/sql/syntax/select-syntax/)

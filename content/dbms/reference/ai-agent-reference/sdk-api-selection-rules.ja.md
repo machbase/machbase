@@ -28,3 +28,11 @@ SDK名だけで機能を判断せず、要件と実際のサポート範囲を�
 | Go | [Go](/dbms/development-tools-integration/go/) |
 
 サーバーとSDKのバージョンの組み合わせは、[互換性](/dbms/reference/support-scope-constraints/compatibility-xma-protocol/)も確認します。
+
+## 入力型が未確定の場合
+
+{{< dbms_since "v9.0.0" >}}
+
+準備時に型が決まらなければ UNKNOWN です。実行時も決まらない場合は2851が発生します。型付き NULL または CAST を使います。
+
+[型推論](../../../development-tools-integration/concepts-common/#bind90)

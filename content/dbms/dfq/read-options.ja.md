@@ -124,3 +124,33 @@ FROM READ('/srv/export/out.npz',
 ```
 
 [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
+
+## ファイル列の型指定 {#file90}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+CSV の小数秒を維持するには `type.列名=TIME` を指定します。Standard Edition でサーバーが書き込める未使用のパスを使います。
+
+```sql
+COPY (SELECT TRUE AS enabled, DATE '2024-02-29' AS work_day,
+             TIME '09:30:00.123456789' AS starts_at)
+TO FILE '/tmp/doc90_schedule.csv' FORMAT CSV;
+SELECT * FROM READ('file:///tmp/doc90_schedule.csv','header=true',
+                   'type.enabled=BOOLEAN','type.work_day=DATE','type.starts_at=TIME');
+```
+
+結果は `true`、`2024-02-29`、`09:30:00.123456789` です。現地日時には `LOCAL_TIMESTAMP` または `TIMESTAMP WITHOUT TIME
+ZONE` を指定します。Z や時差がある値は DATETIME で読みます。
+
+以前の BOOL を INTEGER、DATE を DATETIME、TIME を LONG
+として受け取る処理では結果型を確認します。[移行](../../reference/support-scope-constraints/compatibility-version/#upgrade90)
+
+### ファイル入力と現地時刻
+
+ファイルの DATETIME 自動認識は既定で UTC、Z と数値時差を優先します。地域名は推定しません。`type.ts=LOCAL_TIMESTAMP` で現地日時を保持し、別に保存した地域名を
+AT TIME ZONE で適用します。
+
+列別の dateformat、timestampformat は全体書式に優先し、書式指定は推定に優先します。日月の順が曖昧なら VARCHAR、8桁の数字は LONG
+が優先です。不正日付や午前0時以外の DATE は CORRUPT_DATA になる場合があります。
+
+`dateformat=YYYY` はその年の1月1日です。DATE は0001～9999年に対応します。DATETIME と epoch ナノ秒では1970年以前と64ビット範囲外は無効です。TIME の `12:34:56.123` は `12:34:56.123000000` で、SQLCLI の SQL_C_MACHBASE_TIME_NS は 45296123000000 です。envelope の nanoseconds_since_midnight は数字の文字列です。

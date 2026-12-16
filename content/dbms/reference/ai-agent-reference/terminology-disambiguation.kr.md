@@ -23,3 +23,12 @@ aliases:
 
 답변에서는 제품 객체명과 SQL keyword를 그대로 유지하고, 사용자가 일반 의미로 쓴 용어와
 Machbase 객체가 다르면 먼저 구분합니다.
+
+## 상태와 시각 구분하기
+
+{{< dbms_since "v9.0.0" >}}
+
+가동 여부는 BOOLEAN, 생산일은 DATE, 매일 반복되는 시작 시각은 TIME으로 저장합니다. 예약표의 현지 일시는 TIMESTAMP WITHOUT TIME ZONE, 센서가
+측정한 순간은 DATETIME을 사용합니다.
+
+[타입별 범위와 제약](../../sql/types/)

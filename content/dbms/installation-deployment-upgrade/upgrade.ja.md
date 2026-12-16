@@ -370,3 +370,11 @@ machclusterctl status
 {{< dbms_version_status "unsupported" "v9.0.0" >}} 8.5と8.7の`COLLECTOR_TIMEOUT_SEC`はCollectorのタイムアウト（既定30秒）を設定しました。9.0でも設定ファイルの互換性のためキーを受け付け、`V$PROPERTY`に表示しますが、値は使用しません。
 
 [9.0.0以降でサポートされない機能](../../reference/support-scope-constraints/compatibility-version/#removed-features-900)
+
+## 9.0 への移行確認
+
+{{< dbms_since "v9.0.0" >}}
+
+DDL 失敗後の保存行、入力の小数秒と Z、要求ごとの文数を確認します。新 SDK で結果型とエラーコードも検証します。
+
+[9.0 の変更](../../reference/support-scope-constraints/compatibility-version/#upgrade90)

@@ -71,3 +71,11 @@ VIEW를 통하더라도 파일은 실행 사용자 기준으로 검사합니다.
 | `fill_value_as_null` | HDF5 | false | 숫자 데이터셋에 명시한 동일 타입의 `_FillValue`를 NULL로 읽습니다. |
 
 [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)
+
+## 시간 컬럼 지정
+
+{{< dbms_since "v9.0.0" >}}
+
+시각만 있는 컬럼은 TIME, 현지 일시는 LOCAL_TIMESTAMP, 실제 순간은 DATETIME으로 지정합니다.
+
+[CSV 실습](../../../../dfq/read-options/#file90)

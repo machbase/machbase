@@ -151,3 +151,12 @@ If a check fails, preserve the first error and relevant logs, then investigate t
 
 - Server log: `$MACHBASE_HOME/trc/machbase.trc`
 - See [operations and diagnostics](/dbms/operations-configuration-recovery/diagnosis-observability/).
+
+## 9.0 migration checks
+
+{{< dbms_since "v9.0.0" >}}
+
+Check persisted rows after DDL failure, fractional seconds and Z in input files, and statement count
+per request. Verify result types and error codes with the new SDK.
+
+[9.0 changes](../../reference/support-scope-constraints/compatibility-version/#upgrade90)

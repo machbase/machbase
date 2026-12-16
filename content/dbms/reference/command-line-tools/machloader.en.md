@@ -227,3 +227,20 @@ machloader -i -d bigdata.csv -t sensor_data \
 # Export the entire table
 machloader -o -d export_20240101.csv -t sensor_data -H -a
 ```
+
+## Input with offsets
+
+{{< dbms_since "v9.0.0" >}}
+
+Check for Z or an explicit offset first. DATETIME without an offset follows the input session zone.
+Auto-detection interprets .1 as 100 ms.
+
+[ISO 8601](../../sql/functions/datetime/#iso90)
+
+## Preserve dates and times with a format file
+
+{{< dbms_since "v9.0.0" >}}
+
+Format files generated with `-c` use boolean, date, time (p) and local_timestamp (p). Pass the same
+file with `-f` for export (-o) and import (-i). DATEFORMAT applies only to DATETIME. Use `-z
+Asia/Seoul` for input without offsets.

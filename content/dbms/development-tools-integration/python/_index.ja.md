@@ -976,3 +976,173 @@ EOF前の rowcount=-1 と、EOF後の消費した行数を区別します。fetc
 合計に応じて、要求を約8 MiB以下に減らします。1行の上限がこれを超える場合は1行ずつ受け取ります。
 `fetchmany(size)` は必要なFETCHを続けて行います。
 [実行可能なPythonの例](/assets/dbms-9.0/array-read/python-array.py)を参照してください。
+
+## 準備文の再利用 {#bind90}
+
+{{< dbms_since "v9.0.0" >}}
+
+接続済みの `conn` を使用します。結果は順に `30`、`3.5`、`2024-03-01`、`None` です。
+
+```python
+from contextlib import closing
+from datetime import date
+import machbaseAPI as db
+
+with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
+    sql = "SELECT ? + ? AS result_value"
+    for pair in [(10, 20), (1.5, 2), (date(2024, 2, 29), 1)]:
+        cur.execute(sql, pair)
+        print(cur.fetchone()[0])
+    cur.execute("SELECT ?", (db.TypedNull("DATE"),))
+    print(cur.fetchone()[0])
+```
+
+## 型、取り消しと診断
+
+{{< dbms_since "v9.0.0" >}}
+
+左から BOOLEAN、DATE、TIME、TIMESTAMP WITHOUT TIME ZONE の順です。
+
+| 操作 | API と値 |
+|---|---|
+| 型 | `bool, datetime.date, NanoTime, machbaseAPI.LocalTimestamp` |
+| ナノ秒の取得 | `t.isoformat_ns()` |
+| 入力型と NULL | `cur.describe_parameters(sql), db.TypedNull("DATE")` |
+| 取り消し | `cursor.cancel(), conn.cancel()` |
+| 診断 | `e.sqlstate, e.errno, e.position, e.column_number, e.parameter_number` |
+
+[取り消し結果と接続の再利用](../concepts-common/#cancel90) · [エラー位置](../../reference/error-codes/#sqlstate)
+
+## 時間のかかる検索を取り消す
+
+{{< dbms_since "v9.0.0" >}}
+
+`cursor` は開いているカーソル、`sql` は検索文です。0.2秒後も実行中なら取り消しを要求します。元の呼び出しで3027を確認してから同じカーソルで1を取得します。
+
+```python
+from concurrent.futures import ThreadPoolExecutor, wait
+from machbaseAPI.errors import DatabaseError
+
+with ThreadPoolExecutor(max_workers=1) as pool:
+    task = pool.submit(cursor.execute, sql)
+    _, pending = wait([task], timeout=0.2)
+    if pending:
+        cursor.cancel()
+    try:
+        task.result()
+    except DatabaseError as exc:
+        if exc.errno != 3027:
+            raise
+        print(cursor.execute("SELECT 1").fetchone())
+```
+
+## 期間とページ件数のバインド {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[実習データの準備](../concepts-common/#paging90)
+
+接続済みの conn で実行します。最初の結果は 2 と 3 です。
+
+```python
+import datetime as dt
+from contextlib import closing
+
+with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
+    page = "SELECT id FROM MB90_Q45S ORDER BY id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    for args in [(1, 2), (3, None), (None, 1)]:
+        cur.execute(page, args)
+        print(cur.fetchall())
+
+with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
+    for value in [dt.time(23, 15), dt.time(10, 0)]:
+        cur.execute("SELECT ? + INTERVAL '1 hour'", (value,))
+        print(cur.fetchone()[0])
+```
+
+残りの結果 · `(4, 5), (1), 00:15:00, 11:00:00`
+
+### TIME のナノ秒 {#nano90}
+
+[勤務予定](../../reference/sql/types/time/#work-plan)を作成します。datetime.time は6桁までなので NanoTime の isoformat_ns() または nanoseconds で9桁を取得します。
+
+```python
+from contextlib import closing
+
+with closing(conn.cursor(dictionary=False)) as cur:
+    cur.execute("SELECT work_day, starts_at FROM MB90_work_plan WHERE employee_id = 102")
+    day, clock = cur.fetchone()
+    print(day.isoformat(), clock.isoformat_ns())
+    # 2024-03-01 08:30:00.123457000
+```
+
+### 時間範囲の入力型を確認
+
+```sql
+CREATE TAG TABLE MB90_bind_sample (
+    name VARCHAR(32) PRIMARY KEY,
+    tm DATETIME BASETIME,
+    value DOUBLE SUMMARIZED
+);
+INSERT INTO MB90_bind_sample VALUES ('sensor-A', TO_DATE('2024-02-29T12:34:50Z'), 21.5);
+INSERT INTO MB90_bind_sample VALUES ('sensor-A', TO_DATE('2024-02-29T12:34:51Z'), 22.0);
+INSERT INTO MB90_bind_sample VALUES ('sensor-A', TO_DATE('2024-02-29T12:34:52Z'), 22.5);
+EXEC TABLE_FLUSH(MB90_bind_sample);
+```
+
+```python
+from contextlib import closing
+from datetime import datetime, timezone
+from machbaseAPI import constants as types
+
+sql = ("SELECT COUNT(*) AS samples FROM MB90_bind_sample "
+       "WHERE name = ? AND tm BETWEEN ? AND ?")
+
+with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
+    params = cur.describe_parameters(sql)
+    assert [p.machbase_type for p in params] == [
+        types.CMD_VARCHAR_TYPE, types.CMD_DATETIME_TYPE, types.CMD_DATETIME_TYPE
+    ]
+
+    start = datetime(2024, 2, 29, 12, 34, 50, tzinfo=timezone.utc)
+    end = datetime(2024, 2, 29, 12, 34, 51, tzinfo=timezone.utc)
+    cur.execute(sql, ("sensor-A", start, end))
+    print(cur.fetchone()[0])  # 2
+```
+
+BETWEEN は両端を含むため結果は 2 です。実習後に削除します。
+
+```sql
+DROP TABLE MB90_bind_sample;
+```
+
+### 分単位で検索範囲を変更
+
+作成直後に実行します。単位が固定なら整数を掛けます。単位も渡す場合は `CAST(? AS INTERVAL)` に `6 hours` などの文字列を指定します。`INTERVAL '?'`
+の疑問符は文字です。
+
+```sql
+CREATE LOG TABLE MB90_hours (tm DATETIME);
+INSERT INTO MB90_hours VALUES (NOW() - INTERVAL '1 hour');
+INSERT INTO MB90_hours VALUES (NOW() - INTERVAL '2 hours');
+INSERT INTO MB90_hours VALUES (NOW() - INTERVAL '3 hours');
+INSERT INTO MB90_hours VALUES (NOW() - INTERVAL '36 hours');
+EXEC TABLE_FLUSH(MB90_hours);
+```
+
+```python
+from contextlib import closing
+
+with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
+    sql = ("SELECT COUNT(*) FROM MB90_hours "
+           "WHERE tm > NOW() - ? * INTERVAL '1 minute'")
+    for minutes in (90, 210):
+        cur.execute(sql, (minutes,))
+        print(cur.fetchone()[0])
+```
+
+90分は1行、210分は3行です。実習後に削除します。
+
+```sql
+DROP TABLE MB90_hours;
+```

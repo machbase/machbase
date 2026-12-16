@@ -24,3 +24,11 @@ aliases:
 | COPYでクエリ結果を出力 | [DFE](/ja/dbms/dfe/) → [COPY TO FILE](/ja/dbms/reference/sql/syntax/copy-syntax/) | 保存行数と再照会結果を確認 |
 
 書き込み・削除・再起動を含む作業では、対象と影響範囲を確定してから実行手順を選択します。
+
+## 9.0 の文と結果型の確認
+
+{{< dbms_since "v9.0.0" >}}
+
+- [型推論](../../../development-tools-integration/concepts-common/#param90) — 実行ごとに結果型を確認
+- [DDL エラー](../../../rdb-table-usage/transaction/#ddl-outcome) — 再試行前に確定状態を確認
+- [SQLSTATE](../../sqlstate/) — 番号と分類を確認

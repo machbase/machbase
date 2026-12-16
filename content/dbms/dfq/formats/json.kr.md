@@ -47,7 +47,7 @@ LeRobot 샘플은 이 센서 파일과 별개입니다.
 | `sources` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 순서 있는 파일 목록. 위치형, source와 혼용 금지 |
 | `sample_size` | -1 | 아래 설명의 문자열과 타입 규칙 | 양의 레코드 수 또는 -1(전체) |
 | `max_record_bytes` | 67108864 | 1~9223372036854775807 | 디코딩된 UTF-8 레코드 바이트 상한 |
-| `type.*` | 지정하지 않음 | VARCHAR,TEXT,LONG,ULONG,SHORT,INTEGER,USHORT,UINTEGER,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
+| `type.*` | 지정하지 않음 | VARCHAR,TEXT,LONG,ULONG,SHORT,INTEGER,USHORT,UINTEGER,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,LOCAL_TIMESTAMP | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
 | `dateformat` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 공통 날짜 해석 형식 |
 | `dateformat.*` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 컬럼별 날짜 형식, 공통 형식보다 우선 |
 | `timestampformat` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 공통 시각 해석 형식 |
@@ -369,3 +369,29 @@ JSON 숫자 목록에서 LONG 또는 DECIMAL처럼 원소 타입을 지정하면
 ## DFE · COPY
 
 [COPY → JSON](/kr/dbms/dfe/formats/json/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)
+
+## 시각 컬럼 읽기
+
+{{< dbms_since "v9.0.0" >}}
+
+현지 예약 일시는 `LOCAL_TIMESTAMP`로 읽습니다. 시차가 있는 측정값에는 DATETIME을 지정하세요.
+
+[파일 타입 지정](../../read-options/#file90)
+
+### COPY와 READ의 정밀도 확인
+
+Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.json' FORMAT JSON;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.json', 'format=json',
+    'type.b=BOOLEAN','type.d=DATE','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[형식별 저장 타입](../../../dfe/types/#file90)

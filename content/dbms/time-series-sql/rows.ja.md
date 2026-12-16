@@ -278,3 +278,11 @@ FROM TS13_FILL ORDER BY NAME,TIME,ID;
 | A | 203 | 54 |
 | B | 204 | 10 |
 | B | 205 | 26 |
+
+## 欠損値の順序
+
+{{< dbms_since "v9.0.0" >}}
+
+ウィンドウの整列キーに NULLS LAST を指定し欠損値を最後に処理します。同値は一意な補助キーで区別します。
+
+[順位の例](../../reference/sql/syntax/window-function-over-syntax/)

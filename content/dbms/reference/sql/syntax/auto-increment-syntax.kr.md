@@ -46,6 +46,13 @@ CREATE VOLATILE TABLE volatile_order (
 );
 ```
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+9.0에서는 테이블을 만들기 전에 앞선 DML이 커밋됩니다.
+
+[커밋 결과 확인하기](../../../../rdb-table-usage/transaction/#ddl90)
+
+8.5 및 8.7 계열에 적용되는 제한입니다.
 명시적 transaction이 진행 중이면 TRANSACTION 테이블 DDL을 실행할 수 없습니다. 먼저
 `COMMIT` 또는 `ROLLBACK`한 뒤 테이블을 생성합니다.
 

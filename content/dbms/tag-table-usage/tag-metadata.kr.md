@@ -626,3 +626,11 @@ DROP TABLE ch5_meta_json;
 DROP TABLE ch5_meta_json_indexed;
 DROP TABLE ch5_meta_complete;
 ```
+
+## 메타 테이블 찾기
+
+{{< dbms_since "v9.0.0" >}}
+
+`M$SYS_TAG_TABLES`에서 TABLE_ID와 META_TABLE_ID의 관계를 확인한 뒤 `M$SYS_TAG_COLUMNS`에서 컬럼 역할을 확인합니다.
+
+[조회 예제](../../reference/system-catalog/meta/#tag90)

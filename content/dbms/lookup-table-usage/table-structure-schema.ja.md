@@ -51,3 +51,11 @@ sensor_id = 'TEMP-01'  ───────►  { site, unit, status, ... }
 - **[一般条件式によるUPDATE・DELETE](/dbms/lookup-table-usage/predicate-update-delete/)**
 - **[バックアップ・復旧のサポート範囲](/dbms/lookup-table-usage/operations-lifecycle/#recovery-support-scope-backup-lookup)**
 - **[制約と注意事項](/dbms/lookup-table-usage/constraints-errors-troubleshooting/#limitations-lookup)**
+
+## 状態と予定の列
+
+{{< dbms_since "v9.0.0" >}}
+
+機器コードごとの有効状態は BOOLEAN、毎日の開始時刻は TIME を使います。Cluster では通常列の NOT NULL 宣言に加え入力側でも NULL を検査します。
+
+[型の範囲と制約](../../reference/sql/types/)

@@ -35,3 +35,9 @@ and examples, see the relevant feature chapter.
 - **Diagnose error causes** → [Error Codes](./error-codes/)
 
 > For behavior, selection criteria, and operational guidance, see the relevant feature chapter.
+
+## SQLSTATE
+
+{{< dbms_since "v9.0.0" >}}
+
+Search the [complete SQLSTATE mapping](./sqlstate/) by number or symbol. [Locate an error](./error-codes/#sqlstate)

@@ -217,3 +217,11 @@ DROP TABLE ch8_lock;
 실습용 연결 A·B를 종료하면 B에 지정한 세션별 timeout도 더 이상 영향을 주지 않습니다.
 운영에서는 외부 API 호출·긴 계산을 BEGIN 밖으로 옮기는 것만으로도 대기 원인을 줄일 수
 있습니다.
+
+## DDL과 선행 커밋
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+DDL 잠금 시간 초과 전에 DML이 이미 커밋됐을 수 있습니다. 잠금이 풀려도 INSERT를 반복하기 전에 다른 연결에서 키를 조회하세요.
+
+[커밋 결과 확인하기](../transaction/#ddl90)

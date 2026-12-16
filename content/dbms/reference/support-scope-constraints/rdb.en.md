@@ -30,7 +30,7 @@ TRANSACTION tables. Cluster Edition therefore rejects all three forms. Use
 | INSERT ... ON DUPLICATE KEY UPDATE | O | Update an existing row on a PRIMARY KEY or UNIQUE INDEX conflict |
 | **Transactions** | | |
 | Transaction (COMMIT/ROLLBACK) | O | plain `BEGIN`, `COMMIT`, `ROLLBACK` |
-| ROLLBACK of TRANSACTION TRUNCATE | O | Treated as deletion of all rows within an explicit transaction |
+| ROLLBACK of TRANSACTION TRUNCATE | 8.7 O / 9.0 X | {{< dbms_version_status "changed" "v9.0.0" >}} 8.7 —  Treated as deletion of all rows within an explicit transaction · [9.0](../../../rdb-table-usage/transaction/#ddl90) |
 | SQL savepoints | O | SAVEPOINT, ROLLBACK TO, and RELEASE inside an explicit BEGIN |
 | **Queries** | | |
 | Prepared Statement | O | |

@@ -39,3 +39,27 @@ NULL과 함께 저장할 때 `9007199254740993`은 정확히 변환할 수 없�
 나와도 앞선 값까지 검사합니다. 행을 제외해도 되는 경우에만 WHERE v IS NOT NULL로 필터링합니다.
 
 [READ](/kr/dbms/dfq/read-options/) · [13.4 출력 포맷별 상세 사용법](../formats/) · [13.8 DFQ와 DFE를 이용한 파일 변환](../conversion/)
+
+## 파일에서 타입 유지하기 {#file90}
+
+{{< dbms_since "v9.0.0" >}}
+
+| SQL | CSV, TSV, JSON, JSONL | Parquet | NPY, NPZ | HDF5 |
+|---|---|---|---|---|
+| BOOLEAN | true / false | bool | bool | enum |
+| DATE | YYYY-MM-DD | date32 | datetime64[D] | ISO |
+| TIME | HH:mm:ss.fffffffff | time64[ns] | timedelta64[ns] | ISO |
+| TIMESTAMP WITHOUT TIME ZONE | YYYY-MM-DD HH:mm:ss.fffffffff | ISO + metadata | Unicode | ISO + metadata |
+
+다음은 Standard Edition에서 Parquet으로 저장한 뒤 다시 읽는 예입니다. 서버에서 쓰기 가능한 새 경로를 사용하세요. 두 문장에서 같은 경로를 지정합니다.
+
+```sql
+COPY (SELECT TRUE AS enabled, DATE '2024-02-29' AS work_day,
+             TIME '09:30:00.123456789' AS starts_at,
+             CAST('2024-02-29 09:30:00' AS TIMESTAMP WITHOUT TIME ZONE) AS booked)
+TO FILE '/tmp/doc90_schedule.parquet' FORMAT PARQUET;
+SELECT * FROM READ('file:///tmp/doc90_schedule.parquet');
+```
+
+조회 결과는 `true`, `2024-02-29`, `09:30:00.123456789`, `2024-02-29 09:30:00.000000000`입니다. 예약 일시에 시차가 붙지
+않습니다. NULL이 있는 BOOLEAN은 NumPy와 HDF5에서 0, 1, NaN으로 저장합니다.

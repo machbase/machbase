@@ -39,7 +39,7 @@ LeRobotの例は、このセンサーファイルとは別のデータです。
 | `array` | 未指定 | 後述の文字列・型の規則を参照 | NPZメンバー名から最後の.npyを除いた論理名。NPYには指定しません。 |
 | `nan_as_null` | false | true, false | 型変換前に通常のNaNを含むすべてのNaNをSQL NULLとして読みます。 |
 | `names` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 元の順序に従って出力列名を指定します。 |
-| `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。 |
+| `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,BOOLEAN,DATE,TIME,LOCAL_TIMESTAMP | 列ごとのSQL型。*には対象の列名を指定します。 |
 | `filename` | false | true / false | 出所のファイル名列を追加します。 |
 | `union_by_name` | true | true / false | 複数入力の列の結合方針。リーダーごとの制約を参照してください。 |
 | `on_error` | error | error,skip | 完全な行の回復可能な変換エラーの扱い。すべての破損を無視する設定ではありません。 |
@@ -441,3 +441,30 @@ FROM READ('/srv/export/out.npy',
 ```
 
 [COPY → NPY](/ja/dbms/dfe/formats/npy/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
+
+## 時刻列の読み込み
+
+{{< dbms_since "v9.0.0" >}}
+
+時刻には `type.t=TIME`、現地日時には `type.l=LOCAL_TIMESTAMP` を使います。NULL を含む論理値は `nan_as_null=true` と
+`type.b=BOOLEAN` で復元します。
+
+[列の型指定](../../read-options/#file90)
+
+### COPY と READ で精度を確認
+
+Standard Edition でサーバーが書き込める未使用のパスを両方の文に指定します。
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.npy' FORMAT NPY;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.npy', 'format=npy',
+    'nan_as_null=true','type.b=BOOLEAN','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[形式別の保存型](../../../dfe/types/#file90)

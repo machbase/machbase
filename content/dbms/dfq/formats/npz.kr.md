@@ -50,7 +50,7 @@ arrays.npz (ZIP)
 | `nan_as_null` | false | true, false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
 | `arrays_as_columns` | false | true, false | 길이가 같은 1차원 스칼라 배열을 위치별로 결합합니다. `array=`와 함께 사용할 수 없습니다. |
 | `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
-| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
+| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,BOOLEAN,DATE,TIME,LOCAL_TIMESTAMP | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
 | `filename` | false | true / false | 출처 파일명 컬럼 추가 |
 | `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 아래 reader별 제약 확인 |
 | `on_error` | error | error,skip | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
@@ -479,3 +479,30 @@ FROM READ('/srv/export/out.npz',
 ```
 
 [COPY → NPZ](/kr/dbms/dfe/formats/npz/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)
+
+## 시각 컬럼 읽기
+
+{{< dbms_since "v9.0.0" >}}
+
+시각에는 `type.t=TIME`, 지역 일시에는 `type.l=LOCAL_TIMESTAMP`를 사용합니다. NULL을 포함한 논리값은 `nan_as_null=true`와
+`type.b=BOOLEAN`으로 복원합니다.
+
+[파일 타입 지정](../../read-options/#file90)
+
+### COPY와 READ의 정밀도 확인
+
+Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.npz' FORMAT NPZ;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.npz', 'format=npz',
+    'arrays_as_columns=true','nan_as_null=true','type.b=BOOLEAN','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[형식별 저장 타입](../../../dfe/types/#file90)

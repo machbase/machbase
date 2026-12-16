@@ -93,3 +93,12 @@ Clean up the example tables as follows.
 DROP TABLE ch10_schema_hourly;
 DROP TABLE ch10_schema_state;
 ```
+
+## Status and schedule columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Use BOOLEAN for current device state. Distinguish an unreported NULL from a stopped FALSE. On
+Cluster check NULL before insertion.
+
+[Type ranges and constraints](../../reference/sql/types/)

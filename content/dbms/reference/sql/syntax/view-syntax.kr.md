@@ -232,3 +232,11 @@ ORDER BY time;
 
 - [SELECT syntax](../select-syntax/) — FROM 절에서 VIEW 사용
 - [WITH / CTE syntax](../cte-syntax/) — CTE를 포함한 VIEW 정의
+
+## 원본 컬럼 변경
+
+{{< dbms_since "v9.0.0" >}}
+
+ERR-02861이 발생하면 VIEW의 컬럼과 원본 테이블 정의를 비교하고 현재 정의에 맞게 VIEW를 다시 만드세요.
+
+[오류 코드](../../../error-codes/)

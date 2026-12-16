@@ -223,3 +223,53 @@ SQL条件で結果をエクスポートする際に使用します。本番経�
 5. 対象テーブルの最終件数、時間範囲、サンプル行を確認します。
 
 認証情報や機密の生データがログ・エラー行ファイルに残る可能性があるため、アクセス権と保持期間を設定します。
+
+## Native 4.0.5 と APPEND
+
+{{< dbms_since "v9.0.0" >}}
+
+9.0 のサーバーと SDK は可変長と大きな ARRAY のメタデータを扱います。SQLCLI APPEND の mBoolean は 0 または 1、mDateOnly は 2000-01-01
+からの日数、mTimeNanos は午前0時からのナノ秒です。
+
+[SDK の対応範囲](../sdk-support-scope/)
+
+## ISO 日時の入力と範囲検索 {#append90}
+
+{{< dbms_since "v9.0.0" >}}
+
+明示した時差を優先します。終了時刻を含まないため最初の行だけが残り、ナノ秒値は `1714978800123456789` です。
+
+```sql
+CREATE LOG TABLE MB90_iso_readings (sensor VARCHAR(20), tm DATETIME, value DOUBLE);
+INSERT INTO MB90_iso_readings VALUES ('a', '2024-05-06T07:00:00.123456789Z', 20.5);
+INSERT INTO MB90_iso_readings VALUES ('a', '2024-05-06 16:00:01+09:00', 21.0);
+SELECT sensor, TO_TIMESTAMP(tm) AS ns, value
+  FROM MB90_iso_readings
+ WHERE sensor = 'a'
+   AND tm >= '2024-05-06T07:00:00Z'
+   AND tm <  '2024-05-06T07:00:01Z';
+```
+
+接続済みの Python の conn で同じ形式を APPEND に渡せます。
+
+```python
+conn.append("MB90_ISO_READINGS", [
+    ("b", "2024-05-06T07:00:00.123456789Z", 22.0),
+    ("b", "2024-05-06T16:00:01+09:00", 23.0),
+])
+```
+
+| SDK | DATETIME |
+|---|---|
+| SQLCLI / ODBC | `SQL_APPEND_DATETIME_STRING`, `mDateStr`, `mFormatStr = "YYYY-MM-DD HH24:MI:SS"` |
+| Embedded | `MACH_ENGINE_APPEND_DATETIME_STRING`, `YYYY-MM-DD HH24:MI:SS` |
+| JDBC | APPEND, String |
+| Node.js | `appendOpen`, `appendBatch`, `{ name: 'TM', type: 'datetime' }` |
+| .NET | `AppendData`, String |
+
+APPEND はクライアント側で変換する場合があるためサーバーと SDK を一緒に更新します。旧版には時差を明示し .NET のミリ秒切り捨てを無効にします。過去の観測時刻は到着順の
+_ARRIVAL_TIME と別の DATETIME 列に保存します。
+
+```sql
+DROP TABLE MB90_iso_readings;
+```

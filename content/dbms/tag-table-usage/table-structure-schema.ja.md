@@ -738,3 +738,11 @@ DROP TABLE t_limit;
 DROP TABLE t_dst;
 DROP TABLE t_src;
 ```
+
+## 状態と予定の列
+
+{{< dbms_since "v9.0.0" >}}
+
+測定した瞬間を示す BASETIME には DATETIME を使います。点検日 DATE と開始時刻 TIME は別のデータ列またはメタデータ列にします。
+
+[型の範囲と制約](../../reference/sql/types/)

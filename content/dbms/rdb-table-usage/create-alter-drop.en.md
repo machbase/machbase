@@ -135,9 +135,15 @@ SELECT COUNT(*) AS after_rollback FROM ch8_product;
 DROP TABLE ch8_product;
 ```
 
-The counts are 0 and 1, respectively. Current TRANSACTION TRUNCATE is implemented as deletion of all
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+In 9.0 both counts are zero. ROLLBACK cannot undo TRUNCATE. Use DELETE on a TRANSACTION table and avoid subsequent DDL when you need to reverse a deletion.
+
+**8.7** — The counts are 0 and 1, respectively. TRANSACTION TRUNCATE is implemented as deletion of all
 rows and can be rolled back inside an explicit transaction. Do not generalize this to LOG/TAG
 TRUNCATE. The final DROP removes data, definition, and related indexes.
+
+[9.0 migration](../../reference/support-scope-constraints/compatibility-version/#upgrade90)
 
 <a id="rdb-ddl-operation-notes"></a>
 
@@ -145,7 +151,7 @@ TRUNCATE. The final DROP removes data, definition, and related indexes.
 
 ## Operational DDL Considerations
 
-Distinguish this TRUNCATE behavior from schema operations such as CREATE, ALTER, and DROP. Do not
+Do not
 assume schema changes inside BEGIN can later be rolled back. Active transactions or open cursors on
 the same table can block DDL; close result sets and finish business transactions first.
 

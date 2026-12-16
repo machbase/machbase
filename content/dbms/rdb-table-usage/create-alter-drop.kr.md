@@ -139,9 +139,15 @@ SELECT COUNT(*) AS after_rollback FROM ch8_product;
 DROP TABLE ch8_product;
 ```
 
-건수는 각각 0과 1입니다. 현재 TRANSACTION의 TRUNCATE는 전체 행 삭제로 처리되어
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+9.0에서는 두 조회 모두 0입니다. TRUNCATE로 확정된 삭제는 ROLLBACK으로 취소되지 않습니다. 취소해야 하는 경우 TRANSACTION 테이블에서 DELETE를 사용하고 그 뒤에 DDL을 실행하지 마세요.
+
+**8.7** — 건수는 각각 0과 1입니다. TRANSACTION의 TRUNCATE는 전체 행 삭제로 처리되어
 명시적 트랜잭션 안에서 롤백할 수 있습니다. 이 동작을 LOG와 TAG의 TRUNCATE에 확대해서
 적용하지 마세요. 마지막 DROP은 데이터, 정의, 관련 인덱스를 삭제합니다.
+
+[9.0 이전 안내](../../reference/support-scope-constraints/compatibility-version/#upgrade90)
 
 <a id="rdb-ddl-operation-notes"></a>
 
@@ -149,7 +155,6 @@ DROP TABLE ch8_product;
 
 ## DDL 운영 주의사항
 
-TRUNCATE의 위 동작과 CREATE, ALTER, DROP 같은 스키마 작업을 구분해야 합니다.
 스키마 변경을 BEGIN 안에 넣어 나중에 ROLLBACK할 수 있다고 가정하지 마세요.
 같은 테이블의 활성 트랜잭션이나 열린 커서는 DDL을 차단할 수 있으므로 먼저 결과 집합과
 업무 트랜잭션을 정리합니다.

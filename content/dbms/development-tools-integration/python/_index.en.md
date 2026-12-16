@@ -988,3 +988,176 @@ roughly 8 MiB or less according to the sum of the declared payload bounds of the
 When a single row's bound exceeds that, rows are received one at a time.
 `fetchmany(size)` goes on performing the FETCHes it needs.
 See [the runnable Python example](/assets/dbms-9.0/array-read/python-array.py).
+
+## Reuse a prepared statement {#bind90}
+
+{{< dbms_since "v9.0.0" >}}
+
+Use an open Machbase connection `conn`. Results are `30`, `3.5`, `2024-03-01` and `None` in order.
+
+```python
+from contextlib import closing
+from datetime import date
+import machbaseAPI as db
+
+with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
+    sql = "SELECT ? + ? AS result_value"
+    for pair in [(10, 20), (1.5, 2), (date(2024, 2, 29), 1)]:
+        cur.execute(sql, pair)
+        print(cur.fetchone()[0])
+    cur.execute("SELECT ?", (db.TypedNull("DATE"),))
+    print(cur.fetchone()[0])
+```
+
+## Types, cancellation and diagnostics
+
+{{< dbms_since "v9.0.0" >}}
+
+The mappings follow BOOLEAN, DATE, TIME and TIMESTAMP WITHOUT TIME ZONE in order.
+
+| Task | APIs and values |
+|---|---|
+| Types | `bool, datetime.date, NanoTime, machbaseAPI.LocalTimestamp` |
+| Read nanoseconds | `t.isoformat_ns()` |
+| Parameters and NULL | `cur.describe_parameters(sql), db.TypedNull("DATE")` |
+| Cancellation | `cursor.cancel(), conn.cancel()` |
+| Diagnostics | `e.sqlstate, e.errno, e.position, e.column_number, e.parameter_number` |
+
+[Cancellation and connection reuse](../concepts-common/#cancel90) · [Error
+positions](../../reference/error-codes/#sqlstate)
+
+## Cancel a long query
+
+{{< dbms_since "v9.0.0" >}}
+
+Use an open `cursor` and a query string `sql`. Request cancellation if the query is still running
+after 0.2 seconds. Once the original call reports 3027, query 1 on the same cursor.
+
+```python
+from concurrent.futures import ThreadPoolExecutor, wait
+from machbaseAPI.errors import DatabaseError
+
+with ThreadPoolExecutor(max_workers=1) as pool:
+    task = pool.submit(cursor.execute, sql)
+    _, pending = wait([task], timeout=0.2)
+    if pending:
+        cursor.cancel()
+    try:
+        task.result()
+    except DatabaseError as exc:
+        if exc.errno != 3027:
+            raise
+        print(cursor.execute("SELECT 1").fetchone())
+```
+
+## Bind intervals and page sizes {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[Prepare sample data](../concepts-common/#paging90)
+
+Run on an open connection conn. The first result contains 2 and 3.
+
+```python
+import datetime as dt
+from contextlib import closing
+
+with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
+    page = "SELECT id FROM MB90_Q45S ORDER BY id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    for args in [(1, 2), (3, None), (None, 1)]:
+        cur.execute(page, args)
+        print(cur.fetchall())
+
+with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
+    for value in [dt.time(23, 15), dt.time(10, 0)]:
+        cur.execute("SELECT ? + INTERVAL '1 hour'", (value,))
+        print(cur.fetchone()[0])
+```
+
+Remaining results · `(4, 5), (1), 00:15:00, 11:00:00`
+
+### TIME in nanoseconds {#nano90}
+
+Create the [work schedule](../../reference/sql/types/time/#work-plan) first. datetime.time holds six fractional digits. Use NanoTime.isoformat_ns() or nanoseconds for all nine.
+
+```python
+from contextlib import closing
+
+with closing(conn.cursor(dictionary=False)) as cur:
+    cur.execute("SELECT work_day, starts_at FROM MB90_work_plan WHERE employee_id = 102")
+    day, clock = cur.fetchone()
+    print(day.isoformat(), clock.isoformat_ns())
+    # 2024-03-01 08:30:00.123457000
+```
+
+### Inspect time range parameters
+
+```sql
+CREATE TAG TABLE MB90_bind_sample (
+    name VARCHAR(32) PRIMARY KEY,
+    tm DATETIME BASETIME,
+    value DOUBLE SUMMARIZED
+);
+INSERT INTO MB90_bind_sample VALUES ('sensor-A', TO_DATE('2024-02-29T12:34:50Z'), 21.5);
+INSERT INTO MB90_bind_sample VALUES ('sensor-A', TO_DATE('2024-02-29T12:34:51Z'), 22.0);
+INSERT INTO MB90_bind_sample VALUES ('sensor-A', TO_DATE('2024-02-29T12:34:52Z'), 22.5);
+EXEC TABLE_FLUSH(MB90_bind_sample);
+```
+
+```python
+from contextlib import closing
+from datetime import datetime, timezone
+from machbaseAPI import constants as types
+
+sql = ("SELECT COUNT(*) AS samples FROM MB90_bind_sample "
+       "WHERE name = ? AND tm BETWEEN ? AND ?")
+
+with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
+    params = cur.describe_parameters(sql)
+    assert [p.machbase_type for p in params] == [
+        types.CMD_VARCHAR_TYPE, types.CMD_DATETIME_TYPE, types.CMD_DATETIME_TYPE
+    ]
+
+    start = datetime(2024, 2, 29, 12, 34, 50, tzinfo=timezone.utc)
+    end = datetime(2024, 2, 29, 12, 34, 51, tzinfo=timezone.utc)
+    cur.execute(sql, ("sensor-A", start, end))
+    print(cur.fetchone()[0])  # 2
+```
+
+BETWEEN includes both endpoints, so the result is 2. Clean up after the exercise.
+
+```sql
+DROP TABLE MB90_bind_sample;
+```
+
+### Change a time range in minutes
+
+Run immediately after setup. Multiply by an integer for fixed units. If the caller supplies units,
+bind text such as `6 hours` to `CAST(? AS INTERVAL)`. The question mark inside `INTERVAL '?'` is
+literal text.
+
+```sql
+CREATE LOG TABLE MB90_hours (tm DATETIME);
+INSERT INTO MB90_hours VALUES (NOW() - INTERVAL '1 hour');
+INSERT INTO MB90_hours VALUES (NOW() - INTERVAL '2 hours');
+INSERT INTO MB90_hours VALUES (NOW() - INTERVAL '3 hours');
+INSERT INTO MB90_hours VALUES (NOW() - INTERVAL '36 hours');
+EXEC TABLE_FLUSH(MB90_hours);
+```
+
+```python
+from contextlib import closing
+
+with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
+    sql = ("SELECT COUNT(*) FROM MB90_hours "
+           "WHERE tm > NOW() - ? * INTERVAL '1 minute'")
+    for minutes in (90, 210):
+        cur.execute(sql, (minutes,))
+        print(cur.fetchone()[0])
+```
+
+Expect one row for 90 minutes and three for 210. Drop the table after the exercise.
+
+```sql
+DROP TABLE MB90_hours;
+```

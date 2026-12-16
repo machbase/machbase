@@ -301,3 +301,93 @@ SQLGetData(SQL_C_CHAR)で文字結果を分割して取得できます。
 {{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5では`machcli.h`を組み込み、`MachCLI*()`を呼び出しました。Machbase SQLCLI（`machbase_sqlcli.h`）またはODBCへ移行し、再ビルドします。MachEngineの`Mach*()` APIは引き続き利用できます。
 
 [8.5からの移行](../../reference/support-scope-constraints/compatibility-version/#removed-features-870)
+
+## 型、取り消しと診断
+
+{{< dbms_since "v9.0.0" >}}
+
+左から BOOLEAN、DATE、TIME、TIMESTAMP WITHOUT TIME ZONE の順です。
+
+| 操作 | API と値 |
+|---|---|
+| 型 | `SQL_BIT, SQL_TYPE_DATE, SQL_TYPE_TIME, SQL_TYPE_TIMESTAMP` |
+| ナノ秒の取得 | `SQL_C_MACHBASE_TIME_NS, SQL_TIMESTAMP_STRUCT.fraction` |
+| 入力型と NULL | `SQLDescribeParam, SQL_NULL_DATA` |
+| 取り消し | `SQLCancel(hstmt)` |
+| 診断 | `SQLGetDiagRec, SQLGetDiagField, HY008` |
+
+[取り消し結果と接続の再利用](../concepts-common/#cancel90) · [エラー位置](../../reference/error-codes/#sqlstate)
+
+## C でエラー位置を取得する
+
+{{< dbms_since "v9.0.0" >}}
+
+専用接続で確保した文ハンドルを渡します。存在しない列を準備すると `42703 2056 8` と表示します。再利用前に診断を読み実習接続を閉じます。
+
+```c
+#include <stdio.h>
+#include <machbase_sqlcli.h>
+
+int diagnose(SQLHSTMT stmt)
+{
+    SQLCHAR state[6] = {0}, message[1024];
+    SQLINTEGER code = 0, position = 0;
+    SQLSMALLINT length = 0;
+    SQLRETURN rc;
+    rc = SQLExecDirect(stmt, (SQLCHAR *)"ALTER SESSION SET DETAILED_ERRORS=ON", SQL_NTS);
+    if (!SQL_SUCCEEDED(rc)) return 1;
+    rc = SQLPrepare(stmt, (SQLCHAR *)"SELECT wrong_column", SQL_NTS);
+    if (rc != SQL_ERROR) return 1;
+    rc = SQLGetDiagRec(SQL_HANDLE_STMT, stmt, 1, state, &code, message,
+                       sizeof(message), &length);
+    if (!SQL_SUCCEEDED(rc)) return 1;
+    rc = SQLGetDiagField(SQL_HANDLE_STMT, stmt, 1, SQL_DIAG_MACHBASE_POSITION,
+                         &position, sizeof(position), &length);
+    if (!SQL_SUCCEEDED(rc)) return 1;
+    printf("%s %d %d\n", state, (int)code, (int)position);
+    return 0;
+}
+```
+
+`SQLError` と `SQLGetDiagRec` で SQLSTATE と番号を取得します。`SQLGetDiagField` で `SQL_DIAG_MACHBASE_COLUMN` と `SQL_DIAG_MACHBASE_PARAMETER` も SQLINTEGER として読みます。値がなければ SQL_NO_DATA です。
+
+## 実行中の検索の取り消し {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+実習専用接続で時間のかかる検索文を sql として渡します。200ミリ秒後に取り消しを要求し、元の実行結果で完了と取り消しを区別します。3027を確認後に同じ接続で SELECT 1 を実行します。
+専用の文ハンドルと POSIX スレッドを使います。戻り値0は再利用成功です。
+
+```c
+#include <stdio.h>
+#include <pthread.h>
+#include <unistd.h>
+#include <machbase_sqlcli.h>
+
+static void *cancel_later(void *stmt)
+{
+    usleep(200000);
+    SQLCancel((SQLHSTMT)stmt);
+    return NULL;
+}
+
+int run(SQLHSTMT stmt, SQLCHAR *sql)
+{
+    pthread_t worker;
+    SQLINTEGER code = 0;
+    SQLSMALLINT len;
+    SQLCHAR state[6], message[1024];
+    if (pthread_create(&worker, NULL, cancel_later, stmt)) return 1;
+    SQLRETURN rc = SQLExecDirect(stmt, sql, SQL_NTS);
+    pthread_join(worker, NULL);
+    if (rc == SQL_ERROR) {
+        if (!SQL_SUCCEEDED(SQLGetDiagRec(SQL_HANDLE_STMT, stmt, 1,
+                state, &code, message, sizeof(message), &len))) return 1;
+        printf("%s %d\n", state, (int)code);
+        if (code != 3027) return 1;
+    } else if (!SQL_SUCCEEDED(rc)) return 1;
+    SQLFreeStmt(stmt, SQL_CLOSE);
+    if (!SQL_SUCCEEDED(SQLExecDirect(stmt, (SQLCHAR *)"SELECT 1", SQL_NTS))) return 1;
+    return !SQL_SUCCEEDED(SQLFetch(stmt));
+}
+```

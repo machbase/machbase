@@ -109,3 +109,11 @@ TO FILE 's3://sensor-archive/daily/mixed.parquet'
 FORMAT PARQUET
 WITH ('target.s3.profile=archive-writer');
 ```
+
+## 날짜와 시각의 정밀도
+
+{{< dbms_since "v9.0.0" >}}
+
+Parquet에서 TIME은 time64[ns]이고 시간대 없는 TIMESTAMP는 타입과 정밀도 정보를 가진 ISO 문자열입니다.
+
+[파일별 매핑](../types/#file90)

@@ -94,3 +94,12 @@ LOAD DATA INFILE '/tmp/korean_data.csv' INTO TABLE Korean_table ENCODED BY MS949
 To load filtered rows, use `INSERT … SELECT … FROM READ(...)` where supported. To write the result to a file use COPY.
 
 [DFQ](/dbms/dfq/analysis-load/) · [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
+
+## Input with offsets
+
+{{< dbms_since "v9.0.0" >}}
+
+Check for Z or an explicit offset first. DATETIME without an offset follows the input session zone.
+Auto-detection interprets .1 as 100 ms.
+
+[ISO 8601](../../functions/datetime/#iso90)

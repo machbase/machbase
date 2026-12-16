@@ -98,3 +98,42 @@ DROP TABLE ch10_query;
 - キー検索が中心なら`PRIMARY KEY`を指定します。
 - 範囲検索やソートで頻繁に使用する列には、セカンダリインデックスを検討します。
 - 重要な元データは永続テーブルに保存し、VOLATILEはキャッシュとして使用します。
+
+## 欠損値を含むページの取得
+
+{{< dbms_since "v9.0.0" >}}
+
+再起動後に残す必要がない状態を VOLATILE テーブルに保存します。3、6、9番は測定値がありません。
+
+```sql
+CREATE VOLATILE TABLE MB90_queue (
+    id INTEGER PRIMARY KEY, v INTEGER, tm DATETIME
+);
+INSERT INTO MB90_queue VALUES (1, 1, NOW());
+INSERT INTO MB90_queue VALUES (2, 2, NOW());
+INSERT INTO MB90_queue VALUES (3, NULL, NOW());
+INSERT INTO MB90_queue VALUES (4, 4, NOW());
+INSERT INTO MB90_queue VALUES (5, 5, NOW());
+INSERT INTO MB90_queue VALUES (6, NULL, NOW());
+INSERT INTO MB90_queue VALUES (7, 7, NOW());
+INSERT INTO MB90_queue VALUES (8, 8, NOW());
+INSERT INTO MB90_queue VALUES (9, NULL, NOW());
+INSERT INTO MB90_queue VALUES (10, 10, NOW());
+SELECT id, v FROM MB90_queue
+ORDER BY v ASC NULLS LAST, id
+OFFSET 6 ROWS FETCH NEXT 3 ROWS ONLY;
+SELECT id, v FROM MB90_queue
+ORDER BY v DESC NULLS FIRST, id
+OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY;
+```
+
+最初の id は 10、3、6、次は 9、10 です。id で同値を区別するため欠損行がページ境界をまたいでも順序が決まります。同じ接続で直近6時間の10行を読み、最後に削除します。
+
+```sql
+SELECT tm AS "time", v AS "value"
+FROM MB90_queue
+WHERE tm >= NOW() - INTERVAL '6 hours'
+  AND tm <= NOW()
+ORDER BY tm, id;
+DROP TABLE MB90_queue;
+```

@@ -17,6 +17,57 @@ Machbase 오류는 machsql, 드라이버 예외 메시지와 서버 trace 로그
 노출됩니다. 메시지 문구는 제품 개선 과정에서 바뀔 수 있으므로 애플리케이션에서는 문자열이
 아니라 오류 코드를 기준으로 처리합니다.
 
+## SQLSTATE와 오류 위치 {#sqlstate}
+
+{{< dbms_since "v9.0.0" >}}
+
+드라이버에서 Machbase 번호와 다섯 자리 SQLSTATE를 함께 확인하세요. 상세 모드가 꺼져 있어도 코드 분류는 제공됩니다. [전체 분류표
+다운로드](/dbms/machbase-sqlstate.csv)에서 빈 칸은 미분류이며 기본 반환값은 `HY000`입니다.
+
+| 오류 | SQLSTATE | 의미 |
+|---|---|---|
+| 2010, 2850 | `42601` | 문법 또는 여러 문장 |
+| 2025 | `42P01` | 테이블 없음 |
+| 2056 | `42703` | 컬럼 없음 |
+| 2851 | `42P18` | 바인드 타입 미정 |
+| 2857–2859 | `25001` | DDL 실행 전 거절 |
+| 3027 | `57014` | 실행 취소 |
+
+아래 두 번째 문장은 오류 위치를 확인하기 위해 의도적으로 실패합니다. 같은 연결에서 마지막 문장으로 기본값을 복원하세요.
+
+```sql
+ALTER SESSION SET DETAILED_ERRORS = ON;
+SELECT wrong_column;
+ALTER SESSION SET DETAILED_ERRORS = OFF;
+```
+
+`SQLSTATE=42703 POSITION=8`은 여덟 번째 문자에서 잘못된 컬럼 이름이 시작한다는 뜻입니다. 공백과 줄바꿈도 셉니다. `COLUMN`은 입력값이나 SET 할당 순번, `PARAMETER`는 바인드 순번입니다. 모두 1부터 시작하며 위치를 알 수 없는 필드는 생략됩니다.
+
+### DDL 오류의 추가 필드
+
+| 필드 | 확인할 내용 |
+|---|---|
+| `IMPLICIT_COMMIT=completed` | 선행 변경 확정 |
+| `DDL_COMPLETED` | DDL 자체의 실행 완료 여부 |
+| `TRANSACTION_RESUMED` | 후속 SQL을 위한 트랜잭션 복원 여부 |
+
+[오류 후 재시도](../../rdb-table-usage/transaction/#ddl-outcome) · [전체 SQLSTATE 표](../sqlstate/)
+
+### 위치와 입력 번호 구분
+
+한글과 이모지도 각각 한 문자로 세며 원문의 마지막 다음 위치는 문자 수에 1을 더합니다. 2233 본문의 column 번호는 내부 인덱스일 수 있습니다. 입력 순서에는
+COLUMN을 사용합니다. 예를 들어 세 값 중 가운데만 상수이고 마지막 바인드가 잘못되면 COLUMN=3, PARAMETER=2입니다. 계산식이나 원격 오류에서는 해당 필드가
+생략될 수 있습니다.
+
+| SDK | SQLSTATE | POSITION / COLUMN / PARAMETER | 값 없음 |
+|---|---|---|---|
+| Python | sqlstate | position, column_number, parameter_number | None |
+| Node.js | sqlState | position, columnNumber, parameterNumber | undefined |
+| .NET | SqlState | Position, ColumnNumber, ParameterNumber | null |
+| JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
+| Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
+| SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
+
 ## SQL 파서와 함수 오류
 
 | 코드 | 메시지 | 대표 원인 |
@@ -970,6 +1021,20 @@ Machbase 오류는 machsql, 드라이버 예외 메시지와 서버 trace 로그
 | <code>ERR-02845</code> | <code>ERR_QP_DATABASE_READ_ONLY</code> | <code>Database (%s) is read only.</code> |
 | <code>ERR-02846</code> | <code>ERR_QP_DATABASE_RESERVED_NAME</code> | <code>Database name (%s) is reserved and cannot be used.</code> |
 | <code>ERR-02847</code> | <code>ERR_QP_PREPARED_CATALOG_CHANGED</code> | <code>Prepared statement target database (%s) changed.</code> |
+| <code>ERR-02848</code> | <code>ERR_QP_READ</code> | <code>READ %s: %s</code> |
+| <code>ERR-02849</code> | <code>ERR_QP_COPY</code> | <code>COPY %s: %s</code> |
+| <code>ERR-02850</code> | <code>ERR_QP_MULTIPLE_STATEMENTS</code> | <code>Multiple SQL statements are not allowed in a single request.</code> |
+| <code>ERR-02851</code> | <code>ERR_QP_INDETERMINATE_PARAMETER</code> | <code>Cannot determine parameter type. Specify a bind type or use CAST.</code> |
+| <code>ERR-02852</code> | <code>ERR_QP_PAGE_COUNT</code> | <code>Invalid row count in FETCH or LIMIT.</code> |
+| <code>ERR-02853</code> | <code>ERR_QP_PAGE_OFFSET</code> | <code>Invalid row count in OFFSET.</code> |
+| <code>ERR-02854</code> | <code>ERR_QP_INTERVAL_FIELD</code> | <code>Interval field out of range.</code> |
+| <code>ERR-02855</code> | <code>ERR_QP_INTERVAL_TEXT</code> | <code>Invalid interval literal.</code> |
+| <code>ERR-02856</code> | <code>ERR_QP_INTERVAL_ZERO</code> | <code>Division of an interval by zero.</code> |
+| <code>ERR-02857</code> | <code>ERR_QP_DDL_SAVEPOINT</code> | <code>Cannot execute DDL while a savepoint is active.</code> |
+| <code>ERR-02858</code> | <code>ERR_QP_DDL_CURSOR</code> | <code>Cannot execute DDL while a cursor is open.</code> |
+| <code>ERR-02859</code> | <code>ERR_QP_DDL_APPEND</code> | <code>Cannot execute DDL while an append handle is open.</code> |
+| <code>ERR-02860</code> | <code>ERR_QP_DDL_RESUME</code> | <code>Failed to resume the transaction after DDL. Reconnect.</code> |
+| <code>ERR-02861</code> | <code>ERR_QP_VIEW_COLUMN_CHANGED</code> | <code>View column (%s.%s) no longer matches its source. Recreate the view.</code> |
 
 ### `ERR-03000`–`ERR-03999` (65)
 

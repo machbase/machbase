@@ -101,3 +101,12 @@ DROP TABLE ch7_schema;
 
 If you are unsure which values to extract into columns, list the questions your queries must answer.
 Expressing those questions in SQL makes the required columns clearer.
+
+## Status and schedule columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Store the capture instant as DATETIME and the local business day as DATE so a session zone change
+preserves the business day.
+
+[Type ranges and constraints](../../reference/sql/types/)

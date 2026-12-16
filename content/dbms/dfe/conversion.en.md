@@ -111,3 +111,12 @@ TO FILE 's3://sensor-archive/daily/mixed.parquet'
 FORMAT PARQUET
 WITH ('target.s3.profile=archive-writer');
 ```
+
+## Date and time precision
+
+{{< dbms_since "v9.0.0" >}}
+
+In Parquet, TIME uses time64[ns] and a local timestamp uses an ISO string with type and precision
+metadata.
+
+[File mappings](../types/#file90)

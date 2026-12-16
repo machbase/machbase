@@ -165,3 +165,13 @@ back to back; the schedule returns to a future slot of the original period.
 
 Also check
 [the first time, run schedule, and restart rules](../policy-data-retention/#retention-restart).
+
+## When cancellation cannot reach the server
+
+{{< dbms_since "v9.0.0" >}}
+
+Cancellation needs a separate TCP connection. Check MAX_SESSION_COUNT capacity and routing to the
+original Broker in Cluster. When the server detects disconnection, it cancels the running or
+lock-waiting statement.
+
+[Cancellation](../../development-tools-integration/concepts-common/#cancel90)

@@ -132,6 +132,13 @@ CREATE VOLATILE TABLE volatile_orders (
 LOOKUP `PROPERTY(SEQUENCE)` and `NEXTVAL()` are separate from `AUTO_INCREMENT`. Do not configure
 both mechanisms on the same column.
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+In 9.0 pending changes commit before covered DDL runs.
+
+[Check the committed rows](../../../rdb-table-usage/transaction/#ddl90)
+
+The following restriction applies to the 8.5 and 8.7 series.
 TRANSACTION table DDL cannot run during an explicit transaction.
 If `CREATE TRANSACTION TABLE` fails with `ERR-02362`, run `COMMIT` or `ROLLBACK` first,
 then retry.

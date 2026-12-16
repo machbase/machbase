@@ -24,3 +24,12 @@ aliases:
 
 오류가 발생한 경우 전체 SQL, schema, Edition, 서버 버전과 오류 코드를 보존한 뒤 정본의
 허용 조건과 비교합니다.
+
+## 9.0 SQL 검증
+
+{{< dbms_since "v9.0.0" >}}
+
+한 요청에 한 문장만 전송합니다. DDL과 DML을 함께 생성할 때는 선행 커밋을 설명합니다. TAG BASETIME에는 DATETIME을 사용하고 NULL 바인드 타입을
+명시하세요.
+
+[호환성](../../support-scope-constraints/compatibility-version/#upgrade90)

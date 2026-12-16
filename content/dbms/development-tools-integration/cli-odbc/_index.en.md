@@ -316,3 +316,97 @@ SQLGetData(SQL_C_CHAR).
 {{< dbms_version_status "unsupported" "v8.7.0" >}} In 8.5, applications included `machcli.h` and called `MachCLI*()`. Port these calls to Machbase SQLCLI (`machbase_sqlcli.h`) or ODBC and rebuild. The MachEngine `Mach*()` API remains available.
 
 [Migration from 8.5](../../reference/support-scope-constraints/compatibility-version/#removed-features-870)
+
+## Types, cancellation and diagnostics
+
+{{< dbms_since "v9.0.0" >}}
+
+The mappings follow BOOLEAN, DATE, TIME and TIMESTAMP WITHOUT TIME ZONE in order.
+
+| Task | APIs and values |
+|---|---|
+| Types | `SQL_BIT, SQL_TYPE_DATE, SQL_TYPE_TIME, SQL_TYPE_TIMESTAMP` |
+| Read nanoseconds | `SQL_C_MACHBASE_TIME_NS, SQL_TIMESTAMP_STRUCT.fraction` |
+| Parameters and NULL | `SQLDescribeParam, SQL_NULL_DATA` |
+| Cancellation | `SQLCancel(hstmt)` |
+| Diagnostics | `SQLGetDiagRec, SQLGetDiagField, HY008` |
+
+[Cancellation and connection reuse](../concepts-common/#cancel90) · [Error
+positions](../../reference/error-codes/#sqlstate)
+
+## Read an error position in C
+
+{{< dbms_since "v9.0.0" >}}
+
+Pass a statement handle allocated on a dedicated connection. Preparing an unknown column prints
+`42703 2056 8`. Read diagnostics before reusing the handle and close the test connection.
+
+```c
+#include <stdio.h>
+#include <machbase_sqlcli.h>
+
+int diagnose(SQLHSTMT stmt)
+{
+    SQLCHAR state[6] = {0}, message[1024];
+    SQLINTEGER code = 0, position = 0;
+    SQLSMALLINT length = 0;
+    SQLRETURN rc;
+    rc = SQLExecDirect(stmt, (SQLCHAR *)"ALTER SESSION SET DETAILED_ERRORS=ON", SQL_NTS);
+    if (!SQL_SUCCEEDED(rc)) return 1;
+    rc = SQLPrepare(stmt, (SQLCHAR *)"SELECT wrong_column", SQL_NTS);
+    if (rc != SQL_ERROR) return 1;
+    rc = SQLGetDiagRec(SQL_HANDLE_STMT, stmt, 1, state, &code, message,
+                       sizeof(message), &length);
+    if (!SQL_SUCCEEDED(rc)) return 1;
+    rc = SQLGetDiagField(SQL_HANDLE_STMT, stmt, 1, SQL_DIAG_MACHBASE_POSITION,
+                         &position, sizeof(position), &length);
+    if (!SQL_SUCCEEDED(rc)) return 1;
+    printf("%s %d %d\n", state, (int)code, (int)position);
+    return 0;
+}
+```
+
+`SQLError` and `SQLGetDiagRec` supply SQLSTATE and the number. Read `SQL_DIAG_MACHBASE_COLUMN` and `SQL_DIAG_MACHBASE_PARAMETER` as SQLINTEGER through `SQLGetDiagField`. Missing fields return SQL_NO_DATA.
+
+## Cancel a running query {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+Pass a long-running query as sql on a dedicated connection. This example requests cancellation after
+200 ms. Use the original call to distinguish completion from cancellation. After error 3027, run
+SELECT 1 on the same connection. Use a dedicated statement handle with POSIX threads. Return code 0
+indicates successful reuse.
+
+```c
+#include <stdio.h>
+#include <pthread.h>
+#include <unistd.h>
+#include <machbase_sqlcli.h>
+
+static void *cancel_later(void *stmt)
+{
+    usleep(200000);
+    SQLCancel((SQLHSTMT)stmt);
+    return NULL;
+}
+
+int run(SQLHSTMT stmt, SQLCHAR *sql)
+{
+    pthread_t worker;
+    SQLINTEGER code = 0;
+    SQLSMALLINT len;
+    SQLCHAR state[6], message[1024];
+    if (pthread_create(&worker, NULL, cancel_later, stmt)) return 1;
+    SQLRETURN rc = SQLExecDirect(stmt, sql, SQL_NTS);
+    pthread_join(worker, NULL);
+    if (rc == SQL_ERROR) {
+        if (!SQL_SUCCEEDED(SQLGetDiagRec(SQL_HANDLE_STMT, stmt, 1,
+                state, &code, message, sizeof(message), &len))) return 1;
+        printf("%s %d\n", state, (int)code);
+        if (code != 3027) return 1;
+    } else if (!SQL_SUCCEEDED(rc)) return 1;
+    SQLFreeStmt(stmt, SQL_CLOSE);
+    if (!SQL_SUCCEEDED(SQLExecDirect(stmt, (SQLCHAR *)"SELECT 1", SQL_NTS))) return 1;
+    return !SQL_SUCCEEDED(SQLFetch(stmt));
+}
+```

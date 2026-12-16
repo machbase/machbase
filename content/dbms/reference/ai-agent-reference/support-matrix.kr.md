@@ -31,3 +31,12 @@ aliases:
 
 지원 여부를 답할 때는 `O/△/X`만 인용하지 말고 Edition, 테이블 타입, 서버와 SDK 버전,
 필수 조건을 함께 제시합니다.
+
+## 새 컬럼 타입
+
+{{< dbms_since "v9.0.0" >}}
+
+TAG, LOG, LOOKUP, VOLATILE, TRANSACTION의 일반 컬럼에 BOOLEAN, DATE, TIME, TIMESTAMP WITHOUT TIME ZONE을
+선언할 수 있습니다. TAG의 BASETIME은 DATETIME으로 유지합니다. TRANSACTION은 Standard에서 사용합니다.
+
+[타입별 범위와 제약](../../sql/types/)

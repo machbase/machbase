@@ -107,3 +107,12 @@ DROP TABLE ch9_sequence;
 - カウンターはサーバーに保存され、増加方向だけに進みます。最大のseq行をDELETEしても番号は再使用されないため、欠番が生じる場合があります。
 - SEQUENCE列をPRIMARY KEYにしない場合、`NEXTVAL()`を使わずに重複値を直接入力できます。
   番号の一意性が必要なら、この列をPRIMARY KEYに指定してください。
+
+## NEXTVAL の意味
+
+{{< dbms_since "v9.0.0" >}}
+
+LOOKUP の AUTO_INCREMENT は次の番号を表示します。照会だけでは予約されません。SEQUENCE の IS_AUTO_INCREMENT は 0 です。VOLATILE
+は再起動で初期化され、TRANSACTION の NEXTVAL は挿入後も 0 の場合があります。
+
+[列属性](../../reference/system-catalog/meta/#keys90)

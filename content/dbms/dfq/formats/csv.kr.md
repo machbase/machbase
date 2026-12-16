@@ -447,3 +447,36 @@ CSV/TSV 레코드는 디코딩된 필드 바이트와 필드별 terminator 1바�
 ## DFE · COPY
 
 [COPY → CSV](/kr/dbms/dfe/formats/csv/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)
+
+## 시각 컬럼 읽기
+
+{{< dbms_since "v9.0.0" >}}
+
+현지 예약 일시는 `LOCAL_TIMESTAMP`로 읽습니다. 시차가 있는 측정값에는 DATETIME을 지정하세요.
+
+[파일 타입 지정](../../read-options/#file90)
+
+### COPY와 READ의 정밀도 확인
+
+Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.csv' FORMAT CSV;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.csv', 'format=csv',
+    'header=true','type.b=BOOLEAN','type.d=DATE','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[형식별 저장 타입](../../../dfe/types/#file90)
+
+위 파일에서 참인 행만 읽습니다. 참의 개수를 합산하려면 BOOLEAN을 INTEGER로 변환합니다.
+
+```sql
+SELECT b, d, t FROM READ('source=/tmp/mb90_round.csv','header=true',
+    'type.b=BOOLEAN','type.d=DATE','type.t=TIME') WHERE b;
+```

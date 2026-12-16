@@ -215,3 +215,41 @@ NULL로 조용히 바꾸어 보내지 않습니다. 실제 빈 값을 저장할 
 `ResultSet.getArray().getArray()`는 실제 원소를 반환합니다. 먼저 SQL NULL 여부를
 확인합니다. `ResultSetMetaData.getPrecision()`은 선언 상한이며 실제 행별 길이는
 반환 배열에서 확인합니다. 대형 및 가변 길이에는 ARRAY 확장을 협상하는 서버와 JDBC를 사용합니다.
+
+## 타입을 결정할 수 없는 입력
+
+{{< dbms_since "v9.0.0" >}}
+
+SQL만으로 타입이 정해지지 않으면 준비 시 UNKNOWN으로 보고됩니다. 실행 때도 타입을 정할 수 없으면 2851이 발생합니다. 타입을 지정한 NULL을 전달하거나 CAST로
+대상 타입을 정하세요.
+
+[타입 추론](../../concepts-common/#bind90)
+
+## 기간과 페이지 수량 바인드 {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[실습 데이터 준비](../../concepts-common/#paging90)
+
+열린 연결 conn에서 실행합니다. 첫 결과는 2와 3입니다.
+
+```java
+String sql = "SELECT id FROM MB90_Q45S ORDER BY id " +
+             "OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+try (PreparedStatement p = conn.prepareStatement(sql)) {
+    p.setLong(1, 1L);
+    p.setLong(2, 2L);
+    try (ResultSet r = p.executeQuery()) {
+        while (r.next()) System.out.println(r.getInt(1));
+    }
+}
+try (PreparedStatement p = conn.prepareStatement(
+        "SELECT CAST(? AS INTERVAL) AS span")) {
+    p.setString(1, "90 minutes");
+    try (ResultSet r = p.executeQuery()) {
+        if (r.next()) System.out.println(r.getString(1));
+    }
+}
+```
+
+나머지 결과 · `01:30:00`

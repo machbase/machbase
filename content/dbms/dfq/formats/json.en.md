@@ -50,7 +50,7 @@ The LeRobot sample is separate from this sensor file.
 | `sources` | Not specified | A comma-separated list using CSV quoting | An ordered file list. Positional; must not be mixed with source |
 | `sample_size` | -1 | The string and type rules described below | A positive record count, or -1 for all |
 | `max_record_bytes` | 67108864 | 1~9223372036854775807 | The decoded UTF-8 record byte limit |
-| `type.*` | Not specified | VARCHAR,TEXT,LONG,ULONG,SHORT,INTEGER,USHORT,UINTEGER,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON | The SQL type per column. Put the column name in place of * |
+| `type.*` | Not specified | VARCHAR,TEXT,LONG,ULONG,SHORT,INTEGER,USHORT,UINTEGER,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,LOCAL_TIMESTAMP | The SQL type per column. Put the column name in place of * |
 | `dateformat` | Not specified | The string and type rules described below | The common date parsing format |
 | `dateformat.*` | Not specified | The string and type rules described below | A per-column date format, taking precedence over the common one |
 | `timestampformat` | Not specified | The string and type rules described below | The common timestamp parsing format |
@@ -396,3 +396,29 @@ input beyond the declared bound is handled, see
 ## DFE · COPY
 
 [COPY → JSON](/dbms/dfe/formats/json/) · [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
+
+## Read time columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Read local appointments as `LOCAL_TIMESTAMP`. Use DATETIME for readings with an offset.
+
+[File column types](../../read-options/#file90)
+
+### Check precision with COPY and READ
+
+Use an unused writable server path on Standard Edition. Specify the same file in both statements.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.json' FORMAT JSON;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.json', 'format=json',
+    'type.b=BOOLEAN','type.d=DATE','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[Storage types by format](../../../dfe/types/#file90)

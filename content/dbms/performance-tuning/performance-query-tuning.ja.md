@@ -220,3 +220,11 @@ prepare時の推論、sourceのopen/decode、SQL分析、全体fetchを分けて
 小さいLIMITでも全体スキーマ推論やTEXTソートのコストが残る場合があります。
 対応するソート・集計はメモリ予算に応じて一時ディスクを使いますが、全デコーダーが同じspill方針ではありません。
 EXPLAIN FULLは実際に問い合わせを実行します。[DFQ運用](../../dfq/operations/)を参照してください。
+
+## ページ境界
+
+{{< dbms_since "v9.0.0" >}}
+
+OFFSET は読み飛ばす件数、FETCH は取得件数です。測定時刻が重なる場合は一意なキーを追加します。
+
+[SELECT](../../reference/sql/syntax/select-syntax/)

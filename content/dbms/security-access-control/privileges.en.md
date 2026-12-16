@@ -325,3 +325,12 @@ REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM ex
 ```
 
 [13.11 Privileges and operations](/dbms/dfe/operations/)
+
+## DDL and prior commits
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+A DDL permission error can occur after earlier DML commits. Verify privileges and repeat only
+missing work.
+
+[Check the committed rows](../../rdb-table-usage/transaction/#ddl90)

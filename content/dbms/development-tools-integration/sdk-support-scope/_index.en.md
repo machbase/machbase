@@ -28,6 +28,23 @@ v2-specific verification bases such as ARRAY and selected-column Append below.
 
 <a id="support-scope-sdk-nullable-metadata"></a>
 
+## Choose a 9.0 SDK
+
+{{< dbms_since "v9.0.0" >}}
+
+Check both server and SDK for Native 4.0.5. Use these APIs for new types and cancellation.
+
+| SDK | TIME | NULL | Cancel |
+|---|---|---|---|
+| [SQLCLI](../cli-odbc/) | SQL_C_MACHBASE_TIME_NS | SQL_NULL_DATA | SQLCancel |
+| [JDBC](../jdbc/) | LocalTime | setNull | cancel |
+| [Python](../python/) | NanoTime | TypedNull | cursor.cancel |
+| [Node.js](../node-js-typescript/) | timeNanoseconds | type, value | stmt.cancel |
+| [.NET](../net-connector/) | GetTimeNanoseconds | DBNull.Value | Cancel |
+
+On older servers ODBC and JDBC log in again and .NET releases the statement. Python, Node.js and Go
+report unsupported explicit cancellation. Check SupportsCancel in [Go](../go/).
+
 ## Nullable Metadata
 
 Machbase reports SELECT result column nullability as `NO_NULLS`, `NULLABLE`, or `UNKNOWN`.
@@ -204,3 +221,24 @@ and verified SDK artifacts containing those changes as the client baseline.
 | Node.js / TypeScript | [Node.js / TypeScript](../node-js-typescript/) |
 | .NET Connector | [.NET Connector](../net-connector/) |
 | Go | [Go](../go/) |
+
+## Type compatibility and precision
+
+{{< dbms_since "v9.0.0" >}}
+
+Clients through 4.0.4 receive legacy BOOL values and ISO strings for DATE and TIME with NULL
+preserved. Old SHORT binds accept only 0 and 1 for BOOLEAN. Direct APPEND of the new types needs
+4.0.5 or later at both ends.
+
+- SQLCLI · SQL_TIME_STRUCT holds whole seconds. SQL_C_MACHBASE_TIME_NS gives nanoseconds since midnight. SQL_C_CHAR represents booleans as 1 and 0. SQL_APPEND_TYPE_DATE (11) means DATETIME.
+- JDBC · CMD_DATE_TYPE (6) retains DATETIME. Use CMD_DATETIME_TYPE and CMD_DATEONLY_TYPE in new code.
+- .NET · TimeOnly and DateTime hold seven digits. Use GetTimeNanoseconds or GetString for nine. Before .NET 6 use midnight DateTime with Unspecified kind and TimeSpan.
+
+| TIMESTAMP WITHOUT TIME ZONE | API |
+|---|---|
+| SQLCLI | `SQL_TIMESTAMP_STRUCT.fraction` (ns) |
+| JDBC | `setObject(i, localDateTime)`, `getObject(i, LocalDateTime.class)` |
+| Python | `machbaseAPI.LocalTimestamp.parse(text)`, `nanosecond`, `isoformat_ns()` |
+| Node.js | `localTimestamp` (ISO) |
+| .NET | `DateTimeKind.Unspecified`, `GetString(i)` |
+| Embedded | `MachEngineLocalTimestamp` |

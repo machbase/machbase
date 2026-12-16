@@ -24,3 +24,11 @@ aliases:
 | COPY로 조회 결과 내보내기 | [DFE](/kr/dbms/dfe/) → [COPY TO FILE](/kr/dbms/reference/sql/syntax/copy-syntax/) | 저장 행 수와 재조회 결과 확인 |
 
 작업에 쓰기, 삭제, 재시작이 포함되면 대상과 영향 범위를 확정한 뒤 실행 절차를 선택합니다.
+
+## 9.0 문장과 결과 타입 확인
+
+{{< dbms_since "v9.0.0" >}}
+
+- [타입 추론](../../../development-tools-integration/concepts-common/#param90) — 실행할 때마다 결과 설명 확인
+- [DDL 오류](../../../rdb-table-usage/transaction/#ddl-outcome) — 재시도 전에 실제 커밋 확인
+- [SQLSTATE](../../sqlstate/) — 오류 번호 및 세부 분류 확인

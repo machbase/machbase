@@ -299,3 +299,11 @@ FROM TS13_FILL ORDER BY NAME,TIME,ID;
 | A | 203 | 54 |
 | B | 204 | 10 |
 | B | 205 | 26 |
+
+## 결측값 순서
+
+{{< dbms_since "v9.0.0" >}}
+
+윈도 안에서 누락된 값을 마지막에 처리하려면 정렬 키에 NULLS LAST를 지정합니다. 같은 값에는 고유한 보조 키로 순서를 정하세요.
+
+[순위 예제](../../reference/sql/syntax/window-function-over-syntax/)

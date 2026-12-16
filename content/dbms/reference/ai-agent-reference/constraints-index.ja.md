@@ -24,3 +24,11 @@ aliases:
 
 エラーが発生したら、SQL全文、スキーマ、Edition、サーバーバージョン、エラーコードを保存し、
 正式なリファレンスの許容条件と比較します。
+
+## 9.0 SQL の検証
+
+{{< dbms_since "v9.0.0" >}}
+
+1要求に1文を送ります。DDL と DML を併用するときは先行コミットを説明します。TAG BASETIME は DATETIME とし NULL の型を明示します。
+
+[互換性](../../support-scope-constraints/compatibility-version/#upgrade90)

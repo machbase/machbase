@@ -389,3 +389,12 @@ The new storage format does not automatically convert older catalogs. Export the
 {{< dbms_version_status "unsupported" "v9.0.0" >}} 9.0 accepts `COLLECTOR_TIMEOUT_SEC` in `machbase.conf` for compatibility and still lists it in `V$PROPERTY`. Its value has no effect. In 8.5 and 8.7 it set the Collector timeout in seconds (default 30).
 
 [Support ending in 9.0.0](../../reference/support-scope-constraints/compatibility-version/#removed-features-900)
+
+## 9.0 migration checks
+
+{{< dbms_since "v9.0.0" >}}
+
+Check persisted rows after DDL failure, fractional seconds and Z in input files, and statement count
+per request. Verify result types and error codes with the new SDK.
+
+[9.0 changes](../../reference/support-scope-constraints/compatibility-version/#upgrade90)

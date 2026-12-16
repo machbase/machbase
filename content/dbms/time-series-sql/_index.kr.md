@@ -24,6 +24,8 @@ aliases:
 | [14.7 선택 집계와 보정 합계](./aggregates/) | 기준 행 선택과 합계 오차 보정 |
 | [14.8 PIVOT](./pivot/) | 시리즈를 비교 열로 변환 |
 | [14.9 SOURCE와 PROVENANCE](./provenance/) | 계산에 사용한 원본 관측 추적 |
+| [14.10 날짜와 시간 계산](./date-arithmetic/) | 하루와 24시간 |
+| [14.11 시간대별 데이터 분석](./time-zones/) | 지역별 집계 날짜 |
 
 ## SQL 문법과 함수 레퍼런스
 

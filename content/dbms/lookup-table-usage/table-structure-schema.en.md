@@ -52,3 +52,12 @@ well as row counts when designing the schema.
 - **[UPDATE/DELETE with General Predicates](/dbms/lookup-table-usage/predicate-update-delete/)**
 - **[Backup and Recovery Support](/dbms/lookup-table-usage/operations-lifecycle/#recovery-support-scope-backup-lookup)**
 - **[Limitations and Considerations](/dbms/lookup-table-usage/constraints-errors-troubleshooting/#limitations-lookup)**
+
+## Status and schedule columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Use BOOLEAN for an enabled flag and TIME for daily startup by device code. On Cluster, validate NULL
+in the application as well as declaring NOT NULL on ordinary columns.
+
+[Type ranges and constraints](../../reference/sql/types/)

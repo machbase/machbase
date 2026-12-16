@@ -236,3 +236,12 @@ ORDER BY time;
 
 - [SELECT Syntax](../select-syntax/) — Use VIEWs in FROM
 - [WITH / CTE Syntax](../cte-syntax/) — Define VIEWs containing CTEs
+
+## Source column changes
+
+{{< dbms_since "v9.0.0" >}}
+
+For ERR-02861, compare the view columns with the source table and recreate the view against the
+current definition.
+
+[Error codes](../../../error-codes/)

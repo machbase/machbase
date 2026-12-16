@@ -219,3 +219,12 @@ Machbase 8.7.0의 이름 기반 SDK API를 사용하려면 해당 기능을 지�
 버전 조합별 동작과 SDK별 오류 코드는
 [클라이언트/서버 프로토콜 호환성](../../../support-scope-constraints/compatibility-xma-protocol/)을
 참고하십시오.
+
+## 타입을 결정할 수 없는 입력
+
+{{< dbms_since "v9.0.0" >}}
+
+SQL만으로 타입이 정해지지 않으면 준비 시 UNKNOWN으로 보고됩니다. 실행 때도 타입을 정할 수 없으면 2851이 발생합니다. 타입을 지정한 NULL을 전달하거나 CAST로
+대상 타입을 정하세요.
+
+[타입 추론](../../../../development-tools-integration/concepts-common/#bind90)

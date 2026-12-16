@@ -43,3 +43,27 @@ NULLと同じ列にある場合、`9007199254740993`は正確に変換できず�
 行を除外してよいときだけWHERE v IS NOT NULLを使用します。
 
 [READ](/ja/dbms/dfq/read-options/) · [13.4 出力形式別の使い方](../formats/) · [13.8 DFQとDFEによるファイル変換](../conversion/)
+
+## ファイルでの型の保持 {#file90}
+
+{{< dbms_since "v9.0.0" >}}
+
+| SQL | CSV, TSV, JSON, JSONL | Parquet | NPY, NPZ | HDF5 |
+|---|---|---|---|---|
+| BOOLEAN | true / false | bool | bool | enum |
+| DATE | YYYY-MM-DD | date32 | datetime64[D] | ISO |
+| TIME | HH:mm:ss.fffffffff | time64[ns] | timedelta64[ns] | ISO |
+| TIMESTAMP WITHOUT TIME ZONE | YYYY-MM-DD HH:mm:ss.fffffffff | ISO + metadata | Unicode | ISO + metadata |
+
+Standard Edition で Parquet に保存して読み戻します。サーバーで書き込み可能な未使用のパスを両方の文に指定します。
+
+```sql
+COPY (SELECT TRUE AS enabled, DATE '2024-02-29' AS work_day,
+             TIME '09:30:00.123456789' AS starts_at,
+             CAST('2024-02-29 09:30:00' AS TIMESTAMP WITHOUT TIME ZONE) AS booked)
+TO FILE '/tmp/doc90_schedule.parquet' FORMAT PARQUET;
+SELECT * FROM READ('file:///tmp/doc90_schedule.parquet');
+```
+
+結果は `true`、`2024-02-29`、`09:30:00.123456789`、`2024-02-29 09:30:00.000000000` です。予約日時には時差が付きません。NULL
+を含む BOOLEAN は NumPy と HDF5 で 0、1、NaN として保存します。

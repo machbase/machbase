@@ -128,3 +128,39 @@ FROM READ('/srv/export/out.npz',
 ```
 
 [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
+
+## Choose file column types {#file90}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+Use `type.column=TIME` to keep fractional seconds when reading CSV. On Standard Edition, choose an
+unused path writable by the server.
+
+```sql
+COPY (SELECT TRUE AS enabled, DATE '2024-02-29' AS work_day,
+             TIME '09:30:00.123456789' AS starts_at)
+TO FILE '/tmp/doc90_schedule.csv' FORMAT CSV;
+SELECT * FROM READ('file:///tmp/doc90_schedule.csv','header=true',
+                   'type.enabled=BOOLEAN','type.work_day=DATE','type.starts_at=TIME');
+```
+
+Expect `true`, `2024-02-29` and `09:30:00.123456789`. Specify `LOCAL_TIMESTAMP` or `TIMESTAMP
+WITHOUT TIME ZONE` for local date and time. Read values with Z or an offset as DATETIME.
+
+Check result types in older code expecting INTEGER for BOOL, DATETIME for DATE or LONG for TIME.
+[Migration](../../reference/support-scope-constraints/compatibility-version/#upgrade90)
+
+### File input and local time
+
+DATETIME auto-detection in files defaults to UTC and honors Z and numeric offsets. It does not infer
+region names. `type.ts=LOCAL_TIMESTAMP` preserves local time. Keep the zone separately and apply AT
+TIME ZONE to recover an instant.
+
+Column dateformat and timestampformat options override global formats, which override inference.
+Ambiguous day/month order stays VARCHAR. Eight-digit numbers favor LONG. Invalid dates and
+non-midnight DATE values can cause CORRUPT_DATA.
+
+With `dateformat=YYYY` a year maps to January 1. DATE supports years 0001–9999. DATETIME and epoch
+nanoseconds reject pre-1970 instants and 64-bit overflow. TIME reads `12:34:56.123` as
+`12:34:56.123000000`. SQLCLI SQL_C_MACHBASE_TIME_NS yields 45296123000000. The envelope represents
+nanoseconds_since_midnight as a numeric string.

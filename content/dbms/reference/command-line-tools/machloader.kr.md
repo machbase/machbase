@@ -226,3 +226,17 @@ machloader -i -d bigdata.csv -t sensor_data \
 # 전체 테이블 내보내기
 machloader -o -d export_20240101.csv -t sensor_data -H -a
 ```
+
+## 시차가 있는 입력
+
+{{< dbms_since "v9.0.0" >}}
+
+입력에 붙은 Z와 시차를 먼저 확인하세요. 시차가 없는 DATETIME은 입력 세션의 지역에 따라 해석합니다. 자동 인식에서 .1은 100밀리초입니다.
+
+[ISO 8601](../../sql/functions/datetime/#iso90)
+
+## 형식 파일로 날짜와 시각 유지
+
+{{< dbms_since "v9.0.0" >}}
+
+`-c`로 생성하는 형식 파일은 boolean, date, time (p), local_timestamp (p)를 사용합니다. 반출(-o)과 입력(-i)에 `-f`로 같은 파일을 지정하세요. DATEFORMAT은 DATETIME에만 적용됩니다. 시차가 없는 입력의 기준은 `-z Asia/Seoul`처럼 지정합니다.

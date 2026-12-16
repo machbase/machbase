@@ -208,3 +208,65 @@ reference inline-view result columns from an outer SELECT.
 - [Window/Series Functions](../../functions/series/) — `ROWNUM()` and `SERIESNUM()`
 - [PIVOT Syntax](../pivot-syntax/) — Convert rows to columns
 - [SERIES BY Syntax](../series-syntax/) — Extract consecutive groups
+
+## Rank missing values last
+
+{{< dbms_since "v9.0.0" >}}
+
+The row without a priority gets rank 2. Ordering inside OVER assigns ranks. Use an outer ORDER BY to
+guarantee display order.
+
+```sql
+SELECT id, ROW_NUMBER() OVER (ORDER BY priority NULLS LAST, id) AS rn
+FROM (SELECT 1 AS id, 10 AS priority UNION ALL SELECT 2, CAST(NULL AS INTEGER)) s;
+```
+
+## NULL peers and window frames {#peers90}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+Use the [ordering example](../select-syntax/#order90). The window visits 3, 5, 2, 1 and 4, while the outer query displays rows by id.
+
+```sql
+SELECT id, ROW_NUMBER() OVER (ORDER BY v NULLS LAST, id) AS rn
+FROM MB90_Q45S ORDER BY id;
+SELECT id, RANK() OVER (ORDER BY v NULLS LAST) AS r,
+       DENSE_RANK() OVER (ORDER BY v NULLS LAST) AS d
+FROM MB90_Q45S ORDER BY id;
+```
+
+Rows 1 and 4 have NULL values. The secondary key gives them row numbers 4 and 5. RANK and DENSE_RANK
+on v alone assign 4 to both.
+
+```sql
+SELECT id, LAG(id) OVER (ORDER BY v NULLS LAST, id) AS p,
+       LEAD(id) OVER (ORDER BY v NULLS LAST, id) AS n
+FROM MB90_Q45S ORDER BY id;
+SELECT id, FIRST_VALUE(id) OVER (ORDER BY v NULLS LAST, id) AS f,
+       LAST_VALUE(id) OVER (ORDER BY v NULLS LAST, id) AS l
+FROM MB90_Q45S ORDER BY id;
+```
+
+LAG and LEAD default to one row. Row 3 has no predecessor and row 4 has no successor. FIRST_VALUE is
+3. LAST_VALUE reads the end of the current frame, here the current id.
+
+```sql
+SELECT id, SUM(id) OVER (
+    ORDER BY v NULLS LAST
+    RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+) AS total FROM MB90_Q45S ORDER BY id;
+SELECT id, SUM(id) OVER (
+    ORDER BY v NULLS LAST, id
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+) AS total FROM MB90_Q45S ORDER BY id;
+```
+
+| id | RANGE | ROWS |
+|---|---|---|
+| 1 | 15 | 11 |
+| 2 | 10 | 10 |
+| 3 | 3 | 3 |
+| 4 | 15 | 15 |
+| 5 | 8 | 8 |
+
+RANGE includes peers together. The ROWS frame at id 1 has yet to include id 4.

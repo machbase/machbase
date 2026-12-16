@@ -46,6 +46,13 @@ CREATE VOLATILE TABLE volatile_order (
 );
 ```
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+In 9.0 preceding DML commits before table creation.
+
+[Check the committed rows](../../../../rdb-table-usage/transaction/#ddl90)
+
+The following restriction applies to the 8.5 and 8.7 series.
 TRANSACTION table DDL cannot run during an explicit transaction. COMMIT or ROLLBACK before creating
 the table.
 

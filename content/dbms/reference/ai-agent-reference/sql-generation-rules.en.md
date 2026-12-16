@@ -30,3 +30,12 @@ Apply the following verification sequence when generating SQL. The
 
 If an error occurs, use the complete error and schema with the
 [Troubleshooting](/dbms/troubleshooting/) procedure rather than arbitrarily changing syntax.
+
+## 9.0 SQL checks
+
+{{< dbms_since "v9.0.0" >}}
+
+Send one statement per request. Explain the prior commit when combining DDL and DML. Use DATETIME
+for TAG BASETIME and type NULL parameters explicitly.
+
+[Compatibility](../../support-scope-constraints/compatibility-version/#upgrade90)

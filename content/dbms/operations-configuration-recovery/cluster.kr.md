@@ -164,3 +164,12 @@ broker 장애 전환에서 완료가 확인되지 않은 회차는 재실행될 
 보장하지 않습니다. 지난 여러 회차를 모두 연속 실행하지 않고 원래 주기의 미래 슬롯으로 복귀합니다.
 
 [최초 시각, 실행 일정, 재시작 규칙](../policy-data-retention/#retention-restart)을 함께 확인합니다.
+
+## 취소 요청이 전달되지 않을 때
+
+{{< dbms_since "v9.0.0" >}}
+
+취소 요청에는 별도 TCP 연결이 필요합니다. MAX_SESSION_COUNT의 여유와 Cluster에서 원래 Broker로 전달되는지 확인하세요. 서버가 원래 연결의 종료를
+감지하면 실행 또는 잠금 대기 중인 문장을 취소합니다.
+
+[실행 취소](../../development-tools-integration/concepts-common/#cancel90)

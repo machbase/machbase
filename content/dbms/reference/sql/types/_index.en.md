@@ -30,6 +30,10 @@ internal representations; use SQL NULL to insert and IS NULL to test.
 | `DECIMAL(M,D)` | Varies with precision | Exact fixed-point, M: 1–65, D: 0–30 | - |
 | `ARRAY` | Varies with element type and cardinality | One-dimensional numeric array; declared upper bound 1–65536, actual length 0–N | Whole-array and element NULLs are distinct |
 | `DATETIME` | 8 bytes | 1970-01-01 – 2262-04-11 (nanosecond precision) | - |
+| [BOOLEAN](./boolean/) {{< dbms_since "v9.0.0" >}} | — | TRUE, FALSE | NULL |
+| [DATE](./date/) {{< dbms_since "v9.0.0" >}} | — | 0001-01-01 – 9999-12-31 | NULL |
+| [TIME](./time/) {{< dbms_since "v9.0.0" >}} | — | 00:00:00 – 23:59:59.999999999 | NULL |
+| [TIMESTAMP WITHOUT TIME ZONE](./local-timestamp/) {{< dbms_since "v9.0.0" >}} | — | DATE + TIME | NULL |
 | `VARCHAR(n)` | Variable | Up to n bytes (LOG declaration range: 1–32,767) | - |
 | `IPV4` | 4 bytes | 0.0.0.0 ~ 255.255.255.255 | - |
 | `IPV6` | 16 bytes | 0000:...:0000 ~ FFFF:...:FFFF | - |
@@ -270,6 +274,10 @@ Mappings between Machbase types, SQL standard types, and C types.
 | `double` | SQL_DOUBLE | SQL_FLOAT, SQL_DOUBLE | SQL_C_DOUBLE | `double` |
 | `decimal` | SQL_DECIMAL | SQL_DECIMAL, SQL_NUMERIC | SQL_C_NUMERIC | decimal-preserving value |
 | `datetime` | SQL_TIMESTAMP | SQL_TYPE_TIMESTAMP | SQL_C_TYPE_TIMESTAMP | `char *` (YYYY-MM-DD ...) |
+| `boolean` | SQL_BIT | SQL_BIT | SQL_C_BIT | SQLCHAR |
+| `date` | SQL_TYPE_DATE | SQL_TYPE_DATE | SQL_C_TYPE_DATE | SQL_DATE_STRUCT |
+| `time` | SQL_TYPE_TIME | SQL_TYPE_TIME | SQL_C_TYPE_TIME / SQL_C_MACHBASE_TIME_NS | SQL_TIME_STRUCT / SQLBIGINT |
+| `timestamp without time zone` | SQL_TYPE_TIMESTAMP | SQL_TYPE_TIMESTAMP | SQL_C_TYPE_TIMESTAMP | SQL_TIMESTAMP_STRUCT |
 | `varchar` | SQL_VARCHAR | SQL_VARCHAR | SQL_C_CHAR | `char *` |
 | `ipv4` | SQL_IPV4 | SQL_VARCHAR | SQL_C_CHAR | `char *` (IP string) |
 | `ipv6` | SQL_IPV6 | SQL_VARCHAR | SQL_C_CHAR | `char *` (IP string) |
@@ -293,6 +301,7 @@ Mappings between Machbase types, SQL standard types, and C types.
 | DOUBLE | O | O | O | O | O |
 | DECIMAL / NUMERIC | O | O | O | O | O |
 | DATETIME | O | O | O | O | O |
+| BOOLEAN, DATE, TIME, TIMESTAMP WITHOUT TIME ZONE (9.0) | O | O | O | O | O |
 | VARCHAR | O | O | O | O | O |
 | IPV4 | O | O | O | O | O |
 | IPV6 | O | O | O | O | O |

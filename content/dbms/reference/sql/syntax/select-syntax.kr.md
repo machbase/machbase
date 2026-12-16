@@ -28,10 +28,17 @@ select_stmt ::=
     [ 'HAVING' condition_expr ]
     [ subsample_clause ]
     [ 'WITH PROVENANCE' [ 'AS' alias ] ]
-    [ 'ORDER BY' expr_list [ 'ASC' | 'DESC' ] ]
+    [ 'ORDER BY' sort_key [ ',' sort_key ]* ]
     [ 'SERIES BY' condition_expr ]
-    [ 'LIMIT' [ offset ',' ] row_count ]
+    [ page_clause ]
     [ 'DURATION' duration_expr ]
+
+sort_key ::= expr [ 'ASC' | 'DESC' ] [ 'NULLS FIRST' | 'NULLS LAST' ]
+page_clause ::= 'LIMIT' [ offset ',' ] row_count
+              | 'LIMIT' ( row_count | 'ALL' ) [ 'OFFSET' offset ]
+              | 'OFFSET' offset [ 'ROW' | 'ROWS' ] [ fetch_clause ]
+              | fetch_clause [ 'OFFSET' offset [ 'ROW' | 'ROWS' ] ]
+fetch_clause ::= 'FETCH' ( 'FIRST' | 'NEXT' ) [ row_count ] ( 'ROW' | 'ROWS' ) 'ONLY'
 
 -- 집합 연산자
 select_stmt 'UNION ALL' select_stmt
@@ -109,6 +116,44 @@ SELECT SYSDATE;
 
 ---
 
+### 조건에 따라 행 수 확인하기
+
+조건식, 날짜·기간, 정렬과 페이징은 Standard와 Cluster에서 지원합니다. 아래 EXISTS 예제는 Standard 기준입니다.
+
+{{< dbms_since "v9.0.0" >}}
+
+FROM을 생략하면 한 행에서 시작합니다. FALSE와 NULL은 그 행을 제외합니다. LIMIT 0과 OFFSET 1도 결과를 비웁니다.
+
+```sql
+SELECT 1 AS n;
+SELECT 1 AS n WHERE TRUE;
+SELECT 1 AS n WHERE FALSE;
+SELECT 1 AS n WHERE NULL;
+SELECT 1 AS n LIMIT 0;
+SELECT 1 AS n OFFSET 1;
+SELECT 1 AS n WHERE TRUE OFFSET 0 ROWS FETCH NEXT ROW ONLY;
+```
+
+입력 행이 없어도 그룹 없는 집계는 한 행을 만듭니다. 첫 조회의 COUNT는 0, SUM은 NULL입니다. 결과 자체를 제외하려면 HAVING 또는 LIMIT을 적용합니다.
+
+```sql
+SELECT COUNT(*) AS n, SUM(1) AS s WHERE FALSE;
+SELECT COUNT(*) AS n WHERE FALSE LIMIT 0;
+SELECT COUNT(*) AS n HAVING COUNT(*) = 1;
+SELECT 1 AS n HAVING FALSE;
+```
+
+스칼라 하위 질의가 0행이면 값은 NULL입니다. 두 번째 조회는 false와 true, 마지막 두 조회는 각각 2를 반환합니다.
+
+```sql
+SELECT (SELECT 2 WHERE TRUE) AS v,
+       (SELECT 3 WHERE FALSE) AS n;
+SELECT EXISTS(SELECT 1 WHERE FALSE) AS a,
+       NOT EXISTS(SELECT 1 OFFSET 1) AS b;
+SELECT 1 AS i WHERE FALSE UNION ALL SELECT 2 AS i;
+SELECT 1 AS i UNION ALL SELECT 2 AS i OFFSET 1 ROWS;
+```
+
 ## WHERE 절
 
 ```sql
@@ -181,7 +226,7 @@ HAVING AVG(value) > 50.0;
 ## ORDER BY
 
 ```sql
-'ORDER BY' expr_list [ 'ASC' | 'DESC' ]
+'ORDER BY' sort_key [ ',' sort_key ]*
 ```
 
 ```sql
@@ -190,6 +235,46 @@ SELECT name, value FROM sensor_log ORDER BY name ASC, value DESC;
 ```
 
 ---
+
+### NULL 위치와 여러 정렬 키 {#order90}
+
+{{< dbms_since "v9.0.0" >}}
+
+다음 LOOKUP 테이블은 페이징과 윈도 함수 실습에서도 사용합니다. 같은 이름이 없는지 확인하고 문장별로 실행하세요.
+
+```sql
+CREATE LOOKUP TABLE MB90_Q45S (
+    id INTEGER PRIMARY KEY, v INTEGER, s VARCHAR(24)
+);
+INSERT INTO MB90_Q45S VALUES (1, NULL, NULL);
+INSERT INTO MB90_Q45S VALUES (2, 30, 'c');
+INSERT INTO MB90_Q45S VALUES (3, 10, 'a');
+INSERT INTO MB90_Q45S VALUES (4, NULL, NULL);
+INSERT INTO MB90_Q45S VALUES (5, 20, 'b');
+```
+
+```sql
+SELECT id, v FROM MB90_Q45S ORDER BY v ASC NULLS FIRST, id;
+SELECT id, v FROM MB90_Q45S ORDER BY v ASC NULLS LAST, id;
+SELECT id, v FROM MB90_Q45S ORDER BY v DESC NULLS FIRST, id;
+SELECT id, v FROM MB90_Q45S ORDER BY v DESC NULLS LAST, id;
+```
+
+| ORDER BY v | id |
+|---|---|
+| ASC NULLS FIRST | 1, 4, 3, 5, 2 |
+| ASC NULLS LAST | 3, 5, 2, 1, 4 |
+| DESC NULLS FIRST | 1, 4, 2, 5, 3 |
+| DESC NULLS LAST | 2, 5, 3, 1, 4 |
+
+생략하면 오름차순에서 NULL이 먼저, 내림차순에서 마지막입니다. 각 키에 따로 지정합니다. 끝에 고유한 id를 두면 같은 값끼리도 순서가 일정합니다.
+
+```sql
+SELECT id, v, s FROM MB90_Q45S
+ORDER BY v DESC NULLS LAST, s ASC NULLS FIRST, id;
+SELECT id FROM MB90_Q45S ORDER BY v, id;
+SELECT id FROM MB90_Q45S ORDER BY v DESC, id;
+```
 
 ## LIMIT
 
@@ -206,6 +291,60 @@ SELECT * FROM sensor_log LIMIT 10, 10;
 ```
 
 ---
+
+### OFFSET, FETCH {#page90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[위 정렬 예제](#order90)의 다섯 행에서 첫 행을 건너뛰고 두 행을 읽습니다. 처음 두 결과는 2, 3이고 괄호를 쓴 마지막 결과는 3, 4입니다.
+
+```sql
+SELECT id FROM MB90_Q45S ORDER BY id OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY;
+SELECT id FROM MB90_Q45S ORDER BY id FETCH FIRST 2 ROWS ONLY OFFSET 1;
+SELECT id FROM MB90_Q45S ORDER BY id OFFSET (2) ROWS FETCH NEXT (2) ROWS ONLY;
+```
+
+| OFFSET / FETCH | LIMIT | id |
+|---|---|---|
+| `FETCH FIRST ROW ONLY` | `LIMIT 1` | 1 |
+| `OFFSET 1 ROW FETCH NEXT 2 ROWS ONLY` | `LIMIT 2 OFFSET 1`, `LIMIT 1,2` | 2, 3 |
+| `OFFSET 3` | `LIMIT ALL OFFSET 3` | 4, 5 |
+| `FETCH FIRST 0 ROWS ONLY` | `LIMIT 0` | ∅ |
+
+수량은 0–9223372036854775807의 정수, NULL 또는 위치·이름 바인드입니다. 괄호는 한 겹까지 허용합니다. 음수, 소수, 컬럼, 계산식은 사용하지 마세요.
+OFFSET NULL은 0, FETCH NULL은 제한 없음입니다. LIMIT 바인드에는 기존 규칙이 적용되므로 무제한은 LIMIT ALL로 지정합니다.
+
+```sql
+SELECT 1 OFFSET NULL FETCH NEXT NULL ROWS ONLY;
+SELECT 1 FETCH FIRST 0 ROWS ONLY;
+```
+
+위 결과는 1행과 0행입니다. LIMIT과 FETCH의 병용, OFFSET 중복, WITH TIES, PERCENT는 지원하지 않습니다. 아래 페이지의 id는 (3, 5), (2,
+1), (4)입니다.
+
+```sql
+SELECT id, v FROM MB90_Q45S ORDER BY v ASC NULLS LAST, id
+OFFSET 0 ROWS FETCH NEXT 2 ROWS ONLY;
+SELECT id, v FROM MB90_Q45S ORDER BY v ASC NULLS LAST, id
+OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY;
+SELECT id, v FROM MB90_Q45S ORDER BY v ASC NULLS LAST, id
+OFFSET 4 ROWS FETCH NEXT 2 ROWS ONLY;
+```
+
+CTE는 2, 3, 4를 남깁니다. 바깥 SELECT에서 내림차순으로 정렬하고 한 행을 건너뛰면 3입니다.
+
+```sql
+WITH c AS (
+    SELECT id FROM MB90_Q45S ORDER BY id OFFSET 1 ROWS FETCH FIRST 3 ROWS ONLY
+)
+SELECT id FROM c ORDER BY id DESC OFFSET 1 FETCH NEXT ROW ONLY;
+```
+
+[윈도 함수](../window-function-over-syntax/#peers90)와 [SDK 예제](../../../../development-tools-integration/concepts-common/#paging90)를 마친 후 삭제하세요.
+
+```sql
+DROP TABLE MB90_Q45S;
+```
 
 ## DURATION
 

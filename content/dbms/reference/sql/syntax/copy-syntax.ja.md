@@ -82,3 +82,11 @@ WITH ('target.s3.profile=archive-writer');
 ```
 
 [13.1 はじめに](/ja/dbms/dfe/getting-started/) · [13.6 S3へのオブジェクト保存](/ja/dbms/dfe/s3/) · [13.9 テーブルデータの抽出と分析結果の保存](/ja/dbms/dfe/table-export/) · [13.12 トラブルシューティングと制限事項](/ja/dbms/dfe/troubleshooting/)
+
+## 日時の精度
+
+{{< dbms_since "v9.0.0" >}}
+
+Parquet の TIME は time64[ns]、現地日時は型と精度を持つ ISO 文字列です。
+
+[形式別の対応](../../../../dfe/types/#file90)

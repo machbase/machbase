@@ -80,3 +80,11 @@ WITH ('target.s3.profile=archive-writer');
 ```
 
 [13.1 시작하기](/kr/dbms/dfe/getting-started/) · [13.6 S3 객체 저장](/kr/dbms/dfe/s3/) · [13.9 테이블 데이터 추출과 분석 결과 저장](/kr/dbms/dfe/table-export/) · [13.12 문제 해결과 지원 범위](/kr/dbms/dfe/troubleshooting/)
+
+## 날짜와 시각의 정밀도
+
+{{< dbms_since "v9.0.0" >}}
+
+Parquet에서 TIME은 time64[ns]이고 시간대 없는 TIMESTAMP는 타입과 정밀도 정보를 가진 ISO 문자열입니다.
+
+[파일별 매핑](../../../../dfe/types/#file90)

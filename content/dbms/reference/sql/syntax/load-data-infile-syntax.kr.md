@@ -94,3 +94,11 @@ LOAD DATA INFILE '/tmp/korean_data.csv' INTO TABLE Korean_table ENCODED BY MS949
 일부 행을 선별해 적재하려면 지원하는 테이블에서 `INSERT … SELECT … FROM READ(...)`를 사용합니다. 파일에 저장하려면 COPY를 사용합니다.
 
 [DFQ](/kr/dbms/dfq/analysis-load/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)
+
+## 시차가 있는 입력
+
+{{< dbms_since "v9.0.0" >}}
+
+입력에 붙은 Z와 시차를 먼저 확인하세요. 시차가 없는 DATETIME은 입력 세션의 지역에 따라 해석합니다. 자동 인식에서 .1은 100밀리초입니다.
+
+[ISO 8601](../../functions/datetime/#iso90)

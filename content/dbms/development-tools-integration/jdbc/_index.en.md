@@ -346,3 +346,56 @@ ResultSetMetaData.
 Read long TEXT and BINARY values with the receiving API suited to the type, such as LOB or a stream,
 rather than truncating them into a small display buffer. See
 [the DFQ client guide](/dbms/dfq/clients/).
+
+## Types, cancellation and diagnostics
+
+{{< dbms_since "v9.0.0" >}}
+
+The mappings follow BOOLEAN, DATE, TIME and TIMESTAMP WITHOUT TIME ZONE in order.
+
+| Task | APIs and values |
+|---|---|
+| Types | `Boolean, LocalDate, LocalTime, LocalDateTime` |
+| Read nanoseconds | `getObject(i, LocalTime.class)` |
+| Parameters and NULL | `getParameterMetaData(), setNull(1, Types.DATE)` |
+| Cancellation | `stmt.cancel(), stmt.setQueryTimeout(5)` |
+| Diagnostics | `e.getSQLState(), MachErrorDetails.from(e)` |
+
+[Cancellation and connection reuse](../concepts-common/#cancel90) · [Error
+positions](../../reference/error-codes/#sqlstate)
+
+## Cancel a running query {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+Pass a long-running query as sql on a dedicated connection. This example requests cancellation after
+200 ms. Use the original call to distinguish completion from cancellation. After error 3027, run
+SELECT 1 on the same connection.
+
+```java
+import java.sql.*;
+public class Cancel {
+    public static void run(Connection conn, String sql) throws Exception {
+        try (Statement stmt = conn.createStatement()) {
+            Thread timer = new Thread(() -> {
+                try { Thread.sleep(200); stmt.cancel(); }
+                catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                catch (SQLException e) { throw new RuntimeException(e); }
+            });
+            timer.start();
+            try (ResultSet r = stmt.executeQuery(sql)) {
+                System.out.println(r.next());
+            } catch (SQLException e) {
+                if (e.getErrorCode() != 3027) throw e;
+                System.out.println(e.getErrorCode());
+            } finally {
+                timer.interrupt();
+                timer.join();
+            }
+            try (ResultSet r = stmt.executeQuery("SELECT 1")) {
+                if (r.next()) System.out.println(r.getInt(1));
+            }
+        }
+    }
+}
+```

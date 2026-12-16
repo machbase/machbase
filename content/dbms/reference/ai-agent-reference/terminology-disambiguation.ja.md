@@ -23,3 +23,12 @@ aliases:
 
 回答では製品のオブジェクト名とSQLキーワードをそのまま保持します。ユーザーが一般的な意味で使う
 用語がMachbaseのオブジェクトと異なる場合は、最初に区別します。
+
+## 状態と日時の区別
+
+{{< dbms_since "v9.0.0" >}}
+
+稼働状態は BOOLEAN、製造日は DATE、毎日の開始時刻は TIME を使います。予約の現地日時は TIMESTAMP WITHOUT TIME ZONE、測定した瞬間は DATETIME
+に保存します。
+
+[型の範囲と制約](../../sql/types/)

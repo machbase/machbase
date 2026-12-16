@@ -11,6 +11,22 @@ aliases:
 
 Preserve the complete error and execution context instead of guessing an error number or cause.
 
+## Diagnose SQL execution
+
+{{< dbms_since "v9.0.0" >}}
+
+| Symptom | Check |
+|---|---|---|
+| 2850 | Send one statement at a time |
+| 2851 | Bind NULL with a type |
+| 2857–2859 | Release savepoints, cursors or APPEND |
+| 3044 | Check region spelling. Previous zone retained |
+| Rows remain after rollback | Check for a commit before DDL |
+| Date off by one day | Check Z, explicit offsets and session zone |
+
+[Locate errors](../../error-codes/#sqlstate) · [Check the committed
+rows](../../../rdb-table-usage/transaction/#ddl90)
+
 ## Diagnosis Order
 
 1. Collect the full `ERR-XXXXX` message, SQL/command, and occurrence time.

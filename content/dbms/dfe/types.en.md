@@ -43,3 +43,28 @@ check covers earlier rows even if the last row contains the first NULL. Filter w
 NULL only when dropping rows is acceptable.
 
 [READ](/dbms/dfq/read-options/) · [13.4 Output formats](../formats/) · [13.8 Converting files with DFQ and DFE](../conversion/)
+
+## Preserve types in a file {#file90}
+
+{{< dbms_since "v9.0.0" >}}
+
+| SQL | CSV, TSV, JSON, JSONL | Parquet | NPY, NPZ | HDF5 |
+|---|---|---|---|---|
+| BOOLEAN | true / false | bool | bool | enum |
+| DATE | YYYY-MM-DD | date32 | datetime64[D] | ISO |
+| TIME | HH:mm:ss.fffffffff | time64[ns] | timedelta64[ns] | ISO |
+| TIMESTAMP WITHOUT TIME ZONE | YYYY-MM-DD HH:mm:ss.fffffffff | ISO + metadata | Unicode | ISO + metadata |
+
+On Standard Edition, export to Parquet and read it back. Choose an unused writable server path and
+use it in both statements.
+
+```sql
+COPY (SELECT TRUE AS enabled, DATE '2024-02-29' AS work_day,
+             TIME '09:30:00.123456789' AS starts_at,
+             CAST('2024-02-29 09:30:00' AS TIMESTAMP WITHOUT TIME ZONE) AS booked)
+TO FILE '/tmp/doc90_schedule.parquet' FORMAT PARQUET;
+SELECT * FROM READ('file:///tmp/doc90_schedule.parquet');
+```
+
+The result is `true`, `2024-02-29`, `09:30:00.123456789` and `2024-02-29 09:30:00.000000000`. The
+appointment has no offset. NumPy and HDF5 encode nullable booleans as 0, 1 and NaN.

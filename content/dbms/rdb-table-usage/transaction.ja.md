@@ -17,6 +17,210 @@ aliases:
 
 <a id="begin부터-종료까지-같은-연결을-사용합니다"></a>
 
+## トランザクション中の DDL {#ddl90}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+> **注意** 対象の DDL を実行する前に、それまでの変更がコミットされます。DDL が失敗してもコミット済みの行は ROLLBACK で取り消せません。
+
+Standard Edition の新しい接続で未使用のテーブル名を使います。最初の INSERT 直後と CREATE 直後に別の接続から `doc90_tx` を確認します。最初の行は
+CREATE 後に見えます。
+
+```sql
+CREATE TRANSACTION TABLE doc90_tx (id INTEGER PRIMARY KEY, v INTEGER);
+BEGIN;
+INSERT INTO doc90_tx VALUES (1, 10);
+CREATE LOG TABLE doc90_event (id INTEGER);
+INSERT INTO doc90_tx VALUES (2, 20);
+ROLLBACK;
+SELECT * FROM doc90_tx ORDER BY id;
+SELECT COUNT(*) FROM doc90_event;
+```
+
+最初の結果は `(1, 10)` のみで、新しいテーブルは0行です。DDL は確定し、同じ BEGIN 内で処理が続きます。最後の ROLLBACK は2回目の INSERT だけを取り消します。
+
+### テーブルがすでに存在する場合
+
+同じ接続で続けます。意図的に発生させる `ERR-02024` の後も残りの文を実行します。
+
+```sql
+BEGIN;
+INSERT INTO doc90_tx VALUES (3, 30);
+CREATE LOG TABLE doc90_event (id INTEGER);
+ROLLBACK;
+SELECT * FROM doc90_tx ORDER BY id;
+```
+
+今回は1番と3番が残ります。再試行の前に別の接続でデータとスキーマを確認します。
+
+```sql
+DROP TABLE doc90_event;
+DROP TABLE doc90_tx;
+```
+
+### コミット前の拒否と復旧
+
+有効な
+SAVEPOINT（2857）、開いたカーソル（2858）、APPEND（2859）で拒否されると先行コミットはありません。保存点を解放しリソースを閉じてから続行します。再開失敗（2860）では接続をプールから除外し新しい接続で確認します。
+
+[9.0 への移行](../../reference/support-scope-constraints/compatibility-version/#upgrade90)
+
+ROLLBACK TO SAVEPOINT 後も保存点が残ります。全保存点を解放して DDL
+を実行すると先行変更が即時確定します。破棄するには先に全体をロールバックします。準備だけではカーソルは開きません。JDBC ResultSet は最後まで読むか閉じ、APPEND は Flush 後も
+Close します。
+
+### 失敗した段階に応じた再試行 {#ddl-outcome}
+
+同じ接続で `DETAILED_ERRORS` を有効にし、失敗した呼び出しの診断を確認します。重複作成エラーの末尾には次の情報が付く場合があります。
+
+```text
+[IMPLICIT_COMMIT=completed DDL_COMPLETED=false TRANSACTION_RESUMED=true]
+```
+
+先行変更は確定し、DDL 自体は失敗し、トランザクションは再開しました。項目がない場合はコミットの有無を推測しないでください。
+
+| 失敗の段階 | 先行 DML と対処 |
+|---|---|
+| 文数・構文の検査 | 未コミット。修正またはロールバック |
+| SAVEPOINT, cursor, APPEND | 未コミット。解放後に再試行 |
+| 先行 COMMIT 失敗 | DDL は未開始。コミット結果を確認 |
+| 実行段階での重複・対象なし・権限不足 | 確定済み。DDL のみ再試行 |
+| ロック待ち時間切れ・取り消し | 先行コミットは維持。行とオブジェクトを確認 |
+| 応答前の切断 | 再接続して両方を確認 |
+
+DDL 後は新しいストレージトランザクションで処理します。BEGIN 時刻が同じでもロックや読み取りスナップショットは変わります。NOW()
+が同じでも同一コミットとは限りません。FETCH、カーソルの終了、準備文の解放だけでは先行コミットは起きません。
+
+### SAVEPOINT, DELETE, TRUNCATE {#ddl-lab}
+
+Standard Edition で未使用の名前を使い、同じ接続で1文ずつ実行します。想定したエラー後も続けます。別の接続では CREATE 実行まで1番の行は見えません。
+
+**A**
+
+```sql
+CREATE TRANSACTION TABLE MB90_D49 (
+    id INTEGER PRIMARY KEY,
+    v INTEGER
+);
+BEGIN;
+INSERT INTO MB90_D49 VALUES (1, 10);
+```
+
+**B** — 0行
+
+```sql
+SELECT id, v FROM MB90_D49 ORDER BY id;
+```
+
+**A**
+
+```sql
+CREATE TABLE MB90_N49 (id INTEGER);
+INSERT INTO MB90_D49 VALUES (2, 20);
+```
+
+**B** — 1番と空のテーブルが見えます。2番はまだ A でのみ見えます。
+
+```sql
+SELECT id, v FROM MB90_D49 ORDER BY id;
+SELECT COUNT(*) FROM MB90_N49;
+```
+
+**A**
+
+```sql
+ROLLBACK;
+SELECT id, v FROM MB90_D49 ORDER BY id;
+SELECT COUNT(*) FROM MB90_N49;
+```
+
+1番の行と空のテーブルが残ります。重複エラー2024は3番の確定後、構文エラー2010は4番の確定前に発生します。
+
+```sql
+ALTER SESSION SET DETAILED_ERRORS = ON;
+BEGIN;
+INSERT INTO MB90_D49 VALUES (3, 30);
+CREATE TABLE MB90_N49 (id INTEGER);
+ROLLBACK;
+SELECT id FROM MB90_D49 ORDER BY id;
+BEGIN;
+INSERT INTO MB90_D49 VALUES (4, 40);
+CREATE TABLE MB90_INVALID49 (id INTEGER, ;
+ROLLBACK;
+SELECT id FROM MB90_D49 ORDER BY id;
+```
+
+タイムゾーン変更はコミットしません。保存点があると TRUNCATE は2857で拒否されます。どちらもロールバック後に1番と3番だけが残ります。
+
+```sql
+BEGIN;
+INSERT INTO MB90_D49 VALUES (5, 50);
+ALTER SESSION SET TIMEZONE = 'UTC';
+ROLLBACK;
+SELECT id FROM MB90_D49 ORDER BY id;
+BEGIN;
+INSERT INTO MB90_D49 VALUES (6, 60);
+SAVEPOINT s1;
+TRUNCATE TABLE MB90_D49;
+ROLLBACK TO SAVEPOINT s1;
+RELEASE SAVEPOINT s1;
+ROLLBACK;
+SELECT id FROM MB90_D49 ORDER BY id;
+```
+
+DELETE 直後は0行、ロールバック後は2行です。`IF NOT EXISTS` で作成を省略しても9番は確定します。TRUNCATE 後は最後の INSERT だけが取り消され、0行になります。
+
+```sql
+BEGIN;
+DELETE FROM MB90_D49;
+SELECT COUNT(*) FROM MB90_D49;
+ROLLBACK;
+SELECT COUNT(*) FROM MB90_D49;
+BEGIN;
+INSERT INTO MB90_D49 VALUES (9, 90);
+CREATE TABLE IF NOT EXISTS MB90_N49 (id INTEGER);
+ROLLBACK;
+SELECT id FROM MB90_D49 ORDER BY id;
+BEGIN;
+INSERT INTO MB90_D49 VALUES (7, 70);
+TRUNCATE TABLE MB90_D49;
+INSERT INTO MB90_D49 VALUES (8, 80);
+ROLLBACK;
+SELECT COUNT(*) FROM MB90_D49;
+ALTER SESSION SET DETAILED_ERRORS = OFF;
+DROP TABLE MB90_N49;
+DROP TABLE MB90_D49;
+```
+
+### DDL 前後の基準時刻
+
+```sql
+BEGIN;
+SELECT NOW() AS tx_start, STATEMENT_TIMESTAMP() AS stmt_start;
+CREATE TABLE MB90_clock49 (
+    id INTEGER PRIMARY KEY,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO MB90_clock49(id) VALUES (1);
+SELECT created_at = NOW() AS same_start,
+       NOW() = TRANSACTION_TIMESTAMP() AS same_tx
+FROM MB90_clock49;
+ROLLBACK;
+SELECT COUNT(*) FROM MB90_clock49;
+DROP TABLE MB90_clock49;
+```
+
+両方の比較は真です。DDL 後も元の BEGIN 時刻を使います。ROLLBACK は入力だけを取り消し空のテーブルが残ります。明示的なブロックは COMMIT または ROLLBACK
+で終了します。
+
+### 書き込み範囲と復旧順序
+
+Standard の明示的なトランザクションでは LOG 入力は2387、TAG、LOOKUP、VOLATILE
+の書き込みは2388になる場合があります。スキーマ変更の許可と行変更のトランザクション対応は別です。
+
+取り消しや切断後は機密値を除きエラー番号と診断を保存します。別の接続でキーから行を検索し、テーブル、列、索引、権限を確認します。Cluster では別 Broker でも確認しますがノードごとの
+COMMIT は不要です。未反映の手順から再開します。
+
 ## トランザクションの実行
 
 ```sql
@@ -130,10 +334,16 @@ ROLLBACK;
 SELECT COUNT(*) AS after_rollback FROM ch8_tx;
 ```
 
-結果は0と2です。
-現在のTRANSACTIONのTRUNCATEは全行削除として、明示的トランザクションに含まれます。
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+9.0 では両方とも0行です。TRUNCATE は ROLLBACK で取り消せません。取り消す場合は TRANSACTION テーブルで DELETE を使い、その後 DDL を実行しないでください。
+
+**8.7** — 結果は0と2です。
+TRANSACTIONのTRUNCATEは全行削除として、明示的トランザクションに含まれます。
 LOG・TAGのデータ削除や、CREATE・ALTER・DROPなどのスキーマ変更と混同しないでください。
 スキーマ操作は業務トランザクションの外で行うことが運用基準です。
+
+[9.0 への移行](../../reference/support-scope-constraints/compatibility-version/#upgrade90)
 
 <a id="다른-테이블-조회와-쓰기의-경계가-다릅니다"></a>
 

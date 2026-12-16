@@ -11,6 +11,24 @@ aliases:
 
 8.5 또는 8.7에서 이전하기 전에 버전별 호환성을 확인하세요. 미지원 표시는 해당 기능을 처음으로 지원하지 않는 버전을 뜻합니다.
 
+## 9.0 SQL과 애플리케이션 이전 {#upgrade90}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+8.5 또는 8.7에서 이전하기 전에 데이터 변경 작업과 입력 파일을 먼저 점검하세요. 다음 항목은 기존 프로그램의 결과에 영향을 줄 수 있습니다.
+
+| 항목 | 이전 동작 또는 의존성 | 9.0에서 확인할 사항 |
+|---|---|---|
+| [DDL](../../../rdb-table-usage/transaction/#ddl90) | 트랜잭션 중 거절 | 앞선 변경이 커밋되므로 작업 분리 |
+| [SQL](../../sql/syntax/#one-statement) | 여러 문장을 한 요청에 전송 | 2850 발생 전에 문장별로 분리 |
+| [DATETIME](../../sql/functions/datetime/#iso90) | `.1`을 1밀리초로 사용 | 자동 인식은 100밀리초이므로 기존 서식 명시 |
+| ISO | 현지 시각 뒤에 문자 Z | UTC로 해석되므로 현지 시각이면 Z 제거 |
+| [READ](../../../dfq/read-options/#file90) | INTEGER, DATETIME, LONG | BOOLEAN, DATE, TIME 매핑 확인 |
+| [SQLSTATE](../../error-codes/#sqlstate) | 42000, 23000만 비교 | 세부 코드 또는 앞 두 자리로 분류 |
+
+9.0 서버와 SDK를 함께 적용하면 Native 4.0.5를 사용합니다. 8.7의 4.0.4 연결에서는 새 날짜·시각 타입을 ISO 문자열로 교환하세요. TRUE, FALSE를
+컬럼 이름으로 썼다면 `"TRUE"`처럼 인용합니다. Cluster에서는 Broker와 Warehouse를 같은 버전으로 맞추고 신규 타입을 저장한 DB를 구버전으로 열지 마세요.
+
 ## 8.7.0 버전 하위 호환성
 
 {{< dbms_since "v8.7.0" >}}
@@ -57,7 +75,7 @@ aliases:
   [다중 호스트 연결](/dbms/development-tools-integration/jdbc/#jdbc-multi-host)의 URL과
   timeout 설정을 확인하십시오.
 - 8.7에서 숫자 ARRAY와 선택 컬럼 Append가 도입되었습니다. 9.0의 가변 길이와 대형 ARRAY에는
-  연결 시 확장 기능을 협상하는 서버와 SDK를 사용합니다. Cluster Edition은 모든 노드를
+  Native 4.0.5 이상을 지원하는 서버와 SDK를 사용합니다. Cluster Edition은 모든 노드를
   함께 업그레이드합니다. 자세한 SQL과 API는
   [숫자 ARRAY 타입](/dbms/reference/sql/types/array/)과
   [Sparse ARRAY와 선택 컬럼 Append API](/dbms/development-tools-integration/data-input-load-export/array-append/)를

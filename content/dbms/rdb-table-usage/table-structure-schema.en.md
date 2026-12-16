@@ -105,3 +105,12 @@ DROP TABLE ch8_schema;
 
 The count before cleanup is 1. Continue with [Create, Alter, and Drop](../create-alter-drop/) for
 schema changes and [Index Design](../index-performance/) for query access paths.
+
+## Status and schedule columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Store local appointments as TIMESTAMP WITHOUT TIME ZONE with a separate region column. Record
+fulfillment as a DATETIME instant.
+
+[Type ranges and constraints](../../reference/sql/types/)

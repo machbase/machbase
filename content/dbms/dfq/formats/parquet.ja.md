@@ -41,7 +41,7 @@ LeRobotの例は、このセンサーファイルとは別のデータです。
 | `validate_columns` | all | all, projected | リモートnative照会で必要な列だけを検証するにはprojectedを指定 |
 | `sources` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 順序付きのファイル一覧。位置引数やsourceと併用できません。 |
 | `names` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 元の順序に従って出力列名を指定します。 |
-| `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。 |
+| `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,BINARY,VARBINARY,LOCAL_TIMESTAMP | 列ごとのSQL型。*には対象の列名を指定します。 |
 | `filename` | false | true / false | 出所のファイル名列を追加します。 |
 | `parallel` | auto | auto,false | 実行方針。有効な組み合わせを確認してください。 |
 | `on_error` | error | error | errorのみ対応。エラー行のスキップはできません。 |
@@ -254,16 +254,16 @@ FROM READ('/srv/dfq/bad.parquet',
 
 | Parquet/Arrowの保存型 | 既定のnative SQL返却型 | envelopeの正規値 |
 |---|---|---|
-| BOOLEAN | INTEGER 0/1 | JSON boolean |
+| BOOLEAN | BOOLEAN | JSON boolean |
 | 符号付き8/16、32、64ビット整数 | SHORT、INTEGER、LONG | 正確な10進文字列 |
 | 符号なし8/16、32、64ビット整数 | USHORT、UINTEGER、ULONG | 正確な10進文字列 |
 | FLOAT16/FLOAT32、FLOAT64 | FLOAT、DOUBLE | 有限値はJSON数値。非有限値はNaN、Infinity、-Infinityの文字列 |
 | STRING | VARCHAR | UTF-8文字列 |
 | BINARY、FIXED_LEN_BYTE_ARRAY | BINARY | base64文字列 |
 | DECIMAL | 対応精度範囲のDECIMAL | scaleを保つ正確な10進文字列 |
-| DATE | DATETIME | 元の単位の正確なtick文字列 |
-| TIMESTAMP、INT96 | DATETIME | 元の単位の正確なtick文字列 |
-| TIME | 午前0時からのナノ秒LONG | 元の単位の正確なtick文字列 |
+| DATE | DATE | 元の単位の正確なtick文字列 |
+| TIMESTAMP、INT96 | DATETIME (UTC) / TIMESTAMP WITHOUT TIME ZONE | 元の単位の正確なtick文字列 |
+| TIME | TIME(9) | 元の単位の正確なtick文字列 |
 | STRUCT | JSON | オブジェクト |
 | LIST | JSON | 配列 |
 | MAP | JSON | `[{"key":...,"value":...},...]` のentry配列 |
@@ -298,15 +298,7 @@ SQL名が長すぎる場合や、大文字・小文字を無視した比較で�
 names=で名前を変更するか、envelopeを使ってください。
 SQL NULLは、空文字列、空BINARY、空LIST、空MAPと区別します。
 
-native FLOAT/DOUBLEはNaN、無限大、負の0を保持します。
-ただし、DBのNULL予約ビットパターンや範囲外の値は拒否します。
-整数のNULL予約値も正常値として暗黙に返しません。
-
-native DATE/TIMESTAMPは他のREADと同じ時刻方針です。
-0以上でSQLのナノ秒範囲内である必要があります。
-負のepochや単位変換のオーバーフローはNATIVE_VALUE_UNREPRESENTABLEです。
-元のtickが必要ならenvelopeを使ってください。
-TIMEは0〜86,399,999,999,999ナノ秒のLONGです。元のtime型と単位は別途保持します。
+タイムゾーン付き TIMESTAMP には DATETIME の範囲が適用されます。元の tick は envelope で取得します。タイムゾーンなしの TIMESTAMP は現地日時を保持します。
 
 DECIMALがエンジンの上限を超えると、既定のnative prepareでエラーになります。
 precisionは最大65、scaleは0〜30です。
@@ -352,3 +344,35 @@ Parquetの1次元数値LISTを投影すると、実際の長さと要素のNULL�
 ## DFE · COPY
 
 [COPY → PARQUET](/ja/dbms/dfe/formats/parquet/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
+
+## 時刻列の読み込み
+
+{{< dbms_since "v9.0.0" >}}
+
+現地の予約日時は `LOCAL_TIMESTAMP` で読みます。時差付きの測定値には DATETIME を指定します。
+
+[列の型指定](../../read-options/#file90)
+
+### COPY と READ で精度を確認
+
+Standard Edition でサーバーが書き込める未使用のパスを両方の文に指定します。
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.parquet' FORMAT PARQUET;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.parquet', 'format=parquet');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[形式別の保存型](../../../dfe/types/#file90)
+
+上のファイルの現地日時がソウルの場合、次のように実際の瞬間を求めます。DATETIME の表示はセッション地域に従います。
+
+```sql
+SELECT l, l AT TIME ZONE 'Asia/Seoul' AS measured_at
+FROM READ('source=/tmp/mb90_round.parquet');
+```

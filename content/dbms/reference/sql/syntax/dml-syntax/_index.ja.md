@@ -379,3 +379,11 @@ DELETE FROM device_state WHERE id = 1;
 - [LOOKUPの述語UPDATE](./lookup-predicate-update-syntax/) - 一般条件式による更新
 - [LOOKUPの述語DELETE](./lookup-predicate-delete-syntax/) - 一般条件式による削除
 - [LOAD DATA INFILE](../load-data-infile-syntax/) - CSVファイルの一括取り込み
+
+## 既定値と NULL の入力
+
+{{< dbms_since "v9.0.0" >}}
+
+既定値を使う列は INSERT の対象から省略します。NULL 許容列に明示した NULL はそのまま保存されます。BOOLEAN には整数の 0 と 1 も入力できます。
+
+[入力例](../../../../data-modeling-table-design/schema-objects-definition/#schedule)

@@ -105,3 +105,11 @@ DROP TABLE ch8_schema;
 クリーンアップ前の件数は1です。
 スキーマ変更は[作成・変更・削除](../create-alter-drop/)、クエリのアクセス経路は
 [インデックス設計](../index-performance/)で引き続き確認してください。
+
+## 状態と予定の列
+
+{{< dbms_since "v9.0.0" >}}
+
+予約の現地日時には TIMESTAMP WITHOUT TIME ZONE を使い地域名を別列に保存します。実際の処理時点は DATETIME に記録します。
+
+[型の範囲と制約](../../reference/sql/types/)

@@ -4473,3 +4473,12 @@ BOMは自動付与しません。UTF-16の通常文字に含まれる00バイト
 出力サイズ64 MiBと実行メモリ予算を適用します。UTF-16などで出力が増えると、
 入力が上限以下でも失敗する場合があります。Edition、空の値、定数結果の長さの規則は
 [BLOB_TO_TEXT](#blob_to_text)と同じです。
+
+## 基準時刻の選択
+
+{{< dbms_since "v9.0.0" >}}
+
+トランザクション開始は CURRENT_TIMESTAMP、文の開始は STATEMENT_TIMESTAMP()、評価時は CLOCK_TIMESTAMP()
+を使います。UTC_DATE()、UTC_TIME()、UTC_TIMESTAMP() は UTC 基準です。
+
+[日時関数](../datetime/#clocks)

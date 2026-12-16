@@ -167,3 +167,11 @@ Standard Edition에서 ROWID를 지원하는 서버와 연결하면 `supportsGet
 `true`, `getRowIdLifetime()`은 `ROWID_VALID_OTHER`를 반환합니다. 지원하지 않는 서버 또는
 Cluster Edition에서는 각각 `false`와 `ROWID_UNSUPPORTED`를 반환합니다. 사용 예제는
 [ROWID와 INSERT 결과 ID](/dbms/reference/sql/rowid/)를 참고하십시오.
+
+## 키 속성 확인
+
+{{< dbms_since "v9.0.0" >}}
+
+기본 키 컬럼은 IS_PRIMARY_KEY로, 기본 키를 구성하는 인덱스는 RDB_KIND로 확인합니다. 보조 인덱스의 이름으로 종류를 추측하지 마세요.
+
+[카탈로그 조회](../../../reference/system-catalog/meta/#keys90)

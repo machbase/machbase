@@ -26,6 +26,8 @@ this chapter are described for the Standard Edition.
 | [14.7 Selection Aggregates and Corrected Sums](./aggregates/) | Choosing a reference row and correcting summation error |
 | [14.8 PIVOT](./pivot/) | Turning series into comparison columns |
 | [14.9 SOURCE and PROVENANCE](./provenance/) | Tracing the source observations used in a computation |
+| [14.10 Date and time arithmetic](./date-arithmetic/) | One day versus 24 hours |
+| [14.11 Analyze data across time zones](./time-zones/) | Reporting dates |
 
 ## SQL Syntax and Function Reference
 

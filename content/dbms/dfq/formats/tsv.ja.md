@@ -502,3 +502,29 @@ SELECTとtype.列名にはこの名前を使ってください。
 ## DFE · COPY
 
 [COPY → TSV](/ja/dbms/dfe/formats/tsv/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
+
+## 時刻列の読み込み
+
+{{< dbms_since "v9.0.0" >}}
+
+現地の予約日時は `LOCAL_TIMESTAMP` で読みます。時差付きの測定値には DATETIME を指定します。
+
+[列の型指定](../../read-options/#file90)
+
+### COPY と READ で精度を確認
+
+Standard Edition でサーバーが書き込める未使用のパスを両方の文に指定します。
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.tsv' FORMAT TSV;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.tsv', 'format=tsv',
+    'header=true','type.b=BOOLEAN','type.d=DATE','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[形式別の保存型](../../../dfe/types/#file90)

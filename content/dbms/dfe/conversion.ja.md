@@ -109,3 +109,11 @@ TO FILE 's3://sensor-archive/daily/mixed.parquet'
 FORMAT PARQUET
 WITH ('target.s3.profile=archive-writer');
 ```
+
+## 日時の精度
+
+{{< dbms_since "v9.0.0" >}}
+
+Parquet の TIME は time64[ns]、現地日時は型と精度を持つ ISO 文字列です。
+
+[形式別の対応](../types/#file90)

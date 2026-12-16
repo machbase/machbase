@@ -1724,7 +1724,7 @@ table with the same name. To rerun, start with the setup SQL.
 
 ## Versions and Limitations
 
-- `ARRAY` and selected-column Append are Machbase DBMS 9.0 features.
+- `ARRAY` and selected-column Append were introduced in Machbase DBMS 8.7.0.
 - Public ARRAY element positions are 0-based. Subtract 1 from sparse ARRAY and selected-target
   positions used by earlier development versions with 1-based positions. Do not change
   separately defined 1-based standard APIs such as JDBC parameter positions.
@@ -1733,15 +1733,14 @@ table with the same name. To rerun, start with the setup SQL.
 - C API column-name lists are NULL-terminated arrays without a separate count.
 - Invalid element counts, duplicate or out-of-range positions, duplicate targets, whole/element
   target conflicts, and mismatched value counts are errors.
-- Until an official module release, the Go ARRAY API requires linking development source
-  that includes the feature.
+- Check the ARRAY APIs available in the installed Go module.
 - SDKs must not include failed rows in success counts.
 
 ## Appending to Selected Positions of a Large 9.0 ARRAY
 
 {{< dbms_since "v9.0.0" >}}
 
-On a connection that has negotiated the array extension, targets up to `PAYLOAD[65535]`, within the
+On Native 4.0.5 or later, targets up to `PAYLOAD[65535]`, within the
 declared bound, can be specified. Positions 0 through 1,023 are transmitted in the existing format,
 and the 32-bit position format is used from position 1,024 on. The same 0-based position rules apply
 to the small ARRAY examples above.

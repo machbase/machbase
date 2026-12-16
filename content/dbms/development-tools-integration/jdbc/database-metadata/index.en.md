@@ -164,3 +164,12 @@ When connected to a Standard Edition server that supports ROWID, `supportsGetGen
 returns `true`, and `getRowIdLifetime()` returns `ROWID_VALID_OTHER`. On an unsupported server
 or Cluster Edition, they return `false` and `ROWID_UNSUPPORTED`, respectively. See
 [ROWID and INSERT Result IDs](/dbms/reference/sql/rowid/) for examples.
+
+## Inspect keys
+
+{{< dbms_since "v9.0.0" >}}
+
+Use IS_PRIMARY_KEY for column membership and RDB_KIND for index kind. An index name alone cannot
+identify a primary key.
+
+[Catalog query](../../../reference/system-catalog/meta/#keys90)

@@ -215,3 +215,12 @@ with ordinal APIs for older-version compatibility.
 In production, prioritize SQLSTATE, error codes, and exception types over message text. For version
 combinations and SDK error codes, see
 [Client/Server Protocol Compatibility](../../../support-scope-constraints/compatibility-xma-protocol/).
+
+## Resolve ambiguous inputs
+
+{{< dbms_since "v9.0.0" >}}
+
+An ambiguous input is reported as UNKNOWN at prepare time. If it remains ambiguous at execution,
+error 2851 can occur. Bind a typed NULL or specify the target with CAST.
+
+[Type inference](../../../../development-tools-integration/concepts-common/#bind90)

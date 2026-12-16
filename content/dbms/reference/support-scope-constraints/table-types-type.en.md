@@ -132,3 +132,12 @@ SELECT * FROM sensor_data
 WHERE name = 'sensor01'
   AND time BETWEEN TO_DATE('2024-01-01') AND TO_DATE('2024-01-02');
 ```
+
+## New column types
+
+{{< dbms_since "v9.0.0" >}}
+
+TAG, LOG, LOOKUP, VOLATILE and TRANSACTION accept BOOLEAN, DATE, TIME and TIMESTAMP WITHOUT TIME
+ZONE as regular columns. Keep TAG BASETIME as DATETIME. TRANSACTION requires Standard.
+
+[Type ranges and constraints](../../sql/types/)

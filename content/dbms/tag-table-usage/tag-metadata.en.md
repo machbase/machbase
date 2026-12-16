@@ -639,3 +639,11 @@ DROP TABLE ch5_meta_json;
 DROP TABLE ch5_meta_json_indexed;
 DROP TABLE ch5_meta_complete;
 ```
+
+## Locate metadata tables
+
+{{< dbms_since "v9.0.0" >}}
+
+Look up TABLE_ID and META_TABLE_ID in `M$SYS_TAG_TABLES`, then inspect roles in `M$SYS_TAG_COLUMNS`.
+
+[Catalog query](../../reference/system-catalog/meta/#tag90)

@@ -210,3 +210,49 @@ VIEW は繰り返すクエリに名前を付けますが、結果自体は保存
 元の行に記録した属性を使います。
 
 VIEW の作成・クエリ・削除と制約は[VIEW SQL リファレンス](/dbms/reference/sql/syntax/)を参照してください。
+
+## 勤務予定と実測時刻 {#schedule}
+
+{{< dbms_since "v9.0.0" >}}
+
+勤務日と開始時刻を分けると日別に検索できます。現地の予約日時は1列に、実測した瞬間は DATETIME に記録します。未使用の名前で同じ接続から1文ずつ実行します。
+
+```sql
+CREATE LOG TABLE doc90_plan (
+    id INTEGER, enabled BOOLEAN DEFAULT TRUE, work_day DATE,
+    starts_at TIME(6) DEFAULT TIME '09:00',
+    booked TIMESTAMP WITHOUT TIME ZONE DEFAULT LOCALTIMESTAMP,
+    measured_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO doc90_plan (id, work_day) VALUES (1, DATE '2024-02-29');
+INSERT INTO doc90_plan (id, enabled, starts_at) VALUES (2, 0, NULL);
+INSERT INTO doc90_plan (id, starts_at) VALUES (3, TIME '08:30:00.123456789');
+SELECT id, enabled, starts_at FROM doc90_plan ORDER BY id;
+```
+
+| id | enabled | starts_at |
+|---|---|---|
+| 1 | true | 09:00:00.000000 |
+| 2 | false | NULL |
+| 3 | true | 08:30:00.123457 |
+
+1行目は省略した列に既定値を使い、2行目は明示した NULL を保持します。3行目は小数秒を6桁に丸めます。
+
+直近6時間の測定値を取得します。終了時刻を含めないことで隣接する区間での二重集計を防ぎます。
+
+```sql
+SELECT id, measured_at FROM doc90_plan
+WHERE measured_at >= NOW() - INTERVAL '6 hours' AND measured_at < NOW()
+ORDER BY measured_at, id;
+```
+
+ID 順で先頭を飛ばすと 2 と 3 が返ります。実習後にテーブルを削除します。
+
+```sql
+SELECT id FROM doc90_plan ORDER BY id
+OFFSET 1 ROW FETCH NEXT 2 ROWS ONLY;
+```
+
+```sql
+DROP TABLE doc90_plan;
+```

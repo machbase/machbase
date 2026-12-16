@@ -310,3 +310,93 @@ unixODBC에서 표준 문자 bind를 쓰면 `CAST(TO_VECTOR(?,65536) AS FLOAT[65
 {{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 애플리케이션은 `machcli.h`를 포함하고 `MachCLI*()`를 호출했습니다. 해당 호출을 Machbase SQLCLI(`machbase_sqlcli.h`) 또는 ODBC로 이관한 뒤 다시 빌드하세요. MachEngine의 `Mach*()` API는 계속 지원합니다.
 
 [8.5에서 이전하기](../../reference/support-scope-constraints/compatibility-version/#removed-features-870)
+
+## 타입, 실행 취소와 진단
+
+{{< dbms_since "v9.0.0" >}}
+
+왼쪽부터 BOOLEAN, DATE, TIME, TIMESTAMP WITHOUT TIME ZONE 순서입니다.
+
+| 작업 | API 및 값 |
+|---|---|
+| 타입 | `SQL_BIT, SQL_TYPE_DATE, SQL_TYPE_TIME, SQL_TYPE_TIMESTAMP` |
+| 나노초 확인 | `SQL_C_MACHBASE_TIME_NS, SQL_TIMESTAMP_STRUCT.fraction` |
+| 입력 타입과 NULL | `SQLDescribeParam, SQL_NULL_DATA` |
+| 취소 | `SQLCancel(hstmt)` |
+| 오류 진단 | `SQLGetDiagRec, SQLGetDiagField, HY008` |
+
+[취소 결과와 연결 재사용](../concepts-common/#cancel90) · [오류 위치](../../reference/error-codes/#sqlstate)
+
+## 오류 위치를 C에서 읽기
+
+{{< dbms_since "v9.0.0" >}}
+
+별도 연결에서 할당한 문장 핸들을 전달합니다. 존재하지 않는 컬럼을 준비해 `42703 2056 8`을 출력합니다. 핸들을 재사용하기 전에 진단을 읽고 실습 연결을 닫습니다.
+
+```c
+#include <stdio.h>
+#include <machbase_sqlcli.h>
+
+int diagnose(SQLHSTMT stmt)
+{
+    SQLCHAR state[6] = {0}, message[1024];
+    SQLINTEGER code = 0, position = 0;
+    SQLSMALLINT length = 0;
+    SQLRETURN rc;
+    rc = SQLExecDirect(stmt, (SQLCHAR *)"ALTER SESSION SET DETAILED_ERRORS=ON", SQL_NTS);
+    if (!SQL_SUCCEEDED(rc)) return 1;
+    rc = SQLPrepare(stmt, (SQLCHAR *)"SELECT wrong_column", SQL_NTS);
+    if (rc != SQL_ERROR) return 1;
+    rc = SQLGetDiagRec(SQL_HANDLE_STMT, stmt, 1, state, &code, message,
+                       sizeof(message), &length);
+    if (!SQL_SUCCEEDED(rc)) return 1;
+    rc = SQLGetDiagField(SQL_HANDLE_STMT, stmt, 1, SQL_DIAG_MACHBASE_POSITION,
+                         &position, sizeof(position), &length);
+    if (!SQL_SUCCEEDED(rc)) return 1;
+    printf("%s %d %d\n", state, (int)code, (int)position);
+    return 0;
+}
+```
+
+`SQLError`와 `SQLGetDiagRec`은 SQLSTATE와 번호를 제공합니다. `SQLGetDiagField`에서 `SQL_DIAG_MACHBASE_COLUMN`과 `SQL_DIAG_MACHBASE_PARAMETER`도 SQLINTEGER로 읽습니다. 값이 없으면 SQL_NO_DATA입니다.
+
+## 실행 중인 조회 취소 {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+실습 전용 연결에서 실행 시간이 긴 조회문을 sql에 전달하세요. 이 예제는 200밀리초 뒤에 취소를 요청합니다. 정상 완료와 취소는 원래 실행 결과로 구별합니다. 취소된 경우
+오류 3027을 확인한 뒤 같은 연결에서 SELECT 1을 실행합니다. POSIX 환경의 전용 문장 핸들과 스레드를 사용합니다. 반환값 0은 후속 조회 성공입니다.
+
+```c
+#include <stdio.h>
+#include <pthread.h>
+#include <unistd.h>
+#include <machbase_sqlcli.h>
+
+static void *cancel_later(void *stmt)
+{
+    usleep(200000);
+    SQLCancel((SQLHSTMT)stmt);
+    return NULL;
+}
+
+int run(SQLHSTMT stmt, SQLCHAR *sql)
+{
+    pthread_t worker;
+    SQLINTEGER code = 0;
+    SQLSMALLINT len;
+    SQLCHAR state[6], message[1024];
+    if (pthread_create(&worker, NULL, cancel_later, stmt)) return 1;
+    SQLRETURN rc = SQLExecDirect(stmt, sql, SQL_NTS);
+    pthread_join(worker, NULL);
+    if (rc == SQL_ERROR) {
+        if (!SQL_SUCCEEDED(SQLGetDiagRec(SQL_HANDLE_STMT, stmt, 1,
+                state, &code, message, sizeof(message), &len))) return 1;
+        printf("%s %d\n", state, (int)code);
+        if (code != 3027) return 1;
+    } else if (!SQL_SUCCEEDED(rc)) return 1;
+    SQLFreeStmt(stmt, SQL_CLOSE);
+    if (!SQL_SUCCEEDED(SQLExecDirect(stmt, (SQLCHAR *)"SELECT 1", SQL_NTS))) return 1;
+    return !SQL_SUCCEEDED(SQLFetch(stmt));
+}
+```

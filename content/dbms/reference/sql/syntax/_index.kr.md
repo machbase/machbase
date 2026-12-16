@@ -11,6 +11,31 @@ aliases:
 
 SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기와 최소 예시를 제공합니다.
 
+## SQL 요청 단위 {#one-statement}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+직접 실행, 준비문, Embedded 모두 요청 한 번에 한 문장씩 전송합니다. 두 번째 문장이 있으면 첫 문장도 실행하지 않고 `ERR-02850` (`42601`)을
+반환합니다. 문자열과 주석 안의 세미콜론과 빈 구분자는 문장으로 세지 않습니다.
+
+[문자열 리터럴](./string-literals/) · [INTERVAL](./interval/) · [버전별
+변경](../../support-scope-constraints/compatibility-version/#upgrade90)
+
+### 세미콜론과 일괄 처리
+
+8.x에서 마지막 문장만 실행되던 요청도 9.0에서는 전체가 거절됩니다. 두 INSERT를 한 번에 보내면 2850 오류가 나고 저장되는 행은 없습니다. 같은 연결에서 각 문장을
+다시 보낼 수 있습니다.
+
+아래는 각각 요청 하나입니다. 마지막 구분자는 생략할 수 있습니다. 인용 식별자와 주석에도 세미콜론이 들어가므로 문자 하나로 분리하지 마세요.
+
+```sql
+SELECT 1;; -- trailing
+SELECT 'a;b' AS "x;y";
+SELECT E'a\n;b' /* ; */;
+```
+
+여러 값에는 준비문과 배열 바인드를 사용합니다. 서로 다른 수정문은 JDBC의 addBatch()마다 한 문장씩 등록한 뒤 executeBatch()를 호출합니다.
+
 ## 지원 SQL 구문 목록
 
 | 구문 | 분류 | 설명 |

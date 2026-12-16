@@ -274,3 +274,37 @@ SELECT TIME,AVG(V) AS A FROM TS13_MIX TIMESTAMP(TIME) SAMPLE BY 1s FROM FROM_TIM
 ```text
 2374 - Invalid FILL PREV reference (MISSING). The alias does not exist in the SELECT outputs.
 ```
+
+## 달력 기준 집계
+
+{{< dbms_since "v9.0.0" >}}
+
+Standard에서 `ALIGN TO CALENDAR TIME ZONE`에 지역을 명시하면 그 지역의 날짜 경계로 버킷을 정렬합니다. 여름 시간 전환일에는 하루가 23시간 또는
+25시간일 수 있습니다.
+
+[하루와 24시간](../date-arithmetic/)
+
+## 서울 자정부터 하루 집계
+
+{{< dbms_since "v9.0.0" >}}
+
+Standard의 실습 연결에서 실행합니다. 시간대는 입력 해석과 달력 경계에 각각 지정합니다. 두 측정값은 같은 날에 포함되어 평균 15를 반환합니다.
+
+```sql
+ALTER SESSION SET TIMEZONE = 'Asia/Seoul';
+CREATE TAG TABLE MB90_motor (
+    name VARCHAR(32) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE SUMMARIZED
+);
+INSERT INTO MB90_motor VALUES ('tag1','2020-01-01 08:00:00',10);
+INSERT INTO MB90_motor VALUES ('tag1','2020-01-01 12:00:00',20);
+EXEC TABLE_FLUSH(MB90_motor);
+SELECT NAME, TIME, AVG(VALUE)
+FROM MB90_motor
+WHERE NAME = 'tag1'
+  AND TIME >= '2020-01-01 00:00:00'
+  AND TIME <  '2020-01-02 00:00:00'
+SAMPLE BY 1d
+ALIGN TO CALENDAR TIME ZONE 'Asia/Seoul'
+ORDER BY TIME;
+DROP TABLE MB90_motor;
+```

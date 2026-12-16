@@ -317,3 +317,11 @@ REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM ex
 ```
 
 [13.11 권한과 운영](/kr/dbms/dfe/operations/)
+
+## DDL과 선행 커밋
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+DDL 권한 오류가 발생해도 이전 DML은 이미 커밋됐을 수 있습니다. 권한을 확인한 뒤 실제로 누락된 작업만 다시 실행하세요.
+
+[커밋 결과 확인하기](../../rdb-table-usage/transaction/#ddl90)

@@ -17,6 +17,56 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 返されます。メッセージの文言は製品の改善に伴って変わる場合があるため、アプリケーションでは
 メッセージ文字列ではなくエラーコードを基準に処理します。
 
+## SQLSTATE とエラー位置 {#sqlstate}
+
+{{< dbms_since "v9.0.0" >}}
+
+Machbase 番号と5文字の SQLSTATE を確認します。詳細表示が無効でも分類を取得できます。[全分類表 CSV](/dbms/machbase-sqlstate.csv)
+の空欄は未分類で、既定値は `HY000` です。
+
+| エラー | SQLSTATE | 意味 |
+|---|---|---|
+| 2010, 2850 | `42601` | 構文または複数の文 |
+| 2025 | `42P01` | テーブルなし |
+| 2056 | `42703` | 列なし |
+| 2851 | `42P18` | 型未確定 |
+| 2857–2859 | `25001` | コミット前の DDL 拒否 |
+| 3027 | `57014` | 実行取り消し |
+
+位置を確認するため2文目は意図的に失敗します。同じ接続で最後の文を実行して既定値に戻します。
+
+```sql
+ALTER SESSION SET DETAILED_ERRORS = ON;
+SELECT wrong_column;
+ALTER SESSION SET DETAILED_ERRORS = OFF;
+```
+
+`SQLSTATE=42703 POSITION=8` は8文字目から不明な列名が始まることを示します。空白と改行も数えます。`COLUMN` は入力値または SET の代入順、`PARAMETER` はバインド順です。すべて1から始まり、不明な項目は省略します。
+
+### DDL の追加診断
+
+| 項目 | 確認内容 |
+|---|---|
+| `IMPLICIT_COMMIT=completed` | 先行変更が確定 |
+| `DDL_COMPLETED` | DDL 自体の完了 |
+| `TRANSACTION_RESUMED` | 後続 SQL のトランザクション再開 |
+
+[失敗後の再試行](../../rdb-table-usage/transaction/#ddl-outcome) · [SQLSTATE 一覧](../sqlstate/)
+
+### 位置と入力番号の区別
+
+韓国語の文字や絵文字も1文字と数え、末尾の次は文字数に1を加えます。2233の本文は内部列番号の場合があります。入力順には COLUMN を使います。2つの引数の間に定数がある場合、最後の入力エラーは
+COLUMN=3、PARAMETER=2 です。式やリモートのエラーでは省略されることがあります。
+
+| SDK | SQLSTATE | POSITION / COLUMN / PARAMETER | 未提供 |
+|---|---|---|---|
+| Python | sqlstate | position, column_number, parameter_number | None |
+| Node.js | sqlState | position, columnNumber, parameterNumber | undefined |
+| .NET | SqlState | Position, ColumnNumber, ParameterNumber | null |
+| JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
+| Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
+| SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
+
 ## SQLパーサーと関数のエラー
 
 | コード | メッセージ | 主な原因 |
@@ -968,6 +1018,20 @@ Machbaseのエラーは、machsql、ドライバーの例外メッセージ、�
 | <code>ERR-02845</code> | <code>ERR_QP_DATABASE_READ_ONLY</code> | <code>Database (%s) is read only.</code> |
 | <code>ERR-02846</code> | <code>ERR_QP_DATABASE_RESERVED_NAME</code> | <code>Database name (%s) is reserved and cannot be used.</code> |
 | <code>ERR-02847</code> | <code>ERR_QP_PREPARED_CATALOG_CHANGED</code> | <code>Prepared statement target database (%s) changed.</code> |
+| <code>ERR-02848</code> | <code>ERR_QP_READ</code> | <code>READ %s: %s</code> |
+| <code>ERR-02849</code> | <code>ERR_QP_COPY</code> | <code>COPY %s: %s</code> |
+| <code>ERR-02850</code> | <code>ERR_QP_MULTIPLE_STATEMENTS</code> | <code>Multiple SQL statements are not allowed in a single request.</code> |
+| <code>ERR-02851</code> | <code>ERR_QP_INDETERMINATE_PARAMETER</code> | <code>Cannot determine parameter type. Specify a bind type or use CAST.</code> |
+| <code>ERR-02852</code> | <code>ERR_QP_PAGE_COUNT</code> | <code>Invalid row count in FETCH or LIMIT.</code> |
+| <code>ERR-02853</code> | <code>ERR_QP_PAGE_OFFSET</code> | <code>Invalid row count in OFFSET.</code> |
+| <code>ERR-02854</code> | <code>ERR_QP_INTERVAL_FIELD</code> | <code>Interval field out of range.</code> |
+| <code>ERR-02855</code> | <code>ERR_QP_INTERVAL_TEXT</code> | <code>Invalid interval literal.</code> |
+| <code>ERR-02856</code> | <code>ERR_QP_INTERVAL_ZERO</code> | <code>Division of an interval by zero.</code> |
+| <code>ERR-02857</code> | <code>ERR_QP_DDL_SAVEPOINT</code> | <code>Cannot execute DDL while a savepoint is active.</code> |
+| <code>ERR-02858</code> | <code>ERR_QP_DDL_CURSOR</code> | <code>Cannot execute DDL while a cursor is open.</code> |
+| <code>ERR-02859</code> | <code>ERR_QP_DDL_APPEND</code> | <code>Cannot execute DDL while an append handle is open.</code> |
+| <code>ERR-02860</code> | <code>ERR_QP_DDL_RESUME</code> | <code>Failed to resume the transaction after DDL. Reconnect.</code> |
+| <code>ERR-02861</code> | <code>ERR_QP_VIEW_COLUMN_CHANGED</code> | <code>View column (%s.%s) no longer matches its source. Recreate the view.</code> |
 
 ### `ERR-03000`–`ERR-03999` (65)
 

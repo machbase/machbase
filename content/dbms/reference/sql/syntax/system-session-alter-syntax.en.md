@@ -217,6 +217,23 @@ alter_session_stmt ::=
     'ALTER SESSION SET' session_property_name '=' value
 ```
 
+### Inspect session settings {#settings90}
+
+{{< dbms_since "v9.0.0" >}}
+
+| ALTER SESSION SET | Values |
+|---|---|
+| [STANDARD_CONFORMING_STRINGS](../string-literals/) | ON, OFF (default) |
+| [TIMEZONE](../../../configuration/configuration-timezone/#zone90) | `'UTC'`, `'+0900'`, `'America/New_York'` |
+| [DETAILED_ERRORS](../../../error-codes/#sqlstate) | ON, OFF (default) |
+
+```sql
+SELECT ID, TIMEZONE, TIMEZONE_OFFSET, STANDARD_CONFORMING_STRINGS,
+       DETAILED_ERRORS FROM V$SESSION;
+```
+
+`TIMEZONE_OFFSET` is read-only and expressed in seconds. Restore session settings before returning a pooled connection.
+
 ### SET SQL_LOGGING {#set-sql_logging}
 
 {{< dbms_since "v8.5.0" >}}

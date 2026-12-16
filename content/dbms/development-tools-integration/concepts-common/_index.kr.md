@@ -149,3 +149,86 @@ Append 연결은 일반 쿼리 연결과 분리하고 flush, close와
 - 연결 풀에서 오류가 난 연결은 유효성 검사 후 반환하거나 폐기합니다.
 
 운영 오류 분류와 진단 순서는 [문제 해결](/dbms/troubleshooting/)을 참고하십시오.
+
+## 준비문과 타입 추론 {#bind90}
+
+{{< dbms_since "v9.0.0" >}}
+
+한 요청에 한 문장을 전송합니다. 준비 단계에서 각 물음표의 주변 식으로 입력 타입을 정합니다. 아래에서 id는 INTEGER, tm은 DATETIME입니다.
+
+| SQL | 입력 타입 |
+|---|---|
+| `id = ?` | INTEGER |
+| `tm BETWEEN ? AND ?` | DATETIME, DATETIME |
+| `LIMIT ? OFFSET ?` | LONG, LONG |
+| `CAST(? AS TIME(6))` | TIME(6) |
+| `? + ?` | UNKNOWN, UNKNOWN |
+
+UNKNOWN은 실행할 때 값으로 결정합니다. 같은 준비문도 실행마다 결과 타입이 바뀔 수 있으므로 실행 후 메타데이터를 읽습니다. NULL만으로 결정할 수 없으면 드라이버에서
+타입을 지정하거나 CAST를 사용합니다. [Python 실습](../python/#bind90)
+
+## 실행 취소와 연결 재사용 {#cancel90}
+
+{{< dbms_since "v9.0.0" >}}
+
+동기 실행은 다른 스레드에서 취소를 요청합니다. 취소 API가 반환되어도 원래 호출이 끝날 때까지 연결과 문장을 유지합니다. 원래 호출이 3027을 반환하면 취소된 것입니다. 이미
+완료됐다면 정상 결과를 사용합니다.
+
+Native 4.0.5 이상에서 취소 키를 받은 연결은 재로그인 없이 다음 문장을 실행할 수 있습니다. 배열 실행은 처리된 행이 남을 수 있으므로 재시도 전에 행별 결과를
+확인하세요. 연결 풀에는 실행 종료를 확인하고 세션 설정을 복원한 뒤 반환합니다.
+
+[Embedded API에서 타입과 오류 확인](./embedded/)
+
+### 실행 단계별 취소 확인
+
+준비, 실행, 배열 실행, FETCH 중에 취소할 수 있습니다. 늦게 도착한 요청은 다음 문장에 적용되지 않습니다. 문장을 지정해 취소하면 다른 문장은 계속 실행됩니다. 연결
+취소는 현재 요청을 대상으로 합니다. SQLCLI의 취소된 실행은 HY008을 반환합니다. JDBC는 실행 전에 setQueryTimeout(5)로 5초 제한을 지정할 수
+있습니다.
+
+[SQLCLI](../cli-odbc/#cancel-example) · [JDBC](../jdbc/#cancel-example) · [Node.js](../node-js-typescript/#cancel-example) · [.NET](../net-connector/#cancel-example) · [Go](../go/#cancel-example)
+
+## 입력과 결과 메타데이터 {#param90}
+
+{{< dbms_since "v9.0.0" >}}
+
+id는 INTEGER, price는 DECIMAL(12,3)입니다. 이름이 같아도 SQL에 나타난 위치별로 타입을 확인합니다. 이름으로 한 값을 전달하면 각 위치에서 검증합니다.
+
+| SQL | Prepare |
+|---|---|
+| `id = :x OR price = :x` | INTEGER, DECIMAL(12,3) |
+| `id + 1 = ?` | LONG |
+| `price IN (?, ?)` | DECIMAL(12,3), DECIMAL(12,3) |
+| `TO_DATE(?, ?)` | VARCHAR, VARCHAR |
+| `? + 1` | INTEGER |
+| `ABS(?)`, `? IS NULL` | UNKNOWN |
+
+INSERT와 UPDATE의 입력 위치는 대상 컬럼 타입을 확인합니다. 다음 실행은 직전 실행의 타입을 상속하지 않습니다. Native 4.0.4 이하에서는 미정 입력이
+VARCHAR(255)로 표시되거나 준비에 실패할 수 있으므로 각 피연산자에 CAST를 사용합니다.
+
+| SQL | 값 | 결과 |
+|---|---|---|
+| `SELECT ? + ?` | 1, NULL | NULL |
+| `SELECT ? IS NULL` | NULL | TRUE |
+| `SELECT ?` | NULL | 2851 / 42P18 |
+| `SELECT ?` | TypedNull("DATE") | DATE NULL |
+| `SELECT CAST(? AS INTEGER)` | NULL | INTEGER NULL |
+
+| SDK | Prepare | Execute |
+|---|---|---|
+| SQLCLI | SQLDescribeParam, SQL_UNKNOWN_TYPE | SQLDescribeCol |
+| Embedded | MachParamInfo, MACH_DATA_TYPE_UNKNOWN | MachColumnType |
+| JDBC | getParameterMetaData(), UNKNOWN, Types.OTHER | ResultSet.getMetaData() |
+| Python | describe_parameters(sql) | cur.column_metadata |
+| Node.js | stmt.getParameters(), spinerType | stmt.getColumns() |
+| .NET | Prepare(), GetParameterType(0), MachDBType.UNKNOWN | reader.GetFieldType(0) |
+
+SQLCLI와 JDBC의 파라미터는 1부터, 나머지 표의 위치는 0부터 셉니다. JDBC Types.OTHER에는 VECTOR도 있으므로 타입명을 확인합니다. .NET은 명시적으로
+Prepare한 파라미터 질의에서 Native 바인드를 사용합니다.
+
+## 기간과 페이징 바인드 {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[공통 데이터](../../reference/sql/syntax/select-syntax/#order90)를 준비하고 각 언어의 예제를 실행합니다. 첫 페이지 요청은 한 행을 건너뛰고 2, 3을 반환합니다.
+
+[JDBC](../jdbc/prepared-types/#paging90) · [Python](../python/#paging90) · [Node.js](../node-js-typescript/#paging90) · [.NET](../net-connector/#paging90)

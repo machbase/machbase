@@ -762,3 +762,82 @@ requires a server that supports VECTOR.
 
 See also [the runnable examples per language](/dbms/ai-search-graphrag/application-integration/)
 and [the VECTOR type](/dbms/reference/sql/types/vector/).
+
+## Types, cancellation and diagnostics
+
+{{< dbms_since "v9.0.0" >}}
+
+The mappings follow BOOLEAN, DATE, TIME and TIMESTAMP WITHOUT TIME ZONE in order.
+
+| Task | APIs and values |
+|---|---|
+| Types | `boolean, YYYY-MM-DD, HH:mm:ss.fffffffff, localTimestamp` |
+| Read nanoseconds | `timeNanoseconds(t)` |
+| Parameters and NULL | `stmt.getParameters(), {type: 'date', value: null}` |
+| Cancellation | `await stmt.cancel(), await conn.cancel()` |
+| Diagnostics | `e.sqlState, e.errno, e.position, e.columnNumber, e.parameterNumber` |
+
+[Cancellation and connection reuse](../concepts-common/#cancel90) · [Error
+positions](../../reference/error-codes/#sqlstate)
+
+## Bind intervals and page sizes {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[Prepare sample data](../concepts-common/#paging90)
+
+Run on an open connection conn. The first result contains 2 and 3.
+
+```javascript
+const page = await conn.prepare(
+    "SELECT ID FROM MB90_Q45S ORDER BY ID OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+);
+try {
+    const [rows] = await page.execute([1, 2]);
+    console.log(rows.map(row => row.ID));
+} finally {
+    await page.close();
+}
+
+const span = await conn.prepare("SELECT ? * INTERVAL '1 minute' AS D");
+try {
+    const [rows] = await span.execute([90]);
+    console.log(rows[0].D);
+} finally {
+    await span.close();
+}
+```
+
+Remaining results · `01:30:00`
+
+## Cancel a running query {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+Pass a long-running query as sql on a dedicated connection. This example requests cancellation after
+200 ms. Use the original call to distinguish completion from cancellation. After error 3027, run
+SELECT 1 on the same connection.
+
+```javascript
+async function run(conn, sql) {
+    const stmt = await conn.prepare(sql);
+    try {
+        const result = stmt.execute([]).then(() => null, err => err);
+        await new Promise(resolve => setTimeout(resolve, 200));
+        try {
+            await stmt.cancel();
+        } finally {
+            const err = await result;
+            if (err && !String(err.message).includes("3027")) throw err;
+            if (err) console.log(err.message);
+        }
+    } finally {
+        await stmt.close();
+    }
+    const [rows] = await conn.query("SELECT 1 AS ok");
+    console.log(rows[0]);
+}
+```
+
+Both promises and callbacks are supported. Use `conn.cancel()` to target the current request on a
+connection.

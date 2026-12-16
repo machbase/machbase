@@ -146,3 +146,11 @@ DROP TABLE ch9_pk_country;
 DROP TABLE ch9_pk_price;
 DROP TABLE ch9_pk_country_code;
 ```
+
+## キー属性の確認
+
+{{< dbms_since "v9.0.0" >}}
+
+主キー列は IS_PRIMARY_KEY、索引の種類は RDB_KIND で確認します。索引名だけで判定しないでください。
+
+[カタログ照会](../../reference/system-catalog/meta/#keys90)

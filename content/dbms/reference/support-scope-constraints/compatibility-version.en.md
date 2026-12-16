@@ -11,6 +11,27 @@ aliases:
 
 Check compatibility before migrating from 8.5 or 8.7. Each unsupported badge identifies the first version without that feature.
 
+## Migrate SQL and applications to 9.0 {#upgrade90}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+Before migrating from 8.5 or 8.7, check write operations and input files. These changes can affect
+existing applications.
+
+| Area | Earlier behavior or dependency | Action in 9.0 |
+|---|---|---|
+| [DDL](../../../rdb-table-usage/transaction/#ddl90) | Rejected in a transaction | Separate DDL because prior changes commit |
+| [SQL](../../sql/syntax/#one-statement) | Multiple statements per request | Split requests to avoid 2850 |
+| [DATETIME](../../sql/functions/datetime/#iso90) | `.1` used for 1 ms | Auto-detection reads 100 ms. Supply the old format |
+| ISO | Literal Z after local time | Remove Z for local values as Z means UTC |
+| [READ](../../../dfq/read-options/#file90) | INTEGER, DATETIME, LONG | Check BOOLEAN, DATE, TIME mappings |
+| [SQLSTATE](../../error-codes/#sqlstate) | Only 42000 and 23000 checked | Use specific codes or the first two characters |
+
+Use the 9.0 server and SDK together for Native 4.0.5. Exchange new date and time types as ISO
+strings on 8.7 connections using 4.0.4. Quote existing column names such as `"TRUE"` or `"FALSE"`.
+Keep Broker and Warehouse versions aligned. Do not reopen a database containing new types with older
+binaries.
+
 ## 8.7.0 Backward Compatibility
 
 {{< dbms_since "v8.7.0" >}}
@@ -56,7 +77,7 @@ Check compatibility before migrating from 8.5 or 8.7. Each unsupported badge ide
   with the 8.7.0 JDBC driver and check the URL and timeout settings in
   [Multi-host Connections](/dbms/development-tools-integration/jdbc/#jdbc-multi-host).
 
-- Machbase DBMS 8.7.0 supports fixed-length numeric ARRAYs and selected-column Append. Applications
+- Machbase DBMS 8.7.0 supports fixed-length numeric ARRAYs and selected-column Append. Variable-length and large ARRAYs in 9.0 require Native 4.0.5 or later on both endpoints. Applications
   using ARRAYs must pair a DBMS 8.7.0 server with an SDK build containing the feature. Upgrade
   all Cluster Edition nodes together. For SQL and API details, see
   [Numeric ARRAY Types](/dbms/reference/sql/types/array/) and

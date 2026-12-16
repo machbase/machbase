@@ -187,3 +187,14 @@ SELECT i.NAME AS INDEX_NAME, i.TYPE AS INDEX_TYPE
 
 - [データ保持ポリシー](/dbms/operations-configuration-recovery/policy-data-retention/)
 - [運用と設定](/dbms/operations-configuration-recovery/)
+
+## DDL と先行コミット
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+DDL 前に保留中の変更を COMMIT または ROLLBACK します。保存点、カーソル、APPEND を整理し、エラー後は行とスキーマを個別に確認します。
+
+[コミット結果の確認](../../rdb-table-usage/transaction/#ddl90)
+
+テーブル置換では DROP、CREATE、INSERT が順に行われる場合があります。各 DDL
+は個別に確定します。復旧用のコピーを確保し、再開時には既存の列と索引の定義を確認して未実行の手順だけを行います。

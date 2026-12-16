@@ -12,6 +12,34 @@ aliases:
 The SQL Syntax Dictionary provides BNF notation and minimal examples for all SQL statements
 supported by Machbase.
 
+## One statement per request {#one-statement}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+Send one statement per direct, prepared or Embedded request. A second statement causes `ERR-02850`
+(`42601`) before either runs. Semicolons inside strings and comments and empty separators do not
+count as statements.
+
+[String literals](./string-literals/) · [INTERVAL](./interval/) · [Version
+changes](../../support-scope-constraints/compatibility-version/#upgrade90)
+
+### Semicolons and batches
+
+A request that previously ran only its last statement is rejected in full in 9.0. Sending two
+INSERTs together raises 2850 and writes no rows. Resubmit individually on the same connection.
+
+Each line is one request. The trailing separator is optional. Quoted identifiers and comments can
+contain semicolons, so avoid splitting on that character alone.
+
+```sql
+SELECT 1;; -- trailing
+SELECT 'a;b' AS "x;y";
+SELECT E'a\n;b' /* ; */;
+```
+
+Use a prepared statement and array binds for repeated inputs. Register different updates one at a
+time with JDBC addBatch() and run executeBatch().
+
 ## Supported SQL Statements
 
 | Statement | Category | Description |

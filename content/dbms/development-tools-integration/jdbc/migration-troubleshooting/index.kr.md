@@ -106,3 +106,9 @@ XA에는 대체 흐름을 사용합니다. generated keys는 Standard Edition과
 논리 Connection을 닫은 뒤 그 Connection에서 얻은 Statement, ResultSet과
 DatabaseMetaData를 다음 연결 대여 기간에서 재사용하면 SQLState `08003`이 발생합니다. 각 연결 대여 기간의
 객체를 try-with-resources 범위 안에서만 사용합니다.
+
+## 상세 오류 속성
+
+{{< dbms_since "v9.0.0" >}}
+
+`SQLException.getSQLState()`로 분류하고 `MachErrorDetails.from(e)`에서 `getPosition()`, `getColumnNumber()`, `getParameterNumber()`를 확인합니다. 제공되지 않으면 null입니다. 민감한 입력이 원래 메시지에 포함될 수 있어 로그 접근을 제한하세요.

@@ -110,3 +110,12 @@ DROP TABLE ch9_sequence;
   다시 사용되지 않으므로, 번호가 비어 있는 구간이 생길 수 있습니다.
 - SEQUENCE 컬럼을 PRIMARY KEY로 지정하지 않으면 `NEXTVAL()`을 쓰지 않고 중복 값을 직접
   입력할 수 있습니다. 번호의 고유성이 필요하면 이 컬럼을 PRIMARY KEY로 지정합니다.
+
+## NEXTVAL의 의미
+
+{{< dbms_since "v9.0.0" >}}
+
+LOOKUP의 AUTO_INCREMENT는 다음 번호를 표시합니다. 번호 조회로 예약되지는 않습니다. SEQUENCE 컬럼은 IS_AUTO_INCREMENT가 0입니다.
+VOLATILE은 재시작 시 초기화되고 TRANSACTION은 삽입 후에도 NEXTVAL이 0일 수 있습니다.
+
+[컬럼 속성](../../reference/system-catalog/meta/#keys90)

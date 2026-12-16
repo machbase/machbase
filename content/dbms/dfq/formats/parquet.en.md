@@ -43,7 +43,7 @@ The LeRobot sample is separate from this sensor file.
 | `validate_columns` | all | all, projected | Use projected to validate only required columns in remote native reads |
 | `sources` | Not specified | A comma-separated list using CSV quoting | An ordered file list. Positional; must not be mixed with source |
 | `names` | Not specified | A comma-separated list using CSV quoting | Names the output columns in source order |
-| `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of * |
+| `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,BINARY,VARBINARY,LOCAL_TIMESTAMP | The SQL type per column. Put the column name in place of * |
 | `filename` | false | true / false | Adds a column with the source file name |
 | `parallel` | auto | auto,false | The execution policy. Check the supported combinations below |
 | `on_error` | error | error | Only error is supported. Skipping error rows is not |
@@ -259,16 +259,16 @@ format and the file contents.
 
 | Parquet/Arrow stored type | Default native SQL carrier | Canonical value in the envelope |
 |---|---|---|
-| BOOLEAN | INTEGER 0/1 | JSON boolean |
+| BOOLEAN | BOOLEAN | JSON boolean |
 | Signed 8/16-, 32-, and 64-bit integers | SHORT, INTEGER, LONG | An exact decimal string |
 | Unsigned 8/16-, 32-, and 64-bit integers | USHORT, UINTEGER, ULONG | An exact decimal string |
 | FLOAT16/FLOAT32, FLOAT64 | FLOAT, DOUBLE | A JSON number when finite, and the strings `NaN`, `Infinity`, or `-Infinity` when not |
 | STRING | VARCHAR | A UTF-8 string |
 | BINARY and FIXED_LEN_BYTE_ARRAY | BINARY | A base64 string |
 | DECIMAL | A DECIMAL within the supported precision range | An exact decimal string preserving the scale |
-| DATE | DATETIME | An exact tick string in the source unit |
-| TIMESTAMP and INT96 | DATETIME | An exact tick string in the source unit |
-| TIME | A LONG of nanoseconds from midnight | An exact tick string in the source unit |
+| DATE | DATE | An exact tick string in the source unit |
+| TIMESTAMP and INT96 | DATETIME (UTC) / TIMESTAMP WITHOUT TIME ZONE | An exact tick string in the source unit |
+| TIME | TIME(9) | An exact tick string in the source unit |
 | STRUCT | JSON | An object |
 | LIST | JSON | An array |
 | MAP | JSON | An array of `[{"key":...,"value":...},...]` entries |
@@ -315,13 +315,7 @@ A native FLOAT and DOUBLE keep NaN, infinity, and negative zero as they are. The
 reserves for NULL, and values beyond the range, are rejected, however. A reserved integer NULL value
 is likewise never returned quietly as an ordinary value.
 
-A native DATE and TIMESTAMP follow the same time policy as any other READ. The value must be 0 or
-more and within the SQL nanosecond range, and a negative epoch or an overflow in unit conversion is a
-`NATIVE_VALUE_UNREPRESENTABLE`.
-When you need the original tick, query through the envelope.
-
-TIME is a LONG from 0 to 86,399,999,999,999 nanoseconds. The source `time` type and unit are preserved
-separately.
+Zoned timestamps follow DATETIME limits. Use the envelope for original ticks. Unzoned timestamps retain the local date and time.
 
 A DECIMAL beyond the engine's limits is an error in the default native prepare. Precision is supported
 up to 65 and scale from 0 to 30.
@@ -382,3 +376,36 @@ input beyond the declared bound is handled, see
 ## DFE · COPY
 
 [COPY → PARQUET](/dbms/dfe/formats/parquet/) · [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
+
+## Read time columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Read local appointments as `LOCAL_TIMESTAMP`. Use DATETIME for readings with an offset.
+
+[File column types](../../read-options/#file90)
+
+### Check precision with COPY and READ
+
+Use an unused writable server path on Standard Edition. Specify the same file in both statements.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.parquet' FORMAT PARQUET;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.parquet', 'format=parquet');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[Storage types by format](../../../dfe/types/#file90)
+
+If the local value in that file refers to Seoul, recover its instant as follows. DATETIME displays
+in the session zone.
+
+```sql
+SELECT l, l AT TIME ZONE 'Asia/Seoul' AS measured_at
+FROM READ('source=/tmp/mb90_round.parquet');
+```

@@ -1113,3 +1113,80 @@ native VECTOR를 지원하지 않는 클라이언트에서는 숫자 JSON을 `TO
 
 [언어별 실행 예제](/kr/dbms/ai-search-graphrag/application-integration/)와
 [VECTOR 타입](/kr/dbms/reference/sql/types/vector/)을 함께 참고하십시오.
+
+## 타입, 실행 취소와 진단
+
+{{< dbms_since "v9.0.0" >}}
+
+왼쪽부터 BOOLEAN, DATE, TIME, TIMESTAMP WITHOUT TIME ZONE 순서입니다.
+
+| 작업 | API 및 값 |
+|---|---|
+| 타입 | `bool, DateOnly, TimeOnly, DateTimeKind.Unspecified` |
+| 나노초 확인 | `GetTimeNanoseconds(i), GetString(i)` |
+| 입력 타입과 NULL | `GetParameterType(0), DbType.Date, DBNull.Value` |
+| 취소 | `command.Cancel()` |
+| 오류 진단 | `e.SqlState, e.MachErrorCode, e.Position, e.ColumnNumber, e.ParameterNumber` |
+
+[취소 결과와 연결 재사용](../concepts-common/#cancel90) · [오류 위치](../../reference/error-codes/#sqlstate)
+
+## 기간과 페이지 수량 바인드 {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[실습 데이터 준비](../concepts-common/#paging90)
+
+열린 연결 conn에서 실행합니다. 첫 결과는 2와 3입니다.
+
+```csharp
+using var cmd = conn.CreateCommand();
+cmd.CommandText = "SELECT id FROM MB90_Q45S ORDER BY id " +
+                  "OFFSET @off ROWS FETCH NEXT @cnt ROWS ONLY";
+foreach (var (name, value) in new[] { ("@off", 1L), ("@cnt", 2L) })
+{
+    var arg = cmd.CreateParameter();
+    arg.ParameterName = name;
+    arg.Value = value;
+    cmd.Parameters.Add(arg);
+}
+cmd.Prepare();
+using (var rows = cmd.ExecuteReader())
+{
+    while (rows.Read()) Console.WriteLine(rows.GetValue(0));
+}
+
+using var span = conn.CreateCommand();
+span.CommandText = "SELECT CAST(@period AS INTERVAL)";
+var period = span.CreateParameter();
+period.ParameterName = "@period";
+period.Value = "1 hour";
+span.Parameters.Add(period);
+span.Prepare();
+Console.WriteLine(span.ExecuteScalar());
+```
+
+나머지 결과 · `01:00:00`
+
+## 실행 중인 조회 취소 {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+실습 전용 연결에서 실행 시간이 긴 조회문을 sql에 전달하세요. 이 예제는 200밀리초 뒤에 취소를 요청합니다. 정상 완료와 취소는 원래 실행 결과로 구별합니다. 취소된 경우
+오류 3027을 확인한 뒤 같은 연결에서 SELECT 1을 실행합니다. conn은 열린 Machbase 연결이며 System.Data.Common을 가져옵니다.
+
+```csharp
+using var cmd = conn.CreateCommand();
+cmd.CommandText = sql;
+using var stop = new CancellationTokenSource();
+var timer = Task.Run(async () => {
+    try { await Task.Delay(200, stop.Token); cmd.Cancel(); }
+    catch (OperationCanceledException) { }
+});
+try { Console.WriteLine(cmd.ExecuteScalar()); }
+catch (DbException e) when (e.Message.Contains("03027")) {
+    Console.WriteLine(e.Message);
+}
+finally { stop.Cancel(); await timer; }
+cmd.CommandText = "SELECT 1";
+Console.WriteLine(cmd.ExecuteScalar());
+```

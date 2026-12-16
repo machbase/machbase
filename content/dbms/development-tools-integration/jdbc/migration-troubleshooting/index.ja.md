@@ -106,3 +106,9 @@ auto-commitとして再実行される場合があります。この入力は後
 論理Connectionを閉じた後、そのConnectionから取得したStatement、ResultSet、DatabaseMetaDataを
 次の貸し出し期間で再利用するとSQLState `08003`になります。
 各貸し出し期間のオブジェクトはtry-with-resourcesの範囲内だけで使用します。
+
+## 詳細エラーの属性
+
+{{< dbms_since "v9.0.0" >}}
+
+`SQLException.getSQLState()` で分類し、`MachErrorDetails.from(e)` の `getPosition()`、`getColumnNumber()`、`getParameterNumber()` を確認します。未提供なら null です。入力値を含む場合があるためログの閲覧を制限します。

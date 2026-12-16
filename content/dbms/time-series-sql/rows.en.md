@@ -308,3 +308,12 @@ The result is **5 rows**.
 | A | 203 | 54 |
 | B | 204 | 10 |
 | B | 205 | 26 |
+
+## Order missing values
+
+{{< dbms_since "v9.0.0" >}}
+
+Use NULLS LAST on the window sort key to process missing values last. Break ties with a unique
+secondary key.
+
+[Ranking example](../../reference/sql/syntax/window-function-over-syntax/)

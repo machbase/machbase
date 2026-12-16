@@ -128,3 +128,12 @@ SELECT * FROM sensor_data
 WHERE name = 'sensor01'
   AND time BETWEEN TO_DATE('2024-01-01') AND TO_DATE('2024-01-02');
 ```
+
+## 새 컬럼 타입
+
+{{< dbms_since "v9.0.0" >}}
+
+TAG, LOG, LOOKUP, VOLATILE, TRANSACTION의 일반 컬럼에 BOOLEAN, DATE, TIME, TIMESTAMP WITHOUT TIME ZONE을
+선언할 수 있습니다. TAG의 BASETIME은 DATETIME으로 유지합니다. TRANSACTION은 Standard에서 사용합니다.
+
+[타입별 범위와 제약](../../sql/types/)

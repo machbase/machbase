@@ -283,3 +283,38 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 ```text
 2374 - Invalid FILL PREV reference (MISSING). The alias does not exist in the SELECT outputs.
 ```
+
+## Calendar buckets
+
+{{< dbms_since "v9.0.0" >}}
+
+On Standard, specify a region in `ALIGN TO CALENDAR TIME ZONE` for local calendar boundaries. A
+daylight saving transition can produce a 23- or 25-hour day.
+
+[One day and 24 hours](../date-arithmetic/)
+
+## Aggregate a day from midnight in Seoul
+
+{{< dbms_since "v9.0.0" >}}
+
+Use a dedicated Standard connection. Set the zone for interpreting input and for aligning the
+calendar. Both readings land in the same day with mean 15.
+
+```sql
+ALTER SESSION SET TIMEZONE = 'Asia/Seoul';
+CREATE TAG TABLE MB90_motor (
+    name VARCHAR(32) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE SUMMARIZED
+);
+INSERT INTO MB90_motor VALUES ('tag1','2020-01-01 08:00:00',10);
+INSERT INTO MB90_motor VALUES ('tag1','2020-01-01 12:00:00',20);
+EXEC TABLE_FLUSH(MB90_motor);
+SELECT NAME, TIME, AVG(VALUE)
+FROM MB90_motor
+WHERE NAME = 'tag1'
+  AND TIME >= '2020-01-01 00:00:00'
+  AND TIME <  '2020-01-02 00:00:00'
+SAMPLE BY 1d
+ALIGN TO CALENDAR TIME ZONE 'Asia/Seoul'
+ORDER BY TIME;
+DROP TABLE MB90_motor;
+```

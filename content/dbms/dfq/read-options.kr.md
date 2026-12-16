@@ -121,3 +121,33 @@ FROM READ('/srv/export/out.npz',
 ```
 
 [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)
+
+## 파일 컬럼의 타입 지정 {#file90}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+CSV에 기록된 시각의 소수 초를 유지하려면 `type.컬럼명=TIME`을 지정합니다. Standard Edition에서 서버가 쓸 수 있는 새 파일 경로를 사용하세요.
+
+```sql
+COPY (SELECT TRUE AS enabled, DATE '2024-02-29' AS work_day,
+             TIME '09:30:00.123456789' AS starts_at)
+TO FILE '/tmp/doc90_schedule.csv' FORMAT CSV;
+SELECT * FROM READ('file:///tmp/doc90_schedule.csv','header=true',
+                   'type.enabled=BOOLEAN','type.work_day=DATE','type.starts_at=TIME');
+```
+
+결과는 `true`, `2024-02-29`, `09:30:00.123456789`입니다. 지역 시각은 `LOCAL_TIMESTAMP` 또는 `TIMESTAMP WITHOUT
+TIME ZONE`으로 지정합니다. Z나 시차가 있는 값은 DATETIME으로 읽습니다.
+
+기존에 BOOL을 INTEGER, DATE를 DATETIME, TIME을 LONG으로 받던 코드는 결과 타입을 다시 확인하세요. [이전
+안내](../../reference/support-scope-constraints/compatibility-version/#upgrade90)
+
+### 입력 데이터와 지역 시각
+
+파일의 DATETIME 자동 인식은 기본 UTC이며 Z와 숫자 시차를 우선합니다. 지역 이름은 자동으로 추정하지 않습니다. `type.ts=LOCAL_TIMESTAMP`는 지역
+시각을 유지합니다. 지역 이름은 별도로 보관하고 순간으로 바꿀 때 AT TIME ZONE을 적용합니다.
+
+컬럼별 dateformat·timestampformat이 전역 서식보다 우선하고 서식 지정이 추정보다 우선합니다. 일·월 순서가 모호하면 VARCHAR가 유지됩니다. 8자리 숫자는
+LONG이 우선입니다. DATE에 자정 이외의 시각을 넣거나 잘못된 날짜를 지정하면 CORRUPT_DATA가 발생할 수 있습니다.
+
+`dateformat=YYYY`로 읽은 연도는 1월 1일입니다. DATE는 0001–9999년을 지원합니다. DATETIME과 epoch 나노초 표현은 1970년 이전이나 64비트 범위 밖의 시각을 받지 않습니다. `12:34:56.123`을 TIME으로 읽으면 `12:34:56.123000000`입니다. SQLCLI의 SQL_C_MACHBASE_TIME_NS는 45296123000000을 반환합니다. envelope의 nanoseconds_since_midnight는 숫자 문자열입니다.

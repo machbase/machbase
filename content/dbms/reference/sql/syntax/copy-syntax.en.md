@@ -86,3 +86,12 @@ WITH ('target.s3.profile=archive-writer');
 ```
 
 [13.1 Getting started](/dbms/dfe/getting-started/) · [13.6 Saving objects to S3](/dbms/dfe/s3/) · [13.9 Exporting table data and aggregates](/dbms/dfe/table-export/) · [13.12 Troubleshooting and limits](/dbms/dfe/troubleshooting/)
+
+## Date and time precision
+
+{{< dbms_since "v9.0.0" >}}
+
+In Parquet, TIME uses time64[ns] and a local timestamp uses an ISO string with type and precision
+metadata.
+
+[File mappings](../../../../dfe/types/#file90)

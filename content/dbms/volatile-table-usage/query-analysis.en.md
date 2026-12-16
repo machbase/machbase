@@ -99,3 +99,43 @@ If aggregate results require long-term retention, copy them periodically to a LO
 - Define a `PRIMARY KEY` when key lookups are the primary access pattern.
 - Consider secondary indexes for columns frequently used in range queries or sorting.
 - Store important source data in persistent tables and use VOLATILE as a cache.
+
+## Page through missing values
+
+{{< dbms_since "v9.0.0" >}}
+
+Store temporary status in a VOLATILE table. Rows 3, 6 and 9 have no reading.
+
+```sql
+CREATE VOLATILE TABLE MB90_queue (
+    id INTEGER PRIMARY KEY, v INTEGER, tm DATETIME
+);
+INSERT INTO MB90_queue VALUES (1, 1, NOW());
+INSERT INTO MB90_queue VALUES (2, 2, NOW());
+INSERT INTO MB90_queue VALUES (3, NULL, NOW());
+INSERT INTO MB90_queue VALUES (4, 4, NOW());
+INSERT INTO MB90_queue VALUES (5, 5, NOW());
+INSERT INTO MB90_queue VALUES (6, NULL, NOW());
+INSERT INTO MB90_queue VALUES (7, 7, NOW());
+INSERT INTO MB90_queue VALUES (8, 8, NOW());
+INSERT INTO MB90_queue VALUES (9, NULL, NOW());
+INSERT INTO MB90_queue VALUES (10, 10, NOW());
+SELECT id, v FROM MB90_queue
+ORDER BY v ASC NULLS LAST, id
+OFFSET 6 ROWS FETCH NEXT 3 ROWS ONLY;
+SELECT id, v FROM MB90_queue
+ORDER BY v DESC NULLS FIRST, id
+OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY;
+```
+
+Expect ids 10, 3, 6 and then 9, 10. The id breaks ties even across a page boundary. On the same
+connection read the ten recent rows and clean up.
+
+```sql
+SELECT tm AS "time", v AS "value"
+FROM MB90_queue
+WHERE tm >= NOW() - INTERVAL '6 hours'
+  AND tm <= NOW()
+ORDER BY tm, id;
+DROP TABLE MB90_queue;
+```

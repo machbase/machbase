@@ -11,6 +11,30 @@ aliases:
 
 SQL構文リファレンスは、MachbaseがサポートするすべてのSQL構文のBNF表記と最小限の例を提供します。
 
+## SQL の実行単位 {#one-statement}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+直接実行、準備文、Embedded のいずれも1回に1文ずつ送ります。2文目があると最初の文も実行せず
+`ERR-02850`（`42601`）を返します。文字列やコメントのセミコロンと空の区切りは文として数えません。
+
+[文字列リテラル](./string-literals/) · [INTERVAL](./interval/) ·
+[バージョン別の変更](../../support-scope-constraints/compatibility-version/#upgrade90)
+
+### セミコロンと一括処理
+
+以前は最後の文だけが実行された要求も9.0では全体が拒否されます。INSERT 2文をまとめると2850で0行です。同じ接続で1文ずつ再送できます。
+
+各行が1要求です。末尾の区切りは省略できます。引用した識別子やコメントにもセミコロンが含まれるため単純分割は避けます。
+
+```sql
+SELECT 1;; -- trailing
+SELECT 'a;b' AS "x;y";
+SELECT E'a\n;b' /* ; */;
+```
+
+複数の値には準備文と配列バインドを使います。異なる更新文は JDBC の addBatch() に1文ずつ登録し executeBatch() を呼びます。
+
 ## サポートするSQL構文の一覧
 
 | 構文 | 分類 | 説明 |

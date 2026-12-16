@@ -293,3 +293,22 @@ DESC shows the element type and the declared bound. An ARRAY wider than the scre
 a `...`. Save the SELECT in a SQL file and write every element to CSV with
 `machsql -f export_samples.sql -o samples.csv -i`. To preserve and reload FLOAT and DOUBLE NaN, ±Inf,
 element NULLs, and negative zero, use the same schema and the INSERT method of `machloader -i -I`.
+
+## Boolean output
+
+{{< dbms_since "v9.0.0" >}}
+
+BOOLEAN and logical expressions display as true, false or NULL. Distinguish these from integers 0
+and 1. Send each statement as a separate request.
+
+[Statement execution](../../sql/syntax/#one-statement)
+
+CSV output represents NULL as an empty field. Compare TIME with server-formatted text to check
+precision.
+
+```sql
+SELECT CURRENT_DATE AS d, LOCALTIME AS tm, TRUE AS b, NOW() AS ts
+FETCH FIRST ROW ONLY;
+SELECT LOCALTIME(9) AS clock_value,
+       CAST(LOCALTIME(9) AS VARCHAR(18)) AS clock_text;
+```

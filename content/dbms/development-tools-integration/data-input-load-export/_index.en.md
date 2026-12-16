@@ -227,3 +227,56 @@ location. See [SAVE DATA INTO](/dbms/reference/sql/syntax/save-data-into-syntax/
 
 Logs and error-row files may contain credentials or raw sensitive data. Set access
 permissions and retention periods.
+
+## Native 4.0.5 and APPEND
+
+{{< dbms_since "v9.0.0" >}}
+
+The 9.0 server and SDK handle variable lengths and large ARRAY metadata. For SQLCLI APPEND, mBoolean
+accepts 0 or 1, mDateOnly counts days since 2000-01-01 and mTimeNanos counts nanoseconds since
+midnight.
+
+[SDK coverage](../sdk-support-scope/)
+
+## ISO input and range queries {#append90}
+
+{{< dbms_since "v9.0.0" >}}
+
+An explicit offset takes precedence. The exclusive upper bound leaves only the first row with
+`1714978800123456789` nanoseconds.
+
+```sql
+CREATE LOG TABLE MB90_iso_readings (sensor VARCHAR(20), tm DATETIME, value DOUBLE);
+INSERT INTO MB90_iso_readings VALUES ('a', '2024-05-06T07:00:00.123456789Z', 20.5);
+INSERT INTO MB90_iso_readings VALUES ('a', '2024-05-06 16:00:01+09:00', 21.0);
+SELECT sensor, TO_TIMESTAMP(tm) AS ns, value
+  FROM MB90_iso_readings
+ WHERE sensor = 'a'
+   AND tm >= '2024-05-06T07:00:00Z'
+   AND tm <  '2024-05-06T07:00:01Z';
+```
+
+Pass the same formats to APPEND on an open Python connection conn.
+
+```python
+conn.append("MB90_ISO_READINGS", [
+    ("b", "2024-05-06T07:00:00.123456789Z", 22.0),
+    ("b", "2024-05-06T16:00:01+09:00", 23.0),
+])
+```
+
+| SDK | DATETIME |
+|---|---|
+| SQLCLI / ODBC | `SQL_APPEND_DATETIME_STRING`, `mDateStr`, `mFormatStr = "YYYY-MM-DD HH24:MI:SS"` |
+| Embedded | `MACH_ENGINE_APPEND_DATETIME_STRING`, `YYYY-MM-DD HH24:MI:SS` |
+| JDBC | APPEND, String |
+| Node.js | `appendOpen`, `appendBatch`, `{ name: 'TM', type: 'datetime' }` |
+| .NET | `AppendData`, String |
+
+APPEND may convert on the client. Update server and SDK together. Supply offsets on older servers
+and disable millisecond truncation in .NET. Store historical observations in a separate DATETIME
+column to preserve _ARRIVAL_TIME ordering.
+
+```sql
+DROP TABLE MB90_iso_readings;
+```

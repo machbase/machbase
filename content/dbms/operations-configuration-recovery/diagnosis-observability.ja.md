@@ -199,3 +199,12 @@ OS の利用可能メモリとスワップ、`V$SYSMEM`、キャッシュ、同�
 - 試行済みの対策と結果
 
 認証情報、AUTH KEY、個人情報、機密の元データはサポート資料から除去します。
+
+## 取り消し要求が届かない場合
+
+{{< dbms_since "v9.0.0" >}}
+
+取り消しには別の TCP 接続が必要です。MAX_SESSION_COUNT の空きと Cluster の元の Broker
+への経路を確認します。サーバーが切断を検出すると実行中またはロック待ちの文を取り消します。
+
+[実行の取り消し](../../development-tools-integration/concepts-common/#cancel90)

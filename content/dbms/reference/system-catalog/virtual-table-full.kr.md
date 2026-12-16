@@ -129,6 +129,8 @@ MACHBASE 서버에 접속된 세션 정보를 표시합니다.
 | AUTH_USER_NAME                     | 인증에 사용한 사용자 이름                                                                                                                |
 | TIMEZONE                           | 세션에 적용된 타임존 이름                                                                                                                |
 | TIMEZONE_OFFSET                    | 세션 타임존의 UTC 기준 오프셋                                                                                                            |
+| STANDARD_CONFORMING_STRINGS | {{< dbms_since "v9.0.0" >}} 문자열 백슬래시 보존 |
+| DETAILED_ERRORS | {{< dbms_since "v9.0.0" >}} 상세 오류 위치 제공 |
 | MAX_QPX_MEM                        | 쿼리 수행 시 가용할 최대 메모리 크기                                                                                                            |
 | IDLE_TIMEOUT                       | 세션 연결 후 해당 시간 동안 Client 가 아무일도 하지 않을 시 세션 종료                                                                                     |
 | QUERY_TIMEOUT                      | 쿼리 수행 시 응답 대기 시간                                                                                                                 |

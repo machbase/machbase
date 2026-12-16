@@ -56,7 +56,7 @@ sensor.h5
 | `nan_as_null` | false | true, false | Convert all NaNs to SQL NULL before type conversion, including genuine NaNs. |
 | `fill_value_as_null` | false | true, false | Apply the explicit, same-type `_FillValue` of a numeric dataset. |
 | `names` | Not specified | A comma-separated list using CSV quoting | Names the output columns in source order |
-| `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of * |
+| `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,DATE,TIME,LOCAL_TIMESTAMP | The SQL type per column. Put the column name in place of * |
 | `filename` | false | true / false | Adds a column with the source file name |
 | `sources` | Not specified | A comma-separated list using CSV quoting | An ordered file list. Positional; must not be mixed with source |
 | `union_by_name` | true | true / false | The column-combining policy across several inputs. Check the per-reader constraints below |
@@ -581,3 +581,29 @@ FROM READ('/srv/export/out.h5',
 ```
 
 [COPY → HDF5](/dbms/dfe/formats/hdf5/) · [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
+
+## Read time columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Read local appointments as `LOCAL_TIMESTAMP`. Use DATETIME for readings with an offset.
+
+[File column types](../../read-options/#file90)
+
+### Check precision with COPY and READ
+
+Use an unused writable server path on Standard Edition. Specify the same file in both statements.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.h5' FORMAT HDF5;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.h5', 'format=hdf5',
+    'group=/','nan_as_null=true','fill_value_as_null=true');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[Storage types by format](../../../dfe/types/#file90)

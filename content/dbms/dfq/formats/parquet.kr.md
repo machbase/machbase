@@ -40,7 +40,7 @@ LeRobot 샘플은 이 센서 파일과 별개입니다.
 | `validate_columns` | all | all, projected | 원격 native 조회에서 필요한 열만 검증하려면 projected 지정 |
 | `sources` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 순서 있는 파일 목록. 위치형, source와 혼용 금지 |
 | `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
-| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,BINARY,VARBINARY | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
+| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,BINARY,VARBINARY,LOCAL_TIMESTAMP | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
 | `filename` | false | true / false | 출처 파일명 컬럼 추가 |
 | `parallel` | auto | auto,false | 실행 정책. 아래 지원 조합 확인 |
 | `on_error` | error | error | error만 지원. 오류 행 건너뛰기 미지원 |
@@ -252,16 +252,16 @@ FROM READ('/srv/dfq/bad.parquet',
 
 | Parquet/Arrow 저장 타입 | 기본 native SQL carrier | envelope의 정규값 |
 |---|---|---|
-| BOOLEAN | INTEGER 0/1 | JSON boolean |
+| BOOLEAN | BOOLEAN | JSON boolean |
 | signed 8/16, 32, 64bit 정수 | SHORT, INTEGER, LONG | 정확한 십진 문자열 |
 | unsigned 8/16, 32, 64bit 정수 | USHORT, UINTEGER, ULONG | 정확한 십진 문자열 |
 | FLOAT16/FLOAT32, FLOAT64 | FLOAT, DOUBLE | 유한값은 JSON 숫자, 비유한값은 `NaN`, `Infinity`, `-Infinity` 문자열 |
 | STRING | VARCHAR | UTF-8 문자열 |
 | BINARY와 FIXED_LEN_BYTE_ARRAY | BINARY | base64 문자열 |
 | DECIMAL | 지원 정밀도 범위의 DECIMAL | scale을 보존하는 정확한 십진 문자열 |
-| DATE | DATETIME | 원본 단위의 정확한 tick 문자열 |
-| TIMESTAMP와 INT96 | DATETIME | 원본 단위의 정확한 tick 문자열 |
-| TIME | 자정부터 나노초 LONG | 원본 단위의 정확한 tick 문자열 |
+| DATE | DATE | 원본 단위의 정확한 tick 문자열 |
+| TIMESTAMP와 INT96 | DATETIME (UTC) / TIMESTAMP WITHOUT TIME ZONE | 원본 단위의 정확한 tick 문자열 |
+| TIME | TIME(9) | 원본 단위의 정확한 tick 문자열 |
 | STRUCT | JSON | 객체 |
 | LIST | JSON | 배열 |
 | MAP | JSON | `[{"key":...,"value":...},...]` entry 배열 |
@@ -305,12 +305,7 @@ native FLOAT과 DOUBLE은 NaN, 무한대, 음수 0을 그대로 유지합니다.
 패턴과 범위를 넘는 값은 거부합니다. 정수의 NULL 예약값도 정상 값으로 조용히 반환하지
 않습니다.
 
-native DATE와 TIMESTAMP는 다른 READ와 같은 시간 정책을 따릅니다. 값이 0 이상이고 SQL 나노초
-범위 안이어야 하며, 음수 epoch나 단위 변환 오버플로는 `NATIVE_VALUE_UNREPRESENTABLE`입니다.
-원래 tick이 필요하면 envelope로 조회합니다.
-
-TIME은 0부터 86,399,999,999,999 나노초까지의 LONG입니다. 원본 `time` 타입과 단위는 따로
-보존합니다.
+시간대가 지정된 TIMESTAMP에는 DATETIME의 범위가 적용됩니다. 원래 tick이 필요하면 envelope를 사용하세요. 시간대 없는 TIMESTAMP는 지역 시각을 그대로 유지합니다.
 
 DECIMAL은 엔진 한도를 넘으면 기본 native prepare에서 오류입니다. 정밀도는 최대 65, scale은
 0~30까지 지원합니다.
@@ -368,3 +363,35 @@ Parquet 1차원 숫자 LIST를 투영하면 실제 길이와 원소 NULL을 유�
 ## DFE · COPY
 
 [COPY → PARQUET](/kr/dbms/dfe/formats/parquet/) · [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)
+
+## 시각 컬럼 읽기
+
+{{< dbms_since "v9.0.0" >}}
+
+현지 예약 일시는 `LOCAL_TIMESTAMP`로 읽습니다. 시차가 있는 측정값에는 DATETIME을 지정하세요.
+
+[파일 타입 지정](../../read-options/#file90)
+
+### COPY와 READ의 정밀도 확인
+
+Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.parquet' FORMAT PARQUET;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.parquet', 'format=parquet');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[형식별 저장 타입](../../../dfe/types/#file90)
+
+위 파일의 현지 값이 서울 시각이라면 아래처럼 실제 순간을 구합니다. 서버가 표시하는 DATETIME은 세션 지역을 따릅니다.
+
+```sql
+SELECT l, l AT TIME ZONE 'Asia/Seoul' AS measured_at
+FROM READ('source=/tmp/mb90_round.parquet');
+```

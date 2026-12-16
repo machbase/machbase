@@ -635,3 +635,11 @@ DROP TABLE ch5_meta_json;
 DROP TABLE ch5_meta_json_indexed;
 DROP TABLE ch5_meta_complete;
 ```
+
+## メタテーブルの検索
+
+{{< dbms_since "v9.0.0" >}}
+
+`M$SYS_TAG_TABLES` で TABLE_ID と META_TABLE_ID の関係を確認し、`M$SYS_TAG_COLUMNS` で列の役割を調べます。
+
+[照会例](../../reference/system-catalog/meta/#tag90)

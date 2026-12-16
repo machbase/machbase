@@ -30,3 +30,11 @@ AIがSQLを生成するときに適用する検証順序です。実際の構文
 
 エラーが発生したら構文を任意に変更せず、エラー全文とスキーマを使って
 [トラブルシューティング](/dbms/troubleshooting/)の手順で確認します。
+
+## 9.0 SQL の検証
+
+{{< dbms_since "v9.0.0" >}}
+
+1要求に1文を送ります。DDL と DML を併用するときは先行コミットを説明します。TAG BASETIME は DATETIME とし NULL の型を明示します。
+
+[互換性](../../support-scope-constraints/compatibility-version/#upgrade90)

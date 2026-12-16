@@ -214,6 +214,23 @@ alter_session_stmt ::=
     'ALTER SESSION SET' session_property_name '=' value
 ```
 
+### セッション設定の確認 {#settings90}
+
+{{< dbms_since "v9.0.0" >}}
+
+| ALTER SESSION SET | 値 |
+|---|---|
+| [STANDARD_CONFORMING_STRINGS](../string-literals/) | ON, OFF (既定) |
+| [TIMEZONE](../../../configuration/configuration-timezone/#zone90) | `'UTC'`, `'+0900'`, `'America/New_York'` |
+| [DETAILED_ERRORS](../../../error-codes/#sqlstate) | ON, OFF (既定) |
+
+```sql
+SELECT ID, TIMEZONE, TIMEZONE_OFFSET, STANDARD_CONFORMING_STRINGS,
+       DETAILED_ERRORS FROM V$SESSION;
+```
+
+`TIMEZONE_OFFSET` は秒単位で読み取り専用です。接続をプールに返す前に設定を戻します。
+
 ### SET SQL_LOGGING {#set-sql_logging}
 
 {{< dbms_since "v8.5.0" >}}

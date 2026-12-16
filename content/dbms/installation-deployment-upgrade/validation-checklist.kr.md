@@ -147,3 +147,11 @@ DROP TABLE cluster_check_test;
 
 - 서버 로그: `$MACHBASE_HOME/trc/machbase.trc`
 - [운영과 장애 진단](/dbms/operations-configuration-recovery/diagnosis-observability/) 참고
+
+## 9.0 이전 점검
+
+{{< dbms_since "v9.0.0" >}}
+
+DDL 실패 후 저장된 행, 날짜 입력의 소수 초와 Z, 한 요청에 보내는 SQL 문장 수를 점검합니다. 새 SDK에서 결과 타입과 오류 코드도 확인하세요.
+
+[9.0 변경표](../../reference/support-scope-constraints/compatibility-version/#upgrade90)

@@ -53,7 +53,7 @@ arrays.npz (ZIP)
 | `nan_as_null` | false | true, false | Convert all NaNs to SQL NULL before type conversion, including genuine NaNs. |
 | `arrays_as_columns` | false | true, false | Join equal-length 1-D scalar arrays by index. Cannot be combined with `array=`. |
 | `names` | Not specified | A comma-separated list using CSV quoting | Names the output columns in source order |
-| `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of * |
+| `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,BOOLEAN,DATE,TIME,LOCAL_TIMESTAMP | The SQL type per column. Put the column name in place of * |
 | `filename` | false | true / false | Adds a column with the source file name |
 | `union_by_name` | true | true / false | The column-combining policy across several inputs. Check the per-reader constraints below |
 | `on_error` | error | error,skip | How to handle conversion errors in recoverable, complete rows. Not a way to ignore corruption wholesale |
@@ -492,3 +492,30 @@ FROM READ('/srv/export/out.npz',
 ```
 
 [COPY → NPZ](/dbms/dfe/formats/npz/) · [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
+
+## Read time columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Use `type.t=TIME` for time of day and `type.l=LOCAL_TIMESTAMP` for local timestamps. Combine
+`nan_as_null=true` with `type.b=BOOLEAN` for nullable flags.
+
+[File column types](../../read-options/#file90)
+
+### Check precision with COPY and READ
+
+Use an unused writable server path on Standard Edition. Specify the same file in both statements.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.npz' FORMAT NPZ;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.npz', 'format=npz',
+    'arrays_as_columns=true','nan_as_null=true','type.b=BOOLEAN','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[Storage types by format](../../../dfe/types/#file90)

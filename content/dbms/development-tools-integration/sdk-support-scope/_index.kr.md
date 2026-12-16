@@ -28,6 +28,23 @@ v2를 기준으로 확인한 범위와 구분하십시오.
 
 <a id="support-scope-sdk-nullable-metadata"></a>
 
+## 9.0 SDK 선택
+
+{{< dbms_since "v9.0.0" >}}
+
+서버와 SDK 모두 Native 4.0.5를 지원하는지 확인합니다. 다음 표는 새 타입과 실행 취소를 사용할 때 확인할 API입니다.
+
+| SDK | TIME | NULL | 취소 |
+|---|---|---|---|
+| [SQLCLI](../cli-odbc/) | SQL_C_MACHBASE_TIME_NS | SQL_NULL_DATA | SQLCancel |
+| [JDBC](../jdbc/) | LocalTime | setNull | cancel |
+| [Python](../python/) | NanoTime | TypedNull | cursor.cancel |
+| [Node.js](../node-js-typescript/) | timeNanoseconds | type, value | stmt.cancel |
+| [.NET](../net-connector/) | GetTimeNanoseconds | DBNull.Value | Cancel |
+
+구형 서버에서는 ODBC와 JDBC가 재로그인하고 .NET은 문장을 해제합니다. Python, Node.js, Go의 명시적 취소는 미지원 오류를 반환합니다.
+[Go](../go/)는 SupportsCancel로 확인하세요.
+
 ## Nullable 메타데이터
 
 Machbase는 SELECT 결과 컬럼의 NULL 가능성을 `NO_NULLS`, `NULLABLE`, `UNKNOWN`으로
@@ -206,3 +223,23 @@ ARRAY와 선택 컬럼 Append의 확인 기준은 NFX
 | Node.js / TypeScript | [Node.js / TypeScript](../node-js-typescript/) |
 | .NET Connector | [.NET Connector](../net-connector/) |
 | Go | [Go](../go/) |
+
+## 타입 호환성과 정밀도
+
+{{< dbms_since "v9.0.0" >}}
+
+4.0.4 이하에는 기존 BOOL과 DATE·TIME의 ISO 문자열을 반환하며 NULL을 보존합니다. 구형 SHORT 바인드는 BOOLEAN 대상에 0과 1만 허용합니다. 새
+타입 APPEND는 양쪽 모두 4.0.5 이상이 필요합니다.
+
+- SQLCLI · SQL_TIME_STRUCT는 초까지, SQL_C_MACHBASE_TIME_NS는 자정 이후 나노초입니다. SQL_C_CHAR의 논리값은 1과 0입니다. SQL_APPEND_TYPE_DATE(11)는 DATETIME입니다.
+- JDBC · CMD_DATE_TYPE(6)은 기존 DATETIME입니다. 새 코드에서는 CMD_DATETIME_TYPE과 CMD_DATEONLY_TYPE을 구분합니다.
+- .NET · TimeOnly와 DateTime은 7자리입니다. 9자리는 GetTimeNanoseconds 또는 GetString을 사용합니다. .NET 6 이전에는 자정의 Unspecified DateTime과 TimeSpan을 사용합니다.
+
+| TIMESTAMP WITHOUT TIME ZONE | API |
+|---|---|
+| SQLCLI | `SQL_TIMESTAMP_STRUCT.fraction` (ns) |
+| JDBC | `setObject(i, localDateTime)`, `getObject(i, LocalDateTime.class)` |
+| Python | `machbaseAPI.LocalTimestamp.parse(text)`, `nanosecond`, `isoformat_ns()` |
+| Node.js | `localTimestamp` (ISO) |
+| .NET | `DateTimeKind.Unspecified`, `GetString(i)` |
+| Embedded | `MachEngineLocalTimestamp` |

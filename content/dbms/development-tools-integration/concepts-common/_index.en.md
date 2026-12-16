@@ -149,3 +149,94 @@ Classify errors as connection, authentication/authorization, SQL/schema, data, o
 - Validate failed pooled connections before returning them, or discard them.
 
 See [Troubleshooting](/dbms/troubleshooting/) for operational error classification and diagnosis.
+
+## Prepared statements and type inference {#bind90}
+
+{{< dbms_since "v9.0.0" >}}
+
+Send one statement per request. Preparation infers each input from the surrounding expression. Here
+id is INTEGER and tm is DATETIME.
+
+| SQL | Input type |
+|---|---|
+| `id = ?` | INTEGER |
+| `tm BETWEEN ? AND ?` | DATETIME, DATETIME |
+| `LIMIT ? OFFSET ?` | LONG, LONG |
+| `CAST(? AS TIME(6))` | TIME(6) |
+| `? + ?` | UNKNOWN, UNKNOWN |
+
+UNKNOWN is resolved from values at execution. Inspect result metadata after each execution because
+types may change. If NULL leaves the type ambiguous, bind a typed NULL or use CAST. [Python
+example](../python/#bind90)
+
+## Cancel and reuse a connection {#cancel90}
+
+{{< dbms_since "v9.0.0" >}}
+
+Cancel synchronous work from another thread. Keep the statement and connection open until the
+original call finishes. Error 3027 on that call confirms cancellation. If execution finished first,
+use its normal result.
+
+Native 4.0.5 or later connections with a cancellation key can run the next statement without logging
+in again. Check individual rows before retrying an array operation as some may persist. Wait for
+completion and restore session settings before returning a pooled connection.
+
+[Embedded types and diagnostics](./embedded/)
+
+### Check cancellation by stage
+
+Cancel during preparation, execution, array execution or FETCH. A late request cannot affect the
+next statement. Statement cancellation targets that statement only. Connection cancellation targets
+its current request. SQLCLI reports HY008. In JDBC call setQueryTimeout(5) before execution for a
+five-second limit.
+
+[SQLCLI](../cli-odbc/#cancel-example) · [JDBC](../jdbc/#cancel-example) · [Node.js](../node-js-typescript/#cancel-example) · [.NET](../net-connector/#cancel-example) · [Go](../go/#cancel-example)
+
+## Parameter and result metadata {#param90}
+
+{{< dbms_since "v9.0.0" >}}
+
+Here id is INTEGER and price is DECIMAL(12,3). Repeated names have one description per occurrence.
+Binding one value by name validates it at each position.
+
+| SQL | Prepare |
+|---|---|
+| `id = :x OR price = :x` | INTEGER, DECIMAL(12,3) |
+| `id + 1 = ?` | LONG |
+| `price IN (?, ?)` | DECIMAL(12,3), DECIMAL(12,3) |
+| `TO_DATE(?, ?)` | VARCHAR, VARCHAR |
+| `? + 1` | INTEGER |
+| `ABS(?)`, `? IS NULL` | UNKNOWN |
+
+Inspect the target column for INSERT and UPDATE parameters. A later execution does not inherit the
+previous types. Native 4.0.4 and earlier may report VARCHAR(255) or fail to prepare ambiguous
+inputs. Cast each operand explicitly.
+
+| SQL | Values | Result |
+|---|---|---|
+| `SELECT ? + ?` | 1, NULL | NULL |
+| `SELECT ? IS NULL` | NULL | TRUE |
+| `SELECT ?` | NULL | 2851 / 42P18 |
+| `SELECT ?` | TypedNull("DATE") | DATE NULL |
+| `SELECT CAST(? AS INTEGER)` | NULL | INTEGER NULL |
+
+| SDK | Prepare | Execute |
+|---|---|---|
+| SQLCLI | SQLDescribeParam, SQL_UNKNOWN_TYPE | SQLDescribeCol |
+| Embedded | MachParamInfo, MACH_DATA_TYPE_UNKNOWN | MachColumnType |
+| JDBC | getParameterMetaData(), UNKNOWN, Types.OTHER | ResultSet.getMetaData() |
+| Python | describe_parameters(sql) | cur.column_metadata |
+| Node.js | stmt.getParameters(), spinerType | stmt.getColumns() |
+| .NET | Prepare(), GetParameterType(0), MachDBType.UNKNOWN | reader.GetFieldType(0) |
+
+SQLCLI and JDBC parameter numbers start at 1. The other positions here start at 0. Check the JDBC
+type name because Types.OTHER also includes VECTOR. In .NET use an explicitly prepared parameterized
+query for Native binds.
+
+## Bind intervals and page sizes {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+Prepare the [shared data](../../reference/sql/syntax/select-syntax/#order90) and run the examples below. The first request skips one row and returns 2 and 3.
+
+[JDBC](../jdbc/prepared-types/#paging90) · [Python](../python/#paging90) · [Node.js](../node-js-typescript/#paging90) · [.NET](../net-connector/#paging90)

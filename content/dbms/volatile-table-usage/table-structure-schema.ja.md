@@ -92,3 +92,11 @@ VOLATILEテーブルはデータをメモリだけに保持し、サーバー再
 DROP TABLE ch10_schema_hourly;
 DROP TABLE ch10_schema_state;
 ```
+
+## 状態と予定の列
+
+{{< dbms_since "v9.0.0" >}}
+
+最新状態を BOOLEAN で保持し、未受信の NULL と停止中の FALSE を区別します。Cluster では入力前にも NULL を検査します。
+
+[型の範囲と制約](../../reference/sql/types/)

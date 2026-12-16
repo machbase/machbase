@@ -1142,3 +1142,82 @@ requires a server that supports VECTOR.
 
 See also [the runnable examples per language](/dbms/ai-search-graphrag/application-integration/)
 and [the VECTOR type](/dbms/reference/sql/types/vector/).
+
+## Types, cancellation and diagnostics
+
+{{< dbms_since "v9.0.0" >}}
+
+The mappings follow BOOLEAN, DATE, TIME and TIMESTAMP WITHOUT TIME ZONE in order.
+
+| Task | APIs and values |
+|---|---|
+| Types | `bool, DateOnly, TimeOnly, DateTimeKind.Unspecified` |
+| Read nanoseconds | `GetTimeNanoseconds(i), GetString(i)` |
+| Parameters and NULL | `GetParameterType(0), DbType.Date, DBNull.Value` |
+| Cancellation | `command.Cancel()` |
+| Diagnostics | `e.SqlState, e.MachErrorCode, e.Position, e.ColumnNumber, e.ParameterNumber` |
+
+[Cancellation and connection reuse](../concepts-common/#cancel90) · [Error
+positions](../../reference/error-codes/#sqlstate)
+
+## Bind intervals and page sizes {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[Prepare sample data](../concepts-common/#paging90)
+
+Run on an open connection conn. The first result contains 2 and 3.
+
+```csharp
+using var cmd = conn.CreateCommand();
+cmd.CommandText = "SELECT id FROM MB90_Q45S ORDER BY id " +
+                  "OFFSET @off ROWS FETCH NEXT @cnt ROWS ONLY";
+foreach (var (name, value) in new[] { ("@off", 1L), ("@cnt", 2L) })
+{
+    var arg = cmd.CreateParameter();
+    arg.ParameterName = name;
+    arg.Value = value;
+    cmd.Parameters.Add(arg);
+}
+cmd.Prepare();
+using (var rows = cmd.ExecuteReader())
+{
+    while (rows.Read()) Console.WriteLine(rows.GetValue(0));
+}
+
+using var span = conn.CreateCommand();
+span.CommandText = "SELECT CAST(@period AS INTERVAL)";
+var period = span.CreateParameter();
+period.ParameterName = "@period";
+period.Value = "1 hour";
+span.Parameters.Add(period);
+span.Prepare();
+Console.WriteLine(span.ExecuteScalar());
+```
+
+Remaining results · `01:00:00`
+
+## Cancel a running query {#cancel-example}
+
+{{< dbms_since "v9.0.0" >}}
+
+Pass a long-running query as sql on a dedicated connection. This example requests cancellation after
+200 ms. Use the original call to distinguish completion from cancellation. After error 3027, run
+SELECT 1 on the same connection. Use an open conn and import System.Data.Common.
+
+```csharp
+using var cmd = conn.CreateCommand();
+cmd.CommandText = sql;
+using var stop = new CancellationTokenSource();
+var timer = Task.Run(async () => {
+    try { await Task.Delay(200, stop.Token); cmd.Cancel(); }
+    catch (OperationCanceledException) { }
+});
+try { Console.WriteLine(cmd.ExecuteScalar()); }
+catch (DbException e) when (e.Message.Contains("03027")) {
+    Console.WriteLine(e.Message);
+}
+finally { stop.Cancel(); await timer; }
+cmd.CommandText = "SELECT 1";
+Console.WriteLine(cmd.ExecuteScalar());
+```

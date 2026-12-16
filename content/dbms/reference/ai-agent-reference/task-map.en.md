@@ -25,3 +25,11 @@ This map links user tasks to canonical reading order and completion criteria.
 
 For tasks involving writes, deletion, or restarts, establish the target and impact scope before
 selecting the procedure.
+
+## 9.0 statements and result types
+
+{{< dbms_since "v9.0.0" >}}
+
+- [Type inference](../../../development-tools-integration/concepts-common/#param90) — refresh metadata after each execution
+- [DDL errors](../../../rdb-table-usage/transaction/#ddl-outcome) — check commit status before retrying
+- [SQLSTATE](../../sqlstate/) — check the number and classification

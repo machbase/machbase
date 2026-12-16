@@ -214,6 +214,23 @@ alter_session_stmt ::=
     'ALTER SESSION SET' session_property_name '=' value
 ```
 
+### 세션 설정 확인 {#settings90}
+
+{{< dbms_since "v9.0.0" >}}
+
+| ALTER SESSION SET | 값 |
+|---|---|
+| [STANDARD_CONFORMING_STRINGS](../string-literals/) | ON, OFF (기본값) |
+| [TIMEZONE](../../../configuration/configuration-timezone/#zone90) | `'UTC'`, `'+0900'`, `'America/New_York'` |
+| [DETAILED_ERRORS](../../../error-codes/#sqlstate) | ON, OFF (기본값) |
+
+```sql
+SELECT ID, TIMEZONE, TIMEZONE_OFFSET, STANDARD_CONFORMING_STRINGS,
+       DETAILED_ERRORS FROM V$SESSION;
+```
+
+`TIMEZONE_OFFSET`은 조회 전용이며 초 단위입니다. 연결 풀에 반환하기 전에 세션 설정을 복원하세요.
+
 ### SET SQL_LOGGING {#set-sql_logging}
 
 {{< dbms_since "v8.5.0" >}}

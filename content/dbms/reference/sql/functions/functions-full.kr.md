@@ -4529,3 +4529,12 @@ Mach> SELECT user_id,
 
 각 함수는 OVER의 정렬 입력에서 행별 선택 여부 BOOL을 반환합니다. 호출 인자, 범위, NULL 규칙과
 [전체 BNF](../../syntax/subsample-syntax/)를 참고하십시오.
+
+## 기준 시각 선택
+
+{{< dbms_since "v9.0.0" >}}
+
+트랜잭션 시작은 CURRENT_TIMESTAMP, 문장 시작은 STATEMENT_TIMESTAMP(), 평가 시점은 CLOCK_TIMESTAMP()를 사용하세요.
+UTC_DATE(), UTC_TIME(), UTC_TIMESTAMP()는 UTC 기준입니다.
+
+[날짜와 시간 함수](../datetime/#clocks)

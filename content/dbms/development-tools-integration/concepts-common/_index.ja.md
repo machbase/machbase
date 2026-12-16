@@ -146,3 +146,84 @@ Append接続は通常のクエリ接続と分け、フラッシュ・クロー�
 - 接続プール内でエラーになった接続は、有効性検査後に返却するか破棄します。
 
 運用エラーの分類と診断手順は[トラブルシューティング](/dbms/troubleshooting/)を参照してください。
+
+## 準備文と型推論 {#bind90}
+
+{{< dbms_since "v9.0.0" >}}
+
+1回の要求で1文を送ります。準備時に各入力の型を周囲の式から推論します。id は INTEGER、tm は DATETIME です。
+
+| SQL | 入力型 |
+|---|---|
+| `id = ?` | INTEGER |
+| `tm BETWEEN ? AND ?` | DATETIME, DATETIME |
+| `LIMIT ? OFFSET ?` | LONG, LONG |
+| `CAST(? AS TIME(6))` | TIME(6) |
+| `? + ?` | UNKNOWN, UNKNOWN |
+
+UNKNOWN は実行時の値で決まります。結果型が変わる場合があるため実行ごとにメタデータを確認します。NULL だけで決まらなければ型付き NULL または CAST を使います。[Python
+の例](../python/#bind90)
+
+## 実行の取り消しと接続の再利用 {#cancel90}
+
+{{< dbms_since "v9.0.0" >}}
+
+同期実行は別スレッドから取り消します。元の呼び出しが完了するまで文と接続を保持します。元の呼び出しで3027が返れば取り消し完了です。実行が先に終わった場合は通常の結果を使います。
+
+Native 4.0.5
+以降で取り消しキーを受け取った接続は再ログインせず次の文を実行できます。配列実行では処理済みの行が残るため再試行前に各行を確認します。完了を待ち設定を復元してから接続をプールに返します。
+
+[Embedded の型と診断](./embedded/)
+
+### 段階別の取り消し確認
+
+準備、実行、配列実行、FETCH 中に取り消せます。遅れて到着した要求は次の文に影響しません。文指定は対象文だけ、接続指定は現在の要求を対象にします。SQLCLI は HY008 を返します。JDBC
+は実行前に setQueryTimeout(5) で5秒を指定できます。
+
+[SQLCLI](../cli-odbc/#cancel-example) · [JDBC](../jdbc/#cancel-example) · [Node.js](../node-js-typescript/#cancel-example) · [.NET](../net-connector/#cancel-example) · [Go](../go/#cancel-example)
+
+## 入力と結果のメタデータ {#param90}
+
+{{< dbms_since "v9.0.0" >}}
+
+id は INTEGER、price は DECIMAL(12,3) です。同名でも出現位置ごとに型があり、名前で渡した値は各位置で検証します。
+
+| SQL | Prepare |
+|---|---|
+| `id = :x OR price = :x` | INTEGER, DECIMAL(12,3) |
+| `id + 1 = ?` | LONG |
+| `price IN (?, ?)` | DECIMAL(12,3), DECIMAL(12,3) |
+| `TO_DATE(?, ?)` | VARCHAR, VARCHAR |
+| `? + 1` | INTEGER |
+| `ABS(?)`, `? IS NULL` | UNKNOWN |
+
+INSERT と UPDATE は入力先の列型を確認します。前回実行の型は引き継ぎません。Native 4.0.4 以前では未確定型が VARCHAR(255)
+になるか準備に失敗することがあるため各項に CAST を指定します。
+
+| SQL | 値 | 結果 |
+|---|---|---|
+| `SELECT ? + ?` | 1, NULL | NULL |
+| `SELECT ? IS NULL` | NULL | TRUE |
+| `SELECT ?` | NULL | 2851 / 42P18 |
+| `SELECT ?` | TypedNull("DATE") | DATE NULL |
+| `SELECT CAST(? AS INTEGER)` | NULL | INTEGER NULL |
+
+| SDK | Prepare | Execute |
+|---|---|---|
+| SQLCLI | SQLDescribeParam, SQL_UNKNOWN_TYPE | SQLDescribeCol |
+| Embedded | MachParamInfo, MACH_DATA_TYPE_UNKNOWN | MachColumnType |
+| JDBC | getParameterMetaData(), UNKNOWN, Types.OTHER | ResultSet.getMetaData() |
+| Python | describe_parameters(sql) | cur.column_metadata |
+| Node.js | stmt.getParameters(), spinerType | stmt.getColumns() |
+| .NET | Prepare(), GetParameterType(0), MachDBType.UNKNOWN | reader.GetFieldType(0) |
+
+SQLCLI と JDBC の引数番号は1、他の位置は0からです。JDBC の Types.OTHER は VECTOR も含むため型名も確認します。.NET は明示的に Prepare
+したパラメーター付きの文で Native バインドを使います。
+
+## 期間とページ件数のバインド {#paging90}
+
+{{< dbms_since "v9.0.0" >}}
+
+[共通データ](../../reference/sql/syntax/select-syntax/#order90)を準備します。最初の要求は1行飛ばして 2、3 を返します。
+
+[JDBC](../jdbc/prepared-types/#paging90) · [Python](../python/#paging90) · [Node.js](../node-js-typescript/#paging90) · [.NET](../net-connector/#paging90)

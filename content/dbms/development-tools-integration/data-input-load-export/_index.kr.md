@@ -229,3 +229,53 @@ SQL 조건으로 결과를 반출할 때 사용합니다. 운영 경로에서 �
 
 자격 증명과 원문 민감 데이터가 로그 및 오류 행 파일에 남을 수 있으므로 접근 권한과 보존 기간을
 설정합니다.
+
+## Native 4.0.5와 APPEND
+
+{{< dbms_since "v9.0.0" >}}
+
+9.0 서버와 SDK는 가변 길이 ARRAY와 대형 ARRAY 메타데이터를 사용합니다. SQLCLI APPEND의 mBoolean은 0 또는 1, mDateOnly는
+2000-01-01 기준 일수, mTimeNanos는 자정 이후 나노초입니다.
+
+[SDK 지원 범위](../sdk-support-scope/)
+
+## ISO 날짜 입력과 범위 조회 {#append90}
+
+{{< dbms_since "v9.0.0" >}}
+
+명시적 시차가 우선합니다. 아래 조회는 끝 시각을 제외하여 첫 행만 남깁니다. 나노초 값은 `1714978800123456789`입니다.
+
+```sql
+CREATE LOG TABLE MB90_iso_readings (sensor VARCHAR(20), tm DATETIME, value DOUBLE);
+INSERT INTO MB90_iso_readings VALUES ('a', '2024-05-06T07:00:00.123456789Z', 20.5);
+INSERT INTO MB90_iso_readings VALUES ('a', '2024-05-06 16:00:01+09:00', 21.0);
+SELECT sensor, TO_TIMESTAMP(tm) AS ns, value
+  FROM MB90_iso_readings
+ WHERE sensor = 'a'
+   AND tm >= '2024-05-06T07:00:00Z'
+   AND tm <  '2024-05-06T07:00:01Z';
+```
+
+Python의 열린 연결 conn에서 같은 형식을 APPEND에 전달할 수 있습니다.
+
+```python
+conn.append("MB90_ISO_READINGS", [
+    ("b", "2024-05-06T07:00:00.123456789Z", 22.0),
+    ("b", "2024-05-06T16:00:01+09:00", 23.0),
+])
+```
+
+| SDK | DATETIME |
+|---|---|
+| SQLCLI / ODBC | `SQL_APPEND_DATETIME_STRING`, `mDateStr`, `mFormatStr = "YYYY-MM-DD HH24:MI:SS"` |
+| Embedded | `MACH_ENGINE_APPEND_DATETIME_STRING`, `YYYY-MM-DD HH24:MI:SS` |
+| JDBC | APPEND, String |
+| Node.js | `appendOpen`, `appendBatch`, `{ name: 'TM', type: 'datetime' }` |
+| .NET | `AppendData`, String |
+
+APPEND가 클라이언트에서 먼저 변환할 수 있어 서버와 SDK를 함께 갱신합니다. 구버전 서버에는 시차를 명시하고 .NET의 밀리초 절삭 옵션은 끕니다. 과거 관측은 도착 순서를
+유지하는 _ARRIVAL_TIME과 별개로 DATETIME 컬럼에 저장합니다.
+
+```sql
+DROP TABLE MB90_iso_readings;
+```

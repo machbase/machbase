@@ -746,7 +746,7 @@ data must have matching META major and minor versions.
 - ARRAY is supported in Machbase DBMS 8.7.0.
 - SQL ARRAY element positions and Machbase-specific SDK positions are 0-based. Decrement
   positions in legacy 1-based SQL and SDK calls by one.
-- Variable-length and large arrays require an 9.0 server and SDK that negotiate ARRAY extensions.
+- Variable-length and large arrays require a 9.0 server and SDK supporting Native 4.0.5 or later.
 - Unsupported servers or SDKs return errors instead of automatically converting ARRAYs to
   other types.
 - Cardinality, position, or element conversion errors fail the entire statement; no partial ARRAY
@@ -764,3 +764,13 @@ element size varies with the declared precision. These are the sizes of an indiv
 
 See [the SQL that checks the declaration, the input, and the result](/assets/dbms-9.0/array-read/array.sql)
 and [the DFQ JOIN exercise](../../../../dfq/analysis-load/#read-storage-join).
+
+## Native 4.0.5 and APPEND
+
+{{< dbms_since "v9.0.0" >}}
+
+The 9.0 server and SDK handle variable lengths and large ARRAY metadata. For SQLCLI APPEND, mBoolean
+accepts 0 or 1, mDateOnly counts days since 2000-01-01 and mTimeNanos counts nanoseconds since
+midnight.
+
+[SDK coverage](../../../../development-tools-integration/sdk-support-scope/)

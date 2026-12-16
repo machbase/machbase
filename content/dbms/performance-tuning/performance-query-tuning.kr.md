@@ -228,3 +228,11 @@ READ는 prepare의 추론, source open과 decode, SQL 분석과 전체 fetch의 
 LIMIT이 작아도 전체 스키마 추론이나 TEXT 정렬 비용이 남을 수 있습니다. 메모리 예산에 따라
 지원되는 정렬과 집계는 임시 디스크를 사용하며 모든 decoder가 같은 spill 정책을 갖지는 않습니다.
 EXPLAIN FULL은 실제 질의를 실행합니다. [DFQ 운영](/kr/dbms/dfq/operations/)을 참고하십시오.
+
+## 페이지 경계
+
+{{< dbms_since "v9.0.0" >}}
+
+OFFSET으로 건너뛸 행 수와 FETCH로 읽을 행 수를 구분하세요. 측정 시각이 중복된다면 정렬에 고유 키를 추가합니다.
+
+[SELECT](../../reference/sql/syntax/select-syntax/)

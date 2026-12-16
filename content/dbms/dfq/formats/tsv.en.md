@@ -530,3 +530,29 @@ Confirm it with the `/tmp/dfq-read-lab/sql/http.sql` created by
 ## DFE · COPY
 
 [COPY → TSV](/dbms/dfe/formats/tsv/) · [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
+
+## Read time columns
+
+{{< dbms_since "v9.0.0" >}}
+
+Read local appointments as `LOCAL_TIMESTAMP`. Use DATETIME for readings with an offset.
+
+[File column types](../../read-options/#file90)
+
+### Check precision with COPY and READ
+
+Use an unused writable server path on Standard Edition. Specify the same file in both statements.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.tsv' FORMAT TSV;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.tsv', 'format=tsv',
+    'header=true','type.b=BOOLEAN','type.d=DATE','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[Storage types by format](../../../dfe/types/#file90)

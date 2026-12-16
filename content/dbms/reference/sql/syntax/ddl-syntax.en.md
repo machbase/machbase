@@ -488,3 +488,92 @@ as earlier versions; no new implicit commits are introduced.
 - [GRANT/REVOKE](../user-auth-syntax/#grant-revoke) — DDL privileges
 - [ALTER SESSION](../system-session-alter-syntax/#alter-session) — Current-session DDL lock wait settings
 - [Schema Change Checklist](/dbms/operations-configuration-recovery/checklist-schema-alter/) — Operational DDL and conflict handling
+
+## DDL and prior commits
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+The commit rule covers CREATE, ALTER, DROP, TRUNCATE, index and view DDL, accounts, GRANT, REVOKE,
+database and tablespace DDL and supported ROLLUP and RETENTION changes. DELETE on a TRANSACTION
+table can be rolled back. TRUNCATE is committed.
+
+[Check the committed rows](../../../../rdb-table-usage/transaction/#ddl90)
+
+## Date and time defaults
+
+{{< dbms_since "v9.0.0" >}}
+
+| Type | DEFAULT examples |
+|---|---|
+| BOOLEAN | `TRUE`, `FALSE` |
+| DATE | `CURRENT_DATE`, `UTC_DATE()` |
+| TIME | `LOCALTIME`, `UTC_TIME(3)` |
+| DATETIME | `CURRENT_TIMESTAMP`, `NOW()` |
+| TIMESTAMP WITHOUT TIME ZONE | `LOCALTIMESTAMP`, `UTC_TIMESTAMP()` |
+
+Omit a column from the INSERT list to use its default. An explicit NULL stays NULL in a nullable
+column. Local timestamps do not accept constant defaults.
+[Example](../../../../data-modeling-table-design/schema-objects-definition/#schedule)
+
+## Preparing and executing DDL
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+`SQLPrepare` and `MachPrepare` do not commit. Object and permission checks may be deferred. A statement prepared outside a transaction still commits prior work when `SQLExecute`, `MachExecute` or direct execution runs covered DDL inside BEGIN.
+
+ALTER SESSION, ALTER SYSTEM, EXPLAIN, backup, restore, MOUNT, UMOUNT, index completion waits and
+transaction control retain their own execution and edition rules outside this commit policy.
+
+[Recovery by stage](../../../../rdb-table-usage/transaction/#ddl-outcome)
+
+### Clock defaults for existing and new rows
+
+Run on Standard Edition. All comparisons for id 1 are true. For id 2 same_ts is NULL. `DEFAULT
+SYSDATE` remains valid. Dynamic defaults exclude `STATEMENT_TIMESTAMP()`, `CLOCK_TIMESTAMP()` and
+arbitrary arithmetic.
+
+```sql
+CREATE TRANSACTION TABLE MB90_audit_clock (
+    id INTEGER PRIMARY KEY,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP(3),
+    local_day DATE DEFAULT CURRENT_DATE,
+    local_tm TIME(6) DEFAULT LOCALTIME(6)
+);
+BEGIN;
+INSERT INTO MB90_audit_clock(id) VALUES (1);
+INSERT INTO MB90_audit_clock(id, created_at) VALUES (2, NULL);
+SELECT id, created_at = CURRENT_TIMESTAMP(3) AS same_ts,
+       local_day = CURRENT_DATE AS same_day,
+       local_tm = LOCALTIME(6) AS same_tm
+FROM MB90_audit_clock ORDER BY id;
+COMMIT;
+```
+
+```sql
+CREATE TRANSACTION TABLE MB90_ck45 (
+    id INTEGER PRIMARY KEY, ts DATETIME DEFAULT NOW()
+);
+INSERT INTO MB90_ck45(id) SELECT 1 UNION ALL SELECT 2;
+SELECT COUNT(*), COUNT(DISTINCT ts) FROM MB90_ck45;
+DROP TABLE MB90_ck45;
+```
+
+INSERT SELECT produces two rows with one distinct timestamp. Use an explicit transaction to share a
+reference instant across separate Execute calls.
+
+```sql
+ALTER TABLE MB90_audit_clock ADD COLUMN (
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO MB90_audit_clock(id) VALUES (3);
+SELECT id, created_at, updated_at FROM MB90_audit_clock ORDER BY id;
+SELECT c.name, c.default_clock
+FROM M$SYS_COLUMNS c, M$SYS_TABLES t
+WHERE t.id = c.table_id AND t.database_id = c.database_id
+  AND t.name = 'MB90_AUDIT_CLOCK' AND c.default_clock IS NOT NULL
+ORDER BY c.id;
+DROP TABLE MB90_audit_clock;
+```
+
+The first two rows get a single ALTER-time value. Row 3 uses insertion time. Restarting or updating
+does not recompute it. `M$SYS_COLUMNS.DEFAULT_CLOCK` reports the expression and precision.

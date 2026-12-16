@@ -54,7 +54,7 @@ sensor.h5
 | `nan_as_null` | false | true, false | 型変換前に通常のNaNを含むすべてのNaNをSQL NULLとして読みます。 |
 | `fill_value_as_null` | false | true, false | 数値データセットに明示された同じ型の`_FillValue`をNULLにします。 |
 | `names` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 元の順序に従って出力列名を指定します。 |
-| `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。 |
+| `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,DATE,TIME,LOCAL_TIMESTAMP | 列ごとのSQL型。*には対象の列名を指定します。 |
 | `filename` | false | true / false | 出所のファイル名列を追加します。 |
 | `sources` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 順序付きのファイル一覧。位置引数やsourceと併用できません。 |
 | `union_by_name` | true | true / false | 複数入力の列の結合方針。リーダーごとの制約を参照してください。 |
@@ -491,3 +491,29 @@ FROM READ('/srv/export/out.h5',
 ```
 
 [COPY → HDF5](/ja/dbms/dfe/formats/hdf5/) · [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
+
+## 時刻列の読み込み
+
+{{< dbms_since "v9.0.0" >}}
+
+現地の予約日時は `LOCAL_TIMESTAMP` で読みます。時差付きの測定値には DATETIME を指定します。
+
+[列の型指定](../../read-options/#file90)
+
+### COPY と READ で精度を確認
+
+Standard Edition でサーバーが書き込める未使用のパスを両方の文に指定します。
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.h5' FORMAT HDF5;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.h5', 'format=hdf5',
+    'group=/','nan_as_null=true','fill_value_as_null=true');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[形式別の保存型](../../../dfe/types/#file90)

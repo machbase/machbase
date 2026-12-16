@@ -660,7 +660,7 @@ CSV自動作成ではARRAYを推論しないため、テーブルを先に明示
 
 ARRAYは8.7.0で導入されました。
 SQL要素位置と専用SDK positionは0基点で、以前の1基点呼出しは1を引いて移行します。
-可変長と大きな配列には拡張を合意する9.0サーバー/SDKが必要です。
+可変長と大きな配列にはNative 4.0.5 以上に対応した 9.0サーバー/SDKが必要です。
 未対応のサーバーやSDKへ他型で代用せず、エラーを返します。
 上限・位置・要素変換のエラーは文全体を失敗させます。全体NULLと全要素NULLは区別してください。
 この節はDBMSのSQL/SDKを対象とし、Neo、HTTP、TQL、ILPは対象外です。
@@ -672,3 +672,12 @@ INT32/FLOATは270,342、INT64/DOUBLEは532,486バイトです。
 DECIMALの要素サイズは宣言精度によります。これは個々のARRAY payloadのサイズです。
 [宣言・入力・結果のSQL](/assets/dbms-9.0/array-read/array.sql)と
 [DFQ JOIN実習](../../../../dfq/analysis-load/#read-storage-join)も参照してください。
+
+## Native 4.0.5 と APPEND
+
+{{< dbms_since "v9.0.0" >}}
+
+9.0 のサーバーと SDK は可変長と大きな ARRAY のメタデータを扱います。SQLCLI APPEND の mBoolean は 0 または 1、mDateOnly は 2000-01-01
+からの日数、mTimeNanos は午前0時からのナノ秒です。
+
+[SDK の対応範囲](../../../../development-tools-integration/sdk-support-scope/)

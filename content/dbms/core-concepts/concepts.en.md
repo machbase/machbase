@@ -239,3 +239,12 @@ automatically acquire the special time-axis behavior of LOG or TAG.
 
 Distinguish storage order from display order, too. Specify `ORDER BY` when result ordering
 matters, and add a tie-breaker when rows with identical timestamps must be ordered.
+
+## Model status and time
+
+{{< dbms_since "v9.0.0" >}}
+
+Use BOOLEAN for operating status, DATE for production day and TIME for a recurring start time. Store
+a local appointment in TIMESTAMP WITHOUT TIME ZONE and a sensor observation instant in DATETIME.
+
+[Type ranges and constraints](../../reference/sql/types/)

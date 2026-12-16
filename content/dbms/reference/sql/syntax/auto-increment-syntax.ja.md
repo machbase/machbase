@@ -45,6 +45,13 @@ CREATE VOLATILE TABLE volatile_order (
 );
 ```
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+9.0 ではテーブル作成前に先行 DML がコミットされます。
+
+[コミット結果の確認](../../../../rdb-table-usage/transaction/#ddl90)
+
+次の制限は 8.5、8.7 系列に適用されます。
 明示的なトランザクションの進行中は、TRANSACTIONテーブルのDDLを実行できません。
 先に`COMMIT`または`ROLLBACK`してからテーブルを作成します。
 

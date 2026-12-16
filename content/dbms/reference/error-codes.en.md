@@ -17,6 +17,60 @@ Depending on the execution path, errors appear as strings such as `ERR-02010: ..
 exceptions. Message wording may change as the product evolves. Applications should handle
 errors by code rather than message text.
 
+## SQLSTATE and error positions {#sqlstate}
+
+{{< dbms_since "v9.0.0" >}}
+
+Check both the Machbase number and the five-character SQLSTATE. Classification works with detailed
+errors disabled. In the [full CSV mapping](/dbms/machbase-sqlstate.csv), empty fields indicate
+unclassified errors with fallback `HY000`.
+
+| Error | SQLSTATE | Meaning |
+|---|---|---|
+| 2010, 2850 | `42601` | Syntax or multiple statements |
+| 2025 | `42P01` | Unknown table |
+| 2056 | `42703` | Unknown column |
+| 2851 | `42P18` | Indeterminate parameter |
+| 2857–2859 | `25001` | DDL rejected before commit |
+| 3027 | `57014` | Cancellation |
+
+The second statement deliberately fails to expose the position. Restore the default with the last
+statement on the same connection.
+
+```sql
+ALTER SESSION SET DETAILED_ERRORS = ON;
+SELECT wrong_column;
+ALTER SESSION SET DETAILED_ERRORS = OFF;
+```
+
+`SQLSTATE=42703 POSITION=8` locates the unknown column at character eight. Spaces and line breaks count. `COLUMN` identifies the input or SET assignment, `PARAMETER` the bind position. All start at one. Unavailable fields are omitted.
+
+### Additional DDL diagnostics
+
+| Field | Check |
+|---|---|
+| `IMPLICIT_COMMIT=completed` | Earlier work committed |
+| `DDL_COMPLETED` | Whether the DDL completed |
+| `TRANSACTION_RESUMED` | Whether the transaction resumed |
+
+[Retry after errors](../../rdb-table-usage/transaction/#ddl-outcome) · [Full SQLSTATE table](../sqlstate/)
+
+### Distinguish positions and input numbers
+
+Each Korean character or emoji counts once. End of input is length plus one. Error 2233 may include
+an internal column index in the message. Use COLUMN for input order. With a constant between two
+parameters, a bad final input gives COLUMN=3 and PARAMETER=2. Expressions and remote errors can omit
+these fields.
+
+| SDK | SQLSTATE | POSITION / COLUMN / PARAMETER | Absent |
+|---|---|---|---|
+| Python | sqlstate | position, column_number, parameter_number | None |
+| Node.js | sqlState | position, columnNumber, parameterNumber | undefined |
+| .NET | SqlState | Position, ColumnNumber, ParameterNumber | null |
+| JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
+| Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
+| SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
+
 ## SQL Parser and Function Errors
 
 | Code | Message | Common Cause |
@@ -970,6 +1024,20 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02845</code> | <code>ERR_QP_DATABASE_READ_ONLY</code> | <code>Database (%s) is read only.</code> |
 | <code>ERR-02846</code> | <code>ERR_QP_DATABASE_RESERVED_NAME</code> | <code>Database name (%s) is reserved and cannot be used.</code> |
 | <code>ERR-02847</code> | <code>ERR_QP_PREPARED_CATALOG_CHANGED</code> | <code>Prepared statement target database (%s) changed.</code> |
+| <code>ERR-02848</code> | <code>ERR_QP_READ</code> | <code>READ %s: %s</code> |
+| <code>ERR-02849</code> | <code>ERR_QP_COPY</code> | <code>COPY %s: %s</code> |
+| <code>ERR-02850</code> | <code>ERR_QP_MULTIPLE_STATEMENTS</code> | <code>Multiple SQL statements are not allowed in a single request.</code> |
+| <code>ERR-02851</code> | <code>ERR_QP_INDETERMINATE_PARAMETER</code> | <code>Cannot determine parameter type. Specify a bind type or use CAST.</code> |
+| <code>ERR-02852</code> | <code>ERR_QP_PAGE_COUNT</code> | <code>Invalid row count in FETCH or LIMIT.</code> |
+| <code>ERR-02853</code> | <code>ERR_QP_PAGE_OFFSET</code> | <code>Invalid row count in OFFSET.</code> |
+| <code>ERR-02854</code> | <code>ERR_QP_INTERVAL_FIELD</code> | <code>Interval field out of range.</code> |
+| <code>ERR-02855</code> | <code>ERR_QP_INTERVAL_TEXT</code> | <code>Invalid interval literal.</code> |
+| <code>ERR-02856</code> | <code>ERR_QP_INTERVAL_ZERO</code> | <code>Division of an interval by zero.</code> |
+| <code>ERR-02857</code> | <code>ERR_QP_DDL_SAVEPOINT</code> | <code>Cannot execute DDL while a savepoint is active.</code> |
+| <code>ERR-02858</code> | <code>ERR_QP_DDL_CURSOR</code> | <code>Cannot execute DDL while a cursor is open.</code> |
+| <code>ERR-02859</code> | <code>ERR_QP_DDL_APPEND</code> | <code>Cannot execute DDL while an append handle is open.</code> |
+| <code>ERR-02860</code> | <code>ERR_QP_DDL_RESUME</code> | <code>Failed to resume the transaction after DDL. Reconnect.</code> |
+| <code>ERR-02861</code> | <code>ERR_QP_VIEW_COLUMN_CHANGED</code> | <code>View column (%s.%s) no longer matches its source. Recreate the view.</code> |
 
 ### `ERR-03000`–`ERR-03999` (65)
 

@@ -182,3 +182,34 @@ try (HikariDataSource dataSource = new HikariDataSource(config);
 実際にネットワークタイムアウトが発生するとSQLStateクラス`08`の例外が発生し、物理接続は無効になります。
 その接続で作成したStatementとResultSetは再利用せず、新しい接続を借り出します。
 有効なトランザクションのI/O失敗は自動再実行しません。
+
+## DDL と先行コミット
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+手動コミットでも DDL は先行変更をコミットします。例外後の rollback() でそのコミットは戻せません。再開失敗時は接続を破棄します。
+
+[コミット結果の確認](../../../rdb-table-usage/transaction/#ddl90)
+
+## 手動コミットと DDL
+
+{{< dbms_since "v9.0.0" >}}
+
+Standard の専用接続 `conn` を使います。CREATE の準備ではコミットしません。実行時に1番が確定し、自動コミットは false
+のままです。ロールバック後も両テーブルと1番が残ります。
+
+```java
+conn.setAutoCommit(false);
+try (Statement s = conn.createStatement()) {
+    s.execute("CREATE TABLE MB90_j49(id INTEGER)");
+    s.execute("INSERT INTO MB90_j49 VALUES(1)");
+    try (PreparedStatement p =
+             conn.prepareStatement("CREATE TABLE MB90_j49_log(id INTEGER)")) {
+        p.execute();
+    }
+    s.execute("INSERT INTO MB90_j49 VALUES(2)");
+    conn.rollback();
+}
+```
+
+確認後に `MB90_j49_log` と `MB90_j49` を削除し接続を閉じます。バッチは `addBatch()` に1文ずつ登録して `executeBatch()` を呼びます。

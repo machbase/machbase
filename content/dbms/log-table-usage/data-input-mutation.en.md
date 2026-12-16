@@ -105,3 +105,12 @@ data. For ordinary collection, it is safer to store historical event timestamps 
 
 If ingestion fails, start with one failing source row rather than the full batch. Compare its field
 values, target types, and ingestion API to identify the cause.
+
+## Input with offsets
+
+{{< dbms_since "v9.0.0" >}}
+
+Check for Z or an explicit offset first. DATETIME without an offset follows the input session zone.
+Auto-detection interprets .1 as 100 ms.
+
+[ISO 8601](../../reference/sql/functions/datetime/#iso90)

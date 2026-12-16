@@ -136,6 +136,8 @@ Displays sessions connected to the Machbase server.
 | AUTH_USER_NAME | User name used for authentication |
 | TIMEZONE | Time zone name applied to the session |
 | TIMEZONE_OFFSET | UTC offset of the session time zone |
+| STANDARD_CONFORMING_STRINGS | {{< dbms_since "v9.0.0" >}} Preserve literal backslashes |
+| DETAILED_ERRORS | {{< dbms_since "v9.0.0" >}} Report error positions |
 
 ### V$SESMEM
 ---

@@ -73,10 +73,7 @@ Check the client's behavior in
 
 ### ARRAY and Selected-column Append
 
-Numeric ARRAYs and selected-column Append were introduced in 8.7. To use variable-length and large
-ARRAYs in 9.0, the server and the SDK must negotiate the
-[ARRAY extension feature](#array-extension-negotiation). Unsupported ARRAY metadata or values
-return a compatibility error.
+Numeric ARRAY and selected-column APPEND are available from 8.7. For 9.0 see [support by Native version](#array-extension-negotiation).
 
 SQL ARRAY element positions and Machbase-specific SDK positions are 0-based. Decrement positions
 in legacy 1-based SQL, sparse objects, and indexed Append targets by one. Stored data and dense
@@ -157,17 +154,11 @@ that supports the related functions.
 See [SQLCLI binding](/dbms/development-tools-integration/cli-odbc/#genuinely-empty-and-null-binding)
 and [the JDBC example](/dbms/development-tools-integration/jdbc/prepared-types/#binding-empty-encoding-input-explicitly).
 
-## ARRAY Extension Negotiation in DBMS 9.0 {#array-extension-negotiation}
+## Numeric ARRAY and Native versions in 9.0 {#array-extension-negotiation}
 
 {{< dbms_since "v9.0.0" >}}
 
-The protocol version of 9.0 is 4.0.5. SQLCLI, JDBC, Python, and the server must negotiate the
-ARRAY extension feature at connection time before variable-length and large ARRAY declaration
-metadata can be used.
-A client that has not negotiated handles the existing declared lengths up to the bound of 1,024
-with dense values of the same length, or an all-NULL value. A compatibility error occurs for short
-or empty values and for ARRAY metadata beyond the bound of 1,024.
-Do not judge negotiation success from the SDK name or the protocol number alone.
+When both endpoints support Native 4.0.5 or later, variable lengths and large ARRAY metadata are automatic. No separate feature flag is required. Clients on 8.7 (4.0.4) accept full-length dense values and whole-array NULL up to a declared limit of 1,024. Shorter values, empty arrays and metadata for larger declarations cause a compatibility error.
 
 | Value | Dense length header |
 |---|---|
@@ -177,4 +168,18 @@ Do not judge negotiation success from the SDK name or the protocol number alone.
 
 Lengths are big-endian, followed by the bitmap and the elements. Sparse input from SQLCLI, JDBC,
 and Python can be sent from 1,025 elements upward as extended dense that preserves element NULLs.
-In a negotiated APPEND, the 32-bit position format is used from array position 1,024 onward.
+In Native 4.0.5 APPEND, the 32-bit position format is used from array position 1,024 onward.
+
+## Refresh type metadata in Native drivers
+
+{{< dbms_since "v9.0.0" >}}
+
+Versions 4.0.5 or later in both connection request and response enable zone rules, new types and
+dynamic inputs. The server sends transitions for the selected zone in string field `0x45`.
+
+| Stage | Driver behavior |
+|---|---|
+| Prepare | `CMD_UNKNOWN_TYPE` (184) describes an unresolved type with zero length and scale. Never send it as a value |
+| NULL | Use `CMD_NUL_TYPE` (24) for untyped NULL. For typed NULL set bit `0x80` in the input direction, send the scalar type and set both lengths to zero |
+| `""` | Leave the bit clear with allocation length 1 and value length 0 |
+| Execute | Replace result metadata on `CMI_P_COLUMNS_ID` before reading rows, even for an empty batch. Preserve input descriptions and names |

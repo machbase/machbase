@@ -53,3 +53,12 @@ sensor_id = 'TEMP-01'  ───────►  { site, unit, status, ... }
 - **[일반 조건식 기반 UPDATE와 DELETE](/dbms/lookup-table-usage/predicate-update-delete/)**
 - **[백업과 복구 지원 범위](/dbms/lookup-table-usage/operations-lifecycle/#recovery-support-scope-backup-lookup)**
 - **[제약 및 주의사항](/dbms/lookup-table-usage/constraints-errors-troubleshooting/#limitations-lookup)**
+
+## 상태와 일정 컬럼
+
+{{< dbms_since "v9.0.0" >}}
+
+장치 코드별 운영 여부에는 BOOLEAN, 일별 가동 시작에는 TIME을 사용합니다. Cluster에서는 일반 컬럼의 NOT NULL 속성 외에 입력 프로그램에서도 NULL을
+검사하세요.
+
+[타입별 범위와 제약](../../reference/sql/types/)

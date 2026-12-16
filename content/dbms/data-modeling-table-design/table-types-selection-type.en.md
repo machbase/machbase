@@ -208,3 +208,12 @@ The final COUNT is `0`. Here, `amount` is an illustrative value maintained separ
 quantity and is not recalculated automatically. In an actual order model, define the
 relationship among unit price, quantity, and total, and which columns change together.
 When finished, use `DROP TABLE` to remove only the tables created in this example.
+
+## Model status and time
+
+{{< dbms_since "v9.0.0" >}}
+
+Use BOOLEAN for operating status, DATE for production day and TIME for a recurring start time. Store
+a local appointment in TIMESTAMP WITHOUT TIME ZONE and a sensor observation instant in DATETIME.
+
+[Type ranges and constraints](../../reference/sql/types/)

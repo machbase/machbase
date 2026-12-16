@@ -486,3 +486,87 @@ DDLのコミットと復旧動作は以前のバージョンと同じで、新�
 - [GRANT/REVOKE](../user-auth-syntax/#grant-revoke) - DDL実行に必要な権限の付与
 - [ALTER SESSION](../system-session-alter-syntax/#alter-session) - 現在のセッションのDDLロック待機時間の設定
 - [スキーマ変更チェックリスト](/dbms/operations-configuration-recovery/checklist-schema-alter/) - 運用中のDDL実行と競合対応
+
+## DDL と先行コミット
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+CREATE、ALTER、DROP、TRUNCATE に加えて、索引、ビュー、アカウント、GRANT、REVOKE、データベース、表領域、対応する ROLLUP と RETENTION の DDL
+も先にコミットします。TRANSACTION の DELETE はロールバックできますが TRUNCATE は確定します。
+
+[コミット結果の確認](../../../../rdb-table-usage/transaction/#ddl90)
+
+## 日付と時刻の既定値
+
+{{< dbms_since "v9.0.0" >}}
+
+| 型 | DEFAULT の例 |
+|---|---|
+| BOOLEAN | `TRUE`, `FALSE` |
+| DATE | `CURRENT_DATE`, `UTC_DATE()` |
+| TIME | `LOCALTIME`, `UTC_TIME(3)` |
+| DATETIME | `CURRENT_TIMESTAMP`, `NOW()` |
+| TIMESTAMP WITHOUT TIME ZONE | `LOCALTIMESTAMP`, `UTC_TIMESTAMP()` |
+
+既定値を使う列は INSERT の一覧から省略します。NULL 許容列の明示的な NULL はそのまま残ります。タイムゾーンなしの TIMESTAMP
+に定数の既定値は指定できません。[例](../../../../data-modeling-table-design/schema-objects-definition/#schedule)
+
+## DDL の準備と実行
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+`SQLPrepare` と `MachPrepare` はコミットしません。オブジェクトと権限の検査は実行時まで保留される場合があります。準備時にトランザクション外でも BEGIN 内での `SQLExecute`、`MachExecute`、直接実行には先行コミットが適用されます。
+
+ALTER SESSION、ALTER
+SYSTEM、EXPLAIN、バックアップ、復元、MOUNT、UMOUNT、索引完了待ちとトランザクション制御はこの規則の対象外です。各コマンドの実行条件とエディション制限に従います。
+
+[段階別の復旧](../../../../rdb-table-usage/transaction/#ddl-outcome)
+
+### 既存行と新規行の現在時刻
+
+Standard Edition で実行します。id 1 はすべて真、id 2 の same_ts は NULL です。`DEFAULT SYSDATE`
+は引き続き使えます。`STATEMENT_TIMESTAMP()`、`CLOCK_TIMESTAMP()`、任意の算術式は動的既定値に指定できません。
+
+```sql
+CREATE TRANSACTION TABLE MB90_audit_clock (
+    id INTEGER PRIMARY KEY,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP(3),
+    local_day DATE DEFAULT CURRENT_DATE,
+    local_tm TIME(6) DEFAULT LOCALTIME(6)
+);
+BEGIN;
+INSERT INTO MB90_audit_clock(id) VALUES (1);
+INSERT INTO MB90_audit_clock(id, created_at) VALUES (2, NULL);
+SELECT id, created_at = CURRENT_TIMESTAMP(3) AS same_ts,
+       local_day = CURRENT_DATE AS same_day,
+       local_tm = LOCALTIME(6) AS same_tm
+FROM MB90_audit_clock ORDER BY id;
+COMMIT;
+```
+
+```sql
+CREATE TRANSACTION TABLE MB90_ck45 (
+    id INTEGER PRIMARY KEY, ts DATETIME DEFAULT NOW()
+);
+INSERT INTO MB90_ck45(id) SELECT 1 UNION ALL SELECT 2;
+SELECT COUNT(*), COUNT(DISTINCT ts) FROM MB90_ck45;
+DROP TABLE MB90_ck45;
+```
+
+INSERT SELECT は2行で時刻は1種類です。別々の Execute で同じ基準時刻を使うには明示的なトランザクションを使います。
+
+```sql
+ALTER TABLE MB90_audit_clock ADD COLUMN (
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO MB90_audit_clock(id) VALUES (3);
+SELECT id, created_at, updated_at FROM MB90_audit_clock ORDER BY id;
+SELECT c.name, c.default_clock
+FROM M$SYS_COLUMNS c, M$SYS_TABLES t
+WHERE t.id = c.table_id AND t.database_id = c.database_id
+  AND t.name = 'MB90_AUDIT_CLOCK' AND c.default_clock IS NOT NULL
+ORDER BY c.id;
+DROP TABLE MB90_audit_clock;
+```
+
+既存2行は ALTER 時点、3番は INSERT 時点の値です。再起動や UPDATE で再計算されません。`M$SYS_COLUMNS.DEFAULT_CLOCK` で式と精度を確認できます。

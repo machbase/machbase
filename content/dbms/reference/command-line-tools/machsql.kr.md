@@ -289,3 +289,20 @@ DESC는 원소 타입과 선언 상한을 표시합니다. 화면에서 폭을 �
 있습니다. SELECT를 SQL 파일에 저장하고 `machsql -f export_samples.sql -o samples.csv -i`로
 전체 원소를 CSV에 기록합니다. FLOAT와 DOUBLE의 NaN, ±Inf, 원소 NULL과 음의 0을 보존해
 재적재하려면 같은 스키마와 `machloader -i -I`의 INSERT 방식을 사용합니다.
+
+## 논리값 출력
+
+{{< dbms_since "v9.0.0" >}}
+
+BOOLEAN과 논리식은 true, false 또는 NULL로 표시됩니다. 정수 0, 1과 구분하세요. 스크립트의 각 SQL은 개별 요청으로 전송합니다.
+
+[실행 단위](../../sql/syntax/#one-statement)
+
+CSV 출력에서 NULL은 빈 필드입니다. TIME의 정밀도가 의심되면 서버에서 문자로 변환한 값과 비교합니다.
+
+```sql
+SELECT CURRENT_DATE AS d, LOCALTIME AS tm, TRUE AS b, NOW() AS ts
+FETCH FIRST ROW ONLY;
+SELECT LOCALTIME(9) AS clock_value,
+       CAST(LOCALTIME(9) AS VARCHAR(18)) AS clock_text;
+```

@@ -376,3 +376,12 @@ not change the meaning of counts already returned.
 - [LOOKUP Predicate UPDATE](./lookup-predicate-update-syntax/) — General-predicate updates
 - [LOOKUP Predicate DELETE](./lookup-predicate-delete-syntax/) — General-predicate deletion
 - [LOAD DATA INFILE](../load-data-infile-syntax/) — Bulk CSV loading
+
+## Defaults and NULL inputs
+
+{{< dbms_since "v9.0.0" >}}
+
+Omit a column from INSERT to use its default. Explicit NULL remains NULL in a nullable column.
+BOOLEAN accepts integer 0 and 1.
+
+[Insert example](../../../../data-modeling-table-design/schema-objects-definition/#schedule)

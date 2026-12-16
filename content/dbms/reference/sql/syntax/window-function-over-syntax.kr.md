@@ -182,3 +182,63 @@ SELECT name, bucket, avg_val,
 - [윈도우/시리즈 함수](../../functions/series/) — `ROWNUM()`과 `SERIESNUM()`
 - [PIVOT syntax](../pivot-syntax/) — 행을 열로 변환
 - [SERIES BY syntax](../series-syntax/) — 연속 구간 추출
+
+## NULL을 마지막에 배치하기
+
+{{< dbms_since "v9.0.0" >}}
+
+우선순위가 없는 행은 2번입니다. OVER 안의 정렬은 순위를 정합니다. 출력 순서를 보장하려면 바깥 SELECT에도 ORDER BY를 지정하세요.
+
+```sql
+SELECT id, ROW_NUMBER() OVER (ORDER BY priority NULLS LAST, id) AS rn
+FROM (SELECT 1 AS id, 10 AS priority UNION ALL SELECT 2, CAST(NULL AS INTEGER)) s;
+```
+
+## NULL 동률과 프레임 {#peers90}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[정렬 실습의 테이블](../select-syntax/#order90)을 사용합니다. 윈도 안에서는 3, 5, 2, 1, 4 순으로 계산하고 결과를 id 순으로 표시합니다.
+
+```sql
+SELECT id, ROW_NUMBER() OVER (ORDER BY v NULLS LAST, id) AS rn
+FROM MB90_Q45S ORDER BY id;
+SELECT id, RANK() OVER (ORDER BY v NULLS LAST) AS r,
+       DENSE_RANK() OVER (ORDER BY v NULLS LAST) AS d
+FROM MB90_Q45S ORDER BY id;
+```
+
+id 1과 4는 둘 다 NULL입니다. ROW_NUMBER는 보조 키에 따라 4, 5로 구분합니다. v만 사용한 RANK와 DENSE_RANK는 두 행 모두 4입니다.
+
+```sql
+SELECT id, LAG(id) OVER (ORDER BY v NULLS LAST, id) AS p,
+       LEAD(id) OVER (ORDER BY v NULLS LAST, id) AS n
+FROM MB90_Q45S ORDER BY id;
+SELECT id, FIRST_VALUE(id) OVER (ORDER BY v NULLS LAST, id) AS f,
+       LAST_VALUE(id) OVER (ORDER BY v NULLS LAST, id) AS l
+FROM MB90_Q45S ORDER BY id;
+```
+
+LAG와 LEAD는 기본적으로 한 행씩 이동합니다. id 3의 이전 행과 id 4의 다음 행은 없습니다. FIRST_VALUE는 3이고 LAST_VALUE는 현재 프레임 끝인 각
+행의 id입니다.
+
+```sql
+SELECT id, SUM(id) OVER (
+    ORDER BY v NULLS LAST
+    RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+) AS total FROM MB90_Q45S ORDER BY id;
+SELECT id, SUM(id) OVER (
+    ORDER BY v NULLS LAST, id
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+) AS total FROM MB90_Q45S ORDER BY id;
+```
+
+| id | RANGE | ROWS |
+|---|---|---|
+| 1 | 15 | 11 |
+| 2 | 10 | 10 |
+| 3 | 3 | 3 |
+| 4 | 15 | 15 |
+| 5 | 8 | 8 |
+
+RANGE는 같은 정렬 값의 행을 같이 포함합니다. ROWS는 id 1을 처리할 때 아직 id 4를 더하지 않았습니다.

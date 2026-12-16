@@ -208,3 +208,13 @@ and sample queries.
 - Actions already attempted and their results
 
 Remove credentials, AUTH KEYs, personal information, and sensitive raw data from support materials.
+
+## When cancellation cannot reach the server
+
+{{< dbms_since "v9.0.0" >}}
+
+Cancellation needs a separate TCP connection. Check MAX_SESSION_COUNT capacity and routing to the
+original Broker in Cluster. When the server detects disconnection, it cancels the running or
+lock-waiting statement.
+
+[Cancellation](../../development-tools-integration/concepts-common/#cancel90)

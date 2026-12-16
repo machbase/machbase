@@ -4597,3 +4597,12 @@ Mach> SELECT user_id,
 
 Each function returns a BOOL per row, whether it is selected, over OVER's sorted input. See the call
 arguments, ranges, and NULL rules, and [the full BNF](../../syntax/subsample-syntax/).
+
+## Choose a clock
+
+{{< dbms_since "v9.0.0" >}}
+
+Use CURRENT_TIMESTAMP for transaction start, STATEMENT_TIMESTAMP() for statement start and
+CLOCK_TIMESTAMP() for evaluation time. UTC_DATE(), UTC_TIME() and UTC_TIMESTAMP() use UTC.
+
+[Date and time functions](../datetime/#clocks)

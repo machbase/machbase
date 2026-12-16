@@ -741,7 +741,7 @@ backup과 restore는 요소 타입, cardinality, `DECIMAL` precision/scale과 NU
 - `ARRAY` 타입은 Machbase DBMS 8.7.0에서 지원합니다.
 - ARRAY의 SQL 요소 위치와 Machbase 전용 SDK position은 0-based입니다. 기존 1-based
   SQL과 SDK 호출은 위치를 1씩 낮춰야 합니다.
-- 가변 길이와 대형 배열에는 배열 확장 기능을 협상하는 9.0 서버와 SDK를 함께 사용합니다.
+- 가변 길이와 대형 배열에는 Native 4.0.5 이상을 지원하는 9.0 서버와 SDK를 함께 사용합니다.
 - 지원하지 않는 서버 또는 SDK에서는 ARRAY를 다른 타입으로 자동 변환하지 않고 오류를
   반환합니다.
 - cardinality, position 또는 요소 변환 오류는 문장 전체를 실패시키며 부분 ARRAY를
@@ -758,3 +758,12 @@ INT32, FLOAT는 270,342바이트이며 INT64, DOUBLE은 532,486바이트입니�
 
 [선언, 입력, 결과를 확인하는 SQL](/assets/dbms-9.0/array-read/array.sql)과
 [DFQ JOIN 실습](../../../../dfq/analysis-load/#read-storage-join)을 참고하십시오.
+
+## Native 4.0.5와 APPEND
+
+{{< dbms_since "v9.0.0" >}}
+
+9.0 서버와 SDK는 가변 길이 ARRAY와 대형 ARRAY 메타데이터를 사용합니다. SQLCLI APPEND의 mBoolean은 0 또는 1, mDateOnly는
+2000-01-01 기준 일수, mTimeNanos는 자정 이후 나노초입니다.
+
+[SDK 지원 범위](../../../../development-tools-integration/sdk-support-scope/)

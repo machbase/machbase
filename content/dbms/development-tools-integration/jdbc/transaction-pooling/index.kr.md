@@ -186,3 +186,35 @@ try (HikariDataSource dataSource = new HikariDataSource(config);
 실제 네트워크 시간 초과가 만료되면 SQLState 클래스 `08`의 예외가 발생하고 물리 연결은
 유효하지 않은 상태가 됩니다. 해당 연결에서 만든 Statement와 ResultSet을 재사용하지 말고
 새 연결을 대여합니다. 활성 트랜잭션의 I/O 실패는 자동으로 재실행하지 않습니다.
+
+## DDL과 선행 커밋
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+수동 커밋에서도 DDL은 앞선 변경을 커밋합니다. 예외 후 rollback()은 그 커밋을 취소하지 않습니다. 재개 실패 시 연결을 폐기하세요.
+
+[커밋 결과 확인하기](../../../rdb-table-usage/transaction/#ddl90)
+
+## 수동 커밋과 DDL 실습
+
+{{< dbms_since "v9.0.0" >}}
+
+Standard의 별도 연결 `conn`을 사용하세요. CREATE 준비 단계에서는 커밋하지 않습니다. 실행하면 먼저 1번 행이 확정되고 자동 커밋 설정은 false로 유지됩니다.
+롤백 후 두 테이블과 1번 행만 남습니다.
+
+```java
+conn.setAutoCommit(false);
+try (Statement s = conn.createStatement()) {
+    s.execute("CREATE TABLE MB90_j49(id INTEGER)");
+    s.execute("INSERT INTO MB90_j49 VALUES(1)");
+    try (PreparedStatement p =
+             conn.prepareStatement("CREATE TABLE MB90_j49_log(id INTEGER)")) {
+        p.execute();
+    }
+    s.execute("INSERT INTO MB90_j49 VALUES(2)");
+    conn.rollback();
+}
+```
+
+결과 확인 후 `MB90_j49_log`와 `MB90_j49`를 삭제하고 연결을 닫으세요. 여러 변경문은 `addBatch()`마다 한 문장씩 등록하고
+`executeBatch()`를 호출하세요.

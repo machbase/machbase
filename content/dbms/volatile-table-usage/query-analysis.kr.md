@@ -98,3 +98,43 @@ DROP TABLE ch10_query;
 - 키 조회가 중심이면 `PRIMARY KEY`를 지정합니다.
 - 범위 조회나 정렬에 자주 쓰는 컬럼은 보조 인덱스를 검토합니다.
 - 중요한 원본 데이터는 영속 테이블에 저장하고 VOLATILE은 캐시로 사용합니다.
+
+## 결측값이 있는 페이지 조회
+
+{{< dbms_since "v9.0.0" >}}
+
+재시작하면 사라져도 되는 최근 상태를 VOLATILE 테이블에 저장합니다. 3, 6, 9번 행은 측정값이 없습니다.
+
+```sql
+CREATE VOLATILE TABLE MB90_queue (
+    id INTEGER PRIMARY KEY, v INTEGER, tm DATETIME
+);
+INSERT INTO MB90_queue VALUES (1, 1, NOW());
+INSERT INTO MB90_queue VALUES (2, 2, NOW());
+INSERT INTO MB90_queue VALUES (3, NULL, NOW());
+INSERT INTO MB90_queue VALUES (4, 4, NOW());
+INSERT INTO MB90_queue VALUES (5, 5, NOW());
+INSERT INTO MB90_queue VALUES (6, NULL, NOW());
+INSERT INTO MB90_queue VALUES (7, 7, NOW());
+INSERT INTO MB90_queue VALUES (8, 8, NOW());
+INSERT INTO MB90_queue VALUES (9, NULL, NOW());
+INSERT INTO MB90_queue VALUES (10, 10, NOW());
+SELECT id, v FROM MB90_queue
+ORDER BY v ASC NULLS LAST, id
+OFFSET 6 ROWS FETCH NEXT 3 ROWS ONLY;
+SELECT id, v FROM MB90_queue
+ORDER BY v DESC NULLS FIRST, id
+OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY;
+```
+
+첫 결과는 id 10, 3, 6이고 다음은 9, 10입니다. 정렬 키에 id를 추가하면 누락된 행이 페이지 경계에 걸려도 서로 구분됩니다. 같은 연결에서 최근 6시간의 열 행을
+조회하고 정리합니다.
+
+```sql
+SELECT tm AS "time", v AS "value"
+FROM MB90_queue
+WHERE tm >= NOW() - INTERVAL '6 hours'
+  AND tm <= NOW()
+ORDER BY tm, id;
+DROP TABLE MB90_queue;
+```
