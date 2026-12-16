@@ -99,7 +99,7 @@ For example, if a record was `{key: k, value:[v1,v2]}`, it generates a CSV recor
 - `tz` *tz(name)* time zone, default is `tz('UTC')`
 - `timeformat` *timeformat(string)* specify the format how represents datetime fields, default is `timeformat('ns')`
 - `rownum` *rownum(boolean)* adds rownum column
-- `precision` *precision(int)* specify precision of float fields, `precision(-1)` means no restriction, `precision(0)` converts to integer
+- `precision` *precision(int)* — Decimal places. The default `-1` rounds to six places and trims trailing zeros. `0` rounds to an integer.
 - `heading` *heading(boolean)* add fields names as the first row
 - `delimiter` *delimiter(string)* specify fields separator other than the default comma(`,`).
 - `nullValue()` specify substitution string for the *NULL* value, default is `nullValue('NULL')`. {{< neo_since ver="8.0.14" />}}
@@ -172,11 +172,21 @@ Generates JSON results from the values of the records.
 - `tz` *tz(name)* time zone, default is `tz('UTC')`.
 - `timeformat` *timeformat(string)* specify the format how represents datetime fields, default is `timeformat('ns')`.
 - `rownum` *rownum(boolean)* adds rownum column.
-- `precision` *precision(int)* specify precision of float fields, `precision(-1)` means no restriction, `precision(0)` converts to integer.
+- `precision` *precision(int)* — Decimal places. The default `-1` rounds to six places and trims trailing zeros. `0` rounds to an integer.
 - `rowsFlatten` *rowsFlatten(boolean)* reduces the array dimension of the *rows* field in the JSON object. If `JSON()` has `transpose(true)` and `rowsFlatten(true)` together, it ignores `rowsFlatten(true)` and only `transpose(true)` affects on the result. {{< neo_since ver="8.0.12" />}}
 - `rowsArray` *rowsArray(boolean)* produces JSON that contains only array of object for each record. The `rowsArray(true)` has higher priority than `transpose(true)` and `rowsFlatten(true)`. {{< neo_since ver="8.0.12" />}}
 - `cache()` cache result data. see [Cache Result Data](../reading/#cache-result-data) for details. {{< neo_since ver="8.0.43" />}}
 - `binaryformat()` *binaryformat(string)*: specify the encoding format for BINARY columns. Supported formats: `hex`, `base64`, `bytes`, `preview` {{< neo_since ver="8.5.2" />}}
+
+### Choose decimal places for small values {#json-precision}
+
+```js
+FAKE(once(1))
+MAPVALUE(0, 0.000000123456789)
+JSON(precision(15))
+```
+
+The example returns `[[0.000000123456789]]` in `data.rows`. With `JSON()` or `JSON(precision(-1))` the value rounds to six places and yields `[[0]]`. Choose enough places for the smallest sensor increment. [HTTP SQL example](../../api-http/query/#small-double)
 
 {{< tabs >}}
 {{< tab name="default" >}}

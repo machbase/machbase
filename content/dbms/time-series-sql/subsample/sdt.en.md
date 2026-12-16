@@ -9,18 +9,12 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-SDT (Swinging Door Trending) has a different goal from the other algorithms.
-You specify **"how much error is acceptable"** rather than "how many rows to keep".
+SDT (Swinging Door Trending) removes intermediate observations along stretches of a signal. Set
+`compdev` to control the compression tolerance. The number of retained rows depends on the signal.
 
-Intermediate observations that can be recovered by a straight line within the tolerance are
-discarded, and only the two ends of that stretch are kept.
-Stretches where the value changes gently shrink a great deal, while sharp turning points remain as
-they are.
-The result row count is determined by the variation in the data, so it cannot be known in
-advance.
-
-It suits long-term retention of a signal where you can say "within 0.5 degrees counts as the same
-value", such as temperature. It is a common approach for compressing process history.
+**For positive tolerances, linear interpolation between retained points can differ from an original
+observation by up to `2 × compdev` at its timestamp.** For a maximum temperature error of 0.5 °C,
+use `compdev` of 0.25 or less.
 
 ## The compdev Tolerance
 
@@ -32,6 +26,30 @@ If the temperature is stored in Celsius, `0.5` means 0.5 degrees. It is not a ra
   If a value departs from the line even slightly, it is kept (examples 1 and 6).
 
 `compdev` must be a constant and takes no bind parameter.
+
+### Calculate the reconstruction error {#linear-error}
+
+Apply `compdev=1` to three points one second apart. Use an unused table name throughout this
+example.
+
+```sql
+CREATE LOG TABLE DOC_SDT (id INTEGER, tm DATETIME, v DOUBLE);
+INSERT INTO DOC_SDT VALUES (0, FROM_TIMESTAMP(0), 0);
+INSERT INTO DOC_SDT VALUES (1, FROM_TIMESTAMP(1000000000), 0);
+INSERT INTO DOC_SDT VALUES (2, FROM_TIMESTAMP(2000000000), 2.5);
+SELECT id, tm, v FROM DOC_SDT TIMESTAMP(tm) SUBSAMPLE SDT(v, 1) ORDER BY tm;
+DROP TABLE DOC_SDT;
+```
+
+| ID | Original | Retained | Linear estimate | Absolute error |
+|---|---:|:---:|---:|---:|
+| 0 | 0 | ✓ | 0 | 0 |
+| 1 | 0 | — | 1.25 | 1.25 |
+| 2 | 2.5 | ✓ | 2.5 | 0 |
+
+Only IDs 0 and 2 remain. Compression checks whether a slope can pass through the tolerance bands.
+Reconstruction uses the line through the two retained observations. Its midpoint is `(0 + 2.5) / 2 =
+1.25`. The error exceeds 1 but stays within the bound of 2.
 
 ## NULL Handling
 

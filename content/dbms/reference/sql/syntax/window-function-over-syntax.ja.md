@@ -40,6 +40,27 @@ OVERは必須ですが、括弧内のPARTITION BYとORDER BYは省略できま�
 
 <a id="他のdbmsのウィンドウ構文との違い"></a>
 
+### TEXT を分割キーに使う場合 {#text-partition}
+
+LAG と LEAD の PARTITION BY や ORDER BY で可変長のキーを使う場合は VARCHAR を指定します。TEXT の直接指定は `ERR-02353`
+になります。次のトピック名はすべて80バイト以内です。
+
+```sql
+CREATE LOG TABLE DOC_TOPIC (id INTEGER, topic TEXT);
+INSERT INTO DOC_TOPIC VALUES (1, 'a');
+INSERT INTO DOC_TOPIC VALUES (2, 'b');
+INSERT INTO DOC_TOPIC VALUES (3, 'a');
+INSERT INTO DOC_TOPIC VALUES (4, 'b');
+SELECT id, LAG(id, 1) OVER (
+    PARTITION BY CAST(topic AS VARCHAR(80)) ORDER BY id
+) AS prev_id
+FROM DOC_TOPIC ORDER BY id;
+DROP TABLE DOC_TOPIC;
+```
+
+各トピックの先頭行は prev_id が NULL
+です。3番と4番の直前はそれぞれ1番と2番です。共通の接頭辞を持つキーが切り詰められると別のトピックが同じパーティションに入ります。キー全体が収まる長さを確認するか、一意な識別子を使ってください。
+
 ## 対応するウィンドウ関数
 
 <a id="이동-참조-함수"></a>

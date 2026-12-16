@@ -62,6 +62,27 @@ Use READ results in [joins or table loads](../analysis-load/).
 HTTP(S) and S3 Parquet can use partial reads. See [Transfer and temporary space](../operations/#remote-read-spool)
 for full-download conditions and transfer statistics.
 
+### Query multiple HTTPS files {#https-union}
+
+Use one HTTPS URL per READ. Passing two HTTPS addresses in `sources=` raises `ERR-02848` before any request is sent. [Multi-object S3 Parquet reads](./s3/#s3-parquet-multiple) do not extend to HTTPS URLs.
+
+Replace the URLs with files containing compatible episode_index columns. The example assumes a
+server supporting strong consistency checks. For a private CA set `source.tls.ca_file` on both
+reads.
+
+```sql
+SELECT COUNT(*) AS n FROM (
+    SELECT episode_index FROM READ('source=https://files.example/a.parquet',
+        'format=parquet', 'source.consistency=strong')
+    UNION ALL
+    SELECT episode_index FROM READ('source=https://files.example/b.parquet',
+        'format=parquet', 'source.consistency=strong')
+) files;
+```
+
+UNION ALL preserves rows even when values repeat across files. Two files with 12,000 rows each
+return a count of 24,000.
+
 ## DFE · COPY
 
 For S3 use source.s3.profile for READ and target.s3.profile for COPY. COPY supports S3 and HTTPS PUT for remote output.

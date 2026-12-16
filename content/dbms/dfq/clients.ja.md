@@ -58,6 +58,13 @@ DBMS 9.0の`CAST(binary_value AS TEXT)`はUTF-8デコードです。非UTF-8デ�
 実際の空結果のindicator=0はSQL NULLと区別します。空の値の転送にはprotocol 4.0.5対応の
 サーバーとドライバーが必要です。
 
+## 可変長 ARRAY の受信エラー {#variable-array}
+
+同じ SELECT を machsql とアプリケーションで比較します。数値配列の宣言長は上限であり、行ごとに要素数が変わります。[Native のバージョン](../../reference/support-scope-constraints/compatibility-xma-protocol/#array-extension-negotiation)とドライバーの復号処理を確認してください。
+
+- `client must support variable-length ARRAY values` (ERR-02848) — 接続が可変長に対応していません。サーバーと SDK を確認します。
+- `invalid ARRAY payload size` — Neo のドライバーが宣言長より短い結果を読めない場合があります。[要素の取得と固定長への変換](../formats/mcap/#array-client)を参照してください。
+
 ## DFE · COPY
 
 COPYを文として実行し、影響行数を確認します。組み込みAPIの結果列数は0です。COPYにfetchを呼ぶとエラーになります。内容の確認には別のSELECTとREADを使います。

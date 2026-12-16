@@ -19,16 +19,51 @@ Both ends are always preserved.
 
 ## How It Works
 
-`lttb(value, target[, gap])` selects in the following order.
+`lttb(value, target[, gap])`
 
-1. Keep the first and last rows, and divide the span between them into **`target - 2` ranges**.
-2. For each range, compute the area of the triangle formed by "the previously picked point, the
-   current candidate, and the average point of the next range", and pick the single candidate with
-   the largest area.
-3. A larger area means the line turns more sharply at that point, so the curvature is preserved.
+1. Return all valid points if their count `N` does not exceed `target`. Otherwise retain both
+endpoints. For `target=2` stop here.
+2. If `N - 2` exceeds `8 × (target - 2)`, first reduce the interior points with MinMax. Otherwise
+use every interior point.
+3. Divide the interior candidates into `target - 2` buckets. In each bucket maximize the area of the
+triangle formed by the previous selection, a current candidate and the next bucket’s average point.
 
-Because it works by area, the result row count is exactly `target`.
-Specifying the `gap` below can exceed it, however.
+### MinMax candidate selection {#preselection}
+
+Preselection splits the interior points in order into `2 × (target - 2)` buckets. Keep the minimum
+and maximum rows in their original order, counting a coincident row once. With `gap`, apply the rule
+to each segment using its assigned target.
+
+This example uses 12 rows one second apart. Choose an unused table name.
+
+```sql
+CREATE LOG TABLE DOC_LTTB (id INTEGER, tm DATETIME, v DOUBLE);
+INSERT INTO DOC_LTTB VALUES (0, FROM_TIMESTAMP(0), 44);
+INSERT INTO DOC_LTTB VALUES (1, FROM_TIMESTAMP(1000000000), 43);
+INSERT INTO DOC_LTTB VALUES (2, FROM_TIMESTAMP(2000000000), 15);
+INSERT INTO DOC_LTTB VALUES (3, FROM_TIMESTAMP(3000000000), 31);
+INSERT INTO DOC_LTTB VALUES (4, FROM_TIMESTAMP(4000000000), 4);
+INSERT INTO DOC_LTTB VALUES (5, FROM_TIMESTAMP(5000000000), 40);
+INSERT INTO DOC_LTTB VALUES (6, FROM_TIMESTAMP(6000000000), 13);
+INSERT INTO DOC_LTTB VALUES (7, FROM_TIMESTAMP(7000000000), 17);
+INSERT INTO DOC_LTTB VALUES (8, FROM_TIMESTAMP(8000000000), 48);
+INSERT INTO DOC_LTTB VALUES (9, FROM_TIMESTAMP(9000000000), 27);
+INSERT INTO DOC_LTTB VALUES (10, FROM_TIMESTAMP(10000000000), 43);
+INSERT INTO DOC_LTTB VALUES (11, FROM_TIMESTAMP(11000000000), 9);
+SELECT id, tm, v FROM DOC_LTTB TIMESTAMP(tm) SUBSAMPLE LTTB(v, 3) ORDER BY tm;
+DROP TABLE DOC_LTTB;
+```
+
+With `N=12` and `target=3` the ten interior points exceed the threshold of eight. The two buckets
+produce these candidates.
+
+| ID | Minimum ID (value) | Maximum ID (value) |
+|---|---|---|
+| 1–5 | 4 (4) | 1 (43) |
+| 6–10 | 6 (13) | 8 (48) |
+
+ID 10 would maximize area across all points but falls outside the shortlist. Among IDs 1, 4, 6 and
+8, ID 8 has the largest area. The result is **0, 8, 11**.
 
 ## gap: Splitting at Breaks
 

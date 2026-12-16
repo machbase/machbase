@@ -100,7 +100,7 @@ APPEND( table("example") )
 - `tz` *tz(name)*：タイムゾーン。既定値は `tz('UTC')` です。
 - `timeformat` *timeformat(string)*：DATETIMEフィールドの出力形式。既定値は `timeformat('ns')` です。
 - `rownum` *rownum(boolean)*：行番号カラムを追加します。
-- `precision` *precision(int)*：浮動小数点フィールドの精度。`precision(-1)` は制限なし、`precision(0)` は整数に変換します。
+- `precision` *precision(int)* — 小数点以下の桁数です。既定の `-1` は小数第6位まで丸めて末尾のゼロを除き、`0` は整数に丸めます。
 - `heading` *heading(boolean)*：先頭行にフィールド名を追加します。
 - `delimiter` *delimiter(string)*：フィールドの区切り文字を指定します。既定値はカンマ（`,`）です。
 - `nullValue()`：*NULL* の代替文字列。既定値は `nullValue('NULL')` です。{{< neo_since ver="8.0.14" />}}
@@ -173,11 +173,21 @@ C,234
 - `tz` *tz(name)*：タイムゾーン。既定値は `tz('UTC')` です。
 - `timeformat` *timeformat(string)*：DATETIMEフィールドの出力形式。既定値は `timeformat('ns')` です。
 - `rownum` *rownum(boolean)*：行番号カラムを追加します。
-- `precision` *precision(int)*：浮動小数点フィールドの精度。`precision(-1)` は制限なし、`precision(0)` は整数に変換します。
+- `precision` *precision(int)* — 小数点以下の桁数です。既定の `-1` は小数第6位まで丸めて末尾のゼロを除き、`0` は整数に丸めます。
 - `rowsFlatten` *rowsFlatten(boolean)*：JSONオブジェクトの *rows* フィールドの配列の次元を減らします。`JSON()` に `transpose(true)` と `rowsFlatten(true)` を両方指定した場合、`rowsFlatten(true)` は無視され、`transpose(true)` だけが適用されます。{{< neo_since ver="8.0.12" />}}
 - `rowsArray` *rowsArray(boolean)*：各レコードをオブジェクトとする配列を生成します。`rowsArray(true)` は `transpose(true)` と `rowsFlatten(true)` より優先されます。{{< neo_since ver="8.0.12" />}}
 - `cache()`：結果データをキャッシュします。詳細は[結果データのキャッシュ](../reading/#cache-result-data)を参照してください。{{< neo_since ver="8.0.43" />}}
 - `binaryformat()` *binaryformat(string)*：BINARYカラムのエンコード形式。`hex`、`base64`、`bytes`、`preview` をサポートします。{{< neo_since ver="8.5.2" />}}
+
+### 小さい値の小数桁数を指定する {#json-precision}
+
+```js
+FAKE(once(1))
+MAPVALUE(0, 0.000000123456789)
+JSON(precision(15))
+```
+
+`data.rows` は `[[0.000000123456789]]` です。最終行を `JSON()` または `JSON(precision(-1))` にすると6桁に丸められ `[[0]]` になります。センサーの最小測定単位に合わせて桁数を選びます。[HTTP SQL の例](../../api-http/query/#small-double)
 
 {{< tabs >}}
 {{< tab name="既定" >}}

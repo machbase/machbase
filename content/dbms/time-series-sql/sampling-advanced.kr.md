@@ -236,6 +236,34 @@ SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FR
 | 4 | -1 |
 | 7 | 3 |
 
+### 선택한 뒤 필터링하기 {#keep-filter}
+
+공통 실습의 `TS13_SUB`에는 ID 0부터 7까지 여덟 행이 있습니다. 먼저 전체에서 네 점을 뽑으면 0, 2, 5, 7입니다. 이후 ID가 5보다 작은 행만 남기면 **0,
+2**입니다.
+
+```sql
+SELECT ID FROM (
+    SELECT ID, UNIFORM(4) OVER (ORDER BY TIME) AS KEEP FROM TS13_SUB
+) q WHERE KEEP AND ID < 5 ORDER BY ID;
+```
+
+선택과 범위 조건을 별도 단계로 확인하려면 아래처럼 나눕니다. 결과는 같습니다.
+
+```sql
+SELECT ID FROM (
+    SELECT ID FROM (
+        SELECT ID, UNIFORM(4) OVER (ORDER BY TIME) AS KEEP FROM TS13_SUB
+    ) q WHERE KEEP
+) picked WHERE ID < 5 ORDER BY ID;
+```
+
+ID 조건을 윈도 함수와 같은 SELECT 안에 넣으면 입력이 다섯 행으로 줄어듭니다. 이 다섯 행에서 네 점을 선택하므로 **0, 1, 3, 4**가 남습니다.
+
+```sql
+SELECT ID FROM (
+    SELECT ID, UNIFORM(4) OVER (ORDER BY TIME) AS KEEP FROM TS13_SUB WHERE ID < 5
+) q WHERE KEEP ORDER BY ID;
+```
 
 ## 7. EXPECT KEYS의 출력 범위 누락 {#example-7}
 

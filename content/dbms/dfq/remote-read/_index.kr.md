@@ -58,6 +58,25 @@ x86-64와 ARM64, Windows x86-64 배포에서 사용합니다. 위치를 읽을 �
 HTTP(S)와 S3의 Parquet는 조건에 따라 부분 읽기를 사용합니다.
 [전송과 임시 공간](../operations/#remote-read-spool)에서 전체 다운로드 조건과 전송 통계 확인 방법을 설명합니다.
 
+### HTTPS 파일 여러 개 조회하기 {#https-union}
+
+HTTPS는 READ 한 번에 주소 한 개를 받습니다. `sources=`에 HTTPS 주소 두 개를 넣으면 요청을 보내기 전에 `ERR-02848`로 거절됩니다. [S3 Parquet의 다중 객체 지원](./s3/#s3-parquet-multiple)은 HTTPS 주소에 적용되지 않습니다.
+
+같은 타입의 episode_index 컬럼이 있는 두 파일의 주소를 지정하세요. 이 예제는 강한 일관성 검사를 지원하는 서버를 사용합니다. 사설 인증서를 쓰면 각 READ에
+`source.tls.ca_file`을 지정하세요.
+
+```sql
+SELECT COUNT(*) AS n FROM (
+    SELECT episode_index FROM READ('source=https://files.example/a.parquet',
+        'format=parquet', 'source.consistency=strong')
+    UNION ALL
+    SELECT episode_index FROM READ('source=https://files.example/b.parquet',
+        'format=parquet', 'source.consistency=strong')
+) files;
+```
+
+UNION ALL은 같은 값이 있어도 두 파일의 행을 모두 유지합니다. 각 파일이 12,000행이면 결과는 24,000입니다.
+
 ## DFE · COPY
 
 S3 입력은 source.s3.profile, 출력은 target.s3.profile을 사용합니다. COPY의 원격 대상은 S3와 HTTPS PUT입니다.

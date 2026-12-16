@@ -97,6 +97,7 @@ Console.WriteLine(await response.Content.ReadAsStringAsync());
 | binaryformat| `hex`     | binary encoding format: hex, base64, bytes, preview {{< neo_since ver="8.5.2" />}}|
 | compress    | _no compression_   | compression method: gzip      |
 | rownum      | `false`   | including rownum: true, false |
+| precision | `-1` | JSON, CSV · Decimal places. The default `-1` rounds to six places and trims trailing zeros. `0` rounds to an integer. |
 
 **Available parameters with `format=json`**
 
@@ -113,11 +114,31 @@ Console.WriteLine(await response.Content.ReadAsStringAsync());
 | param       | default | description                    |
 |:----------- |---------|:------------------------------ |
 | header      |         | `skip` do not include header line  |
-| precision   | `-1`    | precision of float value, -1 for no round, 0 for integers |
 
 **Available timeformat**
  
 * Please refer to the [API Options/timeformat](../../options/timeformat/) section for the available time formats.
+
+### Small floating-point values in JSON {#small-double}
+
+If a reading appears as zero, request the same SQL with more decimal places. `precision` controls
+the response format and leaves stored values intact.
+
+```bash
+curl -G 'http://127.0.0.1:5654/db/query' \
+  -H 'Authorization: Bearer <API_TOKEN>' \
+  --data-urlencode 'q=SELECT CAST(0.000000123456789 AS DOUBLE) AS V' \
+  --data-urlencode 'format=json' \
+  --data-urlencode 'precision=15'
+```
+
+| precision | `data.rows` |
+|---|---|
+| Omitted or `-1` | `[[0]]` |
+| `6` | `[[0.000000]]` |
+| `15` | `[[0.000000123456789]]` |
+
+This value needs 15 decimal places. Even at 15 places a smaller value may round to zero. [TQL example](../../tql/sink/#json-precision)
 
 ## Outputs
 

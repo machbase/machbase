@@ -9,14 +9,10 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-SDT（Swinging Door Trending）は、目標件数ではなく**許容できる誤差**を指定します。
+SDT（Swinging Door Trending）は、値が緩やかに変化する区間で中間の観測を減らします。`compdev` で圧縮時の許容偏差を指定します。残る行数は信号によって変わります。
 
-許容偏差内で直線から復元できる中間の観測を除き、区間の両端を残します。
-緩やかに変わる区間は大きく圧縮でき、急に曲がる点は残ります。
-結果件数はデータの変動で決まるため、事前には確定しません。
-
-温度で「0.5度以内なら同じと見なせる」のように誤差を定義できる信号の長期保管に適し、
-工程履歴の圧縮などに使います。
+**正の偏差では、保存した2点を直線で結んだとき、元の観測時刻での復元誤差は最大 `2 × compdev` です。** 温度の誤差を 0.5 °C 以内にするには `compdev` を 0.25
+以下に設定します。
 
 ## 許容偏差compdev
 
@@ -28,6 +24,28 @@ compdevは、**値と同じ単位**の許容偏差です。
   少しでも外れる値は残ります（例1、6）。
 
 compdevは定数でなければならず、バインドパラメーターは使えません。
+
+### 復元誤差を計算する {#linear-error}
+
+1秒間隔の3点に `compdev=1` を適用します。同名のテーブルがある場合は例全体で未使用の名前に変更してください。
+
+```sql
+CREATE LOG TABLE DOC_SDT (id INTEGER, tm DATETIME, v DOUBLE);
+INSERT INTO DOC_SDT VALUES (0, FROM_TIMESTAMP(0), 0);
+INSERT INTO DOC_SDT VALUES (1, FROM_TIMESTAMP(1000000000), 0);
+INSERT INTO DOC_SDT VALUES (2, FROM_TIMESTAMP(2000000000), 2.5);
+SELECT id, tm, v FROM DOC_SDT TIMESTAMP(tm) SUBSAMPLE SDT(v, 1) ORDER BY tm;
+DROP TABLE DOC_SDT;
+```
+
+| ID | 元の値 | 保存 | 線形補間値 | 絶対誤差 |
+|---|---:|:---:|---:|---:|
+| 0 | 0 | ✓ | 0 | 0 |
+| 1 | 0 | — | 1.25 | 1.25 |
+| 2 | 2.5 | ✓ | 2.5 | 0 |
+
+残るのは ID 0 と 2 です。圧縮では各観測の許容範囲を通る傾きがあるかを判定します。復元では保存した2点を結びます。中間値は `(0 + 2.5) / 2 = 1.25` で、誤差は偏差 1
+を超えますが上限 2 以内です。
 
 ## NULLの扱い
 

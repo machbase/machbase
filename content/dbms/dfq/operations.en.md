@@ -110,6 +110,24 @@ result is kept.
   of the step Parquet files.
 - `READ_ARRAY` records the native ARRAY payload delivered to the SQL result.
 
+### When source_bytes exceeds file size {#source-bytes}
+
+`source_bytes` adds up bytes returned by the input interface during execution. Reading a range twice counts it twice. The total can differ from the unique file bytes and from physical disk reads by the operating system.
+
+Prepare the [MCAP sample](../formats/mcap/#byte-sequence) before running the query.
+
+```sql
+EXPLAIN FULL SELECT COUNT(*)
+FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame');
+```
+
+| File size | Messages | `source_bytes` | `decoded_bytes` |
+|---:|---:|---:|---:|
+| 811,715 B | 201 | 3,332,328 | 801,612 |
+
+These measurements are specific to this sample and can vary with the read path. Use COUNT for rows
+and decoded_bytes for the decoded message input.
+
 ## Remote ENDPOINT Read Privileges {#endpoint-read-permissions}
 
 Directory privileges apply to local paths and `file://`. For a remote request, SYS permits an

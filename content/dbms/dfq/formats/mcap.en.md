@@ -57,7 +57,7 @@ sensor.mcap
 | `decode` | Not specified | none,auto | The explicit message parsing policy. Distinct from an automatic native query with it omitted |
 | `sensor` | Not specified | points,pixels,joints | Selects the parsed points, pixels, or joints array |
 | `names` | Not specified | A comma-separated list using CSV quoting | Names the output columns in source order |
-| `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of * |
+| `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of *  [Byte array restrictions](#byte-sequence) |
 | `filename` | false | true / false | Adds a column with the source file name |
 | `union_by_name` | true | true / false | The column-combining policy across several inputs. Check the per-reader constraints below |
 | `on_error` | error | error | How to handle conversion errors in recoverable, complete rows. Not a way to ignore corruption wholesale |
@@ -519,15 +519,67 @@ as DECIMAL(20,0) from the outset and so keeps the full uint64 range. Where nativ
 limited — an internal NUL in a string, a large JSON, a non-finite real — use the raw and envelope
 paths.
 
-## Related Documents
-
-- [Checking structure and columns](../../inspect/)
-- [Extracting structured values and raw text](../../extract/)
-- [Privileges and operations](../../operations/)
-
 ## Returning a Numeric Array
 
 Selects a supported fixed- or variable-length numeric array field from a parsed message.
 State the return type as, for example, `type.payload=DOUBLE[65536]`. For how a nested array or an
 input beyond the declared bound is handled, see
 [READ's numeric list conversion](../../read-options/#typed-numeric-array).
+
+
+### Read a ROS 2 byte sequence {#byte-sequence}
+
+Extract the [sample](/assets/dbms-9.0/dfq/frame.zip) into `/tmp` on the DB server. The `data` field on topic `/frame` is `uint8[]`. Its first message carries four bytes and the other 200 carry 4,000 each. Adjust the paths if needed.
+
+| `type.d` | First message |
+|---|---|
+| Omitted | JSON number list `[255,216,255,224]` as TEXT |
+| `BINARY` | Direct conversion fails with ERR-02848 |
+| `DOUBLE[16]` | Numeric ARRAY with limit 16 and actual length 4 |
+
+```sql
+SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data') LIMIT 1;
+```
+
+The option list includes BINARY, but individual fields restrict conversions. This statement
+demonstrates `NATIVE_VALUE_UNREPRESENTABLE`.
+
+```sql
+SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=BINARY') LIMIT 1;
+```
+
+### Clients without variable-length ARRAY support {#array-client}
+
+Use `LIMIT 1` to inspect only the first message. For the whole file set the bound to at least 4,000
+to cover the longest input.
+
+```sql
+SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]') LIMIT 1;
+```
+
+A query that works in machsql can fail if the application driver cannot decode variable-length
+results. Extract the first element on the server to receive the scalar 255.
+
+```sql
+SELECT ARRAY_AT(d, 0) AS first_byte FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]') LIMIT 1;
+```
+
+Use this cast only when every selected row has four elements. It returns `[255,216,255,224]` for the
+first message. The rest of the file has different lengths.
+
+```sql
+SELECT CAST(d AS DOUBLE[4]) AS four_bytes FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]') LIMIT 1;
+```
+
+[Check the client](../../clients/#variable-array) · [Read statistics](../../operations/#source-bytes)
+
+## Related Documents
+
+- [Checking structure and columns](../../inspect/)
+- [Extracting structured values and raw text](../../extract/)
+- [Privileges and operations](../../operations/)

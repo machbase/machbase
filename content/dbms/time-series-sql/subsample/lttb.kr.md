@@ -19,15 +19,45 @@ LTTB는 Largest Triangle Three Buckets의 약자로, 각 구간에서
 
 ## 동작 방식
 
-`lttb(value, target[, gap])`는 다음 순서로 선택합니다.
+`lttb(value, target[, gap])`
 
-1. 첫 행과 마지막 행을 남기고, 그 사이를 **`target - 2`개 구간**으로 나눕니다.
-2. 구간마다 "직전에 고른 점 - 현재 후보 - 다음 구간의 평균점"이 만드는
-   삼각형의 면적을 계산하고, 면적이 가장 큰 후보 하나를 고릅니다.
-3. 면적이 클수록 그 점에서 선의 방향이 크게 꺾인다는 뜻이므로 굴곡이 보존됩니다.
+1. 유효한 관측 수 `N`이 `target` 이하면 모두 반환합니다. 그보다 많으면 첫 점과 끝점을 남깁니다. `target=2`이면 여기서 끝납니다.
+2. 중간점 수 `N - 2`가 `8 × (target - 2)`보다 크면 MinMax로 후보를 먼저 줄입니다. 같거나 작으면 중간점을 모두 사용합니다.
+3. 중간 후보를 `target - 2`개 구간으로 나눕니다. 직전에 고른 점과 현재 후보, 다음 구간의 평균점으로 만든 삼각형의 면적이 가장 큰 후보를 구간마다 선택합니다.
 
-면적을 쓰기 때문에 결과 행 수는 정확히 `target`입니다.
-단, 아래 `gap`을 지정하면 넘을 수 있습니다.
+### MinMax로 후보를 줄이는 예 {#preselection}
+
+사전 선별은 중간점을 순서대로 `2 × (target - 2)`개 구간으로 나눕니다. 각 구간에서 최솟값과 최댓값의 원본 행을 순서대로 남기고 같은 행은 한 번만 사용합니다.
+`gap`이 있으면 나뉜 구간마다 배정된 목표 수로 판단합니다.
+
+아래 예제는 1초 간격의 12행을 사용합니다. 기존 테이블과 이름이 겹치면 실습 테이블 이름을 바꾸세요.
+
+```sql
+CREATE LOG TABLE DOC_LTTB (id INTEGER, tm DATETIME, v DOUBLE);
+INSERT INTO DOC_LTTB VALUES (0, FROM_TIMESTAMP(0), 44);
+INSERT INTO DOC_LTTB VALUES (1, FROM_TIMESTAMP(1000000000), 43);
+INSERT INTO DOC_LTTB VALUES (2, FROM_TIMESTAMP(2000000000), 15);
+INSERT INTO DOC_LTTB VALUES (3, FROM_TIMESTAMP(3000000000), 31);
+INSERT INTO DOC_LTTB VALUES (4, FROM_TIMESTAMP(4000000000), 4);
+INSERT INTO DOC_LTTB VALUES (5, FROM_TIMESTAMP(5000000000), 40);
+INSERT INTO DOC_LTTB VALUES (6, FROM_TIMESTAMP(6000000000), 13);
+INSERT INTO DOC_LTTB VALUES (7, FROM_TIMESTAMP(7000000000), 17);
+INSERT INTO DOC_LTTB VALUES (8, FROM_TIMESTAMP(8000000000), 48);
+INSERT INTO DOC_LTTB VALUES (9, FROM_TIMESTAMP(9000000000), 27);
+INSERT INTO DOC_LTTB VALUES (10, FROM_TIMESTAMP(10000000000), 43);
+INSERT INTO DOC_LTTB VALUES (11, FROM_TIMESTAMP(11000000000), 9);
+SELECT id, tm, v FROM DOC_LTTB TIMESTAMP(tm) SUBSAMPLE LTTB(v, 3) ORDER BY tm;
+DROP TABLE DOC_LTTB;
+```
+
+`N=12`, `target=3`이면 중간점 10개가 기준 8개를 넘습니다. 두 구간의 후보는 다음과 같습니다.
+
+| ID | 최소 ID (값) | 최대 ID (값) |
+|---|---|---|
+| 1–5 | 4 (4) | 1 (43) |
+| 6–10 | 6 (13) | 8 (48) |
+
+전체에서 면적이 가장 큰 ID 10은 사전 선별에서 빠집니다. 남은 후보 1, 4, 6, 8 중 ID 8의 면적이 가장 커서 **0, 8, 11**을 반환합니다.
 
 ## gap: 끊긴 구간 나누기
 

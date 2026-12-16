@@ -98,6 +98,7 @@ Console.WriteLine(await response.Content.ReadAsStringAsync());
 | binaryformat| `hex`     | バイナリのエンコーディング形式：hex、base64、bytes、preview {{< neo_since ver="8.5.2" />}} |
 | compress    | _圧縮なし_   | 圧縮方式：gzip                                      |
 | rownum      | `false`   | 行番号を含めるかどうか：true、false                            |
+| precision | `-1` | JSON, CSV · 小数点以下の桁数です。既定の `-1` は小数第6位まで丸めて末尾のゼロを除き、`0` は整数に丸めます。 |
 
 **`format=json`で使用できるパラメーター**
 
@@ -114,11 +115,30 @@ Console.WriteLine(await response.Content.ReadAsStringAsync());
 | パラメーター       | 既定値 | 説明                                     |
 |:----------- |---------|:------------------------------------------------|
 | header      |         | `skip`を指定するとヘッダーを含めません。              |
-| precision   | `-1`    | 浮動小数点数の桁数：-1は丸めなし、0は整数表示       |
 
 **時刻形式のオプション**
  
 * 使用できる時刻形式は、[APIオプション/timeformat](../../options/timeformat/)を参照してください。
+
+### 小さい浮動小数点数の JSON 出力 {#small-double}
+
+測定値が 0 に見えるときは同じ SQL をより高い精度で再要求します。`precision` は応答の数値表現に適用され、保存値は変わりません。
+
+```bash
+curl -G 'http://127.0.0.1:5654/db/query' \
+  -H 'Authorization: Bearer <API_TOKEN>' \
+  --data-urlencode 'q=SELECT CAST(0.000000123456789 AS DOUBLE) AS V' \
+  --data-urlencode 'format=json' \
+  --data-urlencode 'precision=15'
+```
+
+| precision | `data.rows` |
+|---|---|
+| 省略または `-1` | `[[0]]` |
+| `6` | `[[0.000000]]` |
+| `15` | `[[0.000000123456789]]` |
+
+この値には小数15桁が必要です。さらに小さい値は15桁でも 0 に丸められる場合があります。[TQL の例](../../tql/sink/#json-precision)
 
 ## 出力 {#출력}
 

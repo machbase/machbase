@@ -40,6 +40,34 @@ NULL과 함께 저장할 때 `9007199254740993`은 정확히 변환할 수 없�
 
 [READ](/kr/dbms/dfq/read-options/) · [13.4 출력 포맷별 상세 사용법](../formats/) · [13.8 DFQ와 DFE를 이용한 파일 변환](../conversion/)
 
+### HDF5에 숫자 배열 저장하기 {#hdf5-array}
+
+[READ](../../dfq/read-options/#typed-numeric-array)는 HDF5의 수치 배열을 SQL ARRAY로 읽을 수 있습니다. COPY는 `DOUBLE[3]` 같은 숫자 ARRAY 컬럼을 HDF5에 직접 저장하면 `ERR-02849`를 반환합니다. 위 표의 BINARY는 바이트 데이터에 해당합니다.
+
+세 축이 항상 같은 순서로 들어온다면 `ARRAY_AT`의 0부터 시작하는 위치를 사용해 축별로 저장합니다. 서버에서 쓰기 가능한 새 파일 경로와 사용하지 않는 테이블 이름을
+지정하세요.
+
+```sql
+CREATE LOG TABLE DOC_AXES (id INTEGER, a DOUBLE[3]);
+INSERT INTO DOC_AXES VALUES (1, [1,10,100]);
+INSERT INTO DOC_AXES VALUES (2, [2,20,200]);
+INSERT INTO DOC_AXES VALUES (3, [3,30,300]);
+COPY (SELECT ARRAY_AT(a,0) AS a0, ARRAY_AT(a,1) AS a1,
+             ARRAY_AT(a,2) AS a2 FROM DOC_AXES)
+TO FILE '/tmp/doc_axes.h5' FORMAT HDF5;
+SELECT a0, a1, a2 FROM READ('/tmp/doc_axes.h5', 'format=hdf5', 'group=/')
+ORDER BY a0;
+DROP TABLE DOC_AXES;
+```
+
+| a0 | a1 | a2 |
+|---:|---:|---:|
+| 1 | 10 | 100 |
+| 2 | 20 | 200 |
+| 3 | 30 | 300 |
+
+재조회 결과는 세 개의 DOUBLE 컬럼입니다. 배열 길이가 행마다 다르면 먼저 길이를 확인하세요. 위치 세 개만 선택하면 그 뒤의 원소는 저장되지 않습니다.
+
 ## 파일에서 타입 유지하기 {#file90}
 
 {{< dbms_since "v9.0.0" >}}

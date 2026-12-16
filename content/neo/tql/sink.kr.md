@@ -99,7 +99,7 @@ APPEND( table("example") )
 - `tz` *tz(name)*: 시간대, 기본값은 `tz('UTC')`입니다.
 - `timeformat` *timeformat(string)*: `DATETIME` 필드의 출력 형식, 기본값은 `timeformat('ns')`입니다.
 - `rownum` *rownum(boolean)*: 행 번호 컬럼을 추가합니다.
-- `precision` *precision(int)*: 부동소수점 필드의 정밀도입니다. `precision(-1)`은 제한 없음, `precision(0)`은 정수로 변환합니다.
+- `precision` *precision(int)* — 소수점 아래 자릿수입니다. 기본값 `-1`은 6자리로 반올림한 뒤 끝의 0을 제거하며 `0`은 정수로 반올림합니다.
 - `heading` *heading(boolean)*: 첫 행에 필드 이름을 추가합니다.
 - `delimiter` *delimiter(string)*: 기본값인 쉼표(`,`) 대신 사용할 필드 구분자를 지정합니다.
 - `nullValue()`: `NULL` 값을 대체할 문자열을 지정합니다. 기본값은 `nullValue('NULL')`입니다. {{< neo_since ver="8.0.14" />}}
@@ -172,11 +172,21 @@ C,234
 - `tz` *tz(name)*: 시간대, 기본값은 `tz('UTC')`입니다.
 - `timeformat` *timeformat(string)*: `DATETIME` 필드의 출력 형식, 기본값은 `timeformat('ns')`입니다.
 - `rownum` *rownum(boolean)*: 행 번호 컬럼을 추가합니다.
-- `precision` *precision(int)*: 부동소수점 필드의 정밀도입니다. `precision(-1)`은 제한 없음, `precision(0)`은 정수로 변환합니다.
+- `precision` *precision(int)* — 소수점 아래 자릿수입니다. 기본값 `-1`은 6자리로 반올림한 뒤 끝의 0을 제거하며 `0`은 정수로 반올림합니다.
 - `rowsFlatten` *rowsFlatten(boolean)*: JSON 객체의 *rows* 필드 배열 차원을 한 단계 줄입니다. `JSON()`에 `transpose(true)`와 `rowsFlatten(true)`를 함께 지정하면 `rowsFlatten(true)`는 무시되고 `transpose(true)`만 결과에 적용됩니다. {{< neo_since ver="8.0.12" />}}
 - `rowsArray` *rowsArray(boolean)*: 각 레코드를 객체로 표현한 배열만 담은 JSON을 생성합니다. `rowsArray(true)`는 `transpose(true)`와 `rowsFlatten(true)`보다 우선합니다. {{< neo_since ver="8.0.12" />}}
 - `cache()`: 결과 데이터를 캐시합니다. 자세한 내용은 [결과 데이터 캐시](../reading/#cache-result-data)를 참고해 주십시오. {{< neo_since ver="8.0.43" />}}
 - `binaryformat()` *binaryformat(string)*: BINARY 컬럼의 출력 형식을 지정합니다. `hex`, `base64`, `bytes`, `preview`를 지원합니다. {{< neo_since ver="8.5.2" />}}
+
+### 작은 값의 소수 자릿수 지정 {#json-precision}
+
+```js
+FAKE(once(1))
+MAPVALUE(0, 0.000000123456789)
+JSON(precision(15))
+```
+
+이 예제의 `data.rows`는 `[[0.000000123456789]]`입니다. 마지막 줄을 `JSON()`이나 `JSON(precision(-1))`으로 바꾸면 6자리로 반올림되어 `[[0]]`이 됩니다. 센서의 최소 측정 단위에 맞춰 자릿수를 선택하세요. [HTTP SQL 예제](../../api-http/query/#small-double)
 
 {{< tabs >}}
 {{< tab name="default" >}}

@@ -20,6 +20,8 @@ aliases:
                 | "LTTB" "(" <timestamp> "," <value> "," <target> "," <gap> ")"
 ```
 
+入力が多い場合は MinMax で絞った候補を面積で比較します。 [LTTB](../../../../time-series-sql/subsample/lttb/#preselection)
+
 三角形の面積で曲線の形状を保つ点を選びます。gapで分かれた区間の両端を残すため、targetを超える場合があります。
 呼び出しの後にOVER (ORDER BY ...)を記述します。返却型はBOOLです。引数範囲と
 NULL・ソートの制約は[共通規則](#subsample-function-rules)に従います。
@@ -62,6 +64,8 @@ SELECT ID FROM (
 <m4_call> ::= "M4" "(" <timestamp> "," <value> "," <target> ")"
 ```
 
+重複を除き時刻順に件数を制限するため末尾が外れる場合があります。 [M4](../../../../time-series-sql/subsample/m4/#target-cap)
+
 区間ごとの先頭、末尾、最小値、最大値の行を選び、重複する行は1回だけ残します。
 呼び出しの後にOVER (ORDER BY ...)を記述します。返却型はBOOLです。引数範囲と
 NULL・ソートの制約は[共通規則](#subsample-function-rules)に従います。
@@ -97,6 +101,7 @@ SELECT ID FROM (
 
 選択されるIDは0、2、5、7です。
 
+全体から抽出した後で絞るには外側の SELECT に `WHERE KEEP AND ID < 5` を指定します。[条件の位置と結果](../../../../time-series-sql/sampling-advanced/#keep-filter)
 
 ## CADENCE {#cadence}
 
@@ -125,6 +130,8 @@ SELECT ID FROM (
 ```bnf
 <sdt_call> ::= "SDT" "(" <timestamp> "," <value> "," <compdev> ")"
 ```
+
+正の `compdev` に対する線形復元の誤差上限は `2 × compdev` です。 [SDT](../../../../time-series-sql/subsample/sdt/#linear-error)
 
 値と同じ単位の許容偏差で直線区間の観測を減らします。既定値はRESPECT NULLSで、IGNORE NULLSも指定できます。
 呼び出しの後にOVER (ORDER BY ...)を記述します。返却型はBOOLです。引数範囲と

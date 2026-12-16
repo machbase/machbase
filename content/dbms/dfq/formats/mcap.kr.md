@@ -54,7 +54,7 @@ sensor.mcap
 | `decode` | 지정하지 않음 | none,auto | 명시적인 메시지 해석 정책. 생략한 자동 native 조회와 구분 |
 | `sensor` | 지정하지 않음 | points,pixels,joints | 해석된 points/pixels/joints 배열 선택 |
 | `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
-| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
+| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 컬럼별 SQL 타입. * 위치에 컬럼명 사용  [바이트 배열 변환 제한](#byte-sequence) |
 | `filename` | false | true / false | 출처 파일명 컬럼 추가 |
 | `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 아래 reader별 제약 확인 |
 | `on_error` | error | error | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
@@ -491,14 +491,63 @@ INT64 최솟값 `-9223372036854775808`은 LONG의 NULL 예약값이고, UINT64 �
 처음부터 DECIMAL(20,0)으로 반환하므로 uint64 전체 범위를 유지합니다. 문자열의 내부 NUL,
 큰 JSON, 비유한 실수처럼 native 표현에 제한이 있으면 원본과 envelope 경로를 사용합니다.
 
-## 관련 문서
-
-- [구조와 컬럼 확인](../../inspect/)
-- [구조화된 값과 원문 추출](../../extract/)
-- [권한과 운영](../../operations/)
-
 ## 수치 배열 반환
 
 해석한 메시지에서 지원되는 고정과 가변 길이 수치 배열 필드를 선택합니다.
 반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
 처리는 [READ의 숫자 목록 변환](../../read-options/#typed-numeric-array)을 참고하십시오.
+
+
+### ROS 2 바이트 배열 읽기 {#byte-sequence}
+
+[실습 파일](/assets/dbms-9.0/dfq/frame.zip)을 DB 서버의 `/tmp`에 풉니다. `/frame` 토픽의 `data` 필드는 `uint8[]`입니다. 첫 메시지는 4바이트, 나머지 200개는 각각 4,000바이트입니다. 다른 경로를 쓰면 모든 예제의 경로를 바꾸세요.
+
+| `type.d` | 첫 메시지의 결과 |
+|---|---|
+| 생략 | TEXT로 표현한 JSON 숫자 목록 `[255,216,255,224]` |
+| `BINARY` | 직접 변환 불가. ERR-02848 |
+| `DOUBLE[16]` | 상한 16, 실제 길이 4인 숫자 ARRAY |
+
+```sql
+SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data') LIMIT 1;
+```
+
+옵션 목록의 BINARY는 모든 필드에서 변환 가능한 타입을 뜻하지 않습니다. 아래 문장은 변환 오류 `NATIVE_VALUE_UNREPRESENTABLE`을 확인하는 예입니다.
+
+```sql
+SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=BINARY') LIMIT 1;
+```
+
+### 가변 길이 ARRAY를 받을 수 없는 경우 {#array-client}
+
+`LIMIT 1`으로 첫 메시지만 확인합니다. 전체 파일을 조회하려면 상한을 가장 긴 입력에 맞춰 4,000 이상으로 지정하세요.
+
+```sql
+SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]') LIMIT 1;
+```
+
+machsql에서 성공해도 애플리케이션 드라이버가 가변 길이 결과를 처리하지 못하면 오류가 납니다. 첫 원소만 필요하면 서버에서 추출하세요. 결과는 255입니다.
+
+```sql
+SELECT ARRAY_AT(d, 0) AS first_byte FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]') LIMIT 1;
+```
+
+조회 대상이 모두 4개 원소일 때만 다음 변환을 사용합니다. 첫 메시지에서 `[255,216,255,224]`가 반환됩니다. 길이가 다른 메시지가 섞인 전체 파일에는 적용하지
+마세요.
+
+```sql
+SELECT CAST(d AS DOUBLE[4]) AS four_bytes FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]') LIMIT 1;
+```
+
+[클라이언트 점검](../../clients/#variable-array) · [읽기 통계](../../operations/#source-bytes)
+
+## 관련 문서
+
+- [구조와 컬럼 확인](../../inspect/)
+- [구조화된 값과 원문 추출](../../extract/)
+- [권한과 운영](../../operations/)

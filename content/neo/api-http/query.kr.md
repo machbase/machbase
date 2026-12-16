@@ -97,6 +97,7 @@ Console.WriteLine(await response.Content.ReadAsStringAsync());
 | binaryformat| `hex`     | binary encoding format: hex, base64, bytes, preview {{< neo_since ver="8.5.2" />}} |
 | compress    | _no compression_   | 압축 방식: gzip                                      |
 | rownum      | `false`   | 행 번호 포함 여부: true, false                            |
+| precision | `-1` | JSON, CSV · 소수점 아래 자릿수입니다. 기본값 `-1`은 6자리로 반올림한 뒤 끝의 0을 제거하며 `0`은 정수로 반올림합니다. |
 
 **`format=json`에서 사용 가능한 매개변수**
 
@@ -113,11 +114,30 @@ Console.WriteLine(await response.Content.ReadAsStringAsync());
 | param       | default | description                                     |
 |:----------- |---------|:------------------------------------------------|
 | header      |         | `skip`을 지정하면 헤더를 포함하지 않습니다.              |
-| precision   | `-1`    | 부동소수점 자릿수: -1은 반올림 없음, 0은 정수로 표시       |
 
 **시간 형식 옵션**
  
 * 사용 가능한 시간 형식은 [API Options/timeformat](../../options/timeformat/)을 참고해 주십시오.
+
+### 작은 실수의 JSON 출력 {#small-double}
+
+측정값이 0으로 보이면 같은 SQL을 높은 정밀도로 다시 요청하세요. `precision`은 응답을 숫자로 표현할 때 적용되며 DB의 저장값은 유지됩니다.
+
+```bash
+curl -G 'http://127.0.0.1:5654/db/query' \
+  -H 'Authorization: Bearer <API_TOKEN>' \
+  --data-urlencode 'q=SELECT CAST(0.000000123456789 AS DOUBLE) AS V' \
+  --data-urlencode 'format=json' \
+  --data-urlencode 'precision=15'
+```
+
+| precision | `data.rows` |
+|---|---|
+| 생략 또는 `-1` | `[[0]]` |
+| `6` | `[[0.000000]]` |
+| `15` | `[[0.000000123456789]]` |
+
+15는 이 값에 필요한 소수 자릿수입니다. 더 작은 값은 15자리에서도 0으로 반올림될 수 있습니다. [TQL 예제](../../tql/sink/#json-precision)
 
 ## 출력
 

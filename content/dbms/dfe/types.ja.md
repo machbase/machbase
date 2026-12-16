@@ -44,6 +44,33 @@ NULLと同じ列にある場合、`9007199254740993`は正確に変換できず�
 
 [READ](/ja/dbms/dfq/read-options/) · [13.4 出力形式別の使い方](../formats/) · [13.8 DFQとDFEによるファイル変換](../conversion/)
 
+### 数値配列を HDF5 に保存する {#hdf5-array}
+
+[READ](../../dfq/read-options/#typed-numeric-array) は HDF5 の数値配列を SQL ARRAY に変換できます。`DOUBLE[3]` などの数値 ARRAY 列を COPY で HDF5 に直接保存すると `ERR-02849` になります。表の BINARY はバイトデータ用です。
+
+3軸の順序が一定なら、0始まりの位置を `ARRAY_AT` に指定して列に分けます。未使用の表名とサーバーが書き込める新規パスを指定します。
+
+```sql
+CREATE LOG TABLE DOC_AXES (id INTEGER, a DOUBLE[3]);
+INSERT INTO DOC_AXES VALUES (1, [1,10,100]);
+INSERT INTO DOC_AXES VALUES (2, [2,20,200]);
+INSERT INTO DOC_AXES VALUES (3, [3,30,300]);
+COPY (SELECT ARRAY_AT(a,0) AS a0, ARRAY_AT(a,1) AS a1,
+             ARRAY_AT(a,2) AS a2 FROM DOC_AXES)
+TO FILE '/tmp/doc_axes.h5' FORMAT HDF5;
+SELECT a0, a1, a2 FROM READ('/tmp/doc_axes.h5', 'format=hdf5', 'group=/')
+ORDER BY a0;
+DROP TABLE DOC_AXES;
+```
+
+| a0 | a1 | a2 |
+|---:|---:|---:|
+| 1 | 10 | 100 |
+| 2 | 20 | 200 |
+| 3 | 30 | 300 |
+
+読み戻すと3つの DOUBLE 列になります。行ごとに長さが異なる場合は事前に確認してください。3か所だけを選ぶと後続の要素は保存されません。
+
 ## ファイルでの型の保持 {#file90}
 
 {{< dbms_since "v9.0.0" >}}

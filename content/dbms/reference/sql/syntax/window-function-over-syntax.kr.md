@@ -41,6 +41,27 @@ LEAD(value_expression, offset) OVER (
 
 <a id="다른-dbms의-윈도우-문법과-구분"></a>
 
+### TEXT 파티션 키 처리 {#text-partition}
+
+LAG와 LEAD의 PARTITION BY 또는 ORDER BY에서 가변 길이 타입 중 VARCHAR를 사용할 수 있습니다. TEXT를 직접 지정하면 `ERR-02353`이
+발생합니다. 아래 예제의 토픽은 모두 80바이트 이내입니다.
+
+```sql
+CREATE LOG TABLE DOC_TOPIC (id INTEGER, topic TEXT);
+INSERT INTO DOC_TOPIC VALUES (1, 'a');
+INSERT INTO DOC_TOPIC VALUES (2, 'b');
+INSERT INTO DOC_TOPIC VALUES (3, 'a');
+INSERT INTO DOC_TOPIC VALUES (4, 'b');
+SELECT id, LAG(id, 1) OVER (
+    PARTITION BY CAST(topic AS VARCHAR(80)) ORDER BY id
+) AS prev_id
+FROM DOC_TOPIC ORDER BY id;
+DROP TABLE DOC_TOPIC;
+```
+
+앞의 두 행은 각 토픽에서 처음이므로 prev_id가 NULL입니다. 3번과 4번의 이전 ID는 각각 1과 2입니다. 변환 길이가 짧으면 같은 접두어를 가진 서로 다른 토픽이 한
+파티션으로 합쳐질 수 있습니다. 전체 키가 들어가는 길이를 확인하거나 고유한 식별자 컬럼을 사용하세요.
+
 ## 지원 윈도우 함수
 
 <a id="이동-참조-함수"></a>

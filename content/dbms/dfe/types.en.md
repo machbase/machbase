@@ -44,6 +44,35 @@ NULL only when dropping rows is acceptable.
 
 [READ](/dbms/dfq/read-options/) · [13.4 Output formats](../formats/) · [13.8 Converting files with DFQ and DFE](../conversion/)
 
+### Export numeric arrays to HDF5 {#hdf5-array}
+
+[READ](../../dfq/read-options/#typed-numeric-array) can map numeric HDF5 arrays to SQL ARRAY. Exporting a numeric ARRAY column such as `DOUBLE[3]` directly to HDF5 with COPY raises `ERR-02849`. The BINARY mapping in the table applies to byte data.
+
+For three axes in a consistent order, split the values by zero-based position with `ARRAY_AT`.
+Choose an unused table name and a new file path writable by the server.
+
+```sql
+CREATE LOG TABLE DOC_AXES (id INTEGER, a DOUBLE[3]);
+INSERT INTO DOC_AXES VALUES (1, [1,10,100]);
+INSERT INTO DOC_AXES VALUES (2, [2,20,200]);
+INSERT INTO DOC_AXES VALUES (3, [3,30,300]);
+COPY (SELECT ARRAY_AT(a,0) AS a0, ARRAY_AT(a,1) AS a1,
+             ARRAY_AT(a,2) AS a2 FROM DOC_AXES)
+TO FILE '/tmp/doc_axes.h5' FORMAT HDF5;
+SELECT a0, a1, a2 FROM READ('/tmp/doc_axes.h5', 'format=hdf5', 'group=/')
+ORDER BY a0;
+DROP TABLE DOC_AXES;
+```
+
+| a0 | a1 | a2 |
+|---:|---:|---:|
+| 1 | 10 | 100 |
+| 2 | 20 | 200 |
+| 3 | 30 | 300 |
+
+Reading the file returns three DOUBLE columns. Check the lengths first if they vary by row.
+Selecting three positions leaves later elements out of the file.
+
 ## Preserve types in a file {#file90}
 
 {{< dbms_since "v9.0.0" >}}

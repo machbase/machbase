@@ -55,7 +55,7 @@ sensor.mcap
 | `decode` | 未指定 | none,auto | 明示的なメッセージ解釈方針。省略時の自動native照会とは異なります。 |
 | `sensor` | 未指定 | points,pixels,joints | 解釈済みのpoints/pixels/joints配列を選びます。 |
 | `names` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 元の順序に従って出力列名を指定します。 |
-| `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。 |
+| `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。  [バイト配列の制限](#byte-sequence) |
 | `filename` | false | true / false | 出所のファイル名列を追加します。 |
 | `union_by_name` | true | true / false | 複数入力の列の結合方針。リーダーごとの制約を参照してください。 |
 | `on_error` | error | error | errorのみ対応。エラーを無視して続行する指定はできません。 |
@@ -452,14 +452,62 @@ INT64最小値−9223372036854775808はLONG、UINT64最大値1844674407370955161
 時刻メタデータは最初からDECIMAL(20,0)で返し、uint64全範囲を保持します。
 内部NUL、大きなJSON、非有限実数などnativeに制約がある値は、元データとenvelope経路を使ってください。
 
-## 関連項目
-
-- [構造と列の確認](../../inspect/)
-- [構造化された値と元データの抽出](../../extract/)
-- [権限と運用](../../operations/)
-
 ## 数値配列を返す
 
 解釈したメッセージから、対応する固定長・可変長の数値配列フィールドを選びます。
 返却型は `type.payload=DOUBLE[65536]` のように指定します。
 入れ子配列や宣言上限を超える入力は、[READの数値リスト変換](../../read-options/#typed-numeric-array)を参照してください。
+
+
+### ROS 2 のバイト配列を読む {#byte-sequence}
+
+[実習ファイル](/assets/dbms-9.0/dfq/frame.zip)を DB サーバーの `/tmp` に展開します。トピック `/frame` の `data` は `uint8[]` です。先頭のメッセージは4バイト、残り200件は各4,000バイトです。配置先に応じてパスを変更します。
+
+| `type.d` | 先頭の結果 |
+|---|---|
+| 省略 | TEXT の JSON 数値リスト `[255,216,255,224]` |
+| `BINARY` | 直接変換は ERR-02848 |
+| `DOUBLE[16]` | 上限16、実長4の数値 ARRAY |
+
+```sql
+SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data') LIMIT 1;
+```
+
+選択肢に BINARY があっても変換できるかはフィールドによります。次の文は `NATIVE_VALUE_UNREPRESENTABLE` を確認する例です。
+
+```sql
+SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=BINARY') LIMIT 1;
+```
+
+### 可変長 ARRAY を受信できない場合 {#array-client}
+
+`LIMIT 1` で先頭だけを確認します。全件を読むには最長の入力に合わせ上限を4,000以上にします。
+
+```sql
+SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]') LIMIT 1;
+```
+
+machsql で成功してもドライバーが可変長の結果を扱えない場合は失敗します。先頭の要素だけが必要ならサーバー側で取り出します。結果は 255 です。
+
+```sql
+SELECT ARRAY_AT(d, 0) AS first_byte FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]') LIMIT 1;
+```
+
+対象の全行が4要素のときだけ次の変換を使います。先頭は `[255,216,255,224]` です。長さが異なるファイル全体には適用しないでください。
+
+```sql
+SELECT CAST(d AS DOUBLE[4]) AS four_bytes FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]') LIMIT 1;
+```
+
+[クライアントの確認](../../clients/#variable-array) · [読み取り統計](../../operations/#source-bytes)
+
+## 関連項目
+
+- [構造と列の確認](../../inspect/)
+- [構造化された値と元データの抽出](../../extract/)
+- [権限と運用](../../operations/)

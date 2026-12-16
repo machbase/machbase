@@ -20,6 +20,8 @@ The syntax below is the window function call form.
                 | "LTTB" "(" <timestamp> "," <value> "," <target> "," <gap> ")"
 ```
 
+For large inputs the area comparison uses candidates preselected by MinMax. [LTTB](../../../../time-series-sql/subsample/lttb/#preselection)
+
 Selects inflections by triangle area. Preserving both ends of the ranges split by gap can exceed
 target.
 Specify OVER (ORDER BY ...) after the call. The return type is BOOL. The argument ranges and the
@@ -62,6 +64,8 @@ The selected IDs are 0, 3, 4, and 5.
 <m4_call> ::= "M4" "(" <timestamp> "," <value> "," <target> ")"
 ```
 
+After deduplication the time-ordered limit can omit the final row. [M4](../../../../time-series-sql/subsample/m4/#target-cap)
+
 Selects the first, last, minimum, and maximum rows per range, keeping the same row only once.
 Specify OVER (ORDER BY ...) after the call. The return type is BOOL. The argument ranges and the
 NULL and ordering restrictions follow [the common rules](#subsample-function-rules).
@@ -97,6 +101,8 @@ SELECT ID FROM (
 
 The selected IDs are 0, 2, 5, and 7.
 
+To filter after sampling use `WHERE KEEP AND ID < 5` in the outer SELECT. [Compare filter placement](../../../../time-series-sql/sampling-advanced/#keep-filter)
+
 ## CADENCE {#cadence}
 
 ```bnf
@@ -124,6 +130,8 @@ The selected IDs are 0, 3, 6, and 7.
 ```bnf
 <sdt_call> ::= "SDT" "(" <timestamp> "," <value> "," <compdev> ")"
 ```
+
+For positive `compdev` the linear reconstruction error bound is `2 × compdev`. [SDT](../../../../time-series-sql/subsample/sdt/#linear-error)
 
 Reduces observations along straight stretches using a tolerance expressed in value units. The
 default is RESPECT NULLS, and IGNORE NULLS can also be specified.

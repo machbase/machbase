@@ -57,6 +57,13 @@ DBMS 9.0에서 `CAST(binary_value AS TEXT)`는 UTF-8 디코딩이며 HEX 표현�
 charset을 지정합니다. 실제 빈 결과의 indicator=0은 SQL NULL과 구분하며, 빈 값 전송에는
 protocol 4.0.5를 지원하는 서버와 드라이버가 필요합니다.
 
+## 가변 길이 ARRAY 수신 오류 {#variable-array}
+
+같은 SELECT를 machsql과 애플리케이션에서 비교하세요. 숫자 배열의 선언 길이는 상한입니다. 결과마다 원소 수가 다를 수 있으므로 [서버와 SDK의 Native 버전](../../reference/support-scope-constraints/compatibility-xma-protocol/#array-extension-negotiation)과 실제 결과 디코딩을 모두 확인합니다.
+
+- `client must support variable-length ARRAY values` (ERR-02848) — 연결에 필요한 가변 길이 지원이 없습니다. 서버와 SDK를 함께 확인합니다.
+- `invalid ARRAY payload size` — Neo의 드라이버가 실제 길이와 선언 길이가 다른 결과를 읽지 못할 때 발생할 수 있습니다. [원소 추출과 고정 길이 변환](../formats/mcap/#array-client)을 참고하세요.
+
 ## DFE · COPY
 
 COPY를 일반 문장으로 실행하고 영향 행 수를 확인합니다. 임베디드 API의 결과 컬럼 수는 0입니다. COPY에 fetch를 호출하면 오류가 발생합니다. 데이터 확인에는 별도의 SELECT와 READ를 사용합니다.

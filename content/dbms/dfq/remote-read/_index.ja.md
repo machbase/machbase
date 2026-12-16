@@ -60,6 +60,25 @@ x86-64・ARM64、Windows x86-64配布版で使用できます。場所に接続�
 HTTP(S)とS3のParquetでは条件に応じて部分読み込みを行います。
 全体をダウンロードする条件や転送統計は[転送と一時領域](../operations/#remote-read-spool)を参照してください。
 
+### 複数の HTTPS ファイルを読む {#https-union}
+
+HTTPS は READ ごとに1つの URL を指定します。`sources=` に2つ指定すると、送信前に `ERR-02848` になります。[S3 Parquet の複数オブジェクト指定](./s3/#s3-parquet-multiple)は HTTPS には適用されません。
+
+同じ型の episode_index 列を持つファイルの URL に置き換えます。強い整合性の検査に対応するサーバーを使用します。プライベート CA の場合は各 READ に
+`source.tls.ca_file` を指定します。
+
+```sql
+SELECT COUNT(*) AS n FROM (
+    SELECT episode_index FROM READ('source=https://files.example/a.parquet',
+        'format=parquet', 'source.consistency=strong')
+    UNION ALL
+    SELECT episode_index FROM READ('source=https://files.example/b.parquet',
+        'format=parquet', 'source.consistency=strong')
+) files;
+```
+
+UNION ALL は両方に同じ値があっても全行を保持します。各ファイルが12,000行なら結果は24,000です。
+
 ## DFE · COPY
 
 S3入力はsource.s3.profile、出力はtarget.s3.profileです。COPYのリモート宛先はS3とHTTPS PUTです。

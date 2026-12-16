@@ -40,6 +40,28 @@ Specify an order such as `ORDER BY time` for chronological comparisons.
 That expression alone does not order ties. To guarantee final output
 order, also put ORDER BY at the end of SELECT.
 
+### Partitioning by text {#text-partition}
+
+For variable-length keys in PARTITION BY or ORDER BY with LAG and LEAD, use VARCHAR. A TEXT key
+raises `ERR-02353`. All topic names in this example fit within 80 bytes.
+
+```sql
+CREATE LOG TABLE DOC_TOPIC (id INTEGER, topic TEXT);
+INSERT INTO DOC_TOPIC VALUES (1, 'a');
+INSERT INTO DOC_TOPIC VALUES (2, 'b');
+INSERT INTO DOC_TOPIC VALUES (3, 'a');
+INSERT INTO DOC_TOPIC VALUES (4, 'b');
+SELECT id, LAG(id, 1) OVER (
+    PARTITION BY CAST(topic AS VARCHAR(80)) ORDER BY id
+) AS prev_id
+FROM DOC_TOPIC ORDER BY id;
+DROP TABLE DOC_TOPIC;
+```
+
+The first row for each topic has NULL prev_id. Rows 3 and 4 refer to 1 and 2. Truncating keys with a
+common prefix can merge unrelated partitions. Verify that the complete key fits or partition by a
+unique topic identifier.
+
 ## Supported Window Functions
 
 <a id="이동-참조-함수"></a>

@@ -91,6 +91,23 @@ TEXT_TOPN은 K=LIMIT+OFFSET, seen, stored, peak_rows, peak_bytes, transitions를
   문자열과 바이너리의 논리 바이트를 셉니다. LeRobot은 단계 Parquet 파일의 계수를 합산합니다.
 - `READ_ARRAY`는 SQL 결과에 전달한 native ARRAY payload를 기록합니다.
 
+### 파일 크기보다 큰 source_bytes {#source-bytes}
+
+`source_bytes`는 실행 중 입력 인터페이스가 반환한 바이트를 누적합니다. 같은 영역을 두 번 읽으면 두 번 더합니다. 파일의 고유 바이트 수나 운영체제가 실제 디스크에서 읽은 양과 다를 수 있습니다.
+
+[MCAP 실습 파일](../formats/mcap/#byte-sequence)을 준비한 후 실행합니다.
+
+```sql
+EXPLAIN FULL SELECT COUNT(*)
+FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame');
+```
+
+| 파일 크기 | 메시지 수 | `source_bytes` | `decoded_bytes` |
+|---:|---:|---:|---:|
+| 811,715 B | 201 | 3,332,328 | 801,612 |
+
+위 수치는 이 파일과 쿼리의 실행 예입니다. 읽기 경로가 바뀌면 달라질 수 있습니다. 행 수는 COUNT 결과로, 디코딩한 메시지 입력량은 decoded_bytes로 확인하세요.
+
 ## 원격 ENDPOINT 읽기 권한 {#endpoint-read-permissions}
 
 로컬 경로와 `file://`에는 디렉터리 권한을 적용합니다. 원격 요청에서는 SYS가 현재

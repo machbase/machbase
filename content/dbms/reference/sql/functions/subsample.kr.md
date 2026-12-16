@@ -19,6 +19,8 @@ aliases:
                 | "LTTB" "(" <timestamp> "," <value> "," <target> "," <gap> ")"
 ```
 
+입력이 많으면 MinMax로 선별한 후보에서 최대 면적을 구합니다. [LTTB](../../../../time-series-sql/subsample/lttb/#preselection)
+
 삼각형 면적으로 굴곡을 선택합니다. gap으로 나눈 구간의 양끝을 보존하면 target을 넘을 수 있습니다.
 호출 뒤에 OVER (ORDER BY ...)를 지정합니다. 반환형은 BOOL입니다. 인자 범위와
 NULL과 정렬 제약은 [공통 규칙](#subsample-function-rules)을 따릅니다.
@@ -59,6 +61,8 @@ SELECT ID FROM (
 <m4_call> ::= "M4" "(" <timestamp> "," <value> "," <target> ")"
 ```
 
+중복 제거 후 시간순으로 `target`개까지만 반환하므로 마지막 행이 빠질 수 있습니다. [M4](../../../../time-series-sql/subsample/m4/#target-cap)
+
 구간별 시작, 종료, 최소, 최대 행을 선택하고 같은 행은 한 번만 남깁니다.
 호출 뒤에 OVER (ORDER BY ...)를 지정합니다. 반환형은 BOOL입니다. 인자 범위와
 NULL과 정렬 제약은 [공통 규칙](#subsample-function-rules)을 따릅니다.
@@ -93,6 +97,8 @@ SELECT ID FROM (
 
 선택 ID는 0, 2, 5, 7입니다.
 
+전체에서 고른 다음 조건을 적용하려면 바깥 SELECT에 `WHERE KEEP AND ID < 5`를 씁니다. [조건 위치별 결과](../../../../time-series-sql/sampling-advanced/#keep-filter)
+
 ## CADENCE {#cadence}
 
 ```bnf
@@ -119,6 +125,8 @@ SELECT ID FROM (
 ```bnf
 <sdt_call> ::= "SDT" "(" <timestamp> "," <value> "," <compdev> ")"
 ```
+
+양수 `compdev`로 보존한 점 사이의 직선 복원 오차 상한은 `2 × compdev`입니다. [SDT](../../../../time-series-sql/subsample/sdt/#linear-error)
 
 값 단위의 허용 편차로 직선 구간의 관측을 줄입니다. 기본 RESPECT NULLS이며 IGNORE NULLS도 지정할 수 있습니다.
 호출 뒤에 OVER (ORDER BY ...)를 지정합니다. 반환형은 BOOL입니다. 인자 범위와

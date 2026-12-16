@@ -93,6 +93,23 @@ TEXT_TOPNはK=LIMIT+OFFSET、seen、stored、peak_rows、peak_bytes、transition
   文字列、バイナリの論理バイトを数え、LeRobotは段階Parquetファイルの値を合算します。
 - `READ_ARRAY`はSQL結果に渡したnative ARRAY payloadを記録します。
 
+### source_bytes がファイルサイズを超える場合 {#source-bytes}
+
+`source_bytes` は実行中に入力インターフェースが返したバイト数の累計です。同じ範囲を2回読めば2回加算します。ファイルの実サイズや OS の物理ディスク読み取り量とは異なる場合があります。
+
+[MCAP のサンプル](../formats/mcap/#byte-sequence)を準備して実行します。
+
+```sql
+EXPLAIN FULL SELECT COUNT(*)
+FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame');
+```
+
+| ファイルサイズ | メッセージ数 | `source_bytes` | `decoded_bytes` |
+|---:|---:|---:|---:|
+| 811,715 B | 201 | 3,332,328 | 801,612 |
+
+数値はこのファイルでの実行例で、読み取り経路により変わります。行数は COUNT、デコードしたメッセージの入力量は decoded_bytes で確認します。
+
 ## リモートENDPOINT読み取り権限 {#endpoint-read-permissions}
 
 ローカルパスと`file://`にはディレクトリ権限を適用します。リモート要求ではSYSが、

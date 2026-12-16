@@ -245,6 +245,36 @@ The result is **4 rows**.
 | 4 | -1 |
 | 7 | 3 |
 
+### Filter after selecting samples {#keep-filter}
+
+The shared `TS13_SUB` table contains eight rows numbered 0 through 7. Sampling all rows first
+selects 0, 2, 5 and 7. Keeping IDs below 5 then returns **0 and 2**.
+
+```sql
+SELECT ID FROM (
+    SELECT ID, UNIFORM(4) OVER (ORDER BY TIME) AS KEEP FROM TS13_SUB
+) q WHERE KEEP AND ID < 5 ORDER BY ID;
+```
+
+To inspect the selection and range filter separately, split them into two levels. The result is the
+same.
+
+```sql
+SELECT ID FROM (
+    SELECT ID FROM (
+        SELECT ID, UNIFORM(4) OVER (ORDER BY TIME) AS KEEP FROM TS13_SUB
+    ) q WHERE KEEP
+) picked WHERE ID < 5 ORDER BY ID;
+```
+
+Placing the ID condition inside the window query reduces its input to five rows. Sampling those five
+rows yields **0, 1, 3 and 4**.
+
+```sql
+SELECT ID FROM (
+    SELECT ID, UNIFORM(4) OVER (ORDER BY TIME) AS KEEP FROM TS13_SUB WHERE ID < 5
+) q WHERE KEEP ORDER BY ID;
+```
 
 ## 7. A Missing Output Range for EXPECT KEYS {#example-7}
 

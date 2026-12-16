@@ -17,13 +17,44 @@ Largest Triangle Three Bucketsの略で、各区間から見た目の曲がり�
 
 ## 動作
 
-`lttb(value, target[, gap])` は次の手順で選択します。
+`lttb(value, target[, gap])`
 
-1. 最初と最後の行を残し、その間を **target − 2個の区間**に分けます。
-2. 各区間で「直前に選んだ点、現在の候補、次の区間の平均点」の三角形の面積を求め、最大の候補を選びます。
-3. 面積が大きいほど、その点で線が大きく曲がるため、曲線の形を保持できます。
+1. 有効な観測数 `N` が `target` 以下なら全点を返します。多ければ両端を残し、`target=2` ならここで終了します。
+2. 中間点数 `N - 2` が `8 × (target - 2)` を超える場合は MinMax で候補を絞ります。以下なら全中間点を使います。
+3. 中間候補を `target - 2` 区間に分けます。直前の選択点、現在の候補、次区間の平均点で作る三角形の面積が最大の候補を各区間で選びます。
 
-十分な候補があれば結果はtarget行になります。ただし、次のgapを指定すると超えることがあります。
+### MinMax による候補の絞り込み {#preselection}
+
+中間点を順番に `2 × (target - 2)` 区間に分け、各区間の最小値と最大値の行を元の順で残します。同一行は1回だけです。`gap` で分割した場合は各区間に割り当てた目標数で判定します。
+
+1秒間隔の12行を使います。既存のテーブルと重ならない名前を指定してください。
+
+```sql
+CREATE LOG TABLE DOC_LTTB (id INTEGER, tm DATETIME, v DOUBLE);
+INSERT INTO DOC_LTTB VALUES (0, FROM_TIMESTAMP(0), 44);
+INSERT INTO DOC_LTTB VALUES (1, FROM_TIMESTAMP(1000000000), 43);
+INSERT INTO DOC_LTTB VALUES (2, FROM_TIMESTAMP(2000000000), 15);
+INSERT INTO DOC_LTTB VALUES (3, FROM_TIMESTAMP(3000000000), 31);
+INSERT INTO DOC_LTTB VALUES (4, FROM_TIMESTAMP(4000000000), 4);
+INSERT INTO DOC_LTTB VALUES (5, FROM_TIMESTAMP(5000000000), 40);
+INSERT INTO DOC_LTTB VALUES (6, FROM_TIMESTAMP(6000000000), 13);
+INSERT INTO DOC_LTTB VALUES (7, FROM_TIMESTAMP(7000000000), 17);
+INSERT INTO DOC_LTTB VALUES (8, FROM_TIMESTAMP(8000000000), 48);
+INSERT INTO DOC_LTTB VALUES (9, FROM_TIMESTAMP(9000000000), 27);
+INSERT INTO DOC_LTTB VALUES (10, FROM_TIMESTAMP(10000000000), 43);
+INSERT INTO DOC_LTTB VALUES (11, FROM_TIMESTAMP(11000000000), 9);
+SELECT id, tm, v FROM DOC_LTTB TIMESTAMP(tm) SUBSAMPLE LTTB(v, 3) ORDER BY tm;
+DROP TABLE DOC_LTTB;
+```
+
+`N=12`、`target=3` では中間10点が基準の8点を超えます。2区間で次の候補が残ります。
+
+| ID | 最小 ID（値） | 最大 ID（値） |
+|---|---|---|
+| 1–5 | 4 (4) | 1 (43) |
+| 6–10 | 6 (13) | 8 (48) |
+
+全点で面積が最大の ID 10 は予備選択で外れます。残った 1、4、6、8 のうち ID 8 の面積が最大で、結果は **0、8、11** です。
 
 ## gap: 途切れた区間を分ける
 

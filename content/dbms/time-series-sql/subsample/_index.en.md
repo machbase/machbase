@@ -40,21 +40,21 @@ TS13_SUB from [the common exercise setup](../#exercise-setup) has 8 rows at 1-se
 |---|---|---|
 | [14.4.1 LTTB](./lttb/) | Picks the points where the line bends most, preserving the shape of the curve | O |
 | [14.4.2 MINMAX](./minmax/) | Keeps only the minimum and maximum per range, preserving the vertical extent | O |
-| [14.4.3 M4](./m4/) | Keeps the first row, last row, minimum, and maximum of each range | O |
+| [14.4.3 M4](./m4/) | Selects first, last, minimum and maximum candidates up to the requested limit | O |
 | [14.4.4 UNIFORM](./uniform/) | Picks row positions evenly regardless of value, keeping exactly the requested count | X |
 | [14.4.5 CADENCE](./cadence/) | Thins at a fixed spacing, one row every n rows | X |
-| [14.4.6 SDT](./sdt/) | Discards observations that can be recovered by a straight line within the tolerance | O |
+| [14.4.6 SDT](./sdt/) | Compresses by slope tolerance. Linear reconstruction error is at most `2 × compdev` | O |
 
 ## Which One to Choose
 
 | Situation | Choice |
 |---|---|
 | The shape of the chart line must be preserved as much as possible | [LTTB](./lttb/) |
-| The line must run to the end and the extremes must survive | [M4](./m4/) |
+| Consider endpoints and extremes per bucket | [M4](./m4/#target-cap) |
 | Only the vertical extent of a vibration signal is needed | [MINMAX](./minmax/) |
 | The returned row count must be exact | [UNIFORM](./uniform/) |
 | Sampling the source at a fixed ratio | [CADENCE](./cadence/) |
-| Long-term retention on a "same value within this error" basis | [SDT](./sdt/) |
+| Set compression by maximum linear reconstruction error | [SDT](./sdt/#linear-error) |
 
 The algorithms that look at the value exclude rows with NULL and NaN values from the candidates,
 while UNIFORM and CADENCE, which do not, count rows regardless of value.

@@ -63,6 +63,13 @@ For non-UTF-8 data, specify a charset to
 A genuinely empty result's indicator=0 is distinct from SQL NULL, and transmitting empty values
 requires a server and driver that support protocol 4.0.5.
 
+## Variable-length ARRAY errors {#variable-array}
+
+Compare the same SELECT in machsql and the application. A numeric array declaration sets an upper bound. Rows can have different lengths. Check both [Native versions](../../reference/support-scope-constraints/compatibility-xma-protocol/#array-extension-negotiation) and the driver's result decoding.
+
+- `client must support variable-length ARRAY values` (ERR-02848) — The connection lacks variable-length support. Check both server and SDK.
+- `invalid ARRAY payload size` — This can occur when the Neo driver expects the declared length but receives a shorter array. See [element extraction and fixed-length conversion](../formats/mcap/#array-client).
+
 ## DFE · COPY
 
 Execute COPY as a statement and check the affected row count. The embedded API reports zero result columns. Do not fetch from COPY. To inspect the data, run a separate SELECT with READ.

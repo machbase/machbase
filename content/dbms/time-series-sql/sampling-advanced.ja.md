@@ -220,6 +220,34 @@ SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FR
 | 4 | -1 |
 | 7 | 3 |
 
+### 抽出後に条件を適用する {#keep-filter}
+
+共通の `TS13_SUB` は ID 0～7 の8行です。全体から4点を抽出すると 0、2、5、7 です。その後に ID が5未満の行に絞ると **0、2** が残ります。
+
+```sql
+SELECT ID FROM (
+    SELECT ID, UNIFORM(4) OVER (ORDER BY TIME) AS KEEP FROM TS13_SUB
+) q WHERE KEEP AND ID < 5 ORDER BY ID;
+```
+
+抽出と範囲条件を別々に確認するには次のように分けます。結果は同じです。
+
+```sql
+SELECT ID FROM (
+    SELECT ID FROM (
+        SELECT ID, UNIFORM(4) OVER (ORDER BY TIME) AS KEEP FROM TS13_SUB
+    ) q WHERE KEEP
+) picked WHERE ID < 5 ORDER BY ID;
+```
+
+ID 条件をウィンドウ関数と同じ SELECT 内に置くと入力は5行です。この5行から4点を選ぶと **0、1、3、4** が残ります。
+
+```sql
+SELECT ID FROM (
+    SELECT ID, UNIFORM(4) OVER (ORDER BY TIME) AS KEEP FROM TS13_SUB WHERE ID < 5
+) q WHERE KEEP ORDER BY ID;
+```
+
 ## 7. EXPECT KEYSには出力範囲が必要 {#example-7}
 
 FROMとTOなしでEXPECT KEYSを指定するとエラーになります。
