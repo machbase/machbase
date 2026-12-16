@@ -144,22 +144,59 @@ UNBOUNDED PRECEDING, CURRENT ROW, N PRECEDING/FOLLOWING, UNBOUNDED FOLLOWING을
 
 ### LAG / LEAD: 이전/이후 값 비교
 
-다음 예제는 `name`, `time`, `value` 컬럼이 있는 `sensor_tag` 테이블을 사용합니다.
+LAG와 LEAD의 결과를 산술 연산에 사용하려면 하위 쿼리에서 먼저 윈도 함수의 결과를 구한 뒤 바깥 SELECT에서 계산하십시오.
+같은 SELECT 목록에서 `value - LAG(...) OVER (...)`처럼 직접 빼면 `ERR-02351`이 발생합니다.
+
+다음 예제는 센서의 이전 값과 다음 값을 나란히 표시하고 직전 측정값과의 차이(`delta`)를 계산합니다.
+`DOC_LAG_SENSOR`가 이미 있으면 예제 전체에서 사용하지 않는 테이블 이름으로 바꾸십시오.
 
 ```sql
-SELECT name, time, value,
-       LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value,
-       LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) AS next_value,
-       value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta
-  FROM sensor_tag
- WHERE name = 'TEMP-01'
-   AND time >= TO_DATE('2024-01-01', 'YYYY-MM-DD')
- ORDER BY name, time;
+CREATE TAG TABLE DOC_LAG_SENSOR (
+    name  VARCHAR(32) PRIMARY KEY,
+    time  DATETIME BASETIME,
+    value DOUBLE SUMMARIZED
+);
+
+INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-02', 'YYYY-MM-DD'), 100);
+INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-03', 'YYYY-MM-DD'), 110);
+INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-04', 'YYYY-MM-DD'), 120);
+EXEC TABLE_FLUSH(DOC_LAG_SENSOR);
 ```
 
-`prev_value`와 `next_value`는 조회 범위 안의 이전과 다음 값을 나타냅니다. 첫 행의
-`prev_value`와 마지막 행의 `next_value`는 NULL입니다. `WHERE`로 제외한 과거 행은
-비교 대상에 포함되지 않으므로 첫 행의 차이까지 필요하면 조회 범위를 앞쪽으로 넓힙니다.
+하위 쿼리의 `PARTITION BY name`은 센서별로 행을 구분하고, `ORDER BY time`은 측정 순서를 정합니다.
+바깥 쿼리에서는 하위 쿼리가 반환한 `prev_value`를 현재 값에서 뺍니다.
+
+```sql
+SELECT name, time, value, prev_value, next_value,
+       value - prev_value AS delta
+FROM (
+    SELECT name, time, value,
+           LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value,
+           LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) AS next_value
+    FROM DOC_LAG_SENSOR
+    WHERE name = 'TEMP-01'
+      AND time >= TO_DATE('2024-01-01', 'YYYY-MM-DD')
+) q
+ORDER BY name, time;
+```
+
+| name | time | value | prev_value | next_value | delta |
+|---|---|---:|---:|---:|---:|
+| TEMP-01 | 2024-01-02 00:00:00 | 100 | NULL | 110 | NULL |
+| TEMP-01 | 2024-01-03 00:00:00 | 110 | 100 | 120 | 10 |
+| TEMP-01 | 2024-01-04 00:00:00 | 120 | 110 | NULL | 10 |
+
+첫 행은 이전 값이 없어 `prev_value`와 `delta`가 모두 NULL입니다. 둘째 행의 변화량은 `110 - 100 = 10`입니다.
+마지막 행은 다음 값이 없어 `next_value`가 NULL입니다.
+
+하위 쿼리의 `WHERE`에서 제외한 행은 비교에 사용되지 않습니다. 표시할 첫 행의 변화량까지 필요하면
+직전 관측을 포함하도록 하위 쿼리의 시간 범위를 넓히고, 바깥 쿼리에서 표시할 기간을 제한하십시오.
+
+실습을 마치면 예제 테이블을 삭제합니다.
+
+```sql
+DROP TABLE DOC_LAG_SENSOR;
+```
 
 <a id="순위-함수-1"></a>
 <a id="이동-평균"></a>

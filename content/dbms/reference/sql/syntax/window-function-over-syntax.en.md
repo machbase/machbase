@@ -169,23 +169,61 @@ are covered in [Window/Series Functions](../../functions/series/).
 
 ### LAG / LEAD: Compare Previous and Next Values
 
-This example uses `sensor_tag` with `name`, `time`, and `value` columns.
+To use LAG and LEAD results in arithmetic, compute the window functions in a subquery first.
+Perform the calculation in the outer SELECT. Subtracting directly in the same select list, as in
+`value - LAG(...) OVER (...)`, raises `ERR-02351`.
+
+This example shows the previous and next sensor readings and calculates the change (`delta`)
+from the previous reading. If `DOC_LAG_SENSOR` already exists, use a new name throughout the example.
 
 ```sql
-SELECT name, time, value,
-       LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value,
-       LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) AS next_value,
-       value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta
-  FROM sensor_tag
- WHERE name = 'TEMP-01'
-   AND time >= TO_DATE('2024-01-01', 'YYYY-MM-DD')
- ORDER BY name, time;
+CREATE TAG TABLE DOC_LAG_SENSOR (
+    name  VARCHAR(32) PRIMARY KEY,
+    time  DATETIME BASETIME,
+    value DOUBLE SUMMARIZED
+);
+
+INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-02', 'YYYY-MM-DD'), 100);
+INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-03', 'YYYY-MM-DD'), 110);
+INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-04', 'YYYY-MM-DD'), 120);
+EXEC TABLE_FLUSH(DOC_LAG_SENSOR);
 ```
 
-`prev_value` and `next_value` are previous/next values within the query
-range. The first prev_value and last next_value are NULL. Rows excluded
-by WHERE are not comparison candidates; extend the range earlier if
-you need the first row's change as well.
+In the subquery, `PARTITION BY name` separates sensors and `ORDER BY time` orders their readings.
+The outer query subtracts `prev_value` from the current value.
+
+```sql
+SELECT name, time, value, prev_value, next_value,
+       value - prev_value AS delta
+FROM (
+    SELECT name, time, value,
+           LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value,
+           LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) AS next_value
+    FROM DOC_LAG_SENSOR
+    WHERE name = 'TEMP-01'
+      AND time >= TO_DATE('2024-01-01', 'YYYY-MM-DD')
+) q
+ORDER BY name, time;
+```
+
+| name | time | value | prev_value | next_value | delta |
+|---|---|---:|---:|---:|---:|
+| TEMP-01 | 2024-01-02 00:00:00 | 100 | NULL | 110 | NULL |
+| TEMP-01 | 2024-01-03 00:00:00 | 110 | 100 | 120 | 10 |
+| TEMP-01 | 2024-01-04 00:00:00 | 120 | 110 | NULL | 10 |
+
+The first row has no previous reading, so both `prev_value` and `delta` are NULL.
+The second row has a change of `110 - 100 = 10`. The last row has no next reading, so `next_value` is NULL.
+
+Rows excluded by the inner `WHERE` cannot participate in the comparison. To compute the change
+for the first displayed row, extend the inner time range to include the preceding reading and
+apply the display range in the outer query.
+
+Drop the example table when finished.
+
+```sql
+DROP TABLE DOC_LAG_SENSOR;
+```
 
 <a id="순위-함수-1"></a>
 <a id="이동-평균"></a>

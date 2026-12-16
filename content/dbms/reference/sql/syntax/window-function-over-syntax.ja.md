@@ -146,22 +146,59 @@ UNBOUNDED PRECEDING、CURRENT ROW、N PRECEDING/FOLLOWING、UNBOUNDED FOLLOWING�
 
 ### LAG / LEADで前後の値を比較する
 
-`name`、`time`、`value`列を持つ`sensor_tag`を使います。
+LAG と LEAD の結果を算術演算に使う場合は、まずサブクエリでウィンドウ関数の結果を求め、外側の SELECT で計算します。
+同じ SELECT リスト内で `value - LAG(...) OVER (...)` のように直接引き算をすると `ERR-02351` が発生します。
+
+この例では、センサーの前後の測定値を並べ、直前の測定値との差（`delta`）を求めます。
+`DOC_LAG_SENSOR` がすでに存在する場合は、例全体で未使用のテーブル名に変更してください。
 
 ```sql
-SELECT name, time, value,
-       LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value,
-       LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) AS next_value,
-       value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta
-  FROM sensor_tag
- WHERE name = 'TEMP-01'
-   AND time >= TO_DATE('2024-01-01', 'YYYY-MM-DD')
- ORDER BY name, time;
+CREATE TAG TABLE DOC_LAG_SENSOR (
+    name  VARCHAR(32) PRIMARY KEY,
+    time  DATETIME BASETIME,
+    value DOUBLE SUMMARIZED
+);
+
+INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-02', 'YYYY-MM-DD'), 100);
+INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-03', 'YYYY-MM-DD'), 110);
+INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-04', 'YYYY-MM-DD'), 120);
+EXEC TABLE_FLUSH(DOC_LAG_SENSOR);
 ```
 
-prev_valueとnext_valueは、照会範囲内の前後の値です。最初のprev_valueと最後の
-next_valueはNULLになります。WHEREで除外した過去行は比較対象に含まれません。
-最初の行の差も必要なら、入力の開始時刻を前に広げてください。
+サブクエリの `PARTITION BY name` でセンサーごとに行を分け、`ORDER BY time` で測定順を決めます。
+外側のクエリでは現在の値から `prev_value` を引きます。
+
+```sql
+SELECT name, time, value, prev_value, next_value,
+       value - prev_value AS delta
+FROM (
+    SELECT name, time, value,
+           LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value,
+           LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) AS next_value
+    FROM DOC_LAG_SENSOR
+    WHERE name = 'TEMP-01'
+      AND time >= TO_DATE('2024-01-01', 'YYYY-MM-DD')
+) q
+ORDER BY name, time;
+```
+
+| name | time | value | prev_value | next_value | delta |
+|---|---|---:|---:|---:|---:|
+| TEMP-01 | 2024-01-02 00:00:00 | 100 | NULL | 110 | NULL |
+| TEMP-01 | 2024-01-03 00:00:00 | 110 | 100 | 120 | 10 |
+| TEMP-01 | 2024-01-04 00:00:00 | 120 | 110 | NULL | 10 |
+
+先頭行には直前の測定値がないため、`prev_value` と `delta` はともに NULL です。2行目の差は `110 - 100 = 10` です。
+最終行には次の測定値がないため、`next_value` は NULL です。
+
+内側の `WHERE` で除外した行は比較対象に含まれません。表示する先頭行の差も求める場合は、
+直前の測定値を含むように内側の時間範囲を広げ、外側のクエリで表示期間を絞ります。
+
+実習後にサンプルテーブルを削除します。
+
+```sql
+DROP TABLE DOC_LAG_SENSOR;
+```
 
 <a id="순위-함수-1"></a>
 <a id="이동-평균"></a>
