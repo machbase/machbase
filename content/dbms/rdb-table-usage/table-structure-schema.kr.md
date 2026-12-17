@@ -116,3 +116,22 @@ DROP TABLE ch8_schema;
 예약 현지 일시는 TIMESTAMP WITHOUT TIME ZONE에 저장하고 지역 이름을 별도 컬럼에 둡니다. 예약을 실제 처리한 순간은 DATETIME에 기록하세요.
 
 [타입별 범위와 제약](../../reference/sql/types/)
+
+## 빈 값과 SQL NULL {#empty-values}
+
+{{< dbms_since "v9.0.0" >}}
+
+Machbase 9.0 Standard에서 새로 만든 TRANSACTION 테이블은 VARCHAR, TEXT, CLOB, BINARY, BLOB에 길이 0인 값을 SQL NULL과 구분해 저장합니다.
+빈 값은 NOT NULL을 통과하고 같은 빈 키는 UNIQUE 제약과 충돌할 수 있습니다.
+
+| 입력 | 신규 TRANSACTION | 기존 형식 TRANSACTION, LOG, TAG, LOOKUP, VOLATILE |
+|---|---|---|
+| CSV `a,` / `a,""` | 길이 0 | 저장 불가 |
+| SQL `''` / `NULL` | NULL | NULL |
+
+SQL 리터럴 `''`은 계속 NULL로 처리하므로 NOT NULL 열에 넣을 수 없습니다.
+서버 업그레이드는 기존 테이블과 인덱스의 형식을 바꾸지 않습니다.
+`ERR-02233`이 발생하면 새 테이블을 만들어 원본 파일에서 다시 적재하고 건수와 길이를 대조한 후 전환하세요.
+NULL로 저장된 값은 복사만으로 복원할 수 없습니다.
+
+[CSV](../../dfq/formats/csv/#empty-load) · [VALIDATE](../../reference/sql/syntax/validate/)

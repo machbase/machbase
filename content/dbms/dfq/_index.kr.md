@@ -46,6 +46,7 @@ DB의 TEXT/BINARY → 내부 SELECT → 셀별 READ ─────────�
 | [12.10 권한과 운영](./operations/) | 디렉터리 권한, 일관성, 자원, 취소 |
 | [12.11 문제 해결과 지원 범위](./troubleshooting/) | 오류 원인, 해결과 포맷 지원표 |
 | [12.12 로컬 URI와 원격 파일 읽기](./remote-read/) | file URI, HTTP(S), FTP(S), TFTP, S3 단일·다중 파일 실습 |
+| [12.13 적재 전 검증과 오류 행 재처리](./validate-load/) | VALIDATE COPY, BY NAME, ON ERROR IGNORE, V$INSERT_ERRORS |
 
 [실습 파일](/assets/dbms-9.0/dfq/samples.zip)을 서버에 준비한 뒤 시작합니다.
 각 포맷에는 목적별 예제와 정상 및 오류 SQL 다운로드가 있습니다.

@@ -48,6 +48,7 @@ TEXT/BINARY in the DB → an inner SELECT → a per-cell READ ─┘
 | [12.10 Privileges and Operations](./operations/) | Directory privileges, consistency, resources, cancellation |
 | [12.11 Troubleshooting and Support Scope](./troubleshooting/) | Error causes, resolutions, and the format support table |
 | [12.12 Reading Local URIs and Remote Files](./remote-read/) | Single and multiple files over file URIs, HTTP(S), FTP(S), TFTP and S3 |
+| [12.13 Validate a load and retry rejected rows](./validate-load/) | VALIDATE COPY, BY NAME, ON ERROR IGNORE, V$INSERT_ERRORS |
 
 Begin after placing [the exercise files](/assets/dbms-9.0/dfq/samples.zip) on the server.
 Each format has examples by purpose, with downloads for both the working and the error SQL.

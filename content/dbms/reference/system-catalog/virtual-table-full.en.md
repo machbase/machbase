@@ -16,6 +16,9 @@ operational data. INSERT, UPDATE, and DELETE are not supported.
 
 ## Contents
 
+* [V$INSERT_RESULT](#vinsert-result)
+* [V$INSERT_ERRORS](#vinsert-errors)
+* [V$INSERT_ERROR_SUMMARY](#vinsert-error-summary)
 * [Session/System](#sessionsystem)
   * [V$PROPERTY](#vproperty)
   * [V$SESSION](#vsession)
@@ -91,6 +94,103 @@ operational data. INSERT, UPDATE, and DELETE are not supported.
   * [V$COLUMNS](#vcolumns)
   * [V$RETENTION\_JOB](#vretention_job)
   * [V$USER\_AUTH\_KEYS](#vuser_auth_keys)
+
+## Load diagnostics {#insert-errors}
+
+See [status and next steps](../../sql/syntax/validate/#apply) for validation and applied rows.
+
+{{< dbms_since "v9.0.0" >}}
+
+Read the latest `VALIDATE` or `ON ERROR IGNORE` diagnostics on the same physical connection, even after closing the validation result.
+Source positions, columns, values and conflict details can be NULL when unavailable or inapplicable.
+
+```sql
+SELECT EXECUTION_ID, EXECUTION_MODE, OPERATION, TARGET_TABLE, TABLE_TYPE,
+       STATUS, APPLY_STATUS, SELECT_ROWS, VALID_ROWS, INSERTED_ROWS,
+       READ_REJECTED, TARGET_REJECTED, REJECTED_ROWS,
+       STORED_ERRORS, OMITTED_ERRORS, FATAL_ERROR_CODE, FATAL_MESSAGE
+FROM V$INSERT_RESULT;
+
+SELECT ERROR_STAGE, COLUMN_NAME, REASON, ERROR_COUNT
+FROM V$INSERT_ERROR_SUMMARY
+ORDER BY ERROR_COUNT DESC, REASON;
+
+SELECT ERROR_NO, SOURCE, START_LINE, SOURCE_ROW, SELECT_ROW,
+       ERROR_STAGE, SOURCE_COLUMN, COLUMN_NAME, COLUMN_TYPE,
+       REASON, MESSAGE, HINT
+FROM V$INSERT_ERRORS
+ORDER BY ERROR_NO LIMIT 20;
+```
+
+After completed validation, `SELECT_ROWS = VALID_ROWS + TARGET_REJECTED`.
+Total rejections equal `READ_REJECTED + TARGET_REJECTED`.
+Read failures do not reach SELECT output.
+
+### V$INSERT_RESULT {#vinsert-result}
+
+| Column | Type | Meaning |
+|---|---|---|
+| EXECUTION_ID | LONG | Execution number within this connection |
+| TARGET_TABLE | VARCHAR | Target table |
+| TABLE_TYPE | VARCHAR | Target table type |
+| STATUS | VARCHAR | Statement outcome |
+| APPLY_STATUS | VARCHAR | Application status |
+| SELECT_ROWS | LONG | Rows passed to target checks |
+| INSERTED_ROWS | LONG | Successful inserts before any abort |
+| READ_REJECTED | LONG | Reader rejections |
+| TARGET_REJECTED | LONG | Target rejections |
+| STORED_ERRORS | LONG | Stored details |
+| OMITTED_ERRORS | LONG | Details beyond the limit |
+| FATAL_ERROR_CODE | INTEGER | Fatal error number or NULL |
+| FATAL_MESSAGE | VARCHAR | Fatal error message if present |
+| EXECUTION_MODE | VARCHAR | VALIDATE / LOAD |
+| OPERATION | VARCHAR | COPY_FROM / INSERT_SELECT |
+| VALID_ROWS | LONG | Rows passing validation or inserted during load |
+| REJECTED_ROWS | LONG | Total rejections |
+
+### V$INSERT_ERRORS {#vinsert-errors}
+
+| Column | Type | Meaning |
+|---|---|---|
+| EXECUTION_ID | LONG | Execution number within this connection |
+| ERROR_NO | LONG | Error sequence number |
+| ERROR_STAGE | VARCHAR | READ / CONVERT / CONSTRAINT / INSERT |
+| SOURCE | VARCHAR | Source path or identifier |
+| SOURCE_ROW | LONG | Zero-based record number across files |
+| START_LINE | LONG | First physical line in this file, from 1 |
+| SELECT_ROW | LONG | One-based output position, NULL for read errors |
+| SOURCE_COLUMN | VARCHAR | Source column name |
+| COLUMN_NAME | VARCHAR | Affected column |
+| COLUMN_TYPE | VARCHAR | Column type |
+| COLUMN_INDEX | INTEGER | CSV field or SELECT position, from 1 |
+| ERROR_CODE | INTEGER | Error number |
+| SQLSTATE | VARCHAR | SQLSTATE |
+| REASON | VARCHAR | Reason category |
+| MESSAGE | VARCHAR | Error message |
+| HINT | VARCHAR | Suggested correction |
+| VALUE_KIND | VARCHAR | Value category, distinguishes EMPTY from NULL |
+| VALUE_LENGTH | LONG | Input length in bytes if known |
+| VALUE_PREVIEW | VARCHAR | Optional input preview |
+| TRUNCATED | INTEGER | 1 for a truncated preview |
+| DUPLICATE_SOURCE | VARCHAR | INPUT / TARGET |
+| CONFLICT_SELECT_ROW | LONG | First accepted conflicting input position |
+
+### V$INSERT_ERROR_SUMMARY {#vinsert-error-summary}
+
+| Column | Type | Meaning |
+|---|---|---|
+| EXECUTION_ID | LONG | Execution number within this connection |
+| ERROR_STAGE | VARCHAR | READ / CONVERT / CONSTRAINT / INSERT |
+| COLUMN_NAME | VARCHAR | Affected column |
+| REASON | VARCHAR | Reason category |
+| ERROR_COUNT | LONG | Rejections in the group |
+
+Details cover the first 1,000 errors.
+With 1,001 rejections one detail is omitted, but processing and aggregation continue.
+New groups beyond 1,024 are combined as OTHER.
+Read the total from `V$INSERT_RESULT.REJECTED_ROWS`.
+
+[STATUS / APPLY_STATUS](../../sql/syntax/validate/#apply) · [ALTER SESSION](../../sql/syntax/system-session-alter-syntax/#insert-preview) · [REASON](../../../dfq/troubleshooting/#load-errors)
 
 ## Session/System
 ### V$PROPERTY

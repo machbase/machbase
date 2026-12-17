@@ -210,6 +210,8 @@ ALTER SYSTEM SET TRACE_LOG_LEVEL = 0x00000003;
 
 ## ALTER SESSION
 
+[INSERT_ERROR_PREVIEW / CLEAR_INSERT_ERRORS](#insert-preview)
+
 Changes session-level parameters.
 
 ```sql
@@ -385,3 +387,38 @@ In 9.0, `QUERY_TIMEOUT` limits the duration of a query, including DML lock waits
 {{< dbms_version_status "unsupported" "v8.7.0" >}} In 8.5, `ALTER SYSTEM FLUSH RESULT_CACHE` cleared cached query results. Use `V$RS_CACHE_LIST` and `V$RS_CACHE_STAT` to inspect them. PVO Cache still reuses execution plans and does not store query results.
 
 [Migration from 8.5](../../../../reference/support-scope-constraints/compatibility-version/#removed-features-870)
+
+## Preview and clear load errors {#insert-preview}
+
+{{< dbms_since "v9.0.0" >}}
+
+Use ZZ_MAP and ZZ_SOURCE from the [mapping exercise](../validate/#mapping).
+`INSERT_ERROR_PREVIEW` defaults to OFF.
+Enable it before checking.
+Earlier values cannot be recovered.
+
+```sql
+ALTER SESSION SET INSERT_ERROR_PREVIEW=ON;
+
+VALIDATE INSERT INTO ZZ_MAP BY NAME
+SELECT NOTE AS LABEL, DEVICE_NO AS ID
+FROM ZZ_SOURCE ORDER BY SEQ;
+
+SELECT ERROR_NO, REASON, COLUMN_NAME, VALUE_KIND, VALUE_LENGTH,
+       VALUE_PREVIEW, TRUNCATED
+FROM V$INSERT_ERRORS ORDER BY ERROR_NO;
+
+ALTER SESSION SET CLEAR_INSERT_ERRORS=ON;
+SELECT COUNT(*) FROM V$INSERT_ERRORS;
+```
+
+The preview shows the start of a failed CSV record or an available target input value, up to 256 bytes.
+Binary data appears in hexadecimal.
+`TRUNCATED=1` indicates clipping.
+Messages and values may contain sensitive information.
+
+`CLEAR_INSERT_ERRORS=ON` resets all three views and the preview setting.
+The last count is zero.
+Save needed details and clear them before returning a pooled connection.
+
+[V$INSERT_RESULT](../../../system-catalog/virtual-table-full/#insert-errors)

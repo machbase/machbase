@@ -63,6 +63,8 @@ SELECT E'a\n;b' /* ; */;
 | [SELECT hint](./select-hint-syntax/) | SELECT | `/*+ ... */` 블록으로 지정하는 옵티마이저와 샘플링 힌트 |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | SQL 공통 | `:name` 형식의 값 파라미터 |
 | [CAST](../functions/functions-full/#cast) | SQL 표현식 | 값을 지정한 데이터 타입으로 명시적으로 변환 |
+| [COPY FROM FILE](./copy-syntax/#copy-from) | DML | 파일을 테이블로 적재 |
+| [VALIDATE](./validate/) | DML | 적재 전 데이터 검사 |
 | [COPY TO FILE](./copy-syntax/) | DFE | COPY로 조회 결과 내보내기 |
 | [SAVE DATA INTO](./save-data-into-syntax/) | SELECT | 조회 결과를 CSV 파일로 저장 |
 | [BACKUP](./backup-restore-mount-syntax/#backup) | 운영 | 데이터베이스 또는 테이블 백업 |

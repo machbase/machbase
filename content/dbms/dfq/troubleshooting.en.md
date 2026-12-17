@@ -206,3 +206,32 @@ Confirm the working queries first and run the error SQL statement by statement.
 READ accepts 10 input formats. COPY supports 8 output formats. MCAP and LeRobot are input only.
 
 [13.12 Troubleshooting and limits](/dbms/dfe/troubleshooting/)
+
+## Correct rejected rows {#load-errors}
+
+[12.13](../validate-load/) · [V$INSERT_ERRORS](../../reference/system-catalog/virtual-table-full/#insert-errors)
+
+Locate records by SOURCE and START_LINE.
+One record can span several lines.
+When joins, sorting or aggregation obscure the source, check SELECT_ROW and the key.
+
+| REASON | Action |
+|---|---|
+| EMPTY_UNSUPPORTED | Use a new TRANSACTION table or convert missing data |
+| NOT_NULL_VIOLATION | Check required values and NULL options |
+| INVALID_NUMBER, OUT_OF_RANGE | Check numeric format, range and reserved values |
+| VALUE_TOO_LONG | Check UTF-8 byte length. Error collection rejects oversized values without clipping |
+| COLUMN_COUNT_MISMATCH | Check delimiters, quotes and missing fields |
+| INVALID_DATETIME, INVALID_IP, INVALID_JSON | Correct the date, IP or JSON format |
+| DUPLICATE_KEY | TARGET identifies an existing key, INPUT an earlier accepted key |
+| TAG_LIMIT_VIOLATION, TAG_NOT_FOUND | Check bounds and registration requirements |
+
+```sql
+SELECT SELECT_ROW, COLUMN_NAME, DUPLICATE_SOURCE, CONFLICT_SELECT_ROW
+FROM V$INSERT_ERRORS
+WHERE REASON = 'DUPLICATE_KEY'
+ORDER BY ERROR_NO;
+```
+
+Duplicate checks retain accepted keys in memory.
+Check `MAX_QPX_MEM` and account for cross-file duplicates if you split the load.

@@ -201,3 +201,8 @@ TIME ZONE`으로 지정합니다. Z나 시차가 있는 값은 DATETIME으로 �
 LONG이 우선입니다. DATE에 자정 이외의 시각을 넣거나 잘못된 날짜를 지정하면 CORRUPT_DATA가 발생할 수 있습니다.
 
 `dateformat=YYYY`로 읽은 연도는 1월 1일입니다. DATE는 0001–9999년을 지원합니다. DATETIME과 epoch 나노초 표현은 1970년 이전이나 64비트 범위 밖의 시각을 받지 않습니다. `12:34:56.123`을 TIME으로 읽으면 `12:34:56.123000000`입니다. SQLCLI의 SQL_C_MACHBASE_TIME_NS는 45296123000000을 반환합니다. envelope의 nanoseconds_since_midnight는 숫자 문자열입니다.
+
+## 적재 중 읽기 오류
+
+CSV·TSV의 `on_error=skip`은 읽을 수 없는 레코드를 건너뜁니다.
+대상 열 길이 초과나 중복 키를 처리하려면 [ON ERROR 정책](../../reference/sql/syntax/validate/#policy)을 지정합니다.

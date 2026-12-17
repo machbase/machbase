@@ -312,3 +312,16 @@ FETCH FIRST ROW ONLY;
 SELECT LOCALTIME(9) AS clock_value,
        CAST(LOCALTIME(9) AS VARCHAR(18)) AS clock_text;
 ```
+
+## Load help
+
+{{< dbms_since "v9.0.0" >}}
+
+```sql
+HELP VALIDATE;
+HELP COPY;
+HELP INSERT SELECT;
+HELP READ CSV;
+```
+
+[VALIDATE](../../sql/syntax/validate/) · [COPY](../../sql/syntax/copy-syntax/)

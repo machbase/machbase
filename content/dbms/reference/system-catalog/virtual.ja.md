@@ -17,6 +17,9 @@ aliases:
 |---------|------------|------|
 | セッション/システム | `V$VERSION` | サーバーバージョン情報 |
 | セッション/システム | `V$SESSION` | 現在の接続セッション一覧 |
+| ロード | [`V$INSERT_RESULT`](../virtual-table-full/#vinsert-result) | 検証・ロード結果 |
+| ロード | [`V$INSERT_ERRORS`](../virtual-table-full/#vinsert-errors) | 拒否行の詳細 |
+| ロード | [`V$INSERT_ERROR_SUMMARY`](../virtual-table-full/#vinsert-error-summary) | 原因別の拒否件数 |
 | データベース | `V$DATABASES` | アクティブ/マウント済みデータベースの状態 |
 | データベース | `V$DATABASE_OPERATIONS` | データベースのライフサイクル操作履歴 |
 | セッション/システム | `V$STMT` | 実行中のSQL文 |

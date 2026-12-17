@@ -138,6 +138,118 @@ Compare the same SELECT in machsql and the application. A numeric array declarat
 
 ## DFE · COPY
 
-Execute COPY as a statement and check the affected row count. The embedded API reports zero result columns. Do not fetch from COPY. To inspect the data, run a separate SELECT with READ.
+Execute `COPY TO FILE` as a statement and check the affected row count.
+The embedded API reports zero result columns.
+Do not fetch from COPY.
+To inspect the data, run a separate SELECT with READ.
 
 [13.10 Running COPY in applications](/dbms/dfe/clients/)
+
+## Read load diagnostics on one connection {#validate-client}
+
+{{< dbms_since "v9.0.0" >}}
+
+Connections A and B have separate diagnostics even for the same user.
+Execution IDs are connection-local.
+Use ZZ_MAP and ZZ_SOURCE from the [mapping exercise](../../reference/sql/syntax/validate/#mapping).
+Expect `INVALID`, one valid row and two rejections.
+
+| Action | Diagnostics |
+|---|---|
+| VALIDATE / ON ERROR IGNORE | Replaced even with zero errors |
+| SELECT, COMMIT, ROLLBACK | Retained |
+| Default load, STOP or preparation failure | Previous result may remain |
+| User or database change, disconnect, CLEAR_INSERT_ERRORS | Cleared |
+
+### JDBC
+
+Read the summary with `executeQuery`, close the result and query details on the same `Connection`.
+The Machbase 9.0 JDBC pool clears diagnostics on logical close.
+Clear them explicitly with external pools.
+
+```java
+try (java.sql.Statement st = conn.createStatement()) {
+    try {
+        try (java.sql.ResultSet rs = st.executeQuery(
+                "VALIDATE INSERT INTO ZZ_MAP BY NAME " +
+                "SELECT NOTE AS LABEL, DEVICE_NO AS ID FROM ZZ_SOURCE ORDER BY SEQ")) {
+            if (rs.next()) System.out.println(rs.getString("STATUS"));
+        }
+        try (java.sql.ResultSet rs = st.executeQuery(
+                "SELECT REASON FROM V$INSERT_ERRORS ORDER BY ERROR_NO")) {
+            while (rs.next()) System.out.println(rs.getString("REASON"));
+        }
+    } finally {
+        st.execute("ALTER SESSION SET CLEAR_INSERT_ERRORS=ON");
+    }
+}
+```
+
+### Python
+
+```python
+from contextlib import closing
+
+# conn is an open Machbase connection.
+
+sql = """
+VALIDATE INSERT INTO ZZ_MAP BY NAME
+SELECT NOTE AS LABEL, DEVICE_NO AS ID
+FROM ZZ_SOURCE ORDER BY SEQ
+"""
+
+with closing(conn.cursor(dictionary=False)) as cur:
+    try:
+        cur.execute(sql)
+        summary = dict(zip((col[0].upper() for col in cur.description),
+                           cur.fetchone()))
+        print(summary["STATUS"], summary["VALID_ROWS"], summary["REJECTED_ROWS"])
+
+        if summary["REJECTED_ROWS"] > 0:
+            cur.execute("""
+                SELECT SELECT_ROW, COLUMN_NAME, REASON, HINT
+                FROM V$INSERT_ERRORS ORDER BY ERROR_NO
+            """)
+            for row in cur.fetchall():
+                print(row)
+    finally:
+        cur.execute("ALTER SESSION SET CLEAR_INSERT_ERRORS=ON")
+```
+
+### Go
+
+Pin a connection with `db.Conn(ctx)`.
+Since neo-client v1.8.4 cannot directly recognize VALIDATE result columns, run the command and query the view on that connection.
+
+```go
+// Imports: context, database/sql, errors, fmt, time
+func validateImport(ctx context.Context, db *sql.DB) (err error) {
+    conn, err := db.Conn(ctx)
+    if err != nil {
+        return err
+    }
+    defer conn.Close()
+    defer func() {
+        cleanup, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+        defer cancel()
+        _, clearErr := conn.ExecContext(cleanup, "ALTER SESSION SET CLEAR_INSERT_ERRORS=ON")
+        err = errors.Join(err, clearErr)
+    }()
+
+    _, err = conn.ExecContext(ctx, `VALIDATE INSERT INTO ZZ_MAP BY NAME
+        SELECT NOTE AS LABEL, DEVICE_NO AS ID FROM ZZ_SOURCE ORDER BY SEQ`)
+    if err != nil {
+        return err
+    }
+
+    var status string
+    var valid, rejected int64
+    err = conn.QueryRowContext(ctx, `SELECT STATUS, VALID_ROWS, REJECTED_ROWS
+        FROM V$INSERT_RESULT`).Scan(&status, &valid, &rejected)
+    if err != nil {
+        return err
+    }
+    fmt.Println(status, valid, rejected)
+    return nil
+}
+```

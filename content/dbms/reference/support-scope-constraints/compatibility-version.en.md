@@ -322,3 +322,10 @@ For a direct upgrade from 8.5, also review the [8.7.0 removals](#removed-feature
 In 9.0, `QUERY_TIMEOUT` limits the duration of a query, including DML lock waits. `DDL_LOCK_TIMEOUT` controls DDL waits in Standard Edition. Both use seconds. Do not copy the old millisecond value directly.
 
 [Properties no longer supported in 9.0.0](../../configuration/configuration/#removed-properties-900) · [Catalog changes in 9.0.0](../../system-catalog/virtual/#removed-catalogs-900)
+
+## Load compatibility in 9.0 Standard {#load-compatibility}
+
+Existing positional INSERT SELECT and COPY TO FILE remain available.
+[VALIDATE](../../sql/syntax/validate/), BY NAME and ON ERROR IGNORE are optional.
+[New TRANSACTION tables](../../../rdb-table-usage/table-structure-schema/#empty-values) preserve zero-length values.
+Upgrades retain existing storage formats.

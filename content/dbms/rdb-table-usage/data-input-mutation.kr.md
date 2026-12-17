@@ -11,6 +11,8 @@ aliases:
 
 {{< dbms_since "v8.7.0" >}}
 
+[VALIDATE INSERT](../../reference/sql/syntax/validate/) · [CSV](../../dfq/formats/csv/#empty-load) · [ON ERROR IGNORE](../../dfq/validate-load/)
+
 UPDATE가 성공했다는 응답과 주문 한 건이 원하는 상태로 바뀌었다는 사실은 다릅니다.
 조건에 맞는 행이 없으면 오류 없이 0행이 처리될 수 있기 때문입니다.
 수정 전 대상, 영향 행 수, 수정 후 값을 함께 확인하는 습관이 필요합니다.

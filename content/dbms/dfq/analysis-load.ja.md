@@ -250,3 +250,8 @@ DROP TABLE DOC_CAMERA;
 SELECTの結果をローカルファイル、S3オブジェクト、HTTPSアップロードのいずれか1つに保存するにはCOPYを使います。
 
 [13.8 DFQとDFEによるファイル変換](/ja/dbms/dfe/conversion/)
+
+## ロード方法を選ぶ {#load-method}
+
+そのまま取り込むなら [COPY FROM FILE](../../reference/sql/syntax/copy-syntax/#copy-from)、変換・結合・集計には [INSERT SELECT](../../reference/sql/syntax/dml-syntax/#insert-select) を使います。
+どちらも[検証と再処理](../validate-load/)に対応します。

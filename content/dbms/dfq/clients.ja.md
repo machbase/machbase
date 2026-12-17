@@ -129,6 +129,115 @@ python3 verify_binary.py --images images
 
 ## DFE · COPY
 
-COPYを文として実行し、影響行数を確認します。組み込みAPIの結果列数は0です。COPYにfetchを呼ぶとエラーになります。内容の確認には別のSELECTとREADを使います。
+`COPY TO FILE` を文として実行し、影響行数を確認します。
+組み込みAPIの結果列数は0です。
+COPYにfetchを呼ぶとエラーになります。
+内容の確認には別のSELECTとREADを使います。
 
 [13.10 アプリケーションでのCOPY実行](/ja/dbms/dfe/clients/)
+
+## 同じ接続でロード結果を確認する {#validate-client}
+
+{{< dbms_since "v9.0.0" >}}
+
+同じユーザーでも物理接続 A と B の診断は独立し、実行番号は接続内でのみ有効です。
+[列の対応付け](../../reference/sql/syntax/validate/#mapping)の ZZ_MAP と ZZ_SOURCE を使うと `INVALID`、正常 1 件、拒否 2 件になります。
+
+| 操作 | 診断 |
+|---|---|
+| VALIDATE / ON ERROR IGNORE | エラー 0 件でも置換 |
+| SELECT, COMMIT, ROLLBACK | 保持 |
+| 既定ロード、STOP、実行前の失敗 | 前の結果が残る場合あり |
+| ユーザー・DB 変更、切断、CLEAR_INSERT_ERRORS | 削除 |
+
+### JDBC
+
+同じ `Connection` で `executeQuery` の要約を読み、結果を閉じて詳細を取得します。
+Machbase 9.0 JDBC 内蔵プールは論理接続の返却時に初期化します。
+外部プールでは明示的に初期化します。
+
+```java
+try (java.sql.Statement st = conn.createStatement()) {
+    try {
+        try (java.sql.ResultSet rs = st.executeQuery(
+                "VALIDATE INSERT INTO ZZ_MAP BY NAME " +
+                "SELECT NOTE AS LABEL, DEVICE_NO AS ID FROM ZZ_SOURCE ORDER BY SEQ")) {
+            if (rs.next()) System.out.println(rs.getString("STATUS"));
+        }
+        try (java.sql.ResultSet rs = st.executeQuery(
+                "SELECT REASON FROM V$INSERT_ERRORS ORDER BY ERROR_NO")) {
+            while (rs.next()) System.out.println(rs.getString("REASON"));
+        }
+    } finally {
+        st.execute("ALTER SESSION SET CLEAR_INSERT_ERRORS=ON");
+    }
+}
+```
+
+### Python
+
+```python
+from contextlib import closing
+
+# conn は接続済みの Machbase 接続です。
+
+sql = """
+VALIDATE INSERT INTO ZZ_MAP BY NAME
+SELECT NOTE AS LABEL, DEVICE_NO AS ID
+FROM ZZ_SOURCE ORDER BY SEQ
+"""
+
+with closing(conn.cursor(dictionary=False)) as cur:
+    try:
+        cur.execute(sql)
+        summary = dict(zip((col[0].upper() for col in cur.description),
+                           cur.fetchone()))
+        print(summary["STATUS"], summary["VALID_ROWS"], summary["REJECTED_ROWS"])
+
+        if summary["REJECTED_ROWS"] > 0:
+            cur.execute("""
+                SELECT SELECT_ROW, COLUMN_NAME, REASON, HINT
+                FROM V$INSERT_ERRORS ORDER BY ERROR_NO
+            """)
+            for row in cur.fetchall():
+                print(row)
+    finally:
+        cur.execute("ALTER SESSION SET CLEAR_INSERT_ERRORS=ON")
+```
+
+### Go
+
+`db.Conn(ctx)` で接続を固定します。neo-client v1.8.4 は VALIDATE の結果列を直接認識できないため、実行後に同じ接続でビューを照会します。
+
+```go
+// Imports: context, database/sql, errors, fmt, time
+func validateImport(ctx context.Context, db *sql.DB) (err error) {
+    conn, err := db.Conn(ctx)
+    if err != nil {
+        return err
+    }
+    defer conn.Close()
+    defer func() {
+        cleanup, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+        defer cancel()
+        _, clearErr := conn.ExecContext(cleanup, "ALTER SESSION SET CLEAR_INSERT_ERRORS=ON")
+        err = errors.Join(err, clearErr)
+    }()
+
+    _, err = conn.ExecContext(ctx, `VALIDATE INSERT INTO ZZ_MAP BY NAME
+        SELECT NOTE AS LABEL, DEVICE_NO AS ID FROM ZZ_SOURCE ORDER BY SEQ`)
+    if err != nil {
+        return err
+    }
+
+    var status string
+    var valid, rejected int64
+    err = conn.QueryRowContext(ctx, `SELECT STATUS, VALID_ROWS, REJECTED_ROWS
+        FROM V$INSERT_RESULT`).Scan(&status, &valid, &rejected)
+    if err != nil {
+        return err
+    }
+    fmt.Println(status, valid, rejected)
+    return nil
+}
+```

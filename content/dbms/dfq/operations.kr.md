@@ -317,3 +317,16 @@ LIMIT 5;
 READ_REMOTE_MAX_SPOOL_BYTES는 한 문장이 동시에 사용하는 임시 저장량을 제한합니다(기본 1,000,000,000,000바이트). DBS_PATH 아래의 원격 READ 입력, NPY·NPZ·HDF5 작업 파일, HTTPS 출력을 합산합니다. 대상 파일시스템의 여유 공간도 확인합니다.
 
 [13.11 권한과 운영](/kr/dbms/dfe/operations/)
+
+## 파일 검증과 적재 권한 {#load-access}
+
+`VALIDATE COPY`에도 파일 읽기 권한과 대상 INSERT 권한이 모두 필요합니다.
+기존 사용자 LOADER와 SYS 소유 ZZ_MAP을 예로 듭니다.
+관리자는 필요한 경로와 테이블만 허용합니다.
+
+```sql
+GRANT READ ON DIRECTORY '/srv/dfq' TO LOADER;
+GRANT INSERT ON SYS.ZZ_MAP TO LOADER;
+```
+
+다른 소유자의 테이블은 `SYS.ZZ_MAP`처럼 지정합니다. READ 권한을 회수하면 검사와 적재 모두 실패합니다. COPY TO의 출력 권한은 별도입니다.

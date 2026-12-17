@@ -17,6 +17,9 @@ aliases:
 |---------|------------|------|
 | 세션/시스템 | `V$VERSION` | 서버 버전 정보 |
 | 세션/시스템 | `V$SESSION` | 현재 접속 세션 목록 |
+| 적재 | [`V$INSERT_RESULT`](../virtual-table-full/#vinsert-result) | 검증 및 적재 결과 |
+| 적재 | [`V$INSERT_ERRORS`](../virtual-table-full/#vinsert-errors) | 거부 행 상세 |
+| 적재 | [`V$INSERT_ERROR_SUMMARY`](../virtual-table-full/#vinsert-error-summary) | 원인별 거부 건수 |
 | 데이터베이스 | `V$DATABASES` | active/mounted 데이터베이스 상태 |
 | 데이터베이스 | `V$DATABASE_OPERATIONS` | database lifecycle 작업 이력 |
 | 세션/시스템 | `V$STMT` | 실행 중인 SQL 문장 |

@@ -119,6 +119,25 @@ duplicate를 판정할 key가 없는 table에서의 UPSERT, key 변경, `VALUES(
 
 ## INSERT SELECT
 
+### 적재 전 검증과 이름 매핑
+
+{{< dbms_since "v9.0.0" >}}
+
+Standard Edition에서 SELECT 결과를 검사하려면 `VALIDATE`를 앞에 둡니다.
+이름으로 매핑할 때는 SELECT 앞에 `BY NAME`을 씁니다.
+`ON ERROR IGNORE`는 거부된 대상 행을 기록하고 정상 행을 삽입합니다.
+단일 `INSERT ... VALUES`에는 적용할 수 없습니다.
+
+```text
+[VALIDATE] INSERT INTO table_name [METADATA] [(column_list) | BY NAME]
+[with_clause] select_stmt
+[ON ERROR STOP | ON ERROR IGNORE]
+```
+
+[VALIDATE](../validate/) · [BY NAME](../validate/#mapping) · [COPY FROM FILE](../copy-syntax/#copy-from)
+
+### 기본 문법
+
 ```sql
 insert_select_stmt ::=
     'INSERT INTO' table_name

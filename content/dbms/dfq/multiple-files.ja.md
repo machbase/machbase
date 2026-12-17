@@ -111,3 +111,8 @@ Parquetのcodec、NPZ member圧縮、MCAP chunk圧縮、HDF5 filterは各コン�
 
 破損は、読み取った範囲や展開した範囲で見つかることがあります。LIMITで一部を正常に
 読めても、ファイル全体や全memberの完全性を確認したことにはなりません。
+
+## 複数ファイルの一括検証
+
+[COPY FROM FILE](../../reference/sql/syntax/copy-syntax/#copy-from) でまとめて検証するとファイル間のキー重複も検出できます。
+`SOURCE_ROW` は連続し、`START_LINE` はファイルごとに 1 から始まります。

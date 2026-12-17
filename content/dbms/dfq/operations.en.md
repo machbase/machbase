@@ -353,3 +353,17 @@ In the current database, SYS grants COPY on the destination to an existing user.
 READ_REMOTE_MAX_SPOOL_BYTES limits concurrent temporary storage per statement (default 1,000,000,000,000 bytes). Add together remote READ inputs, NPY/NPZ/HDF5 work files and HTTPS output under DBS_PATH. Check free space on the destination filesystem too.
 
 [13.11 Privileges and operations](/dbms/dfe/operations/)
+
+## Access for validation and loading {#load-access}
+
+Even `VALIDATE COPY` requires file read access and INSERT on the target.
+For an existing LOADER account and SYS-owned ZZ_MAP, an administrator can grant access to the required directory and table.
+
+```sql
+GRANT READ ON DIRECTORY '/srv/dfq' TO LOADER;
+GRANT INSERT ON SYS.ZZ_MAP TO LOADER;
+```
+
+Qualify another owner's table as `SYS.ZZ_MAP`.
+Revoking READ blocks both validation and loading.
+COPY TO requires separate output permissions.

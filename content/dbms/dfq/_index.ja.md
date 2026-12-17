@@ -47,6 +47,7 @@ DBのTEXT/BINARY → 内側のSELECT → セルごとのREAD ──────�
 | [12.10 権限と運用](./operations/) | ディレクトリ権限、一貫性、リソース、キャンセル |
 | [12.11 トラブルシューティングとサポート範囲](./troubleshooting/) | エラーの原因と対処、形式のサポート表 |
 | [12.12 ローカルURIとリモートファイルの読み取り](./remote-read/) | file URI、HTTP(S)、FTP(S)、TFTP、S3 の単一・複数ファイル実習 |
+| [12.13 ロード前の検証とエラー行の再処理](./validate-load/) | VALIDATE COPY, BY NAME, ON ERROR IGNORE, V$INSERT_ERRORS |
 
 サーバーに[実習ファイル](/assets/dbms-9.0/dfq/samples.zip)を用意してから始めます。
 形式ごとに目的別の例と、正常系・エラー系のSQLをダウンロードできます。

@@ -18,6 +18,9 @@ tables. They are read-only and return the latest state on each query.
 |---------|------------|------|
 | Session/System | `V$VERSION` | Server version information |
 | Session/System | `V$SESSION` | Connected sessions |
+| Load | [`V$INSERT_RESULT`](../virtual-table-full/#vinsert-result) | Validation and load results |
+| Load | [`V$INSERT_ERRORS`](../virtual-table-full/#vinsert-errors) | Rejected rows |
+| Load | [`V$INSERT_ERROR_SUMMARY`](../virtual-table-full/#vinsert-error-summary) | Counts by cause |
 | Database | `V$DATABASES` | Active/mounted database status |
 | Database | `V$DATABASE_OPERATIONS` | Database lifecycle operation history |
 | Session/System | `V$STMT` | Running SQL statements |

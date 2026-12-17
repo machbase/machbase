@@ -14,6 +14,9 @@ Virtual Tableは、Machbaseサーバーの運用情報をテーブル形式で�
 
 ## 目次
 
+* [V$INSERT_RESULT](#vinsert-result)
+* [V$INSERT_ERRORS](#vinsert-errors)
+* [V$INSERT_ERROR_SUMMARY](#vinsert-error-summary)
 * [Session/System](#sessionsystem)
   * [V$PROPERTY](#vproperty)
   * [V$SESSION](#vsession)
@@ -89,6 +92,103 @@ Virtual Tableは、Machbaseサーバーの運用情報をテーブル形式で�
   * [V$COLUMNS](#vcolumns)
   * [V$RETENTION\_JOB](#vretention_job)
   * [V$USER\_AUTH\_KEYS](#vuser_auth_keys)
+
+## ロード診断 {#insert-errors}
+
+検証結果と反映状態は[状態別の対処](../../sql/syntax/validate/#apply)を参照してください。
+
+{{< dbms_since "v9.0.0" >}}
+
+同じ物理接続で直近の `VALIDATE` または `ON ERROR IGNORE` の結果を確認します。
+検証結果を閉じた後も参照できます。
+特定できない入力位置、列、値、競合相手などは NULL の場合があります。
+
+```sql
+SELECT EXECUTION_ID, EXECUTION_MODE, OPERATION, TARGET_TABLE, TABLE_TYPE,
+       STATUS, APPLY_STATUS, SELECT_ROWS, VALID_ROWS, INSERTED_ROWS,
+       READ_REJECTED, TARGET_REJECTED, REJECTED_ROWS,
+       STORED_ERRORS, OMITTED_ERRORS, FATAL_ERROR_CODE, FATAL_MESSAGE
+FROM V$INSERT_RESULT;
+
+SELECT ERROR_STAGE, COLUMN_NAME, REASON, ERROR_COUNT
+FROM V$INSERT_ERROR_SUMMARY
+ORDER BY ERROR_COUNT DESC, REASON;
+
+SELECT ERROR_NO, SOURCE, START_LINE, SOURCE_ROW, SELECT_ROW,
+       ERROR_STAGE, SOURCE_COLUMN, COLUMN_NAME, COLUMN_TYPE,
+       REASON, MESSAGE, HINT
+FROM V$INSERT_ERRORS
+ORDER BY ERROR_NO LIMIT 20;
+```
+
+検証完了時は `SELECT_ROWS = VALID_ROWS + TARGET_REJECTED` です。
+全拒否件数は `READ_REJECTED + TARGET_REJECTED` で、読み取り拒否行は SELECT 出力に含まれません。
+
+### V$INSERT_RESULT {#vinsert-result}
+
+| 列 | 型 | 説明 |
+|---|---|---|
+| EXECUTION_ID | LONG | 接続内の実行番号 |
+| TARGET_TABLE | VARCHAR | 対象テーブル |
+| TABLE_TYPE | VARCHAR | 対象テーブル種別 |
+| STATUS | VARCHAR | 文の実行結果 |
+| APPLY_STATUS | VARCHAR | 反映状態 |
+| SELECT_ROWS | LONG | 対象検査に渡した行数 |
+| INSERTED_ROWS | LONG | 中断までに挿入できた行数 |
+| READ_REJECTED | LONG | 読み取り拒否行数 |
+| TARGET_REJECTED | LONG | 対象での拒否行数 |
+| STORED_ERRORS | LONG | 保存した詳細件数 |
+| OMITTED_ERRORS | LONG | 保存上限を超えた件数 |
+| FATAL_ERROR_CODE | INTEGER | 中断エラー番号、なければ NULL |
+| FATAL_MESSAGE | VARCHAR | 中断時のエラーメッセージ |
+| EXECUTION_MODE | VARCHAR | VALIDATE / LOAD |
+| OPERATION | VARCHAR | COPY_FROM / INSERT_SELECT |
+| VALID_ROWS | LONG | 検証通過または挿入成功行数 |
+| REJECTED_ROWS | LONG | 拒否総数 |
+
+### V$INSERT_ERRORS {#vinsert-errors}
+
+| 列 | 型 | 説明 |
+|---|---|---|
+| EXECUTION_ID | LONG | 接続内の実行番号 |
+| ERROR_NO | LONG | エラー発生順 |
+| ERROR_STAGE | VARCHAR | READ / CONVERT / CONSTRAINT / INSERT |
+| SOURCE | VARCHAR | 入力パスまたは識別子 |
+| SOURCE_ROW | LONG | 複数ファイルで連続する 0 始まりのレコード番号 |
+| START_LINE | LONG | ファイルごとの開始行、1 始まり |
+| SELECT_ROW | LONG | SELECT 出力順、1 始まり。読み取りエラーは NULL |
+| SOURCE_COLUMN | VARCHAR | 入力列名 |
+| COLUMN_NAME | VARCHAR | 関連列名 |
+| COLUMN_TYPE | VARCHAR | 列の型 |
+| COLUMN_INDEX | INTEGER | CSV フィールドまたは SELECT 列位置、1 始まり |
+| ERROR_CODE | INTEGER | エラー番号 |
+| SQLSTATE | VARCHAR | SQLSTATE |
+| REASON | VARCHAR | 原因分類 |
+| MESSAGE | VARCHAR | エラーメッセージ |
+| HINT | VARCHAR | 修正のヒント |
+| VALUE_KIND | VARCHAR | 値の種類、EMPTY と NULL を区別 |
+| VALUE_LENGTH | LONG | 判明した入力バイト数 |
+| VALUE_PREVIEW | VARCHAR | 設定時の入力値の一部 |
+| TRUNCATED | INTEGER | プレビューの切り詰め時は 1 |
+| DUPLICATE_SOURCE | VARCHAR | INPUT / TARGET |
+| CONFLICT_SELECT_ROW | LONG | 入力内で最初に通過した競合行の番号 |
+
+### V$INSERT_ERROR_SUMMARY {#vinsert-error-summary}
+
+| 列 | 型 | 説明 |
+|---|---|---|
+| EXECUTION_ID | LONG | 接続内の実行番号 |
+| ERROR_STAGE | VARCHAR | READ / CONVERT / CONSTRAINT / INSERT |
+| COLUMN_NAME | VARCHAR | 関連列名 |
+| REASON | VARCHAR | 原因分類 |
+| ERROR_COUNT | LONG | グループごとの拒否件数 |
+
+詳細は最初の 1,000 件までです。
+1,001 件なら 1 件の詳細が省略されますが、処理と集計は続きます。
+1,024 グループを超えた新規グループは OTHER にまとめます。
+総数は `V$INSERT_RESULT.REJECTED_ROWS` で確認します。
+
+[STATUS / APPLY_STATUS](../../sql/syntax/validate/#apply) · [ALTER SESSION](../../sql/syntax/system-session-alter-syntax/#insert-preview) · [REASON](../../../dfq/troubleshooting/#load-errors)
 
 ## Session/System
 ### V$PROPERTY

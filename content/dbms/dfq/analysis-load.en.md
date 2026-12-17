@@ -259,3 +259,8 @@ DROP TABLE DOC_CAMERA;
 Use COPY to save a SELECT result as one local file, S3 object or HTTPS upload.
 
 [13.8 Converting files with DFQ and DFE](/dbms/dfe/conversion/)
+
+## Choose a load method {#load-method}
+
+Use [COPY FROM FILE](../../reference/sql/syntax/copy-syntax/#copy-from) for direct imports or [INSERT SELECT](../../reference/sql/syntax/dml-syntax/#insert-select) to transform, join or aggregate rows.
+Both support [validation and retries](../validate-load/).

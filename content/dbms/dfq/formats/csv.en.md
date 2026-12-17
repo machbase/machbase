@@ -552,3 +552,95 @@ Select only true rows from the file above. Cast BOOLEAN to INTEGER before summin
 SELECT b, d, t FROM READ('source=/tmp/mb90_round.csv','header=true',
     'type.b=BOOLEAN','type.d=DATE','type.t=TIME') WHERE b;
 ```
+
+## Store empty fields {#empty-load}
+
+{{< dbms_since "v9.0.0" >}}
+
+[empty.csv](/assets/dbms-9.0/dfq/validation/empty.csv) · [empty.sql](/assets/dbms-9.0/dfq/validation/empty.sql)
+
+Run in an empty practice schema.
+Line 2 ends in a comma.
+Line 3 contains a quoted empty field.
+Both values have length zero and `IS NULL` returns false.
+
+```csv
+id,label
+1,
+2,""
+3,abc
+```
+
+```sql
+SELECT id, label, LENGTH(label), label IS NULL
+FROM READ('/srv/dfq/empty.csv', 'format=csv', 'header=true')
+ORDER BY id;
+```
+
+### Preserve empty strings
+
+```sql
+CREATE TRANSACTION TABLE ZZ_BIM_CSV (
+    ID LONG PRIMARY KEY,
+    LABEL VARCHAR(16)
+);
+
+INSERT INTO ZZ_BIM_CSV
+SELECT * FROM READ('/srv/dfq/empty.csv', 'format=csv', 'header=true');
+
+SELECT COUNT(*), COUNT(LABEL) FROM ZZ_BIM_CSV;
+SELECT ID, LENGTH(LABEL), LABEL IS NULL FROM ZZ_BIM_CSV ORDER BY ID;
+```
+
+```sql
+SELECT ID FROM ZZ_BIM_CSV WHERE LENGTH(LABEL) = 0 ORDER BY ID;
+SELECT ID FROM ZZ_BIM_CSV WHERE LABEL IS NULL ORDER BY ID;
+```
+
+The new TRANSACTION table contains three rows.
+`COUNT(LABEL)=3` and the lengths are 0, 0 and 3.
+IDs 1 and 2 have empty labels.
+None are NULL.
+
+### Treat blanks as missing values
+
+Use both options only when blanks mean missing data.
+The result has three rows and `COUNT(LABEL)=1`.
+IDs 1 and 2 have NULL labels.
+
+```sql
+CREATE TRANSACTION TABLE ZZ_MISSING (
+    ID LONG PRIMARY KEY,
+    LABEL VARCHAR(16)
+);
+
+INSERT INTO ZZ_MISSING
+SELECT * FROM READ('/srv/dfq/empty.csv', 'format=csv', 'header=true',
+                   'null_values=""', 'allow_quoted_nulls=true');
+
+SELECT COUNT(*), COUNT(LABEL) FROM ZZ_MISSING;
+SELECT ID FROM ZZ_MISSING WHERE LABEL IS NULL ORDER BY ID;
+```
+
+To convert only one column, use an expression in SELECT.
+
+```sql
+SELECT id, CASE WHEN LENGTH(label) = 0 THEN NULL ELSE label END AS label
+FROM READ('/srv/dfq/empty.csv', 'format=csv', 'header=true')
+ORDER BY id;
+```
+
+### When the target cannot store empty values
+
+For LOG, two rows fail with `EMPTY_UNSUPPORTED`. One passes, but validation stores zero rows.
+
+```sql
+CREATE LOG TABLE ZZ_LOG (ID LONG, LABEL VARCHAR(16));
+VALIDATE INSERT INTO ZZ_LOG
+SELECT * FROM READ('/srv/dfq/empty.csv', 'format=csv', 'header=true');
+
+SELECT SELECT_ROW, COLUMN_NAME, VALUE_KIND, REASON, HINT
+FROM V$INSERT_ERRORS ORDER BY ERROR_NO;
+```
+
+[TRANSACTION](../../../rdb-table-usage/table-structure-schema/#empty-values) · [VALIDATE COPY](../../validate-load/)

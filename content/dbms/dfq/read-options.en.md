@@ -216,3 +216,8 @@ With `dateformat=YYYY` a year maps to January 1. DATE supports years 0001–9999
 nanoseconds reject pre-1970 instants and 64-bit overflow. TIME reads `12:34:56.123` as
 `12:34:56.123000000`. SQLCLI SQL_C_MACHBASE_TIME_NS yields 45296123000000. The envelope represents
 nanoseconds_since_midnight as a numeric string.
+
+## Read errors during loading
+
+CSV and TSV `on_error=skip` skips recoverable reader errors.
+For target length violations or duplicate keys, set the [ON ERROR policy](../../reference/sql/syntax/validate/#policy).

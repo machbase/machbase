@@ -114,3 +114,23 @@ Store local appointments as TIMESTAMP WITHOUT TIME ZONE with a separate region c
 fulfillment as a DATETIME instant.
 
 [Type ranges and constraints](../../reference/sql/types/)
+
+## Empty values and SQL NULL {#empty-values}
+
+{{< dbms_since "v9.0.0" >}}
+
+New TRANSACTION tables in Machbase 9.0 Standard distinguish zero-length VARCHAR, TEXT, CLOB, BINARY and BLOB values from SQL NULL.
+Empty values pass NOT NULL.
+Identical empty keys can violate UNIQUE constraints.
+
+| Input | New TRANSACTION | Earlier TRANSACTION format, LOG, TAG, LOOKUP, VOLATILE |
+|---|---|---|
+| CSV `a,` / `a,""` | Length 0 | Cannot store |
+| SQL `''` / `NULL` | NULL | NULL |
+
+The SQL literal `''` still means NULL and fails NOT NULL.
+An upgrade preserves the existing table and index format.
+If you get `ERR-02233`, create a new table, reload from the original files and compare counts and lengths before switching.
+Copying stored NULLs cannot recover their original meaning.
+
+[CSV](../../dfq/formats/csv/#empty-load) · [VALIDATE](../../reference/sql/syntax/validate/)

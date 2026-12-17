@@ -112,3 +112,8 @@ Parquet codec, NPZ member 압축, MCAP chunk 압축과 HDF5 filter는 각 컨테
 
 손상은 읽거나 해제한 범위에서 드러날 수 있습니다. LIMIT으로 일부를 성공적으로 읽었다고
 전체 파일과 전체 member의 무결성을 확인한 것은 아닙니다.
+
+## 여러 파일을 함께 검사하기
+
+[COPY FROM FILE](../../reference/sql/syntax/copy-syntax/#copy-from)로 여러 파일을 함께 검사하면 파일 간 중복도 확인할 수 있습니다.
+`SOURCE_ROW`는 파일 간에 이어지지만 `START_LINE`은 파일마다 1부터 시작합니다.

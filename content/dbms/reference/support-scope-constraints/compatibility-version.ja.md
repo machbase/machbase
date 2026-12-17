@@ -261,3 +261,10 @@ ARRAY_LENGTHのINTEGER固定の結果バインドやスキーマ検査はLONGへ
 9.0の`QUERY_TIMEOUT`はDMLのロック待ちを含むクエリ実行時間を制限します。Standard EditionのDDL待機には`DDL_LOCK_TIMEOUT`を使います。どちらも秒単位なので、旧設定のミリ秒値をそのまま転記しないでください。
 
 [9.0.0以降でサポートされないプロパティ](../../configuration/configuration/#removed-properties-900) · [9.0.0のカタログ変更](../../system-catalog/virtual/#removed-catalogs-900)
+
+## 9.0 Standard のロード互換性 {#load-compatibility}
+
+既存の位置順 INSERT SELECT と COPY TO FILE は引き続き利用できます。
+[VALIDATE](../../sql/syntax/validate/)、BY NAME、ON ERROR IGNORE は任意です。
+長さ 0 の値は[新しい TRANSACTION テーブル](../../../rdb-table-usage/table-structure-schema/#empty-values)で保持します。
+アップグレードで既存の保存形式は変わりません。

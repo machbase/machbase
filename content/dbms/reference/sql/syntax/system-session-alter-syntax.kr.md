@@ -207,6 +207,8 @@ ALTER SYSTEM SET TRACE_LOG_LEVEL = 0x00000003;
 
 ## ALTER SESSION
 
+[INSERT_ERROR_PREVIEW / CLEAR_INSERT_ERRORS](#insert-preview)
+
 세션 단위 파라미터를 변경합니다.
 
 ```sql
@@ -379,3 +381,37 @@ SELECT ID, TRANSACTION_BUSY_TIMEOUT_MS FROM V$SESSION;
 {{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5에서는 `ALTER SYSTEM FLUSH RESULT_CACHE`로 캐시된 조회 결과를 비웠습니다. `V$RS_CACHE_LIST`와 `V$RS_CACHE_STAT`으로 상태를 확인합니다. 계속 지원되는 PVO Cache는 실행 계획을 재사용하며 조회 결과를 저장하지 않습니다.
 
 [8.5에서 이전하기](../../../../reference/support-scope-constraints/compatibility-version/#removed-features-870)
+
+## 적재 오류 미리보기와 초기화 {#insert-preview}
+
+{{< dbms_since "v9.0.0" >}}
+
+[열 매핑 실습](../validate/#mapping)의 ZZ_MAP과 ZZ_SOURCE를 사용합니다.
+`INSERT_ERROR_PREVIEW`는 기본 OFF입니다.
+검사 전에 ON으로 설정해야 합니다.
+이전 실행의 값은 복원되지 않습니다.
+
+```sql
+ALTER SESSION SET INSERT_ERROR_PREVIEW=ON;
+
+VALIDATE INSERT INTO ZZ_MAP BY NAME
+SELECT NOTE AS LABEL, DEVICE_NO AS ID
+FROM ZZ_SOURCE ORDER BY SEQ;
+
+SELECT ERROR_NO, REASON, COLUMN_NAME, VALUE_KIND, VALUE_LENGTH,
+       VALUE_PREVIEW, TRUNCATED
+FROM V$INSERT_ERRORS ORDER BY ERROR_NO;
+
+ALTER SESSION SET CLEAR_INSERT_ERRORS=ON;
+SELECT COUNT(*) FROM V$INSERT_ERRORS;
+```
+
+CSV 읽기 오류는 레코드 앞부분, 대상 오류는 확인 가능한 값의 일부를 최대 256바이트까지 보여 줍니다.
+이진 값은 16진수로 표시하며 잘리면 `TRUNCATED=1`입니다.
+상세 메시지와 값에 민감한 정보가 포함될 수 있습니다.
+
+`CLEAR_INSERT_ERRORS=ON`은 세 진단 뷰와 미리보기 설정을 초기화합니다.
+마지막 조회 결과는 0입니다.
+연결을 풀에 반환하기 전에 필요한 결과를 보관하고 초기화하세요.
+
+[V$INSERT_RESULT](../../../system-catalog/virtual-table-full/#insert-errors)

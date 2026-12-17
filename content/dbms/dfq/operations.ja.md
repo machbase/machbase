@@ -313,3 +313,16 @@ LIMIT 5;
 READ_REMOTE_MAX_SPOOL_BYTESは1文が同時に使う一時領域を制限します（既定1,000,000,000,000バイト）。DBS_PATH配下のリモートREAD入力、NPY・NPZ・HDF5作業ファイル、HTTPS出力を合算します。宛先の空き容量も確認してください。
 
 [13.11 権限と運用](/ja/dbms/dfe/operations/)
+
+## ファイル検証とロードの権限 {#load-access}
+
+`VALIDATE COPY` にもファイル読み取り権限と対象の INSERT 権限が必要です。
+既存の LOADER と SYS 所有の ZZ_MAP の例です。
+管理者は必要なディレクトリとテーブルだけを許可します。
+
+```sql
+GRANT READ ON DIRECTORY '/srv/dfq' TO LOADER;
+GRANT INSERT ON SYS.ZZ_MAP TO LOADER;
+```
+
+他の所有者のテーブルは `SYS.ZZ_MAP` と指定します。READ 権限を取り消すと検証とロードの両方が失敗します。COPY TO の出力権限は別です。

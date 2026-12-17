@@ -595,3 +595,9 @@ SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.tsv', 'format=tsv',
 | true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
 
 [Storage types by format](../../../dfe/types/#file90)
+
+## Load empty fields
+
+Set `null_values=""` only when empty fields between tabs mean missing data.
+Add `allow_quoted_nulls=true` for quoted empties.
+[Empty values](../csv/#empty-load) · [Error policy](../../../reference/sql/syntax/validate/#policy)

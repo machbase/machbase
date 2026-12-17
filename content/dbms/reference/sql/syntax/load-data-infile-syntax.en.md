@@ -9,6 +9,8 @@ aliases:
 
 {{< dbms_since "v8.5.0" >}}
 
+[9.0 Standard · VALIDATE COPY](../validate/) · [COPY FROM FILE](../copy-syntax/#copy-from)
+
 LOAD DATA INFILE reads a CSV-format file directly on the server and inserts its data into a table.
 
 > For large loads, use machloader. It offers parallel processing and additional options for higher ingestion throughput.

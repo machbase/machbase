@@ -116,3 +116,9 @@ the compressed stored bytes.
 
 Corruption can surface only within the range that was read or decompressed. Successfully reading a
 part with LIMIT does not confirm the integrity of the whole file or every member.
+
+## Validate files together
+
+Validate files together with [COPY FROM FILE](../../reference/sql/syntax/copy-syntax/#copy-from) to catch cross-file key collisions.
+`SOURCE_ROW` continues across files.
+`START_LINE` starts at 1 in each file.

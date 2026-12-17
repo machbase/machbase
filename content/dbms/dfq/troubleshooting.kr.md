@@ -201,3 +201,31 @@ macOS의 해당 reader 배포는 11.0 이상을 대상으로 합니다. 실제 �
 READ 입력은 10종, COPY 출력은 8종입니다. MCAP과 LeRobot은 입력 전용입니다.
 
 [13.12 문제 해결과 지원 범위](/kr/dbms/dfe/troubleshooting/)
+
+## 거부된 행 수정 {#load-errors}
+
+[12.13](../validate-load/) · [V$INSERT_ERRORS](../../reference/system-catalog/virtual-table-full/#insert-errors)
+
+파일은 SOURCE와 START_LINE으로 찾습니다.
+한 레코드가 여러 줄에 걸칠 수 있습니다.
+조인·정렬·집계 후 원본 위치를 알 수 없다면 SELECT_ROW와 키를 확인하세요.
+
+| REASON | 조치 |
+|---|---|
+| EMPTY_UNSUPPORTED | 신규 TRANSACTION 사용 또는 결측값 변환 |
+| NOT_NULL_VIOLATION | 필수값과 NULL 옵션 확인 |
+| INVALID_NUMBER, OUT_OF_RANGE | 숫자 형식, 범위와 예약값 확인 |
+| VALUE_TOO_LONG | UTF-8 바이트 길이 확인. 오류 수집 시 잘라 넣지 않고 거부 |
+| COLUMN_COUNT_MISMATCH | 구분자, 인용부호, 누락 필드 확인 |
+| INVALID_DATETIME, INVALID_IP, INVALID_JSON | 날짜, IP, JSON 형식 수정 |
+| DUPLICATE_KEY | TARGET은 기존 키, INPUT은 먼저 통과한 입력 키 |
+| TAG_LIMIT_VIOLATION, TAG_NOT_FOUND | 상하한과 등록 조건 확인 |
+
+```sql
+SELECT SELECT_ROW, COLUMN_NAME, DUPLICATE_SOURCE, CONFLICT_SELECT_ROW
+FROM V$INSERT_ERRORS
+WHERE REASON = 'DUPLICATE_KEY'
+ORDER BY ERROR_NO;
+```
+
+입력 중복 검사는 통과한 키를 메모리에 유지합니다. `MAX_QPX_MEM`을 확인하고 파일을 나누면 파일 간 중복도 별도로 확인하세요.

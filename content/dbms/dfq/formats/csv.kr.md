@@ -516,3 +516,87 @@ SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.csv', 'format=csv',
 SELECT b, d, t FROM READ('source=/tmp/mb90_round.csv','header=true',
     'type.b=BOOLEAN','type.d=DATE','type.t=TIME') WHERE b;
 ```
+
+## 빈 필드를 저장할 때 {#empty-load}
+
+{{< dbms_since "v9.0.0" >}}
+
+[empty.csv](/assets/dbms-9.0/dfq/validation/empty.csv) · [empty.sql](/assets/dbms-9.0/dfq/validation/empty.sql)
+
+빈 실습 스키마에서 실행합니다. 두 번째 행은 쉼표 뒤가 비었고 세 번째 행은 따옴표로 감싼 빈 문자열입니다. 두 값 모두 길이가 0이고 `IS NULL`은 거짓입니다.
+
+```csv
+id,label
+1,
+2,""
+3,abc
+```
+
+```sql
+SELECT id, label, LENGTH(label), label IS NULL
+FROM READ('/srv/dfq/empty.csv', 'format=csv', 'header=true')
+ORDER BY id;
+```
+
+### 빈 문자열 보존
+
+```sql
+CREATE TRANSACTION TABLE ZZ_BIM_CSV (
+    ID LONG PRIMARY KEY,
+    LABEL VARCHAR(16)
+);
+
+INSERT INTO ZZ_BIM_CSV
+SELECT * FROM READ('/srv/dfq/empty.csv', 'format=csv', 'header=true');
+
+SELECT COUNT(*), COUNT(LABEL) FROM ZZ_BIM_CSV;
+SELECT ID, LENGTH(LABEL), LABEL IS NULL FROM ZZ_BIM_CSV ORDER BY ID;
+```
+
+```sql
+SELECT ID FROM ZZ_BIM_CSV WHERE LENGTH(LABEL) = 0 ORDER BY ID;
+SELECT ID FROM ZZ_BIM_CSV WHERE LABEL IS NULL ORDER BY ID;
+```
+
+새 TRANSACTION 테이블에서 전체 3행, `COUNT(LABEL)=3`, 길이는 0, 0, 3입니다. 길이가 0인 ID는 1과 2이고 NULL인 행은 없습니다.
+
+### 빈칸이 결측값인 경우
+
+빈 필드가 결측을 의미할 때만 두 옵션을 함께 사용합니다. 결과는 3행, `COUNT(LABEL)=1`입니다. ID 1과 2는 NULL입니다.
+
+```sql
+CREATE TRANSACTION TABLE ZZ_MISSING (
+    ID LONG PRIMARY KEY,
+    LABEL VARCHAR(16)
+);
+
+INSERT INTO ZZ_MISSING
+SELECT * FROM READ('/srv/dfq/empty.csv', 'format=csv', 'header=true',
+                   'null_values=""', 'allow_quoted_nulls=true');
+
+SELECT COUNT(*), COUNT(LABEL) FROM ZZ_MISSING;
+SELECT ID FROM ZZ_MISSING WHERE LABEL IS NULL ORDER BY ID;
+```
+
+특정 열에만 적용하려면 SELECT에서 변환합니다.
+
+```sql
+SELECT id, CASE WHEN LENGTH(label) = 0 THEN NULL ELSE label END AS label
+FROM READ('/srv/dfq/empty.csv', 'format=csv', 'header=true')
+ORDER BY id;
+```
+
+### 저장할 수 없는 빈 값
+
+LOG에서 같은 파일을 검사하면 2건이 `EMPTY_UNSUPPORTED`로 거부됩니다. 1건이 통과하지만 검사만 했으므로 저장은 0건입니다.
+
+```sql
+CREATE LOG TABLE ZZ_LOG (ID LONG, LABEL VARCHAR(16));
+VALIDATE INSERT INTO ZZ_LOG
+SELECT * FROM READ('/srv/dfq/empty.csv', 'format=csv', 'header=true');
+
+SELECT SELECT_ROW, COLUMN_NAME, VALUE_KIND, REASON, HINT
+FROM V$INSERT_ERRORS ORDER BY ERROR_NO;
+```
+
+[TRANSACTION](../../../rdb-table-usage/table-structure-schema/#empty-values) · [VALIDATE COPY](../../validate-load/)

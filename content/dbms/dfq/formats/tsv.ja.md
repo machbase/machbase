@@ -563,3 +563,9 @@ SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.tsv', 'format=tsv',
 | true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
 
 [形式別の保存型](../../../dfe/types/#file90)
+
+## 空フィールドのロード
+
+タブ間の空欄が欠損の場合だけ `null_values=""` を設定します。
+引用符付きの空欄も対象なら `allow_quoted_nulls=true` を加えます。
+[空の値](../csv/#empty-load) · [エラー処理](../../../reference/sql/syntax/validate/#policy)

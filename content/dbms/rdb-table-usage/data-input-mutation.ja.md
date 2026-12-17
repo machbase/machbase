@@ -11,6 +11,8 @@ aliases:
 
 {{< dbms_since "v8.7.0" >}}
 
+[VALIDATE INSERT](../../reference/sql/syntax/validate/) · [CSV](../../dfq/formats/csv/#empty-load) · [ON ERROR IGNORE](../../dfq/validate-load/)
+
 UPDATEの成功応答と、注文1件が意図した状態に変わったことは別です。
 条件に一致する行がなければ、エラーなしで0行が処理される場合があるためです。
 変更前の対象、影響行数、変更後の値を併せて確認する習慣が必要です。

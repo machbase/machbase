@@ -203,3 +203,8 @@ AT TIME ZONE で適用します。
 が優先です。不正日付や午前0時以外の DATE は CORRUPT_DATA になる場合があります。
 
 `dateformat=YYYY` はその年の1月1日です。DATE は0001～9999年に対応します。DATETIME と epoch ナノ秒では1970年以前と64ビット範囲外は無効です。TIME の `12:34:56.123` は `12:34:56.123000000` で、SQLCLI の SQL_C_MACHBASE_TIME_NS は 45296123000000 です。envelope の nanoseconds_since_midnight は数字の文字列です。
+
+## ロード中の読み取りエラー
+
+CSV・TSV の `on_error=skip` は回復可能な読み取りエラーをスキップします。
+対象列の長さ超過や重複キーには [ON ERROR](../../reference/sql/syntax/validate/#policy) を設定します。

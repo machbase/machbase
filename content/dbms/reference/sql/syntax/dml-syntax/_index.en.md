@@ -117,6 +117,25 @@ VALUES(col)/EXCLUDED.col cause errors. For TRANSACTION UNIQUE conflicts and tran
 
 ## INSERT SELECT
 
+### Validation and name mapping
+
+{{< dbms_since "v9.0.0" >}}
+
+In Standard Edition, prefix the statement with `VALIDATE` to check SELECT output.
+Use `BY NAME` before SELECT to match names.
+`ON ERROR IGNORE` records rejected target rows and inserts valid rows.
+These options do not apply to `INSERT ... VALUES`.
+
+```text
+[VALIDATE] INSERT INTO table_name [METADATA] [(column_list) | BY NAME]
+[with_clause] select_stmt
+[ON ERROR STOP | ON ERROR IGNORE]
+```
+
+[VALIDATE](../validate/) · [BY NAME](../validate/#mapping) · [COPY FROM FILE](../copy-syntax/#copy-from)
+
+### Basic syntax
+
 ```sql
 insert_select_stmt ::=
     'INSERT INTO' table_name

@@ -196,3 +196,29 @@ macOSの対応readerは11.0以降が対象です。実際のパッケージにre
 READは10種類、COPY出力は8種類です。MCAPとLeRobotは入力専用です。
 
 [13.12 トラブルシューティングと制限事項](/ja/dbms/dfe/troubleshooting/)
+
+## 拒否行の修正 {#load-errors}
+
+[12.13](../validate-load/) · [V$INSERT_ERRORS](../../reference/system-catalog/virtual-table-full/#insert-errors)
+
+SOURCE と START_LINE でファイル位置を探します。1 レコードが複数行にまたがる場合があります。結合、整列、集計で原本位置が不明なら SELECT_ROW とキーを確認します。
+
+| REASON | 対処 |
+|---|---|
+| EMPTY_UNSUPPORTED | 新しい TRANSACTION または欠損値変換 |
+| NOT_NULL_VIOLATION | 必須値と NULL 設定を確認 |
+| INVALID_NUMBER, OUT_OF_RANGE | 数値形式、範囲、予約値を確認 |
+| VALUE_TOO_LONG | UTF-8 バイト数を確認。エラー収集時は切り詰めず拒否 |
+| COLUMN_COUNT_MISMATCH | 区切り文字、引用符、欠落列を確認 |
+| INVALID_DATETIME, INVALID_IP, INVALID_JSON | 日時、IP、JSON 形式を修正 |
+| DUPLICATE_KEY | TARGET は既存キー、INPUT は先に通過したキー |
+| TAG_LIMIT_VIOLATION, TAG_NOT_FOUND | 上下限と登録条件を確認 |
+
+```sql
+SELECT SELECT_ROW, COLUMN_NAME, DUPLICATE_SOURCE, CONFLICT_SELECT_ROW
+FROM V$INSERT_ERRORS
+WHERE REASON = 'DUPLICATE_KEY'
+ORDER BY ERROR_NO;
+```
+
+重複検査では通過したキーをメモリに保持します。`MAX_QPX_MEM` を確認し、分割時はファイル間の重複も調べます。

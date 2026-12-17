@@ -14,6 +14,9 @@ Virtual Table은 Machbase 서버의 운영 정보를 테이블 형태로 제공�
 
 ## 목차
 
+* [V$INSERT_RESULT](#vinsert-result)
+* [V$INSERT_ERRORS](#vinsert-errors)
+* [V$INSERT_ERROR_SUMMARY](#vinsert-error-summary)
 * [Session/System](#sessionsystem)
   * [V$PROPERTY](#vproperty)
   * [V$SESSION](#vsession)
@@ -89,6 +92,104 @@ Virtual Table은 Machbase 서버의 운영 정보를 테이블 형태로 제공�
   * [V$COLUMNS](#vcolumns)
   * [V$RETENTION\_JOB](#vretention_job)
   * [V$USER\_AUTH\_KEYS](#vuser_auth_keys)
+
+## 적재 진단 {#insert-errors}
+
+검증 결과와 실제 반영 여부는 [상태별 조치](../../sql/syntax/validate/#apply)에서 확인합니다.
+
+{{< dbms_since "v9.0.0" >}}
+
+같은 물리 연결에서 마지막 `VALIDATE` 또는 `ON ERROR IGNORE`의 결과를 조회합니다.
+검증 결과 한 행을 닫은 뒤에도 조회할 수 있습니다.
+원본 위치, 열, 값, 중복 상대 등 특정할 수 없거나 해당하지 않는 정보는 NULL일 수 있습니다.
+
+```sql
+SELECT EXECUTION_ID, EXECUTION_MODE, OPERATION, TARGET_TABLE, TABLE_TYPE,
+       STATUS, APPLY_STATUS, SELECT_ROWS, VALID_ROWS, INSERTED_ROWS,
+       READ_REJECTED, TARGET_REJECTED, REJECTED_ROWS,
+       STORED_ERRORS, OMITTED_ERRORS, FATAL_ERROR_CODE, FATAL_MESSAGE
+FROM V$INSERT_RESULT;
+
+SELECT ERROR_STAGE, COLUMN_NAME, REASON, ERROR_COUNT
+FROM V$INSERT_ERROR_SUMMARY
+ORDER BY ERROR_COUNT DESC, REASON;
+
+SELECT ERROR_NO, SOURCE, START_LINE, SOURCE_ROW, SELECT_ROW,
+       ERROR_STAGE, SOURCE_COLUMN, COLUMN_NAME, COLUMN_TYPE,
+       REASON, MESSAGE, HINT
+FROM V$INSERT_ERRORS
+ORDER BY ERROR_NO LIMIT 20;
+```
+
+검증이 완료되면 `SELECT_ROWS = VALID_ROWS + TARGET_REJECTED`입니다.
+전체 거부 건수는 `REJECTED_ROWS = READ_REJECTED + TARGET_REJECTED`입니다.
+읽기 단계의 거부 행은 SELECT 출력에 포함되지 않습니다.
+
+### V$INSERT_RESULT {#vinsert-result}
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| EXECUTION_ID | LONG | 연결 내 실행 번호 |
+| TARGET_TABLE | VARCHAR | 대상 테이블 |
+| TABLE_TYPE | VARCHAR | 대상 테이블 유형 |
+| STATUS | VARCHAR | 문장 실행 결과 |
+| APPLY_STATUS | VARCHAR | 실제 반영 상태 |
+| SELECT_ROWS | LONG | 대상 검사에 전달된 행 |
+| INSERTED_ROWS | LONG | 중단 전까지 삽입에 성공한 행 |
+| READ_REJECTED | LONG | 읽기에서 거부된 행 |
+| TARGET_REJECTED | LONG | 대상에서 거부된 행 |
+| STORED_ERRORS | LONG | 보관한 오류 상세 건수 |
+| OMITTED_ERRORS | LONG | 보관 한도를 넘은 건수 |
+| FATAL_ERROR_CODE | INTEGER | 중단 오류 번호, 없으면 NULL |
+| FATAL_MESSAGE | VARCHAR | 중단 오류 메시지 |
+| EXECUTION_MODE | VARCHAR | VALIDATE / LOAD |
+| OPERATION | VARCHAR | COPY_FROM / INSERT_SELECT |
+| VALID_ROWS | LONG | 검사 통과 또는 삽입 성공 행 |
+| REJECTED_ROWS | LONG | 전체 거부 행 |
+
+### V$INSERT_ERRORS {#vinsert-errors}
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| EXECUTION_ID | LONG | 연결 내 실행 번호 |
+| ERROR_NO | LONG | 오류 발생 순번 |
+| ERROR_STAGE | VARCHAR | READ / CONVERT / CONSTRAINT / INSERT |
+| SOURCE | VARCHAR | 원본 경로 또는 식별 정보 |
+| SOURCE_ROW | LONG | 0부터 시작하는 레코드 번호. 여러 파일에 걸쳐 연속 |
+| START_LINE | LONG | 파일별 시작 줄 번호, 1부터 |
+| SELECT_ROW | LONG | SELECT 출력 순번, 1부터. 읽기 오류는 NULL |
+| SOURCE_COLUMN | VARCHAR | 원본 열 이름 |
+| COLUMN_NAME | VARCHAR | 관련 열 이름 |
+| COLUMN_TYPE | VARCHAR | 관련 열 타입 |
+| COLUMN_INDEX | INTEGER | CSV 필드 또는 SELECT 출력 위치, 1부터 |
+| ERROR_CODE | INTEGER | 오류 번호 |
+| SQLSTATE | VARCHAR | SQLSTATE |
+| REASON | VARCHAR | 오류 원인 분류 |
+| MESSAGE | VARCHAR | 오류 메시지 |
+| HINT | VARCHAR | 수정 안내 |
+| VALUE_KIND | VARCHAR | 값의 종류. EMPTY와 NULL 구분 |
+| VALUE_LENGTH | LONG | 확인 가능한 입력 길이(바이트) |
+| VALUE_PREVIEW | VARCHAR | 설정 시 입력값 일부 |
+| TRUNCATED | INTEGER | 미리보기가 잘리면 1 |
+| DUPLICATE_SOURCE | VARCHAR | INPUT / TARGET |
+| CONFLICT_SELECT_ROW | LONG | 입력 내 최초로 통과한 충돌 행 번호 |
+
+### V$INSERT_ERROR_SUMMARY {#vinsert-error-summary}
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| EXECUTION_ID | LONG | 연결 내 실행 번호 |
+| ERROR_STAGE | VARCHAR | READ / CONVERT / CONSTRAINT / INSERT |
+| COLUMN_NAME | VARCHAR | 관련 열 이름 |
+| REASON | VARCHAR | 오류 원인 분류 |
+| ERROR_COUNT | LONG | 그룹별 거부 건수 |
+
+상세는 최초 1,000건까지 보관합니다.
+1,001건이 거부되면 1건은 상세에서 생략되지만 처리와 원인별 집계는 계속됩니다.
+1,024개 그룹을 넘는 새 그룹은 OTHER로 합칩니다.
+전체 건수는 `V$INSERT_RESULT.REJECTED_ROWS`로 확인합니다.
+
+[STATUS / APPLY_STATUS](../../sql/syntax/validate/#apply) · [ALTER SESSION](../../sql/syntax/system-session-alter-syntax/#insert-preview) · [REASON](../../../dfq/troubleshooting/#load-errors)
 
 ## Session/System
 ### V$PROPERTY

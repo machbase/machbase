@@ -67,6 +67,8 @@ time with JDBC addBatch() and run executeBatch().
 | [SELECT hint](./select-hint-syntax/) | SELECT | Optimizer and sampling hints given in a `/*+ ... */` block |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | Common SQL | Value parameters in `:name` form |
 | [CAST](../functions/functions-full/#cast) | SQL expression | Explicitly convert values to a specified type |
+| [COPY FROM FILE](./copy-syntax/#copy-from) | DML | Load files into a table |
+| [VALIDATE](./validate/) | DML | Check rows before loading |
 | [COPY TO FILE](./copy-syntax/) | DFE | Export query results with COPY |
 | [SAVE DATA INTO](./save-data-into-syntax/) | SELECT | Save query results to CSV |
 | [BACKUP](./backup-restore-mount-syntax/#backup) | Operations | Back up databases or tables |

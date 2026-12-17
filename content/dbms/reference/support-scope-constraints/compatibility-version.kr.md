@@ -310,3 +310,10 @@ DB 기동, 백업 MOUNT, 물리 RESTORE에는 서버와 데이터의 META major,
 9.0에서 `QUERY_TIMEOUT`은 DML 잠금 대기를 포함한 쿼리 실행 시간을 제한합니다. Standard Edition의 DDL 잠금 대기에는 `DDL_LOCK_TIMEOUT`을 사용합니다. 두 값 모두 초 단위이므로 이전 밀리초 값을 그대로 옮기지 마세요.
 
 [9.0.0부터 지원이 종료된 프로퍼티](../../configuration/configuration/#removed-properties-900) · [9.0.0의 카탈로그 변경](../../system-catalog/virtual/#removed-catalogs-900)
+
+## 9.0 Standard 적재 호환성 {#load-compatibility}
+
+기존 위치순 INSERT SELECT와 COPY TO FILE은 그대로 사용할 수 있습니다.
+[VALIDATE](../../sql/syntax/validate/), BY NAME, ON ERROR IGNORE는 선택 사항입니다.
+길이 0인 값은 [새 TRANSACTION 테이블](../../../rdb-table-usage/table-structure-schema/#empty-values)에서 보존합니다.
+업그레이드만으로 기존 저장 형식은 바뀌지 않습니다.

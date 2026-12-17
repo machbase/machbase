@@ -570,3 +570,9 @@ SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.tsv', 'format=tsv',
 | true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
 
 [형식별 저장 타입](../../../dfe/types/#file90)
+
+## 빈 필드 적재
+
+탭 사이의 빈 필드를 결측으로 처리할 때만 `null_values=""`를 지정합니다.
+인용된 빈 값까지 바꾸려면 `allow_quoted_nulls=true`를 추가합니다.
+[빈 값 저장](../csv/#empty-load) · [오류 처리](../../../reference/sql/syntax/validate/#policy)

@@ -250,3 +250,9 @@ DROP TABLE DOC_CAMERA;
 SELECT 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 하나로 저장할 때 COPY를 사용합니다.
 
 [13.8 DFQ와 DFE를 이용한 파일 변환](/kr/dbms/dfe/conversion/)
+
+## 적재 방법 선택 {#load-method}
+
+파일의 일반 열을 그대로 넣을 때는 [COPY FROM FILE](../../reference/sql/syntax/copy-syntax/#copy-from)을 사용합니다.
+열을 바꾸거나 조인·집계할 때는 [INSERT SELECT](../../reference/sql/syntax/dml-syntax/#insert-select)를 사용합니다.
+두 방법 모두 [적재 전 검사와 재처리](../validate-load/)를 지원합니다.

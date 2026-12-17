@@ -116,6 +116,25 @@ TRANSACTIONのUNIQUE競合・トランザクションの例は、[TRANSACTIONの
 
 ## INSERT SELECT
 
+### ロード前の検証と名前による対応付け
+
+{{< dbms_since "v9.0.0" >}}
+
+Standard Edition では先頭に `VALIDATE` を付けて SELECT 結果を検証します。
+名前で対応付けるには SELECT の前に `BY NAME` を置きます。
+`ON ERROR IGNORE` は拒否行を記録して正常行を挿入します。
+`INSERT ... VALUES` には適用できません。
+
+```text
+[VALIDATE] INSERT INTO table_name [METADATA] [(column_list) | BY NAME]
+[with_clause] select_stmt
+[ON ERROR STOP | ON ERROR IGNORE]
+```
+
+[VALIDATE](../validate/) · [BY NAME](../validate/#mapping) · [COPY FROM FILE](../copy-syntax/#copy-from)
+
+### 基本構文
+
 ```sql
 insert_select_stmt ::=
     'INSERT INTO' table_name

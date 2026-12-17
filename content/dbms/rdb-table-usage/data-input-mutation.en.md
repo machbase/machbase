@@ -11,6 +11,8 @@ aliases:
 
 {{< dbms_since "v8.7.0" >}}
 
+[VALIDATE INSERT](../../reference/sql/syntax/validate/) · [CSV](../../dfq/formats/csv/#empty-load) · [ON ERROR IGNORE](../../dfq/validate-load/)
+
 A successful UPDATE response does not necessarily mean an order reached the intended state. No
 matching row can yield 0 affected rows without an error. Check the target before modification,
 affected row count, and resulting values together.

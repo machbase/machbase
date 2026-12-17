@@ -113,3 +113,22 @@ DROP TABLE ch8_schema;
 予約の現地日時には TIMESTAMP WITHOUT TIME ZONE を使い地域名を別列に保存します。実際の処理時点は DATETIME に記録します。
 
 [型の範囲と制約](../../reference/sql/types/)
+
+## 空の値と SQL NULL {#empty-values}
+
+{{< dbms_since "v9.0.0" >}}
+
+Machbase 9.0 Standard で新規作成した TRANSACTION テーブルでは VARCHAR、TEXT、CLOB、BINARY、BLOB の長さ 0 の値と SQL NULL を区別します。
+空の値は NOT NULL を満たし、同じ空キーは UNIQUE 制約に違反する場合があります。
+
+| 入力 | 新規 TRANSACTION | 旧形式 TRANSACTION、LOG、TAG、LOOKUP、VOLATILE |
+|---|---|---|
+| CSV `a,` / `a,""` | 長さ 0 | 保存不可 |
+| SQL `''` / `NULL` | NULL | NULL |
+
+SQL リテラル `''` は引き続き NULL であり、NOT NULL 列には入りません。
+アップグレード後も既存テーブルと索引の形式は変わりません。
+`ERR-02233` の場合は新しいテーブルに原本から再ロードし、件数と長さを照合して切り替えます。
+保存済みの NULL をコピーしても元の意味は復元できません。
+
+[CSV](../../dfq/formats/csv/#empty-load) · [VALIDATE](../../reference/sql/syntax/validate/)

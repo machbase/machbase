@@ -62,6 +62,8 @@ SELECT E'a\n;b' /* ; */;
 | [SELECT ヒント](./select-hint-syntax/) | SELECT | `/*+ ... */` ブロックで指定するオプティマイザとサンプリングのヒント |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | SQL共通 | `:name`形式の値パラメーター |
 | [CAST](../functions/functions-full/#cast) | SQL式 | 値を指定したデータ型へ明示的に変換 |
+| [COPY FROM FILE](./copy-syntax/#copy-from) | DML | ファイルをテーブルにロード |
+| [VALIDATE](./validate/) | DML | ロード前のデータ検証 |
 | [COPY TO FILE](./copy-syntax/) | DFE | COPYでクエリ結果を出力 |
 | [SAVE DATA INTO](./save-data-into-syntax/) | SELECT | クエリ結果をCSVファイルに保存 |
 | [BACKUP](./backup-restore-mount-syntax/#backup) | 運用 | データベースまたはテーブルのバックアップ |

@@ -9,6 +9,8 @@ aliases:
 
 {{< dbms_since "v8.5.0" >}}
 
+[9.0 Standard · VALIDATE COPY](../validate/) · [COPY FROM FILE](../copy-syntax/#copy-from)
+
 `LOAD DATA INFILE`은 CSV 포맷 데이터 파일을 서버에서 직접 읽어 테이블에 입력하는 구문입니다.
 
 > 대용량 데이터 입력에는 `machloader` 유틸리티 사용을 권장합니다. `machloader`는 병렬 처리와 다양한 옵션을 제공하여 더 빠른 입력 성능을 제공합니다.

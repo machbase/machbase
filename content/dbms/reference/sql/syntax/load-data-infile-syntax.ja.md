@@ -9,6 +9,8 @@ aliases:
 
 {{< dbms_since "v8.5.0" >}}
 
+[9.0 Standard · VALIDATE COPY](../validate/) · [COPY FROM FILE](../copy-syntax/#copy-from)
+
 `LOAD DATA INFILE`は、CSV形式のデータファイルをサーバーが直接読み取り、テーブルへ入力する構文です。
 
 > 大量データの取り込みには`machloader`ユーティリティを推奨します。
