@@ -117,3 +117,66 @@ WITH ('target.s3.profile=archive-writer');
 Parquet の TIME は time64[ns]、現地日時は型と精度を持つ ISO 文字列です。
 
 [形式別の対応](../types/#file90)
+
+## 数値配列の保存と復元 {#convert-array}
+
+[配列の実習](../#array-lab)の `10-array-export.sql` で入力ファイルを用意します。いずれも ID 順に長さは 3、0、NULL、2 です。
+
+### CSV → Parquet
+
+```sql
+COPY (
+    SELECT id, a FROM READ('/srv/export/sensor.csv', 'format=csv',
+        'header=true', 'null_values=NULL',
+        'project.id=id', 'project.a=a',
+        'type.a=DOUBLE[3]')
+    ORDER BY id
+)
+TO FILE '/srv/export/from_csv.parquet' FORMAT PARQUET;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/from_csv.parquet', 'format=parquet')
+ORDER BY id;
+```
+
+### HDF5 → NPZ
+
+```sql
+COPY (
+    SELECT id, a FROM READ('/srv/export/sensor.h5', 'format=hdf5',
+        'group=/')
+    ORDER BY id
+)
+TO FILE '/srv/export/from_hdf5.npz' FORMAT NPZ;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/from_hdf5.npz', 'format=npz',
+    'arrays_as_columns=true')
+ORDER BY id;
+```
+
+```python
+from verify_arrays import numpy_rows
+from pathlib import Path
+
+print(list(numpy_rows(Path("/srv/export/from_hdf5.npz"))))
+```
+
+Python の例は [verify_arrays.py](/assets/dbms-9.0/dfe/python/verify_arrays.py) のあるディレクトリで実行します。
+
+### Parquet → CSV
+
+```sql
+COPY (
+    SELECT id, a FROM READ('/srv/export/sensor.parquet', 'format=parquet')
+    ORDER BY id
+)
+TO FILE '/srv/export/from_parquet.csv' FORMAT CSV;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/from_parquet.csv', 'format=csv',
+    'header=true', 'null_values=NULL',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[3]')
+ORDER BY id;
+```

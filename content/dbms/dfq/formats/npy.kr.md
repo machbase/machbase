@@ -22,6 +22,19 @@ NumPy 배열의 dtype과 shape에 따라 SQL 행 및 컬럼을 만듭니다. 샘
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
 LeRobot 샘플은 이 센서 파일과 별개입니다.
 
+## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
+
+이 예제는 별도의 입력 파일을 사용합니다. 아래 링크의 COPY 예제로 파일을 먼저 만드세요.
+[숫자 배열 저장과 복원](../../../dfe/formats/npy/#array-export)
+
+```sql
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.npy', 'format=npy')
+ORDER BY id;
+```
+
+Machbase가 기록한 원소 타입과 선언 상한은 READ가 자동으로 복원합니다.
+
 ## 작업별 빠른 찾기
 
 | 목적 | 조합한 설정 | 예제 |

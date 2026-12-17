@@ -99,6 +99,9 @@ reader별 레코드와 작업 예산을 함께 적용합니다. native에서 표
 
 ## 1차원 숫자 목록을 ARRAY로 반환하기 {#typed-numeric-array}
 
+COPY로 저장한 CSV, TSV, JSON, JSONL 배열에는 원본 타입과 상한을 지정합니다. Parquet, HDF5, NPY, NPZ는 파일의 타입과 상한을 복원합니다.
+[숫자 배열 저장과 복원](../../dfe/formats/#array-formats)
+
 `project.payload=원본필드`로 목록을 선택하고 `type.payload=DOUBLE[65536]`로 반환 타입과
 상한을 정합니다. 목록의 실제 길이와 원소 NULL을 유지합니다. 중첩 배열, 숫자로 변환할 수
 없는 원소, 선언한 최대 길이를 넘는 목록은 오류입니다. 변환 진단의 source, 행, 필드 경로와
@@ -106,6 +109,7 @@ reader별 레코드와 작업 예산을 함께 적용합니다. native에서 표
 
 | 입력 | 수치 배열 예 |
 |---|---|
+| CSV와 TSV | 셀 안의 JSON 숫자 배열. `type.a=DOUBLE[3]` 등으로 배열 타입 지정 |
 | JSON과 JSONL | 숫자 목록. 정수와 DECIMAL은 목표 숫자 타입을 지정 |
 | Parquet | 1차원 숫자 LIST |
 | LeRobot v3.0 | `project.payload="observation.state"`와 `type.payload=DOUBLE[65536]` |
@@ -120,7 +124,7 @@ reader별 레코드와 작업 예산을 함께 적용합니다. native에서 표
 | 옵션 | 포맷 | 기본값 | 동작 |
 | --- | --- | --- | --- |
 | `nan_as_null` | NPY, NPZ, HDF5 | false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
-| `arrays_as_columns` | NPZ | false | 길이가 같은 1차원 스칼라 배열을 위치별로 결합합니다. `array=`와 함께 사용할 수 없습니다. |
+| `arrays_as_columns` | NPZ | false | 길이가 같은 1차원 스칼라 배열을 위치별로 결합합니다. `array=`와 함께 사용할 수 없습니다. COPY의 숫자 배열도 복원합니다. |
 | `fill_value_as_null` | HDF5 | false | 숫자 데이터셋에 명시한 동일 타입의 `_FillValue`를 NULL로 읽습니다. |
 
 [13.4 출력 포맷별 상세 사용법](/kr/dbms/dfe/formats/) → `out.npz`

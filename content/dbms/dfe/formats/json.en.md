@@ -60,4 +60,39 @@ values = [row['v'] for row in rows]
 print(values)
 ```
 
+## Export and restore numeric arrays {#array-export}
+
+Use the `DOC_SENSOR` table from the [sensor example](../../types/#sensor-example). Choose a new file
+path.
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.json' FORMAT JSON;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.json', 'format=json',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[3]')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+Field `a` holds a numeric array. A value of `null` marks a NULL array. In `[1,null,3]` only the
+second element is NULL.
+
+Match the case of the exported field. Select it with `project.a=a` and supply the original element
+type and upper bound with `type.a=DOUBLE[3]`.
+
+The resulting file contains these records.
+
+```text
+[{"id":1,"a":[1,null,3]},{"id":2,"a":[]},{"id":3,"a":null},{"id":4,"a":[1,2]}]
+```
+
 [DFQ JSON](/dbms/dfq/formats/json/) · [13.4 Output formats](/dbms/dfe/formats/) · [13.5 Data types and NULLs](/dbms/dfe/types/)

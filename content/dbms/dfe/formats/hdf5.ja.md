@@ -70,4 +70,49 @@ with h5py.File('out.h5', 'r') as h5:
 print(values)
 ```
 
+## 数値配列の保存と復元 {#array-export}
+
+[センサーの例](../../types/#sensor-example)の `DOC_SENSOR` テーブルと新しいファイルパスを使います。
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.h5' FORMAT HDF5;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.h5', 'format=hdf5',
+    'group=/')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+列ごとに1次元データセットを作ります。非 NULL 配列が1つ以上あり、長さがすべて同じ正の値なら ARRAY です。長さが異なる場合、空配列を含む場合、全行 NULL または0行の場合は VLEN です。
+
+`machbase.validity` が `all` なら全値が有効です。それ以外は属性が指すマスクを読みます。各行の先頭バイトは配列の有効性、以降は下位ビットから要素ごとに1ビットを使い、1 が有効です。
+
+Machbase が記録した要素型と上限は READ が自動復元します。
+
+ファイルのあるディレクトリで実行します。
+
+```python
+import h5py
+import numpy as np
+
+with h5py.File("sensor.h5") as f:
+    a = f["a"]
+    path = a.attrs["machbase.validity"]
+    for i, values in enumerate(a):
+        result = values.tolist()
+        if path != b"all":
+            mask = f[path][i]
+            bits = np.unpackbits(mask[1:], bitorder="little")
+            result = [x if b else None for x, b in zip(result, bits)] if mask[0] else None
+        print(f["id"][i], result)
+```
+
 [DFQ HDF5](/ja/dbms/dfq/formats/hdf5/) · [13.4 出力形式別の使い方](/ja/dbms/dfe/formats/) · [13.5 データ型とNULLの処理](/ja/dbms/dfe/types/)

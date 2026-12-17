@@ -9,7 +9,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-Each example exports `mixed.csv` to its own file. Select a format for the tool that will consume
+Each introductory example exports `mixed.csv` to its own file. Select a format for the tool that
+will consume
 the result.
 
 | Format | Layout and use | Zero rows |
@@ -22,6 +23,23 @@ the result.
 | [13.4.6 NPY](./npy/) | One little-endian structured array in C order, one record per row | shape (0,) |
 | [13.4.7 NPZ](./npz/) | One NPY member per column in a DEFLATE-compressed ZIP archive | Empty arrays |
 | [13.4.8 HDF5](./hdf5/) | Uncompressed, chunked datasets in the root group with a shared row dimension | Empty datasets |
+
+## Export and restore numeric arrays {#array-formats}
+
+| Format | Array representation | READ settings |
+|---|---|---|
+| [CSV](./csv/#array-export), [TSV](./tsv/#array-export) | Quoted JSON array | `header=true`, `null_values=NULL`, `project.a=a`, `type.a=DOUBLE[3]` |
+| [JSON](./json/#array-export), [JSONL](./jsonl/#array-export) | JSON array | `project.a=a`, `type.a=DOUBLE[3]` |
+| [Parquet](./parquet/#array-export) | LIST | `format=parquet` |
+| [HDF5](./hdf5/#array-export) | ARRAY / VLEN | `format=hdf5`, `group=/` |
+| [NPY](./npy/#array-export) | Structured array with lengths | `format=npy` |
+| [NPZ](./npz/#array-export) | values, offsets, validity, schema | `format=npz`, `arrays_as_columns=true` |
+
+Settings refer to `a DOUBLE[3]` in the [sensor example](../types/#sensor-example). The four binary
+formats preserve integer signedness and width (16, 32 or 64 bits), floating-point width (32 or 64
+bits), and the declared upper bound.
+For text, supply the type and upper bound to READ. Actual lengths alone do not identify the original
+upper bound.
 
 ## Check all eight files
 

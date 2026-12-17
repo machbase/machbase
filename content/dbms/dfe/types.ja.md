@@ -26,7 +26,7 @@ SQL NULLは引用符なしで出力します。
 
 SQL NULLはJSONのnullです。DECIMAL、DATETIME、バイナリはJSON文字列です。キーが各列を識別できるように別名を付けます。
 
-## NPY, NPZ, HDF5
+## NPY、NPZ、HDF5 のスカラーの欠損値と精度 {#scalar-null}
 
 [mixed.csv](../getting-started/) · vにNULLがあるためfloat64に昇格します。nan_as_null=trueでNULLを復元します。通常のNaNも欠損扱いになります。NULLを含む文字列にはParquetを使用してください。
 
@@ -44,10 +44,60 @@ NULLと同じ列にある場合、`9007199254740993`は正確に変換できず�
 
 [READ](/ja/dbms/dfq/read-options/) · [13.4 出力形式別の使い方](../formats/) · [13.8 DFQとDFEによるファイル変換](../conversion/)
 
-### 配列の要素を HDF5 の別々の列に保存する {#hdf5-array}
+## 数値配列の保存と復元 {#numeric-arrays}
 
-[READ](../../dfq/read-options/#typed-numeric-array) は HDF5 の数値配列を SQL ARRAY として読み取れます。
-COPY で `DOUBLE[3]` 列全体を HDF5 に直接保存すると `ERR-02849` が発生します。
+Machbase 9.0 Standard Edition ではセンサーの波形など、1行に複数の測定値を持つ数値配列を `COPY` で保存し、`READ` で読み戻せます。
+配列ごとに1列を使います。ID などのスカラー値と複数の配列を同じ行に保存できます。
+
+| 要素の種類 | 対応型 |
+|---|---|
+| 符号付き整数 | SHORT, INTEGER, LONG |
+| 符号なし整数 | USHORT, UINTEGER, ULONG |
+| 浮動小数点数 | FLOAT, DOUBLE |
+
+`DECIMAL` 配列は保存できません。スカラーの DECIMAL には各形式の規則が適用されます。
+[BINARY](#scalar-null) はバイト列を保存します。
+
+**保存するデータの選択**
+
+行ごとに配列を保存するには `SELECT id, a` を使います。各測定値を別々の列に保存するには `SELECT id, a[0], a[1], a[2]` とします。
+
+### センサー配列を HDF5 に保存する {#sensor-example}
+
+`DOUBLE[3]` の 3 は行ごとの要素数の上限です。DB サーバーで書き込める `/srv/export`、新しいファイル名、未使用のテーブル名を使います。
+
+```sql
+CREATE LOG TABLE DOC_SENSOR (id INTEGER, a DOUBLE[3]);
+INSERT INTO DOC_SENSOR VALUES (1, [1, NULL, 3]);
+INSERT INTO DOC_SENSOR VALUES (2, []);
+INSERT INTO DOC_SENSOR VALUES (3, NULL);
+INSERT INTO DOC_SENSOR VALUES (4, [1, 2]);
+
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.h5' FORMAT HDF5;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.h5', 'format=hdf5',
+    'group=/')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+先頭行の長さには NULL 要素も含みます。空配列の長さは 0、配列自体が NULL なら長さも NULL です。最終行は2要素です。
+
+[他の出力形式](../formats/#array-formats)を試す場合はテーブルを残し、終了後に次の文で削除します。
+
+```sql
+DROP TABLE DOC_SENSOR;
+```
+
+### 配列の要素を HDF5 の別々の列に保存する {#hdf5-array}
 
 3軸の測定値を個別に保存するには、`A[0]` のように配列名の後ろに0始まりの添字を指定します。
 各行を識別するために `ID` も保存します。未使用のテーブル名とサーバーが書き込める新規ファイルのパスを指定してください。

@@ -9,7 +9,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-각 예제는 `mixed.csv`를 서로 다른 파일로 저장합니다. 결과를 읽을 도구에 맞춰 포맷을 선택하세요.
+기본 예제는 `mixed.csv`를 서로 다른 파일로 저장합니다. 결과를 읽을 도구에 맞춰 포맷을 선택하세요.
 
 | 포맷 | 구조와 용도 | 0행 |
 | --- | --- | --- |
@@ -21,6 +21,21 @@ aliases:
 | [13.4.6 NPY](./npy/) | 행마다 레코드 하나인 little-endian C 순서의 구조화 배열 | shape (0,) |
 | [13.4.7 NPZ](./npz/) | 컬럼별 NPY를 DEFLATE로 압축한 ZIP 파일 | 빈 배열 |
 | [13.4.8 HDF5](./hdf5/) | 루트 그룹에 공통 행 차원을 가진 청크 단위 무압축 데이터셋 | 빈 데이터셋 |
+
+## 숫자 배열 저장과 복원 {#array-formats}
+
+| 포맷 | 배열을 저장하는 방식 | READ 설정 |
+|---|---|---|
+| [CSV](./csv/#array-export), [TSV](./tsv/#array-export) | 인용된 JSON 배열 | `header=true`, `null_values=NULL`, `project.a=a`, `type.a=DOUBLE[3]` |
+| [JSON](./json/#array-export), [JSONL](./jsonl/#array-export) | JSON 배열 | `project.a=a`, `type.a=DOUBLE[3]` |
+| [Parquet](./parquet/#array-export) | LIST | `format=parquet` |
+| [HDF5](./hdf5/#array-export) | ARRAY / VLEN | `format=hdf5`, `group=/` |
+| [NPY](./npy/#array-export) | 구조화 배열과 길이 | `format=npy` |
+| [NPZ](./npz/#array-export) | values, offsets, validity, schema | `format=npz`, `arrays_as_columns=true` |
+
+[센서 예제](../types/#sensor-example)의 `a DOUBLE[3]`을 기준으로 합니다. 바이너리 포맷 4종은 정수의 부호와 16·32·64비트 폭, 실수의
+32·64비트 폭, 선언 상한을 저장합니다.
+텍스트 포맷은 실제 길이만으로 원래 상한을 알 수 없으므로 READ에서 타입과 상한을 지정하세요.
 
 ## 8개 파일 확인하기
 

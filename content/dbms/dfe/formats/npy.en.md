@@ -59,4 +59,44 @@ values = rows['v'].tolist()
 print(values)
 ```
 
+## Export and restore numeric arrays {#array-export}
+
+Use the `DOC_SENSOR` table from the [sensor example](../../types/#sensor-example). Choose a new file
+path.
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.npy' FORMAT NPY;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.npy', 'format=npy')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+The structured array pads each row to the longest length. Length -1 means NULL, 0 means empty. Read
+only the actual elements and apply the validity bits. Each array takes three fields. The file limit
+is 4,096 fields including scalars.
+
+READ restores the element type and upper bound recorded by Machbase.
+
+Run this in the directory containing the file.
+
+```python
+import numpy as np
+
+data = np.load("sensor.npy", allow_pickle=False)
+print(data.dtype.names)
+print(data["__machbase_arrays0_v1_1_3"].tolist())
+```
+
+The auxiliary names depend on column order and upper bound in this example. See the
+[full decoder](/assets/dbms-9.0/dfe/python/verify_arrays.py) for validity bits.
+
 [DFQ NPY](/dbms/dfq/formats/npy/) · [13.4 Output formats](/dbms/dfe/formats/) · [13.5 Data types and NULLs](/dbms/dfe/types/)

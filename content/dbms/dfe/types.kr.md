@@ -23,7 +23,7 @@ header와 null_values를 지정합니다.
 
 SQL NULL은 JSON null입니다. DECIMAL, DATETIME, 바이너리는 JSON 문자열이 됩니다. 키가 컬럼 하나를 식별하도록 서로 다른 별칭을 사용하세요.
 
-## NPY, NPZ, HDF5
+## NPY, NPZ, HDF5 스칼라의 결측값과 정밀도 {#scalar-null}
 
 [mixed.csv](../getting-started/) · v에 NULL이 있어 float64로 승격됩니다. nan_as_null=true로 NULL을 복원합니다. 실제 NaN도 결측값이 되므로 주의하세요. NULL이 있는 문자열은 Parquet을 사용합니다.
 
@@ -40,10 +40,61 @@ NULL과 함께 저장할 때 `9007199254740993`은 정확히 변환할 수 없�
 
 [READ](/kr/dbms/dfq/read-options/) · [13.4 출력 포맷별 상세 사용법](../formats/) · [13.8 DFQ와 DFE를 이용한 파일 변환](../conversion/)
 
-### HDF5에 배열 원소를 열로 나누어 저장하기 {#hdf5-array}
+## 숫자 배열 저장과 복원 {#numeric-arrays}
 
-[READ](../../dfq/read-options/#typed-numeric-array)는 HDF5의 수치 배열을 SQL ARRAY로 읽을 수 있습니다.
-COPY로 `DOUBLE[3]` 컬럼 전체를 HDF5에 직접 저장하면 `ERR-02849`가 발생합니다.
+Machbase 9.0 Standard Edition에서는 센서 파형처럼 한 행에 여러 측정값이 있는 숫자 배열을 `COPY`로 저장하고 `READ`로 다시 읽을 수 있습니다.
+배열 하나가 한 컬럼에 들어갑니다. 같은 행에 ID 같은 스칼라와 여러 배열을 함께 저장할 수 있습니다.
+
+| 원소 종류 | 지원 타입 |
+|---|---|
+| 부호 있는 정수 | SHORT, INTEGER, LONG |
+| 부호 없는 정수 | USHORT, UINTEGER, ULONG |
+| 실수 | FLOAT, DOUBLE |
+
+`DECIMAL` 배열은 저장할 수 없습니다. 스칼라 DECIMAL은 기존 포맷별 규칙을 따릅니다.
+[BINARY](#scalar-null)는 바이트 단위로 저장합니다.
+
+**저장할 데이터 선택**
+
+한 행의 배열 전체를 저장하려면 `SELECT id, a`를 사용합니다. 개별 측정값을 별도 열로 저장하려면 `SELECT id, a[0], a[1], a[2]`처럼 원소를 선택합니다.
+
+### 센서 배열을 HDF5로 저장하기 {#sensor-example}
+
+`DOUBLE[3]`의 3은 행마다 저장할 수 있는 최대 원소 수입니다. 다음 예제는 DB 서버에 쓰기 가능한 `/srv/export` 디렉터리, 새 파일 이름과 사용하지 않는
+테이블 이름을 사용합니다.
+
+```sql
+CREATE LOG TABLE DOC_SENSOR (id INTEGER, a DOUBLE[3]);
+INSERT INTO DOC_SENSOR VALUES (1, [1, NULL, 3]);
+INSERT INTO DOC_SENSOR VALUES (2, []);
+INSERT INTO DOC_SENSOR VALUES (3, NULL);
+INSERT INTO DOC_SENSOR VALUES (4, [1, 2]);
+
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.h5' FORMAT HDF5;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.h5', 'format=hdf5',
+    'group=/')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+첫 행은 NULL 원소까지 세어 길이가 3입니다. 빈 배열은 길이가 0이고 배열 자체가 NULL이면 길이도 NULL입니다. 마지막 행은 두 원소만 저장합니다.
+
+다른 [출력 포맷](../formats/#array-formats)을 더 시험하려면 테이블을 유지하세요. 실습을 마친 뒤 다음 문장으로 정리합니다.
+
+```sql
+DROP TABLE DOC_SENSOR;
+```
+
+### HDF5에 배열 원소를 열로 나누어 저장하기 {#hdf5-array}
 
 세 축의 측정값을 따로 저장하려면 `A[0]`처럼 배열 이름 뒤에 0부터 시작하는 원소 번호를 씁니다.
 행을 구분할 수 있도록 `ID`도 함께 저장합니다. 사용하지 않는 테이블 이름과 서버에서 쓰기 가능한 새 파일 경로를 지정하세요.

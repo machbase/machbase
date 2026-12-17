@@ -25,6 +25,20 @@ input with no separate preparation command.
 In the sensor sample id runs 1 to 5 and v is id×10, so COUNT=5, SUM(id)=15, and SUM(v)=150.
 The LeRobot sample is separate from this sensor file.
 
+## Read numeric arrays written by COPY {#read-copy-array}
+
+This query uses a separate input file. Create it with the linked COPY example first.
+[Export and restore numeric arrays](../../../dfe/formats/npz/#array-export)
+
+```sql
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.npz', 'format=npz',
+    'arrays_as_columns=true')
+ORDER BY id;
+```
+
+READ restores the element type and upper bound recorded by Machbase.
+
 ## Quick Lookup by Task
 
 | Purpose | Settings combined | Example |
@@ -54,7 +68,7 @@ arrays.npz (ZIP)
 |---|---|---|---|
 | `array` | Not specified | The string and type rules described below | The logical name of an NPZ member with the final .npy removed |
 | `nan_as_null` | false | true, false | Convert all NaNs to SQL NULL before type conversion, including genuine NaNs. |
-| `arrays_as_columns` | false | true, false | Join equal-length 1-D scalar arrays by index. Cannot be combined with `array=`. |
+| `arrays_as_columns` | false | true, false | Join equal-length 1-D scalar arrays by index. Cannot be combined with `array=`. Numeric array columns written by COPY use the auxiliary data for restoration. |
 | `names` | Not specified | A comma-separated list using CSV quoting | Names the output columns in source order |
 | `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,BOOLEAN,DATE,TIME,LOCAL_TIMESTAMP | The SQL type per column. Put the column name in place of * |
 | `filename` | false | true / false | Adds a column with the source file name |
@@ -74,7 +88,8 @@ For per-view detail, check inspect's options and capabilities as well.
 
 ## Precedence and Permitted Combinations
 
-A data query needs array when there are several members. The array name is the value with only the
+Use `array=` to select a single member from a multi-member file. The array name is the value with
+only the
 final .npy removed and is case-sensitive. The CRC of the selected member is verified, which does not
 mean every unselected member's data was queried. ZIP corruption is not hidden by on_error=skip.
 

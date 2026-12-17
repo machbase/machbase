@@ -38,3 +38,12 @@ TO FILE '/srv/export/single.csv' FORMAT CSV;
 ```
 
 [13.3 ローカルファイルとfile URI](../local/) · [13.4 出力形式別の使い方](../formats/) · [13.6 S3へのオブジェクト保存](../s3/) · [13.7 HTTPS PUT](../https/)
+
+## 数値配列の保存と復元 {#copy-array}
+
+{{< dbms_since "v9.0.0" >}}
+
+行ごとに配列を保存するには `SELECT id, a` を使います。各測定値を別々の列に保存するには `SELECT id, a[0], a[1], a[2]` とします。
+
+整数と浮動小数点数の配列に対応します。DECIMAL 配列は対象外です。 [数値配列の保存と復元](../types/#numeric-arrays) ·
+[COPY / READ](../formats/#array-formats)

@@ -63,4 +63,41 @@ values = df['v'].tolist()
 print(values)
 ```
 
+## 숫자 배열 저장과 복원 {#array-export}
+
+[센서 실습](../../types/#sensor-example)의 `DOC_SENSOR` 테이블을 사용합니다. 기존 파일을 덮어쓰지 않도록 새 경로를 사용합니다.
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.csv' FORMAT CSV;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.csv', 'format=csv',
+    'header=true', 'null_values=NULL',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[3]')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+배열은 인용한 JSON 배열로 씁니다. 배열 전체가 NULL이면 따옴표 없이 `NULL`로 씁니다. 헤더를 읽고 `null_values=NULL`을 지정하세요.
+
+출력된 필드 이름과 대소문자를 맞춥니다. `project.a=a`로 필드를 선택하고 `type.a=DOUBLE[3]`로 원래 원소 타입과 선언 상한을 지정합니다.
+
+저장된 파일의 내용입니다.
+
+```text
+"id","a"
+1,"[1,null,3]"
+2,"[]"
+3,NULL
+4,"[1,2]"
+```
+
 [DFQ CSV](/kr/dbms/dfq/formats/csv/) · [13.4 출력 포맷별 상세 사용법](/kr/dbms/dfe/formats/) · [13.5 데이터 타입과 NULL 처리](/kr/dbms/dfe/types/)

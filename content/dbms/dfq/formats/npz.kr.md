@@ -22,6 +22,20 @@ ZIP 안의 NPY 배열을 선택해 조회합니다. arrays.npz에는 main과 mat
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
 LeRobot 샘플은 이 센서 파일과 별개입니다.
 
+## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
+
+이 예제는 별도의 입력 파일을 사용합니다. 아래 링크의 COPY 예제로 파일을 먼저 만드세요.
+[숫자 배열 저장과 복원](../../../dfe/formats/npz/#array-export)
+
+```sql
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.npz', 'format=npz',
+    'arrays_as_columns=true')
+ORDER BY id;
+```
+
+Machbase가 기록한 원소 타입과 선언 상한은 READ가 자동으로 복원합니다.
+
 ## 작업별 빠른 찾기
 
 | 목적 | 조합한 설정 | 예제 |
@@ -51,7 +65,7 @@ arrays.npz (ZIP)
 |---|---|---|---|
 | `array` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | NPZ member의 마지막 .npy를 제거한 논리 이름 |
 | `nan_as_null` | false | true, false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
-| `arrays_as_columns` | false | true, false | 길이가 같은 1차원 스칼라 배열을 위치별로 결합합니다. `array=`와 함께 사용할 수 없습니다. |
+| `arrays_as_columns` | false | true, false | 길이가 같은 1차원 스칼라 배열을 위치별로 결합합니다. `array=`와 함께 사용할 수 없습니다. COPY로 저장한 숫자 배열 컬럼은 보조 정보를 이용해 복원합니다. |
 | `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
 | `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,BOOLEAN,DATE,TIME,LOCAL_TIMESTAMP | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
 | `filename` | false | true / false | 출처 파일명 컬럼 추가 |
@@ -70,7 +84,8 @@ arrays.npz (ZIP)
 
 ## 우선순위와 허용 조합
 
-데이터 조회에서 여러 member가 있으면 array가 필요합니다. array 이름은 마지막 .npy만 제거한 값이고 대소문자를 구분합니다. 선택 member의 CRC를 확인하되 비선택 member까지 전체 데이터 조회한 것은 아닙니다. ZIP 손상은 on_error=skip으로 숨기지 않습니다.
+여러 멤버 중 하나만 읽으려면 `array=`로 선택합니다. array 이름은 마지막 .npy만 제거한 값이고 대소문자를 구분합니다. 선택 member의 CRC를 확인하되 비선택
+member까지 전체 데이터 조회한 것은 아닙니다. ZIP 손상은 on_error=skip으로 숨기지 않습니다.
 
 ## 옵션 조합 예제
 

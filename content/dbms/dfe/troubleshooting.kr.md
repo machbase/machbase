@@ -41,3 +41,35 @@ SELECT * FROM READ('/srv/export/out.npz', 'format=npz',
 ```sql
 COPY (SELECT 1 AS id, 2 AS id) TO FILE '/srv/export/duplicate.json' FORMAT JSON;
 ```
+
+## 배열 저장과 복원 오류 {#array-errors}
+
+[배열 실습](../#array-lab)에서 파일을 만든 뒤
+[13-array-errors.sql](/assets/dbms-9.0/dfe/sql/13-array-errors.sql)을 한 문장씩 실행합니다. COPY 실패 후 실습 테이블을
+삭제합니다.
+
+```sql
+CREATE LOG TABLE DOC_DEC (v DECIMAL(12,4)[3]);
+COPY (SELECT v FROM DOC_DEC) TO FILE '/srv/export/reject.h5' FORMAT HDF5;
+DROP TABLE DOC_DEC;
+```
+
+`ERR-02849 COPY INVALID_OPTION`은 DECIMAL 배열을 저장할 수 없다는 뜻입니다. 정확한 소수 자릿수가 필요하면 각 원소를 스칼라 DECIMAL 열로
+내보내세요.
+
+```sql
+SELECT id, a FROM READ('/srv/export/sensor.csv', 'format=csv',
+    'header=true', 'null_values=NULL',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[2]');
+```
+
+```text
+ERR-02848: READ LIMIT_EXCEEDED: ARRAY length exceeds 2
+```
+
+첫 행의 원소 3개가 `DOUBLE[2]` 상한을 초과합니다. `DOUBLE[3]`으로 바꿉니다. 텍스트 파일은 필드 이름의 대소문자와 JSON 배열 구문도 확인합니다.
+
+- 텍스트로 내보내기 전에 비유한 실수를 확인합니다. 2⁵³보다 큰 정수는 정수로 읽어야 반올림 손실을 피할 수 있습니다.
+- HDF5 마스크나 NumPy 길이·오프셋이 손상되면 원본에서 파일을 다시 만듭니다. 보조 필드를 삭제하거나 이름을 바꾸지 마세요.
+- 대형 배열은 [메모리와 임시 디스크](../operations/)의 여유 공간을 확인하고 조회 범위를 줄여 다시 실행합니다.

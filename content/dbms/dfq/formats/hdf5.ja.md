@@ -23,6 +23,19 @@ aliases:
 センサー例はid=1〜5、v=id×10なので、COUNT=5、SUM(id)=15、SUM(v)=150です。
 LeRobotの例は、このセンサーファイルとは別のデータです。
 
+## COPY で保存した数値配列を読む {#read-copy-array}
+
+この例は別のファイルを使います。リンク先の COPY 例で先に作成してください。 [数値配列の保存と復元](../../../dfe/formats/hdf5/#array-export)
+
+```sql
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.h5', 'format=hdf5',
+    'group=/')
+ORDER BY id;
+```
+
+Machbase が記録した要素型と上限は READ が自動復元します。
+
 ## 目的から例を探す
 
 | 目的 | 組み合わせる設定 | 例 |

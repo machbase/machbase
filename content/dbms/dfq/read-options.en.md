@@ -105,6 +105,10 @@ replaced with an arbitrary NULL or a truncated value.
 
 ## Returning a One-Dimensional Numeric List as an ARRAY {#typed-numeric-array}
 
+For arrays exported by COPY to CSV, TSV, JSON or JSONL, specify the original type and upper bound.
+Parquet, HDF5, NPY and NPZ restore both from the file.
+[Export and restore numeric arrays](../../dfe/formats/#array-formats)
+
 Select the list with `project.payload=source_field` and set the return type and bound with
 `type.payload=DOUBLE[65536]`. The list's actual length and element NULLs are preserved. A nested
 array, an element that cannot be converted to a number, and a list longer than the declared maximum
@@ -112,6 +116,7 @@ are errors. Check the source, row, field path, and element position in the conve
 
 | Input | Numeric array example |
 |---|---|
+| CSV and TSV | A JSON numeric array in a cell. Set an array type such as `type.a=DOUBLE[3]` |
 | JSON and JSONL | A numeric list. For integers and DECIMAL, state the target numeric type |
 | Parquet | A one-dimensional numeric LIST |
 | LeRobot v3.0 | `project.payload="observation.state"` with `type.payload=DOUBLE[65536]` |
@@ -126,7 +131,7 @@ Download [the exercise SQL and files](../analysis-load/#read-storage-join) to co
 | Option | Format | Default | Effect |
 | --- | --- | --- | --- |
 | `nan_as_null` | NPY, NPZ, HDF5 | false | Convert all NaNs to SQL NULL before type conversion, including genuine NaNs. |
-| `arrays_as_columns` | NPZ | false | Join equal-length 1-D scalar arrays by index. Cannot be combined with `array=`. |
+| `arrays_as_columns` | NPZ | false | Join equal-length 1-D scalar arrays by index. Cannot be combined with `array=`. Also restores numeric arrays exported by COPY. |
 | `fill_value_as_null` | HDF5 | false | Apply the explicit, same-type `_FillValue` of a numeric dataset. |
 
 [13.4 Output formats](/dbms/dfe/formats/) → `out.npz`

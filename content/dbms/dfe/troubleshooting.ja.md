@@ -41,3 +41,33 @@ SELECT * FROM READ('/srv/export/out.npz', 'format=npz',
 ```sql
 COPY (SELECT 1 AS id, 2 AS id) TO FILE '/srv/export/duplicate.json' FORMAT JSON;
 ```
+
+## 配列の保存と復元のエラー {#array-errors}
+
+[配列の実習](../#array-lab)でファイルを作成後、[13-array-errors.sql](/assets/dbms-9.0/dfe/sql/13-array-errors.sql)
+を1文ずつ実行します。COPY 失敗後に実習用テーブルを削除します。
+
+```sql
+CREATE LOG TABLE DOC_DEC (v DECIMAL(12,4)[3]);
+COPY (SELECT v FROM DOC_DEC) TO FILE '/srv/export/reject.h5' FORMAT HDF5;
+DROP TABLE DOC_DEC;
+```
+
+ここでの `ERR-02849 COPY INVALID_OPTION` は DECIMAL 配列が対象外のためです。精度を保つには各要素をスカラーの DECIMAL 列として出力します。
+
+```sql
+SELECT id, a FROM READ('/srv/export/sensor.csv', 'format=csv',
+    'header=true', 'null_values=NULL',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[2]');
+```
+
+```text
+ERR-02848: READ LIMIT_EXCEEDED: ARRAY length exceeds 2
+```
+
+先頭行は3要素で `DOUBLE[2]` の上限を超えます。`DOUBLE[3]` に変更します。テキストではフィールド名の大小文字と JSON 配列の構文も確認します。
+
+- テキスト出力前に非有限値を確認します。2⁵³ を超える整数は丸めを防ぐため整数として読みます。
+- HDF5 マスクや NumPy の長さ・オフセットが破損した場合は再出力します。補助フィールドは削除・改名しないでください。
+- 大きな配列では[メモリと一時ディスク](../operations/)の空きを確認し、範囲を絞って再実行します。

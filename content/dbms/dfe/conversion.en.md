@@ -120,3 +120,68 @@ In Parquet, TIME uses time64[ns] and a local timestamp uses an ISO string with t
 metadata.
 
 [File mappings](../types/#file90)
+
+## Export and restore numeric arrays {#convert-array}
+
+Create input files with `10-array-export.sql` in the [array lab](../#array-lab). All three results
+have lengths 3, 0, NULL and 2 in ID order.
+
+### CSV → Parquet
+
+```sql
+COPY (
+    SELECT id, a FROM READ('/srv/export/sensor.csv', 'format=csv',
+        'header=true', 'null_values=NULL',
+        'project.id=id', 'project.a=a',
+        'type.a=DOUBLE[3]')
+    ORDER BY id
+)
+TO FILE '/srv/export/from_csv.parquet' FORMAT PARQUET;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/from_csv.parquet', 'format=parquet')
+ORDER BY id;
+```
+
+### HDF5 → NPZ
+
+```sql
+COPY (
+    SELECT id, a FROM READ('/srv/export/sensor.h5', 'format=hdf5',
+        'group=/')
+    ORDER BY id
+)
+TO FILE '/srv/export/from_hdf5.npz' FORMAT NPZ;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/from_hdf5.npz', 'format=npz',
+    'arrays_as_columns=true')
+ORDER BY id;
+```
+
+```python
+from verify_arrays import numpy_rows
+from pathlib import Path
+
+print(list(numpy_rows(Path("/srv/export/from_hdf5.npz"))))
+```
+
+Run the Python snippet in the directory containing
+[verify_arrays.py](/assets/dbms-9.0/dfe/python/verify_arrays.py).
+
+### Parquet → CSV
+
+```sql
+COPY (
+    SELECT id, a FROM READ('/srv/export/sensor.parquet', 'format=parquet')
+    ORDER BY id
+)
+TO FILE '/srv/export/from_parquet.csv' FORMAT CSV;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/from_parquet.csv', 'format=csv',
+    'header=true', 'null_values=NULL',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[3]')
+ORDER BY id;
+```

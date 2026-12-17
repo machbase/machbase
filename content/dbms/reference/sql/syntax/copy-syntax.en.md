@@ -95,3 +95,14 @@ In Parquet, TIME uses time64[ns] and a local timestamp uses an ISO string with t
 metadata.
 
 [File mappings](../../../../dfe/types/#file90)
+
+## Export and restore numeric arrays {#copy-array}
+
+{{< dbms_since "v9.0.0" >}}
+
+Use `SELECT id, a` to preserve each row’s array. Use `SELECT id, a[0], a[1], a[2]` to export
+individual measurements as separate columns.
+
+COPY accepts integer and floating-point arrays. DECIMAL arrays are unsupported.
+[Export and restore numeric arrays](../../../../dfe/types/#numeric-arrays) ·
+[COPY / READ](../../../../dfe/formats/#array-formats)

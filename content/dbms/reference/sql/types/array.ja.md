@@ -681,3 +681,12 @@ DECIMALの要素サイズは宣言精度によります。これは個々のARRA
 からの日数、mTimeNanos は午前0時からのナノ秒です。
 
 [SDK の対応範囲](../../../../development-tools-integration/sdk-support-scope/)
+
+## 数値配列の保存と復元 {#copy-array}
+
+{{< dbms_since "v9.0.0" >}}
+
+行ごとに配列を保存するには `SELECT id, a` を使います。各測定値を別々の列に保存するには `SELECT id, a[0], a[1], a[2]` とします。
+
+整数と浮動小数点数の配列に対応します。DECIMAL 配列は対象外です。 [数値配列の保存と復元](../../../../dfe/types/#numeric-arrays) ·
+[COPY / READ](../../../../dfe/formats/#array-formats)

@@ -39,3 +39,19 @@ libcurl이 포함된 빌드가 필요합니다.
 [실습 CSV 파일](/assets/dbms-9.0/dfe/samples.zip) · [SQL과 Python 예제](/assets/dbms-9.0/dfe/sql-examples.zip)
 
 [DFQ](/kr/dbms/dfq/) · [COPY SQL](/kr/dbms/reference/sql/syntax/copy-syntax/)
+
+## 숫자 배열 저장과 복원 {#array-lab}
+
+[SQL과 Python 예제](/assets/dbms-9.0/dfe/sql-examples.zip)를 풀고 DB 서버의 비어 있는 `/srv/export`에 쓰기 권한을
+준비합니다. 실습 전용 DB에서 `DOC_SENSOR`와 `DOC_DEC` 이름이 비어 있는지 확인하세요.
+
+1. [10-array-export.sql](/assets/dbms-9.0/dfe/sql/10-array-export.sql)로 [센서 배열](./types/#sensor-example)을 8개 포맷으로 저장합니다. 스크립트 마지막에 실습 테이블을 삭제합니다.
+2. [11-array-read.sql](/assets/dbms-9.0/dfe/sql/11-array-read.sql)로 각 파일을 읽고 배열 길이가 ID 순서로 3, 0, NULL, 2인지 확인합니다.
+3. [12-array-conversion.sql](/assets/dbms-9.0/dfe/sql/12-array-conversion.sql)로 [파일 3개를 변환](./conversion/#convert-array)합니다. 아래 명령은 압축을 푼 디렉터리에서 실행합니다. 11개 파일 각각에 `OK`가 표시됩니다.
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 python/verify_arrays.py /srv/export
+```
+
+오류 예제는 [13-array-errors.sql](./troubleshooting/#array-errors)에서 한 문장씩 실행합니다. 재실행할 때는 새 출력 경로를 사용하세요.

@@ -20,6 +20,9 @@ mkdir /srv/export && cp samples/*.csv /srv/export/
 
 매번 새 디렉터리를 사용합니다. 일반 DB 사용자는 디렉터리에 READ와 COPY 권한이 필요합니다. 권한 설정은 다음 절을 참고하세요. [13.11 권한과 운영](../operations/)
 
+센서 배열 실습에는 CSV 입력 파일이 필요하지 않습니다. [숫자 배열 저장과 복원](../#array-lab)에서 SQL과 Python 예제만 내려받아 별도의 빈 디렉터리에서
+시작하세요.
+
 ## 한 행 저장하고 읽기
 
 ```sql

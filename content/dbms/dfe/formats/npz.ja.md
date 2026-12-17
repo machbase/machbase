@@ -50,7 +50,8 @@ vにNULLがあるためfloat64に昇格します。
 通常のNaNも欠損扱いになります。
 NULLを含む文字列にはParquetを使用してください。
 
-`arrays_as_columns=true`は同じ長さの1次元スカラー配列専用です。`array=`と併用できません。idだけを読むには次の文を使います。別名にパス区切りを入れないでください。
+通常の NPZ では `arrays_as_columns=true`
+で同じ長さの1次元スカラー配列を列として結合します。`array=`と併用できません。idだけを読むには次の文を使います。別名にパス区切りを入れないでください。
 
 ```sql
 SELECT * FROM READ('/srv/export/out.npz', 'format=npz', 'array=id');
@@ -64,5 +65,43 @@ with np.load('out.npz', allow_pickle=False) as arrays:
     values = arrays['v'].tolist()
 print(values)
 ```
+
+## 数値配列の保存と復元 {#array-export}
+
+[センサーの例](../../types/#sensor-example)の `DOC_SENSOR` テーブルと新しいファイルパスを使います。
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.npz' FORMAT NPZ;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.npz', 'format=npz',
+    'arrays_as_columns=true')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+配列ごとに値、オフセット、有効ビット、JSON スキーマの4メンバーを保持します。スカラーを含めて最大4,096メンバーです。0 始まりの行 i は
+`values[offsets[i]:offsets[i+1]]` です。`i + offsets[i]` ビットは配列、続くビットは各要素の有効性を示します。
+
+Machbase が記録した要素型と上限は READ が自動復元します。
+
+ファイルのあるディレクトリで実行します。
+
+```python
+import numpy as np
+
+with np.load("sensor.npz", allow_pickle=False) as data:
+    print(data.files)
+    print(data["__machbase_arrays0_v1_1_3_offsets"].tolist())
+```
+
+補助名は例の列順と上限に対応します。有効ビットの処理は[復元コード](/assets/dbms-9.0/dfe/python/verify_arrays.py)を参照してください。
 
 [DFQ NPZ](/ja/dbms/dfq/formats/npz/) · [13.4 出力形式別の使い方](/ja/dbms/dfe/formats/) · [13.5 データ型とNULLの処理](/ja/dbms/dfe/types/)

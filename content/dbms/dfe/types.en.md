@@ -26,7 +26,7 @@ Double a quote inside a quoted field. Include header and null_values when readin
 SQL NULL becomes JSON null. DECIMAL, DATETIME and binary values are JSON strings. Use distinct
 aliases so that each key identifies one column.
 
-## NPY, NPZ, HDF5
+## Missing values and precision for NPY, NPZ and HDF5 scalars {#scalar-null}
 
 [mixed.csv](../getting-started/) · Column v contains NULL, so the writer promotes it to float64. Use nan_as_null=true to recover NULL. This also treats genuine NaNs as missing. For nullable strings, use Parquet.
 
@@ -44,10 +44,64 @@ NULL only when dropping rows is acceptable.
 
 [READ](/dbms/dfq/read-options/) · [13.4 Output formats](../formats/) · [13.8 Converting files with DFQ and DFE](../conversion/)
 
-### Export array elements as separate HDF5 columns {#hdf5-array}
+## Export and restore numeric arrays {#numeric-arrays}
 
-[READ](../../dfq/read-options/#typed-numeric-array) can read numeric HDF5 arrays as SQL ARRAY values.
-Exporting an entire `DOUBLE[3]` column directly to HDF5 with COPY raises `ERR-02849`.
+In Machbase 9.0 Standard Edition, use `COPY` and `READ` to save and restore a numeric array such as
+a sensor waveform in each row.
+Each array occupies one column. A row can contain multiple arrays alongside scalar values such as an ID.
+
+| Elements | Supported types |
+|---|---|
+| Signed integers | SHORT, INTEGER, LONG |
+| Unsigned integers | USHORT, UINTEGER, ULONG |
+| Floating point | FLOAT, DOUBLE |
+
+`DECIMAL` arrays are unsupported. Scalar DECIMAL values follow the usual rules for each format.
+[BINARY](#scalar-null) stores bytes.
+
+**Choosing what to export**
+
+Use `SELECT id, a` to preserve each row’s array. Use `SELECT id, a[0], a[1], a[2]` to export
+individual measurements as separate columns.
+
+### Save sensor arrays to HDF5 {#sensor-example}
+
+The 3 in `DOUBLE[3]` is the maximum number of elements per row. Use a writable `/srv/export`
+directory on the DB server, a new file and an unused table name.
+
+```sql
+CREATE LOG TABLE DOC_SENSOR (id INTEGER, a DOUBLE[3]);
+INSERT INTO DOC_SENSOR VALUES (1, [1, NULL, 3]);
+INSERT INTO DOC_SENSOR VALUES (2, []);
+INSERT INTO DOC_SENSOR VALUES (3, NULL);
+INSERT INTO DOC_SENSOR VALUES (4, [1, 2]);
+
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.h5' FORMAT HDF5;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.h5', 'format=hdf5',
+    'group=/')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+The first length includes the NULL element. An empty array has length zero. A NULL array has NULL
+length. The last row contains just two elements.
+
+Keep the table to try [other formats](../formats/#array-formats). Drop it when finished.
+
+```sql
+DROP TABLE DOC_SENSOR;
+```
+
+### Export array elements as separate HDF5 columns {#hdf5-array}
 
 To save each axis separately, use the array name followed by a zero-based index, such as `A[0]`.
 Include `ID` to identify each row. Choose an unused table name and a new file path writable by the server.

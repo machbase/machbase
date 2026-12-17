@@ -55,4 +55,39 @@ values = table['v'].to_pylist()
 print(values)
 ```
 
+## 数値配列の保存と復元 {#array-export}
+
+[センサーの例](../../types/#sensor-example)の `DOC_SENSOR` テーブルと新しいファイルパスを使います。
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.parquet' FORMAT PARQUET;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.parquet', 'format=parquet')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+Parquet LIST は行と要素の有効性を区別します。PyArrow の `to_pylist()` で空配列と2種類の NULL を確認できます。フィールドの
+`machbase.cardinality` は宣言上限です。
+
+Machbase が記録した要素型と上限は READ が自動復元します。
+
+ファイルのあるディレクトリで実行します。
+
+```python
+import pyarrow.parquet as pq
+
+table = pq.read_table("sensor.parquet")
+print(table.schema.field("a").metadata[b"machbase.cardinality"])
+print(table["a"].to_pylist())
+```
+
 [DFQ PARQUET](/ja/dbms/dfq/formats/parquet/) · [13.4 出力形式別の使い方](/ja/dbms/dfe/formats/) · [13.5 データ型とNULLの処理](/ja/dbms/dfe/types/)

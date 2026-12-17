@@ -117,3 +117,66 @@ WITH ('target.s3.profile=archive-writer');
 Parquet에서 TIME은 time64[ns]이고 시간대 없는 TIMESTAMP는 타입과 정밀도 정보를 가진 ISO 문자열입니다.
 
 [파일별 매핑](../types/#file90)
+
+## 숫자 배열 저장과 복원 {#convert-array}
+
+[배열 실습](../#array-lab)의 `10-array-export.sql`로 입력 파일을 먼저 만드세요. 세 결과 모두 ID 순서로 길이가 3, 0, NULL, 2입니다.
+
+### CSV → Parquet
+
+```sql
+COPY (
+    SELECT id, a FROM READ('/srv/export/sensor.csv', 'format=csv',
+        'header=true', 'null_values=NULL',
+        'project.id=id', 'project.a=a',
+        'type.a=DOUBLE[3]')
+    ORDER BY id
+)
+TO FILE '/srv/export/from_csv.parquet' FORMAT PARQUET;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/from_csv.parquet', 'format=parquet')
+ORDER BY id;
+```
+
+### HDF5 → NPZ
+
+```sql
+COPY (
+    SELECT id, a FROM READ('/srv/export/sensor.h5', 'format=hdf5',
+        'group=/')
+    ORDER BY id
+)
+TO FILE '/srv/export/from_hdf5.npz' FORMAT NPZ;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/from_hdf5.npz', 'format=npz',
+    'arrays_as_columns=true')
+ORDER BY id;
+```
+
+```python
+from verify_arrays import numpy_rows
+from pathlib import Path
+
+print(list(numpy_rows(Path("/srv/export/from_hdf5.npz"))))
+```
+
+위 Python 예제는 [verify_arrays.py](/assets/dbms-9.0/dfe/python/verify_arrays.py)가 있는 디렉터리에서 실행합니다.
+
+### Parquet → CSV
+
+```sql
+COPY (
+    SELECT id, a FROM READ('/srv/export/sensor.parquet', 'format=parquet')
+    ORDER BY id
+)
+TO FILE '/srv/export/from_parquet.csv' FORMAT CSV;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/from_parquet.csv', 'format=csv',
+    'header=true', 'null_values=NULL',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[3]')
+ORDER BY id;
+```

@@ -774,3 +774,14 @@ accepts 0 or 1, mDateOnly counts days since 2000-01-01 and mTimeNanos counts nan
 midnight.
 
 [SDK coverage](../../../../development-tools-integration/sdk-support-scope/)
+
+## Export and restore numeric arrays {#copy-array}
+
+{{< dbms_since "v9.0.0" >}}
+
+Use `SELECT id, a` to preserve each row’s array. Use `SELECT id, a[0], a[1], a[2]` to export
+individual measurements as separate columns.
+
+COPY accepts integer and floating-point arrays. DECIMAL arrays are unsupported.
+[Export and restore numeric arrays](../../../../dfe/types/#numeric-arrays) ·
+[COPY / READ](../../../../dfe/formats/#array-formats)

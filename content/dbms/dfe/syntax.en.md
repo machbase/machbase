@@ -39,3 +39,14 @@ TO FILE '/srv/export/single.csv' FORMAT CSV;
 ```
 
 [13.3 Local files and file URIs](../local/) · [13.4 Output formats](../formats/) · [13.6 Saving objects to S3](../s3/) · [13.7 HTTPS PUT](../https/)
+
+## Export and restore numeric arrays {#copy-array}
+
+{{< dbms_since "v9.0.0" >}}
+
+Use `SELECT id, a` to preserve each row’s array. Use `SELECT id, a[0], a[1], a[2]` to export
+individual measurements as separate columns.
+
+COPY accepts integer and floating-point arrays. DECIMAL arrays are unsupported.
+[Export and restore numeric arrays](../types/#numeric-arrays) ·
+[COPY / READ](../formats/#array-formats)

@@ -767,3 +767,12 @@ INT32, FLOAT는 270,342바이트이며 INT64, DOUBLE은 532,486바이트입니�
 2000-01-01 기준 일수, mTimeNanos는 자정 이후 나노초입니다.
 
 [SDK 지원 범위](../../../../development-tools-integration/sdk-support-scope/)
+
+## 숫자 배열 저장과 복원 {#copy-array}
+
+{{< dbms_since "v9.0.0" >}}
+
+한 행의 배열 전체를 저장하려면 `SELECT id, a`를 사용합니다. 개별 측정값을 별도 열로 저장하려면 `SELECT id, a[0], a[1], a[2]`처럼 원소를 선택합니다.
+
+정수와 실수 배열을 지원합니다. DECIMAL 배열은 지원하지 않습니다. [숫자 배열 저장과 복원](../../../../dfe/types/#numeric-arrays) ·
+[COPY / READ](../../../../dfe/formats/#array-formats)

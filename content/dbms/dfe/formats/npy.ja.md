@@ -60,4 +60,41 @@ values = rows['v'].tolist()
 print(values)
 ```
 
+## 数値配列の保存と復元 {#array-export}
+
+[センサーの例](../../types/#sensor-example)の `DOC_SENSOR` テーブルと新しいファイルパスを使います。
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.npy' FORMAT NPY;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.npy', 'format=npy')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+構造化配列では最長行に合わせてパディングします。長さ -1 は NULL、0 は空配列です。実際の長さだけ読み、有効ビットで要素の NULL
+を復元します。配列ごとに3フィールドを使い、スカラーを含めて最大4,096フィールドです。
+
+Machbase が記録した要素型と上限は READ が自動復元します。
+
+ファイルのあるディレクトリで実行します。
+
+```python
+import numpy as np
+
+data = np.load("sensor.npy", allow_pickle=False)
+print(data.dtype.names)
+print(data["__machbase_arrays0_v1_1_3"].tolist())
+```
+
+補助名は例の列順と上限に対応します。有効ビットの処理は[復元コード](/assets/dbms-9.0/dfe/python/verify_arrays.py)を参照してください。
+
 [DFQ NPY](/ja/dbms/dfq/formats/npy/) · [13.4 出力形式別の使い方](/ja/dbms/dfe/formats/) · [13.5 データ型とNULLの処理](/ja/dbms/dfe/types/)

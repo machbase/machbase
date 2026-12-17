@@ -56,4 +56,41 @@ values = table['v'].to_pylist()
 print(values)
 ```
 
+## Export and restore numeric arrays {#array-export}
+
+Use the `DOC_SENSOR` table from the [sensor example](../../types/#sensor-example). Choose a new file
+path.
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.parquet' FORMAT PARQUET;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.parquet', 'format=parquet')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+Parquet LIST tracks validity separately for rows and elements. Use PyArrow `to_pylist()` to
+distinguish empty lists and both kinds of NULL. The field metadata `machbase.cardinality` holds the
+declared upper bound.
+
+READ restores the element type and upper bound recorded by Machbase.
+
+Run this in the directory containing the file.
+
+```python
+import pyarrow.parquet as pq
+
+table = pq.read_table("sensor.parquet")
+print(table.schema.field("a").metadata[b"machbase.cardinality"])
+print(table["a"].to_pylist())
+```
+
 [DFQ PARQUET](/dbms/dfq/formats/parquet/) · [13.4 Output formats](/dbms/dfe/formats/) · [13.5 Data types and NULLs](/dbms/dfe/types/)

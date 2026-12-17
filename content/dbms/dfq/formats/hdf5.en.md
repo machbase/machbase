@@ -25,6 +25,20 @@ input with no separate preparation command.
 In the sensor sample id runs 1 to 5 and v is id×10, so COUNT=5, SUM(id)=15, and SUM(v)=150.
 The LeRobot sample is separate from this sensor file.
 
+## Read numeric arrays written by COPY {#read-copy-array}
+
+This query uses a separate input file. Create it with the linked COPY example first.
+[Export and restore numeric arrays](../../../dfe/formats/hdf5/#array-export)
+
+```sql
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.h5', 'format=hdf5',
+    'group=/')
+ORDER BY id;
+```
+
+READ restores the element type and upper bound recorded by Machbase.
+
 ## Quick Lookup by Task
 
 | Purpose | Settings combined | Example |

@@ -21,6 +21,9 @@ mkdir /srv/export && cp samples/*.csv /srv/export/
 
 Use a fresh directory for each run. A regular DB user needs READ and COPY on the directory. See [13.11 Privileges and operations](../operations/)
 
+The sensor array lab uses only the [SQL and Python examples](../#array-lab). Start in a separate
+empty directory without the CSV samples.
+
 ## Save and read one row
 
 ```sql

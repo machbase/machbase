@@ -62,4 +62,39 @@ values = [row['v'] for row in rows]
 print(values)
 ```
 
+## 数値配列の保存と復元 {#array-export}
+
+[センサーの例](../../types/#sensor-example)の `DOC_SENSOR` テーブルと新しいファイルパスを使います。
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.jsonl' FORMAT JSONL;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.jsonl', 'format=jsonl',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[3]')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+フィールド `a` は数値配列です。`null` は配列全体が NULL、`[1,null,3]` は2番目の要素だけが NULL です。
+
+出力されたフィールド名と大文字・小文字を合わせます。`project.a=a` で選択し、`type.a=DOUBLE[3]` で元の要素型と上限を指定します。
+
+保存したファイルの内容です。
+
+```text
+{"id":1,"a":[1,null,3]}
+{"id":2,"a":[]}
+{"id":3,"a":null}
+{"id":4,"a":[1,2]}
+```
+
 [DFQ JSONL](/ja/dbms/dfq/formats/jsonl/) · [13.4 出力形式別の使い方](/ja/dbms/dfe/formats/) · [13.5 データ型とNULLの処理](/ja/dbms/dfe/types/)

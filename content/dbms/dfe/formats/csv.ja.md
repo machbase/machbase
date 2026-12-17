@@ -66,4 +66,41 @@ values = df['v'].tolist()
 print(values)
 ```
 
+## 数値配列の保存と復元 {#array-export}
+
+[センサーの例](../../types/#sensor-example)の `DOC_SENSOR` テーブルと新しいファイルパスを使います。
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.csv' FORMAT CSV;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.csv', 'format=csv',
+    'header=true', 'null_values=NULL',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[3]')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+配列は引用符で囲んだ JSON 配列です。配列全体が NULL の場合は引用符なしの `NULL` です。ヘッダーを読み、`null_values=NULL` を指定します。
+
+出力されたフィールド名と大文字・小文字を合わせます。`project.a=a` で選択し、`type.a=DOUBLE[3]` で元の要素型と上限を指定します。
+
+保存したファイルの内容です。
+
+```text
+"id","a"
+1,"[1,null,3]"
+2,"[]"
+3,NULL
+4,"[1,2]"
+```
+
 [DFQ CSV](/ja/dbms/dfq/formats/csv/) · [13.4 出力形式別の使い方](/ja/dbms/dfe/formats/) · [13.5 データ型とNULLの処理](/ja/dbms/dfe/types/)

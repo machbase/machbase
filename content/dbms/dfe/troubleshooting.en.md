@@ -42,3 +42,36 @@ Duplicate column names raise INVALID_OPTION. Assign a different alias to the sec
 ```sql
 COPY (SELECT 1 AS id, 2 AS id) TO FILE '/srv/export/duplicate.json' FORMAT JSON;
 ```
+
+## Array export and restore errors {#array-errors}
+
+After creating the files in the [array lab](../#array-lab), run
+[13-array-errors.sql](/assets/dbms-9.0/dfe/sql/13-array-errors.sql) one statement at a time. Drop
+the lab table after COPY fails.
+
+```sql
+CREATE LOG TABLE DOC_DEC (v DECIMAL(12,4)[3]);
+COPY (SELECT v FROM DOC_DEC) TO FILE '/srv/export/reject.h5' FORMAT HDF5;
+DROP TABLE DOC_DEC;
+```
+
+Here `ERR-02849 COPY INVALID_OPTION` indicates an unsupported DECIMAL array. Export each element as
+a scalar DECIMAL column to preserve decimal precision.
+
+```sql
+SELECT id, a FROM READ('/srv/export/sensor.csv', 'format=csv',
+    'header=true', 'null_values=NULL',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[2]');
+```
+
+```text
+ERR-02848: READ LIMIT_EXCEEDED: ARRAY length exceeds 2
+```
+
+The first row has three elements, exceeding `DOUBLE[2]`. Use `DOUBLE[3]`. For text files, also check
+field name case and JSON array syntax.
+
+- Check for non-finite floats before text export. Parse integers above 2⁵³ as integers to avoid rounding.
+- Regenerate files with damaged HDF5 masks or NumPy lengths or offsets. Keep auxiliary fields and their names intact.
+- For large arrays, check [memory and temporary disk space](../operations/) and retry with a smaller selection.

@@ -88,3 +88,12 @@ WITH ('target.s3.profile=archive-writer');
 Parquet에서 TIME은 time64[ns]이고 시간대 없는 TIMESTAMP는 타입과 정밀도 정보를 가진 ISO 문자열입니다.
 
 [파일별 매핑](../../../../dfe/types/#file90)
+
+## 숫자 배열 저장과 복원 {#copy-array}
+
+{{< dbms_since "v9.0.0" >}}
+
+한 행의 배열 전체를 저장하려면 `SELECT id, a`를 사용합니다. 개별 측정값을 별도 열로 저장하려면 `SELECT id, a[0], a[1], a[2]`처럼 원소를 선택합니다.
+
+정수와 실수 배열을 지원합니다. DECIMAL 배열은 지원하지 않습니다. [숫자 배열 저장과 복원](../../../../dfe/types/#numeric-arrays) ·
+[COPY / READ](../../../../dfe/formats/#array-formats)

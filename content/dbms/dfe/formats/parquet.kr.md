@@ -55,4 +55,39 @@ values = table['v'].to_pylist()
 print(values)
 ```
 
+## 숫자 배열 저장과 복원 {#array-export}
+
+[센서 실습](../../types/#sensor-example)의 `DOC_SENSOR` 테이블을 사용합니다. 기존 파일을 덮어쓰지 않도록 새 경로를 사용합니다.
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.parquet' FORMAT PARQUET;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.parquet', 'format=parquet')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+Parquet LIST는 행과 원소의 유효 여부를 구분합니다. PyArrow에서 `to_pylist()`로 빈 목록과 두 종류의 NULL을 확인합니다. 필드 메타데이터
+`machbase.cardinality`는 선언 상한입니다.
+
+Machbase가 기록한 원소 타입과 선언 상한은 READ가 자동으로 복원합니다.
+
+파일이 있는 디렉터리에서 실행합니다.
+
+```python
+import pyarrow.parquet as pq
+
+table = pq.read_table("sensor.parquet")
+print(table.schema.field("a").metadata[b"machbase.cardinality"])
+print(table["a"].to_pylist())
+```
+
 [DFQ PARQUET](/kr/dbms/dfq/formats/parquet/) · [13.4 출력 포맷별 상세 사용법](/kr/dbms/dfe/formats/) · [13.5 데이터 타입과 NULL 처리](/kr/dbms/dfe/types/)

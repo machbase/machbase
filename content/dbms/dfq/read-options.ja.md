@@ -101,6 +101,9 @@ readerごとのレコード・作業メモリの上限を適用します。nativ
 
 ## 1次元の数値リストをARRAYで返す {#typed-numeric-array}
 
+COPY で保存した CSV、TSV、JSON、JSONL の配列には元の型と上限を指定します。Parquet、HDF5、NPY、NPZ ではファイルから両方を復元します。
+[数値配列の保存と復元](../../dfe/formats/#array-formats)
+
 `project.payload=元のフィールド`でリストを選び、`type.payload=DOUBLE[65536]`で
 返却型と上限を指定します。リストの実際の長さと要素NULLを保持します。入れ子配列、
 数値に変換できない要素、宣言上限を超える値はエラーです。変換診断のsource、行、
@@ -108,6 +111,7 @@ readerごとのレコード・作業メモリの上限を適用します。nativ
 
 | 入力 | 数値配列の例 |
 |---|---|
+| CSV と TSV | セル内の JSON 数値配列。`type.a=DOUBLE[3]` などで配列型を指定 |
 | JSONとJSONL | 数値リスト。整数・DECIMALには目的の数値型を指定 |
 | Parquet | 1次元の数値LIST |
 | LeRobot v3.0 | `project.payload="observation.state"`と`type.payload=DOUBLE[65536]` |
@@ -122,7 +126,7 @@ readerごとのレコード・作業メモリの上限を適用します。nativ
 | オプション | 形式 | 既定値 | 動作 |
 | --- | --- | --- | --- |
 | `nan_as_null` | NPY, NPZ, HDF5 | false | 型変換前に通常のNaNを含むすべてのNaNをSQL NULLとして読みます。 |
-| `arrays_as_columns` | NPZ | false | 同じ長さの1次元スカラー配列を位置ごとに結合します。`array=`とは併用できません。 |
+| `arrays_as_columns` | NPZ | false | 同じ長さの1次元スカラー配列を位置ごとに結合します。`array=`とは併用できません。 COPY で保存した数値配列も復元します。 |
 | `fill_value_as_null` | HDF5 | false | 数値データセットに明示された同じ型の`_FillValue`をNULLにします。 |
 
 [13.4 出力形式別の使い方](/ja/dbms/dfe/formats/) → `out.npz`

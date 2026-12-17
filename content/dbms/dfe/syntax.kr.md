@@ -37,3 +37,12 @@ TO FILE '/srv/export/single.csv' FORMAT CSV;
 ```
 
 [13.3 로컬 파일과 file URI](../local/) · [13.4 출력 포맷별 상세 사용법](../formats/) · [13.6 S3 객체 저장](../s3/) · [13.7 HTTPS PUT](../https/)
+
+## 숫자 배열 저장과 복원 {#copy-array}
+
+{{< dbms_since "v9.0.0" >}}
+
+한 행의 배열 전체를 저장하려면 `SELECT id, a`를 사용합니다. 개별 측정값을 별도 열로 저장하려면 `SELECT id, a[0], a[1], a[2]`처럼 원소를 선택합니다.
+
+정수와 실수 배열을 지원합니다. DECIMAL 배열은 지원하지 않습니다. [숫자 배열 저장과 복원](../types/#numeric-arrays) ·
+[COPY / READ](../formats/#array-formats)

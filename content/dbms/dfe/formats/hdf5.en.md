@@ -67,4 +67,54 @@ with h5py.File('out.h5', 'r') as h5:
 print(values)
 ```
 
+## Export and restore numeric arrays {#array-export}
+
+Use the `DOC_SENSOR` table from the [sensor example](../../types/#sensor-example). Choose a new file
+path.
+
+```sql
+COPY (SELECT id, a FROM DOC_SENSOR ORDER BY id)
+TO FILE '/srv/export/sensor.h5' FORMAT HDF5;
+
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.h5', 'format=hdf5',
+    'group=/')
+ORDER BY id;
+```
+
+| id | a | n |
+|---:|---|---:|
+| 1 | `[1,null,3]` | 3 |
+| 2 | `[]` | 0 |
+| 3 | `NULL` | NULL |
+| 4 | `[1,2]` | 2 |
+
+Each column is a one-dimensional dataset. HDF5 uses ARRAY if at least one array is non-NULL and all
+non-NULL arrays share a positive length. Different lengths, empty arrays, all-NULL columns and zero
+rows use VLEN.
+
+If `machbase.validity` is `all`, every value is valid. Otherwise, follow the attribute to the mask.
+The first byte of each row marks array validity. Subsequent bytes use one bit per element, least
+significant bit first. A set bit marks a valid value.
+
+READ restores the element type and upper bound recorded by Machbase.
+
+Run this in the directory containing the file.
+
+```python
+import h5py
+import numpy as np
+
+with h5py.File("sensor.h5") as f:
+    a = f["a"]
+    path = a.attrs["machbase.validity"]
+    for i, values in enumerate(a):
+        result = values.tolist()
+        if path != b"all":
+            mask = f[path][i]
+            bits = np.unpackbits(mask[1:], bitorder="little")
+            result = [x if b else None for x, b in zip(result, bits)] if mask[0] else None
+        print(f["id"][i], result)
+```
+
 [DFQ HDF5](/dbms/dfq/formats/hdf5/) · [13.4 Output formats](/dbms/dfe/formats/) · [13.5 Data types and NULLs](/dbms/dfe/types/)

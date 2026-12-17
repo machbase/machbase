@@ -41,3 +41,21 @@ in a table, see 13.9.
 [Sample CSV files](/assets/dbms-9.0/dfe/samples.zip) · [SQL and Python examples](/assets/dbms-9.0/dfe/sql-examples.zip)
 
 [DFQ](/dbms/dfq/) · [COPY SQL](/dbms/reference/sql/syntax/copy-syntax/)
+
+## Export and restore numeric arrays {#array-lab}
+
+Extract the [SQL and Python examples](/assets/dbms-9.0/dfe/sql-examples.zip). Use an empty writable
+`/srv/export` on the DB server and a lab database with unused table names `DOC_SENSOR` and
+`DOC_DEC`.
+
+1. Run [10-array-export.sql](/assets/dbms-9.0/dfe/sql/10-array-export.sql) to export [sensor arrays](./types/#sensor-example) to eight formats. The script drops the lab table at the end.
+2. Run [11-array-read.sql](/assets/dbms-9.0/dfe/sql/11-array-read.sql) and check for lengths 3, 0, NULL and 2 in ID order for each file.
+3. Run [12-array-conversion.sql](/assets/dbms-9.0/dfe/sql/12-array-conversion.sql) for [three conversions](./conversion/#convert-array). From the extracted directory, run the commands below and look for `OK` for all 11 files.
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 python/verify_arrays.py /srv/export
+```
+
+Run [13-array-errors.sql](./troubleshooting/#array-errors) one statement at a time. Use fresh output
+paths on subsequent runs.

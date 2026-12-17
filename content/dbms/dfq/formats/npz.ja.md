@@ -23,6 +23,19 @@ ZIP内のNPY配列を選択して取得します。arrays.npzにはmainとmatrix
 センサー例はid=1〜5、v=id×10なので、COUNT=5、SUM(id)=15、SUM(v)=150です。
 LeRobotの例は、このセンサーファイルとは別のデータです。
 
+## COPY で保存した数値配列を読む {#read-copy-array}
+
+この例は別のファイルを使います。リンク先の COPY 例で先に作成してください。 [数値配列の保存と復元](../../../dfe/formats/npz/#array-export)
+
+```sql
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.npz', 'format=npz',
+    'arrays_as_columns=true')
+ORDER BY id;
+```
+
+Machbase が記録した要素型と上限は READ が自動復元します。
+
 ## 目的から例を探す
 
 | 目的 | 組み合わせる設定 | 例 |
@@ -52,7 +65,7 @@ arrays.npz (ZIP)
 |---|---|---|---|
 | `array` | 未指定 | 後述の文字列・型の規則を参照 | NPZメンバー名から最後の.npyだけを除いた論理名。 |
 | `nan_as_null` | false | true, false | 型変換前に通常のNaNを含むすべてのNaNをSQL NULLとして読みます。 |
-| `arrays_as_columns` | false | true, false | 同じ長さの1次元スカラー配列を位置ごとに結合します。`array=`とは併用できません。 |
+| `arrays_as_columns` | false | true, false | 同じ長さの1次元スカラー配列を位置ごとに結合します。`array=`とは併用できません。 COPY で保存した数値配列列は補助情報で復元します。 |
 | `names` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 元の順序に従って出力列名を指定します。 |
 | `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,BOOLEAN,DATE,TIME,LOCAL_TIMESTAMP | 列ごとのSQL型。*には対象の列名を指定します。 |
 | `filename` | false | true / false | 出所のファイル名列を追加します。 |
@@ -72,7 +85,8 @@ viewごとの詳細はinspectのoptions/capabilitiesも確認してください�
 
 ## 優先順位と有効な組み合わせ
 
-複数メンバーがあるデータ照会ではarrayが必要です。名前は最後の.npyだけを除いた値で、大文字・小文字を区別します。選択メンバーのCRCは検査しますが、未選択メンバーの全データまで読み取ったことにはなりません。ZIPの破損はon_error=skipで隠しません。
+複数メンバーから1つだけを読む場合は `array=`
+で選択します。名前は最後の.npyだけを除いた値で、大文字・小文字を区別します。選択メンバーのCRCは検査しますが、未選択メンバーの全データまで読み取ったことにはなりません。ZIPの破損はon_error=skipで隠しません。
 
 ## オプションを組み合わせた例
 
