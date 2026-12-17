@@ -34,6 +34,10 @@ WHERE 뒤, SAMPLE BY와 GROUP BY 앞에 둡니다. LATEST 컬럼은 지정 DATET
 있습니다. 검증된 수치 키와 마지막 VARCHAR 순서 및 경계 사례는
 [14.2 LATEST ON](../../../../time-series-sql/latest/)을 참고하십시오.
 
+한 시각에 대표 관측을 정할 수 없으면 `ERR-02391`이 발생합니다. `TIE ERROR`로 중복을 검출하거나 `TIE FIRST BY` 또는 `TIE LAST BY`에
+NULL이 없는 고유한 순서 키를 지정하세요. 순번까지 중복되면 ID를 보조 키로 추가합니다.
+[동률 해결 방법](../../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## 실행 예제
 
 [공통 실습 준비](../../../../time-series-sql/#실습-준비) 후 실행합니다.

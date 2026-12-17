@@ -231,6 +231,9 @@ SELECT ID, TIMEZONE, TIMEZONE_OFFSET, STANDARD_CONFORMING_STRINGS,
 
 `TIMEZONE_OFFSET`은 조회 전용이며 초 단위입니다. 연결 풀에 반환하기 전에 세션 설정을 복원하세요.
 
+`ERR-02391`의 상세 진단은 `SQLSTATE=21000`을 표시합니다. `POSITION`은 SQL 원문에서 위치를 확인할 수 있을 때만 제공됩니다. OFF 상태에서도
+갱신된 SDK로 SQLSTATE를 확인할 수 있습니다. [동률 해결 방법](../../../../troubleshooting/tie-conflict/#compatibility)
+
 ### SET SQL_LOGGING {#set-sql_logging}
 
 {{< dbms_since "v8.5.0" >}}

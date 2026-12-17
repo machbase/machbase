@@ -242,6 +242,22 @@ SELECT l.ID FROM TS13_TIES l TIMESTAMP(TIME) WHERE l.TIME<FROM_TIMESTAMP(1798729
 
 This SQL is an example for checking the error behavior. The actual diagnostic:
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+```text
+[ERR-02391: E_TIE_CONFLICT: LATEST ON found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.]
+```
+
+Use a sequence key such as `TIE LAST BY l.SEQ` to choose between rows at the latest time.
+[Resolve ties](../../troubleshooting/tie-conflict/#resolve)
+
+<details>
+<summary>Earlier diagnostic · ERR-02010 / SQLSTATE 42601</summary>
+
 ```text
 2010 - Syntax error: near token (E_TIE_CONFLICT).
 ```
+
+[Compatibility with earlier servers](../../troubleshooting/tie-conflict/#compatibility)
+
+</details>

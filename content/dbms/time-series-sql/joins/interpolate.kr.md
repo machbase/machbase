@@ -40,6 +40,10 @@ INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계
 
 [공장과 장비를 함께 구분하기](#factory-device) · [파생 입력의 정수 키](#derived-integer-key)
 
+정확히 일치하는 시각에 관측이 여러 개이면 해당 시각에서 동률을 해소합니다. 일치하는 관측이 없으면 양쪽 끝점을 각각 확인합니다. `ERR-02391`의
+`left endpoint`는 기준 시각 이하, `right endpoint`는 이후의 관측을 가리킵니다. `MAX GAP`은 두 실측의 간격을 제한하고 `TIE`는 각 끝점의
+후보를 선택합니다. [동률 해결 방법](../../../troubleshooting/tie-conflict/#resolve)
+
 ## 타입과 입력 범위
 
 수치 scalar와 같은 길이의 수치 ARRAY를 보간합니다. 정수, FLOAT, DOUBLE 결과는 DOUBLE로, 수치 ARRAY는 DOUBLE ARRAY로 승격됩니다. DECIMAL은 정수 자리수를 유지하면서 보간 정밀도를 확장합니다. 문자열을 보간하지 않습니다. NULL endpoint는 해당 값을 보간할 수 없습니다.

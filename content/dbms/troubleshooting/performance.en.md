@@ -60,6 +60,9 @@ SELECT * FROM V$ROLLUP;
 
 <a id="memory-out-of"></a>
 
+For `ERR-02391`, check for duplicate candidates at the same time or tied window sort keys.
+[Resolve ties in time-series SQL](../tie-conflict/)
+
 ## Insufficient memory
 
 ```sql

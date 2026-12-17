@@ -44,6 +44,10 @@ The full definition of the writing order and argument restrictions is in
 
 Check [the common setup and cleanup](../../#exercise-setup) first. The SQL below runs after setup.sql.
 
+For `ERR-02391`, check the time selected for each offset. Use a unique `TIE FIRST BY` or
+`TIE LAST BY` key to distinguish observations at that time.
+[Resolve ties](../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## Choosing an Example
 
 | No. | Purpose | Run |

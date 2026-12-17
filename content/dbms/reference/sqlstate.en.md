@@ -12,6 +12,9 @@ Search by number or symbol. A dash means no specific mapping. The driver may ret
 
 [CSV](/dbms/machbase-sqlstate.csv) · [Diagnostics](../error-codes/#sqlstate)
 
+Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
+[time-series ties](../error-codes/#tie-conflict) by number 2391.
+
 ## 0–999
 
 | ERR | Symbol | SQLSTATE |
@@ -743,6 +746,7 @@ Search by number or symbol. A dash means no specific mapping. The driver may ret
 | `ERR-02388` | `ERR_QP_NONTRANSACTIONAL_WRITE_IN_TRANSACTION` | — |
 | `ERR-02389` | `ERR_QP_SAVEPOINT_NOT_FOUND` | `3B001` |
 | `ERR-02390` | `ERR_QP_TABLE_CLEANUP_PENDING` | — |
+| `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` |
 | `ERR-02600` | `ERR_QP_WRONG_SEQUENCE_TABLE_TYPE` | — |
 | `ERR-02601` | `ERR_QP_INVALID_FUNCTION_IN_SEQUENCE_COLUMN` | — |
 | `ERR-02602` | `ERR_QP_INVALID_NEXTVAL_FUNCTION_QUERY` | — |

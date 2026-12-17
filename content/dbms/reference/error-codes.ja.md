@@ -29,6 +29,7 @@ Machbase 番号と5文字の SQLSTATE を確認します。詳細表示が無効
 | 2010, 2850 | `42601` | 構文または複数の文 |
 | 2025 | `42P01` | テーブルなし |
 | 2056 | `42703` | 列なし |
+| 2131, 2391 | `21000` | 単一行サブクエリーの複数行または時系列の同順位 |
 | 2851 | `42P18` | 型未確定 |
 | 2857–2859 | `25001` | コミット前の DDL 拒否 |
 | 3027 | `57014` | 実行取り消し |
@@ -66,6 +67,32 @@ COLUMN=3、PARAMETER=2 です。式やリモートのエラーでは省略され
 | JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
 | Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
+
+## ERR-02391 · 時系列の同順位 {#tie-conflict}
+
+{{< dbms_since "v9.0.0" >}}
+
+| 番号 | シンボル | SQLSTATE | メッセージ原文 |
+|---|---|---|---|
+| `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` | `E_TIE_CONFLICT: %s. %s` |
+
+Machbase 9.0 Standard Edition
+は代表の観測または行順を一意に決められない場合に原因と対処を示します。[演算別の対処](../../troubleshooting/tie-conflict/#tie-policies)で順序キーを確認します。
+
+**エラー番号 2391** で判別します。単一行サブクエリーが複数行を返す `ERR-02131` も SQLSTATE `21000` です。旧サーバーにも対応する場合だけ 2010 または 2037 とメッセージの `E_TIE_CONFLICT` を併せて確認します。構文や引数型のエラー番号は従来どおりです。
+
+| 環境 | エラー番号 | SQLSTATE |
+|---|---|---|
+| machsql | `ERR-02391` | `DETAILED_ERRORS = ON` |
+| SQLCLI | `SQLGetDiagRec` · `NativeError` | `SQLGetDiagRec` · `SQLState` |
+| JDBC | `getErrorCode()` | `getSQLState()` |
+| Python | `errno` | `sqlstate` |
+| Embedded | `MachErrorCode(stmt)` | `MachErrorSQLState(stmt)` |
+| .NET | `MachErrorCode` | `SqlState` |
+| Node.js | `errno` | `sqlState` |
+
+実行時と結果取得時の両方でエラーを処理し、次の要求前に診断を読みます。詳細診断が OFF のとき新しい番号を `21000` に分類するには更新済み SDK
+が必要です。[旧診断からの移行](../../troubleshooting/tie-conflict/#compatibility)
 
 ## SQLパーサーと関数のエラー
 

@@ -374,6 +374,10 @@ Rows are shown in pairing order for clarity. Specify a final `ORDER BY` if displ
 non-NULL and unique in the time group where a representative is required. The default `ERROR`
 reports ambiguity when that choice is needed.
 
+Check `left input` or `right input` in `ERR-02391`. Specify the affected side using
+`TIE LEFT FIRST BY L.ID` or `TIE RIGHT LAST BY R.ID`. Use both clauses if both sides need ordering.
+[Resolve ties](../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## Start time and prior observations {#splice-range}
 
 Suppose you need events from 20 ms onward in the [two-sensor example](#single-key). Combining the

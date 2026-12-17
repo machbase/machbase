@@ -27,6 +27,7 @@ Machbase 운영 중 발생하는 문제를 증상 확인, 원인 진단, 해결,
 | 19.5 | [백업과 복구 문제](./recovery-backup/) | BACKUP, RESTORE, MOUNT, UMOUNT 오류 |
 | 19.6 | [Cluster 문제](./cluster/) | 노드 상태와 Cluster Edition 오류 |
 | 19.7 | [ROLLUP 문제](./rollup/) | 집계 지연, 결과 불일치와 재구성 판단 |
+| 19.8 | [시계열 SQL 동률 오류 해결](./tie-conflict/) | `ERR-02391`, `TIE`, `ROWS`, SQLSTATE `21000` |
 
 TAG와 LOOKUP의 UPDATE, DELETE 조건 오류는 각 테이블 장의 제약, 문제 해결 페이지에서
 확인하십시오.

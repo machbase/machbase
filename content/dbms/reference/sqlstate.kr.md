@@ -12,6 +12,9 @@ toc: true
 
 [CSV](/dbms/machbase-sqlstate.csv) · [오류 진단](../error-codes/#sqlstate)
 
+SQLSTATE `21000`은 `ERR-02131`과 `ERR-02391`이 공유합니다. [동률 충돌](../error-codes/#tie-conflict)은 번호 2391로
+구분합니다.
+
 ## 0–999
 
 | ERR | 기호 | SQLSTATE |
@@ -743,6 +746,7 @@ toc: true
 | `ERR-02388` | `ERR_QP_NONTRANSACTIONAL_WRITE_IN_TRANSACTION` | — |
 | `ERR-02389` | `ERR_QP_SAVEPOINT_NOT_FOUND` | `3B001` |
 | `ERR-02390` | `ERR_QP_TABLE_CLEANUP_PENDING` | — |
+| `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` |
 | `ERR-02600` | `ERR_QP_WRONG_SEQUENCE_TABLE_TYPE` | — |
 | `ERR-02601` | `ERR_QP_INVALID_FUNCTION_IN_SEQUENCE_COLUMN` | — |
 | `ERR-02602` | `ERR_QP_INVALID_NEXTVAL_FUNCTION_QUERY` | — |

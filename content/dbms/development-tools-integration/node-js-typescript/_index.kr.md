@@ -762,6 +762,9 @@ native VECTOR를 지원하지 않는 클라이언트에서는 숫자 JSON을 `TO
 
 [취소 결과와 연결 재사용](../concepts-common/#cancel90) · [오류 위치](../../reference/error-codes/#sqlstate)
 
+시계열 SQL은 실행과 행 수신 중 모두 동률 오류가 발생할 수 있습니다. 다음 요청 전에 `errno`, `sqlState` 진단을 확인하세요. 오류 번호 2391은 동률
+충돌이며 SQLSTATE `21000`은 다른 오류에도 쓰입니다. [이전 서버와의 호환성](../../reference/error-codes/#tie-conflict)
+
 ## 기간과 페이지 수량 바인드 {#paging90}
 
 {{< dbms_since "v9.0.0" >}}

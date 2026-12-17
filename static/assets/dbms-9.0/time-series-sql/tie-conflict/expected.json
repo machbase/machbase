@@ -1,0 +1,69 @@
+{
+  "02-errors.sql": [
+    {
+      "errno": 2391,
+      "sqlstate": "21000",
+      "message": "E_TIE_CONFLICT: LATEST ON found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key."
+    },
+    {
+      "errno": 2391,
+      "sqlstate": "21000",
+      "message": "E_TIE_CONFLICT: NEAREST JOIN found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key."
+    },
+    {
+      "errno": 2391,
+      "sqlstate": "21000",
+      "message": "E_TIE_CONFLICT: INTERPOLATE JOIN (left endpoint) found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key."
+    }
+  ],
+  "03-first.sql": [
+    301,
+    324,
+    444
+  ],
+  "04-last.sql": [
+    302,
+    325,
+    444.25
+  ],
+  "05-rows-range.sql": {
+    "columns": [
+      "ID",
+      "S"
+    ],
+    "rows": [
+      [
+        301,
+        324
+      ],
+      [
+        302,
+        649
+      ],
+      [
+        303,
+        1133
+      ]
+    ],
+    "range": [
+      [
+        301,
+        649
+      ],
+      [
+        302,
+        649
+      ],
+      [
+        303,
+        1133
+      ]
+    ]
+  },
+  "06-diagnostics.sql": {
+    "errno": 2391,
+    "sqlstate": "21000",
+    "identifier": "E_TIE_CONFLICT",
+    "position": "optional"
+  }
+}

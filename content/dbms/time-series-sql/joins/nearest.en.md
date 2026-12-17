@@ -272,10 +272,25 @@ SELECT r.VALUE FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIM
 
 This SQL is an example for checking the error behavior. The actual diagnostic:
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+```text
+[ERR-02391: E_TIE_CONFLICT: NEAREST JOIN found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.]
+```
+
+At equal distances the earlier time wins. Use a rule such as `TIE LAST BY r.SEQ` to select one of
+several observations at that time. [Resolve ties](../../../troubleshooting/tie-conflict/#resolve)
+
+<details>
+<summary>Earlier diagnostic · ERR-02037 / SQLSTATE 42804</summary>
+
 ```text
 Function [E_TIE_CONFLICT] argument data type does not match.
 ```
 
+[Compatibility with earlier servers](../../../troubleshooting/tie-conflict/#compatibility)
+
+</details>
 
 ## 10. A LOG Input with No Time Axis Is Rejected {#example-10}
 

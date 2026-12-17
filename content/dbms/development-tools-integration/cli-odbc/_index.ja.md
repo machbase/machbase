@@ -318,6 +318,9 @@ SQLGetData(SQL_C_CHAR)で文字結果を分割して取得できます。
 
 [取り消し結果と接続の再利用](../concepts-common/#cancel90) · [エラー位置](../../reference/error-codes/#sqlstate)
 
+同順位エラーは実行中にも行の取得中にも発生します。次の要求前に `SQLGetDiagRec` (`NativeError`, `SQLState`) を確認します。エラー番号 2391
+で同順位を判別します。SQLSTATE `21000` は他のエラーにも使われます。 [旧サーバーとの互換性](../../reference/error-codes/#tie-conflict)
+
 ## C でエラー位置を取得する
 
 {{< dbms_since "v9.0.0" >}}

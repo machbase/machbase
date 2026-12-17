@@ -42,6 +42,10 @@ INTERPOLATE JOINは、基準時刻を挟む2つの実測値から値を**計算*
 
 [工場と装置を組み合わせて識別する](#factory-device) · [派生入力の整数キー](#derived-integer-key)
 
+完全一致があればその時刻の同順位を解消します。一致しなければ両端を個別に確認します。`ERR-02391` の `left endpoint` は基準時刻以前、`right endpoint`
+はそれより後の観測です。`MAX GAP` は間隔を制限し、`TIE` は各端点の候補を選びます。
+[同順位の解消方法](../../../troubleshooting/tie-conflict/#resolve)
+
 ## 型と入力範囲
 
 数値スカラーと、実際の長さが等しい数値ARRAYを補間します。

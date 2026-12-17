@@ -30,6 +30,7 @@ unclassified errors with fallback `HY000`.
 | 2010, 2850 | `42601` | Syntax or multiple statements |
 | 2025 | `42P01` | Unknown table |
 | 2056 | `42703` | Unknown column |
+| 2131, 2391 | `21000` | Multiple rows in a single-row subquery or a time-series tie |
 | 2851 | `42P18` | Indeterminate parameter |
 | 2857–2859 | `25001` | DDL rejected before commit |
 | 3027 | `57014` | Cancellation |
@@ -70,6 +71,36 @@ these fields.
 | JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
 | Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
+
+## ERR-02391 · Time-series tie {#tie-conflict}
+
+{{< dbms_since "v9.0.0" >}}
+
+| Code | Symbol | SQLSTATE | Message template |
+|---|---|---|---|
+| `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` | `E_TIE_CONFLICT: %s. %s` |
+
+Machbase 9.0 Standard Edition reports the cause and remedy when it cannot select a representative
+observation or determine row order. See
+[how to resolve ties by operation](../../troubleshooting/tie-conflict/#tie-policies).
+
+Branch on **error number 2391**. A single-row subquery returning multiple rows (`ERR-02131`) also
+uses SQLSTATE `21000`. Only for earlier servers, check for 2010 or 2037 together with
+`E_TIE_CONFLICT` in the message. Actual syntax and argument type errors retain their codes.
+
+| Client | Error number | SQLSTATE |
+|---|---|---|
+| machsql | `ERR-02391` | `DETAILED_ERRORS = ON` |
+| SQLCLI | `SQLGetDiagRec` · `NativeError` | `SQLGetDiagRec` · `SQLState` |
+| JDBC | `getErrorCode()` | `getSQLState()` |
+| Python | `errno` | `sqlstate` |
+| Embedded | `MachErrorCode(stmt)` | `MachErrorSQLState(stmt)` |
+| .NET | `MachErrorCode` | `SqlState` |
+| Node.js | `errno` | `sqlState` |
+
+Handle both execution and fetch errors and read diagnostics before the next request. With detailed
+errors OFF, an updated SDK is required to map the new code to `21000`.
+[Earlier diagnostics and migration](../../troubleshooting/tie-conflict/#compatibility)
 
 ## SQL Parser and Function Errors
 

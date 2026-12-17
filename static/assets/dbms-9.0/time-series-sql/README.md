@@ -50,3 +50,10 @@ DB에서 중복 실행하지 않습니다. 생성에 성공한 테이블만 추�
 쿼리 결과·원본 ID·절대 시각·보간 endpoint·오류 진단을 검사합니다.
 prepared 검증은 허용차·SAMPLE 범위·ROWS 폭의 재바인드와 동적 PIVOT의 열 구성을 확인합니다.
 정상 결과는 숫자 허용 오차 안에서 비교하며 오류 예제는 의도한 진단과 일치해야 통과합니다.
+
+## 동률 진단 버전 선택
+
+기본 검증은 Machbase 9.0 Standard와 갱신된 Python SDK에서 ERR-02391, SQLSTATE 21000,
+E_TIE_CONFLICT를 함께 확인합니다. 이전 진단을 반환하는 서버를 확인할 때만
+verify_samples.py에 `--legacy-tie`를 추가합니다. 이 옵션은 LATEST의 2010과
+ASOF·LT·NEAREST·ROWS의 2037에 E_TIE_CONFLICT가 함께 있을 때만 허용합니다.

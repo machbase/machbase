@@ -310,6 +310,10 @@ COUNT(*)も含みます。
 - SUM、AVG、MIN、MAX、COUNTと対応する選択集約に使えます。LAG、LEAD、
   SUBSAMPLE KEEPには、各関数の引数とフレームの制約を適用します。
 
+`ROWS` 集計で行順が決まらない場合は `ERR-02391` になります。フレーム省略時の累積集計も一意な順序が必要ですが、`NULLS FIRST` または `NULLS LAST`
+を明示した場合は同順位の行をまとめます。`RANK`、`DENSE_RANK`、`RANGE` は同順位を許容します。
+[同順位の解消方法](../../../../troubleshooting/tie-conflict/#row-order)
+
 [TEXT トピック別の移動合計と平均](../../../../time-series-sql/rows/#topic-rows)
 
 ### 集約ウィンドウ関数とROWSフレーム

@@ -28,6 +28,7 @@ from `$MACHBASE_HOME/trc/machbase.trc` and the client's `ERR-XXXXX` code.
 | 19.5 | [Backup and Recovery Problems](./recovery-backup/) | BACKUP, RESTORE, MOUNT, and UMOUNT errors |
 | 19.6 | [Cluster Problems](./cluster/) | Node state and Cluster Edition errors |
 | 19.7 | [ROLLUP Problems](./rollup/) | Aggregation lag, result differences, and rebuild decisions |
+| 19.8 | [Resolve ties in time-series SQL](./tie-conflict/) | `ERR-02391`, `TIE`, `ROWS`, SQLSTATE `21000` |
 
 For TAG and LOOKUP UPDATE/DELETE predicate errors, see the constraints and troubleshooting
 page in the relevant table chapter.

@@ -326,9 +326,25 @@ SELECT ID,SUM(VALUE) OVER(ORDER BY TIME ROWS 1 PRECEDING) FROM TS13_TIES;
 
 このSQLはエラーを確認する例です。実際の診断は次のとおりです。
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+```text
+[ERR-02391: E_TIE_CONFLICT: ROWS found duplicate ORDER BY keys within a partition. Add a unique secondary key to ORDER BY inside OVER.]
+```
+
+`OVER` 内で `ORDER BY TIME, SEQ` のように補助キーを指定します。同時刻の行をまとめて累積する場合は `RANGE` を使います。
+[同順位の解消方法](../../troubleshooting/tie-conflict/#row-order)
+
+<details>
+<summary>旧診断 · ERR-02037 / SQLSTATE 42804</summary>
+
 ```text
 Function [E_TIE_CONFLICT] argument data type does not match.
 ```
+
+[旧サーバーとの互換性](../../troubleshooting/tie-conflict/#compatibility)
+
+</details>
 
 ## 8. フレーム幅に負数は使えない {#example-8}
 

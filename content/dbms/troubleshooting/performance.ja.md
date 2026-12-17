@@ -60,6 +60,8 @@ SELECT * FROM V$ROLLUP;
 
 <a id="memory-out-of"></a>
 
+`ERR-02391` の場合は同時刻の候補やウィンドウ内の整列キーの重複を確認します。 [時系列 SQL の同順位エラーを解決する](../tie-conflict/)
+
 ## メモリ不足
 
 ```sql

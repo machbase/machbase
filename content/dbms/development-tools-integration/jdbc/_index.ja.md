@@ -354,6 +354,9 @@ READの結果も通常のSELECTと同様に、ResultSetMetaDataで実際の返�
 
 [取り消し結果と接続の再利用](../concepts-common/#cancel90) · [エラー位置](../../reference/error-codes/#sqlstate)
 
+同順位エラーは実行中にも行の取得中にも発生します。次の要求前に `getErrorCode()`, `getSQLState()` を確認します。エラー番号 2391
+で同順位を判別します。SQLSTATE `21000` は他のエラーにも使われます。 [旧サーバーとの互換性](../../reference/error-codes/#tie-conflict)
+
 ## 実行中の検索の取り消し {#cancel-example}
 
 {{< dbms_since "v9.0.0" >}}

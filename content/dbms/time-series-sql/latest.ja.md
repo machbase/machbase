@@ -219,6 +219,21 @@ SELECT l.ID FROM TS13_TIES l TIMESTAMP(TIME) WHERE l.TIME<FROM_TIMESTAMP(1798729
 
 このSQLはエラーを確認する例です。実際の診断は次のとおりです。
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+```text
+[ERR-02391: E_TIE_CONFLICT: LATEST ON found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.]
+```
+
+最新時刻に複数行あれば `TIE LAST BY l.SEQ` など連番で選びます。 [同順位の解消方法](../../troubleshooting/tie-conflict/#resolve)
+
+<details>
+<summary>旧診断 · ERR-02010 / SQLSTATE 42601</summary>
+
 ```text
 2010 - Syntax error: near token (E_TIE_CONFLICT).
 ```
+
+[旧サーバーとの互換性](../../troubleshooting/tie-conflict/#compatibility)
+
+</details>

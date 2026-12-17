@@ -291,10 +291,25 @@ SELECT r.VALUE FROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<F
 
 This SQL is an example for checking the error behavior. The actual diagnostic:
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+```text
+[ERR-02391: E_TIE_CONFLICT: ASOF JOIN found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.]
+```
+
+The selected time at or before the reference has multiple observations. `TIE FIRST BY r.SEQ` selects
+the lowest sequence number. [Resolve ties](../../../troubleshooting/tie-conflict/#resolve)
+
+<details>
+<summary>Earlier diagnostic · ERR-02037 / SQLSTATE 42804</summary>
+
 ```text
 Function [E_TIE_CONFLICT] argument data type does not match.
 ```
 
+[Compatibility with earlier servers](../../../troubleshooting/tie-conflict/#compatibility)
+
+</details>
 
 ## 10. A LOG Input with No Time Axis Is Rejected {#example-10}
 

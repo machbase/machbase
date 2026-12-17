@@ -332,6 +332,11 @@ COUNT(*).
   arguments and frame restrictions of LAG, LEAD, and the SUBSAMPLE KEEP functions follow their own
   contracts.
 
+An ambiguous row order in a `ROWS` aggregate raises `ERR-02391`. The default running aggregate also
+needs a unique order unless `NULLS FIRST` or `NULLS LAST` is explicit, in which case peers are
+grouped. `RANK`, `DENSE_RANK` and `RANGE` allow ties.
+[Resolve ties](../../../../troubleshooting/tie-conflict/#row-order)
+
 [Moving sums and averages by TEXT topic](../../../../time-series-sql/rows/#topic-rows)
 
 ### Aggregate Window Functions and the ROWS Frame

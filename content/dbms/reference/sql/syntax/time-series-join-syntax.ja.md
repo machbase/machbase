@@ -30,6 +30,10 @@ ANDでつなぎます。NULLキーは等値一致しません。入力のWHERE�
 選択後の結果を絞ります。最終WHEREで行が除外されても別の候補は探し直しません。
 WITH SOURCEは時間軸の後に置きます。[出所の宣言](../source-provenance-syntax/)を参照してください。
 
+同時刻の代表を決められない場合は `ERR-02391` が発生します。`TIE ERROR` で検出するか、`TIE FIRST BY` または `TIE LAST BY` で NULL
+を含まない一意な順序キーを指定します。連番も重複する場合は ID を追加します。
+[同順位の解消方法](../../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## ASOF / LT / NEAREST
 
 ```bnf

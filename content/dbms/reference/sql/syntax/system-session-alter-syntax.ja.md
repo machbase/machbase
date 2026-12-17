@@ -231,6 +231,9 @@ SELECT ID, TIMEZONE, TIMEZONE_OFFSET, STANDARD_CONFORMING_STRINGS,
 
 `TIMEZONE_OFFSET` は秒単位で読み取り専用です。接続をプールに返す前に設定を戻します。
 
+`ERR-02391` の詳細診断は `SQLSTATE=21000` を表示します。`POSITION` は元の SQL で位置が分かるときだけ表示されます。更新済み SDK では OFF でも
+SQLSTATE を取得できます。 [同順位の解消方法](../../../../troubleshooting/tie-conflict/#compatibility)
+
 ### SET SQL_LOGGING {#set-sql_logging}
 
 {{< dbms_since "v8.5.0" >}}

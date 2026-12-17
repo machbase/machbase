@@ -30,6 +30,10 @@ AND로 연결합니다. NULL 키는 동등 매칭되지 않습니다. 입력 WHE
 최종 WHERE는 선택 결과를 거릅니다. 최종 WHERE가 행을 제거해도 다음 후보를 다시 찾지 않습니다.
 WITH SOURCE는 시간축 뒤에 둡니다. [출처 선언](../source-provenance-syntax/)을 참고하십시오.
 
+한 시각에 대표 관측을 정할 수 없으면 `ERR-02391`이 발생합니다. `TIE ERROR`로 중복을 검출하거나 `TIE FIRST BY` 또는 `TIE LAST BY`에
+NULL이 없는 고유한 순서 키를 지정하세요. 순번까지 중복되면 ID를 보조 키로 추가합니다.
+[동률 해결 방법](../../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## ASOF / LT / NEAREST
 
 ```bnf

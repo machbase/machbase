@@ -35,6 +35,10 @@ In a composite key, an arrangement where VARCHAR is not last may fail to reduce 
 a single latest row. For verified numeric keys, the VARCHAR-last ordering, and the edge cases, see
 [14.2 LATEST ON](../../../../time-series-sql/latest/).
 
+An ambiguous choice at a timestamp raises `ERR-02391`. Use `TIE ERROR` to detect it or specify a
+unique, non-NULL order with `TIE FIRST BY` or `TIE LAST BY`. Add an ID if sequence numbers also tie.
+[Resolve ties](../../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## Runnable Examples
 
 Run this after [the common exercise setup](../../../../time-series-sql/#exercise-setup).

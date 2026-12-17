@@ -346,6 +346,10 @@ TIE RIGHT FIRST BY R.ID;
 `LAST` は代表値を選び、組み合わせの順序は変えません。代表値を選ぶ時刻のグループ内で `BY` キーの組は NULL を含まず、一意である必要があります。既定の `ERROR`
 は、必要な代表値が一意に決まらない場合に発生します。
 
+`ERR-02391` の `left input` または `right input` で対象を確認します。`TIE LEFT FIRST BY L.ID` や
+`TIE RIGHT LAST BY R.ID` を指定します。両側で必要なら両方を使います。
+[同順位の解消方法](../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## 照会の開始時刻と直前の観測 {#splice-range}
 
 [2つのセンサーの例](#single-key)で 20 ms 以降を表示するとします。全履歴を結合してイベント時刻で絞ると、20 ms の A は 20、B は 30 です。両入力で 20 ms

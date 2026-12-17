@@ -32,6 +32,11 @@ NULL", query both COUNTs together.
 A raw column such as the right-hand time is also retrieved through an aggregate, as in
 `MAX(m.TIME)`.
 
+Rows inside the window are aggregated individually even at the same timestamp. If choosing the
+preceding observation raises `ERR-02391`, specify an order such as
+`INCLUDE PREVAILING TIE LAST BY r.SEQ`.
+[Resolve ties](../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## Window Boundaries and the Prevailing State
 
 Use PRECEDING, CURRENT ROW, and FOLLOWING for the boundaries. WINDOW JOIN does not support

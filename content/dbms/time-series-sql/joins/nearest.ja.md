@@ -234,9 +234,25 @@ SELECT r.VALUE FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIM
 
 このSQLはエラーを確認する例です。実際の診断は次のとおりです。
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+```text
+[ERR-02391: E_TIE_CONFLICT: NEAREST JOIN found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.]
+```
+
+前後が等距離なら過去を優先します。選択時刻に複数の観測がある場合は `TIE LAST BY r.SEQ` などで1行を選びます。
+[同順位の解消方法](../../../troubleshooting/tie-conflict/#resolve)
+
+<details>
+<summary>旧診断 · ERR-02037 / SQLSTATE 42804</summary>
+
 ```text
 Function [E_TIE_CONFLICT] argument data type does not match.
 ```
+
+[旧サーバーとの互換性](../../../troubleshooting/tie-conflict/#compatibility)
+
+</details>
 
 ## 10. 時間軸のないLOG入力を拒否 {#example-10}
 

@@ -313,6 +313,10 @@ expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*
 - SUM, AVG, MIN, MAX, COUNT 및 지원 선택 집계에 사용합니다. LAG, LEAD와 SUBSAMPLE KEEP의
   함수별 인자와 프레임 제약은 각각의 계약을 따릅니다.
 
+행 순서를 결정할 수 없는 `ROWS` 집계는 `ERR-02391`을 반환합니다. 프레임을 생략한 기본 누적도 고유한 순서가 필요합니다. 단, 기본 누적에 `NULLS FIRST`
+또는 `NULLS LAST`를 명시하면 정렬 키가 같은 행을 함께 처리합니다. `RANK`, `DENSE_RANK`, `RANGE`는 동률을 허용합니다.
+[동률 해결 방법](../../../../troubleshooting/tie-conflict/#row-order)
+
 [TEXT 토픽별 이동 합계와 평균](../../../../time-series-sql/rows/#topic-rows)
 
 ### 집계 윈도 함수와 ROWS 프레임

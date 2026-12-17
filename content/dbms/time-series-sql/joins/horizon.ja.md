@@ -37,6 +37,9 @@ RANGEの次の値がTOを超えたら生成を止めます。上の例は−1秒
 句の順序と引数の制約は、[時系列JOIN、TIMESTAMP、TIEのBNF](../../../reference/sql/syntax/time-series-join-syntax/)
 を参照してください。[共通の準備と後片付け](../../#실습-준비)に従い、setup.sqlを実行してから例を試します。
 
+`ERR-02391` の場合は各オフセットで選んだ時刻を確認します。候補を区別する一意なキーを `TIE FIRST BY` または `TIE LAST BY` で指定します。
+[同順位の解消方法](../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## 例を選ぶ
 
 | 番号 | 目的 | 実行 |

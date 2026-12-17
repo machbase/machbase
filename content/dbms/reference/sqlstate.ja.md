@@ -11,6 +11,9 @@ toc: true
 
 [CSV](/dbms/machbase-sqlstate.csv) · [診断](../error-codes/#sqlstate)
 
+`ERR-02131` と `ERR-02391` は SQLSTATE `21000` を共有します。[同順位エラー](../error-codes/#tie-conflict)は番号 2391
+で判別します。
+
 ## 0–999
 
 | ERR | 記号 | SQLSTATE |
@@ -742,6 +745,7 @@ toc: true
 | `ERR-02388` | `ERR_QP_NONTRANSACTIONAL_WRITE_IN_TRANSACTION` | — |
 | `ERR-02389` | `ERR_QP_SAVEPOINT_NOT_FOUND` | `3B001` |
 | `ERR-02390` | `ERR_QP_TABLE_CLEANUP_PENDING` | — |
+| `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` |
 | `ERR-02600` | `ERR_QP_WRONG_SEQUENCE_TABLE_TYPE` | — |
 | `ERR-02601` | `ERR_QP_INVALID_FUNCTION_IN_SEQUENCE_COLUMN` | — |
 | `ERR-02602` | `ERR_QP_INVALID_NEXTVAL_FUNCTION_QUERY` | — |

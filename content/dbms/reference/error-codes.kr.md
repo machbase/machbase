@@ -29,6 +29,7 @@ Machbase 오류는 machsql, 드라이버 예외 메시지와 서버 trace 로그
 | 2010, 2850 | `42601` | 문법 또는 여러 문장 |
 | 2025 | `42P01` | 테이블 없음 |
 | 2056 | `42703` | 컬럼 없음 |
+| 2131, 2391 | `21000` | 단일 행 하위 질의가 여러 행을 반환하거나 시계열 후보가 동률 |
 | 2851 | `42P18` | 바인드 타입 미정 |
 | 2857–2859 | `25001` | DDL 실행 전 거절 |
 | 3027 | `57014` | 실행 취소 |
@@ -67,6 +68,32 @@ COLUMN을 사용합니다. 예를 들어 세 값 중 가운데만 상수이고 �
 | JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
 | Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
+
+## ERR-02391 · 시계열 동률 충돌 {#tie-conflict}
+
+{{< dbms_since "v9.0.0" >}}
+
+| 번호 | 심볼 | SQLSTATE | 메시지 원문 |
+|---|---|---|---|
+| `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` | `E_TIE_CONFLICT: %s. %s` |
+
+Machbase 9.0 Standard Edition은 대표 관측이나 행 순서를 하나로 정할 수 없을 때 원인과 해결 방법을 표시합니다.
+[연산별 동률 해결 방법](../../troubleshooting/tie-conflict/#tie-policies)에서 고유한 순서 키를 확인하세요.
+
+**오류 번호 2391**로 분기합니다. 단일 행 하위 질의가 여러 행을 반환하는 `ERR-02131`도 SQLSTATE `21000`을 사용합니다. 이전 서버를 함께 지원할 때만 2010 또는 2037과 메시지의 `E_TIE_CONFLICT`를 함께 확인합니다. 실제 문법 오류와 타입 오류에는 기존 번호를 사용합니다.
+
+| 환경 | 오류 번호 | SQLSTATE |
+|---|---|---|
+| machsql | `ERR-02391` | `DETAILED_ERRORS = ON` |
+| SQLCLI | `SQLGetDiagRec` · `NativeError` | `SQLGetDiagRec` · `SQLState` |
+| JDBC | `getErrorCode()` | `getSQLState()` |
+| Python | `errno` | `sqlstate` |
+| Embedded | `MachErrorCode(stmt)` | `MachErrorSQLState(stmt)` |
+| .NET | `MachErrorCode` | `SqlState` |
+| Node.js | `errno` | `sqlState` |
+
+실행과 결과 수신 단계에서 모두 오류를 처리하고 다음 요청 전에 진단을 읽습니다. 상세 진단이 OFF여도 새 번호를 `21000`으로 분류하려면 갱신된 SDK가 필요합니다.
+[기존 진단과 이행 방법](../../troubleshooting/tie-conflict/#compatibility)
 
 ## SQL 파서와 함수 오류
 

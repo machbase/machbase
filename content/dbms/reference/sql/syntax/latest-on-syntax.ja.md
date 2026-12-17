@@ -35,6 +35,10 @@ NULLを含まず候補を一意に区別するBYキーを指定すると、FIRST
 あります。検証済みの「数値キー、最後にVARCHAR」の構成と境界条件の例は、
 [14.2 LATEST ON](../../../../time-series-sql/latest/)を参照してください。
 
+同時刻の代表を決められない場合は `ERR-02391` が発生します。`TIE ERROR` で検出するか、`TIE FIRST BY` または `TIE LAST BY` で NULL
+を含まない一意な順序キーを指定します。連番も重複する場合は ID を追加します。
+[同順位の解消方法](../../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## 実行例
 
 [共通の実習準備](../../../../time-series-sql/#실습-준비)を済ませてから実行します。

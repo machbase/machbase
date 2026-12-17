@@ -60,3 +60,7 @@ int read_time(void *stmt)
 次の呼び出し前に `MachErrorSQLState(stmt)` と `MachErrorCode(stmt)`
 を読みます。`MachErrorPosition`、`MachErrorColumn`、`MachErrorParameter` は情報がなければ 0、成功時の SQLSTATE は `00000`
 です。
+
+同順位エラーは実行中にも行の取得中にも発生します。次の要求前に `MachErrorCode(stmt)`, `MachErrorSQLState(stmt)` を確認します。エラー番号 2391
+で同順位を判別します。SQLSTATE `21000` は他のエラーにも使われます。
+[旧サーバーとの互換性](../../../reference/error-codes/#tie-conflict)

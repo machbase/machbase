@@ -120,6 +120,10 @@ When factories reuse device numbers, include both factory and device in the key.
 supports direct comparison of integer columns of different widths or signedness.
 [Identify a device within its factory](./interpolate/#factory-device)
 
+An ambiguous choice at a timestamp raises `ERR-02391`. Use `TIE ERROR` to detect it or specify a
+unique, non-NULL order with `TIE FIRST BY` or `TIE LAST BY`. Add an ID if sequence numbers also tie.
+[Resolve ties](../../troubleshooting/tie-conflict/#tie-policies)
+
 ## Combining a READ Input with a Stored Table
 
 Designate READ's DATETIME column with `TIMESTAMP(column)` and put the device and session keys in

@@ -106,6 +106,10 @@ INTERPOLATE JOIN で右側 TAG の時間条件が補間候補を制限する場�
 工場ごとに装置番号が重複する場合は工場と装置の両方をキーにします。INTERPOLATE JOIN は幅や符号が異なる整数列も直接比較できます。
 [工場と装置を組み合わせて識別する](./interpolate/#factory-device)
 
+同時刻の代表を決められない場合は `ERR-02391` が発生します。`TIE ERROR` で検出するか、`TIE FIRST BY` または `TIE LAST BY` で NULL
+を含まない一意な順序キーを指定します。連番も重複する場合は ID を追加します。
+[同順位の解消方法](../../troubleshooting/tie-conflict/#tie-policies)
+
 ## READ入力と保存テーブルを結合する
 
 READのDATETIME列を `TIMESTAMP(列)` に指定し、装置とセッションのキーをONに含めます。

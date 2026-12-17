@@ -26,6 +26,10 @@ WINDOW JOIN은 이벤트 시각을 기준으로 한 시간창 안의 관측을 *
 
 오른쪽 시각 같은 원시 컬럼도 `MAX(m.TIME)`처럼 집계로 꺼냅니다.
 
+창 안에서 같은 시각에 기록한 행은 각각 집계합니다. 창 시작 전에 있는 대표 관측을 선택할 때 `ERR-02391`이 발생하면
+`INCLUDE PREVAILING TIE LAST BY r.SEQ`처럼 선행 관측의 순서를 지정합니다.
+[동률 해결 방법](../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## 창의 경계와 이전 상태
 
 경계에는 PRECEDING, CURRENT ROW, FOLLOWING을 사용합니다. WINDOW JOIN에서 UNBOUNDED는 지원하지 않습니다. NULL 경계는 빈 창이 되며 음수 폭은 0으로 보정됩니다. 역순 범위는 오류입니다.

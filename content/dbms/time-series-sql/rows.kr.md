@@ -344,10 +344,25 @@ SELECT ID,SUM(VALUE) OVER(ORDER BY TIME ROWS 1 PRECEDING) FROM TS13_TIES;
 
 이 SQL은 오류 동작을 확인하는 예제입니다. 실제 진단:
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+```text
+[ERR-02391: E_TIE_CONFLICT: ROWS found duplicate ORDER BY keys within a partition. Add a unique secondary key to ORDER BY inside OVER.]
+```
+
+`OVER` 안에 `ORDER BY TIME, SEQ`처럼 보조 키를 지정합니다. 같은 시각을 함께 누적하려면 `RANGE`를 사용합니다.
+[동률 해결 방법](../../troubleshooting/tie-conflict/#row-order)
+
+<details>
+<summary>이전 진단 · ERR-02037 / SQLSTATE 42804</summary>
+
 ```text
 Function [E_TIE_CONFLICT] argument data type does not match.
 ```
 
+[이전 서버와의 호환성](../../troubleshooting/tie-conflict/#compatibility)
+
+</details>
 
 ## 8. 음수 프레임 폭 {#example-8}
 

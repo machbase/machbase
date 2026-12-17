@@ -32,6 +32,10 @@ The input WHERE limits the candidates, while the final WHERE filters the selecte
 when the final WHERE removes a row, the next candidate is not sought again.
 Place WITH SOURCE after the time axis. See [source declaration](../source-provenance-syntax/).
 
+An ambiguous choice at a timestamp raises `ERR-02391`. Use `TIE ERROR` to detect it or specify a
+unique, non-NULL order with `TIE FIRST BY` or `TIE LAST BY`. Add an ID if sequence numbers also tie.
+[Resolve ties](../../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## ASOF / LT / NEAREST
 
 ```bnf

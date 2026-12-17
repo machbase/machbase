@@ -25,6 +25,9 @@ WINDOW JOINは、イベント時刻を基準とした時間窓の観測を**す�
 「観測がなかった」と「観測はあったが値がNULLだった」を区別するには、両方のCOUNTを取得してください。
 右側の時刻などの元の列も、`MAX(m.TIME)` のように集計して取得します。
 
+窓内の同時刻の行はそれぞれ集計します。窓の直前の代表を選ぶ際に `ERR-02391` が出たら、`INCLUDE PREVAILING TIE LAST BY r.SEQ`
+のように順序を指定します。 [同順位の解消方法](../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## 窓の境界と直前の状態
 
 境界にはPRECEDING、CURRENT ROW、FOLLOWINGを使います。WINDOW JOINはUNBOUNDEDをサポートしません。

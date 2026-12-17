@@ -109,6 +109,10 @@ ASOF, NEAREST, INTERPOLATE는 왼쪽 기준 시각마다 직전 또는 일치하
 공장마다 장비 번호가 반복되면 공장과 장비를 모두 키로 사용합니다. INTERPOLATE JOIN에서는 서로 다른 폭이나 부호의 정수 컬럼도 직접 비교할 수 있습니다.
 [공장과 장비를 함께 구분하기](./interpolate/#factory-device)
 
+한 시각에 대표 관측을 정할 수 없으면 `ERR-02391`이 발생합니다. `TIE ERROR`로 중복을 검출하거나 `TIE FIRST BY` 또는 `TIE LAST BY`에
+NULL이 없는 고유한 순서 키를 지정하세요. 순번까지 중복되면 ID를 보조 키로 추가합니다.
+[동률 해결 방법](../../troubleshooting/tie-conflict/#tie-policies)
+
 ## READ 입력과 저장 테이블 결합
 
 READ의 DATETIME 컬럼을 `TIMESTAMP(컬럼)`으로 지정하고 장치와 세션 키를 ON에 넣습니다.

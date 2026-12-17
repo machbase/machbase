@@ -1026,6 +1026,10 @@ The mappings follow BOOLEAN, DATE, TIME and TIMESTAMP WITHOUT TIME ZONE in order
 [Cancellation and connection reuse](../concepts-common/#cancel90) · [Error
 positions](../../reference/error-codes/#sqlstate)
 
+A tie may surface during execution or fetching. Check `errno`, `sqlstate` before the next request.
+Error 2391 identifies a tie. SQLSTATE `21000` is shared with other errors.
+[Compatibility with earlier servers](../../reference/error-codes/#tie-conflict)
+
 ## Cancel a long query
 
 {{< dbms_since "v9.0.0" >}}

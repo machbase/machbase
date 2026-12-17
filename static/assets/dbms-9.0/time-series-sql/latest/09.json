@@ -4,5 +4,7 @@
   "title": "최신 시각의 중복은 기본 오류",
   "file": "latest/09.sql",
   "status": "EXPECTED_ERROR",
-  "error": "2010 - Syntax error: near token (E_TIE_CONFLICT)."
+  "error": "2391 - E_TIE_CONFLICT: LATEST ON found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.",
+  "errno": 2391,
+  "sqlstate": "21000"
 }

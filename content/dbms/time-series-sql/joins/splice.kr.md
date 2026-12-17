@@ -360,6 +360,10 @@ TIE RIGHT FIRST BY R.ID;
 `LAST`는 대표값을 선택하며 짝을 짓는 순서를 뒤집지 않습니다. 대표를 선택할 때 `BY` 키 조합은 해당 시각에서 NULL이 없고 유일해야 합니다. 기본 `ERROR`는
 대표값을 정해야 하는데 후보가 모호한 경우에 발생합니다.
 
+`ERR-02391`의 `left input` 또는 `right input`으로 어느 쪽의 순서가 모호한지 확인합니다. `TIE LEFT FIRST BY L.ID`와
+`TIE RIGHT LAST BY R.ID`처럼 해당 측의 규칙을 지정하세요. 양쪽 모두 모호하면 두 절을 함께 사용합니다.
+[동률 해결 방법](../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## 조회 시작 시각과 직전 관측 {#splice-range}
 
 [두 센서 예제](#single-key)에서 20ms 이후의 상태를 표시한다고 가정합니다. 전체 이력을 결합한 뒤 사건 시각으로 결과를 고르면 20ms에 A는 20, B는

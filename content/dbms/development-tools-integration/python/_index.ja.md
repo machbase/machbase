@@ -1013,6 +1013,9 @@ with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
 
 [取り消し結果と接続の再利用](../concepts-common/#cancel90) · [エラー位置](../../reference/error-codes/#sqlstate)
 
+同順位エラーは実行中にも行の取得中にも発生します。次の要求前に `errno`, `sqlstate` を確認します。エラー番号 2391 で同順位を判別します。SQLSTATE `21000`
+は他のエラーにも使われます。 [旧サーバーとの互換性](../../reference/error-codes/#tie-conflict)
+
 ## 時間のかかる検索を取り消す
 
 {{< dbms_since "v9.0.0" >}}

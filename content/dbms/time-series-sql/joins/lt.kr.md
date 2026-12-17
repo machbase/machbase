@@ -264,10 +264,25 @@ SELECT r.VALUE FROM TS13_EVENT e LT JOIN (SELECT * FROM TS13_TIES WHERE TIME<FRO
 
 이 SQL은 오류 동작을 확인하는 예제입니다. 실제 진단:
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+```text
+[ERR-02391: E_TIE_CONFLICT: LT JOIN found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.]
+```
+
+기준 시각보다 앞선 직전 시각에 여러 관측이 있습니다. `TIE LAST BY r.SEQ`로 가장 큰 순번을 선택할 수 있습니다.
+[동률 해결 방법](../../../troubleshooting/tie-conflict/#resolve)
+
+<details>
+<summary>이전 진단 · ERR-02037 / SQLSTATE 42804</summary>
+
 ```text
 Function [E_TIE_CONFLICT] argument data type does not match.
 ```
 
+[이전 서버와의 호환성](../../../troubleshooting/tie-conflict/#compatibility)
+
+</details>
 
 ## 10. 시간축 없는 LOG 입력 거부 {#example-10}
 

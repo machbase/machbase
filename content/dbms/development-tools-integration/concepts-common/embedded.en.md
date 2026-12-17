@@ -63,3 +63,8 @@ since midnight and `mBoolean` for 0 or 1.
 Read `MachErrorSQLState(stmt)` and `MachErrorCode(stmt)` before the next call. `MachErrorPosition`,
 `MachErrorColumn` and `MachErrorParameter` return zero if unavailable. SQLSTATE is `00000` on
 success.
+
+A tie may surface during execution or fetching. Check `MachErrorCode(stmt)`,
+`MachErrorSQLState(stmt)` before the next request. Error 2391 identifies a tie. SQLSTATE `21000` is
+shared with other errors.
+[Compatibility with earlier servers](../../../reference/error-codes/#tie-conflict)

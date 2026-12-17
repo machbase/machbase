@@ -284,6 +284,8 @@
     "expected": null,
     "reason": "선택할 시각 그룹의 중복을 FIRST/LAST와 고유한 순서 키로 해결합니다.",
     "error": "E_TIE_CONFLICT",
+    "errno": 2391,
+    "sqlstate": "21000",
     "checks": {},
     "file": "joins/asof/09.sql"
   },
@@ -582,6 +584,8 @@
     "expected": null,
     "reason": "선택할 시각 그룹의 중복을 FIRST/LAST와 고유한 순서 키로 해결합니다.",
     "error": "E_TIE_CONFLICT",
+    "errno": 2391,
+    "sqlstate": "21000",
     "checks": {},
     "file": "joins/lt/09.sql"
   },
@@ -855,6 +859,8 @@
     "expected": null,
     "reason": "선택할 시각 그룹의 중복을 FIRST/LAST와 고유한 순서 키로 해결합니다.",
     "error": "E_TIE_CONFLICT",
+    "errno": 2391,
+    "sqlstate": "21000",
     "checks": {},
     "file": "joins/nearest/09.sql"
   },
@@ -3902,6 +3908,8 @@
     "expected": null,
     "reason": "최신 시각 동률에는 비NULL·고유한 순서 키로 TIE를 명시합니다.",
     "error": "E_TIE_CONFLICT",
+    "errno": 2391,
+    "sqlstate": "21000",
     "checks": {},
     "file": "latest/09.sql"
   },
@@ -6864,6 +6872,8 @@
     "expected": null,
     "reason": "바깥 ORDER BY가 아니라 OVER 안의 보조 키로 동률을 해소합니다.",
     "error": "E_TIE_CONFLICT",
+    "errno": 2391,
+    "sqlstate": "21000",
     "checks": {},
     "file": "rows/07.sql"
   },

@@ -4,5 +4,7 @@
   "title": "윈도 내부의 모호한 정렬 순서",
   "file": "rows/07.sql",
   "status": "EXPECTED_ERROR",
-  "error": "Function [E_TIE_CONFLICT] argument data type does not match."
+  "error": "2391 - E_TIE_CONFLICT: ROWS found duplicate ORDER BY keys within a partition. Add a unique secondary key to ORDER BY inside OVER.",
+  "errno": 2391,
+  "sqlstate": "21000"
 }

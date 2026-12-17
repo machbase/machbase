@@ -47,6 +47,11 @@ seconds apart even though each is only one second from the reference time.
 
 [Identify a device within its factory](#factory-device) · [Derived integer keys](#derived-integer-key)
 
+Resolve ties at the exact time if it exists. Otherwise check each endpoint separately. In
+`ERR-02391`, `left endpoint` means the observation at or before the reference time and
+`right endpoint` the later one. `MAX GAP` limits the interval. `TIE` selects a candidate at each
+endpoint. [Resolve ties](../../../troubleshooting/tie-conflict/#resolve)
+
 ## Types and Input Scope
 
 It interpolates numeric scalars and numeric ARRAYs of equal length. Integer, FLOAT, and DOUBLE

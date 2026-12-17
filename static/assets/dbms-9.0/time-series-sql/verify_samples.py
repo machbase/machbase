@@ -173,6 +173,22 @@ def dynamic_pivot_checks(connection):
     return results
 
 
+def matches_error(case, exc, legacy_tie=False):
+    if not case['error'] or isinstance(exc, AssertionError):
+        return False
+    if not re.search(case['error'], str(exc), re.I):
+        return False
+    if case.get('errno') != 2391:
+        return True
+    code = getattr(exc, 'errno', None)
+    if code is None:
+        match = re.match(r'^\s*\[?(?:ERR-)?(\d+)\b', str(exc))
+        code = match.group(1) if match else None
+    if legacy_tie:
+        return str(code) == ('2010' if case['topic'] == 'latest' else '2037')
+    return str(code) == '2391' and getattr(exc, 'sqlstate', None) == '21000'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host', default='127.0.0.1')
@@ -180,6 +196,8 @@ def main():
     parser.add_argument('--user', default='SYS')
     parser.add_argument('--password-env', default='TS_SQL_PASSWORD')
     parser.add_argument('--output', default='verification-results.json')
+    parser.add_argument('--legacy-tie', action='store_true',
+                        help='Expect pre-2391 E_TIE_CONFLICT diagnostics on older servers')
     args = parser.parse_args()
     from machbaseAPI import connect
     password = os.environ[args.password_env]
@@ -216,7 +234,7 @@ def main():
                 check_result(case, rows)
                 result.update(status='PASS', rows=rows, columns=columns)
             except Exception as exc:
-                if case['error'] and not isinstance(exc, AssertionError) and re.search(case['error'], str(exc), re.I):
+                if matches_error(case, exc, args.legacy_tie):
                     result.update(status='EXPECTED_ERROR', error=str(exc))
                     assert query(connection, 'SELECT 1 AS N')[0][0][0] == 1
                 else:

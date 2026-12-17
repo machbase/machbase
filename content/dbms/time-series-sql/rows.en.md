@@ -356,10 +356,25 @@ SELECT ID,SUM(VALUE) OVER(ORDER BY TIME ROWS 1 PRECEDING) FROM TS13_TIES;
 
 This SQL is an example for checking the error behavior. The actual diagnostic:
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+```text
+[ERR-02391: E_TIE_CONFLICT: ROWS found duplicate ORDER BY keys within a partition. Add a unique secondary key to ORDER BY inside OVER.]
+```
+
+Add a secondary key inside `OVER`, for example `ORDER BY TIME, SEQ`. Use `RANGE` for a running total
+shared by rows at the same time. [Resolve ties](../../troubleshooting/tie-conflict/#row-order)
+
+<details>
+<summary>Earlier diagnostic · ERR-02037 / SQLSTATE 42804</summary>
+
 ```text
 Function [E_TIE_CONFLICT] argument data type does not match.
 ```
 
+[Compatibility with earlier servers](../../troubleshooting/tie-conflict/#compatibility)
+
+</details>
 
 ## 8. A Negative Frame Width {#example-8}
 

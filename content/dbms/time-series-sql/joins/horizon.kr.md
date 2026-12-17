@@ -41,6 +41,9 @@ HORIZON JOIN은 이벤트마다 여러 시간 오프셋을 더해 조회 시각�
 
 [공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
+각 오프셋에서 선택한 시각에 여러 후보가 있어 `ERR-02391`이 발생하면 해당 후보를 구별할 수 있는 고유한 `TIE FIRST BY` 또는 `TIE LAST BY` 키를
+지정합니다. [동률 해결 방법](../../../troubleshooting/tie-conflict/#tie-policies)
+
 ## 예제 선택
 
 | 번호 | 목적 | 실행 |

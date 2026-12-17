@@ -234,6 +234,10 @@ SELECT ID, TIMEZONE, TIMEZONE_OFFSET, STANDARD_CONFORMING_STRINGS,
 
 `TIMEZONE_OFFSET` is read-only and expressed in seconds. Restore session settings before returning a pooled connection.
 
+Detailed diagnostics for `ERR-02391` show `SQLSTATE=21000`. `POSITION` appears only when the
+location in the original SQL is known. Updated SDKs also report SQLSTATE with details OFF.
+[Resolve ties](../../../../troubleshooting/tie-conflict/#compatibility)
+
 ### SET SQL_LOGGING {#set-sql_logging}
 
 {{< dbms_since "v8.5.0" >}}

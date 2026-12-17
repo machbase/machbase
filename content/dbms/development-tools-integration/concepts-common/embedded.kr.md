@@ -61,3 +61,7 @@ APPEND의 `mDateDays`는 2000-01-01 기준 일수, `mTimeNanos`는 자정 이후
 
 다음 호출 전에 `MachErrorSQLState(stmt)`와 `MachErrorCode(stmt)`를 읽습니다. `MachErrorPosition`,
 `MachErrorColumn`, `MachErrorParameter`는 정보가 없으면 0을 반환합니다. 오류가 없으면 SQLSTATE는 `00000`입니다.
+
+시계열 SQL은 실행과 행 수신 중 모두 동률 오류가 발생할 수 있습니다. 다음 요청 전에 `MachErrorCode(stmt)`, `MachErrorSQLState(stmt)`
+진단을 확인하세요. 오류 번호 2391은 동률 충돌이며 SQLSTATE `21000`은 다른 오류에도 쓰입니다.
+[이전 서버와의 호환성](../../../reference/error-codes/#tie-conflict)

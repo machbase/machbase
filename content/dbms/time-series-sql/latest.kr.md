@@ -225,6 +225,22 @@ SELECT l.ID FROM TS13_TIES l TIMESTAMP(TIME) WHERE l.TIME<FROM_TIMESTAMP(1798729
 
 이 SQL은 오류 동작을 확인하는 예제입니다. 실제 진단:
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+```text
+[ERR-02391: E_TIE_CONFLICT: LATEST ON found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.]
+```
+
+최신 시각에 여러 행이 있으면 `TIE LAST BY l.SEQ`처럼 순번으로 선택합니다.
+[동률 해결 방법](../../troubleshooting/tie-conflict/#resolve)
+
+<details>
+<summary>이전 진단 · ERR-02010 / SQLSTATE 42601</summary>
+
 ```text
 2010 - Syntax error: near token (E_TIE_CONFLICT).
 ```
+
+[이전 서버와의 호환성](../../troubleshooting/tie-conflict/#compatibility)
+
+</details>

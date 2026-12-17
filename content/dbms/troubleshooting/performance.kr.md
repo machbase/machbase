@@ -61,6 +61,8 @@ SELECT * FROM V$ROLLUP;
 
 <a id="memory-out-of"></a>
 
+`ERR-02391`이면 같은 시각의 후보나 윈도 정렬 키가 중복되는지 확인하세요. [시계열 SQL 동률 오류 해결](../tie-conflict/)
+
 ## 메모리 부족
 
 ```sql

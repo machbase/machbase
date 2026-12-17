@@ -27,6 +27,7 @@ Machbase 運用中の問題を、症状確認、原因診断、解決、再発�
 | 19.5 | [バックアップと復旧の問題](./recovery-backup/) | BACKUP、RESTORE、MOUNT、UMOUNT のエラー |
 | 19.6 | [Cluster の問題](./cluster/) | ノード状態と Cluster Edition のエラー |
 | 19.7 | [ROLLUP の問題](./rollup/) | 集計遅延、結果の不一致、再構築の判断 |
+| 19.8 | [時系列 SQL の同順位エラーを解決する](./tie-conflict/) | `ERR-02391`, `TIE`, `ROWS`, SQLSTATE `21000` |
 
 TAG・LOOKUP の UPDATE・DELETE 条件エラーは、各テーブルの制約・トラブルシューティングを参照してください。
 
