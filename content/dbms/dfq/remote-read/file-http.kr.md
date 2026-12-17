@@ -184,6 +184,19 @@ FROM READ(
 
 [HTTPS Parquet 두 파일과 사설 인증서](../#https-union) · [서명 URL 목록](../s3/#signed-list)
 
+### MCAP의 HTTP 전송량 확인 {#mcap-transfer}
+
+[메시지 수 실습](../../formats/mcap/#count-messages)의 `frame.mcap`을 로컬 HTTP 서버에서 읽은 예입니다. 기본 일관성과
+`source.consistency=strong`으로 각각 한 번씩 실행하고 HTTP 서버 로그를 확인했습니다.
+
+| 일관성 | 메시지 수 | GET 요청 | 응답 본문 |
+|---|---:|---:|---:|
+| 기본 | 201 | 1 | 811,715 B |
+| `strong` | 201 | 1 | 811,715 B |
+
+[`source_bytes`](../../operations/#source-bytes)에는 같은 구간을 다시 읽은 양도 포함됩니다. 이 수치만으로 다운로드 횟수를 계산할 수
+없습니다. 요청 횟수와 응답 크기는 서버와 읽기 경로에 따라 달라집니다. `strong`은 원본의 일관성을 검사합니다.
+
 ## 조회 범위와 원본 확인
 
 `LIMIT 1`은 결과를 한 행으로 제한합니다. 실제 전송량은 부분 읽기 조건과 조회에 필요한 데이터 범위에 따라 달라집니다. [원격 Parquet 전송](../../operations/#remote-read-spool)을 참고하십시오.

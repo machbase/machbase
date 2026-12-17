@@ -93,20 +93,41 @@ TEXT_TOPN은 K=LIMIT+OFFSET, seen, stored, peak_rows, peak_bytes, transitions를
 
 ### 파일 크기보다 큰 source_bytes {#source-bytes}
 
-`source_bytes`는 실행 중 입력 인터페이스가 반환한 바이트를 누적합니다. 같은 영역을 두 번 읽으면 두 번 더합니다. 파일의 고유 바이트 수나 운영체제가 실제 디스크에서 읽은 양과 다를 수 있습니다.
-
-[MCAP 실습 파일](../formats/mcap/#byte-sequence)을 준비한 후 실행합니다.
+[메시지 수 실습](../formats/mcap/#count-messages)의 `frame.mcap`은 811,715바이트입니다. 다음 문장은 쿼리를 실제로 실행하고 실행 통계를
+보여 줍니다.
 
 ```sql
-EXPLAIN FULL SELECT COUNT(*)
-FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame');
+EXPLAIN FULL SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+);
 ```
 
-| 파일 크기 | 메시지 수 | `source_bytes` | `decoded_bytes` |
-|---:|---:|---:|---:|
-| 811,715 B | 201 | 3,332,328 | 801,612 |
+기본 조회의 실행 계획에서 `READ_SCAN`과 `READ_INPUT`을 확인합니다.
 
-위 수치는 이 파일과 쿼리의 실행 예입니다. 읽기 경로가 바뀌면 달라질 수 있습니다. 행 수는 COUNT 결과로, 디코딩한 메시지 입력량은 decoded_bytes로 확인하세요.
+```text
+READ_SCAN rows=201
+READ_INPUT source_bytes=2555244 decoded_bytes=801612
+```
+
+Linux x86-64의 Machbase 9.0 Standard Edition에서 같은 파일을 조회한 예입니다. `READ`의 마지막 옵션만 바꿔 비교합니다.
+
+| 설정 | 메시지 수 | `source_bytes` | `decoded_bytes` |
+|---|---:|---:|---:|
+| 생략 | 201 | 2,555,244 | 801,612 |
+| `decode=auto` | 201 | 2,555,244 | 801,612 |
+| `decode=none` | 201 | 2,509,934 | 0 |
+
+`source_bytes`는 실행 중 입력 계층이 반환한 바이트를 누적합니다. 같은 구간을 다시 읽으면 그만큼 더합니다. MCAP은 청크의 CRC를 검사하고 메시지 인덱스의 위치와
+시각을 원본과 대조할 수 있습니다. 이때 이미 읽은 메시지 헤더를 재사용할 수 있지만 무결성 검사는 유지합니다.
+
+`decoded_bytes`는 디코딩 경로에 들어간 메시지의 바이트 수입니다. 배열을 TEXT로 만드는 작업이 줄어도 입력 바이트 수는 같을 수 있습니다.
+`decode=none`의 0은 본문 해석을 생략했다는 뜻입니다.
+
+읽기 경로와 버전에 따라 수치가 달라집니다. 실행 시간은 별도로 측정하고, 실제 디스크 읽기량은 운영체제 통계에서,
+[HTTP 전송량](../remote-read/file-http/#mcap-transfer)은 서버 로그에서 확인하세요.
+
+[04-explain.sql](/assets/dbms-9.0/dfq/mcap-count/04-explain.sql)
 
 ## BINARY 크기와 메모리 확인 {#binary-size}
 

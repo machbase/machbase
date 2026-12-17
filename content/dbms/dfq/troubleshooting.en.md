@@ -36,6 +36,44 @@ the original data means.
 The meaning of each code is collected in
 [READ Error Codes](/dbms/reference/error-codes/#read-error-codes).
 
+## MCAP counts and message body errors {#mcap-decode-errors}
+
+**A message count alone does not establish that every body is valid.** The [counting lab](../formats/mcap/#count-messages) file `invalid-length.mcap` contains one message whose array declares eight bytes but holds four. Execute each statement separately.
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/invalid-length.mcap', 'format=mcap', 'topic=/frame'
+);
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/invalid-length.mcap', 'format=mcap', 'topic=/frame',
+    'decode=auto'
+);
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/invalid-length.mcap', 'format=mcap', 'topic=/frame',
+    'decode=none'
+);
+```
+
+| Setting | Result for this file |
+|---|---|
+| Omitted | `CORRUPT_DATA` |
+| `decode=auto` | 1 |
+| `decode=none` | 1 |
+
+The default query checks the CDR array bounds. `decode=auto` exposes decoding status on the common
+message row. `decode=none` skips the body. If you need the content, query the required fields and
+check the results and errors.
+
+This distinction concerns body errors. Check the source file for container, CRC or message index
+corruption. Finish by counting the valid `frame.mcap` again and confirming 201.
+
+[06-errors.sql](/assets/dbms-9.0/dfq/mcap-count/06-errors.sql)
+
 ## Troubleshoot BINARY queries and image files {#binary-errors}
 
 Run `06-errors.sql` from the [binary lab](../#binary-lab) one statement at a time. Both return

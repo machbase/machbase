@@ -253,6 +253,12 @@ the memory budget, the supported sorts and aggregates use temporary disk, and no
 the same spill policy.
 EXPLAIN FULL actually runs the query. See [DFQ operations](/dbms/dfq/operations/).
 
+### Counting MCAP messages
+
+- For a total count, use [COUNT(*) alone](../../dfq/formats/mcap/#count-messages). Machbase can avoid converting unused ROS 2 `uint8[]` values to TEXT.
+- `COUNT(data)` skips NULLs. `decode=none` disables body decoding. Compare performance using the same counting rules and [error checks](../../dfq/troubleshooting/#mcap-decode-errors).
+- Repeat the same query on the same file and compare median times. Run [EXPLAIN FULL](../../dfq/operations/#source-bytes) separately. Result construction can change elapsed time even when input bytes stay the same.
+
 ## Page boundaries
 
 {{< dbms_since "v9.0.0" >}}

@@ -95,20 +95,40 @@ TEXT_TOPNはK=LIMIT+OFFSET、seen、stored、peak_rows、peak_bytes、transition
 
 ### source_bytes がファイルサイズを超える場合 {#source-bytes}
 
-`source_bytes` は実行中に入力インターフェースが返したバイト数の累計です。同じ範囲を2回読めば2回加算します。ファイルの実サイズや OS の物理ディスク読み取り量とは異なる場合があります。
-
-[MCAP のサンプル](../formats/mcap/#byte-sequence)を準備して実行します。
+[メッセージ件数の実習](../formats/mcap/#count-messages)で使う `frame.mcap` は 811,715 バイトです。次の文はクエリを実行して統計を表示します。
 
 ```sql
-EXPLAIN FULL SELECT COUNT(*)
-FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame');
+EXPLAIN FULL SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+);
 ```
 
-| ファイルサイズ | メッセージ数 | `source_bytes` | `decoded_bytes` |
-|---:|---:|---:|---:|
-| 811,715 B | 201 | 3,332,328 | 801,612 |
+既定の実行計画で `READ_SCAN` と `READ_INPUT` を確認します。
 
-数値はこのファイルでの実行例で、読み取り経路により変わります。行数は COUNT、デコードしたメッセージの入力量は decoded_bytes で確認します。
+```text
+READ_SCAN rows=201
+READ_INPUT source_bytes=2555244 decoded_bytes=801612
+```
+
+Linux x86-64 の Machbase 9.0 Standard Edition で同じファイルを読み、`READ` の最後の `decode` オプションだけを変えた例です。
+
+| 設定 | メッセージ数 | `source_bytes` | `decoded_bytes` |
+|---|---:|---:|---:|
+| 省略 | 201 | 2,555,244 | 801,612 |
+| `decode=auto` | 201 | 2,555,244 | 801,612 |
+| `decode=none` | 201 | 2,509,934 | 0 |
+
+`source_bytes` は実行中に入力層が返したバイトの累計です。同じ範囲を再度読むとその分が加算されます。MCAP はチャンクの CRC
+を検査し、インデックスの位置や時刻を原本と照合します。整合性検査を維持しながら、読み取り済みのメッセージヘッダーを再利用できます。
+
+`decoded_bytes` はデコーダーに渡したメッセージのバイト数です。配列の TEXT 変換を省いても入力バイト数は変わらない場合があります。`decode=none` の 0
+は本文のデコードを省略したことを示します。
+
+値はバージョンや読み取り経路で変わります。実行時間は別に測定し、ディスク読み取り量は OS
+統計、[HTTP 転送量](../remote-read/file-http/#mcap-transfer)はサーバーログで確認します。
+
+[04-explain.sql](/assets/dbms-9.0/dfq/mcap-count/04-explain.sql)
 
 ## BINARY のサイズとメモリを確認する {#binary-size}
 

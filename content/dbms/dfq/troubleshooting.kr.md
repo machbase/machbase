@@ -35,6 +35,43 @@ aliases:
 각 코드의 의미는 [READ 오류 코드](/dbms/reference/error-codes/#read-error-codes)에
 정리되어 있습니다.
 
+## MCAP 메시지 수와 본문 오류 {#mcap-decode-errors}
+
+**메시지 수만으로 모든 본문이 정상인지 판단할 수 없습니다.** [집계 실습](../formats/mcap/#count-messages)의 `invalid-length.mcap`에는 실제 배열이 4바이트인데 길이가 8로 기록된 메시지가 하나 있습니다. 각 문장을 따로 실행합니다.
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/invalid-length.mcap', 'format=mcap', 'topic=/frame'
+);
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/invalid-length.mcap', 'format=mcap', 'topic=/frame',
+    'decode=auto'
+);
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/invalid-length.mcap', 'format=mcap', 'topic=/frame',
+    'decode=none'
+);
+```
+
+| 설정 | 이 파일의 결과 |
+|---|---|
+| 생략 | `CORRUPT_DATA` |
+| `decode=auto` | 1 |
+| `decode=none` | 1 |
+
+기본 조회는 CDR의 배열 범위를 확인합니다. `decode=auto`는 공통 메시지 행에 해석 상태를 제공하고, `decode=none`은 본문을 해석하지 않습니다. 본문을
+사용하려면 필요한 필드를 직접 조회해 결과와 오류를 확인하세요.
+
+이 차이는 본문 오류에 해당합니다. 컨테이너, CRC 또는 메시지 인덱스가 손상되면 원본 파일을 점검하세요. 실습을 마치면 정상 `frame.mcap`을 다시 조회해 201을
+확인합니다.
+
+[06-errors.sql](/assets/dbms-9.0/dfq/mcap-count/06-errors.sql)
+
 ## BINARY 조회와 이미지 파일 문제 해결 {#binary-errors}
 
 [바이너리 실습](../#binary-lab)의 `06-errors.sql`은 한 문장씩 실행합니다. 두 문장 모두 `ERR-02848`을 반환합니다. 첫 문장은 Parquet

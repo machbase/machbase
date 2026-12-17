@@ -181,6 +181,30 @@ ORDER BY id;
 [Message intervals by MCAP topic](../formats/mcap/#topic-gap) ·
 [TEXT partition rules](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
 
+## Count MCAP messages by topic {#mcap-topic-counts}
+
+The [counting lab](../formats/mcap/#count-messages) file `topics.mcap` interleaves messages from two
+motors. Use `target=messages` to select message rows and group them by `topic`.
+
+```sql
+SELECT topic, COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/topics.mcap', 'format=mcap', 'target=messages'
+)
+GROUP BY topic
+ORDER BY topic;
+```
+
+| topic | n |
+|---|---:|
+| /motor/left | 2 |
+| /motor/right | 2 |
+
+`target=topics` lists channels. Count message rows as shown above. You can also calculate
+[intervals per topic](../formats/mcap/#topic-gap) using the same file.
+
+[05-topic.sql](/assets/dbms-9.0/dfq/mcap-count/05-topic.sql)
+
 ## Store camera images in a BINARY column {#camera-binary}
 
 Store both images from the [lab camera topic](../formats/mcap/#mcap-images) in a LOG table, one per

@@ -112,21 +112,45 @@ result is kept.
 
 ### When source_bytes exceeds file size {#source-bytes}
 
-`source_bytes` adds up bytes returned by the input interface during execution. Reading a range twice counts it twice. The total can differ from the unique file bytes and from physical disk reads by the operating system.
-
-Prepare the [MCAP sample](../formats/mcap/#byte-sequence) before running the query.
+The [message count sample](../formats/mcap/#count-messages) `frame.mcap` is 811,715 bytes. The
+following statement executes the query and reports its counters.
 
 ```sql
-EXPLAIN FULL SELECT COUNT(*)
-FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame');
+EXPLAIN FULL SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+);
 ```
 
-| File size | Messages | `source_bytes` | `decoded_bytes` |
-|---:|---:|---:|---:|
-| 811,715 B | 201 | 3,332,328 | 801,612 |
+Look for `READ_SCAN` and `READ_INPUT` in the default query plan.
 
-These measurements are specific to this sample and can vary with the read path. Use COUNT for rows
-and decoded_bytes for the decoded message input.
+```text
+READ_SCAN rows=201
+READ_INPUT source_bytes=2555244 decoded_bytes=801612
+```
+
+This example uses the same file on Machbase 9.0 Standard Edition for Linux x86-64. Only the final
+`decode` option varies.
+
+| Setting | Messages | `source_bytes` | `decoded_bytes` |
+|---|---:|---:|---:|
+| Omitted | 201 | 2,555,244 | 801,612 |
+| `decode=auto` | 201 | 2,555,244 | 801,612 |
+| `decode=none` | 201 | 2,509,934 | 0 |
+
+`source_bytes` sums bytes returned by the input layer during execution. Reading the same region
+again adds to the total. MCAP can check chunk CRCs and compare indexed offsets and timestamps
+against the source. Reusing message headers already read for these checks preserves integrity
+checks.
+
+`decoded_bytes` counts the message bytes entering the decoder. Skipping array conversion to TEXT may
+leave this input count unchanged. Zero with `decode=none` indicates that body decoding was disabled.
+
+Counters depend on the version and read path. Measure elapsed time separately, check physical disk
+reads in OS statistics, and use server logs for
+[HTTP transfer size](../remote-read/file-http/#mcap-transfer).
+
+[04-explain.sql](/assets/dbms-9.0/dfq/mcap-count/04-explain.sql)
 
 ## Check BINARY size and memory {#binary-size}
 

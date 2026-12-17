@@ -233,6 +233,12 @@ prepare時の推論、sourceのopen/decode、SQL分析、全体fetchを分けて
 対応するソート・集計はメモリ予算に応じて一時ディスクを使いますが、全デコーダーが同じspill方針ではありません。
 EXPLAIN FULLは実際に問い合わせを実行します。[DFQ運用](../../dfq/operations/)を参照してください。
 
+### MCAP メッセージを数える場合
+
+- 件数だけが必要なら [COUNT(*) 単独](../../dfq/formats/mcap/#count-messages)で集計します。不要な ROS 2 `uint8[]` の TEXT 変換を省ける場合があります。
+- `COUNT(data)` は NULL を除き、`decode=none` は本文の解釈を無効にします。集計対象と[エラー検出範囲](../../dfq/troubleshooting/#mcap-decode-errors)を揃えて比較します。
+- 同じファイルと SQL で複数回実行し、中央値を比較します。[EXPLAIN FULL](../../dfq/operations/#source-bytes) は別に実行します。入力量が同じでも結果を作る処理で実行時間は変わります。
+
 ## ページ境界
 
 {{< dbms_since "v9.0.0" >}}

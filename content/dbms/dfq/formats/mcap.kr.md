@@ -33,6 +33,7 @@ LeRobot 샘플은 이 센서 파일과 별개입니다.
 | 토픽 목록과 스키마 살펴보기 | `format`, `target`, `mode` | [예제 5](#example-5) |
 | 컬럼과 SQL 타입 확인 | `format`, `topic`, `mode`, `view` | [예제 6](#example-6) |
 | payload 원본을 작은 청크로 읽기 | `format`, `topic`, `target`, `row`, `mode`, `raw.representation`, `raw.chunk_bytes` | [예제 7](#example-7) |
+| 토픽의 메시지 수 조회하기 | `topic`, `COUNT(*)` | [집계 예제](#count-messages) |
 | 바이트 배열을 한 값으로 읽기 | `project.d=data`, `type.d=BINARY` | [4바이트 예제](#byte-sequence) |
 | JPEG와 PNG 저장 | `target=attachments` 또는 `topic` | [이미지 실습](#mcap-images) |
 
@@ -56,7 +57,7 @@ sensor.mcap
 | 옵션 | 기본값 | 허용값과 범위 | 역할 |
 |---|---|---|---|
 | `topic` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 대소문자를 구분하는 정확한 MCAP 토픽명 |
-| `decode` | 지정하지 않음 | none,auto | 명시적인 메시지 해석 정책. 생략한 자동 native 조회와 구분 |
+| `decode` | 지정하지 않음 | none,auto | 명시적인 메시지 해석 정책. 생략한 자동 native 조회와 구분  · [생략과 명시의 차이](#count-decode) |
 | `sensor` | 지정하지 않음 | points,pixels,joints | 해석된 points/pixels/joints 배열 선택 |
 | `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
 | `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 컬럼별 SQL 타입. * 위치에 컬럼명 사용  [바이트 배열 읽기](#byte-sequence) |
@@ -507,6 +508,8 @@ INT64 최솟값 `-9223372036854775808`은 LONG의 NULL 예약값이고, UINT64 �
 
 [실습 파일](/assets/dbms-9.0/dfq/frame.zip)을 DB 서버의 `/tmp`에 풉니다. `/frame` 토픽의 `data` 필드는 `uint8[]`입니다. 첫 메시지는 4바이트, 나머지 200개는 각각 4,000바이트입니다. 다른 경로를 쓰면 모든 예제의 경로를 바꾸세요.
 
+메시지 수만 필요하면 [토픽별 집계](#count-messages)를 참고하세요. 두 실습의 `frame.mcap`은 같은 파일입니다.
+
 | `type.d` | 첫 메시지의 결과 |
 |---|---|
 | 생략 | TEXT로 표현한 JSON 숫자 목록 `[255,216,255,224]` |
@@ -581,6 +584,99 @@ SELECT CAST(d AS DOUBLE[4]) AS four_bytes FROM READ('/tmp/frame.mcap', 'format=m
 ```
 
 [클라이언트 점검](../../clients/#variable-array) · [읽기 통계](../../operations/#source-bytes)
+
+## 토픽의 메시지 수 조회하기 {#count-messages}
+
+Machbase 9.0 Standard Edition에서 토픽별 메시지 수만 확인하려면 `decode`를 생략하고 `COUNT(*)`를 사용합니다.
+
+[MCAP 집계 실습 파일](/assets/dbms-9.0/dfq/mcap-count/samples.zip) ·
+[01-count.sql](/assets/dbms-9.0/dfq/mcap-count/01-count.sql) ·
+[02-decode.sql](/assets/dbms-9.0/dfq/mcap-count/02-decode.sql) ·
+[03-filter.sql](/assets/dbms-9.0/dfq/mcap-count/03-filter.sql)
+
+DB 서버의 빈 `/srv/dfq/mcap-count` 디렉터리에 압축을 풉니다. 아래 예제는 [바이트 배열 실습](#byte-sequence)과 같은 `frame.mcap`을
+사용합니다. 이미 `/tmp`에 풀었다면 이 파일의 경로만 `/tmp/frame.mcap`으로 바꾸면 됩니다.
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+);
+```
+
+결과는 **201**입니다. `/frame`의 첫 메시지에는 4바이트, 나머지 200개에는 각각 4,000바이트의 ROS 2 `uint8[]` 배열이 있습니다.
+
+위와 같이 한 토픽의 행 수만 집계하면 Machbase는 CDR 배열의 길이와 범위를 검사한 뒤 사용하지 않는 배열의 TEXT 변환을 생략할 수 있습니다. 변환 결과가 TEXT
+크기 한도에 들어간다고 확정할 수 없으면 실제로 변환해 검사합니다.
+
+### 전체 행과 값이 있는 행 구분하기
+
+```sql
+SELECT COUNT(data) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+);
+
+SELECT COUNT(*) AS messages, COUNT(reading) AS non_null
+FROM READ(
+    '/srv/dfq/mcap-count/nullable.mcap', 'format=mcap', 'topic=/sensor'
+);
+```
+
+`COUNT(data)`는 `data`가 NULL인 행을 제외합니다. `frame.mcap`은 모든 행에 값이 있으므로 결과가 201입니다. `nullable.mcap`의
+`reading`은 차례로 10, NULL, 30입니다.
+
+| messages | non_null |
+|---:|---:|
+| 3 | 2 |
+
+### 메시지 길이로 필터링하기
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+)
+WHERE LENGTH(data) > 100;
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.payload=data', 'type.payload=BINARY'
+)
+WHERE LENGTH(payload) > 100;
+```
+
+두 결과는 모두 200입니다. 첫 쿼리는 JSON 숫자 목록을 표현한 TEXT의 길이를, 둘째 쿼리는 `data` 배열의 실제 바이트 수를 검사합니다. 다른 입력에서는 결과가
+달라질 수 있습니다.
+
+`COUNT(data)`와 본문 조건이 있는 조회는 필드 값을 확인해야 합니다. `WHERE`, `JOIN`, `GROUP BY` 또는 정렬을 추가하면 단일 `COUNT(*)`와
+같은 최적화를 기대할 수 없습니다. BINARY의 NULL 여부로 집계할 때는 `COUNT(LENGTH(payload))`를 사용합니다.
+
+### 디코딩 옵션 선택하기 {#count-decode}
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame',
+    'decode=auto'
+);
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame',
+    'decode=none'
+);
+```
+
+| 설정 | 사용할 때 | 결과 |
+|---|---|---:|
+| 생략 | 토픽의 메시지 수를 세거나 해석 가능한 본문을 필드로 조회 | 201 |
+| `decode=auto` | 공통 메시지 컬럼과 함께 디코딩 상태 확인 | 201 |
+| `decode=none` | 본문 해석 없이 공통 메시지 정보 조회 | 201 |
+
+옵션에 따라 반환 컬럼과 검출되는 오류가 달라집니다. [손상된 본문 비교](../../troubleshooting/#mcap-decode-errors) ·
+[읽기 통계](../../operations/#source-bytes) · [여러 토픽 집계](../../analysis-load/#mcap-topic-counts)
 
 ## MCAP에서 JPEG와 PNG 추출하기 {#mcap-images}
 

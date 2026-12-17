@@ -184,6 +184,19 @@ FROM READ(
 
 [HTTPS Parquet 2件と CA](../#https-union) · [署名付き URL](../s3/#signed-list)
 
+### MCAP の HTTP 転送量を確認する {#mcap-transfer}
+
+[件数の実習](../../formats/mcap/#count-messages)の `frame.mcap` をローカル HTTP サーバーから読みました。既定の一貫性と
+`source.consistency=strong` で各1回実行し、HTTP サーバーログを確認した例です。
+
+| 一貫性 | メッセージ数 | GET 要求 | 応答本文 |
+|---|---:|---:|---:|
+| 既定 | 201 | 1 | 811,715 B |
+| `strong` | 201 | 1 | 811,715 B |
+
+[`source_bytes`](../../operations/#source-bytes)
+は同じ範囲の再読み取りも含むため、これだけでダウンロード回数は求められません。要求回数や応答サイズはサーバーと読み取り経路で変わります。`strong` は原本の一貫性を確認します。
+
 ## 照会範囲と原本の確認
 
 `LIMIT 1`は結果を1行に制限します。転送量は部分読み込みの可否と照会に必要なデータ範囲で変わります。[リモートParquetの転送](../../operations/#remote-read-spool)を参照してください。

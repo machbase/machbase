@@ -36,6 +36,7 @@ The LeRobot sample is separate from this sensor file.
 | Exploring the topic list and the schemas | `format`, `target`, `mode` | [Example 5](#example-5) |
 | Checking the columns and SQL types | `format`, `topic`, `mode`, `view` | [Example 6](#example-6) |
 | Reading the raw payload in small chunks | `format`, `topic`, `target`, `row`, `mode`, `raw.representation`, `raw.chunk_bytes` | [Example 7](#example-7) |
+| Count messages in a topic | `topic`, `COUNT(*)` | [Counting examples](#count-messages) |
 | Read a byte array as one value | `project.d=data`, `type.d=BINARY` | [Four-byte sample](#byte-sequence) |
 | Save JPEG and PNG files | `target=attachments` or `topic` | [Image lab](#mcap-images) |
 
@@ -59,7 +60,7 @@ sensor.mcap
 | Option | Default | Allowed values and range | Role |
 |---|---|---|---|
 | `topic` | Not specified | The string and type rules described below | The exact, case-sensitive MCAP topic name |
-| `decode` | Not specified | none,auto | The explicit message parsing policy. Distinct from an automatic native query with it omitted |
+| `decode` | Not specified | none,auto | The explicit message parsing policy. Distinct from an automatic native query with it omitted  · [Omitted and explicit options](#count-decode) |
 | `sensor` | Not specified | points,pixels,joints | Selects the parsed points, pixels, or joints array |
 | `names` | Not specified | A comma-separated list using CSV quoting | Names the output columns in source order |
 | `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of *  [Read byte arrays](#byte-sequence) |
@@ -536,6 +537,8 @@ input beyond the declared bound is handled, see
 
 Extract the [sample](/assets/dbms-9.0/dfq/frame.zip) into `/tmp` on the DB server. The `data` field on topic `/frame` is `uint8[]`. Its first message carries four bytes and the other 200 carry 4,000 each. Adjust the paths if needed.
 
+To count messages, see [topic counts](#count-messages). Both exercises use the same `frame.mcap` file.
+
 | `type.d` | First message |
 |---|---|
 | Omitted | JSON number list `[255,216,255,224]` as TEXT |
@@ -613,6 +616,106 @@ SELECT CAST(d AS DOUBLE[4]) AS four_bytes FROM READ('/tmp/frame.mcap', 'format=m
 ```
 
 [Check the client](../../clients/#variable-array) · [Read statistics](../../operations/#source-bytes)
+
+## Count messages in a topic {#count-messages}
+
+In Machbase 9.0 Standard Edition, use `COUNT(*)` with `decode` omitted when you need only the number
+of messages in a topic.
+
+[MCAP counting lab](/assets/dbms-9.0/dfq/mcap-count/samples.zip) ·
+[01-count.sql](/assets/dbms-9.0/dfq/mcap-count/01-count.sql) ·
+[02-decode.sql](/assets/dbms-9.0/dfq/mcap-count/02-decode.sql) ·
+[03-filter.sql](/assets/dbms-9.0/dfq/mcap-count/03-filter.sql)
+
+Extract the archive to an empty `/srv/dfq/mcap-count` directory on the DB server. The
+[byte array exercise](#byte-sequence) uses the same `frame.mcap`. If you already extracted it to
+`/tmp`, change just that path to `/tmp/frame.mcap`.
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+);
+```
+
+The result is **201**. The first message in `/frame` contains a four-byte ROS 2 `uint8[]` array.
+Each of the other 200 contains 4,000 bytes.
+
+For this single-topic count, Machbase checks the CDR array length and bounds and can skip converting
+the unused array to TEXT. If the result might exceed the TEXT limit, Machbase performs the
+conversion to check its size.
+
+### Count rows or non-NULL values
+
+```sql
+SELECT COUNT(data) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+);
+
+SELECT COUNT(*) AS messages, COUNT(reading) AS non_null
+FROM READ(
+    '/srv/dfq/mcap-count/nullable.mcap', 'format=mcap', 'topic=/sensor'
+);
+```
+
+`COUNT(data)` skips rows where `data` is NULL. Every row in `frame.mcap` has a value, so the result
+is 201. In `nullable.mcap` the readings are 10, NULL and 30.
+
+| messages | non_null |
+|---:|---:|
+| 3 | 2 |
+
+### Filter by message field length
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+)
+WHERE LENGTH(data) > 100;
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.payload=data', 'type.payload=BINARY'
+)
+WHERE LENGTH(payload) > 100;
+```
+
+Both queries return 200. The first tests the length of the TEXT representation of the JSON number
+list. The second tests the byte count of the `data` array. Other inputs can give different counts.
+
+`COUNT(data)` and filters on message content require field values. Queries with `WHERE`, `JOIN`,
+`GROUP BY` or sorting do not qualify for the same single-count optimization. Use
+`COUNT(LENGTH(payload))` to count non-NULL BINARY values.
+
+### Choose a decoding option {#count-decode}
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame',
+    'decode=auto'
+);
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame',
+    'decode=none'
+);
+```
+
+| Setting | Use case | Count |
+|---|---|---:|
+| Omitted | Count topic messages or query supported native fields | 201 |
+| `decode=auto` | Check decoding status alongside common message columns | 201 |
+| `decode=none` | Read common message information without decoding the body | 201 |
+
+The returned columns and detected errors depend on this setting.
+[Malformed body example](../../troubleshooting/#mcap-decode-errors) ·
+[Read counters](../../operations/#source-bytes) ·
+[Count multiple topics](../../analysis-load/#mcap-topic-counts)
 
 ## Extract JPEG and PNG images from MCAP {#mcap-images}
 

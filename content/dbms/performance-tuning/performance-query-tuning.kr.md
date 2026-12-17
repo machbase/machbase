@@ -241,6 +241,12 @@ LIMIT이 작아도 전체 스키마 추론이나 TEXT 정렬 비용이 남을 �
 지원되는 정렬과 집계는 임시 디스크를 사용하며 모든 decoder가 같은 spill 정책을 갖지는 않습니다.
 EXPLAIN FULL은 실제 질의를 실행합니다. [DFQ 운영](/kr/dbms/dfq/operations/)을 참고하십시오.
 
+### MCAP 메시지 수를 집계할 때
+
+- 전체 건수만 필요하면 [단일 COUNT(*)](../../dfq/formats/mcap/#count-messages)를 사용합니다. 사용하지 않는 ROS 2 `uint8[]`의 TEXT 변환 비용을 줄일 수 있습니다.
+- `COUNT(data)`는 NULL을 제외합니다. `decode=none`은 본문 해석을 끕니다. 성능을 비교할 때 집계 대상과 [오류 검출 범위](../../dfq/troubleshooting/#mcap-decode-errors)를 동일하게 맞추세요.
+- 같은 파일과 SQL로 여러 번 실행해 중앙값을 비교합니다. [EXPLAIN FULL](../../dfq/operations/#source-bytes)은 별도로 실행합니다. 입력량이 같아도 결과 생성 비용에 따라 실행 시간은 달라질 수 있습니다.
+
 ## 페이지 경계
 
 {{< dbms_since "v9.0.0" >}}

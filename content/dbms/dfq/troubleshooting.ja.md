@@ -34,6 +34,42 @@ aliases:
 
 各コードの意味は[READエラーコード](../../reference/error-codes/#read-error-codes)を参照してください。
 
+## MCAP のメッセージ件数と本文エラー {#mcap-decode-errors}
+
+**件数だけではすべての本文が正常かどうかは判断できません。** [集計の実習](../formats/mcap/#count-messages)の `invalid-length.mcap` は実際には4バイトの配列長を 8 と記録したメッセージを1件含みます。各文を個別に実行してください。
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/invalid-length.mcap', 'format=mcap', 'topic=/frame'
+);
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/invalid-length.mcap', 'format=mcap', 'topic=/frame',
+    'decode=auto'
+);
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/invalid-length.mcap', 'format=mcap', 'topic=/frame',
+    'decode=none'
+);
+```
+
+| 設定 | このファイルの結果 |
+|---|---|
+| 省略 | `CORRUPT_DATA` |
+| `decode=auto` | 1 |
+| `decode=none` | 1 |
+
+既定の照会は CDR 配列の範囲を確認します。`decode=auto` は共通メッセージ行でデコード状態を示し、`decode=none`
+は本文を解釈しません。本文が必要な場合は対象フィールドを直接照会し、結果とエラーを確認します。
+
+この違いは本文エラーに関するものです。コンテナ、CRC、メッセージインデックスの破損は元ファイルを確認します。最後に正常な `frame.mcap` を再照会し 201 件を確認します。
+
+[06-errors.sql](/assets/dbms-9.0/dfq/mcap-count/06-errors.sql)
+
 ## BINARY の照会と画像ファイルの問題を解決する {#binary-errors}
 
 [バイナリ実習](../#binary-lab)の `06-errors.sql` は1文ずつ実行します。両方とも `ERR-02848` を返します。最初の文は Parquet LIST

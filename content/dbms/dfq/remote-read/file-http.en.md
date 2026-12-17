@@ -187,6 +187,21 @@ FROM READ(
 
 [Two HTTPS Parquet files and a private CA](../#https-union) · [Signed URLs](../s3/#signed-list)
 
+### Check HTTP transfer size for MCAP {#mcap-transfer}
+
+This example serves [the counting lab](../../formats/mcap/#count-messages) file `frame.mcap` over
+local HTTP. We ran the count once with default consistency and once with
+`source.consistency=strong`, checking the HTTP server log after each run.
+
+| Consistency | Messages | GET requests | Response body |
+|---|---:|---:|---:|
+| Default | 201 | 1 | 811,715 B |
+| `strong` | 201 | 1 | 811,715 B |
+
+[`source_bytes`](../../operations/#source-bytes) includes repeated reads of the same range. Use HTTP
+logs to count downloads. Request counts and response sizes depend on the server and read path. The
+`strong` setting checks source consistency.
+
 ## Query Scope and Verifying the Source
 
 `LIMIT 1` limits the result to one row. Transfer volume depends on whether partial reads are available and which data the query needs. See [Remote Parquet transfer](../../operations/#remote-read-spool).

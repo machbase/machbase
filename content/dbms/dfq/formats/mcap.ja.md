@@ -34,6 +34,7 @@ LeRobotの例は、このセンサーファイルとは別のデータです。
 | トピック一覧とスキーマを調べる | `format`, `target`, `mode` | [例5](#example-5) |
 | 列とSQL型を確認する | `format`, `topic`, `mode`, `view` | [例6](#example-6) |
 | 元のpayloadを小さなチャンクで読む | `format`, `topic`, `target`, `row`, `mode`, `raw.representation`, `raw.chunk_bytes` | [例7](#example-7) |
+| トピックのメッセージ数を調べる | `topic`, `COUNT(*)` | [集計例](#count-messages) |
 | バイト配列を1値で読む | `project.d=data`, `type.d=BINARY` | [4バイトの例](#byte-sequence) |
 | JPEG と PNG を保存 | `target=attachments` または `topic` | [画像の実習](#mcap-images) |
 
@@ -57,7 +58,7 @@ sensor.mcap
 | オプション | 既定値 | 許可する値・範囲 | 役割 |
 |---|---|---|---|
 | `topic` | 未指定 | 後述の文字列・型の規則を参照 | 大文字・小文字を区別する正確なMCAPトピック名。 |
-| `decode` | 未指定 | none,auto | 明示的なメッセージ解釈方針。省略時の自動native照会とは異なります。 |
+| `decode` | 未指定 | none,auto | 明示的なメッセージ解釈方針。省略時の自動native照会とは異なります。  · [省略と指定の違い](#count-decode) |
 | `sensor` | 未指定 | points,pixels,joints | 解釈済みのpoints/pixels/joints配列を選びます。 |
 | `names` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 元の順序に従って出力列名を指定します。 |
 | `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。  [バイト配列を読む](#byte-sequence) |
@@ -468,6 +469,8 @@ INT64最小値−9223372036854775808はLONG、UINT64最大値1844674407370955161
 
 [実習ファイル](/assets/dbms-9.0/dfq/frame.zip)を DB サーバーの `/tmp` に展開します。トピック `/frame` の `data` は `uint8[]` です。先頭のメッセージは4バイト、残り200件は各4,000バイトです。配置先に応じてパスを変更します。
 
+件数だけが必要な場合は[トピック別の集計](#count-messages)を参照してください。両方の例は同じ `frame.mcap` を使います。
+
 | `type.d` | 先頭の結果 |
 |---|---|
 | 省略 | TEXT の JSON 数値リスト `[255,216,255,224]` |
@@ -541,6 +544,97 @@ SELECT CAST(d AS DOUBLE[4]) AS four_bytes FROM READ('/tmp/frame.mcap', 'format=m
 ```
 
 [クライアントの確認](../../clients/#variable-array) · [読み取り統計](../../operations/#source-bytes)
+
+## トピックのメッセージ数を調べる {#count-messages}
+
+Machbase 9.0 Standard Edition でトピックのメッセージ数だけを調べるには、`decode` を省略して `COUNT(*)` を使います。
+
+[MCAP 集計用サンプル](/assets/dbms-9.0/dfq/mcap-count/samples.zip) ·
+[01-count.sql](/assets/dbms-9.0/dfq/mcap-count/01-count.sql) ·
+[02-decode.sql](/assets/dbms-9.0/dfq/mcap-count/02-decode.sql) ·
+[03-filter.sql](/assets/dbms-9.0/dfq/mcap-count/03-filter.sql)
+
+DB サーバーの空の `/srv/dfq/mcap-count` に展開します。[バイト配列の例](#byte-sequence)と同じ `frame.mcap` を使います。すでに `/tmp`
+に展開した場合はこのファイルのパスだけを `/tmp/frame.mcap` に変更します。
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+);
+```
+
+結果は **201** です。`/frame` の最初のメッセージには4バイト、残りの200件には各4,000バイトの ROS 2 `uint8[]` 配列があります。
+
+このように1トピックの件数だけを集計する場合、CDR 配列の長さと範囲を確認し、使用しない配列の TEXT 変換を省略できます。TEXT の上限内に収まると判断できない場合は実際に変換して確認します。
+
+### 全行と値のある行を数え分ける
+
+```sql
+SELECT COUNT(data) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+);
+
+SELECT COUNT(*) AS messages, COUNT(reading) AS non_null
+FROM READ(
+    '/srv/dfq/mcap-count/nullable.mcap', 'format=mcap', 'topic=/sensor'
+);
+```
+
+`COUNT(data)` は `data` が NULL の行を除きます。`frame.mcap` は全行に値があるため結果は 201 です。`nullable.mcap` の `reading`
+は順に 10、NULL、30 です。
+
+| messages | non_null |
+|---:|---:|
+| 3 | 2 |
+
+### メッセージのフィールド長で絞り込む
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame'
+)
+WHERE LENGTH(data) > 100;
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.payload=data', 'type.payload=BINARY'
+)
+WHERE LENGTH(payload) > 100;
+```
+
+どちらも 200 件です。最初の文は JSON 数値リストを表す TEXT の長さ、次の文は `data` 配列の実際のバイト数を調べます。入力によっては件数が異なります。
+
+`COUNT(data)` や本文の条件には値の確認が必要です。`WHERE`、`JOIN`、`GROUP BY`、ソートを含む場合は単独の `COUNT(*)` と同じ最適化の対象外です。NULL
+以外の BINARY 値を数えるには `COUNT(LENGTH(payload))` を使います。
+
+### デコード方法を選ぶ {#count-decode}
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame',
+    'decode=auto'
+);
+
+SELECT COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/frame.mcap', 'format=mcap', 'topic=/frame',
+    'decode=none'
+);
+```
+
+| 設定 | 用途 | 件数 |
+|---|---|---:|
+| 省略 | 件数の確認、対応する本文のフィールド照会 | 201 |
+| `decode=auto` | 共通メッセージ列とデコード状態の確認 | 201 |
+| `decode=none` | 本文をデコードせず共通情報を照会 | 201 |
+
+設定によって返す列と検出するエラーが変わります。[破損した本文の例](../../troubleshooting/#mcap-decode-errors) ·
+[読み取り統計](../../operations/#source-bytes) · [複数トピックの集計](../../analysis-load/#mcap-topic-counts)
 
 ## MCAP から JPEG と PNG を取り出す {#mcap-images}
 

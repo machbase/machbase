@@ -173,6 +173,30 @@ ORDER BY id;
 [MCAP의 토픽별 메시지 간격](../formats/mcap/#topic-gap) ·
 [TEXT 파티션의 비교 규칙](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
 
+## MCAP에서 토픽별 메시지 수 구하기 {#mcap-topic-counts}
+
+[집계 실습](../formats/mcap/#count-messages)의 `topics.mcap`에는 두 모터의 메시지가 섞여 있습니다. `target=messages`로 메시지
+행을 선택하고 `topic`으로 묶습니다.
+
+```sql
+SELECT topic, COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/topics.mcap', 'format=mcap', 'target=messages'
+)
+GROUP BY topic
+ORDER BY topic;
+```
+
+| topic | n |
+|---|---:|
+| /motor/left | 2 |
+| /motor/right | 2 |
+
+`target=topics`는 채널 목록을 반환합니다. 메시지 건수는 위처럼 메시지 행에서 집계합니다. 같은 파일로
+[토픽별 기록 간격](../formats/mcap/#topic-gap)도 계산할 수 있습니다.
+
+[05-topic.sql](/assets/dbms-9.0/dfq/mcap-count/05-topic.sql)
+
 ## 카메라 이미지를 BINARY 컬럼에 저장하기 {#camera-binary}
 
 [실습 MCAP](../formats/mcap/#mcap-images)의 카메라 토픽에서 이미지 두 장을 LOG 테이블에 한 행씩 저장합니다. 실습용 DB에서 사용하지 않는 테이블

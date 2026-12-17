@@ -174,6 +174,30 @@ ORDER BY id;
 [MCAP トピック別のメッセージ間隔](../formats/mcap/#topic-gap) ·
 [TEXT の比較規則](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
 
+## MCAP でトピック別のメッセージ数を求める {#mcap-topic-counts}
+
+[集計の実習](../formats/mcap/#count-messages)の `topics.mcap` には2つのモーターのメッセージが混在しています。`target=messages`
+でメッセージ行を選び、`topic` でまとめます。
+
+```sql
+SELECT topic, COUNT(*) AS n
+FROM READ(
+    '/srv/dfq/mcap-count/topics.mcap', 'format=mcap', 'target=messages'
+)
+GROUP BY topic
+ORDER BY topic;
+```
+
+| topic | n |
+|---|---:|
+| /motor/left | 2 |
+| /motor/right | 2 |
+
+`target=topics`
+はチャンネル一覧を返します。件数は上のようにメッセージ行で集計します。同じファイルで[トピック別の記録間隔](../formats/mcap/#topic-gap)も計算できます。
+
+[05-topic.sql](/assets/dbms-9.0/dfq/mcap-count/05-topic.sql)
+
 ## カメラ画像を BINARY 列に保存する {#camera-binary}
 
 [実習用カメラトピック](../formats/mcap/#mcap-images)から画像2枚を1行ずつ LOG テーブルに格納します。実習 DB で未使用のテーブル名を選んでください。
