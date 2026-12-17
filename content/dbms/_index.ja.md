@@ -24,7 +24,7 @@ aliases:
 |---|---|---|
 | {{< dbms_since "v8.5.0" >}} | 8.5.0以前 | [TAGテーブル](./tag-table-usage/overview-use-criteria/)、[LOGテーブル](./log-table-usage/overview-use-criteria/) |
 | {{< dbms_since "v8.7.0" >}} | 8.7.0 | [数値ARRAY](./reference/sql/types/array/)、[LOOKUP・VOLATILEのAUTO_INCREMENT](./reference/sql/syntax/auto-increment-syntax/) |
-| {{< dbms_since "v9.0.0" >}} | 9.0.0 | [S3の複数Parquetファイルの照会](./dfq/remote-read/s3/#s3-parquet-multiple)、[ベクトル検索](./ai-search-graphrag/), [データ型](./reference/sql/types/)、[タイムゾーン](./time-series-sql/time-zones/)、[DDL とトランザクション](./rdb-table-usage/transaction/#ddl90)、[9.0 への移行](./reference/support-scope-constraints/compatibility-version/#upgrade90) |
+| {{< dbms_since "v9.0.0" >}} | 9.0.0 | [READ による複数ファイルの照会](./dfq/multiple-files/#input-methods)、[S3 Parquet プレフィックス](./dfq/remote-read/s3/#s3-parquet-prefix)、[ベクトル検索](./ai-search-graphrag/), [データ型](./reference/sql/types/)、[タイムゾーン](./time-series-sql/time-zones/)、[DDL とトランザクション](./rdb-table-usage/transaction/#ddl90)、[9.0 への移行](./reference/support-scope-constraints/compatibility-version/#upgrade90) |
 
 非対応の表示は、その項目が初めて使えなくなったバージョンを示します。旧環境の運用には該当バージョンの説明と例を参照してください。
 

@@ -11,6 +11,9 @@ aliases:
 
 1つのdataset、または同じgroup直下のdatasetを列にまとめて照会します。実習ファイルには/records、/table/id、/table/v、/matrixがあります。
 
+[複数ファイル](../../multiple-files/#format-rules)を読む場合は同じスキームの URI を列挙します。glob は通常パスでのみ使用できます。
+各ファイルで選択した配列のデータ型と次元に互換性があるか確認します。
+
 ## 実習の準備
 
 [実習ファイル一式](/assets/dbms-9.0/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。

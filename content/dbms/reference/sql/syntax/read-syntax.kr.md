@@ -24,7 +24,10 @@ SELECT ... FROM READ('SELECT ...' [, 'name=value' ...]) [alias];
 뒤의 등호와 공백은 값의 일부입니다. 입력 config JSON은 지원하지 않습니다.
 내부 SELECT 문자열의 분류와 제약은 아래 SQL 입력 절을 따릅니다.
 
-S3 Parquet의 명시 객체 목록은 위치 인자 또는 `sources=`로 지정합니다. `source.mode=prefix`는 `/`로 끝나는 S3 URI 하나와 `format=parquet`를 사용합니다. 파티션 열과 예제는 [S3 Parquet 조회](../../../../dfq/remote-read/s3/#s3-parquet-multiple)를 참고하십시오.
+일반 경로 또는 같은 스킴의 URI를 위치 인자로 나열하거나 `sources=`로 지정합니다. file, HTTP, HTTPS, FTP, FTPS, TFTP, S3 각각을
+지원합니다. 같은 경로의 반복과 서로 다른 스킴의 혼합은 거절됩니다. 명시한 목록에는 동일한 리더로 읽을 수 있는 호환 파일을 사용합니다.
+
+일반 경로만 glob을 지원합니다. `source.mode=prefix`는 `/`로 끝나는 단일 S3 URI와 `format=parquet`에만 적용합니다. [목록 문법](../../../../dfq/read-options/#source-list) · [포맷별 제약](../../../../dfq/multiple-files/#format-rules) · [S3 Parquet](../../../../dfq/remote-read/s3/#s3-parquet-multiple)
 
 ## 반환 모드와 옵션
 

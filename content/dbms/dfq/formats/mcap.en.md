@@ -12,6 +12,9 @@ aliases:
 Selects the messages, topics, schemas, attachments, and metadata inside a file. The sample has 5 JSON
 messages on the /sensor topic, with id and v in their bodies.
 
+To [read multiple files](../../multiple-files/#format-rules), list each URI using the same scheme. Globs apply only to plain paths.
+When expanding messages from one topic into columns, check field types across files.
+
 ## Exercise Setup
 
 Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB

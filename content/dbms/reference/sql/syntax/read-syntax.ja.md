@@ -25,7 +25,10 @@ READの引数はすべてSQL文字列リテラルです。位置引数のファ�
 入力のconfig JSONは使えません。内側のSELECT文字列の判定と制約は、以下のSQL入力の
 説明に従います。
 
-S3 Parquetのオブジェクト一覧は位置引数または `sources=` で指定します。`source.mode=prefix` には `/` で終わるS3 URIを1つ指定し、`format=parquet` を使います。パーティション列と例は[S3 Parquet照会](../../../../dfq/remote-read/s3/#s3-parquet-multiple)を参照してください。
+通常パスまたは同じスキームの URI を位置引数か `sources=` で列挙します。file、HTTP、HTTPS、FTP、FTPS、TFTP、S3
+に対応します。重複パスや異なるスキームの混在はエラーです。同じリーダーで読める互換ファイルを指定します。
+
+glob は通常パス専用です。`source.mode=prefix` は末尾が `/` の単一 S3 URI と `format=parquet` で使います。[一覧の構文](../../../../dfq/read-options/#source-list) · [形式別制限](../../../../dfq/multiple-files/#format-rules) · [S3 Parquet](../../../../dfq/remote-read/s3/#s3-parquet-multiple)
 
 ## 返却モードとオプション
 

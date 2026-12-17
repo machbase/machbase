@@ -111,3 +111,67 @@ ORDER BY id;
 각 조회는 동일한 `ID`, `V` 100행을 반환합니다. FTP의 파일 형식 처리 방법은
 [포맷별 문서](../../formats/)에서 확인합니다.
 전체 조회는 `/tmp/dfq-read-lab/sql/ftp.sql`을 실행합니다.
+
+## 여러 파일과 인증 설정 {#multi-ftp}
+
+[실습 서비스](../#multi-lab)의 두 CSV를 조회합니다. 각 SQL은 ID 1–4의 네 행을 반환합니다. 같은 호출에서는 같은 URI 방식을 사용하고 모든 접속 대상의 권한을 확인합니다.
+
+### 익명 FTP와 계정 FTP
+
+```sql
+SELECT id, v
+FROM READ(
+    'ftp://localhost:18210/multi-1.csv',
+    'ftp://localhost:18210/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=ftp://127.0.0.1:18210/multi-1.csv,ftp://127.0.0.1:18210/multi-2.csv',
+    'header=true',
+    'source.ftp.netrc_file=/tmp/dfq-read-lab/ftp.netrc'
+)
+ORDER BY id;
+```
+
+계정 파일을 사용할 때는 호스트별 항목을 확인합니다. 사용자 이름과 비밀번호를 주소에 넣지 마세요.
+
+### FTP 명시적 TLS와 FTPS
+
+```sql
+SELECT id, v
+FROM READ(
+    'ftp://127.0.0.1:18211/multi-1.csv',
+    'ftp://127.0.0.1:18211/multi-2.csv',
+    'header=true',
+    'source.ftp.tls=required',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem',
+    'source.ftp.netrc_file=/tmp/dfq-read-lab/ftp.netrc'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=ftps://127.0.0.1:18990/multi-1.csv,ftps://127.0.0.1:18990/multi-2.csv',
+    'header=true',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem',
+    'source.ftp.netrc_file=/tmp/dfq-read-lab/ftp.netrc'
+)
+ORDER BY id;
+```
+
+첫 문장은 FTP에서 TLS 전환을 요구합니다. 둘째 문장은 처음부터 TLS로 연결합니다. TFTP에는 FTP 계정이나 TLS 옵션을 지정할 수 없습니다.
+
+### TFTP
+
+```sql
+SELECT id, v
+FROM READ(
+    'tftp://127.0.0.1:18069/multi-1.csv',
+    'tftp://127.0.0.1:18069/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+```

@@ -39,13 +39,13 @@ DB의 TEXT/BINARY → 내부 SELECT → 셀별 READ ─────────�
 | [12.3 READ 공통 사용법](./read-options/) | 입력 구문, 공통 옵션, 반환 모드, 타입 |
 | [12.4 포맷별 상세 사용법](./formats/) | 10개 포맷의 전체 옵션, 조합 SQL, 예상 결과 |
 | [12.5 구조화된 값과 원문 추출](./extract/) | 필드, 배열, 노드, 추가 컬럼, 원문 청크 |
-| [12.6 여러 파일과 압축 파일](./multiple-files/) | 파일 목록, glob, 스키마 결합, 압축 |
+| [12.6 여러 파일과 압축 파일](./multiple-files/) | 일반 경로와 URI 목록, glob, 포맷별 결합 규칙, 압축 |
 | [12.7 SQL 결과를 입력으로 조회](./sql-source/) | TEXT/BINARY 셀, 스키마 추론, READ_INFER |
 | [12.8 분석과 테이블 적재](./analysis-load/) | 조건, JOIN, 집계, TEXT, INSERT SELECT, 파일 관측과 저장 테이블의 시간 JOIN |
 | [12.9 애플리케이션에서 결과 받기](./clients/) | Python 스트리밍, 메타데이터, 부분 읽기 |
 | [12.10 권한과 운영](./operations/) | 디렉터리 권한, 일관성, 자원, 취소 |
 | [12.11 문제 해결과 지원 범위](./troubleshooting/) | 오류 원인, 해결과 포맷 지원표 |
-| [12.12 로컬 URI와 원격 파일 읽기](./remote-read/) | file URI와 HTTP(S), FTP(S), TFTP, S3 실습 |
+| [12.12 로컬 URI와 원격 파일 읽기](./remote-read/) | file URI, HTTP(S), FTP(S), TFTP, S3 단일·다중 파일 실습 |
 
 [실습 파일](/assets/dbms-9.0/dfq/samples.zip)을 서버에 준비한 뒤 시작합니다.
 각 포맷에는 목적별 예제와 정상 및 오류 SQL 다운로드가 있습니다.

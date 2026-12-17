@@ -11,6 +11,9 @@ aliases:
 
 空行以外の各行を親レコードとして読みます。1行のルート配列は自動で複数行にはならず、展開にはrecordsを指定します。
 
+[複数ファイル](../../multiple-files/#format-rules)を読む場合は同じスキームの URI を列挙します。glob は通常パスでのみ使用できます。
+既定の `union_by_name=true` ではキーの初出順に列を結合します。
+
 ## 実習の準備
 
 [実習ファイル一式](/assets/dbms-9.0/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。

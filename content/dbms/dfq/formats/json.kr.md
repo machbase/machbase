@@ -11,6 +11,9 @@ aliases:
 
 객체는 한 행, 최상위 배열은 원소별 행으로 읽습니다. 샘플은 5개 객체의 배열이며 pose와 items가 중첩값입니다.
 
+[여러 파일](../../multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
+기본값인 `union_by_name=true`에서는 처음 나타난 키 순서로 열을 결합합니다.
+
 ## 실습 준비
 
 [실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.

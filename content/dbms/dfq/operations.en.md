@@ -178,6 +178,28 @@ Check the result after applying the privileges with `analyst.sql`. Querying the 
 revoking those privileges raises `ACCESS_DENIED`. For the syntax, see
 [ENDPOINT READ privileges](/dbms/reference/sql/syntax/user-auth-syntax/#read-on-endpoint).
 
+### Check access to the second file {#list-privileges}
+
+Each local file requires directory and OS permissions. Each remote address requires access to its
+endpoint and authentication method. Permission for the first host does not grant access to others.
+
+In the [lab](../remote-read/#multi-lab), run `grant.sql` as SYS, then `multi-analyst.sql` as DFQ_REMOTE_LAB. With both grants the count is 4.
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    'http://127.0.0.1:18081/multi-1.csv',
+    'http://127.0.0.1:18080/multi-2.csv',
+    'header=true'
+);
+```
+
+Run `revoke-http.sql` as SYS to remove the second grant. Repeating the query as the same user now
+returns ACCESS_DENIED. Prepared statements also recheck privileges at execution. Finish with
+`cleanup.sql` as SYS.
+
+One statement can reference at most 4,096 remote files and a strong set can contain at most 256. Lower reader limits take precedence. Check sources and permissions on re-execution. Discard incomplete results after a strong consistency error or cancellation. Check [transfer and spool usage](#remote-read-spool) across the statement.
+
 ## TLS and the Account File {#remote-read-auth}
 
 | Server setting | Role |

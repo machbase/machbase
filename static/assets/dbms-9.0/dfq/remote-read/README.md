@@ -59,7 +59,7 @@ server.env에는 시뮬레이터 전용 AWS 파일 경로와 테스트 키가 �
 read -rsp '실습 SYS 비밀번호: ' DFQ_SYS_PASSWORD
 printf '\n'
 DFQ_PORT=5656
-for topic in file http ftp s3; do
+for topic in file http ftp s3 multi; do
   machsql -s 127.0.0.1 -P "$DFQ_PORT" -u SYS -p "$DFQ_SYS_PASSWORD" \
     -f "/tmp/dfq-read-lab/sql/$topic.sql"
 done
@@ -73,7 +73,26 @@ measurements.parquet의 실제 바이트 길이와 같습니다. 빈 헤더 예�
 인터넷 접속과 플랫폼 기본 CA 또는 해당 공개 CA가 설정된 서버에서는 public.sql로 Vega Barley JSON과 NOAA 공개 S3 객체도
 읽을 수 있습니다. 각각 120행과 730행입니다.
 
+### 파일 두 개를 함께 읽기
+
+전용 서버에서 `multi.sql`을 실행합니다. `multi-1.csv`에는 (1, 10), (2, 20)이,
+`multi-2.csv`에는 (3, 30), (4, 40)이 있습니다. JSON 파일도 같은 데이터를 사용합니다.
+
+| 확인 항목 | 기대 결과 |
+|---|---|
+| 일반 경로, glob, file URI, HTTP(S), FTP(S), TFTP, S3 | CSV와 JSON은 id 1부터 4까지, v 합계 100 |
+| 다른 경로에 같은 데이터를 둔 multi-repeat.csv와 multi-1.csv | 4행, v 합계 60 |
+| Parquet 두 파일, 위치 인자·sources·UNION ALL | 24,000행, episode_index 합계 287,988,000 |
+| 사전 서명된 두 URL | CSV 4행. 발급 후 30분 안에 실행 |
+
+`multi-errors.sql`은 별도로 한 문장씩 실행합니다. 방식 혼합, 경로 반복, 옵션 중복,
+호환되지 않는 스키마, 두 번째 파일 누락, 포맷 혼합, 판별 불가, 손상된 Parquet를 순서대로 확인합니다.
+`cases.json`의 `expected`와 `diagnostic`에 결과와 진단 기준이 있습니다.
+임시 서명 URL이 포함된 실행용 SQL이나 출력 기록은 공유하지 마십시오.
+
 ## 4. 일반 사용자 권한을 확인합니다
+
+`multi-analyst.sql`은 서로 다른 두 HTTP endpoint에서 각 2행을 읽습니다. 두 권한이 있을 때는 4행이며, 두 번째 주소의 권한만 회수한 뒤 같은 쿼리를 실행하면 ACCESS_DENIED가 발생합니다.
 
 SYS로 `grant.sql`을 실행해 고유한 DFQ_REMOTE_LAB 사용자와 VIEW를 만듭니다.
 이름이 이미 사용 중인 DB는 피하십시오. 일반 사용자로 `analyst.sql`을 실행하면 각각
@@ -85,8 +104,12 @@ machsql -s 127.0.0.1 -P "$DFQ_PORT" -u SYS -p "$DFQ_SYS_PASSWORD" \
   -f /tmp/dfq-read-lab/sql/grant.sql
 machsql -s 127.0.0.1 -P "$DFQ_PORT" -u DFQ_REMOTE_LAB -p dfq_loopback_lab_only \
   -f /tmp/dfq-read-lab/sql/analyst.sql
+machsql -s 127.0.0.1 -P "$DFQ_PORT" -u DFQ_REMOTE_LAB -p dfq_loopback_lab_only \
+  -f /tmp/dfq-read-lab/sql/multi-analyst.sql
 machsql -s 127.0.0.1 -P "$DFQ_PORT" -u SYS -p "$DFQ_SYS_PASSWORD" \
   -f /tmp/dfq-read-lab/sql/revoke-http.sql
+machsql -s 127.0.0.1 -P "$DFQ_PORT" -u DFQ_REMOTE_LAB -p dfq_loopback_lab_only \
+  -f /tmp/dfq-read-lab/sql/multi-analyst.sql
 machsql -s 127.0.0.1 -P "$DFQ_PORT" -u SYS -p "$DFQ_SYS_PASSWORD" \
   -f /tmp/dfq-read-lab/sql/cleanup.sql
 unset DFQ_SYS_PASSWORD

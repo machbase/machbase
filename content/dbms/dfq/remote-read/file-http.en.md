@@ -84,6 +84,29 @@ FROM READ(
 ORDER BY id;
 ```
 
+## Read two file URIs {#multi-file-uri}
+
+Use the files from the [multi-input lab](../#multi-lab). The DB server resolves paths after `file:///`. Each URI in either form follows the same decoding rules and directory permissions.
+
+```sql
+SELECT id, v
+FROM READ(
+    'file:///tmp/dfq-read-lab/files/multi-1.csv',
+    'file:///tmp/dfq-read-lab/files/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT COUNT(*) AS n, SUM(v) AS total
+FROM READ(
+    'sources=file:///tmp/dfq-read-lab/files/multi-1.csv,file:///tmp/dfq-read-lab/files/multi-2.csv',
+    'header=true'
+);
+```
+
+The first query returns IDs 1–4. The second returns `n=4` and `total=100`. The path `/data/*.csv`
+expands a glob, while `file:///data/*.csv` addresses one file with a literal asterisk.
+
 ## HTTP CSV and HTTPS Parquet
 
 Specifying `format` and `type.*` lets you compare the exercise's two columns in the same SQL types.
@@ -115,6 +138,54 @@ FROM READ(
 )
 ORDER BY id;
 ```
+
+## HTTP lists and duplicate rows {#multi-http}
+
+Specify CSV explicitly or let READ detect a list of JSON files. Both queries return four rows from
+(1, 10) to (4, 40).
+
+```sql
+SELECT id, v
+FROM READ(
+    'http://127.0.0.1:18080/multi-1.csv',
+    'http://127.0.0.1:18080/multi-2.csv',
+    'format=csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=http://127.0.0.1:18080/multi-1.json,http://127.0.0.1:18080/multi-2.json'
+)
+ORDER BY id;
+```
+
+Two different paths with identical contents still yield four rows. The sum is `(10 + 20) × 2 = 60`.
+
+```sql
+SELECT COUNT(*) AS n, SUM(v) AS total
+FROM READ(
+    'http://127.0.0.1:18080/multi-1.csv',
+    'http://127.0.0.1:18080/multi-repeat.csv',
+    'header=true'
+);
+```
+
+Use `filename=true` to inspect the origin of each row. IDs 3 and 4 come from multi-2.csv and IDs 1
+and 2 from multi-1.csv.
+
+```sql
+SELECT id, filename
+FROM READ(
+    'http://127.0.0.1:18080/multi-2.csv',
+    'http://127.0.0.1:18080/multi-1.csv',
+    'header=true',
+    'filename=true'
+);
+```
+
+[Two HTTPS Parquet files and a private CA](../#https-union) · [Signed URLs](../s3/#signed-list)
 
 ## Query Scope and Verifying the Source
 

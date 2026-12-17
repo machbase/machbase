@@ -83,6 +83,29 @@ FROM READ(
 ORDER BY id;
 ```
 
+## file URI で2ファイルを読む {#multi-file-uri}
+
+[複数入力の実習](../#multi-lab)のファイルを使います。`file:///` のパスは DB サーバー上で解釈し、どちらの構文でも各 URI に同じデコード規則とディレクトリ権限が適用されます。
+
+```sql
+SELECT id, v
+FROM READ(
+    'file:///tmp/dfq-read-lab/files/multi-1.csv',
+    'file:///tmp/dfq-read-lab/files/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT COUNT(*) AS n, SUM(v) AS total
+FROM READ(
+    'sources=file:///tmp/dfq-read-lab/files/multi-1.csv,file:///tmp/dfq-read-lab/files/multi-2.csv',
+    'header=true'
+);
+```
+
+最初は ID 1～4、次は `n=4` と `total=100` を返します。`/data/*.csv` はファイルを探索しますが、`file:///data/*.csv`
+は名前にアスタリスクがある1ファイルを指します。
+
 ## HTTP CSVとHTTPS Parquet
 
 `format`と`type.*`を指定し、実習の2列を同じSQL型で比較できます。
@@ -114,6 +137,52 @@ FROM READ(
 )
 ORDER BY id;
 ```
+
+## HTTP のファイル一覧と重複行 {#multi-http}
+
+CSV を明示するか JSON 一覧を自動判定します。どちらも (1, 10) から (4, 40) までの4行を返します。
+
+```sql
+SELECT id, v
+FROM READ(
+    'http://127.0.0.1:18080/multi-1.csv',
+    'http://127.0.0.1:18080/multi-2.csv',
+    'format=csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=http://127.0.0.1:18080/multi-1.json,http://127.0.0.1:18080/multi-2.json'
+)
+ORDER BY id;
+```
+
+内容が同じでも別パスなら4行とも残ります。合計は `(10 + 20) × 2 = 60` です。
+
+```sql
+SELECT COUNT(*) AS n, SUM(v) AS total
+FROM READ(
+    'http://127.0.0.1:18080/multi-1.csv',
+    'http://127.0.0.1:18080/multi-repeat.csv',
+    'header=true'
+);
+```
+
+`filename=true` で行の出所を確認できます。ID 3、4 は multi-2.csv、ID 1、2 は multi-1.csv です。
+
+```sql
+SELECT id, filename
+FROM READ(
+    'http://127.0.0.1:18080/multi-2.csv',
+    'http://127.0.0.1:18080/multi-1.csv',
+    'header=true',
+    'filename=true'
+);
+```
+
+[HTTPS Parquet 2件と CA](../#https-union) · [署名付き URL](../s3/#signed-list)
 
 ## 照会範囲と原本の確認
 

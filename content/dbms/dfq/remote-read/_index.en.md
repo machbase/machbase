@@ -27,9 +27,7 @@ format readers and options the distribution installs. File access and network co
 the Machbase **server**. Relative paths, credential files, environment variables, and `127.0.0.1`
 are all relative to the server too.
 
-State the location in the form `READ('source=<path or URI>', 'format=csv')`. The address can also go
-directly in the first positional argument. When a URL has a query containing an equals sign, state it
-with `source=`. When the format can be detected automatically, `format` can be omitted.
+For one URL use `source=`. Pass several URLs as positional arguments or in `sources=`. Preserve query strings and equals signs in signed URLs. [Input syntax](../read-options/#source-list)
 
 ## Working through the Exercises on the Same Data
 
@@ -53,35 +51,71 @@ To run the same queries as an ordinary user, first obtain
 [directory or ENDPOINT read privileges](../operations/#endpoint-read-permissions).
 Run the error cases separately from the successful queries.
 
-## The Unit and Transfer of a Remote Input
+## Try a list of URLs {#multi-lab}
 
-A remote URI normally identifies one file or object. For S3 Parquet, one READ can take an explicit
-object list or discover files under a prefix. See [Query multiple S3 Parquet objects](./s3/#s3-parquet-multiple).
-Use READ results in [joins or table loads](../analysis-load/).
+Run `/tmp/dfq-read-lab/sql/multi.sql` from the lab above one statement at a time. Addresses and
+files are resolved on the DB server. Each input requires permission.
 
-HTTP(S) and S3 Parquet can use partial reads. See [Transfer and temporary space](../operations/#remote-read-spool)
-for full-download conditions and transfer statistics.
+| Exercise | Expected result |
+|---|---|
+| [Local and file URIs](./file-http/#multi-file-uri) | 4 CSV rows, sum 100 |
+| [HTTP](./file-http/#multi-http) · [FTP, FTPS, TFTP](./ftp-tftp/#multi-ftp) | ID 1, 2, 3, 4 |
+| [S3](./s3/#s3-list) | CSV, JSON, Parquet |
+| [Format errors](../troubleshooting/#multi-errors) | `multi-errors.sql` |
 
 ### Query multiple HTTPS files {#https-union}
 
-Use one HTTPS URL per READ. Passing two HTTPS addresses in `sources=` raises `ERR-02848` before any request is sent. [Multi-object S3 Parquet reads](./s3/#s3-parquet-multiple) do not extend to HTTPS URLs.
-
-Replace the URLs with files containing compatible episode_index columns. The example assumes a
-server supporting strong consistency checks. For a private CA set `source.tls.ca_file` on both
-reads.
+Each Parquet file holds 12,000 rows. The `episode_index` ranges are 0–11,999 and 12,000–23,999. The
+first query sets the format and the second detects it. Adjust the private CA path for your server.
 
 ```sql
-SELECT COUNT(*) AS n FROM (
-    SELECT episode_index FROM READ('source=https://files.example/a.parquet',
-        'format=parquet', 'source.consistency=strong')
+SELECT COUNT(*) AS n, SUM(episode_index) AS total
+FROM READ(
+    'https://127.0.0.1:18443/multi-1.parquet',
+    'https://127.0.0.1:18443/multi-2.parquet',
+    'format=parquet',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+
+SELECT COUNT(*) AS n, SUM(episode_index) AS total
+FROM READ(
+    'sources=https://127.0.0.1:18443/multi-1.parquet,https://127.0.0.1:18443/multi-2.parquet',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+```
+
+| n | total |
+|---:|---:|
+| 24000 | 287988000 |
+
+Separate reads below give the same result. Use this form when files need different options or
+conversions.
+
+```sql
+SELECT COUNT(*) AS n, SUM(episode_index) AS total
+FROM (
+    SELECT episode_index FROM READ('source=https://127.0.0.1:18443/multi-1.parquet',
+        'format=parquet', 'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem', 'source.consistency=strong')
     UNION ALL
-    SELECT episode_index FROM READ('source=https://files.example/b.parquet',
-        'format=parquet', 'source.consistency=strong')
+    SELECT episode_index FROM READ('source=https://127.0.0.1:18443/multi-2.parquet',
+        'format=parquet', 'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem', 'source.consistency=strong')
 ) files;
 ```
 
-UNION ALL preserves rows even when values repeat across files. Two files with 12,000 rows each
-return a count of 24,000.
+### Combine different formats or protocols
+
+For HTTP and HTTPS, or CSV and JSON, use one READ per input and combine compatible columns with
+UNION ALL. This preserves duplicates and returns IDs 1–4 here.
+
+```sql
+SELECT id, v FROM (
+    SELECT id, v FROM READ('source=http://127.0.0.1:18080/multi-1.csv', 'format=csv', 'header=true')
+    UNION ALL
+    SELECT id, v FROM READ('source=http://127.0.0.1:18080/multi-2.json', 'format=json')
+) files ORDER BY id;
+```
+
+[Schema rules](../multiple-files/#format-rules) · [Permissions and transfers](../operations/#remote-read-spool) · [Joins and loading](../analysis-load/)
 
 ## DFE · COPY
 

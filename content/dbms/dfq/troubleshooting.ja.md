@@ -34,6 +34,49 @@ aliases:
 
 各コードの意味は[READエラーコード](../../reference/error-codes/#read-error-codes)を参照してください。
 
+## 一覧の一部のファイルで失敗する場合 {#multi-errors}
+
+`source[2]` は入力一覧の2番目のファイルです。[実習環境](../remote-read/#multi-lab) の `multi-errors.sql` から次の3文を個別に実行します。
+
+```sql
+SELECT *
+FROM READ(
+    's3://dfq-lab-data/multi-1.csv',
+    's3://dfq-lab-data/multi-2.parquet',
+    'header=true',
+    'source.s3.profile=dfq-lab',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+
+SELECT *
+FROM READ(
+    's3://dfq-lab-data/multi-1.csv',
+    's3://dfq-lab-data/multi-unknown.bin',
+    'header=true',
+    'source.s3.profile=dfq-lab',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+
+SELECT *
+FROM READ(
+    's3://dfq-lab-data/multi-1.parquet',
+    's3://dfq-lab-data/multi-bad.parquet',
+    'format=parquet',
+    'source.s3.profile=dfq-lab',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+```
+
+| エラー | 原因と対処 |
+|---|---|
+| `UNSUPPORTED_FORMAT` · `source[2] format parquet is incompatible with csv` | [CSV と Parquet を別々に読み UNION ALL で結合](../remote-read/#https-union)します。 |
+| `UNSUPPORTED_FORMAT` · `source[2] format unknown or ambiguous` | 2番目の内容を確認し、全件が同じ形式の場合に限り `format=` を指定します。 |
+| `CORRUPT_DATA` | `format=parquet` はファイルを変換しません。破損した2番目のオブジェクトを交換します。 |
+
+`INVALID_OPTION` ではスキームの混在やパスの重複、`OPTION_CONFLICT` では `sources=` の重複を確認します。`SCHEMA_UNAVAILABLE` では[形式別の結合規則](../multiple-files/#format-rules)を確認します。
+
+`ACCESS_DENIED` では[各接続先と認証情報の権限](../operations/#list-privileges)、`IO_ERROR` と HTTP 404 ではファイルの存在を確認します。同じオプションで1件ずつ読み直すと原因を絞り込めます。
+
 ## サポート表
 
 | 形式 | 主な対象 | 配列・入れ子 | 主な制約 |

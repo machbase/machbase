@@ -11,6 +11,9 @@ aliases:
 
 구분자, 헤더, 인코딩과 컬럼 타입을 조합해 행을 읽습니다. 샘플은 id,v,label,day 4개 컬럼과 5행입니다.
 
+[여러 파일](../../multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
+헤더 이름을 기준으로 열을 맞추려면 `header=true`와 `union_by_name=true`를 함께 지정합니다.
+
 ## 실습 준비
 
 [실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.

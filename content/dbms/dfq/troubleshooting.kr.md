@@ -35,6 +35,49 @@ aliases:
 각 코드의 의미는 [READ 오류 코드](/dbms/reference/error-codes/#read-error-codes)에
 정리되어 있습니다.
 
+## 여러 파일 중 하나가 실패할 때 {#multi-errors}
+
+`source[2]`는 입력 목록의 두 번째 파일입니다. [실습 환경](../remote-read/#multi-lab)의 `multi-errors.sql`에서 다음 세 문장을 각각 실행해 보세요.
+
+```sql
+SELECT *
+FROM READ(
+    's3://dfq-lab-data/multi-1.csv',
+    's3://dfq-lab-data/multi-2.parquet',
+    'header=true',
+    'source.s3.profile=dfq-lab',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+
+SELECT *
+FROM READ(
+    's3://dfq-lab-data/multi-1.csv',
+    's3://dfq-lab-data/multi-unknown.bin',
+    'header=true',
+    'source.s3.profile=dfq-lab',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+
+SELECT *
+FROM READ(
+    's3://dfq-lab-data/multi-1.parquet',
+    's3://dfq-lab-data/multi-bad.parquet',
+    'format=parquet',
+    'source.s3.profile=dfq-lab',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+```
+
+| 오류 | 원인과 조치 |
+|---|---|
+| `UNSUPPORTED_FORMAT` · `source[2] format parquet is incompatible with csv` | CSV와 Parquet를 [각각 읽고 UNION ALL로 결합](../remote-read/#https-union)합니다. |
+| `UNSUPPORTED_FORMAT` · `source[2] format unknown or ambiguous` | 두 번째 객체의 내용을 확인합니다. 모두 같은 형식임을 확인한 경우에만 `format=`을 지정합니다. |
+| `CORRUPT_DATA` | `format=parquet`는 파일을 변환하지 않습니다. 손상된 두 번째 객체를 교체합니다. |
+
+`INVALID_OPTION`이면 서로 다른 URI 방식이나 중복 경로가 있는지, `OPTION_CONFLICT`이면 `sources=`를 중복 지정했는지 확인합니다. `SCHEMA_UNAVAILABLE`이면 [포맷별 결합 규칙](../multiple-files/#format-rules)을 확인합니다.
+
+`ACCESS_DENIED`이면 [각 주소와 인증 정보의 권한](../operations/#list-privileges)을, `IO_ERROR`와 HTTP 404가 함께 나오면 해당 경로에 파일이 있는지 확인합니다. 파일 하나씩 같은 옵션으로 다시 읽으면 원인을 좁힐 수 있습니다.
+
 ## 지원표
 
 | 포맷 | 주요 대상 | 배열과 중첩 | 핵심 제약 |

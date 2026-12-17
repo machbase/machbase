@@ -18,8 +18,21 @@ READ('source=파일 또는 URI' [, '옵션=값' ...])
 READ('sources=파일1,파일2' [, '옵션=값' ...])
 ```
 
-위 세 파일 지정 방식을 혼합하지 않습니다. 위치형 파일은 첫 옵션보다 앞에만 둡니다.
-등호가 들어간 단일 경로나 URL은 `source=`로 명시합니다. S3 Parquet의 객체 목록과 prefix는 [S3 조회](../remote-read/s3/#s3-parquet-multiple)를, SQL 입력은 [12.7](../sql-source/)을 참고하십시오.
+## 파일 인자와 옵션 구분 {#source-list}
+
+입력 방식을 하나만 선택합니다. 위치 인자는 모든 `name=value` 옵션보다 먼저 씁니다. 단일 경로에 등호가 있으면 `source=`로 지정합니다. 여러 주소를 쓸 때는
+서명 URL의 쿼리 문자열을 그대로 전달합니다.
+
+| 문법 | 처리 |
+|---|---|
+| `READ('A')`, `READ('source=A')` | 단일 입력 |
+| `READ('A','B','format=csv')`, `READ('sources=A,B','format=csv')` | 두 파일에 공통 옵션 적용 |
+| `READ('A,B')`, `READ('source=A,B')` | 쉼표를 포함한 경로 하나 |
+| `READ('sources="A,B",C')` | `A,B`와 `C` 두 파일 |
+| `READ('A','A')` | 같은 경로 반복 오류 |
+| `READ('source=A','source=B')`, `READ('A','source=B')`, `READ('A','sources=B,C')` | 옵션 충돌 |
+
+[입력 방식별 지원표](../multiple-files/#input-methods) · [S3 목록과 prefix](../remote-read/s3/#s3-list) · [SQL 입력](../sql-source/)
 
 ## 공통 옵션
 

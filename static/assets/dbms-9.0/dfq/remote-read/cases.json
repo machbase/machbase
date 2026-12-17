@@ -349,5 +349,583 @@
     "sql": "SELECT id, v FROM SYS.DFQ_REMOTE_LAB_VIEW ORDER BY id;",
     "expected": "matrix",
     "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "로컬 CSV 두 개를 위치 인자로 지정",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FILES}/multi-1.csv',\n    '${DFQ_FILES}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "로컬 CSV 목록을 sources로 지정",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_FILES}/multi-1.csv,${DFQ_FILES}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "일반 경로의 glob",
+    "sql": "SELECT id, v FROM READ('${DFQ_FILES}/multi-[12].csv', 'header=true') ORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "file URI 두 개 조회",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FILE_URI}/multi-1.csv',\n    '${DFQ_FILE_URI}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "file URI 목록의 집계",
+    "sql": "SELECT COUNT(*) AS n, SUM(v) AS total\nFROM READ(\n    'sources=${DFQ_FILE_URI}/multi-1.csv,${DFQ_FILE_URI}/multi-2.csv',\n    'header=true'\n);",
+    "expected": [
+      [
+        4,
+        100
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "HTTP CSV 두 개 조회",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-2.csv',\n    'format=csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "HTTP JSON 자동 판별",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_HTTP}/multi-1.json,${DFQ_HTTP}/multi-2.json'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "HTTPS Parquet 위치 인자와 명시한 형식",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM READ(\n    '${DFQ_HTTPS}/multi-1.parquet',\n    '${DFQ_HTTPS}/multi-2.parquet',\n    'format=parquet',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "HTTPS Parquet 목록 자동 판별",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM READ(\n    'sources=${DFQ_HTTPS}/multi-1.parquet,${DFQ_HTTPS}/multi-2.parquet',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "두 개의 READ를 UNION ALL로 비교",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM (\n    SELECT episode_index FROM READ('source=${DFQ_HTTPS}/multi-1.parquet',\n        'format=parquet', 'source.tls.ca_file=${DFQ_CA}', 'source.consistency=strong')\n    UNION ALL\n    SELECT episode_index FROM READ('source=${DFQ_HTTPS}/multi-2.parquet',\n        'format=parquet', 'source.tls.ca_file=${DFQ_CA}', 'source.consistency=strong')\n) files;",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "CSV와 JSON을 각각 읽어 합치기",
+    "sql": "SELECT id, v FROM (\n    SELECT id, v FROM READ('source=${DFQ_HTTP}/multi-1.csv', 'format=csv', 'header=true')\n    UNION ALL\n    SELECT id, v FROM READ('source=${DFQ_HTTP}/multi-2.json', 'format=json')\n) files ORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "익명 FTP 파일 두 개 조회",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FTP_ANON}/multi-1.csv',\n    '${DFQ_FTP_ANON}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "계정 FTP 파일 두 개 조회",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_FTP}/multi-1.csv,${DFQ_FTP}/multi-2.csv',\n    'header=true',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "명시적 TLS 파일 두 개 조회",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_EXPLICIT}/multi-1.csv',\n    '${DFQ_EXPLICIT}/multi-2.csv',\n    'header=true',\n    'source.ftp.tls=required',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "FTPS 파일 두 개 조회",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_FTPS}/multi-1.csv,${DFQ_FTPS}/multi-2.csv',\n    'header=true',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "TFTP 파일 두 개 조회",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_TFTP}/multi-1.csv',\n    '${DFQ_TFTP}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "S3 CSV 위치 인자",
+    "sql": "SELECT id, v\nFROM READ(\n    's3://dfq-lab-data/multi-1.csv',\n    's3://dfq-lab-data/multi-2.csv',\n    'format=csv',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "S3 CSV 목록 자동 판별",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=s3://dfq-lab-data/multi-1.csv,s3://dfq-lab-data/multi-2.csv',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "S3 JSON 목록 자동 판별",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=s3://dfq-lab-data/multi-1.json,s3://dfq-lab-data/multi-2.json',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "S3 Parquet 두 객체 집계",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM READ(\n    's3://dfq-lab-data/multi-1.parquet',\n    's3://dfq-lab-data/multi-2.parquet',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "다른 경로의 중복 행 유지",
+    "sql": "SELECT COUNT(*) AS n, SUM(v) AS total\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-repeat.csv',\n    'header=true'\n);",
+    "expected": [
+      [
+        4,
+        60
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "역순 지정 후 ID 정렬",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_HTTP}/multi-2.csv,${DFQ_HTTP}/multi-1.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "입력 순서와 파일명",
+    "sql": "SELECT id, filename\nFROM READ(\n    '${DFQ_HTTP}/multi-2.csv',\n    '${DFQ_HTTP}/multi-1.csv',\n    'header=true',\n    'filename=true'\n);",
+    "expected": [
+      [
+        3,
+        "${DFQ_HTTP}/multi-2.csv"
+      ],
+      [
+        4,
+        "${DFQ_HTTP}/multi-2.csv"
+      ],
+      [
+        1,
+        "${DFQ_HTTP}/multi-1.csv"
+      ],
+      [
+        2,
+        "${DFQ_HTTP}/multi-1.csv"
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "사전 서명 HTTPS 두 개",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_SIGNED_A}',\n    '${DFQ_SIGNED_B}',\n    'format=csv',\n    'header=true',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi-errors",
+    "title": "HTTP와 HTTPS 혼합",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTPS}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION"
+  },
+  {
+    "group": "multi-errors",
+    "title": "일반 경로와 file URI 혼합",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FILES}/multi-1.csv',\n    '${DFQ_FILE_URI}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION"
+  },
+  {
+    "group": "multi-errors",
+    "title": "동일 URL 반복",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-1.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION"
+  },
+  {
+    "group": "multi-errors",
+    "title": "source 옵션 중복",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/multi-1.csv',\n    'source=${DFQ_HTTP}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "OPTION_CONFLICT"
+  },
+  {
+    "group": "multi-errors",
+    "title": "스키마 불일치",
+    "sql": "SELECT *\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-mismatch.csv',\n    'format=csv',\n    'header=true',\n    'union_by_name=false'\n);",
+    "expected": null,
+    "diagnostic": "SCHEMA"
+  },
+  {
+    "group": "multi-errors",
+    "title": "두 번째 파일 누락",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/missing.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "404"
+  },
+  {
+    "group": "multi-errors",
+    "title": "서로 다른 형식",
+    "sql": "SELECT *\nFROM READ(\n    's3://dfq-lab-data/multi-1.csv',\n    's3://dfq-lab-data/multi-2.parquet',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": null,
+    "diagnostic": "UNSUPPORTED_FORMAT"
+  },
+  {
+    "group": "multi-errors",
+    "title": "형식 판별 실패",
+    "sql": "SELECT *\nFROM READ(\n    's3://dfq-lab-data/multi-1.csv',\n    's3://dfq-lab-data/multi-unknown.bin',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": null,
+    "diagnostic": "source\\[2\\].*format"
+  },
+  {
+    "group": "multi-errors",
+    "title": "손상된 Parquet",
+    "sql": "SELECT *\nFROM READ(\n    's3://dfq-lab-data/multi-1.parquet',\n    's3://dfq-lab-data/multi-bad.parquet',\n    'format=parquet',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": null,
+    "diagnostic": "CORRUPT_DATA"
+  },
+  {
+    "group": "multi-analyst",
+    "title": "두 번째 endpoint의 권한 확인",
+    "sql": "SELECT COUNT(*) AS n\nFROM READ(\n    '${DFQ_OTHER}/multi-1.csv',\n    '${DFQ_HTTP}/multi-2.csv',\n    'header=true'\n);",
+    "expected": [
+      [
+        4
+      ]
+    ],
+    "diagnostic": null
   }
 ]

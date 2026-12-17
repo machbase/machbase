@@ -12,6 +12,9 @@ aliases:
 Reads tab-separated input as an independent TSV format. The delimiter is fixed to the tab, and CSV's
 other delimiter options do not carry over.
 
+To [read multiple files](../../multiple-files/#format-rules), list each URI using the same scheme. Globs apply only to plain paths.
+To align columns by header name, set both `header=true` and `union_by_name=true`.
+
 ## Exercise Setup
 
 Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB

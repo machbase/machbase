@@ -9,7 +9,68 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-Supported local inputs accept file lists and globs. S3 Parquet accepts [object lists and prefix discovery](../remote-read/s3/#s3-parquet-multiple). Check the format’s schema compatibility and compression support before combining files.
+In Machbase 9.0, one `READ` can query multiple files that use the same access method. For example,
+count readings and sum values across daily files without loading them into tables.
+
+## Choose an input method {#input-methods}
+
+| Path or URI | Single file | Multiple positional arguments | `sources=` | Discovery |
+|---|:---:|:---:|:---:|---|
+| Absolute or relative paths | O | O | O | glob |
+| [`file://`](../remote-read/file-http/#multi-file-uri) | O | O | O | — |
+| [`http://`, `https://`](../remote-read/file-http/#multi-http) | O | O | O | — |
+| [`ftp://`, `ftps://`, `tftp://`](../remote-read/ftp-tftp/#multi-ftp) | O | O | O | — |
+| [`s3://`](../remote-read/s3/#s3-list) | O | O | O | [Parquet prefix](../remote-read/s3/#s3-parquet-prefix) |
+| [Presigned HTTPS URLs](../remote-read/s3/#signed-list) | O | O | O | — |
+
+**Use one access method, one format and compatible schemas per list.** HTTP and HTTPS are distinct
+schemes even though they share a table row. The same applies to FTP and FTPS. Keep ordinary paths
+separate from file URIs.
+
+An asterisk in a URI is literal. Remote physical RAW reads take a single input. [Combine different formats or schemes](../remote-read/#https-union)
+
+## Read two CSV files together {#two-csv}
+
+In the [remote read lab](../remote-read/#multi-lab), `multi-1.csv` holds IDs 1 and 2, and `multi-2.csv` holds 3 and 4. Both have an `id,v` header. The two statements return the same rows.
+
+```sql
+SELECT id, v
+FROM READ(
+    '/tmp/dfq-read-lab/files/multi-1.csv',
+    '/tmp/dfq-read-lab/files/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=/tmp/dfq-read-lab/files/multi-1.csv,/tmp/dfq-read-lab/files/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+```
+
+| id | v |
+|---:|---:|
+| 1 | 10 |
+| 2 | 20 |
+| 3 | 30 |
+| 4 | 40 |
+
+An explicit list is processed in the given order. Repeating a path is an error. Equal rows from
+distinct files are retained and count toward aggregates. Use ORDER BY to control display order.
+
+### Use a glob with ordinary paths
+
+```sql
+SELECT id, v FROM READ('/tmp/dfq-read-lab/files/multi-[12].csv', 'header=true') ORDER BY id;
+```
+
+`multi-[12].csv` selects just the two files. The broader `multi-*.csv` can also match other lab files.
+
+### Compare with the original sample files
+
+For the [basic samples](/assets/dbms-9.0/dfq/samples.zip) extracted under `/srv/dfq`, compare these three statements.
 
 ```sql
 SELECT COUNT(*) AS N,SUM(v) AS TOTAL FROM READ(
@@ -25,12 +86,15 @@ input order and a glob the prepared sort order. When you need a particular displ
 outer ORDER BY.
 Check per-format support for meta.source and filename per file as well.
 
+## Combining files by format {#format-rules}
+
 | Format | Several inputs and the schema policy |
 |---|---|
 | CSV/TSV | Combines by name with union_by_name. Check the explicit type and missing-column policy |
 | JSON/JSONL | Combines object keys in order of first appearance. Check type and the sample range |
 | NPY/NPZ/HDF5 | Check the compatibility conditions of type, shape, and the selection target |
 | Parquet | Requires an identical declared schema. union_by_name=true is not supported |
+| MCAP | Check message schemas and field types for the selected topic. |
 | LeRobot | A single root. Combining several dataset roots is not supported |
 
 An ordinary multi-file input allows up to 4,096 files and a strong source set up to 256, and the

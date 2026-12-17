@@ -12,6 +12,9 @@ aliases:
 Reads rows by combining a delimiter, header, encoding, and column types. The sample has 4 columns —
 id, v, label, day — and 5 rows.
 
+To [read multiple files](../../multiple-files/#format-rules), list each URI using the same scheme. Globs apply only to plain paths.
+To align columns by header name, set both `header=true` and `union_by_name=true`.
+
 ## Exercise Setup
 
 Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB

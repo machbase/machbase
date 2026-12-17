@@ -12,6 +12,9 @@ aliases:
 Forms SQL rows and columns from a NumPy array's dtype and shape. The sample sensor.npy holds 5
 structured records with the fields id and v.
 
+To [read multiple files](../../multiple-files/#format-rules), list each URI using the same scheme. Globs apply only to plain paths.
+Check that the selected arrays have compatible data types and dimensions across files.
+
 ## Exercise Setup
 
 Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB

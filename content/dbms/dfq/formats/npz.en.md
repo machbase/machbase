@@ -12,6 +12,9 @@ aliases:
 Selects and queries an NPY array inside a ZIP. arrays.npz holds two arrays, main and matrix, so a
 data query specifies array.
 
+To [read multiple files](../../multiple-files/#format-rules), list each URI using the same scheme. Globs apply only to plain paths.
+Check that the selected arrays have compatible data types and dimensions across files.
+
 ## Exercise Setup
 
 Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB

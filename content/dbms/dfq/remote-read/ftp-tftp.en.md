@@ -112,3 +112,68 @@ ORDER BY id;
 Each query returns the same 100 rows of `ID` and `V`. For how file formats are handled over FTP, see
 [the per-format documents](../../formats/).
 For all the queries, run `/tmp/dfq-read-lab/sql/ftp.sql`.
+
+## Multiple files and authentication {#multi-ftp}
+
+Read two CSV files from the [lab](../#multi-lab). Each statement returns four rows with IDs 1–4. Use the same scheme in a call and verify access to every endpoint.
+
+### Anonymous and authenticated FTP
+
+```sql
+SELECT id, v
+FROM READ(
+    'ftp://localhost:18210/multi-1.csv',
+    'ftp://localhost:18210/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=ftp://127.0.0.1:18210/multi-1.csv,ftp://127.0.0.1:18210/multi-2.csv',
+    'header=true',
+    'source.ftp.netrc_file=/tmp/dfq-read-lab/ftp.netrc'
+)
+ORDER BY id;
+```
+
+With a netrc file, check the entries for each host. Keep usernames and passwords out of URLs.
+
+### Explicit FTP TLS and FTPS
+
+```sql
+SELECT id, v
+FROM READ(
+    'ftp://127.0.0.1:18211/multi-1.csv',
+    'ftp://127.0.0.1:18211/multi-2.csv',
+    'header=true',
+    'source.ftp.tls=required',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem',
+    'source.ftp.netrc_file=/tmp/dfq-read-lab/ftp.netrc'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=ftps://127.0.0.1:18990/multi-1.csv,ftps://127.0.0.1:18990/multi-2.csv',
+    'header=true',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem',
+    'source.ftp.netrc_file=/tmp/dfq-read-lab/ftp.netrc'
+)
+ORDER BY id;
+```
+
+The first statement requires a TLS upgrade on FTP. The second uses TLS from connection start. TFTP
+rejects FTP credentials and TLS options.
+
+### TFTP
+
+```sql
+SELECT id, v
+FROM READ(
+    'tftp://127.0.0.1:18069/multi-1.csv',
+    'tftp://127.0.0.1:18069/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+```

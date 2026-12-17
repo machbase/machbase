@@ -112,3 +112,67 @@ ORDER BY id;
 各クエリは同じ`ID`と`V`の100行を返します。ファイル形式の扱いは
 [形式別の説明](../../formats/)を確認してください。
 全例は`/tmp/dfq-read-lab/sql/ftp.sql`で実行します。
+
+## 複数のファイルと認証設定 {#multi-ftp}
+
+[実習サービス](../#multi-lab)から CSV 2件を読みます。各文は ID 1～4 の4行を返します。1回の呼び出しでは同一方式を使い、全接続先の権限を確認します。
+
+### 匿名 FTP とアカウント認証
+
+```sql
+SELECT id, v
+FROM READ(
+    'ftp://localhost:18210/multi-1.csv',
+    'ftp://localhost:18210/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=ftp://127.0.0.1:18210/multi-1.csv,ftp://127.0.0.1:18210/multi-2.csv',
+    'header=true',
+    'source.ftp.netrc_file=/tmp/dfq-read-lab/ftp.netrc'
+)
+ORDER BY id;
+```
+
+netrc ファイルのホスト別設定を確認します。ユーザー名やパスワードを URL に含めないでください。
+
+### FTP の明示的 TLS と FTPS
+
+```sql
+SELECT id, v
+FROM READ(
+    'ftp://127.0.0.1:18211/multi-1.csv',
+    'ftp://127.0.0.1:18211/multi-2.csv',
+    'header=true',
+    'source.ftp.tls=required',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem',
+    'source.ftp.netrc_file=/tmp/dfq-read-lab/ftp.netrc'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=ftps://127.0.0.1:18990/multi-1.csv,ftps://127.0.0.1:18990/multi-2.csv',
+    'header=true',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem',
+    'source.ftp.netrc_file=/tmp/dfq-read-lab/ftp.netrc'
+)
+ORDER BY id;
+```
+
+最初の文は FTP の TLS 切り替えを要求します。2番目は最初から TLS を使います。TFTP には FTP の認証や TLS オプションを指定できません。
+
+### TFTP
+
+```sql
+SELECT id, v
+FROM READ(
+    'tftp://127.0.0.1:18069/multi-1.csv',
+    'tftp://127.0.0.1:18069/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+```

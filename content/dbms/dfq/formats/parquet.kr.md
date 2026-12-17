@@ -11,6 +11,9 @@ aliases:
 
 선언된 컬럼 타입과 중첩 STRUCT/LIST를 보존해 조회합니다. 샘플은 id,v,label,day,pose,items 6개 필드와 5행입니다.
 
+[여러 파일](../../multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
+열 이름, 순서, 타입과 NULL 허용 여부가 일치해야 합니다. `union_by_name=true`는 지원하지 않습니다.
+
 ## 실습 준비
 
 [실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.

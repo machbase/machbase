@@ -83,6 +83,29 @@ FROM READ(
 ORDER BY id;
 ```
 
+## file URI로 두 파일 읽기 {#multi-file-uri}
+
+[다중 입력 실습](../#multi-lab)의 파일을 사용합니다. `file:///` 뒤의 경로는 DB 서버에서 해석합니다. 위치 인자와 목록 안의 URI 각각에 같은 디코딩 규칙과 디렉터리 권한을 적용합니다.
+
+```sql
+SELECT id, v
+FROM READ(
+    'file:///tmp/dfq-read-lab/files/multi-1.csv',
+    'file:///tmp/dfq-read-lab/files/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT COUNT(*) AS n, SUM(v) AS total
+FROM READ(
+    'sources=file:///tmp/dfq-read-lab/files/multi-1.csv,file:///tmp/dfq-read-lab/files/multi-2.csv',
+    'header=true'
+);
+```
+
+첫 조회는 ID 1–4를, 두 번째는 `n=4`와 `total=100`을 반환합니다. `/data/*.csv`는 파일을 탐색하지만 `file:///data/*.csv`는 이름에
+별표가 있는 파일 하나를 찾습니다.
+
 ## HTTP CSV와 HTTPS Parquet
 
 `format`과 `type.*`를 지정하면 실습의 두 컬럼을 같은 SQL 타입으로 비교할 수 있습니다.
@@ -114,6 +137,52 @@ FROM READ(
 )
 ORDER BY id;
 ```
+
+## HTTP 파일 목록과 중복 행 {#multi-http}
+
+두 CSV의 형식을 명시하거나, JSON 목록을 자동으로 판별할 수 있습니다. 아래 두 쿼리 모두 (1, 10)부터 (4, 40)까지 네 행을 반환합니다.
+
+```sql
+SELECT id, v
+FROM READ(
+    'http://127.0.0.1:18080/multi-1.csv',
+    'http://127.0.0.1:18080/multi-2.csv',
+    'format=csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=http://127.0.0.1:18080/multi-1.json,http://127.0.0.1:18080/multi-2.json'
+)
+ORDER BY id;
+```
+
+경로는 다르지만 내용이 같은 두 CSV를 읽으면 4행이 모두 남습니다. 합계는 `(10 + 20) × 2 = 60`입니다.
+
+```sql
+SELECT COUNT(*) AS n, SUM(v) AS total
+FROM READ(
+    'http://127.0.0.1:18080/multi-1.csv',
+    'http://127.0.0.1:18080/multi-repeat.csv',
+    'header=true'
+);
+```
+
+입력별 출처를 확인하려면 `filename=true`를 지정합니다. 아래에서는 ID 3, 4의 파일이 multi-2.csv이고 ID 1, 2의 파일이 multi-1.csv입니다.
+
+```sql
+SELECT id, filename
+FROM READ(
+    'http://127.0.0.1:18080/multi-2.csv',
+    'http://127.0.0.1:18080/multi-1.csv',
+    'header=true',
+    'filename=true'
+);
+```
+
+[HTTPS Parquet 두 파일과 사설 인증서](../#https-union) · [서명 URL 목록](../s3/#signed-list)
 
 ## 조회 범위와 원본 확인
 

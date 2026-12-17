@@ -26,9 +26,7 @@ x86-64・ARM64、Windows x86-64配布版で使用できます。場所に接続�
 ネットワーク接続はMachbaseの**サーバー**が行います。相対パス、認証ファイル、
 環境変数、`127.0.0.1`もサーバーを基準に解釈します。
 
-`READ('source=<パスまたはURI>', 'format=csv')`の形式で場所を明示できます。
-最初の位置引数にはアドレスを直接書けます。URLのqueryに等号を含む場合は`source=`を
-指定します。形式を自動判別できる場合、`format`は省略できます。
+URL が1つなら `source=` を使います。複数なら位置引数または `sources=` に指定します。署名付き URL のクエリ文字列や等号を保持します。[入力構文](../read-options/#source-list)
 
 ## 同じデータで実習する
 
@@ -51,33 +49,68 @@ x86-64・ARM64、Windows x86-64配布版で使用できます。場所に接続�
 [ディレクトリまたはENDPOINTの読み取り権限](../operations/#endpoint-read-permissions)を
 取得します。エラーを確認するSQLは、正常なクエリとは分けて実行してください。
 
-## リモート入力の単位と転送
+## 複数の URL を試す {#multi-lab}
 
-リモートURIは通常、1つのファイルまたはオブジェクトを指します。S3 Parquetでは、1回のREADで
-複数オブジェクトの指定やprefix配下のファイル探索ができます。[S3 Parquetの複数オブジェクト照会](./s3/#s3-parquet-multiple)を参照してください。
-結果は[JOINやテーブルへの取り込み](../analysis-load/)に使えます。
+前節で起動した実習の `/tmp/dfq-read-lab/sql/multi.sql` を1文ずつ実行します。アドレスとファイルは DB サーバー基準で、各入力に権限が必要です。
 
-HTTP(S)とS3のParquetでは条件に応じて部分読み込みを行います。
-全体をダウンロードする条件や転送統計は[転送と一時領域](../operations/#remote-read-spool)を参照してください。
+| 実習 | 確認する結果 |
+|---|---|
+| [通常パスと file URI](./file-http/#multi-file-uri) | CSV 4行、合計100 |
+| [HTTP](./file-http/#multi-http) · [FTP, FTPS, TFTP](./ftp-tftp/#multi-ftp) | ID 1, 2, 3, 4 |
+| [S3](./s3/#s3-list) | CSV, JSON, Parquet |
+| [形式エラー](../troubleshooting/#multi-errors) | `multi-errors.sql` |
 
-### 複数の HTTPS ファイルを読む {#https-union}
+### 複数の HTTPS ファイルを照会する {#https-union}
 
-HTTPS は READ ごとに1つの URL を指定します。`sources=` に2つ指定すると、送信前に `ERR-02848` になります。[S3 Parquet の複数オブジェクト指定](./s3/#s3-parquet-multiple)は HTTPS には適用されません。
-
-同じ型の episode_index 列を持つファイルの URL に置き換えます。強い整合性の検査に対応するサーバーを使用します。プライベート CA の場合は各 READ に
-`source.tls.ca_file` を指定します。
+各 Parquet は12,000行で `episode_index` は 0～11,999 と 12,000～23,999 です。最初は形式を指定し、次は自動判定します。実習用 CA
+のパスをサーバーに合わせます。
 
 ```sql
-SELECT COUNT(*) AS n FROM (
-    SELECT episode_index FROM READ('source=https://files.example/a.parquet',
-        'format=parquet', 'source.consistency=strong')
+SELECT COUNT(*) AS n, SUM(episode_index) AS total
+FROM READ(
+    'https://127.0.0.1:18443/multi-1.parquet',
+    'https://127.0.0.1:18443/multi-2.parquet',
+    'format=parquet',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+
+SELECT COUNT(*) AS n, SUM(episode_index) AS total
+FROM READ(
+    'sources=https://127.0.0.1:18443/multi-1.parquet,https://127.0.0.1:18443/multi-2.parquet',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+```
+
+| n | total |
+|---:|---:|
+| 24000 | 287988000 |
+
+個別に読み込んでも結果は同じです。ファイルごとに異なるオプションや変換が必要な場合に使います。
+
+```sql
+SELECT COUNT(*) AS n, SUM(episode_index) AS total
+FROM (
+    SELECT episode_index FROM READ('source=https://127.0.0.1:18443/multi-1.parquet',
+        'format=parquet', 'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem', 'source.consistency=strong')
     UNION ALL
-    SELECT episode_index FROM READ('source=https://files.example/b.parquet',
-        'format=parquet', 'source.consistency=strong')
+    SELECT episode_index FROM READ('source=https://127.0.0.1:18443/multi-2.parquet',
+        'format=parquet', 'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem', 'source.consistency=strong')
 ) files;
 ```
 
-UNION ALL は両方に同じ値があっても全行を保持します。各ファイルが12,000行なら結果は24,000です。
+### 異なる形式やプロトコルを結合する
+
+HTTP と HTTPS、CSV と JSON などは個別に READ で読み、互換性のある列を UNION ALL で結合します。重複行も保持し、ここでは ID 1～4 を返します。
+
+```sql
+SELECT id, v FROM (
+    SELECT id, v FROM READ('source=http://127.0.0.1:18080/multi-1.csv', 'format=csv', 'header=true')
+    UNION ALL
+    SELECT id, v FROM READ('source=http://127.0.0.1:18080/multi-2.json', 'format=json')
+) files ORDER BY id;
+```
+
+[形式別の規則](../multiple-files/#format-rules) · [権限と転送量](../operations/#remote-read-spool) · [結合と取り込み](../analysis-load/)
 
 ## DFE · COPY
 

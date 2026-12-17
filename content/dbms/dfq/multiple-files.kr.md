@@ -9,7 +9,67 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-파일 목록과 glob은 지원되는 로컬 입력에 적용합니다. S3 Parquet는 [객체 목록과 prefix 탐색](../remote-read/s3/#s3-parquet-multiple)을 지원합니다. 파일 목록을 사용하기 전에 포맷별 스키마 호환 조건과 압축 지원을 확인하십시오.
+Machbase 9.0에서는 같은 방식으로 접근하는 파일 여러 개를 한 번의 `READ`로 조회할 수 있습니다. 예를 들어 일별 센서 파일을 DB에 적재하지 않고 전체 건수와
+합계를 구할 수 있습니다.
+
+## 입력 방식 선택 {#input-methods}
+
+| 경로 또는 URI | 단일 파일 | 위치 인자 여러 개 | `sources=` | 파일 탐색 |
+|---|:---:|:---:|:---:|---|
+| 일반 절대·상대 경로 | O | O | O | glob |
+| [`file://`](../remote-read/file-http/#multi-file-uri) | O | O | O | — |
+| [`http://`, `https://`](../remote-read/file-http/#multi-http) | O | O | O | — |
+| [`ftp://`, `ftps://`, `tftp://`](../remote-read/ftp-tftp/#multi-ftp) | O | O | O | — |
+| [`s3://`](../remote-read/s3/#s3-list) | O | O | O | [Parquet prefix](../remote-read/s3/#s3-parquet-prefix) |
+| [사전 서명 HTTPS URL](../remote-read/s3/#signed-list) | O | O | O | — |
+
+**한 목록에는 같은 방식, 같은 포맷, 호환되는 스키마의 파일을 지정합니다.** 표에서 같은 줄에 있더라도 HTTP와 HTTPS, FTP와 FTPS는 서로 다른 방식입니다. 일반
+경로와 file URI도 섞을 수 없습니다.
+
+URI의 `*`는 파일 목록으로 확장되지 않습니다. 원격 파일의 물리 바이트를 읽는 RAW 조회에는 목록을 사용할 수 없습니다. [방식이나 포맷이 다른 파일 결합](../remote-read/#https-union)
+
+## CSV 두 개를 한 번에 읽기 {#two-csv}
+
+[원격 파일 실습](../remote-read/#multi-lab)의 `multi-1.csv`에는 ID 1, 2가, `multi-2.csv`에는 ID 3, 4가 있습니다. 두 파일 모두 첫 줄은 `id,v`입니다. 다음 두 SQL은 같은 결과를 반환합니다.
+
+```sql
+SELECT id, v
+FROM READ(
+    '/tmp/dfq-read-lab/files/multi-1.csv',
+    '/tmp/dfq-read-lab/files/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+
+SELECT id, v
+FROM READ(
+    'sources=/tmp/dfq-read-lab/files/multi-1.csv,/tmp/dfq-read-lab/files/multi-2.csv',
+    'header=true'
+)
+ORDER BY id;
+```
+
+| id | v |
+|---:|---:|
+| 1 | 10 |
+| 2 | 20 |
+| 3 | 30 |
+| 4 | 40 |
+
+명시 목록은 지정한 순서로 처리합니다. 같은 경로를 두 번 지정하면 오류입니다. 서로 다른 파일에 있는 같은 값은 모두 유지하므로 중복 행도 집계에 포함됩니다. 표시 순서는
+ORDER BY로 정하세요.
+
+### 일반 경로에서 glob 사용하기
+
+```sql
+SELECT id, v FROM READ('/tmp/dfq-read-lab/files/multi-[12].csv', 'header=true') ORDER BY id;
+```
+
+`multi-[12].csv`는 두 파일만 선택합니다. `multi-*.csv`는 같은 디렉터리의 다른 실습 파일까지 포함할 수 있습니다.
+
+### 기존 실습 데이터로 비교하기
+
+[기본 실습 파일](/assets/dbms-9.0/dfq/samples.zip)을 `/srv/dfq`에 푼 경우에는 다음 세 문장을 비교합니다.
 
 ```sql
 SELECT COUNT(*) AS N,SUM(v) AS TOTAL FROM READ(
@@ -24,12 +84,15 @@ SELECT COUNT(*) AS N,SUM(v) AS TOTAL FROM READ(
 준비한 정렬 순서를 사용합니다. 반환 표시 순서가 필요하면 바깥 ORDER BY를 지정합니다.
 파일별 meta.source와 filename의 지원도 포맷별로 확인합니다.
 
+## 포맷별 결합 규칙 {#format-rules}
+
 | 포맷 | 여러 입력과 스키마 정책 |
 |---|---|
 | CSV/TSV | union_by_name으로 이름 기준 결합. 명시 타입과 누락 컬럼 정책 확인 |
 | JSON/JSONL | 객체 키를 최초 등장 순서로 결합. type과 표본 범위 확인 |
 | NPY/NPZ/HDF5 | 타입, shape, 선택 대상의 호환 조건 확인 |
 | Parquet | 동일 선언 스키마 필요. union_by_name=true 미지원 |
+| MCAP | 같은 토픽에서 선택한 메시지의 스키마와 필드 타입을 확인합니다. |
 | LeRobot | root 하나. 여러 dataset root 결합 미지원 |
 
 일반 다중 파일은 최대 4,096개, strong source 집합은 최대 256개이며 reader의 더 작은

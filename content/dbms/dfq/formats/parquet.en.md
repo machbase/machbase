@@ -12,6 +12,9 @@ aliases:
 Queries while preserving the declared column types and nested STRUCT and LIST. The sample has 6
 fields — id, v, label, day, pose, items — and 5 rows.
 
+To [read multiple files](../../multiple-files/#format-rules), list each URI using the same scheme. Globs apply only to plain paths.
+Column names, order, types and nullability must match. `union_by_name=true` is unsupported.
+
 ## Exercise Setup
 
 Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB

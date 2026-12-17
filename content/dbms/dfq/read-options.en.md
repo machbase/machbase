@@ -19,9 +19,21 @@ READ('source=file or URI' [, 'option=value' ...])
 READ('sources=file1,file2' [, 'option=value' ...])
 ```
 
-Do not mix the three ways of designating a file above. A positional file goes only before the first
-option.
-Use `source=` for a single path or URL containing an equals sign. See [S3 queries](../remote-read/s3/#s3-parquet-multiple) for Parquet object lists and prefixes, and [12.7](../sql-source/) for SQL input.
+## File arguments and options {#source-list}
+
+Choose one input form. Put positional paths before all `name=value` options. Use `source=` for one
+path containing an equals sign. In URL lists preserve each signed query string.
+
+| Syntax | Behavior |
+|---|---|
+| `READ('A')`, `READ('source=A')` | Single input |
+| `READ('A','B','format=csv')`, `READ('sources=A,B','format=csv')` | Two files with shared options |
+| `READ('A,B')`, `READ('source=A,B')` | One path containing a comma |
+| `READ('sources="A,B",C')` | Two files named `A,B` and `C` |
+| `READ('A','A')` | Duplicate path error |
+| `READ('source=A','source=B')`, `READ('A','source=B')`, `READ('A','sources=B,C')` | Conflicting options |
+
+[Supported inputs](../multiple-files/#input-methods) · [S3 lists and prefixes](../remote-read/s3/#s3-list) · [SQL input](../sql-source/)
 
 ## Common Options
 

@@ -11,6 +11,9 @@ aliases:
 
 宣言された列の型と入れ子のSTRUCT/LISTを保って照会します。実習データはid、v、label、day、pose、itemsの6フィールド、5行です。
 
+[複数ファイル](../../multiple-files/#format-rules)を読む場合は同じスキームの URI を列挙します。glob は通常パスでのみ使用できます。
+列名、順序、型、NULL の許可が一致する必要があります。`union_by_name=true` は使用できません。
+
 ## 実習の準備
 
 [実習ファイル一式](/assets/dbms-9.0/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。

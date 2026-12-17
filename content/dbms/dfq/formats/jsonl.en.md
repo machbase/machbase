@@ -12,6 +12,9 @@ aliases:
 Reads each non-empty line as a parent record. A root array on one line does not become several rows
 automatically; state the expansion with records.
 
+To [read multiple files](../../multiple-files/#format-rules), list each URI using the same scheme. Globs apply only to plain paths.
+The default `union_by_name=true` combines columns in the order keys first appear.
+
 ## Exercise Setup
 
 Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB

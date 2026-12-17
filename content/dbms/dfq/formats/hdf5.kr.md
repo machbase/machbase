@@ -11,6 +11,9 @@ aliases:
 
 dataset 하나 또는 같은 group의 직계 dataset들을 컬럼으로 묶어 조회합니다. 샘플에는 /records, /table/id, /table/v와 /matrix가 있습니다.
 
+[여러 파일](../../multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
+파일마다 선택한 배열의 데이터 타입과 차원이 호환되는지 확인합니다.
+
 ## 실습 준비
 
 [실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.

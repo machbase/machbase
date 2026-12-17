@@ -151,6 +151,26 @@ REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
 analyst.sqlで許可後の結果を確認します。上の権限を回収した後、同じVIEWを照会すると
 ACCESS_DENIEDになります。[ENDPOINT READ構文](../../reference/sql/syntax/user-auth-syntax/#read-on-endpoint)も参照してください。
 
+### 2番目のファイルの権限を確認する {#list-privileges}
+
+ローカルの各ファイルにはディレクトリ権限と OS 権限、リモートの各アドレスには接続先と認証方式に対応した権限が必要です。先頭ホストの権限だけでは別の接続先は読めません。
+
+[実習環境](../remote-read/#multi-lab)で SYS として `grant.sql`、続いて DFQ_REMOTE_LAB として `multi-analyst.sql` を実行します。両方の権限があれば結果は 4 です。
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    'http://127.0.0.1:18081/multi-1.csv',
+    'http://127.0.0.1:18080/multi-2.csv',
+    'header=true'
+);
+```
+
+SYS で `revoke-http.sql` を実行して2番目の権限を取り消すと、同じユーザーの次の実行は ACCESS_DENIED になります。準備済み SQL でも実行時に再確認します。最後に
+SYS で `cleanup.sql` を実行します。
+
+1文のリモートファイルは最大4,096件、strong の集合は最大256件です。リーダーの上限が小さければそちらを適用します。再実行時には入力と権限を確認します。strong の変更検出や取り消し後の部分結果を全件として扱わず、[転送と一時領域](#remote-read-spool)も確認してください。
+
 ## TLSとアカウントファイル {#remote-read-auth}
 
 | サーバー設定 | 役割 |

@@ -152,6 +152,27 @@ REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
 `analyst.sql`로 권한 적용 후 결과를 확인합니다. 위 권한을 회수한 뒤 같은 VIEW를
 조회하면 `ACCESS_DENIED`가 발생합니다. 문법은 [ENDPOINT READ 권한](/kr/dbms/reference/sql/syntax/user-auth-syntax/#read-on-endpoint)을 참고하십시오.
 
+### 두 번째 파일의 권한 확인 {#list-privileges}
+
+목록의 각 로컬 파일에는 디렉터리 및 OS 권한이, 각 원격 주소에는 해당 endpoint와 인증 방식에 맞는 권한이 필요합니다. 서로 다른 호스트를 지정할 수 있어도 첫 주소에
+대한 권한만으로 다른 주소를 읽을 수 없습니다.
+
+[실습 환경](../remote-read/#multi-lab)에서 SYS로 `grant.sql`을 실행한 후 DFQ_REMOTE_LAB으로 `multi-analyst.sql`을 실행합니다. 두 주소에 모두 권한이 있으면 결과는 4입니다.
+
+```sql
+SELECT COUNT(*) AS n
+FROM READ(
+    'http://127.0.0.1:18081/multi-1.csv',
+    'http://127.0.0.1:18080/multi-2.csv',
+    'header=true'
+);
+```
+
+SYS로 `revoke-http.sql`을 실행해 두 번째 주소의 권한을 회수하면 같은 사용자의 다음 실행은 ACCESS_DENIED로 실패합니다. 미리 준비한 SQL도 실행할 때
+다시 확인합니다. 실습 후 SYS로 `cleanup.sql`을 실행합니다.
+
+한 문장에서 원격 파일은 최대 4,096개이며 strong 입력 집합은 최대 256개입니다. 리더별 한도가 더 작으면 그 한도를 적용합니다. 파일이 바뀔 수 있는 준비문은 재실행 시 원본과 권한을 확인하세요. strong에서 변경이 감지되거나 전송이 취소되면 부분 결과를 전체 결과로 사용하지 마세요. [전송과 임시 공간](#remote-read-spool)도 함께 점검합니다.
+
 ## TLS와 계정 파일 {#remote-read-auth}
 
 | 서버 설정 | 역할 |

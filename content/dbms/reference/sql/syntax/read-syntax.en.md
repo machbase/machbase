@@ -25,7 +25,11 @@ equals sign; later equals signs and whitespace are part of the value. An input c
 supported.
 The classification and constraints of the inner SELECT string follow the SQL input section below.
 
-For S3 Parquet, list objects as positional arguments or with `sources=`. Use `source.mode=prefix` with one S3 URI ending in `/` and `format=parquet`. See [S3 Parquet queries](../../../../dfq/remote-read/s3/#s3-parquet-multiple) for partition columns and examples.
+Use positional paths or `sources=` to list ordinary paths or URIs of one scheme. Supported schemes
+are file, HTTP, HTTPS, FTP, FTPS, TFTP and S3. Duplicate paths and mixed schemes are rejected. Use
+compatible files supported by the same reader.
+
+Globs apply only to ordinary paths. Use `source.mode=prefix` only with one S3 URI ending in `/` and `format=parquet`. [List syntax](../../../../dfq/read-options/#source-list) · [Format rules](../../../../dfq/multiple-files/#format-rules) · [S3 Parquet](../../../../dfq/remote-read/s3/#s3-parquet-multiple)
 
 ## Return Modes and Options
 

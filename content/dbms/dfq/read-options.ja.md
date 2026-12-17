@@ -19,9 +19,21 @@ READ('source=ファイルまたはURI' [, 'オプション=値' ...])
 READ('sources=ファイル1,ファイル2' [, 'オプション=値' ...])
 ```
 
-上の3種類のファイル指定は混在させません。位置引数のファイルは最初のオプションより
-前に置きます。等号を含むファイル名やURL queryはsource=で明示します。
-S3 Parquetのオブジェクト一覧とprefixは[S3照会](../remote-read/s3/#s3-parquet-multiple)、SQL入力は[12.7](../sql-source/)を参照してください。
+## ファイル引数とオプション {#source-list}
+
+入力方法は1つに統一します。位置引数はすべての `name=value` オプションより前に置きます。等号を含む単一パスは `source=` で指定し、複数の署名付き URL
+では各クエリ文字列を保持します。
+
+| 構文 | 処理 |
+|---|---|
+| `READ('A')`, `READ('source=A')` | 単一入力 |
+| `READ('A','B','format=csv')`, `READ('sources=A,B','format=csv')` | 2ファイルに共通の設定を適用 |
+| `READ('A,B')`, `READ('source=A,B')` | カンマを含む1つのパス |
+| `READ('sources="A,B",C')` | `A,B` と `C` の2ファイル |
+| `READ('A','A')` | パス重複エラー |
+| `READ('source=A','source=B')`, `READ('A','source=B')`, `READ('A','sources=B,C')` | オプションの競合 |
+
+[対応する入力](../multiple-files/#input-methods) · [S3 の一覧と prefix](../remote-read/s3/#s3-list) · [SQL 入力](../sql-source/)
 
 ## 共通オプション
 

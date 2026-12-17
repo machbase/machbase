@@ -41,13 +41,13 @@ TEXT/BINARY in the DB → an inner SELECT → a per-cell READ ─┘
 | [12.3 Common READ Usage](./read-options/) | Input syntax, common options, return modes, types |
 | [12.4 Per-Format Detail](./formats/) | The full options, combination SQL, and expected results of 10 formats |
 | [12.5 Extracting Structured Values and Raw Text](./extract/) | Fields, arrays, nodes, extra columns, raw chunks |
-| [12.6 Several Files and Compressed Files](./multiple-files/) | File lists, globs, schema combining, compression |
+| [12.6 Several Files and Compressed Files](./multiple-files/) | Local paths, URI lists, globs, format rules and compression |
 | [12.7 Querying a SQL Result as Input](./sql-source/) | TEXT and BINARY cells, schema inference, READ_INFER |
 | [12.8 Analysis and Loading into Tables](./analysis-load/) | Predicates, JOINs, aggregates, TEXT, INSERT SELECT, and time JOINs between file observations and stored tables |
 | [12.9 Receiving Results in an Application](./clients/) | Python streaming, metadata, partial reads |
 | [12.10 Privileges and Operations](./operations/) | Directory privileges, consistency, resources, cancellation |
 | [12.11 Troubleshooting and Support Scope](./troubleshooting/) | Error causes, resolutions, and the format support table |
-| [12.12 Reading Local URIs and Remote Files](./remote-read/) | file URIs and HTTP(S), FTP(S), TFTP, and S3 exercises |
+| [12.12 Reading Local URIs and Remote Files](./remote-read/) | Single and multiple files over file URIs, HTTP(S), FTP(S), TFTP and S3 |
 
 Begin after placing [the exercise files](/assets/dbms-9.0/dfq/samples.zip) on the server.
 Each format has examples by purpose, with downloads for both the working and the error SQL.

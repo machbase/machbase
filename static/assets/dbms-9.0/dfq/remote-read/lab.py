@@ -158,14 +158,23 @@ def s3(files, root, port=0):
 
     try:
         lab = client("s3", "lab-profile-key")
+        names = ["measurements.csv", "measurements.parquet", "a b.csv", "a%20b.csv"]
         for bucket in (BUCKET, "dfq-lab-public"):
             lab.create_bucket(Bucket=bucket)
-            for name in ("measurements.csv", "measurements.parquet", "a b.csv", "a%20b.csv"):
+            objects = names.copy()
+            if bucket == BUCKET:
+                objects.extend(sorted(path.name for path in files.glob("multi-*")))
+            for name in objects:
                 access = {"ACL": "public-read"} if bucket == "dfq-lab-public" else {}
                 lab.put_object(Bucket=bucket, Key=name, Body=(files / name).read_bytes(), **access)
         presigned = lab.generate_presigned_url("get_object",
                      Params={"Bucket": BUCKET, "Key": "measurements.csv"}, ExpiresIn=1800)
-        yield endpoint, presigned
+        signed_pair = [
+            lab.generate_presigned_url("get_object",
+                Params={"Bucket": BUCKET, "Key": f"multi-{i}.csv"}, ExpiresIn=1800)
+            for i in (1, 2)
+        ]
+        yield endpoint, presigned, signed_pair
     finally:
         server.shutdown()
         thread.join()
@@ -210,7 +219,7 @@ def serve(root, ports):
             enter(ftp(files, root, mode, port=ports.get(mode, 0)))
             for mode in ("plain", "explicit", "implicit")
         ]
-        s3_endpoint, presigned = enter(s3(files, root, port=ports.get("s3", 0)))
+        s3_endpoint, presigned, signed_pair = enter(s3(files, root, port=ports.get("s3", 0)))
         config = root / "aws-config"
         config.write_text(f"[profile dfq-lab]\nregion = {REGION}\nendpoint_url = {s3_endpoint}\n"
                           "s3 =\n    addressing_style = path\n")
@@ -225,6 +234,7 @@ def serve(root, ports):
                        DFQ_TFTP=enter(tftp(files, port=ports.get("tftp", 0))),
                        DFQ_S3=s3_endpoint, DFQ_VIRTUAL=f"https://{BUCKET}.localhost:{host_port}",
                        DFQ_CA=str(root / "ca.pem"), DFQ_NETRC=str(netrc), DFQ_SIGNED=presigned,
+                       DFQ_SIGNED_A=signed_pair[0], DFQ_SIGNED_B=signed_pair[1],
                        DFQ_PARQUET_SHA=hashlib.sha256((files / "measurements.parquet").read_bytes()).hexdigest().upper())
         env = dict(AWS_CONFIG_FILE=str(config), AWS_SHARED_CREDENTIALS_FILE=str(credentials),
                    AWS_PROFILE="dfq-lab", AWS_ACCESS_KEY_ID="lab-environment-key",

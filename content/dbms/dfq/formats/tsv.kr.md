@@ -11,6 +11,9 @@ aliases:
 
 탭으로 구분된 입력을 독립적인 TSV 형식으로 읽습니다. delimiter는 탭으로 고정하며 CSV의 다른 구분자 옵션을 그대로 적용하지 않습니다.
 
+[여러 파일](../../multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
+헤더 이름을 기준으로 열을 맞추려면 `header=true`와 `union_by_name=true`를 함께 지정합니다.
+
 ## 실습 준비
 
 [실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.

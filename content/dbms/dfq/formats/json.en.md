@@ -12,6 +12,9 @@ aliases:
 Reads an object as one row and a top-level array as one row per element. The sample is an array of 5
 objects, with pose and items as nested values.
 
+To [read multiple files](../../multiple-files/#format-rules), list each URI using the same scheme. Globs apply only to plain paths.
+The default `union_by_name=true` combines columns in the order keys first appear.
+
 ## Exercise Setup
 
 Unpack [the exercise file bundle](/assets/dbms-9.0/dfq/samples.zip) into `/srv/dfq` on **the DB

@@ -11,6 +11,9 @@ aliases:
 
 タブ区切り入力を独立したTSV形式で読みます。delimiterはタブに固定し、CSV用の別の区切りをそのまま適用しません。
 
+[複数ファイル](../../multiple-files/#format-rules)を読む場合は同じスキームの URI を列挙します。glob は通常パスでのみ使用できます。
+ヘッダー名で列を揃えるには `header=true` と `union_by_name=true` を指定します。
+
 ## 実習の準備
 
 [実習ファイル一式](/assets/dbms-9.0/dfq/samples.zip)を**DBサーバー**の `/srv/dfq` に展開します。

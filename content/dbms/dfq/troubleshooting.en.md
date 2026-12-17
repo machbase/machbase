@@ -36,6 +36,49 @@ the original data means.
 The meaning of each code is collected in
 [READ Error Codes](/dbms/reference/error-codes/#read-error-codes).
 
+## When one file in a list fails {#multi-errors}
+
+`source[2]` identifies the second file in the input list. Run these three statements separately from `multi-errors.sql` in the [lab](../remote-read/#multi-lab).
+
+```sql
+SELECT *
+FROM READ(
+    's3://dfq-lab-data/multi-1.csv',
+    's3://dfq-lab-data/multi-2.parquet',
+    'header=true',
+    'source.s3.profile=dfq-lab',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+
+SELECT *
+FROM READ(
+    's3://dfq-lab-data/multi-1.csv',
+    's3://dfq-lab-data/multi-unknown.bin',
+    'header=true',
+    'source.s3.profile=dfq-lab',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+
+SELECT *
+FROM READ(
+    's3://dfq-lab-data/multi-1.parquet',
+    's3://dfq-lab-data/multi-bad.parquet',
+    'format=parquet',
+    'source.s3.profile=dfq-lab',
+    'source.tls.ca_file=/tmp/dfq-read-lab/ca.pem'
+);
+```
+
+| Error | Cause and action |
+|---|---|
+| `UNSUPPORTED_FORMAT` · `source[2] format parquet is incompatible with csv` | [Read CSV and Parquet separately and combine with UNION ALL](../remote-read/#https-union). |
+| `UNSUPPORTED_FORMAT` · `source[2] format unknown or ambiguous` | Inspect the second object. Set `format=` only if all files share a format. |
+| `CORRUPT_DATA` | `format=parquet` does not convert files. Replace the damaged second object. |
+
+For `INVALID_OPTION`, check for mixed schemes or duplicate paths. For `OPTION_CONFLICT`, check for repeated `sources=` options. For `SCHEMA_UNAVAILABLE`, review the [format rules](../multiple-files/#format-rules).
+
+For `ACCESS_DENIED`, check [permissions for each endpoint and credential](../operations/#list-privileges). For `IO_ERROR` with HTTP 404, check the file path. Retry each file alone with the same options to isolate the failure.
+
 ## Support Table
 
 | Format | Main targets | Arrays and nesting | Key constraints |
