@@ -283,6 +283,13 @@ The default, `validate_columns=all`, validates all native columns in accessed ro
 For remote native Parquet, `validate_columns=projected` reads and validates only the columns
 needed for output, filters, and joins. Value errors in unread columns are outside this validation scope.
 
+Even a small Parquet file can require many Range GETs when it contains many columns and row groups.
+Request latency can make scans with similar transfer sizes take different amounts of time.
+For sequential scans of all columns, the server reads ahead to reduce requests. A query that stops
+early with LIMIT may therefore transfer more data than the returned rows require. Consider
+`validate_columns=projected` if validating selected columns is sufficient. Use
+`source.consistency=strong` when you need a fixed snapshot. It requires a full download and temporary space.
+
 The server downloads the whole file when Range is unavailable or a strong ETag is missing.
 CSV, physical RAW, and queries requesting SHA-256 consistency verification also use full downloads.
 These downloads use private temporary files under `DBS_PATH`, which defaults to `MACHBASE_HOME/dbs`.
