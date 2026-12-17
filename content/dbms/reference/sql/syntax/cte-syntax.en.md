@@ -32,7 +32,7 @@ Except for the recursive CTE row, this table describes nonrecursive CTEs.
 | EXPLAIN | O | `EXPLAIN`, `EXPLAIN FULL`, `EXPLAIN TRACE` |
 | `UNION ALL`, PIVOT | O | Existing `SELECT` scope and restrictions apply |
 | Table types | O | Queries LOG, TAG, LOOKUP, VOLATILE, and TRANSACTION |
-| Recursive CTEs | O | WITH RECURSIVE in Standard TRANSACTION SELECT |
+| Recursive CTEs | O | 9.0 Standard can traverse TRANSACTION hierarchies and join the result to TAG and other tables |
 | Materialization control | X | No `MATERIALIZED` or `NOT MATERIALIZED` |
 | Data-modifying CTEs | X | No DML or DDL in CTE bodies |
 
@@ -416,8 +416,19 @@ LOOKUP, VOLATILE, and TRANSACTION follow their existing rules.
 
 {{< dbms_since "v9.0.0" >}}
 
-A recursive CTE that actually performs self-reference is used in TRANSACTION SELECT of the
-Standard Edition.
+In Machbase 9.0 Standard Edition, the anchor and recursive term can read only TRANSACTION tables.
+A subsequent nonrecursive CTE or the final SELECT can join the result to TAG, LOG, LOOKUP and VOLATILE tables.
+
+- The **anchor** selects the starting rows. It can also select constants without a table.
+- The **recursive term** references itself directly once in FROM. Limit depth or exclude visited nodes if cycles are possible.
+- **Queries that read the result** follow ordinary SELECT rules. Subsequent CTEs and subqueries in the final SELECT
+  can read TAG DATA and METADATA. The usual permissions and input rules apply to views, READ, system tables and time joins.
+
+The input restriction also covers indirect references through ordinary CTEs, views and subqueries.
+For [ERR-02392](../../../error-codes/#recursive-input), find the keys first and join readings after traversal.
+
+[Building sensor tutorial](../../../../tag-table-usage/patterns-scenarios/#building-sensors)
+
 Even when you write `WITH RECURSIVE`, a definition without a self-reference is handled as an
 ordinary non-recursive CTE.
 In that case the keyword alone does not restrict the input table to TRANSACTION.
@@ -460,3 +471,23 @@ mean the SQL engine's global maximum iteration count is 4. The parser's CTE expa
 the recursive iterations and depth at run time are different concepts as well.
 
 [Recursive SQL exercises](/dbms/ai-search-graphrag/recursive-sql/)
+
+### Result reuse and read consistency
+
+Each execution builds the recursive result on first use. References read it independently.
+Re-executing a prepared statement builds a fresh result. Separate preparation queries, such as
+dynamic PIVOT column discovery, do not share it.
+
+In autocommit mode the first TRANSACTION scan sets the read point for the statement.
+An explicit transaction retains its read point and sees its own changes. TAG follows its own
+visibility rules. Repeating the query may show new readings with the same hierarchy.
+A single statement does not guarantee an atomic snapshot across stores.
+
+### Joining multiple tables
+
+- For `ERR-02132`, check ON for a scalar subquery or `IN (SELECT ...)`. Move INNER JOIN filters to WHERE.
+  For a LEFT JOIN, filter the right input in a nonrecursive CTE first.
+- For `ERR-02101`, check whether TAG is the only link between two inputs. If all three keys identify
+  the same sensor, join the hierarchy to the sensor list before adding TAG in an INNER JOIN.
+- Use `UNION ALL` to combine final SELECT queries and apply `SELECT DISTINCT` to the combined result
+  if needed. Recursive definitions also allow `UNION`.

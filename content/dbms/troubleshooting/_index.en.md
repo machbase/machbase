@@ -30,6 +30,8 @@ from `$MACHBASE_HOME/trc/machbase.trc` and the client's `ERR-XXXXX` code.
 | 19.7 | [ROLLUP Problems](./rollup/) | Aggregation lag, result differences, and rebuild decisions |
 | 19.8 | [Resolve ties in time-series SQL](./tie-conflict/) | `ERR-02391`, `TIE`, `ROWS`, SQLSTATE `21000` |
 
+[ERR-02392 · Recursive CTE input restrictions](../reference/error-codes/#recursive-input)
+
 For TAG and LOOKUP UPDATE/DELETE predicate errors, see the constraints and troubleshooting
 page in the relevant table chapter.
 

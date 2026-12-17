@@ -51,8 +51,8 @@ SDKの機能はサーバーとクライアントのバージョンを併せて�
 
 {{< dbms_since "v9.0.0" >}}
 
-ベクトル、BM25、Hybrid検索と再帰CTEは、Standard EditionのTRANSACTIONテーブルを対象とします。
-LOG/TAGテーブルやCluster Editionへサポート範囲を拡大することはありません。
+ベクトル、BM25、Hybrid 検索は Standard Edition の TRANSACTION テーブルを使用します。
+Machbase 9.0 Standard Edition では初期項と再帰項が読み取れるのは TRANSACTION テーブルです。後続の非再帰 CTE や最後の SELECT では、探索結果を TAG、LOG、LOOKUP、VOLATILE テーブルと結合できます。
 
 - [検索方式とサポート条件](/dbms/ai-search-graphrag/getting-started/)
 - [再帰CTEのサポート範囲](/dbms/reference/sql/syntax/cte-syntax/#recursive-cte)

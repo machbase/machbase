@@ -565,6 +565,12 @@ SELECT /*+ SCAN_BACKWARD(tag) */ name, time, value
 hint가 없을 때의 기본 방향은
 [TABLE_SCAN_DIRECTION](/dbms/reference/configuration/configuration/)을 참고하십시오.
 
+## 계층별 센서 조회
+
+Machbase 9.0 Standard Edition에서는 재귀 CTE로 하위 설비를 찾은 뒤 센서별 측정값을 읽을 수 있습니다. 같은 센서를 여러 설비가 공유하면 건물 총합에는 `IN`을, 설비별 집계에는 `JOIN`을 사용합니다.
+
+[건물별 센서 집계 실습](../patterns-scenarios/#building-sensors)
+
 ## 정리
 
 ```sql

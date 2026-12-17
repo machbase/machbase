@@ -31,7 +31,7 @@ Machbase 8.7.0 Standard Editionは非再帰SELECT CTEをサポートします。
 | EXPLAIN | O | `EXPLAIN`、`EXPLAIN FULL`、`EXPLAIN TRACE`に対応します。 |
 | `UNION ALL`、PIVOT | O | 既存の`SELECT`のサポート範囲と制約に従います。 |
 | テーブルタイプ | O | LOG、TAG、LOOKUP、VOLATILE、TRANSACTIONを参照できます。 |
-| 再帰CTE | O | Standard TRANSACTION SELECTでWITH RECURSIVEを使います。 |
+| 再帰CTE | O | 9.0 Standard で TRANSACTION の階層を探索し、結果を TAG などと結合 |
 | 実体化の制御 | X | `MATERIALIZED`、`NOT MATERIALIZED`は非対応です。 |
 | データ変更CTE | X | CTE本文にDMLやDDLは使用できません。 |
 
@@ -401,7 +401,18 @@ CTEはテーブルタイプ別のDML機能を拡張しません。LOG、TAG、LO
 
 {{< dbms_since "v9.0.0" >}}
 
-実際に自己参照する再帰CTEは、Standard EditionのTRANSACTION SELECTで使います。
+Machbase 9.0 Standard Edition では初期項と再帰項が読み取れるのは TRANSACTION テーブルです。後続の非再帰 CTE や最後の SELECT では、探索結果を TAG、LOG、LOOKUP、VOLATILE テーブルと結合できます。
+
+- **初期項**で開始行を選びます。テーブルを使わない定数 SELECT も使用できます。
+- **再帰項**では FROM で自分自身を直接 1 回参照します。循環する場合は深さや経路で探索を制限します。
+- **結果の照会**には通常の SELECT の規則が適用されます。後続の CTE や最後の SELECT のサブクエリでも
+  TAG DATA と METADATA を参照できます。VIEW、READ、システムテーブル、時系列結合にはそれぞれの権限と入力条件が適用されます。
+
+通常の CTE、VIEW、サブクエリ経由でも初期項と再帰項の制限は変わりません。
+[ERR-02392](../../../error-codes/#recursive-input) が発生したら、先に階層のキーを求め、探索後に測定値を結合します。
+
+[建物別のセンサー集計実習](../../../../tag-table-usage/patterns-scenarios/#building-sensors)
+
 WITH RECURSIVEを付けても自己参照がなければ通常の非再帰CTEです。
 キーワードだけで入力をTRANSACTIONへ制限することはなく、LOOKUPの非自己参照定義などにも使えます。
 複数定義も、それぞれが実際に再帰するかで条件を適用します。
@@ -436,3 +447,22 @@ PostgreSQLの全拡張やSQL ServerのMAXRECURSIONをサポートするという
 デモCLIのdepth=0〜4はアプリの方針で、エンジンの全体反復上限ではありません。
 パーサーの展開上限と、実行中の反復・深さも別です。
 [再帰SQL実習](../../../../ai-search-graphrag/recursive-sql/)を参照してください。
+
+### 結果の再利用と読み取り時点
+
+再帰結果は文の実行中に最初に必要になった時点で作成され、各参照が独立して読み取ります。
+準備済み SQL の再実行時には新しく作成します。動的 PIVOT の列を調べる別の準備クエリとも共有しません。
+
+自動コミットでは文中の最初の TRANSACTION スキャンで読み取り時点が決まります。
+明示的なトランザクションでは既存の読み取り時点と自身の変更を維持します。
+TAG には独自の可視性規則があるため、再照会で階層は同じでも新しい測定値が見える場合があります。
+単一の SQL でも複数のストレージにまたがる単一時点のスナップショットは保証されません。
+
+### 複数のテーブルを結合する
+
+- `ERR-02132` が発生したら ON にスカラーサブクエリや `IN (SELECT ...)` がないか確認します。
+  INNER JOIN のフィルターは WHERE に移し、LEFT JOIN の右側は非再帰 CTE で先に絞ります。
+- `ERR-02101` の場合、TAG だけが他の 2 入力をつなぐか確認します。3 つのキーが同じセンサーを表すなら、
+  INNER JOIN で階層とセンサー一覧を先に結合してから TAG を結合します。
+- 複数の最終 SELECT をまとめるには `UNION ALL` を使い、必要に応じて結果に `SELECT DISTINCT` を適用します。
+  再帰定義内では `UNION` も使用できます。

@@ -51,8 +51,9 @@ Support tables in this section use the following symbols.
 
 {{< dbms_since "v9.0.0" >}}
 
-Vector, BM25, and Hybrid search and recursive CTEs target TRANSACTION tables in Standard Edition.
-Their support is not extended to LOG and TAG tables or to Cluster Edition.
+Vector, BM25 and Hybrid search use TRANSACTION tables in Standard Edition.
+In Machbase 9.0 Standard Edition, the anchor and recursive term can read only TRANSACTION tables.
+A subsequent nonrecursive CTE or the final SELECT can join the result to TAG, LOG, LOOKUP and VOLATILE tables.
 
 - [Search methods and supported conditions](/dbms/ai-search-graphrag/getting-started/)
 - [Recursive CTE support scope](/dbms/reference/sql/syntax/cte-syntax/#recursive-cte)

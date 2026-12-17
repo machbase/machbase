@@ -33,7 +33,7 @@ Machbase 8.7.0 Standard Edition은 비재귀 SELECT CTE를 지원합니다. CTE�
 | EXPLAIN | O | `EXPLAIN`, `EXPLAIN FULL`, `EXPLAIN TRACE`를 지원합니다. |
 | `UNION ALL`, PIVOT | O | 기존 `SELECT`의 지원 범위와 제약을 따릅니다. |
 | 테이블 유형 | O | LOG, TAG, LOOKUP, VOLATILE, TRANSACTION 테이블을 조회할 수 있습니다. |
-| 재귀 CTE | O | Standard TRANSACTION SELECT에서 `WITH RECURSIVE`를 사용합니다. |
+| 재귀 CTE | O | 9.0 Standard에서 TRANSACTION 계층을 탐색한 뒤 TAG 등과 결합 |
 | 구체화 제어 | X | `MATERIALIZED`, `NOT MATERIALIZED`를 지원하지 않습니다. |
 | 데이터 변경 CTE | X | CTE 본문에 DML이나 DDL을 사용할 수 없습니다. |
 
@@ -419,7 +419,19 @@ CTE는 테이블 유형별 DML 기능을 확장하지 않습니다. LOG, TAG, LO
 
 {{< dbms_since "v9.0.0" >}}
 
-실제로 자기 참조를 수행하는 재귀 CTE는 Standard Edition의 TRANSACTION SELECT에서 사용합니다.
+Machbase 9.0 Standard Edition에서 초기항과 재귀항이 읽는 테이블은 TRANSACTION으로 제한됩니다.
+탐색 결과는 후속 일반 CTE나 최종 SELECT에서 TAG, LOG, LOOKUP, VOLATILE 테이블과 결합할 수 있습니다.
+
+- **초기항**은 시작 행을 선택합니다. 테이블을 읽지 않는 상수 SELECT도 가능합니다.
+- **재귀항**은 FROM에서 자기 자신을 직접 한 번 참조합니다. 순환이 가능하면 깊이나 경로로 탐색을 제한합니다.
+- **결과 조회**에는 일반 SELECT의 입력 규칙이 적용됩니다. 후속 CTE와 최종 SELECT의 하위 질의에서도
+  TAG DATA와 METADATA를 조회할 수 있습니다. VIEW, READ, 시스템 테이블과 시간 조인은 각각의 권한과 입력 조건을 따릅니다.
+
+일반 CTE, VIEW 또는 하위 질의를 거쳐도 초기항과 재귀항의 제한은 유지됩니다.
+[ERR-02392](../../../error-codes/#recursive-input)가 발생하면 계층 키를 먼저 구한 뒤 측정값을 결합합니다.
+
+[건물별 센서 집계 실습](../../../../tag-table-usage/patterns-scenarios/#building-sensors)
+
 `WITH RECURSIVE`를 명시해도 정의에 자기 참조가 없으면 일반 비재귀 CTE로 처리합니다.
 이 경우 키워드만으로 입력 테이블을 TRANSACTION으로 제한하지 않습니다.
 예를 들어 LOOKUP 테이블의 자기 참조 없는 정의에도 `WITH RECURSIVE`를 사용할 수 있습니다.
@@ -453,3 +465,22 @@ PostgreSQL의 모든 재귀 확장이나 SQL Server의 MAXRECURSION 옵션을 �
 
 
 [재귀 SQL 실습](/kr/dbms/ai-search-graphrag/recursive-sql/)
+
+### 결과 재사용과 읽기 시점
+
+재귀 결과는 문장 실행 중 처음 필요할 때 생성됩니다. 각 참조는 같은 결과를 독립적으로 읽습니다.
+준비된 SQL을 다시 실행하면 결과를 새로 생성합니다. 동적 PIVOT의 열 목록을 구하는 별도 준비 쿼리와도 공유하지 않습니다.
+
+자동 커밋에서는 문장 안의 첫 TRANSACTION 스캔이 정한 읽기 시점을 재사용합니다.
+명시적 트랜잭션에서는 기존 읽기 시점과 자신의 변경이 유지됩니다.
+TAG에는 별도의 가시성 규칙이 적용되므로 같은 트랜잭션에서 다시 조회할 때 계층은 그대로여도
+새 측정값이 보일 수 있습니다. 하나의 SQL도 여러 저장소에 걸친 원자적 스냅샷을 보장하지 않습니다.
+
+### 여러 테이블을 결합할 때
+
+- `ERR-02132`가 발생하면 ON에 스칼라 하위 질의나 `IN (SELECT ...)`가 있는지 확인합니다.
+  INNER JOIN의 필터는 WHERE로 옮기고, LEFT JOIN의 오른쪽 입력은 일반 CTE에서 먼저 필터링합니다.
+- `ERR-02101`이 발생하면 TAG만 나머지 두 입력을 연결하는지 확인합니다.
+  세 입력의 키가 같은 의미라면 INNER JOIN에서 계층과 센서 목록을 먼저 연결하고 TAG를 결합합니다.
+- 재귀 정의 안의 `UNION`과 달리 여러 최종 SELECT를 합칠 때는 `UNION ALL`을 사용합니다.
+  중복 제거가 필요하면 합친 결과에 `SELECT DISTINCT`를 적용합니다.

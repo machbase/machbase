@@ -54,8 +54,9 @@ Cluster Edition은 단일 노드 중심의 로컬 파일 작업과 TRANSACTION �
 - **시계열 분석 SQL**: 시간 JOIN, `LATEST ON`, `SAMPLE BY`, `SUBSAMPLE`, 출처 추적 구문은
   Standard Edition에서만 제공합니다.
 - **DFQ**: `READ()`로 서버 파일을 직접 조회하는 기능은 Standard Edition에서만 제공합니다.
-- **AI 벡터 검색**: VECTOR 타입과 BM25, HNSW, IVF 검색 인덱스, `WITH RECURSIVE`는 Standard
-  Edition의 TRANSACTION 테이블을 사용하므로 Cluster Edition에서 사용할 수 없습니다.
+- **AI 벡터 검색**: VECTOR 타입과 BM25, HNSW, IVF 검색 인덱스는 Standard Edition의 TRANSACTION 테이블에서 사용합니다. Cluster Edition에서는 지원하지 않습니다.
+- Machbase 9.0 Standard Edition에서 초기항과 재귀항이 읽는 테이블은 TRANSACTION으로 제한됩니다.
+  탐색 결과는 후속 일반 CTE나 최종 SELECT에서 TAG, LOG, LOOKUP, VOLATILE 테이블과 결합할 수 있습니다.
 
 ## Edition 선택 기준
 

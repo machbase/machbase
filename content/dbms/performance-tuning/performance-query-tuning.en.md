@@ -414,6 +414,19 @@ nonrecursive CTEs are computed only once too.
 In [operating recursive queries and their execution plans](/dbms/ai-search-graphrag/operations/),
 check the depth, path width, read consistency, and memory constraints together.
 
+### Read TAG data for a hierarchy
+
+For dashboards, bind the root and time range. Carry only the columns needed for traversal.
+If paths share sensors, use `IN` to count each reading once or `JOIN` for per-path results.
+Store sensor names with consistent case and formatting for direct comparisons. Restrict the measurement time range.
+
+A `VOLATILE FULL SCAN` may read only sensor metadata. Check name and time conditions in
+`KEY RANGE` under `KEYVALUE INDEX SCAN` for the measurement scan. Recursive results stay in memory.
+Guard against cycles and limit depth. Exceeding `MAX_QPX_MEM` or `QUERY_TIMEOUT`, or cancelling
+the query, ends execution with an error.
+
+[Building sensor tutorial](../../tag-table-usage/patterns-scenarios/#building-sensors)
+
 ## The Cost of a DFQ File Query
 
 {{< dbms_since "v9.0.0" >}}

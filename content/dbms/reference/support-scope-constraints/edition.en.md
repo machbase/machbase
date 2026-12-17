@@ -57,9 +57,9 @@ TRANSACTION features.
 - **Time-series analysis SQL**: Time JOIN, `LATEST ON`, `SAMPLE BY`, `SUBSAMPLE`, and the
   provenance clauses are provided only in Standard Edition.
 - **DFQ**: Querying server files directly with `READ()` is provided only in Standard Edition.
-- **AI vector search**: The VECTOR type, the BM25, HNSW, and IVF search indexes, and
-  `WITH RECURSIVE` use Standard Edition TRANSACTION tables, so they cannot be used in Cluster
-  Edition.
+- **AI vector search**: The VECTOR type and BM25, HNSW and IVF indexes require Standard Edition TRANSACTION tables. Cluster Edition does not support them.
+- In Machbase 9.0 Standard Edition, the anchor and recursive term can read only TRANSACTION tables.
+  A subsequent nonrecursive CTE or the final SELECT can join the result to TAG, LOG, LOOKUP and VOLATILE tables.
 
 ## Choosing an Edition
 

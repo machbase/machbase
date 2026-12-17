@@ -55,8 +55,8 @@ Cluster Editionには、単一ノードを中心とするローカルファイ�
 - **時系列分析SQL**: 時間JOIN、`LATEST ON`、`SAMPLE BY`、`SUBSAMPLE`、出処追跡の構文は
   Standard Editionのみで提供します。
 - **DFQ**: `READ()`でサーバーのファイルを直接照会する機能はStandard Editionのみで提供します。
-- **AIベクトル検索**: VECTORタイプとBM25、HNSW、IVF検索インデックス、`WITH RECURSIVE`は
-  Standard EditionのTRANSACTIONテーブルを使用するため、Cluster Editionでは使用できません。
+- **AI ベクトル検索**: VECTOR 型と BM25、HNSW、IVF インデックスは Standard Edition の TRANSACTION テーブルで使用します。Cluster Edition では使用できません。
+- Machbase 9.0 Standard Edition では初期項と再帰項が読み取れるのは TRANSACTION テーブルです。後続の非再帰 CTE や最後の SELECT では、探索結果を TAG、LOG、LOOKUP、VOLATILE テーブルと結合できます。
 
 ## Editionの選択基準
 

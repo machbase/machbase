@@ -29,6 +29,8 @@ Machbase 運用中の問題を、症状確認、原因診断、解決、再発�
 | 19.7 | [ROLLUP の問題](./rollup/) | 集計遅延、結果の不一致、再構築の判断 |
 | 19.8 | [時系列 SQL の同順位エラーを解決する](./tie-conflict/) | `ERR-02391`, `TIE`, `ROWS`, SQLSTATE `21000` |
 
+[ERR-02392 · 再帰 CTE の入力制限](../reference/error-codes/#recursive-input)
+
 TAG・LOOKUP の UPDATE・DELETE 条件エラーは、各テーブルの制約・トラブルシューティングを参照してください。
 
 解決後は、原因、対策、確認クエリ、再発防止策を運用記録に残します。

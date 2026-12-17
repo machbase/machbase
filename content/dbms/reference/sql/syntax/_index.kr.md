@@ -58,7 +58,7 @@ SELECT E'a\n;b' /* ; */;
 | [LOAD DATA INFILE](./load-data-infile-syntax/) | DML | CSV 파일에서 직접 데이터 입력 |
 | [SELECT](./select-syntax/) | SELECT | 데이터 조회 (JOIN, GROUP BY, ORDER BY, LIMIT 포함) |
 | [SAVEPOINT / ROLLBACK TO / RELEASE](../../../rdb-table-usage/transaction/#transaction-savepoints) | 트랜잭션 | Standard에서 저장점 생성, 부분 롤백, 해제 |
-| [WITH / CTE](./cte-syntax/) | SELECT | Standard Edition의 비재귀 공통 테이블 표현식 |
+| [WITH / CTE](./cte-syntax/) | SELECT | Standard Edition의 일반 CTE와 재귀 CTE |
 | [set operator](./set-operator-syntax/) | SELECT | `UNION`, `UNION ALL`, `INTERSECT`, `EXCEPT`로 결과 집합 결합 |
 | [SELECT hint](./select-hint-syntax/) | SELECT | `/*+ ... */` 블록으로 지정하는 옵티마이저와 샘플링 힌트 |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | SQL 공통 | `:name` 형식의 값 파라미터 |

@@ -28,7 +28,8 @@ aliases:
  → 외부 LLM의 답변과 인용
 ```
 
-- 대상은 **Standard TRANSACTION SELECT**입니다. Cluster, LOG/TAG의 재귀 실행까지 지원한다는 뜻이 아닙니다.
+- Machbase 9.0 Standard Edition에서 초기항과 재귀항이 읽는 테이블은 TRANSACTION으로 제한됩니다.
+  탐색 결과는 후속 일반 CTE나 최종 SELECT에서 TAG, LOG, LOOKUP, VOLATILE 테이블과 결합할 수 있습니다. [건물별 센서 집계 실습](../../tag-table-usage/patterns-scenarios/#building-sensors)
 - 그래프는 일반 사용자 테이블에 저장합니다. 전용 GRAPH 테이블 생성이나 그래프 등록이 필요하지 않습니다.
 - 관계 코드, 개념 분류, 별칭, 근거는 모두 사용자가 넣는 데이터입니다. SQL 엔진이 `PART_OF`
   같은 코드의 의미를 알거나 OWL 규칙을 자동 추론하지는 않습니다.

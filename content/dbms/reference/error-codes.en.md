@@ -72,6 +72,22 @@ these fields.
 | Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
 
+## ERR-02392 · Recursive CTE input restrictions {#recursive-input}
+
+{{< dbms_since "v9.0.0" >}}
+
+`ERR_QP_RECURSIVE_CTE_INPUT` · SQLSTATE `0A000`
+
+```text
+Recursive CTE '%s' requires TRANSACTION tables in its %s. Use %s '%s' after the recursive CTE.
+```
+
+Check the tables read by the anchor and recursive term, including references through CTEs, views and subqueries. Find asset keys in TRANSACTION first, then join TAG readings or LOG alarms after traversal.
+
+You can also detect this error with `EXPLAIN` before execution.
+
+[Building sensor tutorial](../../tag-table-usage/patterns-scenarios/#building-sensors)
+
 ## ERR-02391 · Time-series tie {#tie-conflict}
 
 {{< dbms_since "v9.0.0" >}}

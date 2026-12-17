@@ -69,6 +69,22 @@ COLUMN을 사용합니다. 예를 들어 세 값 중 가운데만 상수이고 �
 | Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
 
+## ERR-02392 · 재귀 CTE 입력 제한 {#recursive-input}
+
+{{< dbms_since "v9.0.0" >}}
+
+`ERR_QP_RECURSIVE_CTE_INPUT` · SQLSTATE `0A000`
+
+```text
+Recursive CTE '%s' requires TRANSACTION tables in its %s. Use %s '%s' after the recursive CTE.
+```
+
+초기항과 재귀항에서 참조하는 테이블을 확인합니다. 일반 CTE, VIEW, 하위 질의도 검사 대상입니다. TRANSACTION에서 설비 키를 먼저 찾고 TAG 측정값이나 LOG 경보는 탐색을 마친 뒤 결합합니다.
+
+실행 전 `EXPLAIN`으로도 확인할 수 있습니다.
+
+[건물별 센서 집계 실습](../../tag-table-usage/patterns-scenarios/#building-sensors)
+
 ## ERR-02391 · 시계열 동률 충돌 {#tie-conflict}
 
 {{< dbms_since "v9.0.0" >}}

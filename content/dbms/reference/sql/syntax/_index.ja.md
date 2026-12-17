@@ -57,7 +57,7 @@ SELECT E'a\n;b' /* ; */;
 | [LOAD DATA INFILE](./load-data-infile-syntax/) | DML | CSVファイルから直接データを取り込み |
 | [SELECT](./select-syntax/) | SELECT | データ検索（JOIN、GROUP BY、ORDER BY、LIMITを含む） |
 | [SAVEPOINT / ROLLBACK TO / RELEASE](../../../rdb-table-usage/transaction/#transaction-savepoints) | トランザクション | Standardで保存点を作成、部分ロールバック、解放 |
-| [WITH / CTE](./cte-syntax/) | SELECT | Standard Editionの非再帰共通テーブル式 |
+| [WITH / CTE](./cte-syntax/) | SELECT | Standard Edition の非再帰 CTE と再帰 CTE |
 | [集合演算子](./set-operator-syntax/) | SELECT | `UNION`、`UNION ALL`、`INTERSECT`、`EXCEPT` による結果集合の結合 |
 | [SELECT ヒント](./select-hint-syntax/) | SELECT | `/*+ ... */` ブロックで指定するオプティマイザとサンプリングのヒント |
 | [Named Bind Parameter](./named-bind-parameter-syntax/) | SQL共通 | `:name`形式の値パラメーター |

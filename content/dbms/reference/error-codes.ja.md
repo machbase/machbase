@@ -68,6 +68,22 @@ COLUMN=3、PARAMETER=2 です。式やリモートのエラーでは省略され
 | Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
 
+## ERR-02392 · 再帰 CTE の入力制限 {#recursive-input}
+
+{{< dbms_since "v9.0.0" >}}
+
+`ERR_QP_RECURSIVE_CTE_INPUT` · SQLSTATE `0A000`
+
+```text
+Recursive CTE '%s' requires TRANSACTION tables in its %s. Use %s '%s' after the recursive CTE.
+```
+
+初期項と再帰項の参照先を確認します。通常の CTE、VIEW、サブクエリ経由の参照も対象です。TRANSACTION で設備キーを探し、探索後に TAG の測定値や LOG のアラームを結合します。
+
+実行前に `EXPLAIN` でも確認できます。
+
+[建物別のセンサー集計実習](../../tag-table-usage/patterns-scenarios/#building-sensors)
+
 ## ERR-02391 · 時系列の同順位 {#tie-conflict}
 
 {{< dbms_since "v9.0.0" >}}

@@ -50,8 +50,9 @@ version을 함께 확인합니다. 기능별 오류 진단은 [문제 해결](/d
 
 {{< dbms_since "v9.0.0" >}}
 
-벡터, BM25, Hybrid 검색과 재귀 CTE는 Standard Edition의 TRANSACTION 테이블을 대상으로 합니다.
-LOG/TAG 테이블과 Cluster Edition으로 지원 범위를 확대하지 않습니다.
+벡터, BM25, Hybrid 검색은 Standard Edition의 TRANSACTION 테이블을 사용합니다.
+Machbase 9.0 Standard Edition에서 초기항과 재귀항이 읽는 테이블은 TRANSACTION으로 제한됩니다.
+탐색 결과는 후속 일반 CTE나 최종 SELECT에서 TAG, LOG, LOOKUP, VOLATILE 테이블과 결합할 수 있습니다.
 
 - [검색 방식과 지원 조건](/kr/dbms/ai-search-graphrag/getting-started/)
 - [재귀 CTE 지원 범위](/dbms/reference/sql/syntax/cte-syntax/#재귀-cte)

@@ -572,6 +572,12 @@ SELECT /*+ SCAN_BACKWARD(tag) */ name, time, value
 See [TABLE_SCAN_DIRECTION](/dbms/reference/configuration/configuration/) for the
 default direction without a hint.
 
+## Query sensors by hierarchy
+
+In Machbase 9.0 Standard Edition, find assets with a recursive CTE and read their sensor data. When assets share a sensor, use `IN` for building totals and `JOIN` for per-asset results.
+
+[Building sensor tutorial](../patterns-scenarios/#building-sensors)
+
 ## Cleanup
 
 ```sql

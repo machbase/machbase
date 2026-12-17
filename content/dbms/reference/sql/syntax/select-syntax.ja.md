@@ -47,8 +47,10 @@ select_stmt 'UNION ALL' select_stmt
 `DURATION`はこの構文全体の最後に記述します。
 上記はSQL句の記述順序であり、内部の実行順序ではありません。
 
-`with_clause`はStandard Editionで非再帰CTEを宣言します。構文と制約の詳細は
+`with_clause` は Standard Edition で非再帰 CTE と再帰 CTE を宣言します。構文と制約は
 [WITH / CTE構文](../cte-syntax/)を参照してください。
+
+Machbase 9.0 Standard Edition では初期項と再帰項が読み取れるのは TRANSACTION テーブルです。後続の非再帰 CTE や最後の SELECT では、探索結果を TAG、LOG、LOOKUP、VOLATILE テーブルと結合できます。
 
 ### 時系列照会句
 
@@ -709,7 +711,8 @@ SAVE DATA INTO '/tmp/sensor_data.csv' HEADER ON AS SELECT * FROM sensor_log;
 
 ## 関連ドキュメント
 
-- [WITH / CTE syntax](../cte-syntax/) - 非再帰の共通テーブル式
+- [WITH / CTE](../cte-syntax/) — 非再帰 CTE と再帰 CTE
+- [建物別のセンサー集計実習](../../../../tag-table-usage/patterns-scenarios/#building-sensors)
 - [ヒント辞典](../select-hint-syntax/) - SELECTクエリの性能最適化ヒント
 - [SERIES BY](../series-syntax/) - 連続条件によるグループ化の詳細
 - [PIVOT](../pivot-syntax/) - 行から列への変換の詳細例

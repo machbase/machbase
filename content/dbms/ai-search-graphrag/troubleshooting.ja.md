@@ -69,6 +69,7 @@ DROP TABLE IF EXISTS M89_SDK;
 | 症状 | 確認する内容 |
 |---|---|
 | WITH RECURSIVE そのものが拒否される | WITH RECURSIVEをサポートするDBMS 9.0サーバーか、実際の接続先 host/port と Standard 版か |
+| [ERR-02392](../../reference/error-codes/#recursive-input) | 初期項と再帰項の参照先を確認します。通常の CTE、VIEW、サブクエリ経由の参照も対象です。TRANSACTION で設備キーを探し、探索後に TAG の測定値や LOG のアラームを結合します。 |
 | 循環で終わらない | UNIONの出力タプル全体に depth/path を入れたか、UNION ALL に深さと訪問条件があるか |
 | 同じノードが何度も出る | 平行なedge、異なる経路、UNION ALL の意図した結果か |
 | 文字列の経路が切れる、または型のエラー | anchorとrecursive termのCASTと長さ、整数IDのLONG型 |

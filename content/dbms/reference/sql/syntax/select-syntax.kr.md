@@ -47,8 +47,11 @@ select_stmt 'UNION ALL' select_stmt
 `DURATION`은 이 전체 문법에서 마지막에 작성합니다.
 위 문법에 나열된 순서는 SQL 절의 작성 순서이며, 내부 실행 순서를 의미하지 않습니다.
 
-`with_clause`는 Standard Edition에서 비재귀 CTE를 선언합니다. 전체 문법과 제한은
+`with_clause`는 Standard Edition에서 일반 CTE와 재귀 CTE를 선언합니다. 전체 문법과 제한은
 [WITH / CTE syntax](../cte-syntax/)를 참고하십시오.
+
+Machbase 9.0 Standard Edition에서 초기항과 재귀항이 읽는 테이블은 TRANSACTION으로 제한됩니다.
+탐색 결과는 후속 일반 CTE나 최종 SELECT에서 TAG, LOG, LOOKUP, VOLATILE 테이블과 결합할 수 있습니다.
 
 ### 시계열 조회 절
 
@@ -714,7 +717,8 @@ SAVE DATA INTO '/tmp/sensor_data.csv' HEADER ON AS SELECT * FROM sensor_log;
 
 ## 관련 문서
 
-- [WITH / CTE syntax](../cte-syntax/) - 비재귀 공통 테이블 표현식
+- [WITH / CTE](../cte-syntax/) — 일반 CTE와 재귀 CTE
+- [건물별 센서 집계 실습](../../../../tag-table-usage/patterns-scenarios/#building-sensors)
 - [힌트 사전](../select-hint-syntax/) - SELECT 쿼리 성능 최적화 힌트
 - [SERIES BY](../series-syntax/) - 연속 조건 그룹화 상세 설명
 - [PIVOT](../pivot-syntax/) - 행-열 변환 상세 예시

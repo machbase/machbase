@@ -28,7 +28,7 @@ aliases:
  → 外部LLMの回答と引用
 ```
 
-- 対象は**Standard の TRANSACTION SELECT**です。Cluster や LOG/TAG の再帰実行までサポートするという意味ではありません。
+- Machbase 9.0 Standard Edition では初期項と再帰項が読み取れるのは TRANSACTION テーブルです。後続の非再帰 CTE や最後の SELECT では、探索結果を TAG、LOG、LOOKUP、VOLATILE テーブルと結合できます。 [建物別のセンサー集計実習](../../tag-table-usage/patterns-scenarios/#building-sensors)
 - グラフは通常のユーザーテーブルに保存します。専用のGRAPHテーブルの作成やグラフの登録は必要ありません。
 - 関係コード、概念の分類、別名、根拠はすべて利用者が入れるデータです。SQLエンジンが `PART_OF`
   のようなコードの意味を知っていたり、OWL規則を自動推論したりはしません。

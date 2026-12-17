@@ -565,6 +565,12 @@ SELECT /*+ SCAN_BACKWARD(tag) */ name, time, value
 ヒントがない場合のデフォルト方向は
 [TABLE_SCAN_DIRECTION](/dbms/reference/configuration/configuration/)を参照してください。
 
+## 階層別のセンサー照会
+
+Machbase 9.0 Standard Edition では再帰 CTE で下位設備を探し、測定値を取得できます。センサーを共有する場合、建物全体には `IN`、設備別には `JOIN` を使います。
+
+[建物別のセンサー集計実習](../patterns-scenarios/#building-sensors)
+
 ## 後片付け
 
 ```sql

@@ -99,3 +99,229 @@ DROP TABLE vehicle_track;
 ```
 
 정리는 이 페이지에서 실제로 생성한 테이블에만 적용합니다.
+
+## 건물의 하위 설비를 찾아 센서 데이터 집계하기 {#building-sensors}
+
+{{< dbms_since "v9.0.0" >}}
+
+건물 4의 하루 사용량은 얼마일까요? 설비 5와 7은 같은 계량기 M5를 사용합니다.
+설비별 사용량을 그대로 더하면 M5를 두 번 세게 됩니다. 건물 전체를 집계할 때는 `IN`으로 센서를 고르고,
+설비별로 표시할 때는 `JOIN`으로 각 설비에 측정값을 연결합니다.
+
+Standard Edition의 빈 실습 스키마에서 순서대로 실행합니다. 마지막 단계에서 실습 테이블 5개를 삭제합니다.
+
+[전체 실습 SQL 다운로드](/assets/dbms-9.0/building-sensors.sql)
+
+### 계층과 측정값 준비
+
+BIM_NODE의 `parent_id`는 상위 노드를 가리킵니다. 건물 4 바로 아래에 층 40과 설비 7이 있고
+층 40 아래에는 설비 5와 6이 있습니다. M6은 아직 측정값이 없고 M9는 건물 4에 속하지 않습니다.
+
+```sql
+CREATE TRANSACTION TABLE BIM_NODE (
+    node_id LONG PRIMARY KEY, parent_id LONG, tag_name VARCHAR(80)
+);
+INSERT INTO BIM_NODE VALUES (4, 0, NULL);
+INSERT INTO BIM_NODE VALUES (40, 4, NULL);
+INSERT INTO BIM_NODE VALUES (5, 40, 'M5');
+INSERT INTO BIM_NODE VALUES (6, 40, 'M6');
+INSERT INTO BIM_NODE VALUES (7, 4, 'M5');
+
+CREATE TAG TABLE BIM_USAGE (
+    name VARCHAR(80) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE SUMMARIZED
+);
+INSERT INTO BIM_USAGE VALUES ('M5', TO_DATE('2026-01-01 01:00:00'), 2);
+INSERT INTO BIM_USAGE VALUES ('M5', TO_DATE('2026-01-01 02:00:00'), 9);
+INSERT INTO BIM_USAGE VALUES ('M9', TO_DATE('2026-01-01 01:00:00'), 100);
+EXEC TABLE_FLUSH(BIM_USAGE);
+```
+
+### 건물 전체 사용량 구하기
+
+건물과 층에는 센서 이름이 없습니다. 이 노드를 거쳐 자식까지 내려간 후에 `NULL`을 제외합니다.
+1월 1일 0시부터 다음 날 0시 직전까지 조회하면 날짜 경계의 측정값을 중복 집계하지 않습니다.
+
+```sql
+WITH RECURSIVE tree(id, sensor) AS (
+    SELECT node_id, tag_name FROM BIM_NODE WHERE node_id = 4
+    UNION ALL
+    SELECT n.node_id, n.tag_name
+    FROM BIM_NODE n JOIN tree t ON n.parent_id = t.id
+)
+SELECT COUNT(*) AS samples, SUM(d.value) AS total_value
+FROM BIM_USAGE d
+WHERE d.name IN (SELECT sensor FROM tree WHERE sensor IS NOT NULL)
+  AND d.time >= TO_DATE('2026-01-01')
+  AND d.time < TO_DATE('2026-01-02');
+```
+
+M5의 두 측정값 2와 9만 남아 **2건, 합계 11**입니다. 반대로 `NOT IN`을 사용할 때도
+목록에 NULL이 있으면 비교 결과가 UNKNOWN이 될 수 있으므로 NULL을 제외하거나 `NOT EXISTS`를 사용합니다.
+
+### 설비별 사용량 표시하기
+
+```sql
+WITH RECURSIVE tree(id, sensor) AS (
+    SELECT node_id, tag_name FROM BIM_NODE WHERE node_id = 4
+    UNION ALL
+    SELECT n.node_id, n.tag_name
+    FROM BIM_NODE n JOIN tree t ON n.parent_id = t.id
+)
+SELECT t.id, t.sensor, COUNT(*) AS samples, SUM(d.value) AS total_value
+FROM tree t JOIN BIM_USAGE d ON t.sensor = d.name
+GROUP BY t.id, t.sensor ORDER BY t.id;
+```
+
+| ID | SENSOR | SAMPLES | TOTAL_VALUE |
+|---:|---|---:|---:|
+| 5 | M5 | 2 | 11 |
+| 7 | M5 | 2 | 11 |
+
+이 쿼리는 전체 이력을 조회합니다. 두 설비의 결과를 더하면 4건, 합계 22가 됩니다.
+재귀식에서 `UNION`을 사용해도 전체 행을 비교하므로 ID가 다른 두 행은 모두 남습니다.
+
+### 측정값이 없는 센서도 표시하기
+
+후속 CTE에서 이름만 `DISTINCT`로 추립니다. 시간 조건을 `LEFT JOIN`의 ON에 두어 M6을 남깁니다.
+WHERE로 옮기면 M6이 사라집니다. `COUNT(*)`는 일치하는 값이 없어도 한 행을 세므로 `COUNT(d.name)`으로 관측 수를 구합니다.
+
+```sql
+WITH RECURSIVE tree(id, sensor) AS (
+    SELECT node_id, tag_name FROM BIM_NODE WHERE node_id = 4
+    UNION ALL
+    SELECT n.node_id, n.tag_name
+    FROM BIM_NODE n JOIN tree t ON n.parent_id = t.id
+),
+sensors AS (
+    SELECT DISTINCT sensor FROM tree WHERE sensor IS NOT NULL
+)
+SELECT s.sensor, COUNT(d.name) AS samples, SUM(d.value) AS total_value
+FROM sensors s LEFT JOIN BIM_USAGE d
+    ON d.name = s.sensor
+   AND d.time >= TO_DATE('2026-01-01')
+   AND d.time < TO_DATE('2026-01-02')
+GROUP BY s.sensor ORDER BY s.sensor;
+```
+
+| SENSOR | SAMPLES | TOTAL_VALUE |
+|---|---:|---:|
+| M5 | 2 | 11 |
+| M6 | 0 | NULL |
+
+### 사용량과 경보 건수 함께 조회하기
+
+측정값 2건과 경보 3건을 직접 조인하면 6행이 됩니다. 센서별로 먼저 집계하면 M5의 사용량은 11,
+경보는 3건입니다. 경보는 전체 이력을 집계합니다. 기간을 제한하려면 `alarms`에도 시간 조건을 지정합니다.
+
+```sql
+CREATE LOG TABLE BIM_ALARM (sensor VARCHAR(80), code INTEGER);
+INSERT INTO BIM_ALARM VALUES ('M5', 101);
+INSERT INTO BIM_ALARM VALUES ('M5', 102);
+INSERT INTO BIM_ALARM VALUES ('M5', 103);
+EXEC TABLE_FLUSH(BIM_ALARM);
+
+WITH RECURSIVE tree(id, sensor) AS (
+    SELECT node_id, tag_name FROM BIM_NODE WHERE node_id = 4
+    UNION ALL
+    SELECT n.node_id, n.tag_name
+    FROM BIM_NODE n JOIN tree t ON n.parent_id = t.id
+),
+sensors AS (
+    SELECT DISTINCT sensor FROM tree WHERE sensor IS NOT NULL
+),
+usage_by_name AS (
+    SELECT s.sensor, SUM(d.value) AS total_value
+    FROM sensors s JOIN BIM_USAGE d ON d.name = s.sensor
+    WHERE d.time >= TO_DATE('2026-01-01') AND d.time < TO_DATE('2026-01-02')
+    GROUP BY s.sensor
+),
+alarms AS (
+    SELECT s.sensor, COUNT(*) AS alarm_count
+    FROM sensors s JOIN BIM_ALARM a ON a.sensor = s.sensor
+    GROUP BY s.sensor
+)
+SELECT u.sensor, u.total_value, a.alarm_count
+FROM usage_by_name u LEFT JOIN alarms a ON u.sensor = a.sensor
+ORDER BY u.sensor;
+```
+
+### 경보가 있는 센서 찾기
+
+경보가 있는지 `EXISTS`로 확인하고 `DISTINCT`로 M5를 한 번만 표시합니다.
+`NOT EXISTS`로 바꾸면 경보가 없는 M6만 남습니다.
+
+```sql
+WITH RECURSIVE tree(id, sensor) AS (
+    SELECT node_id, tag_name FROM BIM_NODE WHERE node_id = 4
+    UNION ALL
+    SELECT n.node_id, n.tag_name
+    FROM BIM_NODE n JOIN tree t ON n.parent_id = t.id
+)
+SELECT DISTINCT t.sensor
+FROM tree t
+WHERE t.sensor IS NOT NULL
+  AND EXISTS (SELECT 1 FROM BIM_ALARM a WHERE a.sensor = t.sensor)
+ORDER BY t.sensor;
+```
+
+### 설비 모델과 가동 상태, 센서 등록 여부 확인하기
+
+LOOKUP에 등록된 설비만 고른 후 VOLATILE에서 상태를 읽습니다. 측정값이 0건이어도 등록된 센서일 수 있으므로
+TAG의 METADATA에서 등록 여부를 확인합니다. M6의 상태와 등록 이름은 모두 NULL입니다.
+
+```sql
+CREATE LOOKUP TABLE BIM_ASSET (node_id LONG PRIMARY KEY, model VARCHAR(16));
+CREATE VOLATILE TABLE BIM_STATE (node_id LONG PRIMARY KEY, is_online INTEGER);
+INSERT INTO BIM_ASSET VALUES (5, 'PUMP');
+INSERT INTO BIM_ASSET VALUES (6, 'FAN');
+INSERT INTO BIM_STATE VALUES (5, 1);
+
+WITH RECURSIVE tree(id, sensor) AS (
+    SELECT node_id, tag_name FROM BIM_NODE WHERE node_id = 4
+    UNION ALL
+    SELECT n.node_id, n.tag_name
+    FROM BIM_NODE n JOIN tree t ON n.parent_id = t.id
+)
+SELECT t.id, a.model, t.sensor, s.is_online, m.name AS registered_name
+FROM tree t JOIN BIM_ASSET a ON t.id = a.node_id
+LEFT JOIN BIM_STATE s ON t.id = s.node_id
+LEFT JOIN BIM_USAGE METADATA m ON t.sensor = m.name
+ORDER BY t.id;
+```
+
+| ID | MODEL | SENSOR | IS_ONLINE | REGISTERED_NAME |
+|---:|---|---|---:|---|
+| 5 | PUMP | M5 | 1 | M5 |
+| 6 | FAN | M6 | NULL | NULL |
+
+### 센서 목록과 측정값을 두 단계로 조회하기
+
+재귀 탐색은 되지만 최종 TAG 결합에서 `ERR-02362`가 발생하는 환경에서는 센서 이름을 먼저 구합니다.
+두 번째 쿼리의 M5와 M6은 첫 번째 결과입니다. 애플리케이션에서는 이름을 바인딩하고 목록이 비면 두 번째 조회를 생략합니다.
+이름이 많으면 중복을 제거한 뒤 나누어 조회합니다. 두 조회 사이에 데이터가 바뀔 수 있습니다.
+여러 묶음의 건수와 합계를 각각 더합니다. 측정값이 전혀 없으면 SQL의 `SUM`과 같이 합계는 NULL로 처리합니다.
+
+```sql
+WITH RECURSIVE tree(id, sensor) AS (
+    SELECT node_id, tag_name FROM BIM_NODE WHERE node_id = 4
+    UNION ALL
+    SELECT n.node_id, n.tag_name
+    FROM BIM_NODE n JOIN tree t ON n.parent_id = t.id
+)
+SELECT DISTINCT sensor FROM tree WHERE sensor IS NOT NULL ORDER BY sensor;
+
+SELECT COUNT(*), SUM(value) FROM BIM_USAGE
+WHERE name IN ('M5', 'M6')
+  AND time >= TO_DATE('2026-01-01')
+  AND time < TO_DATE('2026-01-02');
+```
+
+### 실습 테이블 삭제하기
+
+```sql
+DROP TABLE BIM_STATE;
+DROP TABLE BIM_ASSET;
+DROP TABLE BIM_ALARM;
+DROP TABLE BIM_USAGE;
+DROP TABLE BIM_NODE;
+```

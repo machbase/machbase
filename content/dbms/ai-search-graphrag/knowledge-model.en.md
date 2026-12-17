@@ -30,7 +30,8 @@ user question
  → answer and citations from an external LLM
 ```
 
-- This targets **Standard TRANSACTION SELECT**. It does not mean recursive execution is supported on Cluster or on LOG and TAG tables.
+- In Machbase 9.0 Standard Edition, the anchor and recursive term can read only TRANSACTION tables.
+  A subsequent nonrecursive CTE or the final SELECT can join the result to TAG, LOG, LOOKUP and VOLATILE tables. [Building sensor tutorial](../../tag-table-usage/patterns-scenarios/#building-sensors)
 - The graph is stored in ordinary user tables. No dedicated GRAPH table creation or graph registration is required.
 - Relationship codes, concept classes, aliases, and evidence are all data you insert. The SQL
   engine does not know what a code such as `PART_OF` means, nor does it infer OWL rules.

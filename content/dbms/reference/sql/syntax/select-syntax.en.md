@@ -48,8 +48,11 @@ Write `DURATION` last in this whole syntax.
 The order listed above is the order in which the SQL clauses are written and does not mean the
 internal execution order.
 
-`with_clause` declares nonrecursive CTEs in Standard Edition. See
+`with_clause` declares nonrecursive and recursive CTEs in Standard Edition. See
 [WITH / CTE Syntax](../cte-syntax/) for complete syntax and restrictions.
+
+In Machbase 9.0 Standard Edition, the anchor and recursive term can read only TRANSACTION tables.
+A subsequent nonrecursive CTE or the final SELECT can join the result to TAG, LOG, LOOKUP and VOLATILE tables.
 
 ### Time-Series Query Clauses
 
@@ -734,7 +737,8 @@ SAVE DATA INTO '/tmp/sensor_data.csv' HEADER ON AS SELECT * FROM sensor_log;
 
 ## Related Documentation
 
-- [WITH / CTE Syntax](../cte-syntax/) – Nonrecursive common table expressions
+- [WITH / CTE](../cte-syntax/) — Nonrecursive and recursive CTEs
+- [Building sensor tutorial](../../../../tag-table-usage/patterns-scenarios/#building-sensors)
 - [Hint Reference](../select-hint-syntax/) – SELECT optimization hints
 - [SERIES BY](../series-syntax/) – Consecutive-condition grouping
 - [PIVOT](../pivot-syntax/) – Row-to-column examples
