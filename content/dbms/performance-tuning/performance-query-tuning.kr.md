@@ -76,6 +76,9 @@ DROP TABLE perf_event_demo;
 강제하는 힌트는 통계와 데이터 분포가 달라졌을 때 역효과가 날 수 있으므로 실행 계획과 결과를
 함께 검증합니다.
 
+[TAG 테이블의 보간 조회](#tag-interpolate-plan) ·
+[TAG 테이블에서 특정 센서의 값 보간하기](../../time-series-sql/joins/interpolate/#tag-interpolation)
+
 ## EXPLAIN 사용
 
 `EXPLAIN`은 쿼리를 실행하지 않고 실행 계획을 확인합니다. `EXPLAIN FULL`은 실제 질의를 실행하므로 운영 부하가 없는 제한된 환경에서 사용합니다.
@@ -95,6 +98,37 @@ DROP TABLE perf_event_demo;
 검사합니다.
 
 <a id="performance-cte"></a>
+
+### TAG 테이블의 보간 조회 {#tag-interpolate-plan}
+
+[기본 실습](../../time-series-sql/joins/interpolate/#endpoint-range)에서 `EXPLAIN FULL`로 오른쪽 TAG 테이블의 시간
+인덱스 탐색을 확인합니다. 실제로 SQL을 실행하므로 먼저 작은 입력으로 시작합니다.
+
+| 실행 계획 | 확인할 내용 |
+|---|---|
+| `PROBES` | 인덱스 탐색 횟수 |
+| `RHS_ROWS` | 탐색 중 오른쪽 입력에서 읽은 행 수 |
+| `RANGE` | 처음 세 탐색의 범위. 단위는 epoch 나노초 |
+| `OMITTED_RANGES` | 표시를 생략한 탐색 범위 수 |
+| `STMT_PEAK_BYTES_AT_PROBE` | 탐색 시점까지의 문장 메모리 최대 사용량(바이트) |
+
+[TAG 보간 실습 파일](/assets/dbms-9.0/time-series-sql/tag-interpolate/samples.zip) ·
+[08-performance.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/08-performance.sql)
+
+ZIP을 DB 서버의 빈 `/srv/dfq/tag-interpolate`에 풀고 별도 실습 DB에서 `08-performance.sql`을 실행합니다. 1초마다 태그 A와 B를
+번갈아 입력합니다. 전체 20,000행 중 A는 홀수 초에만 10,000행 있습니다. 기준 시각은 epoch부터 10,000초입니다.
+
+| 조건 | RHS_ROWS | LAT |
+|---|---:|---:|
+| `NEAREST … TOLERANCE 30s` | 30 | 9999 |
+| `INTERPOLATE … MAX GAP 30s` | 30 | 10000 |
+| `INTERPOLATE … MAX GAP 5s` | 6 | 10000 |
+
+이 데이터에서 5초 범위 안의 A 관측은 과거와 미래에 각각 3개입니다. 두 보간 모두 9,999초와 10,001초의 값을 사용합니다. 표의 읽기 행 수는 이 입력과 실행 계획에서
+관측한 값입니다.
+
+`ERR-00132`가 발생하면 기준 행 수, 동등 조인 키와 시간 인덱스 사용 여부를 확인하세요. 한쪽 관측이 없으면 탐색 범위가 넓어질 수 있습니다. `MAX_QPX_MEM`을
+조정하기 전에 [양쪽 실측을 유지하는 시간 조건](../../time-series-sql/joins/interpolate/#prefilter)을 검토합니다.
 
 ## CTE
 

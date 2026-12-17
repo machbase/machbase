@@ -91,6 +91,15 @@ ASOF、LT、NEARESTのTOLERANCEは観測間の許容時間差で、境界を含�
 `5s`、`200ms`、`1ns` などの固定期間を使います。括弧内の整数式はナノ秒です。
 時間軸の基本単位はナノ秒で、単位のない整数を秒として解釈しないでください。
 
+| 時間条件 | 比較対象 | 片側しかない場合 |
+|---|---|---|
+| `NEAREST … TOLERANCE` | 基準時刻と最も近い観測の距離 | 許容範囲内なら実測値を選択 |
+| `INTERPOLATE … MAX GAP` | 前後の観測間の時間差全体 | 完全一致がなければ NULL |
+
+[同じデータで両方式を比較](./interpolate/#nearest-or-interpolate)
+
+INTERPOLATE JOIN で右側 TAG の時間条件が補間候補を制限する場合は[時間範囲の例](./interpolate/#prefilter)を確認してください。
+
 ## READ入力と保存テーブルを結合する
 
 READのDATETIME列を `TIMESTAMP(列)` に指定し、装置とセッションのキーをONに含めます。

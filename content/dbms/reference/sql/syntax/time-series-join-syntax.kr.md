@@ -73,6 +73,10 @@ MAX GAP은 양수이며 두 원본 endpoint의 전체 간격에 적용합니다.
 정수와 부동소수점은 DOUBLE, 수치 ARRAY는 같은 길이의 DOUBLE ARRAY로 승격합니다.
 DECIMAL은 정수 자리수를 보존해 정밀도를 확장합니다. 실제 배열 길이가 다르면 오류입니다.
 
+왼쪽 입력에서 `SELECT ts, 'A' AS ka`처럼 만든 키를 오른쪽 TAG 이름과 `ON c.ka = s.name`으로 연결할 수 있습니다. `MAX GAP`은
+필수입니다. 실제로 읽는 행 수는 실행 계획과 데이터 분포에 따라 달라집니다.
+[TAG 테이블에서 특정 센서의 값 보간하기](../../../../time-series-sql/joins/interpolate/#tag-interpolation)
+
 ## WINDOW
 
 ```bnf

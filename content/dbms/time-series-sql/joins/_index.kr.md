@@ -94,6 +94,15 @@ ASOF, LT, NEAREST의 TOLERANCE는 두 관측의 허용 시간차이며 경계를
 `5s`, `200ms`, `1ns` 같은 고정 기간을 사용합니다. 괄호 안의 정수식은 나노초입니다.
 시간축의 기본 단위는 나노초이므로 단위 없는 정수를 초로 추측하지 않습니다.
 
+| 시간 조건 | 비교 대상 | 한쪽 관측만 있을 때 |
+|---|---|---|
+| `NEAREST … TOLERANCE` | 기준 시각과 가장 가까운 관측 사이의 거리 | 허용 범위 안의 실측을 선택 |
+| `INTERPOLATE … MAX GAP` | 앞뒤 두 관측 사이의 전체 시간차 | 정확히 일치하는 실측이 없으면 NULL |
+
+[같은 데이터에서 두 방식 비교](./interpolate/#nearest-or-interpolate)
+
+INTERPOLATE JOIN에서 오른쪽 TAG의 시간 조건으로 보간 후보를 제한하는 경우는 [시간 범위 예제](./interpolate/#prefilter)를 확인하세요.
+
 ## READ 입력과 저장 테이블 결합
 
 READ의 DATETIME 컬럼을 `TIMESTAMP(컬럼)`으로 지정하고 장치와 세션 키를 ON에 넣습니다.

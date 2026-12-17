@@ -32,6 +32,10 @@ The full definition of the writing order and argument restrictions is in
 
 Check [the common setup and cleanup](../../#exercise-setup) first. The SQL below runs after setup.sql.
 
+With one reading a second before and one a second after the reference time, `TOLERANCE 1s` selects
+the earlier reading. The readings are two seconds apart, so `INTERPOLATE JOIN` with `MAX GAP 1s`
+returns NULL. [Compare results](../interpolate/#nearest-or-interpolate)
+
 ## Choosing an Example
 
 | No. | Purpose | Run |

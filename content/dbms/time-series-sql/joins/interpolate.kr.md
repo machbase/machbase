@@ -26,19 +26,30 @@ INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계
 
 정확히 같은 시각의 실측이 있으면 그 값을 사용하며 두 번째 실측이 필요하지 않습니다. 정확 일치가 없고 한쪽 실측이 없거나 간격이 너무 크면 NULL입니다. 끝값을 연장하는 외삽은 하지 않습니다.
 
+```text
+09:59:59        10:00:00        10:00:01
+   ●───────────────┼───────────────●
+  V=10            V=?            V=14
+   └────────────── 2 s ────────────┘
+```
+
+기준 시각 10:00:00은 두 관측의 중간입니다. `MAX GAP 2s`이면 `10 + (14 - 10) × 1/2 = 12`입니다. `MAX GAP 1s`이면 양쪽 모두 기준
+시각에서 1초 거리여도 두 관측 사이가 2초이므로 NULL입니다.
+
+[TAG 보간 실습](#tag-interpolation) · [실행 계획](#endpoint-range) · [시간 범위 제한](#prefilter)
+
 ## 타입과 입력 범위
 
 수치 scalar와 같은 길이의 수치 ARRAY를 보간합니다. 정수, FLOAT, DOUBLE 결과는 DOUBLE로, 수치 ARRAY는 DOUBLE ARRAY로 승격됩니다. DECIMAL은 정수 자리수를 유지하면서 보간 정밀도를 확장합니다. 문자열을 보간하지 않습니다. NULL endpoint는 해당 값을 보간할 수 없습니다.
 
 오른쪽에서 직접 참조할 수 있는 출력은 `COLUMNS`에 적은 것으로 제한됩니다(예제 8).
 보간하지 않는 컬럼을 암묵적으로 가져오지 않기 때문입니다.
-입력 범위를 좁히려면 `m.TIME`을 최종 WHERE에 추가하는 대신
-오른쪽 입력 서브쿼리 안에서 거르십시오.
+오른쪽 입력을 시간으로 제한할 때는 [첫 시각의 과거 관측과 마지막 시각의 미래 관측](#prefilter)을 남기세요.
 
 작성 순서와 인자 제약의 전체 정의는
 [시계열 JOIN, TIMESTAMP, TIE 전체 BNF](../../../reference/sql/syntax/time-series-join-syntax/)에 있습니다.
 
-[공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
+[공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 예제 1–8은 setup.sql 이후 실행합니다.
 
 두 끝점의 ARRAY는 실제 원소 수가 같아야 합니다. 선언 상한이 같아도 실제 길이가 다르면
 보간 오류를 반환합니다. 길이가 같은 배열은 원소별로 보간하며 NULL 원소의 위치를 보존합니다.
@@ -244,3 +255,162 @@ SELECT e.ID,m.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NA
 ```text
 2378 - Column (m.ID) is unavailable after INTERPOLATE JOIN. Use an output column from COLUMNS or a supported join key.
 ```
+
+## TAG 테이블에서 특정 센서의 값 보간하기 {#tag-interpolation}
+
+[TAG 보간 실습 파일](/assets/dbms-9.0/time-series-sql/tag-interpolate/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/01-setup.sql) ·
+[02-basic.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/02-basic.sql)
+
+Machbase 9.0 Standard Edition에서 두 시각의 센서 A 값을 구합니다. 예제 1–8과 독립된 실습입니다. 새 실습 DB에서 `01-setup.sql` 또는
+아래 준비 SQL을 한 번만 실행합니다. 같은 이름의 테이블이 이미 있으면 다른 이름을 사용하세요.
+
+```sql
+CREATE LOG TABLE DOC_GAP_CLOCK (ts DATETIME);
+CREATE TAG TABLE DOC_GAP_SENSOR (
+    name VARCHAR(32) PRIMARY KEY,
+    ts DATETIME BASETIME,
+    v DOUBLE SUMMARIZED,
+    seq LONG
+) TAG_DUPLICATE_CHECK_DURATION=0;
+
+INSERT INTO DOC_GAP_CLOCK VALUES ('2026-12-16 10:00:00');
+INSERT INTO DOC_GAP_CLOCK VALUES ('2026-12-16 10:05:00');
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 09:59:59', 10, 1);
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 10:00:01', 14, 2);
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 10:04:59', 20, 3);
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 10:05:01', 26, 4);
+EXEC TABLE_FLUSH(DOC_GAP_SENSOR);
+```
+
+`DOC_GAP_CLOCK`에는 기준 시각만 있습니다. `'A' AS ka`로 모든 행에 센서 이름을 붙이고 `ON c.ka = s.name`으로 태그 A의 관측을 선택합니다.
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+INTERPOLATE JOIN DOC_GAP_SENSOR s TIMESTAMP(ts)
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+ORDER BY c.ts;
+```
+
+`TIMESTAMP(ts)`는 각 입력에서 비교할 시각을 지정합니다. `COLUMNS(s.v)`는 보간할 값입니다. 같은 시각에 여러 관측이 있으면
+`TIE LAST BY s.seq`로 가장 큰 순번을 선택합니다.
+
+| 기준 시각 | 앞뒤 실측 | MAX GAP 2s | MAX GAP 1s |
+|---|---|---:|---:|
+| 10:00:00 | 10, 14 | 12 | NULL |
+| 10:05:00 | 20, 26 | 23 | NULL |
+
+`02-basic.sql`은 두 조건을 차례로 실행합니다. 간격을 1초로 줄여도 두 기준 행은 모두 남습니다.
+
+### 시간 인덱스 탐색 확인하기 {#endpoint-range}
+
+오른쪽 TAG 이름과 같은 타입의 키를 동등 조건으로 연결하고 시간 인덱스에 상한과 하한을 모두 적용할 수 있으면 기준 시각 양쪽을 탐색할 수 있습니다. 왼쪽에서 직접 투영한
+문자열 상수도 이 경로를 사용할 수 있습니다. 함수나 계산식으로 키를 만드는 경우에는 실행 계획을 확인하세요.
+
+1. 기준 시각과 정확히 일치하는 값이 있으면 그 실측을 사용합니다.
+2. 일치하는 값이 없으면 우선 과거와 미래를 각각 MAX GAP만큼 탐색합니다.
+3. 양쪽 관측 사이의 실제 간격을 확인한 뒤 보간 여부를 결정합니다.
+
+한쪽에서 후보를 찾지 못하면 가장 가까운 관측의 중복 여부와 출처를 확인하기 위해 그 방향으로 탐색 범위를 넓힐 수 있습니다. 관측 밀도와 중복에 따라 읽는 행 수가 달라집니다.
+
+[03-explain.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/03-explain.sql)
+
+위 SELECT 앞에 `EXPLAIN FULL`을 붙입니다. `TIME JOIN INDEX ENDPOINT RANGE` 또는
+`TIME JOIN INDEX ENDPOINT RANGE REPLAY`가 표시되는지 확인하세요. 이 예제에서 `MAX GAP 2s`로 실행한 결과의 일부입니다.
+
+```text
+PROBES=6 RHS_ROWS=4
+```
+
+두 기준 시각에서 각각 정확 시각, 과거, 미래를 탐색해 총 6회입니다. 오른쪽 입력에서는 실측 4행을 읽었습니다.
+[대용량 TAG 조회의 실행 계획](../../../performance-tuning/performance-query-tuning/#tag-interpolate-plan)도
+확인하세요.
+
+### 오른쪽 입력의 시간 범위 제한하기 {#prefilter}
+
+먼저 별도 시간 필터 없이 실행 계획을 확인합니다. 직접 필터링할 때는 첫 기준 시각에서 MAX GAP을 뺀 시각부터 마지막 기준 시각에 MAX GAP을 더한 시각까지 양끝을 포함합니다.
+
+| 기준 시각 | 필요한 실측 | `MAX GAP 2s`를 적용한 경계 |
+|---|---|---|
+| 10:00:00 | 09:59:59 | 09:59:58 |
+| 10:05:00 | 10:05:01 | 10:05:02 |
+
+오른쪽 TAG의 기준 시간 열에 직접 적용되는 다음 `BETWEEN` 조건은 이 예제에서 보간 후보를 제한합니다. 두 실측을 모두 남겨 12와 23을 얻습니다.
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+INTERPOLATE JOIN DOC_GAP_SENSOR s TIMESTAMP(ts)
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+WHERE s.ts BETWEEN '2026-12-16 09:59:58' AND '2026-12-16 10:05:02'
+ORDER BY c.ts;
+```
+
+같은 범위를 오른쪽 입력 서브쿼리에서 먼저 지정할 수도 있습니다.
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+INTERPOLATE JOIN (
+    SELECT name, ts, v, seq FROM DOC_GAP_SENSOR
+    WHERE ts BETWEEN '2026-12-16 09:59:58' AND '2026-12-16 10:05:02'
+) s TIMESTAMP(ts)
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+ORDER BY c.ts;
+```
+
+이 범위에서는 12와 23이 유지됩니다. 10:00:00부터 10:05:00까지만 남기면 첫 행의 과거 관측과 마지막 행의 미래 관측을 잃어 두 값 모두 NULL이 됩니다.
+
+수동 필터는 원본 후보를 제거합니다. 먼 시각의 중복 관측으로 인한 `TIE` 오류나 [출처 정보](../../provenance/#gap-sources)까지 확인할 때는 해당 관측도
+남기세요.
+
+| 이 실습의 조건 | 실행 계획 | 10:00:00 | 10:05:00 |
+|---|---|---:|---:|
+| 자동 탐색 | `TIME JOIN INDEX ENDPOINT RANGE REPLAY` | 12 | 23 |
+| `WHERE s.ts BETWEEN …` | `TIME JOIN INDEX ENDPOINT RANGE REPLAY` | 12 | 23 |
+| 오른쪽 입력 서브쿼리 | `TIME JOIN` | 12 | 23 |
+
+두 필터 모두 09:59:58부터 10:05:02까지를 포함한 결과입니다. 이 시간 조건의 동작을 다른 오른쪽 열이나 다른 JOIN에 일반화하지 마세요. 보간 결과에 조건을
+적용하려면 보간 쿼리를 서브쿼리로 감싸고 바깥 SELECT에서 필터링합니다.
+
+[04-prefilter.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/04-prefilter.sql)
+
+### 가까운 실측과 보간값 비교하기 {#nearest-or-interpolate}
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+NEAREST JOIN DOC_GAP_SENSOR s TIMESTAMP(ts)
+ON c.ka = s.name
+TOLERANCE 1s TIE LAST BY s.seq
+ORDER BY c.ts;
+```
+
+| 조건 | 10:00:00 | 10:05:00 |
+|---|---:|---:|
+| `NEAREST` · `TOLERANCE 1s` | 10 | 20 |
+| `INTERPOLATE` · `MAX GAP 1s` | NULL | NULL |
+| `INTERPOLATE` · `MAX GAP 2s` | 12 | 23 |
+
+앞뒤 실측까지 거리가 같으면 [NEAREST](../nearest/#example-6)는 과거를 선택합니다. `TIE`는 같은 시각에 실측이 여러 개일 때 적용합니다.
+
+[05-nearest.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/05-nearest.sql) ·
+[06-boundaries.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/06-boundaries.sql) ·
+[07-tie.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/07-tie.sql)
+
+`06-boundaries.sql`에서 정확히 일치하는 첫 행은 10입니다. 나머지 기준 행은 한쪽 관측 부재, 허용 간격 초과, NULL 키 또는 미등록 태그로 인해 NULL입니다.
+
+`SUMMARIZED` 열에는 NULL을 넣을 수 없습니다. 그래서 이 스크립트는 별도의 LOG 테이블 `DOC_GAP_NULL`을 오른쪽에 연결해 한쪽 실측값이 NULL인 경우도
+확인합니다. 이때 보간값은 NULL입니다.
+
+`07-tie.sql`에서는 태그 C의 같은 시각에 순번 7과 8의 값이 각각 10과 12입니다. 미래 값 14와 보간하면 `TIE FIRST BY s.seq`는 12,
+`TIE LAST BY s.seq`는 13입니다.
+
+[08-performance.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/08-performance.sql) ·
+[09-cleanup.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/09-cleanup.sql)
+
+`08-performance.sql`은 별도의 2만 행 실습입니다. 기본 실습이 끝나면 `09-cleanup.sql`로 두 테이블을 정리합니다.

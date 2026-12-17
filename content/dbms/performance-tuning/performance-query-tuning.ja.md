@@ -74,6 +74,9 @@ DROP TABLE perf_event_demo;
 オプティマイザーが SQL に書かれたテーブル順序に従うとは限りません。結合順序を強制するヒントは、
 統計やデータ分布の変化で逆効果になる場合があるため、実行計画と結果を併せて検証します。
 
+[TAG テーブルの補間](#tag-interpolate-plan) ·
+[TAG テーブルで特定のセンサーの値を補間する](../../time-series-sql/joins/interpolate/#tag-interpolation)
+
 ## EXPLAIN の利用
 
 `EXPLAIN` はクエリを実行せずに計画を表示します。`EXPLAIN FULL` は実際にクエリーを実行するため、
@@ -93,6 +96,36 @@ DROP TABLE perf_event_demo;
 テーブル名、スキャン方式、主要条件など、意味が安定した要素を検査します。
 
 <a id="performance-cte"></a>
+
+### TAG テーブルの補間 {#tag-interpolate-plan}
+
+[基本実習](../../time-series-sql/joins/interpolate/#endpoint-range)の `EXPLAIN FULL` で右側の TAG
+テーブルの時間インデックス探索を確認します。実際に実行するため、小規模な入力から始めます。
+
+| 実行計画 | 確認内容 |
+|---|---|
+| `PROBES` | インデックスの探索回数 |
+| `RHS_ROWS` | 探索で読んだ右入力の行数 |
+| `RANGE` | 最初の3探索の範囲。エポックからのナノ秒 |
+| `OMITTED_RANGES` | 表示を省略した範囲数 |
+| `STMT_PEAK_BYTES_AT_PROBE` | 探索時点までの文の最大メモリ使用量（バイト） |
+
+[TAG 補間の実習ファイル](/assets/dbms-9.0/time-series-sql/tag-interpolate/samples.zip) ·
+[08-performance.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/08-performance.sql)
+
+DB サーバーの空の `/srv/dfq/tag-interpolate` に ZIP を展開し、実習専用 DB で `08-performance.sql` を実行します。1秒ごとに A と B
+を交互に記録した2万行のうち、A は奇数秒の1万行です。基準時刻はエポックから10,000秒です。
+
+| 条件 | RHS_ROWS | LAT |
+|---|---:|---:|
+| `NEAREST … TOLERANCE 30s` | 30 | 9999 |
+| `INTERPOLATE … MAX GAP 30s` | 30 | 10000 |
+| `INTERPOLATE … MAX GAP 5s` | 6 | 10000 |
+
+このデータでは前後5秒以内に A が各3行あります。どちらの補間も 9,999 秒と 10,001 秒の値を使います。表の読み取り行数はこのデータと実行計画での観測値です。
+
+`ERR-00132` が出たら基準行数、等価結合キー、時間インデックスの利用を確認します。片側に候補がなければ探索が広がる場合があります。`MAX_QPX_MEM`
+を変更する前に[両側の観測を残す時間条件](../../time-series-sql/joins/interpolate/#prefilter)を検討します。
 
 ## CTE
 

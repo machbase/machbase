@@ -219,6 +219,37 @@ The result is **1 rows**.
 | --- | --- | --- |
 | 2 | 444 | Provenance JSON: see the full result |
 
+Prefiltering the right input removes excluded observations from provenance. Compare the timestamps
+and IDs in `left` and `right` along with the interpolated value.
+[Preserve boundary observations](../joins/interpolate/#prefilter)
+
+### Identify observations removed by a time filter {#gap-sources}
+
+After `01-setup.sql` in the [sensor A lab](../joins/interpolate/#tag-interpolation), inspect the
+sequence numbers on both sides. `WITH SOURCE(ID(seq))` uses `seq` as the source ID on the right.
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts) WITH SOURCE(ID(ts))
+INTERPOLATE JOIN DOC_GAP_SENSOR s TIMESTAMP(ts) WITH SOURCE(ID(seq))
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+WHERE s.ts BETWEEN '2026-12-16 09:59:58' AND '2026-12-16 10:05:02'
+WITH PROVENANCE AS evidence
+ORDER BY c.ts;
+```
+
+In `evidence`, inspect `left` and `right` for sensor input `s`. The last two statements in
+`04-prefilter.sql` differ only in their time bounds.
+
+| Range | Reference time | left ID | right ID | Result |
+|---|---|---:|---:|---:|
+| 09:59:58–10:05:02 | 10:00:00 | 1 | 2 | 12 |
+| 09:59:58–10:05:02 | 10:05:00 | 3 | 4 | 23 |
+| 10:00:00–10:05:00 | 10:00:00 | — | 2 | NULL |
+| 10:00:00–10:05:00 | 10:05:00 | 3 | — | NULL |
+
+[04-prefilter.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/04-prefilter.sql)
 
 ## 6. Joining under the Same Non-UTC Clock Session {#example-6}
 

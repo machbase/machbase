@@ -80,6 +80,11 @@ the same length.
 DECIMAL is widened in precision while preserving its integer digits. Differing actual array
 lengths are an error.
 
+A key projected as `SELECT ts, 'A' AS ka` on the left can match the TAG name on the right using
+`ON c.ka = s.name`. `MAX GAP` is required. The execution plan and data distribution determine how
+many rows are read.
+[Interpolate one sensor in a TAG table](../../../../time-series-sql/joins/interpolate/#tag-interpolation)
+
 ## WINDOW
 
 ```bnf

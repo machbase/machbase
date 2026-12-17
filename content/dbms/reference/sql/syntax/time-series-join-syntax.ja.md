@@ -74,6 +74,10 @@ COLUMNSには右側の数値スカラー列、または数値ARRAY列を指定�
 DOUBLE ARRAYへ昇格します。DECIMALは整数部の桁数を保って精度を拡張します。
 実際の配列長が異なればエラーです。
 
+左入力に `SELECT ts, 'A' AS ka` として投影したキーを `ON c.ka = s.name` で右側の TAG 名に結合できます。`MAX GAP`
+は必須です。読み取り行数は実行計画とデータ分布によって変わります。
+[TAG テーブルで特定のセンサーの値を補間する](../../../../time-series-sql/joins/interpolate/#tag-interpolation)
+
 ## WINDOW
 
 ```bnf

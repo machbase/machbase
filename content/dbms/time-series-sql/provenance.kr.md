@@ -201,6 +201,35 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_
 | --- | --- | --- |
 | 2 | 444 | 출처 JSON: 전체 결과 참조 |
 
+오른쪽 입력에서 시각을 미리 제한하면 제외된 원본은 출처에도 나타나지 않습니다. 보간값을 비교할 때 `left`와 `right`의 시각 및 ID도 함께 확인하세요.
+[보간 경계 보존하기](../joins/interpolate/#prefilter)
+
+### 시간 필터로 빠진 관측 확인하기 {#gap-sources}
+
+[센서 A 실습](../joins/interpolate/#tag-interpolation)의 `01-setup.sql`을 실행한 뒤 다음 SQL로 양끝의 순번을 확인합니다.
+`WITH SOURCE(ID(seq))`가 오른쪽 관측의 `seq`를 원본 ID로 지정합니다.
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts) WITH SOURCE(ID(ts))
+INTERPOLATE JOIN DOC_GAP_SENSOR s TIMESTAMP(ts) WITH SOURCE(ID(seq))
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+WHERE s.ts BETWEEN '2026-12-16 09:59:58' AND '2026-12-16 10:05:02'
+WITH PROVENANCE AS evidence
+ORDER BY c.ts;
+```
+
+`evidence`에서 센서 입력 `s`의 `left`와 `right`를 확인합니다. `04-prefilter.sql`의 마지막 두 문장은 시간 범위만 바꿉니다.
+
+| 범위 | 기준 시각 | left ID | right ID | 보간값 |
+|---|---|---:|---:|---:|
+| 09:59:58–10:05:02 | 10:00:00 | 1 | 2 | 12 |
+| 09:59:58–10:05:02 | 10:05:00 | 3 | 4 | 23 |
+| 10:00:00–10:05:00 | 10:00:00 | — | 2 | NULL |
+| 10:00:00–10:05:00 | 10:05:00 | 3 | — | NULL |
+
+[04-prefilter.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/04-prefilter.sql)
 
 ## 6. 같은 비UTC clock session의 결합 {#example-6}
 

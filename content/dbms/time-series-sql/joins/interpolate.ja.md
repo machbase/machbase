@@ -28,6 +28,18 @@ INTERPOLATE JOINは、基準時刻を挟む2つの実測値から値を**計算*
 完全一致がなく、片側の実測値がない場合や間隔が上限を超える場合はNULLになります。
 端の値を延長する外挿は行いません。
 
+```text
+09:59:59        10:00:00        10:00:01
+   ●───────────────┼───────────────●
+  V=10            V=?            V=14
+   └────────────── 2 s ────────────┘
+```
+
+基準時刻 10:00:00 は2つの観測の中間です。`MAX GAP 2s` の結果は `10 + (14 - 10) × 1/2 = 12` です。`MAX GAP 1s`
+では各観測が基準時刻から1秒でも、観測間が2秒なので NULL になります。
+
+[TAG 実習](#tag-interpolation) · [実行計画](#endpoint-range) · [時間範囲の制限](#prefilter)
+
 ## 型と入力範囲
 
 数値スカラーと、実際の長さが等しい数値ARRAYを補間します。
@@ -37,11 +49,10 @@ DECIMALは整数桁を維持しながら補間用の精度を拡張します。�
 
 右入力から直接参照できる出力は、`COLUMNS` に指定した列に限られます（例8）。
 補間しない列を暗黙に取得することはありません。
-入力範囲を絞る場合は、最終WHEREで `m.TIME` を条件にするのではなく、
-右入力のサブクエリー内で絞ってください。
+右入力を時刻で絞る場合は[基準区間の前後の観測](#prefilter)を残します。
 
 句の順序と引数の制約は、[時系列JOIN、TIMESTAMP、TIEのBNF](../../../reference/sql/syntax/time-series-join-syntax/)
-を参照してください。[共通の準備と後片付け](../../#실습-준비)に従い、setup.sqlを実行してから例を試します。
+を参照してください。[共通の準備と後片付け](../../#실습-준비)に従い、setup.sql を実行してから例 1〜8 を試します。
 
 ARRAYの両端点は、実際の要素数が等しくなければなりません。
 宣言上限が同じでも実際の長さが異なると補間エラーになります。
@@ -237,3 +248,158 @@ SELECT e.ID,m.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NA
 ```text
 2378 - Column (m.ID) is unavailable after INTERPOLATE JOIN. Use an output column from COLUMNS or a supported join key.
 ```
+
+## TAG テーブルで特定のセンサーの値を補間する {#tag-interpolation}
+
+[TAG 補間の実習ファイル](/assets/dbms-9.0/time-series-sql/tag-interpolate/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/01-setup.sql) ·
+[02-basic.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/02-basic.sql)
+
+Machbase 9.0 Standard Edition で2つの時刻のセンサー A の値を求めます。例 1〜8 とは独立した実習です。新しい実習用 DB で `01-setup.sql`
+または以下の準備 SQL を一度だけ実行します。同名のテーブルがある場合は別の名前を使います。
+
+```sql
+CREATE LOG TABLE DOC_GAP_CLOCK (ts DATETIME);
+CREATE TAG TABLE DOC_GAP_SENSOR (
+    name VARCHAR(32) PRIMARY KEY,
+    ts DATETIME BASETIME,
+    v DOUBLE SUMMARIZED,
+    seq LONG
+) TAG_DUPLICATE_CHECK_DURATION=0;
+
+INSERT INTO DOC_GAP_CLOCK VALUES ('2026-12-16 10:00:00');
+INSERT INTO DOC_GAP_CLOCK VALUES ('2026-12-16 10:05:00');
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 09:59:59', 10, 1);
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 10:00:01', 14, 2);
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 10:04:59', 20, 3);
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 10:05:01', 26, 4);
+EXEC TABLE_FLUSH(DOC_GAP_SENSOR);
+```
+
+`DOC_GAP_CLOCK` には基準時刻しかありません。`'A' AS ka` で各行にセンサー名を付け、`ON c.ka = s.name` でタグ A の観測を選びます。
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+INTERPOLATE JOIN DOC_GAP_SENSOR s TIMESTAMP(ts)
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+ORDER BY c.ts;
+```
+
+`TIMESTAMP(ts)` で各入力の時間軸を指定し、`COLUMNS(s.v)` で補間する値を選びます。同じ時刻に複数の観測がある場合は `TIE LAST BY s.seq`
+で最大の連番を選びます。
+
+| 基準時刻 | 前後の実測値 | MAX GAP 2s | MAX GAP 1s |
+|---|---|---:|---:|
+| 10:00:00 | 10, 14 | 12 | NULL |
+| 10:05:00 | 20, 26 | 23 | NULL |
+
+`02-basic.sql` は両条件を順に実行します。上限を1秒にしても基準行は2行とも残ります。
+
+### 時間インデックスの探索を確認する {#endpoint-range}
+
+右側の TAG
+名と同じ型のキーを等価条件で結び、時間インデックスに上限と下限を適用できると、基準時刻の前後を探索できます。左入力で直接投影した文字列定数も対象です。関数や計算式でキーを作る場合は実行計画を確認してください。
+
+1. 基準時刻に一致する実測値があれば、その値を使います。
+2. 一致しない場合、まず過去と未来をそれぞれ MAX GAP の範囲で探索します。
+3. 前後の観測間の実際の間隔で補間の可否を判断します。
+
+片側に候補がない場合、最も近い観測の重複と出典を確認するため、その方向に探索範囲を広げることがあります。読み取る行数は観測密度や重複によって変わります。
+
+[03-explain.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/03-explain.sql)
+
+上の SELECT に `EXPLAIN FULL` を付け、`TIME JOIN INDEX ENDPOINT RANGE` または
+`TIME JOIN INDEX ENDPOINT RANGE REPLAY` を確認します。例の `MAX GAP 2s` の実行結果から抜粋しています。
+
+```text
+PROBES=6 RHS_ROWS=4
+```
+
+2つの基準時刻で一致、過去、未来の探索を各1回行うため合計6回です。右入力から4行を読みました。[大量の TAG 履歴の実行計画](../../../performance-tuning/performance-query-tuning/#tag-interpolate-plan)も参照してください。
+
+### 右入力の時間範囲を制限する {#prefilter}
+
+まず追加の時間条件なしで実行計画を確認します。手動で絞る場合は、最初の基準時刻から MAX GAP を引いた時刻から最後の基準時刻に MAX GAP を足した時刻まで、両端を含めます。
+
+| 基準時刻 | 残す観測 | `MAX GAP 2s` の境界 |
+|---|---|---|
+| 10:00:00 | 09:59:59 | 09:59:58 |
+| 10:05:00 | 10:05:01 | 10:05:02 |
+
+この例では右側 TAG の基準時間列に直接指定した次の `BETWEEN` が補間候補を制限します。前後の観測を残すため 12 と 23 が得られます。
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+INTERPOLATE JOIN DOC_GAP_SENSOR s TIMESTAMP(ts)
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+WHERE s.ts BETWEEN '2026-12-16 09:59:58' AND '2026-12-16 10:05:02'
+ORDER BY c.ts;
+```
+
+同じ範囲を右入力のサブクエリーで先に指定することもできます。
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+INTERPOLATE JOIN (
+    SELECT name, ts, v, seq FROM DOC_GAP_SENSOR
+    WHERE ts BETWEEN '2026-12-16 09:59:58' AND '2026-12-16 10:05:02'
+) s TIMESTAMP(ts)
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+ORDER BY c.ts;
+```
+
+この範囲では 12 と 23 が保たれます。10:00:00 から 10:05:00 だけにすると最初の行の過去観測と最後の行の未来観測が失われ、両方が NULL になります。
+
+手動フィルターは候補を除外します。遠い時刻の重複による `TIE` エラーや[出典情報](../../provenance/#gap-sources)も確認する場合は、その観測も残してください。
+
+| この実習の条件 | 実行計画 | 10:00:00 | 10:05:00 |
+|---|---|---:|---:|
+| 自動探索 | `TIME JOIN INDEX ENDPOINT RANGE REPLAY` | 12 | 23 |
+| `WHERE s.ts BETWEEN …` | `TIME JOIN INDEX ENDPOINT RANGE REPLAY` | 12 | 23 |
+| 右入力のサブクエリー | `TIME JOIN` | 12 | 23 |
+
+両条件とも 09:59:58 から 10:05:02 までを含みます。他の右側の列や他の JOIN には同じ動作を想定しないでください。補間結果を絞り込むには、補間をサブクエリーにして外側の
+SELECT で条件を指定します。
+
+[04-prefilter.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/04-prefilter.sql)
+
+### 最も近い実測値と補間値を比べる {#nearest-or-interpolate}
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+NEAREST JOIN DOC_GAP_SENSOR s TIMESTAMP(ts)
+ON c.ka = s.name
+TOLERANCE 1s TIE LAST BY s.seq
+ORDER BY c.ts;
+```
+
+| 条件 | 10:00:00 | 10:05:00 |
+|---|---:|---:|
+| `NEAREST` · `TOLERANCE 1s` | 10 | 20 |
+| `INTERPOLATE` · `MAX GAP 1s` | NULL | NULL |
+| `INTERPOLATE` · `MAX GAP 2s` | 12 | 23 |
+
+前後の距離が等しい場合、[NEAREST](../nearest/#example-6) は過去を選びます。`TIE` は同じ時刻の複数の観測に適用します。
+
+[05-nearest.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/05-nearest.sql) ·
+[06-boundaries.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/06-boundaries.sql) ·
+[07-tie.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/07-tie.sql)
+
+`06-boundaries.sql` の先頭行は完全一致で 10 です。ほかの行は片側の観測なし、許容間隔超過、NULL キーまたは未登録タグのため NULL です。
+
+`SUMMARIZED` 列には NULL を挿入できません。片側の値が NULL の場合は右入力に別の LOG テーブル `DOC_GAP_NULL` を使って確認します。補間値は NULL です。
+
+`07-tie.sql` ではタグ C の同じ時刻の連番 7 と 8 の値が 10 と 12 です。未来の値 14 と補間すると `TIE FIRST BY s.seq` は
+12、`TIE LAST BY s.seq` は 13 になります。
+
+[08-performance.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/08-performance.sql) ·
+[09-cleanup.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/09-cleanup.sql)
+
+`08-performance.sql` は独立した2万行の実習です。基本実習が終わったら `09-cleanup.sql` で2テーブルを削除します。

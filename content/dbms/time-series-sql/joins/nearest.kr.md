@@ -29,6 +29,9 @@ NEAREST는 **전후를 모두 보고 시간차가 가장 작은** 관측을 고�
 
 [공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
+기준 시각 전후 1초에 각각 실측이 있으면 `TOLERANCE 1s`는 과거 실측을 선택합니다. 두 관측 사이의 간격은 2초이므로 `INTERPOLATE JOIN`에서
+`MAX GAP 1s`를 사용하면 NULL입니다. [결과 비교](../interpolate/#nearest-or-interpolate)
+
 ## 예제 선택
 
 | 번호 | 목적 | 실행 |

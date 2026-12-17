@@ -76,6 +76,9 @@ Do not assume the optimizer follows table order as written in SQL. Hints that fo
 order can become counterproductive as statistics and data distribution change. Verify both
 the execution plan and results.
 
+[Interpolation on TAG tables](#tag-interpolate-plan) ·
+[Interpolate one sensor in a TAG table](../../time-series-sql/joins/interpolate/#tag-interpolation)
+
 ## Use EXPLAIN
 
 `EXPLAIN` shows the execution plan without running the query. `EXPLAIN FULL` may execute the
@@ -96,6 +99,39 @@ change across versions. Check stable semantic elements such as table names, scan
 key predicates.
 
 <a id="performance-cte"></a>
+
+### Interpolation on TAG tables {#tag-interpolate-plan}
+
+Use `EXPLAIN FULL` in the [basic lab](../../time-series-sql/joins/interpolate/#endpoint-range) to
+check time index probes on the right TAG table. Start small because this executes the query.
+
+| Plan entry | Meaning |
+|---|---|
+| `PROBES` | Number of index probes |
+| `RHS_ROWS` | Right-side rows read during probes |
+| `RANGE` | First three probe ranges, in nanoseconds since the epoch |
+| `OMITTED_RANGES` | Number of ranges omitted from the display |
+| `STMT_PEAK_BYTES_AT_PROBE` | Peak statement memory in bytes up to the probe |
+
+[TAG interpolation lab](/assets/dbms-9.0/time-series-sql/tag-interpolate/samples.zip) ·
+[08-performance.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/08-performance.sql)
+
+Extract the ZIP into an empty `/srv/dfq/tag-interpolate` on the DB server. Run `08-performance.sql`
+in a dedicated lab database. The 20,000 rows alternate between A and B every second. A has 10,000
+readings at odd seconds. The reference time is 10,000 seconds after the epoch.
+
+| Condition | RHS_ROWS | LAT |
+|---|---:|---:|
+| `NEAREST … TOLERANCE 30s` | 30 | 9999 |
+| `INTERPOLATE … MAX GAP 30s` | 30 | 10000 |
+| `INTERPOLATE … MAX GAP 5s` | 6 | 10000 |
+
+In this dataset, three A readings lie within five seconds on each side. Both interpolations use the
+values at 9,999 and 10,001 seconds. The observed row counts apply to this data and plan.
+
+For `ERR-00132`, check the number of reference rows, the equality keys and time index access. A
+missing observation on one side can extend the search. Before changing `MAX_QPX_MEM`, review
+[filters that preserve both observations](../../time-series-sql/joins/interpolate/#prefilter).
 
 ## CTE
 

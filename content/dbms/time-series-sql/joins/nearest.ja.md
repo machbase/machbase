@@ -23,6 +23,9 @@ aliases:
 
 先に[共通の準備と後片付け](../../#실습-준비)を確認します。以下はsetup.sql実行後に使います。
 
+基準時刻の前後1秒に実測があると、`TOLERANCE 1s` では過去の値を選びます。観測間は2秒なので `INTERPOLATE JOIN` の `MAX GAP 1s` では NULL です。
+[結果を比較](../interpolate/#nearest-or-interpolate)
+
 ## 例を選ぶ
 
 | 番号 | 目的 | 実行 |

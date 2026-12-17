@@ -102,6 +102,16 @@ nanoseconds.
 The default unit of the time axis is nanoseconds, so a unitless integer is never guessed to mean
 seconds.
 
+| Time condition | What is compared | Only one side available |
+|---|---|---|
+| `NEAREST … TOLERANCE` | Distance from the reference time to the nearest observation | Use the observation if within tolerance |
+| `INTERPOLATE … MAX GAP` | Full gap between the two observations | NULL unless there is an exact match |
+
+[Compare both methods on one dataset](./interpolate/#nearest-or-interpolate)
+
+For an INTERPOLATE JOIN with a time predicate that limits candidate observations on the right TAG
+table, see the [time filter example](./interpolate/#prefilter).
+
 ## Combining a READ Input with a Stored Table
 
 Designate READ's DATETIME column with `TIMESTAMP(column)` and put the device and session keys in

@@ -32,6 +32,19 @@ When a measurement exists at exactly the same time, that value is used and no se
 needed. With no exact match, if a measurement on one side is missing or the gap is too large, the
 result is NULL. It never extrapolates by extending an end value.
 
+```text
+09:59:59        10:00:00        10:00:01
+   ●───────────────┼───────────────●
+  V=10            V=?            V=14
+   └────────────── 2 s ────────────┘
+```
+
+The reference time 10:00:00 is halfway between the observations. With `MAX GAP 2s`, the result is
+`10 + (14 - 10) × 1/2 = 12`. With `MAX GAP 1s`, the result is NULL because the observations are two
+seconds apart even though each is only one second from the reference time.
+
+[TAG lab](#tag-interpolation) · [Execution plan](#endpoint-range) · [Time filters](#prefilter)
+
 ## Types and Input Scope
 
 It interpolates numeric scalars and numeric ARRAYs of equal length. Integer, FLOAT, and DOUBLE
@@ -42,13 +55,13 @@ makes that value impossible to interpolate.
 The outputs you can reference directly from the right-hand side are limited to those listed in
 `COLUMNS` (example 8).
 That is because columns that are not interpolated are never brought along implicitly.
-To narrow the input scope, filter inside the right-hand input subquery rather than adding `m.TIME`
-to the final WHERE.
+When filtering the right input by time, [retain observations on both sides](#prefilter) of the
+reference interval.
 
 The full definition of the writing order and argument restrictions is in
 [the full BNF of time-series JOIN, TIMESTAMP, and TIE](../../../reference/sql/syntax/time-series-join-syntax/).
 
-Check [the common setup and cleanup](../../#exercise-setup) first. The SQL below runs after setup.sql.
+Check [the common setup and cleanup](../../#exercise-setup) first. Examples 1–8 use setup.sql.
 
 The ARRAYs at the two endpoints must have the same actual element count. Even with the same declared
 bound, differing actual lengths return an interpolation error. Arrays of equal length are
@@ -268,3 +281,180 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 ```text
 2378 - Column (m.ID) is unavailable after INTERPOLATE JOIN. Use an output column from COLUMNS or a supported join key.
 ```
+
+## Interpolate one sensor in a TAG table {#tag-interpolation}
+
+[TAG interpolation lab](/assets/dbms-9.0/time-series-sql/tag-interpolate/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/01-setup.sql) ·
+[02-basic.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/02-basic.sql)
+
+Find the reading of sensor A at two times in Machbase 9.0 Standard Edition. This lab is independent
+of examples 1–8. In a fresh lab database run either `01-setup.sql` or the setup SQL below once.
+Choose different names if the tables already exist.
+
+```sql
+CREATE LOG TABLE DOC_GAP_CLOCK (ts DATETIME);
+CREATE TAG TABLE DOC_GAP_SENSOR (
+    name VARCHAR(32) PRIMARY KEY,
+    ts DATETIME BASETIME,
+    v DOUBLE SUMMARIZED,
+    seq LONG
+) TAG_DUPLICATE_CHECK_DURATION=0;
+
+INSERT INTO DOC_GAP_CLOCK VALUES ('2026-12-16 10:00:00');
+INSERT INTO DOC_GAP_CLOCK VALUES ('2026-12-16 10:05:00');
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 09:59:59', 10, 1);
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 10:00:01', 14, 2);
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 10:04:59', 20, 3);
+INSERT INTO DOC_GAP_SENSOR VALUES ('A', '2026-12-16 10:05:01', 26, 4);
+EXEC TABLE_FLUSH(DOC_GAP_SENSOR);
+```
+
+`DOC_GAP_CLOCK` contains only reference times. `'A' AS ka` supplies the same sensor name for each
+row, and `ON c.ka = s.name` matches observations for tag A.
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+INTERPOLATE JOIN DOC_GAP_SENSOR s TIMESTAMP(ts)
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+ORDER BY c.ts;
+```
+
+`TIMESTAMP(ts)` sets the time axis for each input. `COLUMNS(s.v)` selects the value to interpolate.
+For duplicate observations at the same time, `TIE LAST BY s.seq` selects the highest sequence
+number.
+
+| Reference time | Observed values | MAX GAP 2s | MAX GAP 1s |
+|---|---|---:|---:|
+| 10:00:00 | 10, 14 | 12 | NULL |
+| 10:05:00 | 20, 26 | 23 | NULL |
+
+`02-basic.sql` runs both limits in turn. Both reference rows remain when you reduce the limit to one
+second.
+
+### Check time index probes {#endpoint-range}
+
+When keys of matching types are joined by equality on the right TAG name and the time index can use
+both bounds, Machbase can probe both sides of the reference time. A string literal projected
+directly on the left qualifies. Check the plan for keys computed by functions or expressions.
+
+1. Use the observed value at the exact time if available.
+2. Otherwise, initially search up to MAX GAP in each direction.
+3. Check the actual gap between the observations to decide whether to interpolate.
+
+If one side has no candidate, the engine may extend the search on that side to check for ties and
+identify the nearest source observation. Row counts vary with observation density and duplicates.
+
+[03-explain.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/03-explain.sql)
+
+Prefix the SELECT above with `EXPLAIN FULL`. Look for `TIME JOIN INDEX ENDPOINT RANGE` or
+`TIME JOIN INDEX ENDPOINT RANGE REPLAY`. The following excerpt is from this example with
+`MAX GAP 2s`.
+
+```text
+PROBES=6 RHS_ROWS=4
+```
+
+Two reference times each require an exact, past and future probe, for six probes in total. Four
+right-hand rows were read. See
+[plans for large TAG histories](../../../performance-tuning/performance-query-tuning/#tag-interpolate-plan).
+
+### Limit the time range of the right input {#prefilter}
+
+First check the plan without an additional time filter. For a manual filter, include both ends from
+the earliest reference time minus MAX GAP through the latest reference time plus MAX GAP.
+
+| Reference time | Observation to keep | Boundary with `MAX GAP 2s` |
+|---|---|---|
+| 10:00:00 | 09:59:59 | 09:59:58 |
+| 10:05:00 | 10:05:01 | 10:05:02 |
+
+In this example the following `BETWEEN` on the right TAG base time limits interpolation candidates.
+Keeping both observations gives 12 and 23.
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+INTERPOLATE JOIN DOC_GAP_SENSOR s TIMESTAMP(ts)
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+WHERE s.ts BETWEEN '2026-12-16 09:59:58' AND '2026-12-16 10:05:02'
+ORDER BY c.ts;
+```
+
+You can also apply these bounds in a subquery on the right input.
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+INTERPOLATE JOIN (
+    SELECT name, ts, v, seq FROM DOC_GAP_SENSOR
+    WHERE ts BETWEEN '2026-12-16 09:59:58' AND '2026-12-16 10:05:02'
+) s TIMESTAMP(ts)
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+ORDER BY c.ts;
+```
+
+This range preserves 12 and 23. Limiting the input to 10:00:00 through 10:05:00 removes the
+preceding observation for the first row and the following one for the last row. Both values become
+NULL.
+
+A manual filter removes candidates. Retain more distant observations if you need to detect ties
+there or inspect [provenance](../../provenance/#gap-sources).
+
+| Filter in this lab | Plan | 10:00:00 | 10:05:00 |
+|---|---|---:|---:|
+| Automatic probes | `TIME JOIN INDEX ENDPOINT RANGE REPLAY` | 12 | 23 |
+| `WHERE s.ts BETWEEN …` | `TIME JOIN INDEX ENDPOINT RANGE REPLAY` | 12 | 23 |
+| Right input subquery | `TIME JOIN` | 12 | 23 |
+
+Both filters include 09:59:58 through 10:05:02. Other right-side columns and other joins can behave
+differently. To filter the interpolated results, put the interpolation in a subquery and filter in
+an outer SELECT.
+
+[04-prefilter.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/04-prefilter.sql)
+
+### Compare the nearest observation with interpolation {#nearest-or-interpolate}
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts)
+NEAREST JOIN DOC_GAP_SENSOR s TIMESTAMP(ts)
+ON c.ka = s.name
+TOLERANCE 1s TIE LAST BY s.seq
+ORDER BY c.ts;
+```
+
+| Condition | 10:00:00 | 10:05:00 |
+|---|---:|---:|
+| `NEAREST` · `TOLERANCE 1s` | 10 | 20 |
+| `INTERPOLATE` · `MAX GAP 1s` | NULL | NULL |
+| `INTERPOLATE` · `MAX GAP 2s` | 12 | 23 |
+
+At equal distances [NEAREST](../nearest/#example-6) prefers the earlier time. `TIE` resolves
+multiple observations at the same time.
+
+[05-nearest.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/05-nearest.sql) ·
+[06-boundaries.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/06-boundaries.sql) ·
+[07-tie.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/07-tie.sql)
+
+In `06-boundaries.sql` the first row matches exactly and returns 10. The other rows return NULL
+because a side is missing, the gap is too wide, the key is NULL or one value is NULL.
+
+In
+
+A `SUMMARIZED` column rejects NULL. The script therefore uses a separate LOG table, `DOC_GAP_NULL`,
+on the right to demonstrate a NULL observation value. The interpolated value is NULL.
+
+`07-tie.sql`, readings 10 and 12 at the same time for tag C have sequence numbers 7 and 8.
+Interpolating with the later value 14 gives 12 with `TIE FIRST BY s.seq` and 13 with
+`TIE LAST BY s.seq`.
+
+[08-performance.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/08-performance.sql) ·
+[09-cleanup.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/09-cleanup.sql)
+
+`08-performance.sql` is an independent 20,000-row exercise. Finish the main lab with
+`09-cleanup.sql` to drop its two tables.

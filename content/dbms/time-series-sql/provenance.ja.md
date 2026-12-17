@@ -190,6 +190,36 @@ SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_
 | --- | --- | --- |
 | 2 | 444 | 出所JSONは全結果を参照 |
 
+右入力を事前に絞ると、除外した観測は出典にも現れません。補間値に加え、`left` と `right` の時刻と ID も確認します。
+[境界の観測を残す](../joins/interpolate/#prefilter)
+
+### 時間条件で除外された観測を確認する {#gap-sources}
+
+[センサー A の実習](../joins/interpolate/#tag-interpolation)で `01-setup.sql`
+を実行してから、前後の連番を調べます。`WITH SOURCE(ID(seq))` は右側の `seq` を元の観測 ID に指定します。
+
+```sql
+SELECT c.ts, s.v
+FROM (SELECT ts, 'A' AS ka FROM DOC_GAP_CLOCK) c TIMESTAMP(ts) WITH SOURCE(ID(ts))
+INTERPOLATE JOIN DOC_GAP_SENSOR s TIMESTAMP(ts) WITH SOURCE(ID(seq))
+ON c.ka = s.name
+COLUMNS(s.v) MAX GAP 2s TIE LAST BY s.seq
+WHERE s.ts BETWEEN '2026-12-16 09:59:58' AND '2026-12-16 10:05:02'
+WITH PROVENANCE AS evidence
+ORDER BY c.ts;
+```
+
+`evidence` 内のセンサー入力 `s` の `left` と `right` を調べます。`04-prefilter.sql` の最後の2文は時間範囲だけが異なります。
+
+| 範囲 | 基準時刻 | left ID | right ID | 補間値 |
+|---|---|---:|---:|---:|
+| 09:59:58–10:05:02 | 10:00:00 | 1 | 2 | 12 |
+| 09:59:58–10:05:02 | 10:05:00 | 3 | 4 | 23 |
+| 10:00:00–10:05:00 | 10:00:00 | — | 2 | NULL |
+| 10:00:00–10:05:00 | 10:05:00 | 3 | — | NULL |
+
+[04-prefilter.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/04-prefilter.sql)
+
 ## 6. 同じ非UTCクロックセッションを結合する {#example-6}
 
 両側を `CLOCK_DOMAIN('simulation')`、`CLOCK_SESSION('run1')` と宣言します。
