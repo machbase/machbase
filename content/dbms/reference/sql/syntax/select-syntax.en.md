@@ -236,6 +236,11 @@ SELECT name, value FROM sensor_log ORDER BY value DESC;
 SELECT name, value FROM sensor_log ORDER BY name ASC, value DESC;
 ```
 
+In Machbase 9.0 Standard Edition, `LAG(id, 1) OVER (PARTITION BY topic ORDER BY id)` finds the
+preceding ID per TEXT topic. A final `ORDER BY topic, id` sorts the results. Sorting by TEXT inside
+the window with `ORDER BY topic` raises `ERR-02353`.
+[Partition by a TEXT value](../window-function-over-syntax/#text-partition)
+
 ---
 
 ### NULL placement and multiple keys {#order90}

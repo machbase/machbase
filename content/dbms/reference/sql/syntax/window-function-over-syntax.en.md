@@ -40,10 +40,97 @@ Specify an order such as `ORDER BY time` for chronological comparisons.
 That expression alone does not order ties. To guarantee final output
 order, also put ORDER BY at the end of SELECT.
 
-### Partitioning by text {#text-partition}
+### Partition by a TEXT value {#text-partition}
 
-For variable-length keys in PARTITION BY or ORDER BY with LAG and LEAD, use VARCHAR. A TEXT key
-raises `ERR-02353`. All topic names in this example fit within 80 bytes.
+{{< dbms_since "v9.0.0" >}}
+
+In Machbase 9.0 Standard Edition, `PARTITION BY` accepts a TEXT column or an expression returning
+TEXT. It compares the length and every byte, so even topics differing only in their last character
+form separate partitions. Cluster Edition does not support `OVER`.
+
+[Download all examples](/assets/dbms-9.0/time-series-sql/text-partition/samples.zip) ·
+[01-basic.sql](/assets/dbms-9.0/time-series-sql/text-partition/01-basic.sql) ·
+[02-cast-comparison.sql](/assets/dbms-9.0/time-series-sql/text-partition/02-cast-comparison.sql)
+
+#### Find the preceding row in each topic
+
+The rows alternate between two topics. Choose an unused table name and keep the table until you
+finish comparing the queries.
+
+```sql
+CREATE LOG TABLE DOC_TOPIC (id INTEGER, topic TEXT);
+INSERT INTO DOC_TOPIC VALUES (1, 'abcdA');
+INSERT INTO DOC_TOPIC VALUES (2, 'abcdB');
+INSERT INTO DOC_TOPIC VALUES (3, 'abcdA');
+INSERT INTO DOC_TOPIC VALUES (4, 'abcdB');
+
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY id;
+```
+
+| id | topic | prev_id |
+|---:|---|---:|
+| 1 | abcdA | NULL |
+| 2 | abcdB | NULL |
+| 3 | abcdA | 1 |
+| 4 | abcdB | 2 |
+
+The IDs in `abcdA` are 1 and 3. Those in `abcdB` are 2 and 4. Each topic starts with NULL because it
+has no preceding row. Row 3 refers back to row 1 in its own topic.
+
+#### Separate partitioning from ordering
+
+| Clause | TEXT | Purpose |
+|---|---|---|
+| `PARTITION BY topic` | Yes | Group rows by topic. |
+| `OVER (ORDER BY topic)` | No | A TEXT sort key inside the window raises `ERR-02353`. |
+| `ORDER BY topic, id` | Yes | Sort the final result at the end of SELECT. |
+
+```sql
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY topic, id;
+```
+
+The inner `ORDER BY id` determines the preceding row. The final sort displays IDs 1, 3, 2, 4 without
+changing their `prev_id` values.
+
+#### VARCHAR casts and compatibility with earlier versions
+
+```sql
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY CAST(topic AS VARCHAR(4)) ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY id;
+
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY CAST(topic AS VARCHAR(5)) ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY id;
+```
+
+| id | topic | TEXT | VARCHAR(4) | VARCHAR(5) |
+|---:|---|---:|---:|---:|
+| 1 | abcdA | NULL | NULL | NULL |
+| 2 | abcdB | NULL | 1 | NULL |
+| 3 | abcdA | 1 | 2 | 1 |
+| 4 | abcdB | 2 | 3 | 2 |
+
+The last three columns show `prev_id` for each key type. Casting to `VARCHAR(4)` turns both topics
+into `abcd`. The query succeeds, but row 2 now points to row 1 from a different topic.
+
+On versions without TEXT partition keys, use a unique ID per topic. Before casting to VARCHAR,
+ensure every key fits the specified **byte length**, including multibyte characters.
+
+```sql
+DROP TABLE DOC_TOPIC;
+```
+
+<details>
+<summary>Earlier versions · topics up to 80 bytes</summary>
 
 ```sql
 CREATE LOG TABLE DOC_TOPIC (id INTEGER, topic TEXT);
@@ -58,9 +145,85 @@ FROM DOC_TOPIC ORDER BY id;
 DROP TABLE DOC_TOPIC;
 ```
 
-The first row for each topic has NULL prev_id. Rows 3 and 4 refer to 1 and 2. Truncating keys with a
-common prefix can merge unrelated partitions. Verify that the complete key fits or partition by a
-unique topic identifier.
+</details>
+
+#### Partition by device and topic
+
+All keys must match within a partition. TEXT can appear first or last. Row 3 has spaces around its
+topic. Rows 5 and 9 contain a single space.
+
+```sql
+CREATE LOG TABLE DOC_DEVICE (seq INTEGER, device_id INTEGER, topic TEXT);
+INSERT INTO DOC_DEVICE VALUES (1, 1, 'temp');
+INSERT INTO DOC_DEVICE VALUES (2, 2, 'temp');
+INSERT INTO DOC_DEVICE VALUES (3, 1, ' temp ');
+INSERT INTO DOC_DEVICE VALUES (4, 1, NULL);
+INSERT INTO DOC_DEVICE VALUES (5, 1, ' ');
+INSERT INTO DOC_DEVICE VALUES (6, 1, 'temp');
+INSERT INTO DOC_DEVICE VALUES (7, 2, 'temp');
+INSERT INTO DOC_DEVICE VALUES (8, 1, NULL);
+INSERT INTO DOC_DEVICE VALUES (9, 1, ' ');
+
+SELECT seq, device_id, topic,
+       LAG(seq, 1) OVER (PARTITION BY device_id, topic ORDER BY seq) AS p
+FROM DOC_DEVICE
+ORDER BY seq;
+
+SELECT seq, device_id, topic,
+       LAG(seq, 1) OVER (PARTITION BY device_id, TRIM(topic) ORDER BY seq) AS p
+FROM DOC_DEVICE
+ORDER BY seq;
+```
+
+| seq | device_id | topic | Original topic | TRIM(topic) |
+|---:|---:|---|---:|---:|
+| 1 | 1 | `'temp'` | NULL | NULL |
+| 2 | 2 | `'temp'` | NULL | NULL |
+| 3 | 1 | `' temp '` | NULL | 1 |
+| 4 | 1 | NULL | NULL | NULL |
+| 5 | 1 | `' '` | NULL | NULL |
+| 6 | 1 | `'temp'` | 1 | 3 |
+| 7 | 2 | `'temp'` | 2 | 2 |
+| 8 | 1 | NULL | 4 | 4 |
+| 9 | 1 | `' '` | 5 | 5 |
+
+The last two columns show `p` from each query. Reversing the keys to `PARTITION BY topic, device_id`
+gives the same groups. With `TRIM(topic)`, rows 3 and 1 belong to the same group.
+
+NULL topics group together when the device ID matches. An empty string after trimming is distinct
+from NULL. Comparison includes bytes following an embedded NUL.
+
+```sql
+DROP TABLE DOC_DEVICE;
+```
+
+[04-composite.sql](/assets/dbms-9.0/time-series-sql/text-partition/04-composite.sql) ·
+[08-errors.sql](/assets/dbms-9.0/time-series-sql/text-partition/08-errors.sql)
+
+#### Check unsupported keys
+
+Run `08-errors.sql` separately, one statement at a time. TEXT is invalid at any position in the
+window sort list. BINARY and JSON cannot be partition keys. Each of the four SELECT statements
+returns `ERR-02353`.
+
+```sql
+CREATE LOG TABLE DOC_BAD_KEY (id INTEGER, topic TEXT, b BINARY, j JSON);
+INSERT INTO DOC_BAD_KEY VALUES (1, 'abcdA', NULL, NULL);
+
+SELECT LAG(id, 1) OVER (ORDER BY topic)
+FROM DOC_BAD_KEY;
+
+SELECT LAG(id, 1) OVER (PARTITION BY topic ORDER BY id, topic)
+FROM DOC_BAD_KEY;
+
+SELECT LAG(id, 1) OVER (PARTITION BY b ORDER BY id)
+FROM DOC_BAD_KEY;
+
+SELECT LAG(id, 1) OVER (PARTITION BY topic, j ORDER BY id)
+FROM DOC_BAD_KEY;
+
+DROP TABLE DOC_BAD_KEY;
+```
 
 ## Supported Window Functions
 
@@ -76,17 +239,49 @@ not elapsed time. With irregular samples, the previous row is not
 necessarily one second or one minute earlier.
 
 <a id="순위-함수"></a>
+
+### Number and rank rows within a topic {#topic-ranks}
+
+Use `id` for the preceding row, following row and row number. Rank measurements by `reading` within
+each topic.
+
+```sql
+CREATE LOG TABLE DOC_RANK (id INTEGER, topic TEXT, reading INTEGER);
+INSERT INTO DOC_RANK VALUES (1, 'A', 10);
+INSERT INTO DOC_RANK VALUES (2, 'B', 5);
+INSERT INTO DOC_RANK VALUES (3, 'A', 10);
+INSERT INTO DOC_RANK VALUES (4, 'B', 7);
+INSERT INTO DOC_RANK VALUES (5, 'A', 20);
+
+SELECT id, topic, reading,
+       LAG(id, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_id,
+       LEAD(id, 1) OVER (PARTITION BY topic ORDER BY id) AS next_id,
+       ROW_NUMBER() OVER (PARTITION BY topic ORDER BY id) AS rn,
+       RANK() OVER (PARTITION BY topic ORDER BY reading) AS rnk,
+       DENSE_RANK() OVER (PARTITION BY topic ORDER BY reading) AS dense_rnk
+FROM DOC_RANK
+ORDER BY id;
+```
+
+| id | topic | reading | prev_id | next_id | rn | rnk | dense_rnk |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | A | 10 | NULL | 3 | 1 | 1 | 1 |
+| 2 | B | 5 | NULL | 4 | 1 | 1 | 1 |
+| 3 | A | 10 | 1 | 5 | 2 | 1 | 1 |
+| 4 | B | 7 | 2 | NULL | 2 | 2 | 2 |
+| 5 | A | 20 | 3 | NULL | 3 | 3 | 2 |
+
+Two rows tie for first in A. The next row receives 3 from `RANK` and 2 from `DENSE_RANK`.
+
+```sql
+DROP TABLE DOC_RANK;
+```
+
+[05-window-functions.sql](/assets/dbms-9.0/time-series-sql/text-partition/05-window-functions.sql)
+
 <a id="집계-윈도우-함수"></a>
 
-### Differences from Other DBMS Window Syntax
-
-Do not confuse the following syntax with Machbase LAG/LEAD:
-
-- `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`, `FIRST_VALUE()`, and `LAST_VALUE()` are unsupported.
-- Aggregate windows such as `SUM(...) OVER (...)` and `AVG(...) OVER (...)` are unsupported.
-- ROWS/RANGE frames and boundaries such as UNBOUNDED PRECEDING and CURRENT ROW are unsupported.
-- PARTITION BY and ORDER BY within OVER each accept only one expression.
-  ASC/DESC after ORDER BY is also unsupported.
+<a id="differences-from-other-dbms-window-syntax"></a>
 
 See [Window/Series Functions](../../functions/series/) for `ROWNUM()`, which
 numbers result rows, and `SERIESNUM()`, which numbers consecutive groups.
@@ -136,6 +331,8 @@ COUNT(*).
 - Use it with SUM, AVG, MIN, MAX, COUNT, and the supported selection aggregates. The per-function
   arguments and frame restrictions of LAG, LEAD, and the SUBSAMPLE KEEP functions follow their own
   contracts.
+
+[Moving sums and averages by TEXT topic](../../../../time-series-sql/rows/#topic-rows)
 
 ### Aggregate Window Functions and the ROWS Frame
 
@@ -229,6 +426,49 @@ DROP TABLE DOC_LAG_SENSOR;
 <a id="이동-평균"></a>
 <a id="누적-합계"></a>
 
+### Calculate changes per MQTT topic {#mqtt-lag}
+
+Temperature readings arrive alternately from two production lines. Group by `topic` and use `seq` to
+find each preceding temperature.
+
+```sql
+CREATE LOG TABLE DOC_MQTT (seq INTEGER, topic TEXT, reading DOUBLE);
+INSERT INTO DOC_MQTT VALUES (1, 'factory/line01/motor/temperature', 25);
+INSERT INTO DOC_MQTT VALUES (2, 'factory/line02/motor/temperature', 80);
+INSERT INTO DOC_MQTT VALUES (3, 'factory/line01/motor/temperature', 27);
+INSERT INTO DOC_MQTT VALUES (4, 'factory/line02/motor/temperature', 85);
+
+SELECT seq, topic, reading,
+       LAG(reading, 1) OVER (PARTITION BY topic ORDER BY seq) AS prev_value
+FROM DOC_MQTT
+ORDER BY seq;
+```
+
+To calculate the change, get the previous reading in a subquery and subtract it in the outer SELECT.
+
+```sql
+SELECT seq, topic, reading, prev_value, reading - prev_value AS diff
+FROM (
+    SELECT seq, topic, reading,
+           LAG(reading, 1) OVER (PARTITION BY topic ORDER BY seq) AS prev_value
+    FROM DOC_MQTT
+) Q
+ORDER BY seq;
+```
+
+| seq | topic | reading | prev_value | diff |
+|---:|---|---:|---:|---:|
+| 1 | factory/line01/motor/temperature | 25 | NULL | NULL |
+| 2 | factory/line02/motor/temperature | 80 | NULL | NULL |
+| 3 | factory/line01/motor/temperature | 27 | 25 | 2 |
+| 4 | factory/line02/motor/temperature | 85 | 80 | 5 |
+
+```sql
+DROP TABLE DOC_MQTT;
+```
+
+[03-mqtt.sql](/assets/dbms-9.0/time-series-sql/text-partition/03-mqtt.sql)
+
 ### Compare Previous Aggregate Values
 
 Aggregate tag time intervals first, then compare aggregate changes.
@@ -254,6 +494,10 @@ It does not calculate a moving average or cumulative total. Empty
 intervals are not filled automatically.
 
 ## Performance Considerations
+
+Long TEXT keys are stored for each row, even when repeated. Many rows or long keys can exceed
+`MAX_QPX_MEM` even with few partitions.
+[Reduce memory use](../../../../performance-tuning/performance-query-tuning/#text-window-memory)
 
 Window calculations require grouping, sorting, and retaining previous/next
 values. Reduce target rows with time/tag predicates. For long-term trends,

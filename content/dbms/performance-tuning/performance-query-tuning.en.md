@@ -135,6 +135,22 @@ For PIVOT, limit output categories and define how unexpected categories are hand
 For syntax, see [Window Functions](/dbms/reference/sql/syntax/window-function-over-syntax/)
 and [PIVOT](/dbms/reference/sql/syntax/pivot-syntax/).
 
+### Memory use of long TEXT partition keys {#text-window-memory}
+
+Long TEXT keys are stored for each row, even when repeated. Many rows or long keys can exceed
+`MAX_QPX_MEM` even with few partitions.
+
+For example, 2,048 rows with 40,001-byte keys hold about 78.1 MiB of key data, even when only two
+topics alternate. Sorting and processing results need additional memory.
+
+1. Select the time range and devices, including any earlier rows needed for comparison.
+2. For frequently repeated long topics, use a numeric ID with a one-to-one mapping. Truncating to a
+prefix can combine partitions.
+3. Compare row counts, preceding values, elapsed time and server memory use on the same data before
+and after the change.
+
+[Partition by a TEXT value](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
+
 ## Before-and-after checklist
 
 - Are result row counts and NULL distributions unchanged?

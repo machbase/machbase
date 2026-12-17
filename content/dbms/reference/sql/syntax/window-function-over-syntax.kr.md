@@ -41,10 +41,93 @@ LEAD(value_expression, offset) OVER (
 
 <a id="다른-dbms의-윈도우-문법과-구분"></a>
 
-### TEXT 파티션 키 처리 {#text-partition}
+### TEXT로 파티션 나누기 {#text-partition}
 
-LAG와 LEAD의 PARTITION BY 또는 ORDER BY에서 가변 길이 타입 중 VARCHAR를 사용할 수 있습니다. TEXT를 직접 지정하면 `ERR-02353`이
-발생합니다. 아래 예제의 토픽은 모두 80바이트 이내입니다.
+{{< dbms_since "v9.0.0" >}}
+
+Machbase 9.0 Standard Edition에서는 `PARTITION BY`에 TEXT 컬럼이나 TEXT를 반환하는 식을 직접 지정할 수 있습니다. 값의 길이와 전체
+바이트를 비교하므로 끝 한 글자만 다른 토픽도 구분합니다. Cluster Edition은 `OVER`를 지원하지 않습니다.
+
+[전체 실습 파일](/assets/dbms-9.0/time-series-sql/text-partition/samples.zip) ·
+[01-basic.sql](/assets/dbms-9.0/time-series-sql/text-partition/01-basic.sql) ·
+[02-cast-comparison.sql](/assets/dbms-9.0/time-series-sql/text-partition/02-cast-comparison.sql)
+
+#### 같은 토픽의 이전 행 찾기
+
+두 토픽의 측정값을 번갈아 기록했습니다. 다음 예제에서는 사용하지 않는 테이블 이름을 선택하고, 비교를 마칠 때까지 테이블을 유지하세요.
+
+```sql
+CREATE LOG TABLE DOC_TOPIC (id INTEGER, topic TEXT);
+INSERT INTO DOC_TOPIC VALUES (1, 'abcdA');
+INSERT INTO DOC_TOPIC VALUES (2, 'abcdB');
+INSERT INTO DOC_TOPIC VALUES (3, 'abcdA');
+INSERT INTO DOC_TOPIC VALUES (4, 'abcdB');
+
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY id;
+```
+
+| id | topic | prev_id |
+|---:|---|---:|
+| 1 | abcdA | NULL |
+| 2 | abcdB | NULL |
+| 3 | abcdA | 1 |
+| 4 | abcdB | 2 |
+
+`abcdA`의 ID는 1, 3이고 `abcdB`의 ID는 2, 4입니다. 각 토픽의 첫 행에는 이전 행이 없어 NULL이 반환됩니다. 3번 행은 같은 토픽의 1번 행을 참조합니다.
+
+#### 파티션과 정렬 순서 구분하기
+
+| 지정 위치 | TEXT | 역할 |
+|---|---|---|
+| `PARTITION BY topic` | O | 같은 토픽의 행을 묶습니다. |
+| `OVER (ORDER BY topic)` | X | 윈도 안에서 TEXT로 정렬하면 `ERR-02353`이 발생합니다. |
+| `ORDER BY topic, id` | O | SELECT 끝에서 결과를 표시할 순서를 정합니다. |
+
+```sql
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY topic, id;
+```
+
+윈도 안의 `ORDER BY id`가 이전 행을 결정합니다. 바깥 정렬로 표시 순서가 1, 3, 2, 4로 바뀌어도 각 ID의 `prev_id`는 그대로입니다.
+
+#### VARCHAR 변환과 구버전 호환성
+
+```sql
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY CAST(topic AS VARCHAR(4)) ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY id;
+
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY CAST(topic AS VARCHAR(5)) ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY id;
+```
+
+| id | topic | TEXT | VARCHAR(4) | VARCHAR(5) |
+|---:|---|---:|---:|---:|
+| 1 | abcdA | NULL | NULL | NULL |
+| 2 | abcdB | NULL | 1 | NULL |
+| 3 | abcdA | 1 | 2 | 1 |
+| 4 | abcdB | 2 | 3 | 2 |
+
+표의 마지막 세 열은 각각의 `prev_id`입니다. `VARCHAR(4)`로 변환하면 두 값 모두 `abcd`가 됩니다. SQL은 성공하더라도 2번 행이 다른 토픽의 1번 행을
+참조합니다.
+
+TEXT 키가 지원되지 않는 구버전에서는 토픽별 고유 ID를 사용하세요. VARCHAR로 변환해야 한다면 한글 등 다중 바이트 문자까지 포함해 모든 키가 지정한 **바이트 길이**
+안에 들어가는지 먼저 확인하세요.
+
+```sql
+DROP TABLE DOC_TOPIC;
+```
+
+<details>
+<summary>구버전 예제 · 토픽이 모두 80바이트 이내인 경우</summary>
 
 ```sql
 CREATE LOG TABLE DOC_TOPIC (id INTEGER, topic TEXT);
@@ -59,8 +142,83 @@ FROM DOC_TOPIC ORDER BY id;
 DROP TABLE DOC_TOPIC;
 ```
 
-앞의 두 행은 각 토픽에서 처음이므로 prev_id가 NULL입니다. 3번과 4번의 이전 ID는 각각 1과 2입니다. 변환 길이가 짧으면 같은 접두어를 가진 서로 다른 토픽이 한
-파티션으로 합쳐질 수 있습니다. 전체 키가 들어가는 길이를 확인하거나 고유한 식별자 컬럼을 사용하세요.
+</details>
+
+#### 장비와 토픽을 함께 구분하기
+
+복합 키는 모든 키가 같은 행을 묶습니다. TEXT는 첫 번째 키와 마지막 키 모두에 사용할 수 있습니다. 다음 예제에서 3번 행의 토픽 양쪽에는 공백이 있고, 5번과 9번 행은
+공백 한 칸입니다.
+
+```sql
+CREATE LOG TABLE DOC_DEVICE (seq INTEGER, device_id INTEGER, topic TEXT);
+INSERT INTO DOC_DEVICE VALUES (1, 1, 'temp');
+INSERT INTO DOC_DEVICE VALUES (2, 2, 'temp');
+INSERT INTO DOC_DEVICE VALUES (3, 1, ' temp ');
+INSERT INTO DOC_DEVICE VALUES (4, 1, NULL);
+INSERT INTO DOC_DEVICE VALUES (5, 1, ' ');
+INSERT INTO DOC_DEVICE VALUES (6, 1, 'temp');
+INSERT INTO DOC_DEVICE VALUES (7, 2, 'temp');
+INSERT INTO DOC_DEVICE VALUES (8, 1, NULL);
+INSERT INTO DOC_DEVICE VALUES (9, 1, ' ');
+
+SELECT seq, device_id, topic,
+       LAG(seq, 1) OVER (PARTITION BY device_id, topic ORDER BY seq) AS p
+FROM DOC_DEVICE
+ORDER BY seq;
+
+SELECT seq, device_id, topic,
+       LAG(seq, 1) OVER (PARTITION BY device_id, TRIM(topic) ORDER BY seq) AS p
+FROM DOC_DEVICE
+ORDER BY seq;
+```
+
+| seq | device_id | topic | topic 그대로 | TRIM(topic) |
+|---:|---:|---|---:|---:|
+| 1 | 1 | `'temp'` | NULL | NULL |
+| 2 | 2 | `'temp'` | NULL | NULL |
+| 3 | 1 | `' temp '` | NULL | 1 |
+| 4 | 1 | NULL | NULL | NULL |
+| 5 | 1 | `' '` | NULL | NULL |
+| 6 | 1 | `'temp'` | 1 | 3 |
+| 7 | 2 | `'temp'` | 2 | 2 |
+| 8 | 1 | NULL | 4 | 4 |
+| 9 | 1 | `' '` | 5 | 5 |
+
+마지막 두 열은 각 쿼리의 `p`입니다. `PARTITION BY topic, device_id`로 키 순서를 바꿔도 같은 그룹이 됩니다. `TRIM(topic)`을 사용하면 3번
+행이 1번 행과 같은 그룹에 들어갑니다.
+
+장비 ID가 같으면 NULL 토픽끼리 묶입니다. 공백을 제거한 빈 문자열은 NULL과 구분됩니다. 문자열 내부에 NUL 바이트가 있어도 그 뒤의 바이트까지 비교합니다.
+
+```sql
+DROP TABLE DOC_DEVICE;
+```
+
+[04-composite.sql](/assets/dbms-9.0/time-series-sql/text-partition/04-composite.sql) ·
+[08-errors.sql](/assets/dbms-9.0/time-series-sql/text-partition/08-errors.sql)
+
+#### 지원하지 않는 키 확인하기
+
+`08-errors.sql`은 별도로 한 문장씩 실행합니다. 윈도 내부의 정렬 키 목록에는 어느 위치에도 TEXT를 사용할 수 없습니다. BINARY와 JSON은 파티션 키로
+사용할 수 없습니다. 다음 네 SELECT는 각각 `ERR-02353`을 반환합니다.
+
+```sql
+CREATE LOG TABLE DOC_BAD_KEY (id INTEGER, topic TEXT, b BINARY, j JSON);
+INSERT INTO DOC_BAD_KEY VALUES (1, 'abcdA', NULL, NULL);
+
+SELECT LAG(id, 1) OVER (ORDER BY topic)
+FROM DOC_BAD_KEY;
+
+SELECT LAG(id, 1) OVER (PARTITION BY topic ORDER BY id, topic)
+FROM DOC_BAD_KEY;
+
+SELECT LAG(id, 1) OVER (PARTITION BY b ORDER BY id)
+FROM DOC_BAD_KEY;
+
+SELECT LAG(id, 1) OVER (PARTITION BY topic, j ORDER BY id)
+FROM DOC_BAD_KEY;
+
+DROP TABLE DOC_BAD_KEY;
+```
 
 ## 지원 윈도우 함수
 
@@ -75,6 +233,45 @@ DROP TABLE DOC_TOPIC;
 측정 간격이 불규칙하면 직전 행이 반드시 1초 전이나 1분 전 측정값인 것은 아닙니다.
 
 <a id="순위-함수"></a>
+
+### 토픽별 순번과 순위 {#topic-ranks}
+
+`id` 순으로 앞뒤 행과 순번을 구하고, `reading` 순으로 측정값의 순위를 구합니다. 토픽이 바뀌면 각 토픽에서 순위를 따로 계산합니다.
+
+```sql
+CREATE LOG TABLE DOC_RANK (id INTEGER, topic TEXT, reading INTEGER);
+INSERT INTO DOC_RANK VALUES (1, 'A', 10);
+INSERT INTO DOC_RANK VALUES (2, 'B', 5);
+INSERT INTO DOC_RANK VALUES (3, 'A', 10);
+INSERT INTO DOC_RANK VALUES (4, 'B', 7);
+INSERT INTO DOC_RANK VALUES (5, 'A', 20);
+
+SELECT id, topic, reading,
+       LAG(id, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_id,
+       LEAD(id, 1) OVER (PARTITION BY topic ORDER BY id) AS next_id,
+       ROW_NUMBER() OVER (PARTITION BY topic ORDER BY id) AS rn,
+       RANK() OVER (PARTITION BY topic ORDER BY reading) AS rnk,
+       DENSE_RANK() OVER (PARTITION BY topic ORDER BY reading) AS dense_rnk
+FROM DOC_RANK
+ORDER BY id;
+```
+
+| id | topic | reading | prev_id | next_id | rn | rnk | dense_rnk |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | A | 10 | NULL | 3 | 1 | 1 | 1 |
+| 2 | B | 5 | NULL | 4 | 1 | 1 | 1 |
+| 3 | A | 10 | 1 | 5 | 2 | 1 | 1 |
+| 4 | B | 7 | 2 | NULL | 2 | 2 | 2 |
+| 5 | A | 20 | 3 | NULL | 3 | 3 | 2 |
+
+토픽 A에서 두 행이 공동 1위입니다. 그다음 행은 `RANK`에서 3위, `DENSE_RANK`에서 2위입니다.
+
+```sql
+DROP TABLE DOC_RANK;
+```
+
+[05-window-functions.sql](/assets/dbms-9.0/time-series-sql/text-partition/05-window-functions.sql)
+
 <a id="집계-윈도우-함수"></a>
 
 ### OVER와 ROWS 전체 BNF {#rows-bnf}
@@ -115,6 +312,8 @@ expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*
   SAMPLE 결과에서는 FILL 버킷도 프레임의 논리 행입니다.
 - SUM, AVG, MIN, MAX, COUNT 및 지원 선택 집계에 사용합니다. LAG, LEAD와 SUBSAMPLE KEEP의
   함수별 인자와 프레임 제약은 각각의 계약을 따릅니다.
+
+[TEXT 토픽별 이동 합계와 평균](../../../../time-series-sql/rows/#topic-rows)
 
 ### 집계 윈도 함수와 ROWS 프레임
 
@@ -202,6 +401,48 @@ DROP TABLE DOC_LAG_SENSOR;
 <a id="이동-평균"></a>
 <a id="누적-합계"></a>
 
+### MQTT 토픽별 변화량 구하기 {#mqtt-lag}
+
+두 생산 라인의 온도 측정값이 번갈아 들어옵니다. `topic`으로 라인을 구분하고 `seq` 순으로 이전 온도를 찾습니다.
+
+```sql
+CREATE LOG TABLE DOC_MQTT (seq INTEGER, topic TEXT, reading DOUBLE);
+INSERT INTO DOC_MQTT VALUES (1, 'factory/line01/motor/temperature', 25);
+INSERT INTO DOC_MQTT VALUES (2, 'factory/line02/motor/temperature', 80);
+INSERT INTO DOC_MQTT VALUES (3, 'factory/line01/motor/temperature', 27);
+INSERT INTO DOC_MQTT VALUES (4, 'factory/line02/motor/temperature', 85);
+
+SELECT seq, topic, reading,
+       LAG(reading, 1) OVER (PARTITION BY topic ORDER BY seq) AS prev_value
+FROM DOC_MQTT
+ORDER BY seq;
+```
+
+변화량을 계산할 때는 하위 쿼리에서 이전 값을 구한 뒤 바깥 SELECT에서 뺍니다.
+
+```sql
+SELECT seq, topic, reading, prev_value, reading - prev_value AS diff
+FROM (
+    SELECT seq, topic, reading,
+           LAG(reading, 1) OVER (PARTITION BY topic ORDER BY seq) AS prev_value
+    FROM DOC_MQTT
+) Q
+ORDER BY seq;
+```
+
+| seq | topic | reading | prev_value | diff |
+|---:|---|---:|---:|---:|
+| 1 | factory/line01/motor/temperature | 25 | NULL | NULL |
+| 2 | factory/line02/motor/temperature | 80 | NULL | NULL |
+| 3 | factory/line01/motor/temperature | 27 | 25 | 2 |
+| 4 | factory/line02/motor/temperature | 85 | 80 | 5 |
+
+```sql
+DROP TABLE DOC_MQTT;
+```
+
+[03-mqtt.sql](/assets/dbms-9.0/time-series-sql/text-partition/03-mqtt.sql)
+
 ### 집계 결과의 이전 값 비교
 
 태그별 시간 구간을 먼저 집계한 뒤 집계값 사이의 변화를 비교할 수 있습니다. 다음 예제는
@@ -226,6 +467,9 @@ SELECT name, bucket, avg_val,
 계산하는 쿼리는 아닙니다. 데이터가 없는 구간은 자동으로 채워지지 않습니다.
 
 ## 성능 주의사항
+
+긴 TEXT 키는 같은 값이 반복되어도 행마다 보관합니다. 파티션 수가 적어도 입력 행 수와 키 길이가 커지면 `MAX_QPX_MEM` 한도를 초과할 수 있습니다.
+[메모리 사용량 줄이기](../../../../performance-tuning/performance-query-tuning/#text-window-memory)
 
 윈도우 계산에는 그룹 구분, 정렬과 이전 및 다음 행의 값을 유지하는 작업이 필요합니다.
 시간 범위와 태그 조건으로 대상 행을 줄이고, 장기 추세 비교는 집계 결과에 적용하면

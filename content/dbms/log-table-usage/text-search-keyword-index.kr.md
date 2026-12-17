@@ -201,6 +201,9 @@ TEXT는 최대 64MiB 원문을 담으며 Standard에서 전체 값의 ORDER BY�
 긴 원문 정렬, 집계에는 자원이 필요하므로 장치, 오류 코드, 등급은 별도 컬럼으로도 설계합니다.
 같은 데이터에서 인덱스 존재 여부, 빌드 상태, 조회 범위를 확인한 뒤 성능을 비교합니다.
 
+윈도 함수의 정렬 키에는 별도 제약이 있습니다.
+[TEXT로 파티션 나누기](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
+
 ```sql
 DROP TABLE ch7_regexp_fn;
 DROP TABLE ch7_search;

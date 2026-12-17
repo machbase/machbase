@@ -234,6 +234,10 @@ SELECT name, value FROM sensor_log ORDER BY value DESC;
 SELECT name, value FROM sensor_log ORDER BY name ASC, value DESC;
 ```
 
+Machbase 9.0 Standard Edition에서 `LAG(id, 1) OVER (PARTITION BY topic ORDER BY id)`는 TEXT 토픽별로 ID 순서에
+따라 이전 값을 구합니다. SELECT 끝의 `ORDER BY topic, id`는 조회한 결과를 정렬합니다. 윈도 안에서 `ORDER BY topic`처럼 TEXT를 정렬 키로
+지정하면 `ERR-02353`이 발생합니다. [TEXT로 파티션 나누기](../window-function-over-syntax/#text-partition)
+
 ---
 
 ### NULL 위치와 여러 정렬 키 {#order90}

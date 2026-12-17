@@ -1,0 +1,5 @@
+id,path
+1,/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/left/measurements.csv
+2,/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/right/measurements.csv
+3,/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/left/measurements.csv
+4,/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/right/measurements.csv

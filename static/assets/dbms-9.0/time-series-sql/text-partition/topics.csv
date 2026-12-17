@@ -1,0 +1,5 @@
+id,topic,reading
+1,/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/left,25
+2,/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/right,80
+3,/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/left,27
+4,/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/right,85

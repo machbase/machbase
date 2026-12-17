@@ -40,10 +40,92 @@ OVERは必須ですが、括弧内のPARTITION BYとORDER BYは省略できま�
 
 <a id="他のdbmsのウィンドウ構文との違い"></a>
 
-### TEXT を分割キーに使う場合 {#text-partition}
+### TEXT でパーティションを分ける {#text-partition}
 
-LAG と LEAD の PARTITION BY や ORDER BY で可変長のキーを使う場合は VARCHAR を指定します。TEXT の直接指定は `ERR-02353`
-になります。次のトピック名はすべて80バイト以内です。
+{{< dbms_since "v9.0.0" >}}
+
+Machbase 9.0 Standard Edition では `PARTITION BY` に TEXT 列や TEXT
+を返す式を直接指定できます。長さと全バイトを比較するので、末尾の1文字だけが異なるトピックも区別します。Cluster Edition は `OVER` に対応していません。
+
+[実習ファイル一式](/assets/dbms-9.0/time-series-sql/text-partition/samples.zip) ·
+[01-basic.sql](/assets/dbms-9.0/time-series-sql/text-partition/01-basic.sql) ·
+[02-cast-comparison.sql](/assets/dbms-9.0/time-series-sql/text-partition/02-cast-comparison.sql)
+
+#### 同じトピックの直前の行を探す
+
+2つのトピックの行を交互に記録します。未使用のテーブル名を使い、比較が終わるまでテーブルを残してください。
+
+```sql
+CREATE LOG TABLE DOC_TOPIC (id INTEGER, topic TEXT);
+INSERT INTO DOC_TOPIC VALUES (1, 'abcdA');
+INSERT INTO DOC_TOPIC VALUES (2, 'abcdB');
+INSERT INTO DOC_TOPIC VALUES (3, 'abcdA');
+INSERT INTO DOC_TOPIC VALUES (4, 'abcdB');
+
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY id;
+```
+
+| id | topic | prev_id |
+|---:|---|---:|
+| 1 | abcdA | NULL |
+| 2 | abcdB | NULL |
+| 3 | abcdA | 1 |
+| 4 | abcdB | 2 |
+
+`abcdA` は ID 1 と 3、`abcdB` は 2 と 4 です。各トピックの先頭行は直前の行がないため NULL になります。3行目は同じトピックの1行目を参照します。
+
+#### パーティションと並び順を区別する
+
+| 指定箇所 | TEXT | 用途 |
+|---|---|---|
+| `PARTITION BY topic` | 可 | トピック別に行をまとめます。 |
+| `OVER (ORDER BY topic)` | 不可 | ウィンドウ内の TEXT ソートは `ERR-02353` になります。 |
+| `ORDER BY topic, id` | 可 | SELECT の最後で表示順を決めます。 |
+
+```sql
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY topic, id;
+```
+
+内側の `ORDER BY id` が直前の行を決めます。表示順が 1、3、2、4 に変わっても、各 ID の `prev_id` は変わりません。
+
+#### VARCHAR 変換と旧バージョンでの使い方
+
+```sql
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY CAST(topic AS VARCHAR(4)) ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY id;
+
+SELECT id, topic,
+       LAG(id, 1) OVER (PARTITION BY CAST(topic AS VARCHAR(5)) ORDER BY id) AS prev_id
+FROM DOC_TOPIC
+ORDER BY id;
+```
+
+| id | topic | TEXT | VARCHAR(4) | VARCHAR(5) |
+|---:|---|---:|---:|---:|
+| 1 | abcdA | NULL | NULL | NULL |
+| 2 | abcdB | NULL | 1 | NULL |
+| 3 | abcdA | 1 | 2 | 1 |
+| 4 | abcdB | 2 | 3 | 2 |
+
+右の3列は各条件の `prev_id` です。`VARCHAR(4)` にすると両方が `abcd` になります。SQL は成功しますが、2行目が別トピックの1行目を参照します。
+
+TEXT キーを使えない旧バージョンではトピック別の一意な ID を使います。VARCHAR
+に変換する場合は日本語などのマルチバイト文字を含め、全キーが指定した**バイト数**に収まることを確認してください。
+
+```sql
+DROP TABLE DOC_TOPIC;
+```
+
+<details>
+<summary>旧バージョンの例 · 全トピックが80バイト以内の場合</summary>
 
 ```sql
 CREATE LOG TABLE DOC_TOPIC (id INTEGER, topic TEXT);
@@ -58,8 +140,81 @@ FROM DOC_TOPIC ORDER BY id;
 DROP TABLE DOC_TOPIC;
 ```
 
-各トピックの先頭行は prev_id が NULL
-です。3番と4番の直前はそれぞれ1番と2番です。共通の接頭辞を持つキーが切り詰められると別のトピックが同じパーティションに入ります。キー全体が収まる長さを確認するか、一意な識別子を使ってください。
+</details>
+
+#### 装置とトピックの組み合わせで分ける
+
+複合キーは全項目が一致する行をまとめます。TEXT は先頭にも末尾にも指定できます。3行目のトピックには前後に空白があり、5行目と9行目は空白1文字です。
+
+```sql
+CREATE LOG TABLE DOC_DEVICE (seq INTEGER, device_id INTEGER, topic TEXT);
+INSERT INTO DOC_DEVICE VALUES (1, 1, 'temp');
+INSERT INTO DOC_DEVICE VALUES (2, 2, 'temp');
+INSERT INTO DOC_DEVICE VALUES (3, 1, ' temp ');
+INSERT INTO DOC_DEVICE VALUES (4, 1, NULL);
+INSERT INTO DOC_DEVICE VALUES (5, 1, ' ');
+INSERT INTO DOC_DEVICE VALUES (6, 1, 'temp');
+INSERT INTO DOC_DEVICE VALUES (7, 2, 'temp');
+INSERT INTO DOC_DEVICE VALUES (8, 1, NULL);
+INSERT INTO DOC_DEVICE VALUES (9, 1, ' ');
+
+SELECT seq, device_id, topic,
+       LAG(seq, 1) OVER (PARTITION BY device_id, topic ORDER BY seq) AS p
+FROM DOC_DEVICE
+ORDER BY seq;
+
+SELECT seq, device_id, topic,
+       LAG(seq, 1) OVER (PARTITION BY device_id, TRIM(topic) ORDER BY seq) AS p
+FROM DOC_DEVICE
+ORDER BY seq;
+```
+
+| seq | device_id | topic | 元の topic | TRIM(topic) |
+|---:|---:|---|---:|---:|
+| 1 | 1 | `'temp'` | NULL | NULL |
+| 2 | 2 | `'temp'` | NULL | NULL |
+| 3 | 1 | `' temp '` | NULL | 1 |
+| 4 | 1 | NULL | NULL | NULL |
+| 5 | 1 | `' '` | NULL | NULL |
+| 6 | 1 | `'temp'` | 1 | 3 |
+| 7 | 2 | `'temp'` | 2 | 2 |
+| 8 | 1 | NULL | 4 | 4 |
+| 9 | 1 | `' '` | 5 | 5 |
+
+右の2列は各クエリの `p` です。`PARTITION BY topic, device_id` と順序を変えてもグループは同じです。`TRIM(topic)` では3行目と1行目が同じグループになります。
+
+装置 ID が同じなら NULL のトピック同士もまとまります。空白を除いた空文字列は NULL と区別されます。文字列内の NUL より後のバイトも比較します。
+
+```sql
+DROP TABLE DOC_DEVICE;
+```
+
+[04-composite.sql](/assets/dbms-9.0/time-series-sql/text-partition/04-composite.sql) ·
+[08-errors.sql](/assets/dbms-9.0/time-series-sql/text-partition/08-errors.sql)
+
+#### 対応していないキーを確認する
+
+`08-errors.sql` は別に1文ずつ実行します。ウィンドウ内のソートキーではどの位置にも TEXT を使えません。BINARY と JSON はパーティションキーに使えません。4つの
+SELECT はそれぞれ `ERR-02353` を返します。
+
+```sql
+CREATE LOG TABLE DOC_BAD_KEY (id INTEGER, topic TEXT, b BINARY, j JSON);
+INSERT INTO DOC_BAD_KEY VALUES (1, 'abcdA', NULL, NULL);
+
+SELECT LAG(id, 1) OVER (ORDER BY topic)
+FROM DOC_BAD_KEY;
+
+SELECT LAG(id, 1) OVER (PARTITION BY topic ORDER BY id, topic)
+FROM DOC_BAD_KEY;
+
+SELECT LAG(id, 1) OVER (PARTITION BY b ORDER BY id)
+FROM DOC_BAD_KEY;
+
+SELECT LAG(id, 1) OVER (PARTITION BY topic, j ORDER BY id)
+FROM DOC_BAD_KEY;
+
+DROP TABLE DOC_BAD_KEY;
+```
 
 ## 対応するウィンドウ関数
 
@@ -74,6 +229,45 @@ DROP TABLE DOC_TOPIC;
 直前行が1秒前や1分前の測定値とは限りません。
 
 <a id="순위-함수"></a>
+
+### トピックごとの行番号と順位 {#topic-ranks}
+
+`id` 順で前後の行と行番号を求めます。順位はトピックごとに `reading` 順で求めます。
+
+```sql
+CREATE LOG TABLE DOC_RANK (id INTEGER, topic TEXT, reading INTEGER);
+INSERT INTO DOC_RANK VALUES (1, 'A', 10);
+INSERT INTO DOC_RANK VALUES (2, 'B', 5);
+INSERT INTO DOC_RANK VALUES (3, 'A', 10);
+INSERT INTO DOC_RANK VALUES (4, 'B', 7);
+INSERT INTO DOC_RANK VALUES (5, 'A', 20);
+
+SELECT id, topic, reading,
+       LAG(id, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_id,
+       LEAD(id, 1) OVER (PARTITION BY topic ORDER BY id) AS next_id,
+       ROW_NUMBER() OVER (PARTITION BY topic ORDER BY id) AS rn,
+       RANK() OVER (PARTITION BY topic ORDER BY reading) AS rnk,
+       DENSE_RANK() OVER (PARTITION BY topic ORDER BY reading) AS dense_rnk
+FROM DOC_RANK
+ORDER BY id;
+```
+
+| id | topic | reading | prev_id | next_id | rn | rnk | dense_rnk |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | A | 10 | NULL | 3 | 1 | 1 | 1 |
+| 2 | B | 5 | NULL | 4 | 1 | 1 | 1 |
+| 3 | A | 10 | 1 | 5 | 2 | 1 | 1 |
+| 4 | B | 7 | 2 | NULL | 2 | 2 | 2 |
+| 5 | A | 20 | 3 | NULL | 3 | 3 | 2 |
+
+A では2行が同率1位です。次の行は `RANK` では3位、`DENSE_RANK` では2位です。
+
+```sql
+DROP TABLE DOC_RANK;
+```
+
+[05-window-functions.sql](/assets/dbms-9.0/time-series-sql/text-partition/05-window-functions.sql)
+
 <a id="집계-윈도우-함수"></a>
 
 ### OVERとROWSの全BNF {#rows-bnf}
@@ -115,6 +309,8 @@ COUNT(*)も含みます。
   SAMPLE結果ではFILLで作ったバケットもフレームの論理行です。
 - SUM、AVG、MIN、MAX、COUNTと対応する選択集約に使えます。LAG、LEAD、
   SUBSAMPLE KEEPには、各関数の引数とフレームの制約を適用します。
+
+[TEXT トピック別の移動合計と平均](../../../../time-series-sql/rows/#topic-rows)
 
 ### 集約ウィンドウ関数とROWSフレーム
 
@@ -206,6 +402,48 @@ DROP TABLE DOC_LAG_SENSOR;
 
 <a id="集計結果の前の値との比較"></a>
 
+### MQTT トピック別の変化量を求める {#mqtt-lag}
+
+2つの生産ラインから温度が交互に届きます。`topic` でラインを区別し、`seq` 順で直前の温度を取得します。
+
+```sql
+CREATE LOG TABLE DOC_MQTT (seq INTEGER, topic TEXT, reading DOUBLE);
+INSERT INTO DOC_MQTT VALUES (1, 'factory/line01/motor/temperature', 25);
+INSERT INTO DOC_MQTT VALUES (2, 'factory/line02/motor/temperature', 80);
+INSERT INTO DOC_MQTT VALUES (3, 'factory/line01/motor/temperature', 27);
+INSERT INTO DOC_MQTT VALUES (4, 'factory/line02/motor/temperature', 85);
+
+SELECT seq, topic, reading,
+       LAG(reading, 1) OVER (PARTITION BY topic ORDER BY seq) AS prev_value
+FROM DOC_MQTT
+ORDER BY seq;
+```
+
+変化量はサブクエリで直前の値を取得し、外側の SELECT で引き算します。
+
+```sql
+SELECT seq, topic, reading, prev_value, reading - prev_value AS diff
+FROM (
+    SELECT seq, topic, reading,
+           LAG(reading, 1) OVER (PARTITION BY topic ORDER BY seq) AS prev_value
+    FROM DOC_MQTT
+) Q
+ORDER BY seq;
+```
+
+| seq | topic | reading | prev_value | diff |
+|---:|---|---:|---:|---:|
+| 1 | factory/line01/motor/temperature | 25 | NULL | NULL |
+| 2 | factory/line02/motor/temperature | 80 | NULL | NULL |
+| 3 | factory/line01/motor/temperature | 27 | 25 | 2 |
+| 4 | factory/line02/motor/temperature | 85 | 80 | 5 |
+
+```sql
+DROP TABLE DOC_MQTT;
+```
+
+[03-mqtt.sql](/assets/dbms-9.0/time-series-sql/text-partition/03-mqtt.sql)
+
 ### 集計結果を直前の値と比較する
 
 タグ別の時間区間を集計した後、集計値同士の変化を比較できます。次は時間単位の
@@ -230,6 +468,9 @@ SELECT name, bucket, avg_val,
 データがない区間は自動補完しません。
 
 ## 性能上の注意
+
+長い TEXT キーは同じ値が繰り返されても行ごとに保持します。パーティションが少なくても、行数やキー長が増えると `MAX_QPX_MEM` を超えることがあります。
+[メモリ使用量を抑える](../../../../performance-tuning/performance-query-tuning/#text-window-memory)
 
 ウィンドウ計算にはグループ分割、ソート、前後の値を保持する処理が必要です。時間範囲と
 タグ条件で対象行を減らし、長期傾向の比較は集計結果に適用すると処理行数を減らせます。

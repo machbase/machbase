@@ -4499,6 +4499,9 @@ WINDOW_FUNCTION (ARGUMENTS) OVER ([PARTITION BY column_name] [ORDER BY column_na
 
 #### LAG
 
+Machbase 9.0 Standard Edition accepts a TEXT column directly in `PARTITION BY topic`.
+[Changes per MQTT topic](../../syntax/window-function-over-syntax/#mqtt-lag)
+
 Returns the value from N rows before the current row within each partition's window.
 
 Returns NULL if no such row exists.
@@ -4532,6 +4535,9 @@ name1       2024-01-03 00:00:00 000:000:000 3           2
 
 
 #### LEAD
+
+Machbase 9.0 Standard Edition accepts a TEXT column directly in `PARTITION BY topic`.
+[Preceding and following rows and ranks by topic](../../syntax/window-function-over-syntax/#topic-ranks)
 
 Returns the value from N rows after the current row within each partition's window.
 

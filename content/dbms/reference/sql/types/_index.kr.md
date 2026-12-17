@@ -186,6 +186,10 @@ CREATE LOG TABLE log_table (ts DATETIME, message TEXT);
 CREATE INDEX idx_msg ON log_table (message) INDEX_TYPE KEYWORD;
 ```
 
+Machbase 9.0 Standard Edition에서 윈도 함수의 `PARTITION BY`는 TEXT 값의 전체 길이와 바이트를 비교합니다. 긴 토픽을 짧은 VARCHAR로
+변환하면 서로 다른 값이 같은 그룹으로 합쳐질 수 있습니다.
+[TEXT로 파티션 나누기](../syntax/window-function-over-syntax/#text-partition)
+
 ---
 
 ## 바이너리 타입

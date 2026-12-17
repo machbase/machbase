@@ -28,7 +28,7 @@ aliases:
 | 値・範囲インデックス | LSMをサポート | 型と条件に合わせて選択 |
 | 単語検索 | KEYWORDをサポート | VARCHAR・TEXTに作成し、SEARCH・ESEARCHを使用 |
 | 分析用BITMAPインデックス | サポート条件内で使用 | 型・エンコーディング・値の分布を確認 |
-| TEXT自体のORDER BY・GROUP BY | Standardで対応 | 原文サイズ、ソートと集計のリソースを確認 |
+| TEXT 自体の ORDER BY・GROUP BY | Standard で対応 | OVER 内の [ORDER BY TEXT](../../reference/sql/syntax/window-function-over-syntax/#text-partition) は ERR-02353。長い値のソート・集計コストを確認 |
 
 <a id="증상에서-확인-지점을-찾습니다"></a>
 

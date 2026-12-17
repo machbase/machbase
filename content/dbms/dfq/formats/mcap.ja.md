@@ -611,6 +611,35 @@ LIMIT 1;
 先頭の `data` は CDR ヘッダーと配列長を除く JPEG 10,016 バイト、2番目は PNG 2,672
 バイトです。[Python で保存](../../clients/#save-images) · [BINARY 列に格納](../../analysis-load/#camera-binary)
 
+## トピック別にメッセージ間隔を求める {#topic-gap}
+
+[TEXT の実習](../../analysis-load/#topic-files)の `topics.mcap` は `/motor/left` と `/motor/right`
+を交互に記録しています。`TOPIC` を TEXT とし、トピックごとに直前の記録時刻を求めます。例のナノ秒時刻は LONG の範囲内で、トピック内で重複しません。
+
+```sql
+SELECT topic, ts, ts - prev_ts AS gap_ns
+FROM (
+    SELECT topic, CAST(log_time AS LONG) AS ts,
+           LAG(CAST(log_time AS LONG), 1) OVER (
+               PARTITION BY CAST(topic AS TEXT) ORDER BY CAST(log_time AS LONG)
+           ) AS prev_ts
+    FROM READ('/srv/dfq/text-partition/topics.mcap',
+              'format=mcap', 'target=messages')
+) Q
+ORDER BY ts;
+```
+
+| topic | ts | gap_ns |
+|---|---:|---:|
+| /motor/left | 1700000000000000000 | NULL |
+| /motor/right | 1700000000001000000 | NULL |
+| /motor/left | 1700000000005000000 | 5000000 |
+| /motor/right | 1700000000009000000 | 8000000 |
+
+左モーターは 5 ミリ秒間隔、右は 8 ミリ秒間隔です。各トピックの先頭には直前のメッセージがありません。
+
+[07-dfq.sql](/assets/dbms-9.0/time-series-sql/text-partition/07-dfq.sql)
+
 ## 関連項目
 
 - [構造と列の確認](../../inspect/)

@@ -4227,6 +4227,9 @@ WINDOW_FUNCTION (ARGUMENTS) OVER ([PARTITION BY column_name] [ORDER BY column_na
 
 #### LAG
 
+Machbase 9.0 Standard Edition では `PARTITION BY topic` に TEXT 列を直接指定できます。
+[MQTT トピック別の変化量](../../syntax/window-function-over-syntax/#mqtt-lag)
+
 パーティションごとのウィンドウからN行前の値を取得します。
 
 対象行がなければNULLを返します。
@@ -4260,6 +4263,9 @@ name1       2024-01-03 00:00:00 000:000:000 3           2
 
 
 #### LEAD
+
+Machbase 9.0 Standard Edition では `PARTITION BY topic` に TEXT 列を直接指定できます。
+[トピック別の前後の行と順位](../../syntax/window-function-over-syntax/#topic-ranks)
 
 パーティションごとのウィンドウからN行後の値を取得します。
 

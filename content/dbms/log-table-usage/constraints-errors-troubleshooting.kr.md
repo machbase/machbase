@@ -28,7 +28,7 @@ aliases:
 | 값과 범위 인덱스 | LSM 지원 | 타입과 조건에 맞춰 선택 |
 | 단어 검색 | KEYWORD 지원 | VARCHAR, TEXT에 생성 후 SEARCH, ESEARCH 사용 |
 | BITMAP 분석 인덱스 | 지원 조건 내 사용 | 타입, 인코딩, 값 분포 확인 |
-| TEXT 자체의 ORDER BY와 GROUP BY | Standard 지원 | 원문 크기와 정렬 및 집계 자원 확인 |
+| TEXT 자체의 ORDER BY와 GROUP BY | Standard 지원 | 윈도 내부의 [ORDER BY TEXT](../../reference/sql/syntax/window-function-over-syntax/#text-partition)는 ERR-02353. 긴 값의 정렬·집계 비용 확인 |
 
 <a id="증상에서-확인-지점을-찾습니다"></a>
 

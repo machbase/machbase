@@ -28,7 +28,7 @@ section narrows down checks by symptom.
 | Value/range indexes | LSM supported | Choose according to type and predicate |
 | Word search | KEYWORD supported | Create on VARCHAR/TEXT, then use SEARCH/ESEARCH |
 | BITMAP analytical indexes | Subject to supported conditions | Check type, encoding, and value distribution |
-| ORDER BY/GROUP BY on TEXT itself | Unsupported | Use separate code, severity, or time columns |
+| ORDER BY/GROUP BY on TEXT itself | Supported in Standard | [ORDER BY TEXT](../../reference/sql/syntax/window-function-over-syntax/#text-partition) inside OVER raises ERR-02353. Check sorting and grouping costs for long values. |
 
 <a id="증상에서-확인-지점을-찾습니다"></a>
 

@@ -177,9 +177,9 @@ table type.
 - LOG supports keyword search with KEYWORD indexes and SEARCH
 - Not supported in TAG, LOOKUP, or VOLATILE
 
-ORDER BY and GROUP BY cannot operate directly on LOG TEXT columns.
-This is a query validation constraint, not merely a performance recommendation.
-Store device IDs, error codes, severity, and other sort/group keys in separate VARCHAR or numeric columns.
+Standard Edition supports ORDER BY, GROUP BY and DISTINCT on the full TEXT value. Sorting and
+grouping long values can be expensive. Consider separate device ID or error code columns. Cluster
+Edition has different restrictions.
 Using MODIFY COLUMN to change TEXT to VARCHAR is also unsupported.
 
 ```sql
@@ -187,6 +187,10 @@ CREATE LOG TABLE log_table (ts DATETIME, message TEXT);
 -- Create a keyword index
 CREATE INDEX idx_msg ON log_table (message) INDEX_TYPE KEYWORD;
 ```
+
+In Machbase 9.0 Standard Edition, window `PARTITION BY` compares the full length and bytes of TEXT
+values. Casting long topics to a short VARCHAR can merge distinct groups.
+[Partition by a TEXT value](../syntax/window-function-over-syntax/#text-partition)
 
 ---
 

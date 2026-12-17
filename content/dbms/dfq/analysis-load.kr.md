@@ -132,6 +132,47 @@ TEXT 결과 상한은 64 MiB이며 CSV의 레코드 전체 예산은 별도로 �
 TEXT Top-N은 LIMIT+OFFSET개의 후보를 보관하지만 전체 입력의 비교 비용이 남습니다. 메모리 예산에 따라 임시 디스크를
 사용하며 작은 LIMIT이 파일 읽기, 스키마 추론, 전체 정렬 비용을 모두 없애지는 않습니다.
 
+## 파일에서 읽은 TEXT로 행 구분하기 {#topic-files}
+
+[전체 실습 파일](/assets/dbms-9.0/time-series-sql/text-partition/samples.zip) ·
+[07-dfq.sql](/assets/dbms-9.0/time-series-sql/text-partition/07-dfq.sql)
+
+DB 서버의 빈 `/srv/dfq/text-partition` 디렉터리에 압축을 풉니다. CSV와 JSON에는 같은 측정값이 들어 있습니다. 토픽의 긴 공통 경로 뒤에 `left`
+또는 `right`가 붙습니다. `type.topic=TEXT`로 읽고 전체 값을 키로 사용합니다.
+
+```sql
+SELECT id, reading,
+       LAG(reading, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_value
+FROM READ('/srv/dfq/text-partition/topics.csv',
+          'format=csv', 'header=true', 'type.topic=TEXT')
+ORDER BY id;
+
+SELECT id, reading,
+       LAG(reading, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_value
+FROM READ('/srv/dfq/text-partition/topics.json',
+          'format=json', 'type.topic=TEXT')
+ORDER BY id;
+```
+
+| id | reading | prev_value |
+|---:|---:|---:|
+| 1 | 25 | NULL |
+| 2 | 80 | NULL |
+| 3 | 27 | 25 |
+| 4 | 85 | 80 |
+
+파일 경로별로 순번을 매기려면 `ROW_NUMBER`를 사용합니다. 두 경로에서 각각 1부터 시작하므로 ID 순으로 1, 1, 2, 2가 나옵니다.
+
+```sql
+SELECT id, ROW_NUMBER() OVER (PARTITION BY path ORDER BY id) AS rn
+FROM READ('/srv/dfq/text-partition/paths.csv',
+          'format=csv', 'header=true', 'type.path=TEXT')
+ORDER BY id;
+```
+
+[MCAP의 토픽별 메시지 간격](../formats/mcap/#topic-gap) ·
+[TEXT 파티션의 비교 규칙](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
+
 ## 카메라 이미지를 BINARY 컬럼에 저장하기 {#camera-binary}
 
 [실습 MCAP](../formats/mcap/#mcap-images)의 카메라 토픽에서 이미지 두 장을 LOG 테이블에 한 행씩 저장합니다. 실습용 DB에서 사용하지 않는 테이블

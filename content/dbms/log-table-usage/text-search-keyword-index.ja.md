@@ -195,9 +195,12 @@ SELECT event_id,
 
 ## TEXTの制約と検索性能
 
-TEXTは最大64MiBの原文を格納できますが、TEXT自体のORDER BY・GROUP BYはサポートしていません。
+TEXT は最大 64 MiB を格納できます。Standard Edition は値全体の ORDER BY と GROUP BY に対応します。
 ソート・集計するデバイス・エラーコード・重要度は別カラムに格納してください。
 同じデータでインデックスの有無、構築状態、検索範囲を確認してから性能を比較します。
+
+ウィンドウ内のソートキーには別の制約があります。
+[TEXT でパーティションを分ける](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
 
 ```sql
 DROP TABLE ch7_regexp_fn;

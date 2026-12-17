@@ -138,6 +138,49 @@ A TEXT Top-N keeps LIMIT+OFFSET candidates, but the comparison cost over the who
 uses temporary disk depending on the memory budget, and a small LIMIT does not remove the cost of
 reading the file, inferring the schema, and sorting it all.
 
+## Partition rows by TEXT read from files {#topic-files}
+
+[Download all examples](/assets/dbms-9.0/time-series-sql/text-partition/samples.zip) ·
+[07-dfq.sql](/assets/dbms-9.0/time-series-sql/text-partition/07-dfq.sql)
+
+Extract the archive to an empty `/srv/dfq/text-partition` on the DB server. Both CSV and JSON
+contain the same measurements. The topics share a long path ending in either `left` or `right`. Read
+each with `type.topic=TEXT` and partition by the complete value.
+
+```sql
+SELECT id, reading,
+       LAG(reading, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_value
+FROM READ('/srv/dfq/text-partition/topics.csv',
+          'format=csv', 'header=true', 'type.topic=TEXT')
+ORDER BY id;
+
+SELECT id, reading,
+       LAG(reading, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_value
+FROM READ('/srv/dfq/text-partition/topics.json',
+          'format=json', 'type.topic=TEXT')
+ORDER BY id;
+```
+
+| id | reading | prev_value |
+|---:|---:|---:|
+| 1 | 25 | NULL |
+| 2 | 80 | NULL |
+| 3 | 27 | 25 |
+| 4 | 85 | 80 |
+
+Use `ROW_NUMBER` to number rows within each path. Both paths start at 1, producing 1, 1, 2, 2 in ID
+order.
+
+```sql
+SELECT id, ROW_NUMBER() OVER (PARTITION BY path ORDER BY id) AS rn
+FROM READ('/srv/dfq/text-partition/paths.csv',
+          'format=csv', 'header=true', 'type.path=TEXT')
+ORDER BY id;
+```
+
+[Message intervals by MCAP topic](../formats/mcap/#topic-gap) ·
+[TEXT partition rules](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
+
 ## Store camera images in a BINARY column {#camera-binary}
 
 Store both images from the [lab camera topic](../formats/mcap/#mcap-images) in a LOG table, one per

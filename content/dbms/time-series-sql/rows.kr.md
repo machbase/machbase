@@ -300,6 +300,47 @@ FROM TS13_FILL ORDER BY NAME,TIME,ID;
 | B | 204 | 10 |
 | B | 205 | 26 |
 
+## TEXT 토픽별 이동 합계와 평균 {#topic-rows}
+
+Machbase 9.0 Standard Edition에서 `PARTITION BY topic`은 토픽 전체가 같은 행을 묶습니다. 각 토픽에서 직전 행과 현재 행으로 합계와 평균을
+구합니다. 이 예제는 독립적으로 실행합니다.
+
+```sql
+CREATE LOG TABLE DOC_MQTT (seq INTEGER, topic TEXT, reading DOUBLE);
+INSERT INTO DOC_MQTT VALUES (1, 'factory/line01/motor/temperature', 25);
+INSERT INTO DOC_MQTT VALUES (2, 'factory/line02/motor/temperature', 80);
+INSERT INTO DOC_MQTT VALUES (3, 'factory/line01/motor/temperature', 27);
+INSERT INTO DOC_MQTT VALUES (4, 'factory/line02/motor/temperature', 85);
+
+SELECT seq, topic, reading,
+       SUM(reading) OVER (
+           PARTITION BY topic ORDER BY seq
+           ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+       ) AS moving_sum,
+       AVG(reading) OVER (
+           PARTITION BY topic ORDER BY seq
+           ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+       ) AS moving_avg
+FROM DOC_MQTT
+ORDER BY seq;
+```
+
+| seq | topic | reading | moving_sum | moving_avg |
+|---:|---|---:|---:|---:|
+| 1 | factory/line01/motor/temperature | 25 | 25 | 25 |
+| 2 | factory/line02/motor/temperature | 80 | 80 | 80 |
+| 3 | factory/line01/motor/temperature | 27 | 52 | 26 |
+| 4 | factory/line02/motor/temperature | 85 | 165 | 82.5 |
+
+3번 행의 평균은 같은 라인의 25와 27을 사용해 26입니다. 각 토픽의 첫 행은 이전 값이 없어 현재 값 하나로 계산합니다.
+
+```sql
+DROP TABLE DOC_MQTT;
+```
+
+[06-rows.sql](/assets/dbms-9.0/time-series-sql/text-partition/06-rows.sql) ·
+[TEXT로 파티션 나누기](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
+
 ## 결측값 순서
 
 {{< dbms_since "v9.0.0" >}}

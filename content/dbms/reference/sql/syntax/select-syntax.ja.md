@@ -231,6 +231,10 @@ SELECT name, value FROM sensor_log ORDER BY value DESC;
 SELECT name, value FROM sensor_log ORDER BY name ASC, value DESC;
 ```
 
+Machbase 9.0 Standard Edition の `LAG(id, 1) OVER (PARTITION BY topic ORDER BY id)` は TEXT のトピック別に直前の
+ID を求めます。SELECT 末尾の `ORDER BY topic, id` は結果を並べ替えます。ウィンドウ内の `ORDER BY topic` は TEXT のため `ERR-02353`
+になります。 [TEXT でパーティションを分ける](../window-function-over-syntax/#text-partition)
+
 ---
 
 ### NULL の位置と複数キー {#order90}

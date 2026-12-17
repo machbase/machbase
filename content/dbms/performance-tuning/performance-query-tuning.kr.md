@@ -136,6 +136,18 @@ CTE는 복잡한 쿼리를 읽기 쉽게 만들지만 자동으로 성능을 개
 [윈도우 함수](/dbms/reference/sql/syntax/window-function-over-syntax/)과
 [PIVOT](/dbms/reference/sql/syntax/pivot-syntax/)을 참고하십시오.
 
+### 긴 TEXT 파티션 키의 메모리 사용량 {#text-window-memory}
+
+긴 TEXT 키는 같은 값이 반복되어도 행마다 보관합니다. 파티션 수가 적어도 입력 행 수와 키 길이가 커지면 `MAX_QPX_MEM` 한도를 초과할 수 있습니다.
+
+예를 들어 40,001바이트 키를 2,048행에 보관하면 키 자체가 약 78.1 MiB입니다. 두 토픽만 반복돼도 이 비용이 들며, 실제 쿼리는 정렬과 결과 처리에도 메모리를 사용합니다.
+
+1. 비교에 필요한 이전 행을 포함해 조회 시간과 장비 범위를 정합니다.
+2. 긴 토픽이 반복되면 토픽과 일대일로 대응하는 숫자 ID를 사용합니다. 접두어만 남기는 변환은 파티션을 합칠 수 있습니다.
+3. 같은 데이터에서 결과 행 수와 이전 값, 실행 시간, 서버 메모리 사용량을 변경 전후로 비교합니다.
+
+[TEXT로 파티션 나누기](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
+
 ## 변경 전후 체크리스트
 
 - 같은 결과 행 수와 NULL 분포를 반환하는가

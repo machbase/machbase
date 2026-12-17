@@ -653,6 +653,36 @@ LIMIT 1;
 [Python으로 파일 저장하기](../../clients/#save-images) ·
 [BINARY 컬럼에 적재하기](../../analysis-load/#camera-binary)
 
+## 토픽별 메시지 간격 계산하기 {#topic-gap}
+
+[TEXT 파티션 실습](../../analysis-load/#topic-files)의 `topics.mcap`에는 `/motor/left`와 `/motor/right`가 번갈아
+기록되어 있습니다. `TOPIC`을 TEXT로 지정하고 각 토픽의 기록 시각 순으로 직전 시각을 구합니다. 이 예제의 나노초 시각은 LONG 범위 안에 있고 토픽 내에서 중복되지
+않습니다.
+
+```sql
+SELECT topic, ts, ts - prev_ts AS gap_ns
+FROM (
+    SELECT topic, CAST(log_time AS LONG) AS ts,
+           LAG(CAST(log_time AS LONG), 1) OVER (
+               PARTITION BY CAST(topic AS TEXT) ORDER BY CAST(log_time AS LONG)
+           ) AS prev_ts
+    FROM READ('/srv/dfq/text-partition/topics.mcap',
+              'format=mcap', 'target=messages')
+) Q
+ORDER BY ts;
+```
+
+| topic | ts | gap_ns |
+|---|---:|---:|
+| /motor/left | 1700000000000000000 | NULL |
+| /motor/right | 1700000000001000000 | NULL |
+| /motor/left | 1700000000005000000 | 5000000 |
+| /motor/right | 1700000000009000000 | 8000000 |
+
+왼쪽 모터의 기록 간격은 5밀리초, 오른쪽은 8밀리초입니다. 각 토픽의 첫 행은 간격을 계산할 이전 메시지가 없습니다.
+
+[07-dfq.sql](/assets/dbms-9.0/time-series-sql/text-partition/07-dfq.sql)
+
 ## 관련 문서
 
 - [구조와 컬럼 확인](../../inspect/)

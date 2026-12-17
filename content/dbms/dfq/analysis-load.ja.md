@@ -133,6 +133,47 @@ TEXT Top-NはLIMIT+OFFSET件の候補を保持しますが、全入力の比較�
 メモリ予算によって一時ディスクを使います。小さなLIMITでも、ファイル読み取り、
 スキーマ推論、全体ソートのコストがすべてなくなるわけではありません。
 
+## ファイルから読んだ TEXT で行を分ける {#topic-files}
+
+[実習ファイル一式](/assets/dbms-9.0/time-series-sql/text-partition/samples.zip) ·
+[07-dfq.sql](/assets/dbms-9.0/time-series-sql/text-partition/07-dfq.sql)
+
+DB サーバーの空の `/srv/dfq/text-partition` に展開します。CSV と JSON には同じ測定値があります。長い共通パスの末尾が `left` と `right`
+に分かれます。`type.topic=TEXT` で読み、値全体をキーにします。
+
+```sql
+SELECT id, reading,
+       LAG(reading, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_value
+FROM READ('/srv/dfq/text-partition/topics.csv',
+          'format=csv', 'header=true', 'type.topic=TEXT')
+ORDER BY id;
+
+SELECT id, reading,
+       LAG(reading, 1) OVER (PARTITION BY topic ORDER BY id) AS prev_value
+FROM READ('/srv/dfq/text-partition/topics.json',
+          'format=json', 'type.topic=TEXT')
+ORDER BY id;
+```
+
+| id | reading | prev_value |
+|---:|---:|---:|
+| 1 | 25 | NULL |
+| 2 | 80 | NULL |
+| 3 | 27 | 25 |
+| 4 | 85 | 80 |
+
+パスごとの行番号には `ROW_NUMBER` を使います。両方とも 1 から始まり、ID 順では 1、1、2、2 になります。
+
+```sql
+SELECT id, ROW_NUMBER() OVER (PARTITION BY path ORDER BY id) AS rn
+FROM READ('/srv/dfq/text-partition/paths.csv',
+          'format=csv', 'header=true', 'type.path=TEXT')
+ORDER BY id;
+```
+
+[MCAP トピック別のメッセージ間隔](../formats/mcap/#topic-gap) ·
+[TEXT の比較規則](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
+
 ## カメラ画像を BINARY 列に保存する {#camera-binary}
 
 [実習用カメラトピック](../formats/mcap/#mcap-images)から画像2枚を1行ずつ LOG テーブルに格納します。実習 DB で未使用のテーブル名を選んでください。

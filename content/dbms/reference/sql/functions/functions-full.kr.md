@@ -4431,6 +4431,9 @@ WINDOW_FUNCTION (ARGUMENTS) OVER ([PARTITION BY column_name] [ORDER BY column_na
 
 #### LAG
 
+Machbase 9.0 Standard Edition에서는 `PARTITION BY topic`에 TEXT 컬럼을 직접 지정할 수 있습니다.
+[MQTT 토픽별 변화량](../../syntax/window-function-over-syntax/#mqtt-lag)
+
 파티션별 윈도우에서 이전 N번째 행의 값을 가져옵니다.
 
 가져올 행이 없으면 NULL을 반환합니다.
@@ -4464,6 +4467,9 @@ name1       2024-01-03 00:00:00 000:000:000 3           2
 
 
 #### LEAD
+
+Machbase 9.0 Standard Edition에서는 `PARTITION BY topic`에 TEXT 컬럼을 직접 지정할 수 있습니다.
+[토픽별 이전·다음 행과 순위](../../syntax/window-function-over-syntax/#topic-ranks)
 
 파티션별 윈도우에서 N번째 다음 행의 값을 가져옵니다.
 

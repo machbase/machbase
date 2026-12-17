@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "topic": "/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/left",
+    "reading": 25
+  },
+  {
+    "id": 2,
+    "topic": "/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/right",
+    "reading": 80
+  },
+  {
+    "id": 3,
+    "topic": "/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/left",
+    "reading": 27
+  },
+  {
+    "id": 4,
+    "topic": "/factory/assembly/production/line-01/inspection/robots/arm-01/telemetry/motors/right",
+    "reading": 85
+  }
+]

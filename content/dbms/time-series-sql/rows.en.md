@@ -309,6 +309,48 @@ The result is **5 rows**.
 | B | 204 | 10 |
 | B | 205 | 26 |
 
+## Moving sums and averages by TEXT topic {#topic-rows}
+
+In Machbase 9.0 Standard Edition, `PARTITION BY topic` groups rows by the entire topic. Sum and
+average the preceding and current rows within each topic. Run this example independently.
+
+```sql
+CREATE LOG TABLE DOC_MQTT (seq INTEGER, topic TEXT, reading DOUBLE);
+INSERT INTO DOC_MQTT VALUES (1, 'factory/line01/motor/temperature', 25);
+INSERT INTO DOC_MQTT VALUES (2, 'factory/line02/motor/temperature', 80);
+INSERT INTO DOC_MQTT VALUES (3, 'factory/line01/motor/temperature', 27);
+INSERT INTO DOC_MQTT VALUES (4, 'factory/line02/motor/temperature', 85);
+
+SELECT seq, topic, reading,
+       SUM(reading) OVER (
+           PARTITION BY topic ORDER BY seq
+           ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+       ) AS moving_sum,
+       AVG(reading) OVER (
+           PARTITION BY topic ORDER BY seq
+           ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+       ) AS moving_avg
+FROM DOC_MQTT
+ORDER BY seq;
+```
+
+| seq | topic | reading | moving_sum | moving_avg |
+|---:|---|---:|---:|---:|
+| 1 | factory/line01/motor/temperature | 25 | 25 | 25 |
+| 2 | factory/line02/motor/temperature | 80 | 80 | 80 |
+| 3 | factory/line01/motor/temperature | 27 | 52 | 26 |
+| 4 | factory/line02/motor/temperature | 85 | 165 | 82.5 |
+
+Row 3 averages 25 and 27 from the same line, giving 26. The first frame of each topic contains just
+the current reading.
+
+```sql
+DROP TABLE DOC_MQTT;
+```
+
+[06-rows.sql](/assets/dbms-9.0/time-series-sql/text-partition/06-rows.sql) ·
+[Partition by a TEXT value](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
+
 ## Order missing values
 
 {{< dbms_since "v9.0.0" >}}

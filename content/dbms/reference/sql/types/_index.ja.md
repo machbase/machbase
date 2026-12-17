@@ -174,9 +174,8 @@ VARCHARのサイズを超える大容量テキストを保存する型で、最�
 - LOGテーブルはKEYWORDインデックスと`SEARCH`演算子でキーワード検索が可能
 - TAG、LOOKUP、VOLATILEテーブルでは非対応
 
-LOGのTEXT列そのものにはORDER BY・GROUP BYを適用できません。
-これは性能上の推奨事項ではなく、クエリ検証で拒否される制約です。
-ソート・集計に使用するデバイス、エラーコード、重要度などは別のVARCHAR列や数値列に保存してください。
+Standard Edition は TEXT 値全体の ORDER BY、GROUP BY、DISTINCT に対応します。長い値のソートや集計にはコストがかかるため、装置 ID
+やエラーコードの別列も検討してください。Cluster Edition では制約が異なります。
 TEXTをVARCHARへ変更するための`MODIFY COLUMN`もサポートしません。
 
 ```sql
@@ -184,6 +183,10 @@ CREATE LOG TABLE log_table (ts DATETIME, message TEXT);
 -- キーワードインデックスの作成
 CREATE INDEX idx_msg ON log_table (message) INDEX_TYPE KEYWORD;
 ```
+
+Machbase 9.0 Standard Edition のウィンドウ関数は `PARTITION BY` で TEXT 値の長さと全バイトを比較します。短い VARCHAR
+への変換で異なるトピックが同じグループになることがあります。
+[TEXT でパーティションを分ける](../syntax/window-function-over-syntax/#text-partition)
 
 ---
 

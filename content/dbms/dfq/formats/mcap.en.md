@@ -687,6 +687,37 @@ The first `data` field contains 10,016 JPEG bytes, excluding the CDR header and 
 second contains 2,672 PNG bytes. [Save files with Python](../../clients/#save-images) ·
 [Load a BINARY column](../../analysis-load/#camera-binary)
 
+## Calculate message intervals by topic {#topic-gap}
+
+The [TEXT partition sample](../../analysis-load/#topic-files) `topics.mcap` alternates between
+`/motor/left` and `/motor/right`. Use `TOPIC` as TEXT and find the preceding log time within each
+topic. These nanosecond times fit LONG and are unique within each topic.
+
+```sql
+SELECT topic, ts, ts - prev_ts AS gap_ns
+FROM (
+    SELECT topic, CAST(log_time AS LONG) AS ts,
+           LAG(CAST(log_time AS LONG), 1) OVER (
+               PARTITION BY CAST(topic AS TEXT) ORDER BY CAST(log_time AS LONG)
+           ) AS prev_ts
+    FROM READ('/srv/dfq/text-partition/topics.mcap',
+              'format=mcap', 'target=messages')
+) Q
+ORDER BY ts;
+```
+
+| topic | ts | gap_ns |
+|---|---:|---:|
+| /motor/left | 1700000000000000000 | NULL |
+| /motor/right | 1700000000001000000 | NULL |
+| /motor/left | 1700000000005000000 | 5000000 |
+| /motor/right | 1700000000009000000 | 8000000 |
+
+The interval is 5 ms for the left motor and 8 ms for the right. The first message in each topic has
+no predecessor.
+
+[07-dfq.sql](/assets/dbms-9.0/time-series-sql/text-partition/07-dfq.sql)
+
 ## Related Documents
 
 - [Checking structure and columns](../../inspect/)

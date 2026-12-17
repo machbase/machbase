@@ -195,9 +195,12 @@ predicate.
 
 ## TEXT Limitations and Search Performance
 
-TEXT can hold raw content up to 64 MiB, but ORDER BY and GROUP BY on TEXT itself are unsupported.
+TEXT holds up to 64 MiB. Standard Edition supports ORDER BY and GROUP BY on the full value.
 Keep devices, error codes, and severity values for sorting and aggregation in separate columns.
 Compare performance on the same data after checking index presence, build state, and query range.
+
+Window sort keys have separate restrictions.
+[Partition by a TEXT value](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
 
 ```sql
 DROP TABLE ch7_regexp_fn;

@@ -24,7 +24,7 @@ aliases:
 |---|---|---|
 | {{< dbms_since "v8.5.0" >}} | 8.5.0 또는 이전 | [TAG 테이블](./tag-table-usage/overview-use-criteria/), [LOG 테이블](./log-table-usage/overview-use-criteria/) |
 | {{< dbms_since "v8.7.0" >}} | 8.7.0 | [숫자 ARRAY](./reference/sql/types/array/), [LOOKUP·VOLATILE의 AUTO_INCREMENT](./reference/sql/syntax/auto-increment-syntax/) |
-| {{< dbms_since "v9.0.0" >}} | 9.0.0 | [MCAP에서 JPEG와 PNG 추출하기](./dfq/formats/mcap/#mcap-images), [숫자 배열 저장과 복원](./dfe/types/#numeric-arrays), [READ 다중 파일 조회](./dfq/multiple-files/#input-methods), [S3 Parquet prefix](./dfq/remote-read/s3/#s3-parquet-prefix), [벡터 검색](./ai-search-graphrag/), [데이터 타입](./reference/sql/types/), [시간대](./time-series-sql/time-zones/), [트랜잭션과 DDL](./rdb-table-usage/transaction/#ddl90), [9.0 이전 안내](./reference/support-scope-constraints/compatibility-version/#upgrade90) |
+| {{< dbms_since "v9.0.0" >}} | 9.0.0 | [윈도 함수의 TEXT 파티션 키](./reference/sql/syntax/window-function-over-syntax/#text-partition), [MCAP에서 JPEG와 PNG 추출하기](./dfq/formats/mcap/#mcap-images), [숫자 배열 저장과 복원](./dfe/types/#numeric-arrays), [READ 다중 파일 조회](./dfq/multiple-files/#input-methods), [S3 Parquet prefix](./dfq/remote-read/s3/#s3-parquet-prefix), [벡터 검색](./ai-search-graphrag/), [데이터 타입](./reference/sql/types/), [시간대](./time-series-sql/time-zones/), [트랜잭션과 DDL](./rdb-table-usage/transaction/#ddl90), [9.0 이전 안내](./reference/support-scope-constraints/compatibility-version/#upgrade90) |
 
 미지원 표시는 해당 항목을 처음으로 지원하지 않는 버전을 뜻합니다. 기존 시스템을 운영할 때는 해당 버전의 설명과 예제를 참고하세요.
 
