@@ -9,14 +9,12 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-The JOINs so far produced **one result per left-hand row**.
-SPLICE JOIN does not anchor on one side; it builds **a time axis that merges the times of both
-sides**.
-One row appears at every moment either side gains a new observation, and the other side carries its
-preceding state forward unchanged.
+In Machbase 9.0 Standard Edition, SPLICE JOIN merges observation times from both inputs for each
+key. When either side records a new observation, the result includes the latest value from the other
+side and its original observation time.
 
-Use it when you want to place two signals on the same time axis and see, without gaps, "what state
-each side was in at this moment". Events at the same time are merged into one row.
+One observation on each side at the same time and key produces one row. For duplicates on either
+side, see [observations at the same time](#splice-tie).
 
 As a result **the same event can repeat across several rows**.
 The 21-second event reappears each time motor changes at 22, 24, and 28 seconds (example 3).
@@ -35,7 +33,10 @@ Filtering out those 3 rows leaves 19 (example 2).
 The full definition of the writing order and argument restrictions is in
 [the full BNF of time-series JOIN, TIMESTAMP, and TIE](../../../reference/sql/syntax/time-series-join-syntax/).
 
-Check [the common setup and cleanup](../../#exercise-setup) first. The SQL below runs after setup.sql.
+Check [the common setup and cleanup](../../#exercise-setup) first. Examples 1–8 use setup.sql.
+
+[Combine two sensors on one device](#single-key) · [When many observations share a key](#key-cost) ·
+[Time bounds and prior observations](#splice-range)
 
 ## Choosing an Example
 
@@ -237,3 +238,145 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).
 ```
+
+## Combine two sensors on one device {#single-key}
+
+[SPLICE lab](/assets/dbms-9.0/time-series-sql/splice-key/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/splice-key/01-setup.sql) ·
+[02-single-key.sql](/assets/dbms-9.0/time-series-sql/splice-key/02-single-key.sql) ·
+[05-cleanup.sql](/assets/dbms-9.0/time-series-sql/splice-key/05-cleanup.sql)
+
+This lab is independent of examples 1–8. Use a fresh lab database with both table names available.
+Sensors A and B measure device 1 every 10 ms. B records each reading 3 ms after A.
+
+The integer passed to `FROM_TIMESTAMP` is in nanoseconds. For example, 10 ms equals 10,000,000 ns.
+
+```sql
+CREATE LOG TABLE splice4719_a (k INTEGER, t DATETIME, v INTEGER);
+CREATE LOG TABLE splice4719_b (k INTEGER, t DATETIME, v INTEGER);
+INSERT INTO splice4719_a VALUES (1, FROM_TIMESTAMP(10000000), 10);
+INSERT INTO splice4719_a VALUES (1, FROM_TIMESTAMP(20000000), 20);
+INSERT INTO splice4719_b VALUES (1, FROM_TIMESTAMP(13000000), 30);
+INSERT INTO splice4719_b VALUES (1, FROM_TIMESTAMP(23000000), 40);
+```
+
+A dot marks a new reading. Parentheses show the previous state. B has no reading yet at the first
+event.
+
+```text
+      10 ms       13 ms       20 ms       23 ms
+A      ● 10 ───── (10) ──────  ● 20 ───── (20)
+B      NULL        ● 30 ────── (30) ────── ● 40
+```
+
+`ON a.k = b.k` matches the device. `TIMESTAMP(t)` selects each input’s time axis. The query defines
+`event_ns` as an alias for the more recent observation time in nanoseconds.
+
+```sql
+SELECT CASE WHEN b.t IS NULL OR a.t >= b.t THEN TO_TIMESTAMP(a.t)
+            ELSE TO_TIMESTAMP(b.t) END AS event_ns,
+       TO_TIMESTAMP(a.t) AS a_ns, a.v AS a_val,
+       TO_TIMESTAMP(b.t) AS b_ns, b.v AS b_val
+FROM splice4719_a a TIMESTAMP(t)
+SPLICE JOIN splice4719_b b TIMESTAMP(t) ON a.k = b.k
+ORDER BY event_ns;
+```
+
+| EVENT_NS | A_NS | A_VAL | B_NS | B_VAL |
+| ---: | ---: | ---: | ---: | ---: |
+| 10000000 | 10000000 | 10 | NULL | NULL |
+| 13000000 | 10000000 | 10 | 13000000 | 30 |
+| 20000000 | 20000000 | 20 | 13000000 | 30 |
+| 23000000 | 20000000 | 20 | 23000000 | 40 |
+
+At 20 ms, A changes to 20. B still shows 30, measured at 13 ms. `B_NS` retains 13,000,000 so you can
+tell how old the reading is. [Check source IDs and times](../../provenance/#splice-sources)
+
+Drop the two tables when you finish this example.
+
+```sql
+DROP TABLE splice4719_a;
+DROP TABLE splice4719_b;
+```
+
+## When many observations share a key {#key-cost}
+
+For many readings from one device, use the same device ID type in both tables and compare the
+columns directly with `ON a.k = b.k`. When eligible, Machbase 9.0 Standard Edition groups right-hand
+observations by key first to reduce repeated comparisons. No additional SQL option is required.
+
+The following conditions describe the single-key optimization. See
+[SPLICE syntax](../../../reference/sql/syntax/time-series-join-syntax/#splice-key) for other join
+conditions.
+
+- In the first join, compare one pair of same-type columns with `=`. Reversing the operands to `ON b.k = a.k` also works.
+- Both sides use the default clock. `TIMESTAMP(t)` selects a time-axis column and can be used with the default clock.
+
+| Key category | Eligible types |
+|---|---|
+| Signed integers | `SHORT`, `INTEGER`, `LONG` |
+| Unsigned integers | `USHORT`, `UINTEGER`, `ULONG` |
+| Text, time and address | `VARCHAR`, `DATETIME`, `IPV6` |
+
+Composite predicates, computed keys, explicit SOURCE IDs or clock settings, and `WITH PROVENANCE`
+use the general comparison path. If device numbers repeat across factories, keep both conditions in
+`ON a.factory_id = b.factory_id AND a.device_id = b.device_id`.
+[Performance checks](../../../performance-tuning/performance-query-tuning/#splice-cost)
+
+### Missing matches and NULLs
+
+If one input is empty or has no matching key, each original row is retained with NULLs on the other
+side. Distinct keys remain separate even if their hashes match.
+
+A row with a NULL key or time remains unpaired and supplies no state to later events. With a valid
+key and time, a NULL measurement is an observation and can become the latest state.
+
+## Multiple observations at the same time {#splice-tie}
+
+[04-tie.sql](/assets/dbms-9.0/time-series-sql/splice-key/04-tie.sql) ·
+[Expected rows](/assets/dbms-9.0/time-series-sql/splice-key/expected.json)
+
+The script creates and drops its own two tables. At 10 ns, the left IDs are 1 and 2 and the right
+IDs are 101, 102 and 103. At 20 ns, left ID 10 arrives.
+
+| Representative | Left ID | Right ID |
+|---|---|---|
+| `FIRST` | `TIE LEFT FIRST BY L.ID` → 1 | `TIE RIGHT FIRST BY R.ID` → 101 |
+| `LAST` | `TIE LEFT LAST BY L.ID` → 2 | `TIE RIGHT LAST BY R.ID` → 103 |
+
+```sql
+SELECT L.ID AS LI, R.ID AS RI
+FROM T4373_SPP_L L TIMESTAMP(TM)
+SPLICE JOIN T4373_SPP_R R TIMESTAMP(TM)
+ON L.K=R.K
+TIE LEFT FIRST BY L.ID
+TIE RIGHT FIRST BY R.ID;
+```
+
+| LI | RI |
+| ---: | ---: |
+| 1 | 101 |
+| 2 | 102 |
+| 1 | 103 |
+| 10 | 101 |
+
+Rows are shown in pairing order for clarity. Specify a final `ORDER BY` if display order matters.
+
+1. At 10 ns, pair (1, 101) and (2, 102) in ascending ID order on each side.
+2. Right ID 103 remains. `TIE LEFT FIRST` supplies left ID 1 for it.
+3. At 20 ns, `TIE RIGHT FIRST` carries right ID 101 forward. `TIE RIGHT LAST BY R.ID` would carry ID
+103.
+
+`LAST` selects a representative and leaves the pairing order unchanged. The `BY` tuple must be
+non-NULL and unique in the time group where a representative is required. The default `ERROR`
+reports ambiguity when that choice is needed.
+
+## Start time and prior observations {#splice-range}
+
+Suppose you need events from 20 ms onward in the [two-sensor example](#single-key). Combining the
+full history and filtering by event time gives A = 20 and B = 30 at 20 ms. Removing earlier input
+rows drops B’s 13 ms observation, leaving B NULL at 20 ms.
+
+The final `WHERE` applies to completed rows. Requiring `b.t` to be at least 20 ms also excludes the
+20 ms event because its `b.t` is 13 ms. Adding `OR b.t IS NULL` still excludes a real time of 13 ms.
+[Check range access](../../../performance-tuning/performance-query-tuning/#splice-plan)

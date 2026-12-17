@@ -234,6 +234,37 @@ ORDER BY c.ts;
 
 [04-prefilter.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/04-prefilter.sql)
 
+### SPLICE의 사건 시각과 원본 시각 {#splice-sources}
+
+[SPLICE 실습 파일](/assets/dbms-9.0/time-series-sql/splice-key/samples.zip) ·
+[03-source.sql](/assets/dbms-9.0/time-series-sql/splice-key/03-source.sql)
+
+`03-source.sql`은 예제용 두 테이블을 만들고 다음 쿼리를 실행한 뒤 삭제합니다. `WITH SOURCE(ID(ID))`는 각 입력의 `ID` 열로 관측을 식별합니다.
+왼쪽 관측은 10ns와 30ns, 오른쪽 관측은 20ns와 40ns에 발생합니다.
+
+```sql
+SELECT L.ID AS LI, R.ID AS RI,
+       TO_TIMESTAMP(L.TM) AS LT, TO_TIMESTAMP(R.TM) AS RT,
+       L.V AS LV, R.V AS RV
+FROM T4373_SPI_L L TIMESTAMP(TM) WITH SOURCE(ID(ID))
+SPLICE JOIN T4373_SPI_R R TIMESTAMP(TM) WITH SOURCE(ID(ID))
+ON L.K=R.K;
+```
+
+| LI | RI | LT | RT | LV | RV |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | NULL | 10 | NULL | 11 | NULL |
+| 1 | 101 | 10 | 20 | 11 | 101 |
+| 2 | 101 | 30 | 20 | 12 | 101 |
+| 2 | 102 | 30 | 40 | 12 | 102 |
+
+설명을 위해 사건 시각 순으로 나열했습니다. `LT`와 `RT`는 원래 측정 시각입니다. 오른쪽 ID 101이 들어온 20ns 행에서 왼쪽 ID 1의 시각은 10ns로 유지됩니다.
+순서를 지정하려면 최종 `ORDER BY`를 사용하세요.
+
+`WITH PROVENANCE`를 추가하면 현재 사건의 출처와 이전부터 이어진 값의 출처를 구분할 수 있습니다. 시간축을 생략한 SAMPLE은 결합한 사건 시각을 사용합니다. 파생
+조회에서 `TIMESTAMP(LT)`를 쓸 때는 LT가 DATETIME으로 공개되어야 합니다. 위 예제의 `LT`는 나노초로 변환한 숫자입니다.
+[SPLICE의 키와 조건](../joins/splice/#key-cost)
+
 ## 6. 같은 비UTC clock session의 결합 {#example-6}
 
 양쪽을 모두 `CLOCK_DOMAIN('simulation')`, `CLOCK_SESSION('run1')`으로 선언했습니다.

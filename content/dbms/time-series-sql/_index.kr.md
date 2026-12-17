@@ -15,7 +15,7 @@ aliases:
 
 | 절 | 내용 |
 |---|---|
-| [14.1 시계열 JOIN](./joins/) | 이벤트 시점의 상태, 보간, 시간창, 변화 시점 |
+| [14.1 시계열 JOIN](./joins/) | 이벤트 시점의 상태, 보간, 시간창, 변화 시점 · [같은 장치의 두 센서 결합하기](./joins/splice/#single-key) |
 | [14.2 LATEST ON](./latest/) | 태그와 그룹별 최신 관측 |
 | [14.3 SAMPLE BY와 FILL](./sample/) | 시간 집계, 결측 처리, 범위, 정렬 |
 | [14.4 SUBSAMPLE](./subsample/) | 원본 관측을 선택하는 여섯 가지 방법 |

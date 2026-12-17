@@ -255,6 +255,40 @@ In `evidence`, inspect `left` and `right` for sensor input `s`. The last two sta
 
 [04-prefilter.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/04-prefilter.sql)
 
+### Event and observation times in SPLICE {#splice-sources}
+
+[SPLICE lab](/assets/dbms-9.0/time-series-sql/splice-key/samples.zip) ·
+[03-source.sql](/assets/dbms-9.0/time-series-sql/splice-key/03-source.sql)
+
+`03-source.sql` creates two tables, runs this query and drops the tables. `WITH SOURCE(ID(ID))`
+identifies observations by each input’s `ID` column. The left readings occur at 10 and 30 ns, the
+right readings at 20 and 40 ns.
+
+```sql
+SELECT L.ID AS LI, R.ID AS RI,
+       TO_TIMESTAMP(L.TM) AS LT, TO_TIMESTAMP(R.TM) AS RT,
+       L.V AS LV, R.V AS RV
+FROM T4373_SPI_L L TIMESTAMP(TM) WITH SOURCE(ID(ID))
+SPLICE JOIN T4373_SPI_R R TIMESTAMP(TM) WITH SOURCE(ID(ID))
+ON L.K=R.K;
+```
+
+| LI | RI | LT | RT | LV | RV |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | NULL | 10 | NULL | 11 | NULL |
+| 1 | 101 | 10 | 20 | 11 | 101 |
+| 2 | 101 | 30 | 20 | 12 | 101 |
+| 2 | 102 | 30 | 40 | 12 | 102 |
+
+Rows are presented in event order for illustration. `LT` and `RT` are the original times. At 20 ns,
+right ID 101 arrives and left ID 1 retains its time of 10 ns. Use a final `ORDER BY` to require a
+particular order.
+
+Adding `WITH PROVENANCE` distinguishes the source of the current event from the source of a carried
+value. With an implicit time axis, SAMPLE uses the merged event times. A derived query using
+`TIMESTAMP(LT)` must expose LT as DATETIME. The `LT` above is a numeric nanosecond count.
+[SPLICE keys and conditions](../joins/splice/#key-cost)
+
 ## 6. Joining under the Same Non-UTC Clock Session {#example-6}
 
 Both sides are declared with `CLOCK_DOMAIN('simulation')` and `CLOCK_SESSION('run1')`.

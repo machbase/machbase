@@ -79,6 +79,16 @@ DROP TABLE perf_event_demo;
 [TAG 테이블의 보간 조회](#tag-interpolate-plan) ·
 [TAG 테이블에서 특정 센서의 값 보간하기](../../time-series-sql/joins/interpolate/#tag-interpolation)
 
+### 같은 키에 관측이 집중될 때 {#splice-cost}
+
+SPLICE JOIN에서 한 장치의 관측이 많으면 양쪽의 행 수와 키별 행 수를 함께 확인합니다. 같은 행 수라도 한 키에 몰린 경우와 여러 키에 고르게 퍼진 경우의 비교 비용이
+다릅니다.
+
+1. 장치 ID의 자료형을 맞추고 `ON a.k = b.k`처럼 컬럼을 직접 비교합니다. 장치를 구분하는 데 필요한 조건은 모두 유지합니다.
+2. [단일 키 최적화](../../time-series-sql/joins/splice/#key-cost)는 반복 비교를 줄입니다. 키 분류와 시간순 정렬에는 여전히 메모리와
+시간이 필요합니다.
+3. 출처 추적이나 명시적 시계가 필요하면 같은 설정에서 비교하세요. 출력 행 수와 직전 관측값을 대조하고 전체 시간을 잴 때 결과 수신과 화면 출력의 포함 여부를 맞춥니다.
+
 ## EXPLAIN 사용
 
 `EXPLAIN`은 쿼리를 실행하지 않고 실행 계획을 확인합니다. `EXPLAIN FULL`은 실제 질의를 실행하므로 운영 부하가 없는 제한된 환경에서 사용합니다.
@@ -134,6 +144,18 @@ EXPLAIN FULL SELECT K,COUNT(*) OVER() AS VAL FROM WIN4718 WHERE K<=5011;
 ```sql
 DROP TABLE WIN4718;
 ```
+
+### SPLICE JOIN의 범위 탐색과 직전 관측 {#splice-plan}
+
+[반복 키 비교를 줄이는 처리](#splice-cost)와 입력 시간 범위를 줄이는 처리는 별개입니다. 두 테이블을 단일 컬럼 동등 조건으로 직접 연결하고 `WHERE`에서 `=`
+또는 `IN`으로 대상 키를 지정하고 양쪽 시간축에 상한과 하한을 모두 지정하면 범위 탐색을 사용할 수 있습니다.
+
+시작 직전의 상태를 구하기 위해 키마다 직전 관측 시각의 모든 후보도 읽습니다. 같은 시각의 행은 TIE 규칙으로 대표를 정하는 데 필요합니다. 이 후보들은 초기 상태를 제공하며
+별도 사건으로 출력되지 않습니다.
+
+`EXPLAIN`의 `SPLICE JOIN (BOUNDED INPUT, PREDECESSOR)`는 입력 범위가 제한되었다는 뜻입니다. 실제 인덱스 사용은 하위 테이블의
+`KEY RANGE`와 `INDEX SCAN`을 확인합니다. `EXPLAIN FULL`은 실제로 쿼리를 실행합니다. TAG는 `SM_CURSOR_READ_FETCH`, LOG는
+`SM_CURSOR_READ`도 확인하세요. [필터 위치에 따른 차이](../../time-series-sql/joins/splice/#splice-range)
 
 ### TAG 테이블의 보간 조회 {#tag-interpolate-plan}
 

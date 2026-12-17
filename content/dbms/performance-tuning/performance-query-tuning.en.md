@@ -79,6 +79,19 @@ the execution plan and results.
 [Interpolation on TAG tables](#tag-interpolate-plan) ·
 [Interpolate one sensor in a TAG table](../../time-series-sql/joins/interpolate/#tag-interpolation)
 
+### When many observations share a key {#splice-cost}
+
+For SPLICE JOIN, check row counts on both sides and per device. Two inputs of the same size can have
+different comparison costs when one is concentrated on a single key and the other is spread across
+many keys.
+
+1. Match device ID types and compare columns directly with `ON a.k = b.k`. Retain every predicate
+needed to identify the device.
+2. [Single-key optimization](../../time-series-sql/joins/splice/#key-cost) reduces repeated
+comparisons. Key grouping and chronological sorting still take memory and time.
+3. Keep the same provenance and clock settings. Verify output counts and carried values, and include
+or exclude fetching and display consistently when timing queries.
+
 ## Use EXPLAIN
 
 `EXPLAIN` shows the execution plan without running the query. `EXPLAIN FULL` may execute the
@@ -139,6 +152,21 @@ every integer from 1 to N appears once.
 ```sql
 DROP TABLE WIN4718;
 ```
+
+### Range access and prior observations in SPLICE JOIN {#splice-plan}
+
+[Reducing repeated key comparisons](#splice-cost) and limiting the input time range are separate
+optimizations. Range access can apply to two tables joined directly by one column equality when
+`WHERE` identifies a finite key set with `=` or `IN` and bounds both time axes above and below.
+
+To establish the initial state, the engine also reads every candidate at the last observation time
+before the range for each key. These rows allow TIE rules to select a representative. They supply
+initial state without producing separate events.
+
+In `EXPLAIN`, `SPLICE JOIN (BOUNDED INPUT, PREDECESSOR)` indicates bounded input. Check `KEY RANGE`
+and `INDEX SCAN` under the join for actual index use. `EXPLAIN FULL` executes the query. Inspect
+`SM_CURSOR_READ_FETCH` for TAG and `SM_CURSOR_READ` for LOG.
+[Filter placement](../../time-series-sql/joins/splice/#splice-range)
 
 ### Interpolation on TAG tables {#tag-interpolate-plan}
 

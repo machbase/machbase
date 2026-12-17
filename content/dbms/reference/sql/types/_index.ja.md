@@ -43,6 +43,9 @@ MachbaseがサポートするSQLデータ型を説明します。
 
 ---
 
+SPLICE JOIN の装置 ID は左右で同じ型を選びます。単一キー最適化の対象は9種類で、整数は符号と幅も揃えます。
+[同一キーに観測が集中する場合](../../../time-series-sql/joins/splice/#key-cost)
+
 ## 整数型
 
 ### SHORT

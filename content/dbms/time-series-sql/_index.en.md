@@ -17,7 +17,7 @@ this chapter are described for the Standard Edition.
 
 | Section | Content |
 |---|---|
-| [14.1 Time-Series JOIN](./joins/) | State at an event time, interpolation, time windows, and change points |
+| [14.1 Time-Series JOIN](./joins/) | State at an event time, interpolation, time windows, and change points · [Combine two sensors on one device](./joins/splice/#single-key) |
 | [14.2 LATEST ON](./latest/) | The latest observation per tag and per group |
 | [14.3 SAMPLE BY and FILL](./sample/) | Time aggregation, missing-data handling, range, and alignment |
 | [14.4 SUBSAMPLE](./subsample/) | Six ways to select source observations |

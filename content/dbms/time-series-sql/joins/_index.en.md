@@ -112,6 +112,10 @@ seconds.
 For an INTERPOLATE JOIN with a time predicate that limits candidate observations on the right TAG
 table, see the [time filter example](./interpolate/#prefilter).
 
+At each left-hand time, ASOF finds the preceding or matching observation, NEAREST the closest one,
+and INTERPOLATE an interpolated or exact value. [SPLICE](./splice/#single-key) also includes events
+occurring only on the right and retains the original readings and times on both sides.
+
 ## Combining a READ Input with a Stored Table
 
 Designate READ's DATETIME column with `TIMESTAMP(column)` and put the device and session keys in

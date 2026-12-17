@@ -100,6 +100,9 @@ ASOF、LT、NEARESTのTOLERANCEは観測間の許容時間差で、境界を含�
 
 INTERPOLATE JOIN で右側 TAG の時間条件が補間候補を制限する場合は[時間範囲の例](./interpolate/#prefilter)を確認してください。
 
+左の基準時刻ごとに、ASOF は直前または一致する実測、NEAREST は最も近い実測、INTERPOLATE
+は補間値または一致する実測を求めます。[SPLICE](./splice/#single-key) は右側だけで観測があった時刻も含め、左右の実測値と元の時刻を保ちます。
+
 ## READ入力と保存テーブルを結合する
 
 READのDATETIME列を `TIMESTAMP(列)` に指定し、装置とセッションのキーをONに含めます。

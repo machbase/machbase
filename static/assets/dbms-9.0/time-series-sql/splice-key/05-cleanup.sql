@@ -1,0 +1,2 @@
+DROP TABLE splice4719_a;
+DROP TABLE splice4719_b;

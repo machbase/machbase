@@ -43,6 +43,10 @@ internal representations; use SQL NULL to insert and IS NULL to test.
 
 ---
 
+Use the same device ID type on both sides of a SPLICE JOIN. Nine key types qualify for single-key
+optimization. For integers, both signedness and width must match.
+[When many observations share a key](../../../time-series-sql/joins/splice/#key-cost)
+
 ## Integer Types
 
 ### SHORT

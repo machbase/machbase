@@ -223,6 +223,37 @@ ORDER BY c.ts;
 
 [04-prefilter.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/04-prefilter.sql)
 
+### SPLICE のイベント時刻と観測時刻 {#splice-sources}
+
+[SPLICE 実習ファイル](/assets/dbms-9.0/time-series-sql/splice-key/samples.zip) ·
+[03-source.sql](/assets/dbms-9.0/time-series-sql/splice-key/03-source.sql)
+
+`03-source.sql` は2つのテーブルを作成し、次の照会後に削除します。`WITH SOURCE(ID(ID))` は各入力の `ID` 列で観測を識別します。左の観測は 10、30
+ns、右は 20、40 ns に記録されます。
+
+```sql
+SELECT L.ID AS LI, R.ID AS RI,
+       TO_TIMESTAMP(L.TM) AS LT, TO_TIMESTAMP(R.TM) AS RT,
+       L.V AS LV, R.V AS RV
+FROM T4373_SPI_L L TIMESTAMP(TM) WITH SOURCE(ID(ID))
+SPLICE JOIN T4373_SPI_R R TIMESTAMP(TM) WITH SOURCE(ID(ID))
+ON L.K=R.K;
+```
+
+| LI | RI | LT | RT | LV | RV |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | NULL | 10 | NULL | 11 | NULL |
+| 1 | 101 | 10 | 20 | 11 | 101 |
+| 2 | 101 | 30 | 20 | 12 | 101 |
+| 2 | 102 | 30 | 40 | 12 | 102 |
+
+説明のためイベント時刻順に示しています。`LT` と `RT` は元の観測時刻です。20 ns に右側の ID 101 が現れたときも、左側の ID 1 の時刻は 10 ns
+のままです。表示順を指定するには最終 `ORDER BY` を使います。
+
+`WITH PROVENANCE` を追加すると現在のイベントと引き継いだ値の出典を区別できます。時間軸を省略した SAMPLE は結合したイベント時刻を使います。派生照会で
+`TIMESTAMP(LT)` を使うには LT を DATETIME で公開します。上の `LT`
+はナノ秒に変換した数値です。[SPLICE のキーと条件](../joins/splice/#key-cost)
+
 ## 6. 同じ非UTCクロックセッションを結合する {#example-6}
 
 両側を `CLOCK_DOMAIN('simulation')`、`CLOCK_SESSION('run1')` と宣言します。

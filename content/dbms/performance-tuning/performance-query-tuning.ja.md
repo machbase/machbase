@@ -77,6 +77,14 @@ DROP TABLE perf_event_demo;
 [TAG テーブルの補間](#tag-interpolate-plan) ·
 [TAG テーブルで特定のセンサーの値を補間する](../../time-series-sql/joins/interpolate/#tag-interpolation)
 
+### 同一キーに観測が集中する場合 {#splice-cost}
+
+SPLICE JOIN では両入力の行数と装置別の行数を確認します。同じ行数でも、1つのキーに集中した場合と複数のキーに分散した場合で比較コストが変わります。
+
+1. 装置 ID の型を揃え、`ON a.k = b.k` のように列同士を直接比較します。装置を識別する条件はすべて残します。
+2. [単一キー最適化](../../time-series-sql/joins/splice/#key-cost) は繰り返しの比較を減らします。キーの分類と時刻順の整列にはメモリと時間が必要です。
+3. 出典やクロックの設定を揃えます。出力行数と引き継いだ値を確認し、結果の受信や画面表示を含めるかどうかも揃えて時間を比較します。
+
 ## EXPLAIN の利用
 
 `EXPLAIN` はクエリを実行せずに計画を表示します。`EXPLAIN FULL` は実際にクエリーを実行するため、
@@ -130,6 +138,17 @@ EXPLAIN FULL SELECT K,COUNT(*) OVER() AS VAL FROM WIN4718 WHERE K<=5011;
 ```sql
 DROP TABLE WIN4718;
 ```
+
+### SPLICE JOIN の範囲探索と直前の観測 {#splice-plan}
+
+[キーの繰り返し比較を減らす処理](#splice-cost)と入力時刻の範囲制限は別です。2テーブルを単一列の等価条件で直接結合し、`WHERE` で `=` または `IN`
+により有限のキー集合を指定して両時間軸の上下限を確定できる場合は範囲探索を利用できます。
+
+初期状態を決めるために、キーごとに開始直前の観測時刻の候補もすべて読みます。同時刻の行は TIE で代表を決めるために必要です。これらは初期状態として使い、独立したイベントとしては出力しません。
+
+`EXPLAIN` の `SPLICE JOIN (BOUNDED INPUT, PREDECESSOR)` は入力範囲の制限を示します。実際のインデックス利用は下位の `KEY RANGE` と
+`INDEX SCAN` で確認します。`EXPLAIN FULL` は実際に照会を実行します。TAG では `SM_CURSOR_READ_FETCH`、LOG では
+`SM_CURSOR_READ` も確認します。[フィルターの位置](../../time-series-sql/joins/splice/#splice-range)
 
 ### TAG テーブルの補間 {#tag-interpolate-plan}
 

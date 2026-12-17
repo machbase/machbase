@@ -9,12 +9,10 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-ここまでのJOINは左行を基準に結果を作ってきました。
-SPLICE JOINは片側を基準にせず、**両側の時刻を合わせた時間軸**を作ります。
-どちらかに新しい観測が現れるたびに1行を作り、反対側はその時点の直前の状態を保持します。
+Machbase 9.0 Standard Edition の SPLICE JOIN
+は、キーごとに両入力の観測時刻を合わせた時間軸を作ります。どちらかに新しい観測があるたびに、反対側の直近の値と実際の観測時刻も表示します。
 
-2つの信号を同じ時間軸に並べ、変化のたびに両側がどの状態だったかを確認できます。
-同時刻の変化は1行にまとめます。
+同じキーと時刻で左右に1件ずつ観測がある場合は1行にまとめます。片側に複数ある場合は[同時刻の観測](#splice-tie)を参照してください。
 
 このため、**同じeventが複数行に繰り返し現れます**。
 21秒のイベントはmotorが22、24、28秒で変化するたびに再登場します（例3）。
@@ -28,7 +26,9 @@ motorは0秒からありますが、最初のeventは10秒です。
 この3行を除くと19行になります（例2）。**19行はフィルター後の件数であり、SPLICEの固定件数ではありません。**
 
 句の順序と引数の制約は、[時系列JOIN、TIMESTAMP、TIEのBNF](../../../reference/sql/syntax/time-series-join-syntax/)
-を参照してください。[共通の準備と後片付け](../../#실습-준비)に従い、setup.sqlを実行してから例を試します。
+を参照してください。[共通の準備と後片付け](../../#실습-준비)に従い、setup.sql を実行してから例 1〜8 を試します。
+
+[同じ装置の2つのセンサーを結合する](#single-key) · [同一キーに観測が集中する場合](#key-cost) · [時間範囲と直前の観測](#splice-range)
 
 ## 例を選ぶ
 
@@ -220,3 +220,135 @@ SELECT l.ID FROM TS13_L l SPLICE JOIN TS13_R r ON l.K=r.K;
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).
 ```
+
+## 同じ装置の2つのセンサーを結合する {#single-key}
+
+[SPLICE 実習ファイル](/assets/dbms-9.0/time-series-sql/splice-key/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/splice-key/01-setup.sql) ·
+[02-single-key.sql](/assets/dbms-9.0/time-series-sql/splice-key/02-single-key.sql) ·
+[05-cleanup.sql](/assets/dbms-9.0/time-series-sql/splice-key/05-cleanup.sql)
+
+例 1〜8 とは独立した実習です。新しい実習用 DB で両テーブル名が未使用か確認します。センサー A と B はどちらも装置 1 を 10 ms 間隔で測定し、B は A より 3 ms
+遅れて記録します。
+
+`FROM_TIMESTAMP` に渡す整数の単位はナノ秒です。例えば 10 ms は 10,000,000 ns です。
+
+```sql
+CREATE LOG TABLE splice4719_a (k INTEGER, t DATETIME, v INTEGER);
+CREATE LOG TABLE splice4719_b (k INTEGER, t DATETIME, v INTEGER);
+INSERT INTO splice4719_a VALUES (1, FROM_TIMESTAMP(10000000), 10);
+INSERT INTO splice4719_a VALUES (1, FROM_TIMESTAMP(20000000), 20);
+INSERT INTO splice4719_b VALUES (1, FROM_TIMESTAMP(13000000), 30);
+INSERT INTO splice4719_b VALUES (1, FROM_TIMESTAMP(23000000), 40);
+```
+
+● は新しい実測値、括弧内は直前の状態です。最初のイベントではまだ B の測定値がありません。
+
+```text
+      10 ms       13 ms       20 ms       23 ms
+A      ● 10 ───── (10) ──────  ● 20 ───── (20)
+B      NULL        ● 30 ────── (30) ────── ● 40
+```
+
+`ON a.k = b.k` で装置を照合し、`TIMESTAMP(t)` で各入力の時間軸を指定します。`event_ns` はこのクエリで両観測のうち新しい時刻をナノ秒で表すために計算した別名です。
+
+```sql
+SELECT CASE WHEN b.t IS NULL OR a.t >= b.t THEN TO_TIMESTAMP(a.t)
+            ELSE TO_TIMESTAMP(b.t) END AS event_ns,
+       TO_TIMESTAMP(a.t) AS a_ns, a.v AS a_val,
+       TO_TIMESTAMP(b.t) AS b_ns, b.v AS b_val
+FROM splice4719_a a TIMESTAMP(t)
+SPLICE JOIN splice4719_b b TIMESTAMP(t) ON a.k = b.k
+ORDER BY event_ns;
+```
+
+| EVENT_NS | A_NS | A_VAL | B_NS | B_VAL |
+| ---: | ---: | ---: | ---: | ---: |
+| 10000000 | 10000000 | 10 | NULL | NULL |
+| 13000000 | 10000000 | 10 | 13000000 | 30 |
+| 20000000 | 20000000 | 20 | 13000000 | 30 |
+| 23000000 | 20000000 | 20 | 23000000 | 40 |
+
+20 ms に A は 20 に変わります。B の 30 は 13 ms に測定した値です。`B_NS` は 13,000,000
+のままなので観測からの経過時間が分かります。[元の ID と時刻](../../provenance/#splice-sources)
+
+実習後にこの例で作成したテーブルを削除します。
+
+```sql
+DROP TABLE splice4719_a;
+DROP TABLE splice4719_b;
+```
+
+## 同一キーに観測が集中する場合 {#key-cost}
+
+1つの装置に観測が集中する場合は、両テーブルの装置 ID を同じ型にし、`ON a.k = b.k` のように列同士を直接比較します。条件を満たすと Machbase 9.0 Standard
+Edition は右側の観測を先にキーごとにまとめ、繰り返し比較する処理を減らします。SQL オプションの追加は不要です。
+
+以下は単一キー最適化の適用条件です。その他の結合条件については
+[SPLICE 構文](../../../reference/sql/syntax/time-series-join-syntax/#splice-key)を参照してください。
+
+- 最初の JOIN で同じ型の列1組を `=` で結びます。`ON b.k = a.k` と左右を入れ替えても構いません。
+- 両入力で既定のクロックを使います。`TIMESTAMP(t)` は時間軸の列指定なので、既定のクロックと併用できます。
+
+| キーの種類 | 最適化の対象型 |
+|---|---|
+| 符号付き整数 | `SHORT`, `INTEGER`, `LONG` |
+| 符号なし整数 | `USHORT`, `UINTEGER`, `ULONG` |
+| 文字列、日時、アドレス | `VARCHAR`、`DATETIME`、`IPV6` |
+
+複合条件、計算式のキー、明示的な SOURCE ID やクロック設定、`WITH PROVENANCE` では通常の比較処理を使います。工場ごとに装置番号が重複する場合は
+`ON a.factory_id = b.factory_id AND a.device_id = b.device_id`
+のように必要な条件をすべて残します。[性能の確認](../../../performance-tuning/performance-query-tuning/#splice-cost)
+
+### 一致するキーがない場合と NULL
+
+一方の入力が空、または反対側に同じキーがない場合は、元の各行を残して反対側の列を NULL にします。ハッシュが同じでも実際の値が異なるキーは区別します。
+
+キーまたは時刻が NULL の行は反対側が NULL のまま残り、後続イベントに値を引き継ぎません。キーと時刻が有効で測定値だけが NULL なら、その NULL
+が最新の状態として引き継がれることがあります。
+
+## 同時刻に複数の観測がある場合 {#splice-tie}
+
+[04-tie.sql](/assets/dbms-9.0/time-series-sql/splice-key/04-tie.sql) ·
+[期待結果](/assets/dbms-9.0/time-series-sql/splice-key/expected.json)
+
+このファイルは専用の2テーブルを作成し、照会後に削除します。10 ns に左の ID は 1、2、右は 101、102、103 です。20 ns に左の ID 10 が追加されます。
+
+| 代表の選択 | 左 ID | 右 ID |
+|---|---|---|
+| `FIRST` | `TIE LEFT FIRST BY L.ID` → 1 | `TIE RIGHT FIRST BY R.ID` → 101 |
+| `LAST` | `TIE LEFT LAST BY L.ID` → 2 | `TIE RIGHT LAST BY R.ID` → 103 |
+
+```sql
+SELECT L.ID AS LI, R.ID AS RI
+FROM T4373_SPP_L L TIMESTAMP(TM)
+SPLICE JOIN T4373_SPP_R R TIMESTAMP(TM)
+ON L.K=R.K
+TIE LEFT FIRST BY L.ID
+TIE RIGHT FIRST BY R.ID;
+```
+
+| LI | RI |
+| ---: | ---: |
+| 1 | 101 |
+| 2 | 102 |
+| 1 | 103 |
+| 10 | 101 |
+
+表は組み合わせを説明するための順序です。表示順が重要なら最後に `ORDER BY` を指定します。
+
+1. 10 ns では左右の ID の昇順で (1, 101)、(2, 102) を組み合わせます。
+2. 残った右の 103 には `TIE LEFT FIRST` で選んだ左の 1 を付けます。
+3. 20 ns では `TIE RIGHT FIRST` で選んだ右の 101 を引き継ぎます。`TIE RIGHT LAST BY R.ID` なら 103 です。
+
+`LAST` は代表値を選び、組み合わせの順序は変えません。代表値を選ぶ時刻のグループ内で `BY` キーの組は NULL を含まず、一意である必要があります。既定の `ERROR`
+は、必要な代表値が一意に決まらない場合に発生します。
+
+## 照会の開始時刻と直前の観測 {#splice-range}
+
+[2つのセンサーの例](#single-key)で 20 ms 以降を表示するとします。全履歴を結合してイベント時刻で絞ると、20 ms の A は 20、B は 30 です。両入力で 20 ms
+より前を先に除くと B の 13 ms の観測が消え、20 ms で B が NULL になります。
+
+最終 `WHERE` は結合結果に適用されます。`b.t` を 20 ms 以上に制限すると、20 ms の行も `b.t` が 13 ms のため除外されます。`OR b.t IS NULL`
+を追加しても範囲外の実時刻 13 ms
+は条件を満たしません。[範囲探索の確認](../../../performance-tuning/performance-query-tuning/#splice-plan)

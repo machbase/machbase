@@ -148,6 +148,17 @@ representative that carries forward is chosen with a per-side FIRST or LAST. The
 diagnoses the case where the representative is genuinely ambiguous. Source rows with a NULL key or
 NULL time are preserved with NULLs on the other side.
 
+### SPLICE keys and ties {#splice-key}
+
+Use equality conditions between inputs in `ON`. Combine composite keys with `AND`. Deterministic
+scalar expressions using one input per side are allowed. Volatile functions such as `RAND` are
+rejected. Directly comparing two same-type columns can enable the
+[single-key optimization](../../../../time-series-sql/joins/splice/#key-cost).
+
+`TIE LEFT` and `TIE RIGHT` select the representatives to pair with surplus events or carry forward.
+`FIRST` and `LAST` select the first and last rows in that side’s `BY` order.
+[Duplicate observations](../../../../time-series-sql/joins/splice/#splice-tie)
+
 ## Runnable Examples
 
 Run this after [the common exercise setup for Chapter 14](../../../../time-series-sql/#exercise-setup).
