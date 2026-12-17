@@ -419,6 +419,182 @@ SELECT t1.value, t2.name
 
 > FULL OUTER JOIN is not supported.
 
+### Reference earlier tables in a chain of inner joins {#multi-inner-join}
+
+{{< dbms_since "v9.0.0" >}}
+
+In Machbase 9.0 Standard Edition, the `ON` clause of an ordinary `INNER JOIN` can reference **one or
+more earlier tables and the new right-hand table** together. `JOIN` and `INNER JOIN` are equivalent.
+
+For example, join S to the measurement table H by ID, then join the device table A directly to H by
+device key K.
+
+```text
+S ─── H.ID = S.ID ─── H ─── H.K = A.K ─── A
+```
+
+[Download the lab](/assets/dbms-9.0/sql/inner-join/samples.zip) ·
+[Expected results](/assets/dbms-9.0/sql/inner-join/expected.json)
+
+#### Prepare the sample data
+
+Use a lab database where all three table names are unused. Run the statements once in order.
+Complete 02–04 before 05 adds two rows to H.
+
+[01-setup.sql](/assets/dbms-9.0/sql/inner-join/01-setup.sql)
+
+```sql
+CREATE LOG TABLE P169U_H (ID INTEGER, K INTEGER);
+CREATE LOG TABLE P169U_S (ID INTEGER, K INTEGER);
+CREATE LOG TABLE P169U_A (ID INTEGER, K INTEGER);
+INSERT INTO P169U_H VALUES (1, 9);
+INSERT INTO P169U_S VALUES (1, 10);
+INSERT INTO P169U_A VALUES (1, 9);
+```
+
+| Table | Alias | ID | K |
+|---|---|---:|---:|
+| P169U_H | H | 1 | 9 |
+| P169U_S | S | 1 | 10 |
+| P169U_A | A | 1 | 9 |
+
+#### Join two tables to the same table
+
+[02-multiple-join.sql](/assets/dbms-9.0/sql/inner-join/02-multiple-join.sql)
+
+```sql
+SELECT H.ID
+  FROM P169U_H H
+  JOIN P169U_S S ON H.ID = S.ID
+  JOIN P169U_A A ON H.K = A.K;
+```
+
+| ID |
+| ---: |
+| 1 |
+
+The first `ON` matches ID 1 in H and S. The second matches K = 9 in H and A, returning one row.
+Replacing the last condition with `S.K = A.K` compares 10 with 9 and returns no rows.
+
+#### Reference two earlier tables together
+
+Use `AND` to require A’s device key to match H and its measurement ID to match S.
+
+[03-composite.sql](/assets/dbms-9.0/sql/inner-join/03-composite.sql)
+
+```sql
+SELECT H.ID, S.K AS S_KEY, A.K AS A_KEY
+  FROM P169U_H H
+  JOIN P169U_S S ON H.ID = S.ID
+  JOIN P169U_A A ON H.K = A.K AND S.ID = A.ID;
+```
+
+| ID | S_KEY | A_KEY |
+| ---: | ---: | ---: |
+| 1 | 10 | 9 |
+
+If several rows match, the result includes every matching combination. Two NULLs do not match with
+`=`.
+
+#### Get the same result on earlier versions and Cluster {#inner-join-compat}
+
+On earlier Standard versions and on Cluster, each ordinary INNER JOIN requires its `ON` to reference
+the immediately preceding table and the new table. To preserve the predicates in 02, list the tables
+with commas and put both predicates in `WHERE`.
+
+[04-compatibility.sql](/assets/dbms-9.0/sql/inner-join/04-compatibility.sql)
+
+```sql
+SELECT H.ID
+  FROM P169U_H H, P169U_S S, P169U_A A
+ WHERE H.ID = S.ID AND H.K = A.K;
+```
+
+| ID |
+| ---: |
+| 1 |
+
+Use this rewrite for ordinary inner joins. Switching to `LEFT JOIN` preserves left rows even when no
+right row matches.
+[Compare ordinary and time-series joins](../../../../time-series-sql/joins/ordinary/)
+
+#### Find values in a range with a self join {#inner-self-range}
+
+In Standard, add two rows to H and reference the same table three times. Within this query, A and B
+supply the lower and upper bounds. C supplies the values to test.
+
+[05-self-join.sql](/assets/dbms-9.0/sql/inner-join/05-self-join.sql)
+
+```sql
+INSERT INTO P169U_H VALUES (2, 9);
+INSERT INTO P169U_H VALUES (3, 4);
+
+SELECT A.ID AS LO_ID, B.ID AS HI_ID, C.ID AS MATCH_ID
+  FROM P169U_H A
+  JOIN P169U_H B ON A.ID < B.ID
+  JOIN P169U_H C ON C.ID BETWEEN A.ID AND B.ID
+ ORDER BY A.ID, B.ID, C.ID;
+```
+
+| LO_ID | HI_ID | MATCH_ID |
+| ---: | ---: | ---: |
+| 1 | 2 | 1 |
+| 1 | 2 | 2 |
+| 1 | 3 | 1 |
+| 1 | 3 | 2 |
+| 1 | 3 | 3 |
+| 2 | 3 | 2 |
+| 2 | 3 | 3 |
+
+`BETWEEN` includes both endpoints. The three intervals (1, 2), (1, 3) and (2, 3) contribute 2, 3 and
+2 rows respectively, for a total of 7.
+
+#### Clean up the lab tables
+
+Drop the three tables created for this exercise and their data.
+
+[06-cleanup.sql](/assets/dbms-9.0/sql/inner-join/06-cleanup.sql)
+
+```sql
+DROP TABLE P169U_A;
+DROP TABLE P169U_S;
+DROP TABLE P169U_H;
+```
+
+### Inputs visible to ON {#inner-join-scope}
+
+In Machbase 9.0 Standard Edition, start with `FROM H` and add S, A and B in that order using INNER
+JOIN. At each step, `ON` must reference the new input and at least one earlier input. Scope follows
+the order in the SQL text.
+
+| Step | Earlier inputs | New input | Example |
+|---|---|---|---|
+| 1 | H | S | `H.ID = S.ID` |
+| 2 | H, S | A | `H.K = A.K AND S.ID = A.ID` |
+| 3 | H, S, A | B | `H.ID = B.ID` |
+
+**Scope is checked across the entire ON clause.** An individual `AND` term may filter just one input. The conditions in `ON` and `WHERE` together must connect all inputs.
+
+For example, `ON H.ID > 0 AND A.K > 0` filters each table separately. In an existing query,
+`WHERE H.ID = A.ID` can provide the missing connection. Writing the relationship in `ON` makes it
+easier to check.
+
+When mixing outer or time-series joins, follow the input order and matching rules of each join.
+Table-type restrictions still apply.
+
+### Troubleshoot JOIN errors {#inner-join-errors}
+
+When adding A to H and S, check the following conditions.
+
+| Error | Example | What to check |
+|---|---|---|
+| `ERR-02101` | `A.ID = B.ID` | B has not appeared yet. Reference it when joining B. |
+| `ERR-02101` | `H.K = S.K` | The new input A is missing. |
+| `ERR-02101` | `A.ID > 0`, `1 = 1` | Reference both an earlier input and the new input. |
+| `ERR-02101` | `H.ID > 0 AND A.K > 0` | No condition connects A, even after considering `WHERE`. |
+| `ERR-02014` | `ID = A.ID` | Qualify the intended column as `H.ID` or `S.ID`. |
+| `ERR-02236` | 33 FROM inputs | Each SELECT accepts up to 32. Count each self-join alias separately. |
+
 ---
 
 ## SERIES BY
@@ -440,6 +616,10 @@ SELECT c1, c2, SERIESNUM() AS grp
 ---
 
 ## SUBQUERY
+
+When joining inline views, stored views or CTEs, use the columns and aliases exposed by each input’s
+SELECT list in the outer `ON`. Restrictions on scalar subqueries and `IN (subquery)` in ON still
+apply. [ON scope](#inner-join-scope)
 
 ```sql
 -- FROM subquery (inline view)

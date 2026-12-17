@@ -55,6 +55,16 @@ LEFT JOIN을 썼는데도 왼쪽 행이 사라진다면 이 경우를 의심하�
 
 [공통 준비와 정리](../../#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
+### 세 테이블 이상을 연결할 때
+
+Machbase 9.0 Standard Edition의
+[다중 INNER JOIN](../../../reference/sql/syntax/select-syntax/#multi-inner-join)은 앞선 입력의 여러 컬럼으로 새
+테이블을 연결할 수 있습니다. [범위 자기 조인](../../../reference/sql/syntax/select-syntax/#inner-self-range)은 구간 안에서
+일치하는 행을 모두 반환합니다.
+
+시계열 JOIN은 종류에 따라 직전 관측을 선택하거나, 값을 보간하거나, 양쪽의 변화 시각을 합칩니다. 각 방식의 시간 조건과 `TIE` 규칙은
+[시계열 JOIN 문법](../../../reference/sql/syntax/time-series-join-syntax/)을 따릅니다.
+
 ## 예제 선택
 
 | 번호 | 목적 | 실행 |

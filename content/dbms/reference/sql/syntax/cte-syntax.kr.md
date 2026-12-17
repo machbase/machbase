@@ -281,6 +281,9 @@ WHERE value >= ?;
 
 ## 이름과 유효 범위
 
+다중 INNER JOIN에 CTE를 사용하면 CTE의 출력 컬럼만 조인 조건에 쓸 수 있습니다. CTE 내부의 테이블 별칭은 바깥 SELECT에서 참조할 수 없습니다.
+[다중 INNER JOIN에서 앞선 테이블 참조하기](../select-syntax/#multi-inner-join)
+
 ### 선언 순서
 
 뒤 CTE는 앞 CTE를 참조할 수 있습니다. 비재귀 CTE의 전방 참조, 자기 참조와 CTE 간 상호 참조는 지원하지

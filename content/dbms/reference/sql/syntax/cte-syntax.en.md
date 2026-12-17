@@ -279,6 +279,10 @@ Referencing a CTE multiple times does not multiply its original parameter count.
 
 ## Names and Scope
 
+When a CTE is an input to a chain of inner joins, use its output columns in the join predicates.
+Table aliases inside the CTE are local to its query.
+[Reference earlier tables in a chain of inner joins](../select-syntax/#multi-inner-join)
+
 ### Declaration Order
 
 Later CTEs can reference earlier CTEs. In nonrecursive CTEs, forward references,

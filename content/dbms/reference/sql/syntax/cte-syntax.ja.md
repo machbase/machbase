@@ -272,6 +272,9 @@ WHERE value >= ?;
 
 ## 名前と有効範囲
 
+複数の INNER JOIN に CTE を使う場合、結合条件には CTE の出力列を使います。CTE 内のテーブル別名は外側の SELECT から参照できません。
+[複数の INNER JOIN で前のテーブルを参照する](../select-syntax/#multi-inner-join)
+
 ### 宣言順序
 
 後のCTEは前のCTEを参照できます。非再帰CTEの前方参照、自己参照、CTE間の相互参照はサポートしません。

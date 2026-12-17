@@ -596,7 +596,7 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02011</code> | <code>ERR_QP_TOKEN_ERROR</code> | <code>Unrecognized token (%s).</code> |
 | <code>ERR-02012</code> | <code>ERR_QP_SINGLE_ROW_ERROR</code> | <code>Single row error. Single-row subquery returns more than one row. (NOT USED)</code> |
 | <code>ERR-02013</code> | <code>ERR_QP_NEED_GROUPBY_ERROR</code> | <code>A GROUP BY clause is required before HAVING.</code> |
-| <code>ERR-02014</code> | <code>ERR_QP_COLUMN_NAME_DUPLICATED</code> | <code>Column name is duplicated: (%s).</code> |
+| <code>ERR-02014</code> [Troubleshoot JOIN errors](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_COLUMN_NAME_DUPLICATED</code> | <code>Column name is duplicated: (%s).</code> |
 | <code>ERR-02015</code> | <code>ERR_QP_COLUMN_TYPE_INVALID</code> | <code>Invalid column type: (%s).</code> |
 | <code>ERR-02016</code> | <code>ERR_QP_NO_TABLE_PROPETY_FOUND</code> | <code>Table property (%s) does not exist.</code> |
 | <code>ERR-02017</code> | <code>ERR_QP_NO_TABLE_PROPETY_CONVERT</code> | <code>Error in converting table property. Cannot convert string (%s) to integer.</code> |
@@ -683,7 +683,7 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02098</code> | <code>ERR_QP_NOT_EQUJOIN</code> | <code>Error in joining tables. Only equi-join is allowed.</code> |
 | <code>ERR-02099</code> | <code>ERR_QP_JOIN_OR</code> | <code>Error in joining tables. The OR condition for a join predicate is not allowed.</code> |
 | <code>ERR-02100</code> | <code>ERR_QP_JOIN_FUNCTION_EXPR</code> | <code>Error in joining tables. The join predicate cannot use functions.</code> |
-| <code>ERR-02101</code> | <code>ERR_QP_JOIN_PERMUTATION</code> | <code>Error in joining tables. Cannot join without join predicate.</code> |
+| <code>ERR-02101</code> [Troubleshoot JOIN errors](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_JOIN_PERMUTATION</code> | <code>Error in joining tables. Cannot join without join predicate.</code> |
 | <code>ERR-02102</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_NOT_EXIST</code> | <code>Collector (%s.%s) does not exist.</code> |
 | <code>ERR-02103</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_ALREADY_EXISTS</code> | <code>The collector (%s.%s) already exists.</code> |
 | <code>ERR-02104</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_NO_TEMPLATE_EXISTS</code> | <code>The template file (%s) does not exist.</code> |
@@ -818,7 +818,7 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02233</code> | <code>ERR_QP_INSERT_VALUE_LOCATION</code> | <code>Error occurred at column (%u): (%s)</code> |
 | <code>ERR-02234</code> | <code>ERR_QP_SET_OP_COUNT</code> | <code>Set operator column counts do not match (%d and %d).</code> |
 | <code>ERR-02235</code> | <code>ERR_QP_SERIES_BY</code> | <code>SERIES BY clause is not allowed here.</code> |
-| <code>ERR-02236</code> | <code>ERR_QP_TOO_MANY_TABLES_IN_JOIN</code> | <code>For a table list in FROM clause, The number of tables should be less than 32.</code> |
+| <code>ERR-02236</code> [Troubleshoot JOIN errors](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_TOO_MANY_TABLES_IN_JOIN</code> | <code>For a table list in FROM clause, The number of tables should be less than 32.</code> |
 | <code>ERR-02237</code> | <code>ERR_QP_INDEX_NOT_CREATED_ON_TABLE</code> | <code>The index &lt;%s&gt; is not an index for the table &lt;%s&gt;.</code> |
 | <code>ERR-02238</code> | <code>ERR_QP_NO_JOIN_TYPE</code> | <code>This type of join is not allowed.</code> |
 | <code>ERR-02239</code> | <code>ERR_QP_INVALID_USE_AGGR_FUNC</code> | <code>Invalid use of aggregation function.</code> |

@@ -77,6 +77,12 @@ DROP TABLE perf_event_demo;
 [TAG テーブルの補間](#tag-interpolate-plan) ·
 [TAG テーブルで特定のセンサーの値を補間する](../../time-series-sql/joins/interpolate/#tag-interpolation)
 
+### 複数の INNER JOIN の結合条件
+
+新しいテーブルごとに、どの入力のどのキーと結ぶかを確認します。同じ ID が片側に2行、反対側に3行あれば、ID
+だけの比較では6通りになります。装置キーも必要な関係なら条件に加えます。外部結合のフィルターを移す場合は一致しない行の扱いを確認します。
+[複数の INNER JOIN で前のテーブルを参照する](../../reference/sql/syntax/select-syntax/#multi-inner-join)
+
 ### 補間結合のキー分布と実行コスト {#interpolate-key-cost}
 
 [工場別の装置の例](../../time-series-sql/joins/interpolate/#factory-device)のように識別に必要なキーをすべて指定します。工場間で装置番号を再利用するとき、装置番号だけで結合すると他の工場の観測が混ざる場合があります。

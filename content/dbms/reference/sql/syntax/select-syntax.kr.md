@@ -412,6 +412,172 @@ SELECT t1.value, t2.name
 
 > FULL OUTER JOIN은 지원하지 않습니다.
 
+### 다중 INNER JOIN에서 앞선 테이블 참조하기 {#multi-inner-join}
+
+{{< dbms_since "v9.0.0" >}}
+
+Machbase 9.0 Standard Edition에서는 일반 `INNER JOIN`의 `ON` 조건에 **앞서 등장한 테이블 중 하나 이상과 새로 추가하는 오른쪽 테이블**을
+함께 지정할 수 있습니다. `JOIN`과 `INNER JOIN`은 같습니다.
+
+예를 들어 측정 테이블 H에 S를 ID로 연결한 뒤, 장비 테이블 A도 H의 장비 키 K로 직접 연결할 수 있습니다.
+
+```text
+S ─── H.ID = S.ID ─── H ─── H.K = A.K ─── A
+```
+
+[실습 파일 전체](/assets/dbms-9.0/sql/inner-join/samples.zip) ·
+[기대 결과](/assets/dbms-9.0/sql/inner-join/expected.json)
+
+#### 실습 데이터 준비
+
+아래 세 테이블이 없는 실습 DB에서 각 문장을 순서대로 한 번씩 실행합니다. 05에서 H에 두 행을 추가하므로 02–04를 먼저 실행하세요.
+
+[01-setup.sql](/assets/dbms-9.0/sql/inner-join/01-setup.sql)
+
+```sql
+CREATE LOG TABLE P169U_H (ID INTEGER, K INTEGER);
+CREATE LOG TABLE P169U_S (ID INTEGER, K INTEGER);
+CREATE LOG TABLE P169U_A (ID INTEGER, K INTEGER);
+INSERT INTO P169U_H VALUES (1, 9);
+INSERT INTO P169U_S VALUES (1, 10);
+INSERT INTO P169U_A VALUES (1, 9);
+```
+
+| 테이블 | 별칭 | ID | K |
+|---|---|---:|---:|
+| P169U_H | H | 1 | 9 |
+| P169U_S | S | 1 | 10 |
+| P169U_A | A | 1 | 9 |
+
+#### 한 테이블에 두 테이블 연결하기
+
+[02-multiple-join.sql](/assets/dbms-9.0/sql/inner-join/02-multiple-join.sql)
+
+```sql
+SELECT H.ID
+  FROM P169U_H H
+  JOIN P169U_S S ON H.ID = S.ID
+  JOIN P169U_A A ON H.K = A.K;
+```
+
+| ID |
+| ---: |
+| 1 |
+
+첫 번째 `ON`은 H와 S의 ID가 모두 1인 행을 연결합니다. 다음 `ON`에서는 H와 A의 K가 모두 9이므로 한 행이 나옵니다. 마지막 조건을 `S.K = A.K`로 바꾸면
+10과 9를 비교하므로 결과는 0행입니다.
+
+#### 앞선 두 테이블의 컬럼 함께 사용하기
+
+A의 장비 키는 H와, 측정 ID는 S와 일치해야 한다면 두 조건을 `AND`로 연결합니다.
+
+[03-composite.sql](/assets/dbms-9.0/sql/inner-join/03-composite.sql)
+
+```sql
+SELECT H.ID, S.K AS S_KEY, A.K AS A_KEY
+  FROM P169U_H H
+  JOIN P169U_S S ON H.ID = S.ID
+  JOIN P169U_A A ON H.K = A.K AND S.ID = A.ID;
+```
+
+| ID | S_KEY | A_KEY |
+| ---: | ---: | ---: |
+| 1 | 10 | 9 |
+
+일치하는 행이 여러 개면 조건을 만족하는 모든 조합이 나옵니다. 양쪽 값이 모두 NULL이어도 `=`로는 일치하지 않습니다.
+
+#### 이전 버전과 Cluster에서 같은 결과 얻기 {#inner-join-compat}
+
+이전 Standard 버전과 Cluster에서는 일반 INNER JOIN의 각 `ON`이 바로 앞 테이블과 새 테이블을 참조해야 합니다. 02의 조건을 그대로 유지하려면 테이블을
+쉼표로 나열하고 두 조건을 `WHERE`에 적습니다.
+
+[04-compatibility.sql](/assets/dbms-9.0/sql/inner-join/04-compatibility.sql)
+
+```sql
+SELECT H.ID
+  FROM P169U_H H, P169U_S S, P169U_A A
+ WHERE H.ID = S.ID AND H.K = A.K;
+```
+
+| ID |
+| ---: |
+| 1 |
+
+이 변환은 일반 INNER JOIN에 사용합니다. `LEFT JOIN`으로 바꾸면 일치하는 오른쪽 행이 없어도 왼쪽 행이 남습니다.
+[일반 JOIN과 시계열 JOIN 비교](../../../../time-series-sql/joins/ordinary/)
+
+#### 자기 조인으로 범위 안의 값 찾기 {#inner-self-range}
+
+Standard에서 H에 두 행을 추가한 뒤 같은 테이블을 세 번 참조합니다. 이 문장 안에서 A와 B는 각각 구간의 시작과 끝을, C는 구간 안에서 찾을 값을 나타냅니다.
+
+[05-self-join.sql](/assets/dbms-9.0/sql/inner-join/05-self-join.sql)
+
+```sql
+INSERT INTO P169U_H VALUES (2, 9);
+INSERT INTO P169U_H VALUES (3, 4);
+
+SELECT A.ID AS LO_ID, B.ID AS HI_ID, C.ID AS MATCH_ID
+  FROM P169U_H A
+  JOIN P169U_H B ON A.ID < B.ID
+  JOIN P169U_H C ON C.ID BETWEEN A.ID AND B.ID
+ ORDER BY A.ID, B.ID, C.ID;
+```
+
+| LO_ID | HI_ID | MATCH_ID |
+| ---: | ---: | ---: |
+| 1 | 2 | 1 |
+| 1 | 2 | 2 |
+| 1 | 3 | 1 |
+| 1 | 3 | 2 |
+| 1 | 3 | 3 |
+| 2 | 3 | 2 |
+| 2 | 3 | 3 |
+
+`BETWEEN`은 양끝을 포함합니다. 구간 (1, 2)에서 2행, (1, 3)에서 3행, (2, 3)에서 2행이 나와 총 7행입니다.
+
+#### 실습 테이블 정리
+
+실습에서 만든 세 테이블과 데이터를 삭제합니다.
+
+[06-cleanup.sql](/assets/dbms-9.0/sql/inner-join/06-cleanup.sql)
+
+```sql
+DROP TABLE P169U_A;
+DROP TABLE P169U_S;
+DROP TABLE P169U_H;
+```
+
+### ON에서 참조할 수 있는 입력 {#inner-join-scope}
+
+Machbase 9.0 Standard Edition에서 `FROM H` 뒤에 S, A, B를 차례로 INNER JOIN하면 각 단계의 `ON`은 새 입력과 앞선 입력 중 하나
+이상을 참조해야 합니다. 참조 범위는 SQL에 적은 순서로 판단합니다.
+
+| 단계 | 앞선 입력 | 새 입력 | 조건 예 |
+|---|---|---|---|
+| 1 | H | S | `H.ID = S.ID` |
+| 2 | H, S | A | `H.K = A.K AND S.ID = A.ID` |
+| 3 | H, S, A | B | `H.ID = B.ID` |
+
+**참조 범위는 ON 전체를 기준으로 검사합니다.** 개별 `AND` 항에 한쪽 입력만 사용하는 필터를 둘 수 있습니다. 모든 입력이 실제로 연결되는지는 `ON`과 `WHERE`를 함께 확인합니다.
+
+예를 들어 `ON H.ID > 0 AND A.K > 0`은 양쪽 값을 각각 검사할 뿐 H와 A의 관계를 정하지 않습니다. 이런 형태의 기존 SQL에서
+`WHERE H.ID = A.ID`가 연결 조건이 될 수 있습니다. 새 쿼리는 테이블 간 관계를 `ON`에 직접 적으면 확인하기 쉽습니다.
+
+OUTER JOIN이나 시계열 JOIN을 섞어 쓰면 각 JOIN의 입력 순서와 매칭 규칙을 따릅니다. 테이블 유형별 제약도 그대로 적용됩니다.
+
+### JOIN 오류 해결 {#inner-join-errors}
+
+H와 S에 A를 추가하는 단계에서 다음 항목을 확인합니다.
+
+| 오류 | 조건 예 | 확인할 내용 |
+|---|---|---|
+| `ERR-02101` | `A.ID = B.ID` | B가 아직 등장하지 않았습니다. B를 연결하는 단계에서 참조하세요. |
+| `ERR-02101` | `H.K = S.K` | 새 입력 A가 빠졌습니다. |
+| `ERR-02101` | `A.ID > 0`, `1 = 1` | 앞선 입력과 새 입력을 함께 참조하세요. |
+| `ERR-02101` | `H.ID > 0 AND A.K > 0` | `WHERE`까지 포함해도 A와 연결하는 조건이 없습니다. |
+| `ERR-02014` | `ID = A.ID` | `H.ID`나 `S.ID`처럼 의도한 별칭을 지정하세요. |
+| `ERR-02236` | FROM 입력 33개 | 한 SELECT에 최대 32개입니다. 자기 조인의 별칭도 각각 셉니다. |
+
 ---
 
 ## SERIES BY
@@ -433,6 +599,9 @@ SELECT c1, c2, SERIESNUM() AS grp
 ---
 
 ## SUBQUERY
+
+인라인 뷰, 저장 VIEW, CTE를 조인하면 바깥 `ON`에서는 각 입력의 SELECT 목록이 공개한 컬럼과 별칭을 사용합니다. ON 안의 스칼라 서브쿼리와
+`IN (subquery)`에 관한 기존 제한도 적용됩니다. [ON의 참조 범위](#inner-join-scope)
 
 ```sql
 -- FROM 절 서브쿼리 (인라인 뷰)

@@ -60,6 +60,18 @@ The full definition of the writing order and argument restrictions is in
 
 Check [the common setup and cleanup](../../#exercise-setup) first. The SQL below runs after setup.sql.
 
+### Joining three or more tables
+
+In Machbase 9.0 Standard Edition,
+[multiple inner joins](../../../reference/sql/syntax/select-syntax/#multi-inner-join) can connect
+the new table using columns from several earlier inputs. A
+[range self join](../../../reference/sql/syntax/select-syntax/#inner-self-range) returns every
+matching row in each interval.
+
+Time-series joins can select a preceding observation, interpolate a value or merge event times.
+Follow the time predicates and `TIE` rules in the
+[time-series JOIN syntax](../../../reference/sql/syntax/time-series-join-syntax/).
+
 ## Choosing an Example
 
 | No. | Purpose | Run |

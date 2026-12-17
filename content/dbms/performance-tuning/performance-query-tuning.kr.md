@@ -79,6 +79,12 @@ DROP TABLE perf_event_demo;
 [TAG 테이블의 보간 조회](#tag-interpolate-plan) ·
 [TAG 테이블에서 특정 센서의 값 보간하기](../../time-series-sql/joins/interpolate/#tag-interpolation)
 
+### 다중 INNER JOIN의 연결 조건
+
+새 테이블마다 앞선 어느 입력과 어떤 키로 연결되는지 확인합니다. 예를 들어 ID가 같은 행이 한쪽에 2개, 다른 쪽에 3개이면 ID만 비교할 때 6개 조합이 나옵니다. 실제
+관계가 장비 키까지 요구하면 그 조건도 포함하세요. 필터를 옮길 때는 미매칭 행을 유지해야 하는 OUTER JOIN의 결과를 확인합니다.
+[다중 INNER JOIN에서 앞선 테이블 참조하기](../../reference/sql/syntax/select-syntax/#multi-inner-join)
+
 ### 보간 조인의 키 분포와 실행 비용 {#interpolate-key-cost}
 
 [공장별 장비 보간](../../time-series-sql/joins/interpolate/#factory-device)처럼 실제 식별에 필요한 키를 모두 지정합니다. 공장마다

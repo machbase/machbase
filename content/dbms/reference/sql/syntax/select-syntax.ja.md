@@ -408,6 +408,172 @@ SELECT t1.value, t2.name
 
 > FULL OUTER JOINはサポートしません。
 
+### 複数の INNER JOIN で前のテーブルを参照する {#multi-inner-join}
+
+{{< dbms_since "v9.0.0" >}}
+
+Machbase 9.0 Standard Edition の通常の `INNER JOIN` では、`ON` 条件に
+**すでに登場したテーブルのうち1つ以上と、新たに追加する右側のテーブル**を一緒に指定できます。`JOIN` と `INNER JOIN` は同じ意味です。
+
+例えば、測定テーブル H に S を ID で結合した後、装置テーブル A も H の装置キー K で直接結合できます。
+
+```text
+S ─── H.ID = S.ID ─── H ─── H.K = A.K ─── A
+```
+
+[実習ファイル一式](/assets/dbms-9.0/sql/inner-join/samples.zip) ·
+[期待結果](/assets/dbms-9.0/sql/inner-join/expected.json)
+
+#### 実習データの準備
+
+3つのテーブル名が未使用の実習 DB で各文を順番に1回ずつ実行します。05 で H に2行追加するため、先に 02〜04 を実行します。
+
+[01-setup.sql](/assets/dbms-9.0/sql/inner-join/01-setup.sql)
+
+```sql
+CREATE LOG TABLE P169U_H (ID INTEGER, K INTEGER);
+CREATE LOG TABLE P169U_S (ID INTEGER, K INTEGER);
+CREATE LOG TABLE P169U_A (ID INTEGER, K INTEGER);
+INSERT INTO P169U_H VALUES (1, 9);
+INSERT INTO P169U_S VALUES (1, 10);
+INSERT INTO P169U_A VALUES (1, 9);
+```
+
+| テーブル | 別名 | ID | K |
+|---|---|---:|---:|
+| P169U_H | H | 1 | 9 |
+| P169U_S | S | 1 | 10 |
+| P169U_A | A | 1 | 9 |
+
+#### 1つのテーブルに2つのテーブルを結合する
+
+[02-multiple-join.sql](/assets/dbms-9.0/sql/inner-join/02-multiple-join.sql)
+
+```sql
+SELECT H.ID
+  FROM P169U_H H
+  JOIN P169U_S S ON H.ID = S.ID
+  JOIN P169U_A A ON H.K = A.K;
+```
+
+| ID |
+| ---: |
+| 1 |
+
+最初の `ON` で H と S の ID 1 が一致し、次の `ON` で H と A の K 9 が一致するので1行を返します。最後を `S.K = A.K` に変えると 10 と 9
+を比較するため結果は0行です。
+
+#### 前の2つのテーブルの列を同時に使う
+
+A の装置キーが H、測定 ID が S と一致する必要がある場合は、2条件を `AND` で結びます。
+
+[03-composite.sql](/assets/dbms-9.0/sql/inner-join/03-composite.sql)
+
+```sql
+SELECT H.ID, S.K AS S_KEY, A.K AS A_KEY
+  FROM P169U_H H
+  JOIN P169U_S S ON H.ID = S.ID
+  JOIN P169U_A A ON H.K = A.K AND S.ID = A.ID;
+```
+
+| ID | S_KEY | A_KEY |
+| ---: | ---: | ---: |
+| 1 | 10 | 9 |
+
+一致する行が複数あれば、条件を満たすすべての組み合わせを返します。両方が NULL でも `=` では一致しません。
+
+#### 旧バージョンと Cluster で同じ結果を得る {#inner-join-compat}
+
+旧バージョンの Standard と Cluster の通常の INNER JOIN では、各 `ON` が直前のテーブルと新しいテーブルを参照する必要があります。02
+の条件を保つにはテーブルをカンマで列挙し、両条件を `WHERE` に記述します。
+
+[04-compatibility.sql](/assets/dbms-9.0/sql/inner-join/04-compatibility.sql)
+
+```sql
+SELECT H.ID
+  FROM P169U_H H, P169U_S S, P169U_A A
+ WHERE H.ID = S.ID AND H.K = A.K;
+```
+
+| ID |
+| ---: |
+| 1 |
+
+この書き換えは通常の INNER JOIN に使います。`LEFT JOIN`
+に変えると右側に一致する行がなくても左行を残します。[通常の JOIN と時系列 JOIN の比較](../../../../time-series-sql/joins/ordinary/)
+
+#### 自己結合で範囲内の値を探す {#inner-self-range}
+
+Standard で H に2行追加し、同じテーブルを3回参照します。この文の A と B は区間の下限と上限、C はその区間で探す値を表します。
+
+[05-self-join.sql](/assets/dbms-9.0/sql/inner-join/05-self-join.sql)
+
+```sql
+INSERT INTO P169U_H VALUES (2, 9);
+INSERT INTO P169U_H VALUES (3, 4);
+
+SELECT A.ID AS LO_ID, B.ID AS HI_ID, C.ID AS MATCH_ID
+  FROM P169U_H A
+  JOIN P169U_H B ON A.ID < B.ID
+  JOIN P169U_H C ON C.ID BETWEEN A.ID AND B.ID
+ ORDER BY A.ID, B.ID, C.ID;
+```
+
+| LO_ID | HI_ID | MATCH_ID |
+| ---: | ---: | ---: |
+| 1 | 2 | 1 |
+| 1 | 2 | 2 |
+| 1 | 3 | 1 |
+| 1 | 3 | 2 |
+| 1 | 3 | 3 |
+| 2 | 3 | 2 |
+| 2 | 3 | 3 |
+
+`BETWEEN` は両端を含みます。区間 (1, 2) で2行、(1, 3) で3行、(2, 3) で2行の合計7行です。
+
+#### 実習用テーブルの削除
+
+実習で作成した3テーブルとデータを削除します。
+
+[06-cleanup.sql](/assets/dbms-9.0/sql/inner-join/06-cleanup.sql)
+
+```sql
+DROP TABLE P169U_A;
+DROP TABLE P169U_S;
+DROP TABLE P169U_H;
+```
+
+### ON から参照できる入力 {#inner-join-scope}
+
+Machbase 9.0 Standard Edition で `FROM H` に S、A、B を順に INNER JOIN する場合、各 `ON`
+で新しい入力と前の入力のうち1つ以上を参照します。参照範囲は SQL の記述順で決まります。
+
+| 段階 | 前の入力 | 新しい入力 | 条件の例 |
+|---|---|---|---|
+| 1 | H | S | `H.ID = S.ID` |
+| 2 | H, S | A | `H.K = A.K AND S.ID = A.ID` |
+| 3 | H, S, A | B | `H.ID = B.ID` |
+
+**参照範囲は ON 全体で確認します。** 個々の `AND` 項には片側だけのフィルターを指定できます。すべての入力がつながっているかは `ON` と `WHERE` を合わせて確認します。
+
+例えば `ON H.ID > 0 AND A.K > 0` は両側を個別に絞るだけです。既存の文では `WHERE H.ID = A.ID`
+が結合条件になる場合があります。新しい文ではテーブル間の関係を `ON` に書くと確認しやすくなります。
+
+外部結合や時系列 JOIN を組み合わせる場合は各 JOIN の入力順と照合規則に従います。テーブル種別ごとの制約も引き続き適用されます。
+
+### JOIN エラーの対処 {#inner-join-errors}
+
+H と S に A を追加する段階で次の点を確認します。
+
+| エラー | 条件の例 | 確認事項 |
+|---|---|---|
+| `ERR-02101` | `A.ID = B.ID` | B は未登場です。B を結合する段階で参照します。 |
+| `ERR-02101` | `H.K = S.K` | 新しい入力 A がありません。 |
+| `ERR-02101` | `A.ID > 0`, `1 = 1` | 前の入力と新しい入力の両方を参照します。 |
+| `ERR-02101` | `H.ID > 0 AND A.K > 0` | `WHERE` を含めても A をつなぐ条件がありません。 |
+| `ERR-02014` | `ID = A.ID` | `H.ID` や `S.ID` のように対象の別名を指定します。 |
+| `ERR-02236` | FROM 入力が33個 | 1つの SELECT で最大32個です。自己結合の別名も個別に数えます。 |
+
 ---
 
 ## SERIES BY
@@ -429,6 +595,9 @@ SELECT c1, c2, SERIESNUM() AS grp
 ---
 
 ## SUBQUERY
+
+インラインビュー、保存したビュー、CTE を結合する場合、外側の `ON` では各入力の SELECT リストで公開した列と別名を使います。ON 内のスカラーサブクエリーと
+`IN (subquery)` の制約も引き続き適用されます。 [ON の参照範囲](#inner-join-scope)
 
 ```sql
 -- FROM句のサブクエリ（インラインビュー）

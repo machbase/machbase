@@ -79,6 +79,13 @@ the execution plan and results.
 [Interpolation on TAG tables](#tag-interpolate-plan) ·
 [Interpolate one sensor in a TAG table](../../time-series-sql/joins/interpolate/#tag-interpolation)
 
+### Check the links between inner joins
+
+For each new table, check which earlier input and key it matches. If one ID occurs twice on one side
+and three times on the other, matching on ID alone produces six combinations. Include the device key
+too if the relationship requires it. Check unmatched rows before moving filters in outer joins.
+[Reference earlier tables in a chain of inner joins](../../reference/sql/syntax/select-syntax/#multi-inner-join)
+
 ### Key distribution and interpolation cost {#interpolate-key-cost}
 
 Use all identifying columns as in the

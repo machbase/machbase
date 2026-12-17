@@ -48,6 +48,14 @@ LEFT JOINの後で、右側の列がNULLでないことをWHEREで要求する�
 句の順序と引数の制約は、[時系列JOIN、TIMESTAMP、TIEのBNF](../../../reference/sql/syntax/time-series-join-syntax/)
 を参照してください。[共通の準備と後片付け](../../#실습-준비)に従い、setup.sqlを実行してから例を試します。
 
+### 3つ以上のテーブルを結合する場合
+
+Machbase 9.0 Standard Edition
+の[複数の INNER JOIN](../../../reference/sql/syntax/select-syntax/#multi-inner-join)では複数の前の入力の列を使って新しいテーブルを結合できます。[範囲の自己結合](../../../reference/sql/syntax/select-syntax/#inner-self-range)は区間内の該当行をすべて返します。
+
+時系列 JOIN は種類に応じて直前の観測の選択、補間、双方のイベント時刻の結合を行います。時間条件と `TIE`
+の規則は[時系列 JOIN 構文](../../../reference/sql/syntax/time-series-join-syntax/)を参照してください。
+
 ## 例を選ぶ
 
 | 番号 | 目的 | 実行 |
