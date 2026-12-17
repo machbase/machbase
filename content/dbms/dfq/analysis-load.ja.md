@@ -174,6 +174,22 @@ ORDER BY id;
 [MCAP トピック別のメッセージ間隔](../formats/mcap/#topic-gap) ·
 [TEXT の比較規則](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
 
+### ファイルからトピック別の変化量を求める {#file-lag-delta}
+
+[11-files.sql](/assets/dbms-9.0/time-series-sql/window-expression/11-files.sql)
+
+上の `topics.csv` で同じトピックの直前の値を直接引きます。ID 順の `diff` は NULL、NULL、2、5 です。
+
+```sql
+SELECT id, reading,
+       reading - LAG(reading, 1) OVER (PARTITION BY topic ORDER BY id) AS diff
+FROM READ('/srv/dfq/text-partition/topics.csv',
+          'format=csv', 'header=true', 'type.topic=TEXT')
+ORDER BY id;
+```
+
+[ウィンドウ式と旧バージョンの例](../../reference/sql/syntax/window-function-over-syntax/#window-expressions)
+
 ## MCAP でトピック別のメッセージ数を求める {#mcap-topic-counts}
 
 [集計の実習](../formats/mcap/#count-messages)の `topics.mcap` には2つのモーターのメッセージが混在しています。`target=messages`

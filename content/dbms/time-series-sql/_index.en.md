@@ -23,6 +23,7 @@ this chapter are described for the Standard Edition.
 | [14.4 SUBSAMPLE](./subsample/) | Six ways to select source observations |
 | [14.5 Further Sampling Uses](./sampling-advanced/) | Expected keys, cross PREV, and the window form |
 | [14.6 The ROWS Window Frame](./rows/) | Moving and cumulative aggregation · [Which rows to aggregate and which to display](./rows/#filter-scope) |
+| [Changes per sensor](../reference/sql/syntax/window-function-over-syntax/#window-expressions) | `LAG`, `LEAD`, `ABS` · [Window expression lab](/assets/dbms-9.0/time-series-sql/window-expression/samples.zip) |
 | [14.7 Selection Aggregates and Corrected Sums](./aggregates/) | Choosing a reference row and correcting summation error |
 | [14.8 PIVOT](./pivot/) | Turning series into comparison columns |
 | [14.9 SOURCE and PROVENANCE](./provenance/) | Tracing the source observations used in a computation |

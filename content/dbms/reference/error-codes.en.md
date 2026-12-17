@@ -115,6 +115,11 @@ errors OFF, an updated SDK is required to map the new code to `21000`.
 | `ERR-02037` | `Function [%s] argument data type does not match.` | Function argument type mismatch |
 | `ERR-02040` | `Invalid time range.` | Time range is not allowed |
 
+If an earlier version rejects `value - LAG(...) OVER (...)` with `ERR-02351`, use the
+[subquery example](../sql/syntax/window-function-over-syntax/#window-compatible). Machbase 9.0
+Standard Edition still restricts nested windows and direct calls in WHERE. Passing a window result
+to an ordinary aggregate raises `ERR-02239`.
+
 ## Table, Column, and Input Data Errors
 
 | Code | Message | Common Cause |
@@ -852,7 +857,7 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02236</code> [Troubleshoot JOIN errors](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_TOO_MANY_TABLES_IN_JOIN</code> | <code>For a table list in FROM clause, The number of tables should be less than 32.</code> |
 | <code>ERR-02237</code> | <code>ERR_QP_INDEX_NOT_CREATED_ON_TABLE</code> | <code>The index &lt;%s&gt; is not an index for the table &lt;%s&gt;.</code> |
 | <code>ERR-02238</code> | <code>ERR_QP_NO_JOIN_TYPE</code> | <code>This type of join is not allowed.</code> |
-| <code>ERR-02239</code> | <code>ERR_QP_INVALID_USE_AGGR_FUNC</code> | <code>Invalid use of aggregation function.</code> |
+| <code>ERR-02239</code> [Where window functions can appear](../sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_INVALID_USE_AGGR_FUNC</code> | <code>Invalid use of aggregation function.</code> |
 | <code>ERR-02240</code> | <code>ERR_QP_INVALID_COLUMN_TYPE_FOR_FETCH</code> | <code>Cannot fetch column with type (%s).</code> |
 | <code>ERR-02241</code> | <code>ERR_QP_UNSUPPORTED_JOIN_TABLES</code> | <code>Join between LOG table and fixed table is not supported in Cluster Edition.</code> |
 | <code>ERR-02242</code> | <code>ERR_QP_EQUIJOIN_WITH_LOGTABLE_JOIN</code> | <code>Only equality predicates are supported when joining LOG tables in Cluster Edition.</code> |
@@ -963,7 +968,7 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02348</code> | <code>ERR_QP_ALTER_SET_PROP_NOT_SUPPORT_ON_CLUSTER</code> | <code>Alter table set %s not support on cluster.</code> |
 | <code>ERR-02349</code> | <code>ERR_QP_BIND_VARIABLE_NOT_SUPPORTED_NEW_TAG</code> | <code>Bind variable is not supported for new tag.</code> |
 | <code>ERR-02350</code> | <code>ERR_QP_WINDOW_FUNCTION_OVER_EXISTS</code> | <code>The function (%s) requires OVER clause.</code> |
-| <code>ERR-02351</code> | <code>ERR_QP_NO_WINDOW_CONTEXT</code> | <code>Window function is allowed only in SELECT list.</code> |
+| <code>ERR-02351</code> [Where window functions can appear](../sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_NO_WINDOW_CONTEXT</code> | <code>Window function is allowed only in SELECT list.</code> |
 | <code>ERR-02352</code> | <code>ERR_QP_FUNCTION_OVER</code> | <code>OVER clause is not applicable on (%s).</code> |
 | <code>ERR-02353</code> | <code>ERR_QP_OVER_INVALID_TYPE</code> | <code>Invalid data type (%s) in OVER clause.</code> |
 | <code>ERR-02354</code> | <code>ERR_QP_OVER_CONSTANT</code> | <code>Constant is not allowed in OVER clause.</code> |

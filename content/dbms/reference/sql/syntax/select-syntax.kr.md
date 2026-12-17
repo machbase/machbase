@@ -68,6 +68,13 @@ SUBSAMPLE은 HAVING 뒤, WITH PROVENANCE는 최종 ORDER BY 앞에 작성합니�
 
 ### 대상 목록 (target_list)
 
+Machbase 9.0 Standard Edition에서는 일반 SELECT 목록에서 `value - LAG(value, 1) OVER (ORDER BY time)`처럼 윈도
+결과를 계산에 바로 사용할 수 있습니다. 같은 쿼리의 WHERE는 윈도 계산에 들어갈 행을 먼저 제한합니다. 계산된 값으로 필터링하거나 집계하려면 결과에 별칭을 주고 바깥
+SELECT에서 참조합니다.
+
+[SELECT 결과 식에서 윈도 함수 사용하기](../window-function-over-syntax/#window-expressions) ·
+[윈도 함수 사용 위치](../window-function-over-syntax/#window-expression-scope)
+
 ```sql
 target_list ::=
     '*'

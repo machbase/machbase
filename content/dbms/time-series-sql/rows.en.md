@@ -172,6 +172,29 @@ A full-partition COUNT is computed once per partition. A numeric SUM from the st
 current row adds only new values. `ROWS` advances by row, while `RANGE` includes peers together.
 Moving frames are scanned again for each output row.
 
+### Deviation from a moving average {#window-deviation}
+
+[Use window functions in SELECT expressions](../../reference/sql/syntax/window-function-over-syntax/#window-expressions)
+· [01-setup.sql](/assets/dbms-9.0/time-series-sql/window-expression/01-setup.sql) ·
+[05-multiple.sql](/assets/dbms-9.0/time-series-sql/window-expression/05-multiple.sql) ·
+[10-cleanup.sql](/assets/dbms-9.0/time-series-sql/window-expression/10-cleanup.sql)
+
+Use `DOC_LAG_SENSOR` from `01-setup.sql` for this separate exercise. Subtract the average of the
+current and preceding readings from the current value.
+
+```sql
+SELECT name, time, value,
+       value - AVG(value) OVER (
+           PARTITION BY name ORDER BY time
+           ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+       ) AS deviation
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+The first frame contains just 100, so the difference is 0. The next two differences are
+`110 − 105 = 5` and `120 − 115 = 5`.
+
 ### Which rows to aggregate and which to display {#filter-scope}
 
 [05-filter.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/05-filter.sql)

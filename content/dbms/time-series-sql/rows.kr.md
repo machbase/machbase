@@ -163,6 +163,27 @@ ORDER BY id;
 전체 파티션의 COUNT는 파티션마다 한 번 계산합니다. 첫 행부터 현재까지의 숫자형 SUM은 새로 포함된 값만 더합니다. `ROWS`는 한 행씩, `RANGE`는 정렬 키가 같은
 행을 함께 포함합니다. 이동 프레임은 각 출력 행에서 범위를 다시 읽습니다.
 
+### 현재 값과 이동 평균의 차이 {#window-deviation}
+
+[SELECT 결과 식에서 윈도 함수 사용하기](../../reference/sql/syntax/window-function-over-syntax/#window-expressions)
+· [01-setup.sql](/assets/dbms-9.0/time-series-sql/window-expression/01-setup.sql) ·
+[05-multiple.sql](/assets/dbms-9.0/time-series-sql/window-expression/05-multiple.sql) ·
+[10-cleanup.sql](/assets/dbms-9.0/time-series-sql/window-expression/10-cleanup.sql)
+
+앞의 6행 실습과 별도로 `01-setup.sql`의 `DOC_LAG_SENSOR`를 사용합니다. 각 행에서 현재 값과 직전 값의 평균을 구하고 현재 값에서 뺍니다.
+
+```sql
+SELECT name, time, value,
+       value - AVG(value) OVER (
+           PARTITION BY name ORDER BY time
+           ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+       ) AS deviation
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+첫 프레임에는 100 하나만 있어 차이는 0입니다. 다음 두 행은 `110 − 105 = 5`와 `120 − 115 = 5`입니다.
+
 ### 집계 범위와 표시 범위 {#filter-scope}
 
 [05-filter.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/05-filter.sql)

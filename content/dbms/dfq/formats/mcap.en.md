@@ -796,6 +796,23 @@ The [TEXT partition sample](../../analysis-load/#topic-files) `topics.mcap` alte
 `/motor/left` and `/motor/right`. Use `TOPIC` as TEXT and find the preceding log time within each
 topic. These nanosecond times fit LONG and are unique within each topic.
 
+Machbase 9.0 Standard Edition can subtract the previous time for the same topic directly. Both times
+use LONG nanoseconds.
+
+```sql
+SELECT topic, CAST(log_time AS LONG) AS ts,
+       CAST(log_time AS LONG) - LAG(CAST(log_time AS LONG), 1) OVER (
+           PARTITION BY CAST(topic AS TEXT) ORDER BY CAST(log_time AS LONG)
+       ) AS gap_ns
+FROM READ('/srv/dfq/text-partition/topics.mcap',
+          'format=mcap', 'target=messages')
+ORDER BY ts;
+```
+
+[11-files.sql](/assets/dbms-9.0/time-series-sql/window-expression/11-files.sql)
+
+The subquery below returns the same rows. The result table applies to both queries.
+
 ```sql
 SELECT topic, ts, ts - prev_ts AS gap_ns
 FROM (

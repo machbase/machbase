@@ -173,6 +173,22 @@ ORDER BY id;
 [MCAP의 토픽별 메시지 간격](../formats/mcap/#topic-gap) ·
 [TEXT 파티션의 비교 규칙](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
 
+### 파일에서 토픽별 변화량 계산하기 {#file-lag-delta}
+
+[11-files.sql](/assets/dbms-9.0/time-series-sql/window-expression/11-files.sql)
+
+위의 `topics.csv`에서 같은 토픽의 직전 값을 직접 뺍니다. `diff`는 ID 순서로 NULL, NULL, 2, 5입니다.
+
+```sql
+SELECT id, reading,
+       reading - LAG(reading, 1) OVER (PARTITION BY topic ORDER BY id) AS diff
+FROM READ('/srv/dfq/text-partition/topics.csv',
+          'format=csv', 'header=true', 'type.topic=TEXT')
+ORDER BY id;
+```
+
+[윈도 표현식과 구버전 호환 예제](../../reference/sql/syntax/window-function-over-syntax/#window-expressions)
+
 ## MCAP에서 토픽별 메시지 수 구하기 {#mcap-topic-counts}
 
 [집계 실습](../formats/mcap/#count-messages)의 `topics.mcap`에는 두 모터의 메시지가 섞여 있습니다. `target=messages`로 메시지

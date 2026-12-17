@@ -295,6 +295,18 @@ sorting rows still requires memory.
 [Total counts and running sums](../../reference/sql/syntax/window-function-over-syntax/#window-aggregate)
 · [Measure window processing time](#window-timing)
 
+### Repeated window calls {#window-reuse}
+
+Machbase 9.0 Standard Edition can reuse a preceding result for consecutive identical simple `LAG` or
+`LEAD` calls in regular SELECT expressions. The input column, integer literal offset, partition
+keys, sort keys, directions and NULL ordering must all match.
+
+Do not assume the same reuse for complex arguments, dynamic offsets, intervening windows, ROWS or
+provenance tracking. In the
+[change and magnitude example](../../reference/sql/syntax/window-function-over-syntax/#window-expressions),
+compare values and NULL positions in both queries before checking
+[window processing time](#window-timing).
+
 ### Memory use of long TEXT partition keys {#text-window-memory}
 
 Long TEXT keys are stored for each row, even when repeated. Many rows or long keys can exceed

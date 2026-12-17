@@ -265,6 +265,10 @@ count rows per sensor and `COUNT(v) OVER (PARTITION BY sensor)` to count non-NUL
 
 Returns the sum of a numeric column.
 
+Machbase 9.0 Standard Edition supports window results in SELECT expressions. Use a window sum
+directly in expressions. To aggregate window results with an ordinary SUM, use an outer SELECT.
+[Use window functions in SELECT expressions](../../syntax/window-function-over-syntax/#window-combine)
+
 ```sql
 SUM(column_name)
 ```
@@ -287,6 +291,10 @@ Specify a `ROWS` frame to sum only recent rows.
 ## AVG
 
 Returns the average of a numeric column.
+
+Machbase 9.0 Standard Edition supports window results in SELECT expressions. Subtract a moving
+average directly from a reading.
+[Moving average deviation](../../../../time-series-sql/rows/#window-deviation)
 
 ```sql
 AVG(column_name)

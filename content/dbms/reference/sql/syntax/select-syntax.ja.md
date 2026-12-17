@@ -68,6 +68,12 @@ SUBSAMPLEはHAVINGの後、WITH PROVENANCEは最終のORDER BYの前に記述し
 
 ### 選択リスト（target_list）
 
+Machbase 9.0 Standard Edition の通常の SELECT リストでは `value - LAG(value, 1) OVER (ORDER BY time)`
+のように結果を直接計算できます。同じクエリの WHERE は計算前に入力を絞ります。計算結果を絞り込む場合や集計する場合は、別名を付けて外側の SELECT から参照します。
+
+[SELECT の結果式でウィンドウ関数を使う](../window-function-over-syntax/#window-expressions) ·
+[ウィンドウ関数を使用できる位置](../window-function-over-syntax/#window-expression-scope)
+
 ```sql
 target_list ::=
     '*'

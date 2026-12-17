@@ -154,6 +154,27 @@ ORDER BY id;
 パーティション全体の COUNT はパーティションごとに一度計算します。先頭から現在行までの数値型 SUM は新たに入った値だけを加算します。`ROWS` は1行ずつ、`RANGE`
 は同じ整列キーの行をまとめて含めます。移動フレームは出力行ごとに再走査します。
 
+### 現在値と移動平均との差 {#window-deviation}
+
+[SELECT の結果式でウィンドウ関数を使う](../../reference/sql/syntax/window-function-over-syntax/#window-expressions)
+· [01-setup.sql](/assets/dbms-9.0/time-series-sql/window-expression/01-setup.sql) ·
+[05-multiple.sql](/assets/dbms-9.0/time-series-sql/window-expression/05-multiple.sql) ·
+[10-cleanup.sql](/assets/dbms-9.0/time-series-sql/window-expression/10-cleanup.sql)
+
+ここでは別の実習の `01-setup.sql` で作成する `DOC_LAG_SENSOR` を使います。現在値から現在行と直前行の平均を引きます。
+
+```sql
+SELECT name, time, value,
+       value - AVG(value) OVER (
+           PARTITION BY name ORDER BY time
+           ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+       ) AS deviation
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+最初のフレームには 100 しかないため差は 0 です。続く2行の差は `110 − 105 = 5` と `120 − 115 = 5` です。
+
 ### 集計範囲と表示範囲 {#filter-scope}
 
 [05-filter.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/05-filter.sql)

@@ -181,6 +181,23 @@ ORDER BY id;
 [Message intervals by MCAP topic](../formats/mcap/#topic-gap) ·
 [TEXT partition rules](../../reference/sql/syntax/window-function-over-syntax/#text-partition)
 
+### Calculate changes by topic from a file {#file-lag-delta}
+
+[11-files.sql](/assets/dbms-9.0/time-series-sql/window-expression/11-files.sql)
+
+Subtract each topic’s previous reading directly in `topics.csv` above. In ID order, `diff` is NULL,
+NULL, 2 and 5.
+
+```sql
+SELECT id, reading,
+       reading - LAG(reading, 1) OVER (PARTITION BY topic ORDER BY id) AS diff
+FROM READ('/srv/dfq/text-partition/topics.csv',
+          'format=csv', 'header=true', 'type.topic=TEXT')
+ORDER BY id;
+```
+
+[Window expressions and compatibility examples](../../reference/sql/syntax/window-function-over-syntax/#window-expressions)
+
 ## Count MCAP messages by topic {#mcap-topic-counts}
 
 The [counting lab](../formats/mcap/#count-messages) file `topics.mcap` interleaves messages from two

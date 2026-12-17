@@ -108,6 +108,10 @@ Machbase 9.0 Standard Edition은 대표 관측이나 행 순서를 하나로 정
 | `ERR-02037` | `Function [%s] argument data type does not match.` | 함수 인자 타입 불일치 |
 | `ERR-02040` | `Invalid time range.` | 허용되지 않는 시간 범위 |
 
+이전 버전에서 `value - LAG(...) OVER (...)`가 `ERR-02351`로 거절되면
+[하위 쿼리 예제](../sql/syntax/window-function-over-syntax/#window-compatible)를 사용하세요. Machbase 9.0
+Standard Edition에서도 윈도 중첩이나 WHERE의 직접 호출은 제한됩니다. 일반 집계에 윈도 결과를 인자로 넣으면 `ERR-02239`가 발생합니다.
+
 ## 테이블, 컬럼, 입력 데이터 오류
 
 | 코드 | 메시지 | 대표 원인 |
@@ -845,7 +849,7 @@ Machbase 9.0 Standard Edition은 대표 관측이나 행 순서를 하나로 정
 | <code>ERR-02236</code> [JOIN 오류 해결](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_TOO_MANY_TABLES_IN_JOIN</code> | <code>For a table list in FROM clause, The number of tables should be less than 32.</code> |
 | <code>ERR-02237</code> | <code>ERR_QP_INDEX_NOT_CREATED_ON_TABLE</code> | <code>The index &lt;%s&gt; is not an index for the table &lt;%s&gt;.</code> |
 | <code>ERR-02238</code> | <code>ERR_QP_NO_JOIN_TYPE</code> | <code>This type of join is not allowed.</code> |
-| <code>ERR-02239</code> | <code>ERR_QP_INVALID_USE_AGGR_FUNC</code> | <code>Invalid use of aggregation function.</code> |
+| <code>ERR-02239</code> [윈도 함수 사용 위치](../sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_INVALID_USE_AGGR_FUNC</code> | <code>Invalid use of aggregation function.</code> |
 | <code>ERR-02240</code> | <code>ERR_QP_INVALID_COLUMN_TYPE_FOR_FETCH</code> | <code>Cannot fetch column with type (%s).</code> |
 | <code>ERR-02241</code> | <code>ERR_QP_UNSUPPORTED_JOIN_TABLES</code> | <code>Join between LOG table and fixed table is not supported in Cluster Edition.</code> |
 | <code>ERR-02242</code> | <code>ERR_QP_EQUIJOIN_WITH_LOGTABLE_JOIN</code> | <code>Only equality predicates are supported when joining LOG tables in Cluster Edition.</code> |
@@ -956,7 +960,7 @@ Machbase 9.0 Standard Edition은 대표 관측이나 행 순서를 하나로 정
 | <code>ERR-02348</code> | <code>ERR_QP_ALTER_SET_PROP_NOT_SUPPORT_ON_CLUSTER</code> | <code>Alter table set %s not support on cluster.</code> |
 | <code>ERR-02349</code> | <code>ERR_QP_BIND_VARIABLE_NOT_SUPPORTED_NEW_TAG</code> | <code>Bind variable is not supported for new tag.</code> |
 | <code>ERR-02350</code> | <code>ERR_QP_WINDOW_FUNCTION_OVER_EXISTS</code> | <code>The function (%s) requires OVER clause.</code> |
-| <code>ERR-02351</code> | <code>ERR_QP_NO_WINDOW_CONTEXT</code> | <code>Window function is allowed only in SELECT list.</code> |
+| <code>ERR-02351</code> [윈도 함수 사용 위치](../sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_NO_WINDOW_CONTEXT</code> | <code>Window function is allowed only in SELECT list.</code> |
 | <code>ERR-02352</code> | <code>ERR_QP_FUNCTION_OVER</code> | <code>OVER clause is not applicable on (%s).</code> |
 | <code>ERR-02353</code> | <code>ERR_QP_OVER_INVALID_TYPE</code> | <code>Invalid data type (%s) in OVER clause.</code> |
 | <code>ERR-02354</code> | <code>ERR_QP_OVER_CONSTANT</code> | <code>Constant is not allowed in OVER clause.</code> |

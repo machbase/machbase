@@ -346,11 +346,20 @@ UNBOUNDED PRECEDING、CURRENT ROW、N PRECEDING/FOLLOWING、UNBOUNDED FOLLOWING�
 
 ### LAG / LEADで前後の値を比較する
 
-LAG と LEAD の結果を算術演算に使う場合は、まずサブクエリでウィンドウ関数の結果を求め、外側の SELECT で計算します。
-同じ SELECT リスト内で `value - LAG(...) OVER (...)` のように直接引き算をすると `ERR-02351` が発生します。
+#### SELECT の結果式でウィンドウ関数を使う {#window-expressions}
 
-この例では、センサーの前後の測定値を並べ、直前の測定値との差（`delta`）を求めます。
-`DOC_LAG_SENSOR` がすでに存在する場合は、例全体で未使用のテーブル名に変更してください。
+{{< dbms_since "v9.0.0" >}}
+
+Machbase 9.0 Standard Edition では通常の SELECT リストの式で `LAG` と `LEAD`
+の結果を直接使えます。現在の温度から直前の温度を引くと変化量が分かり、`ABS` を使うと変化の大きさが分かります。
+
+未使用のテーブル名を選び、以下の SQL または実習ファイルのどちらかを一度だけ実行します。01 で作成したテーブルを 02〜07 とエラー確認用の 09 で使い、10 で削除します。08 と 11
+は独立した実習です。
+
+[ウィンドウ式の実習ファイル](/assets/dbms-9.0/time-series-sql/window-expression/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/window-expression/01-setup.sql) ·
+[02-delta.sql](/assets/dbms-9.0/time-series-sql/window-expression/02-delta.sql) ·
+[期待結果](/assets/dbms-9.0/time-series-sql/window-expression/expected.json)
 
 ```sql
 CREATE TAG TABLE DOC_LAG_SENSOR (
@@ -364,6 +373,165 @@ INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-03', 'YYYY-MM-DD'
 INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-04', 'YYYY-MM-DD'), 120);
 EXEC TABLE_FLUSH(DOC_LAG_SENSOR);
 ```
+
+##### 前後の値から変化量を求める
+
+```sql
+SELECT name, time, value,
+       value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta,
+       ABS(value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time)) AS distance
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+
+SELECT name, time, value,
+       LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) - value AS next_delta
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+2つの結果を時刻順で比べます。`delta` は現在値から直前の値を、`next_delta` は次の値から現在値を引いた結果です。
+
+| name | time | value | delta | distance | next_delta |
+|---|---|---:|---:|---:|---:|
+| TEMP-01 | 2024-01-02 00:00:00 | 100 | NULL | NULL | 10 |
+| TEMP-01 | 2024-01-03 00:00:00 | 110 | 10 | 10 | 10 |
+| TEMP-01 | 2024-01-04 00:00:00 | 120 | 10 | 10 | NULL |
+
+先頭行には直前の値がなく、最終行には次の値がありません。110 から 105 に下がると `delta` は −5、`distance` は 5 です。同時刻の測定が複数ある場合はウィンドウ内の
+`ORDER BY` に ID などの[一意なキー](../../../../troubleshooting/tie-conflict/#row-order)を追加します。
+
+##### スカラー関数と型変換 {#window-scalar}
+
+```sql
+SELECT name, time, value,
+       ABS(LAG(value, 1) OVER (PARTITION BY name ORDER BY time)) AS prev_abs,
+       ROUND(-LAG(value, 1) OVER (PARTITION BY name ORDER BY time) * 1.5, 1) AS scaled,
+       CAST(LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS DOUBLE) AS prev_cast
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+2行目の直前の値は 100 で、絶対値は 100 です。符号を反転して 1.5 倍し、小数第1位まで丸めると −150 です。`CAST` で結果の型も変換できます。
+
+##### 比率と変化率 {#window-ratio}
+
+```sql
+SELECT name, time, value,
+       value / LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS ratio,
+       ROUND((value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time))
+             / LAG(value, 1) OVER (PARTITION BY name ORDER BY time) * 100, 2) AS change_pct
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+| value | ratio | change_pct |
+|---:|---:|---:|
+| 100 | NULL | NULL |
+| 110 | 1.1 | 10 |
+| 120 | ≈ 1.090909 | 9.09 |
+
+比率は現在値を直前の値で割ります。変化率は差を直前の値で割って 100 を掛けます。直前の値が 0 なら `ERR-02061` になることがあります。次の例は直前の値が 0 または NULL
+の場合に変化率を NULL にします。
+
+```sql
+SELECT name, time, value,
+       CASE WHEN prev_value IS NULL OR prev_value = 0 THEN NULL
+            ELSE ROUND((value - prev_value) / prev_value * 100, 2)
+       END AS change_pct
+FROM (
+    SELECT name, time, value,
+           LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value
+    FROM DOC_LAG_SENSOR
+) q
+ORDER BY name, time;
+```
+
+##### 複数のウィンドウ結果を1つの式で使う {#window-combine}
+
+```sql
+SELECT name, time, value,
+       LAG(value, 1) OVER (PARTITION BY name ORDER BY time)
+       + LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) AS neighbor_sum
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+前後の値がそろう2行目だけが `100 + 120 = 220` です。ほかの行では片方が NULL のため合計も NULL です。
+
+[03-scalar.sql](/assets/dbms-9.0/time-series-sql/window-expression/03-scalar.sql) ·
+[04-ratio.sql](/assets/dbms-9.0/time-series-sql/window-expression/04-ratio.sql) ·
+[05-multiple.sql](/assets/dbms-9.0/time-series-sql/window-expression/05-multiple.sql)
+
+#### ウィンドウ関数を使用できる位置 {#window-expression-scope}
+
+単独で使用できる `LAG`、`LEAD`、`ROW_NUMBER`、`RANK`、`DENSE_RANK`、`NTILE`、`FIRST_VALUE`、`LAST_VALUE`
+と集約ウィンドウの結果を四則演算、単項符号、`CAST`、スカラー関数で使えます。各関数の引数やフレームの規則は引き続き適用されます。
+
+```sql
+SELECT name, time, value,
+       ROW_NUMBER() OVER (PARTITION BY name ORDER BY time) - 1 AS row_index,
+       value - FIRST_VALUE(value) OVER (PARTITION BY name ORDER BY time) AS since_first
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+`row_index` は 0、1、2、先頭値との差 `since_first` は 0、10、20
+です。[移動平均との差](../../../../time-series-sql/rows/#window-deviation)も計算できます。
+
+| 使用箇所 | 使い方 |
+|---|---|
+| `SELECT` | 独立したウィンドウ結果を組み合わせられます。 |
+| `WHERE`、`JOIN ON`、`GROUP BY`、`HAVING` | 直接呼び出せません。先にサブクエリーで計算します。 |
+| 最終 `ORDER BY` | 別名または出力順番号を使います。直接呼び出すと `ERR-02351` です。 |
+| ウィンドウの引数、分割キー、整列キー | 別のウィンドウを入れ子にできません。 |
+| 通常の集約関数の引数 | `SUM(LAG(...) OVER (...))` は `ERR-02239` です。外側の SELECT で集計します。 |
+
+[09-errors.sql](/assets/dbms-9.0/time-series-sql/window-expression/09-errors.sql)
+
+#### 計算対象と表示対象の行 {#window-output}
+
+[06-filter.sql](/assets/dbms-9.0/time-series-sql/window-expression/06-filter.sql)
+
+同じクエリの `WHERE` で1月2日を除くと3日の変化量は NULL です。2日を含めて計算し、外側で絞り込むと変化量は 10 になります。
+
+```sql
+SELECT name, time, value,
+       value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta
+FROM DOC_LAG_SENSOR
+WHERE time >= TO_DATE('2024-01-03', 'YYYY-MM-DD')
+ORDER BY name, time;
+
+SELECT name, time, value, delta
+FROM (
+    SELECT name, time, value,
+           value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta
+    FROM DOC_LAG_SENSOR
+) q
+WHERE time >= TO_DATE('2024-01-03', 'YYYY-MM-DD')
+ORDER BY name, time;
+```
+
+変化量の大きい順に表示するには、最初の変化量の例で末尾を `ORDER BY delta DESC NULLS LAST, name, time` にします。直前の値を時系列で選ぶため、ウィンドウ内の
+`ORDER BY time` は維持します。[集計範囲と表示範囲](../../../../time-series-sql/rows/#filter-scope)
+
+#### 旧バージョンで同じ結果を得る {#window-compatible}
+
+旧バージョンでは直接式が `ERR-02351` になる場合があります。サブクエリーで直前の値を求め、外側の SELECT で計算すると同じ `delta` と `distance` が得られます。
+
+[07-compatible.sql](/assets/dbms-9.0/time-series-sql/window-expression/07-compatible.sql)
+
+```sql
+SELECT name, time, value,
+       value - prev_value AS delta, ABS(value - prev_value) AS distance
+FROM (
+    SELECT name, time, value,
+           LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value
+    FROM DOC_LAG_SENSOR
+) q
+ORDER BY name, time;
+```
+
+前後の値を両方表示するには次のように求めます。
 
 サブクエリの `PARTITION BY name` でセンサーごとに行を分け、`ORDER BY time` で測定順を決めます。
 外側のクエリでは現在の値から `prev_value` を引きます。
@@ -396,6 +564,8 @@ ORDER BY name, time;
 
 実習後にサンプルテーブルを削除します。
 
+[10-cleanup.sql](/assets/dbms-9.0/time-series-sql/window-expression/10-cleanup.sql)
+
 ```sql
 DROP TABLE DOC_LAG_SENSOR;
 ```
@@ -423,7 +593,16 @@ FROM DOC_MQTT
 ORDER BY seq;
 ```
 
-変化量はサブクエリで直前の値を取得し、外側の SELECT で引き算します。
+[08-mqtt.sql](/assets/dbms-9.0/time-series-sql/window-expression/08-mqtt.sql)
+
+```sql
+SELECT seq, topic, reading,
+       reading - LAG(reading, 1) OVER (PARTITION BY topic ORDER BY seq) AS diff
+FROM DOC_MQTT
+ORDER BY seq;
+```
+
+直接計算した `diff` は順に NULL、NULL、2、5 です。次のサブクエリーの例では直前の値も表示します。
 
 ```sql
 SELECT seq, topic, reading, prev_value, reading - prev_value AS diff

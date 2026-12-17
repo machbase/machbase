@@ -347,11 +347,20 @@ UNBOUNDED PRECEDING, CURRENT ROW, N PRECEDING/FOLLOWING, UNBOUNDED FOLLOWING을
 
 ### LAG / LEAD: 이전/이후 값 비교
 
-LAG와 LEAD의 결과를 산술 연산에 사용하려면 하위 쿼리에서 먼저 윈도 함수의 결과를 구한 뒤 바깥 SELECT에서 계산하십시오.
-같은 SELECT 목록에서 `value - LAG(...) OVER (...)`처럼 직접 빼면 `ERR-02351`이 발생합니다.
+#### SELECT 결과 식에서 윈도 함수 사용하기 {#window-expressions}
 
-다음 예제는 센서의 이전 값과 다음 값을 나란히 표시하고 직전 측정값과의 차이(`delta`)를 계산합니다.
-`DOC_LAG_SENSOR`가 이미 있으면 예제 전체에서 사용하지 않는 테이블 이름으로 바꾸십시오.
+{{< dbms_since "v9.0.0" >}}
+
+Machbase 9.0 Standard Edition에서는 일반 SELECT 목록에서 현재 값과 `LAG` 또는 `LEAD`의 결과를 한 식에 쓸 수 있습니다. 예를 들어 직전
+온도를 빼면 변화량이 되고, `ABS`를 적용하면 변화의 크기를 알 수 있습니다.
+
+사용하지 않는 테이블 이름을 선택합니다. 아래 SQL 또는 실습 파일을 한 번만 실행하세요. 01로 준비한 테이블은 02–07과 오류 확인용 09에서 함께 사용하고 10으로
+삭제합니다. 08과 11은 독립 실습입니다.
+
+[윈도 표현식 실습 파일](/assets/dbms-9.0/time-series-sql/window-expression/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/window-expression/01-setup.sql) ·
+[02-delta.sql](/assets/dbms-9.0/time-series-sql/window-expression/02-delta.sql) ·
+[기대 결과](/assets/dbms-9.0/time-series-sql/window-expression/expected.json)
 
 ```sql
 CREATE TAG TABLE DOC_LAG_SENSOR (
@@ -365,6 +374,169 @@ INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-03', 'YYYY-MM-DD'
 INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-04', 'YYYY-MM-DD'), 120);
 EXEC TABLE_FLUSH(DOC_LAG_SENSOR);
 ```
+
+##### 이전 값과 다음 값으로 변화량 구하기
+
+```sql
+SELECT name, time, value,
+       value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta,
+       ABS(value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time)) AS distance
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+
+SELECT name, time, value,
+       LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) - value AS next_delta
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+두 결과를 시각순으로 비교합니다. `delta`는 현재 값에서 직전 값을 뺀 값이고 `next_delta`는 다음 값에서 현재 값을 뺀 값입니다.
+
+| name | time | value | delta | distance | next_delta |
+|---|---|---:|---:|---:|---:|
+| TEMP-01 | 2024-01-02 00:00:00 | 100 | NULL | NULL | 10 |
+| TEMP-01 | 2024-01-03 00:00:00 | 110 | 10 | 10 | 10 |
+| TEMP-01 | 2024-01-04 00:00:00 | 120 | 10 | 10 | NULL |
+
+첫 행에는 이전 값이 없고 마지막 행에는 다음 값이 없습니다. 측정값이 110에서 105로 내려가면 `delta`는 −5, `distance`는 5입니다. 같은 시각의 측정이
+여럿이면 윈도 안의 `ORDER BY`에 ID 같은 [고유 키](../../../../troubleshooting/tie-conflict/#row-order)를 더해 순서를
+정합니다.
+
+##### 스칼라 함수와 타입 변환 {#window-scalar}
+
+```sql
+SELECT name, time, value,
+       ABS(LAG(value, 1) OVER (PARTITION BY name ORDER BY time)) AS prev_abs,
+       ROUND(-LAG(value, 1) OVER (PARTITION BY name ORDER BY time) * 1.5, 1) AS scaled,
+       CAST(LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS DOUBLE) AS prev_cast
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+둘째 행의 직전 값은 100입니다. 절댓값은 100이고 부호를 바꿔 1.5를 곱한 뒤 소수 첫째 자리까지 반올림하면 −150입니다. `CAST`로 윈도 결과의 타입을 변환할 수도
+있습니다.
+
+##### 비율과 변화율 {#window-ratio}
+
+```sql
+SELECT name, time, value,
+       value / LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS ratio,
+       ROUND((value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time))
+             / LAG(value, 1) OVER (PARTITION BY name ORDER BY time) * 100, 2) AS change_pct
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+| value | ratio | change_pct |
+|---:|---:|---:|
+| 100 | NULL | NULL |
+| 110 | 1.1 | 10 |
+| 120 | ≈ 1.090909 | 9.09 |
+
+비율은 현재 값 ÷ 이전 값입니다. 변화율은 차이를 이전 값으로 나누고 100을 곱합니다. 이전 값이 0이면 두 계산 모두 `ERR-02061`이 발생할 수 있습니다. 다음 예제는
+이전 값이 0이거나 NULL인 경우 변화율을 NULL로 표시합니다.
+
+```sql
+SELECT name, time, value,
+       CASE WHEN prev_value IS NULL OR prev_value = 0 THEN NULL
+            ELSE ROUND((value - prev_value) / prev_value * 100, 2)
+       END AS change_pct
+FROM (
+    SELECT name, time, value,
+           LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value
+    FROM DOC_LAG_SENSOR
+) q
+ORDER BY name, time;
+```
+
+##### 여러 윈도 결과를 한 식에서 사용하기 {#window-combine}
+
+```sql
+SELECT name, time, value,
+       LAG(value, 1) OVER (PARTITION BY name ORDER BY time)
+       + LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) AS neighbor_sum
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+이전 값과 다음 값이 모두 있는 둘째 행에서만 `100 + 120 = 220`입니다. 나머지 행은 둘 중 한 값이 NULL이므로 합도 NULL입니다.
+
+[03-scalar.sql](/assets/dbms-9.0/time-series-sql/window-expression/03-scalar.sql) ·
+[04-ratio.sql](/assets/dbms-9.0/time-series-sql/window-expression/04-ratio.sql) ·
+[05-multiple.sql](/assets/dbms-9.0/time-series-sql/window-expression/05-multiple.sql)
+
+#### 윈도 함수 사용 위치 {#window-expression-scope}
+
+단독으로 지원되는 `LAG`, `LEAD`, `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`, `FIRST_VALUE`, `LAST_VALUE`와
+집계 윈도의 결과를 사칙연산, 단항 부호, `CAST`와 스칼라 함수에 사용합니다. 함수별 인자와 프레임 규칙은 유지됩니다.
+
+```sql
+SELECT name, time, value,
+       ROW_NUMBER() OVER (PARTITION BY name ORDER BY time) - 1 AS row_index,
+       value - FIRST_VALUE(value) OVER (PARTITION BY name ORDER BY time) AS since_first
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+`row_index`는 0, 1, 2이고 첫 측정값과의 차이 `since_first`는 0, 10, 20입니다.
+[이동 평균과의 차이](../../../../time-series-sql/rows/#window-deviation)도 계산할 수 있습니다.
+
+| 사용 위치 | 사용 방법 |
+|---|---|
+| `SELECT` | 독립적인 윈도 결과를 함께 계산할 수 있습니다. |
+| `WHERE`, `JOIN ON`, `GROUP BY`, `HAVING` | 윈도를 직접 호출할 수 없습니다. 먼저 하위 쿼리에서 계산합니다. |
+| 최종 `ORDER BY` | 별칭이나 출력 순번을 사용합니다. 윈도를 직접 호출하면 `ERR-02351`입니다. |
+| 윈도 인자와 분할·정렬 키 | 다른 윈도를 중첩할 수 없습니다. |
+| 일반 집계 인자 | `SUM(LAG(...) OVER (...))`는 `ERR-02239`입니다. 바깥 SELECT에서 집계합니다. |
+
+[09-errors.sql](/assets/dbms-9.0/time-series-sql/window-expression/09-errors.sql)
+
+#### 계산할 행과 표시할 행 {#window-output}
+
+[06-filter.sql](/assets/dbms-9.0/time-series-sql/window-expression/06-filter.sql)
+
+1월 3일부터 표시할 때 같은 쿼리의 `WHERE`에서 2일을 제외하면 3일의 변화량이 NULL입니다. 2일까지 포함해 계산한 뒤 바깥에서 기간을 제한하면 변화량이 10입니다.
+
+```sql
+SELECT name, time, value,
+       value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta
+FROM DOC_LAG_SENSOR
+WHERE time >= TO_DATE('2024-01-03', 'YYYY-MM-DD')
+ORDER BY name, time;
+
+SELECT name, time, value, delta
+FROM (
+    SELECT name, time, value,
+           value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta
+    FROM DOC_LAG_SENSOR
+) q
+WHERE time >= TO_DATE('2024-01-03', 'YYYY-MM-DD')
+ORDER BY name, time;
+```
+
+변화량이 큰 순서로 보려면 첫 번째 변화량 예제의 마지막 절을 `ORDER BY delta DESC NULLS LAST, name, time`으로 바꿉니다. 창 안의
+`ORDER BY time`은 그대로 두어 시간순으로 이전 값을 결정합니다.
+[집계 범위와 표시 범위](../../../../time-series-sql/rows/#filter-scope)
+
+#### 이전 버전에서 같은 결과 얻기 {#window-compatible}
+
+이전 버전에서 직접 계산하면 `ERR-02351`이 발생할 수 있습니다. 이전 값을 하위 쿼리에서 구한 뒤 바깥 SELECT에서 계산하면 위와 같은 `delta`와
+`distance`를 얻습니다.
+
+[07-compatible.sql](/assets/dbms-9.0/time-series-sql/window-expression/07-compatible.sql)
+
+```sql
+SELECT name, time, value,
+       value - prev_value AS delta, ABS(value - prev_value) AS distance
+FROM (
+    SELECT name, time, value,
+           LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value
+    FROM DOC_LAG_SENSOR
+) q
+ORDER BY name, time;
+```
+
+이전 값과 다음 값을 함께 표시하려면 아래와 같이 두 값을 먼저 구할 수 있습니다.
 
 하위 쿼리의 `PARTITION BY name`은 센서별로 행을 구분하고, `ORDER BY time`은 측정 순서를 정합니다.
 바깥 쿼리에서는 하위 쿼리가 반환한 `prev_value`를 현재 값에서 뺍니다.
@@ -397,6 +569,8 @@ ORDER BY name, time;
 
 실습을 마치면 예제 테이블을 삭제합니다.
 
+[10-cleanup.sql](/assets/dbms-9.0/time-series-sql/window-expression/10-cleanup.sql)
+
 ```sql
 DROP TABLE DOC_LAG_SENSOR;
 ```
@@ -422,7 +596,16 @@ FROM DOC_MQTT
 ORDER BY seq;
 ```
 
-변화량을 계산할 때는 하위 쿼리에서 이전 값을 구한 뒤 바깥 SELECT에서 뺍니다.
+[08-mqtt.sql](/assets/dbms-9.0/time-series-sql/window-expression/08-mqtt.sql)
+
+```sql
+SELECT seq, topic, reading,
+       reading - LAG(reading, 1) OVER (PARTITION BY topic ORDER BY seq) AS diff
+FROM DOC_MQTT
+ORDER BY seq;
+```
+
+직접 계산한 `diff`는 순서대로 NULL, NULL, 2, 5입니다. 아래 하위 쿼리 예제는 이전 값도 함께 표시합니다.
 
 ```sql
 SELECT seq, topic, reading, prev_value, reading - prev_value AS diff

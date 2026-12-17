@@ -266,6 +266,15 @@ Machbase 9.0 Standard Edition はパーティション全体の `COUNT(*)` と `
 [全体件数と累積和](../../reference/sql/syntax/window-function-over-syntax/#window-aggregate) ·
 [ウィンドウ関数の処理時間を確認する](#window-timing)
 
+### 同じウィンドウ呼び出しを繰り返す場合 {#window-reuse}
+
+Machbase 9.0 Standard Edition は通常の SELECT 式で同じ単純な `LAG` または `LEAD`
+が連続する場合に直前の結果を再利用できます。入力列、整数リテラルのオフセット、分割キー、整列キー、方向、NULL の順序がすべて一致する必要があります。
+
+複雑な引数、動的なオフセット、間に別のウィンドウがある場合、ROWS
+や出典追跡では同じ再利用を想定しないでください。[変化量と絶対値の例](../../reference/sql/syntax/window-function-over-syntax/#window-expressions)で両方式の値と
+NULL の位置を比べてから[処理時間](#window-timing)を確認します。
+
 ### 長い TEXT キーのメモリ使用量 {#text-window-memory}
 
 長い TEXT キーは同じ値が繰り返されても行ごとに保持します。パーティションが少なくても、行数やキー長が増えると `MAX_QPX_MEM` を超えることがあります。

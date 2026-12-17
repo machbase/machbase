@@ -183,6 +183,10 @@ RESULT는 1입니다.
 
 숫자형 컬럼의 절댓값을 실수로 반환합니다.
 
+Machbase 9.0 Standard Edition에서 윈도 결과를 SELECT 식에 바로 쓸 수 있습니다. 변화량의 크기는 ABS로 구합니다.
+`ABS(value - LAG(value, 1) OVER (ORDER BY time))`
+[SELECT 결과 식에서 윈도 함수 사용하기](../../syntax/window-function-over-syntax/#window-scalar)
+
 ```sql
 ABS(column_expr)
 ```
@@ -454,6 +458,9 @@ FROM power_log;
 ## AVG
 
 숫자형 컬럼의 평균값을 반환하는 집계 함수입니다.
+
+Machbase 9.0 Standard Edition에서 윈도 결과를 SELECT 식에 바로 쓸 수 있습니다. 측정값에서 이동 평균을 직접 뺄 수 있습니다.
+[이동 평균과의 차이](../../../../time-series-sql/rows/#window-deviation)
 
 ```sql
 AVG(column_name)
@@ -2246,6 +2253,10 @@ INSERT INTO seq_lookup (id, name) VALUES (NEXTVAL(id), 'sensor-a');
 
 입력 값의 지정한 자릿수(입력 자릿수 + 1)를 반올림한 결과를 반환합니다. 자릿수를 생략하면 소수점 0자리에서 반올림합니다. 음수를 지정해 정수부 자리에서 반올림할 수 있습니다.
 
+Machbase 9.0 Standard Edition에서 윈도 결과를 SELECT 식에 바로 쓸 수 있습니다. 반올림할 자리 수와 이전 값이 0인 경우의 처리를 확인하세요.
+`ROUND(LAG(value, 1) OVER (ORDER BY time), 2)`
+[SELECT 결과 식에서 윈도 함수 사용하기](../../syntax/window-function-over-syntax/#window-ratio)
+
 ```sql
 ROUND(column_name, [decimals])
 ```
@@ -2559,6 +2570,10 @@ NULL
 ## SUM
 
 숫자 컬럼의 합계를 반환하는 집계 함수입니다.
+
+Machbase 9.0 Standard Edition에서 윈도 결과를 SELECT 식에 바로 쓸 수 있습니다. 윈도 합계는 다른 값과 직접 계산할 수 있습니다. 윈도 결과들을 다시
+일반 SUM으로 합산하려면 쿼리를 분리하세요.
+[SELECT 결과 식에서 윈도 함수 사용하기](../../syntax/window-function-over-syntax/#window-combine)
 
 ```sql
 SUM(column_name)
@@ -4439,6 +4454,10 @@ WINDOW_FUNCTION (ARGUMENTS) OVER ([PARTITION BY column_name] [ORDER BY column_na
 Machbase 9.0 Standard Edition에서는 `PARTITION BY topic`에 TEXT 컬럼을 직접 지정할 수 있습니다.
 [MQTT 토픽별 변화량](../../syntax/window-function-over-syntax/#mqtt-lag)
 
+Machbase 9.0 Standard Edition에서 윈도 결과를 SELECT 식에 바로 쓸 수 있습니다. 현재 값에서 직전 값을 빼면 변화량입니다.
+`value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time)`
+[SELECT 결과 식에서 윈도 함수 사용하기](../../syntax/window-function-over-syntax/#window-expressions)
+
 파티션별 윈도우에서 이전 N번째 행의 값을 가져옵니다.
 
 가져올 행이 없으면 NULL을 반환합니다.
@@ -4475,6 +4494,10 @@ name1       2024-01-03 00:00:00 000:000:000 3           2
 
 Machbase 9.0 Standard Edition에서는 `PARTITION BY topic`에 TEXT 컬럼을 직접 지정할 수 있습니다.
 [토픽별 이전·다음 행과 순위](../../syntax/window-function-over-syntax/#topic-ranks)
+
+Machbase 9.0 Standard Edition에서 윈도 결과를 SELECT 식에 바로 쓸 수 있습니다. 다음 값에서 현재 값을 뺍니다. 마지막 행은 다음 값이 없어
+NULL입니다. `LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) - value`
+[SELECT 결과 식에서 윈도 함수 사용하기](../../syntax/window-function-over-syntax/#window-expressions)
 
 파티션별 윈도우에서 N번째 다음 행의 값을 가져옵니다.
 

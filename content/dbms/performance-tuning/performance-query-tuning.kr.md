@@ -277,6 +277,15 @@ Machbase 9.0 Standard Edition에서 전체 파티션의 `COUNT(*)`와 `COUNT(exp
 [전체 개수와 누적 합계](../../reference/sql/syntax/window-function-over-syntax/#window-aggregate) ·
 [윈도 함수 처리 시간 확인하기](#window-timing)
 
+### 같은 윈도 호출을 반복하는 경우 {#window-reuse}
+
+Machbase 9.0 Standard Edition은 일반 SELECT 결과 식에 연속으로 나타나는 동일한 단순 `LAG` 또는 `LEAD` 호출에서 앞선 결과를 재사용할 수
+있습니다. 입력 컬럼, 정수 리터럴로 지정한 이동 행 수, 파티션 키, 정렬 키와 방향, NULL 순서가 모두 일치해야 합니다.
+
+복잡한 인자, 동적 이동 행 수, 중간에 다른 윈도가 있는 경우, ROWS와 출처 추적에는 같은 재사용을 가정하지 마세요.
+[변화량과 절댓값 실습](../../reference/sql/syntax/window-function-over-syntax/#window-expressions)에서 직접 식과 하위
+쿼리의 값과 NULL 위치를 먼저 비교한 뒤 [윈도 처리 시간](#window-timing)을 확인합니다.
+
 ### 긴 TEXT 파티션 키의 메모리 사용량 {#text-window-memory}
 
 긴 TEXT 키는 같은 값이 반복되어도 행마다 보관합니다. 파티션 수가 적어도 입력 행 수와 키 길이가 커지면 `MAX_QPX_MEM` 한도를 초과할 수 있습니다.

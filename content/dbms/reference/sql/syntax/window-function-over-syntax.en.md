@@ -371,12 +371,22 @@ are covered in [Window/Series Functions](../../functions/series/).
 
 ### LAG / LEAD: Compare Previous and Next Values
 
-To use LAG and LEAD results in arithmetic, compute the window functions in a subquery first.
-Perform the calculation in the outer SELECT. Subtracting directly in the same select list, as in
-`value - LAG(...) OVER (...)`, raises `ERR-02351`.
+#### Use window functions in SELECT expressions {#window-expressions}
 
-This example shows the previous and next sensor readings and calculates the change (`delta`)
-from the previous reading. If `DOC_LAG_SENSOR` already exists, use a new name throughout the example.
+{{< dbms_since "v9.0.0" >}}
+
+In Machbase 9.0 Standard Edition, use `LAG` and `LEAD` directly in expressions in a regular SELECT
+list. Subtract the preceding temperature to find the change, then apply `ABS` to measure its
+magnitude.
+
+Choose an unused table name. Run either the SQL below or the scripts once. Script 01 prepares the
+table used by 02–07 and the error examples in 09. Script 10 drops it. Scripts 08 and 11 are
+independent.
+
+[Window expression lab](/assets/dbms-9.0/time-series-sql/window-expression/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/window-expression/01-setup.sql) ·
+[02-delta.sql](/assets/dbms-9.0/time-series-sql/window-expression/02-delta.sql) ·
+[Expected results](/assets/dbms-9.0/time-series-sql/window-expression/expected.json)
 
 ```sql
 CREATE TAG TABLE DOC_LAG_SENSOR (
@@ -390,6 +400,177 @@ INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-03', 'YYYY-MM-DD'
 INSERT INTO DOC_LAG_SENSOR VALUES ('TEMP-01', TO_DATE('2024-01-04', 'YYYY-MM-DD'), 120);
 EXEC TABLE_FLUSH(DOC_LAG_SENSOR);
 ```
+
+##### Calculate changes using the previous and next readings
+
+```sql
+SELECT name, time, value,
+       value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta,
+       ABS(value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time)) AS distance
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+
+SELECT name, time, value,
+       LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) - value AS next_delta
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+Compare the results by time. `delta` subtracts the previous reading from the current one.
+`next_delta` subtracts the current reading from the next one.
+
+| name | time | value | delta | distance | next_delta |
+|---|---|---:|---:|---:|---:|
+| TEMP-01 | 2024-01-02 00:00:00 | 100 | NULL | NULL | 10 |
+| TEMP-01 | 2024-01-03 00:00:00 | 110 | 10 | 10 | 10 |
+| TEMP-01 | 2024-01-04 00:00:00 | 120 | 10 | 10 | NULL |
+
+The first row has no previous value and the last has no next value. A drop from 110 to 105 gives −5
+for `delta` and 5 for `distance`. For equal timestamps add a
+[unique key](../../../../troubleshooting/tie-conflict/#row-order) such as an ID to the window’s
+`ORDER BY`.
+
+##### Scalar functions and casts {#window-scalar}
+
+```sql
+SELECT name, time, value,
+       ABS(LAG(value, 1) OVER (PARTITION BY name ORDER BY time)) AS prev_abs,
+       ROUND(-LAG(value, 1) OVER (PARTITION BY name ORDER BY time) * 1.5, 1) AS scaled,
+       CAST(LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS DOUBLE) AS prev_cast
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+The previous reading in row two is 100. Its absolute value is 100. Negating it, multiplying by 1.5
+and rounding to one decimal place gives −150. Use `CAST` to convert the window result to another
+type.
+
+##### Ratio and percentage change {#window-ratio}
+
+```sql
+SELECT name, time, value,
+       value / LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS ratio,
+       ROUND((value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time))
+             / LAG(value, 1) OVER (PARTITION BY name ORDER BY time) * 100, 2) AS change_pct
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+| value | ratio | change_pct |
+|---:|---:|---:|
+| 100 | NULL | NULL |
+| 110 | 1.1 | 10 |
+| 120 | ≈ 1.090909 | 9.09 |
+
+The ratio divides the current value by the previous value. Percentage change divides their
+difference by the previous value and multiplies by 100. A zero denominator can raise `ERR-02061`.
+The next example returns NULL when the previous reading is zero or NULL.
+
+```sql
+SELECT name, time, value,
+       CASE WHEN prev_value IS NULL OR prev_value = 0 THEN NULL
+            ELSE ROUND((value - prev_value) / prev_value * 100, 2)
+       END AS change_pct
+FROM (
+    SELECT name, time, value,
+           LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value
+    FROM DOC_LAG_SENSOR
+) q
+ORDER BY name, time;
+```
+
+##### Combine independent window results {#window-combine}
+
+```sql
+SELECT name, time, value,
+       LAG(value, 1) OVER (PARTITION BY name ORDER BY time)
+       + LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) AS neighbor_sum
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+Only row two has both neighbors and yields `100 + 120 = 220`. Each other row has one NULL neighbor,
+so the sum is NULL.
+
+[03-scalar.sql](/assets/dbms-9.0/time-series-sql/window-expression/03-scalar.sql) ·
+[04-ratio.sql](/assets/dbms-9.0/time-series-sql/window-expression/04-ratio.sql) ·
+[05-multiple.sql](/assets/dbms-9.0/time-series-sql/window-expression/05-multiple.sql)
+
+#### Where window functions can appear {#window-expression-scope}
+
+Use the results of supported standalone `LAG`, `LEAD`, `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`,
+`FIRST_VALUE`, `LAST_VALUE` and aggregate windows in arithmetic, unary signs, `CAST` and scalar
+functions. Each function’s argument and frame rules still apply.
+
+```sql
+SELECT name, time, value,
+       ROW_NUMBER() OVER (PARTITION BY name ORDER BY time) - 1 AS row_index,
+       value - FIRST_VALUE(value) OVER (PARTITION BY name ORDER BY time) AS since_first
+FROM DOC_LAG_SENSOR
+ORDER BY name, time;
+```
+
+`row_index` is 0, 1, 2. The differences from the first reading (`since_first`) are 0, 10, 20. See
+also [deviation from a moving average](../../../../time-series-sql/rows/#window-deviation).
+
+| Context | How to use the result |
+|---|---|
+| `SELECT` | Combine independent window results in one expression. |
+| `WHERE`, `JOIN ON`, `GROUP BY`, `HAVING` | Compute the window in a subquery before using its result here. |
+| Final `ORDER BY` | Refer to the output alias or position. A direct window call raises `ERR-02351`. |
+| Window argument, partition key or sort key | Nested windows are invalid. |
+| Ordinary aggregate argument | `SUM(LAG(...) OVER (...))` raises `ERR-02239`. Aggregate in an outer SELECT. |
+
+[09-errors.sql](/assets/dbms-9.0/time-series-sql/window-expression/09-errors.sql)
+
+#### Choose input and displayed rows {#window-output}
+
+[06-filter.sql](/assets/dbms-9.0/time-series-sql/window-expression/06-filter.sql)
+
+Filtering out January 2 in the same query gives a NULL change on January 3. Calculate with January 2
+included and filter in the outer query to retain a change of 10.
+
+```sql
+SELECT name, time, value,
+       value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta
+FROM DOC_LAG_SENSOR
+WHERE time >= TO_DATE('2024-01-03', 'YYYY-MM-DD')
+ORDER BY name, time;
+
+SELECT name, time, value, delta
+FROM (
+    SELECT name, time, value,
+           value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS delta
+    FROM DOC_LAG_SENSOR
+) q
+WHERE time >= TO_DATE('2024-01-03', 'YYYY-MM-DD')
+ORDER BY name, time;
+```
+
+To show the largest changes first, replace the final clause of the first change query with
+`ORDER BY delta DESC NULLS LAST, name, time`. Keep `ORDER BY time` inside the window to select the
+preceding reading chronologically.
+[Input and display ranges](../../../../time-series-sql/rows/#filter-scope)
+
+#### Get the same results on earlier versions {#window-compatible}
+
+Earlier versions can return `ERR-02351` for direct expressions. Compute the previous value in a
+subquery and perform arithmetic in the outer SELECT to get the same `delta` and `distance`.
+
+[07-compatible.sql](/assets/dbms-9.0/time-series-sql/window-expression/07-compatible.sql)
+
+```sql
+SELECT name, time, value,
+       value - prev_value AS delta, ABS(value - prev_value) AS distance
+FROM (
+    SELECT name, time, value,
+           LAG(value, 1) OVER (PARTITION BY name ORDER BY time) AS prev_value
+    FROM DOC_LAG_SENSOR
+) q
+ORDER BY name, time;
+```
+
+To display both neighboring readings, compute them together as follows.
 
 In the subquery, `PARTITION BY name` separates sensors and `ORDER BY time` orders their readings.
 The outer query subtracts `prev_value` from the current value.
@@ -423,6 +604,8 @@ apply the display range in the outer query.
 
 Drop the example table when finished.
 
+[10-cleanup.sql](/assets/dbms-9.0/time-series-sql/window-expression/10-cleanup.sql)
+
 ```sql
 DROP TABLE DOC_LAG_SENSOR;
 ```
@@ -449,7 +632,17 @@ FROM DOC_MQTT
 ORDER BY seq;
 ```
 
-To calculate the change, get the previous reading in a subquery and subtract it in the outer SELECT.
+[08-mqtt.sql](/assets/dbms-9.0/time-series-sql/window-expression/08-mqtt.sql)
+
+```sql
+SELECT seq, topic, reading,
+       reading - LAG(reading, 1) OVER (PARTITION BY topic ORDER BY seq) AS diff
+FROM DOC_MQTT
+ORDER BY seq;
+```
+
+The direct calculation gives NULL, NULL, 2 and 5 for `diff`. The following subquery version also
+displays the previous reading.
 
 ```sql
 SELECT seq, topic, reading, prev_value, reading - prev_value AS diff

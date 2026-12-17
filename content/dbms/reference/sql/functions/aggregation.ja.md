@@ -248,6 +248,9 @@ COUNT(id1)
 
 数値列の合計を返します。
 
+Machbase 9.0 Standard Edition では SELECT 式でウィンドウ結果を直接使えます。 ウィンドウ合計は式で直接使えます。結果を通常の SUM で集計する場合は外側の
+SELECT を使います。 [SELECT の結果式でウィンドウ関数を使う](../../syntax/window-function-over-syntax/#window-combine)
+
 ```sql
 SUM(column_name)
 ```
@@ -269,6 +272,9 @@ c1          SUM(c2)
 ## AVG
 
 数値列の平均値を返します。
+
+Machbase 9.0 Standard Edition では SELECT 式でウィンドウ結果を直接使えます。 測定値から移動平均を直接引けます。
+[移動平均との差](../../../../time-series-sql/rows/#window-deviation)
 
 ```sql
 AVG(column_name)

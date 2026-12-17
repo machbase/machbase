@@ -196,6 +196,10 @@ RESULT is 1.
 
 Returns the absolute value of a numeric column as a floating-point number.
 
+Machbase 9.0 Standard Edition supports window results in SELECT expressions. Use ABS for the
+magnitude of a change. `ABS(value - LAG(value, 1) OVER (ORDER BY time))`
+[Use window functions in SELECT expressions](../../syntax/window-function-over-syntax/#window-scalar)
+
 ```sql
 ABS(column_expr)
 ```
@@ -472,6 +476,10 @@ FROM power_log;
 ## AVG
 
 Aggregate function returning the average of a numeric column.
+
+Machbase 9.0 Standard Edition supports window results in SELECT expressions. Subtract a moving
+average directly from a reading.
+[Moving average deviation](../../../../time-series-sql/rows/#window-deviation)
 
 ```sql
 AVG(column_name)
@@ -2291,6 +2299,10 @@ INSERT INTO seq_lookup (id, name) VALUES (NEXTVAL(id), 'sensor-a');
 Returns the input rounded at the specified decimal position (using the next digit). If omitted,
 rounds to zero decimal places. A negative position rounds within the integer part.
 
+Machbase 9.0 Standard Edition supports window results in SELECT expressions. Check the rounding
+precision and handle a zero previous reading. `ROUND(LAG(value, 1) OVER (ORDER BY time), 2)`
+[Use window functions in SELECT expressions](../../syntax/window-function-over-syntax/#window-ratio)
+
 ```sql
 ROUND(column_name, [decimals])
 ```
@@ -2610,6 +2622,10 @@ NULL
 ## SUM
 
 Aggregate function returning the sum of a numeric column.
+
+Machbase 9.0 Standard Edition supports window results in SELECT expressions. Use a window sum
+directly in expressions. To aggregate window results with an ordinary SUM, use an outer SELECT.
+[Use window functions in SELECT expressions](../../syntax/window-function-over-syntax/#window-combine)
 
 ```sql
 SUM(column_name)
@@ -4508,6 +4524,11 @@ WINDOW_FUNCTION (ARGUMENTS) OVER ([PARTITION BY column_name] [ORDER BY column_na
 Machbase 9.0 Standard Edition accepts a TEXT column directly in `PARTITION BY topic`.
 [Changes per MQTT topic](../../syntax/window-function-over-syntax/#mqtt-lag)
 
+Machbase 9.0 Standard Edition supports window results in SELECT expressions. Subtract the preceding
+reading from the current one to find the change.
+`value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time)`
+[Use window functions in SELECT expressions](../../syntax/window-function-over-syntax/#window-expressions)
+
 Returns the value from N rows before the current row within each partition's window.
 
 Returns NULL if no such row exists.
@@ -4544,6 +4565,11 @@ name1       2024-01-03 00:00:00 000:000:000 3           2
 
 Machbase 9.0 Standard Edition accepts a TEXT column directly in `PARTITION BY topic`.
 [Preceding and following rows and ranks by topic](../../syntax/window-function-over-syntax/#topic-ranks)
+
+Machbase 9.0 Standard Edition supports window results in SELECT expressions. Subtract the current
+reading from the next one. The last row has no next value and returns NULL.
+`LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) - value`
+[Use window functions in SELECT expressions](../../syntax/window-function-over-syntax/#window-expressions)
 
 Returns the value from N rows after the current row within each partition's window.
 

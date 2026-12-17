@@ -710,6 +710,22 @@ LIMIT 1;
 [TEXT の実習](../../analysis-load/#topic-files)の `topics.mcap` は `/motor/left` と `/motor/right`
 を交互に記録しています。`TOPIC` を TEXT とし、トピックごとに直前の記録時刻を求めます。例のナノ秒時刻は LONG の範囲内で、トピック内で重複しません。
 
+Machbase 9.0 Standard Edition では同じトピックの直前の時刻を直接引けます。両方の時刻を LONG に変換しナノ秒で計算します。
+
+```sql
+SELECT topic, CAST(log_time AS LONG) AS ts,
+       CAST(log_time AS LONG) - LAG(CAST(log_time AS LONG), 1) OVER (
+           PARTITION BY CAST(topic AS TEXT) ORDER BY CAST(log_time AS LONG)
+       ) AS gap_ns
+FROM READ('/srv/dfq/text-partition/topics.mcap',
+          'format=mcap', 'target=messages')
+ORDER BY ts;
+```
+
+[11-files.sql](/assets/dbms-9.0/time-series-sql/window-expression/11-files.sql)
+
+次のサブクエリーでも同じ結果になります。結果表は両方に共通です。
+
 ```sql
 SELECT topic, ts, ts - prev_ts AS gap_ns
 FROM (

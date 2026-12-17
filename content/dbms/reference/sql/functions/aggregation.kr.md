@@ -249,6 +249,10 @@ COUNT(id1)
 
 숫자 컬럼의 합계를 반환합니다.
 
+Machbase 9.0 Standard Edition에서 윈도 결과를 SELECT 식에 바로 쓸 수 있습니다. 윈도 합계는 다른 값과 직접 계산할 수 있습니다. 윈도 결과들을 다시
+일반 SUM으로 합산하려면 쿼리를 분리하세요.
+[SELECT 결과 식에서 윈도 함수 사용하기](../../syntax/window-function-over-syntax/#window-combine)
+
 ```sql
 SUM(column_name)
 ```
@@ -270,6 +274,9 @@ c1          SUM(c2)
 ## AVG
 
 숫자형 컬럼의 평균값을 반환합니다.
+
+Machbase 9.0 Standard Edition에서 윈도 결과를 SELECT 식에 바로 쓸 수 있습니다. 측정값에서 이동 평균을 직접 뺄 수 있습니다.
+[이동 평균과의 차이](../../../../time-series-sql/rows/#window-deviation)
 
 ```sql
 AVG(column_name)

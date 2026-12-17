@@ -69,6 +69,14 @@ Check each clause's full BNF and argument constraints in the references below.
 
 ### Target List (target_list)
 
+In Machbase 9.0 Standard Edition, a regular SELECT list can use window results directly in
+expressions such as `value - LAG(value, 1) OVER (ORDER BY time)`. WHERE in that query filters the
+input first. To filter or aggregate the computed result, assign an alias and reference it in an
+outer SELECT.
+
+[Use window functions in SELECT expressions](../window-function-over-syntax/#window-expressions) ·
+[Where window functions can appear](../window-function-over-syntax/#window-expression-scope)
+
 ```sql
 target_list ::=
     '*'

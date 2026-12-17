@@ -188,6 +188,10 @@ RESULTは1です。
 
 数値列の絶対値を実数で返します。
 
+Machbase 9.0 Standard Edition では SELECT 式でウィンドウ結果を直接使えます。 変化量の大きさは ABS で求めます。
+`ABS(value - LAG(value, 1) OVER (ORDER BY time))`
+[SELECT の結果式でウィンドウ関数を使う](../../syntax/window-function-over-syntax/#window-scalar)
+
 ```sql
 ABS(column_expr)
 ```
@@ -450,6 +454,9 @@ FROM power_log;
 ## AVG
 
 数値列の平均値を返す集約関数です。
+
+Machbase 9.0 Standard Edition では SELECT 式でウィンドウ結果を直接使えます。 測定値から移動平均を直接引けます。
+[移動平均との差](../../../../time-series-sql/rows/#window-deviation)
 
 ```sql
 AVG(column_name)
@@ -2120,6 +2127,10 @@ INSERT INTO seq_lookup (id, name) VALUES (NEXTVAL(id), 'sensor-a');
 
 入力値の指定桁（入力桁数+1）を丸めた結果を返します。桁数を省略すると小数点以下0桁に丸めます。負数を指定して整数部の桁で丸めることもできます。
 
+Machbase 9.0 Standard Edition では SELECT 式でウィンドウ結果を直接使えます。 丸める桁数と直前の値が 0 の場合の処理を確認します。
+`ROUND(LAG(value, 1) OVER (ORDER BY time), 2)`
+[SELECT の結果式でウィンドウ関数を使う](../../syntax/window-function-over-syntax/#window-ratio)
+
 ```sql
 ROUND(column_name, [decimals])
 ```
@@ -2431,6 +2442,9 @@ NULL
 ## SUM
 
 数値列の合計を返す集約関数です。
+
+Machbase 9.0 Standard Edition では SELECT 式でウィンドウ結果を直接使えます。 ウィンドウ合計は式で直接使えます。結果を通常の SUM で集計する場合は外側の
+SELECT を使います。 [SELECT の結果式でウィンドウ関数を使う](../../syntax/window-function-over-syntax/#window-combine)
 
 ```sql
 SUM(column_name)
@@ -4235,6 +4249,10 @@ WINDOW_FUNCTION (ARGUMENTS) OVER ([PARTITION BY column_name] [ORDER BY column_na
 Machbase 9.0 Standard Edition では `PARTITION BY topic` に TEXT 列を直接指定できます。
 [MQTT トピック別の変化量](../../syntax/window-function-over-syntax/#mqtt-lag)
 
+Machbase 9.0 Standard Edition では SELECT 式でウィンドウ結果を直接使えます。 現在値から直前の値を引くと変化量になります。
+`value - LAG(value, 1) OVER (PARTITION BY name ORDER BY time)`
+[SELECT の結果式でウィンドウ関数を使う](../../syntax/window-function-over-syntax/#window-expressions)
+
 パーティションごとのウィンドウからN行前の値を取得します。
 
 対象行がなければNULLを返します。
@@ -4271,6 +4289,10 @@ name1       2024-01-03 00:00:00 000:000:000 3           2
 
 Machbase 9.0 Standard Edition では `PARTITION BY topic` に TEXT 列を直接指定できます。
 [トピック別の前後の行と順位](../../syntax/window-function-over-syntax/#topic-ranks)
+
+Machbase 9.0 Standard Edition では SELECT 式でウィンドウ結果を直接使えます。 次の値から現在値を引きます。最終行は次の値がないため NULL です。
+`LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) - value`
+[SELECT の結果式でウィンドウ関数を使う](../../syntax/window-function-over-syntax/#window-expressions)
 
 パーティションごとのウィンドウからN行後の値を取得します。
 

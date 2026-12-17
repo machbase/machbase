@@ -755,6 +755,22 @@ LIMIT 1;
 기록되어 있습니다. `TOPIC`을 TEXT로 지정하고 각 토픽의 기록 시각 순으로 직전 시각을 구합니다. 이 예제의 나노초 시각은 LONG 범위 안에 있고 토픽 내에서 중복되지
 않습니다.
 
+Machbase 9.0 Standard Edition에서는 같은 토픽의 직전 시각을 직접 뺄 수 있습니다. 두 시각 모두 LONG으로 변환하여 나노초 단위로 계산합니다.
+
+```sql
+SELECT topic, CAST(log_time AS LONG) AS ts,
+       CAST(log_time AS LONG) - LAG(CAST(log_time AS LONG), 1) OVER (
+           PARTITION BY CAST(topic AS TEXT) ORDER BY CAST(log_time AS LONG)
+       ) AS gap_ns
+FROM READ('/srv/dfq/text-partition/topics.mcap',
+          'format=mcap', 'target=messages')
+ORDER BY ts;
+```
+
+[11-files.sql](/assets/dbms-9.0/time-series-sql/window-expression/11-files.sql)
+
+하위 쿼리로도 같은 결과를 얻습니다. 아래 결과표는 두 쿼리에 공통입니다.
+
 ```sql
 SELECT topic, ts, ts - prev_ts AS gap_ns
 FROM (
