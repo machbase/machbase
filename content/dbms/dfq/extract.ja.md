@@ -35,6 +35,37 @@ projectとcolumnは元の論理行のパスを使います。columnが別のproj
 CASTします。meta.source、meta.row、meta.csv.start_line、MCAPの記録・発行時刻は、
 各readerの対応を確認してください。
 
+## 同じメッセージを4通りで読む {#binary-or-raw}
+
+[実習ファイル](../#binary-lab) `frame.mcap` の先頭メッセージは `uint8[] data` を1つ持ちます。計算には数値配列、バイトの保存には BINARY を選びます。
+
+| 目的 | オプション | 先頭行 |
+|---|---|---|
+| 内容確認 | 型を省略 | TEXT `[255,216,255,224]` |
+| 要素の計算 | `type.d=DOUBLE[16]` | 4要素 |
+| フィールド保存 | `type.d=BINARY` または `VARBINARY` | `FFD8FFE0` (4バイト) |
+| メッセージ解析 | `mode=raw`、`raw.representation=message_bytes` | 12バイト |
+
+```sql
+SELECT LENGTH(d) AS bytes, TO_HEX(d) AS hex_value
+FROM READ(
+    '/srv/dfq/binary/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=VARBINARY'
+)
+LIMIT 1;
+
+SELECT _OFFSET, _LENGTH, TO_HEX(_CONTENT) AS hex_value
+FROM READ(
+    '/srv/dfq/binary/frame.mcap', 'format=mcap', 'topic=/frame',
+    'target=messages', 'row=0', 'mode=raw',
+    'raw.representation=message_bytes', 'raw.chunk_bytes=16'
+)
+ORDER BY _OFFSET;
+```
+
+`00010000 04000000 FFD8FFE0` の先頭4バイトは CDR ヘッダー、次の4バイトは要素数、末尾4バイトは `data` です。ファイル全体には次の `stored`
+チャンクを使います。
+
 ## 原文表現を選ぶ
 
 | 表現 | 返すバイト |

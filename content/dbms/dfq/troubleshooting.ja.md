@@ -34,6 +34,36 @@ aliases:
 
 各コードの意味は[READエラーコード](../../reference/error-codes/#read-error-codes)を参照してください。
 
+## BINARY の照会と画像ファイルの問題を解決する {#binary-errors}
+
+[バイナリ実習](../#binary-lab)の `06-errors.sql` は1文ずつ実行します。両方とも `ERR-02848` を返します。最初の文は Parquet LIST
+全体、次の文は2番目のメッセージの4,000要素が上限16を超えるため失敗します。
+
+```sql
+SELECT items
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.parquet', 'format=parquet',
+    'type.items=BINARY'
+);
+
+SELECT d
+FROM READ(
+    '/srv/dfq/binary/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]'
+)
+LIMIT 2;
+```
+
+| 現象 | 対処 |
+|---|---|
+| `NATIVE_VALUE_UNREPRESENTABLE` | バイトを復元できる子フィールドを選ぶか、型指定を省略します。 |
+| `LIMIT_EXCEEDED` | 例では `DOUBLE[4000]` に変更します。BINARY は[サイズとリーダーの上限](../operations/#binary-size)を確認します。 |
+| JPEG・PNG が開かない | [SDK](../clients/#save-images) で `data` だけを保存します。CDR ヘッダーや16進文字列が混入していないか確認します。 |
+| 添付がない | [カメラトピック](../formats/mcap/#mcap-images)も確認します。 |
+| `sensor_msgs/msg/Image` | 生の画素を `width`、`height`、`encoding`、`step` で解釈します。 |
+| 動画が再生できない | H.264 メッセージの場合はフレーム順、コーデック、コンテナを確認します。 |
+| 一部しか受信できない | SDK の受信長を `LENGTH`、添付の `SIZE` と比較します。CDR 長が不正な場合は元データを確認します。 |
+
 ## 一覧の一部のファイルで失敗する場合 {#multi-errors}
 
 `source[2]` は入力一覧の2番目のファイルです。[実習環境](../remote-read/#multi-lab) の `multi-errors.sql` から次の3文を個別に実行します。

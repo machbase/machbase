@@ -19,6 +19,22 @@ aliases:
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
 LeRobot 샘플은 이 센서 파일과 별개입니다.
 
+## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
+
+[바이너리 실습](../../#binary-lab)의 별도 샘플을 사용합니다. `TO_HEX`로 반환된 바이트를 확인합니다.
+
+```sql
+SELECT TO_HEX(frame_index)
+FROM READ(
+    '/srv/dfq/binary/samples/lerobot/v21', 'format=lerobot',
+    'type.frame_index=BINARY'
+)
+LIMIT 2;
+```
+
+steps의 저장 컬럼에는 [Parquet 규칙](../parquet/#field-bytes)을 적용합니다. 첫 두 frame_index는 0과 1로, 각각
+`0000000000000000`과 `0100000000000000`입니다. 미디어는 저장된 경로나 내장 바이트를 반환합니다. 외부 영상 파일은 열지 않습니다.
+
 ## 작업별 빠른 찾기
 
 | 목적 | 조합한 설정 | 예제 |

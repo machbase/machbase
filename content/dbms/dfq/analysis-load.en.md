@@ -138,6 +138,38 @@ A TEXT Top-N keeps LIMIT+OFFSET candidates, but the comparison cost over the who
 uses temporary disk depending on the memory budget, and a small LIMIT does not remove the cost of
 reading the file, inferring the schema, and sorting it all.
 
+## Store camera images in a BINARY column {#camera-binary}
+
+Store both images from the [lab camera topic](../formats/mcap/#mcap-images) in a LOG table, one per
+row. Choose an unused table name in a lab database.
+
+```sql
+CREATE LOG TABLE DOC_CAMERA (image BINARY);
+
+INSERT INTO DOC_CAMERA
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+);
+
+SELECT COUNT(*) AS cnt, MIN(LENGTH(image)) AS smallest,
+       MAX(LENGTH(image)) AS largest
+FROM DOC_CAMERA;
+```
+
+| cnt | smallest | largest |
+|---:|---:|---:|
+| 2 | 2672 | 10016 |
+
+Use the [SDK](../clients/#save-images) to fetch each row with `SELECT image FROM DOC_CAMERA` and
+compare SHA-256 hashes with the originals. Drop only the table created for the exercise.
+
+```sql
+DROP TABLE DOC_CAMERA;
+```
+
 ## DFE · COPY
 
 Use COPY to save a SELECT result as one local file, S3 object or HTTPS upload.

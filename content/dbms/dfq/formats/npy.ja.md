@@ -23,6 +23,21 @@ NumPy配列のdtypeとshapeに応じてSQLの行と列を作ります。sensor.n
 センサー例はid=1〜5、v=id×10なので、COUNT=5、SUM(id)=15、SUM(v)=150です。
 LeRobotの例は、このセンサーファイルとは別のデータです。
 
+## フィールドのバイトを BINARY で読む {#field-bytes}
+
+[バイナリ実習](../../#binary-lab)の別サンプルを使います。`TO_HEX` でバイトを確認します。
+
+```sql
+SELECT TO_HEX(id), TO_HEX(v)
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.npy', 'format=npy', 'type.id=BINARY',
+    'type.v=VARBINARY'
+);
+```
+
+選択した要素、固定配列、構造化レコードは `numpy_bytes` と同じ順序で、dtype の幅とバイト順を保ちます。ビッグエンディアン32ビット整数 123 は
+`0000007B`、リトルエンディアン16ビット整数 `[1,256]` は `01000001` です。object dtype は対象外です。
+
 ## COPY で保存した数値配列を読む {#read-copy-array}
 
 この例は別のファイルを使います。リンク先の COPY 例で先に作成してください。 [数値配列の保存と復元](../../../dfe/formats/npy/#array-export)

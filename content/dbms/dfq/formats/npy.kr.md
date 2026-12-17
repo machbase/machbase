@@ -22,6 +22,21 @@ NumPy 배열의 dtype과 shape에 따라 SQL 행 및 컬럼을 만듭니다. 샘
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
 LeRobot 샘플은 이 센서 파일과 별개입니다.
 
+## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
+
+[바이너리 실습](../../#binary-lab)의 별도 샘플을 사용합니다. `TO_HEX`로 반환된 바이트를 확인합니다.
+
+```sql
+SELECT TO_HEX(id), TO_HEX(v)
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.npy', 'format=npy', 'type.id=BINARY',
+    'type.v=VARBINARY'
+);
+```
+
+선택한 원소, 고정 배열과 구조화 레코드를 `numpy_bytes`와 같은 순서로 읽습니다. dtype의 폭과 바이트 순서를 유지합니다. 빅 엔디언 32비트 정수 123은
+`0000007B`, 리틀 엔디언 16비트 정수 두 개 `[1,256]`은 `01000001`입니다. object dtype은 지원하지 않습니다.
+
 ## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
 
 이 예제는 별도의 입력 파일을 사용합니다. 아래 링크의 COPY 예제로 파일을 먼저 만드세요.

@@ -119,6 +119,39 @@ COPY로 저장한 CSV, TSV, JSON, JSONL 배열에는 원본 타입과 상한을 
 
 [실습 SQL과 파일](../analysis-load/#read-storage-join)을 내려받아 확인합니다.
 
+## 필드의 바이트를 BINARY로 읽기 {#binary-fields}
+
+Machbase 9.0 Standard Edition에서 `type.출력컬럼=BINARY` 또는 `VARBINARY`를 지정하면 선택한 필드의 바이트를 행마다 BINARY 값
+하나로 받습니다. 타입을 생략하면 기존 타입 추론을 따릅니다.
+
+```sql
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1;
+```
+
+[실습 파일](../#binary-lab)에서 `project.image=data`는 `data` 필드를 `image`라는 열로 선택합니다. `type.image=BINARY`는
+이 출력 이름을 사용합니다. 첫 행은 JPEG 한 장입니다.
+
+압축과 컬럼 인코딩을 해제한 뒤의 값이 기준입니다. 같은 숫자 123도 CSV에서는 글자 세 개, HDF5에서는 저장된 타입에 따른 바이트로 반환됩니다.
+
+| 포맷 | 선택한 값의 바이트 |
+|---|---|
+| [CSV](../formats/csv/#field-bytes), [TSV](../formats/tsv/#field-bytes) | 인용 부호와 이스케이프 포함 |
+| [JSON](../formats/json/#field-bytes), [JSONL](../formats/jsonl/#field-bytes) | 값의 원문 토큰 |
+| [MCAP](../formats/mcap/#byte-sequence) | 메시지 필드, 첨부 또는 스키마 데이터 |
+| [NPY](../formats/npy/#field-bytes), [NPZ](../formats/npz/#field-bytes) | dtype의 폭과 바이트 순서 유지 |
+| [HDF5](../formats/hdf5/#field-bytes) | 파일 타입의 바이트 순서와 패딩 유지 |
+| [Parquet](../formats/parquet/#field-bytes) | 물리 타입에 따른 표현 |
+| [LeRobot](../formats/lerobot/#field-bytes) | 저장된 경로 또는 내장 데이터 |
+
+SQL NULL과 누락된 값은 NULL입니다. 유효한 0바이트 값은 빈 BINARY입니다. 중간과 끝의 0도 보존합니다.
+[RAW와 비교](../extract/#binary-or-raw) · [값 크기와 메모리](../operations/#binary-size)
+
 ## 배열 출력 재조회
 
 | 옵션 | 포맷 | 기본값 | 동작 |

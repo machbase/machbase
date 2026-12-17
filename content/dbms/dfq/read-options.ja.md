@@ -121,6 +121,39 @@ COPY で保存した CSV、TSV、JSON、JSONL の配列には元の型と上限�
 
 [実習SQLとファイル](../analysis-load/#read-storage-join)をダウンロードして確認できます。
 
+## フィールドのバイトを BINARY で読む {#binary-fields}
+
+Machbase 9.0 Standard Edition で `type.出力列=BINARY` または `VARBINARY` を指定すると、選択したフィールドを行ごとに1つの BINARY
+値として取得できます。型を省略すると通常の型推論を行います。
+
+```sql
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1;
+```
+
+[実習ファイル](../#binary-lab)では `project.image=data` が `data` を `image` 列に割り当てます。`type.image=BINARY`
+にはこの出力名を使います。先頭行は JPEG 画像1枚です。
+
+圧縮と列エンコーディングを解除した後の値が基準です。同じ数値 123 でも CSV では3文字、HDF5 では保存されたデータ型に対応するバイトになります。
+
+| 形式 | 取得するバイト |
+|---|---|
+| [CSV](../formats/csv/#field-bytes), [TSV](../formats/tsv/#field-bytes) | 引用符とエスケープを含む |
+| [JSON](../formats/json/#field-bytes), [JSONL](../formats/jsonl/#field-bytes) | 値の元のトークン |
+| [MCAP](../formats/mcap/#byte-sequence) | メッセージのフィールド、添付、スキーマのデータ |
+| [NPY](../formats/npy/#field-bytes), [NPZ](../formats/npz/#field-bytes) | dtype の幅とバイト順 |
+| [HDF5](../formats/hdf5/#field-bytes) | ファイル型のバイト順とパディング |
+| [Parquet](../formats/parquet/#field-bytes) | 物理型の表現 |
+| [LeRobot](../formats/lerobot/#field-bytes) | 保存パスまたは埋め込みデータ |
+
+SQL NULL と欠損値は NULL、有効な0バイトのデータは空の BINARY です。途中と末尾の 0 も保持します。[RAW との比較](../extract/#binary-or-raw) ·
+[サイズとメモリ](../operations/#binary-size)
+
 ## 配列出力の再照会
 
 | オプション | 形式 | 既定値 | 動作 |

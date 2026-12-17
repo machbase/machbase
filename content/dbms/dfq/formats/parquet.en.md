@@ -25,6 +25,25 @@ input with no separate preparation command.
 In the sensor sample id runs 1 to 5 and v is id×10, so COUNT=5, SUM(id)=15, and SUM(v)=150.
 The LeRobot sample is separate from this sensor file.
 
+## Read field bytes as BINARY {#field-bytes}
+
+Use the separate [binary lab](../../#binary-lab) samples. Inspect the bytes with `TO_HEX`.
+
+```sql
+SELECT TO_HEX(id)
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.parquet', 'format=parquet',
+    'type.id=BINARY'
+);
+```
+
+Strings and binary values return their contents. Integers, floats, DATE, TIME and supported
+TIMESTAMP values use the physical type in little-endian order. Logical INT8 and INT16 both occupy
+four bytes. Here INT16 value 123 yields `7B000000`.
+
+BOOLEAN, DECIMAL, INT96, nanosecond TIMESTAMP, FLOAT16 and FLOAT32 NaNs, and entire STRUCT, LIST and
+MAP values are unsupported. Select a supported child field or omit the type.
+
 ## Read numeric arrays written by COPY {#read-copy-array}
 
 This query uses a separate input file. Create it with the linked COPY example first.

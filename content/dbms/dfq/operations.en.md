@@ -128,6 +128,24 @@ FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame');
 These measurements are specific to this sample and can vary with the read path. Use COUNT for rows
 and decoded_bytes for the decoded message input.
 
+## Check BINARY size and memory {#binary-size}
+
+Each READ BINARY value is limited to 64 MiB (67,108,864 bytes). Reader record limits or memory
+budgets may apply first. Check the actual byte count with `LENGTH` or the SDK.
+
+```sql
+SELECT LENGTH(image) AS bytes
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+);
+```
+
+The two [sample](../#binary-lab) rows hold 10,016 and 2,672 bytes. `LIMIT` restricts row count.
+Check supported [RAW representations](../extract/#binary-or-raw) to split a large value.
+[Stream](../clients/#save-images) multiple rows.
+
 ## Remote ENDPOINT Read Privileges {#endpoint-read-permissions}
 
 Directory privileges apply to local paths and `file://`. For a remote request, SYS permits an

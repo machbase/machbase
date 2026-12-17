@@ -132,6 +132,38 @@ TEXT 결과 상한은 64 MiB이며 CSV의 레코드 전체 예산은 별도로 �
 TEXT Top-N은 LIMIT+OFFSET개의 후보를 보관하지만 전체 입력의 비교 비용이 남습니다. 메모리 예산에 따라 임시 디스크를
 사용하며 작은 LIMIT이 파일 읽기, 스키마 추론, 전체 정렬 비용을 모두 없애지는 않습니다.
 
+## 카메라 이미지를 BINARY 컬럼에 저장하기 {#camera-binary}
+
+[실습 MCAP](../formats/mcap/#mcap-images)의 카메라 토픽에서 이미지 두 장을 LOG 테이블에 한 행씩 저장합니다. 실습용 DB에서 사용하지 않는 테이블
+이름을 선택합니다.
+
+```sql
+CREATE LOG TABLE DOC_CAMERA (image BINARY);
+
+INSERT INTO DOC_CAMERA
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+);
+
+SELECT COUNT(*) AS cnt, MIN(LENGTH(image)) AS smallest,
+       MAX(LENGTH(image)) AS largest
+FROM DOC_CAMERA;
+```
+
+| cnt | smallest | largest |
+|---:|---:|---:|
+| 2 | 2672 | 10016 |
+
+[SDK](../clients/#save-images)에서 `SELECT image FROM DOC_CAMERA`로 각 행을 받아 원본의 SHA-256과 비교합니다. 확인이 끝나면
+실습에서 만든 테이블만 삭제하세요.
+
+```sql
+DROP TABLE DOC_CAMERA;
+```
+
 ## DFE · COPY
 
 SELECT 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 하나로 저장할 때 COPY를 사용합니다.

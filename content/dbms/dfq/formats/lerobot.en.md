@@ -24,6 +24,23 @@ input with no separate preparation command.
 In the sensor sample id runs 1 to 5 and v is id×10, so COUNT=5, SUM(id)=15, and SUM(v)=150.
 The LeRobot sample is separate from this sensor file.
 
+## Read field bytes as BINARY {#field-bytes}
+
+Use the separate [binary lab](../../#binary-lab) samples. Inspect the bytes with `TO_HEX`.
+
+```sql
+SELECT TO_HEX(frame_index)
+FROM READ(
+    '/srv/dfq/binary/samples/lerobot/v21', 'format=lerobot',
+    'type.frame_index=BINARY'
+)
+LIMIT 2;
+```
+
+Stored steps columns follow [Parquet rules](../parquet/#field-bytes). The first two frame_index
+values, 0 and 1, yield `0000000000000000` and `0100000000000000`. Media fields return stored paths
+or embedded bytes. External videos are not opened.
+
 ## Quick Lookup by Task
 
 | Purpose | Settings combined | Example |

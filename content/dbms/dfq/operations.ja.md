@@ -110,6 +110,23 @@ FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame');
 
 数値はこのファイルでの実行例で、読み取り経路により変わります。行数は COUNT、デコードしたメッセージの入力量は decoded_bytes で確認します。
 
+## BINARY のサイズとメモリを確認する {#binary-size}
+
+READ で返す BINARY は1値あたり最大 64 MiB（67,108,864 バイト）です。リーダーのレコード上限やメモリ制限が先に適用される場合があります。実際のバイト数は `LENGTH`
+または SDK で確認します。
+
+```sql
+SELECT LENGTH(image) AS bytes
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+);
+```
+
+[実習](../#binary-lab)の2行は 10,016 バイトと 2,672 バイトです。`LIMIT` は行数を制限します。大きな値を分割する場合は
+[RAW 表現](../extract/#binary-or-raw)を確認し、複数行は[ストリーミング](../clients/#save-images)で処理します。
+
 ## リモートENDPOINT読み取り権限 {#endpoint-read-permissions}
 
 ローカルパスと`file://`にはディレクトリ権限を適用します。リモート要求ではSYSが、

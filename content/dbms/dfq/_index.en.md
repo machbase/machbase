@@ -54,3 +54,18 @@ Each format has examples by purpose, with downloads for both the working and the
 
 [A bundle of all the example SQL](/assets/dbms-9.0/dfq/sql-examples.zip) is provided as well. The
 error SQL is the last two files in each format's folder.
+
+## Binary lab {#binary-lab}
+
+Extract the [lab archive](/assets/dbms-9.0/dfq/binary/samples.zip) into an empty `/srv/dfq/binary`
+on the DB server. If running Python elsewhere, extract a second copy there. The server account needs
+read access.
+
+1. Compare [field and message bytes](./extract/#binary-or-raw) with `01-mcap-binary.sql`. The first four field bytes in `frame.mcap` are test data.
+2. Find [complete images](./formats/mcap/#mcap-images) with `02-attachments.sql` and `03-camera.sql`, then [save them with Python](./clients/#save-images).
+3. Compare [format-specific bytes](./read-options/#binary-fields) in `04-formats.sql`. `05-insert.sql` creates and drops a [lab table](./analysis-load/#camera-binary). `06-errors.sql` demonstrates [expected errors](./troubleshooting/#binary-errors).
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 verify_binary.py
+```

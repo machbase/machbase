@@ -1,0 +1,5 @@
+machbaseapi
+mcap>=1.2
+numpy>=1.26
+h5py>=3.10
+pyarrow>=15

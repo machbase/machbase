@@ -192,6 +192,11 @@ CREATE INDEX idx_msg ON log_table (message) INDEX_TYPE KEYWORD;
 
 ### BINARY
 
+{{< dbms_since "v9.0.0" >}}
+
+`project.image=data`로 필드를 선택하고 `type.image=BINARY` 또는 `type.image=VARBINARY`로 바이트를 받습니다. 원소별 계산에는 숫자
+ARRAY를 사용합니다. [필드의 바이트를 BINARY로 읽기](../../../dfq/read-options/#binary-fields)
+
 이미지, 문서 등 비정형 바이너리 데이터를 저장하는 타입입니다.
 
 - **LOG 테이블**: 가변 길이, 최대 64MB

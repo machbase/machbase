@@ -133,6 +133,37 @@ TEXT Top-NはLIMIT+OFFSET件の候補を保持しますが、全入力の比較�
 メモリ予算によって一時ディスクを使います。小さなLIMITでも、ファイル読み取り、
 スキーマ推論、全体ソートのコストがすべてなくなるわけではありません。
 
+## カメラ画像を BINARY 列に保存する {#camera-binary}
+
+[実習用カメラトピック](../formats/mcap/#mcap-images)から画像2枚を1行ずつ LOG テーブルに格納します。実習 DB で未使用のテーブル名を選んでください。
+
+```sql
+CREATE LOG TABLE DOC_CAMERA (image BINARY);
+
+INSERT INTO DOC_CAMERA
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+);
+
+SELECT COUNT(*) AS cnt, MIN(LENGTH(image)) AS smallest,
+       MAX(LENGTH(image)) AS largest
+FROM DOC_CAMERA;
+```
+
+| cnt | smallest | largest |
+|---:|---:|---:|
+| 2 | 2672 | 10016 |
+
+[SDK](../clients/#save-images) から `SELECT image FROM DOC_CAMERA` で各行を取得し、元の SHA-256
+と比較します。確認後は実習で作成したテーブルだけを削除します。
+
+```sql
+DROP TABLE DOC_CAMERA;
+```
+
 ## DFE · COPY
 
 SELECTの結果をローカルファイル、S3オブジェクト、HTTPSアップロードのいずれか1つに保存するにはCOPYを使います。

@@ -33,6 +33,8 @@ LeRobot 샘플은 이 센서 파일과 별개입니다.
 | 토픽 목록과 스키마 살펴보기 | `format`, `target`, `mode` | [예제 5](#example-5) |
 | 컬럼과 SQL 타입 확인 | `format`, `topic`, `mode`, `view` | [예제 6](#example-6) |
 | payload 원본을 작은 청크로 읽기 | `format`, `topic`, `target`, `row`, `mode`, `raw.representation`, `raw.chunk_bytes` | [예제 7](#example-7) |
+| 바이트 배열을 한 값으로 읽기 | `project.d=data`, `type.d=BINARY` | [4바이트 예제](#byte-sequence) |
+| JPEG와 PNG 저장 | `target=attachments` 또는 `topic` | [이미지 실습](#mcap-images) |
 
 ## 파일과 조회 대상
 
@@ -57,7 +59,7 @@ sensor.mcap
 | `decode` | 지정하지 않음 | none,auto | 명시적인 메시지 해석 정책. 생략한 자동 native 조회와 구분 |
 | `sensor` | 지정하지 않음 | points,pixels,joints | 해석된 points/pixels/joints 배열 선택 |
 | `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
-| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 컬럼별 SQL 타입. * 위치에 컬럼명 사용  [바이트 배열 변환 제한](#byte-sequence) |
+| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 컬럼별 SQL 타입. * 위치에 컬럼명 사용  [바이트 배열 읽기](#byte-sequence) |
 | `filename` | false | true / false | 출처 파일명 컬럼 추가 |
 | `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 아래 reader별 제약 확인 |
 | `on_error` | error | error | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
@@ -508,7 +510,7 @@ INT64 최솟값 `-9223372036854775808`은 LONG의 NULL 예약값이고, UINT64 �
 | `type.d` | 첫 메시지의 결과 |
 |---|---|
 | 생략 | TEXT로 표현한 JSON 숫자 목록 `[255,216,255,224]` |
-| `BINARY` | 직접 변환 불가. ERR-02848 |
+| `BINARY`, `VARBINARY` | 4바이트. machsql 표시값은 `FFD8FFE0` |
 | `DOUBLE[16]` | 상한 16, 실제 길이 4인 숫자 ARRAY |
 
 ```sql
@@ -516,12 +518,43 @@ SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
     'project.d=data') LIMIT 1;
 ```
 
-옵션 목록의 BINARY는 모든 필드에서 변환 가능한 타입을 뜻하지 않습니다. 아래 문장은 변환 오류 `NATIVE_VALUE_UNREPRESENTABLE`을 확인하는 예입니다.
+`project.d=data`는 메시지에서 `data` 필드를 선택하고 `type.d=BINARY`는 그 값을 한 행에 하나의 BINARY로 반환합니다. 첫 네 바이트는 JPEG
+시작부를 본뜬 시험값입니다. 실제 이미지는 [이미지 추출 실습](#mcap-images)을 사용하세요.
 
 ```sql
-SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
-    'project.d=data', 'type.d=BINARY') LIMIT 1;
+SELECT d
+FROM READ(
+    '/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=BINARY'
+)
+LIMIT 1;
+
+SELECT LENGTH(d) AS bytes, TO_HEX(d) AS hex_value
+FROM READ(
+    '/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=VARBINARY'
+)
+LIMIT 1;
+
+SELECT COUNT(*) AS cnt, MIN(LENGTH(d)) AS min_bytes,
+       MAX(LENGTH(d)) AS max_bytes, SUM(LENGTH(d)) AS total_bytes
+FROM READ(
+    '/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=BINARY'
+);
 ```
+
+`LENGTH`는 4, `TO_HEX`는 `FFD8FFE0`을 반환합니다. 전체 메시지를 집계하면 다음과 같습니다.
+
+| cnt | min_bytes | max_bytes | total_bytes |
+|---:|---:|---:|---:|
+| 201 | 4 | 4000 | 800004 |
+
+ROS 2 CDR의 `uint8[]`, `byte[]`, 고정 배열, 스칼라와 중첩 레코드는 저장된 바이트 순서를 유지합니다. 필드 앞의 정렬 패딩, 바깥 길이 접두사와 단일
+문자열의 종단 NUL은 제외합니다. 복합값 내부 패딩과 바이트 배열 끝의 0은 유지합니다.
+
+JSON 메시지는 [JSON 원문 규칙](../json/#field-bytes)을 따릅니다. 스키마와 첨부 파일의 `DATA`는 저장된 내용을 반환합니다. 전체 메시지는
+[RAW 조회](../../extract/#binary-or-raw)를 사용하세요.
 
 ### 가변 길이 ARRAY를 받을 수 없는 경우 {#array-client}
 
@@ -548,6 +581,77 @@ SELECT CAST(d AS DOUBLE[4]) AS four_bytes FROM READ('/tmp/frame.mcap', 'format=m
 ```
 
 [클라이언트 점검](../../clients/#variable-array) · [읽기 통계](../../operations/#source-bytes)
+
+## MCAP에서 JPEG와 PNG 추출하기 {#mcap-images}
+
+[바이너리 실습](../../#binary-lab)의 `robot.mcap`에는 같은 JPEG와 PNG가 첨부 파일과 카메라 토픽 양쪽에 들어 있습니다. 촬영 데이터가 어디에
+저장됐는지 먼저 확인합니다.
+
+```text
+robot.mcap
+├── attachments
+│   ├── front.jpg
+│   └── rear.png
+└── /camera/image/compressed
+    └── sensor_msgs/msg/CompressedImage
+        ├── header
+        ├── format
+        └── data  →  project.image=data, type.image=BINARY
+```
+
+실습 원본 · [front.jpg](/assets/dbms-9.0/dfq/binary/samples/front.jpg) ·
+[rear.png](/assets/dbms-9.0/dfq/binary/samples/rear.png)
+
+### 첨부 파일 이름으로 찾기
+
+```sql
+SELECT NAME, MEDIA_TYPE, SIZE, LOG_TIME, CREATE_TIME
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap', 'target=attachments'
+)
+ORDER BY LOG_TIME;
+```
+
+| NAME | MEDIA_TYPE | SIZE |
+|---|---|---:|
+| front.jpg | image/jpeg | 10016 |
+| rear.png | image/png | 2672 |
+
+`SIZE`는 바이트 수입니다. `LOG_TIME`은 기록 시각, `CREATE_TIME`은 생성 시각이며 단위는 나노초입니다. 이름이 중복되면 `WHERE`에
+`AND LOG_TIME = 1700000000000000000`처럼 원하는 기록 시각을 추가합니다.
+
+```sql
+SELECT DATA
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap', 'target=attachments',
+    'type.DATA=BINARY'
+)
+WHERE NAME = 'front.jpg'
+LIMIT 1;
+```
+
+### 카메라 토픽에서 한 장 읽기
+
+첨부가 비어 있어도 토픽에 이미지가 있을 수 있습니다. `SCHEMA_NAME`이 `sensor_msgs/msg/CompressedImage`인 행의 `TOPIC`을 확인합니다.
+
+```sql
+SELECT TOPIC, SCHEMA_NAME, MESSAGE_ENCODING
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap', 'target=topics'
+);
+
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1;
+```
+
+첫 메시지의 `data`에는 JPEG 10,016바이트가 있습니다. CDR 헤더와 배열 길이는 제외됩니다. 두 번째 메시지는 PNG 2,672바이트입니다.
+[Python으로 파일 저장하기](../../clients/#save-images) ·
+[BINARY 컬럼에 적재하기](../../analysis-load/#camera-binary)
 
 ## 관련 문서
 

@@ -35,6 +35,38 @@ project와 column은 원래 논리 행의 경로를 사용합니다. column이 �
 바깥 SELECT에서 CAST합니다. meta.source, meta.row, meta.csv.start_line과 MCAP의
 기록과 발행 시각은 해당 reader에서 지원하는지 확인합니다.
 
+## 같은 메시지를 네 가지 방법으로 읽기 {#binary-or-raw}
+
+[실습 파일](../#binary-lab) `frame.mcap`의 첫 메시지에는 `uint8[] data` 필드가 하나 있습니다. 원소를 계산할 때는 숫자 배열로, 파일에 기록할
+때는 BINARY로 읽습니다.
+
+| 목적 | 옵션 | 첫 행 |
+|---|---|---|
+| 내용 확인 | 타입 생략 | TEXT `[255,216,255,224]` |
+| 원소별 계산 | `type.d=DOUBLE[16]` | 원소 4개 |
+| 필드 저장 | `type.d=BINARY` 또는 `VARBINARY` | `FFD8FFE0` (4바이트) |
+| 메시지 분석 | `mode=raw`, `raw.representation=message_bytes` | 12바이트 |
+
+```sql
+SELECT LENGTH(d) AS bytes, TO_HEX(d) AS hex_value
+FROM READ(
+    '/srv/dfq/binary/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=VARBINARY'
+)
+LIMIT 1;
+
+SELECT _OFFSET, _LENGTH, TO_HEX(_CONTENT) AS hex_value
+FROM READ(
+    '/srv/dfq/binary/frame.mcap', 'format=mcap', 'topic=/frame',
+    'target=messages', 'row=0', 'mode=raw',
+    'raw.representation=message_bytes', 'raw.chunk_bytes=16'
+)
+ORDER BY _OFFSET;
+```
+
+`00010000 04000000 FFD8FFE0`에서 앞 4바이트는 CDR 헤더, 다음 4바이트는 원소 수, 끝 4바이트는 `data`입니다. 파일 전체를 읽을 때는 아래의
+`stored` 청크를 사용합니다.
+
 ## 원문 표현 선택
 
 | 표현 | 반환하는 바이트 |

@@ -29,6 +29,23 @@ SELECT ... FROM READ('SELECT ...' [, 'name=value' ...]) [alias];
 
 일반 경로만 glob을 지원합니다. `source.mode=prefix`는 `/`로 끝나는 단일 S3 URI와 `format=parquet`에만 적용합니다. [목록 문법](../../../../dfq/read-options/#source-list) · [포맷별 제약](../../../../dfq/multiple-files/#format-rules) · [S3 Parquet](../../../../dfq/remote-read/s3/#s3-parquet-multiple)
 
+## 필드의 바이트를 BINARY로 읽기 {#binary-fields}
+
+{{< dbms_since "v9.0.0" >}}
+
+`project.image=data`로 필드를 선택하고 `type.image=BINARY` 또는 `type.image=VARBINARY`로 바이트를 받습니다. 원소별 계산에는 숫자
+ARRAY를 사용합니다. [필드의 바이트를 BINARY로 읽기](../../../../dfq/read-options/#binary-fields)
+
+```sql
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1;
+```
+
 ## 반환 모드와 옵션
 
 반환 컬럼은 reader, target, mode, columns, project, column 설정에 따라 달라집니다.

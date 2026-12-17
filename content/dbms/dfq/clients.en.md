@@ -63,6 +63,72 @@ For non-UTF-8 data, specify a charset to
 A genuinely empty result's indicator=0 is distinct from SQL NULL, and transmitting empty values
 requires a server and driver that support protocol 4.0.5.
 
+## Extract JPEG and PNG images from MCAP {#save-images}
+
+Prepare the [lab files](../#binary-lab) and locate the
+[topic or attachment](../formats/mcap/#mcap-images). The DB server reads the MCAP. The computer
+running Python writes `camera.jpg` in the current directory.
+
+Install the [Python SDK](../../development-tools-integration/python/) and adjust the host, port and
+user. Save the bytes returned by the SDK directly. The hex shown in machsql is a display format.
+
+```python
+from getpass import getpass
+from pathlib import Path
+from machbaseAPI.connector import connect
+
+conn = connect(host="127.0.0.1", port=5656, user="SYS", password=getpass())
+try:
+    cur = conn.cursor(dictionary=False, stream=True)
+    cur.execute("""SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1""")
+    row = cur.fetchone()
+    if not row or not row[0]:
+        raise ValueError("No image data")
+    data = row[0]
+    if data.startswith(bytes.fromhex("FFD8FF")):
+        suffix = ".jpg"
+    elif data.startswith(bytes.fromhex("89504E470D0A1A0A")):
+        suffix = ".png"
+    else:
+        raise ValueError("Expected JPEG or PNG")
+    path = Path("camera" + suffix)
+    with path.open("xb") as output:
+        output.write(data)
+    print(path.resolve(), len(data))
+finally:
+    conn.close()
+```
+
+The first image is 10,016 bytes. The signature selects an extension. Check size and hash against the
+original to confirm the file is complete.
+
+### Save an attachment and multiple frames
+
+Run in the extracted directory. `--limit 0` reads every row. Existing files are protected. Choose a
+fresh directory with `--out` to repeat the exercise.
+
+```bash
+python3 extract_images.py attachment --name front.jpg
+python3 extract_images.py topic --limit 0
+python3 verify_binary.py --images images
+```
+
+| images/ | Original | Bytes |
+|---|---|---:|
+| `attachment-0001.jpg` | `front.jpg` | 10016 |
+| `topic-0001.jpg` | `front.jpg` | 10016 |
+| `topic-0002.png` | `rear.png` | 2672 |
+
+The [extractor](/assets/dbms-9.0/dfq/binary/extract_images.py) prints each SHA-256 digest. The
+[verifier](/assets/dbms-9.0/dfq/binary/verify_binary.py) compares the extracted files with the
+originals byte for byte. [Image troubleshooting](../troubleshooting/#binary-errors)
+
 ## Variable-length ARRAY errors {#variable-array}
 
 Compare the same SELECT in machsql and the application. A numeric array declaration sets an upper bound. Rows can have different lengths. Check both [Native versions](../../reference/support-scope-constraints/compatibility-xma-protocol/#array-extension-negotiation) and the driver's result decoding.

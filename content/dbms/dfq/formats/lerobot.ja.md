@@ -23,6 +23,22 @@ aliases:
 センサー例はid=1〜5、v=id×10なので、COUNT=5、SUM(id)=15、SUM(v)=150です。
 LeRobotの例は、このセンサーファイルとは別のデータです。
 
+## フィールドのバイトを BINARY で読む {#field-bytes}
+
+[バイナリ実習](../../#binary-lab)の別サンプルを使います。`TO_HEX` でバイトを確認します。
+
+```sql
+SELECT TO_HEX(frame_index)
+FROM READ(
+    '/srv/dfq/binary/samples/lerobot/v21', 'format=lerobot',
+    'type.frame_index=BINARY'
+)
+LIMIT 2;
+```
+
+steps の保存列は [Parquet の規則](../parquet/#field-bytes)に従います。最初の frame_index は 0 と 1 で、`0000000000000000`
+と `0100000000000000` です。メディアは保存されたパスまたは埋め込みバイトを返します。外部動画は開きません。
+
 ## 目的から例を探す
 
 | 目的 | 組み合わせる設定 | 例 |

@@ -785,3 +785,11 @@ individual measurements as separate columns.
 COPY accepts integer and floating-point arrays. DECIMAL arrays are unsupported.
 [Export and restore numeric arrays](../../../../dfe/types/#numeric-arrays) ·
 [COPY / READ](../../../../dfe/formats/#array-formats)
+
+## Read field bytes as BINARY {#binary-fields}
+
+{{< dbms_since "v9.0.0" >}}
+
+Select a field with `project.image=data` and retrieve bytes with `type.image=BINARY` or
+`type.image=VARBINARY`. Use numeric ARRAY for element-wise calculations.
+[Read field bytes as BINARY](../../../../dfq/read-options/#binary-fields)

@@ -776,3 +776,10 @@ INT32, FLOAT는 270,342바이트이며 INT64, DOUBLE은 532,486바이트입니�
 
 정수와 실수 배열을 지원합니다. DECIMAL 배열은 지원하지 않습니다. [숫자 배열 저장과 복원](../../../../dfe/types/#numeric-arrays) ·
 [COPY / READ](../../../../dfe/formats/#array-formats)
+
+## 필드의 바이트를 BINARY로 읽기 {#binary-fields}
+
+{{< dbms_since "v9.0.0" >}}
+
+`project.image=data`로 필드를 선택하고 `type.image=BINARY` 또는 `type.image=VARBINARY`로 바이트를 받습니다. 원소별 계산에는 숫자
+ARRAY를 사용합니다. [필드의 바이트를 BINARY로 읽기](../../../../dfq/read-options/#binary-fields)

@@ -22,6 +22,25 @@ aliases:
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
 LeRobot 샘플은 이 센서 파일과 별개입니다.
 
+## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
+
+[바이너리 실습](../../#binary-lab)의 별도 샘플을 사용합니다. `TO_HEX`로 반환된 바이트를 확인합니다.
+
+```sql
+SELECT TO_HEX(n), TO_HEX(s), TO_HEX(v)
+FROM READ(
+    '/srv/dfq/binary/samples/tokens.json', 'format=json', 'type.n=BINARY',
+    'type.s=BINARY', 'type.v=BINARY'
+)
+LIMIT 1;
+```
+
+숫자의 표기, 문자열의 따옴표와 이스케이프, 객체와 배열 내부의 공백을 유지합니다. 키와 값 바깥 공백은 제외합니다. 첫 행의 `1.20e+3`, `""`, `[1, 2]`는 각각
+`312E3230652B33`, `2222`, `5B312C20325D`입니다. 둘째 행의 null과 누락된 필드는 SQL NULL입니다.
+
+UTF-8은 토큰을 직접 읽습니다. CP949, Latin-1, UTF-16은 해석한 원문을 해당 문자 집합으로 다시 인코딩합니다. UTF-16은 입력 바이트 순서를 따릅니다.
+같은 문자를 여러 방식으로 표현할 수 있으면 원본과 바이트가 달라질 수 있습니다.
+
 ## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
 
 이 예제는 별도의 입력 파일을 사용합니다. 아래 링크의 COPY 예제로 파일을 먼저 만드세요.

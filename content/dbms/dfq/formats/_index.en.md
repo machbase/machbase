@@ -25,3 +25,6 @@ that page's quick lookup by task.
 | [MCAP](./mcap/) | Selects the messages, topics, schemas, attachments, and metadata inside a file |
 | [HDF5](./hdf5/) | Queries a single dataset, or the immediate datasets of one group bound together as columns |
 | [LeRobot](./lerobot/) | Reads a LeRobot v2.1 or v3.0 directory placed on the server as a single dataset |
+
+[Read field bytes as BINARY](../read-options/#binary-fields) ·
+[Extract JPEG and PNG images from MCAP](./mcap/#mcap-images)

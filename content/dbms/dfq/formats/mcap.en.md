@@ -36,6 +36,8 @@ The LeRobot sample is separate from this sensor file.
 | Exploring the topic list and the schemas | `format`, `target`, `mode` | [Example 5](#example-5) |
 | Checking the columns and SQL types | `format`, `topic`, `mode`, `view` | [Example 6](#example-6) |
 | Reading the raw payload in small chunks | `format`, `topic`, `target`, `row`, `mode`, `raw.representation`, `raw.chunk_bytes` | [Example 7](#example-7) |
+| Read a byte array as one value | `project.d=data`, `type.d=BINARY` | [Four-byte sample](#byte-sequence) |
+| Save JPEG and PNG files | `target=attachments` or `topic` | [Image lab](#mcap-images) |
 
 ## The File and the Query Target
 
@@ -60,7 +62,7 @@ sensor.mcap
 | `decode` | Not specified | none,auto | The explicit message parsing policy. Distinct from an automatic native query with it omitted |
 | `sensor` | Not specified | points,pixels,joints | Selects the parsed points, pixels, or joints array |
 | `names` | Not specified | A comma-separated list using CSV quoting | Names the output columns in source order |
-| `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of *  [Byte array restrictions](#byte-sequence) |
+| `type.*` | Not specified | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | The SQL type per column. Put the column name in place of *  [Read byte arrays](#byte-sequence) |
 | `filename` | false | true / false | Adds a column with the source file name |
 | `union_by_name` | true | true / false | The column-combining policy across several inputs. Check the per-reader constraints below |
 | `on_error` | error | error | How to handle conversion errors in recoverable, complete rows. Not a way to ignore corruption wholesale |
@@ -537,7 +539,7 @@ Extract the [sample](/assets/dbms-9.0/dfq/frame.zip) into `/tmp` on the DB serve
 | `type.d` | First message |
 |---|---|
 | Omitted | JSON number list `[255,216,255,224]` as TEXT |
-| `BINARY` | Direct conversion fails with ERR-02848 |
+| `BINARY`, `VARBINARY` | Four bytes displayed as `FFD8FFE0` in machsql |
 | `DOUBLE[16]` | Numeric ARRAY with limit 16 and actual length 4 |
 
 ```sql
@@ -545,13 +547,44 @@ SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
     'project.d=data') LIMIT 1;
 ```
 
-The option list includes BINARY, but individual fields restrict conversions. This statement
-demonstrates `NATIVE_VALUE_UNREPRESENTABLE`.
+`project.d=data` selects the `data` field and `type.d=BINARY` returns one BINARY value per row. The
+first four bytes imitate a JPEG prefix. Use the [image lab](#mcap-images) for complete images.
 
 ```sql
-SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
-    'project.d=data', 'type.d=BINARY') LIMIT 1;
+SELECT d
+FROM READ(
+    '/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=BINARY'
+)
+LIMIT 1;
+
+SELECT LENGTH(d) AS bytes, TO_HEX(d) AS hex_value
+FROM READ(
+    '/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=VARBINARY'
+)
+LIMIT 1;
+
+SELECT COUNT(*) AS cnt, MIN(LENGTH(d)) AS min_bytes,
+       MAX(LENGTH(d)) AS max_bytes, SUM(LENGTH(d)) AS total_bytes
+FROM READ(
+    '/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=BINARY'
+);
 ```
+
+`LENGTH` returns 4 and `TO_HEX` returns `FFD8FFE0`. The aggregate covers the entire topic.
+
+| cnt | min_bytes | max_bytes | total_bytes |
+|---:|---:|---:|---:|
+| 201 | 4 | 4000 | 800004 |
+
+ROS 2 CDR preserves the stored byte order of `uint8[]`, `byte[]`, fixed arrays, scalars and nested
+records. Leading field alignment, outer length prefixes and the terminator of a single string are
+excluded. Internal padding and trailing zeros in byte arrays are preserved.
+
+JSON messages follow the [JSON token rules](../json/#field-bytes). Schema and attachment `DATA`
+returns stored content. For a whole message, use [RAW](../../extract/#binary-or-raw).
 
 ### Clients without variable-length ARRAY support {#array-client}
 
@@ -580,6 +613,79 @@ SELECT CAST(d AS DOUBLE[4]) AS four_bytes FROM READ('/tmp/frame.mcap', 'format=m
 ```
 
 [Check the client](../../clients/#variable-array) · [Read statistics](../../operations/#source-bytes)
+
+## Extract JPEG and PNG images from MCAP {#mcap-images}
+
+The [binary lab](../../#binary-lab) file `robot.mcap` holds the same JPEG and PNG as attachments and
+camera messages. First determine where your recording stores the images.
+
+```text
+robot.mcap
+├── attachments
+│   ├── front.jpg
+│   └── rear.png
+└── /camera/image/compressed
+    └── sensor_msgs/msg/CompressedImage
+        ├── header
+        ├── format
+        └── data  →  project.image=data, type.image=BINARY
+```
+
+Originals · [front.jpg](/assets/dbms-9.0/dfq/binary/samples/front.jpg) ·
+[rear.png](/assets/dbms-9.0/dfq/binary/samples/rear.png)
+
+### Find an attachment by name
+
+```sql
+SELECT NAME, MEDIA_TYPE, SIZE, LOG_TIME, CREATE_TIME
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap', 'target=attachments'
+)
+ORDER BY LOG_TIME;
+```
+
+| NAME | MEDIA_TYPE | SIZE |
+|---|---|---:|
+| front.jpg | image/jpeg | 10016 |
+| rear.png | image/png | 2672 |
+
+`SIZE` counts bytes. `LOG_TIME` and `CREATE_TIME` are recording and creation timestamps in
+nanoseconds. For duplicate names, add a condition such as `AND LOG_TIME = 1700000000000000000` to
+`WHERE`.
+
+```sql
+SELECT DATA
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap', 'target=attachments',
+    'type.DATA=BINARY'
+)
+WHERE NAME = 'front.jpg'
+LIMIT 1;
+```
+
+### Read one camera frame
+
+A recording without attachments may contain images in a topic. Find the `TOPIC` whose `SCHEMA_NAME`
+is `sensor_msgs/msg/CompressedImage`.
+
+```sql
+SELECT TOPIC, SCHEMA_NAME, MESSAGE_ENCODING
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap', 'target=topics'
+);
+
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1;
+```
+
+The first `data` field contains 10,016 JPEG bytes, excluding the CDR header and array length. The
+second contains 2,672 PNG bytes. [Save files with Python](../../clients/#save-images) ·
+[Load a BINARY column](../../analysis-load/#camera-binary)
 
 ## Related Documents
 

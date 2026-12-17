@@ -25,6 +25,22 @@ input with no separate preparation command.
 In the sensor sample id runs 1 to 5 and v is id×10, so COUNT=5, SUM(id)=15, and SUM(v)=150.
 The LeRobot sample is separate from this sensor file.
 
+## Read field bytes as BINARY {#field-bytes}
+
+Use the separate [binary lab](../../#binary-lab) samples. Inspect the bytes with `TO_HEX`.
+
+```sql
+SELECT TO_HEX(id), TO_HEX(v)
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.npz', 'format=npz', 'type.id=BINARY',
+    'type.v=VARBINARY'
+);
+```
+
+Selected elements, fixed arrays and structured records follow `numpy_bytes` order, preserving dtype
+width and byte order. Big-endian 32-bit integer 123 yields `0000007B`. Two little-endian 16-bit
+integers `[1,256]` yield `01000001`. Object dtype is unsupported.
+
 ## Read numeric arrays written by COPY {#read-copy-array}
 
 This query uses a separate input file. Create it with the linked COPY example first.

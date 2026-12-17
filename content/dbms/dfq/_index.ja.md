@@ -53,3 +53,17 @@ DBのTEXT/BINARY → 内側のSELECT → セルごとのREAD ──────�
 
 [SQL例の一括ダウンロード](/assets/dbms-9.0/dfq/sql-examples.zip)も利用できます。
 各形式フォルダーの最後の2ファイルが、エラーを確認するSQLです。
+
+## バイナリ実習 {#binary-lab}
+
+[実習用 ZIP](/assets/dbms-9.0/dfq/binary/samples.zip) を DB サーバーの空の `/srv/dfq/binary` に展開します。Python
+を別の端末で実行する場合は同じ ZIP をそちらにも展開します。サーバーの実行ユーザーには読み取り権限が必要です。
+
+1. `01-mcap-binary.sql` で[フィールドとメッセージ全体](./extract/#binary-or-raw)を比較します。`frame.mcap` の先頭フィールドの4バイトはテスト値です。
+2. `02-attachments.sql` と `03-camera.sql` で[画像](./formats/mcap/#mcap-images)を探し、[Python で保存](./clients/#save-images)します。
+3. `04-formats.sql` で[形式別のバイト](./read-options/#binary-fields)を比較します。`05-insert.sql` は[実習テーブル](./analysis-load/#camera-binary)を作成・削除します。`06-errors.sql` は[エラー確認用](./troubleshooting/#binary-errors)です。
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 verify_binary.py
+```

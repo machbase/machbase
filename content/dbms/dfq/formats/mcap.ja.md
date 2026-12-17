@@ -34,6 +34,8 @@ LeRobotの例は、このセンサーファイルとは別のデータです。
 | トピック一覧とスキーマを調べる | `format`, `target`, `mode` | [例5](#example-5) |
 | 列とSQL型を確認する | `format`, `topic`, `mode`, `view` | [例6](#example-6) |
 | 元のpayloadを小さなチャンクで読む | `format`, `topic`, `target`, `row`, `mode`, `raw.representation`, `raw.chunk_bytes` | [例7](#example-7) |
+| バイト配列を1値で読む | `project.d=data`, `type.d=BINARY` | [4バイトの例](#byte-sequence) |
+| JPEG と PNG を保存 | `target=attachments` または `topic` | [画像の実習](#mcap-images) |
 
 ## ファイルと照会対象
 
@@ -58,7 +60,7 @@ sensor.mcap
 | `decode` | 未指定 | none,auto | 明示的なメッセージ解釈方針。省略時の自動native照会とは異なります。 |
 | `sensor` | 未指定 | points,pixels,joints | 解釈済みのpoints/pixels/joints配列を選びます。 |
 | `names` | 未指定 | CSVの引用規則を使うカンマ区切りの一覧 | 元の順序に従って出力列名を指定します。 |
-| `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。  [バイト配列の制限](#byte-sequence) |
+| `type.*` | 未指定 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY | 列ごとのSQL型。*には対象の列名を指定します。  [バイト配列を読む](#byte-sequence) |
 | `filename` | false | true / false | 出所のファイル名列を追加します。 |
 | `union_by_name` | true | true / false | 複数入力の列の結合方針。リーダーごとの制約を参照してください。 |
 | `on_error` | error | error | errorのみ対応。エラーを無視して続行する指定はできません。 |
@@ -469,7 +471,7 @@ INT64最小値−9223372036854775808はLONG、UINT64最大値1844674407370955161
 | `type.d` | 先頭の結果 |
 |---|---|
 | 省略 | TEXT の JSON 数値リスト `[255,216,255,224]` |
-| `BINARY` | 直接変換は ERR-02848 |
+| `BINARY`、`VARBINARY` | 4 バイト。machsql の表示は `FFD8FFE0` |
 | `DOUBLE[16]` | 上限16、実長4の数値 ARRAY |
 
 ```sql
@@ -477,12 +479,43 @@ SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
     'project.d=data') LIMIT 1;
 ```
 
-選択肢に BINARY があっても変換できるかはフィールドによります。次の文は `NATIVE_VALUE_UNREPRESENTABLE` を確認する例です。
+`project.d=data` で `data` を選び、`type.d=BINARY` で行ごとに1つの BINARY 値を返します。先頭の4バイトは JPEG
+の先頭を模したテスト値です。完全な画像は[画像の実習](#mcap-images)を使います。
 
 ```sql
-SELECT d FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
-    'project.d=data', 'type.d=BINARY') LIMIT 1;
+SELECT d
+FROM READ(
+    '/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=BINARY'
+)
+LIMIT 1;
+
+SELECT LENGTH(d) AS bytes, TO_HEX(d) AS hex_value
+FROM READ(
+    '/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=VARBINARY'
+)
+LIMIT 1;
+
+SELECT COUNT(*) AS cnt, MIN(LENGTH(d)) AS min_bytes,
+       MAX(LENGTH(d)) AS max_bytes, SUM(LENGTH(d)) AS total_bytes
+FROM READ(
+    '/tmp/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=BINARY'
+);
 ```
+
+`LENGTH` は 4、`TO_HEX` は `FFD8FFE0` を返します。全メッセージの集計結果は次のとおりです。
+
+| cnt | min_bytes | max_bytes | total_bytes |
+|---:|---:|---:|---:|
+| 201 | 4 | 4000 | 800004 |
+
+ROS 2 CDR の `uint8[]`、`byte[]`、固定配列、スカラー、入れ子レコードは元のバイト順を保ちます。フィールド直前のアラインメント、外側の長さ接頭辞、単一文字列の終端 NUL
+は除きます。複合値内部のパディングとバイト配列末尾の 0 は保持します。
+
+JSON メッセージは [JSON の規則](../json/#field-bytes)に従います。スキーマと添付の `DATA` は保存された内容です。メッセージ全体は
+[RAW](../../extract/#binary-or-raw) で取得します。
 
 ### 可変長 ARRAY を受信できない場合 {#array-client}
 
@@ -508,6 +541,75 @@ SELECT CAST(d AS DOUBLE[4]) AS four_bytes FROM READ('/tmp/frame.mcap', 'format=m
 ```
 
 [クライアントの確認](../../clients/#variable-array) · [読み取り統計](../../operations/#source-bytes)
+
+## MCAP から JPEG と PNG を取り出す {#mcap-images}
+
+[バイナリ実習](../../#binary-lab)の `robot.mcap` は同じ JPEG と PNG を添付とカメラトピックの両方に格納しています。まず画像の保存場所を確認します。
+
+```text
+robot.mcap
+├── attachments
+│   ├── front.jpg
+│   └── rear.png
+└── /camera/image/compressed
+    └── sensor_msgs/msg/CompressedImage
+        ├── header
+        ├── format
+        └── data  →  project.image=data, type.image=BINARY
+```
+
+実習用の元ファイル · [front.jpg](/assets/dbms-9.0/dfq/binary/samples/front.jpg) ·
+[rear.png](/assets/dbms-9.0/dfq/binary/samples/rear.png)
+
+### 添付ファイルを名前で探す
+
+```sql
+SELECT NAME, MEDIA_TYPE, SIZE, LOG_TIME, CREATE_TIME
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap', 'target=attachments'
+)
+ORDER BY LOG_TIME;
+```
+
+| NAME | MEDIA_TYPE | SIZE |
+|---|---|---:|
+| front.jpg | image/jpeg | 10016 |
+| rear.png | image/png | 2672 |
+
+`SIZE` はバイト数です。`LOG_TIME` は記録時刻、`CREATE_TIME` は作成時刻で単位はナノ秒です。同名の場合は `WHERE` に
+`AND LOG_TIME = 1700000000000000000` など記録時刻を追加します。
+
+```sql
+SELECT DATA
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap', 'target=attachments',
+    'type.DATA=BINARY'
+)
+WHERE NAME = 'front.jpg'
+LIMIT 1;
+```
+
+### カメラトピックから1枚読む
+
+添付がなくてもトピックに画像がある場合があります。`SCHEMA_NAME` が `sensor_msgs/msg/CompressedImage` の行で `TOPIC` を確認します。
+
+```sql
+SELECT TOPIC, SCHEMA_NAME, MESSAGE_ENCODING
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap', 'target=topics'
+);
+
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1;
+```
+
+先頭の `data` は CDR ヘッダーと配列長を除く JPEG 10,016 バイト、2番目は PNG 2,672
+バイトです。[Python で保存](../../clients/#save-images) · [BINARY 列に格納](../../analysis-load/#camera-binary)
 
 ## 関連項目
 

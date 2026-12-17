@@ -25,3 +25,6 @@ readerによって既定値と併用条件が異なります。形式を選ん�
 | [MCAP](./mcap/) | メッセージ、トピック、スキーマ、添付、メタデータを選ぶ |
 | [HDF5](./hdf5/) | dataset 1つ、または同じgroup直下のdataset群を列にまとめて照会 |
 | [LeRobot](./lerobot/) | サーバー上のLeRobot v2.1/v3.0ディレクトリを1つのデータセットとして読む |
+
+[フィールドのバイトを BINARY で読む](../read-options/#binary-fields) ·
+[MCAP から JPEG と PNG を取り出す](./mcap/#mcap-images)

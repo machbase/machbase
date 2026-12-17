@@ -30,6 +30,23 @@ READの引数はすべてSQL文字列リテラルです。位置引数のファ�
 
 glob は通常パス専用です。`source.mode=prefix` は末尾が `/` の単一 S3 URI と `format=parquet` で使います。[一覧の構文](../../../../dfq/read-options/#source-list) · [形式別制限](../../../../dfq/multiple-files/#format-rules) · [S3 Parquet](../../../../dfq/remote-read/s3/#s3-parquet-multiple)
 
+## フィールドのバイトを BINARY で読む {#binary-fields}
+
+{{< dbms_since "v9.0.0" >}}
+
+`project.image=data` でフィールドを選択し、`type.image=BINARY` または `type.image=VARBINARY` でバイトを取得します。要素の計算には数値
+ARRAY を使います。 [フィールドのバイトを BINARY で読む](../../../../dfq/read-options/#binary-fields)
+
+```sql
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1;
+```
+
 ## 返却モードとオプション
 
 返却列はreader、target、mode、columns、project、column設定によって変わります。

@@ -51,3 +51,17 @@ DB의 TEXT/BINARY → 내부 SELECT → 셀별 READ ─────────�
 각 포맷에는 목적별 예제와 정상 및 오류 SQL 다운로드가 있습니다.
 
 [전체 예제 SQL 묶음](/assets/dbms-9.0/dfq/sql-examples.zip)도 제공합니다. 오류 SQL은 각 포맷 폴더의 마지막 두 파일입니다.
+
+## 바이너리 실습 {#binary-lab}
+
+[전체 실습 파일](/assets/dbms-9.0/dfq/binary/samples.zip)을 DB 서버의 빈 `/srv/dfq/binary`에 풉니다. Python을 다른
+컴퓨터에서 실행하면 같은 압축 파일을 그곳에도 풉니다. 서버 계정에 파일 읽기 권한이 필요합니다.
+
+1. `01-mcap-binary.sql`로 [필드와 메시지 전체](./extract/#binary-or-raw)를 비교합니다. `frame.mcap`의 첫 4바이트는 시험값입니다.
+2. `02-attachments.sql`과 `03-camera.sql`로 [실제 이미지](./formats/mcap/#mcap-images)를 찾고 [Python으로 저장](./clients/#save-images)합니다.
+3. `04-formats.sql`에서 [포맷별 바이트](./read-options/#binary-fields)를 비교합니다. `05-insert.sql`은 [실습 테이블](./analysis-load/#camera-binary)을 만들고 삭제합니다. `06-errors.sql`은 [오류 확인용](./troubleshooting/#binary-errors)입니다.
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 verify_binary.py
+```

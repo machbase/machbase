@@ -31,6 +31,24 @@ compatible files supported by the same reader.
 
 Globs apply only to ordinary paths. Use `source.mode=prefix` only with one S3 URI ending in `/` and `format=parquet`. [List syntax](../../../../dfq/read-options/#source-list) · [Format rules](../../../../dfq/multiple-files/#format-rules) · [S3 Parquet](../../../../dfq/remote-read/s3/#s3-parquet-multiple)
 
+## Read field bytes as BINARY {#binary-fields}
+
+{{< dbms_since "v9.0.0" >}}
+
+Select a field with `project.image=data` and retrieve bytes with `type.image=BINARY` or
+`type.image=VARBINARY`. Use numeric ARRAY for element-wise calculations.
+[Read field bytes as BINARY](../../../../dfq/read-options/#binary-fields)
+
+```sql
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1;
+```
+
 ## Return Modes and Options
 
 The returned columns vary with the reader, target, mode, columns, project, and column settings.

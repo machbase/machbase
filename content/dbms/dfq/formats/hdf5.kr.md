@@ -22,6 +22,30 @@ dataset 하나 또는 같은 group의 직계 dataset들을 컬럼으로 묶어 �
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
 LeRobot 샘플은 이 센서 파일과 별개입니다.
 
+## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
+
+[바이너리 실습](../../#binary-lab)의 별도 샘플을 사용합니다. `TO_HEX`로 반환된 바이트를 확인합니다.
+
+```sql
+SELECT TO_HEX("VALUE")
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.h5', 'format=hdf5', 'dataset=/num',
+    'type.VALUE=BINARY'
+);
+
+SELECT TO_HEX("VALUE")
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.h5', 'format=hdf5', 'dataset=/fixed',
+    'type.VALUE=BINARY'
+);
+```
+
+파일 타입의 바이트 순서와 고정 길이 패딩을 유지합니다. `num`의 빅 엔디언 정수 123은 `0000007B`입니다. `fixed`는 중간과 끝의 0을 포함해
+`61006200`입니다.
+
+고정 배열과 구조체, 가변 문자열, 원소 폭이 고정된 VLEN의 내용을 읽을 수 있습니다. 가변 참조를 포함하는 구조체나 여러 데이터셋으로 구성된 그룹은 전체를 한 값으로 읽을 수
+없습니다. 데이터셋 또는 하위 필드를 지정하세요.
+
 ## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
 
 이 예제는 별도의 입력 파일을 사용합니다. 아래 링크의 COPY 예제로 파일을 먼저 만드세요.

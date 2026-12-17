@@ -35,6 +35,38 @@ another project alias. The types of metadata columns are fixed, so CAST in the o
 change them. Check whether the reader supports meta.source, meta.row, meta.csv.start_line, and
 MCAP's log and publish times.
 
+## Read the same message four ways {#binary-or-raw}
+
+The first message in [the lab](../#binary-lab) file `frame.mcap` has one `uint8[] data` field.
+Choose a numeric array for calculations or BINARY to save the bytes.
+
+| Purpose | Option | First row |
+|---|---|---|
+| Inspect values | Omit type | TEXT `[255,216,255,224]` |
+| Compute on elements | `type.d=DOUBLE[16]` | 4 elements |
+| Save the field | `type.d=BINARY` or `VARBINARY` | `FFD8FFE0` (4 bytes) |
+| Inspect serialization | `mode=raw`, `raw.representation=message_bytes` | 12 bytes |
+
+```sql
+SELECT LENGTH(d) AS bytes, TO_HEX(d) AS hex_value
+FROM READ(
+    '/srv/dfq/binary/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=VARBINARY'
+)
+LIMIT 1;
+
+SELECT _OFFSET, _LENGTH, TO_HEX(_CONTENT) AS hex_value
+FROM READ(
+    '/srv/dfq/binary/frame.mcap', 'format=mcap', 'topic=/frame',
+    'target=messages', 'row=0', 'mode=raw',
+    'raw.representation=message_bytes', 'raw.chunk_bytes=16'
+)
+ORDER BY _OFFSET;
+```
+
+In `00010000 04000000 FFD8FFE0` the first four bytes form the CDR header, the next four encode the
+element count and the last four are `data`. Use `stored` chunks below for the complete file.
+
 ## Choosing a Raw Representation
 
 | Representation | Bytes returned |

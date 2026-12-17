@@ -23,6 +23,25 @@ aliases:
 センサー例はid=1〜5、v=id×10なので、COUNT=5、SUM(id)=15、SUM(v)=150です。
 LeRobotの例は、このセンサーファイルとは別のデータです。
 
+## フィールドのバイトを BINARY で読む {#field-bytes}
+
+[バイナリ実習](../../#binary-lab)の別サンプルを使います。`TO_HEX` でバイトを確認します。
+
+```sql
+SELECT TO_HEX(n), TO_HEX(s), TO_HEX(v)
+FROM READ(
+    '/srv/dfq/binary/samples/tokens.jsonl', 'format=jsonl', 'type.n=BINARY',
+    'type.s=BINARY', 'type.v=BINARY'
+)
+LIMIT 1;
+```
+
+数値の表記、文字列の引用符とエスケープ、オブジェクトや配列内部の空白を保ち、キーと値の外側の空白を除きます。先頭行の `1.20e+3`、`""`、`[1, 2]` は順に
+`312E3230652B33`、`2222`、`5B312C20325D` です。2行目の null と欠損フィールドは SQL NULL です。
+
+UTF-8 はトークンを直接読みます。CP949、Latin-1、UTF-16 は元の文字集合で再エンコードします。UTF-16
+は入力のバイト順に従います。1文字に複数の表現がある場合は元のバイトと異なることがあります。
+
 ## COPY で保存した数値配列を読む {#read-copy-array}
 
 この例は別のファイルを使います。リンク先の COPY 例で先に作成してください。 [数値配列の保存と復元](../../../dfe/formats/jsonl/#array-export)

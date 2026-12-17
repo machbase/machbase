@@ -25,6 +25,25 @@ input with no separate preparation command.
 In the sensor sample id runs 1 to 5 and v is id×10, so COUNT=5, SUM(id)=15, and SUM(v)=150.
 The LeRobot sample is separate from this sensor file.
 
+## Read field bytes as BINARY {#field-bytes}
+
+Use the separate [binary lab](../../#binary-lab) samples. Inspect the bytes with `TO_HEX`.
+
+```sql
+SELECT TO_HEX(id), TO_HEX(s)
+FROM READ(
+    '/srv/dfq/binary/samples/tokens.csv', 'format=csv', 'header=true',
+    'type.id=BINARY', 'type.s=VARBINARY'
+);
+```
+
+NULL options apply first. Bytes include quotes and escapes but exclude delimiters and line endings.
+`001` yields `303031` and `"a""b"` yields `226122226222`.
+
+UTF-8 tokens are read directly. CP949, Latin-1 and UTF-16 tokens are re-encoded in their input
+character set. UTF-16 retains input byte order. Characters with multiple encodings can yield
+different bytes.
+
 ## Read numeric arrays written by COPY {#read-copy-array}
 
 This query uses a separate input file. Create it with the linked COPY example first.

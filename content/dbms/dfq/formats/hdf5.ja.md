@@ -23,6 +23,28 @@ aliases:
 センサー例はid=1〜5、v=id×10なので、COUNT=5、SUM(id)=15、SUM(v)=150です。
 LeRobotの例は、このセンサーファイルとは別のデータです。
 
+## フィールドのバイトを BINARY で読む {#field-bytes}
+
+[バイナリ実習](../../#binary-lab)の別サンプルを使います。`TO_HEX` でバイトを確認します。
+
+```sql
+SELECT TO_HEX("VALUE")
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.h5', 'format=hdf5', 'dataset=/num',
+    'type.VALUE=BINARY'
+);
+
+SELECT TO_HEX("VALUE")
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.h5', 'format=hdf5', 'dataset=/fixed',
+    'type.VALUE=BINARY'
+);
+```
+
+ファイル型のバイト順と固定長パディングを保持します。`num` のビッグエンディアン整数 123 は `0000007B`、`fixed` は途中と末尾の 0 を含む `61006200` です。
+
+固定配列、固定長構造体、可変長文字列、要素幅が固定の VLEN を読めます。可変参照を含む構造体全体や複数データセットのグループ全体は指定できません。データセットか子フィールドを選びます。
+
 ## COPY で保存した数値配列を読む {#read-copy-array}
 
 この例は別のファイルを使います。リンク先の COPY 例で先に作成してください。 [数値配列の保存と復元](../../../dfe/formats/hdf5/#array-export)

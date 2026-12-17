@@ -25,6 +25,28 @@ input with no separate preparation command.
 In the sensor sample id runs 1 to 5 and v is id×10, so COUNT=5, SUM(id)=15, and SUM(v)=150.
 The LeRobot sample is separate from this sensor file.
 
+## Read field bytes as BINARY {#field-bytes}
+
+Use the separate [binary lab](../../#binary-lab) samples. Inspect the bytes with `TO_HEX`.
+
+```sql
+SELECT TO_HEX(n), TO_HEX(s), TO_HEX(v)
+FROM READ(
+    '/srv/dfq/binary/samples/tokens.json', 'format=json', 'type.n=BINARY',
+    'type.s=BINARY', 'type.v=BINARY'
+)
+LIMIT 1;
+```
+
+Number spelling, string quotes and escapes, and internal whitespace in objects and arrays are
+preserved. Keys and surrounding whitespace are excluded. In row one `1.20e+3`, `""` and `[1, 2]`
+yield `312E3230652B33`, `2222` and `5B312C20325D`. The null and missing fields in row two yield SQL
+NULL.
+
+UTF-8 tokens are read directly. CP949, Latin-1 and UTF-16 tokens are re-encoded in their input
+character set. UTF-16 retains input byte order. Characters with multiple encodings can yield
+different bytes.
+
 ## Read numeric arrays written by COPY {#read-copy-array}
 
 This query uses a separate input file. Create it with the linked COPY example first.

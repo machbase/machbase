@@ -22,6 +22,24 @@ aliases:
 센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
 LeRobot 샘플은 이 센서 파일과 별개입니다.
 
+## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
+
+[바이너리 실습](../../#binary-lab)의 별도 샘플을 사용합니다. `TO_HEX`로 반환된 바이트를 확인합니다.
+
+```sql
+SELECT TO_HEX(id)
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.parquet', 'format=parquet',
+    'type.id=BINARY'
+);
+```
+
+문자열과 바이너리 값은 내용만 읽습니다. 정수, 실수, DATE, TIME과 지원되는 TIMESTAMP는 물리 타입의 리틀 엔디언 표현을 반환합니다. 논리 INT8과 INT16도
+물리 크기가 4바이트입니다. 예제의 INT16 값 123은 `7B000000`입니다.
+
+BOOLEAN, DECIMAL, INT96, 나노초 TIMESTAMP, FLOAT16·FLOAT32의 NaN, STRUCT·LIST·MAP 전체는 지원하지 않습니다. 지원되는 하위
+필드를 지정하거나 타입을 생략하세요.
+
 ## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
 
 이 예제는 별도의 입력 파일을 사용합니다. 아래 링크의 COPY 예제로 파일을 먼저 만드세요.

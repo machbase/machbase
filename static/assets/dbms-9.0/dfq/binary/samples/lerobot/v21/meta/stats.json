@@ -1,0 +1,13 @@
+{
+  "observation.state": {
+    "min": [
+      0,
+      0.5
+    ],
+    "max": [
+      99,
+      99.5
+    ]
+  },
+  "fixture_note": "explicit independent expected values"
+}

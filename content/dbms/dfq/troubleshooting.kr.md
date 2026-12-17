@@ -35,6 +35,36 @@ aliases:
 각 코드의 의미는 [READ 오류 코드](/dbms/reference/error-codes/#read-error-codes)에
 정리되어 있습니다.
 
+## BINARY 조회와 이미지 파일 문제 해결 {#binary-errors}
+
+[바이너리 실습](../#binary-lab)의 `06-errors.sql`은 한 문장씩 실행합니다. 두 문장 모두 `ERR-02848`을 반환합니다. 첫 문장은 Parquet
+LIST 전체를 요청합니다. 둘째 문장은 두 번째 메시지의 원소 4,000개가 상한 16을 초과합니다.
+
+```sql
+SELECT items
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.parquet', 'format=parquet',
+    'type.items=BINARY'
+);
+
+SELECT d
+FROM READ(
+    '/srv/dfq/binary/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]'
+)
+LIMIT 2;
+```
+
+| 현상 | 확인할 내용 |
+|---|---|
+| `NATIVE_VALUE_UNREPRESENTABLE` | 독립적으로 바이트를 복원할 수 있는 하위 필드를 선택하거나 타입 지정을 생략합니다. |
+| `LIMIT_EXCEEDED` | 예제는 `DOUBLE[4000]`으로 변경합니다. BINARY는 [값 크기와 리더 한도](../operations/#binary-size)를 확인합니다. |
+| JPEG·PNG가 열리지 않음 | [SDK](../clients/#save-images)로 `data` 바이트만 저장합니다. CDR 헤더나 16진수 문자열이 포함됐는지 확인합니다. |
+| 첨부 파일이 없음 | [카메라 토픽](../formats/mcap/#mcap-images)도 확인합니다. |
+| `sensor_msgs/msg/Image` | 원시 픽셀입니다. `width`, `height`, `encoding`, `step`으로 행과 색상 채널을 해석합니다. |
+| 동영상이 재생되지 않음 | H.264 메시지라면 프레임 순서와 코덱, 컨테이너를 확인합니다. |
+| 일부만 수신됨 | SDK 수신 길이와 `LENGTH`, 첨부의 `SIZE`를 비교합니다. CDR 길이가 잘못된 경우 원본을 검사합니다. |
+
 ## 여러 파일 중 하나가 실패할 때 {#multi-errors}
 
 `source[2]`는 입력 목록의 두 번째 파일입니다. [실습 환경](../remote-read/#multi-lab)의 `multi-errors.sql`에서 다음 세 문장을 각각 실행해 보세요.

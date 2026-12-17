@@ -57,6 +57,69 @@ DBMS 9.0에서 `CAST(binary_value AS TEXT)`는 UTF-8 디코딩이며 HEX 표현�
 charset을 지정합니다. 실제 빈 결과의 indicator=0은 SQL NULL과 구분하며, 빈 값 전송에는
 protocol 4.0.5를 지원하는 서버와 드라이버가 필요합니다.
 
+## MCAP에서 JPEG와 PNG 추출하기 {#save-images}
+
+[실습 자료](../#binary-lab)를 준비하고 [이미지가 있는 토픽이나 첨부 파일](../formats/mcap/#mcap-images)을 확인합니다. DB 서버가
+MCAP을 읽고 Python을 실행한 컴퓨터가 결과를 저장합니다. 다음 예제는 현재 디렉터리에 `camera.jpg`를 만듭니다.
+
+[Python SDK](../../development-tools-integration/python/)를 설치하고 연결 주소, 포트와 계정을 맞추세요. machsql의 16진수
+표시 대신 SDK가 반환한 바이트를 파일에 직접 씁니다.
+
+```python
+from getpass import getpass
+from pathlib import Path
+from machbaseAPI.connector import connect
+
+conn = connect(host="127.0.0.1", port=5656, user="SYS", password=getpass())
+try:
+    cur = conn.cursor(dictionary=False, stream=True)
+    cur.execute("""SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1""")
+    row = cur.fetchone()
+    if not row or not row[0]:
+        raise ValueError("No image data")
+    data = row[0]
+    if data.startswith(bytes.fromhex("FFD8FF")):
+        suffix = ".jpg"
+    elif data.startswith(bytes.fromhex("89504E470D0A1A0A")):
+        suffix = ".png"
+    else:
+        raise ValueError("Expected JPEG or PNG")
+    path = Path("camera" + suffix)
+    with path.open("xb") as output:
+        output.write(data)
+    print(path.resolve(), len(data))
+finally:
+    conn.close()
+```
+
+첫 이미지의 크기는 10,016바이트입니다. 확장자는 파일 시그니처로 선택합니다. 시그니처만으로 파일이 완전한지 확인할 수 없으므로 원본 크기와 해시도 비교하세요.
+
+### 첨부 파일과 여러 프레임 저장하기
+
+압축을 푼 디렉터리에서 실행합니다. `--limit 0`은 모든 행을 읽습니다. 기존 파일은 덮어쓰지 않습니다. 재실행할 때는 `--out`으로 새 디렉터리를 지정합니다.
+
+```bash
+python3 extract_images.py attachment --name front.jpg
+python3 extract_images.py topic --limit 0
+python3 verify_binary.py --images images
+```
+
+| images/ | 원본 | 바이트 |
+|---|---|---:|
+| `attachment-0001.jpg` | `front.jpg` | 10016 |
+| `topic-0001.jpg` | `front.jpg` | 10016 |
+| `topic-0002.png` | `rear.png` | 2672 |
+
+[추출 프로그램](/assets/dbms-9.0/dfq/binary/extract_images.py)은 각 파일의 SHA-256을 출력합니다.
+[검증 프로그램](/assets/dbms-9.0/dfq/binary/verify_binary.py)은 추출 파일과 원본의 바이트를 비교합니다.
+[이미지가 열리지 않을 때](../troubleshooting/#binary-errors)
+
 ## 가변 길이 ARRAY 수신 오류 {#variable-array}
 
 같은 SELECT를 machsql과 애플리케이션에서 비교하세요. 숫자 배열의 선언 길이는 상한입니다. 결과마다 원소 수가 다를 수 있으므로 [서버와 SDK의 Native 버전](../../reference/support-scope-constraints/compatibility-xma-protocol/#array-extension-negotiation)과 실제 결과 디코딩을 모두 확인합니다.

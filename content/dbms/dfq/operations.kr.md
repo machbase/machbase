@@ -108,6 +108,23 @@ FROM READ('/tmp/frame.mcap', 'format=mcap', 'topic=/frame');
 
 위 수치는 이 파일과 쿼리의 실행 예입니다. 읽기 경로가 바뀌면 달라질 수 있습니다. 행 수는 COUNT 결과로, 디코딩한 메시지 입력량은 decoded_bytes로 확인하세요.
 
+## BINARY 크기와 메모리 확인 {#binary-size}
+
+READ가 반환하는 BINARY 한 값의 상한은 64 MiB(67,108,864바이트)입니다. 리더의 레코드 크기나 작업 메모리 제한이 먼저 적용될 수 있습니다. `LENGTH`
+또는 SDK가 받은 바이트 수로 실제 크기를 확인합니다.
+
+```sql
+SELECT LENGTH(image) AS bytes
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+);
+```
+
+[실습 파일](../#binary-lab)의 두 행은 10,016바이트와 2,672바이트입니다. `LIMIT`은 행 수를 제한합니다. 큰 값 하나를 나눠야 하면 해당 포맷의
+[RAW 표현](../extract/#binary-or-raw)을 확인하고, 여러 행은 [스트리밍](../clients/#save-images)으로 처리합니다.
+
 ## 원격 ENDPOINT 읽기 권한 {#endpoint-read-permissions}
 
 로컬 경로와 `file://`에는 디렉터리 권한을 적용합니다. 원격 요청에서는 SYS가 현재

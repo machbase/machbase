@@ -690,3 +690,10 @@ DECIMALの要素サイズは宣言精度によります。これは個々のARRA
 
 整数と浮動小数点数の配列に対応します。DECIMAL 配列は対象外です。 [数値配列の保存と復元](../../../../dfe/types/#numeric-arrays) ·
 [COPY / READ](../../../../dfe/formats/#array-formats)
+
+## フィールドのバイトを BINARY で読む {#binary-fields}
+
+{{< dbms_since "v9.0.0" >}}
+
+`project.image=data` でフィールドを選択し、`type.image=BINARY` または `type.image=VARBINARY` でバイトを取得します。要素の計算には数値
+ARRAY を使います。 [フィールドのバイトを BINARY で読む](../../../../dfq/read-options/#binary-fields)

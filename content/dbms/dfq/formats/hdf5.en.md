@@ -25,6 +25,31 @@ input with no separate preparation command.
 In the sensor sample id runs 1 to 5 and v is id×10, so COUNT=5, SUM(id)=15, and SUM(v)=150.
 The LeRobot sample is separate from this sensor file.
 
+## Read field bytes as BINARY {#field-bytes}
+
+Use the separate [binary lab](../../#binary-lab) samples. Inspect the bytes with `TO_HEX`.
+
+```sql
+SELECT TO_HEX("VALUE")
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.h5', 'format=hdf5', 'dataset=/num',
+    'type.VALUE=BINARY'
+);
+
+SELECT TO_HEX("VALUE")
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.h5', 'format=hdf5', 'dataset=/fixed',
+    'type.VALUE=BINARY'
+);
+```
+
+File datatype byte order and fixed-length padding are preserved. Big-endian 123 in `num` yields
+`0000007B`. The value of `fixed` is `61006200`, including embedded and trailing zeros.
+
+Fixed arrays, fixed-size records, variable strings and VLEN data with fixed-width elements are
+supported. For records with variable references or groups of datasets, choose a dataset or child
+field instead of the entire container.
+
 ## Read numeric arrays written by COPY {#read-copy-array}
 
 This query uses a separate input file. Create it with the linked COPY example first.

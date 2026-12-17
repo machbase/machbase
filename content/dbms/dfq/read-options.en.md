@@ -126,6 +126,41 @@ are errors. Check the source, row, field path, and element position in the conve
 
 Download [the exercise SQL and files](../analysis-load/#read-storage-join) to confirm.
 
+## Read field bytes as BINARY {#binary-fields}
+
+In Machbase 9.0 Standard Edition, set `type.column=BINARY` or `VARBINARY` to receive the selected
+field as one BINARY value per row. Omit the type for normal type inference.
+
+```sql
+SELECT image
+FROM READ(
+    '/srv/dfq/binary/robot.mcap', 'format=mcap',
+    'topic=/camera/image/compressed', 'project.image=data',
+    'type.image=BINARY'
+)
+LIMIT 1;
+```
+
+In the [sample file](../#binary-lab), `project.image=data` selects field `data` as column `image`.
+Use this output name in `type.image=BINARY`. The first row contains one JPEG.
+
+Bytes correspond to the value after decompression and column decoding. The number 123 may occupy
+three text bytes in CSV, while HDF5 follows the stored datatype.
+
+| Format | Bytes returned |
+|---|---|
+| [CSV](../formats/csv/#field-bytes), [TSV](../formats/tsv/#field-bytes) | Quoting and escapes included |
+| [JSON](../formats/json/#field-bytes), [JSONL](../formats/jsonl/#field-bytes) | Original value token |
+| [MCAP](../formats/mcap/#byte-sequence) | Message field, attachment or schema data |
+| [NPY](../formats/npy/#field-bytes), [NPZ](../formats/npz/#field-bytes) | dtype width and byte order |
+| [HDF5](../formats/hdf5/#field-bytes) | File datatype byte order and padding |
+| [Parquet](../formats/parquet/#field-bytes) | Physical type representation |
+| [LeRobot](../formats/lerobot/#field-bytes) | Stored path or embedded data |
+
+SQL NULL and missing values yield NULL. A valid zero-byte payload yields an empty BINARY. Embedded
+and trailing zeros are preserved. [Compare with RAW](../extract/#binary-or-raw) ·
+[Size and memory](../operations/#binary-size)
+
 ## Reading array exports
 
 | Option | Format | Default | Effect |

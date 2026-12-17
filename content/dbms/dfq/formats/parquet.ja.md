@@ -23,6 +23,24 @@ aliases:
 センサー例はid=1〜5、v=id×10なので、COUNT=5、SUM(id)=15、SUM(v)=150です。
 LeRobotの例は、このセンサーファイルとは別のデータです。
 
+## フィールドのバイトを BINARY で読む {#field-bytes}
+
+[バイナリ実習](../../#binary-lab)の別サンプルを使います。`TO_HEX` でバイトを確認します。
+
+```sql
+SELECT TO_HEX(id)
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.parquet', 'format=parquet',
+    'type.id=BINARY'
+);
+```
+
+文字列とバイナリは内容を返します。整数、実数、DATE、TIME、対応する TIMESTAMP は物理型のリトルエンディアン表現です。論理型 INT8 と INT16 も4バイトです。例の INT16
+値 123 は `7B000000` です。
+
+BOOLEAN、DECIMAL、INT96、ナノ秒 TIMESTAMP、FLOAT16・FLOAT32 の NaN、STRUCT・LIST・MAP
+全体は対象外です。対応する子フィールドを指定するか型を省略します。
+
 ## COPY で保存した数値配列を読む {#read-copy-array}
 
 この例は別のファイルを使います。リンク先の COPY 例で先に作成してください。 [数値配列の保存と復元](../../../dfe/formats/parquet/#array-export)

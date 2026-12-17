@@ -36,6 +36,37 @@ the original data means.
 The meaning of each code is collected in
 [READ Error Codes](/dbms/reference/error-codes/#read-error-codes).
 
+## Troubleshoot BINARY queries and image files {#binary-errors}
+
+Run `06-errors.sql` from the [binary lab](../#binary-lab) one statement at a time. Both return
+`ERR-02848`. The first query requests an entire Parquet LIST. The second reaches 4,000 elements in
+message two, exceeding the bound of 16.
+
+```sql
+SELECT items
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.parquet', 'format=parquet',
+    'type.items=BINARY'
+);
+
+SELECT d
+FROM READ(
+    '/srv/dfq/binary/frame.mcap', 'format=mcap', 'topic=/frame',
+    'project.d=data', 'type.d=DOUBLE[16]'
+)
+LIMIT 2;
+```
+
+| Symptom | Action |
+|---|---|
+| `NATIVE_VALUE_UNREPRESENTABLE` | Select a child field with a recoverable representation or omit the type. |
+| `LIMIT_EXCEEDED` | Use `DOUBLE[4000]` in this example. For BINARY, check [value and reader limits](../operations/#binary-size). |
+| JPEG or PNG cannot be opened | Save just the `data` bytes with the [SDK](../clients/#save-images). Check for a CDR header or hex text. |
+| No attachments | Check the [camera topic](../formats/mcap/#mcap-images) as well. |
+| `sensor_msgs/msg/Image` | Interpret raw pixels using `width`, `height`, `encoding` and `step`. |
+| Video does not play | For H.264 messages, check frame order, codec and container. |
+| Incomplete data | Compare SDK length with `LENGTH` and attachment `SIZE`. Inspect the source for invalid CDR lengths. |
+
 ## When one file in a list fails {#multi-errors}
 
 `source[2]` identifies the second file in the input list. Run these three statements separately from `multi-errors.sql` in the [lab](../remote-read/#multi-lab).
