@@ -41,6 +41,17 @@ CLOCK_DOMAIN 기본값은 utc입니다. 비UTC 입력은 CLOCK_SESSION도 지정
 clock은 unknown으로 남으며 SOURCE를 생략했다고 UTC 관측으로 바뀌지 않습니다.
 서로 다른 clock의 시각을 결합하려면 입력에서 실제 변환과 보정을 먼저 수행합니다.
 
+### 보간과 UTC 시계 검증 {#interpolate-clock}
+
+같은 장비에 관측이 몰려 있어도 오른쪽 입력 전체가 UTC임을 실행 전에 확인할 수 있고 왼쪽 관측도 UTC이면, 일반 메모리 탐색에서 후보마다 시계 검사를 반복하는 비용을 줄일
+수 있습니다. 기본 UTC와 상수 `CLOCK_DOMAIN('utc')`가 대표적인 경우입니다.
+
+행마다 달라지거나 상속된 시계에는 같은 처리를 가정하지 마세요. 비UTC라면 실제 `CLOCK_DOMAIN`과 `CLOCK_SESSION`을 유지합니다. 도메인 이름을 UTC로
+바꿔도 시각은 변환되지 않습니다.
+
+같은 키의 관측이면 `MAX GAP` 밖에서도 `E_CLOCK_DOMAIN`이 발생할 수 있습니다. 시계 오류가 나면 간격을 조정하기 전에 양쪽 입력의 도메인과 세션을 확인하세요.
+[정수 복합 키 보간](../joins/interpolate/#factory-device)
+
 ## 출처 JSON 읽기
 
 JSON의 구조는 다음과 같습니다.

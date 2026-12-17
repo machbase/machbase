@@ -106,6 +106,9 @@ INTERPOLATE JOIN에서 오른쪽 TAG의 시간 조건으로 보간 후보를 제
 ASOF, NEAREST, INTERPOLATE는 왼쪽 기준 시각마다 직전 또는 일치하는 실측, 가장 가까운 실측, 보간값 또는 일치하는 실측을 각각 구합니다.
 [SPLICE](./splice/#single-key)는 오른쪽에서만 관측이 발생한 시각도 포함하고 각 측의 실측값과 원래 시각을 유지합니다.
 
+공장마다 장비 번호가 반복되면 공장과 장비를 모두 키로 사용합니다. INTERPOLATE JOIN에서는 서로 다른 폭이나 부호의 정수 컬럼도 직접 비교할 수 있습니다.
+[공장과 장비를 함께 구분하기](./interpolate/#factory-device)
+
 ## READ 입력과 저장 테이블 결합
 
 READ의 DATETIME 컬럼을 `TIMESTAMP(컬럼)`으로 지정하고 장치와 세션 키를 ON에 넣습니다.

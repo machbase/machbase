@@ -65,7 +65,7 @@ DROP TABLE perf_event_demo;
 ## SELECT と JOIN
 
 - 大きな元テーブルは時間・キー条件で先に絞り込みます。
-- JOIN 条件の両側で型と長さを合わせます。
+- 結合キーの型と長さは値域全体に合わせて統一します。既存の整数キーを変換する前に[補間結合の条件](#interpolate-key-cost)を確認します。
 - WHERE の列を関数で包み、インデックス範囲を使えなくしていないか確認します。
 - outer JOIN を inner JOIN に変える前に、NULL で補完された行が失われないか比較します。
 - 結果順序が必要なら `ORDER BY` を明示します。
@@ -76,6 +76,20 @@ DROP TABLE perf_event_demo;
 
 [TAG テーブルの補間](#tag-interpolate-plan) ·
 [TAG テーブルで特定のセンサーの値を補間する](../../time-series-sql/joins/interpolate/#tag-interpolation)
+
+### 補間結合のキー分布と実行コスト {#interpolate-key-cost}
+
+[工場別の装置の例](../../time-series-sql/joins/interpolate/#factory-device)のように識別に必要なキーをすべて指定します。工場間で装置番号を再利用するとき、装置番号だけで結合すると他の工場の観測が混ざる場合があります。
+
+| 通常のメモリ内探索 | 確認内容 |
+|---|---|
+| 多数の装置に分散 | 整数列の直接等価比較で候補を絞れます。 |
+| 整数複合キー | 整数列の等価条件だけを `AND` で結ぶ場合は複数キーを併用できます。 |
+| 同一キーに集中 | 候補が多いままでも [UTC の検証](../../time-series-sql/provenance/#interpolate-clock)を繰り返す処理を減らせる場合があります。 |
+
+`ON` 内の計算式や浮動小数点型・DECIMAL
+の混在に同じ最適化を想定しないでください。[派生入力](../../time-series-sql/joins/interpolate/#derived-integer-key)の整数出力列の直接比較とは区別します。TAG
+の直接探索と時間インデックス再探索には[別の条件](#tag-interpolate-plan)があります。
 
 ### 同一キーに観測が集中する場合 {#splice-cost}
 
@@ -149,6 +163,13 @@ DROP TABLE WIN4718;
 `EXPLAIN` の `SPLICE JOIN (BOUNDED INPUT, PREDECESSOR)` は入力範囲の制限を示します。実際のインデックス利用は下位の `KEY RANGE` と
 `INDEX SCAN` で確認します。`EXPLAIN FULL` は実際に照会を実行します。TAG では `SM_CURSOR_READ_FETCH`、LOG では
 `SM_CURSOR_READ` も確認します。[フィルターの位置](../../time-series-sql/joins/splice/#splice-range)
+
+### 補間結合の実行計画を比較する
+
+両側が派生入力の場合、`EXPLAIN` で `TIME JOIN`、`INLINE VIEW`、`FULL SCAN` の表示が同じでも候補比較のコストが異なることがあります。計画名だけでは
+`ON` の評価回数は分かりません。
+
+入力行数とキーの分布を確認し、時刻が完全一致する場合と実際に補間する場合を分けて比較します。同じクロック設定で結果の件数と値を確認し、全行の受信を含む実行時間とメモリ使用量を繰り返し測定します。
 
 ### TAG テーブルの補間 {#tag-interpolate-plan}
 

@@ -50,6 +50,20 @@ observation.
 To combine times from different clocks, perform the actual conversion and correction on the input
 first.
 
+### Interpolation and UTC clock checks {#interpolate-clock}
+
+Even with many observations for one device, in-memory interpolation can avoid repeated clock checks
+when the entire right input is known to use UTC before execution and the left observation also uses
+UTC. Typical cases include default UTC and a constant `CLOCK_DOMAIN('utc')`.
+
+Do not assume the same shortcut for per-row or inherited clocks. For non-UTC sources, retain the
+actual `CLOCK_DOMAIN` and `CLOCK_SESSION`. Changing the domain name to UTC does not convert
+timestamps.
+
+An observation with the same key can trigger `E_CLOCK_DOMAIN` even outside `MAX GAP`. For a clock
+error check both domains and sessions before adjusting the gap.
+[Composite integer keys](../joins/interpolate/#factory-device)
+
 ## Reading the Provenance JSON
 
 The structure of the JSON is as follows.

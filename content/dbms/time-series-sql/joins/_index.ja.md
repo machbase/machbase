@@ -103,6 +103,9 @@ INTERPOLATE JOIN で右側 TAG の時間条件が補間候補を制限する場�
 左の基準時刻ごとに、ASOF は直前または一致する実測、NEAREST は最も近い実測、INTERPOLATE
 は補間値または一致する実測を求めます。[SPLICE](./splice/#single-key) は右側だけで観測があった時刻も含め、左右の実測値と元の時刻を保ちます。
 
+工場ごとに装置番号が重複する場合は工場と装置の両方をキーにします。INTERPOLATE JOIN は幅や符号が異なる整数列も直接比較できます。
+[工場と装置を組み合わせて識別する](./interpolate/#factory-device)
+
 ## READ入力と保存テーブルを結合する
 
 READのDATETIME列を `TIMESTAMP(列)` に指定し、装置とセッションのキーをONに含めます。

@@ -66,7 +66,7 @@ after index creation with production-like data distribution and predicate select
 ## SELECT and JOIN
 
 - First reduce large source tables with time and key predicates.
-- Match data types and lengths on both sides of JOIN predicates.
+- Choose consistent types and lengths that cover the full key range. Check [interpolation conditions](#interpolate-key-cost) before converting existing integer keys.
 - Check whether functions around WHERE columns prevent index-range access.
 - Before replacing an outer JOIN with an inner JOIN, check whether NULL-extended rows disappear.
 - Specify `ORDER BY` when result order matters.
@@ -78,6 +78,23 @@ the execution plan and results.
 
 [Interpolation on TAG tables](#tag-interpolate-plan) ·
 [Interpolate one sensor in a TAG table](../../time-series-sql/joins/interpolate/#tag-interpolation)
+
+### Key distribution and interpolation cost {#interpolate-key-cost}
+
+Use all identifying columns as in the
+[factory and device example](../../time-series-sql/joins/interpolate/#factory-device). If different
+factories reuse the same device numbers, joining on the device number alone can mix their readings.
+
+| In-memory matching | What to check |
+|---|---|
+| Many distinct devices | Direct integer equality can narrow the candidate set. |
+| Composite integer keys | Multiple keys can be used together when all predicates are direct integer column equalities joined by `AND`. |
+| One dominant key | The candidate set can remain large while repeated [UTC checks](../../time-series-sql/provenance/#interpolate-clock) decrease. |
+
+Expressions inside `ON` and mixed floating-point or DECIMAL comparisons may use other paths. A
+direct comparison of integer columns projected by
+[derived inputs](../../time-series-sql/joins/interpolate/#derived-integer-key) can qualify. Direct
+TAG lookup and time index replay have [separate conditions](#tag-interpolate-plan).
 
 ### When many observations share a key {#splice-cost}
 
@@ -167,6 +184,16 @@ In `EXPLAIN`, `SPLICE JOIN (BOUNDED INPUT, PREDECESSOR)` indicates bounded input
 and `INDEX SCAN` under the join for actual index use. `EXPLAIN FULL` executes the query. Inspect
 `SM_CURSOR_READ_FETCH` for TAG and `SM_CURSOR_READ` for LOG.
 [Filter placement](../../time-series-sql/joins/splice/#splice-range)
+
+### Compare interpolation plans
+
+Two derived-input queries may show identical `TIME JOIN`, `INLINE VIEW` and `FULL SCAN` entries in
+`EXPLAIN` while candidate comparison costs differ. Plan names do not reveal the number of `ON`
+evaluations.
+
+Check input counts and key distribution. Compare exact matches and actual interpolation separately.
+With identical clock settings, verify row counts and values, then repeat measurements of memory and
+elapsed time including fetching all results.
 
 ### Interpolation on TAG tables {#tag-interpolate-plan}
 

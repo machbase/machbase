@@ -312,6 +312,9 @@ DROP TABLE splice4719_b;
 `ON a.factory_id = b.factory_id AND a.device_id = b.device_id`처럼 필요한 조건을 모두 유지하세요.
 [성능 점검](../../../performance-tuning/performance-query-tuning/#splice-cost)
 
+SPLICE JOIN의 단일 키 최적화는 좌우 자료형이 같아야 합니다. [INTERPOLATE JOIN의 혼합 정수 키](../interpolate/#integer-keys)는
+다른 조건을 따릅니다.
+
 ### 일치하는 키가 없거나 NULL인 경우
 
 한쪽 입력이 비어 있거나 반대쪽에 같은 키가 없으면 각 원본 행을 유지하고 반대쪽 열을 NULL로 표시합니다. 키의 해시가 같아도 실제 값이 다르면 별개로 처리합니다.

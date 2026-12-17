@@ -78,6 +78,10 @@ DOUBLE ARRAYへ昇格します。DECIMALは整数部の桁数を保って精度�
 は必須です。読み取り行数は実行計画とデータ分布によって変わります。
 [TAG テーブルで特定のセンサーの値を補間する](../../../../time-series-sql/joins/interpolate/#tag-interpolation)
 
+通常のメモリ内探索では `ON L.factory_id = R.factory_id AND L.device_id = R.device_id`
+のように整数列同士を直接比較すると、型が異なっても複合キーを利用できます。派生入力の整数出力列も対象です。ON 内での計算や浮動小数点型・DECIMAL の混在に同じ最適化は保証されません。
+[異なる整数型のキーで補間する](../../../../time-series-sql/joins/interpolate/#integer-keys)
+
 ## WINDOW
 
 ```bnf

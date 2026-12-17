@@ -66,7 +66,7 @@ DROP TABLE perf_event_demo;
 ## SELECT와 JOIN
 
 - 큰 원본 테이블은 시간과 키 조건으로 먼저 범위를 줄입니다.
-- JOIN 조건의 양쪽 데이터 타입과 길이를 맞춥니다.
+- 새 조인 키의 자료형과 길이는 전체 값 범위에 맞춰 일관되게 설계합니다. 기존 정수 키는 [보간 조인 조건](#interpolate-key-cost)을 확인한 뒤 변환 여부를 결정합니다.
 - WHERE 조건을 함수로 감싸 인덱스 범위를 사용할 수 없게 만드는지 확인합니다.
 - outer JOIN을 inner JOIN으로 바꾸기 전에 NULL 공급 행이 사라지지 않는지 비교합니다.
 - 결과 순서가 필요하면 `ORDER BY`를 명시합니다.
@@ -78,6 +78,21 @@ DROP TABLE perf_event_demo;
 
 [TAG 테이블의 보간 조회](#tag-interpolate-plan) ·
 [TAG 테이블에서 특정 센서의 값 보간하기](../../time-series-sql/joins/interpolate/#tag-interpolation)
+
+### 보간 조인의 키 분포와 실행 비용 {#interpolate-key-cost}
+
+[공장별 장비 보간](../../time-series-sql/joins/interpolate/#factory-device)처럼 실제 식별에 필요한 키를 모두 지정합니다. 공장마다
+같은 장비 번호를 쓴다면 장비 번호만으로 조인할 때 다른 공장의 측정값이 섞일 수 있습니다.
+
+| 일반 메모리 탐색 조건 | 확인할 내용 |
+|---|---|
+| 키가 여러 장비에 분산 | 직접 정수 동등 비교로 후보를 좁힐 수 있습니다. |
+| 정수 복합 키 | 모든 조건이 `AND`로 연결된 정수 컬럼 등식이면 여러 키를 함께 활용할 수 있습니다. |
+| 한 키에 집중 | 후보 범위가 여전히 클 수 있습니다. [UTC 시계 검증](../../time-series-sql/provenance/#interpolate-clock)을 반복하는 비용은 줄어들 수 있습니다. |
+
+`ON` 안의 계산식이나 실수·DECIMAL 혼합 조건에는 동일한 최적화를 가정하지 마세요.
+[파생 입력](../../time-series-sql/joins/interpolate/#derived-integer-key)에서 계산한 정수 컬럼의 직접 비교와 구분하세요. TAG
+직접 탐색과 시간 인덱스 재탐색은 [별도 조건](#tag-interpolate-plan)을 따릅니다.
 
 ### 같은 키에 관측이 집중될 때 {#splice-cost}
 
@@ -156,6 +171,14 @@ DROP TABLE WIN4718;
 `EXPLAIN`의 `SPLICE JOIN (BOUNDED INPUT, PREDECESSOR)`는 입력 범위가 제한되었다는 뜻입니다. 실제 인덱스 사용은 하위 테이블의
 `KEY RANGE`와 `INDEX SCAN`을 확인합니다. `EXPLAIN FULL`은 실제로 쿼리를 실행합니다. TAG는 `SM_CURSOR_READ_FETCH`, LOG는
 `SM_CURSOR_READ`도 확인하세요. [필터 위치에 따른 차이](../../time-series-sql/joins/splice/#splice-range)
+
+### 보간 조인 실행 계획 비교
+
+양쪽이 파생 입력인 쿼리는 `EXPLAIN`에 같은 `TIME JOIN`, `INLINE VIEW`, `FULL SCAN`이 표시되어도 실제 후보 비교 비용이 달라질 수 있습니다.
+계획의 이름만으로 `ON` 평가 횟수를 알 수 없습니다.
+
+입력 행 수와 키별 분포를 확인하고 정확 일치와 실제 보간을 구분해 비교합니다. 같은 시계 설정에서 결과 행 수와 값을 먼저 확인한 뒤, 전체 결과 수신을 포함한 실행 시간과
+메모리 사용량을 반복 측정하세요.
 
 ### TAG 테이블의 보간 조회 {#tag-interpolate-plan}
 

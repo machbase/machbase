@@ -48,6 +48,13 @@ SPLICE JOIN の装置 ID は左右で同じ型を選びます。単一キー最�
 
 ## 整数型
 
+### 整数の結合キーを選ぶ {#integer-join-key}
+
+装置番号に負数があるか、最大値はいくらかを確認し、NULL 予約値を除いた範囲に全 ID が収まる型を選びます。同じ識別子を保存する新規列には共通の型を使います。
+
+既存の `LONG` や `ULONG` キーは `INTEGER` の範囲を超える場合があります。Machbase 9.0 Standard Edition の
+[INTERPOLATE JOIN](../../../time-series-sql/joins/interpolate/#integer-keys) は異なる整数型のキーを直接比較できます。
+
 ### SHORT
 
 16ビット符号付き整数型です。保存サイズはCの`int16_t`と同じですが、最小値（-32,768）は

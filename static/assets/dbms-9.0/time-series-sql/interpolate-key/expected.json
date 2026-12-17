@@ -1,0 +1,35 @@
+{
+  "02-mixed-key.sql": {
+    "columns": [
+      "ID",
+      "V"
+    ],
+    "rows": [
+      [
+        1,
+        20
+      ],
+      [
+        2,
+        30
+      ],
+      [
+        3,
+        null
+      ]
+    ]
+  },
+  "03-derived-key.sql": {
+    "columns": [
+      "SEQ",
+      "V"
+    ],
+    "row_count": 3601,
+    "order_by": "SEQ ASC",
+    "first_seq": 1,
+    "last_seq": 3601,
+    "step": 1,
+    "rule": "V = SEQ",
+    "sum_v": 6485401
+  }
+}

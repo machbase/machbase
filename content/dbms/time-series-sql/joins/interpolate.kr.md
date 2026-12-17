@@ -38,6 +38,8 @@ INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계
 
 [TAG 보간 실습](#tag-interpolation) · [실행 계획](#endpoint-range) · [시간 범위 제한](#prefilter)
 
+[공장과 장비를 함께 구분하기](#factory-device) · [파생 입력의 정수 키](#derived-integer-key)
+
 ## 타입과 입력 범위
 
 수치 scalar와 같은 길이의 수치 ARRAY를 보간합니다. 정수, FLOAT, DOUBLE 결과는 DOUBLE로, 수치 ARRAY는 DOUBLE ARRAY로 승격됩니다. DECIMAL은 정수 자리수를 유지하면서 보간 정밀도를 확장합니다. 문자열을 보간하지 않습니다. NULL endpoint는 해당 값을 보간할 수 없습니다.
@@ -53,6 +55,127 @@ INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계
 
 두 끝점의 ARRAY는 실제 원소 수가 같아야 합니다. 선언 상한이 같아도 실제 길이가 다르면
 보간 오류를 반환합니다. 길이가 같은 배열은 원소별로 보간하며 NULL 원소의 위치를 보존합니다.
+
+### 서로 다른 정수 타입으로 보간하기 {#integer-keys}
+
+Machbase 9.0 Standard Edition에서는 `INTERPOLATE JOIN`의 정수 키를 자료형이 달라도 직접 비교할 수 있습니다. 예를 들어 요청 테이블의
+`INTEGER`와 관측 테이블의 `LONG`을 `ON L.DEVICE_ID = R.DEVICE_ID`로 연결합니다.
+
+메모리에서 보간 후보를 찾을 때는 아래 여섯 타입의 컬럼을 등호로 직접 연결하면 키를 이용해 후보를 좁힐 수 있습니다. 이 표는 `ON`의 키에 적용됩니다. `COLUMNS`에서
+보간할 측정값의 타입은 별도로 정합니다.
+
+| 바이트 | 부호 있음 | 부호 없음 |
+|---:|---|---|
+| 2 | `SHORT` | `USHORT` |
+| 4 | `INTEGER` | `UINTEGER` |
+| 8 | `LONG` | `ULONG` |
+
+`INTEGER`의 7과 `UINTEGER`의 7은 일치합니다. 음수는 부호 없는 정수와 일치하지 않습니다. 같은 비트 패턴이라도 실제 수치가 다르면 구분하며, 키가 NULL이면
+양쪽 모두 NULL이어도 매칭되지 않습니다.
+
+타입을 맞추기 위해 `CAST(R.DEVICE_ID AS INTEGER)`로 범위를 줄이면 큰 ID를 잃을 수 있습니다. 원본의
+[정수 값 범위](../../../reference/sql/types/#integer-join-key)를 유지하세요. [TAG 시간 인덱스 탐색](#endpoint-range)은
+별도 조건을 따릅니다.
+
+### 공장과 장비를 함께 구분하기 {#factory-device}
+
+[정수 키 보간 실습 파일](/assets/dbms-9.0/time-series-sql/interpolate-key/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/01-setup.sql) ·
+[02-mixed-key.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/02-mixed-key.sql) ·
+[04-cleanup.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/04-cleanup.sql)
+
+공장 1과 공장 2에서 모두 장비 번호 7을 사용합니다. 장비 번호만 비교하면 다른 공장의 값이 섞이므로 공장 번호도 함께 비교합니다. 예제 1–8 및 TAG 실습과 독립된
+예제입니다. 두 테이블이 없는 실습 DB에서 실행하세요.
+
+| 키 | REQUESTS4720 | OBSERVATIONS4720 |
+|---|---|---|
+| `FACTORY_ID` | SHORT | LONG |
+| `DEVICE_ID` | INTEGER | UINTEGER |
+
+`FROM_TIMESTAMP`의 인자는 나노초입니다. 예를 들어 10,000,000은 10ms입니다.
+
+```sql
+CREATE LOG TABLE REQUESTS4720 (
+    ID INTEGER, FACTORY_ID SHORT, DEVICE_ID INTEGER, TM DATETIME
+);
+CREATE LOG TABLE OBSERVATIONS4720 (
+    FACTORY_ID LONG, DEVICE_ID UINTEGER, TM DATETIME, SEQ INTEGER, V DOUBLE
+);
+
+INSERT INTO REQUESTS4720 VALUES (1, 1, 7, FROM_TIMESTAMP(10000000));
+INSERT INTO REQUESTS4720 VALUES (2, 1, 7, FROM_TIMESTAMP(20000000));
+INSERT INTO REQUESTS4720 VALUES (3, 3, 7, FROM_TIMESTAMP(10000000));
+INSERT INTO OBSERVATIONS4720 VALUES (1, 7, FROM_TIMESTAMP(0), 1, 10);
+INSERT INTO OBSERVATIONS4720 VALUES (1, 7, FROM_TIMESTAMP(20000000), 2, 26);
+INSERT INTO OBSERVATIONS4720 VALUES (1, 7, FROM_TIMESTAMP(20000000), 3, 30);
+INSERT INTO OBSERVATIONS4720 VALUES (2, 7, FROM_TIMESTAMP(10000000), 4, 99);
+EXEC TABLE_FLUSH(REQUESTS4720);
+EXEC TABLE_FLUSH(OBSERVATIONS4720);
+```
+
+공장 1의 장비 7에는 20ms에 측정값이 두 개 있습니다. `TIE LAST BY R.SEQ`는 순번이 가장 큰 3번의 값 30을 선택합니다.
+
+```text
+FACTORY_ID  DEVICE_ID     0 ms       10 ms       20 ms
+     1          7          10 ─────────?────────── 30 (SEQ 3)
+     2          7                      99
+```
+
+```sql
+SELECT L.ID, R.V
+FROM REQUESTS4720 L TIMESTAMP(TM)
+INTERPOLATE JOIN OBSERVATIONS4720 R TIMESTAMP(TM)
+ON L.FACTORY_ID = R.FACTORY_ID AND L.DEVICE_ID = R.DEVICE_ID
+COLUMNS(R.V) MAX GAP 20ms TIE LAST BY R.SEQ
+ORDER BY L.ID;
+```
+
+| ID | V | 선택 기준 |
+|---:|---:|---|
+| 1 | 20 | 공장 1의 두 실측 사이를 보간합니다. 10ms에 기록된 99는 공장 2의 값입니다. |
+| 2 | 30 | 20ms에 정확히 일치하므로 SEQ 3의 값을 사용합니다. |
+| 3 | NULL | 공장 3의 관측이 없어 요청 행만 유지합니다. |
+
+첫 요청에서 양끝의 간격은 `MAX GAP 20ms`와 같아 허용됩니다. 10ms의 값은 `10 + (30 - 10) × 10 / 20 = 20`입니다. 실습이 끝나면 이 예제에서
+만든 두 테이블을 삭제합니다.
+
+```sql
+DROP TABLE REQUESTS4720;
+DROP TABLE OBSERVATIONS4720;
+```
+
+### 파생 입력에서 구간 키 만들기 {#derived-integer-key}
+
+[03-derived-key.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/03-derived-key.sql) ·
+[기대 결과](/assets/dbms-9.0/time-series-sql/interpolate-key/expected.json)
+
+두 파생 테이블에서 계산한 정수 컬럼을 `ON L.K = R.K`로 직접 비교할 수 있습니다. 모든 조건이 정수 컬럼의 직접 동등 비교이고 `AND`로 연결되어 있으면 여러 키를
+함께 사용해 후보를 좁힐 수 있습니다.
+
+`03-derived-key.sql`은 독립 실습입니다. ZIP을 DB 서버의 빈 `/srv/dfq/interpolate-key`에 풀고 `KEYS4720`이 없는 실습 DB에서
+실행합니다. 스크립트는 `keys.csv`를 읽고 아래 쿼리를 실행한 뒤 테이블을 삭제합니다.
+
+```sql
+SELECT L.SEQ, R.V
+FROM (
+    SELECT SEQ, TS, CAST(FLOOR(SEQ/30.0) AS INTEGER) AS K
+    FROM KEYS4720
+) L TIMESTAMP(TS)
+INTERPOLATE JOIN (
+    SELECT TS, V, SEQ, CAST(FLOOR(SEQ/30.0) AS LONG) AS K
+    FROM KEYS4720
+) R TIMESTAMP(TS)
+ON L.K = R.K
+COLUMNS(R.V) MAX GAP 30s TIE LAST BY R.SEQ
+ORDER BY L.SEQ;
+```
+
+이 파일은 1초마다 `SEQ`가 1씩 증가하므로 `FLOOR(SEQ/30.0)`이 30초 구간을 나타냅니다. 예를 들어 29번의 키는 0이고 30번의 키는 1입니다. 측정 간격이
+일정하지 않으면 순번만으로 시간 구간을 정할 수 없습니다.
+
+같은 테이블을 양쪽에서 읽으므로 모든 기준 시각에 일치하는 실측이 있습니다. 3,601행 모두 `V = SEQ`입니다.
+[키 분포와 성능](../../../performance-tuning/performance-query-tuning/#interpolate-key-cost) ·
+[UTC와 시계 오류](../../provenance/#interpolate-clock)
 
 ## 예제 선택
 

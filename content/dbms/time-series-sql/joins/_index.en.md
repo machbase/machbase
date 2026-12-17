@@ -116,6 +116,10 @@ At each left-hand time, ASOF finds the preceding or matching observation, NEARES
 and INTERPOLATE an interpolated or exact value. [SPLICE](./splice/#single-key) also includes events
 occurring only on the right and retains the original readings and times on both sides.
 
+When factories reuse device numbers, include both factory and device in the key. INTERPOLATE JOIN
+supports direct comparison of integer columns of different widths or signedness.
+[Identify a device within its factory](./interpolate/#factory-device)
+
 ## Combining a READ Input with a Stored Table
 
 Designate READ's DATETIME column with `TIMESTAMP(column)` and put the device and session keys in

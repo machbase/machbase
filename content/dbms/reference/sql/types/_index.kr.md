@@ -48,6 +48,15 @@ SPLICE JOIN에 사용할 장치 ID는 양쪽 테이블에서 같은 자료형을
 
 ## 정수 타입
 
+### 정수 조인 키 선택 {#integer-join-key}
+
+장비 번호에 음수가 있는지, 가장 큰 값이 얼마인지 확인하고 NULL 예약값을 제외한 전체 범위를 담는 타입을 선택합니다. 같은 식별자를 저장하는 새 컬럼에는 일관된 타입을
+사용하세요.
+
+기존 `LONG` 또는 `ULONG` 키를 `INTEGER`로 줄이면 범위를 벗어날 수 있습니다. Machbase 9.0 Standard Edition의
+[INTERPOLATE JOIN](../../../time-series-sql/joins/interpolate/#integer-keys)은 서로 다른 정수형의 키를 직접 비교할 수
+있습니다.
+
 ### SHORT
 
 16비트 부호 있는 정수 타입입니다. C의 `int16_t`와 저장 크기는 같지만 최소값

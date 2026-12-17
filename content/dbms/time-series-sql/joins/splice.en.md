@@ -323,6 +323,9 @@ use the general comparison path. If device numbers repeat across factories, keep
 `ON a.factory_id = b.factory_id AND a.device_id = b.device_id`.
 [Performance checks](../../../performance-tuning/performance-query-tuning/#splice-cost)
 
+Single-key optimization in SPLICE JOIN requires matching types.
+[Mixed integer keys in INTERPOLATE JOIN](../interpolate/#integer-keys) follow separate rules.
+
 ### Missing matches and NULLs
 
 If one input is empty or has no matching key, each original row is retained with NULLs on the other

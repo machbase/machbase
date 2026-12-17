@@ -300,6 +300,8 @@ Edition は右側の観測を先にキーごとにまとめ、繰り返し比較
 `ON a.factory_id = b.factory_id AND a.device_id = b.device_id`
 のように必要な条件をすべて残します。[性能の確認](../../../performance-tuning/performance-query-tuning/#splice-cost)
 
+SPLICE JOIN の単一キー最適化は左右で同じ型が必要です。[INTERPOLATE JOIN の混合整数キー](../interpolate/#integer-keys)には別の条件があります。
+
 ### 一致するキーがない場合と NULL
 
 一方の入力が空、または反対側に同じキーがない場合は、元の各行を残して反対側の列を NULL にします。ハッシュが同じでも実際の値が異なるキーは区別します。

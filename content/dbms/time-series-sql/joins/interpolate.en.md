@@ -45,6 +45,8 @@ seconds apart even though each is only one second from the reference time.
 
 [TAG lab](#tag-interpolation) · [Execution plan](#endpoint-range) · [Time filters](#prefilter)
 
+[Identify a device within its factory](#factory-device) · [Derived integer keys](#derived-integer-key)
+
 ## Types and Input Scope
 
 It interpolates numeric scalars and numeric ARRAYs of equal length. Integer, FLOAT, and DOUBLE
@@ -66,6 +68,133 @@ Check [the common setup and cleanup](../../#exercise-setup) first. Examples 1–
 The ARRAYs at the two endpoints must have the same actual element count. Even with the same declared
 bound, differing actual lengths return an interpolation error. Arrays of equal length are
 interpolated element by element, and the positions of NULL elements are preserved.
+
+### Interpolate across integer types {#integer-keys}
+
+In Machbase 9.0 Standard Edition, `INTERPOLATE JOIN` can compare integer keys of different types
+directly. For example, join an `INTEGER` request ID to a `LONG` observation ID with
+`ON L.DEVICE_ID = R.DEVICE_ID`.
+
+For in-memory matching, direct equality between columns of the following six types can narrow the
+candidates. These are `ON` key types. Choose the measurement type in `COLUMNS` separately.
+
+| Bytes | Signed | Unsigned |
+|---:|---|---|
+| 2 | `SHORT` | `USHORT` |
+| 4 | `INTEGER` | `UINTEGER` |
+| 8 | `LONG` | `ULONG` |
+
+An `INTEGER` 7 matches a `UINTEGER` 7. Negative values never match unsigned values. Equal bit
+patterns do not make different numbers equal. A NULL key matches nothing, including another NULL.
+
+Narrowing with `CAST(R.DEVICE_ID AS INTEGER)` can lose large IDs. Preserve the
+[full integer range](../../../reference/sql/types/#integer-join-key).
+[TAG time index probes](#endpoint-range) have separate requirements.
+
+### Identify a device within its factory {#factory-device}
+
+[Integer key interpolation lab](/assets/dbms-9.0/time-series-sql/interpolate-key/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/01-setup.sql) ·
+[02-mixed-key.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/02-mixed-key.sql) ·
+[04-cleanup.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/04-cleanup.sql)
+
+Both factories use device number 7. Comparing only the device number can mix readings from different
+factories, so include the factory ID. This example is independent of examples 1–8 and the TAG lab.
+Use a lab database with unused table names.
+
+| Key | REQUESTS4720 | OBSERVATIONS4720 |
+|---|---|---|
+| `FACTORY_ID` | SHORT | LONG |
+| `DEVICE_ID` | INTEGER | UINTEGER |
+
+`FROM_TIMESTAMP` takes nanoseconds. For example, 10,000,000 represents 10 ms.
+
+```sql
+CREATE LOG TABLE REQUESTS4720 (
+    ID INTEGER, FACTORY_ID SHORT, DEVICE_ID INTEGER, TM DATETIME
+);
+CREATE LOG TABLE OBSERVATIONS4720 (
+    FACTORY_ID LONG, DEVICE_ID UINTEGER, TM DATETIME, SEQ INTEGER, V DOUBLE
+);
+
+INSERT INTO REQUESTS4720 VALUES (1, 1, 7, FROM_TIMESTAMP(10000000));
+INSERT INTO REQUESTS4720 VALUES (2, 1, 7, FROM_TIMESTAMP(20000000));
+INSERT INTO REQUESTS4720 VALUES (3, 3, 7, FROM_TIMESTAMP(10000000));
+INSERT INTO OBSERVATIONS4720 VALUES (1, 7, FROM_TIMESTAMP(0), 1, 10);
+INSERT INTO OBSERVATIONS4720 VALUES (1, 7, FROM_TIMESTAMP(20000000), 2, 26);
+INSERT INTO OBSERVATIONS4720 VALUES (1, 7, FROM_TIMESTAMP(20000000), 3, 30);
+INSERT INTO OBSERVATIONS4720 VALUES (2, 7, FROM_TIMESTAMP(10000000), 4, 99);
+EXEC TABLE_FLUSH(REQUESTS4720);
+EXEC TABLE_FLUSH(OBSERVATIONS4720);
+```
+
+Factory 1 has two observations for device 7 at 20 ms. `TIE LAST BY R.SEQ` selects value 30 from the
+highest sequence number, 3.
+
+```text
+FACTORY_ID  DEVICE_ID     0 ms       10 ms       20 ms
+     1          7          10 ─────────?────────── 30 (SEQ 3)
+     2          7                      99
+```
+
+```sql
+SELECT L.ID, R.V
+FROM REQUESTS4720 L TIMESTAMP(TM)
+INTERPOLATE JOIN OBSERVATIONS4720 R TIMESTAMP(TM)
+ON L.FACTORY_ID = R.FACTORY_ID AND L.DEVICE_ID = R.DEVICE_ID
+COLUMNS(R.V) MAX GAP 20ms TIE LAST BY R.SEQ
+ORDER BY L.ID;
+```
+
+| ID | V | Reason |
+|---:|---:|---|
+| 1 | 20 | Interpolate between the readings for factory 1. The 99 at 10 ms belongs to factory 2. |
+| 2 | 30 | The time matches exactly at 20 ms. Use the reading with SEQ 3. |
+| 3 | NULL | No observation matches factory 3. Keep the request row. |
+
+The gap equals `MAX GAP 20ms` and is allowed. At 10 ms the calculation is
+`10 + (30 - 10) × 10 / 20 = 20`. Drop the two tables created for this example when finished.
+
+```sql
+DROP TABLE REQUESTS4720;
+DROP TABLE OBSERVATIONS4720;
+```
+
+### Compute a bucket key in a derived input {#derived-integer-key}
+
+[03-derived-key.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/03-derived-key.sql) ·
+[Expected results](/assets/dbms-9.0/time-series-sql/interpolate-key/expected.json)
+
+You can compare integer columns computed in two derived tables directly with `ON L.K = R.K`. If
+every predicate is a direct equality between integer columns and predicates are combined with `AND`,
+the engine can use the keys together to narrow the candidates.
+
+Run `03-derived-key.sql` independently. Extract the ZIP into an empty `/srv/dfq/interpolate-key` on
+the DB server. Use a lab database where `KEYS4720` is unused. The script loads `keys.csv`, runs the
+query below and drops the table.
+
+```sql
+SELECT L.SEQ, R.V
+FROM (
+    SELECT SEQ, TS, CAST(FLOOR(SEQ/30.0) AS INTEGER) AS K
+    FROM KEYS4720
+) L TIMESTAMP(TS)
+INTERPOLATE JOIN (
+    SELECT TS, V, SEQ, CAST(FLOOR(SEQ/30.0) AS LONG) AS K
+    FROM KEYS4720
+) R TIMESTAMP(TS)
+ON L.K = R.K
+COLUMNS(R.V) MAX GAP 30s TIE LAST BY R.SEQ
+ORDER BY L.SEQ;
+```
+
+Here `SEQ` increases by one each second, so `FLOOR(SEQ/30.0)` identifies a 30-second bucket.
+Sequence 29 has key 0 and sequence 30 has key 1. With irregular sampling, sequence numbers alone
+cannot identify time buckets.
+
+Both inputs read the same table. All 3,601 requests have an exact match and `V = SEQ`.
+[Key distribution and cost](../../../performance-tuning/performance-query-tuning/#interpolate-key-cost)
+· [UTC and clock errors](../../provenance/#interpolate-clock)
 
 ## Choosing an Example
 

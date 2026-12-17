@@ -16,7 +16,7 @@ aliases:
 
 | 節 | 内容 |
 |---|---|
-| [14.1 時系列JOIN](./joins/) | イベント時点の状態、補間、時間窓、変化時点 · [同じ装置の2つのセンサーを結合する](./joins/splice/#single-key) |
+| [14.1 時系列JOIN](./joins/) | イベント時点の状態、補間、時間窓、変化時点 · [同じ装置の2つのセンサーを結合する](./joins/splice/#single-key) · [工場と装置を組み合わせて識別する](./joins/interpolate/#factory-device) |
 | [14.2 LATEST ON](./latest/) | タグ・グループごとの最新観測 |
 | [14.3 SAMPLE BYとFILL](./sample/) | 時間集計、欠測処理、範囲、整列 |
 | [14.4 SUBSAMPLE](./subsample/) | 元の観測を選ぶ6つの方法 |

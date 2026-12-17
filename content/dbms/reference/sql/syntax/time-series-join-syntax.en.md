@@ -85,6 +85,12 @@ A key projected as `SELECT ts, 'A' AS ka` on the left can match the TAG name on 
 many rows are read.
 [Interpolate one sensor in a TAG table](../../../../time-series-sql/joins/interpolate/#tag-interpolation)
 
+In-memory matching can use a composite key such as
+`ON L.factory_id = R.factory_id AND L.device_id = R.device_id` even when integer types differ.
+Derived integer output columns also qualify. Computations inside ON and mixed floating-point or
+DECIMAL predicates may use other paths.
+[Interpolate across integer types](../../../../time-series-sql/joins/interpolate/#integer-keys)
+
 ## WINDOW
 
 ```bnf

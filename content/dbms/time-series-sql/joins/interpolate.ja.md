@@ -40,6 +40,8 @@ INTERPOLATE JOINは、基準時刻を挟む2つの実測値から値を**計算*
 
 [TAG 実習](#tag-interpolation) · [実行計画](#endpoint-range) · [時間範囲の制限](#prefilter)
 
+[工場と装置を組み合わせて識別する](#factory-device) · [派生入力の整数キー](#derived-integer-key)
+
 ## 型と入力範囲
 
 数値スカラーと、実際の長さが等しい数値ARRAYを補間します。
@@ -57,6 +59,123 @@ DECIMALは整数桁を維持しながら補間用の精度を拡張します。�
 ARRAYの両端点は、実際の要素数が等しくなければなりません。
 宣言上限が同じでも実際の長さが異なると補間エラーになります。
 長さが等しい配列は要素ごとに補間し、NULL要素の位置を維持します。
+
+### 異なる整数型のキーで補間する {#integer-keys}
+
+Machbase 9.0 Standard Edition の `INTERPOLATE JOIN` は、型が異なる整数キーを直接比較できます。例えば要求側の `INTEGER` と観測側の
+`LONG` を `ON L.DEVICE_ID = R.DEVICE_ID` で結合します。
+
+メモリ内の通常探索では次の6型の列を直接等価比較すると、候補を絞り込めます。表は `ON` のキー型です。`COLUMNS` で補間する測定値の型は別に選びます。
+
+| バイト数 | 符号付き | 符号なし |
+|---:|---|---|
+| 2 | `SHORT` | `USHORT` |
+| 4 | `INTEGER` | `UINTEGER` |
+| 8 | `LONG` | `ULONG` |
+
+`INTEGER` の 7 と `UINTEGER` の 7 は一致します。負数は符号なし整数と一致しません。同じビット列でも数値の違いを区別します。キーが NULL の場合、両側が NULL
+でも一致しません。
+
+`CAST(R.DEVICE_ID AS INTEGER)` で幅を狭めると大きな ID
+を保持できないことがあります。[整数の値域](../../../reference/sql/types/#integer-join-key)を保ってください。[TAG 時間インデックス探索](#endpoint-range)には別の条件があります。
+
+### 工場と装置を組み合わせて識別する {#factory-device}
+
+[整数キー補間の実習ファイル](/assets/dbms-9.0/time-series-sql/interpolate-key/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/01-setup.sql) ·
+[02-mixed-key.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/02-mixed-key.sql) ·
+[04-cleanup.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/04-cleanup.sql)
+
+工場 1 と工場 2 はどちらも装置番号 7 を使います。装置番号だけでは他の工場の値が混ざるので工場番号も比較します。例 1〜8 および TAG 実習とは独立した例です。テーブル名が未使用の実習
+DB で実行してください。
+
+| キー | REQUESTS4720 | OBSERVATIONS4720 |
+|---|---|---|
+| `FACTORY_ID` | SHORT | LONG |
+| `DEVICE_ID` | INTEGER | UINTEGER |
+
+`FROM_TIMESTAMP` の引数はナノ秒です。例えば 10,000,000 は 10 ms です。
+
+```sql
+CREATE LOG TABLE REQUESTS4720 (
+    ID INTEGER, FACTORY_ID SHORT, DEVICE_ID INTEGER, TM DATETIME
+);
+CREATE LOG TABLE OBSERVATIONS4720 (
+    FACTORY_ID LONG, DEVICE_ID UINTEGER, TM DATETIME, SEQ INTEGER, V DOUBLE
+);
+
+INSERT INTO REQUESTS4720 VALUES (1, 1, 7, FROM_TIMESTAMP(10000000));
+INSERT INTO REQUESTS4720 VALUES (2, 1, 7, FROM_TIMESTAMP(20000000));
+INSERT INTO REQUESTS4720 VALUES (3, 3, 7, FROM_TIMESTAMP(10000000));
+INSERT INTO OBSERVATIONS4720 VALUES (1, 7, FROM_TIMESTAMP(0), 1, 10);
+INSERT INTO OBSERVATIONS4720 VALUES (1, 7, FROM_TIMESTAMP(20000000), 2, 26);
+INSERT INTO OBSERVATIONS4720 VALUES (1, 7, FROM_TIMESTAMP(20000000), 3, 30);
+INSERT INTO OBSERVATIONS4720 VALUES (2, 7, FROM_TIMESTAMP(10000000), 4, 99);
+EXEC TABLE_FLUSH(REQUESTS4720);
+EXEC TABLE_FLUSH(OBSERVATIONS4720);
+```
+
+工場 1 の装置 7 には 20 ms の観測が2件あります。`TIE LAST BY R.SEQ` は連番が最大の 3 番の値 30 を選びます。
+
+```text
+FACTORY_ID  DEVICE_ID     0 ms       10 ms       20 ms
+     1          7          10 ─────────?────────── 30 (SEQ 3)
+     2          7                      99
+```
+
+```sql
+SELECT L.ID, R.V
+FROM REQUESTS4720 L TIMESTAMP(TM)
+INTERPOLATE JOIN OBSERVATIONS4720 R TIMESTAMP(TM)
+ON L.FACTORY_ID = R.FACTORY_ID AND L.DEVICE_ID = R.DEVICE_ID
+COLUMNS(R.V) MAX GAP 20ms TIE LAST BY R.SEQ
+ORDER BY L.ID;
+```
+
+| ID | V | 選択理由 |
+|---:|---:|---|
+| 1 | 20 | 工場 1 の実測値の間を補間します。10 ms の 99 は工場 2 の値です。 |
+| 2 | 30 | 20 ms に完全一致するため SEQ 3 の値を使います。 |
+| 3 | NULL | 工場 3 の観測がないため要求行を残します。 |
+
+両端の間隔は `MAX GAP 20ms` と等しく許容されます。10 ms の値は `10 + (30 - 10) × 10 / 20 = 20` です。終了後にこの例で作成した2テーブルを削除します。
+
+```sql
+DROP TABLE REQUESTS4720;
+DROP TABLE OBSERVATIONS4720;
+```
+
+### 派生入力で区間キーを作る {#derived-integer-key}
+
+[03-derived-key.sql](/assets/dbms-9.0/time-series-sql/interpolate-key/03-derived-key.sql) ·
+[期待結果](/assets/dbms-9.0/time-series-sql/interpolate-key/expected.json)
+
+派生テーブルで計算した整数列を `ON L.K = R.K` で直接比較できます。整数列同士の等価条件だけを `AND` で結ぶ場合、複数のキーをまとめて候補を絞り込めます。
+
+`03-derived-key.sql` は独立した実習です。DB サーバーの空の `/srv/dfq/interpolate-key` に ZIP を展開し、`KEYS4720` が未使用の実習
+DB で実行します。スクリプトは `keys.csv` を読み、以下の照会後にテーブルを削除します。
+
+```sql
+SELECT L.SEQ, R.V
+FROM (
+    SELECT SEQ, TS, CAST(FLOOR(SEQ/30.0) AS INTEGER) AS K
+    FROM KEYS4720
+) L TIMESTAMP(TS)
+INTERPOLATE JOIN (
+    SELECT TS, V, SEQ, CAST(FLOOR(SEQ/30.0) AS LONG) AS K
+    FROM KEYS4720
+) R TIMESTAMP(TS)
+ON L.K = R.K
+COLUMNS(R.V) MAX GAP 30s TIE LAST BY R.SEQ
+ORDER BY L.SEQ;
+```
+
+このファイルは毎秒 `SEQ` が 1 ずつ増えるので、`FLOOR(SEQ/30.0)` が 30 秒の区間を表します。連番 29 はキー 0、30 はキー 1
+です。不規則な測定では連番だけで時間区間を決められません。
+
+左右が同じテーブルを読むため全 3,601 行が時刻に完全一致し、`V = SEQ`
+です。[キー分布と性能](../../../performance-tuning/performance-query-tuning/#interpolate-key-cost) ·
+[UTC とクロックエラー](../../provenance/#interpolate-clock)
 
 ## 例を選ぶ
 

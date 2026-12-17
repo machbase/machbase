@@ -49,6 +49,16 @@ optimization. For integers, both signedness and width must match.
 
 ## Integer Types
 
+### Choose integer join keys {#integer-join-key}
+
+Check whether device IDs can be negative and how high they can grow. Choose a type covering the
+whole range, accounting for reserved NULL values. Use a consistent type for new columns holding the
+same identifier.
+
+Existing `LONG` or `ULONG` keys may exceed the range of `INTEGER`. In Machbase 9.0 Standard Edition,
+[INTERPOLATE JOIN](../../../time-series-sql/joins/interpolate/#integer-keys) can compare different
+integer types directly.
+
 ### SHORT
 
 Signed 16-bit integer. Storage size matches C int16_t, but the minimum value (-32,768) is

@@ -77,6 +77,10 @@ DECIMAL은 정수 자리수를 보존해 정밀도를 확장합니다. 실제 �
 필수입니다. 실제로 읽는 행 수는 실행 계획과 데이터 분포에 따라 달라집니다.
 [TAG 테이블에서 특정 센서의 값 보간하기](../../../../time-series-sql/joins/interpolate/#tag-interpolation)
 
+일반 메모리 탐색에서 `ON L.factory_id = R.factory_id AND L.device_id = R.device_id`처럼 정수 컬럼을 직접 비교하면 자료형이 달라도
+복합 키를 활용할 수 있습니다. 파생 입력의 정수 결과 컬럼도 가능합니다. ON 안에서 직접 계산하거나 실수와 DECIMAL을 혼합한 경우 같은 최적화를 보장하지 않습니다.
+[서로 다른 정수 타입으로 보간하기](../../../../time-series-sql/joins/interpolate/#integer-keys)
+
 ## WINDOW
 
 ```bnf
