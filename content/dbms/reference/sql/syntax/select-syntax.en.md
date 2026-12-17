@@ -158,6 +158,10 @@ SELECT 1 AS i UNION ALL SELECT 2 AS i OFFSET 1 ROWS;
 
 ## WHERE Clause
 
+Window functions operate on rows that pass `WHERE` in the same SELECT. To retain earlier readings in
+a running sum or total count, calculate in an inline view and filter the output in the outer SELECT.
+[Which rows to aggregate and which to display](../../../../time-series-sql/rows/#filter-scope)
+
 ```sql
 condition_expr ::=
     expr comparison_op expr

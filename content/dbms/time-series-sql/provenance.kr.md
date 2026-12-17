@@ -91,6 +91,9 @@ JSON을 파싱할 때 숫자 타입으로 바로 읽지 말고 문자열로 받�
 | 7 | [다른 clock domain의 결합 거부](#example-7) | 오류 확인 |
 | 8 | [명시 원본 ID의 NULL 거부](#example-8) | 오류 확인 |
 
+윈도 집계에서 `WITH PROVENANCE`로 행마다 근거를 요청하면 출처를 구하기 위해 프레임을 다시 읽을 수 있습니다. 처리 시간을 비교할 때는 출처 요청 조건을 동일하게
+맞추세요. [전체 개수와 누적 합계](../../reference/sql/syntax/window-function-over-syntax/#window-aggregate)
+
 ## 1. 과거 관측의 원본과 음수 시간차 {#example-1}
 
 21초 이벤트의 ASOF 결과 324는 18초 관측에서 왔습니다.

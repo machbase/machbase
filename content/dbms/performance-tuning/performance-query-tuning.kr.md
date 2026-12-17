@@ -99,6 +99,42 @@ DROP TABLE perf_event_demo;
 
 <a id="performance-cte"></a>
 
+### 윈도 함수 처리 시간 확인하기 {#window-timing}
+
+[윈도 집계 실습 파일](/assets/dbms-9.0/time-series-sql/window-aggregate/samples.zip) ·
+[06-explain.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/06-explain.sql)
+
+ZIP을 DB 서버의 빈 `/srv/dfq/window-aggregate` 디렉터리에 풉니다. 경로가 다르면 `READ`의 경로를 바꾸세요. `WIN4718`이 없는 실습 DB에서
+`06-explain.sql` 또는 아래 SQL을 실행합니다. 1부터 10,000까지 순차적으로 저장하고 5,011행을 대상으로 비교합니다.
+
+```sql
+CREATE LOG TABLE WIN4718 (K INTEGER, TS DATETIME);
+INSERT INTO WIN4718 SELECT id, FROM_TIMESTAMP(id*1000000000)
+FROM READ('/srv/dfq/window-aggregate/window.csv','format=csv','header=true','type.id=LONG');
+EXEC TABLE_FLUSH(WIN4718);
+EXPLAIN FULL SELECT K,LAG(K,1) OVER(ORDER BY TS) AS VAL FROM WIN4718 WHERE K<=5011;
+EXPLAIN FULL SELECT K,SUM(K) OVER(ORDER BY TS) AS VAL FROM WIN4718 WHERE K<=5011;
+EXPLAIN FULL SELECT K,COUNT(*) OVER() AS VAL FROM WIN4718 WHERE K<=5011;
+```
+
+실행 계획에서 `CURSOR_FETCH_WINDOW_SORT` 행의 `ACCUM(ms)`를 비교합니다. 이 시간에는 정렬된 순서로 행을 가져오는 작업도 포함됩니다. 집계 계산만
+걸린 시간이나 전체 SQL의 경과 시간과 구분하세요.
+
+같은 입력에 윈도 함수를 하나씩 적용합니다. 각 쿼리를 한 번 예열한 뒤 세 번 이상 실행해 중앙값을 비교하세요. 상한을 500, 1,000, 2,000, 5,011,
+10,000으로 바꿀 때는 세 문장에 같은 값을 적용합니다.
+
+결과를 확인하려면 `EXPLAIN FULL`을 빼고 SELECT 끝에 `ORDER BY K`를 붙입니다. 다음 표는 1부터 N까지 빠짐없이 한 번씩 저장한 경우입니다.
+
+| 함수 | K번째 행 | K = N = 5,011 |
+|---|---|---:|
+| `LAG(K, 1)` | 첫 행은 NULL, 이후 K − 1 | 5,010 |
+| `SUM(K)` | K × (K + 1) ÷ 2 | 12,557,566 |
+| `COUNT(*)` | N | 5,011 |
+
+```sql
+DROP TABLE WIN4718;
+```
+
 ### TAG 테이블의 보간 조회 {#tag-interpolate-plan}
 
 [기본 실습](../../time-series-sql/joins/interpolate/#endpoint-range)에서 `EXPLAIN FULL`로 오른쪽 TAG 테이블의 시간
@@ -169,6 +205,26 @@ CTE는 복잡한 쿼리를 읽기 쉽게 만들지만 자동으로 성능을 개
 구문은
 [윈도우 함수](/dbms/reference/sql/syntax/window-function-over-syntax/)과
 [PIVOT](/dbms/reference/sql/syntax/pivot-syntax/)을 참고하십시오.
+
+### 집계 목적에 맞는 프레임 선택 {#window-frame-cost}
+
+Machbase 9.0 Standard Edition에서 전체 파티션의 `COUNT(*)`와 `COUNT(expr)`는 파티션마다 한 번 계산한 결과를 재사용합니다. 전체 개수를
+표시할 때는 창 안의 정렬을 생략하고, 표시 순서는 SELECT 끝의 `ORDER BY`로 지정하세요.
+
+첫 행부터 현재 행까지 더하는 숫자형 `SUM`은 새 값만 더합니다. 이동 합계는 출력 행마다 프레임을 다시 읽으므로 업무에 필요한 폭을 지정합니다.
+
+| 프레임 | 현재 행을 포함한 최대 행 수 |
+|---|---:|
+| `ROWS CURRENT ROW` | 1 |
+| `ROWS 9 PRECEDING` | 10 |
+| `ROWS 99 PRECEDING` | 100 |
+| `ROWS 999 PRECEDING` | 1,000 |
+
+`WHERE`로 입력을 줄이면 개수와 누적합도 달라질 수 있습니다. [집계 범위와 표시 범위](../../time-series-sql/rows/#filter-scope)를 먼저
+확인하세요. 입력 행 보관과 정렬에는 별도의 메모리가 필요합니다.
+
+[전체 개수와 누적 합계](../../reference/sql/syntax/window-function-over-syntax/#window-aggregate) ·
+[윈도 함수 처리 시간 확인하기](#window-timing)
 
 ### 긴 TEXT 파티션 키의 메모리 사용량 {#text-window-memory}
 

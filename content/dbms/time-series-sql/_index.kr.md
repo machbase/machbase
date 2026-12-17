@@ -20,7 +20,7 @@ aliases:
 | [14.3 SAMPLE BY와 FILL](./sample/) | 시간 집계, 결측 처리, 범위, 정렬 |
 | [14.4 SUBSAMPLE](./subsample/) | 원본 관측을 선택하는 여섯 가지 방법 |
 | [14.5 샘플링 추가 활용](./sampling-advanced/) | 기대 키, 교차 PREV, 윈도 형태 |
-| [14.6 ROWS 윈도 프레임](./rows/) | 이동과 누적 집계 |
+| [14.6 ROWS 윈도 프레임](./rows/) | 이동과 누적 집계 · [집계 범위와 표시 범위](./rows/#filter-scope) |
 | [14.7 선택 집계와 보정 합계](./aggregates/) | 기준 행 선택과 합계 오차 보정 |
 | [14.8 PIVOT](./pivot/) | 시리즈를 비교 열로 변환 |
 | [14.9 SOURCE와 PROVENANCE](./provenance/) | 계산에 사용한 원본 관측 추적 |

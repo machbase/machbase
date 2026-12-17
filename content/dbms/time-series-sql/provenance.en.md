@@ -105,6 +105,10 @@ Check [the common setup and cleanup](../#exercise-setup) first. The SQL below ru
 | 7 | [Joining different clock domains is rejected](#example-7) | Error check |
 | 8 | [A NULL explicit source ID is rejected](#example-8) | Error check |
 
+A window aggregate with `WITH PROVENANCE` may rescan a frame to identify contributing rows. Keep
+provenance settings identical when comparing processing times.
+[Total counts and running sums](../../reference/sql/syntax/window-function-over-syntax/#window-aggregate)
+
 ## 1. The Source of an Earlier Observation and a Negative Delta {#example-1}
 
 The ASOF result 324 for the 21-second event came from the observation at 18 seconds.

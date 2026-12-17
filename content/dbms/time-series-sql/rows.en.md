@@ -41,7 +41,7 @@ bind. NULL, a negative value, a non-integer, and a width that depends on the inp
 allowed. A frame that lies outside the partition is an empty frame, where COUNT is 0 and the other
 aggregates follow their empty-input rules.
 
-The `ORDER BY` inside `OVER` must distinguish rows **uniquely**.
+For a `ROWS` frame, the `ORDER BY` inside `OVER` must distinguish rows **uniquely**.
 When rows share a time, add a secondary key such as ID inside the `OVER`.
 The final `ORDER BY` at the end only sets the output order and cannot resolve a tie in the frame
 computation (example 7).
@@ -129,6 +129,102 @@ The first 8 of **18 rows**.
 | 107 | 904 |
 | 108 | 1388 |
 
+### Compare total and running counts {#frame-cost}
+
+[Window aggregate lab](/assets/dbms-9.0/time-series-sql/window-aggregate/samples.zip) ·
+[02-count.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/02-count.sql) ·
+[03-running-sum.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/03-running-sum.sql)
+
+Both queries use the
+[six sensor rows](../../reference/sql/syntax/window-function-over-syntax/#sensor-counts). Run
+`01-setup.sql` first and `07-cleanup.sql` after both queries.
+
+```sql
+SELECT id, sensor,
+       COUNT(*) OVER () AS total_rows,
+       COUNT(*) OVER (PARTITION BY sensor) AS n_rows,
+       COUNT(v) OVER (PARTITION BY sensor) AS n_values,
+       COUNT(*) OVER (PARTITION BY sensor ORDER BY tick, id) AS running_count
+FROM DOC_WIN4718
+ORDER BY id;
+
+SELECT id, sensor, v,
+       SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id) AS running_sum
+FROM DOC_WIN4718
+ORDER BY id;
+```
+
+Match the two results by `id` to compare them.
+
+| id | sensor | v | total_rows | n_rows | n_values | running_count | running_sum |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | A | 5 | 6 | 4 | 3 | 1 | 5 |
+| 2 | A | 7 | 6 | 4 | 3 | 2 | 12 |
+| 3 | A | 3 | 6 | 4 | 3 | 3 | 15 |
+| 4 | A | NULL | 6 | 4 | 3 | 4 | 15 |
+| 5 | B | NULL | 6 | 2 | 1 | 1 | NULL |
+| 6 | B | 9 | 6 | 2 | 1 | 2 | 9 |
+
+`n_rows` counts all rows per sensor. `running_count` counts through the current row in `tick, id`
+order. `COUNT(*)` includes rows with NULL readings, so row 5 has a count of 1 and a NULL sum.
+
+A full-partition COUNT is computed once per partition. A numeric SUM from the start through the
+current row adds only new values. `ROWS` advances by row, while `RANGE` includes peers together.
+Moving frames are scanned again for each output row.
+
+### Which rows to aggregate and which to display {#filter-scope}
+
+[05-filter.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/05-filter.sql)
+
+When displaying samples from 100 onward, decide whether to include sample 99 in the sum. Use a lab
+database where `measurements` is unused. This is a separate example with unique `sample_id` values
+per device.
+
+```sql
+CREATE LOG TABLE measurements (device_id VARCHAR(16), sample_id INTEGER, value INTEGER);
+INSERT INTO measurements VALUES ('A', 99, 10);
+INSERT INTO measurements VALUES ('A', 100, 5);
+```
+
+**Sum only the selected rows**
+
+A `WHERE` in the same SELECT removes row 99 before aggregation. The running sum at 100 is **5**.
+
+```sql
+SELECT device_id, sample_id,
+       SUM(value) OVER (PARTITION BY device_id ORDER BY sample_id) AS running_sum
+FROM measurements
+WHERE sample_id >= 100
+ORDER BY device_id, sample_id;
+```
+
+**Include earlier readings and filter the output**
+
+The inline view adds 10 from sample 99 and 5 from sample 100. The outer SELECT displays only sample
+100 with a running sum of **15**.
+
+```sql
+SELECT device_id, sample_id, running_sum
+FROM (
+    SELECT device_id, sample_id,
+           SUM(value) OVER (PARTITION BY device_id ORDER BY sample_id) AS running_sum
+    FROM measurements
+) m
+WHERE sample_id >= 100
+ORDER BY device_id, sample_id;
+```
+
+| WHERE placement | device_id | sample_id | running_sum |
+|---|---|---:|---:|
+| Before aggregation | A | 100 | 5 |
+| After aggregation | A | 100 | 15 |
+
+The same rule applies to counts. Filter first to count today’s readings. To display today’s rows
+with the all-time count, compute the count first and filter by date in the outer SELECT.
+
+```sql
+DROP TABLE measurements;
+```
 
 ## 3. A Moving Average over One Row Either Side {#example-3}
 

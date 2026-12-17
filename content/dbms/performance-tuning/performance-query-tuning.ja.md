@@ -97,6 +97,40 @@ DROP TABLE perf_event_demo;
 
 <a id="performance-cte"></a>
 
+### ウィンドウ関数の処理時間を確認する {#window-timing}
+
+[ウィンドウ集計の実習ファイル](/assets/dbms-9.0/time-series-sql/window-aggregate/samples.zip) ·
+[06-explain.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/06-explain.sql)
+
+DB サーバーの空の `/srv/dfq/window-aggregate` に ZIP を展開し、必要に応じて `READ` のパスを変更します。`WIN4718` が未使用の実習 DB で
+`06-explain.sql` または以下の SQL を実行します。1 から 10,000 までの整数を格納し、先頭 5,011 行を比較します。
+
+```sql
+CREATE LOG TABLE WIN4718 (K INTEGER, TS DATETIME);
+INSERT INTO WIN4718 SELECT id, FROM_TIMESTAMP(id*1000000000)
+FROM READ('/srv/dfq/window-aggregate/window.csv','format=csv','header=true','type.id=LONG');
+EXEC TABLE_FLUSH(WIN4718);
+EXPLAIN FULL SELECT K,LAG(K,1) OVER(ORDER BY TS) AS VAL FROM WIN4718 WHERE K<=5011;
+EXPLAIN FULL SELECT K,SUM(K) OVER(ORDER BY TS) AS VAL FROM WIN4718 WHERE K<=5011;
+EXPLAIN FULL SELECT K,COUNT(*) OVER() AS VAL FROM WIN4718 WHERE K<=5011;
+```
+
+実行計画の `CURSOR_FETCH_WINDOW_SORT` 行で `ACCUM(ms)` を比較します。整列順に行を取得する処理も含みます。集計演算だけの時間や SQL 全体の経過時間とは異なります。
+
+同じ入力でウィンドウ関数を1つずつ調べます。各文を一度予備実行し、3回以上実行して中央値を比較します。上限を 500、1,000、2,000、5,011、10,000 と変える場合は3文で同じ値を使います。
+
+結果の確認には `EXPLAIN FULL` を外し、SELECT の末尾に `ORDER BY K` を加えます。以下は 1 から N の整数が各1回ずつある場合です。
+
+| 関数 | K 番目の行 | K = N = 5,011 |
+|---|---|---:|
+| `LAG(K, 1)` | 先頭は NULL、以降は K − 1 | 5,010 |
+| `SUM(K)` | K × (K + 1) ÷ 2 | 12,557,566 |
+| `COUNT(*)` | N | 5,011 |
+
+```sql
+DROP TABLE WIN4718;
+```
+
 ### TAG テーブルの補間 {#tag-interpolate-plan}
 
 [基本実習](../../time-series-sql/joins/interpolate/#endpoint-range)の `EXPLAIN FULL` で右側の TAG
@@ -165,6 +199,26 @@ PIVOT は出力カテゴリ数を限定し、想定外カテゴリの処理方�
 
 構文は[ウィンドウ関数](/dbms/reference/sql/syntax/window-function-over-syntax/)と
 [PIVOT](/dbms/reference/sql/syntax/pivot-syntax/)を参照してください。
+
+### 集計目的に合わせてフレームを選ぶ {#window-frame-cost}
+
+Machbase 9.0 Standard Edition はパーティション全体の `COUNT(*)` と `COUNT(expr)`
+を各パーティションで一度計算し、結果を再利用します。総件数を表示するときはウィンドウ内の整列を省き、表示順を SELECT 末尾の `ORDER BY` で指定します。
+
+先頭から現在行までの数値型の `SUM` は新しい値だけを加算します。移動合計は出力行ごとにフレームを再走査するので、必要な幅を指定します。
+
+| フレーム | 現在行を含む最大行数 |
+|---|---:|
+| `ROWS CURRENT ROW` | 1 |
+| `ROWS 9 PRECEDING` | 10 |
+| `ROWS 99 PRECEDING` | 100 |
+| `ROWS 999 PRECEDING` | 1,000 |
+
+`WHERE`
+で入力を絞ると件数や累積和も変わります。先に[集計範囲と表示範囲](../../time-series-sql/rows/#filter-scope)を確認します。行の保持とソートには別途メモリが必要です。
+
+[全体件数と累積和](../../reference/sql/syntax/window-function-over-syntax/#window-aggregate) ·
+[ウィンドウ関数の処理時間を確認する](#window-timing)
 
 ### 長い TEXT キーのメモリ使用量 {#text-window-memory}
 

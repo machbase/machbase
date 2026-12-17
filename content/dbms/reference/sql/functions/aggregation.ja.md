@@ -238,6 +238,10 @@ COUNT(id1)
 2
 ```
 
+各行に総行数を表示するには `COUNT(*) OVER ()` を使います。センサー別の行数は `COUNT(*) OVER (PARTITION BY sensor)`、NULL
+以外の測定値の件数は `COUNT(v) OVER (PARTITION BY sensor)` で求めます。
+[全体件数と累積和](../../syntax/window-function-over-syntax/#sensor-counts)
+
 ---
 
 ## SUM
@@ -256,6 +260,9 @@ c1          SUM(c2)
 2           6
 3           4
 ```
+
+各行を保ってセンサー別の累積和を求めるには `SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id)` を使います。直近の行だけを加算する場合は
+`ROWS` で範囲を指定します。 [全体件数と累積和](../../syntax/window-function-over-syntax/#window-aggregate)
 
 ---
 

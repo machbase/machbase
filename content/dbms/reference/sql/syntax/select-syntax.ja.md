@@ -153,6 +153,9 @@ SELECT 1 AS i UNION ALL SELECT 2 AS i OFFSET 1 ROWS;
 
 ## WHERE句
 
+ウィンドウ関数は同じ SELECT の `WHERE` を通過した行を対象に計算します。過去の行を含む累積和や全体件数を保つには、インラインビューで集計し、外側の SELECT
+で表示する行を選びます。 [集計範囲と表示範囲](../../../../time-series-sql/rows/#filter-scope)
+
 ```sql
 condition_expr ::=
     expr comparison_op expr

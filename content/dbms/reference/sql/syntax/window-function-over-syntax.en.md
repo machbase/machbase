@@ -320,7 +320,7 @@ COUNT(*).
 - UNBOUNDED FOLLOWING cannot be the start and UNBOUNDED PRECEDING cannot be the end, and a reversed
   frame is an error.
 - `ROWS 2 PRECEDING` is the same as `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`.
-- The combination of sort keys inside OVER must be unique within the partition. Sorting in the
+- For a ROWS frame, the combination of sort keys must be unique within the partition. Sorting in the
   final SELECT does not resolve an internal tie, and an internal tie is E_TIE_CONFLICT.
 - When ROWS is omitted, the frame accumulates from the start to the current row if there is an
   ORDER BY, and covers the whole partition if there is not.
@@ -340,7 +340,7 @@ COUNT(*).
 
 In the Standard Edition you can use OVER and a ROWS frame with aggregates such as SUM, AVG, MIN,
 MAX, and COUNT. PARTITION BY and ORDER BY can take several keys and sort directions.
-The ORDER BY combination inside the window must distinguish rows uniquely; add a secondary key when
+For a ROWS frame, use ORDER BY to distinguish each row. Add a secondary key when
 times coincide.
 
 ```sql
@@ -494,6 +494,94 @@ It does not calculate a moving average or cumulative total. Empty
 intervals are not filled automatically.
 
 ## Performance Considerations
+
+### Total counts and running sums {#window-aggregate}
+
+{{< dbms_since "v9.0.0" >}}
+
+Use `COUNT(*) OVER ()` for the total number of rows or
+`COUNT(*) OVER (PARTITION BY sensor)` for the number of rows per sensor.
+Adding `ORDER BY` inside the window without specifying a frame changes the
+result to a running count. To sort only the output, put `ORDER BY` at the end
+of the SELECT statement.
+
+| Goal | Window function |
+|---|---|
+| Total per sensor | `SUM(v) OVER (PARTITION BY sensor)` |
+| Running sum per sensor | `SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id)` |
+| Sum of the current and previous rows | `SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id ROWS 1 PRECEDING)` |
+
+In Machbase 9.0 Standard Edition the aggregate and frame determine how each result is computed.
+
+| Aggregate and frame | How Machbase computes the result |
+|---|---|
+| `COUNT(*)` or `COUNT(expr)` over the entire partition | Counts once per partition. `COUNT(expr)` skips NULLs. |
+| Numeric `SUM` from `UNBOUNDED PRECEDING` to `CURRENT ROW` | Adds only values that enter the frame. This also applies to the default running sum. |
+| Moving frame | Reads the frame for each output row. `ROWS 99 PRECEDING` reads up to 100 rows, including the current row. |
+
+`COUNT(DISTINCT expr)` and `WITH PROVENANCE` can require repeated frame scans. SUM over JSON values
+does not use the incremental numeric calculation above.
+
+### Compare sensor counts and running sums {#sensor-counts}
+
+[Window aggregate lab](/assets/dbms-9.0/time-series-sql/window-aggregate/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/01-setup.sql) ·
+[04-rows-range.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/04-rows-range.sql) ·
+[07-cleanup.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/07-cleanup.sql)
+
+The query partitions six rows by `sensor`, a `TEXT` key.
+For each sensor, it counts rows and non-NULL readings and compares running
+sums by row and by measurement time.
+
+Choose an unused table name. Run the SQL below in order or use scripts 01, 04 and 07. Optional
+scripts 02 and 03 show counts and running sums separately before cleanup.
+
+```sql
+CREATE LOG TABLE DOC_WIN4718 (id INTEGER, sensor TEXT, tick INTEGER, v INTEGER);
+INSERT INTO DOC_WIN4718 VALUES (1, 'A', 1, 5);
+INSERT INTO DOC_WIN4718 VALUES (2, 'A', 2, 7);
+INSERT INTO DOC_WIN4718 VALUES (3, 'A', 2, 3);
+INSERT INTO DOC_WIN4718 VALUES (4, 'A', 3, NULL);
+INSERT INTO DOC_WIN4718 VALUES (5, 'B', 1, NULL);
+INSERT INTO DOC_WIN4718 VALUES (6, 'B', 2, 9);
+
+SELECT id,
+       COUNT(*) OVER () AS total_rows,
+       COUNT(*) OVER (PARTITION BY sensor) AS n_rows,
+       COUNT(v) OVER (PARTITION BY sensor) AS n_values,
+       SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS by_row,
+       SUM(v) OVER (PARTITION BY sensor ORDER BY tick
+                    RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS by_tick
+FROM DOC_WIN4718
+ORDER BY id;
+```
+
+| id | total_rows | n_rows | n_values | by_row | by_tick |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 6 | 4 | 3 | 5 | 5 |
+| 2 | 6 | 4 | 3 | 12 | 15 |
+| 3 | 6 | 4 | 3 | 15 | 15 |
+| 4 | 6 | 4 | 3 | 15 | 15 |
+| 5 | 6 | 2 | 1 | NULL | NULL |
+| 6 | 6 | 2 | 1 | 9 | 9 |
+
+Rows 2 and 3 for sensor A have the same `tick`. With `ROWS`, `id` breaks the tie,
+so the sum at row 2 is 12. With `RANGE`, both readings at that time contribute
+to the sum of 15 on both rows. The sum starts over for sensor B and stays NULL
+until the first non-NULL reading.
+
+One of A’s four readings is NULL. This gives `n_rows` = 4 and `n_values` = 3. Row 4 adds no value,
+so the running sum stays at 15.
+
+```sql
+DROP TABLE DOC_WIN4718;
+```
+
+[Which rows to aggregate and which to display](../../../../time-series-sql/rows/#filter-scope) ·
+[Measure window processing time](../../../../performance-tuning/performance-query-tuning/#window-timing)
+
+### Sorting and memory use
 
 Long TEXT keys are stored for each row, even when repeated. Many rows or long keys can exceed
 `MAX_QPX_MEM` even with few partitions.

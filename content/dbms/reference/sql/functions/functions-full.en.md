@@ -1121,6 +1121,9 @@ COUNT(id1)
 [1] row(s) selected.
 ```
 
+Use `COUNT(*) OVER ()` to show the total on every row. Use `COUNT(*) OVER (PARTITION BY sensor)` to
+count rows per sensor and `COUNT(v) OVER (PARTITION BY sensor)` to count non-NULL readings.
+[Total counts and running sums](../../syntax/window-function-over-syntax/#sensor-counts)
 
 ## CUME_DIST
 
@@ -2654,6 +2657,9 @@ c1          SUM(c2)
 [3] row(s) selected.
 ```
 
+Use `SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id)` for a running sum that keeps each reading.
+Specify a `ROWS` frame to sum only recent rows.
+[Total counts and running sums](../../syntax/window-function-over-syntax/#window-aggregate)
 
 ## SUMSQ
 

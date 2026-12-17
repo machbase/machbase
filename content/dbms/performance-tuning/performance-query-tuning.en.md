@@ -100,6 +100,46 @@ key predicates.
 
 <a id="performance-cte"></a>
 
+### Measure window processing time {#window-timing}
+
+[Window aggregate lab](/assets/dbms-9.0/time-series-sql/window-aggregate/samples.zip) ·
+[06-explain.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/06-explain.sql)
+
+Extract the ZIP into an empty `/srv/dfq/window-aggregate` directory on the DB server. Adjust the
+`READ` path as needed. Run `06-explain.sql` or the SQL below in a lab database where `WIN4718` is
+unused. Load integers 1 through 10,000 and compare the first 5,011 rows.
+
+```sql
+CREATE LOG TABLE WIN4718 (K INTEGER, TS DATETIME);
+INSERT INTO WIN4718 SELECT id, FROM_TIMESTAMP(id*1000000000)
+FROM READ('/srv/dfq/window-aggregate/window.csv','format=csv','header=true','type.id=LONG');
+EXEC TABLE_FLUSH(WIN4718);
+EXPLAIN FULL SELECT K,LAG(K,1) OVER(ORDER BY TS) AS VAL FROM WIN4718 WHERE K<=5011;
+EXPLAIN FULL SELECT K,SUM(K) OVER(ORDER BY TS) AS VAL FROM WIN4718 WHERE K<=5011;
+EXPLAIN FULL SELECT K,COUNT(*) OVER() AS VAL FROM WIN4718 WHERE K<=5011;
+```
+
+Compare `ACCUM(ms)` on the `CURSOR_FETCH_WINDOW_SORT` line. This includes fetching rows in window
+sort order. It measures a processing stage and differs from both isolated aggregation time and
+end-to-end SQL elapsed time.
+
+Test one window function at a time on the same input. Warm up each query once, run it at least three
+times and compare medians. Use the same bound in all three statements when trying 500, 1,000, 2,000,
+5,011 and 10,000 rows.
+
+To check results, remove `EXPLAIN FULL` and append `ORDER BY K` to the SELECT. The table assumes
+every integer from 1 to N appears once.
+
+| Function | Row K | K = N = 5,011 |
+|---|---|---:|
+| `LAG(K, 1)` | NULL on the first row, then K − 1 | 5,010 |
+| `SUM(K)` | K × (K + 1) ÷ 2 | 12,557,566 |
+| `COUNT(*)` | N | 5,011 |
+
+```sql
+DROP TABLE WIN4718;
+```
+
 ### Interpolation on TAG tables {#tag-interpolate-plan}
 
 Use `EXPLAIN FULL` in the [basic lab](../../time-series-sql/joins/interpolate/#endpoint-range) to
@@ -170,6 +210,28 @@ For PIVOT, limit output categories and define how unexpected categories are hand
 
 For syntax, see [Window Functions](/dbms/reference/sql/syntax/window-function-over-syntax/)
 and [PIVOT](/dbms/reference/sql/syntax/pivot-syntax/).
+
+### Choose a frame for the required result {#window-frame-cost}
+
+Machbase 9.0 Standard Edition reuses a single `COUNT(*)` or `COUNT(expr)` result for a full
+partition. To display totals, omit the window ordering and sort the output with a final `ORDER BY`.
+
+A numeric `SUM` from the first row through the current row adds only new values. Moving sums scan
+the frame for each output row, so choose the width the calculation requires.
+
+| Frame | Maximum rows including the current row |
+|---|---:|
+| `ROWS CURRENT ROW` | 1 |
+| `ROWS 9 PRECEDING` | 10 |
+| `ROWS 99 PRECEDING` | 100 |
+| `ROWS 999 PRECEDING` | 1,000 |
+
+A `WHERE` filter can change both counts and sums. Check
+[which rows contribute](../../time-series-sql/rows/#filter-scope) before filtering. Storing and
+sorting rows still requires memory.
+
+[Total counts and running sums](../../reference/sql/syntax/window-function-over-syntax/#window-aggregate)
+· [Measure window processing time](#window-timing)
 
 ### Memory use of long TEXT partition keys {#text-window-memory}
 

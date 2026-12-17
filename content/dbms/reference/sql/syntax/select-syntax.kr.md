@@ -156,6 +156,9 @@ SELECT 1 AS i UNION ALL SELECT 2 AS i OFFSET 1 ROWS;
 
 ## WHERE 절
 
+윈도 함수는 같은 SELECT의 `WHERE`를 통과한 행을 대상으로 계산합니다. 이전 행까지 포함한 누적합이나 전체 개수를 유지하려면 인라인 뷰에서 집계한 뒤 바깥
+SELECT에서 표시할 행을 고르세요. [집계 범위와 표시 범위](../../../../time-series-sql/rows/#filter-scope)
+
 ```sql
 condition_expr ::=
     expr comparison_op expr

@@ -304,7 +304,7 @@ expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*
   행 의존 폭은 오류입니다. 파티션 경계에서 잘리며 다른 장치의 행을 포함하지 않습니다.
 - 시작에 UNBOUNDED FOLLOWING, 끝에 UNBOUNDED PRECEDING을 사용할 수 없으며 역순도 오류입니다.
 - ROWS 2 PRECEDING은 ROWS BETWEEN 2 PRECEDING AND CURRENT ROW와 같습니다.
-- OVER 안의 정렬 키 조합은 파티션 내에서 유일해야 합니다. 최종 SELECT의 정렬은 내부
+- ROWS 프레임의 정렬 키 조합은 파티션 내에서 유일해야 합니다. 최종 SELECT의 정렬은 내부
   동률을 해결하지 않으며 내부 동률은 E_TIE_CONFLICT입니다.
 - ROWS 생략 시 ORDER BY가 있으면 처음부터 현재까지 누적하고 없으면 전체 파티션입니다.
   ORDER BY 없이 명시한 프레임은 전체 파티션 또는 CURRENT ROW 단독만 허용합니다.
@@ -321,7 +321,7 @@ expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*
 
 Standard Edition에서는 SUM, AVG, MIN, MAX, COUNT 등의 집계에 OVER와 ROWS 프레임을
 사용할 수 있습니다. PARTITION BY 및 ORDER BY에 복수 키와 정렬 방향을 지정할 수 있습니다.
-윈도 내부 ORDER BY 조합은 행을 유일하게 구분해야 하며 같은 시각에는 보조 키를 추가합니다.
+ROWS 프레임에서 ORDER BY 조합은 행을 유일하게 구분해야 하며 같은 시각에는 보조 키를 추가합니다.
 
 ```sql
 SUM(value) OVER (
@@ -467,6 +467,90 @@ SELECT name, bucket, avg_val,
 계산하는 쿼리는 아닙니다. 데이터가 없는 구간은 자동으로 채워지지 않습니다.
 
 ## 성능 주의사항
+
+### 전체 개수와 누적 합계 {#window-aggregate}
+
+{{< dbms_since "v9.0.0" >}}
+
+전체 행 수가 필요하면 `COUNT(*) OVER ()`를 사용합니다. 센서별 행 수가 필요하면
+`COUNT(*) OVER (PARTITION BY sensor)`를 사용합니다. 창 안에 `ORDER BY`를 추가하고
+프레임을 생략하면 현재 행까지의 누적 개수로 바뀝니다. 결과만 정렬하려면 SELECT 끝에
+`ORDER BY`를 지정합니다.
+
+| 목적 | 윈도 함수 |
+|---|---|
+| 센서별 전체 합계 | `SUM(v) OVER (PARTITION BY sensor)` |
+| 센서별 누적 합계 | `SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id)` |
+| 현재 행과 직전 행의 합계 | `SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id ROWS 1 PRECEDING)` |
+
+Machbase 9.0 Standard Edition에서는 집계 함수와 프레임에 따라 다음과 같이 계산합니다.
+
+| 집계와 프레임 | 계산 방법 |
+|---|---|
+| 전체 파티션의 `COUNT(*)`, `COUNT(expr)` | 파티션마다 한 번 계산합니다. `COUNT(expr)`는 NULL을 제외합니다. |
+| `UNBOUNDED PRECEDING`부터 `CURRENT ROW`까지의 숫자형 `SUM` | 새로 포함된 값만 더합니다. 기본 누적 프레임에도 적용됩니다. |
+| 이동 프레임 | 출력 행마다 해당 범위를 다시 읽습니다. `ROWS 99 PRECEDING`은 현재 행을 포함해 최대 100행을 읽습니다. |
+
+`COUNT(DISTINCT expr)`이나 `WITH PROVENANCE`를 사용하면 프레임을 다시 읽을 수 있습니다. JSON 값을 더하는 SUM에도 위의 숫자형 누적 계산이
+적용되지 않습니다.
+
+### 센서별 측정 횟수와 누적합 비교 {#sensor-counts}
+
+[윈도 집계 실습 파일](/assets/dbms-9.0/time-series-sql/window-aggregate/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/01-setup.sql) ·
+[04-rows-range.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/04-rows-range.sql) ·
+[07-cleanup.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/07-cleanup.sql)
+
+다음 예제는 전체 6행을 `TEXT` 파티션 키인 `sensor`로 나눕니다.
+센서별로 행 수와 NULL이 아닌 측정값 수를 구하고, 행별 누적합과 시각별 누적합을 비교합니다.
+
+사용하지 않는 테이블 이름을 선택합니다. 아래 SQL을 순서대로 실행하거나 실습 파일에서 01, 04, 07을 실행하세요. 02와 03은 같은 테이블에서 개수와 누적합을 따로
+확인하는 예제입니다.
+
+```sql
+CREATE LOG TABLE DOC_WIN4718 (id INTEGER, sensor TEXT, tick INTEGER, v INTEGER);
+INSERT INTO DOC_WIN4718 VALUES (1, 'A', 1, 5);
+INSERT INTO DOC_WIN4718 VALUES (2, 'A', 2, 7);
+INSERT INTO DOC_WIN4718 VALUES (3, 'A', 2, 3);
+INSERT INTO DOC_WIN4718 VALUES (4, 'A', 3, NULL);
+INSERT INTO DOC_WIN4718 VALUES (5, 'B', 1, NULL);
+INSERT INTO DOC_WIN4718 VALUES (6, 'B', 2, 9);
+
+SELECT id,
+       COUNT(*) OVER () AS total_rows,
+       COUNT(*) OVER (PARTITION BY sensor) AS n_rows,
+       COUNT(v) OVER (PARTITION BY sensor) AS n_values,
+       SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS by_row,
+       SUM(v) OVER (PARTITION BY sensor ORDER BY tick
+                    RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS by_tick
+FROM DOC_WIN4718
+ORDER BY id;
+```
+
+| id | total_rows | n_rows | n_values | by_row | by_tick |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 6 | 4 | 3 | 5 | 5 |
+| 2 | 6 | 4 | 3 | 12 | 15 |
+| 3 | 6 | 4 | 3 | 15 | 15 |
+| 4 | 6 | 4 | 3 | 15 | 15 |
+| 5 | 6 | 2 | 1 | NULL | NULL |
+| 6 | 6 | 2 | 1 | 9 | 9 |
+
+센서 A에서 2번과 3번 행은 `tick`이 같습니다. `ROWS`는 `id`로 순서를 구분하므로
+2번 행에서 합이 12입니다. `RANGE`는 같은 시각의 두 행을 모두 포함하므로 두 행의 합이
+각각 15입니다. 센서 B에서는 누적을 새로 시작하며, 첫 유효 값이 나올 때까지 합은 NULL입니다.
+
+A의 네 행 중 한 행은 측정값이 NULL입니다. `n_rows`는 4이고 `n_values`는 3입니다. 4번 행에서는 새로 더할 값이 없어 누적합이 15로 유지됩니다.
+
+```sql
+DROP TABLE DOC_WIN4718;
+```
+
+[집계 범위와 표시 범위](../../../../time-series-sql/rows/#filter-scope) ·
+[윈도 함수 처리 시간 확인하기](../../../../performance-tuning/performance-query-tuning/#window-timing)
+
+### 정렬과 메모리 사용량
 
 긴 TEXT 키는 같은 값이 반복되어도 행마다 보관합니다. 파티션 수가 적어도 입력 행 수와 키 길이가 커지면 `MAX_QPX_MEM` 한도를 초과할 수 있습니다.
 [메모리 사용량 줄이기](../../../../performance-tuning/performance-query-tuning/#text-window-memory)

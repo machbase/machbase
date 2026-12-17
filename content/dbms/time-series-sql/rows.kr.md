@@ -36,7 +36,7 @@ aliases:
 
 양끝을 포함하며 폭은 0 이상의 정수형 문장 상수나 정수 바인드입니다. NULL, 음수, 비정수, 입력 행에 의존하는 폭은 허용하지 않습니다. 프레임이 파티션 밖에 있으면 빈 프레임이며 COUNT는 0, 다른 집계는 빈 입력 규칙을 따릅니다.
 
-`OVER` 안의 `ORDER BY`는 행을 **유일하게** 구분해야 합니다.
+`ROWS` 프레임에서 `OVER` 안의 `ORDER BY`는 행을 **유일하게** 구분해야 합니다.
 같은 시각의 행이 있으면 ID 같은 보조 키를 `OVER` 안에 함께 적으십시오.
 맨 끝의 최종 `ORDER BY`는 출력 순서만 정할 뿐 프레임 계산의 동률을 해결하지 못합니다(예제 7).
 
@@ -122,6 +122,98 @@ FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 | 107 | 904 |
 | 108 | 1388 |
 
+### 전체 행 수와 누적 개수 비교 {#frame-cost}
+
+[윈도 집계 실습 파일](/assets/dbms-9.0/time-series-sql/window-aggregate/samples.zip) ·
+[02-count.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/02-count.sql) ·
+[03-running-sum.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/03-running-sum.sql)
+
+아래 두 쿼리는 [센서 6행 예제](../../reference/sql/syntax/window-function-over-syntax/#sensor-counts)를 사용합니다.
+`01-setup.sql`로 준비하고 두 쿼리를 마친 뒤 `07-cleanup.sql`로 정리합니다.
+
+```sql
+SELECT id, sensor,
+       COUNT(*) OVER () AS total_rows,
+       COUNT(*) OVER (PARTITION BY sensor) AS n_rows,
+       COUNT(v) OVER (PARTITION BY sensor) AS n_values,
+       COUNT(*) OVER (PARTITION BY sensor ORDER BY tick, id) AS running_count
+FROM DOC_WIN4718
+ORDER BY id;
+
+SELECT id, sensor, v,
+       SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id) AS running_sum
+FROM DOC_WIN4718
+ORDER BY id;
+```
+
+두 쿼리의 결과를 `id`로 맞춰 비교하면 다음과 같습니다.
+
+| id | sensor | v | total_rows | n_rows | n_values | running_count | running_sum |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | A | 5 | 6 | 4 | 3 | 1 | 5 |
+| 2 | A | 7 | 6 | 4 | 3 | 2 | 12 |
+| 3 | A | 3 | 6 | 4 | 3 | 3 | 15 |
+| 4 | A | NULL | 6 | 4 | 3 | 4 | 15 |
+| 5 | B | NULL | 6 | 2 | 1 | 1 | NULL |
+| 6 | B | 9 | 6 | 2 | 1 | 2 | 9 |
+
+`n_rows`는 센서별 전체 행 수입니다. `running_count`는 윈도 안에서 `tick, id` 순으로 현재 행까지 셉니다. `COUNT(*)`는 측정값이 NULL인
+행도 세므로 5번 행에서 개수는 1이고 합은 NULL입니다.
+
+전체 파티션의 COUNT는 파티션마다 한 번 계산합니다. 첫 행부터 현재까지의 숫자형 SUM은 새로 포함된 값만 더합니다. `ROWS`는 한 행씩, `RANGE`는 정렬 키가 같은
+행을 함께 포함합니다. 이동 프레임은 각 출력 행에서 범위를 다시 읽습니다.
+
+### 집계 범위와 표시 범위 {#filter-scope}
+
+[05-filter.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/05-filter.sql)
+
+100번 측정부터 표시할 때 99번 측정값도 누적합에 포함할지 먼저 정합니다. 아래는 별도 실습입니다. `measurements`가 없는 실습 DB에서 실행하세요. 장치 안에서
+`sample_id`는 고유합니다.
+
+```sql
+CREATE LOG TABLE measurements (device_id VARCHAR(16), sample_id INTEGER, value INTEGER);
+INSERT INTO measurements VALUES ('A', 99, 10);
+INSERT INTO measurements VALUES ('A', 100, 5);
+```
+
+**선택한 행만 더하기**
+
+같은 SELECT의 `WHERE`에서 99번 행을 제외하면 100번의 누적합은 **5**입니다.
+
+```sql
+SELECT device_id, sample_id,
+       SUM(value) OVER (PARTITION BY device_id ORDER BY sample_id) AS running_sum
+FROM measurements
+WHERE sample_id >= 100
+ORDER BY device_id, sample_id;
+```
+
+**이전 이력을 포함하고 표시할 행만 고르기**
+
+인라인 뷰에서 먼저 누적하면 99번의 10과 100번의 5를 더합니다. 바깥 SELECT에서 100번만 표시해도 누적합은 **15**입니다.
+
+```sql
+SELECT device_id, sample_id, running_sum
+FROM (
+    SELECT device_id, sample_id,
+           SUM(value) OVER (PARTITION BY device_id ORDER BY sample_id) AS running_sum
+    FROM measurements
+) m
+WHERE sample_id >= 100
+ORDER BY device_id, sample_id;
+```
+
+| WHERE 위치 | device_id | sample_id | running_sum |
+|---|---|---:|---:|
+| 집계 전 | A | 100 | 5 |
+| 집계 후 | A | 100 | 15 |
+
+같은 원리가 전체 개수에도 적용됩니다. 오늘의 측정 횟수만 필요하면 집계 전에 기간을 제한합니다. 전체 측정 횟수와 함께 오늘의 행만 표시하려면 전체 개수를 구한 뒤 바깥
+SELECT에서 기간을 제한합니다.
+
+```sql
+DROP TABLE measurements;
+```
 
 ## 3. 앞뒤 1행의 이동 평균 {#example-3}
 

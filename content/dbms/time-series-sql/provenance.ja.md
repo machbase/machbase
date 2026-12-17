@@ -87,6 +87,9 @@ contributorsは最終値に実際に寄与した根拠で、全入力観測の�
 | 7 | [異なるクロックドメインは結合できない](#example-7) | エラー確認 |
 | 8 | [明示した元IDにNULLは使えない](#example-8) | エラー確認 |
 
+ウィンドウ集計で `WITH PROVENANCE` を指定すると、行ごとの出典を求めるためにフレームを再走査する場合があります。処理時間は同じ出典条件で比較します。
+[全体件数と累積和](../../reference/sql/syntax/window-function-over-syntax/#window-aggregate)
+
 ## 1. 過去の観測と負の時間差を確認する {#example-1}
 
 21秒のASOFの結果324は18秒の観測です。

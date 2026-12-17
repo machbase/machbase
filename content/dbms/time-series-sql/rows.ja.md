@@ -32,7 +32,7 @@ PARTITION BYは装置ごとの計算を分け、フレームはパーティシ�
 NULL、負数、非整数、入力行に依存する幅は使えません。
 フレーム全体がパーティション外なら空になり、COUNTは0、他の集計は空入力の規則に従います。
 
-OVER内のORDER BYは行を**一意に**並べる必要があります。
+ROWS フレームでは OVER 内の ORDER BY は行を**一意に**並べる必要があります。
 同時刻の行があればIDなどの補助キーもOVER内に指定してください。
 最終ORDER BYは表示順しか変えず、フレーム計算の同順位を解決しません（例7）。
 
@@ -112,6 +112,98 @@ FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 | 106 | 580 |
 | 107 | 904 |
 | 108 | 1388 |
+
+### 全体件数と累積件数を比べる {#frame-cost}
+
+[ウィンドウ集計の実習ファイル](/assets/dbms-9.0/time-series-sql/window-aggregate/samples.zip) ·
+[02-count.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/02-count.sql) ·
+[03-running-sum.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/03-running-sum.sql)
+
+次の2文は[センサーの6行](../../reference/sql/syntax/window-function-over-syntax/#sensor-counts)を使います。最初に
+`01-setup.sql`、両方の照会後に `07-cleanup.sql` を実行します。
+
+```sql
+SELECT id, sensor,
+       COUNT(*) OVER () AS total_rows,
+       COUNT(*) OVER (PARTITION BY sensor) AS n_rows,
+       COUNT(v) OVER (PARTITION BY sensor) AS n_values,
+       COUNT(*) OVER (PARTITION BY sensor ORDER BY tick, id) AS running_count
+FROM DOC_WIN4718
+ORDER BY id;
+
+SELECT id, sensor, v,
+       SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id) AS running_sum
+FROM DOC_WIN4718
+ORDER BY id;
+```
+
+両方の結果を `id` で対応させると次のようになります。
+
+| id | sensor | v | total_rows | n_rows | n_values | running_count | running_sum |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | A | 5 | 6 | 4 | 3 | 1 | 5 |
+| 2 | A | 7 | 6 | 4 | 3 | 2 | 12 |
+| 3 | A | 3 | 6 | 4 | 3 | 3 | 15 |
+| 4 | A | NULL | 6 | 4 | 3 | 4 | 15 |
+| 5 | B | NULL | 6 | 2 | 1 | 1 | NULL |
+| 6 | B | 9 | 6 | 2 | 1 | 2 | 9 |
+
+`n_rows` はセンサーごとの総行数です。`running_count` は `tick, id` 順に現在行まで数えます。`COUNT(*)` は測定値が NULL
+の行も含むため、5行目では件数は 1、合計は NULL です。
+
+パーティション全体の COUNT はパーティションごとに一度計算します。先頭から現在行までの数値型 SUM は新たに入った値だけを加算します。`ROWS` は1行ずつ、`RANGE`
+は同じ整列キーの行をまとめて含めます。移動フレームは出力行ごとに再走査します。
+
+### 集計範囲と表示範囲 {#filter-scope}
+
+[05-filter.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/05-filter.sql)
+
+100 番から表示する場合、99 番の値を累積和に含めるかを先に決めます。以下は独立した例です。`measurements` が未使用の実習 DB で実行します。`sample_id`
+は装置ごとに一意です。
+
+```sql
+CREATE LOG TABLE measurements (device_id VARCHAR(16), sample_id INTEGER, value INTEGER);
+INSERT INTO measurements VALUES ('A', 99, 10);
+INSERT INTO measurements VALUES ('A', 100, 5);
+```
+
+**選択した行だけを加算する**
+
+同じ SELECT の `WHERE` で 99 番を除くと、100 番の累積和は **5** です。
+
+```sql
+SELECT device_id, sample_id,
+       SUM(value) OVER (PARTITION BY device_id ORDER BY sample_id) AS running_sum
+FROM measurements
+WHERE sample_id >= 100
+ORDER BY device_id, sample_id;
+```
+
+**過去の測定値を含めて表示する行を選ぶ**
+
+インラインビューで 99 番の 10 と 100 番の 5 を加算します。外側の SELECT で 100 番だけを表示しても累積和は **15** です。
+
+```sql
+SELECT device_id, sample_id, running_sum
+FROM (
+    SELECT device_id, sample_id,
+           SUM(value) OVER (PARTITION BY device_id ORDER BY sample_id) AS running_sum
+    FROM measurements
+) m
+WHERE sample_id >= 100
+ORDER BY device_id, sample_id;
+```
+
+| WHERE の位置 | device_id | sample_id | running_sum |
+|---|---|---:|---:|
+| 集計前 | A | 100 | 5 |
+| 集計後 | A | 100 | 15 |
+
+件数にも同じ原則が適用されます。今日の測定件数を求める場合は集計前に期間を絞ります。全期間の件数と一緒に今日の行だけを表示する場合は集計後に外側の SELECT で期間を絞ります。
+
+```sql
+DROP TABLE measurements;
+```
 
 ## 3. 前後1行の移動平均 {#example-3}
 

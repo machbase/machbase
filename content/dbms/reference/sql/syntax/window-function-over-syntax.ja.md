@@ -301,7 +301,7 @@ COUNT(*)も含みます。
   行に依存する幅はエラーです。パーティション境界で切り、他の装置の行は含めません。
 - 開始にUNBOUNDED FOLLOWING、終了にUNBOUNDED PRECEDINGは指定できません。逆順もエラーです。
 - ROWS 2 PRECEDINGはROWS BETWEEN 2 PRECEDING AND CURRENT ROWと同じです。
-- OVER内のソートキーの組み合わせは、パーティション内で一意にします。外側SELECTの
+- ROWS フレームのソートキーの組み合わせは、パーティション内で一意にします。外側SELECTの
   ソートを追加しても内部の同順位は解消できず、E_TIE_CONFLICTになります。
 - ROWS省略時は、ORDER BYがあれば先頭から現在行まで、なければ全パーティションを集計します。
   ORDER BYなしでフレームを明示する場合は、全パーティションかCURRENT ROW単独に限ります。
@@ -318,7 +318,7 @@ COUNT(*)も含みます。
 
 Standard Editionでは、SUM、AVG、MIN、MAX、COUNTなどにOVERとROWSフレームを使えます。
 PARTITION BYとORDER BYには複数のキーとソート方向を指定できます。
-ウィンドウ内のソートキーは行を一意に区別する必要があり、同時刻の行には補助キーを加えます。
+ROWS フレーム内のソートキーは行を一意に区別する必要があり、同時刻の行には補助キーを加えます。
 
 ```sql
 SUM(value) OVER (
@@ -468,6 +468,90 @@ SELECT name, bucket, avg_val,
 データがない区間は自動補完しません。
 
 ## 性能上の注意
+
+### 全体件数と累積和 {#window-aggregate}
+
+{{< dbms_since "v9.0.0" >}}
+
+全体の行数を求めるには `COUNT(*) OVER ()`、センサーごとの行数を求めるには
+`COUNT(*) OVER (PARTITION BY sensor)` を使います。フレームを省略したまま
+ウィンドウ内に `ORDER BY` を追加すると、現在行までの累積件数に変わります。
+出力だけを並べ替える場合は SELECT 文の末尾に `ORDER BY` を指定します。
+
+| 目的 | ウィンドウ関数 |
+|---|---|
+| センサー別合計 | `SUM(v) OVER (PARTITION BY sensor)` |
+| センサー別累積和 | `SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id)` |
+| 現在行と直前行の合計 | `SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id ROWS 1 PRECEDING)` |
+
+Machbase 9.0 Standard Edition では集約関数とフレームの組み合わせにより計算方法が変わります。
+
+| 集計とフレーム | 計算方法 |
+|---|---|
+| パーティション全体の `COUNT(*)`、`COUNT(expr)` | パーティションごとに一度だけ数えます。`COUNT(expr)` は NULL を除きます。 |
+| `UNBOUNDED PRECEDING` から `CURRENT ROW` までの数値の `SUM` | 新たにフレームに入った値だけを加算します。既定の累積フレームにも適用されます。 |
+| 移動フレーム | 出力行ごとにフレームを読み直します。`ROWS 99 PRECEDING` では現在行を含めて最大 100 行を読みます。 |
+
+`COUNT(DISTINCT expr)` や `WITH PROVENANCE` ではフレームを再走査する場合があります。JSON 値の SUM には上記の数値型の累積計算は適用されません。
+
+### センサー別の測定件数と累積和を比べる {#sensor-counts}
+
+[ウィンドウ集計の実習ファイル](/assets/dbms-9.0/time-series-sql/window-aggregate/samples.zip) ·
+[01-setup.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/01-setup.sql) ·
+[04-rows-range.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/04-rows-range.sql) ·
+[07-cleanup.sql](/assets/dbms-9.0/time-series-sql/window-aggregate/07-cleanup.sql)
+
+次の例では全 6 行を `TEXT` 型のキー である `sensor` で分割します。
+センサーごとに行数と NULL 以外の測定値の数を求め、行ごとの累積和と測定時刻ごとの
+累積和を比較します。
+
+未使用のテーブル名を選び、以下の SQL を順に実行するか、実習の 01、04、07 を実行します。削除前に 02 と 03 で件数と累積和を個別に確認できます。
+
+```sql
+CREATE LOG TABLE DOC_WIN4718 (id INTEGER, sensor TEXT, tick INTEGER, v INTEGER);
+INSERT INTO DOC_WIN4718 VALUES (1, 'A', 1, 5);
+INSERT INTO DOC_WIN4718 VALUES (2, 'A', 2, 7);
+INSERT INTO DOC_WIN4718 VALUES (3, 'A', 2, 3);
+INSERT INTO DOC_WIN4718 VALUES (4, 'A', 3, NULL);
+INSERT INTO DOC_WIN4718 VALUES (5, 'B', 1, NULL);
+INSERT INTO DOC_WIN4718 VALUES (6, 'B', 2, 9);
+
+SELECT id,
+       COUNT(*) OVER () AS total_rows,
+       COUNT(*) OVER (PARTITION BY sensor) AS n_rows,
+       COUNT(v) OVER (PARTITION BY sensor) AS n_values,
+       SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS by_row,
+       SUM(v) OVER (PARTITION BY sensor ORDER BY tick
+                    RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS by_tick
+FROM DOC_WIN4718
+ORDER BY id;
+```
+
+| id | total_rows | n_rows | n_values | by_row | by_tick |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 6 | 4 | 3 | 5 | 5 |
+| 2 | 6 | 4 | 3 | 12 | 15 |
+| 3 | 6 | 4 | 3 | 15 | 15 |
+| 4 | 6 | 4 | 3 | 15 | 15 |
+| 5 | 6 | 2 | 1 | NULL | NULL |
+| 6 | 6 | 2 | 1 | 9 | 9 |
+
+センサー A の行 2 と行 3 は `tick` が同じです。`ROWS` では `id` で順序を
+決めるため、行 2 の累積和は 12 です。`RANGE` では同じ時刻の測定値を両方とも
+含めるため、どちらの行でも累積和は 15 です。センサー B では集計をやり直し、
+最初の NULL 以外の値が現れるまで累積和は NULL になります。
+
+A の4行のうち1行は測定値が NULL です。`n_rows` は 4、`n_values` は 3 です。4行目では加算する値がないため累積和は 15 のままです。
+
+```sql
+DROP TABLE DOC_WIN4718;
+```
+
+[集計範囲と表示範囲](../../../../time-series-sql/rows/#filter-scope) ·
+[ウィンドウ関数の処理時間を確認する](../../../../performance-tuning/performance-query-tuning/#window-timing)
+
+### ソートとメモリ使用量
 
 長い TEXT キーは同じ値が繰り返されても行ごとに保持します。パーティションが少なくても、行数やキー長が増えると `MAX_QPX_MEM` を超えることがあります。
 [メモリ使用量を抑える](../../../../performance-tuning/performance-query-tuning/#text-window-memory)

@@ -239,6 +239,10 @@ COUNT(id1)
 2
 ```
 
+각 행에 전체 행 수를 표시하려면 `COUNT(*) OVER ()`를 사용합니다. 센서별 개수는 `COUNT(*) OVER (PARTITION BY sensor)`로, NULL이
+아닌 측정값의 개수는 `COUNT(v) OVER (PARTITION BY sensor)`로 구합니다.
+[전체 개수와 누적 합계](../../syntax/window-function-over-syntax/#sensor-counts)
+
 ---
 
 ## SUM
@@ -257,6 +261,9 @@ c1          SUM(c2)
 2           6
 3           4
 ```
+
+각 측정 행을 유지하면서 센서별로 누적하려면 `SUM(v) OVER (PARTITION BY sensor ORDER BY tick, id)`를 사용합니다. 최근 몇 행만 더할 때는
+`ROWS`로 범위를 지정합니다. [전체 개수와 누적 합계](../../syntax/window-function-over-syntax/#window-aggregate)
 
 ---
 
