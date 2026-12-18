@@ -3,6 +3,37 @@ type: dbms-v2
 title: 데이터 입력
 weight: 70
 toc: true
+description: 행 단위 입력, 연속 수집, 파일 적재는 오류를 확인하고 다시 보내는 단위가 다릅니다. 원본 위치와 실패 시 처리 방법에 따라 결정하세요.
+nextstep: ingestion/insert
 ---
 
-{{< v2-children >}}
+{{< v2-figure "ingest" >}}
+
+## 한눈에 고르기
+
+| 지금 하려는 일 | 권장 경로 | 작업 전 확인 |
+|---|---|---|
+| 테스트 값 한 건 입력 | [INSERT](/kr/dbms-v2/ingestion/insert/) | 컬럼 순서와 타입 |
+| 장비의 연속 신호 수집 | [Append](/kr/dbms-v2/ingestion/append/) | 대상 테이블, 전송 버퍼, 오류 콜백 |
+| 파일을 테이블로 복사 | [COPY FROM FILE](/kr/dbms-v2/ingestion/copy/) | 서버에서 읽는 경로와 열 이름 |
+| 파일 또는 테이블의 일부만 입력 | [INSERT SELECT](/kr/dbms-v2/ingestion/transform/) | 필터, 타입 변환, 대상 제약 |
+| CSV 적재 전 오류 검사 | [VALIDATE](/kr/dbms-v2/ingestion/validate-load/) | 테이블에 쓰지 않고 입력과 대상 오류 확인 |
+| 오류 행만 수정 후 재처리 | [오류 수집과 재시도](/kr/dbms-v2/ingestion/retry/) | 거부 단계, 이미 저장된 키와 행 수 |
+| 대량 CSV를 셸에서 적재 | [machloader](/kr/dbms-v2/reference/command-line-tools/machloader/) | 도구를 실행하는 호스트의 경로, 오류 파일 |
+| 운영 중인 LOAD 구문 유지 | [LOAD DATA INFILE](/kr/dbms-v2/sql/syntax/load-data-infile-syntax/) | 지원 버전과 옵션 |
+| MQTT·HTTP로 센서 메시지 전송 | [Neo와 연동](/kr/dbms-v2/connect/neo-bridge/) | 프로토콜과 API 경로 |
+
+한 번 조회해서 결과만 확인한다면 [READ](/kr/dbms-v2/getting-started/first-file/)로 충분합니다.
+프로그램의 언어와 서버 버전은 [SDK 지원표](/kr/dbms-v2/connect/sdk-support-scope/)에서 대조합니다.
+
+## 처음이라면
+
+[모터 측정 세 건](/kr/dbms-v2/getting-started/first-sensor/)으로 INSERT와 조회를 확인한 뒤
+[CSV 다섯 행](/kr/dbms-v2/ingestion/validate-load/)으로 읽기 오류와 키 충돌을 재현합니다.
+저장이 끝나면 행 수만 세지 말고 태그별 건수, 시각 범위, NULL 비율을 원본과 비교하세요.
+
+## 수집 프로그램을 작성한다면
+
+[중복과 늦은 입력](/kr/dbms-v2/ingestion/quality/)을 먼저 결정합니다.
+통신 오류 직후 마지막 요청의 결과가 불분명할 때 같은 배치를 그대로 재전송하면
+관측값이 두 번 들어갈 수 있습니다. [재시도 기준](/kr/dbms-v2/ingestion/retry/)과 [조회 시점](/kr/dbms-v2/architecture/visibility/)을 함께 확인하세요.

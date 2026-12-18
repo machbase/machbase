@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: 시간 구간별 집계
+title: SAMPLE BY · 구간별 관측 집계
 weight: 10
 toc: true
 original: /kr/dbms/time-series-sql/sample/basic/
+description: 한 시간의 원본을 5분 통계로 바꿀 때 각 결과가 어느 구간의 값인지 확인합니다.
 ---
+
+5분 동안 들어온 모든 값을 평균 내면 한 개의 통계가 됩니다. [원본 중 일부만 남기는 방식](/kr/dbms-v2/query/subsample/)과 비교한 뒤 최신값·최댓값·평균 중 화면에서 필요한 의미를 선택하세요.
 
 {{< dbms_since "v9.0.0" >}}
 

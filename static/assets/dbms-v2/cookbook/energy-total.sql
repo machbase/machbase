@@ -1,0 +1,5 @@
+SELECT time, value,
+       SUM(value) OVER (ORDER BY time ROWS BETWEEN
+           UNBOUNDED PRECEDING AND CURRENT ROW) / 60.0 AS kwh
+FROM EDGE_POWER WHERE name = 'LINE1'
+ORDER BY time;

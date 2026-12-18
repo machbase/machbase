@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: ALIGN TO와 시간대
+title: ALIGN TO · 구간 시작점과 시간대
 weight: 50
 toc: true
 original: /kr/dbms/time-series-sql/sample/alignment/
+description: 첫 관측의 시각을 기준으로 삼을지, 달력 경계에 맞출지 결정합니다.
 ---
+
+오전 9시 2분에 수집을 시작했다면 5분 간격의 첫 구간을 9시 정각부터 열 수도, 9시 2분부터 열 수도 있습니다. 여러 장비를 같은 시각에 비교한다면 동일한 시간대와 정렬 기준을 유지하세요.
 
 {{< dbms_since "v9.0.0" >}}
 

@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: 'SOURCE와 PROVENANCE: 원본 관측 추적'
+title: WITH SOURCE와 WITH PROVENANCE · 결과의 출처
 weight: 90
 toc: true
 original: /kr/dbms/time-series-sql/provenance/
+description: 미매칭, 실제 NULL과 보간으로 계산한 값을 원본 행까지 거슬러 구분합니다.
 ---
+
+[이벤트 21초](/kr/dbms-v2/cookbook/interpolation/)의 결과 444는 원본에 없습니다. 원인 보고서에는 계산한 값과 함께 18초·22초 양쪽의 실측을 표시합니다. 아래 예제에서 입력 ID와 시간, 선택 방식이 어떻게 남는지 확인하세요.
 
 {{< dbms_since "v9.0.0" >}}
 

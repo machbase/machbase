@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: 태그 집합의 특정 시각 조회
+title: 기준 시각의 전체 설비 상태판
 weight: 60
 toc: true
 original: /kr/dbms/time-series-sql/sample/tag-targets/
+description: 같은 시각의 실측이 없는 설비도 화면에서 사라지지 않도록 대상 목록부터 만듭니다.
 ---
+
+{{< v2-path "설비 상태판" "등록 태그" "목표 시각 지정" "시간 JOIN" "미매칭은 NULL" >}}
+
+등록된 장비의 수와 최종 행 수가 달라졌다면 입력 집합과 WHERE 조건이 미매칭 행을 제외했는지 확인하세요.
 
 {{< dbms_since "v9.0.0" >}}
 

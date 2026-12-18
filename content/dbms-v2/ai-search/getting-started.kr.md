@@ -1,12 +1,20 @@
 ---
 type: dbms-v2
-title: 시작하기
+title: 숫자 벡터로 첫 문서 검색
 weight: 10
 toc: true
 original: /kr/dbms/ai-search-graphrag/getting-started/
+description: 세 개의 숫자로 표현한 예제 문단에서 키워드 일치와 거리 순서를 비교합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+## 모델 설치 전 검색 확인
+
+M89_DOCS의 1번 문단과 4번 문단은 벡터가 같지만 사업장이 다릅니다. `TENANT=1`을 적용했을 때 4번이 제외되는지 먼저 확인하세요.
+반대로 6번 문단은 벡터가 없습니다. 키워드는 일치하므로 [두 검색의 후보 차이](/kr/dbms-v2/cookbook/hybrid-search/)를 확인할 수 있습니다.
+
+## 방식별 준비물
 
 이 절에서는 숫자 벡터로 검색 SQL을 익힙니다. 임베딩 모델과 LLM은 필요하지 않습니다.
 

@@ -1,9 +1,9 @@
 ---
 type: dbms-v2
-title: "ERR-02391 · 같은 시각의 관측 선택"
+title: ERR-02391 · 같은 시각의 관측 선택
 weight: 80
 toc: true
-description: "같은 키와 시각의 후보 중 어느 값을 남길지 정하고, 중복 관측을 모두 집계해야 하는 경우도 구분합니다."
+description: 같은 키와 시각의 후보 중 어느 값을 남길지 정하고, 중복 관측을 모두 집계해야 하는 경우도 구분합니다.
 original: /kr/dbms/troubleshooting/tie-conflict/
 ---
 
@@ -14,6 +14,8 @@ Machbase 9.0 Standard Edition에서 `ERR-02391`은 같은 키와 시각의 관�
 최종 값을 고르려면 기록 순번을 사용합니다. 순번도 같으면 ID를 함께 지정합니다.
 업무상 두 건을 모두 세야 한다면 한 행만 선택하는 정책을 적용하기 전에
 [행별 누적과 시각별 누적](#row-order)을 비교하세요.
+
+{{< v2-lab "tie" "같은 시각에 값이 둘일 때의 선택" >}}
 
 ```text
 [ERR-02391: E_TIE_CONFLICT: LATEST ON found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.]

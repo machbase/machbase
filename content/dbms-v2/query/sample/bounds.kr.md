@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: 입력 범위와 출력 범위
+title: WHERE 입력 범위와 FROM·TO 출력 범위
 weight: 40
 toc: true
 original: /kr/dbms/time-series-sql/sample/bounds/
+description: 표시할 기간의 경계에서 이전 값을 이어받거나 구간을 채울 때 조회 입력과 출력의 역할을 나눕니다.
 ---
+
+자정 이전의 실측으로 자정 직후를 채우려면 앞쪽의 관측이 입력에 남아 있어야 합니다. `WHERE`로 자정 이후만 남기면 채우기 전에 후보가 사라질 수 있습니다.
 
 {{< dbms_since "v9.0.0" >}}
 

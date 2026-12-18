@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: PIVOT으로 시계열 비교하기
+title: PIVOT · 행을 비교 열로 변환
 weight: 80
 toc: true
 original: /kr/dbms/time-series-sql/pivot/
+description: 같은 시간의 온도와 진동이 별도 행일 때 한 행의 서로 다른 열로 전개합니다.
 ---
+
+{{< v2-path "피벗 키 선택" "행의 기준 시각" "열로 옮길 이름" "같은 조합의 집계" "결과 열" >}}
+
+보고서의 열 이름이 고정돼 있으면 명시적인 IN 목록을 사용하세요. 자동으로 열을 늘리는 경우 새로운 태그가 들어왔을 때 앱이 결과 메타데이터도 다시 확인해야 합니다.
 
 {{< dbms_since "v9.0.0" >}}
 

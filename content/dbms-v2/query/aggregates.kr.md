@@ -4,7 +4,10 @@ title: 선택 집계와 보정 합계
 weight: 70
 toc: true
 original: /kr/dbms/time-series-sql/aggregates/
+description: 최대값이 발생한 시각을 구하거나, 합계에 작은 값이 묻히는 문제를 다룹니다.
 ---
+
+MAX는 값만 반환합니다. 함께 일어난 시각이나 장비가 필요하면 [ARG_MAX](/kr/dbms-v2/sql/functions/arg-max/)의 첫 인자를 바꿔 보세요. NULL을 건너뛰고 입력 순서를 기준으로 고를 때는 [FIRST_NOT_NULL](/kr/dbms-v2/sql/functions/first-not-null/)을 비교합니다.
 
 {{< dbms_since "v9.0.0" >}}
 

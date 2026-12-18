@@ -1,0 +1,4 @@
+SELECT e.ID, h.offset, m.ID AS motor_id, m.VALUE
+FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m
+ON e.NAME = m.NAME LIST(-1m,0,1m) AS h
+WHERE e.ID = 2 ORDER BY h.offset;

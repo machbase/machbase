@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: 날짜와 시간 계산
+title: 달력 날짜와 경과 시간 계산
 weight: 100
 toc: true
 original: /kr/dbms/time-series-sql/date-arithmetic/
+description: 매일 같은 현지 시각의 점검과 실제 24시간 가동을 구분합니다.
 ---
+
+{{< v2-path "지역 시각 처리" "입력 시각" "세션 시간대" "달력 또는 경과 간격" "표시 지역" >}}
+
+교대 근무일을 기준으로 합산한다면 [지역별 시계](/kr/dbms-v2/query/time-zones/)에서 전환일을 먼저 확인하세요.
 
 {{< dbms_since "v9.0.0" >}}
 

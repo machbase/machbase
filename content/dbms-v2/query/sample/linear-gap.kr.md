@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: LINEAR와 MAX GAP
+title: LINEAR · 보간할 수 있는 간격
 weight: 30
 toc: true
 original: /kr/dbms/time-series-sql/sample/linear-gap/
+description: 연속 신호의 짧은 누락을 추정하되 센서 정지 구간에 긴 직선이 생기지 않도록 제한합니다.
 ---
+
+두 끝점 사이의 간격이 임계값을 넘는지 확인합니다. [원본 실측에서 바로 계산하는 보간](/kr/dbms-v2/query/joins/interpolate/)과 달리 SAMPLE BY의 LINEAR는 집계한 결과를 채웁니다.
 
 {{< dbms_since "v9.0.0" >}}
 

@@ -1,12 +1,21 @@
 ---
 type: dbms-v2
-title: Ollama로 근거 있는 답변 만들기
+title: 검색 근거를 활용한 Ollama 답변 생성
 weight: 70
 toc: true
 original: /kr/dbms/ai-search-graphrag/ollama/
+description: DBMS에서 확인한 후보만 모델에 전달하고 답변에 포함된 문서와 경로를 대조합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+## 언어 모델 연결 전 확인
+
+1. [SQL만으로 검색](/kr/dbms-v2/ai-search/graph-search/)한 결과에서 문서 ID와 버전을 확인합니다.
+2. 모델 호출은 애플리케이션에서 수행합니다. 호출 위치와 전송 범위를 선택하세요.
+3. 모델의 답이 근거 문서와 일치하지 않으면 원문을 함께 보여 주고 답변을 보류합니다.
+
+## 실습 환경
 
 로컬 Ollama와 DBMS를 연결해 근거를 인용하는 답변을 생성합니다. 앞 절의 모델 없는 SQL
 실습과는 별도로 실행합니다.
@@ -15,7 +24,7 @@ original: /kr/dbms/ai-search-graphrag/ollama/
 
 [GraphRAG 예제 패키지 다운로드](/assets/dbms-9.0/graph-rag-example.zip)
 
-11.1절의 접속 환경변수와 DBMS 9.0 Python SDK를 준비합니다. Ollama를 설치한 뒤 다음 명령을 실행합니다.
+[첫 검색](/kr/dbms-v2/ai-search/getting-started/)의 접속 환경변수와 DBMS 9.0 Python SDK를 준비합니다. Ollama를 설치한 뒤 다음 명령을 실행합니다.
 
 ```bash
 unzip graph-rag-example.zip

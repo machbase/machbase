@@ -1,12 +1,20 @@
 ---
 type: dbms-v2
-title: 운영과 성능 관리
+title: 검색 인덱스 운영과 변경 반영
 weight: 90
 toc: true
 original: /kr/dbms/ai-search-graphrag/operations/
+description: 원본 행의 변경, 인덱스의 준비 상태, 실제 질의가 선택한 검색 경로를 차례대로 확인합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+## 검색 결과에 새 문단이 없을 때
+
+먼저 원본을 직접 조회해 문서 상태와 버전, 벡터의 존재를 확인합니다. 이어 [인덱스 뷰](/kr/dbms-v2/reference/system-catalog/search-indexes/)에서 상태와 미처리 건수를 봅니다.
+정확 검색에서는 보이지만 근사 검색에서 보이지 않을 때만 탐색 설정과 후보 수를 조절하세요.
+
+## 검색 상태의 의미
 
 검색과 관계 탐색을 서비스에 적용할 때 필요한 변경 반영, 읽기 일관성, 자원 관리와 복구 절차입니다.
 
@@ -37,7 +45,7 @@ TRANSACTION 테이블의 INSERT/UPDATE/DELETE와 검색은 트랜잭션 수명�
 3. 새 청크 전체 INSERT
 4. `COMMIT`
 
-11.3절의 replace 코드가 이 흐름입니다.
+[문서 RAG](/kr/dbms-v2/ai-search/document-rag/)의 replace 코드가 이 흐름입니다.
 
 ### 잠금 경합 대기 제한
 
@@ -134,7 +142,7 @@ IVF 메모리는 서버 시작 설정 `VECTOR_IVF_MEMORY_LIMIT`으로 정합니�
 ### 도구 입출력
 
 machsql은 VECTOR를 숫자 JSON으로 표시합니다. 다음은 client 측 format/CSV export이며,
-모델 없이 진행하는 11.1절 실습 뒤에 실행할 수 있습니다.
+모델 없이 진행하는 [첫 검색](/kr/dbms-v2/ai-search/getting-started/) 실습 뒤에 실행할 수 있습니다.
 
 ```bash
 machloader -s "$M89_HOST" -P "$M89_PORT" -u "$M89_USER" -p "$M89_PASSWORD" \
@@ -170,7 +178,7 @@ SELECT ID,BODY,VECTOR_DIM(V) AS DIM FROM M89_BAK.SYS.M89_DOCS ORDER BY ID;
 UMOUNT DATABASE M89_BAK;
 ```
 
-11.1절만 실행한 상태라면 `BACKUP_ROWS`는 6입니다. MOUNT한 DB는 읽기 전용이고 벡터 검색은
+[첫 검색](/kr/dbms-v2/ai-search/getting-started/)만 실행한 상태라면 `BACKUP_ROWS`는 6입니다. MOUNT한 DB는 읽기 전용이고 벡터 검색은
 Exact 경로로만 동작하므로, MOUNT 대상에 REBUILD하지 않습니다.
 
 물리 복원은 **같은 기능을 포함한 바이너리를 갖춘 새 독립 home**에서 진행합니다.

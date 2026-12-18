@@ -1,10 +1,18 @@
 ---
 type: dbms-v2
-title: FILL 정책 비교
+title: FILL · 빈 구간 처리 방법
 weight: 20
 toc: true
 original: /kr/dbms/time-series-sql/sample/fill/
+description: 센서가 끊긴 구간을 값 0으로 보일지, 결측으로 남길지, 직전 상태를 유지할지 정합니다.
 ---
+
+| 상황 | 후보 | 주의 |
+|---|---|---|
+| 전혀 수집되지 않음 | NULL | 실제 측정값 0과 구분 |
+| 운전 상태 유지 | PREV | 유효 시간의 상한 필요 |
+| 연속적인 물리량 | LINEAR | 보간이 타당한 구간만 선택 |
+| 측정이 있는 행만 분석 | 빈 버킷 생략 | 장비 간 행 수가 달라질 수 있음 |
 
 {{< dbms_since "v9.0.0" >}}
 

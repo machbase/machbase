@@ -1,0 +1,4 @@
+SELECT name, time, value
+FROM EDGE_MOTOR
+LATEST ON time PARTITION BY name
+ORDER BY name;

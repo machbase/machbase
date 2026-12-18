@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: 'LATEST ON: 태그별 최신값 조회'
+title: LATEST ON · 그룹별 최신 상태
 weight: 20
 toc: true
 original: /kr/dbms/time-series-sql/latest/
+description: 현재 상태판에서 수집 주기가 서로 다른 여러 장비의 마지막 유효 시각을 함께 봅니다.
 ---
+
+[모터 두 대 실습](/kr/dbms-v2/cookbook/latest/)에서 M1은 20초, M2는 14초가 최신입니다. 마지막 측정이 6초 늦은 장비와 측정값이 NULL인 장비는 상태가 다릅니다. [동률](/kr/dbms-v2/troubleshooting/tie-conflict/) 또는 결측을 구분해 표시하세요.
 
 {{< dbms_since "v9.0.0" >}}
 

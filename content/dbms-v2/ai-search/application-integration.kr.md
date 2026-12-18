@@ -1,12 +1,21 @@
 ---
 type: dbms-v2
-title: 애플리케이션 연동
+title: 벡터 검색과 재귀 SQL을 앱에 연결하기
 weight: 80
 toc: true
 original: /kr/dbms/ai-search-graphrag/application-integration/
+description: SDK의 입력 타입, 모델 차원과 반환 형식을 맞추고 업무 필터를 바인드 변수로 전달합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+## 첫 호출 점검표
+
+- [기본 연결](/kr/dbms-v2/connect/)에서 서버와 클라이언트 조합을 확인합니다.
+- 한 문단의 벡터를 넣고 다시 조회해 차원과 순서를 비교합니다.
+- 그래프 탐색 전에 한 개의 시작 노드로 결과 ID를 대조하고, 여러 시작점으로 넓힙니다.
+
+## 연동 전제
 
 사용하는 언어의 예제만 선택해 실행합니다. 재귀 Python 예제에는 그래프 실습 테이블이 필요합니다.
 
@@ -14,7 +23,7 @@ SQL에 넣는 ID, KB, 깊이는 문자열로 이어 붙이지 말고 바인딩�
 재사용하면 같은 SQL을 시작점과 깊이만 바꿔 여러 번 실행할 수 있습니다.
 
 다음 코드를 `89_recursive.py`로 저장합니다. 실행하려면 DBMS 9.0과 Python SDK가 설치되어
-있고 11.5절의 테이블이 남아 있어야 합니다.
+있고 [관계 모델](/kr/dbms-v2/ai-search/knowledge-model/)의 테이블이 남아 있어야 합니다.
 
 [전체 코드 다운로드: 89_recursive.py](/assets/dbms-9.0/89_recursive.py)
 
@@ -85,7 +94,7 @@ CREATE TRANSACTION TABLE M89_SDK(ID INTEGER PRIMARY KEY,V VECTOR(3));
 
 ### Python: native bind, NULL, APPEND
 
-11.3절의 최신 Python SDK를 사용해 `89_sdk_python.py`로 저장하고 `python 89_sdk_python.py`로 실행합니다. 임베딩 패키지는 이 코드에 필요 없습니다.
+[문서 RAG](/kr/dbms-v2/ai-search/document-rag/)의 최신 Python SDK를 사용해 `89_sdk_python.py`로 저장하고 `python 89_sdk_python.py`로 실행합니다. 임베딩 패키지는 이 코드에 필요 없습니다.
 
 ```python
 import os

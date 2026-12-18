@@ -1,12 +1,25 @@
 ---
 type: dbms-v2
-title: 관계를 활용한 GraphRAG 검색
+title: 관계로 후보를 좁히는 Hybrid 검색
 weight: 60
 toc: true
 original: /kr/dbms/ai-search-graphrag/graph-search/
+description: “P-101의 진동을 점검하려면?”이라는 질문에서 출발해 설비의 관련 문서와 그 문서에 도달한 경로를 반환합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+## 답변에 남겨야 할 근거
+
+| 정보 | 사용자가 확인할 내용 |
+|---|---|
+| 시작 노드 | 질문의 P-101과 같은 지식베이스의 장비인지 확인 |
+| 경로 | 부품이나 증상으로 이어지는 관계와 탐색 방향 대조 |
+| 원문 | 해당 문장의 제목, 개정 버전과 문단 위치 확인 |
+
+관련 후보를 찾을 수 없으면 [검색 실패 진단](/kr/dbms-v2/ai-search/troubleshooting/)에서 노드 상태와 필터부터 확인하세요.
+
+## 시작 노드 선택
 
 [그래프 실습 데이터](/kr/dbms-v2/ai-search/knowledge-model/)를 먼저 준비합니다. 관계로 문서 후보를 좁힌 다음 Hybrid 검색으로 순위를 결정합니다.
 

@@ -29,8 +29,6 @@ original: /kr/dbms/operations-configuration-recovery/alter-system/
 4. 유지보수 창과 실패 시 조치를 정합니다.
 5. 실행 직후 결과와 관련 가상 테이블 및 로그를 확인합니다.
 
-<a id="checkpoint"></a>
-
 ## CHECKPOINT
 
 ```text
@@ -54,8 +52,6 @@ ALTER SYSTEM CHECK DISK_USAGE;
 
 이 명령은 Express의 조회 제한을 즉시 해제하는 절차가 아닙니다. `ERR-03038` 메시지에
 `DBS storage`가 보이면 [Express 용량 확인](/kr/dbms-v2/troubleshooting/express-3038/)을 따릅니다.
-
-<a id="install-license"></a>
 
 ## INSTALL LICENSE
 
@@ -109,8 +105,6 @@ ALTER SYSTEM UNFREEZE;
 파일 시스템 스냅샷 절차에서만 검토합니다.
 실행 전 허용되는 읽기 및 쓰기 범위와 최대 freeze 시간을 정하고, 어떤 오류 경로에서도
 `UNFREEZE`를 실행할 담당자와 확인 절차를 준비합니다. 실패했을 때도 쓰기 재개와 지연된 요청의 처리 결과를 확인합니다.
-
-<a id="flush-ager"></a>
 
 ## FLUSH AGER
 

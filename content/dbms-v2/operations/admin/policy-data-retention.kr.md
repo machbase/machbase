@@ -27,8 +27,6 @@ TRANSACTION, VOLATILE, LOOKUP 테이블에는 적용할 수 없습니다.
 | [재시작 뒤 점검](#retention-restart) | 지난 회차와 다음 예정 시각, 실제 데이터의 시간 범위를 대조 |
 | [삭제 일정 중지](#detach-retention-policy) | 해당 테이블에 연결된 작업이 사라졌는지 확인 |
 
-<a id="retention-policy"></a>
-
 ## Retention Policy
 
 운영 정책을 만들기 전에 법적 보관 의무, 복구 요구사항, 시간당 유입량과 삭제 부하를 함께

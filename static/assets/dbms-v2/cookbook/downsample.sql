@@ -1,0 +1,3 @@
+SELECT id, time, v FROM TS13_SUB TIMESTAMP(time)
+SUBSAMPLE lttb(v,4)
+ORDER BY time;

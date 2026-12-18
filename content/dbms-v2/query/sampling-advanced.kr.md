@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: 샘플링 추가 활용
+title: 관측이 없는 장비와 교차 시점 처리
 weight: 50
 toc: true
 original: /kr/dbms/time-series-sql/sampling-advanced/
+description: 장비 목록에 있지만 조회 기간에 한 번도 측정되지 않은 태그와 긴 수집 공백을 구별합니다.
 ---
+
+장비가 한 번도 나타나지 않는 문제와 특정 시각만 비는 문제는 다릅니다. 전자는 예상 키 집합, 후자는 [FILL의 채움 규칙](/kr/dbms-v2/query/sample/fill/)으로 먼저 접근하세요.
 
 {{< dbms_since "v9.0.0" >}}
 

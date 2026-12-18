@@ -4,23 +4,35 @@ title: AI 및 벡터 검색
 weight: 100
 toc: true
 original: /kr/dbms/ai-search-graphrag/
+description: 문서의 단어를 찾을지, 뜻이 비슷한 문단을 찾을지, 연결된 부품의 문서까지 탐색할지 선택합니다.
+nextstep: ai-search/getting-started
 ---
 
-{{< dbms_since "v9.0.0" >}}
+{{< dbms_since "v9.0.0" >}} 9.0 Standard의 TRANSACTION 테이블을 사용합니다.
 
-Machbase DBMS 9.0의 벡터, 키워드, Hybrid 검색으로 문서를 찾고, 재귀 SQL로 개념 간 관계를 탐색해 근거 있는 답변을 구성합니다. Standard Edition의 TRANSACTION 테이블을 사용합니다.
+## 어떤 질문을 처리하고 싶나요?
 
-## 읽는 순서
+{{< v2-lab "retrieval" "질문에 맞는 검색 경로" >}}
 
-- 문서 검색: 11.1 → 11.2 → 11.3
-- 재귀 SQL: 11.4 → 11.8
-- GraphRAG: 검색 기초 → 11.4 → 11.5 → 11.6 → 11.7
+- **설비 코드가 명확한 질문**은 [키워드와 인덱스](/kr/dbms-v2/ai-search/search-indexes/)로 시작하세요.
+- **표현이 다른 유사 사례**는 [벡터 거리](/kr/dbms-v2/cookbook/manual-search/)로 정렬합니다.
+- **부품 이름과 증상 설명이 섞인 질문**은 [Hybrid 검색](/kr/dbms-v2/cookbook/hybrid-search/)으로 두 신호를 결합합니다.
+- **장비와 연결된 부품 정보가 필요한 질문**은 [그래프 탐색](/kr/dbms-v2/cookbook/graph/)으로 후보를 좁힙니다.
 
-```text
-질문 → 개념과 별칭 검색 → 관계 탐색 → 원문 후보 → Hybrid 검색 → 근거와 경로 → LLM 답변
-```
+{{< v2-figure "rag" >}}
 
-DBMS는 데이터 저장, 검색, 관계 탐색을 수행합니다. 문서 분할, 임베딩 모델 실행과 최종 LLM 호출은 애플리케이션이 담당합니다.
+## 모델 없이 시작할 때
+
+[고정된 숫자 벡터](/kr/dbms-v2/ai-search/getting-started/)로 검색 결과를 확인합니다.
+예제는 실제 언어 이해 능력을 평가하기 위한 자료가 아닙니다. 실제 현장 문서에는
+[문서 분할과 임베딩](/kr/dbms-v2/ai-search/document-rag/) 절차가 필요합니다.
+
+## 관계와 근거를 함께 제시할 때
+
+{{< v2-path "그래프 검색 학습 순서" "[재귀 SQL](/kr/dbms-v2/ai-search/recursive-sql/)" "[관계 모델](/kr/dbms-v2/ai-search/knowledge-model/)" "[근거 검색](/kr/dbms-v2/ai-search/graph-search/)" "[답변 구성](/kr/dbms-v2/ai-search/ollama/)" >}}
+
+실제 운영에서는 문서 상태와 사업장 권한을 검색 시점부터 적용합니다. 외부 모델을 호출하기 전에
+사내 문서의 전송 가능 범위를 확인하고 반환한 답변의 인용 위치를 대조하세요.
 
 ## 구성
 
