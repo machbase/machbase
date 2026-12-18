@@ -3,26 +3,36 @@
 const { chromium }=require('playwright');
 const assert=require('node:assert/strict');
 const root=process.argv[2]||'http://127.0.0.1:12345';
-const path='/kr/dbms-v2/';
+const languages={
+  kr:{locale:'ko-KR',route:'/kr/',menu:'DBMS(통합v2)',copy:'SQL만 복사',sample:'원본 8행',ok:'조회할 수',blocked:'거절'},
+  en:{locale:'en-US',route:'/',menu:'DBMS(Unified v2)',copy:'Copy SQL only',sample:'of 8 rows',ok:'allowed',blocked:'rejects'},
+  ja:{locale:'ja-JP',route:'/ja/',menu:'DBMS(統合v2)',copy:'SQL のみコピー',sample:'元の 8 行',ok:'照会できます',blocked:'拒否'}
+};
+let language, lang, path;
+function choose(key){
+  lang=key;
+  language=languages[key];
+  path=language.route+'dbms-v2/';
+}
 const all=process.argv.includes('--all');
 const varied=process.argv.includes('--widths');
 const problems=[];
 function check(cond,msg){ if(!cond) problems.push(msg); }
 async function page(browser,width,mode){
-  const p=await browser.newPage({viewport:{width,height:900},locale:'ko-KR',colorScheme:mode});
+  const p=await browser.newPage({viewport:{width,height:900},locale:language.locale,colorScheme:mode});
   p.on('pageerror',e=>problems.push([p.url(),e.message]));
   p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(root))problems.push([p.url(),r.url(),r.status()]);});
   await p.route('**/*',r=>r.request().url().startsWith(root+'/')?r.continue():r.abort());
-  p.setDefaultTimeout(6500);
+  p.setDefaultTimeout(15000);
   return p;
 }
-const cases=[
- ['보간','query/joins/interpolate/'], ['최신값','query/latest/'], ['CSV 적재','sql/syntax/copy-syntax/'],
- ['불량 데이터','ingestion/validate-load/'], ['오류 데이터','reference/system-catalog/virtual-table-full/'],
- ['용량 초과','troubleshooting/express-3038/'],['3038','troubleshooting/express-3038/'],
- ['2391','troubleshooting/tie-conflict/'],['2392','reference/error-codes/'],['이전값','sql/syntax/window-function-over-syntax/'],
- ['차트 축소','query/subsample/'], ['계층 조회','sql/syntax/cte-syntax/'], ['배열','sql/types/array/'],
- ['Python','connect/python/'], ['백업','operations/admin/backup-restore-mount/'],
+const tests=[
+ [{kr:'보간',en:'interpolation',ja:'補間'},'query/joins/interpolate/'], [{kr:'최신값',en:'latest value',ja:'最新値'},'query/latest/'], [{kr:'CSV 적재',en:'import CSV',ja:'CSV 取り込み'},'sql/syntax/copy-syntax/'],
+ [{kr:'불량 데이터',en:'bad data',ja:'不良データ'},'ingestion/validate-load/'], [{kr:'오류 데이터',en:'insert errors',ja:'挿入エラー'},'reference/system-catalog/virtual-table-full/'],
+ [{kr:'용량 초과',en:'storage limit',ja:'容量超過'},'troubleshooting/express-3038/'],['3038','troubleshooting/express-3038/'],
+ ['2391','troubleshooting/tie-conflict/'],['2392','reference/error-codes/'],[{kr:'이전값',en:'previous value',ja:'前の値'},'sql/syntax/window-function-over-syntax/'],
+ [{kr:'차트 축소',en:'downsampling',ja:'ダウンサンプリング'},'query/subsample/'], [{kr:'계층 조회',en:'hierarchy',ja:'階層検索'},'sql/syntax/cte-syntax/'], [{kr:'배열',en:'array',ja:'配列'},'sql/types/array/'],
+ ['Python','connect/python/'], [{kr:'백업',en:'backup',ja:'バックアップ'},'operations/admin/backup-restore-mount/'],
  ['ABS','sql/functions/abs/'],['V$INSERT_ERRORS','reference/system-catalog/virtual-table-full/'],
  ['LAG','sql/functions/lag/'],['EXPRESS-UP','operations/license/'],
  ['2393','reference/error-codes/'],['ERR-02101','sql/syntax/select-syntax/'],
@@ -32,38 +42,114 @@ const cases=[
  ['READ_REMOTE_MAX_SPOOL_BYTES','reference/configuration/configuration/'],
  ['CLUSTER_LINK_PORT_NO','reference/configuration/configuration-2/'],
  ['42P01','reference/sqlstate/'],['21000','reference/sqlstate/'],
- ['에지','getting-started/edge-platform/'],['ERR_QP_JOIN_ON_FUTURE_TABLE','reference/error-codes/']
+ [{kr:'에지',en:'edge',ja:'エッジ'},'getting-started/edge-platform/'],['ERR_QP_JOIN_ON_FUTURE_TABLE','reference/error-codes/'],
+ ['GraphRAG','ai-search/graph-search/'], ['RAG','ai-search/document-rag/'],
+ [{kr:'표본 선택',en:'sample selection',ja:'標本選択'},'query/subsample/'],
+ [{kr:'그래프 검색',en:'graph search',ja:'グラフ検索'},'ai-search/graph-search/'],
+ ['SELECT','sql/syntax/select-syntax/'], ['CREATE TABLE','sql/syntax/ddl-syntax/'],
+ ['UPDATE','sql/syntax/dml-syntax/'], ['ASOF JOIN','query/joins/asof/'],
+ ['AUTO_INCREMENT','sql/syntax/auto-increment-syntax/'],
+ ...['csv','tsv','jsonl','parquet','hdf5','npy','npz','mcap','lerobot'].map(name=>[name.toUpperCase(),'files/read/formats/'+name+'/'])
 ];
 async function navigation(browser){
-  // Test real clicks in the existing product menu, including the collapsed mobile tree.
   for(const width of [1440,390]){
     const p=await page(browser,width,'light');
-    await p.goto(root+'/kr/dbms/',{waitUntil:'load'});
+    const original=language.route+'dbms/';
+    await p.goto(root+original,{waitUntil:'load'});
     if(width<768){
       await p.locator('.hextra-hamburger-menu').first().click();
-      await p.locator('.hextra-sidebar-container a[href="/kr/dbms-v2/"]').first().waitFor({state:'visible'});
+      await p.locator('.hextra-sidebar-container a[href="'+path+'"]').first().waitFor({state:'visible'});
     }
-    const link=p.locator('a[href="/kr/dbms-v2/"]:visible').first();
-    check((await link.innerText()).trim()==='DBMS(통합v2)',['review menu label',width]);
+    const link=p.locator('a[href="'+path+'"]:visible').first();
+    check((await link.innerText()).trim()===language.menu,['review menu label',lang,width]);
     await link.click();
     await p.waitForURL(root+path);
-    check(await p.locator('.hero h1').isVisible(),['Korean v2 entry',width]);
+    check(await p.locator('.hero h1').isVisible(),['v2 entry',lang,width]);
     if(width<768)await p.locator('.menu-btn').click();
-    const back=width<768?'.mobile-products a[href="/kr/dbms/"]':'.products a[href="/kr/dbms/"]';
+    const back=(width<768?'.mobile-products':'.products')+' a[href="'+original+'"]';
     await p.locator(back).click();
-    await p.waitForURL(root+'/kr/dbms/');
-    check(!await p.locator('body.dbms-v2').count(),['Korean original',width]);
+    await p.waitForURL(root+original);
+    check(!await p.locator('body.dbms-v2').count(),['original',lang,width]);
     await p.close();
   }
-  const p=await page(browser,1440,'light');
-  for(const uri of ['/dbms/','/ja/dbms/']){
-    await p.goto(root+uri,{waitUntil:'load'});
-    check(!await p.locator('a[href*="dbms-v2"]').count(),['review link outside Korean menu',uri]);
-  }
-  await p.close();
-  console.log('기존 페이지에서 통합v2 왕복 · 데스크톱과 모바일 · 영어와 일본어 메뉴 분리');
+  console.log(lang,'original ↔ v2 menus on desktop and mobile');
 }
 
+async function staticNavigation(browser){
+  for (const [width,height] of [[390,844],[844,390],[1440,900]]) {
+    const p=await browser.newPage({javaScriptEnabled:false,viewport:{width,height}});
+    await p.route('**/*',r=>r.request().url().startsWith(root+'/')?r.continue():r.abort());
+    p.setDefaultTimeout(10000);
+    const topic='getting-started/press-incident/';
+    await p.goto(root+'/kr/dbms-v2/'+topic);
+    for (const code of ['en','ja','kr']) {
+      if(width<=1000) {
+        const open=p.locator('.top .drawer-link');
+        await open.click();
+        await p.locator('#v2-tree .drawer-link').click();
+        assert(!(await p.locator('#v2-nav').isVisible()));
+        await open.click();
+      }
+      const picker=p.locator('.language-picker');
+      await picker.locator('summary').click();
+      const menu=await picker.locator('ul').boundingBox();
+      assert(menu && menu.y>=0 && menu.y+menu.height<=height);
+      await picker.locator('a[data-lang="'+code+'"]').click();
+      await p.waitForURL(root+languages[code].route+'dbms-v2/'+topic);
+      assert.equal(await p.locator('html').getAttribute('lang'),languages[code].locale);
+    }
+    await p.close();
+  }
+  console.log('Same article in all three languages with JavaScript disabled, portrait, landscape and desktop');
+}
+
+
+async function switchLanguages(browser){
+  for (const width of [390,1440]) {
+    const p=await page(browser,width,'light');
+    const switchTo=async code=>{
+      const picker=p.locator('.language-picker');
+      if(width<768)await p.locator('.menu-btn').click();
+      const active = await p.locator('#v2-tree [aria-current=page]').boundingBox();
+      const position=await picker.boundingBox();
+      check(active && active.y>=60 && active.y+active.height<=position.y,['active topic',code,width,active]);
+      await p.locator('#v2-tree').evaluate(n=>n.scrollTop=n.scrollHeight);
+      const bottom=await picker.boundingBox();
+      check(position.y===bottom.y && bottom.y+bottom.height>=898,['language picker',code,width,bottom]);
+      await picker.locator('summary').focus();
+      await p.keyboard.press('ArrowDown');
+      await p.waitForSelector('.language-picker a:focus');
+      await p.keyboard.press('Escape');
+      check(!(await picker.evaluate(n=>n.open)),['Escape',code,width]);
+      await picker.locator('summary').click();
+      const link=picker.locator('a[data-lang="'+code+'"]');
+      await link.click();
+      await p.waitForLoadState();
+      assert.equal(new URL(p.url()).pathname.startsWith(languages[code].route+'dbms-v2/'),true);
+      assert.equal(await picker.getAttribute('data-lang'),code);
+    };
+    await p.goto(root+'/kr/dbms-v2/getting-started/press-incident/#비교할-세-관측');
+    await p.locator('.lab select').selectOption('10:00:03');
+    for (const code of ['en','ja','kr']) {
+      await switchTo(code);
+      assert.equal(decodeURIComponent(new URL(p.url()).hash),
+        code==='kr'?'#비교할-세-관측':'#compare-the-three-readings');
+      assert.equal(await p.locator('.lab select').inputValue(),'10:00:03');
+      assert((await p.locator('.lab-answer').innerText()).includes('79°C'));
+    }
+    await p.goto(root+'/ja/dbms-v2/query/subsample/minmax/');
+    await p.locator('.lab select').first().selectOption('UNIFORM');
+    await p.locator('.lab select').last().selectOption('8');
+    for (const code of ['kr','en','ja']) {
+      await switchTo(code);
+      assert.equal(await p.locator('.lab select').last().inputValue(),'8');
+      assert((await p.locator('.lab-head strong').innerText()).includes('UNIFORM'));
+      assert((await p.locator('.lab-view pre').textContent()).includes('uniform(8)'));
+    }
+    await p.close();
+  }
+  console.log('Language menu, keyboard, anchors and lab choices on desktop and mobile');
+}
 
 async function actions(browser){
  const p=await page(browser,1420,'light');
@@ -71,10 +157,12 @@ async function actions(browser){
  await go('');
  await p.keyboard.press('Control+k');
  await p.waitForSelector('#results a');
- for(const [term,slug] of cases){
+ for(const [name,slug] of tests){
+    const term=typeof name==='string'?name:name[lang];
     await p.fill('#find-input',term);
     const results=await p.locator('#results a').evaluateAll(aa=>aa.slice(0,3).map(a=>a.pathname));
-    check(results.includes(path+slug),['search',term,results]);
+    const prioritised=slug.startsWith('files/read/formats/') || ['AUTO_INCREMENT','SELECT','CREATE TABLE','UPDATE','GraphRAG','ASOF JOIN'].includes(term);
+    check(prioritised?results[0]===path+slug:results.includes(path+slug),['search',lang,term,results]);
  }
  await p.locator('#find-input').fill('READ_REMOTE_MAX_SPOOL_BYTES');
  await p.locator('#find-input').press('Enter');
@@ -88,7 +176,7 @@ async function actions(browser){
  check(await p.locator('#v2-nav [aria-current=page]').innerText()==='AVG','active function');
  const clip=await p.context();
  await clip.grantPermissions(['clipboard-read','clipboard-write']);
- await p.getByRole('button',{name:'SQL만 복사',exact:true}).first().click();
+ await p.getByRole('button',{name:language.copy,exact:true}).first().click();
  await p.waitForFunction(async()=>/SELECT/i.test(await navigator.clipboard.readText()));
  const copied=await p.evaluate(()=>navigator.clipboard.readText());
  check(!copied.includes('Mach>') && !copied.includes('row(s)') && copied.trim().endsWith(';'),'copy transcript as SQL');
@@ -113,10 +201,10 @@ async function actions(browser){
  const ranges = p.locator('[data-lab=ranges]');
  for (const [format,bytes] of [['CSV','237,793'],['JSONL','517,788'],['Parquet','5,472'],['MCAP','811,715']]) {
    await ranges.locator('select').first().selectOption(format);
-   for (const mode of ['범위 지원','전체 응답','고정 사본']) {
-     await ranges.locator('select').last().selectOption(mode);
+   for (const mode of [0,1,2]) {
+     await ranges.locator('select').last().selectOption({index:mode});
      const text=await ranges.locator('svg').textContent();
-     check(text.includes(bytes) && text.includes(mode==='범위 지원' ? '206' : '200'), ['range',format,mode]);
+     check(text.includes(bytes) && text.includes(mode===0 ? '206' : '200'), ['range',format,mode]);
    }
  }
  await go('query/joins/interpolate/');
@@ -142,10 +230,21 @@ async function actions(browser){
    const target=p.locator('.lab select').nth(1);
    const opts=await target.locator('option').evaluateAll(o=>o.map(i=>i.value));
    for(const n of opts){await target.selectOption(n);selected++;
-     check((await p.locator('.lab-answer').innerText()).includes('원본 8행'),['selected',mode,n]);
+     check((await p.locator('.lab-answer').innerText()).includes(language.sample),['selected',mode,n]);
    }
  }
- check(selected===40,'sample count');
+ check(selected===42,'sample count');
+ const sampleLab=p.locator('[data-lab=samples]');
+ await sampleLab.locator('details summary').click();
+ for (const method of ['LTTB','CADENCE']){
+   await sampleLab.locator('select').first().selectOption(method);
+   const target=method==='LTTB'?'2':'1';
+   await sampleLab.locator('select').last().selectOption(target);
+   const example=await sampleLab.locator('pre code').textContent();
+   await sampleLab.locator('.code-tools button').click();
+   await p.waitForFunction(async sql=>(await navigator.clipboard.readText())===sql,example);
+   check(example.includes(method==='LTTB'?'lttb(V,2)':'cadence(1)'),['generated SQL',lang,method]);
+ }
  for(const [url,k] of [['operations/license/','license'],['query/time-zones/','timezone'],['query/sample/','buckets'],['query/rows/','rows'],['ingestion/validate-load/','validate'],['architecture/visibility/','txn'],['ingestion/quality/','nulls'],['cookbook/building/','hierarchy'],['troubleshooting/tie-conflict/','tie'],['ai-search/','retrieval']]){
    await go(url);
    let lab=p.locator('[data-lab="'+k+'"]').first();
@@ -157,9 +256,9 @@ async function actions(browser){
    if(k==='license'){
       await sel.selectOption('64');
       await lab.locator('[type=range]').evaluate(n=>{n.value=80;n.dispatchEvent(new Event('input',{bubbles:true}))});
-      check((await lab.locator('.lab-answer').innerText()).includes('조회할 수'),['80 GiB allowed']);
-      await lab.locator('select').nth(1).selectOption('1바이트 추가');
-      check((await lab.locator('.lab-answer').innerText()).includes('거절'),['80 GiB+1 blocked']);
+      check((await lab.locator('.lab-answer').innerText()).includes(language.ok),['80 GiB allowed']);
+      await lab.locator('select').nth(1).selectOption({index:1});
+      check((await lab.locator('.lab-answer').innerText()).includes(language.blocked),['80 GiB+1 blocked']);
    }
  }
  await p.setViewportSize({width:375,height:812});
@@ -175,7 +274,7 @@ async function actions(browser){
  check(await p.locator('#v2-nav').isVisible(),'open mobile');
  await p.keyboard.press('Escape');
  check(!(await p.locator('#v2-nav').isVisible()),'close mobile');
- console.log('검색',cases.length,'· JOIN 42 · 표본',selected,'· 정지 경보 3 · 범위 응답 12 · 나머지 실습 10종과 메뉴/문법/필터/SQL 복사 확인');
+ console.log(lang,'searches',tests.length,'· joins 42 · sample variants',selected,'· press 3 · HTTP ranges 12 · other labs 10 · navigation, grammar, filters, copy');
  await p.close();
 }
 async function inspect(browser,urls,width,mode){
@@ -187,10 +286,20 @@ async function inspect(browser,urls,width,mode){
     const bad=await p.evaluate(()=>{
      const a=[];
      if(document.body.scrollWidth>innerWidth+1)a.push(['body',document.body.scrollWidth]);
+     const picker=document.querySelector('.language-picker');
+     if (!picker || picker.querySelectorAll('a[hreflang]').length!==3) a.push('language menu');
+     if (innerWidth>1000 && picker.getBoundingClientRect().bottom<innerHeight-3) a.push('language menu bottom');
      const q=sel=>Array.from(document.querySelectorAll(sel));
      for(const e of q('.lab,.syntax-figure,article img:not([loading=lazy]),main,header,.search-button,.nav-cards,.hero,.lab-view,.hero-story')){
        const rect=e.getBoundingClientRect();
        if(rect.width&&rect.right>innerWidth+3)a.push([e.className,rect.right]);
+     }
+     for (const heading of q('article.prose :is(h2,h3,h4,h5,h6)')) {
+       const anchor=heading.querySelector(':scope > span[id]');
+       const top=heading.getBoundingClientRect().top;
+       if (anchor && heading.offsetHeight && anchor.getBoundingClientRect().top > top+3) {
+         a.push(['anchor below heading',anchor.id]);
+       }
      }
      for(const el of q('.lab .lab-answer')) if(!el.innerText||/undefined|NaN/.test(el.innerText))a.push('missing answer');
      for(const el of q('article .syntax-viewport')){
@@ -226,21 +335,30 @@ async function inspect(browser,urls,width,mode){
 (async()=>{
  const browser=await chromium.launch({args:['--no-sandbox']});
  try {
-   if(process.argv.includes('--navigation'))await navigation(browser);
-   await actions(browser);
-   const p=await page(browser,1400,'light');
-   const ix=await (await p.request.get(root+path+'search.json')).json();
-   await p.close();
-   const urls=ix.map(row=>row.url).filter(u=>all || /\/(dbms-v2|sql|grammar|copy-syntax|before-stop|edge-platform|interpolate|rollup|python|spike|validate-load|express-3038|first-file|tag|getting-started|array|boolean|manual-map|hybrid-search|functions-full|ranges|press-incident|error-codes|license|subsample)\/$/.test(u));
-   const jobs=[];
+   choose('kr');
+   await switchLanguages(browser);
+   await staticNavigation(browser);
    const screens=[[390,'dark'],[1440,'light']];
    if(varied)screens.push([320,'light'],[768,'dark'],[1024,'light']);
-   for(const [width,mode] of screens){
-     const num=all && !varied ? 3 : 1;
-     for(let j=0;j<num;j++)jobs.push(inspect(browser,urls.filter((u,i)=>i%num===j),width,mode));
+   let total=0;
+   for (const key of Object.keys(languages)) {
+     choose(key);
+     if(process.argv.includes('--navigation'))await navigation(browser);
+     await actions(browser);
+     const p=await page(browser,1400,'light');
+     const ix=await (await p.request.get(root+path+'search.json')).json();
+     await p.close();
+     const urls=ix.map(row=>row.url).filter(u=>all || /\/(dbms-v2|sql|grammar|copy-syntax|before-stop|edge-platform|interpolate|rollup|python|spike|validate-load|express-3038|first-file|tag|getting-started|array|boolean|manual-map|hybrid-search|functions-full|ranges|press-incident|error-codes|license|subsample|graph-search)\/$/.test(u));
+     const jobs=[];
+     for(const [width,mode] of screens){
+       const num=all && !varied ? 3 : 1;
+       for(let j=0;j<num;j++)jobs.push(inspect(browser,urls.filter((u,i)=>i%num===j),width,mode));
+     }
+     await Promise.all(jobs);
+     total+=urls.length*screens.length;
+     console.log(lang,'rendered',urls.length,'×',screens.length,'· issues so far',problems.length);
    }
-   await Promise.all(jobs);
-   console.log('렌더링',urls.length,'×',screens.length,'· 오류',problems.length);
+   console.log(total,'pages at viewport sizes',screens.map(([n])=>n));
    if(problems.length){console.log(JSON.stringify(problems));process.exitCode=1;}
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

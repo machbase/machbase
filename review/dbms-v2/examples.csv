@@ -64,7 +64,7 @@
 시계열 SQL,HORIZON의 월 단위 거부,/kr/dbms-v2/query/joins/horizon/#example-8,joins/horizon/08.sql,예상 오류 확인,ERR-02382
 시계열 SQL,INNER의 전체 조합과 미매칭,/kr/dbms-v2/query/joins/ordinary/#example-1,joins/ordinary/01.sql,확인,2행 · 결과 집합 대조
 시계열 SQL,INNER의 ON에서 후보 값 제한,/kr/dbms-v2/query/joins/ordinary/#example-2,joins/ordinary/02.sql,확인,1행 · 결과 집합 대조
-시계열 SQL,INNER 뒤 WHERE가 NULL 확장을 제거,/kr/dbms-v2/query/joins/ordinary/#example-3,joins/ordinary/03.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,INNER JOIN 뒤에서 두 ID의 NULL 여부 확인,/kr/dbms-v2/query/joins/ordinary/#example-3,joins/ordinary/03.sql,확인,2행 · 결과 집합 대조
 시계열 SQL,INNER 공통 데이터의 108행,/kr/dbms-v2/query/joins/ordinary/#example-4,joins/ordinary/04.sql,확인,108행 · 결과 집합 대조
 시계열 SQL,LEFT의 전체 조합과 미매칭,/kr/dbms-v2/query/joins/ordinary/#example-5,joins/ordinary/05.sql,확인,4행 · 결과 집합 대조
 시계열 SQL,LEFT의 ON에서 후보 값 제한,/kr/dbms-v2/query/joins/ordinary/#example-6,joins/ordinary/06.sql,확인,3행 · 결과 집합 대조

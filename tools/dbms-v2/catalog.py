@@ -1,4 +1,4 @@
-"""Check the Korean DBMS v2 error tables and CSV files against a Machbase source tree."""
+"""Check DBMS v2 error tables in all three manuals and CSV files against a Machbase source tree."""
 from __future__ import annotations
 
 from argparse import ArgumentParser
@@ -48,8 +48,16 @@ def download(rows, include_message):
     return result.getvalue()
 
 
-def supplement(body, rows):
-    prior = body.split('## 전체 오류 메시지\n', 1)[1]
+LANGUAGES = {
+    'kr': ('전체 오류 메시지', '| 오류 번호 | 기호 | 메시지 원문 |'),
+    'en': ('Complete error messages', '| Error number | Symbol | Original message |'),
+    'ja': ('全エラーメッセージ', '| エラー番号 | 記号 | メッセージ原文 |'),
+}
+
+
+def supplement(body, rows, language):
+    title, header = LANGUAGES[language]
+    prior = re.split(r'(?m)^## ' + re.escape(title) + r'(?: \{#[^}]+\})?$', body, maxsplit=1)[1]
     pattern = r'<code>ERR-(\d{5})</code>[^|\n]*\| (?:[^|\n]*→ )?<code>(\w+)</code> \| <code>(.+?)</code>'
     legacy = {int(num): (key, unescape(msg)) for num, key, msg in re.findall(pattern, prior)}
     removed = legacy.keys() - rows.keys()
@@ -57,7 +65,7 @@ def supplement(body, rows):
         line = next(s for s in prior.splitlines() if f'ERR-{num:05d}<' in s)
         if 'dbms_version_status "unsupported"' not in line:
             raise ValueError(f'check historical version for ERR-{num:05d}')
-    table = ['| 오류 번호 | 기호 | 메시지 원문 |', '|---|---|---|']
+    table = [header, '|---|---|---|']
     new = changed = 0
     for num, (key, state, msg) in rows.items():
         if legacy.get(num) == (key, msg):
@@ -67,7 +75,7 @@ def supplement(body, rows):
         msg = (escape(msg, quote=False).replace('|', '&#124;')
                .replace('[', '&#91;').replace(']', '&#93;'))
         table.append(f'| <code>ERR-{num:05d}</code> | <code>{key}</code> | <code>{msg}</code> |')
-    print(f'9.0 catalog {len(rows)}, supplemental {new}, different messages {changed}, '
+    print(f'[{language}] 9.0 catalog {len(rows)}, supplemental {new}, different messages {changed}, '
           f'historical {len(removed)}')
     a, b = '<!-- v2-current-errors -->', '<!-- /v2-current-errors -->'
     if body.count(a) != 1 or body.count(b) != 1:
@@ -81,10 +89,11 @@ def main():
     ap.add_argument('--write', action='store_true', help='write CSVs and the current message supplement')
     args = ap.parse_args()
     rows = public_errors(args.source)
-    page = REF / 'error-codes.kr.md'
     outputs = {ASSETS / 'machbase-sqlstate.csv': download(rows, False),
-               ASSETS / 'machbase-errors.csv': download(rows, True),
-               page: supplement(page.read_text(encoding='utf-8'), rows)}
+               ASSETS / 'machbase-errors.csv': download(rows, True)}
+    for language in LANGUAGES:
+        page = REF / f'error-codes.{language}.md'
+        outputs[page] = supplement(page.read_text(encoding='utf-8'), rows, language)
     failed = False
     for path, expected in outputs.items():
         if args.write:
@@ -92,13 +101,14 @@ def main():
         elif not path.exists() or path.read_text(encoding='utf-8') != expected:
             print(f'out of date: {path.relative_to(ROOT)}', file=sys.stderr)
             failed = True
-    text = (REF / 'sqlstate.kr.md').read_text(encoding='utf-8')
-    table = re.findall(r'^\| (?:\[)?\x60ERR-(\d{5})\x60(?:\]\([^)]+\))? \| \x60(\w+)\x60 \| (.*?) \|$', text, re.M)
-    parsed = {int(n): (symbol, state.strip(chr(96)).replace('—', '')) for n, symbol, state in table}
-    expected = {k: row[:2] for k, row in rows.items()}
-    if len(table) != len(parsed) or parsed != expected:
-        print('review SQLSTATE table', sorted(parsed.items() ^ expected.items())[:12], file=sys.stderr)
-        failed = True
+    for language in LANGUAGES:
+        text = (REF / f'sqlstate.{language}.md').read_text(encoding='utf-8')
+        table = re.findall(r'^\| (?:\[)?\x60ERR-(\d{5})\x60(?:\]\([^)]+\))? \| \x60(\w+)\x60 \| (.*?) \|$', text, re.M)
+        parsed = {int(n): (symbol, state.strip(chr(96)).replace('—', '')) for n, symbol, state in table}
+        expected = {k: row[:2] for k, row in rows.items()}
+        if len(table) != len(parsed) or parsed != expected:
+            print(language, 'review SQLSTATE table', sorted(parsed.items() ^ expected.items())[:12], file=sys.stderr)
+            failed = True
     return int(failed)
 
 

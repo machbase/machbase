@@ -1,27 +1,45 @@
-# DBMS 통합v2 한국어 검수 안내
+# DBMS 통합v2 다국어 검수 안내
 
-한국어 통합본을 사용하는 독자가 현장에서 데이터를 수집하고, 이상을 조사하고, 운영을 이어 가는 순서로 읽을 수 있도록 구성했습니다.
-기존 **DBMS(통합)**과 **DBMS(통합v2)**는 같은 브랜치에서 선택합니다. 영어와 일본어는 한국어 리뷰 후의 작업으로 남겼습니다.
+Machbase 9.0을 에지에서 동작하는 산업용 데이터 플랫폼으로 소개합니다.
+장비 곁에서 측정값과 작업 기록을 연결하고, 정비 문서에서 근거를 찾는 과정을 세 언어로 따라갈 수 있습니다.
+각 언어에는 **기존 통합본 354쪽과 통합v2 549쪽**이 함께 있습니다.
 
 ## 두 매뉴얼 열기
 
-로컬 Hugo 환경에서는 [기존 통합본](http://localhost:12345/kr/dbms/)과
-[한국어 통합v2](http://localhost:12345/kr/dbms-v2/)를 각각 엽니다.
-다른 포트를 사용하면 주소의 포트만 바꿉니다. 리뷰 URL은 공개 배포 주소로 안내하지 않습니다.
+아래 주소는 현재 브랜치의 로컬 미리보기용입니다. 다른 포트를 사용하면 주소의 포트만 바꿉니다.
 
 ```bash
 hugo server -D --bind 127.0.0.1 --port 12345
 ```
 
-| 검토 자료 | 사용 방법 |
-|---|---|
-| [원문 대응표](migration.csv) | 기존 354개 문서의 원래 제목·주소, v2 대표 문서와 함께 옮긴 경로, 버전 표시 건수 대조 |
-| [예제 결과표](examples.csv) | 시작 실습, 시계열 SQL과 준비문, 파일 조회, 함수 첫 예제, 산업 사례에서 확인한 496개 항목을 위치별로 확인 |
-| [검증 내역과 한계](verification.md) | DBMS 설치본, 화면, SQL, 드라이버, 미검증 범위 및 독자 검수 조치 확인 |
-| [다시 검사하는 방법](../../tools/dbms-v2/README.md) | 빌드 검사, 본문과 다운로드 대조, DB 실습, 구문도와 오류 사전 갱신 |
+| 언어 | 통합v2 | 기존 통합본 | 원문 대응표 | 실습 결과표 |
+|---|---|---|---|---|
+| 한국어 | [DBMS(통합v2)](http://localhost:12345/kr/dbms-v2/) | [DBMS(통합)](http://localhost:12345/kr/dbms/) | [354개 원문](migration.csv) | [496개 항목](examples.csv) |
+| English | [DBMS(Unified v2)](http://localhost:12345/dbms-v2/) | [DBMS(Unified)](http://localhost:12345/dbms/) | [354 source pages](migration-en.csv) | [496 checks](examples-en.csv) |
+| 日本語 | [DBMS(統合v2)](http://localhost:12345/ja/dbms-v2/) | [DBMS(統合)](http://localhost:12345/ja/dbms/) | [原文 354 件](migration-ja.csv) | [確認結果 496 件](examples-ja.csv) |
 
-CSV에 있는 `/kr/` 경로 앞에 로컬 서버의 주소와 포트를 붙입니다. 각 원문에서 가져온 페이지는
-상단의 **원문 비교**로도 돌아갈 수 있습니다. 새 실습에는 대응하는 원문이 없을 수 있습니다.
+**언어 선택은 왼쪽 메뉴 맨 아래**에 있습니다. 작은 화면에서는 왼쪽 위의 메뉴 버튼으로 엽니다.
+다른 언어를 고르면 같은 문서가 열립니다. 절 링크로 이동한 뒤 언어를 바꾸면 대응하는 절로 이동합니다.
+실습의 선택값도 유지하므로 같은 그래프를 다른 언어로 비교할 수 있습니다.
+JavaScript를 끄면 언어 선택으로 같은 문서를 열 수 있습니다. 절 위치와 실습값을 유지하려면 JavaScript가 필요합니다.
+
+대응표에서 원문별 대표 경로와 추가 설명, 버전 표지 수를 찾을 수 있습니다.
+실습 결과표에는 예제 위치, 사용한 입력 또는 파일, 관찰한 결과와 의도한 오류가 있습니다.
+CSV의 경로 앞에 `http://localhost:12345`를 붙여 엽니다. 기존 문서를 옮긴 페이지에는 같은 언어의
+원문으로 이동하는 비교 링크도 있습니다.
+
+- [설치본, 검증 결과, 확인 범위](verification.md)
+- [다시 검사하는 방법](../../tools/dbms-v2/README.md)
+
+## 언어를 바꿔 볼 만한 곳
+
+| 확인할 동작 | 경로 | 기대 결과 |
+|---|---|---|
+| 이벤트 수신 조건 유지 | [한국어 PRESS-07](http://localhost:12345/kr/dbms-v2/getting-started/press-incident/#비교할-세-관측) | 수신 시각을 `10:00:03`으로 바꾸고 영어·일본어로 전환합니다. 같은 절과 79°C가 유지됩니다. |
+| 검색어에 따른 순위 | [English](http://localhost:12345/dbms-v2/ai-search/search-indexes/#hybrid-rank) · [日本語](http://localhost:12345/ja/dbms-v2/ai-search/search-indexes/#hybrid-rank) | 6행 예제에서 영문 `pump`는 1·2·6, 일문 `ポンプ`는 2·1·6 순으로 하이브리드 검색됩니다. 두 표의 텍스트 순위와 합산식을 비교합니다. |
+| 그래프에서 선택한 SQL 복사 | [日本語 MINMAX](http://localhost:12345/ja/dbms-v2/query/subsample/minmax/) | 방법을 UNIFORM으로 바꾸고 목표를 8로 지정합니다. 영어로 바꾼 뒤 제목, 남은 점 수, 복사한 SQL의 `uniform(8)`을 확인합니다. |
+| 설정 이름으로 검색 | [영어 설정 문서](http://localhost:12345/dbms-v2/reference/configuration/configuration/?find=READ_REMOTE_MAX_SPOOL_BYTES) | 표의 항목으로 이동합니다. 언어를 바꿔도 같은 속성을 찾을 수 있습니다. |
+| 준비 파일과 실습 본문 대조 | [English](http://localhost:12345/dbms-v2/query/#exercise-setup) · [日本語](http://localhost:12345/ja/dbms-v2/query/#exercise-setup) | 해당 언어의 ZIP을 받습니다. 실행 순서와 `NN.sql`, `NN.json`을 같은 번호의 본문 예제와 대조합니다. |
 
 ## 먼저 확인할 여섯 장면
 
@@ -47,6 +65,13 @@ CSV에 있는 `/kr/` 경로 앞에 로컬 서버의 주소와 포트를 붙입�
   예제에 표시한 실행 환경과 기능의 최소 지원 시점도 따로 확인합니다.
 
 ## 화면 기록
+
+| 비교할 화면 | 캡처 |
+|---|---|
+| 첫 화면과 왼쪽 아래 언어 선택 | [영어 첫 화면](../../static/images/dbms-v2/review/home-en.png) · [일본어 첫 화면](../../static/images/dbms-v2/review/home-ja.png) · [모바일 언어 메뉴](../../static/images/dbms-v2/review/menu-mobile-ja.png) |
+| 본문과 실습 | [영어 구문도](../../static/images/dbms-v2/review/syntax-en.png) · [일본어 정지 경보](../../static/images/dbms-v2/review/press-mobile-ja.png) · [영어 표본 선택과 SQL](../../static/images/dbms-v2/review/sample-en.png) |
+
+### 한국어 화면
 
 [첫 화면](../../static/images/dbms-v2/review/home.png) ·
 [데스크톱 구문도](../../static/images/dbms-v2/review/syntax.png) ·

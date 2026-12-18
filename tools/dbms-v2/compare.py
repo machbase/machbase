@@ -1,4 +1,4 @@
-"""Compare clean Hugo outputs with and without the Korean review site."""
+"""Compare clean Hugo outputs before and after a DBMS v2 change."""
 from collections import Counter
 from pathlib import Path
 import argparse
