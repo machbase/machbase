@@ -104,6 +104,9 @@ NULL이 있는 `host_name`에는 적용할 수 없습니다. 아래 SQL은 실�
 ALTER TABLE ch7_ddl MODIFY COLUMN host_name NOT NULL;
 ```
 
+이 예제에서는 `ERR-01345`가 예상됩니다. 새로 추가한 다섯 번째 컬럼 `host_name`에
+기존 1번 행의 값이 없습니다. 이 오류로 해당 행이 삭제되지는 않습니다.
+
 `NOT NULL NOCHECK`는 기존 NULL 검사를 생략합니다.
 기존 NULL을 채우거나 과거 데이터까지 조건을 만족한다고 보장하는 옵션은 아닙니다.
 이 실습의 정상 흐름에서는 사용하지 않습니다.

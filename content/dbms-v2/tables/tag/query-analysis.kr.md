@@ -197,7 +197,7 @@ SELECT name, distance_m, value, quality
  ORDER BY distance_m;
 ```
 
-시간축과 마찬가지로 거리축도 축 범위를 좁히는 것이 기본 조회 패턴입니다.
+`BETWEEN`이 양 끝을 포함하므로 `ODO_A`에서 0m, 500m, 1,000m 세 행이 나옵니다.
 
 ### DOUBLE 거리축의 소수 경계 조회
 
@@ -209,7 +209,8 @@ SELECT name, distance_m, value, quality
  ORDER BY distance_m;
 ```
 
-숫자값 그대로 비교하므로 `1000`은 제외되고 `1500`, `2000`은 포함됩니다.
+`ODO_B`에서 **1000.1, 1500, 2000** 세 행을 반환합니다. 1000.1은 하한에 정확히 일치합니다.
+같은 테이블에서 거리 1000은 `ODO_A`에 속하며 위 조건의 하한보다도 작습니다.
 
 ### 거리축 실행 계획 확인
 
@@ -246,7 +247,14 @@ SELECT TRUNC(distance_m / 500, 0) * 500 AS dist_bucket,
  ORDER BY dist_bucket;
 ```
 
-예를 들어 `1750`은 `1500` 버킷에 집계됩니다.
+| 500m 구간 시작 | 이 구간의 측정 위치 | 측정값 |
+|---:|---:|---:|
+| 1000 | 1000.1 | 21.5 |
+| 1500 | 1500 | 22.1 |
+| 2000 | 2000 | 22.9 |
+
+이 표본에서는 각 구간에 한 행뿐이라 최솟값, 최댓값, 평균이 모두 같습니다.
+1750m에서 추가로 측정한다면 그 값은 1500m 구간에 들어갑니다.
 
 <a id="tag-multi-time"></a>
 
@@ -321,7 +329,9 @@ Edition에서는 스키마 맨 앞에 `HOSTNAME VARCHAR(64)`가 추가됩니다.
 
 #### BASE TIME STAT 스키마
 
-```sql
+machsql의 `DESC`로 시간축 통계의 컬럼 이름을 확인합니다. SDK에서는 바로 아래 컬럼 표를 참고하세요.
+
+```text
 DESC v$tag_stat;
 ```
 
@@ -464,7 +474,7 @@ EXEC INDEX_FLUSH(distance_sensor);
 
 Standard Edition에서 `DOUBLE BASE DISTANCE` 테이블의 스키마는 다음과 같습니다.
 
-```sql
+```text
 DESC V$DISTANCE_SENSOR_STAT;
 ```
 
@@ -523,6 +533,10 @@ SELECT name,
 - `SUMMARIZED` 컬럼이 없으면 `MIN_VALUE_DISTANCE`와 `MAX_VALUE_DISTANCE`는 `NULL`입니다.
 
 ##### Cluster Edition에서 조회
+
+다음 `HOSTNAME`을 조회하는 문장은 **Cluster Edition 전용**입니다.
+Standard에서는 이 컬럼이 없어 `ERR-02056`이 발생합니다. 이때는 아래 첫 번째 문장을 건너뛰고
+위의 센서별 조회 결과를 확인하세요.
 
 Cluster Edition의 통계 뷰에는 `HOSTNAME`이 추가되고 Warehouse별 통계 행가 반환될 수
 있습니다. 먼저 Warehouse별 값을 확인합니다.

@@ -101,16 +101,20 @@ CREATE TAG TABLE vehicle_track (
 
 ## 결과 확인과 정리
 
-IoT 예제는 다음 조회에서 세 측정값이 같은 한 행으로 나오는지 확인합니다.
+첫 예제의 조회에는 `F01/LINE-A/MOTOR-01`의 온도 75.3, 진동 0.15, 전류 2.4가 **한 행**에 나옵니다.
+에너지·차량 예제는 테이블 구조만 만들므로 원본을 넣기 전에는 비어 있습니다.
 
 ```sql
 SELECT name, time, temperature, vibration, current FROM factory_sensor;
+```
+
+세 예제 중 선택한 것만 실행했다면 자신이 만든 테이블의 삭제문만 실행하세요.
+
+```sql
 DROP TABLE factory_sensor;
 DROP TABLE energy_meter;
 DROP TABLE vehicle_track;
 ```
-
-정리는 이 페이지에서 실제로 생성한 테이블에만 적용합니다.
 
 ## 건물의 하위 설비를 찾아 센서 데이터 집계하기 {#building-sensors}
 
@@ -120,7 +124,10 @@ DROP TABLE vehicle_track;
 설비별 사용량을 그대로 더하면 M5를 두 번 세게 됩니다. 건물 전체를 집계할 때는 `IN`으로 센서를 고르고,
 설비별로 표시할 때는 `JOIN`으로 각 설비에 측정값을 연결합니다.
 
-Standard Edition의 빈 실습 스키마에서 순서대로 실행합니다. 마지막 단계에서 실습 테이블 5개를 삭제합니다.
+Standard Edition의 빈 실습 스키마에서 순서대로 실행합니다.
+[건물 사용량 실습](/kr/dbms-v2/cookbook/building/)에서도 `BIM_NODE`와 `BIM_USAGE`를 사용합니다.
+같은 이름의 테이블이 이미 있으면 다른 실습 환경에서 시작하거나 본인이 만든 이전 실습 객체인지 먼저 확인하세요.
+마지막 단계에서 정리할 다섯 테이블은 이 사례에 필요한 테이블입니다.
 
 [전체 실습 SQL 다운로드](/assets/dbms-9.0/building-sensors.sql)
 

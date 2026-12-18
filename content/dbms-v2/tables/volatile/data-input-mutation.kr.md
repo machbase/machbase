@@ -17,7 +17,7 @@ nextstep: tables/volatile/query-analysis
 | 작업 | 사용할 방법 |
 |---|---|
 | 새 장치도 등록하고 기존 장치도 변경 | [ON DUPLICATE KEY UPDATE](#on-duplicate-key-update) |
-| 기존 장치의 횟수만 1 증가 | [키를 지정한 UPDATE](#volatile-primary-key-update) |
+| 기존 장치의 횟수를 1로 지정 | [키를 지정한 UPDATE](#volatile-primary-key-update) |
 | 사용이 끝난 장치 하나만 제거 | [키를 지정한 DELETE](#original-85-deleting-data) |
 
 <a id="original-85-insert-update"></a>
@@ -70,12 +70,31 @@ VOLATILE 테이블의 `UPDATE`에는 `WHERE`가 필요하며, 조건은 삭제�
 `PRIMARY KEY = 값` 형태만 지원합니다. 다른 컬럼 조건이나 복합 조건은 사용할 수 없습니다.
 `WHERE`를 생략한 전체 갱신도 지원하지 않습니다.
 
+### 기존 행의 값을 더하려 할 때
+
+다음은 오류를 확인하기 위한 선택 실습입니다. Machbase 9.0에서 이 VOLATILE 테이블의
+`UPDATE`로 `refcnt = refcnt + 1`을 실행하면 `ERR-02055`가 발생하고 2번의 횟수는 0입니다.
+정상적으로 값을 설정하려면 이 문장을 건너뛰고 아래처럼 새 값을 직접 지정하세요.
+
 ```sql
 UPDATE ch10_mutation SET refcnt = refcnt + 1 WHERE id = 2;
+```
+
+### 변경할 값을 직접 지정하기
+
+```sql
+UPDATE ch10_mutation SET refcnt = 1 WHERE id = 2;
 SELECT * FROM ch10_mutation ORDER BY id;
 ```
 
-2번의 `refcnt`가 1로 바뀝니다. 1번의 방향은 여전히 `south`이고 횟수도 1입니다.
+| ID | 방향 | 참조 횟수 |
+|---|---|---:|
+| 1 | south | 1 |
+| 2 | east | 1 |
+
+2번의 횟수를 1로 지정하는 예입니다. 같은 명령을 다시 실행해도 2로 증가하지 않습니다.
+여러 연결에서 동시에 값을 누적해야 한다면 [TRANSACTION 테이블의 조건부 변경](/kr/dbms-v2/tables/transaction/data-input-mutation/)과
+[잠금 대기](/kr/dbms-v2/tables/transaction/locking-conflict-timeout/)를 함께 검토하세요.
 
 `SET` 절에는 `PRIMARY KEY` 컬럼을 지정할 수 없습니다. 키를 바꿔야 하면 기존 행을 삭제하고
 새 키로 다시 입력합니다.

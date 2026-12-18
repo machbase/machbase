@@ -53,11 +53,14 @@ nextstep: tables/log/patterns-scenarios
 | 같은 이벤트가 여러 번 보임 | 원본 ID, 재시도, 파일 재처리 | 재전송 정책 점검, 임의 행 삭제로 해결하지 않음 |
 | DDL 실행 중 리소스 사용 오류 | 입력 및 조회 작업과 DDL 충돌 | 작업 시점 조정 후 재확인 |
 
-서버 설정과 인덱스 목록은 다음처럼 확인할 수 있습니다.
+다음 조회로 설정을 확인합니다. `SHOW INDEXES`는 machsql 명령입니다. SDK에서는 앞의 `SELECT`만 실행하세요.
 
 ```sql
 SELECT NAME, VALUE FROM V$PROPERTY
  WHERE NAME IN ('DISK_COLUMNAR_TABLE_TIME_INVERSION_MODE', 'TABLE_SCAN_DIRECTION');
+```
+
+```text
 SHOW INDEXES;
 ```
 
@@ -88,6 +91,13 @@ DELETE FROM ch7_error WHERE event_id = 1;
 -- TEXT를 VARCHAR로 변환하는 명령이 아닙니다.
 ALTER TABLE ch7_error MODIFY COLUMN (message VARCHAR(4096));
 ```
+
+| 확인할 문장 | 예상 오류 | 원인과 다음 조치 |
+|---|---|---|
+| `SEARCH 'timeout'` | `ERR-02116` | 단어 인덱스가 없습니다. 아래에서 KEYWORD 인덱스를 만듭니다. |
+| `UPDATE … SET message` | `ERR-02278` | LOG의 기존 행은 수정할 수 없습니다. 정정 이벤트와 원본 ID를 함께 남깁니다. |
+| `DELETE … WHERE event_id = 1` | `ERR-02189` | LOG는 임의 조건으로 개별 행을 삭제할 수 없습니다. [기간별 정리](/kr/dbms-v2/tables/log/operations-lifecycle/)에서 삭제 범위를 확인합니다. |
+| `MODIFY COLUMN … VARCHAR(4096)` | `ERR-02090` | 원래 컬럼이 TEXT입니다. 기존 VARCHAR의 길이를 늘릴 때만 이 구문을 사용합니다. |
 
 이제 인덱스를 만들고 지원되는 검색 경로로 확인합니다.
 

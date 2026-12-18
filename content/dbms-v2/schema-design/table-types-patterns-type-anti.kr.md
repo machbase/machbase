@@ -38,6 +38,9 @@ LOOKUP은 전체 행과 인덱스를 메모리에 유지하므로 장기 시계�
 
 ### 안티패턴 예시
 
+마지막 입력의 실패를 확인하는 예입니다. 첫 25.3은 저장되고 두 번째 25.5는
+같은 키 `TEMP-01` 때문에 `ERR-01418`로 거부됩니다. 성공 여부를 확인하려면 문장별로 실행하세요.
+
 ```sql
 -- 잘못된 설계: 센서 계측값을 LOOKUP 테이블에 저장
 CREATE LOOKUP TABLE sensor_data_wrong (
@@ -61,7 +64,7 @@ INSERT INTO sensor_data_wrong VALUES ('TEMP-01', 25.5, NOW);  -- PK 중복 오�
 
 ```sql
 -- 올바른 설계: 이력은 TAG 테이블
-CREATE TAG TABLE sensor_data (
+CREATE TAG TABLE sd_sensor_history (
     name   VARCHAR(64) PRIMARY KEY,
     time   DATETIME    BASETIME,
     value  DOUBLE
@@ -127,16 +130,16 @@ CREATE TAG TABLE sensor_temp_03 (
 
 ```sql
 -- 올바른 설계: 모든 온도 센서를 하나의 테이블로
-CREATE TAG TABLE temperature_sensor (
+CREATE TAG TABLE sd_temperature (
     name   VARCHAR(128) PRIMARY KEY,
     time   DATETIME     BASETIME,
     value  DOUBLE
 );
 
 -- 모든 센서 데이터를 하나의 테이블에 삽입
-INSERT INTO temperature_sensor VALUES ('TEMP-01', NOW, 23.5);
-INSERT INTO temperature_sensor VALUES ('TEMP-02', NOW, 24.1);
-INSERT INTO temperature_sensor VALUES ('TEMP-10000', NOW, 22.9);
+INSERT INTO sd_temperature VALUES ('TEMP-01', NOW, 23.5);
+INSERT INTO sd_temperature VALUES ('TEMP-02', NOW, 24.1);
+INSERT INTO sd_temperature VALUES ('TEMP-10000', NOW, 22.9);
 ```
 
 ### 장점
@@ -212,7 +215,7 @@ CREATE LOOKUP TABLE order_history_wrong (
 **올바른 설계**: TRANSACTION 테이블 사용
 
 ```sql
-CREATE TRANSACTION TABLE order_history (
+CREATE TRANSACTION TABLE sd_order_state (
     order_id  LONG,
     customer  VARCHAR(64),
     item_id   INTEGER,
@@ -220,12 +223,15 @@ CREATE TRANSACTION TABLE order_history (
     status    VARCHAR(16)
 );
 -- UPDATE/DELETE/SELECT 모두 지원
-UPDATE order_history SET status = 'SHIPPED' WHERE order_id = 1001;
+UPDATE sd_order_state SET status = 'SHIPPED' WHERE order_id = 1001;
 ```
 
-주문 한 건의 상태만 바꾸는 이 UPDATE가 LOOKUP으로는 어려웠던 작업입니다. LOOKUP은 PRIMARY
-KEY가 필수이고 명시적 트랜잭션에 참여하지 않으므로, 여러 변경을 함께 확정해야 하는 주문
-처리에는 맞지 않습니다.
+위 예제는 테이블만 만든 상태이므로 주문 1001이 없어 **변경 건수는 0**입니다.
+실제로 값이 바뀌는 과정을 보려면 [발송 상태 변경](/kr/dbms-v2/tables/transaction/data-input-mutation/)을 실행하세요.
+
+단일 상태 변경은 LOOKUP도 지원합니다. 여기서 TRANSACTION을 검토하는 이유는 주문 누적량과
+함께 확정할 작업입니다. LOOKUP은 전체 이력을 메모리에 올리며 명시적 트랜잭션에 참여하지 않으므로
+주문 상태와 부품 재고의 변경을 [한 번에 확정하거나 취소](/kr/dbms-v2/tables/transaction/transaction/)해야 할 때는 적합하지 않습니다.
 
 위 스키마에는 `order_id`에 키나 인덱스가 없어 이 UPDATE가 전체 행을 훑습니다. 실제 설계에서는
 조건으로 쓰는 컬럼에 PRIMARY KEY나 인덱스를 두십시오. 선택 기준은
@@ -346,8 +352,10 @@ WHERE time >= NOW - 86400000000000
 GROUP BY name, hour;
 ```
 
-이 조회는 최근 24시간을 태그별 시간당 한 행으로 묶어 돌려줍니다. 한 태그를 24시간 조회하면
-최대 24행입니다.
+빈 `sensor_history`에서는 결과도 0행입니다. 데이터가 있으면 태그와 정각 기준으로 묶고
+측정값이 없는 시간은 건너뜁니다. 예를 들어 어제 10시 30분부터 오늘 10시 30분까지 읽으면
+양 끝이 서로 다른 시간에 걸쳐 최대 25개 구간이 생길 수 있습니다.
+위 SQL은 하한만 지정합니다. 미래 시각의 입력을 제외하려면 상한도 지정하세요.
 
 `time`이 `BASETIME` 축이므로 기간 조건이 읽을 범위를 직접 좁힙니다. 같은 조회를 반복한다면
 시간 단위 ROLLUP을 만들어 둘 수 있는데, ROLLUP은 자동으로 사용되지 않고 조회에서

@@ -25,6 +25,18 @@ nextstep: tables/transaction/data-input-mutation
 
 ## 테이블 생성
 
+이 실습은 같은 주문 항목 한 행을 끝까지 추적합니다. 중간 단계에서 `ALTER TABLE`이 실패하면
+다음 변경이나 삭제를 중단하고 테이블·컬럼 이름을 확인하세요.
+
+| 단계 | 필요한 이름과 상태 |
+|---|---|
+| 최초 등록 | `ch8_ddl`에 ID 1, 코드 `P-01`, 수량 10 |
+| 열 추가 | `label`, `status`, `limits`가 모두 추가된 후에만 세 열 조회 |
+| 열 이름 변경 | `code`가 `product_code`로 바뀐 뒤 새 이름으로 조회 |
+| 테이블 이름 변경 | `ch8_product`에서 ID 1이 확인된 뒤에만 전체 삭제 예제로 이동 |
+
+`tx_existing_key_lab`은 중간에 복합 키만 확인하는 별도 실습입니다.
+
 ```sql
 CREATE TRANSACTION TABLE ch8_ddl (
     id   LONG,
@@ -44,6 +56,11 @@ INSERT INTO ch8_ddl VALUES (1, 'P-01', 10);
 CREATE PRIMARY KEY INDEX ch8_ddl_pk ON ch8_ddl(id);
 CREATE UNIQUE INDEX ch8_ddl_code ON ch8_ddl(code);
 CREATE INDEX ch8_ddl_qty ON ch8_ddl(qty);
+```
+
+machsql에서는 다음 명령으로 인덱스의 이름과 대상 컬럼을 확인합니다. SDK에서는 이 명령을 건너뛰세요.
+
+```text
 SHOW INDEX ch8_ddl_code;
 ```
 
@@ -111,6 +128,11 @@ ALTER TABLE ch8_ddl DROP COLUMN (limits);
 ALTER TABLE ch8_ddl RENAME COLUMN code TO product_code;
 
 SELECT id, product_code, status FROM ch8_ddl;
+```
+
+machsql에서는 다음 명령으로 인덱스의 이름과 대상 컬럼을 확인합니다. SDK에서는 이 명령을 건너뛰세요.
+
+```text
 SHOW INDEX ch8_ddl_code;
 ```
 
@@ -128,13 +150,21 @@ ALTER TABLE ch8_ddl RENAME TO ch8_product;
 SELECT id, product_code, status FROM ch8_product;
 ```
 
-테이블 이름을 바꾼 뒤에는 ch8_product로 조회합니다.
+이전 이름인 `ch8_ddl`이 새 테이블 `ch8_product`로 바뀌었습니다.
+기존 1번 행의 `P-01`과 `NEW`가 그대로인지 확인하세요.
+`ERR-02056`은 컬럼 추가나 이름 변경이 빠졌을 때, `ERR-02025`는 테이블 이름 변경이
+완료되지 않았을 때 나타날 수 있습니다. 해당 단계의 성공 여부부터 확인하세요.
 
 <a id="drop-rdb-table"></a>
 
 <a id="전체-삭제와-정의-삭제를-구분합니다"></a>
 
 ## 전체 삭제와 테이블 삭제
+
+{{< callout type="warning" >}}
+다음 명령은 이 실습의 `ch8_product` 전체를 비우고 테이블까지 제거합니다. 9.0에서는
+`TRUNCATE` 직후 삭제가 확정되므로 `ROLLBACK`으로 행을 되살릴 수 없습니다.
+{{< /callout >}}
 
 ```sql
 BEGIN;

@@ -503,6 +503,8 @@ INSERT INTO ch8_up_user_contact VALUES (3, 'a@example.com', '010-0000-0002', 'am
 ON DUPLICATE KEY UPDATE SET note = 'updated';
 ```
 
+이 문장은 `ERR-01418`로 거부됩니다. 마지막 조회에서 ID 1과 2의 사용자 이름이 각각 `user-a`, `user-b`로 유지되는지 확인하세요.
+
 `SET` 결과가 다른 UNIQUE 제약 또는 `NOT NULL` constraint를 위반해도 문장은 실패하며 기존 행은 보존됩니다.
 
 <a id="재전송과-최신-상태의-의미를-확인하세요"></a>

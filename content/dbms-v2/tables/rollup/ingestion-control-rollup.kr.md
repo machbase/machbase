@@ -82,7 +82,8 @@ SELECT DISTINCT ROLLUP_NAME, INTERVAL_TIME, WAKEUP_INTERVAL
   FROM V$ROLLUP WHERE ROLLUP_NAME = 'CH6_CONTROL_RU';
 ```
 
-WAKEUP_INTERVAL이 5000ms로 바뀝니다. 다음은 60초의 약수가 아닌 의도적 오류입니다.
+`WAKEUP_INTERVAL`이 5000ms로 바뀝니다. 다음 7초는 60초의 약수가 아니므로 `ERR-02688`이 발생합니다.
+오류를 확인해야 할 때만 이 문장을 따로 실행하세요. 실패 후 실행 주기는 앞서 설정한 5초로 유지됩니다.
 
 ```sql
 ALTER ROLLUP ch6_control_ru SET WAKEUP INTERVAL 7 SEC;
@@ -114,10 +115,15 @@ SELECT ROLLUP_NAME, ROLLUP_TABLE, SOURCE_TABLE, ROOT_TABLE,
        ENABLED, RUN_STATE, LAST_ELAPSED_MSEC
   FROM V$ROLLUP WHERE ROLLUP_NAME = 'CH6_CONTROL_RU'
  ORDER BY ROLLUP_NAME;
+```
+
+`V$ROLLUP`에는 한 작업 이름에 여러 행이 나올 수 있습니다. 소스와 처리 위치가 같은지 확인하세요.
+다음은 machsql 전용 명령입니다. SDK의 일반 SQL API에 보내지 마세요.
+
+```text
 SHOW ROLLUPGAP;
 ```
 
-SHOW ROLLUPGAP은 machsql 전용 클라이언트 명령이며 SDK의 일반 SQL API에 보내지 않습니다.
 GAP은 소스와 ROLLUP 처리 RID의 차이입니다. 시간 지연 자체가 아니고, 모든 계층과 관련 노드의
 상태와 함께 봅니다. gap=0이어도 이미 집계한 원본 보정이 반영되었다는 뜻은 아닙니다.
 지속 입력 중의 값은 관측 시점에 따라 변하므로 재현 실습에서는 입력을 멈춘 상태로 비교합니다.

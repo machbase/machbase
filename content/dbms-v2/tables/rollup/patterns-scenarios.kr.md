@@ -51,6 +51,12 @@ SELECT name, DATE_TRUNC('minute', time) AS bucket, COUNT(value), AVG(value)
   FROM ch6_scenario GROUP BY name, bucket ORDER BY name, bucket;
 SELECT name, rollup('min', 1, time) AS bucket, COUNT(value), AVG(value)
   FROM ch6_scenario GROUP BY name, bucket ORDER BY name, bucket;
+```
+
+machsql에서는 아래 명령으로 집계가 따라잡지 못한 범위도 확인할 수 있습니다.
+SDK에서는 이 명령을 건너뛰고 [V$ROLLUP](/kr/dbms-v2/tables/rollup/ingestion-control-rollup/#state-status-rollup-wakeup-interval-vrollup)을 조회하세요.
+
+```text
 SHOW ROLLUPGAP;
 ```
 

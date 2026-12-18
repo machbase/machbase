@@ -75,7 +75,30 @@ SELECT event_id FROM ch7_search WHERE message NOT SEARCH 'timeout' ORDER BY even
 | SEARCH 'timeout' | 1, 8 | pretimeout은 별도 단어 |
 | SEARCH 'connection refused' | 2, 8 | 두 단어가 모두 존재 |
 | SEARCH 두 조건을 AND로 결합 | 2, 8 | 같은 메시지에서 두 단어 확인 |
-| NOT SEARCH 'timeout' | 2, 3, 4, 6, 7 | 해당 단어가 없으며 NULL 행은 제외 |
+| NOT SEARCH 'timeout' | 2, 3, 4, 5, 6, 7 | 단어가 검색되지 않은 행. 메시지가 NULL인 5번도 포함 |
+
+### 본문이 없는 로그까지 검색될 때
+
+5번 이벤트에는 메시지를 저장하지 않았습니다. 이 행은 `NOT SEARCH`에 포함됩니다.
+**원문이 있는 행만** 남기려면 NULL을 명시적으로 제외하세요.
+
+```sql
+SELECT event_id
+FROM ch7_search
+WHERE message IS NOT NULL AND message NOT SEARCH 'timeout'
+ORDER BY event_id;
+```
+
+결과는 **2, 3, 4, 6, 7번**입니다. 3번의 `pretimeout`은 `timeout`과 다른 단어이므로 여전히 포함됩니다.
+
+| 제외 조건 | `pretimeout marker`가 있는 3번 | NULL인 5번 | 결과 건수 |
+|---|---|---|---:|
+| `NOT SEARCH 'timeout'` | 포함 | 포함 | 6 |
+| `IS NOT NULL`과 `NOT SEARCH`를 함께 사용 | 포함 | 제외 | 5 |
+| [NOT LIKE](#like-not) `'%timeout%'` | 제외 | 제외 | 4 |
+| [NOT REGEXP](#regex) `'timeout'` | 제외 | 제외 | 4 |
+
+### 여러 단어와 대소문자
 
 다중 단어 SEARCH는 단어의 어순이나 인접성을 보장하는 구문 검색이 아닙니다.
 2번에는 중간 단어가 있고 8번에는 순서가 뒤집혀 있지만 둘 다 선택됩니다.

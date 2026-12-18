@@ -68,7 +68,8 @@ SELECT e.device_id, e.level, d.location
  ORDER BY e.device_id;
 ```
 
-두 행이 조회됩니다. LOG 쪽에 시간 범위를 함께 걸면 읽을 원본을 더 줄일 수 있습니다.
+`DEV-01`은 등급 3과 `Seoul`, `DEV-02`는 등급 1과 `Busan`이 함께 나옵니다.
+실제 이벤트 이력에서는 LOG 쪽에 시간 범위를 지정해 읽을 구간을 좁히세요.
 
 #### non-PK 컬럼 보조 인덱스
 

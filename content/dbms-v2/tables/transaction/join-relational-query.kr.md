@@ -99,7 +99,14 @@ INSERT INTO ch8_join_sensor VALUES (
     'TEMP-01', TO_DATE('2026-01-01 10:00:10', 'YYYY-MM-DD HH24:MI:SS'), 20);
 INSERT INTO ch8_join_sensor VALUES (
     'TEMP-01', TO_DATE('2026-01-01 10:00:11', 'YYYY-MM-DD HH24:MI:SS'), 30);
+EXEC TABLE_FLUSH(ch8_join_sensor);
+```
 
+세 건을 입력한 뒤 실습용 버퍼를 처리합니다. 이어서 아래 조회를 별도로 실행하세요.
+입력 직후 0행이면 같은 데이터를 다시 쓰지 말고 [조회 시점](/kr/dbms-v2/architecture/visibility/)을 확인한 뒤
+아래 `SELECT`만 다시 실행합니다.
+
+```sql
 SELECT a.alarm_id, s.time, s.value
   FROM ch8_join_alarm a JOIN ch8_join_sensor s ON a.sensor = s.name
  WHERE s.time >= a.occurred - 5s
@@ -107,9 +114,14 @@ SELECT a.alarm_id, s.time, s.value
  ORDER BY a.alarm_id, s.time;
 ```
 
-알람 1번에 값 10과 20의 두 행이 연결됩니다. 양쪽 경계를 포함하며 값 30은 제외됩니다.
-이 쿼리는 가장 가까운 측정값 하나나 정확히 같은 시각의 값을 고르는 기능이 아닙니다.
-한 값만 필요하면 최근 이전 값 및 최단 거리 등 선택 기준과 동률 처리 규칙을 별도로 정하세요.
+| 입력한 측정 시각 | 경보 10시 00분 05초와 차이 | 측정값 | 결과 |
+|---|---:|---:|---|
+| 10시 00분 00초 | 5초 전 | 10 | 하한 포함 |
+| 10시 00분 10초 | 5초 후 | 20 | 상한 포함 |
+| 10시 00분 11초 | 6초 후 | 30 | 범위 밖 |
+
+경보 1번에 두 행이 연결됩니다. 직전 관측 한 건만 필요하면 [ASOF JOIN](/kr/dbms-v2/cookbook/before-stop/),
+앞뒤에서 가장 가까운 한 건을 고르려면 [NEAREST JOIN](/kr/dbms-v2/cookbook/nearest/)의 선택 기준과 동률 처리를 확인하세요.
 
 <a id="타입과-읽기-범위를-먼저-맞춥니다"></a>
 

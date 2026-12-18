@@ -45,9 +45,9 @@ SELECT _arrival_time, event_time, device, message FROM ch7_overview;
 DROP TABLE ch7_overview;
 ```
 
-한 행이 조회됩니다. `event_time`은 예제에 넣은 고정 시각이고, `_arrival_time`은
-이번 입력에서 자동으로 정해진 시각입니다. 따라서 실행 날짜가 달라도 `event_time`은
-바뀌지 않습니다. 명시 입력과 보정 규칙은 [시간 모델](/kr/dbms-v2/tables/log/arrival-time-model/)에서 다룹니다.
+빈 실습 테이블에 위 입력을 한 번 실행하면 `DEV-01`의 `connection restored` 한 행이 보입니다.
+`event_time`은 2026년 1월 1일 10시로 고정되어 있고 `_arrival_time`은 실행한 서버의 시각에 따라 달라집니다.
+도착 시각을 직접 지정하는 방법과 역전 보정 규칙은 [시간 모델](/kr/dbms-v2/tables/log/arrival-time-model/)에서 확인하세요.
 
 <a id="overview-log-use-criteria"></a>
 

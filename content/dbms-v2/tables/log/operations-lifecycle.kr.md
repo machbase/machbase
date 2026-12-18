@@ -36,8 +36,7 @@ nextstep: tables/log/constraints-errors-troubleshooting
 | 전체 데이터 삭제 | 조건 없는 DELETE 또는 TRUNCATE | 전체 행 |
 | 주기적인 기간 관리 | Retention Policy | 보존 기간과 실행 주기 |
 
-주의: 삭제는 되돌릴 수 있다고 가정하면 안 됩니다. LOG 데이터는 TRANSACTION 테이블의
-ROLLBACK 대상이 아닙니다. 운영에서는 백업과 실제 대상 범위를 확인한 뒤 실행하세요.
+LOG에서 지운 행은 TRANSACTION의 `ROLLBACK`으로 복원할 수 없습니다. 운영에서는 백업과 실제 대상 범위를 확인한 뒤 실행하세요.
 
 <a id="delete-log-examples"></a>
 
@@ -147,10 +146,18 @@ SELECT TABLE_NAME, POLICY_NAME, STATE, LAST_DELETED_TIME
 SELECT event_id FROM ch7_retention ORDER BY event_id;
 ```
 
-DURATION은 남길 기간, INTERVAL은 삭제를 실행하는 주기입니다.
-연결 직후에는 두 행이 보일 수 있습니다. 한 주기와 작업 처리 시간이 지난 뒤 아래 쿼리를
-다시 실행해 2번만 남는지 확인하세요. LAST_DELETED_TIME은 삭제 기준 시각이지
-벽시계 기준의 작업 완료 시각이 아닙니다.
+`DURATION`은 남길 기간, `INTERVAL`은 삭제를 실행하는 주기입니다.
+연결 직후 다음 두 조회까지 한 번에 실행하면 아직 두 행이 보일 수 있습니다.
+**한 주기인 1분과 처리 시간이 지난 뒤** 아래 조회만 다시 실행하세요.
+
+| 확인 시점 | 관찰할 내용 |
+|---|---|
+| 연결 직후 | `M$RETENTION`에 보존 기간 86,400초와 주기 60초. `V$RETENTION_JOB`이 `WAITING`이고 `LAST_DELETED_TIME`이 NULL이면 아직 1, 2번이 모두 보일 수 있음 |
+| 첫 삭제가 끝난 뒤 | 이틀 전의 1번이 사라지고 2번만 남는지 확인 |
+| 정책 연결을 해제한 뒤 | 작업 조회 결과가 0행인지 확인 |
+
+`WAITING`만으로 완료 여부를 판단하지 마세요. `LAST_DELETED_TIME`은 삭제 기준 시각입니다.
+실제 삭제된 범위는 테이블에서 남은 행과 함께 확인합니다.
 
 ```sql
 SELECT TABLE_NAME, STATE, LAST_DELETED_TIME

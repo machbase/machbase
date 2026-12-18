@@ -60,11 +60,16 @@ INSERT INTO ch6_basic VALUES ('TEMP_02', TO_DATE('2026-01-01 00:00:00', 'YYYY-MM
 ```sql
 EXEC TABLE_FLUSH(ch6_basic);
 ALTER ROLLUP ch6_basic_ru FORCE;
+```
+
+machsql에서는 아래 명령으로 집계가 따라잡지 못한 범위도 확인할 수 있습니다.
+SDK에서는 이 명령을 건너뛰고 [V$ROLLUP](/kr/dbms-v2/tables/rollup/ingestion-control-rollup/#state-status-rollup-wakeup-interval-vrollup)을 조회하세요.
+
+```text
 SHOW ROLLUPGAP;
 ```
 
-SHOW ROLLUPGAP은 machsql 명령입니다. SDK에서는 V$ROLLUP 등 지원되는 SQL 조회를
-사용합니다. TABLE_FLUSH는 저장 버퍼 처리이고 FORCE는 해당 ROLLUP의 처리 범위를
+`TABLE_FLUSH`는 저장 버퍼 처리이고 `FORCE`는 해당 ROLLUP의 처리 범위를
 따라잡는 작업입니다. 지속 입력 중 미래에 들어올 행까지 완료시킨다는 뜻은 아닙니다.
 
 ### 3. 원본과 비교

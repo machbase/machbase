@@ -4,24 +4,24 @@ title: JSON 경로와 문서 전체 ROLLUP
 weight: 80
 toc: true
 original: /kr/dbms/tag-rollup-usage/json-summarized-rollup/
-description: 원본 4행, JSON 문서 3개, 숫자 표본 2개를 구분해 COUNT와 AVG를 해석합니다.
+description: 세 문서 중 숫자가 있는 두 건으로 평균을 구하고 JSON 필드의 null과 SQL NULL 입력을 구분합니다.
 nextstep: tables/rollup/custom-rollup
 ---
 
 {{< dbms_since >}}
 
-장비가 보낸 네 행에서 `metric`의 평균이 15입니다.
-네 행 모두가 평균에 쓰이는지, `COUNT`는 어디에서 읽은 건수인지 구분해 보세요.
+장비가 JSON 문서 세 개를 보냈지만 측정값 `metric`에 숫자가 있는 문서는 두 개입니다.
+문서 건수와 평균을 계산할 숫자의 개수를 구분하세요.
 
-| 측정 시각 | 저장값 | 원본 문서 수에 포함 | `metric` 평균에 포함 |
+| 측정 시각 | 넣으려는 값 | 저장된 문서 | `metric` 평균에 포함 |
 |---|---|---|---|
 | 00시 00분 00초 | 숫자 10이 있는 문서 | 예 | 10 |
 | 00시 00분 10초 | 숫자 20이 있는 문서 | 예 | 20 |
-| 00시 00분 20초 | `metric`이 JSON null인 문서 | 예 | 제외 |
-| 00시 00분 30초 | SQL NULL | 제외 | 제외 |
+| 00시 00분 20초 | `metric`이 JSON `null`인 문서 | 예 | 제외 |
+| 00시 00분 30초 | 문서 전체를 SQL NULL로 입력 | [입력 거부](#json-column-null) | 제외 |
 
-원본은 4행이고 이 중 JSON 문서는 3개, 유효한 숫자는 2개입니다.
-이 예제에서는 [문서 전체 ROLLUP의 COUNT](#json-rollup-count)가 4이므로 이 값을 숫자 평균의 분모로 쓰지 마세요.
+처음 세 행을 입력하면 [문서 전체 집계](#json-rollup-count)에서 건수는 **3**입니다.
+`metric` 경로의 숫자는 **2개**이므로 평균은 (10 + 20) ÷ 2 = **15**입니다.
 
 <a id="json-summarized-rollup"></a>
 
@@ -47,11 +47,28 @@ INSERT INTO ch6_json VALUES ('S1', TO_DATE('2026-01-01 00:00:10'),
     '{"metric":20,"nested":{"x":4},"status":"WARN","items":[3,4]}');
 INSERT INTO ch6_json VALUES ('S1', TO_DATE('2026-01-01 00:00:20'),
     '{"metric":null,"status":false}');
-INSERT INTO ch6_json VALUES ('S1', TO_DATE('2026-01-01 00:00:30'), NULL);
 EXEC TABLE_FLUSH(ch6_json);
 ALTER ROLLUP ch6_json_metric FORCE;
 ALTER ROLLUP ch6_json_whole FORCE;
 ```
+
+<a id="json-column-null"></a>
+
+### JSON 안의 null과 SQL NULL 구분
+
+세 번째 문서는 `{"metric":null,"status":false}`입니다. 문서 자체가 있으므로 저장되고,
+`metric` 경로의 숫자 집계에서만 빠집니다.
+
+다음은 **실패를 확인하는 선택 실습**입니다. Machbase 9.0에서 위와 같이 생성한
+`value JSON SUMMARIZED` 컬럼에 SQL NULL을 넣으면 `ERR-01345`가 발생합니다.
+원본이 세 행으로 유지되므로 이 문장을 건너뛰어도 이후 결과는 같습니다.
+
+```sql
+INSERT INTO ch6_json VALUES ('S1', TO_DATE('2026-01-01 00:00:30'), NULL);
+```
+
+일반 JSON 컬럼에서 SQL NULL과 JSON `null`을 함께 저장하는 경우는
+[TRANSACTION의 백업과 복원 예제](/kr/dbms-v2/operations/admin/backup-restore-mount/#backup-practice)에서 비교합니다.
 
 ## 경로 집계 비교
 
@@ -93,15 +110,20 @@ SELECT /*+ ROLLUP_TABLE(ch6_json_whole) */
  GROUP BY bucket ORDER BY bucket;
 ```
 
-원본 COUNT(*)는 4이고 COUNT(value)는 3입니다. 문서 전체 ROLLUP의 COUNT(value)는 저장된
-문서 집계 건수를 합산합니다. 현재 이 집계의 건수는 원본 COUNT(*)로 만들어지므로 위처럼
-숫자 경로를 가진 문서와 SQL NULL이 섞인 버킷에서는 4입니다. 일반 원본 COUNT(value)의
-NULL 제외 규칙을 그대로 적용하면 안 됩니다.
+| 집계 대상 | 결과 | 해석 |
+|---|---:|---|
+| 원본 `COUNT(*)` | 3 | 저장에 성공한 세 행 |
+| 원본 `COUNT(value)` | 3 | 세 행 모두 JSON 문서가 있음 |
+| 문서 전체 ROLLUP `COUNT(value)` | 3 | 저장된 문서 집계 건수를 합산 |
+| `metric` 경로 ROLLUP `COUNT(value.metric)` | 2 | 해당 경로에 숫자가 있는 두 문서 |
+
+문서 전체의 건수를 특정 경로의 평균 계산에 쓰지 마세요. 문서 안의 JSON `null`을 숫자 0으로
+취급하면 평균이 10으로 잘못 계산됩니다.
 
 AVG 결과의 metric은 15, nested.x는 3이며 각 경로의 유효 숫자 표본으로 계산합니다.
 문자열, 불리언, JSON null, 배열은 숫자 집계에서 제외되고 비숫자 경로는 null 또는 생략으로
 나타날 수 있습니다. JSON 직렬화의 키 순서를 고정된 문자열 결과로 비교하지 않습니다.
-숫자 경로가 전혀 없는 문서나 SQL NULL만 있는 구간은 별도로 표본을 만들어 확인합니다.
+숫자 경로가 하나도 없는 문서는 별도 표본으로 결과를 확인하세요.
 
 JSON 경로 집계와 문서 전체 집계는 후보 모드가 다릅니다. 서로 다른 모드의 ROLLUP을
 힌트로 강제해서 같은 결과가 된다고 가정하지 마십시오. 유효하지 않은 JSON은 입력 오류입니다.

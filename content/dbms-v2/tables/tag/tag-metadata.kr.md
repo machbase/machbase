@@ -74,6 +74,10 @@ SELECT name, limits
  ORDER BY name;
 ```
 
+이 절은 앞의 `ALTER TABLE … METADATA ADD COLUMN`까지 성공한 경우에만 계속하세요.
+`ERR-02056`과 함께 `LIMITS`를 찾을 수 없다고 나오면 컬럼 추가 여부를 먼저 확인합니다.
+해당 열이 없다면 다음 인덱스 실패 사례도 같은 이유로 거부되므로 비교할 수 없습니다.
+
 두 센서 모두 `limits`를 직접 넣지 않았습니다. 어느 시점에 등록됐는지에 따라 값이 다릅니다.
 
 | 태그 | 등록한 시점 | `limits` 조회 결과 |
@@ -210,7 +214,8 @@ UPDATE ch5_meta METADATA
 
 `_LAST_UPDATE_TIME` 은 시스템 관리 컬럼이므로 사용자가 직접 값을 넣거나 수정할 수 없습니다.
 
-다음 문장은 허용되지 않습니다.
+다음 두 문장은 의도적으로 실패합니다. `INSERT`에서 `ERR-02030`, `UPDATE`에서 `ERR-02178`이 예상됩니다.
+조회할 수 있는 시스템 컬럼이어도 입력·수정 대상으로 지정할 수 없습니다.
 
 ```sql
 INSERT INTO ch5_meta METADATA(name, location, status, _last_update_time)
@@ -223,7 +228,7 @@ UPDATE ch5_meta METADATA
  WHERE name = 'TEMP_003';
 ```
 
-다음 두 생성문도 실패합니다. 태그 이름이나 메타데이터 컬럼에 `_LAST_UPDATE_TIME`을 사용할 수 없습니다.
+다음 두 생성문도 `ERR-02115`로 거부됩니다. 태그 이름이나 메타데이터 컬럼에 `_LAST_UPDATE_TIME`을 사용할 수 없습니다.
 `ALTER TABLE ... METADATA ADD COLUMN`으로 이 이름을 추가하거나 `DROP COLUMN`으로 삭제할 수도 없습니다.
 
 ```sql
@@ -258,7 +263,8 @@ SELECT name, location, _last_update_time
  ORDER BY _last_update_time;
 ```
 
-따라서 같은 컬럼에 사용자가 별도 인덱스를 중복 생성할 필요가 없습니다.
+위 날짜 조건에 일치하는 행만 표시됩니다. 실습을 진행한 서버의 시각과 초기 등록 시점에 따라 행 수가 달라집니다.
+같은 컬럼에 별도 인덱스를 중복 생성할 필요는 없습니다.
 
 ##### machloader / tagmetaimport 사용 시 주의사항
 
@@ -358,7 +364,7 @@ DELETE FROM ch5_meta METADATA
 DELETE FROM ch5_meta METADATA;
 ```
 
-대상 중 하나라도 관측 행이 남아 있다면 메타데이터 삭제 문장 전체가 실패합니다.
+대상 중 하나라도 관측 행이 남아 있으면 `ERR-02324`로 메타데이터 삭제 문장 전체가 실패합니다.
 실행 전 반드시 데이터를 지워도 되는지 확인하세요.
 
 아래 두 문장은 DATA를 먼저 정리하고 등록 정보를 삭제하는 순서입니다.
@@ -431,7 +437,9 @@ SELECT name,
  ORDER BY name;
 ```
 
-데이터 조회에서도 같은 방식으로 사용할 수 있습니다.
+위 결과는 `SHIP_001`, `alpha`, `READY` 한 행입니다. 다음은 같은 조건을 일반 데이터에 적용합니다.
+`ch5_meta_json`에는 등록 정보만 넣었으므로 **측정값 조회는 0행**입니다.
+[전체 예제](#meta-complete)에서는 측정값도 함께 입력합니다.
 
 ```sql
 SELECT name, time, value
@@ -442,11 +450,9 @@ SELECT name, time, value
 
 #### 경로 표기 규칙
 
-조회와 부분 갱신에서 사용하는 path는 full JSONPath를 사용합니다.
-
-- 일반 key: `$.name`
-- 중첩 key: `$.ship.status`
-- key 이름에 `.` 또는 `-` 가 포함되면 bracket 표기 사용
+`$.name`은 최상위 이름이고 `$.ship.status`는 `ship` 객체 안의 `status`입니다.
+키 이름에 점이나 하이픈 자체가 포함되어 있으면 아래와 같이 대괄호를 씁니다.
+현재 문서에는 `ship.owner`와 `ship-owner`라는 키가 없으므로 두 조회는 각각 한 행의 NULL을 반환합니다.
 
 ```sql
 SELECT info->'$[''ship.owner'']'
@@ -482,7 +488,7 @@ METADATA (
 
 아래 표기는 메타데이터 컬럼 선언의 일부입니다. 앞의 `CREATE TAG TABLE` 문 안에서 사용하세요.
 
-```sql
+```text
 INFO JSON INDEX('$[''ship.owner'']')
 ```
 
@@ -497,10 +503,15 @@ ON ch5_meta_json METADATA (info->'$.owner');
 
 #### 인덱스 삭제
 
-인덱스 이름만으로 삭제합니다.
+machsql에서는 먼저 아래 명령으로 인덱스를 확인하세요. SDK에서 실행한다면 이 명령은 생략합니다.
+
+```text
+SHOW INDEX idx_ship_owner;
+```
+
+이 실습에서 만든 인덱스만 이름으로 삭제합니다.
 
 ```sql
-SHOW INDEX idx_ship_owner;
 DROP INDEX idx_ship_owner;
 ```
 
@@ -509,7 +520,10 @@ DROP 전에 실행합니다. 삭제 후 같은 이름을 조회하면 존재하�
 
 #### 인덱스 사용 시 주의사항
 
-현재 JSON path 인덱스는 문자열 비교 중심으로 동작합니다.
+경로 인덱스는 문자열 비교에 사용할 수 있습니다. 먼저 **실제로 존재하는 경로**인지 확인하세요.
+다음은 일부러 최상위 경로 `$.status`를 사용한 예입니다.
+이 표본의 상태는 `$.ship.status` 안에 있으므로 결과는 0행입니다.
+앞에서 인덱스를 만든 `ch5_meta_json_indexed`는 별도 테이블이고 아직 데이터도 없습니다.
 
 ```sql
 SELECT name

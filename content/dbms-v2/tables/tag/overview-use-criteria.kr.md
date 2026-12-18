@@ -143,13 +143,18 @@ UPDATE만 사용할 수 있으므로, 값 보정이 필요하면 재입력과 �
 4. 관측마다 보존할 속성과 현재 METADATA를 구분합니다.
 5. 구간 조회, 집계, 보정, 보관 요구를 Edition의 지원 범위와 대조합니다.
 
-예제 테이블의 확인과 정리는 다음과 같습니다.
+처음에 만든 테이블에는 아직 데이터가 없습니다. 먼저 machsql에서 구조를 확인하고
+`BASETIME`과 `BASEDISTANCE` 선언을 비교하세요. SDK에서는 `DESC` 명령을 건너뜁니다.
 
-```sql
+```text
 -- 예제 테이블의 스키마를 확인합니다.
 DESC ch5_overview_time;
 DESC ch5_overview_distance;
+```
 
+이 두 테이블을 모두 만들었다면 다음과 같이 정리하세요.
+
+```sql
 -- 뒤 예제와 이름이 겹치지 않도록 정리합니다.
 DROP TABLE ch5_overview_distance;
 DROP TABLE ch5_overview_time;

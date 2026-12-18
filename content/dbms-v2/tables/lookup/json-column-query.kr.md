@@ -68,11 +68,17 @@ WHERE JSON_IS_VALID(config) = 1
   AND JSON_TYPEOF(config, '$.threshold') = 'Object';
 ```
 
+위 세 조건 각각에서 `TEMP-01` 한 행이 나옵니다. 온도 단위가 `celsius`이고 경보 단계가 3이며,
+상한은 객체 `threshold` 안의 숫자 90.0이기 때문입니다.
+
 <a id="lookup-json-serialized-string"></a>
 
 ## PRIMARY KEY 제약
 
 LOOKUP 테이블은 JSON 컬럼을 저장할 수 있지만, JSON 컬럼을 `PRIMARY KEY`로 사용할 수 없습니다. 행 식별자는 `INTEGER`, `LONG`, `VARCHAR` 등 안정적인 일반 타입으로 둡니다.
+
+다음은 오류를 확인하는 문장입니다. `ERR-02252`가 발생하면 기본 키에 지정한 컬럼 타입을 보세요.
+정상 실습을 진행하려면 이 문장을 건너뛰고 아래 `ch9_json_ok`의 형식을 사용합니다.
 
 ```sql
 -- 실패: JSON 컬럼은 primary key로 사용하지 않습니다.

@@ -73,6 +73,14 @@ CREATE ROLLUP ch6_design_bad_divisor FROM ch6_design_min INTERVAL 90 SEC;
 CREATE ROLLUP ch6_design_bad_ext FROM ch6_design_sec INTERVAL 1 MIN EXTENSION;
 ```
 
+| 생성하려는 작업 | 예상 오류 | 수정 방향 |
+|---|---|---|
+| `ch6_design_bad_same` | `ERR-02653` | 하위 1분과 같은 1분입니다. 더 큰 간격을 사용하세요. |
+| `ch6_design_bad_divisor` | `ERR-02655` | 90초는 60초의 정수배가 아닙니다. 예를 들어 2분으로 합치세요. |
+| `ch6_design_bad_ext` | `ERR-02682` | 일반 집계 위에 확장 집계를 지정했습니다. 첫 값과 마지막 값이 필요하면 처음부터 [EXTENSION](/kr/dbms-v2/tables/rollup/extension-rollup/)으로 구성하세요. |
+
+세 문장은 실패하므로 별도의 삭제 대상이 생기지 않습니다. 아래 정리 목록은 성공한 작업만 포함합니다.
+
 ## 간격과 저장량 결정
 
 모든 태그가 모든 구간에 값을 갖는다고 가정하면 논리 버킷 수는 대략

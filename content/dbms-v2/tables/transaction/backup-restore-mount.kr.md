@@ -64,11 +64,20 @@ INSERT INTO ch8_backup VALUES (1, 'A', 10.25);
 INSERT INTO ch8_backup VALUES (2, 'B', 20.50);
 
 BACKUP TABLE ch8_backup INTO DISK = '/backup/ch8_table_20260907_a';
+```
 
+백업이 완료됐는지 먼저 확인하세요. **백업 성공 후에만** 원본 1번의 금액을 99.00으로 변경합니다.
+마운트할 때는 위 백업에서 실제로 사용한 경로를 그대로 지정합니다.
+
+```sql
 UPDATE ch8_backup SET amount = 99.00 WHERE id = 1;
-
 MOUNT DATABASE '/backup/ch8_table_20260907_a' TO ch8_bak;
+```
 
+마운트가 성공하면 아래 두 조회를 차례로 실행하세요. `ERR-02839`로 `CH8_BAK`을 찾을 수 없다고 나오면
+마운트 성공 여부와 별칭을 대조합니다. 접두어를 제거하면 운영 데이터만 읽게 됩니다.
+
+```sql
 SELECT id, code, amount FROM ch8_bak.SYS.ch8_backup ORDER BY id;
 SELECT id, code, amount FROM ch8_backup ORDER BY id;
 ```

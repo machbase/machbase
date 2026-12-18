@@ -224,9 +224,9 @@ Machbase 8.7.0은 BASE DISTANCE TAG의 `V$<TABLE>_STAT` 축 컬럼을 거리 이
 
 ### 진단
 
-대상 테이블의 축과 실제 통계 뷰 스키마를 함께 확인합니다.
+machsql에서 대상 테이블의 축과 실제 통계 뷰 스키마를 함께 확인합니다.
 
-```sql
+```text
 DESC ch5_error_distance;
 DESC V$CH5_ERROR_DISTANCE_STAT;
 ```

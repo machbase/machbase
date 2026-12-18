@@ -43,6 +43,7 @@ INSERT INTO ch5_correction VALUES
     ('TEMP-01', TO_DATE('2026-01-01 12:30:00', 'YYYY-MM-DD HH24:MI:SS'), 99.0, 0);
 INSERT INTO ch5_correction VALUES
     ('TEMP-02', TO_DATE('2026-01-01 12:30:00', 'YYYY-MM-DD HH24:MI:SS'), 20.0, 0);
+EXEC TABLE_FLUSH(ch5_correction);
 ```
 
 {{< callout type="warning" >}}
@@ -53,12 +54,29 @@ INSERT INTO ch5_correction VALUES
 
 ### 범위 확인, 수정, 재조회
 
+**1. 수정할 행을 확인합니다.** 이 실습은 `TABLE_FLUSH`로 입력 버퍼를 처리합니다.
+운영 중에 행을 쓸 때마다 실행할 필요는 없습니다. 모든 조회의 반영 시점을 보장하지도 않습니다.
+
 ```sql
 SELECT COUNT(*), MIN(value), MAX(value)
   FROM ch5_correction
  WHERE name = 'TEMP-01'
    AND time >= TO_DATE('2026-01-01 12:00:00', 'YYYY-MM-DD HH24:MI:SS')
    AND time < TO_DATE('2026-01-01 13:00:00', 'YYYY-MM-DD HH24:MI:SS');
+```
+
+| 건수 | 최솟값 | 최댓값 |
+|---:|---:|---:|
+| 2 | 10.0 | 99.0 |
+
+**위 결과와 일치할 때만 다음 단계로 진행하세요.** 입력 직후 같은 구간을 읽으면
+`0, NULL, NULL`이 보일 수 있습니다. 이 상태에서도 뒤의 `UPDATE`가 두 행을 바꿀 수 있습니다.
+데이터를 다시 넣거나 수정하지 말고 같은 `SELECT`만 잠시 후 다시 실행하세요.
+계속 다르면 [입력 직후의 조회](/kr/dbms-v2/architecture/visibility/)에서 세션과 측정 시각, 범위를 대조합니다.
+
+**2. 확인한 조건 그대로 수정한 뒤 전체 결과를 다시 읽습니다.**
+
+```sql
 UPDATE ch5_correction SET value = 25.0, status = 1
  WHERE name = 'TEMP-01'
    AND time >= TO_DATE('2026-01-01 12:00:00', 'YYYY-MM-DD HH24:MI:SS')
@@ -67,8 +85,8 @@ SELECT name, time, value, status
   FROM ch5_correction ORDER BY name, time;
 ```
 
-첫 조회는 2건, 최솟값 10.0, 최댓값 99.0입니다. UPDATE 후 TEMP-01의 두 행은
-value=25.0, status=1이고 TEMP-02의 20.0은 유지됩니다. 사전 COUNT는 대상을 잠그지
+`TEMP-01`의 두 행은 `value=25.0`, `status=1`로 바뀌고 `TEMP-02`는 `20.0`, `0`을 유지합니다.
+사전 `COUNT`는 대상을 잠그지
 않으므로 동시 입력이 있는 작업은 기준 시각과 범위를 별도로 통제합니다.
 
 ### 여러 태그와 오류 처리

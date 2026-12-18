@@ -68,12 +68,22 @@ EXPLAIN SELECT event_id FROM ch7_index WHERE message SEARCH 'timeout';
 SELECT event_id FROM ch7_index
  WHERE message SEARCH 'timeout'
  ORDER BY event_id;
+```
+
+다음은 machsql에서 인덱스 목록을 확인하는 명령입니다. SDK에서는 위의 SQL까지만 실행합니다.
+
+```text
 SHOW INDEXES;
 ```
 
-검색 결과는 2와 3번입니다. 실행 계획에서 값 조건과 SEARCH가 사용하는 접근 경로를
-비교하고, SHOW INDEXES로 생성된 이름을 확인하세요.
-이 세 행은 동작을 이해하기 위한 표본이지 성능 측정 데이터는 아닙니다.
+`timeout` 검색에는 2번과 3번이 나옵니다. 같은 세 행으로 확인한 실행 계획의 차이는 다음과 같습니다.
+
+| 조건 | 인덱스 생성 전 | 인덱스 생성 후의 예 |
+|---|---|---|
+| `severity = 3` | `FULL SCAN` | `INDEX SCAN`과 `BITMAP RANGE` |
+| `message SEARCH 'timeout'` | KEYWORD 인덱스가 없으면 [검색 거부](/kr/dbms-v2/tables/log/constraints-errors-troubleshooting/) | `INDEX SCAN`과 `KEYWORD` |
+
+설치 환경에 따라 식별자와 실행 계획이 달라질 수 있습니다. 숫자로 된 인덱스 ID보다 실제로 사용한 조건을 확인하세요.
 
 <a id="저장-반영과-인덱스-반영은-별도-단계입니다"></a>
 

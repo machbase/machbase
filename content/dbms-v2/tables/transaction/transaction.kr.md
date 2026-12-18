@@ -274,10 +274,18 @@ DDL이 끝나면 새 저장소 트랜잭션에서 작업합니다. BEGIN의 기�
 | 기존 테이블을 대상으로 `CREATE TABLE IF NOT EXISTS` 실행 | 9번 확정 |
 | `TRUNCATE` 뒤 8번을 입력하고 롤백 | 앞선 행은 삭제되고 8번도 취소되어 0행 |
 
-아래는 Standard Edition의 독립 실습입니다. 새 이름으로 같은 연결에서 한 문장씩 실행하고 예상한 오류 뒤에도 계속합니다. 다른 연결에서는 CREATE 직전까지 1번
-행이 보이지 않습니다.
+**동일한 Standard DB에 독립된 연결 두 개를 여세요.** 앞의 실습을 마친 새 환경에서
+`MB90_D49`와 `MB90_N49`라는 테이블이 없는지 확인합니다.
 
-**A**
+| 연결 | 할 일 | 주의할 점 |
+|---|---|---|
+| A | 테이블 생성, 행 입력과 취소 | 아래에서 A라고 표시한 단계는 같은 연결에서 계속합니다. |
+| B | 다른 연결에 확정된 내용만 조회 | 명시적 `BEGIN` 없이 매번 조회를 마치고 결과 집합을 닫습니다. |
+
+한 연결밖에 없으면 B의 두 조회 묶음을 건너뛰세요. A에서 B의 쿼리를 실행하면
+아직 확정하지 않은 자기 변경까지 보여 예상 행 수가 다릅니다.
+
+**A에서 1번 행 입력**
 
 ```sql
 CREATE TRANSACTION TABLE MB90_D49 (
@@ -288,27 +296,27 @@ BEGIN;
 INSERT INTO MB90_D49 VALUES (1, 10);
 ```
 
-**B** — 0행
+**B에서 첫 조회** · 1번 행이 아직 커밋되지 않아 결과는 0행입니다.
 
 ```sql
 SELECT id, v FROM MB90_D49 ORDER BY id;
 ```
 
-**A**
+**A에서 테이블을 생성한 뒤 2번 행 입력**
 
 ```sql
 CREATE TABLE MB90_N49 (id INTEGER);
 INSERT INTO MB90_D49 VALUES (2, 20);
 ```
 
-**B** — 1번 행과 빈 테이블이 보입니다. 2번 행은 아직 A에서만 보입니다.
+**B에서 두 번째 조회** · 1번 행과 새 빈 테이블이 보입니다. 2번 행은 아직 A에서만 보입니다.
 
 ```sql
 SELECT id, v FROM MB90_D49 ORDER BY id;
 SELECT COUNT(*) FROM MB90_N49;
 ```
 
-**A**
+**A에서 2번 행을 취소** · 여기부터는 A만 사용합니다.
 
 ```sql
 ROLLBACK;
@@ -316,23 +324,54 @@ SELECT id, v FROM MB90_D49 ORDER BY id;
 SELECT COUNT(*) FROM MB90_N49;
 ```
 
-첫 행과 빈 테이블이 남습니다. 다음 중복 오류 2024는 3번 행의 커밋 후에, 문법 오류 2010은 4번 행의 커밋 전에 발생합니다.
+A에도 1번 행과 새 빈 테이블이 남습니다.
+
+#### DDL 실패 시점에 따른 차이
+
+아래 두 사례는 각자 **한 문장씩** 실행합니다. 오류가 나면 중단하는 실행기라면
+같은 연결에서 바로 다음 `ROLLBACK`부터 계속하세요.
+
+**테이블 이름 중복** · 3번 행을 입력한 후 이미 있는 `MB90_N49`를 다시 만듭니다.
 
 ```sql
 ALTER SESSION SET DETAILED_ERRORS = ON;
 BEGIN;
 INSERT INTO MB90_D49 VALUES (3, 30);
 CREATE TABLE MB90_N49 (id INTEGER);
-ROLLBACK;
-SELECT id FROM MB90_D49 ORDER BY id;
-BEGIN;
-INSERT INTO MB90_D49 VALUES (4, 40);
-CREATE TABLE MB90_INVALID49 (id INTEGER, ;
+```
+
+`ERR-02024`가 예상됩니다. 문법 검사를 통과하고 선행 커밋까지 끝난 시점이므로
+다음 `ROLLBACK`을 실행해도 1번과 3번이 남습니다.
+
+```sql
 ROLLBACK;
 SELECT id FROM MB90_D49 ORDER BY id;
 ```
 
-시간대 변경은 커밋하지 않습니다. 저장점이 열려 있으면 TRUNCATE는 2857로 거절됩니다. 두 경우 모두 롤백 후 1번과 3번만 남습니다.
+**문법 오류** · 4번 행을 추가한 뒤 열 목록 끝에 쉼표를 남긴 생성문을 단독으로 실행합니다.
+
+```sql
+BEGIN;
+INSERT INTO MB90_D49 VALUES (4, 40);
+```
+
+```sql
+CREATE TABLE MB90_INVALID49 (id INTEGER, );
+```
+
+여기서는 `ERR-02010`이 예상됩니다. 아직 선행 커밋 전입니다.
+아래 두 문장을 실행하면 4번은 취소되고 1번과 3번만 조회됩니다.
+
+```sql
+ROLLBACK;
+SELECT id FROM MB90_D49 ORDER BY id;
+```
+
+#### 세션 설정과 열린 저장점
+
+시간대만 바꾸면 5번 행은 커밋되지 않습니다. 6번 행을 넣고 저장점을 만든 뒤 `TRUNCATE`를
+실행하면 `ERR-02857`로 거절됩니다. 오류 후 같은 연결에서 저장점 정리와 전체 롤백을 마칩니다.
+두 경우 모두 전체 롤백 뒤 1번과 3번만 남습니다.
 
 ```sql
 BEGIN;
@@ -349,6 +388,8 @@ RELEASE SAVEPOINT s1;
 ROLLBACK;
 SELECT id FROM MB90_D49 ORDER BY id;
 ```
+
+#### 삭제·조건부 생성·전체 삭제 확인
 
 DELETE 직후 0행, 롤백 후 2행입니다. `IF NOT EXISTS`로 새 객체를 만들지 않아도 9번이 확정됩니다. TRUNCATE 뒤에는 마지막 INSERT만 취소되므로
 0행입니다.

@@ -56,6 +56,11 @@ CREATE UNIQUE INDEX ch8_index_email ON ch8_index_account(email);
 CREATE UNIQUE INDEX ch8_index_login ON ch8_index_account(tenant, login);
 
 SELECT id FROM ch8_index_account WHERE email IS NULL ORDER BY id;
+```
+
+machsql에서는 다음 명령으로 인덱스의 이름과 대상 컬럼을 확인합니다. SDK에서는 이 명령을 건너뛰세요.
+
+```text
 SHOW INDEX ch8_index_email;
 ```
 

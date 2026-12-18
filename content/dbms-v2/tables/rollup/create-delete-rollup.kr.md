@@ -88,7 +88,8 @@ SELECT rollup('min', 1, time) AS bucket, AVG(value)
 아니며, 잘못된 SQL이나 소스 검증을 모두 생략해 주는 옵션도 아닙니다.
 두 간격 컬럼은 60000ms이고 조회 평균은 00:00에 15, 00:01에 30입니다.
 
-IF NOT EXISTS 없이 같은 이름을 생성하면 오류입니다. 정상 실습과 분리해 확인합니다.
+다음 문장은 오류를 확인하는 예입니다. `IF NOT EXISTS` 없이 앞서 만든 `ch6_create_ru`와 같은 이름을
+사용해 `ERR-02024`가 발생합니다. 정상 실습에서는 건너뛰세요.
 
 ```sql
 CREATE ROLLUP ch6_create_ru ON ch6_create(value) INTERVAL 1 MIN;

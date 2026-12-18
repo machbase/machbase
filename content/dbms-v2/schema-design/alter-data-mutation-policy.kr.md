@@ -59,7 +59,7 @@ TAG 이력을 저장한 뒤 VOLATILE 캐시 갱신이 실패하면 이력은 남
 ### TRANSACTION, VOLATILE, LOOKUP
 
 - TRANSACTION은 일반 관계형 `UPDATE`와 트랜잭션을 지원합니다.
-- VOLATILE은 기본 키 일치 조건으로 대상을 지정합니다.
+- VOLATILE은 기본 키 일치 조건으로 대상을 지정합니다. [값 변경 예제](/kr/dbms-v2/tables/volatile/data-input-mutation/#volatile-primary-key-update)에서 새 값을 직접 지정하는 경우와 기존 값을 더하는 경우를 구분하세요.
 - LOOKUP은 일반 조건식을 사용할 수 있지만 기본 키 컬럼 자체는 바꿀 수 없습니다.
 
 LOOKUP UPDATE에는 WHERE 조건이 필요합니다. LOOKUP과 VOLATILE의 기본 키를 바꾸려면

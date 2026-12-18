@@ -52,7 +52,8 @@ LOOKUP 데이터는 생성, 입력, 갱신, 참조, 백업, 복구의 흐름으�
 [TABLE_REFRESH 구문](/kr/dbms-v2/sql/syntax/execute-procedure-syntax/#table-refresh)을
 참고하십시오.
 
-다음은 이 절차를 그대로 따라가는 실습입니다.
+다음 실습은 한 센서의 상태를 바꿉니다. 일반 `UPDATE` 결과를 확인할 때는 중간의
+`EXEC TABLE_REFRESH`를 건너뛰고 바로 다음 `SELECT`를 실행해도 됩니다.
 
 ```sql
 CREATE LOOKUP TABLE ch9_ops_sensor (
@@ -74,7 +75,7 @@ UPDATE ch9_ops_sensor
    SET status = 'INACTIVE', updated_at = NOW
  WHERE sensor_id = 'TEMP-01';
 
--- 필요하면 memory table에 다시 반영합니다.
+-- 저장본을 메모리에 다시 반영해야 할 때만 선택적으로 실행합니다.
 EXEC TABLE_REFRESH(ch9_ops_sensor);
 
 -- 대표 조회로 확인합니다.

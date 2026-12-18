@@ -149,6 +149,10 @@ PRIMARY KEY 컬럼에는 기본 인덱스가 생성되므로, 같은 컬럼에 �
 
 ## 데이터 삭제와 테이블 삭제
 
+이 절에서 `ch9_ddl_equip`은 **정의만 만들고 설비는 등록하지 않았습니다.**
+아래 두 삭제 모두 대상이 0행이며 중간의 `COUNT(*)`도 0입니다.
+실제로 퇴역 설비 한 행이 사라지는 과정은 [조건 삭제 실습](/kr/dbms-v2/tables/lookup/predicate-update-delete/#condition-lookup-delete)에서 확인할 수 있습니다.
+
 행을 삭제하려면 `DELETE` 문을 사용합니다. 단건 삭제는 PK 조건을 사용하는 것이 가장 명확합니다.
 
 ```sql

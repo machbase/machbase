@@ -66,6 +66,9 @@ UPDATE ch9_pk_price SET price = 89.0
 WHERE price_key = 'PROD-01:KR';
 ```
 
+같은 제품이라도 키가 다르므로 `PROD-01:KR`의 가격만 99.0에서 89.0으로 바뀝니다.
+`PROD-01:US`는 79.0으로 유지됩니다.
+
 LOOKUP 테이블은 PRIMARY KEY 컬럼을 하나만 지정할 수 있습니다. 여러 컬럼의 조합이
 비즈니스 키라면 조합 문자열 또는 대리키를 별도 PRIMARY KEY 컬럼으로 둡니다.
 

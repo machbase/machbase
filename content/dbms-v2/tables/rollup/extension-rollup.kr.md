@@ -81,7 +81,9 @@ SELECT /*+ ROLLUP_TABLE(ch6_ext_first) */
 등록 순서의 영향을 받습니다. 이 예제는 확장을 먼저 만들었지만, 결과가 특정 후보에
 의존해야 한다면 위처럼 명시합니다. 확장만 적용 가능한 환경에서는 힌트 없이 선택될 수도 있습니다.
 
-다음은 일반 ROLLUP을 강제하므로 의도적으로 실패하는 조회입니다.
+다음은 의도적으로 일반 ROLLUP을 지정한 실패 예제입니다. `ERR-02056`에서 `FIRST`를 찾을 수 없다고
+표시되면 `FIRST`의 인자와 함께 지정한 ROLLUP의 종류를 확인하세요. 위의 `ch6_ext_first`에는 필요한
+첫 값 정보가 있지만 `ch6_ext_plain`에는 없습니다.
 
 ```sql
 SELECT /*+ ROLLUP_TABLE(ch6_ext_plain) */

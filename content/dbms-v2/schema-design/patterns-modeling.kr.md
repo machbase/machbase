@@ -15,7 +15,7 @@ nextstep: tables
 
 | 현장 질문 | 설계 예제 |
 |---|---|
-| 전력량계의 1시간 합계가 맞는가? | [시간축과 계량 단위](#time-axis-modeling) |
+| 1시간 평균과 실제 사용량은 어떻게 다른가? | [시간축과 계량 단위](#time-axis-modeling) |
 | 파이프의 같은 위치를 여러 번 검사했다면? | [거리축과 회차 구분](#distance-axis-modeling) |
 | 화면만 빠르게 갱신하고 재시작 후 복구하려면? | [현재 상태 캐시](#state-cache-status-modeling) · [영속 데이터와 임시 상태](#persistent-temporary) |
 | 경보가 발생했을 때의 조건을 보려면? | [이벤트와 로그](#event-log-modeling-logs) · [기준 정보](#reference-master-modeling) |
@@ -25,6 +25,15 @@ nextstep: tables
 각 절은 서로 다른 모델입니다. 하나의 스크립트로 이어 실행하지 마세요. 전용 실습 DB에서
 기존 객체가 없는지 먼저 확인합니다. 스키마를 만들었다고 수집, 집계, 캐시 갱신이 모두 자동화되지는 않습니다.
 앱이나 스케줄러의 갱신 시점과 실패 후 재처리 방법도 함께 정합니다.
+
+| 사례 | 바로 실행했을 때 |
+|---|---|
+| 계량기·배관·경보의 스키마 | 입력 형식을 제안합니다. 직접 표본을 넣지 않으면 아래 조건 조회와 구간 집계는 0행입니다. |
+| 상태 캐시와 코드표 | `DEV-01`을 실제로 넣고 상태, 한글 이름과 표시 색을 확인할 수 있습니다. |
+| 집계 캐시 | 원본을 먼저 채워야 집계가 생깁니다. 평상시 갱신과 재시작 복구는 상황에 맞춰 한쪽만 실행하세요. |
+
+값을 넣고 결과까지 따라가려면 [전력량 계산](/kr/dbms-v2/cookbook/energy-total/), [거리축 조회](/kr/dbms-v2/tables/tag/query-analysis/#tag-query-distance),
+[애플리케이션 로그](/kr/dbms-v2/tables/log/patterns-scenarios/)를 사용하세요.
 
 <a id="time-axis-modeling"></a>
 
@@ -70,6 +79,9 @@ WHERE time >= NOW - 86400000000000
 GROUP BY meter_id, hour
 ORDER BY meter_id, hour;
 ```
+
+이 조건은 24시간 전부터의 **하한**만 지정합니다. 미래 시각을 잘못 저장한 행까지
+읽지 않으려면 같은 기준 시각을 상한으로도 제한하세요. 결과는 관측이 있는 시각대별 평균과 최댓값입니다.
 
 `kwh`가 누적 전력량이면 위 평균은 계량기 지시값의 평균이며 시간당 소비량이 아닙니다.
 구간 소비량은 시작, 종료 계량값의 차이와 계량기 초기화, 교체, 최댓값 초과 처리 규칙을
@@ -154,13 +166,16 @@ WHERE pipe_id = 'PIPE-A'
   AND distance BETWEEN 0.0 AND 50.0
 ORDER BY distance;
 
--- 임계치 이하 구간 조회
+-- 임계치 미만 구간 조회
 SELECT pipe_id, distance, thickness
 FROM pipeline_thickness
 WHERE pipe_id = 'PIPE-A'
   AND thickness < 8.0   -- 두께가 8mm 미만인 구간
 ORDER BY distance;
 ```
+
+첫 조회에는 0m와 50m 지점도 포함됩니다. 두 번째는 두께가 **8mm 미만**인 지점만 찾습니다.
+두께가 정확히 8mm이면 제외되며, 위치 조건이 없어 50m 밖의 얇은 지점도 대상입니다.
 
 두 조회는 조건의 성격이 다릅니다. 첫 번째의 `distance`는 `BASEDISTANCE`로 선언한 축이므로
 구간을 지정하면 읽을 범위 자체가 좁아집니다. 두 번째의 `thickness`는 일반 값 컬럼이라서
@@ -184,8 +199,8 @@ ORDER BY segment_start;
 ```
 
 `FLOOR(distance / 10.0) * 10`은 거리를 10m 단위로 내림해 `0`, `10`, `20` 같은 구간 시작점을
-만듭니다. 한 구간 안의 측정값이 한 행으로 모이므로, 구간 개수는 검사한 거리 범위를 10으로
-나눈 만큼입니다.
+만듭니다. 9.9m는 0m 구간에, 정확히 10m는 10m 구간에 들어갑니다. 0m와 50m 두 지점에만
+측정값이 있다면 결과도 0m와 50m 두 행입니다. 비어 있는 중간 구간을 자동으로 채우지 않습니다.
 
 평균과 함께 최솟값을 가져오는 것이 중요합니다. 10m 안에 한 점만 얇아도 평균은 기준 안에
 머물 수 있지만 `min_thickness`에는 드러납니다.
@@ -215,6 +230,9 @@ WHERE inspector = 'INSPECTOR-01'
   AND distance BETWEEN 100.0 AND 200.0
 ORDER BY time;
 ```
+
+`BETWEEN`은 양 끝을 포함하므로 1월 2일 자정의 관측도 조건에 맞습니다.
+1월 1일 하루만 보려면 1일 자정 이상, 2일 자정 미만으로 기간을 정하세요.
 
 여기서 축은 `time`이고 `distance`는 일반 컬럼입니다. 앞의 `pipeline_thickness`와 이름은 같지만
 역할이 다릅니다. 그래서 거리 조건은 읽을 범위를 좁히지 못하고, 시각 범위로 읽은 행을 걸러내는
@@ -285,6 +303,8 @@ FROM device_status
 WHERE device_id = 'DEV-01';
 ```
 
+두 조회 모두 `DEV-01` 한 행을 반환합니다. 상태는 `WARNING`, 측정값은 78.5입니다.
+
 `device_status`는 `device_id`가 PRIMARY KEY이므로 디바이스당 한 행만 있습니다. 따라서 첫
 조회는 현재 ALARM이나 WARNING인 디바이스 목록을, 두 번째는 한 디바이스의 현재 상태 한 행을
 돌려줍니다. 이력이 아니라 **현재 값**입니다.
@@ -315,8 +335,7 @@ JOIN status_definition s ON d.status = s.code
 ORDER BY s.severity DESC;
 ```
 
-JOIN은 캐시의 상태 코드를 화면에 쓸 이름과 색으로 바꾸고, 심각도가 높은 디바이스를 먼저
-보여 줍니다.
+앞서 입력한 `DEV-01`의 결과는 `경고`, `yellow`, `78.5`입니다. 표시할 장치가 여러 대면 심각도가 높은 순서로 나옵니다.
 
 주의할 점은 `status_definition`에 없는 코드를 가진 디바이스가 이 결과에서 **빠진다**는
 것입니다. 새 상태 코드를 추가할 때 정의 테이블을 함께 갱신하거나, 누락을 드러내야 한다면
@@ -379,8 +398,9 @@ ORDER BY total DESC;
 첫 조회는 심각도별 건수를, 두 번째는 소스별 전체 건수와 그중 CRITICAL(`severity = 4`) 건수를
 함께 돌려줍니다. `CASE`로 세는 방식이라 한 번 읽어 두 값을 얻습니다.
 
-`_arrival_time`은 **서버가 행을 받은 시각**입니다. 이벤트가 실제로 발생한 시각과 다를 수
-있으므로, 발생 시각으로 집계해야 한다면 발생 시각 컬럼을 따로 두십시오. 두 시각의 차이는
+`_arrival_time`은 LOG의 도착 시각입니다. 직접 값을 지정하지 않으면 서버 시각을 사용하고,
+시각이 역전되면 설정에 따라 보정되거나 입력이 거부될 수 있습니다. 장치에서 이벤트가 발생한 시각이
+필요하면 별도 컬럼을 두세요. 두 시각의 차이는
 [_arrival_time 시간 모델](/kr/dbms-v2/tables/log/arrival-time-model/)에 있습니다.
 
 ### 로그 레벨 필터 패턴
@@ -499,6 +519,8 @@ LOOKUP 테이블을 조인합니다. 실제 조인 구문과 실행 계획 확�
 유지하는 패턴입니다. 두 저장 경로가 하나의 트랜잭션으로 처리된다고 가정하지 말고,
 캐시 지연과 실패 후 재구성 절차를 함께 설계합니다.
 
+<a id="sensor-cache-create"></a>
+
 ### 원본 + 집계 캐시 패턴
 
 원본 데이터는 영속 테이블에, 집계 결과는 VOLATILE 테이블에 저장합니다.
@@ -522,6 +544,8 @@ CREATE VOLATILE TABLE sensor_recent_avg (
 );
 ```
 
+<a id="sensor-cache-update"></a>
+
 ### 캐시 갱신 패턴
 
 캐시 한 행은 센서 하나의 최근 2시간 통계입니다. `base_ts`는 집계 창의 경계가 아니라
@@ -529,6 +553,11 @@ CREATE VOLATILE TABLE sensor_recent_avg (
 시각의 결과를 비교해야 하면 실행마다 기준 시각을 한 번 정해 사용합니다.
 아래 예제는 미래 시각의 측정값을 제외합니다. 결과 비교 시에는 각 SQL의 `NOW` 대신
 동일한 고정 기준 시각을 전달해 하한과 상한을 함께 계산합니다.
+
+{{< callout type="warning" >}}
+아래 `DELETE`는 실습 캐시를 모두 비웁니다. `sensor_data`에 최근 두 시간에 해당하는 관측이
+없으면 뒤의 입력도 0건이고 화면 조회도 0행입니다. 먼저 원본의 센서 이름과 측정 시각을 확인하세요.
+{{< /callout >}}
 
 ```sql
 -- 주기적 집계 갱신 (1시간마다 실행)
@@ -570,21 +599,15 @@ ORDER BY sensor_id, base_ts;
 
 ### 장애 복구
 
-서버를 재시작하면 VOLATILE 테이블의 데이터는 사라지지만 테이블 정의는 남습니다. 원본
-TAG 테이블에서 같은 최근 2시간 통계를 재계산합니다. 아래 CREATE는 최초 구축처럼 테이블이
-없을 때만 테이블을 만듭니다. 원본 보존 기간 안에 재계산할 데이터가 남아 있어야 합니다.
+서버 재시작 후에는 `sensor_recent_avg`의 테이블 정의가 남고 행만 사라집니다.
+첫 설치에서만 [테이블 생성](#sensor-cache-create)을 실행합니다. 같은 이름으로 다시 생성하면
+`ERR-02024`가 발생합니다. 이 절을 읽기 위해 서버를 재시작할 필요는 없습니다.
+
+아래 SQL은 재시작 후 **캐시가 비어 있고 최근 2시간의 원본이 남아 있을 때만** 사용합니다.
+[정상 갱신](#sensor-cache-update)을 이미 실행했다면 건너뛰세요. 같은 센서를 다시 넣으면 기본 키가 충돌합니다.
 
 ```sql
--- 캐시 재구성 (서버 재시작 후)
-CREATE VOLATILE TABLE sensor_recent_avg (
-    key_id    VARCHAR(64) PRIMARY KEY,
-    sensor_id VARCHAR(64),
-    base_ts   DATETIME,
-    avg_val   DOUBLE,
-    max_val   DOUBLE,
-    cnt       LONG
-);
-
+-- 비어 있는 캐시에 원본의 최근 2시간 통계를 다시 입력합니다.
 INSERT INTO sensor_recent_avg
 SELECT name,
        name, MAX(time), AVG(value), MAX(value), COUNT(*)
