@@ -4,9 +4,14 @@ title: 시간대별 데이터 분석
 weight: 110
 toc: true
 original: /kr/dbms/time-series-sql/time-zones/
+description: 한 번 발생한 사건을 여러 지역의 시계로 표시하고 일광절약시간이 바뀌는 날을 비교합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "timezone" "같은 UTC 순간을 지역 시각으로 표시" >}}
+
+계산 환경에 설치된 시간대 자료가 다르면 지역 전환 규칙도 다를 수 있습니다. [서버의 시간대 정보](/kr/dbms-v2/reference/configuration/configuration-timezone/)와 함께 확인하세요.
 
 센서 측정 순간이 같아도 서울과 UTC의 집계 날짜가 다를 수 있습니다. `AT TIME ZONE`으로 한 행에서 각 지역 시각을 구합니다.
 

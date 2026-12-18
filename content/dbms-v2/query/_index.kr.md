@@ -4,11 +4,22 @@ title: 조회와 분석
 weight: 90
 toc: true
 original: /kr/dbms/time-series-sql/
+description: “특정 시각에 어떤 상태였나”, “얼마나 변했나”, “어떤 관측을 남길까”에 맞는 SQL을 선택합니다.
 ---
 
-{{< dbms_since "v9.0.0" >}} 이 장의 실습에는 Machbase DBMS 9.0 Standard Edition을 사용하세요.
+{{< dbms_since "v9.0.0" >}} Standard Edition의 실습입니다. 그래프는 예시 입력의 조회 결과를 보여줍니다. 서버에 접속하거나 데이터를 변경하지 않습니다.
 
-시각이 서로 다른 센서 관측을 결합하고, 태그별 최신 상태를 조회하며, 일정한 시간 간격의 통계와 차트용 관측을 만듭니다. 이 장의 기능은 Standard Edition을 기준으로 설명합니다.
+{{< v2-cards >}}
+query/joins|이벤트와 센서 결합|서로 다른 시각의 실측을 매칭하거나 중간값 계산
+query/latest|센서별 최신 상태|전체 최신 시각이 아닌 개별 센서의 마지막 관측 선택
+query/sample|시간 단위의 통계|빈 구간 처리와 시작 시각 선택
+query/subsample|차트에 원본 일부 표시|파형의 굴곡과 극값을 남기는 6개 방법 비교
+query/rows|누적값과 이동 평균|현재 행에 더할 이전 행 수 선택
+query/time-zones|시간대 변환|같은 사건이 서울과 뉴욕에서 언제 발생했는지 확인
+{{< /v2-cards >}}
+
+예제 SQL을 실행하기 전 [공통 실습 준비](#실습-준비)에서 테이블 이름과 시간대를 확인하세요.
+조회 구조부터 익히려면 [SELECT 기초](/kr/dbms-v2/query/select/)로 시작합니다.
 
 ## 구성
 

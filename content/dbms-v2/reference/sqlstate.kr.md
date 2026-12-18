@@ -11,7 +11,7 @@ original: /kr/dbms/reference/sqlstate/
 오류 번호나 기호를 검색하세요. — 표시는 지정된 세부 분류가 없음을 뜻합니다. 드라이버에서 기본값 HY000을 받을 수 있습니다. 2031은 잠금 경합과 직렬화 실패를 모두
 가리킬 수 있으므로 번호만으로 재시도하지 마세요.
 
-[CSV](/dbms/machbase-sqlstate.csv) · [오류 진단](/kr/dbms-v2/reference/error-codes/#sqlstate)
+[CSV](/assets/dbms-v2/machbase-sqlstate.csv) · [오류 진단](/kr/dbms-v2/reference/error-codes/#sqlstate)
 
 SQLSTATE `21000`은 `ERR-02131`과 `ERR-02391`이 공유합니다. [동률 충돌](/kr/dbms-v2/reference/error-codes/#tie-conflict)은 번호 2391로
 구분합니다.
@@ -317,6 +317,7 @@ SQLSTATE `21000`은 `ERR-02131`과 `ERR-02391`이 공유합니다. [동률 충�
 | `ERR-01651` | `ERR_SM_BACKUP_PARENT_NOT_FOUND` | — |
 | `ERR-01652` | `ERR_SM_BACKUP_PARENT_INVALID` | — |
 | `ERR-01653` | `ERR_SM_BACKUP_PARENT_READ` | — |
+| [`ERR-01654`](/kr/dbms-v2/reference/error-codes/#storage-help) | `ERR_SM_INC_BACKUP_AFTER_TIME_RANGE` | — |
 | `ERR-01701` | `ERR_SM_TBS_REFERENCED_BY_OBJECTS` | — |
 | `ERR-01702` | `ERR_SM_TBS_NOT_EXIST` | — |
 | `ERR-01703` | `ERR_SM_TBS_CANNOT_DROP_SYSTEM_TBS` | — |

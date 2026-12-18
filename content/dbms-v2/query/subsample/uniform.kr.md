@@ -4,9 +4,14 @@ title: 'UNIFORM: 행 위치의 균등 선택'
 weight: 40
 toc: true
 original: /kr/dbms/time-series-sql/subsample/uniform/
+description: 전체 행을 고르게 훑어볼 때 사용합니다. 목표 점 수를 줄이면 짧은 이상 신호가 빠질 수 있습니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "samples" "원본 8행에서 UNIFORM로 선택한 점" "uniform" >}}
+
+점선은 원본, 실선은 선택된 관측의 연결입니다. 아래 SQL은 [공통 실습 자료](/kr/dbms-v2/query/#실습-준비)의 `TS13_SUB`를 사용합니다.
 
 UNIFORM은 값을 전혀 보지 않고 **행의 순서 위치**만으로 고르게 솎아냅니다.
 전체 추세를 대략 훑어보거나, 값이 어떻든 일정한 개수만 받아야 할 때 씁니다.

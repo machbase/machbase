@@ -981,7 +981,8 @@ Tagdata 테이블의 Rollup 정보를 표시합니다.
 ### V$LICENSE_INFO
 ---
 
-라이선스 정보를 표시합니다.
+라이선스 정보를 표시합니다. 9.0 Standard의 Express는 [마지막 성공 점검의 사용량과 한도](/kr/dbms-v2/operations/license/)를 확인할 수 있습니다.
+DBS 초과로 새 SELECT가 차단된 경우에는 SYS도 이 뷰를 조회할 수 없습니다. [오류 3038의 로그 확인](/kr/dbms-v2/troubleshooting/express-3038/)을 참고하세요.
 
 | 컬럼 이름            | 설명                     |
 | ---------------- | ---------------------- |

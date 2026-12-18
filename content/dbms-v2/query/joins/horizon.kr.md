@@ -1,12 +1,17 @@
 ---
 type: dbms-v2
-title: 'HORIZON JOIN: 여러 오프셋 시각의 조회'
+title: HORIZON JOIN · 여러 시점의 상태 비교
 weight: 60
 toc: true
 original: /kr/dbms/time-series-sql/joins/horizon/
+description: 알람이 발생하기 전과 후의 상태를 같은 간격으로 대조합니다. 오프셋마다 직전 관측을 새로 찾습니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "join" "모터 실측과 이벤트의 매칭 · HORIZON" "horizon" >}}
+
+21초의 1분 뒤에는 81초의 조회 시각을 만듭니다. 마지막 실측이 50초라면 그 상태가 유지됩니다. 조회 시각과 실측 시각의 차이를 결과표에서 확인하세요.
 
 "알람 1분 전, 알람 시점, 알람 1분 후의 상태를 나란히 보고 싶다"는 요구를 한 번에 처리합니다.
 HORIZON JOIN은 이벤트마다 여러 시간 오프셋을 더해 조회 시각을 만들고,

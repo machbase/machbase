@@ -4,9 +4,14 @@ title: SAMPLE BY와 FILL
 weight: 30
 toc: true
 original: /kr/dbms/time-series-sql/sample/
+description: 관측을 시간 구간으로 나누어 건수와 평균을 계산합니다. 입력이 없는 구간에 무엇을 표시할지도 정합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "buckets" "같은 18건의 관측을 다른 시간 간격으로 집계" >}}
+
+시간 간격을 바꾸면 구간의 수와 평균이 달라집니다. 관측이 없는 시간을 0으로 기록할지, NULL로 둘지, [빈 구간을 채울지](/kr/dbms-v2/query/sample/fill/)는 측정 의미에 따라 정합니다.
 
 1초에 한 번 쌓인 값을 1년치 그대로 조회하면 수천만 행이 됩니다.
 SAMPLE BY는 시간축을 일정한 구간으로 묶어 "분당 평균", "시간당 최대"처럼 줄입니다.

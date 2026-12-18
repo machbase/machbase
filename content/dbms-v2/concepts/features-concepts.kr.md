@@ -1,28 +1,25 @@
 ---
 type: dbms-v2
-title: 주요 기능과 용어 구분
-weight: 30
+title: 원본·집계·표본의 차이
+weight: 20
 toc: true
 original: /kr/dbms/core-concepts/features-concepts/
+description: 보고서의 평균, 원본 파형의 모양, 장기 보관 비용은 각각 다른 도구로 다룹니다.
 ---
 
 {{< dbms_since >}}
 
-Machbase DBMS의 장기 데이터 운영에 필요한 ROLLUP, SAMPLE BY, SUBSAMPLE, Retention Policy,
-Backup, Restore, Mount의 역할과 선택 기준을 설명합니다. 생성 구문과 운영 절차는 각 기능의
-상세 문서에서 다룹니다.
+## 결과 한 행이 의미하는 것
 
-원본은 개별 사건이나 측정값을 다시 분석하는 데 사용하고, 집계는 많은 원본을 요약해
-반복 조회에 사용합니다. 보관 정책은 무엇을 언제 삭제할지 정하고, 백업은 장애가 발생했을 때
-복구할 자료를 준비합니다. 이 목적들을 구분해야 집계가 남아 있다는 이유로 필요한 원본을
-삭제하거나, 복제가 있다는 이유로 백업을 생략하는 일을 피할 수 있습니다.
+| 질문 | 방법 | 결과에 남는 정보 |
+|---|---|---|
+| 매분 평균 온도는? | [SAMPLE BY](/kr/dbms-v2/query/sample/) | 구간에서 새로 계산한 값 |
+| 같은 보고서를 반복 조회하려면? | [ROLLUP](/kr/dbms-v2/tables/rollup/) | 관리되는 구간 통계 |
+| 차트에 원본 일부만 표시하려면? | [SUBSAMPLE](/kr/dbms-v2/query/subsample/) | 원본에 실제로 있던 시각과 값 |
+| 원본을 다른 곳에 전달하려면? | [COPY TO FILE](/kr/dbms-v2/files/export/) | SELECT로 선택한 행과 열 |
+| 장애 이전 상태로 되돌리려면? | [BACKUP과 RESTORE](/kr/dbms-v2/operations/admin/backup-restore-mount/) | 복구에 쓰는 백업 이미지 |
 
-- **[ROLLUP 통계의 역할](#role-statistics-rollup)** -- 반복 집계의 조회 비용을 줄이는 방법
-- **[데이터를 줄이는 세 가지 방법](#reduce-rollup-sample-subsample)** -- ROLLUP, SAMPLE BY, SUBSAMPLE의 구분
-- **[Retention Policy의 역할](#role-retention-policy)** -- 기간에 따라 데이터를 자동 정리하는 방법
-- **[Backup, Restore, Mount의 관계](#concepts-backup-restore-mount)** -- 보호, 복구, 조회 목적의 구분
-
-<a id="role-statistics-rollup"></a>
+{{< v2-figure "rollup" >}}
 
 ## ROLLUP 통계의 역할
 

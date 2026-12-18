@@ -16,6 +16,9 @@
 <script defer src="{{ $js.RelPermalink }}"></script>
 {{- if or .Params.lab .Params.labs (in .RawContent "v2-lab") }}
 {{- $labJS := resources.Get "dbms-v2/labs.js" | fingerprint }}
+{{ if findRE `v2-lab "(join|samples|rows|buckets)"` .RawContent }}
+<script type="application/json" id="lab-series">{{ (index site.Data "dbms-v2").series | jsonify | safeJS }}</script>
+{{ end }}
 <script defer src="{{ $labJS.RelPermalink }}"></script>
 {{ end }}
 </head>

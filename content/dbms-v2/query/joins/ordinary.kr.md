@@ -1,9 +1,10 @@
 ---
 type: dbms-v2
-title: 일반 JOIN과 시계열 JOIN 비교
+title: 일반 JOIN · 같은 키를 가진 행 결합
 weight: 70
 toc: true
 original: /kr/dbms/time-series-sql/joins/ordinary/
+description: 한 장비에 여러 경보와 여러 작업이 연결될 때 일반 JOIN으로 생기는 조합을 확인합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}

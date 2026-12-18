@@ -4,9 +4,14 @@ title: SUBSAMPLE · 원본에서 표본 선택
 weight: 40
 toc: true
 original: /kr/dbms/time-series-sql/subsample/
+description: 목표 행 수를 바꾸며 같은 신호에서 어떤 실측이 남는지 비교합니다. 집계와 달리 선택된 점은 원본 데이터입니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "samples" "LTTB · MINMAX · M4 · UNIFORM · CADENCE · SDT 비교" >}}
+
+원본의 ID 3이 최댓값 7이고 ID 4는 최솟값 −1입니다. 네 점만 선택할 때 두 극값과 마지막 점이 남는지 살펴보세요. 선택 기준에 따라 목표 수보다 적은 행이 나올 수 있습니다.
 
 차트 한 장에 찍을 수 있는 점은 화면 가로 픽셀 수만큼입니다.
 수십만 행을 그대로 보내면 네트워크와 브라우저만 느려지고 그림은 같습니다.

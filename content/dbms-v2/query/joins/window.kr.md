@@ -1,12 +1,17 @@
 ---
 type: dbms-v2
-title: 'WINDOW JOIN: 이벤트 시간창의 집계'
+title: WINDOW JOIN · 이벤트 주변의 집계
 weight: 50
 toc: true
 original: /kr/dbms/time-series-sql/joins/window/
+description: 한 이벤트에 여러 측정값이 대응할 때 구간 내의 건수와 평균을 계산합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "join" "모터 실측과 이벤트의 매칭 · WINDOW" "window" >}}
+
+21초에서 지난 60초 동안의 관측은 7건입니다. 60초 시점에도 같은 폭으로 몇 건이 들어오는지 비교하세요.
 
 앞의 JOIN들은 이벤트마다 관측 **한 행**을 돌려줍니다.
 WINDOW JOIN은 이벤트 시각을 기준으로 한 시간창 안의 관측을 **모두 모아 집계**합니다.

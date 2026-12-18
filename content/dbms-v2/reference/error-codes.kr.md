@@ -21,7 +21,7 @@ Machbase 오류는 machsql, 드라이버 예외 메시지와 서버 trace 로그
 {{< dbms_since "v9.0.0" >}}
 
 드라이버에서 Machbase 번호와 다섯 자리 SQLSTATE를 함께 확인하세요. 상세 모드가 꺼져 있어도 코드 분류는 제공됩니다. [전체 분류표
-다운로드](/dbms/machbase-sqlstate.csv)에서 빈 칸은 미분류이며 기본 반환값은 `HY000`입니다.
+다운로드](/assets/dbms-v2/machbase-sqlstate.csv)에서 빈 칸은 미분류이며 기본 반환값은 `HY000`입니다.
 
 | 오류 | SQLSTATE | 의미 |
 |---|---|---|
@@ -149,6 +149,13 @@ Standard Edition에서도 윈도 중첩이나 WHERE의 직접 호출은 제한�
 
 정렬 ROLLUP 오류의 상세 조건은 [복합 키 FIRST/LAST와 정렬 ROLLUP](/kr/dbms-v2/tables/rollup/extension-rollup/#composite-first-last)을
 참고하십시오.
+
+## 백업·라이선스 오류 {#storage-help}
+
+| 오류 | 확인할 조건 | 다음 조치 |
+|---|---|---|
+| `ERR-01654` · `ERR_SM_INC_BACKUP_AFTER_TIME_RANGE` | TAG가 포함된 기간 백업을 부모로 증분 백업 시도 | [전체 백업과 증분 체인](/kr/dbms-v2/operations/admin/backup-restore-mount/)에서 FROM·TO 없는 새 전체 백업부터 준비 |
+| `ERR-03038` · `ERR_MM_LICENSE_VIOLATION` | 오류 본문에 DBS storage가 포함될 때 | [마지막 저장소 점검 확인](/kr/dbms-v2/troubleshooting/express-3038/). 다른 위반 사유는 라이선스 조건 확인 |
 
 ## 시스템 리소스 오류
 

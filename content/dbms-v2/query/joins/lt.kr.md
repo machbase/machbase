@@ -1,12 +1,17 @@
 ---
 type: dbms-v2
-title: 'LT JOIN: 같은 시각을 제외한 직전 상태'
+title: LT JOIN · 같은 시각을 제외한 직전 값
 weight: 20
 toc: true
 original: /kr/dbms/time-series-sql/joins/lt/
+description: 설정 변경 직전의 상태를 찾을 때 변경 시각에 이미 반영된 값은 비교에서 제외합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "join" "모터 실측과 이벤트의 매칭 · LT" "lt" >}}
+
+10초를 선택하고 ASOF와 LT를 번갈아 보세요. 같은 시각을 허용하면 100, 제외하면 8초의 값 64가 남습니다.
 
 [ASOF JOIN](/kr/dbms-v2/query/joins/asof/)과 거의 같지만 한 가지가 다릅니다.
 ASOF는 이벤트와 **같은 시각**의 관측도 후보로 받아들이는 반면,

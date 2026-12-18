@@ -4,9 +4,14 @@ title: 'MINMAX: 구간별 극값 보존'
 weight: 20
 toc: true
 original: /kr/dbms/time-series-sql/subsample/minmax/
+description: 구간에서 작은 값과 큰 값을 함께 확인합니다. 선택한 값의 시각은 원본 행의 시각입니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "samples" "원본 8행에서 MINMAX로 선택한 점" "minmax" >}}
+
+점선은 원본, 실선은 선택된 관측의 연결입니다. 아래 SQL은 [공통 실습 자료](/kr/dbms-v2/query/#실습-준비)의 `TS13_SUB`를 사용합니다.
 
 진동이나 전류처럼 값이 빠르게 오르내리는 신호에서는 평균을 내면 봉우리가 사라집니다.
 MINMAX는 시간 구간마다 **최솟값 행과 최댓값 행** 두 개만 남겨 신호의 위아래 폭을 유지합니다.

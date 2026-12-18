@@ -1,12 +1,17 @@
 ---
 type: dbms-v2
-title: 'SPLICE JOIN: 양쪽 관측의 변화 시점'
+title: SPLICE JOIN · 두 신호의 변화 시점
 weight: 80
 toc: true
 original: /kr/dbms/time-series-sql/joins/splice/
+description: 이벤트와 모터 신호 중 하나가 바뀌는 시점마다 양쪽의 최근 상태를 표시합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "join" "모터 실측과 이벤트의 매칭 · SPLICE" "splice" >}}
+
+21초를 고르면 18초의 실측을 이어받고 22·24·28초의 모터 변화마다 이벤트 2가 다시 표시됩니다. 조인된 행 수를 이벤트 발생 건수로 세지 마세요.
 
 Machbase 9.0 Standard Edition의 SPLICE JOIN은 같은 키에 대해 양쪽 입력의 관측 시각을 합친 시간축을 만듭니다. 어느 한쪽에서 새 관측이 들어오면
 반대쪽의 가장 최근 값과 실제 관측 시각을 함께 보여 줍니다.

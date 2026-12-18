@@ -1,12 +1,17 @@
 ---
 type: dbms-v2
-title: 'NEAREST JOIN: 가장 가까운 관측값'
+title: NEAREST JOIN · 가장 가까운 관측
 weight: 30
 toc: true
 original: /kr/dbms/time-series-sql/joins/nearest/
+description: 두 수집기의 시계가 어긋난 경우 시간 차가 가장 작은 실측을 고릅니다. 이벤트 뒤의 값도 선택될 수 있습니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "join" "모터 실측과 이벤트의 매칭 · NEAREST" "nearest" >}}
+
+21초에서 NEAREST는 22초의 484를, ASOF는 18초의 324를 고릅니다. 사건의 원인을 분석할 때 미래 값이 섞이지 않아야 한다면 ASOF가 적합합니다.
 
 [ASOF](/kr/dbms-v2/query/joins/asof/)와 [LT](/kr/dbms-v2/query/joins/lt/)는 이벤트보다 과거만 보지만,
 NEAREST는 **전후를 모두 보고 시간차가 가장 작은** 관측을 고릅니다.

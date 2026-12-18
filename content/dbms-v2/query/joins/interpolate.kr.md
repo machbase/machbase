@@ -1,12 +1,17 @@
 ---
 type: dbms-v2
-title: 'INTERPOLATE JOIN: 실측 사이의 선형 보간'
+title: INTERPOLATE JOIN · 앞뒤 실측 사이 보간
 weight: 40
 toc: true
 original: /kr/dbms/time-series-sql/joins/interpolate/
+description: 관측이 없는 시점의 값을 앞뒤 두 측정값으로 추정합니다. 센서가 꺼진 긴 구간은 허용 간격으로 걸러냅니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "join" "모터 실측과 이벤트의 매칭 · INTERPOLATE" "interpolate" >}}
+
+21초는 18초와 22초 사이에 있습니다. MAX GAP을 3초에서 4초로 바꿔 보세요. 기준 시각에서 가까운 한쪽까지의 거리만으로는 보간 여부를 판단할 수 없습니다.
 
 앞의 세 JOIN은 저장된 관측 하나를 **고릅니다**.
 INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계산합니다**.

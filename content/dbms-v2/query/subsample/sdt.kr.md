@@ -4,9 +4,14 @@ title: 'SDT: 허용 편차로 관측 압축'
 weight: 60
 toc: true
 original: /kr/dbms/time-series-sql/subsample/sdt/
+description: 허용 편차를 조절해 변화가 크지 않은 구간을 압축합니다. 결과 행 수는 입력 신호에 따라 달라집니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "samples" "원본 8행에서 SDT로 선택한 점" "sdt" >}}
+
+점선은 원본, 실선은 선택된 관측의 연결입니다. 아래 SQL은 [공통 실습 자료](/kr/dbms-v2/query/#실습-준비)의 `TS13_SUB`를 사용합니다.
 
 SDT(Swinging Door Trending)는 값이 완만하게 변하는 구간에서 중간 관측을 줄입니다. `compdev`로 압축할 때의 허용 편차를 지정합니다. 남는 행 수는
 신호에 따라 달라집니다.

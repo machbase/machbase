@@ -4,9 +4,14 @@ title: 'CADENCE: 일정 행 간격으로 선택'
 weight: 50
 toc: true
 original: /kr/dbms/time-series-sql/subsample/cadence/
+description: 세 행마다 원본을 남기는 식으로 행 간격을 고정합니다. 측정 시각이 불규칙하면 시간 간격까지 같아지지는 않습니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "samples" "원본 8행에서 CADENCE로 선택한 점" "cadence" >}}
+
+점선은 원본, 실선은 선택된 관측의 연결입니다. 아래 SQL은 [공통 실습 자료](/kr/dbms-v2/query/#실습-준비)의 `TS13_SUB`를 사용합니다.
 
 CADENCE는 "n행마다 한 행"처럼 고정 간격으로 솎아냅니다.
 값도 시각도 보지 않고 행 순서만 세므로 가장 단순하고 비용이 낮습니다.

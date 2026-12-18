@@ -1,18 +1,21 @@
 ---
 type: dbms-v2
-title: Edition 개념
+title: Standard와 Cluster 선택
 weight: 40
 toc: true
 original: /kr/dbms/core-concepts/concepts-edition/
+description: 배치할 노드 수에 앞서 테이블 종류, 검색 기능, 장애 시 필요한 동작부터 점검합니다.
 ---
 
 {{< dbms_since >}}
 
-Edition은 배포 구조와 기능 지원 범위를 결정합니다. Standard는 단일 서버에서 시작하는
-구성이고, Cluster는 여러 노드가 저장과 처리를 나누는 구성입니다. 현재 데이터 크기뿐
-아니라 필요한 SQL 기능, 증가율, 장애 대응과 운영 역량을 함께 고려해 선택합니다.
+**현장 한 곳**에서 모터 이력과 정비 작업을 직접 조인하고 파일을 조회한다면
+Standard의 [단일 서버 구성](/kr/dbms-v2/architecture/standard/)을 먼저 검토하세요.
+여러 노드로 시계열 저장과 처리를 분산해야 하면 [Cluster 역할](/kr/dbms-v2/architecture/cluster/)별로 배치합니다.
+운영에 필요한 기능이 해당 에디션에 있는지 먼저 확인하세요.
 
-<a id="differences-standard-edition-cluster"></a>
+Express는 Standard 엔진의 [라이선스 및 자원 정책](/kr/dbms-v2/operations/license/)에 해당합니다.
+에디션별 기능 표의 O 표시는 용량이나 메모리 제한이 없다는 뜻이 아닙니다.
 
 ## Standard Edition과 Cluster Edition 차이
 

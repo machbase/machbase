@@ -4,9 +4,14 @@ title: 'LTTB: 곡선의 굴곡 보존'
 weight: 10
 toc: true
 original: /kr/dbms/time-series-sql/subsample/lttb/
+description: 꺾은선의 모양을 적은 수의 원본 점으로 근사합니다. 목표 수를 바꾸며 봉우리와 골짜기가 남는지 확인합니다.
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+{{< v2-lab "samples" "원본 8행에서 LTTB로 선택한 점" "lttb" >}}
+
+점선은 원본, 실선은 선택된 관측의 연결입니다. 아래 SQL은 [공통 실습 자료](/kr/dbms-v2/query/#실습-준비)의 `TS13_SUB`를 사용합니다.
 
 차트에서 선의 **모양**을 가장 잘 살려 주는 알고리즘입니다.
 LTTB는 Largest Triangle Three Buckets의 약자로, 각 구간에서
