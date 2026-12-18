@@ -24,6 +24,8 @@ LANGUAGE_EXAMPLES = {
     'sql/functions/blob-to-text/', 'sql/functions/text-to-blob/', 'sql/functions/cast/',
     'sql/types/', 'tables/log/text-search-keyword-index/', 'files/read/sql-source/'
 }
+# Hugo also includes the examples in the combined function reference.
+GENERATED_LANGUAGE_EXAMPLES = LANGUAGE_EXAMPLES | {'sql/functions/functions-full/'}
 
 
 class Probe(HTMLParser):
@@ -34,6 +36,7 @@ class Probe(HTMLParser):
         self.missing_alt = []
         self.targets = set()
         self.main = False
+        self.hangul_in_main = False
         self.rails = set()
         self.labs = set()
         self.tags = Counter()
@@ -76,6 +79,10 @@ class Probe(HTMLParser):
                 if self.main and tag == 'a' and 'compare' not in a.get('class', ''):
                     self.targets.add(a[key])
 
+    def handle_data(self, data):
+        if self.main and not self.hangul_in_main and HANGUL.search(data):
+            self.hangul_in_main = True
+
     def handle_endtag(self, tag):
         if tag == 'main':
             self.main = False
@@ -101,8 +108,8 @@ def audit_page(root, f, prefix, lang, url, errors):
         errors.append((url, 'missing metadata'))
     if 'aliases:' in header or not raw.strip():
         errors.append((url, 'unexpected alias or empty page'))
-    if lang != 'kr' and rel not in LANGUAGE_EXAMPLES and HANGUL.search(raw):
-        errors.append((url, 'untranslated text or URL'))
+    if lang != 'kr' and bool(HANGUL.search(raw)) != (rel in LANGUAGE_EXAMPLES):
+        errors.append((url, 'check Korean examples and untranslated source text'))
     if re.search(r'pgwire|postgresql.{0,40}(?:client|클라이언트|クライアント)', raw, re.I):
         errors.append((url, 'out-of-scope client documentation'))
     if not page.is_file():
@@ -117,6 +124,8 @@ def audit_page(root, f, prefix, lang, url, errors):
         download = md.read_text(encoding='utf-8')
         if not download.startswith('# ') or re.search(r'\{\{[<%]|ZgotmplZ|HAHAHUGO', download):
             errors.append((url, 'unexpanded Markdown'))
+        if lang != 'kr' and bool(HANGUL.search(download)) != (rel in GENERATED_LANGUAGE_EXAMPLES):
+            errors.append((url, 'check Korean examples in generated Markdown'))
         if lang != 'kr' and '/kr/dbms-v2/' in download:
             errors.append((url, 'Korean v2 route in localized Markdown'))
     if 'nextstep:' in header:
@@ -144,6 +153,8 @@ def audit_page(root, f, prefix, lang, url, errors):
         if marker in text:
             errors.append((url, marker))
     doc = Probe(text)
+    if lang != 'kr' and doc.hangul_in_main != (rel in GENERATED_LANGUAGE_EXAMPLES):
+        errors.append((url, 'check Korean examples in generated HTML'))
     if doc.tags['main'] != 1 or doc.tags['h1'] != 1:
         errors.append((url, 'expected one main and one h1', doc.tags['h1']))
     if doc.dups:
