@@ -1,15 +1,21 @@
 ---
 type: dbms-v2
-title: LOOKUP 제약, 오류, 문제 해결
+title: LOOKUP 기본 키·메모리·변경 오류
 weight: 80
 toc: true
 original: /kr/dbms/lookup-table-usage/constraints-errors-troubleshooting/
+description: 오류 번호로 기본 키 누락과 중복 선언, 타입 제한, 공유 메모리 부족을 구분하고 넓은 변경 범위를 점검합니다.
+nextstep: tables/lookup/primary-key-policy
 ---
 
 {{< dbms_since >}}
 
-LOOKUP 테이블의 제약 사항, 발생 가능한 오류, 문제 해결 방법을 다룹니다.
+테이블 정의에서 거부됐는지, 입력 도중 실패했는지, 실행은 됐지만 예상보다 많은 행이 바뀌었는지부터 구분하세요.
 
+- `ERR-02322`, `ERR-02171`, `ERR-02176`은 [기본 키의 선언과 수정 범위](#error-lookup-primary-key)를 확인합니다.
+- `ERR-02173`은 [지원하는 컬럼 타입](#error-lookup-column-type)을 확인합니다.
+- `ERR-01344`는 LOOKUP과 VOLATILE이 쓰는 [공유 메모리 한도](#error-lookup-memory-limit)를 함께 봅니다.
+- 여러 행이 바뀌었다면 [조건식](#too-many-lookup-predicate-update-delete-row)과 실제 대상 목록을 대조합니다.
 
 <a id="limitations-lookup-summary"></a>
 
@@ -100,25 +106,27 @@ SELECT * FROM V$STORAGE_DC_VOLATILE_TABLE;
 
 <a id="too-many-lookup-predicate-update-delete-row"></a>
 
-## 다중 row 변경 범위
+<a id="다중-row-변경-범위"></a>
 
-일반 predicate UPDATE/DELETE는 여러 row에 적용될 수 있습니다. 실행 전 같은 predicate로
-대상 수를 확인하고 [일반 predicate UPDATE/DELETE](/kr/dbms-v2/tables/lookup/predicate-update-delete/)의 계약을
-따릅니다.
+## 예상보다 많은 행이 바뀌었을 때
+
+`UPDATE`와 `DELETE`는 조건에 맞는 행을 모두 변경합니다. 서울에서 가동 대기 중인 장치만
+바꾸려면 위치와 상태를 모두 지정하세요. [대상 행 수 확인](/kr/dbms-v2/tables/lookup/predicate-update-delete/)에서 두 조건을 비교합니다.
 
 <a id="error-lookup-json-path-primary-key"></a>
 
-## LOOKUP JSON primary key 오류
+<a id="lookup-json-primary-key-오류"></a>
 
-JSON column은 일반 column으로 사용할 수 있지만 PRIMARY KEY로 선언할 수 없습니다. 식별자를
-별도 scalar column으로 두고 [JSON 컬럼과 조회](/kr/dbms-v2/tables/lookup/json-column-query/)의 type 및 path 규칙을
-따릅니다.
+## JSON을 기본 키로 선언했을 때
+
+`JSON`은 일반 컬럼에 저장하고 기본 키는 숫자나 문자열 컬럼에 두세요.
+[JSON 설정 조회](/kr/dbms-v2/tables/lookup/json-column-query/)에서 장비 ID와 설정 경로를 구분합니다.
 
 <a id="limitations-lookup"></a>
 
 ## 제약 및 주의사항
 
 - PRIMARY KEY 정책은 [PRIMARY KEY 정책](/kr/dbms-v2/tables/lookup/primary-key-policy/)을 참고하십시오.
-- memory 규모와 index 비용은 [인덱스와 성능](/kr/dbms-v2/tables/lookup/index-performance/)에서 측정합니다.
-- 시계열 원본은 TAG, 재시작 후 사라져도 되는 cache는 VOLATILE을 선택합니다.
-- Append gate는 [SDK Append matrix](/kr/dbms-v2/connect/sdk-support-scope/#append-table-type-matrix)를 따릅니다.
+- 메모리와 인덱스 사용량은 [인덱스와 성능](/kr/dbms-v2/tables/lookup/index-performance/)에서 측정합니다.
+- 시계열 원본은 TAG, 재시작 후 사라져도 되는 캐시는 VOLATILE을 선택합니다.
+- 대량 입력은 [SDK별 Append 지원 범위](/kr/dbms-v2/connect/sdk-support-scope/#append-table-type-matrix)를 확인합니다.

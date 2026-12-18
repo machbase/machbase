@@ -1,18 +1,24 @@
 ---
 type: dbms-v2
-title: TRANSACTION 데이터 입력과 변경
+title: TRANSACTION 조건부 갱신·삭제와 대량 입력
 weight: 40
 toc: true
 original: /kr/dbms/rdb-table-usage/data-input-mutation/
+description: 처리 대기 중인 주문만 발송하고 영향 행 수를 확인합니다. 자기 참조 복사와 Append의 배치 경계도 다룹니다.
+nextstep: tables/transaction/query-analysis
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-[VALIDATE INSERT](/kr/dbms-v2/sql/syntax/validate/) · [CSV](/kr/dbms-v2/files/read/formats/csv/#empty-load) · [ON ERROR IGNORE](/kr/dbms-v2/ingestion/validate-load/)
+발송 완료 요청이 두 번 도착해도 주문 1001을 한 번만 변경하려면 현재 상태를 조건에 넣습니다.
+처음에는 한 행이 `PENDING`에서 `SHIPPED`로 바뀌고, 같은 요청을 다시 보내면 조건이 맞지 않아 **0행**입니다.
+이미 발송했는지 주문 자체가 없는지는 주문 번호로 다시 확인합니다.
 
-UPDATE가 성공했다는 응답과 주문 한 건이 원하는 상태로 바뀌었다는 사실은 다릅니다.
-조건에 맞는 행이 없으면 오류 없이 0행이 처리될 수 있기 때문입니다.
-수정 전 대상, 영향 행 수, 수정 후 값을 함께 확인하는 습관이 필요합니다.
+| 작업 | 확인 기준 |
+|---|---|
+| [상태 변경과 삭제](#modeling-rdb-update-delete) | 수정 전 상태, 실제 영향 행 수, 수정 후 값 |
+| [같은 테이블에서 복사](#reference-self-rdb-insert-select) | 원본 범위, 새 키, 대상 컬럼 순서 |
+| [대량 입력](#unsupported-rejected-rdb-append-api) | 요청 단위와 실제 반영 범위, 실패 후 다시 시작할 행 |
 
 <a id="modeling-rdb-update-delete"></a>
 
@@ -122,6 +128,9 @@ DROP TABLE ch8_mutation;
 <a id="대량-입력에서는-배치의-실제-경계를-확인합니다"></a>
 
 ## 대량 입력과 배치 경계
+
+CSV를 SQL로 넣는 경우에는 [VALIDATE INSERT](/kr/dbms-v2/sql/syntax/validate/)로 대상 컬럼의 제약까지 먼저 확인하세요.
+[빈 필드 처리](/kr/dbms-v2/files/read/formats/csv/#empty-load)와 [오류 행을 제외하고 입력하기](/kr/dbms-v2/ingestion/validate-load/)에서 누락 원인을 구분할 수 있습니다.
 
 TRANSACTION도 Append API를 지원합니다.
 예전 파일명이나 앵커에 reject와 unsupported가 남아 있다는 이유로 현재 지원하지 않는다고

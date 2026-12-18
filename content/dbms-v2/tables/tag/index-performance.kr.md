@@ -1,15 +1,21 @@
 ---
 type: dbms-v2
-title: TAG 인덱스와 성능
+title: TAG 조건별 인덱스 선택
 weight: 60
 toc: true
 original: /kr/dbms/tag-table-usage/index-performance/
+description: 태그명과 축 범위를 먼저 좁히고 값, 메타데이터, JSON 경로의 검색 조건을 구분합니다.
+nextstep: tables/tag/operations-lifecycle
 ---
 
 {{< dbms_since >}}
 
-TAG 조회는 태그명과 축 범위를 먼저 제한하는 것이 기본입니다. 추가 인덱스는 실제 조회 조건과
-실행 계획을 측정한 뒤 선택합니다.
+“라인 A에서 80을 넘은 센서”와 “경보 상태를 보낸 센서”는 서로 다른 질문입니다.
+첫 번째는 위치와 측정값을 함께 보고, 두 번째는 각 측정의 JSON 문서 속 `state`를 찾습니다.
+두 결과가 다른 이유를 먼저 확인한 뒤 `EXPLAIN`으로 조건별 접근 경로를 비교하세요.
+
+예제에서 `TEMP-02`의 95.0은 경보 검색에는 나오지만 위치까지 제한한 검색에는 나오지 않습니다.
+조건과 범위가 의도와 일치한 뒤에 보조 인덱스를 선택합니다.
 
 <a id="index-tuning-tag"></a>
 <a id="original-85-tag-indexes"></a>

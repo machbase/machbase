@@ -1,19 +1,31 @@
 ---
 type: dbms-v2
-title: TAG 활용 패턴과 시나리오
+title: TAG 설계 사례와 건물 사용량 집계
 weight: 90
 toc: true
 original: /kr/dbms/tag-table-usage/patterns-scenarios/
+description: 공장 센서, 에너지 계량, 차량 위치를 모델링하고 여러 설비가 공유하는 계량기의 중복을 피합니다.
+nextstep: cookbook/building
 ---
 
 {{< dbms_since >}}
 
-각 예제는 별도 실습입니다. 테이블을 생성하기 전에 같은 이름의 객체가 없는지 확인합니다.
-태그 이름, 관측 한 건의 의미, 값의 단위와 결측 정책을 먼저 정하고 DDL을 적용합니다.
+계량기 한 대를 두 설비가 공유할 때는 건물 전체와 설비별 보고서의 합계가 달라질 수 있습니다.
+[건물 사용량 실습](#building-sensors)에서는 같은 측정값이 어디에서 두 번 세어지는지 확인합니다.
+
+| 대상 | 먼저 정할 기준 | 실습 |
+|---|---|---|
+| 공장 센서 | 온도와 압력을 어느 이름과 단위로 구분할지 | [센서 데이터](#factory-sensor) |
+| 전력 계량기 | 값이 구간별 사용량인지 누적 지침인지 | [에너지 모니터링](#energy-sensor) |
+| 이동체 | 하나의 좌표에 대응할 시각과 차량 ID | [차량 추적](#차량이동체-추적) |
+
+각 예제는 별도로 실행합니다. 같은 이름의 기존 테이블이 없는지 확인하세요.
 
 <a id="use-cases-tag"></a>
 
 ## 활용 사례
+
+<a id="factory-sensor"></a>
 
 ### IoT 센서 데이터
 
@@ -39,6 +51,8 @@ INSERT INTO factory_sensor VALUES (
 이 모델은 한 장비의 같은 시각 관측을 여러 컬럼에 저장합니다. 항목별 태그
 `.../TEMP`, `.../VIBRATION`을 사용하려면 `name, time, value` 형태의 단일 값 모델을
 검토합니다. 항목별 측정 시각이 다르면 NULL과 품질 상태로 그 차이를 표현하십시오.
+
+<a id="energy-sensor"></a>
 
 ### 에너지 모니터링
 
@@ -85,7 +99,6 @@ CREATE TAG TABLE vehicle_track (
 - 태그/시간 범위 없이 전체 데이터를 자주 UPDATE해야 하는 경우
 - 단순 이벤트 로그 (LOG 테이블 권장)
 
-
 ## 결과 확인과 정리
 
 IoT 예제는 다음 조회에서 세 측정값이 같은 한 행으로 나오는지 확인합니다.
@@ -110,6 +123,12 @@ DROP TABLE vehicle_track;
 Standard Edition의 빈 실습 스키마에서 순서대로 실행합니다. 마지막 단계에서 실습 테이블 5개를 삭제합니다.
 
 [전체 실습 SQL 다운로드](/assets/dbms-9.0/building-sensors.sql)
+
+{{< v2-lab "hierarchy" "건물 합계와 설비별 합계 비교" >}}
+
+위에서 **결합 방법**을 바꿔 보세요. M5의 두 측정값을 합한 11이 설비 5와 설비 7에 각각 나타납니다.
+두 행을 그대로 합친 22는 건물의 실제 사용량보다 큽니다. 측정값이 없는 M6을 함께 표시하려면
+`DISTINCT 후 LEFT JOIN`을 선택하세요. [건물 집계 실습](/kr/dbms-v2/cookbook/building/)에서도 이 문제를 단계별로 다룹니다.
 
 ### 계층과 측정값 준비
 

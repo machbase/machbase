@@ -1,14 +1,28 @@
 ---
 type: dbms-v2
-title: Custom ROLLUP
+title: Custom ROLLUP 결과를 다시 집계하기
 weight: 60
 toc: true
 original: /kr/dbms/tag-rollup-usage/custom-rollup/
+description: 사용자 TAG에 저장한 부분 집계에서 유효 건수로 평균을 구하고 1분 OHLCV를 10분 단위로 합칩니다.
+nextstep: tables/rollup/ingestion-control-rollup
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
 <span class="badge-since">Standard Edition 전용</span>
+
+같은 1분 안에서 먼저 두 건, 나중에 아홉 건이 들어왔습니다. 두 번째 묶음에는 NULL이 하나 있습니다.
+각 묶음의 평균 10과 20을 다시 평균하면 15이지만, 실제 열 개 값의 평균은 **18**입니다.
+
+| 입력 묶음 | 전체 행 | 유효 값 | 합계 | 평균 |
+|---|---:|---:|---:|---:|
+| 10 두 건 | 2 | 2 | 20 | 10 |
+| 20 여덟 건과 NULL 한 건 | 9 | 8 | 160 | 20 |
+| 같은 1분 전체 | 11 | 10 | 180 | 18 |
+
+[합계와 유효 건수 실습](#합계유효-건수-예제)에서는 분모에 사용할 건수를 별도 컬럼으로 저장합니다.
+시가와 종가처럼 순서가 중요한 통계는 [복합 키를 보존하는 재집계](#composite-key-ohlc)에서 살펴보세요.
 
 <a id="original-85-rollup-custom"></a>
 <a id="custom-rollup"></a>

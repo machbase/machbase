@@ -1,23 +1,28 @@
 ---
 type: dbms-v2
-title: 안티패턴
+title: 테이블을 잘못 선택했을 때의 증상
 weight: 40
 toc: true
 original: /kr/dbms/data-modeling-table-design/table-types-patterns-type-anti/
+description: 중복 키, 불필요한 테이블 증가, 재시작 후 설정 소실을 실제 스키마와 대조해 수정합니다.
+nextstep: schema-design/patterns-modeling
 ---
 
 {{< dbms_since >}}
 
-안티패턴은 특정 테이블을 사용했다는 사실보다 데이터의 의미와 요구사항에 맞지 않는
-방식으로 사용한 경우를 뜻합니다. 아래 예제의 전제가 자신의 업무에도 적용되는지 확인한 뒤
-대안을 선택하십시오. 같은 스키마라도 현재 상태 관리에는 맞고 이력 누적에는 맞지 않을 수 있습니다.
+스키마를 검토할 때는 문제가 드러날 입력을 한 건 더 넣어 보세요.
+기준표의 첫 행은 정상이어도 같은 센서가 두 번째 측정값을 보낼 때 키 충돌이 발생할 수 있습니다.
 
-- **[LOOKUP에 무제한 이력 누적](/kr/dbms-v2/schema-design/table-types-patterns-type-anti/#high-frequency-lookup)**
-- **[센서별 테이블 생성](/kr/dbms-v2/schema-design/table-types-patterns-type-anti/#per-sensor-create)**
-- **[잘못된 타입 선택](/kr/dbms-v2/schema-design/table-types-patterns-type-anti/#table-types-selection-type-wrong)**
-- **[VOLATILE 영속 저장 오용](/kr/dbms-v2/schema-design/table-types-patterns-type-anti/#storage-persistent-volatile)**
-- **[시계열 데이터 TRANSACTION 오용](/kr/dbms-v2/schema-design/table-types-patterns-type-anti/#time-series-storage-misuse-rdb)**
+| 관찰한 증상 | 점검 대상 | 수정 방향 |
+|---|---|---|
+| 두 번째 측정부터 중복 키 | [LOOKUP에 이력 저장](#high-frequency-lookup) | TAG 이력과 최신값 캐시 분리 |
+| 장비가 늘 때마다 DDL 실행 | [센서마다 테이블 추가](#per-sensor-create) | 같은 측정 단위는 태그 이름으로 구분 |
+| 이벤트마다 새 태그 등록 | [데이터 특성과 타입](#table-types-selection-type-wrong) | 같은 대상을 반복 관측하는지 확인 |
+| 재시작 후 임계값 소실 | [VOLATILE에 설정 저장](#storage-persistent-volatile) | 영속 기준표 확보 후 캐시 재구성 |
+| 원시 관측과 업무 변경을 같은 방식으로 처리 | [TRANSACTION에 원시 이력 누적](#time-series-storage-misuse-rdb) | 구간 조회와 트랜잭션이 필요한 데이터를 나누기 |
 
+잘못된 설계와 대안 SQL은 비교용입니다. 기존 업무 테이블에 그대로 적용하지 말고,
+이름이 비어 있는 전용 실습 DB에서 필요한 예만 선택하세요.
 
 <a id="high-frequency-lookup"></a>
 

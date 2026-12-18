@@ -1,16 +1,25 @@
 ---
 type: dbms-v2
-title: TRANSACTION 조회와 분석
+title: TRANSACTION 주문 조회와 집계
 weight: 50
 toc: true
 original: /kr/dbms/rdb-table-usage/query-analysis/
+description: 같은 시각의 주문을 정렬하고 상태·날짜 경계, 상품 조인, JSON 경로별 결과를 확인합니다.
+nextstep: tables/transaction/join-relational-query
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-조회 SQL이 문법상 맞아도 입력한 상태값과 조건이 다르면 결과는 0건입니다.
-정렬 기준이 부족하면 같은 시간의 행이 조회할 때마다 다르게 보일 수도 있습니다.
-다양한 상태와 경계 시각을 가진 표본으로 필터, 정렬, 집계를 함께 확인하겠습니다.
+1월 1일의 미처리 주문을 조회합니다. 주문 1001과 1002의 시각은 모두 10시입니다.
+시각으로만 정렬하면 어느 주문이 앞인지 모호하므로 주문 번호를 두 번째 정렬 기준으로 둡니다.
+
+| 주문 | 표본에 넣은 이유 |
+|---|---|
+| 1001, 1002 | 동일한 시각, 다른 상품. 정렬과 상품명 대조 |
+| 1003 | 1월 2일 0시, 발송 완료. 1월 1일 대기 목록에서 제외 |
+
+[시간 범위와 정렬](#query-rdb-filter-sort-limit)부터 확인하고, 조인 뒤에 건수가 달라지면
+[주문과 상품의 대응 관계](/kr/dbms-v2/tables/transaction/join-relational-query/)를 확인하세요.
 
 <a id="query-rdb-basic-select"></a>
 

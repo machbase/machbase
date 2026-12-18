@@ -1,16 +1,25 @@
 ---
 type: dbms-v2
-title: TRANSACTION 제약, 오류, 문제 해결
+title: TRANSACTION 오류와 재시도 판단
 weight: 80
 toc: true
 original: /kr/dbms/rdb-table-usage/constraints-errors-troubleshooting/
+description: 테이블 생성 거부, 고유성 위반, 잠금 충돌, 연결 유실 때 기존 행과 트랜잭션 상태를 확인합니다.
+nextstep: tables/transaction/locking-conflict-timeout
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-다른 RDBMS에서 쓰던 SQL을 옮길 때는 이름이 비슷하다는 이유만으로 같은 기능을 기대하기
-쉽습니다. 먼저 Edition과 공개 문법을 확인하고, 그다음 데이터 제약과 동시 접근 문제를
-나누어 살펴보세요.
+오류 뒤 같은 입력을 다시 보내면 앞서 반영된 수량을 한 번 더 차감할 수 있습니다.
+먼저 어떤 문장이 실패했고 어떤 업무 키가 남았는지 확인하세요.
+
+| 증상 | 확인할 내용 |
+|---|---|
+| 테이블 생성 단계에서 거부 | [Edition과 지원 문법](#limitations-rdb-edition) |
+| 중복 키나 NULL 오류 | [제약을 위반한 행과 보존된 데이터](#작은-표본에서-제약과-상태-보존을-확인합니다) |
+| `Resource busy`, 시간 초과 | [잠금, 읽기 시점, 열린 커서](/kr/dbms-v2/tables/transaction/locking-conflict-timeout/) |
+| DDL 실패 뒤 이전 변경이 남음 | [선행 커밋과 실패 단계](/kr/dbms-v2/tables/transaction/transaction/#ddl-outcome) |
+| 커밋 응답을 받지 못함 | 새 연결에서 같은 업무 키로 실제 결과를 확인한 뒤 재시도 |
 
 <a id="limitations-rdb-edition"></a>
 

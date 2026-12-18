@@ -1,21 +1,31 @@
 ---
 type: dbms-v2
-title: LOOKUP 생성, 변경, 삭제
+title: LOOKUP 생성과 키·컬럼 변경
 weight: 30
 toc: true
 original: /kr/dbms/lookup-table-usage/create-alter-drop/
+description: 직접 입력한 키, AUTO_INCREMENT, SEQUENCE를 비교하고 참조 컬럼과 인덱스를 변경합니다.
+nextstep: tables/lookup/data-input-mutation
 ---
 
 {{< dbms_since >}}
 
-LOOKUP 테이블의 생성, 변경, 삭제 방법을 다룹니다.
+설비 번호를 어디에서 발급할지 결정한 뒤 테이블을 만듭니다. LOOKUP에는 기본 키가 하나 필요합니다.
 
+| 번호를 정하는 방법 | 실습 |
+|---|---|
+| 설비 관리 시스템의 기존 번호 사용 | [기본 키에 직접 입력](#create-lookup-table) |
+| 새 장비 등록 시 DB가 기본 키 부여 | [AUTO_INCREMENT](#create-lookup-auto-increment)에서 키 생략 또는 NULL 지정 |
+| 입력식에서 다음 번호 요청 | [SEQUENCE](#create-lookup-sequence) 컬럼에 `NEXTVAL` 사용 |
+
+같은 키가 들어오면 기존 행을 수정해야 할 때는 먼저 입력 경로를 확인하세요.
+`AUTO_INCREMENT`를 지정한 LOOKUP에는 `ON DUPLICATE KEY UPDATE`를 사용할 수 없습니다.
 
 <a id="original-85-creating-lookup-tables"></a>
 
 ## Lookup 테이블 생성 및 관리
 
-참조 테이블을 생성하는 방법은 다음과 같습니다. LOOKUP 테이블은 반드시 `PRIMARY KEY`를 지정해야 합니다.
+먼저 직접 지정한 ID를 키로 사용합니다. 장치명과 위치는 나중에 바뀔 수 있으므로 일반 컬럼에 둡니다.
 
 <a id="create-lookup-table"></a>
 
@@ -115,8 +125,9 @@ ALTER TABLE ch9_ddl_equip
     DROP COLUMN (limits);
 ```
 
-DEFAULT가 없으면 기존 row의 새 ARRAY 컬럼은 whole NULL입니다. DEFAULT를 지정하면 기존
-row에도 해당 값을 적용합니다. ARRAY DEFAULT의 실제 길이는 선언 상한 이내여야 합니다. ARRAY 컬럼은 PRIMARY KEY나 index key로 사용할 수 없습니다.
+기존 행이 있을 때 위와 같이 `DEFAULT`를 지정하면 기존 행에도 `[0.0000, NULL]`을 채웁니다.
+기본값을 지정하지 않으면 배열 전체가 NULL입니다. 기본값의 원소 수는 선언한 상한 이내여야 합니다.
+배열은 기본 키나 인덱스의 키로 사용할 수 없습니다.
 
 지원 타입과 제약은
 [숫자 ARRAY 타입](/kr/dbms-v2/sql/types/array/)을 참고하십시오.

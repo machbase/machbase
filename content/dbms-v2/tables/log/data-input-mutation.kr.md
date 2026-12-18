@@ -1,16 +1,23 @@
 ---
 type: dbms-v2
-title: LOG 데이터 입력
+title: LOG 입력과 재전송 처리
 weight: 40
 toc: true
 original: /kr/dbms/log-table-usage/data-input-mutation/
+description: 같은 이벤트가 두 번 쌓이는 예제를 확인하고 SQL, Append, 파일 입력에서 재시도할 범위를 정합니다.
+nextstep: tables/log/arrival-time-model
 ---
 
 {{< dbms_since >}}
 
-한두 행이 잘 들어간다고 수집 준비가 끝난 것은 아닙니다.
-지속 수집에서는 전송 버퍼, 일부 행의 실패, 연결이 끊긴 뒤의 재전송까지 생각해야 합니다.
-먼저 SQL로 컬럼과 시간을 확인한 뒤 실제 처리량에 맞는 입력 경로를 선택하세요.
+수집기에서 응답을 받지 못해 같은 `evt-001`을 다시 보냅니다. 첫 입력이 서버에서 이미 처리됐다면
+LOG에는 같은 ID가 **두 행** 남습니다. 재전송 횟수와 실제 발생 건수를 구분하려면 원본 ID의 범위와
+수집기의 재시도 정책을 함께 정하세요.
+
+{{< v2-path "입력 경로 확인" "이벤트 한 건 입력" "발생·도착 시각 확인" "같은 ID 재전송" "건수 대조" >}}
+
+초기 실습은 SQL을 사용합니다. 이어서 [지속 수집의 Append](#append에서는-전송과-결과-확인을-분리해-생각하세요)와
+[파일 입력](/kr/dbms-v2/ingestion/)을 확인하세요.
 
 <a id="original-85-inserting-data"></a>
 

@@ -4,22 +4,29 @@ title: VOLATILE 테이블
 weight: 60
 toc: true
 original: /kr/dbms/volatile-table-usage/
+description: 여러 연결에서 공유하는 최신 장치 상태를 갱신하고 서버 재시작 뒤 원본에서 캐시를 다시 채웁니다.
+nextstep: tables/volatile/overview-use-criteria
 ---
 
 {{< dbms_since >}}
 
-VOLATILE 테이블은 서버 프로세스 범위에서 공유되는 메모리 테이블입니다. 재시작 시 데이터
-소실, UPSERT와 재생성 가능한 캐시 패턴을 다룹니다.
+현장 대시보드에서는 장치별 가장 최근 상태만 필요합니다. 측정 이력은 [TAG](/kr/dbms-v2/tables/tag/)나 [LOG](/kr/dbms-v2/tables/log/)에 보관하고,
+다시 계산할 수 있는 현재 상태를 VOLATILE에 두면 여러 연결에서 같은 값을 읽을 수 있습니다.
 
-## 이 장의 구성
+{{< callout type="warning" >}}
+서버를 재시작하면 **테이블 정의는 남고 행은 사라집니다.** 연결 하나를 종료할 때는 행이 그대로 남습니다.
+대시보드를 다시 열기 전에 원본에서 상태를 불러오고 장치 수와 최근 측정 시각을 확인하세요.
+{{< /callout >}}
 
-| 절 | 내용 |
-|----|------|
-| [개요와 사용 기준](/kr/dbms-v2/tables/volatile/overview-use-criteria/) | VOLATILE 테이블의 특성과 적용 판단 기준 |
-| [테이블 구조와 스키마](/kr/dbms-v2/tables/volatile/table-structure-schema/) | PRIMARY KEY 설계, 컬럼 타입, 스키마 구성 |
-| [생성, 변경, 삭제](/kr/dbms-v2/tables/volatile/create-alter-drop/) | CREATE VOLATILE TABLE, DROP, 영속성 차이 |
-| [데이터 입력과 변경](/kr/dbms-v2/tables/volatile/data-input-mutation/) | INSERT, ON DUPLICATE KEY UPDATE, DELETE |
-| [조회와 분석](/kr/dbms-v2/tables/volatile/query-analysis/) | SELECT, 조건 조회, LIKE |
-| [인덱스와 성능](/kr/dbms-v2/tables/volatile/index-performance/) | Red-Black 트리 인덱스, PK 인덱스 |
-| [운영과 데이터 생명주기](/kr/dbms-v2/tables/volatile/operations-lifecycle/) | 운영 절차와 데이터 관리 |
-| [제약, 오류, 문제 해결](/kr/dbms-v2/tables/volatile/constraints-errors-troubleshooting/) | 기능 제약, 오류 대응 |
+{{< v2-path "상태 캐시 만들기" "[원본 확인](/kr/dbms-v2/tables/volatile/overview-use-criteria/)" "[키 설계](/kr/dbms-v2/tables/volatile/table-structure-schema/)" "[테이블 생성](/kr/dbms-v2/tables/volatile/create-alter-drop/)" "[상태 갱신](/kr/dbms-v2/tables/volatile/data-input-mutation/)" "[조회](/kr/dbms-v2/tables/volatile/query-analysis/)" >}}
+
+<a id="이-장의-구성"></a>
+
+## 운영 중 확인할 일
+
+{{< v2-cards >}}
+tables/volatile/operations-lifecycle|재시작 후 캐시 재구성|기준 시각을 정하고 원본을 다시 적재한 뒤 수집 재개
+tables/volatile/index-performance|장치 ID와 이름 검색|기본 키와 REDBLACK 인덱스를 비교하고 메모리 사용량 확인
+tables/volatile/constraints-errors-troubleshooting|빈 결과와 메모리 부족|서버 재시작, 공유 한도, 키와 갱신 조건 점검
+tables/lookup/overview-use-criteria|전원을 껐다 켜도 남는 기준표|설비 위치·설정처럼 복원할 원본이 필요한 정보 저장
+{{< /v2-cards >}}

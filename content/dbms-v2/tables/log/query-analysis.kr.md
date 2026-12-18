@@ -1,16 +1,24 @@
 ---
 type: dbms-v2
-title: LOG 조회와 분석
+title: LOG 시간 경계·DURATION·장치 조인
 weight: 50
 toc: true
 original: /kr/dbms/log-table-usage/query-analysis/
+description: 기간을 나누는 WHERE와 양 끝을 포함하는 DURATION, 같은 시각의 정렬과 장치명 연결을 비교합니다.
+nextstep: tables/log/text-search-keyword-index
 ---
 
 {{< dbms_since >}}
 
-시간 범위를 조금만 다르게 잡아도 조회 건수가 달라집니다.
-특히 하루씩 나누어 집계할 때 끝 시각을 양쪽 구간에 모두 포함하면 경계의 행이 중복됩니다.
-이 절에서는 고정 시각 데이터로 범위와 결과 순서를 확인한 뒤 기준 정보를 조인합니다.
+10시부터 12시 사이의 경보를 시간별로 셉니다. 11시 정각에 두 건이 도착했습니다.
+양쪽 구간에 11시를 모두 넣으면 이 두 건이 중복됩니다.
+
+| 목적 | 구간 결정 |
+|---|---|
+| 연속 보고서에서 한 번씩만 집계 | [시작 포함·끝 제외](#연속-구간에는-시작-포함끝-제외-조건이-편리합니다) 조건으로 각각 조회 |
+| 양 끝 시각에 도착한 기록까지 확인 | [DURATION](#original-85-select-time-data)으로 도착 시각 범위 지정 |
+| 같은 시각의 행에 일정한 순서 부여 | 도착 시각 다음에 이벤트 번호까지 정렬 |
+| 장치의 현재 이름과 연결 | [LOOKUP 조인](#original-85-simple-join)으로 미등록 장치가 빠지는지 확인 |
 
 <a id="original-85-select-data"></a>
 

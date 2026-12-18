@@ -1,12 +1,25 @@
 ---
 type: dbms-v2
-title: TAG 제약, 오류, 문제 해결
+title: TAG 수정 오류와 통계 컬럼 진단
 weight: 80
 toc: true
 original: /kr/dbms/tag-table-usage/constraints-errors-troubleshooting/
+description: UPDATE가 거부될 때 확인할 WHERE와 SET 조건, 거리축 STAT의 컬럼 차이와 지원 범위를 찾습니다.
+nextstep: tables/tag/tag-data-update-correction
 ---
 
 {{< dbms_since >}}
+
+이미 오류가 발생했다면 아래에서 해당 증상으로 이동하세요. 정정 범위를 넓혀 다시 실행하기 전에
+같은 조건으로 대상 이름과 행 수를 확인합니다.
+
+| 증상 | 먼저 확인할 항목 |
+|---|---|
+| `UPDATE` 조건 거부 | [WHERE 조건](#rejected-condition-tag-data-update-where)에서 태그와 BASETIME을 모두 지정했는지 확인 |
+| 이름과 시각을 바인딩하면 `ERR-02190` | [매개변수와 서버 버전](#tag-bind-error)을 확인하고 SDK에서 바인딩 |
+| 조건을 통과했지만 특정 열은 수정 불가 | [SET 대상](#column-error-tag-data-update-set)에서 DATA와 METADATA 구분 |
+| 거리축에서 시간 통계 컬럼을 찾지 못함 | [축별 STAT 스키마](#tag-stat-distance-schema-error)와 버전 확인 |
+| 지연 수집, 태그 수, Cluster 지원 확인 | [제약과 주의사항](#limitations-tag) 확인 |
 
 이 페이지의 UPDATE 실습은 Standard Edition을 전제로 합니다. 먼저 다음 테이블을 만들고,
 정상 SQL과 의도적으로 실패하는 SQL을 구분해 실행합니다. 실패 예제를 한꺼번에 정상
@@ -95,6 +108,8 @@ UPDATE ch5_error_time
    AND time >= TO_DATE('2026-07-01 00:00:00', 'YYYY-MM-DD HH24:MI:SS')
    AND time <  TO_DATE('2026-07-02 00:00:00', 'YYYY-MM-DD HH24:MI:SS');
 ```
+
+<a id="tag-bind-error"></a>
 
 ### NAME 또는 TIME bind가 `ERR-02190`으로 거부될 때
 

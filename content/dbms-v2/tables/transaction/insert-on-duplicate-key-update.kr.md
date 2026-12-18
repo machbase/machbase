@@ -1,20 +1,26 @@
 ---
 type: dbms-v2
-title: TRANSACTION INSERT ON DUPLICATE KEY UPDATE
+title: TRANSACTION 중복 키 갱신과 재전송
 weight: 130
 toc: true
 original: /kr/dbms/rdb-table-usage/insert-on-duplicate-key-update/
+description: 기본 키와 UNIQUE INDEX 충돌 시 갱신할 행을 정하고 같은 이벤트를 재전송할 때의 영향을 점검합니다.
+nextstep: tables/transaction/transaction
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-“없으면 추가하고 있으면 수정”하는 작업은 간단해 보이지만, 무엇을 중복으로 보는지에
-따라 다른 행이 바뀔 수 있습니다. 특히 카운터 증가를 재전송하면 같은 이벤트가 두 번
-반영될 수 있습니다. 키와 갱신 대상, 재시도 정책을 함께 확인하세요.
+장비가 같은 경보 패킷을 두 번 보냈습니다. 상태를 `ALARM`으로 설정하면 두 번째 처리 뒤에도 상태는
+같지만, 경보 건수에 1을 더하면 같은 사건이 두 번 집계됩니다. 키와 함께 **재전송 때 바뀌어도 되는 값**을 정하세요.
 
-TRANSACTION의 `INSERT ... ON DUPLICATE KEY UPDATE`는 PRIMARY KEY 또는 일반 UNIQUE INDEX
-충돌 시 기존 행을 갱신합니다. 아래 실습은 페이지 안에서 필요한 객체를 직접 준비합니다.
-오류 확인 SQL은 정상 흐름과 분리하고, 마지막 정리까지 실행한 뒤 재실행하세요.
+| 입력 상황 | 예상 동작 |
+|---|---|
+| 새 키 | 행을 추가 |
+| 같은 기본 키 또는 일반 UNIQUE 인덱스와 충돌 | 지정한 규칙으로 기존 행을 갱신 |
+| 이미 처리한 이벤트를 다시 수신 | [재전송 처리](#재전송과-최신-상태의-의미를-확인하세요)에서 카운터와 최신 시각을 별도로 확인 |
+
+각 실습은 필요한 테이블을 직접 준비합니다. 오류 확인 SQL은 정상 흐름과 분리하세요.
+[VOLATILE의 중복 키 처리](/kr/dbms-v2/tables/volatile/)와 지원 구문을 구분합니다.
 
 ## 지원 문법
 
@@ -455,9 +461,9 @@ ON CONFLICT (device_id) DO UPDATE SET status = 'ALARM';
 대상 테이블 제한은 다음과 같습니다.
 
 - 이 페이지는 TRANSACTION의 PRIMARY KEY와 UNIQUE 충돌 동작만 다룹니다. 같은 SQL 형태는
-  LOOKUP과 VOLATILE의 PRIMARY KEY 충돌에도 지원되며 공통 문법은
-  [DML 사전](/kr/dbms-v2/sql/syntax/dml-syntax/#on-duplicate-key-update)을
-  정본으로 사용합니다.
+  [LOOKUP](/kr/dbms-v2/tables/lookup/data-input-mutation/#upsert-lookup)과 [VOLATILE](/kr/dbms-v2/tables/volatile/data-input-mutation/#on-duplicate-key-update)의 기본 키 충돌에도 사용할 수 있습니다.
+  두 타입에 `AUTO_INCREMENT`를 지정한 경우는 제외합니다. 공통 문법은
+  [DML 사전](/kr/dbms-v2/sql/syntax/dml-syntax/#on-duplicate-key-update)에서 확인하세요.
 - LOG와 TAG DATA 행에는 지원하지 않습니다. TAG METADATA의 태그 이름 충돌 처리는
   [DML 사전](/kr/dbms-v2/sql/syntax/dml-syntax/#on-duplicate-key-update)을
   참고하십시오.
@@ -520,7 +526,6 @@ COMMIT 응답을 잃었다면 업무 키와 이벤트 처리 기록으로 결과
 - 여러 UNIQUE INDEX가 있는 테이블에서는 서로 다른 행과 동시에 충돌할 수 있는 입력을 사전에 정리합니다.
 - MySQL 호환 SQL을 이식할 때 `VALUES(col)`, `EXCLUDED`, `ON CONFLICT` 구문은 Machbase 지원 구문으로 바꿉니다.
 - JSON path UNIQUE INDEX를 upsert key로 사용하는 설계는 피하고, 필요한 경우 별도 일반 컬럼에 key 값을 저장한 뒤 UNIQUE INDEX를 생성합니다.
-
 
 <a id="실습-결과-확인과-정리"></a>
 

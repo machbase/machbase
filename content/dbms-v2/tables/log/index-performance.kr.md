@@ -1,16 +1,21 @@
 ---
 type: dbms-v2
-title: LOG 인덱스와 성능
+title: LOG 조건별 인덱스와 검색 반영
 weight: 60
 toc: true
 original: /kr/dbms/log-table-usage/index-performance/
+description: 시간 범위, 숫자 값, 메시지의 단어 검색에 맞는 인덱스를 선택하고 실행 계획과 결과를 확인합니다.
+nextstep: tables/log/operations-lifecycle
 ---
 
 {{< dbms_since >}}
 
-인덱스를 만들었는데도 조회가 빨라지지 않으면 먼저 쿼리가 그 인덱스를 사용할 수 있는지
-확인해야 합니다. 인덱스는 읽기 비용을 줄이는 대신 입력, 저장, 백그라운드 처리 비용을
-늘립니다. 컬럼마다 하나씩 만드는 것보다 대표 조건을 정하는 편이 출발점으로 좋습니다.
+“오류 등급이 3인 행”과 “메시지에 `timeout`이라는 단어가 있는 행”은 서로 다른 조건입니다.
+값 비교에는 LSM, 단어 검색에는 KEYWORD를 검토합니다. 실습에서 `timeout`으로 검색하면
+이벤트 2, 3이 선택됩니다.
+
+검색 결과가 기대와 다르면 [SEARCH와 LIKE의 차이](/kr/dbms-v2/tables/log/text-search-keyword-index/)부터 확인하세요.
+방금 들어온 행만 빠졌다면 [저장 버퍼와 인덱스의 처리 시점](#저장-반영과-인덱스-반영은-별도-단계입니다)을 대조합니다.
 
 <a id="index-tuning-log"></a>
 

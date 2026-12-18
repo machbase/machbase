@@ -1,15 +1,18 @@
 ---
 type: dbms-v2
-title: TAG 데이터 입력과 변경
+title: TAG 데이터 입력과 결과 확인
 weight: 40
 toc: true
 original: /kr/dbms/tag-table-usage/data-input-mutation/
+description: 두 번의 온도 관측과 두 위치의 두께 측정을 입력하고 등록한 태그 수와 데이터 행 수를 구분합니다.
+nextstep: tables/tag/query-analysis
 ---
 
 {{< dbms_since >}}
 
-TAG 데이터는 SQL `INSERT`, Append API 또는 파일 적재 도구로 입력합니다. SQL 예제는 기능
-확인과 소량 입력에 사용하고, 지속적인 수집은 Append API를 우선 검토합니다.
+온도계 한 대와 배관 검사 한 회를 각각 두 행씩 입력합니다.
+태그를 미리 등록하지 않은 상태에서 첫 측정값을 보내고, 데이터가 늘어날 때 같은 이름이 어떻게 표시되는지 확인하세요.
+계속 들어오는 센서 신호와 파일 일괄 적재는 [입력 경로 선택](/kr/dbms-v2/ingestion/)도 함께 참고하세요.
 
 <a id="original-85-inserting-data"></a>
 
@@ -56,15 +59,17 @@ DROP TABLE ch5_input_distance;
 DROP TABLE ch5_input_time;
 ```
 
-두 테이블은 각각 두 행을 반환합니다. 시간축 값은 25.5, 25.7이고 거리축은
-0.0, 500.5입니다. 태그를 미리 등록하지 않았으므로 첫 DATA 입력에서 해당 이름이 자동
-등록됩니다. 실제 발생 시각과 재전송 여부는 애플리케이션에서 관리합니다.
+| 테이블 | 이름 | 축과 값 | `COUNT(*)` |
+|---|---|---|---|
+| `ch5_input_time` | `TEMP_001` | 10시 00분에 25.5, 10시 01분에 25.7 | 2 |
+| `ch5_input_distance` | `PIPE_A` | 거리 0.0에서 10.1, 거리 500.5에서 11.2, 두 행 모두 품질 100 | 2 |
 
-`TABLE_FLUSH`는 pending storage/input buffer를 명시적으로 flush해야 하는 검증과 운영 절차에
-사용합니다. transaction commit이나 조회 가시성 보장 수단은 아니며, 일반 수집 루프에서 행마다
-실행하지 마십시오. 인자와 오류 계약은
-[EXEC procedure 정본](/kr/dbms-v2/sql/syntax/execute-procedure-syntax/#table-flush)을
-참고하십시오.
+두 테이블 모두 첫 DATA 입력에서 이름을 한 번 자동 등록합니다. 같은 이름의 두 번째 측정도 이력으로 남습니다.
+재전송을 구분하려면 [중복 검사 기간](/kr/dbms-v2/tables/tag/operations-lifecycle/#original-85-duplication-removal)과 수집 시각을 확인하세요.
+
+이 실습의 `TABLE_FLUSH`는 대기 중인 입력 버퍼를 처리하는 명령입니다. 트랜잭션을 커밋하지 않으며
+모든 조회에서 결과가 보이는 시점도 보장하지 않습니다. 행마다 실행하지 마세요.
+[입력과 조회 시점](/kr/dbms-v2/architecture/visibility/)과 [TABLE_FLUSH 인자](/kr/dbms-v2/sql/syntax/execute-procedure-syntax/#table-flush)를 참고하세요.
 
 ## 메타데이터와 함께 입력
 

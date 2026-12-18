@@ -1,12 +1,23 @@
 ---
 type: dbms-v2
-title: ROLLUP 대상 TAG 테이블 설계
+title: ROLLUP 원본과 집계 계층 설계
 weight: 20
 toc: true
 original: /kr/dbms/tag-rollup-usage/target-tag-table-design/
+description: 시간축 TAG에서 초·분·시간 계층을 구성하고 소스, 정수배 간격, 집계 모드와 보관 크기를 확인합니다.
+nextstep: tables/rollup/create-delete-rollup
 ---
 
 {{< dbms_since >}}
+
+분 단위 추세와 시간 단위 보고서가 모두 필요하면 가장 짧은 간격부터 설계합니다.
+원본에서 1초 단위로 집계하고, 그 결과를 1분과 1시간 통계로 차례로 합칠 수 있습니다.
+
+{{< v2-path "집계할 소스" "시간축 TAG" "ON · 1초" "FROM · 1분" "FROM · 1시간" >}}
+
+이 예제의 `TEMP_01`은 첫 분에 값 10, 20이 있고 다음 분에는 30이 있습니다.
+시간 단위로 합치면 **합계 60, 유효 건수 3, 평균 20**입니다.
+상위 간격은 하위보다 크고 정확한 정수배여야 합니다. 이전 단계를 먼저 처리한 뒤 상위 결과를 확인하세요.
 
 <a id="design-rollup-on"></a>
 

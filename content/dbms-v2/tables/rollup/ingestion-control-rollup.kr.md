@@ -1,12 +1,24 @@
 ---
 type: dbms-v2
-title: ROLLUP 제어와 상태 확인
+title: ROLLUP 실행 제어와 처리 상태
 weight: 90
 toc: true
 original: /kr/dbms/tag-rollup-usage/ingestion-control-rollup/
+description: STOP, START, WAKEUP, FORCE의 완료 범위를 확인하고 V$ROLLUP과 SHOW ROLLUPGAP을 해석합니다.
+nextstep: tables/rollup/rollup-rebuild
 ---
 
 {{< dbms_since >}}
+
+원본에는 방금 들어온 값이 있는데 보고서가 그대로입니다. 새 입력을 아직 집계하지 않은 경우와
+이미 집계한 과거 값을 수정한 경우는 확인 방법이 다릅니다.
+
+| 증상 | 다음 확인 |
+|---|---|
+| 새 입력이 반영되지 않음 | [V$ROLLUP](#state-status-rollup-wakeup-interval-vrollup)의 `ENABLED`와 처리 위치 확인 |
+| 빨리 작업을 시작하고 싶음 | `WAKEUP`으로 요청. 완료까지 기다릴 때는 `FORCE` 확인 |
+| 하위 집계는 맞지만 상위가 늦음 | 하위부터 상위 순서로 처리하고 각 단계의 GAP 확인 |
+| GAP이 0인데 과거 보정이 반영되지 않음 | 원본이 남아 있는지와 [ROLLUP_REBUILD](/kr/dbms-v2/tables/rollup/rollup-rebuild/) 지원 여부 확인 |
 
 <a id="ingestion-start-stop-immediate-collect-rollup"></a>
 
@@ -83,7 +95,7 @@ ALTER ROLLUP ch6_control_ru SET WAKEUP INTERVAL 7 SEC;
 | 컬럼 | 해석 |
 |---|---|
 | ROLLUP_NAME | 제어할 작업 이름 |
-| ROLLUP_TABLE | 집계 대상 테이블; Custom은 사용자 대상 TAG |
+| ROLLUP_TABLE | 집계 대상 테이블. Custom은 사용자가 지정한 대상 TAG |
 | SOURCE_TABLE, ROOT_TABLE | 직접 소스와 작업을 해석할 원본 관계 |
 | COLUMN_NAME | 일반과 경로 집계 대상 컬럼 |
 | INTERVAL_TIME, WAKEUP_INTERVAL | 밀리초 단위 생성과 실행 간격 |
@@ -120,5 +132,5 @@ DROP ROLLUP ch6_control_ru;
 DROP TABLE ch6_control;
 ```
 
-자세한 명령 계약은 [EXEC 레퍼런스](/kr/dbms-v2/sql/syntax/execute-procedure-syntax/)와
+인자와 실행 조건은 [EXEC 레퍼런스](/kr/dbms-v2/sql/syntax/execute-procedure-syntax/)와
 [ROLLUP 문제 해결](/kr/dbms-v2/troubleshooting/rollup/)을 참고하십시오.

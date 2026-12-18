@@ -1,16 +1,24 @@
 ---
 type: dbms-v2
-title: LOG 테이블 구조와 스키마
+title: LOG 원문과 검색 컬럼 설계
 weight: 20
 toc: true
 original: /kr/dbms/log-table-usage/table-structure-schema/
+description: 메시지 원문과 이벤트 ID, 장비, 등급, 발생 시각 및 주소를 나누고 문자열과 포트 범위를 확인합니다.
+nextstep: tables/log/create-alter-drop
 ---
 
 {{< dbms_since >}}
 
-메시지 전체를 한 컬럼에 넣으면 수집을 빨리 시작할 수 있습니다. 하지만 나중에 장비별 오류
-건수를 구하려고 매번 원문을 파싱하면 쿼리가 복잡해집니다. 원문은 보존하되, 반복해서
-조회하고 집계할 값은 별도 컬럼으로 꺼내 두는 것이 이 절의 핵심입니다.
+나중에 특정 장비의 오류 건수를 셀 예정이라면 긴 메시지에서 장비 이름을 매번 추출할 필요가 없도록
+`device`와 `severity`를 별도 컬럼에 두세요. 실제 분석에 필요한 메시지 원문도 함께 보관합니다.
+
+| 물어볼 내용 | 저장할 컬럼 |
+|---|---|
+| 같은 사건이 다시 전송됐나? | 원본의 `event_id`와 장치 식별자 |
+| 어느 시점에 발생했나? | `event_time`과 [도착 시각](/kr/dbms-v2/tables/log/arrival-time-model/)을 구분 |
+| 어떤 장비의 무슨 등급인가? | 장비명, 심각도, 주소와 정수 포트 |
+| 오류 문구가 정확히 무엇이었나? | `message` 원문과 [KEYWORD 인덱스](/kr/dbms-v2/tables/log/text-search-keyword-index/) |
 
 <a id="log-table-design"></a>
 <a id="log-table-design-design-schema-log"></a>

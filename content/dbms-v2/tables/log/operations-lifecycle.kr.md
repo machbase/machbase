@@ -1,16 +1,24 @@
 ---
 type: dbms-v2
-title: LOG 운영과 데이터 생명주기
+title: LOG 삭제 경계와 Retention Policy
 weight: 70
 toc: true
 original: /kr/dbms/log-table-usage/operations-lifecycle/
+description: OLDEST·EXCEPT·BEFORE로 지워지는 행과 남는 행을 비교하고 주기적인 보관 정책을 적용합니다.
+nextstep: tables/log/constraints-errors-troubleshooting
 ---
 
 {{< dbms_since >}}
 
-입력은 잘 되는데 디스크가 계속 늘어난다면 삭제 기준부터 확인할 차례입니다.
-LOG는 업무 조건으로 특정 행을 골라 지우는 모델이 아니라, 오래된 영역부터 정리하는
-모델입니다. 보관할 기간과 실제로 삭제되는 경계를 함께 확인해야 합니다.
+1월 2일 0시까지 수집한 로그를 지우려고 합니다. LOG의 `BEFORE`는 지정한 시각과
+**정확히 같은 행도 삭제**합니다. 도착 시각 `_arrival_time`이 경계 이하인 행을 먼저 세어 보세요.
+
+{{< callout type="warning" >}}
+`event_time`이 어제여도 오늘 도착한 로그는 수집 시각 기준으로 오늘 기록에 속할 수 있습니다.
+[두 시각의 차이](/kr/dbms-v2/tables/log/arrival-time-model/)와 [백업에서 다시 읽을 수 있는지](#lifecycle-log-backup)를 확인한 뒤 실행하세요.
+{{< /callout >}}
+
+[같은 세 행으로 삭제 방식 비교](#delete-log-examples) · [주기적 삭제](#retention-log-policy) · [삭제 후 디스크 사용량](#lifecycle-log-monitoring)
 
 <a id="original-85-deleting-data"></a>
 <a id="delete-log-syntax"></a>

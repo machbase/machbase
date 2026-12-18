@@ -4,17 +4,27 @@ title: 스키마 설계
 weight: 50
 toc: true
 original: /kr/dbms/data-modeling-table-design/
+description: 데이터 한 행이 나타내는 사실부터 정하고 키, 시간축, 변경 정책, 실패 시 복구 방법을 선택합니다.
+nextstep: schema-design/table-types-selection-type
 ---
 
 {{< dbms_since >}}
 
-이 장에서는 저장할 데이터의 의미와 변경 및 조회 요구사항을 Machbase DBMS의 테이블과
-컬럼으로 구체화합니다. 데이터베이스가 실행되는 것을 확인했다면, 이제 무엇을 한 행으로
-저장할지부터 정합니다. 익숙한 테이블 유형을 먼저 고른 뒤 모든 데이터를 거기에 맞추면
-시간 이력, 수정 범위와 보관 정책이 서로 충돌할 수 있습니다.
+공장 1의 모터 7에서 온도가 92°C까지 올랐습니다. 오늘의 가동 상태만 표시하려면 마지막 값이 중요하지만,
+정지 직전의 원인을 분석하려면 그 값에 이른 **측정 이력**도 필요합니다. 위치가 바뀐 모터라면
+측정 당시의 설치 위치와 현재 위치를 따로 설명할 수 있어야 합니다.
 
-각 테이블 타입의 역할을 처음 접한다면 [데이터 모델 개념](/kr/dbms-v2/concepts/concepts/)을
-먼저 읽으십시오. 이 장에서는 그 개념을 실제 스키마와 검증 가능한 설계로 연결합니다.
+{{< v2-path "설비 데이터 설계의 순서" "한 행의 의미" "식별 키와 시각" "변경·보관 정책" "조회 결과 검증" >}}
+
+{{< v2-cards >}}
+schema-design/table-types-selection-type|어디에 저장할까요?|센서, 경보, 정비, 코드표, 화면 상태를 다섯 가지 테이블에 배치
+schema-design/schema-objects-definition|어떤 열과 키가 필요할까요?|기준 시각, 타입, NULL 의미와 제약을 정하고 인덱스와 뷰 선택
+schema-design/alter-data-mutation-policy|오류를 발견하면 어떻게 고칠까요?|보정·삭제·재입력의 대상과 롤백 경계 확인
+schema-design/patterns-modeling|실제 모델은 어떤 모습일까요?|전력 계량, 배관 검사, 작업 상태와 경보를 SQL에 적용
+{{< /v2-cards >}}
+
+테이블 역할을 먼저 살펴보려면 [데이터 모델 개념](/kr/dbms-v2/concepts/concepts/)을 참고하세요.
+이미 만든 스키마는 [잘못된 설계 사례](/kr/dbms-v2/schema-design/table-types-patterns-type-anti/)에서 증상별로 점검합니다.
 
 ## 설계의 출발점
 
@@ -40,32 +50,33 @@ original: /kr/dbms/data-modeling-table-design/
 있게 설계합니다. 조인 가능한 키가 있다는 사실과 DBMS가 모든 업무 관계를 자동으로 강제한다는
 뜻도 구분합니다. 지원 제약 조건은 테이블별로 확인합니다.
 
-## 이 장의 구성
+<a id="이-장의-구성"></a>
 
-| 순서 | 섹션 | 설계 결과 |
-|-----:|---|---|
-| 4.1 | [테이블 타입 선택](/kr/dbms-v2/schema-design/table-types-selection-type/) | 변경, 조회, 영속성, Edition 요구에 맞는 타입 |
-| 4.2 | [스키마 객체 정의](/kr/dbms-v2/schema-design/schema-objects-definition/) | 컬럼과 타입, 식별자, 기본값과 제약, 인덱스와 VIEW |
-| 4.3 | [데이터 변경 정책](/kr/dbms-v2/schema-design/alter-data-mutation-policy/) | 허용할 보정, 삭제와 실패 처리의 범위 |
-| 4.4 | [안티패턴](/kr/dbms-v2/schema-design/table-types-patterns-type-anti/) | 요구와 맞지 않는 선택을 찾아 수정할 근거 |
-| 4.5 | [모델링 패턴](/kr/dbms-v2/schema-design/patterns-modeling/) | 이력, 상태, 기준 정보를 함께 사용하는 구체적인 모델 |
+## 설계 검토에 필요한 문서
 
-4.1에서 타입을 선택하고 4.2와 4.3에서 구조와 변경 정책을 정합니다. 이어서 4.4의
-안티패턴을 점검하고 4.5의 패턴을 자신의 데이터에 맞게 적용합니다. 표의 비교 결과는
-출발점이며 실제 SQL과 지원 조건은 연결된 테이블별 문서와 레퍼런스에서 확인합니다.
+| 결정 | 문서 | 남길 결과 |
+|---|---|---|
+| 테이블 유형 | [테이블 선택](/kr/dbms-v2/schema-design/table-types-selection-type/) | 각 데이터가 쌓이는 방식과 재시작 후 보존 여부 |
+| 스키마 | [테이블과 컬럼](/kr/dbms-v2/schema-design/schema-objects-definition/) | 키 범위, 타입과 단위, 기본값, 인덱스와 뷰 |
+| 정정 | [변경 정책](/kr/dbms-v2/schema-design/alter-data-mutation-policy/) | 수정할 열, 삭제 대상, 실패했을 때 복구 방법 |
+| 운영 전 점검 | [문제를 일으키는 설계](/kr/dbms-v2/schema-design/table-types-patterns-type-anti/) | 키 충돌·잘못된 집계·데이터 소실을 막을 조치 |
+| 실제 배치 | [모델링 패턴](/kr/dbms-v2/schema-design/patterns-modeling/) | 데이터 작성자와 수집·조인·정리 순서 |
 
 ## 설비 모니터링을 예로 생각하기
 
-온도, 알람, 장비 정보와 화면용 상태를 모두 같은 방식으로 저장할 필요는 없습니다.
+같은 모터에서 나온 기록이라도 매초 누적할 값과 설비당 최근 한 건만 유지할 값은 다르게 모델링합니다.
+다른 공장에도 모터 7이 있으면 `7`만으로는 대상을 식별할 수 없습니다.
+예를 들어 `P1.M07.TEMP`라는 태그 이름을 쓰고, 이름과 설비의 대응 관계는 기준표에서 관리할 수 있습니다.
 
 | 데이터 | 한 행의 의미 | 검토할 저장 역할 |
 |---|---|---|
 | 온도 이력 | 한 센서가 특정 시각에 측정한 값 | 태그 및 시간 범위 조회와 집계를 위한 TAG |
 | 알람 이력 | 특정 시각에 발생한 알람 사건 | 추가 중심 이벤트를 위한 LOG |
 | 장비 기준 정보 | 장비 하나의 이름, 위치, 허용 기준 | LOOKUP 또는 여러 변경을 트랜잭션으로 묶어야 하는 경우 TRANSACTION |
+| 정비 작업 | 작업 번호 한 건과 사용 부품 | 여러 변경을 함께 커밋하는 Standard의 TRANSACTION |
 | 화면용 현재 상태 | 다시 계산할 수 있는 최근 상태 | 원본과 재구성 경로가 있는 경우 VOLATILE |
 
-이 표는 예시이지 고정된 정답은 아닙니다. 이벤트에 여러 측정 항목이 함께 들어오거나
+이벤트에 여러 측정 항목이 함께 들어오거나
 수정과 보관 요구가 다르면 다른 설계가 적합할 수 있습니다. TRANSACTION은 Standard Edition
 지원 여부도 함께 확인합니다.
 
@@ -88,6 +99,6 @@ original: /kr/dbms/data-modeling-table-design/
 설계할 대상입니다. 스키마를 변경할 때는 기존 데이터와 뷰, 롤업, 클라이언트의 의존성을
 확인하고, 필요하면 새 테이블로 옮겨 검증한 뒤 전환합니다.
 
-구현은 [테이블별 활용 장](/kr/dbms-v2/)과
+구현은 [테이블별 실습](/kr/dbms-v2/tables/)과
 [개발 및 애플리케이션 연동](/kr/dbms-v2/connect/)으로,
 측정은 [성능 튜닝](/kr/dbms-v2/operations/tuning/)으로 이어집니다.

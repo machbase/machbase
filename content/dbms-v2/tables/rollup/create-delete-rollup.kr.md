@@ -1,12 +1,24 @@
 ---
 type: dbms-v2
-title: ROLLUP 생성과 삭제
+title: ROLLUP 생성·변경·삭제
 weight: 30
 toc: true
 original: /kr/dbms/tag-rollup-usage/create-delete-rollup/
+description: 기존 TAG에 집계를 만들거나 WITH ROLLUP으로 자동 생성합니다. 같은 이름과 상위 의존성을 확인합니다.
+nextstep: tables/rollup/query-syntax-rollup
 ---
 
 {{< dbms_since >}}
+
+기존 센서 테이블에 필요한 집계만 추가할지, 새 TAG를 만들면서 기본 계층도 준비할지 선택하세요.
+나중에 과거 값을 고칠 수 있어야 한다면 생성 전에 [재구성 지원 범위](/kr/dbms-v2/tables/rollup/rollup-rebuild/)부터 확인합니다.
+
+| 하고 싶은 작업 | 사용할 구문 |
+|---|---|
+| 기존 TAG에서 숫자 하나를 집계 | `CREATE ROLLUP … ON`과 대상 컬럼 지정 |
+| 초 단위 집계를 분 단위로 합치기 | `CREATE ROLLUP … FROM`과 하위 집계 이름 지정 |
+| TAG를 만들 때 기본 계층도 준비 | [WITH ROLLUP](#rollup-auto)과 `SUMMARIZED` 지정 |
+| 같은 이름의 집계 간격 변경 | [의존 객체](#rollup-drop)를 확인하고 새 정의로 전환 |
 
 <a id="create-delete-rollup"></a>
 
@@ -28,11 +40,11 @@ CREATE ROLLUP [IF NOT EXISTS] name
   [WHERE predicate];
 ```
 
-EXTENSION의 ORDER BY는 8.7.3부터 지원하며 첫 키는 원본 BASETIME입니다.
+EXTENSION의 ORDER BY는 8.5 계열에서 8.5.13부터, 8.7 계열에서 8.7.3부터 지원합니다.
+첫 키는 원본 BASETIME입니다.
 FROM 계층은 키 생략 시 상속하고, 명시한다면 하위 정의와 일치해야 합니다.
 WITH ROLLUP 자동 생성에는 ORDER BY를 붙일 수 없습니다.
 키와 에디션 제약은 [정렬 FIRST/LAST](/kr/dbms-v2/tables/rollup/extension-rollup/#composite-first-last)를 확인하십시오.
-
 
 EXTENSION 뒤에 별도 확장 이름은 쓰지 않습니다. CREATE의 단위는 SEC/MIN/HOUR이며,
 조회 함수의 DAY/MONTH 등과 구분합니다. 간격은 양수이며 현행 검증 상한은 365일에
@@ -82,6 +94,8 @@ IF NOT EXISTS 없이 같은 이름을 생성하면 오류입니다. 정상 실�
 CREATE ROLLUP ch6_create_ru ON ch6_create(value) INTERVAL 1 MIN;
 ```
 
+<a id="rollup-auto"></a>
+
 ## WITH ROLLUP 자동 생성
 
 다음은 별도 테이블입니다. SEC부터 MIN과 HOUR까지의 기본 계층을 자동 생성합니다.
@@ -107,6 +121,8 @@ MIN과 HOUR 두 개를, `(HOUR)`는 HOUR 하나를 만들며, 인자를 생략�
 이때 첫 단계만 원본 TAG를 소스로 삼고 다음 단계는 직전 ROLLUP을 소스로 삼는 계층으로
 연결됩니다. 인자에는 SEC, MIN, HOUR만 사용할 수 있으며, 조회 함수가 받는 DAY 같은 단위를
 지정하면 오류입니다.
+
+<a id="rollup-drop"></a>
 
 ## 삭제와 정의 변경
 

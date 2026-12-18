@@ -1,14 +1,24 @@
 ---
 type: dbms-v2
-title: VOLATILE 데이터 입력과 변경
+title: VOLATILE 중복 키 갱신과 행 삭제
 weight: 40
 toc: true
 original: /kr/dbms/volatile-table-usage/data-input-mutation/
+description: 새 상태를 등록하거나 기존 행을 갱신하고 SET 생략과 지정, 기본 키 조건의 UPDATE·DELETE를 비교합니다.
+nextstep: tables/volatile/query-analysis
 ---
 
 {{< dbms_since >}}
 
-VOLATILE 테이블의 `INSERT`, 중복 키 갱신, `DELETE`를 실행 가능한 예제로 설명합니다.
+장치 1번의 방향을 `west`에서 `south`로 바꾸고 참조 횟수만 따로 갱신합니다.
+같은 키에 다시 입력할 때 `SET`을 생략하면 행 전체가 입력값으로 바뀝니다.
+[자동 번호를 지정한 VOLATILE](/kr/dbms-v2/tables/volatile/create-alter-drop/)에서는 이 중복 키 구문을 사용할 수 없습니다.
+
+| 작업 | 사용할 방법 |
+|---|---|
+| 새 장치도 등록하고 기존 장치도 변경 | [ON DUPLICATE KEY UPDATE](#on-duplicate-key-update) |
+| 기존 장치의 횟수만 1 증가 | [키를 지정한 UPDATE](#volatile-primary-key-update) |
+| 사용이 끝난 장치 하나만 제거 | [키를 지정한 DELETE](#original-85-deleting-data) |
 
 <a id="original-85-insert-update"></a>
 <a id="on-duplicate-key-update"></a>
@@ -37,13 +47,16 @@ ON DUPLICATE KEY UPDATE SET refcnt = 1;
 SELECT * FROM ch10_mutation ORDER BY id;
 ```
 
+| ID | 처음 등록한 방향·횟수 | `SET` 없이 갱신 | `SET refcnt = 1`로 갱신 |
+|---|---|---|---|
+| 1 | west, 0 | south, 0 | south, 1 |
+| 2 | east, 0 | east, 0 | east, 0 |
+
 중복 키가 없으면 새 행이 입력됩니다. 중복 키가 있으면 `SET` 절이 없는 구문은 입력값으로
 행 전체를 갱신하고, `SET` 절이 있는 구문은 지정한 컬럼만 갱신합니다. `PRIMARY KEY` 자체는
 갱신 대상으로 지정할 수 없습니다.
 
-대량 입력 API는 언어와 드라이버에 따라 초기화, 바인딩, 오류 처리가 다릅니다. 불완전한 코드
-조각을 복사하지 말고 [SDK 및 통합](/kr/dbms-v2/connect/)의 해당 드라이버 예제를
-사용합니다.
+대량 수집은 [SDK별 예제](/kr/dbms-v2/connect/)에서 초기화, 값 바인딩과 오류 처리 방법을 확인하세요.
 
 <a id="volatile-primary-key-update"></a>
 
@@ -62,6 +75,8 @@ UPDATE ch10_mutation SET refcnt = refcnt + 1 WHERE id = 2;
 SELECT * FROM ch10_mutation ORDER BY id;
 ```
 
+2번의 `refcnt`가 1로 바뀝니다. 1번의 방향은 여전히 `south`이고 횟수도 1입니다.
+
 `SET` 절에는 `PRIMARY KEY` 컬럼을 지정할 수 없습니다. 키를 바꿔야 하면 기존 행을 삭제하고
 새 키로 다시 입력합니다.
 
@@ -77,6 +92,8 @@ DELETE FROM ch10_mutation WHERE id = 2;
 SELECT * FROM ch10_mutation ORDER BY id;
 DROP TABLE ch10_mutation;
 ```
+
+마지막 조회에는 `1, south, 1`만 남습니다. 그 다음 `DROP`이 실습 테이블을 정리합니다.
 
 테이블 정의를 유지한 채 모든 행을 비우려면 `DELETE FROM 테이블명`처럼 WHERE를 생략합니다.
 스키마까지 초기화해야 하면 DROP 후 다시 생성합니다. 서버를 재시작하면 데이터만 사라지고

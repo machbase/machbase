@@ -1,12 +1,24 @@
 ---
 type: dbms-v2
-title: ROLLUP 조회 문법
+title: rollup() 조회와 집계 선택
 weight: 40
 toc: true
 original: /kr/dbms/tag-rollup-usage/query-syntax-rollup/
+description: 시간 단위와 origin을 지정하고 집계 대상, 조건, 태그와 NULL 처리에 따라 결과가 달라지는 이유를 확인합니다.
+nextstep: tables/rollup/conditional-rollup
 ---
 
 {{< dbms_since >}}
+
+1초 단위로 저장한 온도 통계를 1분 단위로 읽습니다. 조회할 시간 범위와 결과 한 행의 길이는
+따로 정합니다. 아래 실습은 2분을 조회해 `TEMP_01`에서 두 개의 1분 구간을 얻습니다.
+
+| 문제 | 확인할 곳 |
+|---|---|
+| 센서별로 나뉘지 않음 | 이름을 `GROUP BY`에 포함했는지 확인 |
+| 같은 주기에 여러 ROLLUP이 있어 평균이 다름 | [후보와 조건](#rollup-pick)에서 대상 경로, 힌트, NULL 표본 대조 |
+| 분산과 표준편차도 필요 | [COUNT·SUM·SUMSQ](#query-sumsq-stddev-rollup)로 계산 |
+| 주간·월간 구간의 시작이 다름 | [origin과 접속 시간대](#query-week-month-year-day-timezone-origin-rollup) 점검 |
 
 <a id="query-syntax-rollup"></a>
 
@@ -16,7 +28,7 @@ original: /kr/dbms/tag-rollup-usage/query-syntax-rollup/
 rollup(time_unit, period, basetime_column [, origin])
 ```
 
-| 인자 | 계약 |
+| 인자 | 의미와 범위 |
 |---|---|
 | time_unit | SECOND/SEC, MINUTE/MIN, HOUR, DAY, WEEK, MONTH, YEAR; 대소문자 무관 |
 | period | 양의 정수 리터럴; 컬럼이나 매개변수 자리표시자가 아님 |
@@ -56,6 +68,8 @@ TEMP_01의 00:00은 COUNT=2, SUM=30, AVG=15이고 00:01은 1, 30, 30입니다.
 TEMP_02는 00:00의 1, 100, 100입니다. SELECT에서 name을 반환한다면 GROUP BY에도
 name을 넣습니다. name을 빼면 여러 태그를 합친 집계이므로 단위가 다른 센서를 섞지 마십시오.
 
+<a id="rollup-pick"></a>
+
 ## 후보 선택과 힌트
 
 1. ROLLUP_TABLE 힌트가 있으면 해당 후보의 호환성을 검사합니다.
@@ -67,7 +81,7 @@ name을 넣습니다. name을 빼면 여러 태그를 합친 집계이므로 단
 조건 ROLLUP만 있을 때는 필터된 데이터가 자동 선택될 수 있으므로 결과가 나타내는
 표본 집합을 확인합니다. 반드시 특정 집계를 사용해야 하면 힌트를 명시합니다.
 
-복합 FIRST/LAST(8.7.3 이상)는 저장된 키 목록과 방향이 맞는 후보만 사용하며 기존 시간 전용
+복합 FIRST/LAST(8.5 계열은 8.5.13부터, 8.7 계열은 8.7.3부터)는 저장된 키 목록과 방향이 맞는 후보만 사용하며 기존 시간 전용
 EXT만으로는 충분하지 않습니다. 두 종류를 사용할 수 있는 일반 집계는 같은 WHERE 조건 범주에서
 NULL 허용 값 컬럼이면 정렬 정의 없는 후보를 우선합니다. NOT NULL이 확인되면 동등하게 취급하며,
 COUNT(*)는 NOT NULL을 추정하지 않습니다. 그 뒤 가장 큰 유효 주기를 선택합니다.

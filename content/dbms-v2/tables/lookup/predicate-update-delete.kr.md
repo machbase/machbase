@@ -1,17 +1,29 @@
 ---
 type: dbms-v2
-title: LOOKUP 일반 predicate UPDATE/DELETE
+title: LOOKUP 일반 조건으로 여러 행 변경
 weight: 130
 toc: true
 original: /kr/dbms/lookup-table-usage/predicate-update-delete/
+description: 서울의 준비된 설비 두 대는 활성화하고 퇴역 설비 한 대는 삭제합니다. UPDATE와 DELETE의 WHERE 생략 차이를 확인합니다.
+nextstep: tables/lookup/operations-lifecycle
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-LOOKUP 테이블은 기본 키뿐 아니라 일반 조건식으로 여러 행을 수정하거나 삭제할 수 있습니다.
-변경 전 같은 조건으로 대상 행 수를 확인하십시오.
+서울에서 가동 준비가 끝난 설비를 한 번에 활성화합니다. 네 대 중 지역과 상태가 모두 일치하는 두 대만 바뀝니다.
+퇴역 설비 한 대는 별도 조건으로 삭제합니다.
 
-이 페이지의 실습은 다음 테이블 하나로 진행하며 마지막에 정리합니다.
+| 설비 | 지역 | 상태 | 작업 후 |
+|---|---|---|---|
+| EQ-01 | 서울 | `READY` | `ACTIVE`, 점수 20 |
+| EQ-02 | 서울 | `READY` | `ACTIVE`, 점수 30 |
+| EQ-03 | 서울 | `RETIRED` | 갱신 제외, 이후 삭제 |
+| EQ-04 | 부산 | `READY` | 부산이므로 그대로 유지 |
+
+{{< callout type="warning" >}}
+LOOKUP의 `UPDATE`에는 `WHERE`가 필요합니다. `DELETE`에서 생략하면 **모든 행이 삭제**됩니다.
+같은 조건으로 행 수와 설비 목록을 먼저 확인하세요.
+{{< /callout >}}
 
 ```sql
 CREATE LOOKUP TABLE ch9_predicate (
@@ -85,10 +97,9 @@ COUNT는 1이고 EQ-03이 삭제되어 세 행이 남습니다.
 ## 권한과 성능
 
 UPDATE와 DELETE에는 각각 대상 테이블의 `UPDATE`, `DELETE` 권한이 필요합니다. 애플리케이션이
-변경 전후 값을 직접 조회할 때만 `SELECT`도 부여합니다. 권한 SQL은
-[권한 관리](/kr/dbms-v2/operations/security/privileges/)를 정본으로 사용합니다.
+변경 전후 값을 직접 조회할 때만 `SELECT`도 부여합니다. [권한 관리](/kr/dbms-v2/operations/security/privileges/)에서 대상과 권한 이름을 확인하세요.
 
-기본 키 equality는 단건 대상을 직접 찾고, 일반 조건식은 조건을 평가해 변경 대상을 수집합니다.
+기본 키에 등호 조건을 쓰면 한 행을 직접 찾고, 일반 조건식을 쓰면 일치하는 행을 모두 모읍니다.
 반복 단건 변경에는 prepared statement와 bind를 사용하고, 대량 변경은 같은 조건의 행 수와
 실행 시간을 검증 환경에서 측정하십시오.
 

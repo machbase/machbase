@@ -1,15 +1,26 @@
 ---
 type: dbms-v2
-title: LOOKUP 데이터 입력과 변경
+title: LOOKUP 입력·갱신·삭제와 중복 키
 weight: 40
 toc: true
 original: /kr/dbms/lookup-table-usage/data-input-mutation/
+description: 기준 코드를 등록하고 상태 변경과 중복 키 갱신을 실습합니다. Append의 정책과 TABLE_REFRESH 사용 시점도 구분합니다.
+nextstep: tables/lookup/query-analysis
 ---
 
 {{< dbms_since >}}
 
-LOOKUP 테이블의 데이터 입력, 갱신, 삭제 방법을 하나의 실행 가능한 예제로 설명합니다.
+`TEMP`와 `PRESS` 두 코드를 등록합니다. `TEMP`를 잠시 비활성화한 뒤 같은 키를 다시 입력해
+이름과 상태를 갱신하고, `PRESS`만 삭제합니다.
 
+| 단계 | 확인할 상태 |
+|---|---|
+| 최초 등록 | 두 코드 모두 `ACTIVE` |
+| [UPDATE](#update-lookup-basic) | `TEMP`만 `INACTIVE` |
+| [같은 키로 갱신](#upsert-lookup) | `TEMP`의 이름은 `Temperature sensor`, 상태는 `ACTIVE` |
+| [키로 삭제](#original-85-deleting-data) | `PRESS`가 빠져 `TEMP`만 남음 |
+
+측정 이력을 바꿀 필요 없이 다음 조회부터 표시할 이름을 바꿀 때 사용할 수 있습니다.
 
 <a id="original-85-inserting-data"></a>
 
@@ -65,7 +76,8 @@ VALUES ('TEMP', 'Temperature sensor', 'ACTIVE', NOW)
 ON DUPLICATE KEY UPDATE SET label = 'Temperature sensor', status = 'ACTIVE', updated_at = NOW;
 ```
 
-Append로 데이터를 삽입할 때 primary key가 중복되면 `LOOKUP_APPEND_UPDATE_ON_DUPKEY` 설정에 따라 해당 행을 업데이트할 수 있습니다. 이 설정은 LOOKUP 테이블 append 경로의 중복 키 처리 정책이므로, 운영 환경에서는 현재 설정값을 확인한 뒤 사용합니다.
+Append로 같은 기본 키를 전송하면 `LOOKUP_APPEND_UPDATE_ON_DUPKEY` 설정에 따라 기존 행을
+갱신할 수 있습니다. SQL의 중복 키 구문과 별개의 설정이므로 사용 중인 서버의 값을 확인하세요.
 
 ```sql
 SELECT name, value
@@ -84,9 +96,9 @@ WHERE name = 'LOOKUP_APPEND_UPDATE_ON_DUPKEY';
 EXEC TABLE_REFRESH(ch9_mutation);
 ```
 
-일반 SQL DML 직후마다 실행하는 명령은 아닙니다. 대상은 현재 database의 LOOKUP table이며,
-READ ONLY database에서는 실행할 수 없습니다. 이름 범위, 권한, 오류 계약은
-[EXEC procedure 정본](/kr/dbms-v2/sql/syntax/execute-procedure-syntax/#table-refresh)을
+일반 SQL로 값을 바꿀 때마다 실행할 필요는 없습니다. 대상은 현재 데이터베이스의 LOOKUP 테이블이며,
+읽기 전용 데이터베이스에서는 실행할 수 없습니다. 테이블 이름과 권한, 오류는
+[TABLE_REFRESH 구문](/kr/dbms-v2/sql/syntax/execute-procedure-syntax/#table-refresh)을
 참고하고, 클러스터 운영 절차는 [운영과 수명주기](/kr/dbms-v2/tables/lookup/operations-lifecycle/)를
 참고하십시오.
 
@@ -118,5 +130,5 @@ DROP TABLE ch9_mutation;
 - 모든 행을 삭제하기 전에는 백업 또는 재입력 원본을 확인합니다.
 - PRIMARY KEY 값 변경은 DELETE 후 INSERT로 처리합니다.
 - Append 중복 키 처리는 `LOOKUP_APPEND_UPDATE_ON_DUPKEY` 설정을 확인합니다.
-- 영속 LOOKUP을 runtime memory에 다시 반영해야 할 때만 `EXEC TABLE_REFRESH(table_name)`을
+- 디스크의 LOOKUP 내용을 메모리에 다시 반영해야 할 때만 `EXEC TABLE_REFRESH(table_name)`을
   사용합니다.

@@ -1,15 +1,21 @@
 ---
 type: dbms-v2
-title: LOOKUP 인덱스와 성능
+title: LOOKUP 기본 키와 보조 인덱스 선택
 weight: 60
 toc: true
 original: /kr/dbms/lookup-table-usage/index-performance/
+description: 장비 ID와 위치로 같은 장비를 찾고 메모리에 있는 기본 키와 보조 인덱스의 차이를 확인합니다.
+nextstep: tables/lookup/operations-lifecycle
 ---
 
 {{< dbms_since >}}
 
-LOOKUP 테이블의 인덱스 구조와 성능 튜닝을 다룹니다.
+`DEV-01`을 ID로 찾는 쿼리와 서울의 장비를 찾는 쿼리가 이 표본에서는 같은 결과를 냅니다.
+기본 키로 찾는 장비는 한 대이지만 서울에는 얼마든지 장비가 추가될 수 있습니다.
+위치 검색 빈도와 일치하는 행 수를 확인한 뒤 보조 인덱스가 필요한지 결정하세요.
 
+새 인덱스도 전체 행과 함께 메모리를 사용합니다. 추가 전에는
+[공유 메모리 한도](/kr/dbms-v2/tables/lookup/constraints-errors-troubleshooting/#error-lookup-memory-limit)와 재시작 시 복원할 크기를 확인합니다.
 
 <a id="index-tuning-lookup-volatile"></a>
 <a id="original-85-lookup-indexes"></a>

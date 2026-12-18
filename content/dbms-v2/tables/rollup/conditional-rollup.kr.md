@@ -1,12 +1,21 @@
 ---
 type: dbms-v2
-title: 조건 ROLLUP
+title: 품질 조건을 적용한 ROLLUP
 weight: 50
 toc: true
 original: /kr/dbms/tag-rollup-usage/conditional-rollup/
+description: 품질이 낮은 90을 포함한 평균 40과 제외한 평균 15를 비교하고 사용할 집계를 명시합니다.
+nextstep: tables/rollup/extension-rollup
 ---
 
 {{< dbms_since "v8.5.0" >}}
+
+`TEMP_01`이 같은 1분 안에 10, 20, 90을 보냈습니다. 마지막 값의 품질 코드가 0입니다.
+전체를 집계하면 평균은 **40**이고 `quality = 1`인 정상 표본만 사용하면 **15**입니다.
+
+이 실습에서는 원본을 그대로 두고 전체용과 정상용 ROLLUP을 따로 만듭니다.
+두 결과를 함께 제공할 때는 어떤 표본을 사용했는지 보고서에 표시하고
+[ROLLUP_TABLE 힌트](#rollup-quality-pick)로 대상 집계를 지정하세요.
 
 <a id="original-85-rollup-conditional"></a>
 
@@ -70,6 +79,8 @@ SELECT /*+ ROLLUP_TABLE(ch6_condition_all) */
 
 이 표본은 불량값이 구간의 마지막에 있으므로 LAST도 달라집니다.
 FIRST/LAST는 시각과 값 쌍이 아니라 선택한 value를 반환합니다.
+
+<a id="rollup-quality-pick"></a>
 
 ## 명시적인 후보 선택
 

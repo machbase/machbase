@@ -1,16 +1,24 @@
 ---
 type: dbms-v2
-title: LOG 제약, 오류, 문제 해결
+title: LOG 입력·검색·삭제 오류 진단
 weight: 80
 toc: true
 original: /kr/dbms/log-table-usage/constraints-errors-troubleshooting/
+description: 시각 보정, 중복 이벤트, KEYWORD 인덱스, 특정 행 삭제 제한과 보존 정책을 증상별로 구분합니다.
+nextstep: tables/log/patterns-scenarios
 ---
 
 {{< dbms_since >}}
 
-오류가 났을 때 같은 SQL을 반복 실행하면 원인은 그대로이고 상태만 더 복잡해질 수 있습니다.
-먼저 지원하지 않는 작업인지, 입력값이나 객체 상태의 문제인지 구분해 보세요.
-이 절에서는 확인할 대상을 증상별로 좁혀 봅니다.
+로그가 사라진 것처럼 보인다면 입력부터 반복하기 전에 저장한 이벤트 ID와 시간을 확인하세요.
+같은 패킷을 다시 보내면 정상적으로 들어간 행까지 중복될 수 있습니다.
+
+| 증상 | 먼저 볼 내용 |
+|---|---|
+| 발생 시각과 조회 시각이 다름 | [도착 시각과 역전 보정](/kr/dbms-v2/tables/log/arrival-time-model/) |
+| 원문은 있는데 단어로 검색되지 않음 | [토큰 분리와 한글 검색](/kr/dbms-v2/tables/log/text-search-keyword-index/#한글은-토큰-분리-방식을-이해하면-편합니다) |
+| 수정이나 특정 ID 삭제가 거부됨 | [LOG 기능 범위](#limitations-log) |
+| 예상 날짜와 다른 행이 삭제됨 | [보관 경계](#보존-문제는-삭제-경계부터-확인하세요) |
 
 <a id="limitations-log"></a>
 <a id="지원하지-않는-기능"></a>

@@ -1,23 +1,29 @@
 ---
 type: dbms-v2
-title: 스키마 객체 정의
+title: 컬럼·키·인덱스·뷰 설계
 weight: 20
 toc: true
 original: /kr/dbms/data-modeling-table-design/schema-objects-definition/
+description: 한 관측의 의미와 단위, 저장 타입과 기본값을 정하고 실제 조회 조건에 맞게 인덱스와 뷰를 구성합니다.
+nextstep: schema-design/alter-data-mutation-policy
 ---
 
 {{< dbms_since >}}
 
-이 페이지는 테이블, 컬럼, 인덱스와 VIEW를 설계할 때 결정할 항목을 정리합니다. SQL 문법과
-옵션을 중복해서 나열하지 않고 [SQL 문법 사전](/kr/dbms-v2/sql/syntax/)을
-정본으로 사용합니다.
+내일 같은 설비의 데이터를 다시 읽었을 때 값의 의미가 달라지지 않도록 키와 시간을 먼저 정합니다.
+예를 들어 온도 `35` 하나만으로는 °C인지 °F인지, 측정값인지 한 시간 평균인지 알기 어렵습니다.
 
-- **[테이블 생성과 삭제](#create-delete)**
-- **[테이블 변경](#alter)**
-- **[컬럼과 데이터 타입 선택](#selection-type-column-data-types)**
-- **[제약 조건과 기본값](#constraints-defaults-condition)**
-- **[인덱스 설계](#index-create-delete)**
-- **[VIEW 설계](#create-view)**
+| 결정 순서 | 점검할 질문 | 예 |
+|---|---|---|
+| [테이블](#create-delete) | 한 행에 무엇을 담을까? | 초 단위 원본과 일별 집계 분리 |
+| [타입](#selection-type-column-data-types) | 어떤 범위와 정밀도가 필요한가? | 금액은 DECIMAL, 절대 시각은 DATETIME |
+| [제약과 기본값](#constraints-defaults-condition) | 0·NULL·입력 누락의 의미가 같은가? | 미수집과 실측 0을 구분 |
+| [인덱스](#index-create-delete) | 반복 조회에서 어떤 키를 쓰는가? | 설비 ID와 조회 시간 |
+| [뷰](#create-view) | 저장값과 표시용 변환을 어떻게 분리할까? | 센서별 단위 변환 |
+| [변경 순서](#alter) | 컬럼을 추가하면 기존 앱에 어떤 영향이 있나? | 위치순 파일과 Append 매핑 확인 |
+
+[근무 일정과 실측 시각](#schedule)에서는 9.0에서 추가된 날짜·시각 타입을 구분합니다.
+정확한 구문은 [SQL 문법](/kr/dbms-v2/sql/syntax/)에서 확인하세요.
 
 <a id="create-delete"></a>
 
@@ -61,6 +67,10 @@ ROLLUP과 보존 정책을 확인합니다.
 
 ## 테이블 변경
 
+예를 들어 `temperature_c` 뒤에 `quality_code`를 추가하면 기존 행의 품질을 어떻게 표시할지 먼저 정합니다.
+파일·SDK가 열 순서에 의존하는지도 확인합니다. 열을 바꾸기 전후에 저장한 행, 기존 뷰가 돌려주는 열,
+신구 클라이언트의 같은 입력을 대조하세요.
+
 테이블 타입과 데이터 유무에 따라 컬럼 추가, 삭제, 이름 변경, 타입 변경의 지원 범위가
 다릅니다. 운영 테이블을 변경하기 전에 다음 순서로 판단하십시오.
 
@@ -73,7 +83,7 @@ ROLLUP과 보존 정책을 확인합니다.
 확인합니다. 모든 테이블에서 기존 행이 DEFAULT로 채워지는 것은 아닙니다. 예를 들어
 VOLATILE의 기존 행과 TAG 메타데이터의 자동 등록 행에는 별도 규칙이 있습니다.
 [ARRAY의 DEFAULT 규칙](/kr/dbms-v2/sql/types/array/#default와-기존-row)을
-포함해 실제 타입의 DDL 계약을 확인하십시오.
+포함해 테이블별 생성·변경 조건을 확인하세요.
 
 애플리케이션 배포와 스키마 변경의 순서도 정합니다. 가능한 입력 경로에서는 컬럼 목록을
 명시하고, 위치 순서에 의존하는 Append와 바인딩 코드는 새 스키마와 대조합니다.
@@ -211,7 +221,7 @@ NULL은 알 수 없거나 없는 값이고 0이나 빈 구간과 다릅니다. �
 - LOOKUP, VOLATILE, TRANSACTION은 키 조회와 조인 조건을 기준으로 설계합니다.
 - 긴 텍스트의 단어 검색은 해당 타입이 지원하는 `KEYWORD` 인덱스를 검토합니다.
 
-생성 및 삭제 구문과 지원 타입은 [인덱스 SQL 사전](/kr/dbms-v2/sql/syntax/)을
+생성 및 삭제 구문과 지원 타입은 [인덱스 문법](/kr/dbms-v2/sql/syntax/index-syntax/)을
 참고하십시오.
 
 <a id="create-view"></a>
@@ -227,7 +237,7 @@ VIEW는 반복해서 사용하는 조회에 이름을 부여하지만 결과 자
 조인한 VIEW는 기준표가 바뀌면 과거 결과도 바뀔 수 있으므로, 발생 당시의 속성이 필요하면
 버전별 기준 정보나 원본에 기록한 속성을 사용합니다.
 
-VIEW 생성, 조회, 삭제와 제한은 [VIEW SQL 사전](/kr/dbms-v2/sql/syntax/)을
+VIEW 생성, 조회, 삭제와 제한은 [VIEW 문법](/kr/dbms-v2/sql/syntax/view-syntax/)을
 참고하십시오.
 
 ## 근무 일정과 실제 측정 시각 {#schedule}

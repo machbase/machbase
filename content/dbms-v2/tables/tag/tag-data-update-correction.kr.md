@@ -1,16 +1,25 @@
 ---
 type: dbms-v2
-title: TAG data UPDATE와 데이터 보정
+title: TAG 값 정정과 원본 보존
 weight: 110
 toc: true
 original: /kr/dbms/tag-table-usage/tag-data-update-correction/
+description: 덮어쓰기와 별도 보정값의 차이를 확인하고 NULL 보정, 집계 재구성, 변경 이력을 관리합니다.
+nextstep: tables/rollup/rollup-rebuild
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-TAG DATA 보정은 원본 값을 직접 바꾸는 방식과 원본을 보존하고 조회 시 보정값을 적용하는
-방식으로 나눕니다. 두 방식은 ROLLUP에 미치는 영향도 다릅니다. 이 페이지의 UPDATE 실습은
-Machbase DBMS 9.0 Standard Edition을 전제로 합니다.
+온도계에 99.0이 기록됐습니다. 기준계로 다시 확인한 값이 25.0인 경우와
+측정 자체가 무효인 경우에는 보고서에 표시할 결과가 다릅니다. 원본을 나중에 확인해야 하는지도 정하세요.
+
+| 목표 | 정정 방법 | 집계에 미치는 영향 |
+|---|---|---|
+| 잘못된 측정값을 확정값으로 바꿈 | [DATA 직접 변경](#correction-performance-bulk-considerations-tag-data-update) | 기존 ROLLUP은 대상 구간 재구성 |
+| 원본 99.0을 보존하고 유효값만 적용 | [보정 플래그와 별도 값](#design-correction-tag) | 조회에서 선택한 유효값을 따로 집계 |
+| 측정 무효 처리 | 플래그를 1로 설정하고 보정값은 NULL | 숫자 0과 구별해 건수와 평균 확인 |
+
+아래 `UPDATE` 실습에는 Machbase 9.0 Standard Edition을 사용합니다.
 
 <a id="correction-performance-bulk-considerations-tag-data-update"></a>
 
@@ -35,6 +44,12 @@ INSERT INTO ch5_correction VALUES
 INSERT INTO ch5_correction VALUES
     ('TEMP-02', TO_DATE('2026-01-01 12:30:00', 'YYYY-MM-DD HH24:MI:SS'), 20.0, 0);
 ```
+
+{{< callout type="warning" >}}
+이 실습은 **12시부터 13시 직전까지 두 행 모두** 25.0으로 바꿉니다.
+12시 30분에 발생한 오류 한 건만 고칠 때는 같은 조건을 사용하지 마세요.
+태그명과 해당 시각을 지정하고 일치하는 행이 한 건인지 먼저 확인합니다.
+{{< /callout >}}
 
 ### 범위 확인, 수정, 재조회
 
@@ -110,6 +125,15 @@ raw_value는 99.0, is_corrected는 1, effective_value는 NULL입니다. 플래�
 원본을 사용합니다. 이 방식은 조회식으로 값을 선택하며 raw_value는 바꾸지 않습니다.
 기본 ROLLUP이 이 CASE 식을 자동 집계하거나 raw_value의 재구성만으로 보정을 반영한다고
 가정하지 말고, 유효값을 집계하는 별도 조회와 집계 모델을 정합니다.
+
+| 원본 | 보정 여부 | 보정값 | 보고서에 사용할 값 |
+|---|---|---|---|
+| 99.0 | 0 | NULL | 99.0, 원본 채택 |
+| 99.0 | 1 | NULL | NULL, 측정 무효 |
+| 99.0 | 1 | 0.0 | 0.0, 유효한 영점 측정 |
+| 99.0 | 1 | 25.0 | 25.0, 확인한 측정값 |
+
+보정값이 NULL이면 무조건 원본을 쓰는 식으로는 두 번째 경우를 구별할 수 없습니다.
 
 ## 보정 이력과 검증
 

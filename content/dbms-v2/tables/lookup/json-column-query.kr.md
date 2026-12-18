@@ -1,15 +1,26 @@
 ---
 type: dbms-v2
-title: LOOKUP JSON 컬럼과 JSON 조회
+title: LOOKUP의 JSON 설정 조회와 조건 갱신
 weight: 120
 toc: true
 original: /kr/dbms/lookup-table-usage/json-column-query/
+description: 센서의 단위·경보 단계·임계값을 골라 읽고 숫자 비교와 일반 컬럼으로 분리할 기준을 살펴봅니다.
+nextstep: tables/lookup/predicate-update-delete
 ---
 
 {{< dbms_since >}}
 
-LOOKUP 테이블의 JSON 컬럼 지원 범위와 JSON 조건 조회를 다룹니다.
+장비마다 설정 항목이 다르면 공통 센서 ID와 위치는 일반 컬럼에 두고 세부 설정을 JSON으로 저장할 수 있습니다.
+`TEMP-01`의 설정 문서에서 다음 세 값을 읽어 보세요.
 
+| 필요한 값 | 경로 | 비교 방법 |
+|---|---|---|
+| 단위 | `$.unit` | 문자열 `celsius`와 일치 |
+| 경보 단계 | `$.level` | 정수 3 이상 |
+| 상한 | `$.threshold.high` | 실수 80.0 초과 |
+
+기본 키는 별도 컬럼으로 두세요. [경로별 숫자 추출](#design-column-lookup-json)은 가능하지만
+자주 찾는 경로에 인덱스가 필요하면 [일반 컬럼으로 분리](#lookup-json-design-criteria)합니다.
 
 <a id="condition-query-lookup-json"></a>
 
@@ -120,7 +131,8 @@ DELETE FROM ch9_json
 WHERE JSON_EXTRACT_INTEGER(config, '$.level') < 2;
 ```
 
-대상 범위가 넓을 수 있으므로 UPDATE/DELETE 전에는 같은 조건으로 건수를 확인합니다.
+이 예제에서 단위가 `celsius`인 `TEMP-01`의 위치는 `factory2`로 바뀝니다. 경보 단계가 3이므로
+2 미만인 행만 지우는 마지막 삭제 대상에서는 제외됩니다. 운영 데이터에서는 [같은 조건으로 대상부터 확인](/kr/dbms-v2/tables/lookup/predicate-update-delete/)하세요.
 
 <a id="lookup-json-limitations"></a>
 

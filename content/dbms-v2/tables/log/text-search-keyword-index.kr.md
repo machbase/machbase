@@ -1,16 +1,27 @@
 ---
 type: dbms-v2
-title: LOG 텍스트 검색과 KEYWORD 인덱스
+title: LOG 단어·문자열·정규식 검색
 weight: 110
 toc: true
 original: /kr/dbms/log-table-usage/text-search-keyword-index/
+description: timeout과 pretimeout, 한글, 오류 코드로 SEARCH, ESEARCH, LIKE, REGEXP의 매칭 차이를 비교합니다.
+nextstep: tables/log/index-performance
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-메시지에 같은 글자가 들어 있어도 SEARCH와 LIKE의 결과는 다를 수 있습니다.
-SEARCH는 색인된 단어를 찾고, LIKE는 원문 문자열에 패턴을 적용하기 때문입니다.
-성능을 비교하기 전에 “어떤 행을 찾으려는가”를 먼저 맞춰 보겠습니다.
+`pretimeout marker`도 `timeout` 오류로 분류해야 할까요? 3번 메시지에는 같은 글자가 들어 있지만
+`pretimeout`은 하나의 별도 단어입니다. 아래 8건의 표본으로 목적에 맞는 검색식을 고르세요.
+
+| 원하는 결과 | 사용할 조건 | 이벤트 ID |
+|---|---|---|
+| `timeout`이라는 단어 | [SEARCH](#search-not) `'timeout'` | 1, 8 |
+| `time`으로 시작하는 단어 | [ESEARCH](#esearch) `'time%'` | 1, 8 |
+| 원문 어디에든 `timeout` 포함 | [LIKE](#like-not) `'%TIMEOUT%'` | 1, 3, 8 |
+| 오류 코드의 형식과 위치 검사 | [정규식](#regex)으로 접두어와 숫자 패턴 지정 | 7번 원문 확인 |
+
+`SEARCH`와 `ESEARCH`에는 KEYWORD 인덱스가 필요합니다.
+한글 한 단어의 일부를 찾는 경우에는 [기본 토큰 분리](#한글은-토큰-분리-방식을-이해하면-편합니다)도 확인하세요.
 
 <a id="text-search"></a>
 <a id="original-85-text-search"></a>

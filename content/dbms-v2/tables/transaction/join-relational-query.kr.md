@@ -1,16 +1,23 @@
 ---
 type: dbms-v2
-title: TRANSACTION JOIN과 관계형 조회 설계
+title: TRANSACTION과 상품·결제·센서 조인
 weight: 110
 toc: true
 original: /kr/dbms/rdb-table-usage/join-relational-query/
+description: 매칭되는 상품이 없는 주문, 결제 이력, 경보 전후의 측정값을 연결하고 결과 건수 차이를 해석합니다.
+nextstep: tables/transaction/index-performance
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-JOIN을 붙였는데 주문 건수가 줄거나 늘어났다면 먼저 관계의 모양을 확인해야 합니다.
-INNER JOIN은 상대가 없는 행을 제외하고, 한 건에 여러 상대가 맞으면 결과를 늘립니다.
-SQL이 오류 없이 실행되는 것과 업무 건수를 올바르게 집계하는 것은 다른 문제입니다.
+주문은 두 건이지만 상품 목록에는 상품 42만 있고 99는 없습니다.
+두 번째 주문까지 목록에 남겨야 한다면 주문을 왼쪽에 두고 `LEFT JOIN`을 사용합니다.
+
+| 질문 | 결과가 줄거나 늘어나는 이유 |
+|---|---|
+| 상품 미등록 주문도 보여야 하나? | [상품 조인](#join-design-rdb)에서 `INNER JOIN`은 두 번째 주문을 제외 |
+| 한 주문에 결제가 여러 번 있었나? | [결제 조인](#transaction끼리도-키의-고유성을-확인합니다)에서 주문당 결제 건수만큼 반복 가능 |
+| 알람 시각에 가까운 측정만 보고 싶나? | [근접 시간 조인](#transaction-sensor-window)에서 전후 5초 조건은 해당하는 모든 측정과 일치 |
 
 <a id="join-design-rdb"></a>
 
@@ -65,6 +72,8 @@ SELECT o.order_id, o.qty, p.status
 주문 금액을 조인 후 합산할 때 중복 합계가 생기지 않도록 관계와 집계 단위를 확인하세요.
 
 <a id="tag의-근접-시간-조인은-한-행을-고르는-기능이-아닙니다"></a>
+
+<a id="transaction-sensor-window"></a>
 
 ## TAG 근접 시간 조인
 

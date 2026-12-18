@@ -1,15 +1,24 @@
 ---
 type: dbms-v2
-title: TAG 운영과 데이터 생명주기
+title: TAG 삭제·보관·중복 제거
 weight: 70
 toc: true
 original: /kr/dbms/tag-table-usage/operations-lifecycle/
+description: 관측 행과 태그 등록 정보를 구분해 삭제하고 재전송된 측정값이 남는 조건을 확인합니다.
+nextstep: tables/tag/tag-data-update-correction
 ---
 
 {{< dbms_since >}}
 
-TAG 데이터의 수명 주기는 수동 삭제, Retention Policy와 중복 입력 방지로 관리합니다. 이
-페이지는 운영 선택 기준을 설명하며 전체 SQL 문법은 관련 레퍼런스로 연결합니다.
+오래된 값의 삭제, 같은 패킷 재전송, 잘못된 값 정정은 각각 다른 작업입니다.
+먼저 어떤 결과를 남겨야 할지 결정하세요.
+
+| 남길 결과 | 작업 |
+|---|---|
+| 어제까지의 관측만 삭제하고 등록한 센서는 유지 | 아래 DATA 삭제 범위를 확인한 뒤 정기 작업은 [보관 정책](/kr/dbms-v2/operations/admin/policy-data-retention/)으로 설정 |
+| 재전송한 관측에서 첫 번째 값만 유지 | Standard Edition의 [자동 중복 제거](#original-85-duplication-removal)에서 검사 기간 지정 |
+| 뒤에 도착한 수정값을 채택 | [데이터 보정](/kr/dbms-v2/tables/tag/tag-data-update-correction/)으로 대상과 적용값 지정 |
+| 원본 삭제 후 과거 월별 통계 유지 | 원본과 [ROLLUP](/kr/dbms-v2/tables/rollup/)의 보관 범위를 따로 정하고 재구성 범위 확인 |
 
 <a id="original-85-deleting-data"></a>
 
@@ -54,8 +63,16 @@ SELECT COUNT(*) FROM ch5_lifecycle;
 DROP TABLE ch5_lifecycle;
 ```
 
-첫 삭제 후 TAG_0001의 2026-01-02 값 2.0과 TAG_0002의 값 3.0이 남습니다.
-전체 삭제 후 COUNT는 0입니다. DATA 삭제와 METADATA 삭제는 별개입니다.
+첫 번째 `DELETE`는 이름과 시각을 **모두** 만족하는 한 행만 삭제합니다.
+
+| 태그 | 날짜 | 값 | 첫 삭제 결과 |
+|---|---|---|---|
+| `TAG_0001` | 1월 1일 | 1.0 | 두 조건에 일치해 삭제 |
+| `TAG_0001` | 1월 2일 | 2.0 | `<` 조건의 경계와 같으므로 보존 |
+| `TAG_0002` | 1월 1일 | 3.0 | 대상 이름과 달라 보존 |
+
+두 번째 `DELETE`는 조건이 없어 남은 두 행을 모두 삭제하고, `COUNT(*)`는 0이 됩니다.
+이 작업으로 METADATA가 함께 삭제되지는 않습니다.
 태그 등록 정보까지 제거하려면 [METADATA 삭제](/kr/dbms-v2/tables/tag/tag-metadata/) 조건도 확인합니다.
 
 삭제 조건의 연산자와 Edition별 지원 범위는

@@ -1,14 +1,24 @@
 ---
 type: dbms-v2
-title: VOLATILE 조회와 분석
+title: VOLATILE 최신 상태와 결측값 조회
 weight: 50
 toc: true
 original: /kr/dbms/volatile-table-usage/query-analysis/
+description: 정지한 장치의 실제 0과 측정하지 못한 NULL을 구분하고 정렬 기준과 페이지 경계에 따른 행 순서를 확인합니다.
+nextstep: tables/volatile/index-performance
 ---
 
 {{< dbms_since >}}
 
-VOLATILE 테이블의 키 조회, 일반 조건 조회, 임시 집계를 실행 가능한 예제로 설명합니다.
+대시보드에 수치가 보이지 않는 경우를 먼저 구분하세요.
+장치가 멈춰 측정값이 0인 경우, 측정에 실패해 NULL인 경우, 캐시 자체가 비어 있는 경우는 대응이 다릅니다.
+
+| 표시할 상태 | 확인 방법 |
+|---|---|
+| 가동 중 | 아래 [키 조회](#query-volatile-primary-key)에서 `DEV-01`의 `RUNNING`과 42.5 확인 |
+| 정지 | `DEV-02`의 `STOPPED`와 0을 구분해서 보관 |
+| 측정값 없음 | [결측값 정렬](#volatile-null-pages)에서 NULL과 숫자 구분 |
+| 장치 행이 없음 | [재시작·초기 적재](/kr/dbms-v2/tables/volatile/operations-lifecycle/)와 장치 등록 여부 확인 |
 
 <a id="original-85-querying-data"></a>
 
@@ -98,6 +108,8 @@ DROP TABLE ch10_query;
 - 범위 조회나 정렬에 자주 쓰는 컬럼은 보조 인덱스를 검토합니다.
 - 중요한 원본 데이터는 영속 테이블에 저장하고 VOLATILE은 캐시로 사용합니다.
 
+<a id="volatile-null-pages"></a>
+
 ## 결측값이 있는 페이지 조회
 
 {{< dbms_since "v9.0.0" >}}
@@ -126,8 +138,15 @@ ORDER BY v DESC NULLS FIRST, id
 OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY;
 ```
 
-첫 결과는 id 10, 3, 6이고 다음은 9, 10입니다. 정렬 키에 id를 추가하면 누락된 행이 페이지 경계에 걸려도 서로 구분됩니다. 같은 연결에서 최근 6시간의 열 행을
-조회하고 정리합니다.
+두 쿼리는 정렬 기준이 서로 다릅니다. `OFFSET`은 앞에서 건너뜰 행 수이고 `FETCH NEXT`는 그 뒤에 읽을 행 수입니다.
+
+| 정렬 | 건너뛴 ID | 가져온 ID | 이유 |
+|---|---|---|---|
+| 오름차순, NULL 뒤 | 1, 2, 4, 5, 7, 8 | 10, 3, 6 | 숫자 10 다음에 NULL인 3, 6이 이어짐 |
+| 내림차순, NULL 앞 | 3, 6 | 9, 10 | 세 번째 NULL인 9 다음에 가장 큰 숫자 10이 나옴 |
+
+`id`를 두 번째 기준으로 두면 값이 모두 NULL인 3, 6, 9의 순서도 일정해집니다.
+이어서 같은 연결에서 최근 6시간 동안 입력한 열 행을 조회하고 정리합니다.
 
 ```sql
 SELECT tm AS "time", v AS "value"

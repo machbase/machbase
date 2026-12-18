@@ -1,17 +1,23 @@
 ---
 type: dbms-v2
-title: LOOKUP PRIMARY KEY 정책
+title: LOOKUP 단일 기본 키와 조합 키 설계
 weight: 100
 toc: true
 original: /kr/dbms/lookup-table-usage/primary-key-policy/
+description: 제품과 지역을 하나의 키로 만드는 방법, 자주 바뀌는 코드 대신 고정 ID를 쓰는 기준과 기본 키 속성을 확인합니다.
+nextstep: tables/lookup/create-alter-drop
 ---
 
 {{< dbms_since >}}
 
-LOOKUP 테이블의 PRIMARY KEY 설계 원칙과 정책을 다룹니다. SDK가 SELECT 결과에서 PK 여부를
-확인하는 방법은 [PRIMARY KEY 메타데이터 지원 범위](/kr/dbms-v2/connect/sdk-support-scope/#support-scope-sdk-primary-key-metadata)를
-참고하십시오.
+제품의 가격은 국가마다 다릅니다. 제품 번호만으로는 미국과 한국의 가격을 구분할 수 없습니다.
+LOOKUP의 기본 키는 한 컬럼이므로 예제에서는 `PROD-01:KR`과 `PROD-01:US`로 나눕니다.
 
+각 값에 구분자가 포함될 수 있으면 단순 연결만으로 서로 다른 조합이 같은 문자열이 될 수 있습니다.
+문자 범위와 구분 규칙을 정하거나 별도 고정 ID를 사용하세요. 제품 번호와 지역 컬럼은 따로 두면
+조합한 문자열을 매번 분리하지 않고도 검색할 수 있습니다.
+
+SDK에서 조회 결과의 키 여부를 확인할 때는 [PRIMARY KEY 메타데이터](/kr/dbms-v2/connect/sdk-support-scope/#support-scope-sdk-primary-key-metadata)를 참고하세요.
 
 <a id="design-primary-key"></a>
 

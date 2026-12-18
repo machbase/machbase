@@ -1,16 +1,26 @@
 ---
 type: dbms-v2
-title: TRANSACTION 운영과 데이터 생명주기
+title: TRANSACTION 주문 정리와 배치 재개
 weight: 70
 toc: true
 original: /kr/dbms/rdb-table-usage/operations-lifecycle/
+description: 날짜와 상태가 모두 일치하는 행을 확인하고 삭제를 롤백합니다. 작업을 재개할 기준과 백업도 점검합니다.
+nextstep: tables/transaction/backup-restore-mount
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-오래된 업무 데이터를 지울 때는 날짜만 보는 것으로 충분하지 않습니다.
-취소된 주문과 아직 처리 중인 주문은 보관 기준이 다르고, 정리 작업 자체도 다른 쓰기와
-충돌할 수 있습니다. 업무 조건과 작업 단위를 먼저 정한 뒤 삭제를 실행하세요.
+1월 1일 이전에 생성된 취소 주문만 정리합니다. 먼저 세 행 중 어느 행이 삭제돼야 하는지 정한 뒤
+[롤백 실습](#operations-rdb-cleanup)에서 결과를 대조하세요.
+
+| 주문 ID | 생성일 | 상태 | 처리 |
+|---|---|---|---|
+| 1 | 2025년 12월 1일 | 취소 | 삭제 후보 |
+| 2 | 2025년 12월 1일 | 처리 대기 | 아직 일이 남아 보존 |
+| 3 | 2026년 2월 1일 | 취소 | 날짜 조건 밖이므로 보존 |
+
+삭제 직후에 2행, 롤백 뒤에 원래의 3행이 보여야 합니다. 운영 작업에서는
+[백업 확인](#operations-rdb-backup-recovery)과 다시 시작할 기준을 먼저 준비하세요.
 
 <a id="operations-rdb-lifecycle"></a>
 

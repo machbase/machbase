@@ -1,12 +1,21 @@
 ---
 type: dbms-v2
-title: ROLLUP 활용 시나리오
+title: 온도·압력의 원본과 구간 통계 비교
 weight: 120
 toc: true
 original: /kr/dbms/tag-rollup-usage/patterns-scenarios/
+description: 단위가 다른 태그를 따로 집계하고 최근 원본과 과거 ROLLUP이 만나는 구간의 중복을 점검합니다.
+nextstep: troubleshooting/rollup
 ---
 
 {{< dbms_since >}}
+
+같은 분에 온도 20°C와 22°C, 압력 1.02bar가 기록됐습니다.
+보고서에는 온도 평균 **21°C**와 압력 평균 **1.02bar**가 각각 나와야 합니다.
+이름별로 묶고 센서 단위를 대조하면 서로 다른 물리량을 더하는 오류를 피할 수 있습니다.
+
+이 실습의 데이터는 고정된 날짜에 들어갑니다. 조회할 때도 그 날짜를 사용하세요.
+최근 5분으로 바꾸면 실행 날짜에 따라 결과가 비어 있을 수 있습니다.
 
 <a id="storage-sensor-data-rollup"></a>
 
@@ -50,8 +59,7 @@ TEMP_01은 2건과 평균 21°C, PRESS_01은 1건과 평균 1.02bar입니다.
 
 ### 3. 개별 관측 확인
 
-고정 시각 데이터를 입력했으므로 같은 고정 범위를 조회합니다. 이 데이터에 현재 시각의
-“최근 5분” 조건을 적용하면 실행 날짜에 따라 빈 결과가 됩니다.
+과거에 단위가 바뀌었다면 [METADATA](/kr/dbms-v2/tables/tag/tag-metadata/)에서 읽은 현재 단위만으로 과거 집계를 해석하지 마세요.
 
 ```sql
 SELECT name, time, value FROM ch6_scenario

@@ -1,15 +1,22 @@
 ---
 type: dbms-v2
-title: TAG 생성, 변경, 삭제
+title: TAG 생성·변경·삭제
 weight: 30
 toc: true
 original: /kr/dbms/tag-table-usage/create-alter-drop/
+description: 시간축과 거리축의 기본 DDL을 비교하고 METADATA 변경과 ROLLUP 의존성을 확인합니다.
+nextstep: tables/tag/data-input-mutation
 ---
 
 {{< dbms_since >}}
 
-TAG 테이블은 태그 식별자와 하나의 축 컬럼을 필수로 가집니다. 이 페이지에서는 실행 가능한
-기본 예제를 제공하고, 전체 옵션은 SQL 레퍼런스로 연결합니다.
+첫 두 컬럼은 **대상 이름과 측정축**입니다. 이름 뒤에 측정값을 두면 그 위치를 축으로 해석해
+생성이 실패합니다. 온도 이력에는 `BASETIME`, 배관 검사에는 `BASEDISTANCE`를 두고 값을 세 번째부터 정의하세요.
+
+| 실습 대상 | 생성 직후 확인할 항목 |
+|---|---|
+| `ch5_tag_ddl` | 시간별 `value`와 센서별 `location`, 대표 통계에 사용할 `SUMMARIZED` |
+| `ch5_distance_ddl` | 소수 거리 `distance`와 측정값 `value`, 시간 기반 ROLLUP 사용 불가 |
 
 <a id="original-85-creating-tag-tables"></a>
 
@@ -56,7 +63,7 @@ STAT에는 행 수와 축 범위만 남고 값 통계는 저장되지 않습니�
 반대로 일반 숫자 ROLLUP은 `CREATE ROLLUP ... ON table(column)`에서 컬럼을 직접 지정하므로
 `SUMMARIZED`가 없어도 만들 수 있습니다. 값 통계가 필요 없고 ROLLUP도 직접 만들 계획이면
 지정하지 않아도 됩니다. 지정할 수 있는 타입은 지원 숫자 타입과 JSON이며, ROLLUP 생성
-조건은 [6장](/kr/dbms-v2/tables/rollup/)을 참고하십시오.
+조건은 [ROLLUP 대상 테이블 설계](/kr/dbms-v2/tables/rollup/target-tag-table-design/)를 참고하십시오.
 
 위치와 단위처럼 태그마다 한 번 저장하는 속성은 `METADATA`, 매 측정마다 달라지는 값은 일반
 데이터 컬럼에 정의합니다.
@@ -94,9 +101,9 @@ ALTER TABLE ch5_tag_ddl METADATA
 ```
 
 Standard Edition에서는 TAG METADATA에 숫자 ARRAY 컬럼을 추가할 수 있습니다.
-ALTER 전에 존재한 metadata row에는 명시한 ARRAY DEFAULT를 적용합니다. ALTER 뒤 TAG DATA
-입력으로 자동 등록되는 metadata row에는 DEFAULT를 다시 적용하지 않으며 새 ARRAY 컬럼은
-whole NULL입니다.
+기존 태그에는 지정한 기본값 `[0.0000, NULL]`을 채웁니다. 변경 뒤 DATA 입력으로 자동 등록한 태그에는
+이 기본값을 다시 적용하지 않아 배열 전체가 NULL입니다. [두 태그 비교](/kr/dbms-v2/tables/tag/tag-metadata/#meta-array-default)에서
+원소 한 개가 NULL인 배열과 구분할 수 있습니다.
 
 TAG DATA의 일반 ARRAY 컬럼은 `CREATE TABLE`에서 선언할 수 있지만 ALTER로 추가할 수
 없습니다. TAG METADATA ARRAY에는 자동 index를 만들지 않으며 명시적 index도 지원하지
@@ -121,7 +128,7 @@ DROP TABLE ch5_tag_ddl;
 정확한 속성, 허용 범위와 DDL은
 [DDL 구문 사전](/kr/dbms-v2/sql/syntax/ddl-syntax/)을 참고하십시오.
 
-다음으로 읽을 내용:
+### 관련 실습
 
 - [TAG 테이블 구조와 스키마](/kr/dbms-v2/tables/tag/table-structure-schema/)
 - [TAG 데이터 입력과 변경](/kr/dbms-v2/tables/tag/data-input-mutation/)

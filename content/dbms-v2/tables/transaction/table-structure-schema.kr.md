@@ -1,16 +1,24 @@
 ---
 type: dbms-v2
-title: TRANSACTION 테이블 구조와 스키마
+title: TRANSACTION 기본 키와 업무 키 설계
 weight: 20
 toc: true
 original: /kr/dbms/rdb-table-usage/table-structure-schema/
+description: 자동 번호와 외부 장비 코드를 함께 쓰고 복합 기본 키, UNIQUE, 빈 값과 NULL의 차이를 확인합니다.
+nextstep: tables/transaction/create-alter-drop
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-자동 번호가 있으니 중복 걱정은 끝났다고 생각하기 쉽습니다.
-하지만 같은 외부 장비가 서로 다른 번호로 두 번 들어오는 일은 여전히 가능합니다.
-행을 식별하는 키와 업무상 중복을 막는 키를 구분하는 것이 스키마 설계의 출발점입니다.
+외부 시스템이 펌프 `ERP-01`을 두 번 보내면 각 행에 새 번호가 붙어도 같은 펌프입니다.
+`ch8_schema`에서는 내부 행을 가리킬 번호와 재등록을 막을 외부 코드를 따로 둡니다.
+
+| 조건 | 설계 |
+|---|---|
+| 새 행마다 번호 자동 부여 | 단일 정수 키에 [AUTO_INCREMENT](/kr/dbms-v2/sql/syntax/auto-increment-syntax/) 검토 |
+| 외부 장비는 한 번만 등록 | 외부 코드에 `NOT NULL`과 [UNIQUE 인덱스](/kr/dbms-v2/tables/transaction/index-performance/#unique-index-rdb) 적용 |
+| 두 공장에서 같은 번호 사용 | 공장과 장비 번호의 조합을 키로 사용 |
+| 외부 코드가 빈 문자열로 들어올 수 있음 | [빈 값과 SQL NULL](#empty-values)의 저장 결과 확인 후 입력 정책 결정 |
 
 <a id="rdb-table-design"></a>
 <a id="rdb-table-design-design-schema-type-rdb"></a>
@@ -81,7 +89,7 @@ VALUES ('ERP-01', 'Duplicate Pump');
 | 발생과 변경 시각 | DATETIME | 원본 시간대와 변환 형식 |
 | 네트워크 주소 | IPV4와 IPV6 | 주소 형식과 비교 의미 |
 | 부가 속성 | JSON | 자주 검색할 경로와 타입 |
-| 가변 길이 수치 묶음 | 숫자 ARRAY | 요소 타입, 길이, whole NULL과 요소 NULL |
+| 가변 길이 수치 묶음 | 숫자 ARRAY | 요소 타입, 길이, 배열 전체의 NULL과 원소별 NULL |
 
 전체 범위는 [데이터 타입 사전](/kr/dbms-v2/sql/types/)을,
 금액은 [DECIMAL](/kr/dbms-v2/sql/types/decimal-numeric-fixed-point/)을

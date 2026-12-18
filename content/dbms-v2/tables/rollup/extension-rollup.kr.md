@@ -1,12 +1,22 @@
 ---
 type: dbms-v2
-title: 확장 ROLLUP과 FIRST/LAST
+title: EXTENSION ROLLUP과 FIRST·LAST
 weight: 70
 toc: true
 original: /kr/dbms/tag-rollup-usage/extension-rollup/
+description: 구간 시작값과 종료값을 저장하고 측정 시각이 같은 경우 복합 정렬 키로 순서를 정합니다.
+nextstep: tables/rollup/json-summarized-rollup
 ---
 
 {{< dbms_since >}}
+
+09시 첫 1분에 값이 어디에서 시작해 어디에서 끝났는지 확인합니다.
+최고값 105와 최저값 99만 알아서는 첫 값 100과 끝 값 103을 알 수 없습니다.
+구간별 첫 값과 마지막 값을 반복 조회한다면 `EXTENSION`을 선택하세요.
+
+- [원본과 구간 비교](#extension-open-close)에서 첫 값·최고값·최저값·마지막 값(OHLC)을 대조합니다.
+- [같은 시각의 여러 측정](#composite-first-last)은 추가 정렬 키로 순서를 결정합니다.
+- [후보 선택](#ordered-rollup-selection)에서는 일반 집계와 확장 집계의 NULL 처리와 정렬 정의를 확인합니다.
 
 <a id="rollup-extension"></a>
 
@@ -41,6 +51,8 @@ EXEC TABLE_FLUSH(ch6_ext);
 ALTER ROLLUP ch6_ext_first FORCE;
 ALTER ROLLUP ch6_ext_plain FORCE;
 ```
+
+<a id="extension-open-close"></a>
 
 ## 원본과 OHLC 비교
 

@@ -1,15 +1,26 @@
 ---
 type: dbms-v2
-title: LOOKUP 활용 패턴과 시나리오
+title: LOOKUP 코드표·설비·임계값 사례
 weight: 90
 toc: true
 original: /kr/dbms/lookup-table-usage/patterns-scenarios/
+description: 같은 온도 90의 경보 판정이 임계값을 바꾸면 달라지는 이유와 당시 기준을 남겨야 하는 경우를 확인합니다.
+nextstep: tables/lookup/operations-lifecycle
 ---
 
 {{< dbms_since >}}
 
-LOOKUP 테이블의 활용 패턴과 시나리오를 다룹니다.
+온도 90을 정상으로 표시하던 보고서가 다시 실행하니 경보로 표시합니다. 원본은 그대로지만
+센서 상한이 100에서 85로 바뀌어 **현재 기준으로 과거 측정값을 다시 판정**했기 때문입니다.
 
+| 필요한 결과 | 적용할 예제 |
+|---|---|
+| 상태 번호를 사람이 읽는 이름으로 표시 | [코드표](#lookup-pattern-code-table) |
+| 부서별로 담당 센서만 조회 | [설비 마스터와 TAG](#lookup-pattern-equipment-master) |
+| 변경한 기준과 같은 측정값 비교 | [경보 임계값](#lookup-pattern-threshold) |
+| 작은 관리 이력에 입력 번호 지정 | [SEQUENCE](#lookup-pattern-sequence-master) |
+
+임계값 예제는 앞의 설비 마스터 예제에서 만든 `ch9_pattern_sensor`를 사용합니다.
 
 <a id="use-cases-lookup"></a>
 
@@ -129,6 +140,42 @@ TEMP-01 한 행만 조회됩니다. 부서 조건은 LOOKUP 쪽 컬럼이므로,
 
 ## 임계값 설정
 
+<figure class="v2-figure">
+<figcaption>같은 측정값에 현재 임계값을 적용한 결과</figcaption>
+<div class="flow-frame">
+<svg role="img" aria-label="TEMP-01의 값 90은 한계 100에서는 정상이지만 85에서는 초과입니다." viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg">
+<title>같은 측정값에 현재 임계값을 적용한 결과</title>
+<text x="115" y="28" class="flow-label">TAG 측정 이력</text>
+<text x="383" y="28" class="flow-label">LOOKUP의 현재 기준</text>
+<text x="642" y="28" class="flow-label">조회 시점의 판정</text>
+<rect x="22" y="73" width="182" height="68" rx="8" fill="var(--mist)"/>
+<text x="113" y="105">TEMP-01</text>
+<text x="113" y="125" class="flow-detail">측정값 90</text>
+<rect x="278" y="44" width="210" height="55" rx="8" fill="var(--wash)" stroke="var(--line)"/>
+<text x="383" y="69.5">변경 전 · 100</text>
+<text x="383" y="89.5" class="flow-detail">처음 등록한 상한</text>
+<rect x="278" y="117" width="210" height="55" rx="8" fill="var(--wash)" stroke="var(--line)"/>
+<text x="383" y="142.5">변경 후 · 85</text>
+<text x="383" y="162.5" class="flow-detail">새로 적용한 상한</text>
+<rect x="545" y="44" width="192" height="55" rx="8" fill="var(--tint)"/>
+<text x="641" y="69.5">정상</text>
+<text x="641" y="89.5" class="flow-detail">90 ≤ 100</text>
+<rect x="545" y="117" width="192" height="55" rx="8" fill="var(--sand)"/>
+<text x="641" y="142.5">초과</text>
+<text x="641" y="162.5" class="flow-detail">90 &gt; 85</text>
+<path d="M204 107 H241 V72 H277 m-8 -6 8 6 -8 6 M241 107 V145 H277 m-8 -6 8 6 -8 6" fill="none" stroke="var(--b)" stroke-width="2"/>
+<path d="M488 72 H544 m-8 -6 8 6 -8 6" fill="none" stroke="var(--a)" stroke-width="2"/>
+<path d="M488 145 H544 m-8 -6 8 6 -8 6" fill="none" stroke="var(--c)" stroke-width="2"/>
+</svg>
+</div>
+<div class="flow-compact">
+<div><strong>원본 TAG</strong><br>TEMP-01의 측정값 90</div>
+<div><strong>상한 100일 때</strong><br>90이 한도를 넘지 않아 정상</div>
+<div><strong>상한 85로 변경한 뒤</strong><br>같은 90이 한도를 넘어 초과</div>
+</div>
+<p>두 기준은 변경 전과 후의 값입니다. 예제는 현재 기준 한 행을 바꾸며 이전 기준을 자동으로 보존하지 않습니다.</p>
+</figure>
+
 ```sql
 CREATE LOOKUP TABLE ch9_pattern_threshold (
     sensor_name VARCHAR(64) PRIMARY KEY,
@@ -155,6 +202,9 @@ SELECT s.name, s.value, t.high_limit
 
 TEMP-01만 초과로 판정됩니다. 값 90은 변경 전 한계 100에서는 정상이었으므로, 같은 원본이라도
 임계값을 언제 바꿨는지에 따라 판정이 달라진다는 점을 함께 기록합니다.
+
+과거 경보를 당시 상태로 복원해야 한다면 측정 당시의 기준과 판정 결과를 함께 남기거나,
+센서별 기준 및 적용 기간을 [이력 테이블](/kr/dbms-v2/tables/log/)에 기록하세요. 현재 한 행만 덮어쓰면 이전 기준을 알 수 없습니다.
 
 <a id="lookup-pattern-sequence-master"></a>
 

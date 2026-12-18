@@ -1,16 +1,24 @@
 ---
 type: dbms-v2
-title: LOG 생성, 변경, 삭제
+title: LOG 생성과 기존 컬럼 변경
 weight: 30
 toc: true
 original: /kr/dbms/log-table-usage/create-alter-drop/
+description: 기존 행에 나타나는 기본값과 NULL, 인덱스 의존성을 확인한 뒤 컬럼 추가와 삭제를 진행합니다.
+nextstep: tables/log/data-input-mutation
 ---
 
 {{< dbms_since >}}
 
-컬럼을 추가하는 SQL은 짧지만, 운영에서는 “기존 행에 어떤 값이 보이는가?”와
-“기존 입력 프로그램이 계속 동작하는가?”까지 확인해야 합니다.
-이 절에서는 데이터를 넣어 둔 상태에서 스키마를 바꾸고 그 결과를 살펴봅니다.
+수집기를 교체하며 로그에 호스트 이름과 입력 출처를 추가합니다.
+기존 행에는 어떤 값이 생기는지, 이전 수집기가 보내는 컬럼 순서도 여전히 맞는지 확인하세요.
+
+| 확인 단계 | 아래 예제에서 볼 결과 |
+|---|---|
+| [컬럼 추가](#alter-log-table) | 기존 행의 `host_name`은 NULL, `source_kind`는 `agent` |
+| [NOT NULL 지정](#not-null은-기존-데이터-검사도-포함합니다) | `host_name`에 NULL이 있어 거부 |
+| [컬럼 삭제](#alter-log-limitations) | 의존하는 인덱스를 먼저 정리 |
+| [전체 데이터 삭제](#delete-log-table-definition) | `TRUNCATE`는 정의를 유지하고 `DROP`은 정의도 삭제 |
 
 <a id="original-85-creating-log-tables"></a>
 

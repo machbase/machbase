@@ -1,15 +1,24 @@
 ---
 type: dbms-v2
-title: LOOKUP 테이블 구조와 스키마
+title: LOOKUP 기준표의 컬럼과 메모리 설계
 weight: 20
 toc: true
 original: /kr/dbms/lookup-table-usage/table-structure-schema/
+description: 한 센서의 위치·단위·상태를 배치하고 전체 행과 보조 인덱스가 메모리에 차지할 크기를 점검합니다.
+nextstep: tables/lookup/primary-key-policy
 ---
 
 {{< dbms_since >}}
 
-LOOKUP 테이블의 구조와 스키마 설계를 다룹니다.
+센서 `TEMP-01`의 위치와 단위, 활성 여부를 한 행으로 관리합니다.
+기본 키에는 센서 ID를 두고 현장에서 바뀔 수 있는 속성은 일반 컬럼에 둡니다.
 
+| 항목 | 설계할 때 확인할 점 |
+|---|---|
+| 센서 ID | [기본 키](/kr/dbms-v2/tables/lookup/primary-key-policy/) 한 컬럼으로 식별 가능한지 확인 |
+| 위치·단위·상태 | 필터와 조인에 자주 쓰는 값은 [일반 컬럼과 인덱스](/kr/dbms-v2/tables/lookup/index-performance/)로 배치 |
+| 장치마다 다른 설정 | [JSON 컬럼](/kr/dbms-v2/tables/lookup/json-column-query/)에 넣되 검색 빈도와 문서 크기 고려 |
+| 이력 번호 | 소규모 관리 이력은 [SEQUENCE](/kr/dbms-v2/tables/lookup/sequence-column/), 계속 쌓이는 원본은 [LOG](/kr/dbms-v2/tables/log/) 검토 |
 
 <a id="lookup-table-design"></a>
 
@@ -42,16 +51,9 @@ sensor_id = 'TEMP-01'  ───────►  { site, unit, status, ... }
 사용하므로 스키마를 설계할 때 행 수뿐 아니라 가변 길이 컬럼, JSON 값, 보조 인덱스 크기도
 함께 고려합니다.
 
-- **[활용 사례](/kr/dbms-v2/tables/lookup/patterns-scenarios/#use-cases-lookup)**
-- **[PRIMARY KEY 설계](/kr/dbms-v2/tables/lookup/primary-key-policy/#design-primary-key)**
-- **[컬럼 및 시퀀스 설계](/kr/dbms-v2/tables/lookup/sequence-column/#design-column-lookup-sequence)**
-- **[JSON 컬럼과 조회](/kr/dbms-v2/tables/lookup/json-column-query/#condition-query-lookup-json)**
-- **[참조 설계 패턴](/kr/dbms-v2/tables/lookup/patterns-scenarios/#patterns-reference-design)**
-- **[인덱스 전략](/kr/dbms-v2/tables/lookup/index-performance/#index-strategy-lookup)**
-- **[PRIMARY KEY 정책](/kr/dbms-v2/tables/lookup/primary-key-policy/#policy-lookup-primary-key)**
-- **[일반 조건식 기반 UPDATE와 DELETE](/kr/dbms-v2/tables/lookup/predicate-update-delete/)**
-- **[백업과 복구 지원 범위](/kr/dbms-v2/tables/lookup/operations-lifecycle/#recovery-support-scope-backup-lookup)**
-- **[제약 및 주의사항](/kr/dbms-v2/tables/lookup/constraints-errors-troubleshooting/#limitations-lookup)**
+메모리 예산에는 [VOLATILE과 공유하는 한도](/kr/dbms-v2/tables/lookup/constraints-errors-troubleshooting/#error-lookup-memory-limit)를 반영합니다.
+스키마를 정한 뒤 [설비·임계값 사례](/kr/dbms-v2/tables/lookup/patterns-scenarios/), [여러 행 변경](/kr/dbms-v2/tables/lookup/predicate-update-delete/),
+[백업과 복구](/kr/dbms-v2/tables/lookup/operations-lifecycle/#recovery-support-scope-backup-lookup) 순으로 확인하세요.
 
 ## 상태와 일정 컬럼
 

@@ -1,26 +1,32 @@
 ---
 type: dbms-v2
-title: tagmetaimport와 메타데이터 일괄 등록
+title: tagmetaimport로 센서 목록 등록
 weight: 120
 toc: true
 original: /kr/dbms/tag-table-usage/tagmetaimport/
+description: 센서 3개의 위치와 상태를 CSV에서 가져오고 첫 입력과 재입력의 성공·실패 건수를 확인합니다.
+nextstep: tables/tag/data-input-mutation
 ---
 
 {{< dbms_since >}}
+
+첫 측정을 시작하기 전에 센서 목록을 등록합니다. 정상적으로 등록하면 **센서 3개, 측정 0건**입니다.
+이 파일을 같은 테이블에 다시 넣으면 기존 이름과 충돌합니다.
+
+| 단계 | 사용할 대상 | 확인할 결과 |
+|---|---|---|
+| 테이블 생성 | `ch5_meta_import` | `location`, `status` 순서 확인 |
+| CSV 입력 | `-t _CH5_META_IMPORT_META` | 헤더 제외 3건 성공 |
+| 등록 목록 조회 | `ch5_meta_import METADATA` | 센서당 한 행, 총 3행 |
+| 속성 재설정 | METADATA의 UPDATE 또는 UPSERT | 변경 대상만 새 값으로 갱신 |
 
 <a id="metadata-import-tagmetaimport-tag"></a>
 
 ## tagmetaimport로 메타데이터 등록
 
-`tagmetaimport`는 CSV의 태그명과 사용자 메타데이터를 가져오는 도구입니다.
-일반 SQL의 논리 TAG 이름과 `-t` 입력 대상을 구분해야 합니다. 현재 래퍼는 `-t`를
-machloader에 전달합니다. 아래 논리 테이블 `ch5_meta_import`의 메타데이터 입력 대상은
-`_CH5_META_IMPORT_META`입니다. `-t ch5_meta_import`가 자동으로 METADATA를
-선택한다고 가정하지 마십시오.
-
-이 이름은 도구의 대상 지정에 사용합니다. SQL 조회와 변경은 `ch5_meta_import METADATA`를
-사용하며 저장 객체를 직접 수정하는 절차로 확장하지 않습니다. 기본 대상에 의존하지 말고
-`-t`를 명시합니다.
+`tagmetaimport`는 지정한 `-t`를 `machloader`에 그대로 전달합니다. 이 실습에서는
+`-t _CH5_META_IMPORT_META`를 명시하세요. `-t ch5_meta_import`만 주면 자동으로 METADATA가 선택되지 않습니다.
+SQL 조회와 변경에는 `ch5_meta_import METADATA`를 사용합니다.
 
 ## 1. 테이블 준비
 

@@ -1,39 +1,43 @@
 ---
 type: dbms-v2
-title: 모델링 패턴
+title: 측정·경보·작업 상태 모델링 사례
 weight: 50
 toc: true
 original: /kr/dbms/data-modeling-table-design/patterns-modeling/
+description: 시간과 거리, 원본과 캐시, 현재 정보와 당시 속성을 분리하는 설계 사례를 고릅니다.
+nextstep: tables
 ---
 
 {{< dbms_since >}}
 
-실제 운영 환경에서 자주 쓰이는 데이터 모델링 패턴을 다룹니다.
+먼저 분석할 질문을 고르고, 그 질문에 답하려면 어떤 시점의 데이터가 필요한지 결정합니다.
+예를 들어 장비가 이동하면 오늘의 설치 위치만으로는 지난달 정지 사건이 발생한 곳을 알 수 없습니다.
 
-각 절의 SQL은 서로 다른 모델을 보여 주는 예제입니다. 필요한 절을 선택해 별도 실습
-환경에서 실행하며, 같은 이름의 테이블이 있는지 먼저 확인합니다. 스키마 생성만으로
-수집, 집계, 캐시 갱신 작업이 자동 실행되지는 않습니다. 입력 애플리케이션이나 작업
-스케줄러가 수행할 일과 실패 처리도 함께 설계합니다.
+| 현장 질문 | 설계 예제 |
+|---|---|
+| 전력량계의 1시간 합계가 맞는가? | [시간축과 계량 단위](#time-axis-modeling) |
+| 파이프의 같은 위치를 여러 번 검사했다면? | [거리축과 회차 구분](#distance-axis-modeling) |
+| 화면만 빠르게 갱신하고 재시작 후 복구하려면? | [현재 상태 캐시](#state-cache-status-modeling) · [영속 데이터와 임시 상태](#persistent-temporary) |
+| 경보가 발생했을 때의 조건을 보려면? | [이벤트와 로그](#event-log-modeling-logs) · [기준 정보](#reference-master-modeling) |
+| 새 행을 추가할지 기존 행을 수정할지 결정하려면? | [INSERT와 UPDATE](#insert-update) |
+| 원본과 설비 대장을 연결하려면? | [JOIN과 메타데이터](#join-metadata-design) · [테이블 조합](#table-types-patterns-combined-type) |
 
-- **[시간축 모델링](/kr/dbms-v2/schema-design/patterns-modeling/#time-axis-modeling)**
-- **[거리축 모델링](/kr/dbms-v2/schema-design/patterns-modeling/#distance-axis-modeling)**
-- **[상태와 캐시 모델링](/kr/dbms-v2/schema-design/patterns-modeling/#state-cache-status-modeling)**
-- **[이벤트와 로그 모델링](/kr/dbms-v2/schema-design/patterns-modeling/#event-log-modeling-logs)**
-- **[참조와 마스터 모델링](/kr/dbms-v2/schema-design/patterns-modeling/#reference-master-modeling)**
-- **[영속과 임시 혼합 패턴](/kr/dbms-v2/schema-design/patterns-modeling/#persistent-temporary)**
-- **[INSERT와 UPDATE 패턴](/kr/dbms-v2/schema-design/patterns-modeling/#insert-update)**
-- **[JOIN과 메타데이터 설계](/kr/dbms-v2/schema-design/patterns-modeling/#join-metadata-design)**
-- **[복합 타입 조합 패턴](/kr/dbms-v2/schema-design/patterns-modeling/#table-types-patterns-combined-type)**
-
+각 절은 서로 다른 모델입니다. 하나의 스크립트로 이어 실행하지 마세요. 전용 실습 DB에서
+기존 객체가 없는지 먼저 확인합니다. 스키마를 만들었다고 수집, 집계, 캐시 갱신이 모두 자동화되지는 않습니다.
+앱이나 스케줄러의 갱신 시점과 실패 후 재처리 방법도 함께 정합니다.
 
 <a id="time-axis-modeling"></a>
 
 ## 시간축 모델링
 
+계량기의 숫자가 계속 증가하는 **누적 검침값**인지 각 구간의 **사용량**인지 먼저 확인합니다.
+예를 들어 검침값이 100에서 105로 증가했다면 계량기 교체나 초기화가 없는 구간의 사용량은 5입니다.
+반대로 구간별로 100과 105를 썼다면 합계는 205입니다.
+
 시간을 기준 축으로 삼는 패턴으로, 센서 계측값, 에너지 모니터링, 환경 데이터 등에 적합합니다.
 
 한 행은 계량기 한 대의 한 번의 관측입니다. `time`은 수신 시각이 아닌 측정 시각으로
-정하고, `kwh`는 누적 계량값인지 구간 사용량인지 수집 계약에 기록합니다. 다음 스키마는
+정하고, `kwh`는 누적 계량값인지 구간 사용량인지 수집 규칙에 기록합니다. 다음 스키마는
 전압과 전류도 같은 관측에 포함된다는 전제입니다. 측정 주기나 시각이 서로 다르면 같은 행에
 억지로 맞추기보다 별도 시계열로 저장하거나 결측 처리 규칙을 정합니다.
 
@@ -680,15 +684,15 @@ TRANSACTION은 Standard Edition 전용이므로 Cluster Edition에서는 이 조
 
 | 역할 | 권장 타입 | 이유 |
 |------|---------|------|
-| 고빈도 계측값 이력 | TAG | Append API 고속 버퍼, 시계열 최적화 |
+| 고빈도 계측값 이력 | TAG | 같은 태그의 반복 관측, 구간 집계 |
 | 이벤트와 알람 로그 | LOG | 추가 전용, 도착 시각 자동 |
 | 관계형 업무 (UPDATE/DELETE) | TRANSACTION | SELECT/INSERT/UPDATE/DELETE 모두 지원 |
 | 기준과 코드 정보 | LOOKUP | PK 식별과 일반 조건식 UPDATE/DELETE, 영속 |
-| 실시간 상태 캐시 | VOLATILE | 메모리 속도, UPSERT |
+| 실시간 상태 캐시 | VOLATILE | 키별 갱신과 원본 재적재 |
 
 ---
 
-다음으로 읽을 내용:
+### 관련 문서
 
 - [SELECT의 GROUP BY와 집계](/kr/dbms-v2/sql/syntax/select-syntax/)
 - [운영 및 구성](/kr/dbms-v2/operations/admin/)

@@ -1,15 +1,25 @@
 ---
 type: dbms-v2
-title: VOLATILE 테이블 구조와 스키마
+title: VOLATILE 상태·시간별 집계의 키 설계
 weight: 20
 toc: true
 original: /kr/dbms/volatile-table-usage/table-structure-schema/
+description: 장치당 최신 한 행과 센서·시간당 집계 한 행을 서로 다른 키로 관리합니다.
+nextstep: tables/volatile/create-alter-drop
 ---
 
 {{< dbms_since >}}
 
-VOLATILE 테이블의 PRIMARY KEY 설계와 스키마 구성 방법을 다룹니다.
+장치의 현재 상태에는 장치 ID 하나면 충분합니다. 반면 같은 센서의 10시 평균과 11시 평균을 모두 남기려면
+키에 시간도 포함해야 합니다.
 
+| 한 행의 의미 | 예제 키 | 갱신 기준 |
+|---|---|---|
+| 장치의 현재 상태 | `DEV-01` | 같은 장치의 행을 최신 값으로 갱신 |
+| 센서의 한 시간 집계 | `TEMP-01:2026010110` | 같은 센서와 같은 시간일 때만 갱신 |
+
+현재 상태는 새로 도착한 기록이 더 최근에 측정된 값인지 확인한 뒤 바꾸세요.
+주기가 다른 장치가 섞이면 각 장치의 마지막 측정 시각도 같이 보관하는 편이 좋습니다.
 
 <a id="primary-key-design-primary-key"></a>
 
@@ -53,6 +63,9 @@ SELECT sensor_id, avg_value FROM ch10_schema_hourly
  WHERE key_id = 'TEMP-01:2026010110';
 ```
 
+결과는 `TEMP-01`, 23.5입니다. 11시의 24.1과 다른 센서의 21.0은 키가 달라 제외됩니다.
+키를 만들 때는 센서 ID와 시간을 이어 붙일 규칙, 시간대, 날짜 자릿수를 고정하세요.
+
 ### ON DUPLICATE KEY UPDATE와 함께 사용
 
 ```sql
@@ -76,14 +89,10 @@ VOLATILE 테이블은 데이터를 메모리에만 두고, 서버 재시작 시 
 테이블 정의는 남으므로 설계에서 정할 것은 "무엇을 잃어도 되는가"와 "어떻게 다시 채우는가"
 두 가지입니다. 여러 세션이 공유하되 재시작 후 복구할 필요가 없는 상태나 캐시에 사용합니다.
 
-스키마를 정할 때는 다음 항목을 함께 검토합니다.
-
-- [활용 사례](/kr/dbms-v2/tables/volatile/overview-use-criteria/#use-cases-volatile)
-- [영속성 차이와 DDL](/kr/dbms-v2/tables/volatile/create-alter-drop/#differences-persistence-ddl)
-- [메모리 생명주기](/kr/dbms-v2/tables/volatile/operations-lifecycle/#lifecycle-memory)
-- [Red-Black 트리 인덱스](/kr/dbms-v2/tables/volatile/index-performance/#index-strategy-red-black)
-- [ON DUPLICATE KEY UPDATE](/kr/dbms-v2/tables/volatile/data-input-mutation/#on-duplicate-key-update)
-- [재시작과 데이터 재구성](/kr/dbms-v2/tables/volatile/operations-lifecycle/#data-loss)
+[사용 기준](/kr/dbms-v2/tables/volatile/overview-use-criteria/#use-cases-volatile)을 정한 뒤 [DDL의 보존 범위](/kr/dbms-v2/tables/volatile/create-alter-drop/#differences-persistence-ddl)와
+[재시작 후 적재](/kr/dbms-v2/tables/volatile/operations-lifecycle/#data-loss)를 확인하세요.
+반복 조회와 갱신은 [REDBLACK 인덱스](/kr/dbms-v2/tables/volatile/index-performance/#index-strategy-red-black)와
+[중복 키 처리](/kr/dbms-v2/tables/volatile/data-input-mutation/#on-duplicate-key-update)로 나누어 점검합니다.
 
 이 페이지의 실습 테이블은 다음과 같이 정리합니다.
 

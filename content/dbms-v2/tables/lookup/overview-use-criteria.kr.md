@@ -1,16 +1,21 @@
 ---
 type: dbms-v2
-title: LOOKUP 개요와 사용 기준
+title: LOOKUP을 쓸 수 있는 기준 정보
 weight: 10
 toc: true
 original: /kr/dbms/lookup-table-usage/overview-use-criteria/
+description: 재시작 뒤에도 남아야 하는 작은 코드표와 대량 이력, 여러 변경을 함께 확정할 업무를 구분합니다.
+nextstep: tables/lookup/table-structure-schema
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-LOOKUP 테이블은 기준 코드, 장비 마스터, 임계값, 설정값처럼 비교적 작고 자주 참조되는 데이터를
-저장하는 테이블입니다. 데이터는 영속 저장되지만 SQL 조회에 사용하는 전체 행은 메모리에
-상주합니다. 따라서 반복적인 키 기반 조회와 갱신에 적합합니다.
+“이 장비가 어느 공장에 있는가?”처럼 자주 확인하는 작은 기준표는 LOOKUP에 적합합니다.
+**센서 한 개에 현재 속성 한 행**을 두고 기본 키로 찾습니다.
+
+1. 전체 행과 인덱스가 메모리에 들어가는지 확인하세요. [한도는 VOLATILE과 공유](/kr/dbms-v2/tables/lookup/constraints-errors-troubleshooting/#error-lookup-memory-limit)합니다.
+2. 현재 속성만으로 충분한지 결정하세요. 위치가 바뀌기 전의 기록도 필요하면 [변경 이력](/kr/dbms-v2/tables/log/)을 따로 남깁니다.
+3. 여러 테이블을 함께 롤백해야 한다면 [TRANSACTION](/kr/dbms-v2/tables/transaction/)을 검토하세요.
 
 <a id="overview-lookup-characteristics"></a>
 

@@ -1,14 +1,24 @@
 ---
 type: dbms-v2
-title: VOLATILE 제약, 오류, 문제 해결
+title: VOLATILE 메모리·키·빈 결과 진단
 weight: 80
 toc: true
 original: /kr/dbms/volatile-table-usage/constraints-errors-troubleshooting/
+description: 재시작 후 0행, 메모리 부족, JSON 컬럼 및 키 조건 오류를 구분하고 원본에서 데이터를 복구합니다.
+nextstep: tables/volatile/operations-lifecycle
 ---
 
 {{< dbms_since >}}
 
-VOLATILE 테이블의 제약 사항, 발생 가능한 오류, 문제 해결 방법을 다룹니다. 대부분의 문제는 메모리 한도, PRIMARY KEY 설계, 지원하지 않는 컬럼 타입, 재시작 후 데이터 소실에서 발생합니다.
+테이블이 조회되지만 행이 사라졌다면 서버 재시작 여부부터 확인하세요.
+초기 적재를 마쳤는데도 일부 장치만 누락됐다면 메모리 한도와 키 중복을 살펴보세요.
+
+| 증상 | 먼저 확인할 곳 |
+|---|---|
+| 전체가 0행 | [재시작 이력과 원본 적재](#error-volatile-restart-loss) |
+| 일부만 적재됨 | [메모리 사용량과 공유 한도](#error-volatile-memory) |
+| 같은 장치 입력 또는 조건부 갱신 거부 | [기본 키 조건](#error-volatile-primary-key) |
+| JSON 컬럼 선언 실패 | [지원 타입](#limitations-volatile)과 [LOOKUP JSON](/kr/dbms-v2/tables/lookup/json-column-query/) |
 
 <a id="limitations-volatile"></a>
 
@@ -23,7 +33,8 @@ VOLATILE 테이블 사용 시 다음 제약을 고려합니다.
 | 백업과 마운트 | 지원하지 않음 |
 | JSON 컬럼 | 지원하지 않음 |
 | PRIMARY KEY | 선택 사항, 하나만 지정 |
-| UPDATE/DELETE | `PRIMARY KEY = 값` 조건만 지원 |
+| UPDATE | `PRIMARY KEY = 값` 조건 필수 |
+| DELETE | 조건부 삭제는 `PRIMARY KEY = 값`만 지원. 조건 생략 시 전체 행 삭제 |
 | 메모리 한도 | Volatile/Lookup 테이블 전체 메모리 한도 영향 |
 
 ```sql
@@ -34,7 +45,8 @@ CREATE VOLATILE TABLE ch10_err_json (
 );
 ```
 
-유동 속성이 필요하면 자주 조회하는 값을 일반 컬럼으로 분리하거나, 영속 JSON 컬럼이 필요한 경우 TRANSACTION 또는 TAG 테이블을 검토합니다.
+유동 속성이 필요하면 자주 조회하는 값을 일반 컬럼으로 분리하거나, 장치별 설정은 [LOOKUP의 JSON 컬럼](/kr/dbms-v2/tables/lookup/json-column-query/),
+관측마다 다른 JSON 원본은 [TAG](/kr/dbms-v2/tables/tag/), 변경이 잦은 업무 문서는 [TRANSACTION](/kr/dbms-v2/tables/transaction/)을 검토하세요.
 
 <a id="error-volatile-memory"></a>
 
@@ -111,7 +123,7 @@ PRIMARY KEY 컬럼 자체는 UPDATE할 수 없습니다. 키를 변경해야 하
 문제가 발생했을 때는 다음을 확인합니다.
 
 1. 서버 재시작 이력이 있는지 확인합니다.
-2. VOLATILE 테이블 생성 스크립트가 실행되었는지 확인합니다.
+2. 테이블 정의를 확인합니다. 재시작 후에도 정의는 유지되므로 처음 설치할 때만 생성합니다.
 3. 초기 적재 쿼리가 정상 실행되었는지 확인합니다.
 4. 원본 TAG/LOG/TRANSACTION 테이블에서 캐시를 재구성합니다.
 
@@ -119,7 +131,8 @@ PRIMARY KEY 컬럼 자체는 UPDATE할 수 없습니다. 키를 변경해야 하
 SELECT COUNT(*) FROM ch10_diag;
 ```
 
-결과가 0이면 초기 적재 절차를 다시 실행합니다.
+재시작하지 않고 위 예제를 그대로 따라왔다면 `DEV-01` 한 행이 남습니다. 이 예제를 위해 서버를 재시작할 필요는 없습니다.
+운영 중 재시작 후 0행이라면 [초기 적재 절차](/kr/dbms-v2/tables/volatile/operations-lifecycle/#data-loss)에서 원본 유무부터 확인하세요.
 
 이 페이지의 실습 테이블은 다음과 같이 정리합니다.
 

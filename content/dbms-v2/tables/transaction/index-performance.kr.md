@@ -1,16 +1,21 @@
 ---
 type: dbms-v2
-title: TRANSACTION 인덱스와 성능
+title: TRANSACTION 고유성 제약과 검색 인덱스
 weight: 60
 toc: true
 original: /kr/dbms/rdb-table-usage/index-performance/
+description: 중복 이메일, 여러 NULL, 인덱스 삭제를 실습하고 복합·JSON 경로 인덱스의 쓰임을 비교합니다.
+nextstep: tables/transaction/insert-on-duplicate-key-update
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-인덱스는 조회 속도뿐 아니라 데이터의 고유성을 결정하기도 합니다.
-업무 키를 보장할 인덱스와 읽기를 줄일 인덱스를 구분해야,
-성능 정리 과정에서 필요한 제약을 실수로 없애지 않습니다.
+사용자 이메일에 건 `UNIQUE INDEX`를 삭제하면 중복 저장을 막는 제약도 사라집니다.
+조회에 자주 쓰이지 않아도 업무상 중복을 막는 인덱스인지 먼저 확인하세요.
+
+- [중복·NULL 검사](#unique-index-rdb)에서 중복 입력 실패 후 기존 네 행이 보존되는지 확인합니다.
+- [복합 인덱스](#일반복합-인덱스)는 자주 함께 쓰는 상태와 시간 범위에 맞춥니다.
+- [JSON 경로 인덱스](#index-strategy-rdb-json-path)는 조건에서 실제로 사용하는 경로로 비교합니다.
 
 <a id="index-tuning-rdb"></a>
 <a id="index-strategy-rdb-primary-key-unique-normal"></a>
@@ -66,7 +71,7 @@ INSERT INTO ch8_index_account VALUES (5, 'a@example.com', 1, 'gamma');
 UPDATE ch8_index_account SET email = 'a@example.com' WHERE id = 2;
 ```
 
-실패 후에는 네 행과 2번의 b@example.com이 유지되어야 합니다.
+실패 후에는 네 행과 2번의 `b@example.com`이 유지되어야 합니다.
 현재 일반 UNIQUE 위반은 ERR-01418로 보고됩니다.
 오류 메시지만 보고 어떤 업무 키가 중복되었는지 단정하지 말고 인덱스와 입력값을 함께
 확인하세요.
@@ -136,7 +141,7 @@ SELECT id FROM ch8_index_event
 결과는 생성 전후 의미가 같아야 하며 마지막 조회는 1과 3번입니다.
 선두 컬럼을 조건에 맞추되 모든 복합 조건이 반드시 해당 인덱스를 사용한다고
 단정하지 마세요. Machbase의 계획 선택과 지원되는 조건 모양을 EXPLAIN으로 확인합니다.
-세 행의 실행 시간은 성능 벤치마크가 아닙니다.
+이 표본에서는 결과 행과 접근 경로를 비교하세요.
 
 <a id="index-strategy-rdb-json-path"></a>
 

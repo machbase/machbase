@@ -1,15 +1,22 @@
 ---
 type: dbms-v2
-title: LOOKUP 조회와 분석
+title: LOOKUP 센서 조회와 TAG·LOG 조인
 weight: 50
 toc: true
 original: /kr/dbms/lookup-table-usage/query-analysis/
+description: 서울의 활성 센서와 측정값 23.5를 연결하고 기준표에 없는 행이나 비활성 센서가 빠지는 이유를 확인합니다.
+nextstep: tables/lookup/index-performance
 ---
 
 {{< dbms_since >}}
 
-LOOKUP 테이블의 키 조회, 일반 조건 조회, TAG 데이터와의 JOIN을 실행 가능한 예제로 설명합니다.
+측정값은 두 건인데 운영 중인 센서 목록과 연결한 결과에는 한 건만 나옵니다.
+`TEMP-02`도 값을 보냈지만 기준표에서 비활성 상태이므로 필터에서 제외됩니다.
 
+| 센서 | 기준표의 위치·상태 | TAG 값 | 마지막 조인에 포함 |
+|---|---|---:|---|
+| `TEMP-01` | 서울 · `ACTIVE` | 23.5 | 예 |
+| `TEMP-02` | 부산 · `INACTIVE` | 19.0 | 아니요 |
 
 <a id="original-85-querying-data"></a>
 
@@ -54,7 +61,7 @@ WHERE sensor_id = 'TEMP-01';
 
 ## 일반 조건 조회
 
-LOOKUP 테이블은 일반 컬럼 조건으로도 조회할 수 있습니다. 자주 사용하는 조건 컬럼에는 인덱스를 추가합니다.
+이번에는 이름을 지정하지 않고 설치 장소와 운영 상태로 찾습니다. 서울의 `TEMP-01` 한 건이 나옵니다.
 
 ```sql
 SELECT sensor_id, site, unit
@@ -80,6 +87,13 @@ FROM ch9_query_data d
 JOIN ch9_query_master m ON d.name = m.sensor_id
 WHERE m.status = 'ACTIVE';
 ```
+
+마지막 조인은 `TEMP-01`의 위치 `SEOUL`, 단위 `C`, 원본 시각과 값 23.5를 반환합니다.
+[LOG와 LOOKUP 조인](/kr/dbms-v2/tables/log/query-analysis/#original-85-simple-join)에서도 기준표에 없는 장치는 제외됩니다.
+미등록 행을 남겨야 한다면 원본을 왼쪽에 두는 [LEFT JOIN 예제](/kr/dbms-v2/tables/transaction/join-relational-query/#join-design-rdb)를 참고하세요.
+
+기준표의 상태를 바꾸면 과거 측정값을 다시 조회할 때도 결과가 달라질 수 있습니다.
+[임계값을 변경한 경우](/kr/dbms-v2/tables/lookup/patterns-scenarios/#lookup-pattern-threshold)에도 같은 점을 확인할 수 있습니다.
 
 <a id="query-lookup-analysis-pattern"></a>
 

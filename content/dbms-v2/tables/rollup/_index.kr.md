@@ -1,18 +1,103 @@
 ---
 type: dbms-v2
-title: ROLLUP
+title: ROLLUP 구간 집계
 weight: 20
 toc: true
 original: /kr/dbms/tag-rollup-usage/
+description: 시간축 TAG의 집계 간격과 실행 주기를 정하고 센서별 통계, 품질 조건, 보정 후 재구성을 확인합니다.
+nextstep: tables/rollup/overview-use-criteria
 ---
 
 {{< dbms_since >}}
 
-ROLLUP은 시간축 TAG의 데이터를 미리 집계하고, 조회할 때 그 통계를 합쳐 반복 분석 비용을
-줄이는 기능입니다. 이 장은 Machbase DBMS 8.7.0의 기본, 조건, 확장, JSON, Custom
-ROLLUP을 구분하고 생성부터 결과 검증과 재구성까지 설명합니다.
+온도 대시보드에서 지난 한 달의 5분 평균을 반복 조회합니다.
+시간축 TAG에 **ROLLUP**을 만들면 매번 모든 측정값을 읽는 대신 미리 계산한 통계를 합칠 수 있습니다.
+일반 ROLLUP을 읽을 때는 쿼리에 `rollup()`을 지정합니다.
+
+{{< v2-path "첫 집계 검증 순서" "[1분 집계 만들기](/kr/dbms-v2/tables/rollup/overview-use-criteria/)" "[처리 상태 확인](/kr/dbms-v2/tables/rollup/ingestion-control-rollup/)" "[구간 조회](/kr/dbms-v2/tables/rollup/query-syntax-rollup/)" "[원본과 대조](/kr/dbms-v2/tables/rollup/performance-tuning-rollup/)" >}}
+
+설비 이상 시점의 원본 파형을 다시 보거나 특정 측정값을 고칠 수 있어야 한다면 원본도 따로 보존하세요.
+구간의 평균이나 최댓값만으로는 각 측정값을 복원할 수 없습니다.
+거리축 TAG는 [거리 구간으로 집계](/kr/dbms-v2/tables/tag/query-analysis/#tag-query-distance)합니다.
 
 ## 먼저 구분할 세 가지 간격
+
+<figure class="v2-figure">
+<figcaption>10초마다 작업을 깨우고 1분 통계로 5분 평균 구하기</figcaption>
+<div class="flow-frame">
+<svg role="img" aria-label="작업 요청은 10초마다, 저장할 집계는 1분마다, 조회 결과는 5분마다 한 구간입니다." viewBox="0 0 760 245" xmlns="http://www.w3.org/2000/svg">
+<title>10초마다 작업을 깨우고 1분 통계로 5분 평균 구하기</title>
+<text x="123" y="27" class="flow-label">하나의 5분 보고서</text>
+<text x="490" y="27" class="flow-label">00시부터 5분간 모은 온도 값</text>
+<path d="M248 44 V209" fill="none" stroke="var(--chart)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="248" y="225" class="flow-detail">00:00</text>
+<rect x="250" y="92" width="90" height="42" rx="8" fill="var(--mist)"/>
+<text x="295" y="119">1분째</text>
+<circle cx="248.0" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="263.7" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="279.3" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="295.0" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="310.7" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="326.3" cy="63" r="3.8" fill="var(--a)"/>
+<path d="M342 44 V209" fill="none" stroke="var(--chart)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="342" y="225" class="flow-detail">00:01</text>
+<rect x="344" y="92" width="90" height="42" rx="8" fill="var(--mist)"/>
+<text x="389" y="119">2분째</text>
+<circle cx="342.0" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="357.7" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="373.3" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="389.0" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="404.7" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="420.3" cy="63" r="3.8" fill="var(--a)"/>
+<path d="M436 44 V209" fill="none" stroke="var(--chart)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="436" y="225" class="flow-detail">00:02</text>
+<rect x="438" y="92" width="90" height="42" rx="8" fill="var(--mist)"/>
+<text x="483" y="119">3분째</text>
+<circle cx="436.0" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="451.7" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="467.3" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="483.0" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="498.7" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="514.3" cy="63" r="3.8" fill="var(--a)"/>
+<path d="M530 44 V209" fill="none" stroke="var(--chart)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="530" y="225" class="flow-detail">00:03</text>
+<rect x="532" y="92" width="90" height="42" rx="8" fill="var(--mist)"/>
+<text x="577" y="119">4분째</text>
+<circle cx="530.0" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="545.7" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="561.3" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="577.0" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="592.7" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="608.3" cy="63" r="3.8" fill="var(--a)"/>
+<path d="M624 44 V209" fill="none" stroke="var(--chart)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="624" y="225" class="flow-detail">00:04</text>
+<rect x="626" y="92" width="90" height="42" rx="8" fill="var(--mist)"/>
+<text x="671" y="119">5분째</text>
+<circle cx="624.0" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="639.7" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="655.3" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="671.0" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="686.7" cy="63" r="3.8" fill="var(--a)"/>
+<circle cx="702.3" cy="63" r="3.8" fill="var(--a)"/>
+<path d="M718 44 V209" fill="none" stroke="var(--chart)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="718" y="225" class="flow-detail">00:05</text>
+<text x="123" y="58">실행 요청 주기</text>
+<text x="123" y="77" class="flow-detail">10초마다 작업 깨우기</text>
+<text x="123" y="108">저장할 집계 간격</text>
+<text x="123" y="127" class="flow-detail">1분 단위로 통계 생성</text>
+<text x="123" y="164">조회할 구간</text>
+<text x="123" y="184" class="flow-detail">5분 단위 결과 반환</text>
+<rect x="249" y="146" width="468" height="47" rx="8" fill="var(--tint)"/>
+<text x="483" y="175">5개 구간의 합계와 유효 건수로 평균 계산</text>
+</svg>
+</div>
+<div class="flow-compact">
+<div><strong>WAKEUP INTERVAL · 10초</strong><br>처리가 필요한지 자주 확인</div>
+<div><strong>INTERVAL · 1분</strong><br>측정 시각을 1분 단위로 묶어 통계 저장</div>
+<div><strong>rollup() · 5분</strong><br>1분 통계 다섯 개의 합계와 유효 건수로 한 구간의 평균 계산</div>
+</div>
+<p>10초는 작업을 깨우는 주기입니다. 10초마다 집계가 끝난다는 뜻은 아닙니다.</p>
+</figure>
 
 | 개념 | 의미 | 예 |
 |---|---|---|
@@ -24,22 +109,26 @@ ROLLUP을 구분하고 생성부터 결과 검증과 재구성까지 설명합�
 필요한 통계를 병합하고, Custom 대상 TAG는 사용자가 최종 재집계 쿼리를 작성합니다.
 원본 보존 기간과 ROLLUP 보존 및 재구성 정책은 별도로 정합니다.
 
-## 이 장의 구성
+<a id="이-장의-구성"></a>
 
-| 절 | 내용 |
+## 필요한 통계에 맞게 고르기
+
+{{< v2-cards >}}
+tables/rollup/conditional-rollup|정상 신호만 집계|품질이 나쁜 표본을 제외한 평균과 전체 평균 비교
+tables/rollup/extension-rollup|첫 값과 마지막 값|구간 시작·종료값과 같은 시각의 관측 순서 지정
+tables/rollup/json-summarized-rollup|JSON 안의 숫자|특정 경로와 문서 전체에서 유효 표본 수 확인
+tables/rollup/custom-rollup|별도 TAG에 결과 저장|합계와 유효 건수로 가중 평균 계산, OHLCV를 다시 집계
+{{< /v2-cards >}}
+
+| 작업 | 확인할 내용 |
 |---|---|
-| [개요와 사용 기준](/kr/dbms-v2/tables/rollup/overview-use-criteria/) | 기본 실습과 원본 및 집계 비교 |
-| [대상 TAG 설계](/kr/dbms-v2/tables/rollup/target-tag-table-design/) | ON/FROM, 계층 제약과 용량 산정 |
-| [생성과 삭제](/kr/dbms-v2/tables/rollup/create-delete-rollup/) | CREATE, WITH ROLLUP, IF NOT EXISTS와 의존성 |
-| [조회 문법](/kr/dbms-v2/tables/rollup/query-syntax-rollup/) | 후보 선택, 시간 단위와 origin |
-| [조건 ROLLUP](/kr/dbms-v2/tables/rollup/conditional-rollup/) | 원본 필터와 명시적인 후보 선택 |
-| [Custom ROLLUP](/kr/dbms-v2/tables/rollup/custom-rollup/) | 증분 결과 재집계와 OHLCV 계층 |
-| [확장 ROLLUP](/kr/dbms-v2/tables/rollup/extension-rollup/) | FIRST/LAST와 OHLC 검증 |
-| [JSON ROLLUP](/kr/dbms-v2/tables/rollup/json-summarized-rollup/) | 경로 및 문서 전체 집계와 NULL |
-| [제어와 상태](/kr/dbms-v2/tables/rollup/ingestion-control-rollup/) | STOP/START/WAKEUP/FORCE, V$ROLLUP과 gap |
-| [REBUILD](/kr/dbms-v2/tables/rollup/rollup-rebuild/) | 실제 지원 대상, 버킷 경계와 정정 |
-| [성능 튜닝](/kr/dbms-v2/tables/rollup/performance-tuning-rollup/) | 같은 결과를 기준으로 비용 비교 |
-| [활용 시나리오](/kr/dbms-v2/tables/rollup/patterns-scenarios/) | 다중 태그와 원본 및 집계의 역할 분담 |
+| 초·분·시간 계층 구성 | [대상 설계](/kr/dbms-v2/tables/rollup/target-tag-table-design/)에서 원본과 하위 집계, 간격과 크기 결정 |
+| 기존 테이블에 추가하거나 새 테이블과 함께 생성 | [생성과 삭제](/kr/dbms-v2/tables/rollup/create-delete-rollup/)에서 `ON`, `FROM`, `WITH ROLLUP` 비교 |
+| 온도와 압력을 함께 수집 | [센서별 사례](/kr/dbms-v2/tables/rollup/patterns-scenarios/)에서 이름·단위별 집계 확인 |
+| 막 도착한 값이 아직 보이지 않음 | [작업 상태](/kr/dbms-v2/tables/rollup/ingestion-control-rollup/)에서 `V$ROLLUP`, `GAP`, `FORCE` 확인 |
+| 과거 원본을 고쳤는데 평균이 그대로임 | [ROLLUP_REBUILD](/kr/dbms-v2/tables/rollup/rollup-rebuild/)에서 지원 대상과 다시 계산할 전체 구간 확인 |
+
+## 실습 준비
 
 각 페이지는 독립 실습이며 객체 이름을 `ch6_`로 구분합니다. 기존 업무 객체와 이름이
 겹치지 않는지 확인하고, 의도적 오류 예제는 성공 스크립트와 분리합니다. 고정 시각 데이터는

@@ -1,14 +1,24 @@
 ---
 type: dbms-v2
-title: VOLATILE 개요와 사용 기준
+title: VOLATILE에 둘 수 있는 데이터
 weight: 10
 toc: true
 original: /kr/dbms/volatile-table-usage/overview-use-criteria/
+description: 장치 최신 상태와 임시 집계를 서버에서 공유하고 재시작 뒤 다시 계산할 수 있는지 판단합니다.
+nextstep: tables/volatile/table-structure-schema
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-VOLATILE 테이블은 데이터를 메모리에 저장하는 임시 테이블입니다. 서버가 재시작되면 데이터가 소멸하므로, 재생성 가능한 최신 상태, 임시 집계, 세션 간 공유 캐시 용도로 사용합니다.
+이 테이블이 비어 있어도 원본에서 마지막 온도와 가동 상태를 다시 만들 수 있나요?
+그렇다면 VOLATILE을 최신 상태 캐시로 사용할 수 있습니다. 한 번만 수신한 알람이나 감사 이력은
+[LOG](/kr/dbms-v2/tables/log/)처럼 재시작 뒤에도 남는 테이블에 먼저 기록하세요.
+
+| 상황 | VOLATILE의 상태 |
+|---|---|
+| 수집기 연결이 끊김 | 서버가 실행 중이면 행이 유지됨. 다른 연결에서 조회 가능 |
+| 서버가 재시작됨 | 기존 정의만 남고 데이터는 비어 있음 |
+| 원본에서 다시 적재함 | 검증한 장치별 최신 상태를 화면에 제공 가능 |
 
 <a id="overview-volatile-characteristics"></a>
 

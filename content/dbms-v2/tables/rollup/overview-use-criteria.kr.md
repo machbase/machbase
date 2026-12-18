@@ -1,15 +1,21 @@
 ---
 type: dbms-v2
-title: ROLLUP 개요와 사용 기준
+title: 첫 ROLLUP과 원본 집계 비교
 weight: 10
 toc: true
 original: /kr/dbms/tag-rollup-usage/overview-use-criteria/
+description: 온도 관측을 1분씩 묶고 원본 DATE_TRUNC와 ROLLUP에서 15와 30이 나오는지 대조합니다.
+nextstep: tables/rollup/target-tag-table-design
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-ROLLUP은 원시 행에서 같은 집계를 반복하는 비용을 줄입니다. 원본 보관 정책이나 임의
-쿼리 결과 캐시가 아니며, 집계에 저장하지 않은 원본 정보까지 복원할 수는 없습니다.
+센서 `TEMP_01`의 값이 00시 00분에 두 번, 01분에 한 번 들어옵니다.
+첫 1분 평균은 (10 + 20) ÷ 2 = **15**, 다음 1분 평균은 **30**입니다.
+같은 시각에 다른 센서가 보낸 100이 섞이지 않도록 이름을 조건에 넣습니다.
+
+[아래 실습](#first-rollup)에서 `DATE_TRUNC`로 원본을 집계하고 `rollup()`으로 저장된 통계를 읽습니다.
+ROLLUP에는 미리 선택한 통계만 남습니다. 개별 관측이 필요한 기간에는 원본 TAG를 보존하세요.
 
 <a id="original-85-rollup-tables"></a>
 <a id="rollup"></a>
@@ -23,11 +29,13 @@ ROLLUP은 원시 행에서 같은 집계를 반복하는 비용을 줄입니다.
 | 구간의 첫 값과 마지막 값 필요 | EXTENSION ROLLUP |
 | 여러 집계식을 별도 TAG에 저장 | Custom ROLLUP(Standard Edition 전용) |
 | JSON 경로나 문서의 숫자 값 집계 | JSON 경로 또는 문서 전체 ROLLUP |
-| 거리축 TAG | 일반 숫자 구간 집계; ROLLUP은 미지원 |
+| 거리축 TAG | [거리별 구간 집계](/kr/dbms-v2/tables/tag/query-analysis/#tag-query-distance) 사용. ROLLUP 미지원 |
 
 일반 숫자 컬럼을 명시해 만드는 ROLLUP에는 SUMMARIZED가 필수가 아닙니다.
 WITH ROLLUP 자동 생성과 JSON 문서 전체 집계에는 별도의 SUMMARIZED 조건이 있습니다.
 자세한 차이는 [생성 문법](/kr/dbms-v2/tables/rollup/create-delete-rollup/)을 참고하십시오.
+
+<a id="first-rollup"></a>
 
 ## 기본 실습
 
@@ -80,8 +88,8 @@ SELECT rollup('min', 1, time) AS bucket,
 | 2026-01-01 00:00:00 | 2 | 10 | 20 | 15 |
 | 2026-01-01 00:01:00 | 1 | 30 | 30 | 30 |
 
-두 쿼리는 같은 결과를 반환해야 합니다. DATE_TRUNC의 원본 집계가 단지 ROLLUP이 존재한다는
-이유로 자동 전환되는 것으로 설명하지 않습니다. ROLLUP 조회에서는 `rollup()`을 명시합니다.
+두 쿼리는 같은 결과를 반환해야 합니다. ROLLUP을 만들고도 `DATE_TRUNC`를 쓰면 원본 집계를 요청합니다.
+저장된 통계를 읽으려면 `rollup()`을 명시하세요.
 
 ### 4. 정리
 

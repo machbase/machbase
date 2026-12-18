@@ -1,26 +1,195 @@
 ---
 type: dbms-v2
-title: TRANSACTION 트랜잭션
+title: COMMIT·ROLLBACK과 DDL의 적용 범위
 weight: 90
 toc: true
 original: /kr/dbms/rdb-table-usage/transaction/
+description: 수량 변경을 함께 취소하거나 확정하고 SAVEPOINT, 문장 오류, DDL 선행 커밋과 TRUNCATE 결과를 구분합니다.
+nextstep: tables/transaction/locking-conflict-timeout
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-여러 SQL을 실행하다가 중간 문장이 실패하면 앞선 변경도 사라졌다고 생각하기 쉽습니다.
-하지만 일반 제약 오류는 실패한 문장과 전체 트랜잭션을 구분해서 처리합니다.
-이 절에서는 같은 테이블 안의 변경으로 COMMIT과 ROLLBACK 경계를 먼저 확인합니다.
+부품 수량을 두 번 바꾸는 중 두 번째 문장이 실패했습니다. 먼저 처리한 변경까지 취소하려면
+같은 연결에서 `ROLLBACK`을 실행해야 합니다. 이미 커밋된 변경은 취소되지 않으므로
+실패한 문장과 실행 순서를 함께 확인하세요.
+
+{{< v2-path "두 수량을 함께 변경하는 절차" "BEGIN" "두 행 변경" "영향 행 수 확인" "COMMIT 또는 ROLLBACK" >}}
+
+| 확인할 상황 | 실습 |
+|---|---|
+| 두 변경을 모두 취소하거나 확정 | 아래 `ch8_tx`에서 10과 20을 7과 23으로 변경 |
+| 일부 변경만 취소 | [SAVEPOINT](#transaction-savepoints) 이후 시험 변경만 되돌리기 |
+| 중복 키 오류 | [문장 실패와 전체 취소](#문장-오류-뒤에도-앞선-변경은-남아-있을-수-있습니다) 구분 |
+| 전체 행 삭제 | [TRUNCATE의 버전별 차이](#truncate도-테이블-타입에-따라-다릅니다) 확인 |
+| 9.0에서 DDL이 실패했는데 이전 행이 남음 | [실패 단계별 조치](#ddl-outcome)에서 선행 커밋 여부 확인 |
+
+**Standard Edition**의 독립된 실습 환경을 사용하세요. 9.0에서 대상 DDL을 실행하면 그 앞의 변경이
+먼저 확정됩니다. [DDL 실습](#ddl90)은 기본 수량 변경 예제를 마친 뒤 새 연결에서 진행하세요.
 
 <a id="design-transaction-rdb"></a>
 
 <a id="begin부터-종료까지-같은-연결을-사용합니다"></a>
+
+## 트랜잭션 실행
+
+{{< sql_syntax name="transaction" >}}
+
+1번의 수량에서 3을 빼고 2번의 수량에 3을 더합니다. 먼저 전체를 취소한 다음 같은 변경을 다시 확정합니다.
+실습 도중 연결을 바꾸거나 새 테이블을 만들지 마세요.
+
+```sql
+CREATE TRANSACTION TABLE ch8_tx (
+    item_id LONG PRIMARY KEY,
+    qty     INTEGER NOT NULL
+);
+INSERT INTO ch8_tx VALUES (1, 10);
+INSERT INTO ch8_tx VALUES (2, 20);
+
+BEGIN;
+UPDATE ch8_tx SET qty = qty - 3 WHERE item_id = 1 AND qty >= 3;
+UPDATE ch8_tx SET qty = qty + 3 WHERE item_id = 2;
+SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
+ROLLBACK;
+
+SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
+```
+
+트랜잭션 안에서는 7과 23, ROLLBACK 뒤에는 10과 20이 조회됩니다.
+애플리케이션은 두 UPDATE가 각각 기대한 1행을 처리했는지 확인해야 합니다.
+조건 미일치로 0행이 갱신된 것은 SQL 오류가 아니므로 DB가 업무 실패를 자동 판단하지는
+않습니다.
+
+다음은 같은 변경을 확정하는 정상 실습입니다.
+
+```sql
+BEGIN;
+UPDATE ch8_tx SET qty = qty - 3 WHERE item_id = 1 AND qty >= 3;
+UPDATE ch8_tx SET qty = qty + 3 WHERE item_id = 2;
+COMMIT;
+SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
+```
+
+확정 후 값은 7과 23입니다.
+명시적 트랜잭션은 같은 연결에서 BEGIN으로 시작합니다.
+명시적 트랜잭션이 없으면 TRANSACTION DML은 문장 단위로 처리됩니다.
+드라이버의 자동 커밋과 트랜잭션 API는 별도로 확인하세요.
+
+| 단계 | 1번 수량 | 2번 수량 | 확인할 내용 |
+|---|---|---|---|
+| 시작 | 10 | 20 | 두 행의 합은 30 |
+| 두 번 변경 직후 | 7 | 23 | 같은 연결에서는 미확정 값 확인 가능 |
+| `ROLLBACK` 뒤 | 10 | 20 | 두 변경을 함께 취소 |
+| 다시 변경하고 `COMMIT` | 7 | 23 | 두 변경을 함께 확정 |
+
+## 저장점으로 일부 변경 되돌리기 {#transaction-savepoints}
+
+{{< dbms_since "v9.0.0" >}}
+
+```bnf
+savepoint_stmt ::= 'SAVEPOINT' name
+rollback_to_stmt ::= 'ROLLBACK' 'TO' [ 'SAVEPOINT' ] name
+release_stmt ::= 'RELEASE' [ 'SAVEPOINT' ] name
+```
+
+Standard Edition에서 같은 연결로 명시적 `BEGIN`을 실행한 뒤 `SAVEPOINT name`을 사용합니다.
+`ROLLBACK TO [SAVEPOINT] name`은 이후 변경을 되돌리고 대상 저장점을 유지하며, 이후 저장점은 제거합니다.
+`RELEASE [SAVEPOINT] name`은 대상과 이후 저장점을 제거합니다. 트랜잭션은 계속됩니다.
+동명 저장점은 가장 최근 것이 우선하며 이를 해제하면 앞선 동명 저장점을 다시 참조할 수 있습니다.
+`COMMIT` 또는 전체 `ROLLBACK`으로 종료하면 모든 저장점이 사라집니다.
+
+저장점 제어문을 실행하기 전에 열린 커서와 APPEND를 닫으십시오. 사용자 저장점이 열린 동안에는 DDL이 변경 전에 거부됩니다.
+`BEGIN`, `COMMIT`, 전체 `ROLLBACK`을 실행하기 전에도 TRANSACTION APPEND를 닫으십시오.
+
+```sql
+CREATE TRANSACTION TABLE tx_savepoint_lab (id INTEGER PRIMARY KEY, qty INTEGER);
+BEGIN;
+INSERT INTO tx_savepoint_lab VALUES (1, 10);
+SAVEPOINT before_trial;
+UPDATE tx_savepoint_lab SET qty = 99 WHERE id = 1;
+INSERT INTO tx_savepoint_lab VALUES (2, 20);
+ROLLBACK TO SAVEPOINT before_trial;
+RELEASE SAVEPOINT before_trial;
+COMMIT;
+SELECT id, qty FROM tx_savepoint_lab ORDER BY id;
+DROP TABLE tx_savepoint_lab;
+```
+
+결과는 (1, 10) 한 행입니다.
+
+저장점 전에 넣은 행은 남고, 저장점 이후에 99로 바꾼 값과 추가한 2번 행만 취소됩니다.
+`RELEASE SAVEPOINT`는 저장점을 해제합니다. 변경을 확정하는 단계는 마지막 `COMMIT`입니다.
+
+<a id="문장-오류-뒤에도-앞선-변경은-남아-있을-수-있습니다"></a>
+
+## 문장 오류와 롤백
+
+첫 실습에서 만든 `ch8_tx`를 계속 사용합니다. 시작 수량이 7과 23인지 확인하세요.
+
+아래는 오류 처리 학습용 흐름입니다. 중복 INSERT는 의도적으로 실패합니다.
+SQL 실행 도구가 오류에서 중단되면 같은 연결에서 반드시 ROLLBACK까지 실행하세요.
+
+```sql
+BEGIN;
+UPDATE ch8_tx SET qty = 100 WHERE item_id = 1;
+```
+
+```sql
+-- 의도적으로 실패: item_id 중복
+INSERT INTO ch8_tx VALUES (1, 999);
+```
+
+```sql
+SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
+ROLLBACK;
+SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
+```
+
+첫 조회는 100과 23, ROLLBACK 뒤는 7과 23입니다.
+일반 제약 오류가 실패한 문장을 되돌려도 앞선 성공 문장은 트랜잭션 안에 남습니다.
+업무 전체를 취소하려면 애플리케이션이 ROLLBACK을 선택해야 합니다.
+모든 오류 뒤 계속 실행할 수 있는 것은 아닙니다. 복구 과정에서 롤백 전용 상태가 되었다면
+ROLLBACK으로 종료해야 합니다.
+
+<a id="truncate도-테이블-타입에-따라-다릅니다"></a>
+
+## TRUNCATE와 롤백
+
+{{< callout type="warning" >}}
+아래 코드는 `ch8_tx`의 **전체 행을 삭제**합니다. 9.0에서는 `ROLLBACK` 후에도 비어 있습니다.
+취소가 필요하면 `DELETE`를 사용하고 트랜잭션이 끝나기 전에 대상 DDL을 실행하지 마세요.
+{{< /callout >}}
+
+```sql
+BEGIN;
+TRUNCATE TABLE ch8_tx;
+SELECT COUNT(*) AS during_truncate FROM ch8_tx;
+ROLLBACK;
+SELECT COUNT(*) AS after_rollback FROM ch8_tx;
+```
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+| 서버 | `TRUNCATE` 직후 | `ROLLBACK` 후 | 이유 |
+|---|---|---|---|
+| 9.0 | 0행 | 0행 | TRANSACTION 테이블 전체 삭제가 확정됨 |
+| 8.7 | 0행 | 2행 | 전체 행 삭제를 명시적 트랜잭션에 포함해 취소 가능 |
+
+이 비교는 TRANSACTION 테이블에만 해당합니다. [LOG](/kr/dbms-v2/tables/log/)와 [TAG](/kr/dbms-v2/tables/tag/)의 삭제 범위는 각각 확인하세요.
+아래 [DELETE와 TRUNCATE 비교](#ddl-lab)에서 취소 가능한 삭제를 확인할 수 있습니다.
+
+[이전 안내](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#upgrade90)
 
 ## 트랜잭션 중 DDL 실행 {#ddl90}
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
 > **주의** 대상 DDL을 실행하기 전에 앞선 변경이 커밋됩니다. DDL이 실패해도 이미 커밋된 행은 ROLLBACK으로 취소할 수 없습니다.
+
+{{< v2-figure "transaction" >}}
+
+그림의 A는 아래 `doc90_tx`의 1번 행, B는 2번 행입니다. 두 행 사이에서 `doc90_event`를 만듭니다.
+단계를 바꿔 확인하려면 [DDL 전후에 값이 보이는 시점](/kr/dbms-v2/architecture/visibility/)을 참고하세요.
 
 Standard Edition의 새 연결에서 사용하지 않는 테이블 이름으로 실행합니다. 첫 INSERT 직후와 CREATE 직후에 다른 연결에서 `doc90_tx`를 조회해
 보세요. 첫 행은 CREATE 이후부터 보입니다.
@@ -91,6 +260,19 @@ DDL이 끝나면 새 저장소 트랜잭션에서 작업합니다. BEGIN의 기�
 속한다고 판단하지 마세요. FETCH, 커서 닫기, 준비문 해제는 그 자체로 선행 커밋을 일으키지 않습니다.
 
 ### SAVEPOINT, DELETE, TRUNCATE {#ddl-lab}
+
+이 실습에서는 `DETAILED_ERRORS`와 `TIMEZONE`을 변경합니다.
+업무 요청을 처리하지 않는 실습용 연결을 사용하고, 실습 후에는 세션을 닫거나 원래 설정으로 돌아갑니다.
+
+| 확인할 경우 | 롤백 후 남는 행 |
+|---|---|
+| 테이블 생성 성공 | 1번 유지, 이후 넣은 2번 취소 |
+| 같은 이름으로 다시 생성 | 선행 커밋이 끝나 3번도 유지 |
+| SQL 문법 오류 | 커밋 전 거부되어 4번 취소 |
+| 시간대 변경 또는 저장점이 있는 상태의 `TRUNCATE` | 각각 5번과 6번 취소 |
+| `DELETE` 뒤 롤백 | 1번과 3번 유지 |
+| 기존 테이블을 대상으로 `CREATE TABLE IF NOT EXISTS` 실행 | 9번 확정 |
+| `TRUNCATE` 뒤 8번을 입력하고 롤백 | 앞선 행은 삭제되고 8번도 취소되어 0행 |
 
 아래는 Standard Edition의 독립 실습입니다. 새 이름으로 같은 연결에서 한 문장씩 실행하고 예상한 오류 뒤에도 계속합니다. 다른 연결에서는 CREATE 직전까지 1번
 행이 보이지 않습니다.
@@ -222,134 +404,6 @@ Standard의 명시적 트랜잭션에서 LOG 입력은 2387, TAG·LOOKUP·VOLATI
 취소나 연결 유실 후에는 민감한 값을 제외하고 오류 번호와 진단을 보관합니다. 다른 연결에서 업무 행을 키로 조회하고 테이블·컬럼·인덱스·권한을 확인합니다. Cluster에서는
 다른 Broker에서도 확인하되 노드별로 COMMIT을 반복하지 마세요. 이미 반영된 단계를 제외하고 재개합니다.
 
-## 트랜잭션 실행
-
-{{< sql_syntax name="transaction" >}}
-
-```sql
-CREATE TRANSACTION TABLE ch8_tx (
-    item_id LONG PRIMARY KEY,
-    qty     INTEGER NOT NULL
-);
-INSERT INTO ch8_tx VALUES (1, 10);
-INSERT INTO ch8_tx VALUES (2, 20);
-
-BEGIN;
-UPDATE ch8_tx SET qty = qty - 3 WHERE item_id = 1 AND qty >= 3;
-UPDATE ch8_tx SET qty = qty + 3 WHERE item_id = 2;
-SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
-ROLLBACK;
-
-SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
-```
-
-트랜잭션 안에서는 7과 23, ROLLBACK 뒤에는 10과 20이 조회됩니다.
-애플리케이션은 두 UPDATE가 각각 기대한 1행을 처리했는지 확인해야 합니다.
-조건 미일치로 0행이 갱신된 것은 SQL 오류가 아니므로 DB가 업무 실패를 자동 판단하지는
-않습니다.
-
-다음은 같은 변경을 확정하는 정상 실습입니다.
-
-```sql
-BEGIN;
-UPDATE ch8_tx SET qty = qty - 3 WHERE item_id = 1 AND qty >= 3;
-UPDATE ch8_tx SET qty = qty + 3 WHERE item_id = 2;
-COMMIT;
-SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
-```
-
-확정 후 값은 7과 23입니다.
-명시적 트랜잭션은 같은 연결에서 BEGIN으로 시작합니다.
-명시적 트랜잭션이 없으면 TRANSACTION DML은 문장 단위로 처리됩니다.
-드라이버의 자동 커밋과 트랜잭션 API는 별도로 확인하세요.
-
-## 저장점으로 일부 변경 되돌리기 {#transaction-savepoints}
-
-{{< dbms_since "v9.0.0" >}}
-
-```bnf
-savepoint_stmt ::= 'SAVEPOINT' name
-rollback_to_stmt ::= 'ROLLBACK' 'TO' [ 'SAVEPOINT' ] name
-release_stmt ::= 'RELEASE' [ 'SAVEPOINT' ] name
-```
-
-Standard Edition에서 같은 연결로 명시적 `BEGIN`을 실행한 뒤 `SAVEPOINT name`을 사용합니다.
-`ROLLBACK TO [SAVEPOINT] name`은 이후 변경을 되돌리고 대상 저장점을 유지하며, 이후 저장점은 제거합니다.
-`RELEASE [SAVEPOINT] name`은 대상과 이후 저장점을 제거합니다. 트랜잭션은 계속됩니다.
-동명 저장점은 가장 최근 것이 우선하며 이를 해제하면 앞선 동명 저장점을 다시 참조할 수 있습니다.
-`COMMIT` 또는 전체 `ROLLBACK`으로 종료하면 모든 저장점이 사라집니다.
-
-저장점 제어문을 실행하기 전에 열린 커서와 APPEND를 닫으십시오. 사용자 저장점이 열린 동안에는 DDL이 변경 전에 거부됩니다.
-`BEGIN`, `COMMIT`, 전체 `ROLLBACK`을 실행하기 전에도 TRANSACTION APPEND를 닫으십시오.
-
-```sql
-CREATE TRANSACTION TABLE tx_savepoint_lab (id INTEGER PRIMARY KEY, qty INTEGER);
-BEGIN;
-INSERT INTO tx_savepoint_lab VALUES (1, 10);
-SAVEPOINT before_trial;
-UPDATE tx_savepoint_lab SET qty = 99 WHERE id = 1;
-INSERT INTO tx_savepoint_lab VALUES (2, 20);
-ROLLBACK TO SAVEPOINT before_trial;
-RELEASE SAVEPOINT before_trial;
-COMMIT;
-SELECT id, qty FROM tx_savepoint_lab ORDER BY id;
-DROP TABLE tx_savepoint_lab;
-```
-
-결과는 (1, 10) 한 행입니다.
-
-<a id="문장-오류-뒤에도-앞선-변경은-남아-있을-수-있습니다"></a>
-
-## 문장 오류와 롤백
-
-아래는 오류 처리 학습용 흐름입니다. 중복 INSERT는 의도적으로 실패합니다.
-SQL 실행 도구가 오류에서 중단되면 같은 연결에서 반드시 ROLLBACK까지 실행하세요.
-
-```sql
-BEGIN;
-UPDATE ch8_tx SET qty = 100 WHERE item_id = 1;
-```
-
-```sql
--- 의도적으로 실패: item_id 중복
-INSERT INTO ch8_tx VALUES (1, 999);
-```
-
-```sql
-SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
-ROLLBACK;
-SELECT item_id, qty FROM ch8_tx ORDER BY item_id;
-```
-
-첫 조회는 100과 23, ROLLBACK 뒤는 7과 23입니다.
-일반 제약 오류가 실패한 문장을 되돌려도 앞선 성공 문장은 트랜잭션 안에 남습니다.
-업무 전체를 취소하려면 애플리케이션이 ROLLBACK을 선택해야 합니다.
-모든 오류 뒤 계속 실행할 수 있는 것은 아닙니다. 복구 과정에서 롤백 전용 상태가 되었다면
-ROLLBACK으로 종료해야 합니다.
-
-<a id="truncate도-테이블-타입에-따라-다릅니다"></a>
-
-## TRUNCATE와 롤백
-
-```sql
-BEGIN;
-TRUNCATE TABLE ch8_tx;
-SELECT COUNT(*) AS during_truncate FROM ch8_tx;
-ROLLBACK;
-SELECT COUNT(*) AS after_rollback FROM ch8_tx;
-```
-
-{{< dbms_version_status "changed" "v9.0.0" >}}
-
-9.0에서는 두 조회 모두 0입니다. TRUNCATE로 확정된 삭제는 ROLLBACK으로 취소되지 않습니다. 취소해야 하는 경우 TRANSACTION 테이블에서 DELETE를 사용하고 그 뒤에 DDL을 실행하지 마세요.
-
-**8.7** — 결과는 0과 2입니다.
-TRANSACTION의 TRUNCATE는 전체 행 삭제로 명시적 트랜잭션에 포함됩니다.
-LOG, TAG의 데이터 정리나 CREATE, ALTER, DROP 같은 스키마 변경과 혼동하지 마세요.
-스키마 작업은 업무 트랜잭션 밖에서 수행하는 것이 운영 기준입니다.
-
-[이전 안내](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#upgrade90)
-
 <a id="다른-테이블-조회와-쓰기의-경계가-다릅니다"></a>
 
 ## 테이블 타입별 트랜잭션 범위
@@ -376,6 +430,8 @@ LOG, TAG의 데이터 정리나 CREATE, ALTER, DROP 같은 스키마 변경과 �
 SDK의 결과 집합 및 statement를 정리한 뒤 종료 문을 다시 실행하세요.
 연결 종료 시 미커밋 변경은 롤백되지만, 연결을 잃기 전에 서버에서 이미 커밋했는지는
 클라이언트가 별도로 확인해야 합니다.
+
+첫 실습용 연결로 돌아가 열려 있는 트랜잭션이 없는지 확인하고 `ch8_tx`를 정리하세요.
 
 ```sql
 DROP TABLE ch8_tx;

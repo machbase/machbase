@@ -1,20 +1,23 @@
 ---
 type: dbms-v2
-title: LOOKUP 운영과 데이터 생명주기
+title: LOOKUP 기준 변경과 재시작·복구
 weight: 70
 toc: true
 original: /kr/dbms/lookup-table-usage/operations-lifecycle/
+description: 센서 상태 변경 전후에 남는 행을 대조하고 영속 저장, 메모리 반영, 백업 후 복원 절차를 확인합니다.
+nextstep: tables/lookup/constraints-errors-troubleshooting
 ---
 
 {{< dbms_since >}}
 
-LOOKUP 테이블의 백업, 복구와 데이터 영속성을 다룹니다.
+서울의 두 센서 중 `TEMP-01`만 비활성화합니다. 변경 후에는 `READY` 상태인 서울 센서가
+한 개만 남아야 합니다. 원본 데이터가 그대로여도 기준표를 참조한 보고서 결과가 달라질 수 있습니다.
 
-LOOKUP 테이블은 디스크에 영속 저장되는 참조 데이터 테이블입니다. 운영 중 값이 바뀔 수 있으므로 변경 절차, 백업, 복구, 조회 반영 시점을 함께 관리합니다.
-
-영속 저장과 조회 시 데이터 위치는 구분해야 합니다. 서버가 기동되면 영속 저장본의 모든
-LOOKUP 행을 메모리 테이블에 복원하고 `PRIMARY KEY`와 보조 인덱스를 구성합니다. 서비스 중
-SQL 조회는 이 메모리 구조를 사용합니다.
+| 시점 | 확인할 항목 |
+|---|---|
+| [변경 전후](#operate-lookup-change) | 같은 조건의 행 수, 대상 센서의 이전 값과 새 값 |
+| 서버 재시작 | 디스크의 모든 행으로 메모리 테이블과 인덱스를 다시 구성할 공간 |
+| [백업 복원](#recovery-support-scope-backup-lookup) | 대표 센서의 위치·상태와 TAG·LOG 조인 결과 |
 
 <a id="lifecycle-lookup-data"></a>
 
@@ -44,9 +47,9 @@ LOOKUP 데이터는 생성, 입력, 갱신, 참조, 백업, 복구의 흐름으�
 4. 필요한 경우 `EXEC TABLE_REFRESH(table_name)`을 실행합니다.
 5. 대표 조회 쿼리로 반영 여부를 확인합니다.
 
-`TABLE_REFRESH`는 일반 SQL DML 직후마다 실행하는 명령이 아닙니다. 영속 LOOKUP 내용을 runtime
-memory table에 다시 반영해야 할 때 사용하며, 이름 범위, 권한, 오류 계약은
-[EXEC procedure 정본](/kr/dbms-v2/sql/syntax/execute-procedure-syntax/#table-refresh)을
+`TABLE_REFRESH`는 디스크에 저장한 LOOKUP 내용을 메모리에 다시 반영할 때 사용합니다.
+일반 SQL 변경 뒤에 매번 실행할 필요는 없습니다. 이름과 권한, 오류는
+[TABLE_REFRESH 구문](/kr/dbms-v2/sql/syntax/execute-procedure-syntax/#table-refresh)을
 참고하십시오.
 
 다음은 이 절차를 그대로 따라가는 실습입니다.
@@ -93,18 +96,16 @@ TEMP-01이 이미 바뀌었으므로 COUNT는 1입니다. 변경 전에 세지 �
 DROP TABLE ch9_ops_sensor;
 ```
 
-
 <a id="recovery-support-scope-backup-lookup"></a>
 
 <a id="백업복구-지원-범위"></a>
 
 ## 백업과 복구 지원 범위
 
-LOOKUP은 disk에 영속 저장되고 database backup에 포함되며, restore 뒤 row를 memory table과
-index로 다시 구성합니다.
-공통 BACKUP, RESTORE, MOUNT 명령과 Edition 범위는
-[백업, 복원, 마운트](/kr/dbms-v2/operations/admin/backup-restore-mount/)를 정본으로
-사용합니다. 복구 뒤 대표 key와 JOIN 결과를 검증합니다.
+LOOKUP은 디스크에 저장되며 데이터베이스 백업에 포함됩니다. 복원 뒤 모든 행을 메모리에 올리고
+인덱스를 다시 구성합니다.
+명령과 Edition별 지원 범위는 [백업, 복원, 마운트](/kr/dbms-v2/operations/admin/backup-restore-mount/)를 참고하세요.
+복원 후에는 대표 센서의 키와 측정 이력을 연결해 위치와 상태까지 확인합니다.
 
 <a id="lifecycle-lookup-monitoring"></a>
 

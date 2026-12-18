@@ -1,18 +1,24 @@
 ---
 type: dbms-v2
-title: LOOKUP SEQUENCE 컬럼
+title: LOOKUP SEQUENCE와 NEXTVAL 번호 생성
 weight: 110
 toc: true
 original: /kr/dbms/lookup-table-usage/sequence-column/
+description: 1, 2를 생성한 뒤 100을 직접 입력하면 다음 번호가 101이 되는 과정을 확인하고 기본 키와 번호의 역할을 나눕니다.
+nextstep: tables/lookup/json-column-query
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-LOOKUP 테이블의 SEQUENCE 컬럼 설정과 활용을 다룹니다.
+알람 번호 1과 2가 발급된 뒤 다른 시스템의 100번을 등록했습니다.
+그다음 `NEXTVAL(seq)`는 **101**입니다. 중간에 빈 번호가 있어도 알람이 누락됐다고 판단할 수 없습니다.
 
+{{< v2-path "예제에서 사용하는 알람 번호" "NEXTVAL → 1" "NEXTVAL → 2" "직접 입력 → 100" "NEXTVAL → 101" >}}
+
+번호를 입력식에서 명시적으로 요청할 때는 `SEQUENCE`를, 기본 키를 생략해 자동 발급할 때는
+[AUTO_INCREMENT](/kr/dbms-v2/tables/lookup/create-alter-drop/#create-lookup-auto-increment)를 살펴보세요.
 
 <a id="design-column-lookup-sequence"></a>
-
 
 ## LOOKUP SEQUENCE 컬럼 정의
 
@@ -94,6 +100,9 @@ SELECT * FROM ch9_sequence WHERE seq > 500 ORDER BY seq;
 UPDATE ch9_sequence SET alarm_type = 'ACKNOWLEDGED'
 WHERE seq = 101;
 ```
+
+이 표본의 번호는 1, 2, 100, 101입니다. 내림차순 조회에서는 101이 처음에 나오고,
+`seq > 500`을 만족하는 행은 없습니다. 101번만 확인 상태로 바뀝니다.
 
 실습 테이블은 다음과 같이 정리합니다.
 

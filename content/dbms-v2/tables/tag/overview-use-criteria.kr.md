@@ -1,16 +1,61 @@
 ---
 type: dbms-v2
-title: TAG 개요와 사용 기준
+title: TAG 테이블과 관측 단위
 weight: 10
 toc: true
 original: /kr/dbms/tag-table-usage/overview-use-criteria/
+description: 센서명 한 개가 여러 측정 행을 갖는 이유와 BASETIME, BASEDISTANCE 선택 기준을 살펴봅니다.
+nextstep: tables/tag/table-structure-schema
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-TAG는 센서와 설비처럼 같은 대상을 반복 관측한 이력을 저장할 때 검토합니다. “태그 하나”와
-“행 하나”를 구분하는 것이 출발점입니다. 같은 이름으로 여러 시각의 행을 입력할 수 있으며,
-태그 이름이 같다는 이유만으로 중복 행이 제거되지는 않습니다.
+한 센서의 하루 추세를 볼 때는 시간, 한 배관의 두께가 얇아진 지점을 찾을 때는 거리가 기준입니다.
+TAG는 반복해서 관측하는 대상을 이름으로 묶습니다. 같은 이름으로 여러 행을 입력할 수 있으며
+이름이 같다는 이유만으로 중복이 제거되지는 않습니다.
+
+| 질문 | 태그 이름의 범위 | 축 |
+|---|---|---|
+| 언제 온도가 올랐나? | 온도 센서 한 대 | `BASETIME`으로 측정 시각 지정 |
+| 어느 지점이 얇아졌나? | 배관 한 개의 검사 한 회 | `BASEDISTANCE`로 기준점에서의 거리 지정 |
+
+배관을 다음 달에 다시 검사하면 같은 위치에서도 다른 값이 나올 수 있습니다.
+이전 검사와 구별하도록 회차를 이름에 포함하는 방법은 [거리축 설계](/kr/dbms-v2/tables/tag/table-structure-schema/#distance-axis-design-tag)를 참고하세요.
+
+<figure class="v2-figure">
+<figcaption>센서 한 대가 두 번 측정했을 때</figcaption>
+<div class="flow-frame">
+<svg role="img" aria-label="TEMP_001의 25.5와 25.7은 서로 다른 DATA 행이고 현재 위치는 METADATA 한 행에 저장합니다." viewBox="0 0 760 207" xmlns="http://www.w3.org/2000/svg">
+<title>센서 한 대가 두 번 측정했을 때</title>
+<text x="119" y="29" class="flow-label">태그 이름</text>
+<text x="372" y="29" class="flow-label">DATA · 측정 이력</text>
+<text x="636" y="29" class="flow-label">METADATA · 현재 속성</text>
+<rect x="22" y="71" width="194" height="70" rx="8" fill="var(--mist)"/>
+<text x="119" y="104">TEMP_001</text>
+<text x="119" y="124" class="flow-detail">센서 한 대</text>
+<rect x="274" y="46" width="196" height="54" rx="8" fill="var(--wash)" stroke="var(--line)"/>
+<text x="372" y="71">10시 00분 · 25.5</text>
+<text x="372" y="91" class="flow-detail">첫 측정</text>
+<rect x="274" y="112" width="196" height="54" rx="8" fill="var(--wash)" stroke="var(--line)"/>
+<text x="372" y="137">10시 01분 · 25.7</text>
+<text x="372" y="157" class="flow-detail">두 번째 측정</text>
+<rect x="537" y="71" width="198" height="70" rx="8" fill="var(--tint)"/>
+<text x="636" y="104">설치 위치 · 1층</text>
+<text x="636" y="124" class="flow-detail">현재 등록 정보 한 행</text>
+<path d="M216 106 H245 V73 H273 m-8 -6 8 6 -8 6 M245 106 V139 H273 m-8 -6 8 6 -8 6" fill="none" stroke="var(--b)" stroke-width="2"/>
+<path d="M537 106 H505 V73 H471 m8 -6 -8 6 8 6 M505 106 V139 H471 m8 -6 -8 6 8 6" fill="none" stroke="var(--a)" stroke-width="2"/>
+<text x="119" y="191" class="flow-detail">이름 한 개</text>
+<text x="372" y="191" class="flow-detail">서로 다른 관측 두 건</text>
+<text x="636" y="191" class="flow-detail">두 시점 모두 같은 위치로 표시</text>
+</svg>
+</div>
+<div class="flow-compact">
+<div><strong>태그 이름 한 개</strong><br>TEMP_001 온도계</div>
+<div><strong>DATA 두 행</strong><br>10시 00분에 25.5, 10시 01분에 25.7</div>
+<div><strong>METADATA 한 행</strong><br>현재 위치 1층을 두 관측과 함께 조회</div>
+</div>
+<p>위치는 측정값마다 복사하지 않습니다. 어제의 위치를 보존하려면 측정 당시의 위치를 별도로 기록하세요.</p>
+</figure>
 
 <a id="overview-tag-characteristics"></a>
 

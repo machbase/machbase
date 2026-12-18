@@ -1,12 +1,27 @@
 ---
 type: dbms-v2
-title: JSON SUMMARIZED ROLLUP
+title: JSON 경로와 문서 전체 ROLLUP
 weight: 80
 toc: true
 original: /kr/dbms/tag-rollup-usage/json-summarized-rollup/
+description: 원본 4행, JSON 문서 3개, 숫자 표본 2개를 구분해 COUNT와 AVG를 해석합니다.
+nextstep: tables/rollup/custom-rollup
 ---
 
 {{< dbms_since >}}
+
+장비가 보낸 네 행에서 `metric`의 평균이 15입니다.
+네 행 모두가 평균에 쓰이는지, `COUNT`는 어디에서 읽은 건수인지 구분해 보세요.
+
+| 측정 시각 | 저장값 | 원본 문서 수에 포함 | `metric` 평균에 포함 |
+|---|---|---|---|
+| 00시 00분 00초 | 숫자 10이 있는 문서 | 예 | 10 |
+| 00시 00분 10초 | 숫자 20이 있는 문서 | 예 | 20 |
+| 00시 00분 20초 | `metric`이 JSON null인 문서 | 예 | 제외 |
+| 00시 00분 30초 | SQL NULL | 제외 | 제외 |
+
+원본은 4행이고 이 중 JSON 문서는 3개, 유효한 숫자는 2개입니다.
+이 예제에서는 [문서 전체 ROLLUP의 COUNT](#json-rollup-count)가 4이므로 이 값을 숫자 평균의 분모로 쓰지 마세요.
 
 <a id="json-summarized-rollup"></a>
 
@@ -59,10 +74,12 @@ SELECT /*+ ROLLUP_TABLE(ch6_json_metric) */
  GROUP BY bucket ORDER BY bucket;
 ```
 
-metric의 유효 숫자 표본은 2개이고 평균은 15입니다. dot과 arrow는 같은 경로를 표현합니다.
+`metric`의 유효 숫자는 10과 20이고 평균은 15입니다. `value.metric`과 `value->'$.metric'`은 같은 경로를 나타냅니다.
 특정 배열 요소를 경로로 지정하는 것과 문서 전체 집계가 배열을 자동 전개하는 것은 다릅니다.
 경로 선언의 예로 `value.items[0]."metric-id"`를 사용할 수 있지만 해당 JSON 구조와 숫자
 표본이 실제로 있는지 먼저 확인해야 합니다.
+
+<a id="json-rollup-count"></a>
 
 ## 문서 전체 집계와 COUNT
 

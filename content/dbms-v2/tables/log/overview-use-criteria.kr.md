@@ -1,16 +1,20 @@
 ---
 type: dbms-v2
-title: LOG 개요와 사용 기준
+title: LOG를 사용할 때와 다른 테이블의 차이
 weight: 10
 toc: true
 original: /kr/dbms/log-table-usage/overview-use-criteria/
+description: 재접속, 경보, 수신 이력처럼 사건마다 한 행을 남기는 LOG의 사용 기준을 살펴봅니다.
+nextstep: tables/log/table-structure-schema
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-시간이 붙은 데이터라고 모두 같은 테이블에 저장할 필요는 없습니다.
-주기적으로 측정한 온도와 “장치가 재접속했다”는 이벤트는 분석 방법이 다르기 때문입니다.
-LOG를 선택할 때는 시간 컬럼의 유무보다 한 행이 무엇을 나타내는지부터 생각해 보세요.
+장치에서 “연결 끊김”과 “재접속”을 차례로 보냈습니다. 지난밤에 몇 번이나 끊겼는지 알려면
+두 기록을 모두 남겨야 합니다. LOG에서는 **한 사건을 한 행**으로 추가해 나중에 시간과 메시지로 찾습니다.
+
+현재 접속 상태 한 건만 계속 바꾸려면 [VOLATILE](/kr/dbms-v2/tables/volatile/)이나 [LOOKUP](/kr/dbms-v2/tables/lookup/)을,
+장치별 온도 이력과 구간 통계가 중심이면 [TAG](/kr/dbms-v2/tables/tag/)를 함께 검토하세요.
 
 <a id="overview-log-characteristics"></a>
 

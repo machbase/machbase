@@ -1,17 +1,20 @@
 ---
 type: dbms-v2
-title: TRANSACTION 개요와 사용 기준
+title: TRANSACTION 사용 기준과 첫 롤백
 weight: 10
 toc: true
 original: /kr/dbms/rdb-table-usage/overview-use-criteria/
+description: 재고 10개에서 3개를 차감한 뒤 롤백합니다. 변경 건수와 다른 테이블과의 역할을 비교합니다.
+nextstep: tables/transaction/table-structure-schema
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-장비의 측정값은 계속 쌓이지만, 점검 상태나 재고 수량은 기존 값을 바꾸어야 합니다.
-둘을 같은 모델로 처리하려 하면 원본 보관과 상태 변경의 요구가 섞이기 쉽습니다.
-TRANSACTION은 변경 가능한 업무 데이터를 맡기고, 원본 시계열은 TAG와 LOG에 남기는 구성을
-먼저 생각해 보세요.
+부품 42번의 재고는 10개입니다. 3개를 출고했다가 같은 연결에서 취소하면 수량이 어떻게 보일까요?
+아래 실습에서 변경 전 **10개**, 변경 직후 **7개**, 취소 후 **10개**를 확인합니다.
+
+상태나 재고를 자주 변경하고 관련 작업을 함께 취소해야 한다면 TRANSACTION을 검토하세요.
+센서 원본은 [TAG](/kr/dbms-v2/tables/tag/), 경보 이력은 [LOG](/kr/dbms-v2/tables/log/)로 분리해 필요할 때 [업무 데이터와 조인](/kr/dbms-v2/tables/transaction/join-relational-query/)합니다.
 
 <a id="overview-rdb-characteristics"></a>
 
@@ -60,7 +63,7 @@ DROP TABLE ch8_overview;
 실수하기 쉬운 부분은 UPDATE가 오류 없이 끝나면 업무도 성공했다고 판단하는 것입니다.
 조건에 맞는 행이 없으면 변경 건수는 0일 수 있습니다. 애플리케이션에서는 영향 행 수가
 기대한 1인지 확인하고 다음 작업이나 롤백을 결정해야 합니다.
-SQL 예제에 등장하는 숫자만 그대로 바꾸는 것보다 이 확인 절차가 더 중요합니다.
+재고가 2개라면 출고 조건을 만족하지 않아 0행이 처리됩니다. 이 경우에는 후속 출고 기록도 만들지 마세요.
 
 <a id="overview-rdb-not-use"></a>
 

@@ -1,16 +1,23 @@
 ---
 type: dbms-v2
-title: LOG 네트워크 타입 조회
+title: LOG의 IPV4·IPV6 주소와 CIDR 조회
 weight: 120
 toc: true
 original: /kr/dbms/log-table-usage/regex-network-query/
+description: 주소 범위의 양 끝, NULL, CIDR 대역과 포트 65535를 다룰 컬럼을 확인합니다.
+nextstep: tables/log/patterns-scenarios
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-IP 주소를 문자열로 보관하면 눈으로 읽기는 편하지만, 문자열 정렬과 주소 범위의 순서가
-같다고 가정하기 쉽습니다. 주소 비교가 목적이라면 IPV4와 IPV6 타입을 사용하고,
-원문 표기까지 필요할 때만 별도 문자열을 함께 보관하세요.
+로그에서 `192.0.2.0/24`에 속한 주소를 찾습니다. IP를 문자열로 정렬하면 숫자로 비교할 때와 순서가
+달라질 수 있으므로 IPv4와 IPv6를 각각 전용 타입으로 저장합니다.
+
+- [주소 범위](#동등-비교와-범위-조회를-구분합니다)에서 첫 값과 끝 값, NULL 포함 여부를 비교합니다.
+- [CIDR 표기](#cidr-대역으로-판정합니다)로 같은 대역을 지정하고 이벤트 1과 2를 확인합니다.
+- [주소 원문](#혼합-주소와-원본-표기-정책을-먼저-정하세요)이 필요하면 비교용 주소와 출력용 문자열을 별도로 관리합니다.
+
+포트 65535도 저장하려면 `INTEGER`를 사용하세요. `USHORT`에서 65535는 NULL 예약값입니다.
 
 <a id="design-type-network-data-types"></a>
 

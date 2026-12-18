@@ -1,29 +1,36 @@
 ---
 type: dbms-v2
-title: VOLATILE 생성, 변경, 삭제
+title: VOLATILE 생성·컬럼 변경·삭제
 weight: 30
 toc: true
 original: /kr/dbms/volatile-table-usage/create-alter-drop/
+description: 서버 재시작과 DROP의 차이, 자동 번호 초기화, ARRAY를 추가한 기존 행의 NULL 처리를 확인합니다.
+nextstep: tables/volatile/data-input-mutation
 ---
 
 {{< dbms_since >}}
 
-VOLATILE 테이블의 생성 및 삭제 방법과 다른 테이블 타입과의 영속성 차이를 다룹니다.
+서버가 재시작돼도 같은 VOLATILE 테이블 이름으로 조회할 수 있습니다. 사라진 것은 행입니다.
+처음 설치할 때와 서비스를 다시 시작할 때 실행할 작업을 구분하세요.
 
+| 작업 | 테이블 정의 | 행 |
+|---|---|---|
+| 최초 생성 | 새로 만듦 | 비어 있음 |
+| 서버 재시작 | 유지 | 비어 있음. 자동 번호도 1부터 다시 시작 |
+| 조건 없는 `DELETE` | 유지 | 모두 삭제 |
+| `DROP TABLE` | 삭제 | 모두 삭제 |
 
 <a id="original-85-creating-volatile-tables"></a>
 
 ## Volatile 테이블 생성 및 관리
 
-
-volatile 테이블의 생성 및 삭제 방법은 다음과 같습니다.
+임시 결과를 담을 `vtable`을 만든 뒤 바로 삭제합니다. 이후 장치별 상태 예제에서는 별도 테이블을 사용합니다.
 
 ### 생성
 
 ```sql
 create volatile table vtable (id1 integer, name varchar(20));
 ```
-
 
 ### 삭제
 
@@ -37,7 +44,7 @@ drop table vtable;
 
 ## 영속성 차이와 DDL
 
-VOLATILE 테이블은 다른 테이블 타입과 달리 메모리에만 존재합니다.
+VOLATILE의 행은 메모리에만 저장합니다. 테이블 구조는 디스크에 보존됩니다.
 
 ### 영속성 비교
 
@@ -109,9 +116,10 @@ ALTER TABLE ch10_ddl
     DROP COLUMN (thresholds);
 ```
 
-VOLATILE은 기존 scalar `ADD COLUMN`과 마찬가지로 ALTER 전에 존재한 row를 DEFAULT로 다시
-쓰지 않습니다. ARRAY DEFAULT를 지정해도 기존 row의 새 컬럼은 whole NULL입니다. 이
-동작은 LOG, LOOKUP, TRANSACTION과 TAG METADATA의 backfill 규칙과 다릅니다.
+위 SQL은 빈 테이블에서 컬럼을 추가한 뒤 삭제합니다. 기존 행이 있는 VOLATILE에 같은 변경을 하면
+`DEFAULT [10.0, 20.0]`을 지정해도 기존 행의 `thresholds`는 **배열 전체가 NULL**입니다.
+일반 컬럼을 추가할 때도 기존 행을 기본값으로 채우지 않습니다. LOG, LOOKUP, TRANSACTION과
+TAG METADATA의 기존 행 처리 방식과 구분하세요.
 
 ARRAY의 지원 요소 타입, cardinality와 DEFAULT 규칙은
 [숫자 ARRAY 타입](/kr/dbms-v2/sql/types/array/)을 참고하십시오.

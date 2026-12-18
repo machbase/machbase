@@ -1,14 +1,21 @@
 ---
 type: dbms-v2
-title: VOLATILE 인덱스와 성능
+title: VOLATILE 기본 키와 REDBLACK 인덱스
 weight: 60
 toc: true
 original: /kr/dbms/volatile-table-usage/index-performance/
+description: 장치 ID와 장치 이름으로 찾는 쿼리를 구분하고 메모리를 사용할 보조 인덱스를 결정합니다.
+nextstep: tables/volatile/operations-lifecycle
 ---
 
 {{< dbms_since >}}
 
-VOLATILE 테이블의 인덱스 생성과 선택 기준을 설명합니다.
+장치 ID가 1인 행과 이름이 `west device`인 행을 찾습니다.
+ID는 기본 키 인덱스로 조회할 수 있습니다. 이름을 조건으로 자주 검색한다면 해당 컬럼에
+`REDBLACK` 인덱스를 추가할 수 있습니다.
+
+일반 컬럼에 인덱스를 추가해도 [UPDATE와 조건부 DELETE](/kr/dbms-v2/tables/volatile/data-input-mutation/#volatile-primary-key-update)는
+기본 키에 대한 등호 조건만 받습니다. 조회 조건과 변경 조건을 구분하세요.
 
 <a id="original-85-volatile-indexes"></a>
 <a id="index-strategy-red-black"></a>
@@ -40,6 +47,9 @@ WHERE name = 'west device';
 DROP INDEX ch10_index_name_idx;
 DROP TABLE ch10_index;
 ```
+
+결과는 ID 1, 이름 `west device`인 한 행입니다. 이 이름이 여러 장치에 등록되어 있다면
+일반 인덱스는 같은 이름의 다른 장치도 찾을 수 있습니다. 한 행만 식별하려면 기본 키를 사용하세요.
 
 ## 설계 기준
 

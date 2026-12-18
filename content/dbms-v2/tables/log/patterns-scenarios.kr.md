@@ -1,16 +1,21 @@
 ---
 type: dbms-v2
-title: LOG 활용 패턴과 시나리오
+title: 서버 오류 로그 검색과 시간별 집계
 weight: 90
 toc: true
 original: /kr/dbms/log-table-usage/patterns-scenarios/
+description: web-02에서 timeout 한 건을 찾고 같은 시간대의 전체 오류와 등급별 집계로 분석 범위를 넓힙니다.
+nextstep: tables/log/operations-lifecycle
 ---
 
 {{< dbms_since >}}
 
-실제 분석에서는 시간, 호스트, 오류 등급, 메시지를 함께 봅니다.
-각 기능을 따로 실행해 보았다면 이제 “어느 서버에서 어떤 오류가 늘었는가?”라는 질문으로
-연결해 보겠습니다. 이 실습은 앞 절의 테이블 없이도 실행할 수 있습니다.
+10시 20분에 `web-02`에서 데이터베이스 응답이 늦었다는 보고가 들어왔습니다.
+메시지에 `timeout`이 있는 로그만 보면 같은 시간에 발생한 다른 오류를 놓칠 수 있습니다.
+
+1. [표본 5건과 단어 인덱스](#storage-log-text-search-logs)를 준비합니다.
+2. [특정 단어와 등급으로 각각 검색](#특정-오류를-찾고-같은-시간대의-상황을-봅니다)해 3번과 4번의 차이를 봅니다.
+3. [시간과 등급별로 집계](#시간별등급별-집계)해 문제 구간을 다른 시간대와 비교합니다.
 
 <a id="use-cases-log"></a>
 

@@ -1,12 +1,21 @@
 ---
 type: dbms-v2
-title: ROLLUP 성능 튜닝
+title: ROLLUP 결과 검증과 운영 비용
 weight: 110
 toc: true
 original: /kr/dbms/tag-rollup-usage/performance-tuning-rollup/
+description: 원본과 저장 통계의 합계·건수·최솟값·최댓값을 비교하고 실제 보고서의 집계 간격과 처리 지연을 점검합니다.
+nextstep: tables/rollup/patterns-scenarios
 ---
 
 {{< dbms_since >}}
+
+원본과 ROLLUP의 평균이 같아도 한쪽에서 NULL이나 중복 행을 놓쳤을 수 있습니다.
+평균만 비교하면 값이 30인 한 행과 30이 두 개인 구간을 구별할 수 없습니다.
+같은 이름·기간에 대해 합계, 유효 건수, 최솟값과 최댓값을 함께 대조하세요.
+
+아래 실습의 첫 분과 다음 분은 합계가 모두 30입니다. 첫 분은 2건이라 평균 15,
+다음 분은 한 건이라 평균 30입니다. 다르게 나온다면 [처리 지연과 결과 불일치](#지연불일치의-분리)를 먼저 구분하세요.
 
 <a id="tuning-rollup"></a>
 

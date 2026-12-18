@@ -1,39 +1,37 @@
 ---
 type: dbms-v2
-title: TAG 메타데이터
+title: TAG 메타데이터 조회와 변경
 weight: 100
 toc: true
 original: /kr/dbms/tag-table-usage/tag-metadata/
+description: 측정값과 현재 속성을 구분하고 태그별 위치, 변경 시각, JSON 경로, 숫자 배열을 관리합니다.
+nextstep: tables/tag/tagmetaimport
 ---
 
 {{< dbms_since >}}
+
+온도계를 1층에서 2층으로 옮겼습니다. 위치를 `METADATA`에서 2층으로 바꾸면 어제의 측정 이력을
+일반 TAG 조회로 다시 읽을 때도 새 위치가 붙습니다. 측정 당시의 위치가 필요하면 관측 행에 기록하거나
+유효 기간이 있는 별도 이력을 두세요.
 
 <a id="original-85-tag-metadata"></a>
 
 ## Tag 메타데이터
 
-
 ### 개요
 
-METADATA는 태그마다 한 행인 현재 속성입니다. 일반 TAG 조회에서는 같은 속성이 각
-DATA 행에 함께 나타납니다. 현재 속성을 바꾸면 과거 DATA를 조회한 결과에도 새 속성이
-보일 수 있으므로 발생 당시 속성이 필요하면 DATA나 별도 속성 이력에 보존합니다.
+| 알고 싶은 내용 | 조회하거나 변경할 곳 |
+|---|---|
+| 아직 측정하지 않은 센서도 포함한 등록 목록 | [METADATA 조회](#metadata-query-tag)로 이름당 한 행 확인 |
+| 측정값과 현재 위치 | 일반 TAG 조회로 관측 한 건마다 현재 속성 확인 |
+| 등록한 속성이 마지막으로 바뀐 시각 | `_LAST_UPDATE_TIME` 명시. 센서가 값을 측정한 시각과 구분 |
+| 기본값이 있는 숫자 배열을 추가한 결과 | [ARRAY 추가·삭제](#meta-array-default)에서 기존 태그와 새 태그 비교 |
+| JSON 장비 정보 속의 소유자와 경로 | [JSON 메타데이터](#metadata-design-json)에서 경로 조회, 인덱스, 부분 갱신 |
+| 등록된 센서의 위치 변경 또는 등록 해제 | [속성 수정](#meta-update)과 [삭제 조건](#meta-delete) 확인 |
 
-아래는 기본 메타데이터, JSON 메타데이터와 전체 예제를 서로 다른 테이블로 분리합니다.
-태그의 정적 속성을 저장하는 영역으로 사용하며 센서 위치, 장비 상태, 설치 정보, 외부 식별자, JSON 문서형 속성을 메타데이터에 둘 수 있습니다.
-
-메타데이터 전용 SQL로 다음 작업을 처리할 수 있습니다. 아래 예제의 `TAG`는 테이블 이름이며,
-사용할 때 실제 TAG 테이블 이름으로 바꿉니다.
-
-- 메타데이터 전용 조회
-- 메타데이터 조건 기반 `UPDATE` / `DELETE`
-- metadata row 마지막 변경 시각 조회
-- ARRAY metadata 컬럼 ADD/DROP과 기존 row DEFAULT
-- `JSON` 타입 메타데이터 컬럼 선언
-- JSON path 조회와 JSON path 인덱스
-- JSON 문서 일부만 수정하는 부분 갱신
-
-사용자는 내부 저장 테이블을 직접 다룰 필요 없이 `TAG METADATA` 문법만 사용하면 됩니다.
+기본 실습은 `ch5_meta`를 사용하며 JSON 문서와 종합 실습은 별도 테이블을 만듭니다.
+일반 형식의 `TAG METADATA`에서 `TAG` 자리에 실제 테이블 이름을 넣으세요.
+설비 목록이 CSV라면 [tagmetaimport](/kr/dbms-v2/tables/tag/tagmetaimport/)로 한 번에 등록할 수 있습니다.
 
 ### 메타데이터 컬럼 정의
 
@@ -53,6 +51,8 @@ METADATA (
 ```
 
 메타데이터 컬럼은 태그 이름별로 1행만 저장됩니다.
+
+<a id="meta-array-default"></a>
 
 ### ARRAY 메타데이터 컬럼 추가와 삭제
 
@@ -74,14 +74,16 @@ SELECT name, limits
  ORDER BY name;
 ```
 
-ALTER 전에 존재한 `TEMP_OLD` metadata row에는 `[0.0000, NULL]`을 backfill합니다. ALTER
-뒤 TAG DATA 입력으로 자동 등록된 `TEMP_NEW` metadata row에는 ADD COLUMN DEFAULT를 다시
-적용하지 않으며 `limits`는 whole NULL입니다. DEFAULT가 없는 경우에는 ALTER 전 row도
-whole NULL입니다.
+두 센서 모두 `limits`를 직접 넣지 않았습니다. 어느 시점에 등록됐는지에 따라 값이 다릅니다.
 
-추가한 ARRAY metadata 컬럼은 일반 TAG 조회의 명시 projection과 `SELECT *`에도
-포함됩니다. ARRAY metadata 컬럼에는 자동 index를 만들지 않으며 다음과 같은 명시적
-index도 지원하지 않습니다.
+| 태그 | 등록한 시점 | `limits` 조회 결과 |
+|---|---|---|
+| `TEMP_OLD` | 컬럼을 추가하기 전 | 지정한 기본값 `[0.0000, NULL]`. 첫 번째 원소는 0, 두 번째는 NULL |
+| `TEMP_NEW` | 컬럼 추가 뒤 처음 측정값 입력 | 자동 등록 시 기본값을 적용하지 않아 배열 전체가 NULL |
+
+컬럼을 추가할 때 기본값을 생략하면 기존 태그의 배열도 전체가 NULL입니다.
+일반 TAG 조회에서 배열 컬럼 이름을 지정하거나 `SELECT *`로 읽을 수 있습니다.
+배열인 메타데이터 컬럼에는 인덱스가 자동 생성되지 않으며 직접 만들 수도 없습니다.
 
 ```sql
 -- 지원하지 않으며 오류를 반환합니다.
@@ -118,7 +120,7 @@ INSERT INTO ch5_meta METADATA (name, status, srcip, location)
 VALUES ('TEMP_002', 'STOP', '192.168.0.12', 'Building-A/F2');
 ```
 
-주의사항:
+첫 번째 입력은 선언 순서대로 값을 전달하고, 두 번째는 순서를 바꿔 컬럼 이름을 명시했습니다.
 
 - 컬럼 목록을 생략한 VALUES는 태그명 다음에 메타데이터 선언 순서를 따릅니다.
 - 컬럼 목록을 지정했다면 그 목록의 순서대로 값을 전달합니다.
@@ -140,7 +142,8 @@ SELECT name, location, status, srcip
  ORDER BY name;
 ```
 
-이 조회는 태그 이름당 1행을 반환합니다.
+이 조회는 태그 이름당 한 행을 반환합니다. 위 배열 실습까지 했다면 `TEMP_OLD`와 `TEMP_NEW`도
+자동 등록되었으므로 지금까지 총 네 행입니다. 배열 실습을 생략했다면 `TEMP_001`과 `TEMP_002`만 보입니다.
 
 ```sql
 SELECT *
@@ -154,20 +157,19 @@ SELECT *
 
 #### 마지막 변경 시각 조회
 
-TAG metadata에는 각 metadata row의 마지막 변경 시각을 나타내는 시스템 관리 컬럼 `_LAST_UPDATE_TIME` 이 있습니다.
-
-`_LAST_UPDATE_TIME` 은 tag data row의 마지막 입력 시각이 아니라, tag metadata row가 생성되거나 실제 metadata 값이 변경된 시각입니다.
+시스템 관리 컬럼 `_LAST_UPDATE_TIME`은 태그가 등록된 시각이나 마지막으로 메타데이터 값이 바뀐 시각입니다.
+가장 최근에 입력한 측정값의 시각은 [태그별 통계](/kr/dbms-v2/tables/tag/query-analysis/#tag-stat-axis-schema)에서 확인하세요.
 
 ##### 조회 방법
 
-`_LAST_UPDATE_TIME` 은 명시적으로 컬럼명을 지정해서 조회합니다.
+`_LAST_UPDATE_TIME`은 컬럼 이름을 명시해서 조회합니다.
 
 ```sql
 SELECT name, _last_update_time
   FROM ch5_meta METADATA;
 ```
 
-다른 metadata 컬럼과 함께 조회하거나 조건에 사용할 수 있습니다.
+다른 메타데이터 컬럼과 함께 조회하거나 조건에 사용할 수 있습니다.
 
 ```sql
 SELECT name, location, status, _last_update_time
@@ -179,14 +181,14 @@ SELECT name, location, status, _last_update_time
 
 ##### 자동 기록 및 갱신 규칙
 
-metadata row가 새로 생성되면 `_LAST_UPDATE_TIME` 이 자동으로 기록됩니다.
+새 센서를 등록하면 서버가 `_LAST_UPDATE_TIME`을 기록합니다.
 
 ```sql
 INSERT INTO ch5_meta METADATA(name, location, status)
 VALUES('TEMP_003', 'Building-A/F3', 'READY');
 ```
 
-사용자 metadata 값이 실제로 변경되면 `_LAST_UPDATE_TIME` 이 갱신됩니다.
+`TEMP_003`의 상태가 `READY`에서 `DONE`으로 바뀌므로 변경 시각이 갱신됩니다.
 
 ```sql
 UPDATE ch5_meta METADATA
@@ -194,7 +196,7 @@ UPDATE ch5_meta METADATA
  WHERE name = 'TEMP_003';
 ```
 
-같은 값으로 update하거나 JSON missing path 제거처럼 저장 결과가 바뀌지 않는 update는 실제 변경으로 보지 않습니다. 이 경우 `_LAST_UPDATE_TIME` 은 유지됩니다.
+같은 센서에 `DONE`을 한 번 더 설정하면 값이 그대로여서 변경 시각도 유지됩니다.
 
 ```sql
 UPDATE ch5_meta METADATA
@@ -202,8 +204,7 @@ UPDATE ch5_meta METADATA
  WHERE name = 'TEMP_003';
 ```
 
-JSON의 존재하지 않는 경로 제거도 저장값을 바꾸지 않으면 no-op입니다. 실행 예제는
-아래 JSON 테이블을 생성한 뒤 확인합니다.
+[JSON 메타데이터](#metadata-design-json)의 없는 경로를 제거해도 문서가 바뀌지 않으면 변경 시각이 유지됩니다.
 
 ##### 직접 입력 및 수정 제한
 
@@ -222,7 +223,8 @@ UPDATE ch5_meta METADATA
  WHERE name = 'TEMP_003';
 ```
 
-또한 TAG name 컬럼명, TAG metadata 컬럼명, `ALTER TABLE ... METADATA ADD COLUMN` 대상 컬럼명으로 `_LAST_UPDATE_TIME` 을 사용할 수 없습니다. `ALTER TABLE ... METADATA DROP COLUMN` 으로 `_LAST_UPDATE_TIME` 을 삭제할 수도 없습니다.
+다음 두 생성문도 실패합니다. 태그 이름이나 메타데이터 컬럼에 `_LAST_UPDATE_TIME`을 사용할 수 없습니다.
+`ALTER TABLE ... METADATA ADD COLUMN`으로 이 이름을 추가하거나 `DROP COLUMN`으로 삭제할 수도 없습니다.
 
 ```sql
 CREATE TAG TABLE invalid_sensor (
@@ -243,7 +245,7 @@ METADATA (
 );
 ```
 
-`_LAST_UPDATE_TIME2` 처럼 prefix만 같은 이름은 별도 사용자 컬럼으로 사용할 수 있습니다.
+`_LAST_UPDATE_TIME2`처럼 접두어만 같은 이름은 별도 사용자 컬럼으로 사용할 수 있습니다.
 
 ##### 시간 조건 조회 및 자동 인덱스
 
@@ -260,18 +262,19 @@ SELECT name, location, _last_update_time
 
 ##### machloader / tagmetaimport 사용 시 주의사항
 
-TAG metadata를 import할 때 입력 파일이나 form 파일에는 `NAME` 과 사용자 metadata 컬럼만 포함합니다. 내부 컬럼인 `_ID` 와 시스템 관리 컬럼 `_LAST_UPDATE_TIME` 은 입력 대상이 아닙니다.
+[tagmetaimport](/kr/dbms-v2/tables/tag/tagmetaimport/)의 입력 파일과 `machloader`의 형식 파일에는 태그 이름과
+사용자 메타데이터만 포함합니다. `_ID`와 `_LAST_UPDATE_TIME`은 제외하세요.
 
-metadata가 `location`, `status` 인 경우 입력 데이터는 다음 형태를 사용합니다.
+아래는 `location`과 `status`만 선언한 별도 입력 형식입니다.
+위의 `ch5_meta`는 `srcip`도 선언했으므로 입력 대상의 컬럼 순서를 다시 확인하세요.
 
 ```text
 TEMP_001,Building-A/F1,READY
 TEMP_002,Building-A/F2,STOP
 ```
 
-`_LAST_UPDATE_TIME` 은 import 시 서버가 자동으로 채웁니다.
-
-일반 LOG, LOOKUP, VOLATILE 테이블에서 사용자가 `_LAST_UPDATE_TIME` 이라는 이름의 컬럼을 정의한 경우에는 일반 사용자 컬럼으로 동작합니다. 예약 동작은 TAG metadata 시스템 컬럼에만 적용됩니다.
+가져오는 동안 서버가 `_LAST_UPDATE_TIME`을 채웁니다. 일반 LOG, LOOKUP, VOLATILE 테이블에서
+이 이름을 사용한 컬럼은 사용자가 관리하며 TAG 메타데이터의 자동 기록 규칙은 적용되지 않습니다.
 
 #### 데이터와 함께 조회
 
@@ -284,13 +287,17 @@ SELECT name, status, time, value
  ORDER BY name, time;
 ```
 
-이 조회는 데이터 row 기준으로 반환되므로, 같은 tag의 메타데이터 값은 각 데이터 row마다 반복됩니다.
+이 예제를 순서대로 실행했다면 위 조회는 **0행**입니다. `READY`인 `TEMP_001`은 등록만 했고
+아직 측정값이 없습니다. 배열 실습의 `TEMP_OLD`와 `TEMP_NEW`에는 측정값이 있지만 `READY`를 지정하지 않았습니다.
+아래 [전체 예제](#meta-complete)에서는 `SHIP_001`에 측정값까지 넣어 한 행을 확인합니다.
 
-주의사항:
+일반 TAG 조회는 관측 행마다 그 태그의 현재 속성을 함께 보여 줍니다.
 
 - `FROM TAG METADATA` 에서는 `TIME`, `VALUE` 같은 데이터 컬럼을 조회할 수 없습니다.
 - `FROM TAG` 는 데이터 조회 모드이고, `FROM TAG METADATA` 는 메타데이터 조회 모드입니다.
 - `TAG METADATA` 에서는 내부 컬럼 `_ID`, `_RID` 를 사용할 수 없습니다.
+
+<a id="meta-update"></a>
 
 ### 메타데이터 수정
 
@@ -311,12 +318,14 @@ UPDATE ch5_meta METADATA
  WHERE status = 'READY';
 ```
 
-주의사항:
+같은 상태를 다시 지정하면 변경 시각은 유지됩니다.
 
 - 수정 대상은 `NAME` 과 메타데이터 컬럼입니다.
 - `TIME`, `VALUE` 같은 데이터 컬럼은 `UPDATE ... METADATA` 에서 수정할 수 없습니다.
 - 내부 컬럼은 수정할 수 없습니다.
 - 실제 metadata 값이 바뀐 경우에만 `_LAST_UPDATE_TIME` 이 갱신됩니다.
+
+<a id="meta-delete"></a>
 
 ### 메타데이터 삭제
 
@@ -340,21 +349,20 @@ DELETE FROM ch5_meta METADATA
 
 {{< dbms_since "v8.5.4" >}} Standard Edition 지원.
 
-`WHERE` 절을 생략하면 전체 메타데이터가 대상입니다. 이 실습에는 앞서 입력한
-TEMP_OLD와 TEMP_NEW의 DATA가 남아 있으므로 아래 전체 삭제는 의도적으로 실패합니다.
+{{< callout type="warning" >}}
+`WHERE`가 없으면 **전체 등록 정보**가 삭제 대상입니다. 위 배열 실습의 `TEMP_OLD`와 `TEMP_NEW`에 DATA가
+남아 있을 때만 다음 문장의 실패를 확인하세요. 배열 실습을 건너뛰었다면 삭제가 성공할 수 있으므로 이 문장도 건너뜁니다.
+{{< /callout >}}
 
 ```sql
 DELETE FROM ch5_meta METADATA;
 ```
 
-주의사항:
+대상 중 하나라도 관측 행이 남아 있다면 메타데이터 삭제 문장 전체가 실패합니다.
+실행 전 반드시 데이터를 지워도 되는지 확인하세요.
 
-- 삭제 대상 중 하나라도 실제 데이터 row를 가지고 있으면 문장 전체가 실패합니다.
-- 즉, 사용 중인 tag의 메타데이터는 삭제할 수 없습니다.
-- 전체 삭제 시에도 사용 중인 tag가 하나라도 있으면 일부만 삭제하지 않고 문장 전체가 실패합니다.
-
-사용 중인 tag의 메타데이터를 삭제하려면 먼저 해당 tag의 데이터 row를 삭제한 뒤
-메타데이터 삭제를 다시 수행합니다.
+아래 두 문장은 DATA를 먼저 정리하고 등록 정보를 삭제하는 순서입니다.
+이 예제에서 `TEMP_001`에 따로 값을 넣지 않았다면 첫 삭제는 0건이고 두 번째 삭제로 등록 정보만 사라집니다.
 
 ```sql
 DELETE FROM ch5_meta
@@ -382,7 +390,7 @@ METADATA (
 );
 ```
 
-JSON 메타데이터 입력 예:
+선박 `SHIP_001`의 일반 상태와 JSON 문서 안의 운항 상태를 각각 `READY`로 등록합니다.
 
 ```sql
 INSERT INTO ch5_meta_json METADATA VALUES (
@@ -392,11 +400,11 @@ INSERT INTO ch5_meta_json METADATA VALUES (
 );
 ```
 
-주의사항:
+일반 컬럼 `status`와 JSON 경로 `$.ship.status`는 각각 저장됩니다. 한쪽을 갱신해도 다른 쪽은 유지됩니다.
 
 - `JSON` 메타데이터 컬럼은 길이를 지정하지 않습니다.
-- 유효하지 않은 JSON 문자열은 오류가 발생합니다.
-- raw JSON 컬럼 자체에는 자동 인덱스가 생성되지 않습니다.
+- 유효하지 않은 JSON 문자열을 입력하면 오류가 발생합니다.
+- JSON 문서 전체에는 자동 인덱스가 생성되지 않습니다.
 
 ### JSON 값이 바뀌지 않는 경우
 
@@ -470,7 +478,9 @@ METADATA (
 
 - `'name'` 은 `$.name`
 - `'ship.status'` 는 `$.ship.status`
-- 특수 문자가 있는 key나 복잡한 경로는 full JSONPath를 직접 사용
+- 특수 문자가 있는 키나 복잡한 경로에는 전체 JSONPath를 사용
+
+아래 표기는 메타데이터 컬럼 선언의 일부입니다. 앞의 `CREATE TAG TABLE` 문 안에서 사용하세요.
 
 ```sql
 INFO JSON INDEX('$[''ship.owner'']')
@@ -507,12 +517,14 @@ SELECT name
  WHERE info->'$.status' = 'READY';
 ```
 
-문자열 literal 비교는 인덱스를 사용할 수 있습니다. 반면 숫자 literal 비교는 full scan으로 처리될 수 있습니다.
+같은 경로라도 비교값의 타입에 따라 실행 계획이 달라질 수 있습니다.
 
-예:
+| 비교 조건 | 확인할 사항 |
+|---|---|
+| `info->'$.num' = '10'` | 문자열로 비교하므로 경로 인덱스 사용 가능 |
+| `info->'$.num' = 10` | 숫자와 비교해 전체를 읽을 수 있음 |
 
-- `info->'$.num' = '10'` : 인덱스 사용 가능
-- `info->'$.num' = 10` : full scan 가능
+실제 문서에 `num` 경로가 있고 해당 인덱스가 있는 경우의 비교입니다.
 
 ### JSON 부분 갱신
 
@@ -521,7 +533,7 @@ JSON 함수는 지정 경로를 바꾼 새 문서 값을 반환합니다. UPDATE
 
 #### JSON_SET
 
-SQL scalar 값을 JSON scalar로 저장합니다.
+문자열이나 숫자처럼 SQL의 단일 값을 해당 JSON 값으로 저장합니다.
 
 ```sql
 UPDATE ch5_meta_json METADATA
@@ -531,7 +543,7 @@ UPDATE ch5_meta_json METADATA
 
 #### JSON_SET_JSON
 
-입력 문자열을 JSON으로 해석해 object 또는 array를 저장합니다.
+입력 문자열을 JSON으로 해석해 객체 또는 배열을 저장합니다.
 
 ```sql
 UPDATE ch5_meta_json METADATA
@@ -551,14 +563,17 @@ UPDATE ch5_meta_json METADATA
 
 #### 부분 갱신 규칙
 
-- `JSON_SET(..., path, NULL)` 은 JSON `null` 을 저장합니다.
-- `JSON_SET_JSON(..., path, NULL)` 의 결과는 SQL `NULL` 입니다.
-- JSON 문서 인자가 `NULL` 이면 함수 결과는 SQL `NULL` 입니다.
-- path 가 `NULL` 이거나 빈 문자열이면 오류가 발생합니다.
-- 존재하지 않는 경로에 대한 `JSON_REMOVE` 는 오류가 아니라 no-op 입니다.
-- `JSON_REMOVE(..., '$')` 는 허용되지 않습니다.
-- 부분 갱신은 object 경로 중심으로 지원합니다.
-- array element 경로 갱신 예: `$.items[0]` 는 지원하지 않습니다.
+| 조건 | 결과 |
+|---|---|
+| `JSON_SET(..., path, NULL)` | 지정 경로에 JSON `null` 저장 |
+| `JSON_SET_JSON(..., path, NULL)` | 함수 결과가 SQL NULL |
+| JSON 문서 인자가 SQL NULL | 함수 결과가 SQL NULL |
+| 경로가 NULL 또는 빈 문자열 | 오류 |
+| 없는 경로에 `JSON_REMOVE` 사용 | 기존 문서 유지 |
+| `JSON_REMOVE(..., '$')` | 최상위 문서 삭제는 허용하지 않음 |
+| `$.items[0]`처럼 배열 원소 경로 갱신 | 미지원. 객체 경로의 부분 변경에 사용 |
+
+<a id="meta-complete"></a>
 
 ### 전체 예제
 
@@ -600,17 +615,21 @@ UPDATE ch5_meta_complete METADATA
 DROP INDEX idx_ship_owner;
 ```
 
+일반 상태와 JSON 상태가 모두 `READY`일 때 두 조회에서 각각 한 행이 나옵니다.
+측정값으로는 10.5가 보입니다. 마지막 `UPDATE`는 JSON 안의 상태만 `DONE`으로 바꾸므로
+같은 JSON 조건으로 다시 조회하면 0행입니다. 일반 `status` 컬럼에는 `READY`가 남습니다.
+
 ### 요약
 
 - 메타데이터 전용 조회는 `FROM TAG METADATA`
 - 데이터 조회는 `FROM TAG`
 - 메타데이터 수정/삭제는 `UPDATE/DELETE ... METADATA`
-- ARRAY metadata 컬럼 변경은 `ALTER TABLE ... METADATA ADD/DROP COLUMN`
+- 메타데이터 배열 컬럼 변경은 `ALTER TABLE ... METADATA ADD/DROP COLUMN`
 - JSON 메타데이터는 `INFO JSON`
-- `_LAST_UPDATE_TIME` 은 metadata row의 마지막 변경 시각이며 명시적으로 조회할 수 있습니다
+- `_LAST_UPDATE_TIME`은 등록 정보가 마지막으로 바뀐 시각이며 이름을 명시해 조회합니다.
 - JSON path 인덱스는 `INFO JSON INDEX(...)` 또는 `CREATE INDEX ... ON TAG METADATA (...)`
 - JSON 부분 갱신은 `JSON_SET`, `JSON_SET_JSON`, `JSON_REMOVE`
-- `_LAST_UPDATE_TIME` 은 서버가 자동 관리하며 standard와 cluster 환경에서 동일하게 동작합니다
+- `_LAST_UPDATE_TIME`은 Standard와 Cluster에서 서버가 같은 규칙으로 관리합니다.
 
 <a id="metadata-design-tag"></a>
 

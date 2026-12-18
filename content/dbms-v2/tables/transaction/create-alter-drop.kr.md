@@ -1,16 +1,23 @@
 ---
 type: dbms-v2
-title: TRANSACTION 생성, 변경, 삭제
+title: TRANSACTION 키·컬럼 추가와 삭제
 weight: 30
 toc: true
 original: /kr/dbms/rdb-table-usage/create-alter-drop/
+description: 기존 행이 있는 테이블에서 키 제약과 새 기본값을 확인하고 컬럼 및 인덱스의 변경 순서를 정합니다.
+nextstep: tables/transaction/data-input-mutation
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-스키마 변경에서는 명령의 성공 여부만큼 기존 데이터와 입력 프로그램의 상태가 중요합니다.
-이름을 바꾼 뒤 예전 SQL을 계속 실행하거나, 인덱스가 참조하는 컬럼부터 삭제하면 오류를
-만나게 됩니다. 이 절에서는 표본을 넣은 상태에서 변경 전후를 확인합니다.
+운영 중인 업무 테이블에 새 키를 추가할 때는 기존 값의 NULL과 중복부터 확인하세요.
+이 실습에서는 한 행을 먼저 입력한 뒤 [키 추가](#create-rdb-primary-key-index), [컬럼 기본값 적용](#alter-rdb-table),
+[인덱스와 컬럼 정리](#인덱스와-의존-객체를-먼저-정리합니다) 순으로 변경합니다.
+
+{{< callout type="warning" >}}
+9.0에서 스키마 변경을 시도하면 앞선 변경이 먼저 커밋될 수 있습니다.
+업무 트랜잭션을 정리한 별도 연결에서 실행하고 [DDL 오류별 처리](/kr/dbms-v2/tables/transaction/transaction/#ddl-outcome)를 확인하세요.
+{{< /callout >}}
 
 <a id="create-rdb-table"></a>
 
@@ -143,8 +150,8 @@ DROP TABLE ch8_product;
 9.0에서는 두 조회 모두 0입니다. TRUNCATE로 확정된 삭제는 ROLLBACK으로 취소되지 않습니다. 취소해야 하는 경우 TRANSACTION 테이블에서 DELETE를 사용하고 그 뒤에 DDL을 실행하지 마세요.
 
 **8.7** — 건수는 각각 0과 1입니다. TRANSACTION의 TRUNCATE는 전체 행 삭제로 처리되어
-명시적 트랜잭션 안에서 롤백할 수 있습니다. 이 동작을 LOG와 TAG의 TRUNCATE에 확대해서
-적용하지 마세요. 마지막 DROP은 데이터, 정의, 관련 인덱스를 삭제합니다.
+명시적 트랜잭션 안에서 롤백할 수 있습니다. 다른 타입은 각 테이블의 삭제 규칙을 확인하세요.
+[TAG 데이터 삭제](/kr/dbms-v2/tables/tag/operations-lifecycle/)에는 범위를 정한 `DELETE`를 사용합니다. 마지막 DROP은 데이터, 정의, 관련 인덱스를 삭제합니다.
 
 [이전 안내](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#upgrade90)
 

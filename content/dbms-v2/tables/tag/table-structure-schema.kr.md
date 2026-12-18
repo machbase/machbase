@@ -1,23 +1,33 @@
 ---
 type: dbms-v2
-title: TAG 테이블 구조와 스키마
+title: TAG 이름·측정축·값 컬럼 설계
 weight: 20
 toc: true
 original: /kr/dbms/tag-table-usage/table-structure-schema/
+description: 태그 이름의 범위와 축을 정하고 대표값, LSL·USL, BINARY, 메타데이터를 배치합니다.
+nextstep: tables/tag/create-alter-drop
 ---
 
 {{< dbms_since >}}
+
+한 설비에서 온도·압력·진동을 수집해도 세 값의 측정 주기와 결측 시점이 같다는 보장은 없습니다.
+서로 다른 주기로 들어오면 각 센서의 이름과 축을 기준으로 기록하고, 한 번에 채취한 값과 품질 코드는
+같은 행에 둘 수 있습니다.
+
+| 설계 질문 | 확인할 항목 |
+|---|---|
+| 같은 번호의 센서가 여러 공장에 있는가? | [이름 범위](#tag-name-column-design)와 공장·라인·설비 식별자 |
+| 언제, 어디에서 측정했는가? | [시간축](#time-axis-design-tag) 또는 [거리축](#distance-axis-design-tag)과 단위 |
+| 과거 값과 함께 당시의 상태도 필요할까? | [매번 저장할 값](#tag-table-design-design-column)과 [현재 속성](#metadata-column-design-summary) |
+| 센서 허용 범위를 벗어나면 어떻게 할까? | [LSL·USL](#original-85-lsl-usl-limits)의 지원 범위와 위반 처리 |
+| 원본 바이트를 보관해야 할까? | [BINARY](#original-85-binary-columns)의 길이와 입력 표기 |
 
 <a id="tag-table-design"></a>
 
 ## TAG 테이블 설계
 
-TAG 테이블 설계는 컬럼을 몇 개 둘지 정하는 일이 아니라, 무엇을 하나의 태그로 볼지와
-어떤 값을 어느 범위에 둘지 정하는 일입니다.
-
 컬럼 위치에 따라 정해지는 역할, 축 컬럼의 타입, 지정할 수 없는 타입은
 [생성, 변경, 삭제](/kr/dbms-v2/tables/tag/create-alter-drop/#original-85-creating-tag-tables)를 참고하십시오.
-이 페이지는 그 규칙 안에서 결정할 항목을 다룹니다.
 
 이 페이지의 DDL은 모델별 독립 예제입니다. 생성 순서가 필요한 실습은 해당 절 안에서
 설명하며, 같은 이름의 기존 객체가 있으면 다른 이름으로 실행합니다.
@@ -521,7 +531,6 @@ TAG 테이블은 반복 관측 이력에 맞춘 구조이므로 모든 SQL 기�
 <a id="original-85-binary-columns"></a>
 
 ## Binary 컬럼
-
 
 `BINARY(n)`은 Tag 테이블에서 센서 프레임용 고정 길이 바이너리 값을 저장합니다.
 TAG의 길이 생략형 `BINARY`는 32767바이트로 처리됩니다. 필요한 프레임 크기를 명시하면
