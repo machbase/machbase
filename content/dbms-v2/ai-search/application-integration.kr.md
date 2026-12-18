@@ -308,8 +308,8 @@ using (var reader = cmd.ExecuteReader()) {
 
 ### Go database/sql
 
-[일반 Go 첫 조회](/kr/dbms-v2/connect/go/#first-query)의 독립 프로젝트에서 사용한 v1과
-여기서 필요한 **VECTOR 지원 `neo-client/v2`**는 다른 모듈입니다.
+이 예제에서는 **VECTOR를 지원하는 모듈** `neo-client/v2`를 사용합니다.
+[일반 Go 첫 조회](/kr/dbms-v2/connect/go/#first-query)는 `neo-client` v1을 사용하므로 프로젝트를 분리하세요.
 Go 1.22 이상에서 빈 디렉터리로 시작합니다. `M89_GO_SDK_VERSION`은 서버와 함께 사용할 수 있는
 실제 v2 배포 버전으로 설정합니다. CMI 4.0.5는 Go 모듈 버전이 아닙니다.
 

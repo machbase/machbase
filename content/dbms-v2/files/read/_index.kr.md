@@ -12,7 +12,7 @@ nextstep: files/read/getting-started
 
 현장 PC에 있는 파일은 DB 서버가 접근할 수 있는 위치에 먼저 둡니다.
 Machbase 9.0 Standard Edition의 `READ()`는 파일을 테이블처럼 읽습니다.
-원본 파일만 두고 조회하는 기능을 **DFQ(Direct File Query)**라고 합니다.
+이처럼 원본 파일을 직접 조회하는 기능을 **DFQ**(Direct File Query)라고 합니다.
 
 ## 읽는 순서
 
