@@ -61,8 +61,16 @@ Standard Edition에서 SELECT의 한 열을 [READ의 입력](/kr/dbms-v2/sql/syn
 
 ## 예시
 
-각 SQL은 별도 테이블과 인덱스가 있는 경우를 가정합니다. 실제 환경에서 사용하는 이름,
-시간 조건과 ROLLUP을 대입하세요. 병렬 처리 수는 예시입니다.
+각 예제에는 서로 다른 입력이 필요합니다.
+
+| 힌트 | 준비할 것 |
+|---|---|
+| `PARALLEL`, `NO_INDEX` | `sensor_log`의 측정 이름 `sensor`, 시각 `ts`, 측정값 `value`와 `idx_ts` 인덱스 |
+| `ROLLUP_TABLE` | `tag.value`를 집계하는 분 단위 롤업. `V$ROLLUP`에서 실제 이름 확인 |
+| `SAMPLING` | 이름 열이 `name`인 TAG 테이블. 기존 열이 `t_name`이면 조회 목록과 WHERE 양쪽을 함께 변경 |
+
+병렬 처리 수, 시간 조건과 롤업 이름은 환경에 맞게 바꿉니다. 원본만 있고 저장한 집계가 없는 경우
+[ROLLUP 생성과 선택 예제](/kr/dbms-v2/tables/rollup/query-syntax-rollup/)부터 확인하세요.
 
 ```sql
 -- 병렬 처리 8개 스레드
@@ -77,7 +85,7 @@ SELECT /*+ NO_INDEX(sensor_log, idx_ts) */ *
   FROM sensor_log
  WHERE ts > TO_DATE('2024-01-01', 'YYYY-MM-DD');
 
--- ROLLUP 테이블 강제 선택
+-- ROLLUP 테이블 강제 선택. 등록된 집계 이름으로 바꾸어 사용
 SELECT /*+ ROLLUP_TABLE(_rollup_tag_value_min) */
        name, rollup('min', 5, time) AS t, AVG(value)
   FROM tag
@@ -85,9 +93,9 @@ SELECT /*+ ROLLUP_TABLE(_rollup_tag_value_min) */
  GROUP BY name, t;
 
 -- 조건에 맞는 행을 최대 100,000행으로 제한한 범위에서 1% 비율로 추출
-SELECT /*+ SAMPLING(0.01) */ t_name, time, value
+SELECT /*+ SAMPLING(0.01) */ name, time, value
   FROM tag
- WHERE t_name = 'TAG_99'
+ WHERE name = 'TAG_99'
  LIMIT 100000;
 ```
 

@@ -119,6 +119,7 @@ ORDER BY name;
 
 ## ARRAY와 선택 컬럼
 
+아래 `statement`는 [입력 예제](#입력-예제)와 같은 `MachStatement`입니다.
 희소 ARRAY 입력에는 컬럼 선택이 필수가 아닙니다. 일반
 `executeAppendOpen(tableName, errorCheckCount)`으로 열고 반환된 메타데이터에 맞춰
 `MachSparseArray`를 행의 ARRAY 값으로 전달합니다.

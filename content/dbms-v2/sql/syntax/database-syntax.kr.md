@@ -26,7 +26,7 @@ Standard Edition에서 같은 서버를 쓰는 공장 A와 B를 서로 다른 �
 
 {{< sql_syntax name="database" >}}
 
-```sql
+```text
 create_database_stmt ::=
     'CREATE DATABASE' ['IF NOT EXISTS'] database_name
 ```
@@ -42,7 +42,7 @@ CREATE DATABASE IF NOT EXISTS factory_b;
 
 ## ALTER DATABASE
 
-```sql
+```text
 alter_database_stmt ::=
     'ALTER DATABASE' database_name ( 'READ ONLY' | 'READ WRITE' )
 ```
@@ -58,7 +58,7 @@ ALTER DATABASE factory_a READ WRITE;
 
 ## DROP DATABASE
 
-```sql
+```text
 drop_database_stmt ::=
     'DROP DATABASE' ['IF EXISTS'] database_name
     [ 'RESTRICT' | 'CASCADE' | 'FORCE' | 'CASCADE FORCE' | 'FORCE CASCADE' ]
@@ -80,7 +80,7 @@ drop_database_stmt ::=
 
 ## USE
 
-```sql
+```text
 use_database_stmt ::= 'USE' ['DATABASE'] database_name
 ```
 

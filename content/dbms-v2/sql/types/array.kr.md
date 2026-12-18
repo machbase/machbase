@@ -1,8 +1,9 @@
 ---
 type: dbms-v2
-title: 숫자 ARRAY
+title: "ARRAY · 숫자 배열과 원소 조회"
 weight: 30
 toc: true
+description: "한 행에 여러 채널의 측정값을 넣고 A[0]부터 읽습니다. 빈 배열, 전체 NULL, 값이 빠진 원소를 구분합니다."
 original: /kr/dbms/reference/sql/types/array/
 ---
 
@@ -12,8 +13,21 @@ original: /kr/dbms/reference/sql/types/array/
 
 8.7 계열은 1~1,024개 원소의 고정 길이만 지원합니다. 9.0 계열은 최대 65,536개로 선언할 수 있으며, 각 값은 0개부터 선언한 수까지 원소를 담을 수 있습니다.
 
-Machbase DBMS 9.0의 숫자 `ARRAY`는 선언 상한 안에서 행마다 길이가 다른 1차원 배열을 저장합니다. 센서의 좌표, 축별 측정값처럼 하나의 행에 여러 숫자
-값을 함께 저장하고 요소별로 조회할 때 사용합니다.
+가속도 센서에서 X, Y, Z 세 값을 한 번에 받는다면 `A DOUBLE[3]`처럼 선언합니다.
+`A`를 조회하면 한 행의 배열 전체를, `A[0]`, `A[1]`, `A[2]`를 조회하면
+세 축의 값을 별도 열로 읽습니다. 위치는 0부터 시작합니다.
+
+| 목적 | 사용 방법 |
+|---|---|
+| 세 축의 값과 누락 여부 확인 | [네 가지 입력의 조회 결과](#배열의-길이와-null-확인) |
+| 한 번에 도착한 원소 수 확인 | [ARRAY_LENGTH](#array_length) |
+| 일부 위치만 수신 | [위치 지정 INSERT](/kr/dbms-v2/sql/syntax/dml-syntax/#array-element-target) |
+| 일부 구간만 추출 | [ARRAY_SLICE](#array-functions) |
+| 기존 테이블에 배열 열 추가 | [에디션과 열 역할별 지원 범위](#add-column-지원-범위) |
+| 배열 전체를 파일에 저장 | [COPY와 READ의 배열 형식](#copy-array) |
+
+`DOUBLE[3]`의 3은 최대 길이입니다. 9.0에서는 2개만 보내도 길이 2로 저장하므로
+항상 세 축을 받았는지 검사하려면 길이와 각 위치의 NULL 여부를 모두 확인하세요.
 
 일부 위치만 입력하는 방법과 선택 컬럼 Append API는
 [Sparse ARRAY와 선택 컬럼 Append API](/kr/dbms-v2/connect/data-input-load-export/array-append/)를
@@ -59,7 +73,9 @@ Standard의 LOG, TAG DATA, TAG METADATA, VOLATILE, LOOKUP, TRANSACTION 일반 �
 
 ## 테이블 생성과 컬럼 추가
 
-다음 예제는 네 개의 채널 값, 세 개의 누적값, 두 개의 고정소수점 값을 저장합니다.
+다음 예제는 최대 네 개의 채널 값, 세 개의 누적값, 두 개의 고정소수점 값을 저장합니다.
+아래 `SENSOR_ARRAY`는 [타입 개요의 좌표·가속도 테이블](/kr/dbms-v2/sql/types/#array-타입)과
+다른 입력 예제입니다. 같은 이름의 기존 테이블이 없는 실습 DB에서 시작하세요.
 
 ```sql
 CREATE LOG TABLE SENSOR_ARRAY
@@ -71,8 +87,12 @@ CREATE LOG TABLE SENSOR_ARRAY
 );
 ```
 
-기존에 `ADD COLUMN`을 지원하는 테이블에는 같은 ARRAY 선언을 사용해 컬럼을 추가하고
-기존 `DROP COLUMN` 문법으로 제거할 수 있습니다.
+아래는 두 열을 추가했다가 다시 제거하는 별도 실습입니다. `ADD COLUMN`의 배열 기본값은
+기존 행에 적용할 때 사용합니다. `CREATE TABLE`의 배열 선언에 `DEFAULT`를 붙이면
+`ERR-02010`이 발생합니다.
+
+열을 제거하면 저장된 값도 함께 사라집니다. 다음 [입력 예제](#array-값-입력)는
+첫 번째 `CREATE`의 네 열을 기준으로 합니다.
 
 ```sql
 ALTER TABLE SENSOR_ARRAY
@@ -90,7 +110,8 @@ ALTER TABLE SENSOR_ARRAY
 
 `DECIMAL(12)[2]`처럼 scale을 생략하면 `DECIMAL(12,0)[2]`로 처리합니다.
 
-TAG METADATA ARRAY는 `METADATA ADD COLUMN`과 `METADATA DROP COLUMN`을 사용합니다.
+TAG 메타데이터에서는 `METADATA ADD COLUMN`과 `METADATA DROP COLUMN`을 사용합니다.
+다음 예제는 별도로 만든 `SENSOR_TAG`가 있는 경우에만 실행합니다.
 
 ```sql
 ALTER TABLE SENSOR_TAG METADATA
@@ -154,16 +175,21 @@ ALTER 이후에 TAG DATA의 INSERT 또는 Append로 새 태그가 자동 등록�
 TAG METADATA ARRAY 컬럼에는 자동 index를 생성하지 않으며 명시적 index도 지원하지
 않습니다.
 
-다음 선언은 지원하지 않습니다.
+### 잘못된 선언과 버전별 차이
 
-```sql
-INT32[]
-INT32[0]
-INT32[1025]
-VARCHAR[4]
-INT32[2][3]
-DECIMAL[4](12,4)
-```
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+`INT32[1025]`는 8.7의 상한 1,024개를 넘지만 **9.0에서는 유효**합니다.
+이전 버전과 물리 데이터를 주고받을 때는 [ARRAY와 META 호환성](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#dbms-90-array-meta)을
+먼저 확인하세요.
+
+| 잘못된 선언 | 이유 | 수정 예 |
+|---|---|---|
+| `INT32[]`, `INT32[0]` | 선언 상한이 없거나 0 | `INT32[4]`로 선언하고 빈 값은 `[]`로 입력 |
+| `INT32[65537]` | 9.0의 상한 65,536 초과 | 한 행에 저장할 원소 수를 줄이거나 나누어 저장 |
+| `VARCHAR[4]` | 숫자 타입만 지원 | 문자열은 별도 열로 분리 |
+| `INT32[2][3]` | 1차원만 지원 | 필요하면 6개 원소를 한 배열로 저장하고 순서를 정함 |
+| `DECIMAL[4](12,4)` | 길이와 정밀도의 순서가 바뀜 | `DECIMAL(12,4)[4]` |
 
 ## ARRAY 값 입력
 
@@ -194,7 +220,9 @@ INSERT INTO SENSOR_ARRAY VALUES (3, NULL, NULL, NULL);
 
 ### 배열의 길이와 NULL 확인
 
-[전체 생성, 입력, 정리 SQL](/assets/dbms-9.0/array-read/array.sql)을 전용 실습 DB에서 실행합니다.
+아래 네 행을 입력하고 원소와 길이를 함께 읽습니다.
+[기본 실습 파일](/assets/dbms-9.0/array-read/array.sql)은 마지막에 테이블을 삭제합니다.
+다음 예제를 직접 실행할 때는 같은 테이블을 만드는 파일을 중복 실행하지 마세요.
 
 ```sql
 CREATE LOG TABLE M89_ARRAY_LAB(ID INTEGER, A DOUBLE[65536]);
@@ -203,6 +231,29 @@ INSERT INTO M89_ARRAY_LAB VALUES(2,[]);
 INSERT INTO M89_ARRAY_LAB VALUES(3,NULL);
 INSERT INTO M89_ARRAY_LAB VALUES(4,[NULL]);
 EXEC TABLE_FLUSH(M89_ARRAY_LAB);
+```
+
+```sql
+SELECT ID, A[0], A[1], A[2], ARRAY_LENGTH(A) AS N,
+       ARRAY_VALID_MASK(A) AS MASK
+FROM M89_ARRAY_LAB ORDER BY ID;
+```
+
+| ID | 저장한 배열 | A[0] | A[1] | A[2] | N | MASK |
+|---:|---|---:|---:|---:|---:|---|
+| 1 | `[10.0,NULL,30.0]` | 10 | NULL | 30 | 3 | `05` |
+| 2 | `[]` | NULL | NULL | NULL | 0 | 0바이트 BINARY |
+| 3 | `NULL` | NULL | NULL | NULL | NULL | NULL |
+| 4 | `[NULL]` | NULL | NULL | NULL | 1 | `00` |
+
+2, 3, 4번은 원소 세 개만 보면 구분되지 않습니다. 길이 `N`을 보면 2번은 비어 있고,
+3번은 배열 자체가 없고, 4번은 원소 한 개의 값이 비어 있습니다. `A IS NULL`은 3번만 참입니다.
+1번의 마스크 `05`는 0번과 2번 위치의 값이 유효하다는 뜻입니다.
+
+다음 조회는 길이와 마스크만 확인하고, 타입 변환과 희소 배열, 잘라낸 구간의 결과를 비교합니다.
+함수 결과에서 특정 원소를 꺼낼 때는 `ARRAY_AT`을 사용합니다.
+
+```sql
 SELECT ID,ARRAY_LENGTH(A) AS N,ARRAY_VALID_MASK(A) AS MASK FROM M89_ARRAY_LAB ORDER BY ID;
 SELECT ARRAY_LENGTH(CAST([1,2] AS DOUBLE[4])) AS CAST_LENGTH;
 SELECT ARRAY_AT(ARRAY_SPARSE(INT32[65536],65535 => -3),65535) AS LAST_VALUE,
@@ -210,18 +261,15 @@ SELECT ARRAY_AT(ARRAY_SPARSE(INT32[65536],65535 => -3),65535) AS LAST_VALUE,
 SELECT ARRAY_LENGTH(ARRAY_SLICE(A,0,2,2)) AS SLICE_LENGTH,
        ARRAY_AT(ARRAY_SLICE(A,0,2,2),1) AS SECOND_VALUE
 FROM M89_ARRAY_LAB WHERE ID=1;
-DROP TABLE M89_ARRAY_LAB;
 ```
 
-| ID | 저장 값 | N | MASK |
-|---|---|---:|---|
-| 1 | `[10.0,NULL,30.0]` | 3 | `05` |
-| 2 | `[]` | 0 | 0바이트 BINARY |
-| 3 | `NULL` | NULL | NULL |
-| 4 | `[NULL]` | 1 | `00` |
-
 CAST 결과의 길이는 2입니다. 희소 배열은 마지막 위치 65535에 -3을 담고 길이는
-65,536입니다. stride 2로 자른 배열은 길이 2이며 두 번째 값은 30입니다.
+65,536입니다. 두 칸 간격으로 자른 배열은 길이 2이며 두 번째 값은 30입니다.
+네 행을 확인했으면 이번 실습의 `M89_ARRAY_LAB`만 삭제합니다.
+
+```sql
+DROP TABLE M89_ARRAY_LAB;
+```
 
 ### 숫자 범위
 
@@ -253,7 +301,9 @@ CAST 결과의 길이는 2입니다. 희소 배열은 마지막 위치 65535에 
 INSERT, UPDATE 또는 prepared parameter처럼 대상 컬럼이 있으면 대상 컬럼의 요소 타입,
 cardinality와 `DECIMAL` 메타데이터로 각 요소를 검증합니다.
 
-### whole NULL과 element NULL
+<a id="whole-null과-element-null"></a>
+
+### 배열 전체가 NULL일 때와 일부 원소만 NULL일 때
 
 `ARRAY` 자체의 NULL과 NULL 요소를 가진 `ARRAY`는 서로 다른 값입니다.
 
@@ -272,6 +322,8 @@ VALUES (11, [NULL, NULL, NULL, NULL]);
 ## 요소 조회
 
 요소 위치는 0부터 시작합니다. 실제 길이가 4이면 유효한 위치는 `0..3`입니다.
+앞의 `SENSOR_ARRAY`에서 1번 행은 `FIRST_CHANNEL`이 1.5, `LAST_CHANNEL`이 4.5입니다.
+다섯 번째 값인 `CHANNELS[4]`는 없습니다.
 
 ```sql
 SELECT CHANNELS,
@@ -291,7 +343,8 @@ SELECT CHANNELS,
 {{< callout type="warning" >}}
 요소 위치를 나타내는 `[위치]`는 따옴표로 감싸지 않은 단순 컬럼명 뒤에만 붙일 수 있습니다.
 `A[0]`은 가능하지만
-`T.A[0]`과 `"A"[0]`은 지원하지 않습니다.
+`T.A[0]`과 `"A"[0]`은 `ERR-02010`으로 거절됩니다. 조인으로 이름이 겹친다면 안쪽
+쿼리에서 필요한 배열에 고유한 별칭을 주고 바깥 쿼리에서 그 이름을 사용하세요.
 {{< /callout >}}
 
 ## ARRAY_LENGTH
@@ -319,6 +372,10 @@ SELECT ID, ARRAY_LENGTH(CHANNELS)
 SLICE의 마지막 위치가 실제 길이 이상이면 오류입니다. count가 0이면 start가 실제 길이와
 같아도 빈 배열을 반환합니다. NULL 배열은 NULL을 반환하며 길이와 무관한 인자 오류는 검사합니다.
 빈 배열의 마스크는 0바이트이고 NULL 배열의 마스크는 SQL NULL입니다.
+
+배열이 `[1,NULL,-3]`일 때 `A[3]`은 NULL입니다. 반면 `ARRAY_AT(A,3)`은
+위치가 범위를 벗어났다는 `ERR-02229`를 반환합니다. 위치가 없어도 행을 계속 읽어야 한다면
+`A[3]`처럼 열 이름 뒤에 위치를 붙이세요.
 
 ```sql
 SELECT ARRAY_AT(ARRAY_SPARSE(INT32[65536], 65535 => -3), 65535) AS LAST_VALUE,
@@ -362,11 +419,11 @@ SELECT CAST(? AS DECIMAL(12,4)[3]);
 precision/scale이 모두 같아야 합니다. 서로 다르면 명시적으로 같은 ARRAY 타입으로
 CAST한 뒤 결합합니다.
 
-다음 변환은 지원하지 않습니다.
+배열을 다른 숫자 배열로 바꿀 때 다음 변환은 지원하지 않습니다.
 
 - scalar 값을 ARRAY로 확장
 - ARRAY를 scalar로 축소
-- 서로 다른 cardinality 사이의 padding 또는 truncation
+- 선언 상한에 맞추기 위해 원소를 임의로 채우거나 잘라내는 변환
 - 문자열, 날짜, IP, BINARY, JSON ARRAY 대상
 
 전체 문법, 숫자 변환과 오류 규칙은
@@ -385,8 +442,9 @@ SELECT ID
     OR CHANNELS[1] IS NULL;
 ```
 
-요소 표현식은 해당 숫자 타입의 일반 표현식과 조건식에 사용할 수 있습니다. 반면 전체
-`ARRAY`를 다음 위치에 사용하는 기능은 지원하지 않습니다.
+요소 표현식은 해당 숫자 타입의 일반 계산과 비교에 사용할 수 있습니다.
+위 `OR CHANNELS[1] IS NULL` 조건에는 두 번째 값이 없는 행도 들어옵니다.
+배열 전체를 다음 위치에는 사용할 수 없습니다.
 
 - `DISTINCT`
 - `GROUP BY`
@@ -399,7 +457,8 @@ VIEW와 `INSERT ... SELECT`는 요소 타입, cardinality, `DECIMAL` precision�
 보존합니다. 서로 다른 숫자 `ARRAY` 타입으로 입력하면 요소마다 대상 타입으로 변환하고,
 한 요소라도 변환할 수 없으면 문장 전체가 실패합니다.
 
-INSERT와 UPDATE의 `CASE` 결과에도 대상 `ARRAY` 계약을 적용합니다.
+INSERT와 UPDATE의 `CASE` 결과에도 대상 열의 요소 타입과 길이 제한을 적용합니다.
+다음은 `ID`와 `AMOUNTS DECIMAL(12,4)[2]`를 갖는 별도의 LOOKUP 테이블 예입니다.
 
 ```sql
 UPDATE SENSOR_LOOKUP
@@ -416,7 +475,7 @@ prepared whole-ARRAY bind에 같은 변환 규칙을 적용합니다. upsert의 
 
 ## 메타데이터와 표시 형식
 
-`DESC`와 SQL export에는 canonical 선언을 표시합니다.
+`DESC`와 SQL 내보내기에서는 대표 타입 이름과 선언 상한을 표시합니다.
 
 ```sql
 DESC SENSOR_ARRAY;
@@ -436,7 +495,9 @@ SQL `NULL`은 whole NULL입니다.
 
 ## SDK에서 ARRAY 읽기와 쓰기
 
-다음 예제는 공통 테이블과 데이터를 사용합니다.
+먼저 전용 DB에 다음 두 행을 준비하세요. 접속 주소, 포트와 계정 정보는 실습용 값으로 바꿉니다.
+언어별 예제는 각각 이 초기 상태에서 시작합니다. C와 Go의 추가 입력 예제는 모두
+ID 3을 사용하므로 같은 DB에 이어서 넣으면 LOG 테이블에 두 행이 생깁니다.
 
 ```sql
 CREATE LOG TABLE SDK_ARRAY_SAMPLE
@@ -455,8 +516,9 @@ INSERT INTO SDK_ARRAY_SAMPLE VALUES
 INSERT INTO SDK_ARRAY_SAMPLE (ID) VALUES (2);
 ```
 
-whole NULL은 각 SDK의 NULL 값으로 표현하고 element NULL은 collection 내부의 NULL 값으로
-표현합니다. `UINT64`와 `DECIMAL`은 SDK가 제공하는 정밀도 보존 타입을 사용해야 합니다.
+ID 1은 세 원소 중 가운데 값만 비어 있습니다. ID 2는 세 배열 열 자체가 모두 NULL입니다.
+각 언어에서 ID 1의 배열 내부 NULL과 ID 2의 열 전체 NULL을 구분해 읽습니다.
+`UINT64`와 `DECIMAL`은 SDK가 제공하는 정밀도 보존 타입을 사용하세요.
 
 ### C SQLCLI
 
@@ -534,7 +596,7 @@ Machbase 전용 header를 사용하는 ODBC C 프로그램은 C SQLCLI와 같은
 각각 projection합니다.
 
 ```sql
-SELECT ID, A_I32, A_I32[1], A_I32[2], A_I32[3]
+SELECT ID, A_I32, A_I32[0], A_I32[1], A_I32[2]
   FROM SDK_ARRAY_SAMPLE
  ORDER BY ID;
 ```
@@ -645,12 +707,10 @@ Console.WriteLine(reader.IsDBNull(0));
 
 ### Go neo-client
 
-이 항목은 Machbase Neo 서버가 아니라 `neo-client`가 Machbase DBMS에 직접 연결하는 SDK
-경로입니다. 0-based ARRAY API는
-[`neo-client` PR #17](https://github.com/machbase/neo-client/pull/17) 이후의 v2 module
-소스에 있습니다.
-공개 v2 릴리스가 지정되기 전에는 해당 소스 checkout과 `go.work` 또는 `replace` 등
-명시적 로컬 module 연결이 필요합니다. 공개 v1 릴리스에 기능이 있다고 가정하지 마십시오.
+이 예제는 [Go 드라이버](/kr/dbms-v2/connect/go/)의 `github.com/machbase/neo-client/v2`로
+Machbase DBMS에 직접 접속합니다. 선택한 모듈 버전에 0부터 시작하는 ARRAY API가 있는지 확인하세요.
+v1용 코드와 v2용 API는 다릅니다. 별도 제공받은 모듈을 사용하는 경우 `go.work` 또는
+`replace`로 사용하는 소스를 명확히 지정합니다.
 
 ```go
 import (
@@ -733,18 +793,19 @@ CSV 자동 테이블 생성에서는 `ARRAY`를 자동 추론하지 않으므로
 
 backup과 restore는 요소 타입, cardinality, `DECIMAL` precision/scale과 NULL 정보를
 보존합니다. mount 조회도 같은 결과와 메타데이터를 제공합니다. ARRAY를 포함하는 데이터는
-서버와 물리 데이터의 META major 및 minor가 일치해야 합니다.
+서버와 물리 데이터의 META 주·부 버전이 일치해야 합니다. 8.7의 물리 백업은 9.0에서 직접 열 수 없습니다.
+이전 계획은 [논리 반출과 재적재](/kr/dbms-v2/operations/install/upgrade/#storage-format-migration)를 확인하세요.
 
 ## 버전과 오류 처리
 
 - `ARRAY` 타입은 Machbase DBMS 8.7.0에서 지원합니다.
-- ARRAY의 SQL 요소 위치와 Machbase 전용 SDK position은 0-based입니다. 기존 1-based
-  SQL과 SDK 호출은 위치를 1씩 낮춰야 합니다.
+- SQL의 `A[0]`과 Machbase 전용 SDK의 위치는 0부터 셉니다.
+  원래 1부터 시작하는 코드를 옮길 때만 위치에서 1을 뺍니다. 이미 0부터 센다면 유지합니다.
 - 가변 길이와 대형 배열에는 Native 4.0.5 이상을 지원하는 9.0 서버와 SDK를 함께 사용합니다.
 - 지원하지 않는 서버 또는 SDK에서는 ARRAY를 다른 타입으로 자동 변환하지 않고 오류를
   반환합니다.
-- cardinality, position 또는 요소 변환 오류는 문장 전체를 실패시키며 부분 ARRAY를
-  저장하지 않습니다.
+- 입력할 때 선언 상한, 위치나 요소 변환이 잘못되면 문장 전체가 실패합니다.
+  일부만 저장하지 않습니다. 조회에서 `A[i]`가 범위 밖일 때와 구분하세요.
 - 애플리케이션은 whole NULL과 all-element-NULL `ARRAY`를 별개의 값으로 처리해야 합니다.
 - 이 문서는 Machbase DBMS의 SQL과 SDK 기능을 다루며 Machbase Neo, HTTP, TQL과 ILP는
   범위에 포함하지 않습니다.
@@ -773,7 +834,7 @@ INT32, FLOAT는 270,342바이트이며 INT64, DOUBLE은 532,486바이트입니�
 
 한 행의 배열 전체를 저장하려면 `SELECT id, a`를 사용합니다. 개별 측정값을 별도 열로 저장하려면 `SELECT id, a[0], a[1], a[2]`처럼 원소를 선택합니다.
 
-정수와 실수 배열을 지원합니다. DECIMAL 배열은 지원하지 않습니다. [숫자 배열 저장과 복원](/kr/dbms-v2/files/export/types/#numeric-arrays) ·
+파일로 배열 전체를 복사할 때는 정수와 실수 배열을 지원합니다. 이 경로에서 DECIMAL 배열은 지원하지 않습니다. [숫자 배열 저장과 복원](/kr/dbms-v2/files/export/types/#numeric-arrays) ·
 [COPY / READ](/kr/dbms-v2/files/export/formats/#array-formats)
 
 ## 필드의 바이트를 BINARY로 읽기 {#binary-fields}

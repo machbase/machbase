@@ -31,7 +31,7 @@ original: /kr/dbms/reference/sql/syntax/user-auth-syntax/
 
 {{< sql_syntax name="create-user" >}}
 
-```sql
+```text
 create_user_stmt ::=
     'CREATE USER' user_name 'IDENTIFIED BY' password
     [ 'PASSWORD POLICY' ( 'NONE' | 'LOW' | 'HIGH' ) ]
@@ -79,7 +79,7 @@ WITH AUTH KEY (
 
 ## DROP USER
 
-```sql
+```text
 drop_user_stmt ::= 'DROP USER' user_name
 ```
 
@@ -99,7 +99,7 @@ DROP USER old_user;
 
 ## ALTER USER
 
-```sql
+```text
 -- 비밀번호 변경
 alter_user_pwd_stmt ::=
     'ALTER USER' user_name 'IDENTIFIED BY' new_password
@@ -120,7 +120,7 @@ ALTER USER app_user IDENTIFIED BY 'NewPass#456' PASSWORD POLICY HIGH;
 
 ## CONNECT
 
-```sql
+```text
 user_connect_stmt ::= 'CONNECT' user_name '/' password
 ```
 
@@ -147,7 +147,7 @@ CONNECT app_user/App#1234;
 [디렉터리 READ](#서버-디렉터리-read-권한)와 [엔드포인트 READ](#read-on-endpoint)의
 별도 문법을 사용합니다.
 
-```sql
+```text
 grant_stmt  ::= 'GRANT'  priv_list 'ON' object_ref 'TO'   user_name
 revoke_stmt ::= 'REVOKE' priv_list 'ON' object_ref 'FROM' user_name
 
@@ -261,7 +261,7 @@ awk '{printf "%s\\n", $0}' app_user.pub
 
 ### AUTH KEY 추가
 
-```sql
+```text
 alter_user_add_auth_key_stmt ::=
     'ALTER USER' user_name 'ADD AUTH KEY' '(' auth_key_spec ')'
 
@@ -283,7 +283,7 @@ ALTER USER app_user ADD AUTH KEY (
 
 ### AUTH KEY 활성화 / 비활성화
 
-```sql
+```text
 alter_user_activate_key_stmt   ::= 'ALTER USER' user_name 'ACTIVATE AUTH KEY ID'   key_id
 alter_user_deactivate_key_stmt ::= 'ALTER USER' user_name 'DEACTIVATE AUTH KEY ID' key_id
 ```
@@ -295,7 +295,7 @@ ALTER USER app_user ACTIVATE AUTH KEY ID 3;
 
 ### AUTH KEY 유효기간 변경
 
-```sql
+```text
 alter_user_alter_key_stmt ::=
     'ALTER USER' user_name 'ALTER AUTH KEY ID' key_id
     "VALID_BEFORE='" YYYY-MM-DD "'"
@@ -307,7 +307,7 @@ ALTER USER app_user ALTER AUTH KEY ID 3 VALID_BEFORE='2048-06-30';
 
 ### AUTH KEY 삭제
 
-```sql
+```text
 alter_user_drop_key_stmt ::=
     'ALTER USER' user_name 'DROP AUTH KEY ID' key_id
 ```

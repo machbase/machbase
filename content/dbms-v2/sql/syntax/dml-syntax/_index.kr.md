@@ -36,7 +36,7 @@ original: /kr/dbms/reference/sql/syntax/dml-syntax/
 
 {{< sql_syntax name="insert" >}}
 
-```sql
+```text
 insert_stmt ::=
     'INSERT INTO' table_name
     [ 'METADATA' ]
@@ -162,7 +162,7 @@ Standard Edition에서 SELECT 결과를 검사하려면 `VALIDATE`를 앞에 둡
 
 ### 기본 문법
 
-```sql
+```text
 insert_select_stmt ::=
     'INSERT INTO' table_name [ 'METADATA' ]
     [ '(' column_list ')' ]
@@ -219,7 +219,7 @@ SELECT id, name, value FROM filtered;
 
 TRANSACTION의 일반 UPDATE로 기본 키 값을 바꿀 수 있으며, 새 키에 NULL·중복 제약이 적용됩니다.
 
-```sql
+```text
 update_stmt ::=
     'UPDATE' table_name 'SET' update_expr_list [ 'WHERE' predicate ]
   | 'UPDATE' table_name 'METADATA SET' update_expr_list 'WHERE' predicate
@@ -289,7 +289,7 @@ UPDATE sensors METADATA
 
 {{< sql_syntax name="delete" >}}
 
-```sql
+```text
 -- LOG 테이블용 삭제 (시간/행 수 기반)
 delete_stmt ::=
     'DELETE FROM' table_name
@@ -332,7 +332,7 @@ DELETE FROM sensor_log BEFORE TO_DATE('2024-01-01', 'YYYY-MM-DD');
 
 ### DELETE WHERE (LOOKUP/VOLATILE 테이블)
 
-```sql
+```text
 delete_where_stmt ::=
     'DELETE FROM' table_name 'WHERE' predicate
 ```
@@ -353,7 +353,7 @@ DELETE FROM devices;
 
 ### DELETE (TAG 테이블)
 
-```sql
+```text
 -- TAG 테이블: 이름 또는 시간 조건으로 삭제
 delete_from_tag_where_stmt ::=
     'DELETE FROM' table_name [ 'ROLLUP' ]
@@ -364,6 +364,9 @@ delete_from_tag_where_stmt ::=
 시간 조건에는 `=`, `<`, `<=`, `BETWEEN`을 사용할 수 있습니다.
 이름만 지정하면 해당 태그의 전체 기간, 시간만 지정하면 모든 태그의 해당 기간이 대상입니다.
 `ROLLUP`을 붙인 문장은 집계 데이터의 삭제에 사용합니다.
+이 방식에는 연결된 [ROLLUP](/kr/dbms-v2/sql/syntax/rollup-syntax/)이 필요합니다.
+해당 집계가 없으면 `ERR-02684`가 발생합니다. 원시 데이터를 지우지 않도록 `ROLLUP`을
+임의로 빼서 실행하지 마세요.
 
 ```sql
 -- TAG 이름 기준 삭제
@@ -386,7 +389,9 @@ DELETE FROM tag ROLLUP WHERE time BETWEEN TO_DATE('2024-01-01','YYYY-MM-DD') AND
 DELETE FROM table_name METADATA [ WHERE predicate ]
 ```
 
-TAG 테이블의 메타데이터 행을 삭제합니다. WHERE를 생략하면 모든 메타데이터를 삭제합니다. 실제 데이터가 있는 태그의 메타데이터는 삭제할 수 없습니다.
+TAG 테이블의 메타데이터 행을 삭제합니다. `WHERE`를 생략하면 모든 메타데이터가 대상입니다.
+실제 데이터가 있는 태그의 메타데이터는 삭제할 수 없습니다.
+아래 두 번째 문장은 `status`가 메타데이터에 있는 테이블에서만 사용합니다.
 
 ```sql
 DELETE FROM sensors METADATA WHERE name = 'sensor-01';

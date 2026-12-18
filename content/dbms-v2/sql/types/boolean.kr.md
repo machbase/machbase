@@ -1,8 +1,9 @@
 ---
 type: dbms-v2
-title: BOOLEAN
+title: "BOOLEAN · 참, 거짓, 미정"
 weight: 60
 toc: true
+description: "장치가 멈춘 상태와 아직 상태를 보내지 않은 경우를 나누고 조건마다 남는 행을 확인합니다."
 original: /kr/dbms/reference/sql/types/boolean/
 ---
 
@@ -16,10 +17,46 @@ SELECT TRUE, FALSE, TRUE AND NULL, FALSE AND NULL;
 
 결과는 `true`, `false`, `NULL`, `false`입니다. 상태가 알려진 행만 찾으려면 `IS NOT NULL`을 사용합니다.
 
+## 정지한 장치와 응답 없는 장치
+
+빈 실습용 DB에 세 장치를 등록합니다. 1번은 정지, 2번은 가동, 3번은 아직 응답이 없습니다.
+
+```sql
+CREATE LOOKUP TABLE device_flags (
+    id INTEGER PRIMARY KEY,
+    active BOOLEAN DEFAULT 0
+);
+INSERT INTO device_flags VALUES (1, 0);
+INSERT INTO device_flags VALUES (2, 1);
+INSERT INTO device_flags VALUES (3, NULL);
+
+SELECT COUNT(*) AS total, COUNT(active) AS known FROM device_flags;
+SELECT id FROM device_flags WHERE active ORDER BY id;
+SELECT id FROM device_flags WHERE NOT active ORDER BY id;
+SELECT id FROM device_flags WHERE active IS NOT TRUE ORDER BY id;
+```
+
+| 확인하려는 상태 | 조건 | ID |
+|---|---|---|
+| 가동 중 | `WHERE active` | 2 |
+| 정지 확인 | `WHERE NOT active` | 1 |
+| 가동을 확인할 수 없음 | `WHERE active IS NOT TRUE` | 1, 3 |
+
+전체는 3행이고, 상태를 아는 장치는 `COUNT(active) = 2`입니다.
+정지한 장치만 세어야 하는 보고서에는 `NOT active`를 씁니다. 연락이 없는 장치까지
+점검 대상이면 `active IS NOT TRUE`를 씁니다.
+
+이 실습에서 만든 테이블은 `DROP TABLE device_flags;`로 정리합니다.
+
 ## 입력과 비교
 
-INSERT, UPDATE, DEFAULT, 정수 바인드 및 비교에서 정수 `0`은 거짓, `1`은 참입니다. 다른 정수와 실수, DECIMAL은 자동으로 변환되지 않습니다. 여러
-상태를 숫자로 구분한다면 정수 컬럼을 유지하세요.
+| 입력 방식 | 정수 0 | 정수 1 | 그 밖의 정수 |
+|---|---|---|---|
+| INSERT, UPDATE, DEFAULT, 정수 바인드, 비교 | 거짓 | 참 | 자동 변환 불가 |
+| `CAST(정수 AS BOOLEAN)` | 거짓 | 참 | 참 |
+
+실수와 DECIMAL은 자동으로 참·거짓으로 변환되지 않습니다.
+여러 상태 코드에 서로 다른 뜻이 있다면 정수 열을 유지하세요.
 
 [입력 예제](/kr/dbms-v2/schema-design/schema-objects-definition/#schedule)
 
@@ -49,8 +86,9 @@ SELECT TRUE OR NULL, FALSE AND NULL, NOT TRUE, TRUE AND NULL;
 | NOT TRUE | false |
 | TRUE AND NULL | NULL |
 
-WHERE는 참인 행만 남깁니다. 숫자만 쓰면 오류 2135입니다. COUNT(flag)는 NULL을 제외하고 참과 거짓 모두 셉니다. 참인 행만 세려면 WHERE flag로
-제한합니다. BOOLEAN에는 SUM, AVG, MIN, MAX를 적용할 수 없습니다.
+`WHERE`는 참인 행만 남깁니다. 숫자만 쓰면 `ERR-02135`가 발생합니다.
+참인 행만 세려면 `WHERE flag`로 제한하고 `COUNT(*)`를 사용합니다.
+BOOLEAN에는 `SUM`, `AVG`, `MIN`, `MAX`를 적용할 수 없습니다.
 
 문자열 변환은 대소문자와 양끝 공백을 무시합니다. 참은 true, yes, on, 1이고 거짓은 false, no, off, 0입니다. t, n, of처럼 유일한 접두어는
 허용하지만 o는 모호합니다. 명시적 정수 CAST에서는 0 외의 정수가 모두 참입니다.
@@ -72,6 +110,11 @@ SELECT id FROM MB90_duty_flag WHERE active = 1;
 UPDATE MB90_duty_flag SET active = 1 WHERE id = 1;
 SELECT id FROM MB90_duty_flag WHERE 1 = active ORDER BY id;
 SELECT TRUE = 1, FALSE = 0;
+```
+
+마지막 두 비교 결과는 모두 참입니다. 결과를 확인한 뒤 방금 만든 테이블만 정리합니다.
+
+```sql
 DROP TABLE MB90_duty_flag;
 ```
 

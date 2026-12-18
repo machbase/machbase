@@ -275,8 +275,12 @@ try (HikariDataSource dataSource = new HikariDataSource(config);
 
 {{< dbms_since "v9.0.0" >}}
 
-Standard의 별도 연결 `conn`을 사용하세요. `CREATE` 문장을 준비하는 단계에서는 커밋하지 않습니다. 실행하면 먼저 1번 행이 확정되고 자동 커밋 설정은 false로 유지됩니다.
-롤백 후 두 테이블과 1번 행만 남습니다.
+이 실습은 Java 코드가 테이블 두 개를 만들고 다른 연결의 SQL로 결과를 확인합니다.
+Standard에서 새 연결 `conn`을 준비하세요. `MB90_j49`와 `MB90_j49_log`가 모두 없는 실습 DB에서
+진행합니다. 자바 파일에 `import java.sql.*;`을 선언하고 아래 코드를 연결을 연 메서드 안에서 실행합니다.
+
+두 번째 `CREATE`를 준비할 때는 커밋하지 않습니다. `p.execute()`가 DDL을 실행할 때 1번 행이
+확정되고 자동 커밋 설정은 `false`로 유지됩니다. 롤백 후에는 두 테이블과 1번 행만 남습니다.
 
 ```java
 conn.setAutoCommit(false);
@@ -293,7 +297,8 @@ try (Statement s = conn.createStatement()) {
 ```
 
 `MB90_j49_log`라는 이름에도 불구하고 SQL은 `CREATE TABLE`입니다. 9.0의 기본 타입을 사용합니다.
-다른 연결에서 다음과 같이 확인할 수 있습니다.
+Java 예제가 `conn.rollback()`까지 성공한 후 같은 DB·소유자의 다른 연결에서 아래를 실행하세요.
+SQL만 실행해 `ERR-02025`를 받았다면 앞의 Java 코드가 만든 테이블이 있는지부터 확인하세요.
 
 ```sql
 SELECT id FROM MB90_j49 ORDER BY id;

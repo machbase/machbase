@@ -12,7 +12,8 @@ nextstep: connect/selection-integration-method
 
 **테이블 생성 없이 첫 연결을 확인**하려면 아래에서 언어를 선택하세요.
 모두 `V$VERSION`에서 접속한 서버의 에디션을 한 행으로 읽습니다.
-설비 데이터를 모으는 서비스와 대시보드가 서로 다른 DB에 연결되는 실수를 먼저 확인할 수 있습니다.
+에디션만으로 접속 대상을 구분할 수는 없습니다. 같은 에디션의 여러 서버나 데이터베이스를 사용한다면
+주소와 포트를 대조하고, 해당 연결에서 `SELECT CURRENT_DATABASE()`로 작업 대상도 확인하세요.
 
 ## 언어별 첫 조회 {#sdk}
 
@@ -48,6 +49,10 @@ export MACHBASE_PASSWORD
 
 비밀번호는 소스, 명령 이력, 오류 로그에 남기지 마세요. 확인을 마치면 현재 실습 셸에서 `unset MACHBASE_PASSWORD`를 실행합니다.
 운영 앱은 환경에 맞는 비밀 관리 방법으로 주입합니다.
+
+[처음 시작하는 Python 실습](/kr/dbms-v2/getting-started/first-python/)은 `MB_HOST`, `MB_PORT`,
+`MB_USER`를 읽고 비밀번호를 실행 중에 묻습니다. 그 코드에서 이 페이지의 SDK 실습으로 옮길 때는
+접속 대상이 바뀌지 않도록 위 변수명에 같은 주소·포트·계정을 넣으세요.
 
 ## 읽는 순서
 
@@ -94,7 +99,7 @@ export MACHBASE_PASSWORD
 
 | Standard Edition에서 실행한 문장 | 애플리케이션에서 읽을 값 |
 |---|---|
-| `VALIDATE COPY`, `VALIDATE INSERT` | 요약 결과 한 행을 읽고 닫습니다. 저장된 행은 0건입니다. |
+| `VALIDATE COPY`, `VALIDATE INSERT ... SELECT` | 요약 결과 한 행을 읽고 닫습니다. 저장된 행은 0건입니다. |
 | `COPY FROM FILE`, `INSERT ... SELECT` | 영향 행 수를 확인합니다. `ON ERROR IGNORE`로 적재했다면 연결을 반환하기 전에 진단 뷰를 확인합니다. |
 | `COPY TO FILE` | 영향 행 수를 읽습니다. 임베디드 API의 결과 컬럼 수는 0이므로 fetch를 호출하지 않습니다. 반출 결과는 별도의 `SELECT ... FROM READ(...)`로 확인합니다. |
 

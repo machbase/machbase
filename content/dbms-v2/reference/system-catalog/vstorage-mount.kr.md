@@ -42,13 +42,28 @@ SELECT NAME, PATH, MOUNTDB,
 
 ## MOUNT와 조회 예제
 
+서버 호스트에 복구 가능한 백업 이미지가 있고, 백업 안에 `SYS` 소유의 `TARGET_TABLE`이
+있어야 하는 예시입니다. 경로와 소유자·테이블명은 실제 백업에 맞게 바꾸세요.
+먼저 [현재 마운트 목록](#조회)에 `BACKUP_CHECK`가 없는지 확인합니다.
+이미 사용 중이면 다른 이름을 고르고 아래 세 문장에서 동일한 별칭을 사용하세요.
+
 ```sql
 MOUNT DATABASE '/data/backup/sc15_snapshot' TO backup_check;
+```
 
+명령이 성공하면 위 목록에서 `MOUNTDB`와 `PATH`를 대조합니다. 마운트가 실패하면
+이후 단계는 중지합니다. `ERR-02839`는 현재 사용하는 별칭을 찾을 수 없다는 뜻입니다.
+
+```sql
 SELECT *
   FROM backup_check.sys.target_table
  LIMIT 10;
+```
 
+최대 열 행이 표시됩니다. 결과를 모두 읽은 뒤 이번에 연결한 이미지만 해제하고
+목록에서 별칭이 사라졌는지 확인합니다.
+
+```sql
 UMOUNT DATABASE backup_check;
 ```
 

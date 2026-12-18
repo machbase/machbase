@@ -196,10 +196,21 @@ SHOW CURRENT DATABASE;
 {{< dbms_since "v8.7.0" >}}
 
 Standard Edition에서는 단일 `INSERT ... VALUES`를 실행한 직후 입력된 행의 ROWID를 확인할 수 있습니다.
-예시는 `orders`에 `item` 값을 입력할 수 있고 다른 필수 열은 기본값이 있는 환경을 가정합니다.
+`orders(item)`처럼 나머지 필수 열에 기본값이나 자동 번호가 있는 테이블을 사용합니다.
+새 실습 환경에서는 아래처럼 별도의 테이블을 하나 만드세요. 이미 있다면 멈추고 두 문장의 이름을 함께 바꿉니다.
 
 ```sql
-INSERT INTO orders(item) VALUES('pump');
+CREATE TRANSACTION TABLE cli_orders (
+    id LONG PRIMARY KEY AUTO_INCREMENT,
+    item VARCHAR(100)
+);
+```
+
+생성에 성공하면 같은 `Mach>`에서 다음 두 문장을 차례로 실행하세요.
+`SHOW LAST ROWID`는 `machsql`이 현재 연결에서 받은 최근 결과를 보여 주는 내장 명령입니다.
+
+```sql
+INSERT INTO cli_orders(item) VALUES('pump');
 SHOW LAST ROWID;
 ```
 
@@ -211,6 +222,9 @@ Last ROWID : 2048
 출력합니다. INSERT 실패, batch, Append, loader, `INSERT ... SELECT`, UPSERT 또는 재접속
 뒤에는 이전 값을 사용하지 않습니다. SELECT와 COMMIT 같은 비 INSERT 명령은 마지막 값을
 유지합니다.
+
+자동으로 증가하는 `id`와 ROWID는 서로 다른 값입니다. 조회까지 확인하고 처음에 직접 만든
+테이블만 `DROP TABLE cli_orders`로 정리하세요.
 
 테이블별 ROWID 조건과 SDK에서 확인하는 방법은
 [ROWID와 INSERT 결과 ID](/kr/dbms-v2/sql/rowid/)를 참고하십시오.
@@ -237,13 +251,28 @@ DESC ACCOUNT;
 Machbase DBMS 8.7.0의 `DESC`는 ARRAY 컬럼을 `INT32[3]`,
 `DECIMAL(12,4)[2]`와 같은 canonical 선언으로 표시합니다. 조회 결과는
 `[value,null,value]` 형식이며 소문자 `null`은 element NULL입니다. 컬럼 전체가 NULL이면
-일반 SQL `NULL`로 표시합니다. 아래는 `ID`와 숫자 배열 `CHANNELS`를 가진 `SENSOR_ARRAY`의 예입니다. `CHANNELS[1]`은 두 번째 원소입니다.
+일반 SQL `NULL`로 표시합니다.
+
+빈 실습 환경에서 `SENSOR_ARRAY`를 한 번 만듭니다. 같은 이름의 테이블이 이미 있으면
+새 실습 이름으로 바꾸고 생성에 성공했을 때만 입력합니다.
 
 ```sql
+CREATE LOG TABLE sensor_array (id INTEGER, channels INT32[3]);
+```
+
+```sql
+INSERT INTO sensor_array (id, channels)
+VALUES (1, ARRAY_SPARSE(0 => 10, 2 => 30));
+
+DESC sensor_array;
 SELECT ID, CHANNELS, ARRAY_LENGTH(CHANNELS), CHANNELS[1]
   FROM SENSOR_ARRAY
  ORDER BY ID;
 ```
+
+`CHANNELS[1]`은 두 번째 원소입니다. ID 1의 배열은 `[10,null,30]`, 길이는 3이며
+두 번째 값은 NULL입니다. `DESC`는 `machsql` 전용 명령입니다. SDK에서 데이터만 확인할 때는
+마지막 SELECT를 사용하세요. 실습을 마치면 직접 만든 테이블만 `DROP TABLE sensor_array`로 정리합니다.
 
 ARRAY 선언, NULL 구분과 표현식은
 [숫자 ARRAY 타입](/kr/dbms-v2/sql/types/array/)을 참고하십시오.
@@ -253,10 +282,23 @@ ARRAY 선언, NULL 구분과 표현식은
 {{< dbms_since "v8.7.0" >}}
 
 `machsql`의 `PREPARE` SQL에는 `:name` marker를 사용할 수 있습니다. 값은 이름이 아니라
-SQL에 나타난 순서대로 `$1`, `$2`, ... 변수에 지정합니다. 아래는 `ID`, `NAME`, `VALUE`와 선택적인 `PARENT_ID`가 있는 전용 `SENSOR_DATA` 테이블 예제입니다.
+SQL에 나타난 순서대로 `$1`, `$2`, ... 변수에 지정합니다. 아래는 전용 `CLI_BIND_SENSOR` 테이블의 예입니다.
+컬럼이 다른 이전 실습의 `SENSOR_DATA`와 섞이지 않도록 별도 이름을 사용합니다.
+
+먼저 실습용 테이블을 만드세요. 이미 같은 이름으로 만든 테이블이 있다면
+컬럼과 기존 ID 900의 유무부터 확인하세요.
 
 ```sql
-PREPARE INSERT INTO SENSOR_DATA (ID, NAME, VALUE)
+CREATE LOG TABLE cli_bind_sensor (
+    id INTEGER, name VARCHAR(64), value DOUBLE, parent_id INTEGER
+);
+```
+
+다음 블록은 `machsql`의 `Mach>`에서 실행합니다. `$1` 등의 변수 대입과 `PREPARE CLEAN`은
+해당 프로그램에서 처리합니다. 일반 드라이버로 실행할 때는 SDK의 매개변수 바인딩을 사용하세요.
+
+```sql
+PREPARE INSERT INTO CLI_BIND_SENSOR (ID, NAME, VALUE)
         VALUES (:id, :name, :value);
 $1 := 900;
 $2 := 'machsql-client';
@@ -269,13 +311,16 @@ PREPARE CLEAN;
 
 ```sql
 PREPARE SELECT ID, NAME
-        FROM SENSOR_DATA
+        FROM CLI_BIND_SENSOR
         WHERE ID = :id OR PARENT_ID = :id;
 $1 := 900;
 $2 := 900;
 EXECUTE;
 PREPARE CLEAN;
 ```
+
+빈 테이블에서 각 블록을 한 번 실행했다면 `900`과 `machsql-client`가 한 행에 표시됩니다.
+실습을 마친 뒤 이번에 만든 테이블만 `DROP TABLE cli_bind_sensor`로 정리합니다.
 
 이름 문법과 발생 순서 규칙은
 [Named Bind Parameter syntax](/kr/dbms-v2/sql/syntax/named-bind-parameter-syntax/)를

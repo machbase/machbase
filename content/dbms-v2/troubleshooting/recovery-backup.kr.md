@@ -133,7 +133,20 @@ SELECT * FROM V$STORAGE_MOUNT_DATABASES;
 
 ```sql
 MOUNT DATABASE '/backup/sc15_snapshot' TO backup_check;
+```
+
+마운트가 성공한 경우에만 위 [마운트 목록](/kr/dbms-v2/reference/system-catalog/vstorage-mount/#조회)의
+`MOUNTDB`와 `PATH`가 예제의 별칭과 실제 이미지 경로에 맞는지 확인하고 다음 단계를 진행합니다.
+`ERR-02839`는 별칭과 연결 상태를 확인해야 하는 오류입니다. 백업에 행이 0개라는 뜻으로 해석하지 마세요.
+
+```sql
 SELECT COUNT(*) FROM backup_check.sys.target_table;
+```
+
+조회한 건수를 백업 당시의 기록과 비교합니다. 확인을 마치고 커서를 닫은 다음
+이번에 연결한 별칭만 해제합니다.
+
+```sql
 UMOUNT DATABASE backup_check;
 ```
 

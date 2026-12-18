@@ -57,12 +57,18 @@ rollup()이 원본 스캔으로 자동 전환된다고 가정하지 마십시오
 
 ## 3. 새 입력을 따라잡기
 
-대상 작업이 활성화된 상태인지 확인하고 필요한 작업을 이름으로 지정합니다.
+1단계의 `V$ROLLUP`에서 `ROOT_TABLE`이 조사할 테이블인 행을 찾고
+해당 작업의 `ENABLED`와 `RUN_STATE`를 확인하세요. 아래 `rollup_name`은
+그 행의 **`ROLLUP_NAME` 값**으로 바꿉니다. 원본 테이블명이나 `ROLLUP_TABLE`을 넣지 마세요.
+해당 작업이 없으면 이 단계를 건너뛰고 현재 DB·소유자와 집계 생성 여부부터 확인합니다.
 
 ```sql
 ALTER ROLLUP rollup_name FORCE;
 SHOW ROLLUPGAP;
 ```
+
+`ALTER ROLLUP`에서 `ERR-02654`가 나면 지정한 작업 이름을 찾을 수 없는 상태입니다.
+`V$ROLLUP`에서 실제 이름을 확인하세요. 이어지는 `SHOW ROLLUPGAP`은 `machsql`에서만 실행합니다.
 
 WAKEUP은 깨우기만 하고 FORCE는 처리 범위를 따라잡도록 기다립니다.
 중지된 작업은 상태를 확인한 뒤 START하고, 여러 계층은 하위부터 처리합니다.

@@ -168,12 +168,12 @@ Go는 v2에서 선택 컬럼과 희소 ARRAY 입력을 제공하는 빌드가 �
 
 | SDK | 트랜잭션 처리 | 준비문과 매개변수 |
 |---|---|---|
-| JDBC | `setAutoCommit(false)`, `commit()`, `rollback()` | `PreparedStatement`, 이름 기반은 드라이버 확장 |
-| Python DB-API | 2.5의 `begin()`, `commit()`, `rollback()`. 2.4의 해당 메서드는 미지원 | 2.4부터 `cursor(prepared=True)`, 이름 기반 바인딩 |
+| JDBC | `setAutoCommit(false)`, `commit()`, `rollback()`. 3.1.0과 지원 서버에서 [저장점](/kr/dbms-v2/connect/jdbc/transaction-pooling/#savepoint) 사용 | `PreparedStatement`, 이름 기반은 드라이버 확장 |
+| Python DB-API | 2.5의 [명시적 트랜잭션](/kr/dbms-v2/connect/python/#transaction). 2.4에서 `begin()`, `commit()`, `rollback()` 미지원 | 2.4부터 `cursor(prepared=True)`, 이름 기반 바인딩 |
 | Go v1 네이티브 | 같은 연결에서 트랜잭션 SQL | 준비문 및 이름 기반 바인딩 |
 | Go `database/sql` | `BeginTx`로 얻은 `*sql.Tx` | `PrepareContext`, `sql.Named` |
-| .NET | 9.0 대응 4.0-full 제공자와 해당 서버에서 `BeginTransaction()`. 구형·제한 제공자 별도 확인 | 9.0 대응 제공자의 `Prepare()` 경로와 기존 리터럴 변환 경로 구분 |
-| Node.js | 1.2.0의 `beginTransaction()`, `commit()`, `rollback()`. 이전 미지원 조합은 같은 연결로 직접 SQL | `prepare()`, 위치 및 이름 기반 바인딩 |
+| .NET | 9.0 대응 4.0-full 제공자와 해당 서버에서 [`BeginTransaction()`](/kr/dbms-v2/connect/net-connector/#transaction). 구형·제한 제공자 별도 확인 | 9.0 대응 제공자의 `Prepare()` 경로와 기존 리터럴 변환 경로 구분 |
+| Node.js | 1.2.0의 `beginTransaction()`, `commit()`, `rollback()`. [이전 미지원 조합](/kr/dbms-v2/connect/node-js-typescript/#transaction)은 같은 연결로 직접 SQL | `prepare()`, 위치 및 이름 기반 바인딩 |
 | SQLCLI | 같은 연결에서 지원되는 트랜잭션 구문 사용 | `SQLPrepare`와 매개변수 바인딩, 이름 기반 확장 |
 | ODBC | 사용하는 드라이버의 트랜잭션 처리 방식 확인 | `SQLPrepare` 및 `SQLBindParameter` 순번 바인딩 |
 

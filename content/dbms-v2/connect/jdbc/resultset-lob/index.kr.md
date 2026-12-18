@@ -152,12 +152,12 @@ LOB 위치는 JDBC 표준대로 1부터 시작합니다. 부분 스트림의 전
 길이 또는 Java 배열로 표현할 수 없는 길이에는 `HY090`이 발생합니다. `free()` 이후 객체를
 다시 사용하면 `SQLException`이 발생합니다.
 
-LOB은 전체 값을 클라이언트 메모리에 materialize합니다. 수백 MiB 이상의 값을 일정한
-메모리로 처리하는 스트리밍 LOB 구현은 아닙니다.
+LOB은 전체 값을 클라이언트 메모리에 올립니다. 큰 값을 한꺼번에 읽을 때는 필요한 메모리를 먼저 확인하세요.
 
 ## ResultSet 메타데이터
 
 `ResultSetMetaData.isNullable()`로 SELECT 결과 컬럼의 NULL 가능 여부를 확인합니다.
+`result`는 조회한 `ResultSet`이고 `columnIndex`는 1부터 시작하는 결과 컬럼 번호입니다.
 
 ```java
 ResultSetMetaData metadata = result.getMetaData();

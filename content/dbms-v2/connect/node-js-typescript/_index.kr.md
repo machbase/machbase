@@ -190,7 +190,12 @@ Machbase 리스너에 연결하고 데이터베이스 세션을 생성합니다.
 | `queryTimeout` | number | 60000 | 명령별 타임아웃(ms) |
 
 ```javascript
-const conn = createConnection({ host: '192.168.1.10', user: 'SYS', password: 'MANAGER' });
+const conn = createConnection({
+  host: process.env.MACH_HOST,
+  port: Number(process.env.MACH_PORT),
+  user: process.env.MACH_USER,
+  password: process.env.MACHBASE_PASSWORD,
+});
 await conn.connect();
 ```
 
@@ -421,7 +426,10 @@ await update.execute([
 ]);
 ```
 
-실행 예제 스크립트는 보통 `npm run build` 후 `dist/examples/` 아래에 생성됩니다. 예제는 일반적으로 `MACHBASE_EXAMPLE_*`, `MACHBASE_SMOKE_*`, 마지막으로 `SYS/MANAGER@127.0.0.1` 순서로 접속 정보를 찾습니다.
+클라이언트 1.2.0 소스 프로젝트의 TypeScript 예제는 `npm run build` 후
+`dist/examples-ts/`에서 확인합니다. 이전 배포본에는 `dist/examples/`를 사용한 예가 있습니다.
+예제 도우미는 `MACHBASE_EXAMPLE_*`, `MACHBASE_SMOKE_*`, 로컬 기본 접속 정보
+(`SYS/MANAGER@127.0.0.1`) 순서로 값을 찾습니다. 실제 앱의 접속 설정과 구분하세요.
 
 ### Append API
 
@@ -779,7 +787,7 @@ const { createConnection } = require('@machbase/ts-client');
 
 ### 트랜잭션 {#transaction}
 
-1.2.0은 `beginTransaction()`, `commit()`, `rollback()`을 Promise와 콜백 방식으로 제공합니다.
+클라이언트 1.2.0은 `beginTransaction()`, `commit()`, `rollback()`을 Promise와 콜백 방식으로 제공합니다.
 `orders`는 TRANSACTION 테이블이고 `order_id=1001`인 주문이 있다고 가정합니다.
 열린 `conn`에 다른 요청을 끼워 넣지 않고 아래 코드 블록을 실행하세요.
 

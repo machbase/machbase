@@ -176,9 +176,13 @@ SELECT name, value, deflt
 -- 기본값과 다른 설정만 조회
 SELECT name, value, deflt
   FROM v$property
- WHERE value != deflt
+ WHERE value <> deflt
  ORDER BY name;
 ```
+
+두 번째 조회는 `<>`로 현재 값과 기본값이 다른 항목을 찾습니다.
+서버가 기본값으로 동작하는 항목은 이 결과에 나오지 않습니다. 특정 설정을 찾을 때는
+첫 번째 조회처럼 이름을 지정해 현재 값과 기본값을 함께 보세요.
 
 ## 8.7.0부터 지원이 종료된 카탈로그 {#removed-catalogs-870}
 

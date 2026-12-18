@@ -1,14 +1,32 @@
 ---
 type: dbms-v2
-title: 데이터 타입
+title: "데이터 타입 선택"
 weight: 20
 toc: true
+description: "센서의 값 범위와 정밀도, 장치의 상태, 기록 시각과 반복 일정을 구분하고 테이블과 드라이버의 지원 범위를 확인합니다."
 original: /kr/dbms/reference/sql/types/
 ---
 
 {{< dbms_since >}}
 
-Machbase에서 지원하는 SQL 데이터 타입을 설명합니다.
+에지 장치에서 수집한 한 행에도 온도, 모터 상태, 현지 작업일, 측정 시각처럼 성격이 다른 값이 들어옵니다.
+가장 먼저 값이 의미하는 것과 누락됐을 때의 표현을 정합니다.
+
+| 저장할 값 | 선택 | 결정할 사항 |
+|---|---|---|
+| 장비 번호, 누적 펄스 | [정수](#정수-타입) | 음수 사용 여부와 최대값, NULL 예약값 |
+| 온도, 진동 | [FLOAT·DOUBLE](#부동소수점-타입) | 허용할 정밀도와 반올림 오차 |
+| 원가와 단가 | [DECIMAL](/kr/dbms-v2/sql/types/decimal-numeric-fixed-point/) | 전체 자릿수와 소수 자릿수 |
+| 작동 중·정지·응답 없음 | [BOOLEAN](/kr/dbms-v2/sql/types/boolean/) | `FALSE`와 `NULL` 구분 |
+| 여러 채널의 측정값 | [ARRAY](/kr/dbms-v2/sql/types/array/) | 원소 수, 값이 빠진 채널, 빈 배열 |
+| 센서가 전송한 순간 | [DATETIME](#datetime) | 실제 시간대와 표시할 시간대 |
+| 생산일 또는 반복 시작 시각 | [DATE](/kr/dbms-v2/sql/types/date/) · [TIME](/kr/dbms-v2/sql/types/time/) | 날짜와 시각을 각각 쓸지 결정 |
+| 현지 날짜와 시각 | [TIMESTAMP WITHOUT TIME ZONE](/kr/dbms-v2/sql/types/local-timestamp/) | 지역 이름도 보존할지 결정 |
+| 장치 설정, 원시 프레임, 메시지 | [JSON](#json-타입) · [BINARY](#binary) · [문자열](#문자열-타입) | 경로별 조회, 바이트 보존, 단어 검색 |
+| 문서 검색용 임베딩 | [VECTOR](/kr/dbms-v2/sql/types/vector/) | 모델과 고정 차원 |
+
+열을 선언하기 전에 [테이블별 지원 표](#테이블-타입별-지원-데이터-타입)를 확인하세요.
+예제는 타입별로 독립적입니다. 같은 이름의 테이블을 이미 사용 중이면 별도의 실습 DB를 준비합니다.
 
 타입은 저장할 값의 범위와 정밀도에 맞춰 선택합니다. 정수의 최솟값 또는 최댓값처럼
 NULL 표현에 예약된 값은 일반 데이터로 사용할 수 없습니다. 아래 표의 `NULL 값`은 내부
@@ -26,8 +44,9 @@ NULL 표현에 예약된 값은 일반 데이터로 사용할 수 없습니다. 
 | `ULONG` | 8 bytes | 0 ~ 18,446,744,073,709,551,614 | 18,446,744,073,709,551,615 |
 | `FLOAT` | 4 bytes | 32비트 단정밀도 부동소수점 | 양수 최대값 |
 | `DOUBLE` | 8 bytes | 64비트 배정밀도 부동소수점 | 양수 최대값 |
-| `DECIMAL(M,D)` | precision에 따라 가변 | exact fixed-point, M: 1–65, D: 0–30 | - |
-| `ARRAY` | 요소 타입과 cardinality에 따라 가변 | 가변 길이 1차원 숫자 배열, 선언 상한 1–65,536 | whole NULL과 element NULL 구분 |
+| `DECIMAL(M,D)` | 정밀도에 따라 가변 | 10진 고정소수점. M 1~65, D 0~30이며 D≤M | 별도 관리 |
+| `ARRAY` | 원소 타입과 개수에 따라 가변 | 9.0의 1차원 숫자 배열, 선언 상한 1~65,536 | 전체와 원소별로 구분 |
+| `VECTOR(n)` {{< dbms_since "v9.0.0" >}} | 차원에 따라 다름 | 유한 FLOAT32 원소 1~65,536개 | 벡터 전체 |
 | `DATETIME` | 8 bytes | 1970-01-01 ~ 2262-04-11 (나노초 정밀도) | - |
 | [BOOLEAN](/kr/dbms-v2/sql/types/boolean/) {{< dbms_since "v9.0.0" >}} | — | TRUE, FALSE | NULL |
 | [DATE](/kr/dbms-v2/sql/types/date/) {{< dbms_since "v9.0.0" >}} | — | 0001-01-01 – 9999-12-31 | NULL |
@@ -37,7 +56,7 @@ NULL 표현에 예약된 값은 일반 데이터로 사용할 수 없습니다. 
 | `IPV4` | 4 bytes | 0.0.0.0 ~ 255.255.255.255 | - |
 | `IPV6` | 16 bytes | 0000:...:0000 ~ FFFF:...:FFFF | - |
 | `TEXT` | 가변 | 0 ~ 64MB (전문 검색 인덱스 지원) | - |
-| `BINARY` | 가변 | LOG: 0–64MB / TAG: 1–32,767 bytes (고정 길이) | - |
+| `BINARY` | 가변 또는 고정 | LOG 최대 64MB, TRANSACTION 가변 길이, TAG 고정 1~32,767바이트 | - |
 | `JSON` | 가변 | JSON 문서: 1–32,768 bytes / path: 1–512 bytes | - |
 
 ---
@@ -65,7 +84,11 @@ SPLICE JOIN에 사용할 장치 ID는 양쪽 테이블에서 같은 자료형을
 CREATE LOG TABLE t (c1 SHORT);
 INSERT INTO t VALUES (-32767);  -- 유효한 최솟값
 INSERT INTO t VALUES (-32768);  -- NULL로 처리됨
+SELECT COUNT(*), COUNT(c1), MIN(c1) FROM t;
 ```
+
+결과는 각각 2, 1, −32767입니다. 행은 두 건이지만 값이 있는 `c1`은 한 건입니다.
+장비가 −32768을 정상 측정값으로 보낸다면 더 큰 `INTEGER` 열을 사용하세요.
 
 ### USHORT
 
@@ -113,7 +136,7 @@ C 언어의 64비트 부동소수점 타입 `double`과 동일합니다. 양수 
 `NUMBER`는 `DECIMAL`의 별칭입니다.
 
 ```sql
-CREATE TRANSACTION TABLE invoice (
+CREATE TRANSACTION TABLE sample_invoice (
     id     LONG PRIMARY KEY,
     amount DECIMAL(18,2),
     rate   NUMERIC(7,4)
@@ -128,11 +151,12 @@ CREATE TRANSACTION TABLE invoice (
 
 ## ARRAY 타입
 
-Machbase DBMS 9.0의 숫자 ARRAY는 선언 상한 안에서 행마다 0개부터 N개까지 저장하는
-1차원 배열입니다. 요소 타입 뒤에 최대 길이 cardinality를 지정합니다.
+8.7의 숫자 배열은 1~1,024개 원소의 고정 길이입니다.
+9.0에서는 `TYPE[N]`처럼 선언하고 행마다 원소를 0개부터 N개까지 저장할 수 있습니다.
+아래 `acceleration`은 최대 세 값을 담습니다. 첫 값은 `acceleration[0]`입니다.
 
 ```sql
-CREATE LOG TABLE sensor_array (
+CREATE LOG TABLE sensor_axes (
     id INTEGER,
     location DOUBLE[2],
     acceleration FLOAT[3]
@@ -146,6 +170,10 @@ CREATE LOG TABLE sensor_array (
 
 ## 날짜/시간 타입
 
+`TIMESTAMP`와 `TIMESTAMP WITH TIME ZONE`은 DATETIME으로 처리합니다.
+현지 시각을 시간대 없이 그대로 저장해야 할 때는 `TIMESTAMP WITHOUT TIME ZONE`을 명시합니다.
+TAG의 `BASETIME`은 DATETIME을 사용합니다.
+
 ### DATETIME
 
 1970년 1월 1일 자정 이후 경과된 시간의 나노초 값을 내부적으로 저장합니다. 표현 범위는 1970-01-01 00:00:00 000:000:000 ~ 2262-04-11 23:47:16.854:775:807입니다.
@@ -158,8 +186,9 @@ CREATE LOG TABLE sensor_array (
 -- 문자열에서 DATETIME으로 변환
 SELECT TO_DATE('2024-01-15 10:30:00 000:000:000');
 
--- DATETIME에서 문자열로 변환
-SELECT TO_CHAR(ts, 'YYYY-MM-DD HH24:MI:SS') FROM t;
+-- 같은 시각을 초 단위 문자열로 표시
+SELECT TO_CHAR(TO_DATE('2024-01-15 10:30:00', 'YYYY-MM-DD HH24:MI:SS'),
+               'YYYY-MM-DD HH24:MI:SS');
 ```
 
 ---
@@ -171,9 +200,11 @@ SELECT TO_CHAR(ts, 'YYYY-MM-DD HH24:MI:SS') FROM t;
 가변 길이 문자열 타입입니다. `n`은 문자 수가 아니라 저장할 수 있는 바이트 수이며,
 LOG의 선언 범위는 1–32,767입니다. UTF-8 문자열은 문자에 따라 필요한 바이트 수가 다르므로 한글과
 이모지 등을 저장할 때는 실제 인코딩 크기를 고려해 길이를 지정합니다.
+예를 들어 `온도`는 UTF-8로 6바이트입니다. 파일을 적재하기 전에
+[대상 길이 검증](/kr/dbms-v2/ingestion/validate-load/)으로 누락될 행이 있는지 확인하세요.
 
 ```sql
-CREATE LOG TABLE t (name VARCHAR(100), description VARCHAR(1000));
+CREATE LOG TABLE text_label (name VARCHAR(100), description VARCHAR(1000));
 ```
 
 ### TEXT
@@ -255,7 +286,8 @@ INSERT INTO v6_log VALUES (NOW, '21DA:D3:0:2F3B:2AA:FF:FE28:9C5A');
 
 ## JSON 타입
 
-JSON 문서를 저장하는 타입입니다. "Key-Value" 쌍으로 구성된 JSON 데이터를 텍스트 형식으로 저장합니다.
+온도와 습도처럼 장치마다 구성이 다른 속성을 한 문서에 담고, 필요한 값만
+[JSON 경로](/kr/dbms-v2/sql/functions/operators-json/)로 가져올 수 있습니다.
 
 - 데이터 최대 크기: 32,768 bytes
 - JSON path 최대 길이: 512 bytes
@@ -269,8 +301,11 @@ CREATE LOG TABLE sensor_data (
     data JSON
 );
 INSERT INTO sensor_data VALUES (NOW, '{"temp":23.5,"hum":60}');
-SELECT data -> 'temp' AS temperature FROM sensor_data;
+SELECT data -> '$.temp' AS temperature FROM sensor_data;
 ```
+
+결과는 23.5입니다. 이 문서에서 `data -> 'temp'`처럼 루트를 생략하면 NULL이 나옵니다.
+숫자로 비교하려면 `JSON_EXTRACT_DOUBLE(data, '$.temp')`처럼 타입을 명시한 함수를 사용하세요.
 
 자세한 테이블 타입별 JSON 지원 범위는 [JSON 타입의 테이블 타입별 지원 범위](/kr/dbms-v2/sql/types/table-types-type-support-scope-json/)를 참고하십시오.
 
@@ -302,6 +337,8 @@ Machbase 데이터 타입과 SQL 표준 타입 및 C 타입의 대응 관계입�
 | `text` | SQL_TEXT | SQL_LONGVARCHAR | SQL_C_CHAR | `char *` |
 | `binary` | SQL_BINARY | SQL_BINARY | SQL_C_BINARY | `char *` |
 | `json` | SQL_JSON | SQL_JSON | SQL_C_CHAR | `json_t` |
+| [숫자 ARRAY](/kr/dbms-v2/sql/types/array/#c-sqlcli) | SQL_MACHBASE_ARRAY | 전용 타입 | SQL_C_MACHBASE_ARRAY | `SQL_MACHBASE_ARRAY_DESC` |
+| [VECTOR](/kr/dbms-v2/ai-search/application-integration/) | SQL_MACHBASE_VECTOR | 전용 타입 | SQL_C_CHAR 또는 SQL_C_BINARY | 숫자 JSON 또는 FLOAT32 바이트 |
 
 ---
 
@@ -318,6 +355,8 @@ Machbase 데이터 타입과 SQL 표준 타입 및 C 타입의 대응 관계입�
 | FLOAT | O | O | O | O | O |
 | DOUBLE | O | O | O | O | O |
 | DECIMAL / NUMERIC | O | O | O | O | O |
+| [숫자 ARRAY](/kr/dbms-v2/sql/types/array/#add-column-지원-범위) | O | O | O | O | O |
+| VECTOR (9.0) | X | X | X | X | O |
 | DATETIME | O | O | O | O | O |
 | BOOLEAN, DATE, TIME, TIMESTAMP WITHOUT TIME ZONE (9.0) | O | O | O | O | O |
 | VARCHAR | O | O | O | O | O |
@@ -327,7 +366,10 @@ Machbase 데이터 타입과 SQL 표준 타입 및 C 타입의 대응 관계입�
 | JSON | O | O | O | X | O |
 | BINARY | O (고정 길이) | O | X | X | O |
 
-DECIMAL은 모든 public 테이블 타입에서 지원합니다. TRANSACTION 테이블 자체는 Standard Edition에서
+위 표는 일반 열의 선언 가능 여부입니다. 기본 키, 시간축, 집계 대상과 나중에 추가하는 열의 제약은 따로 확인하세요.
+예를 들어 TAG 원본의 일반 ARRAY 열은 만들 때 선언할 수 있지만 `ALTER TABLE`로 나중에 추가할 수 없습니다.
+
+DECIMAL은 다섯 가지 테이블 유형에서 지원합니다. TRANSACTION 테이블 자체는 Standard Edition에서
 사용하며, Cluster Edition에서는 LOG/TAG 테이블의 DECIMAL 컬럼과 DDL 전파를 지원합니다.
 
 

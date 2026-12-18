@@ -1,16 +1,25 @@
 ---
 type: dbms-v2
-title: 윈도 함수와 OVER
+title: "윈도 함수 · OVER, ROWS, RANGE"
 weight: 80
 toc: true
+description: "각 측정 행을 유지하며 직전 값, 장비별 순위와 누적합을 구합니다. 동률과 누락된 측정값에 따라 달라지는 결과도 비교합니다."
 original: /kr/dbms/reference/sql/syntax/window-function-over-syntax/
 ---
 
 {{< dbms_since >}}
 
-Machbase의 `LAG()`와 `LEAD()`는 조회 결과의 각 행에서 이전 또는 다음 행의 값을 참조합니다.
-예를 들어 센서별 측정값을 시간순으로 비교해 직전 측정값과의 차이를 구할 수 있습니다.
-`GROUP BY` 집계와 달리 여러 행을 하나로 줄이지 않습니다.
+각 측정값을 그대로 두고 직전 값과의 차이나 장치별 합계를 같은 행에 표시하려면
+`OVER`를 사용합니다. 아래 실습은 Standard Edition을 기준으로 합니다.
+
+| 보고 싶은 값 | 어떻게 계산하나요 |
+|---|---|
+| 직전 측정값과 차이 | [LAG를 빼서 변화량 계산](#window-expressions) |
+| MQTT 토픽별 직전 온도 | [TEXT로 장치를 구분](#text-partition)한 뒤 [온도차 비교](#mqtt-lag) |
+| 공동 순위 다음 번호 | [RANK와 DENSE_RANK 비교](#topic-ranks) |
+| 현재 행과 직전 두 행의 평균 | [ROWS 2 PRECEDING](#rows-bnf) |
+| 측정이 없었던 행까지 포함한 건수 | [COUNT(*)와 COUNT(값) 비교](#sensor-counts) |
+| 같은 시각의 두 행을 함께 누적 | [RANGE와 ROWS 차이](#peers90) |
 
 ## 문법
 
@@ -18,22 +27,22 @@ Machbase의 `LAG()`와 `LEAD()`는 조회 결과의 각 행에서 이전 또는 
 
 {{< sql_syntax name="rows" >}}
 
-```sql
-LAG(value_expression, offset) OVER (
-    [PARTITION BY partition_expression]
-    [ORDER BY order_expression]
+```text
+LAG(value_expression [, offset]) OVER (
+    [PARTITION BY partition_expression [, ...]]
+    [ORDER BY sort_key [, ...]]
 )
 
-LEAD(value_expression, offset) OVER (
-    [PARTITION BY partition_expression]
-    [ORDER BY order_expression]
+LEAD(value_expression [, offset]) OVER (
+    [PARTITION BY partition_expression [, ...]]
+    [ORDER BY sort_key [, ...]]
 )
 ```
 
 | 요소 | 설명 |
 |------|------|
 | `value_expression` | 이전 또는 다음 행에서 가져올 값 |
-| `offset` | 현재 행에서 떨어진 행 수. 1 이상의 정수를 지정 |
+| `offset` | 현재 행에서 떨어진 행 수. 9.0에서는 생략하면 1, 지정할 때는 1 이상의 정수 |
 | `PARTITION BY` | 비교할 행을 그룹으로 나누는 식 목록. 생략하면 전체 결과를 한 그룹으로 처리 |
 | `ORDER BY` | 그룹 안에서 비교 순서를 정하는 식 목록 |
 
@@ -41,6 +50,36 @@ LEAD(value_expression, offset) OVER (
 시간순 비교에는 `ORDER BY time`처럼 기준을 명시하십시오. 정렬 기준 값이 같은 행 사이의
 순서는 이 식만으로 구분할 수 없습니다. 최종 결과의 출력 순서가 필요하면 SELECT 문 끝에도
 `ORDER BY`를 지정합니다.
+
+### 세 번의 측정으로 변화량 확인
+
+{{< dbms_since "v9.0.0" >}}
+
+빈 실습용 DB에서 다음 세 행을 입력합니다. `LAG(val)`과 `LAG(val,1)` 모두
+한 행 앞의 값을 반환하므로, 같은 문장에서 이전 값을 표시하고 변화량도 계산할 수 있습니다.
+
+```sql
+CREATE LOG TABLE V2QRC_W(id INTEGER, val DOUBLE);
+INSERT INTO V2QRC_W VALUES (1, 10);
+INSERT INTO V2QRC_W VALUES (2, 12);
+INSERT INTO V2QRC_W VALUES (3, 11);
+
+SELECT id, val,
+       LAG(val,1) OVER (ORDER BY id) AS prev_val,
+       val - LAG(val,1) OVER (ORDER BY id) AS delta
+FROM V2QRC_W ORDER BY id;
+```
+
+| ID | VAL | PREV_VAL | DELTA |
+|---:|---:|---:|---:|
+| 1 | 10 | NULL | NULL |
+| 2 | 12 | 10 | 2 |
+| 3 | 11 | 12 | −1 |
+
+직전 행이 없는 첫 번째 행에는 NULL이 표시됩니다. 두 번째와 세 번째 행의 부호를 보면
+값이 올랐는지 내렸는지 알 수 있습니다. `LAG(val,0)`이나 세 번째 인자로 기본값을 주는
+`LAG(val,1,0)`은 `ERR-02036`으로 거부됩니다. 확인을 마친 뒤 이 실습에서만 사용한
+`V2QRC_W`를 정리합니다. 후속 예제에는 이 테이블이 필요하지 않습니다.
 
 <a id="다른-dbms의-윈도우-문법과-구분"></a>
 
@@ -229,8 +268,8 @@ DROP TABLE DOC_BAD_KEY;
 
 | 함수 | 설명 |
 |------|------|
-| `LAG(value, n)` | 같은 그룹에서 현재 행보다 n행 앞의 값 |
-| `LEAD(value, n)` | 같은 그룹에서 현재 행보다 n행 뒤의 값 |
+| `LAG(value [, n])` | 같은 그룹에서 현재 행보다 n행 앞의 값 |
+| `LEAD(value [, n])` | 같은 그룹에서 현재 행보다 n행 뒤의 값 |
 
 참조할 행이 없으면 NULL을 반환합니다. `offset`은 시간 간격이 아니라 행 수입니다.
 측정 간격이 불규칙하면 직전 행이 반드시 1초 전이나 1분 전 측정값인 것은 아닙니다.
@@ -291,8 +330,9 @@ expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*
 <order_opt> ::= ε | "ORDER" "BY" <sort_list>
 <expression_list> ::= <expression> | <expression_list> "," <expression>
 <sort_list> ::= <sort_item> | <sort_list> "," <sort_item>
-<sort_item> ::= <expression> <direction_opt>
+<sort_item> ::= <expression> <direction_opt> <null_order_opt>
 <direction_opt> ::= ε | "ASC" | "DESC"
+<null_order_opt> ::= ε | "NULLS" "FIRST" | "NULLS" "LAST"
 <rows_opt> ::= ε | "ROWS" <frame_bound>
              | "ROWS" "BETWEEN" <frame_bound> "AND" <frame_bound>
 <frame_bound> ::= "UNBOUNDED" "PRECEDING"
@@ -303,18 +343,23 @@ expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*
 <row_count> ::= <nonnegative_integer_constant_expression> | <integer_bind>
 ```
 
-- 양끝을 포함합니다. 폭은 0 이상의 정수 문장 상수와 정수 bind입니다. NULL, 음수, 비정수,
+위는 `ROWS`의 문법입니다. 정렬값이 같은 행을 한 번에 포함하려면
+[`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`](#peers90)처럼
+경계를 지정합니다. 윈도 함수의 `RANGE`에서는 `2 PRECEDING`처럼 숫자로 거리를 지정할 수 없습니다.
+시간 단위로 별도 입력에서 행을 찾는 [WINDOW JOIN](/kr/dbms-v2/query/joins/window/)과도 구분하세요.
+
+- 양끝을 포함합니다. 폭은 0 이상의 정수 상수식이나 정수 바인드입니다. NULL, 음수, 비정수,
   행 의존 폭은 오류입니다. 파티션 경계에서 잘리며 다른 장치의 행을 포함하지 않습니다.
 - 시작에 UNBOUNDED FOLLOWING, 끝에 UNBOUNDED PRECEDING을 사용할 수 없으며 역순도 오류입니다.
 - ROWS 2 PRECEDING은 ROWS BETWEEN 2 PRECEDING AND CURRENT ROW와 같습니다.
 - ROWS 프레임의 정렬 키 조합은 파티션 내에서 유일해야 합니다. 최종 SELECT의 정렬은 내부
-  동률을 해결하지 않으며 내부 동률은 E_TIE_CONFLICT입니다.
+  동률을 해결하지 않습니다. 같은 시각의 여러 건을 구분하려면 윈도 안에 보조 키를 둡니다.
 - ROWS 생략 시 ORDER BY가 있으면 처음부터 현재까지 누적하고 없으면 전체 파티션입니다.
   ORDER BY 없이 명시한 프레임은 전체 파티션 또는 CURRENT ROW 단독만 허용합니다.
 - 빈 프레임 COUNT는 0이며 SUM과 AVG 등은 각 집계의 빈 입력 규칙을 따릅니다.
   SAMPLE 결과에서는 FILL 버킷도 프레임의 논리 행입니다.
 - SUM, AVG, MIN, MAX, COUNT 및 지원 선택 집계에 사용합니다. LAG, LEAD와 SUBSAMPLE KEEP의
-  함수별 인자와 프레임 제약은 각각의 계약을 따릅니다.
+  인자와 프레임은 함수별 지원 범위를 확인하세요.
 
 행 순서를 결정할 수 없는 `ROWS` 집계는 `ERR-02391`을 반환합니다. 프레임을 생략한 기본 누적도 고유한 순서가 필요합니다. 단, 기본 누적에 `NULLS FIRST`
 또는 `NULLS LAST`를 명시하면 정렬 키가 같은 행을 함께 처리합니다. `RANK`, `DENSE_RANK`, `RANGE`는 동률을 허용합니다.
@@ -327,7 +372,7 @@ expression과 aggregate_call은 기존 식과 지원 집계 호출이며 COUNT(*
 {{< dbms_since "v9.0.0" >}}
 
 Standard Edition에서는 SUM, AVG, MIN, MAX, COUNT 등의 집계에 OVER와 ROWS 프레임을
-사용할 수 있습니다. PARTITION BY 및 ORDER BY에 복수 키와 정렬 방향을 지정할 수 있습니다.
+사용할 수 있습니다. `PARTITION BY`와 `ORDER BY` 모두 여러 키를 받습니다. 정렬 방향은 `ORDER BY`에만 지정합니다.
 ROWS 프레임에서 ORDER BY 조합은 행을 유일하게 구분해야 하며 같은 시각에는 보조 키를 추가합니다.
 
 ```sql
@@ -523,8 +568,9 @@ ORDER BY name, time;
 
 #### 이전 버전에서 같은 결과 얻기 {#window-compatible}
 
-이전 버전에서 직접 계산하면 `ERR-02351`이 발생할 수 있습니다. 이전 값을 하위 쿼리에서 구한 뒤 바깥 SELECT에서 계산하면 위와 같은 `delta`와
-`distance`를 얻습니다.
+윈도 함수의 결과를 식에 직접 쓸 수 없는 이전 버전에서는 `ERR-02351`이 발생할 수 있습니다.
+이때 `LAG`와 `LEAD`의 결과를 산술 연산에 사용하려면 하위 쿼리에서 먼저 윈도 함수의 결과를 구한 뒤
+바깥 `SELECT`에서 계산하세요. 다음 쿼리로 위와 같은 `delta`와 `distance`를 얻을 수 있습니다.
 
 [07-compatible.sql](/assets/dbms-9.0/time-series-sql/window-expression/07-compatible.sql)
 
@@ -656,7 +702,9 @@ SELECT name, bucket, avg_val,
 이 쿼리는 구간별 평균과 직전 구간의 평균을 비교합니다. 이동 평균이나 누적 합계를
 계산하는 쿼리는 아닙니다. 데이터가 없는 구간은 자동으로 채워지지 않습니다.
 
-## 성능 주의사항
+<a id="성능-주의사항"></a>
+
+## 전체 건수, 누적합과 메모리 사용량
 
 ### 전체 개수와 누적 합계 {#window-aggregate}
 

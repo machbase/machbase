@@ -35,11 +35,14 @@ SELECT /*+ SAMPLING(SamplingRate) */ col1, col2, ...
 
 ## 예시
 
+[시간축 TAG 예시](/kr/dbms-v2/sql/syntax/ddl-syntax/#예시)의 `tag(name, time, value)`에서
+`TAG_99` 측정값을 읽습니다. 태그 이름 열이 `t_name`이면 조회 목록과 WHERE의 `name`을 모두 바꾸세요.
+
 ```sql
 -- 조건에 맞는 행을 최대 100,000행으로 제한한 범위에서 1% 비율로 추출
-SELECT /*+ SAMPLING(0.01) */ t_name, time, value
+SELECT /*+ SAMPLING(0.01) */ name, time, value
   FROM tag
- WHERE t_name = 'TAG_99'
+ WHERE name = 'TAG_99'
  LIMIT 100000;
 ```
 

@@ -20,7 +20,7 @@ original: /kr/dbms/reference/sql/syntax/search-esearch-regexp-syntax/
 | `ESEARCH '%time%'` | 색인한 단어의 일부 | 1, 2 |
 | `LIKE '%TIMEOUT%'` | 원문 문자열의 일부 | 1, 2 |
 | `REGEXP '^ERROR.*timeout'` | 원문의 시작과 이후 패턴 | 1 |
-| `NOT SEARCH 'timeout'` | 단어가 없는 메시지 | 2. NULL인 3번은 제외 |
+| `NOT SEARCH 'timeout'` | KEYWORD 인덱스에서 해당 단어로 찾지 못한 행 | 2, 3. NULL 포함 |
 
 Standard Edition의 TRANSACTION 테이블에서 관련도 점수로 정렬하려면
 [TEXT_SEARCH와 BM25](/kr/dbms-v2/sql/syntax/search-syntax/)를 사용합니다.
@@ -60,9 +60,10 @@ SELECT event_id FROM ch7_ref_search
 SELECT event_id FROM ch7_ref_search WHERE message NOT SEARCH 'timeout' ORDER BY event_id;
 ```
 
-앞의 두 쿼리는 1번, 마지막 쿼리는 2번을 선택합니다.
-NOT SEARCH는 NULL 메시지인 3번을 포함하지 않습니다.
-여러 컬럼을 검색하려면 각 대상 컬럼에 필요한 인덱스를 준비하세요.
+앞의 두 쿼리는 1번, 마지막 쿼리는 2번과 3번을 선택합니다.
+위의 9.0 LOG 예제에서는 `NOT SEARCH` 결과에 **메시지가 NULL인 3번도 포함**됩니다.
+메시지 자체가 없는 행을 제외하고 싶다면 `message IS NOT NULL` 조건을 함께 지정하세요.
+여러 열을 검색하려면 각 대상 열에 필요한 인덱스를 준비하세요.
 
 ## ESEARCH
 
@@ -128,13 +129,14 @@ SEARCH로 먼저 대상을 줄이려면 그 조건이 원하는 결과를 누락
 
 ### 함수 형태 REGEXP
 
-스칼라 표현식에서도 REGEXP 결과를 사용할 수 있습니다.
+스칼라 표현식에서도 REGEXP 결과를 사용할 수 있습니다. 상수만 비교할 때는 `FROM`을 생략합니다.
+이전 예제의 `FROM dual`은 한 행이 있는 `dual` 테이블을 직접 만든 경우에만 사용합니다.
 
 ```sql
-SELECT 'abcde' REGEXP 'a[bcd]{1,10}e' FROM dual;
+SELECT 'abcde' REGEXP 'a[bcd]{1,10}e';
 ```
 
-결과는 1입니다. 함수 형태의 REGEXP_LIKE는 비교 옵션도 받을 수 있습니다.
+결과는 참입니다. 9.0의 논리값은 `true`로 표시됩니다. 함수 형태의 `REGEXP_LIKE`에는 비교 옵션도 지정할 수 있습니다.
 현재 함수 입력은 VARCHAR여야 하며 패턴과 옵션은 상수 VARCHAR여야 합니다.
 TEXT 컬럼을 받는 REGEXP 연산자와 입력 타입 제약이 같다고 가정하지 마세요.
 
@@ -147,7 +149,7 @@ SELECT event_id,
  ORDER BY event_id;
 ```
 
-1번의 결과는 0과 1, 3번은 NULL과 NULL입니다.
+1번의 결과는 `false`와 `true`, 3번은 NULL과 NULL입니다. 논리값을 0과 1로 표시하는 도구에서는 1번의 결과가 0과 1로 보입니다.
 `i`는 대소문자 비구분, `c`는 구분이며 옵션을 생략하면 구분 비교입니다.
 
 <a id="성능-권장사항"></a>

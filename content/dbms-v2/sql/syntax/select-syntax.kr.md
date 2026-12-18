@@ -28,7 +28,7 @@ original: /kr/dbms/reference/sql/syntax/select-syntax/
 
 {{< sql_syntax name="select" >}}
 
-```sql
+```text
 query_stmt ::=
     [ with_clause ]
     select_stmt
@@ -98,7 +98,7 @@ SELECT에서 참조합니다.
 [SELECT 결과 식에서 윈도 함수 사용하기](/kr/dbms-v2/sql/syntax/window-function-over-syntax/#window-expressions) ·
 [윈도 함수 사용 위치](/kr/dbms-v2/sql/syntax/window-function-over-syntax/#window-expression-scope)
 
-```sql
+```text
 target_list ::=
     '*'
   | target_expr ( ',' target_expr )*
@@ -112,7 +112,7 @@ target_expr ::=
 
 ### FROM 절
 
-```sql
+```text
 table_reference_list ::=
     table_reference ( ',' table_reference )*
 
@@ -192,7 +192,7 @@ SELECT 1 AS i UNION ALL SELECT 2 AS i OFFSET 1 ROWS;
 윈도 함수는 같은 SELECT의 `WHERE`를 통과한 행을 대상으로 계산합니다. 이전 행까지 포함한 누적합이나 전체 개수를 유지하려면 인라인 뷰에서 집계한 뒤 바깥
 SELECT에서 표시할 행을 고르세요. [집계 범위와 표시 범위](/kr/dbms-v2/query/rows/#filter-scope)
 
-```sql
+```text
 condition_expr ::=
     expr comparison_op expr
   | expr [ 'NOT' ] 'BETWEEN' expr 'AND' expr
@@ -420,7 +420,7 @@ TAG의 시간축이나 사용자가 정의한 시각 열을 제한할 때는 `WH
 
 예전 SQL의 위치가 다르면 서버 설정을 먼저 확인하고 해당 연결에 맞는 위치에 한 번만 지정합니다.
 
-```sql
+```text
 duration_expr ::=
     'ALL'
   | number time_unit
@@ -444,11 +444,11 @@ DURATION FROM TO_DATE('2024-01-01','YYYY-MM-DD')
          TO TO_DATE('2024-01-31','YYYY-MM-DD');
 ```
 
----
-
 `FROM ... TO ...`는 두 끝 시각을 모두 포함합니다. 마지막 쿼리의 끝은 1월 31일 **자정**이므로
 그날 낮의 기록은 포함되지 않습니다. 고정된 기간을 재현하려면
 [시작·끝 시각과 방향](/kr/dbms-v2/sql/relative-time/)을 확인하세요.
+
+---
 
 ## JOIN
 
@@ -701,9 +701,12 @@ SELECT * FROM sensor_log
 {{< dbms_since "v9.0.0" >}}
 
 Standard Edition의 `WHERE EXISTS` 안에서는 바깥 행의 열을 참조할 수 있습니다.
-아래는 1과 2가 들어 있는 LOOKUP 테이블 `Q45COR`에서 바깥 행별로 조건을 검사합니다.
+아래는 독립된 실습 DB에서 LOOKUP 테이블 `Q45COR`를 만들고 바깥 행별로 조건을 검사합니다.
 
 ```sql
+CREATE LOOKUP TABLE Q45COR(id INTEGER PRIMARY KEY);
+INSERT INTO Q45COR VALUES (1);
+INSERT INTO Q45COR VALUES (2);
 SELECT id FROM Q45COR o
 WHERE EXISTS (SELECT 1 WHERE o.id = 2)
 ORDER BY id;
@@ -712,6 +715,7 @@ ORDER BY id;
 1번에서는 안쪽 조회가 0행이고 2번에서만 1행이므로 결과는 2번 한 건입니다.
 `JOIN ... ON`의 스칼라 하위 조회와 `IN (SELECT ...)`에는 별도 제한이 적용됩니다.
 [여러 원본을 결합할 때의 제약](/kr/dbms-v2/sql/syntax/cte-syntax/#여러-테이블을-결합할-때)을 확인하세요.
+조회가 끝났으면 직접 만든 `Q45COR`만 `DROP TABLE Q45COR;`로 정리합니다.
 
 ---
 

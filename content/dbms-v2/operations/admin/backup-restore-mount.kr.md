@@ -127,14 +127,31 @@ BACKUP TABLE sensor_tag
     FROM TO_DATE('2024-01-01 00:00:00')
     TO TO_DATE('2024-01-31 23:59:59')
     INTO DISK = '/backup/ops-tag-range';
+```
 
+백업이 성공하고 `ops_jan`이 사용 중인 별칭이 아닌지 확인한 뒤 마운트합니다.
+마운트가 실패하면 기존에 연결된 다른 이미지를 조회하거나 해제하지 마세요.
+
+```sql
 MOUNT DATABASE '/backup/ops-tag-range' TO ops_jan;
+SELECT NAME, PATH, MOUNTDB FROM V$STORAGE_MOUNT_DATABASES;
+```
+
+`MOUNTDB`가 `OPS_JAN`인 행의 `PATH`가 방금 생성한 이미지와 일치할 때만 조회합니다.
+`ERR-02839`가 나면 원본으로 쿼리 대상을 바꾸지 말고 마운트 결과와 별칭부터 확인하세요.
+
+```sql
 SELECT COUNT(*), SUM(value) FROM ops_jan.sys.sensor_tag;
-UMOUNT DATABASE ops_jan;
 ```
 
 `ops_jan.sys.sensor_tag`에서 **2건, 합계 21**을 확인합니다. 원본에서 2월의 12까지 읽으면
 3건이므로 SQL에 별칭이 있는지 확인하세요. 실습에는 1월 마지막 초의 소수 초 데이터가 없습니다.
+
+조회 커서를 닫은 뒤 이번에 연결한 이미지만 해제합니다.
+
+```sql
+UMOUNT DATABASE ops_jan;
+```
 
 **3. DB 기간 백업과 증분 제한 확인**
 

@@ -11,7 +11,19 @@ original: /kr/dbms/operations-configuration-recovery/checklist-schema-alter/
 
 같은 테이블을 읽는 대시보드와 쓰는 수집기에 어떤 영향이 있는지 먼저 확인합니다.
 예제의 `target_table`, `sensor_log`, `sensor_tag`는 서로 다른 점검 대상을 가리킵니다.
-운영 테이블 이름을 그대로 넣어 모든 명령을 연달아 실행하지 마세요.
+**작업별 점검표**입니다. 빈 데이터베이스에서 아래 명령을 처음부터 끝까지 이어서 실행하지 마세요.
+기존 대상이 없으면 여기에서 변경할 작업도 없습니다.
+
+| 예시 이름 | 실제 환경에서 먼저 확인할 조건 |
+|---|---|
+| `target_table`, `'TARGET_TABLE'` | 같은 점검 대상을 가리킵니다. SQL의 테이블명과 카탈로그의 이름 조건을 모두 바꿉니다. |
+| `sensor_log` | 변경할 LOG 테이블이 존재하고 해당 소유자와 DB가 맞습니다. |
+| `new_col`, `old_col` | 추가할 이름이 비어 있고, 삭제하려는 기존 열의 이름은 스키마에 있습니다. 두 작업은 독립적입니다. |
+| `sensor_id`, `idx_new`, `idx_old` | 인덱스를 만들 열이 존재합니다. 생성할 인덱스와 삭제할 기존 인덱스의 이름·대상을 각각 확인합니다. |
+| `sensor_tag`, `new_policy` | 기존 보존 작업이 있는 테이블과 교체할 정책의 실제 이름입니다. |
+
+`DESC`와 `SHOW INDEX`는 `machsql`에서 실행합니다. 일반 SDK에서는
+[테이블·인덱스 메타데이터](/kr/dbms-v2/reference/system-catalog/)를 조회하세요.
 
 {{< v2-path "변경 작업 순서" "스키마와 데이터 확보" "의존 객체 확인" "변경과 오류 확인" "앱과 DB 대조" >}}
 
@@ -42,6 +54,10 @@ SELECT NAME AS TABLE_NAME, TYPE AS TABLE_TYPE
   FROM M$SYS_TABLES
  WHERE NAME = 'TARGET_TABLE';
 ```
+
+결과가 비어 있으면 현재 데이터베이스와 테이블 이름을 고친 다음 다시 조회하세요.
+변경 전후 `COUNT(*)`에서 `ERR-02025`가 나면 대상을 찾지 못한 상태입니다.
+데이터가 0건인 테이블은 오류 없이 `0` 한 행을 반환합니다.
 
 같은 이름으로 여러 테이블이 보이면 현재 데이터베이스와 소유자를 확인한 뒤 변경 대상을 정합니다.
 테이블 타입별 ALTER TABLE 지원 범위가 다릅니다. [테이블 타입별 관리 가능 범위](/kr/dbms-v2/reference/support-scope-constraints/table-types-type/)를 미리 확인하십시오.
@@ -154,7 +170,9 @@ CREATE INDEX IF NOT EXISTS idx_new ON sensor_log (sensor_id);
 SHOW INDEX idx_new;
 ```
 
-기존 인덱스 삭제는 별도 작업입니다. 대시보드와 배치 작업에 영향이 없는지 확인한 뒤 진행합니다.
+기존 인덱스 삭제는 별도 작업입니다. 위에서 만든 `idx_new`가 있어도 `idx_old`가 있다는 보장은 없습니다.
+`SHOW INDEXES;`로 삭제할 인덱스 이름과 대상을 확인하고 대시보드와 배치에 영향이 없을 때만 진행하세요.
+`ERR-02059`가 나면 기존 인덱스가 이미 사라졌는지 확인하세요.
 
 ```sql
 -- 불필요한 인덱스 삭제
@@ -174,13 +192,31 @@ DROP INDEX idx_old;
 - [ ] 보존 기간 단축으로 다음 회차에서 더 많은 데이터를 지워도 되는가?
 - [ ] 정책을 해제한 뒤 새 연결이 실패하면 기존 정책을 다시 연결할 수 있는가?
 
-```sql
--- 기존 정책 해제
-ALTER TABLE sensor_tag DROP RETENTION;
+먼저 현재의 정책과 새 정책을 대조합니다. 아래 이름은 실제 대상과 대소문자까지 일치시킵니다.
 
--- 새 정책 적용
+```sql
+SELECT USER_NAME, TABLE_NAME, POLICY_NAME, STATE
+  FROM V$RETENTION_JOB WHERE TABLE_NAME = 'SENSOR_TAG';
+SELECT * FROM M$RETENTION WHERE POLICY_NAME = 'NEW_POLICY';
+```
+
+첫 조회가 비어 있으면 해제할 정책이 없으므로 `DROP RETENTION`을 생략합니다.
+두 번째 조회가 비어 있으면 **기존 정책을 해제하지 말고**
+[새 정책 준비](/kr/dbms-v2/operations/admin/policy-data-retention/#create-retention-policy)부터 마치세요.
+
+```sql
+ALTER TABLE sensor_tag DROP RETENTION;
+```
+
+기존 연결이 없는 상태를 확인하고 새 정책을 연결합니다.
+
+```sql
 ALTER TABLE sensor_tag ADD RETENTION new_policy;
 ```
+
+`V$RETENTION_JOB`을 다시 조회해 해당 테이블에 `NEW_POLICY`가 연결됐는지 확인합니다.
+`ERR-02703`은 테이블에 해제할 작업이 없음, `ERR-02701`은 지정한 정책이 없음을 뜻합니다.
+연결에 실패하면 보존 작업이 없는 상태로 방치하지 말고 기존 정책을 다시 연결할지 결정하세요.
 
 ---
 

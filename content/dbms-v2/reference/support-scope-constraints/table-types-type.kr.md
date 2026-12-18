@@ -88,15 +88,44 @@ Cluster Edition에서는 TAG data UPDATE를 사용할 수 없습니다.
 - `time` (BASETIME) 컬럼과 `name` 컬럼, 메타데이터 컬럼은 data UPDATE로 수정 불가
 - SET 우변에서 기존 행의 컬럼을 참조할 수 없으며, 상수, bind, column-free 식만 사용 가능
 
+아래 예제는 **9.0 Standard의 실습용 TAG 테이블**에서만 실행합니다.
+다른 실습에서 만든 `SENSOR_DATA`가 LOG라면 `UPDATE` 자체가 허용되지 않아
+`ERR-02278`이 발생합니다. 테이블 이름이 같아도 유형을 먼저 확인하세요.
+
+다음 준비 SQL은 빈 실습 환경에서 한 번만 실행합니다. `scope_sensor_tag`가 이미 있으면
+기존 테이블을 변경하지 말고 새 이름으로 바꿔서 시작하세요.
+
 ```sql
--- 가능: 태그 조건과 시간 조건으로 데이터 컬럼 업데이트
-UPDATE sensor_data
+CREATE TAG TABLE scope_sensor_tag (
+    name VARCHAR(64) PRIMARY KEY,
+    time DATETIME BASETIME,
+    value DOUBLE SUMMARIZED
+);
+INSERT INTO scope_sensor_tag VALUES
+    ('sensor01', TO_DATE('2024-01-01 12:00:00', 'YYYY-MM-DD HH24:MI:SS'), 20);
+INSERT INTO scope_sensor_tag VALUES
+    ('sensor01', TO_DATE('2026-07-01 12:00:00', 'YYYY-MM-DD HH24:MI:SS'), 100);
+```
+
+태그명과 시간 조건을 함께 지정하면 실제 측정값을 변경할 수 있습니다.
+
+```sql
+UPDATE scope_sensor_tag
    SET value = 101
  WHERE name = 'sensor01'
    AND time >= TO_DATE('2026-07-01', 'YYYY-MM-DD');
 
--- 불가: BASETIME 컬럼 업데이트
-UPDATE sensor_data
+SELECT name, time, value FROM scope_sensor_tag ORDER BY time;
+```
+
+2024년의 측정값은 20으로 남고 2026년의 측정값만 100에서 101로 바뀝니다.
+
+다음 문장은 **변경할 수 없는 BASETIME을 지정해 오류를 확인하는 예**입니다.
+`WHERE`에 태그와 시간을 모두 넣어도 `SET`에서 시간 축을 변경할 수 없습니다.
+성공할 문장만 실행하는 스크립트에서는 이 예를 건너뛰세요.
+
+```sql
+UPDATE scope_sensor_tag
    SET time = SYSDATE
  WHERE name = 'sensor01'
    AND time >= TO_DATE('2026-07-01', 'YYYY-MM-DD');
@@ -115,20 +144,24 @@ JSON 컬럼은 TAG, LOG, LOOKUP, TRANSACTION 테이블에서 지원합니다. VO
 
 ## TAG 테이블 최신값과 시간 범위 조회
 
-TAG 테이블은 역방향 스캔과 시간 조건으로 최신값과 범위를 조회합니다.
+앞에서 만든 `scope_sensor_tag`를 계속 사용합니다. 역방향 스캔으로 해당 태그의 최근 행을
+최대 5개 읽고, 두 번째 조회에서는 2024년 1월 1일의 관측을 확인합니다.
 
 ```sql
 -- 특정 태그의 최신 5개 값 조회
-SELECT /*+ SCAN_BACKWARD(sensor_data) */ *
-  FROM sensor_data
+SELECT /*+ SCAN_BACKWARD(scope_sensor_tag) */ *
+  FROM scope_sensor_tag
  WHERE name = 'sensor01'
  LIMIT 5;
 
 -- 시간 범위 조회
-SELECT * FROM sensor_data
+SELECT * FROM scope_sensor_tag
 WHERE name = 'sensor01'
-  AND time BETWEEN TO_DATE('2024-01-01') AND TO_DATE('2024-01-02');
+  AND time BETWEEN TO_DATE('2024-01-01','YYYY-MM-DD') AND TO_DATE('2024-01-02','YYYY-MM-DD');
 ```
+
+위의 실습 데이터만 있다면 첫 조회는 두 행, 두 번째는 측정값 20인 한 행입니다.
+실습이 끝난 뒤 직접 만든 테이블만 `DROP TABLE scope_sensor_tag`로 정리하세요.
 
 ## 새 컬럼 타입
 

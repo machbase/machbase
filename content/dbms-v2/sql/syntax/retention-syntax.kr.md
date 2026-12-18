@@ -30,7 +30,7 @@ TRANSACTION, LOOKUP, VOLATILE에는 적용할 수 없습니다.
 
 {{< sql_syntax name="retention" >}}
 
-```sql
+```text
 create_retention_stmt ::=
     'CREATE RETENTION' policy_name
     'DURATION' positive_integer ( 'MONTH' | 'DAY' | 'HOUR' | 'MIN' | 'SEC' )
@@ -58,7 +58,7 @@ CREATE RETENTION policy_3m_1d DURATION 3 MONTH INTERVAL 1 DAY;
 
 ## RETENTION 정책 삭제
 
-```sql
+```text
 drop_retention_stmt ::= 'DROP RETENTION' policy_name
 ```
 
@@ -71,7 +71,7 @@ DROP RETENTION policy_1d_1h;
 
 ## 테이블에 RETENTION 정책 적용
 
-```sql
+```text
 alter_table_add_retention_stmt ::=
     'ALTER TABLE' table_name 'ADD RETENTION' policy_name
     [ 'START AT' start_time ]
@@ -149,7 +149,7 @@ HH:MI의 실행 시각 동일 조건은 오류 대신 다음 날로 넘어가므
 
 ## 테이블에서 RETENTION 정책 해제
 
-```sql
+```text
 alter_table_drop_retention_stmt ::=
     'ALTER TABLE' table_name 'DROP RETENTION'
 ```

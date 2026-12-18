@@ -1,20 +1,25 @@
 ---
 type: dbms-v2
-title: DECIMAL과 NUMERIC 고정소수점
+title: "DECIMAL · NUMERIC 고정소수점"
 weight: 20
 toc: true
+description: "단가, 세율, 계측값에 필요한 전체 자릿수와 소수 자릿수를 정하고 반올림 뒤의 범위를 확인합니다."
 original: /kr/dbms/reference/sql/types/decimal-numeric-fixed-point/
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-`DECIMAL`은 10진수 값을 오차 없이 저장하는 exact fixed-point 타입입니다. `NUMERIC`, `DEC`,
-`FIXED`, `NUMBER`는 `DECIMAL`의 alias이며 `DESC`, `SHOW`와 결과 메타데이터에서는 canonical
-이름인 `DECIMAL`로 표시됩니다. `NUMBER`는 MySQL alias가 아닌 Machbase 호환 확장 alias입니다.
+소수 두 자리까지 금액을 그대로 보관하려면 `DECIMAL(M,2)`를 사용합니다.
+`M`은 정수부와 소수부를 합친 자리 수입니다. 예를 들어 `DECIMAL(5,2)`는
+정수부 세 자리, 소수부 두 자리로 −999.99부터 999.99까지 저장합니다.
+
+`NUMERIC`, `DEC`, `FIXED`, `NUMBER`는 `DECIMAL`의 별칭입니다.
+`NUMBER`는 Machbase의 호환용 별칭입니다. `DESC`, `SHOW`와 결과 메타데이터에는
+대표 이름 `DECIMAL`이 표시됩니다.
 
 ## 선언 문법
 
-```sql
+```text
 DECIMAL
 DECIMAL(precision)
 DECIMAL(precision, scale)
@@ -34,9 +39,11 @@ NUMERIC(precision, scale)
 - scale은 소수점 이하 숫자 수이며 `0`부터 `30`까지 지정합니다.
 - scale은 precision보다 클 수 없습니다.
 - `UNSIGNED`와 `ZEROFILL`은 지원하지 않습니다.
+- `CREATE TABLE`에서 `DECIMAL(M,D)` 뒤에 `DEFAULT`를 붙이면 구문 오류가 발생합니다.
+  값을 지정해야 하는 경우 INSERT 대상 열과 값 목록에 명시하세요.
 
 ```sql
-CREATE TRANSACTION TABLE invoice (
+CREATE TRANSACTION TABLE invoice_rate (
     invoice_id LONG PRIMARY KEY,
     amount     DECIMAL(18,2),
     tax_rate   NUMERIC(7,4)
@@ -58,17 +65,26 @@ INSERT INTO decimal_rounding VALUES (1, 1.235);   -- 1.24
 INSERT INTO decimal_rounding VALUES (2, -1.235);  -- -1.24
 ```
 
-precision을 초과하는 값은 잘라내거나 부동소수점으로 변환하지 않고 오류로 처리합니다.
-`DECIMAL`의 NULL은 특정 숫자 값을 sentinel로 사용하지 않고 값과 별도로 관리합니다.
+소수부를 반올림하면서 정수부 자릿수가 늘어날 수 있습니다. 아래는 모두 `DECIMAL(5,2)` 기준입니다.
+
+| 입력 | 반올림 결과 | 저장 여부 |
+|---:|---:|---|
+| 1.235 | 1.24 | 저장 |
+| −1.235 | −1.24 | 저장 |
+| 999.994 | 999.99 | 저장 |
+| 999.995 | 1000.00 | 정수부 네 자리로 범위를 넘어 `ERR-02053` |
+
+범위를 벗어난 값은 오류로 처리합니다. NULL은 숫자와 별도로 관리하므로
+계측값 0.00과 값을 모르는 상태를 구분할 수 있습니다.
 
 ## 테이블 타입별 지원
 
 | 테이블 타입 | DECIMAL 컬럼 | 주요 사용 위치 |
 |------------|:------------:|----------------|
-| LOG | O | 금액과 정산 이벤트, exact 집계 |
-| TAG | O | exact 계측값과 집계 대상 데이터 컬럼 |
-| VOLATILE | O | 상태와 캐시 값, primary key |
-| LOOKUP | O | 기준 금액과 비율, primary key와 보조 인덱스 |
+| LOG | O | 금액과 정산 이벤트의 정확한 집계 |
+| TAG | O | 정해진 소수 자릿수의 계측값과 집계 대상 열 |
+| VOLATILE | O | 상태와 캐시 값, 기본 키 |
+| LOOKUP | O | 기준 금액과 비율, 기본 키와 보조 인덱스 |
 | TRANSACTION | O | 관계형 업무 데이터, PK/UNIQUE/일반 인덱스 |
 
 ```sql
@@ -107,11 +123,10 @@ DECIMAL 타입과 무관하게 Standard Edition에서 사용합니다.
 SELECT * FROM price_rule WHERE amount = 1.00;
 ```
 
-VOLATILE과 LOOKUP의 primary key 메모리 인덱스, TRANSACTION 테이블의 일반, UNIQUE, PRIMARY KEY 인덱스에서
-DECIMAL을 사용할 수 있습니다. TRANSACTION 인덱스는 equality, range, ordering에 같은 수치 순서를
-적용합니다.
+VOLATILE과 LOOKUP의 기본 키 인덱스, TRANSACTION의 일반, UNIQUE, PRIMARY KEY 인덱스에
+DECIMAL을 사용할 수 있습니다. TRANSACTION 인덱스의 동등 비교, 범위 검색, 정렬은 모두 같은 수치 순서를 따릅니다.
 
-VIEW의 derived column도 DECIMAL precision과 scale을 유지합니다. `DESC`, `SHOW`,
+뷰가 반환하는 DECIMAL 열도 전체 자릿수와 소수 자릿수를 유지합니다. `DESC`, `SHOW`,
 `M$SYS_COLUMNS`와 클라이언트 result metadata에서 precision과 scale을 각각 확인할 수 있습니다.
 
 ## 식과 집계 함수
@@ -122,7 +137,7 @@ DECIMAL 값을 사용할 수 있습니다.
 - `SUM`, `AVG`, `MIN`, `MAX`
 - `GROUP BY`, `ORDER BY`, `DISTINCT`
 
-exact DECIMAL 경로가 없는 고급 통계 함수, percentile, `TOP_K` 등은 DECIMAL 값을 DOUBLE로
+고정소수점 계산을 지원하지 않는 고급 통계 함수, 백분위수, `TOP_K` 등은 DECIMAL 값을 DOUBLE로
 변환해 계산하므로 결과가 근삿값일 수 있습니다.
 
 ## 입출력과 클라이언트 매핑
@@ -139,11 +154,10 @@ machloader의 `.fmt`, CSV import/export와 Append 경로는 부호, NULL, precis
 | Node.js | decimal-compatible 문자열 또는 connector의 decimal 표현 |
 | .NET | `decimal`, `DbType.Decimal` |
 
-Go에서 NUMERIC 값을 처리할 때도 `float64`로 변환하지 말고 connector가 제공하는
-decimal-preserving 값 또는 문자열 표현을 사용합니다.
+Go에서 NUMERIC 값을 처리할 때도 `float64`를 거치지 않고 드라이버가 제공하는 고정소수점 타입이나 문자열로 전달합니다.
 
 ## 타입 선택
 
 - 통화, 세율, 정산값처럼 10진수 정확성이 필요하면 `DECIMAL`을 사용합니다.
 - 센서 실수처럼 근삿값과 넓은 지수 범위가 중요하면 `FLOAT` 또는 `DOUBLE`을 사용합니다.
-- 저장, 비교, 연산 중 DECIMAL 값을 DOUBLE로 변환하면 exact fixed-point 의미가 사라집니다.
+- 저장, 비교, 연산 중 DECIMAL을 DOUBLE로 변환하면 반올림 차이가 생길 수 있습니다.

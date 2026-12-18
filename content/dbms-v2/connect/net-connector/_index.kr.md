@@ -1082,6 +1082,34 @@ TAG UPDATE는 NAME과 BASETIME 조건을 요구하므로 범용 CommandBuilder�
 
 ### 커넥션 문자열 빌더 사용
 
+통합 커넥터만 참조한 앱에서 프로토콜까지 지정하려면
+`System.Data.Common.DbConnectionStringBuilder`를 사용하세요.
+접속 정보는 [첫 조회](#first-query)와 같은 환경 변수로 받습니다.
+
+```csharp
+using System;
+using Mach.Data.MachClient;
+
+var builder = new System.Data.Common.DbConnectionStringBuilder
+{
+    ["SERVER"] = Environment.GetEnvironmentVariable("MACH_HOST") ?? "127.0.0.1",
+    ["PORT_NO"] = Environment.GetEnvironmentVariable("MACH_PORT") ?? "5656",
+    ["UID"] = Environment.GetEnvironmentVariable("MACH_USER")
+        ?? throw new InvalidOperationException("MACH_USER is required"),
+    ["PWD"] = Environment.GetEnvironmentVariable("MACHBASE_PASSWORD")
+        ?? throw new InvalidOperationException("MACHBASE_PASSWORD is required"),
+    ["PROTOCOL"] = "4.0-full"
+};
+
+using var connection = new MachConnection(builder.ConnectionString);
+connection.Open();
+```
+
+기존 프로바이더의 `MachConnectionStringBuilder`를 사용하는 앱은
+기반 형식 `Mach.Core.ConnectionStringBuilder`를 제공하는 어셈블리도 참조합니다.
+이 빌더는 프로바이더가 인식하는 키만 받습니다. 통합 커넥터 전용 `PROTOCOL`은
+속성으로 넣지 않고, 통합 커넥터에 넘기는 최종 문자열에 추가하세요.
+
 ```csharp
 var builder = new MachConnectionStringBuilder
 {
@@ -1091,11 +1119,7 @@ var builder = new MachConnectionStringBuilder
     Password = Environment.GetEnvironmentVariable("MACHBASE_PASSWORD")
         ?? throw new InvalidOperationException("MACHBASE_PASSWORD is required")
 };
-
-builder["PROTOCOL"] = "4.0-full";
-
-using var connection = new MachConnection(builder.ConnectionString);
-connection.Open();
+string dsn = builder.ConnectionString + ";PROTOCOL=4.0-full";
 ```
 
 ### MachDataAdapter로 SQL INSERT
@@ -1122,12 +1146,12 @@ using (var create = new MachCommand(
     create.ExecuteNonQuery();
 }
 
-var adapter = new MachDataAdapter(
+using var adapter = new MachDataAdapter(
     "SELECT id, name FROM dotnet_lookup_demo ORDER BY id",
     connection);
-var builder = new MachCommandBuilder(adapter);
+using var builder = new MachCommandBuilder { DataAdapter = adapter };
 
-var table = new DataTable();
+using var table = new DataTable();
 adapter.Fill(table);
 
 var newRow = table.NewRow();
@@ -1314,7 +1338,10 @@ Console.WriteLine(span.ExecuteScalar());
 {{< dbms_since "v9.0.0" >}}
 
 실습 전용 연결에서 실행 시간이 긴 조회문을 sql에 전달하세요. 이 예제는 200밀리초 뒤에 취소를 요청합니다. 정상 완료와 취소는 원래 실행 결과로 구별합니다. 취소된 경우
-오류 3027을 확인한 뒤 같은 연결에서 SELECT 1을 실행합니다. conn은 열린 Machbase 연결이며 System.Data.Common을 가져옵니다.
+오류 3027을 확인한 뒤 같은 연결에서 `SELECT 1`을 실행합니다.
+`conn`은 열린 Machbase 연결이며, `sql`에는 조회문을 넣습니다.
+`using System.Threading;`과 `using System.Threading.Tasks;`를 파일 첫 부분에 추가하세요.
+`async` 메서드나 최상위 문장에서 실행합니다.
 
 ```csharp
 using var cmd = conn.CreateCommand();
@@ -1325,7 +1352,7 @@ var timer = Task.Run(async () => {
     catch (OperationCanceledException) { }
 });
 try { Console.WriteLine(cmd.ExecuteScalar()); }
-catch (DbException e) when (e.Message.Contains("03027")) {
+catch (MachException e) when (e.MachErrorCode == 3027) {
     Console.WriteLine(e.Message);
 }
 finally { stop.Cancel(); await timer; }

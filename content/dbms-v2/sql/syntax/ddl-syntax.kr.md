@@ -34,7 +34,7 @@ original: /kr/dbms/reference/sql/syntax/ddl-syntax/
 
 {{< sql_syntax name="create-table" >}}
 
-```sql
+```text
 create_table_stmt ::=
     'CREATE' [ table_type ] 'TABLE' ['IF NOT EXISTS'] table_name
     '(' column_def ( ',' column_def )* [ ',' table_primary_key ] ')'
@@ -183,7 +183,7 @@ CREATE TAG TABLE IF NOT EXISTS tag (
 );
 
 -- NOT NULL 제약 조건
-CREATE TABLE t1 (
+CREATE TABLE required_value (
     c1 INTEGER NOT NULL,
     c2 VARCHAR(200)
 );
@@ -204,7 +204,7 @@ CREATE TABLE t1 (
 
 {{< sql_syntax name="drop-table" >}}
 
-```sql
+```text
 drop_table_stmt ::= 'DROP TABLE' [ 'IF EXISTS' ] table_name [ 'CASCADE' ]
 ```
 
@@ -236,7 +236,7 @@ DROP TABLE sensor_log;
 
 ### ADD COLUMN
 
-```sql
+```text
 alter_table_add_stmt ::=
     'ALTER TABLE' table_name [ 'METADATA' ] 'ADD COLUMN'
     '(' column_name column_type [ 'LOWER LIMIT' | 'UPPER LIMIT' ]
@@ -246,6 +246,8 @@ alter_table_add_stmt ::=
 위치가 다른 `PROPERTY`에 주의하세요. `ADD COLUMN`에서는 기본값 뒤에 지정합니다.
 `LOWER LIMIT`과 `UPPER LIMIT`은 TAG의 한계값 메타데이터에만 사용합니다.
 아래 `product_master`와 `sensor_tag`는 별도로 준비한 TRANSACTION 및 TAG 테이블입니다.
+`sensor_log`를 대상으로 한 예제는 앞의 [LOG 테이블](#예시)에 데이터를 넣기 전에도 확인할 수 있습니다.
+`sensor_log`를 방금 삭제했다면 `CREATE LOG TABLE`부터 다시 실행하세요.
 
 ```sql
 -- 컬럼 추가
@@ -292,7 +294,7 @@ scale, 중첩과 다차원 선언 또는 상한을 넘는 DEFAULT는 컬럼을 �
 
 ### DROP COLUMN
 
-```sql
+```text
 alter_table_drop_stmt ::=
     'ALTER TABLE' table_name [ 'METADATA' ]
     'DROP COLUMN' '(' column_name ')'
@@ -309,7 +311,7 @@ ALTER TABLE sensor_tag METADATA DROP COLUMN (limits);
 
 ### RENAME COLUMN
 
-```sql
+```text
 alter_table_column_rename_stmt ::=
     'ALTER TABLE' table_name 'RENAME COLUMN' old_column_name 'TO' new_column_name
 ```
@@ -321,7 +323,7 @@ ALTER TABLE product_master RENAME COLUMN name TO product_name;
 
 ### MODIFY COLUMN
 
-```sql
+```text
 alter_table_modify_stmt ::=
     'ALTER TABLE' table_name 'MODIFY COLUMN'
     ( '(' column_name 'VARCHAR' '(' new_size ')' ')'
@@ -356,7 +358,7 @@ ALTER TABLE sensor_log MODIFY COLUMN id SET MINMAX_CACHE_SIZE = 10240;
 
 ### RENAME TO
 
-```sql
+```text
 alter_table_rename_stmt ::=
     'ALTER TABLE' table_name 'RENAME TO' new_name
 ```
@@ -376,7 +378,7 @@ Retention 연결과 해제 문법은 [RETENTION syntax](/kr/dbms-v2/sql/syntax/r
 
 {{< sql_syntax name="truncate" >}}
 
-```sql
+```text
 truncate_table_stmt ::= 'TRUNCATE TABLE' table_name
 ```
 
@@ -405,7 +407,7 @@ TRUNCATE TABLE sensor_log;
 
 ## CREATE TABLESPACE
 
-```sql
+```text
 create_tablespace_stmt ::=
     'CREATE TABLESPACE' tablespace_name 'DATADISK' datadisk_list
 
@@ -435,7 +437,7 @@ CREATE TABLESPACE tbs3
 
 ## DROP TABLESPACE
 
-```sql
+```text
 drop_tablespace_stmt ::= 'DROP TABLESPACE' tablespace_name
 ```
 

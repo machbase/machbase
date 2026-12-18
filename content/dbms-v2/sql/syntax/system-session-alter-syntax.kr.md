@@ -51,7 +51,7 @@ original: /kr/dbms/reference/sql/syntax/system-session-alter-syntax/
 
 ### KILL SESSION / CANCEL SESSION
 
-```sql
+```text
 alter_system_kill_session_stmt   ::= 'ALTER SYSTEM KILL SESSION'   session_id
 alter_system_cancel_session_stmt ::= 'ALTER SYSTEM CANCEL SESSION' session_id
 ```
@@ -83,7 +83,7 @@ ALTER SYSTEM KILL SESSION 12;
 
 ### CHECKPOINT
 
-```sql
+```text
 alter_system_checkpoint_stmt ::= 'ALTER SYSTEM CHECKPOINT'
 ```
 
@@ -97,7 +97,7 @@ ALTER SYSTEM CHECKPOINT;
 
 ### FREEZE / UNFREEZE
 
-```sql
+```text
 alter_system_freeze_stmt   ::= 'ALTER SYSTEM FREEZE'
 alter_system_unfreeze_stmt ::= 'ALTER SYSTEM UNFREEZE'
 ```
@@ -117,7 +117,7 @@ ALTER SYSTEM UNFREEZE;
 
 ### FLUSH
 
-```sql
+```text
 alter_system_flush_stmt ::=
     'ALTER SYSTEM FLUSH'
     ( 'AGER'
@@ -148,7 +148,7 @@ ALTER SYSTEM FLUSH TAG_CACHE;
 
 ### INSTALL LICENSE
 
-```sql
+```text
 -- 기본 경로 ($MACHBASE_HOME/conf/license.dat)
 alter_system_install_license_stmt ::= 'ALTER SYSTEM INSTALL LICENSE'
 
@@ -172,7 +172,7 @@ ALTER SYSTEM INSTALL LICENSE = '/tmp/new_license.dat';
 
 ### CHECK DISK_USAGE
 
-```sql
+```text
 alter_system_check_disk_stmt ::= 'ALTER SYSTEM CHECK DISK_USAGE'
 ```
 
@@ -186,7 +186,7 @@ ALTER SYSTEM CHECK DISK_USAGE;
 
 ### SET (시스템 속성 동적 변경)
 
-```sql
+```text
 alter_system_set_stmt ::=
     'ALTER SYSTEM SET' property_name '=' value_expr
 
@@ -240,7 +240,7 @@ ALTER SYSTEM SET TRACE_LOG_LEVEL = 0x00000003;
 
 세션 단위 파라미터를 변경합니다.
 
-```sql
+```text
 alter_session_stmt ::=
     'ALTER SESSION SET' session_property_name '=' value
 ```

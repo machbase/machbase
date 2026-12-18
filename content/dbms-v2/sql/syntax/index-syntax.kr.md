@@ -28,7 +28,7 @@ original: /kr/dbms/reference/sql/syntax/index-syntax/
 일반 인덱스 문법은 다음과 같습니다. DBMS 9.0의 검색 인덱스 옵션은
 [TRANSACTION 검색 인덱스](#transaction-검색-인덱스)를 참고하십시오.
 
-```sql
+```text
 create_index_stmt ::=
     'CREATE' [ index_modifier ] 'INDEX' [ 'IF NOT EXISTS' ] index_name
     'ON' index_target '(' index_column_list ')'
@@ -208,7 +208,7 @@ CREATE INDEX idx_status ON device_status (status) INDEX_TYPE REDBLACK;
 
 {{< sql_syntax name="drop-index" >}}
 
-```sql
+```text
 drop_index_stmt ::= 'DROP INDEX' index_name [ 'ON' table_name 'METADATA' ]
 ```
 

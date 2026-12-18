@@ -36,7 +36,7 @@ execute_procedure_stmt ::=
 
 ## TABLE_FLUSH
 
-```sql
+```text
 EXEC TABLE_FLUSH(table_name);
 ```
 
@@ -45,7 +45,7 @@ EXEC TABLE_FLUSH(table_name);
 | 인자 | 테이블 이름 1개 |
 | Edition | Standard, Cluster |
 | 동작 | 대기 중인 저장·입력 버퍼를 비움 |
-| 반환 | ResultSet 없이 statement 성공 또는 오류 반환 |
+| 반환 | 결과 집합 없이 성공 또는 오류만 반환 |
 | 오류 | 대상 테이블 없음, 접근 불가, 버퍼 반영 실패 |
 
 버퍼를 명시적으로 비워야 할 때 사용합니다. 트랜잭션 확정은 `COMMIT`으로 처리하고
@@ -55,7 +55,7 @@ EXEC TABLE_FLUSH(table_name);
 
 ## INDEX_FLUSH
 
-```sql
+```text
 EXEC INDEX_FLUSH(table_name);
 EXEC INDEX_FLUSH(table_name, index_name);
 ```
@@ -69,7 +69,7 @@ EXEC INDEX_FLUSH(table_name, index_name);
 
 ## TABLE_REFRESH
 
-```sql
+```text
 EXEC TABLE_REFRESH(lookup_table_name);
 ```
 
@@ -81,7 +81,7 @@ EXEC TABLE_REFRESH(lookup_table_name);
 | 이름 범위 | 현재 데이터베이스의 테이블, `소유자.테이블` 허용 |
 | 권한 | 테이블 소유자 또는 권한을 받은 관리 사용자 |
 | 쓰기 제한 | READ ONLY 데이터베이스에서는 실행 불가 |
-| 반환 | ResultSet 없이 statement 성공 또는 오류 반환 |
+| 반환 | 결과 집합 없이 성공 또는 오류만 반환 |
 | 오류 | LOOKUP 이외의 테이블, 대상 없음, 쓰기 제한 |
 
 실행 전 진행 중인 LOOKUP 변경과 조회 영향을 확인하고, 완료 후 행 수와 대표 키를 다시 조회합니다.
@@ -90,7 +90,7 @@ EXEC TABLE_REFRESH(lookup_table_name);
 
 ## FREEZE_TAG_INDEX와 UNFREEZE_TAG_INDEX
 
-```sql
+```text
 EXEC FREEZE_TAG_INDEX(tag_table_name);
 EXEC UNFREEZE_TAG_INDEX(tag_table_name);
 ```
@@ -103,7 +103,7 @@ TAG 인덱스의 유지보수 작업을 일시 정지했다가 다시 허용합�
 
 ## ROLLUP_START와 ROLLUP_STOP
 
-```sql
+```text
 EXEC ROLLUP_START;
 EXEC ROLLUP_START(rollup_name);
 
@@ -122,7 +122,7 @@ ROLLUP을 제어합니다. SYS가 이름을 생략하면 다른 사용자의 작
 
 ## ROLLUP_FORCE
 
-```sql
+```text
 EXEC ROLLUP_FORCE;
 EXEC ROLLUP_FORCE(rollup_name);
 ```

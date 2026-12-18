@@ -33,6 +33,9 @@ SELECT ...
 
 ### 기본 사용
 
+비어 있는 실습 DB에서 테이블을 한 번만 만듭니다. `t1`이 이미 있다면 테이블명을 바꾸고
+아래 문장과 다음 예제에도 같은 이름을 쓰세요. 중복 입력하면 구간별 행 수가 달라집니다.
+
 ```sql
 CREATE LOG TABLE t1 (c1 INTEGER, c2 INTEGER);
 INSERT INTO t1 VALUES (0, 1);

@@ -177,14 +177,16 @@ SQLState `22018`이 발생합니다.
 IP 주소 컬럼에는 `MachPreparedStatement` 확장 setter를 사용할 수 있습니다.
 
 ```java
-MachPreparedStatement statement =
-    (MachPreparedStatement) connection.prepareStatement(
-        "INSERT INTO net_log(ts, src_ip, dst_ip) VALUES (?, ?, ?)");
+import com.machbase.jdbc.MachPreparedStatement;
 
-statement.setLong(1, System.currentTimeMillis() * 1_000_000L);
-statement.setIpv4(2, "192.168.1.100");
-statement.setIpv6(3, "::1");
-statement.executeUpdate();
+try (MachPreparedStatement statement =
+         (MachPreparedStatement) connection.prepareStatement(
+             "INSERT INTO net_log(ts, src_ip, dst_ip) VALUES (?, ?, ?)")) {
+    statement.setLong(1, System.currentTimeMillis() * 1_000_000L);
+    statement.setIpv4(2, "192.168.1.100");
+    statement.setIpv6(3, "::1");
+    statement.executeUpdate();
+}
 ```
 
 ## Nullable 메타데이터

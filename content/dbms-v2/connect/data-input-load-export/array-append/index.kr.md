@@ -13,12 +13,16 @@ nextstep: sql/types/array
 네 채널의 측정값을 한 열 `A INT32[4]`에 저장한다고 가정합니다. 첫 측정에서는 1번·4번
 채널만 값이 왔습니다. SQL에서는 배열 위치를 **0부터** 세므로 `A[0]`과 `A[3]`에 값을 넣습니다.
 
-| 수신한 데이터 | `A[0]` | `A[1]` | `A[2]` | `A[3]` | `ARRAY_LENGTH(A)` |
-|---|---:|---:|---:|---:|---:|
-| 1번과 4번 측정 | 10 | NULL | NULL | 40 | 4 |
-| 2번과 4번 측정 | NULL | 200 | NULL | 400 | 4 |
-| 배열을 보냈지만 측정값 없음 | NULL | NULL | NULL | NULL | 4 |
-| 배열 자체를 보내지 않음 | NULL | NULL | NULL | NULL | NULL |
+| 수신한 채널 | 전달할 위치와 값 | 배열 길이 |
+|---|---|---:|
+| 1번과 4번 | `A[0]`에 10, `A[3]`에 40 | 4 |
+| 2번과 4번 | `A[1]`에 200, `A[3]`에 400 | 4 |
+| 측정값 없음 | 네 원소가 모두 NULL인 배열 | 4 |
+| 배열 없음 | 전체 배열이 NULL | NULL |
+
+한 원소에 숫자 0을 넣으면 그 위치에는 유효한 측정값 0이 저장됩니다.
+표에서 생략한 위치의 값은 NULL입니다. [조회 결과](#결과-확인)의 `ARRAY_LENGTH(A)`로
+배열 자체가 없을 때와 값만 비어 있을 때를 구분하세요.
 
 위치가 매번 다르면 **희소 ARRAY**에 위치와 값 쌍을 담으세요. 항상 같은 두 위치만 보낸다면
 열 때 **선택 컬럼**으로 `ID`, `A[0]`, `A[3]`을 한 번 지정하고 매 행에는 값만 보냅니다.
@@ -60,21 +64,22 @@ Node.js는 전체 입력도 컬럼 정의가 필요합니다.
 
 ## SQL로 위치가 다른 값 입력 {#sql-sparse-입력}
 
-여기서는 SQL 문법을 비교합니다. 아래 각 `INSERT`는 독립적인 예시입니다.
-뒤의 SDK 실습은 [별도의 빈 테이블](#실습-준비와-재실행)에서 시작합니다.
+SQL 표현만 비교하려면 이 절의 `ARRAY_INSERT_EXAMPLE`을 사용하세요.
+ID 2를 입력하는 두 방식은 같은 행을 만들므로 하나만 실행합니다.
+SDK로만 보내려면 이 절을 건너뛰고 [빈 테이블 준비](#실습-준비와-재실행)에서 시작하세요.
 
 ### ARRAY_SPARSE
 
 대상 컬럼이 있는 INSERT 또는 UPDATE 문맥에서는 위치와 값만 지정합니다.
 
 ```sql
-CREATE LOG TABLE ARRAY_APPEND_EXAMPLE
+CREATE LOG TABLE ARRAY_INSERT_EXAMPLE
 (
     ID LONG,
     A  INT32[4]
 );
 
-INSERT INTO ARRAY_APPEND_EXAMPLE (ID, A)
+INSERT INTO ARRAY_INSERT_EXAMPLE (ID, A)
 VALUES (1, ARRAY_SPARSE(0 => 10, 3 => 40));
 ```
 
@@ -98,7 +103,7 @@ SELECT ARRAY_SPARSE(DECIMAL(12,4)[4], 1 => 1.2500);
 `ARRAY_SPARSE` 래퍼 없이 bracket 안에 위치와 value pair를 직접 쓸 수 있습니다.
 
 ```sql
-INSERT INTO ARRAY_APPEND_EXAMPLE (ID, A)
+INSERT INTO ARRAY_INSERT_EXAMPLE (ID, A)
 VALUES (2, [0 => 10, 3 => 40]);
 
 SELECT [1 => 12, 33 => 23];
@@ -115,17 +120,18 @@ ARRAY와 같은 숫자 공통 타입을 추론하고 요소 수를 `가장 큰 p
 ### INSERT 컬럼 목록에 위치 지정 {#insert-target에-위치-지정}
 
 여러 행이 같은 위치를 입력하면 컬럼 목록에 요소 대상을 직접 지정합니다.
+앞 절에서 이미 ID 2를 넣었다면 아래에서는 ID 3과 ID 4만 추가하세요.
 
 ```sql
-INSERT INTO ARRAY_APPEND_EXAMPLE (ID, A[0], A[3])
+INSERT INTO ARRAY_INSERT_EXAMPLE (ID, A[0], A[3])
 VALUES (2, 10, 40);
 
 -- A는 존재하지만 모든 element가 NULL입니다.
-INSERT INTO ARRAY_APPEND_EXAMPLE (ID, A[0], A[3])
+INSERT INTO ARRAY_INSERT_EXAMPLE (ID, A[0], A[3])
 VALUES (3, NULL, NULL);
 
 -- A 자체가 NULL입니다.
-INSERT INTO ARRAY_APPEND_EXAMPLE (ID)
+INSERT INTO ARRAY_INSERT_EXAMPLE (ID)
 VALUES (4);
 ```
 
@@ -134,6 +140,9 @@ VALUES (4);
 
 요소 위치를 지정한 대상은 `INSERT ... VALUES`와 Append 선택 대상에서 지원합니다.
 `INSERT ... SELECT`와 `UPDATE ... SET A[0] = ...`에서는 지원하지 않습니다.
+
+SQL 표현 비교를 마치면 이번에 만든 `ARRAY_INSERT_EXAMPLE`만 정리하세요.
+SDK에서 사용하는 `ARRAY_APPEND_EXAMPLE`과 이름이 다릅니다.
 
 ## Append 공통 규칙
 
@@ -167,7 +176,7 @@ CREATE LOG TABLE ARRAY_APPEND_FULL_EXAMPLE (ID LONG, A INT32[4]);
 CREATE LOG TABLE ARRAY_APPEND_EXAMPLE (ID LONG, A INT32[4]);
 ```
 
-같은 이름의 테이블이 있으면 멈추세요. 앞의 SQL 실습으로 직접 만든 테이블이면
+같은 이름의 테이블이 있으면 멈추세요. 앞에서 실행한 SDK 예제로 직접 만든 테이블이면
 [실습 정리](#sparse-append-cleanup) 후 빈 테이블을 만듭니다. 다른 사람이 사용하던 테이블이면
 새 실습 데이터베이스를 선택하거나 코드와 준비 SQL의 테이블명을 함께 바꾸세요.
 한 SDK를 마치고 다음 언어를 시험할 때도 빈 테이블이 필요합니다.

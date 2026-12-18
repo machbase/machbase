@@ -75,15 +75,32 @@ SELECT * FROM M$RETENTION WHERE POLICY_NAME = 'POLICY_30D';
 
 ### 테이블에 적용
 
-이미 보존 작업이 없는 전용 테이블을 사용합니다. [시작 시각을 지정하는 방법](#retention-start-at)과
-아래의 일반 연결 중 하나를 선택하세요. 앞에서 만든 정책을 같은 테이블에 중복 적용할 수 없습니다.
+한 테이블에는 보존 작업을 하나만 연결할 수 있습니다. 아래 예제는 서로 다른 실습 테이블을 사용합니다.
+원하는 일정의 행을 고른 뒤 **해당 예제에 필요한 테이블만** 만드세요.
+이미 다른 곳에서 사용 중인 이름이라면 새 이름으로 바꿉니다. 기존 데이터를 가진 테이블에
+실습 정책을 연결하면 이전 측정값이 삭제될 수 있습니다.
+
+| 시험할 일정 | 실습 테이블 | 시작 방법 |
+|---|---|---|
+| 기본 일정 | `retain_demo` | 아래 예제에서 `START AT` 생략 |
+| 매일 02시 기준 | `retain_demo_a` | [첫 실행 시각](#retention-start-at) 지정 |
+| 미래 날짜부터 | `retain_demo_date` | [날짜와 시각](#특정-미래-날짜부터-시작) 지정 |
+| 다른 두 시각으로 분산 | `retain_demo_a`, `retain_demo_b` | A에 02시를 지정한 뒤 [B에 03시](#같은-정책에-테이블별-다른-시작-시각) 지정 |
+
+기본 일정만 시험한다면 빈 TAG 테이블 한 개를 만들고, 생성에 성공한 뒤 정책을 연결합니다.
 
 ```sql
-ALTER TABLE sensor_tag ADD RETENTION policy_30d;
+CREATE TAG TABLE retain_demo (
+    name VARCHAR(20) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE SUMMARIZED
+);
+```
+
+```sql
+ALTER TABLE retain_demo ADD RETENTION policy_30d;
 
 SELECT USER_NAME, TABLE_NAME, POLICY_NAME, STATE
   FROM V$RETENTION_JOB
- WHERE TABLE_NAME = 'SENSOR_TAG';
+ WHERE TABLE_NAME = 'RETAIN_DEMO';
 ```
 
 한 테이블에는 하나의 정책만 적용할 수 있습니다. TAG 테이블은 `BASETIME`, LOG 테이블은
@@ -111,10 +128,17 @@ START AT을 지정한 작업은 최초 예정 시각 전에는 삭제를 수행�
 
 #### 야간 시각부터 시작
 
-기존 테이블 sensor_tag와 아직 연결하지 않은 policy_30d를 가정합니다.
+아래 예제는 기본 일정과 별도로 A 테이블을 만듭니다. `policy_30d`는
+[앞에서 만든 정책](#create-retention-policy)을 그대로 사용합니다. 이미 A에 연결했다면 반복하지 마세요.
 
 ```sql
-ALTER TABLE sensor_tag ADD RETENTION policy_30d START AT '02:00';
+CREATE TAG TABLE retain_demo_a (
+    name VARCHAR(20) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE SUMMARIZED
+);
+```
+
+```sql
+ALTER TABLE retain_demo_a ADD RETENTION policy_30d START AT '02:00';
 ```
 
 시각은 서버 시간대 기준의 정확한 24시간제 `HH:MI` 다섯 글자입니다.
@@ -131,10 +155,16 @@ ALTER TABLE sensor_tag ADD RETENTION policy_30d START AT '02:00';
 
 #### 특정 미래 날짜부터 시작
 
-위 예제와 별개의 적용 방법입니다. 날짜는 실제 운영에서 원하는 미래 날짜로 바꿉니다.
+미래 날짜를 지정하는 예제는 별도 테이블에 적용합니다. 날짜는 원하는 미래 날짜로 바꿉니다.
 
 ```sql
-ALTER TABLE sensor_tag ADD RETENTION policy_30d
+CREATE TAG TABLE retain_demo_date (
+    name VARCHAR(20) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE SUMMARIZED
+);
+```
+
+```sql
+ALTER TABLE retain_demo_date ADD RETENTION policy_30d
     START AT TO_DATE('2099-01-02 02:00:00', 'YYYY-MM-DD HH24:MI:SS');
 ```
 
@@ -145,14 +175,30 @@ TO_DATE의 날짜와 형식에는 문자열 상수만 사용합니다. 현재와
 
 #### 같은 정책에 테이블별 다른 시작 시각
 
-sensor_tag_a와 sensor_tag_b는 기존 독립 테이블이며 Retention이 연결되지 않은 상태를 가정합니다.
+앞의 [야간 시각부터 시작](#야간-시각부터-시작) 예제에서 A에 02시를 지정했습니다.
+이제 B 테이블만 더 만들고 같은 정책의 첫 실행 시각을 03시로 설정합니다.
 
 ```sql
-ALTER TABLE sensor_tag_a ADD RETENTION policy_30d START AT '02:00';
-ALTER TABLE sensor_tag_b ADD RETENTION policy_30d START AT '03:00';
+CREATE TAG TABLE retain_demo_b (
+    name VARCHAR(20) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE SUMMARIZED
+);
 ```
 
-보존 기간과 실행 간격은 같아도 최초 실행 기준은 테이블마다 다릅니다.
+```sql
+ALTER TABLE retain_demo_b ADD RETENTION policy_30d START AT '03:00';
+
+SELECT USER_NAME, TABLE_NAME, POLICY_NAME, START_TIME, NEXT_RUN_TIME
+  FROM V$RETENTION_JOB
+ WHERE TABLE_NAME IN ('RETAIN_DEMO_A', 'RETAIN_DEMO_B')
+ ORDER BY TABLE_NAME;
+```
+
+두 행의 `POLICY_NAME`은 모두 `POLICY_30D`입니다. 보존 기간과 실행 간격은 같고
+최초 시작 기준만 A는 02시, B는 03시로 다릅니다.
+
+- `ERR-02025`가 나면 A 또는 B 테이블을 해당 DB·소유자 아래 만들었는지 확인합니다.
+- `ERR-02704`가 나면 해당 테이블에는 이미 보존 작업이 있습니다.
+  같은 `ADD RETENTION`을 재시도하지 말고 [기존 시작 시각 변경](#retention-change-start)을 확인하세요.
 
 #### 시간대와 prepared statement
 
@@ -217,12 +263,19 @@ Broker별로 관리합니다. 장애 전환과 상태 점검은 [Cluster 운영]
 
 ### 시작 시각 변경
 
-기존 연결을 해제한 뒤 새 시각으로 재등록합니다. 시작 시각만 직접 바꾸는 별도 ALTER 문법은
-제공하지 않습니다.
+아래는 **기본 일정의 `retain_demo`에 정책이 연결된 경우**에만 실행합니다.
+다른 일정으로 실습했다면 각 명령의 테이블명을 직접 생성한 대상으로 바꾸세요.
+시작 시각만 직접 바꾸는 구문이 없으므로 기존 연결을 해제한 뒤 새 시각으로 다시 연결합니다.
+해제하기 전에 기존 정책·일정을 기록하고 새 정책의 존재 여부를 확인하세요.
 
 ```sql
-ALTER TABLE sensor_tag DROP RETENTION;
-ALTER TABLE sensor_tag ADD RETENTION policy_30d START AT '03:00';
+ALTER TABLE retain_demo DROP RETENTION;
+```
+
+해제 성공 후 등록합니다.
+
+```sql
+ALTER TABLE retain_demo ADD RETENTION policy_30d START AT '03:00';
 ```
 
 두 명령은 별개이므로 그 사이에는 테이블에 Retention 작업이 연결되어 있지 않습니다.
@@ -233,8 +286,28 @@ ALTER TABLE sensor_tag ADD RETENTION policy_30d START AT '03:00';
 
 ### 테이블에서 해제
 
+`V$RETENTION_JOB`에서 실제로 작업이 연결된 실습 테이블을 확인하세요.
+아래에서는 **직접 연결한 테이블의 문장만** 실행합니다.
+네 가지를 모두 실습했다면 모든 연결을 해제해야 다음 단계에서 정책을 삭제할 수 있습니다.
+
 ```sql
-ALTER TABLE sensor_tag DROP RETENTION;
+-- 기본 일정
+ALTER TABLE retain_demo DROP RETENTION;
+```
+
+```sql
+-- 야간 02시
+ALTER TABLE retain_demo_a DROP RETENTION;
+```
+
+```sql
+-- 특정 미래 날짜
+ALTER TABLE retain_demo_date DROP RETENTION;
+```
+
+```sql
+-- 분산 일정의 두 번째 테이블
+ALTER TABLE retain_demo_b DROP RETENTION;
 ```
 
 해제하면 자동 삭제가 중단되지만 이미 삭제된 데이터는 복구되지 않습니다. 해제 후
@@ -251,13 +324,18 @@ ALTER TABLE sensor_tag DROP RETENTION;
 SELECT USER_NAME, TABLE_NAME
   FROM V$RETENTION_JOB
  WHERE POLICY_NAME = 'POLICY_30D';
+```
 
--- 조회된 각 테이블에서 정책을 해제한 뒤 실행
+조회 결과가 비어 있고 **이 실습에서 직접 만든 정책**일 때만 SYS로 삭제합니다.
+다른 사용자의 작업이 남아 있으면 중단하세요.
+
+```sql
 DROP RETENTION policy_30d;
 ```
 
 `ALTER TABLE ... DROP RETENTION`은 테이블과 정책의 연결을 해제하고, `DROP RETENTION`은
 정책 객체를 삭제합니다. 적용 중인 정책은 삭제할 수 없습니다.
+실습이 끝난 뒤에는 직접 만든 빈 실습 테이블만 정리하세요.
 
 <a id="applicable-privileges-retention-sys"></a>
 <a id="retention-policy-applicable-privileges-retention-sys"></a>

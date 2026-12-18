@@ -12,7 +12,9 @@ nextstep: connect/data-input-load-export
 
 분석 앱은 `connect()`와 커서로 시작하세요. Python을 처음 쓰면
 [태그별 측정값을 집계하는 실습](/kr/dbms-v2/getting-started/first-python/)에서 한 단계씩 따라 할 수 있습니다.
-이 문서의 독립 실행 예제는 [공통 환경 변수](#first-query)를 사용합니다.
+센서 실습에서 `MB_HOST`, `MB_PORT`, `MB_USER`를 설정했다면 아래 예제의
+[공통 환경 변수](/kr/dbms-v2/connect/#공통-연결-정보)에 같은 접속 값을 넣으세요.
+이 예제는 비밀번호도 환경 변수에서 읽습니다.
 
 | 하려는 일 | 필요한 기능 |
 |---|---|
@@ -99,7 +101,7 @@ with closing(connect(
 출력은 `FACTORY_A`, `FACTORY_B` 순서입니다. 데이터베이스를 바꾸기 전에는 이전 결과를 모두 읽고
 이전 데이터베이스에서 만든 준비문을 닫으세요.
 
-기존 호환 `machbase.open()`에는 데이터베이스 인자가 없습니다. multi-database 작업에는 최신
+기존 호환 `machbase.open()`에는 데이터베이스 인자가 없습니다. 여러 데이터베이스를 사용하는 앱에서는
 `connect()`를 사용하십시오. 자세한 연결 풀과 문장 바인딩 규칙은
 [다중 데이터베이스 운영 가이드](/kr/dbms-v2/operations/admin/multi-database/#94-python)를
 참조하십시오.
@@ -202,7 +204,7 @@ def apply_changes(conn, sql_and_params):
         conn.commit()
 ```
 
-`closing`은 위 실습에서 가져온 함수입니다. `sql_and_params`에는 TRANSACTION 테이블을 변경하는
+`closing`은 위 실습에서 `from contextlib import closing`으로 가져온 함수입니다. `sql_and_params`에는 TRANSACTION 테이블을 변경하는
 SQL과 바인드 값 쌍을 순서대로 넣습니다. SQL 실행에 실패하고 `rollback()`까지 실패하면
 그 연결은 폐기하세요. 커밋 중 연결이 끊기면 결과가 불확실하므로 재실행 전에 실제 저장 행부터 확인합니다.
 

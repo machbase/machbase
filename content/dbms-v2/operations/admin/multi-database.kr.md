@@ -44,31 +44,67 @@ DB 이름으로 데이터를 분리하고, 두 공장의 기록을 함께 볼 �
 ```sql
 CREATE DATABASE IF NOT EXISTS manual_multidb_a;
 CREATE DATABASE IF NOT EXISTS manual_multidb_b;
+```
 
+두 생성 문장이 성공한 뒤 **같은 SQL 연결**에서 A로 전환하고 현재 이름을 확인합니다.
+프로그램에서 문장마다 새 연결을 열면 직전 `USE`의 설정이 이어지지 않습니다.
+
+```sql
 USE manual_multidb_a;
+SELECT CURRENT_DATABASE();
+```
+
+`MANUAL_MULTIDB_A`인지 확인한 뒤 첫 테이블을 만듭니다.
+
+```sql
 CREATE LOG TABLE sensor_event (
     event_time DATETIME,
     message    VARCHAR(100)
 );
 INSERT INTO sensor_event VALUES (SYSDATE, 'from-a');
+```
 
+이제 B로 전환합니다. 결과가 여전히 A이면 다음 `CREATE`를 실행하지 마세요.
+
+```sql
 USE manual_multidb_b;
+SELECT CURRENT_DATABASE();
+```
+
+`MANUAL_MULTIDB_B`를 확인한 뒤 B의 테이블에 입력합니다.
+다른 데이터베이스에 있기 때문에 두 테이블 이름이 같아도 됩니다.
+
+```sql
 CREATE LOG TABLE sensor_event (
     event_time DATETIME,
     message    VARCHAR(100)
 );
 INSERT INTO sensor_event VALUES (SYSDATE, 'from-b');
+```
 
+이제 `데이터베이스.소유자.테이블` 형식으로 두 곳을 조회합니다. `SYS`로 생성했다는 전제입니다.
+
+```sql
 SELECT message FROM manual_multidb_a.SYS.sensor_event;
 SELECT message FROM manual_multidb_b.SYS.sensor_event;
 ```
 
 마지막 `USE`로 B에 연결했더라도 첫 결과는 `from-a`, 둘째는 `from-b`입니다.
+`ERR-02024`가 뜨면 새 테이블을 만들려는 연결이 여전히 A인지, 이전 실습 객체가 있는지 확인합니다.
+`ERR-02839`가 뜨면 데이터베이스 이름과 생성 성공 여부를 확인합니다. 오류를 무시하고
+다음 `INSERT`를 실행하면 다른 데이터베이스에 값을 쓸 수 있습니다.
+
 이제 기본 DB로 돌아가 **이 실습에서 새로 만든 DB 두 개만** 정리합니다.
 `CASCADE FORCE`는 대상의 객체와 활성 연결에 영향을 주므로 공유 환경에서 실행하지 마세요.
 
 ```sql
 USE MACHBASEDB;
+SELECT CURRENT_DATABASE();
+```
+
+현재 DB가 `MACHBASEDB`이고 두 실습 DB를 사용하는 다른 연결이 없는지 확인한 뒤 실행합니다.
+
+```sql
 DROP DATABASE manual_multidb_a CASCADE FORCE;
 DROP DATABASE manual_multidb_b CASCADE FORCE;
 ```

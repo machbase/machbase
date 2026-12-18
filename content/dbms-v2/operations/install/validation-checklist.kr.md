@@ -168,13 +168,18 @@ Warehouse의 복제 상태처럼 정상 표시는 역할에 따라 다릅니다.
 machsql -s 192.168.1.11 -P 5656 -u SYS
 ```
 
-`Mach>`에서 다음 뷰를 조회합니다.
+`Mach>`에서 다음 **Cluster 전용** 뷰를 조회합니다.
+Standard에서는 이 뷰가 없으므로 `ERR-02025`가 나올 수 있습니다. Standard라면
+[Standard 체크리스트](#standard)의 6단계까지 확인하고, Cluster에 접속할 계획이었다면 호스트와 Broker 포트를 다시 확인하세요.
 
 ```sql
 SELECT * FROM V$NODE_STATUS;
 ```
 
-노드별 주소, 그룹 구성 및 상태를 7단계와 대조합니다.
+[V$NODE_STATUS](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#vnode_status)는
+접속한 노드 한 건을 반환합니다. `NODETYPE`이 Broker인지 확인하고 `HOST`와 `STATE`를
+7단계 결과와 대조하세요. `COORD_HOST`와 `COORD_HTTP_ADMIN_PORT`는 Coordinator의 주소와
+관리 포트입니다. 전체 노드와 그룹 구성은 `machcoordinatoradmin --cluster-status`에서 확인합니다.
 
 ### 9. 데이터 복제 확인
 
