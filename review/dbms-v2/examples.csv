@@ -1,0 +1,497 @@
+﻿영역,예제,문서 경로,조건 또는 실습 파일,판정,대조 결과
+시작하기,서비스 시작 기록,/kr/dbms-v2/getting-started/quick-start/,LOG 1건,확인,"event_id 1, service started"
+시작하기,모터 A 측정값,/kr/dbms-v2/getting-started/first-sensor/,TAG 입력과 조회,확인,"3행. 시간순 온도 31, 35, 34"
+시작하기,모터별 변화량,/kr/dbms-v2/getting-started/first-query/,모터 B를 한 번만 추가,확인,"A의 최신값 34와 직전 대비 −1, B의 최신값 28과 직전 대비 +6"
+시작하기,파이썬으로 집계,/kr/dbms-v2/getting-started/first-python/,5건을 두 그룹으로 요약,확인,"A 3건 31~35, B 2건 22~28"
+시작하기,CSV 필터,/kr/dbms-v2/getting-started/first-file/,v >= 30,확인,"ID 3, 4, 5"
+시작하기,수신 시각과 경보,/kr/dbms-v2/getting-started/press-incident/,정지 당일 10시까지 수신,확인,"temperature 72, Y축 1.8"
+시작하기,추가 수신,/kr/dbms-v2/getting-started/press-incident/,정지 2초 후와 3초 후,확인,"72 → 79, Y축 2.9"
+시작하기,작업과 점검 문서,/kr/dbms-v2/getting-started/press-incident/,LOOKUP·LOG·TRANSACTION·벡터 검색,확인,"작업 21, MX7 문서 301·302"
+시작하기,보고용 CSV,/kr/dbms-v2/getting-started/press-incident/,정지 전 관측 COPY 및 READ,확인,"701, PRESS-07, 79, 2.9"
+시계열 SQL,공통 데이터의 5초 허용차,/kr/dbms-v2/query/joins/asof/#example-1,joins/asof/01.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,정확 시각과 0초 허용차,/kr/dbms-v2/query/joins/asof/#example-2,joins/asof/02.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,허용차 2초의 포함 경계,/kr/dbms-v2/query/joins/asof/#example-3,joins/asof/03.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,허용차를 생략한 조회,/kr/dbms-v2/query/joins/asof/#example-4,joins/asof/04.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,최종 WHERE로 선택 결과 제한,/kr/dbms-v2/query/joins/asof/#example-5,joins/asof/05.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,오른쪽 입력을 먼저 필터링,/kr/dbms-v2/query/joins/asof/#example-6,joins/asof/06.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,동일 시각은 논리 순서로 FIRST 선택,/kr/dbms-v2/query/joins/asof/#example-7,joins/asof/07.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,동일 시각은 논리 순서로 LAST 선택,/kr/dbms-v2/query/joins/asof/#example-8,joins/asof/08.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,기본 TIE ERROR의 중복 진단,/kr/dbms-v2/query/joins/asof/#example-9,joins/asof/09.sql,예상 오류 확인,ERR-02391
+시계열 SQL,시간축 없는 LOG 입력 거부,/kr/dbms-v2/query/joins/asof/#example-10,joins/asof/10.sql,예상 오류 확인,ERR-02010
+시계열 SQL,공통 데이터의 5초 허용차,/kr/dbms-v2/query/joins/lt/#example-1,joins/lt/01.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,정확 시각과 0초 허용차,/kr/dbms-v2/query/joins/lt/#example-2,joins/lt/02.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,허용차 2초의 포함 경계,/kr/dbms-v2/query/joins/lt/#example-3,joins/lt/03.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,허용차를 생략한 조회,/kr/dbms-v2/query/joins/lt/#example-4,joins/lt/04.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,최종 WHERE로 선택 결과 제한,/kr/dbms-v2/query/joins/lt/#example-5,joins/lt/05.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,오른쪽 입력을 먼저 필터링,/kr/dbms-v2/query/joins/lt/#example-6,joins/lt/06.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,동일 시각은 논리 순서로 FIRST 선택,/kr/dbms-v2/query/joins/lt/#example-7,joins/lt/07.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,동일 시각은 논리 순서로 LAST 선택,/kr/dbms-v2/query/joins/lt/#example-8,joins/lt/08.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,기본 TIE ERROR의 중복 진단,/kr/dbms-v2/query/joins/lt/#example-9,joins/lt/09.sql,예상 오류 확인,ERR-02391
+시계열 SQL,시간축 없는 LOG 입력 거부,/kr/dbms-v2/query/joins/lt/#example-10,joins/lt/10.sql,예상 오류 확인,ERR-02010
+시계열 SQL,공통 데이터의 5초 허용차,/kr/dbms-v2/query/joins/nearest/#example-1,joins/nearest/01.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,정확 시각과 0초 허용차,/kr/dbms-v2/query/joins/nearest/#example-2,joins/nearest/02.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,허용차 2초의 포함 경계,/kr/dbms-v2/query/joins/nearest/#example-3,joins/nearest/03.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,허용차를 생략한 조회,/kr/dbms-v2/query/joins/nearest/#example-4,joins/nearest/04.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,최종 WHERE로 선택 결과 제한,/kr/dbms-v2/query/joins/nearest/#example-5,joins/nearest/05.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,같은 거리이면 과거 관측 선택,/kr/dbms-v2/query/joins/nearest/#example-6,joins/nearest/06.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,동일 시각은 논리 순서로 FIRST 선택,/kr/dbms-v2/query/joins/nearest/#example-7,joins/nearest/07.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,동일 시각은 논리 순서로 LAST 선택,/kr/dbms-v2/query/joins/nearest/#example-8,joins/nearest/08.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,기본 TIE ERROR의 중복 진단,/kr/dbms-v2/query/joins/nearest/#example-9,joins/nearest/09.sql,예상 오류 확인,ERR-02391
+시계열 SQL,시간축 없는 LOG 입력 거부,/kr/dbms-v2/query/joins/nearest/#example-10,joins/nearest/10.sql,예상 오류 확인,ERR-02010
+시계열 SQL,공통 데이터의 원본 관측 보간,/kr/dbms-v2/query/joins/interpolate/#example-1,joins/interpolate/01.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,MAX GAP과 같은 간격 허용,/kr/dbms-v2/query/joins/interpolate/#example-2,joins/interpolate/02.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,최대 간격을 넘는 보간은 NULL,/kr/dbms-v2/query/joins/interpolate/#example-3,joins/interpolate/03.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,정확 일치는 다른 endpoint 없이 반환,/kr/dbms-v2/query/joins/interpolate/#example-4,joins/interpolate/04.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,ARRAY와 DECIMAL의 원소별 보간,/kr/dbms-v2/query/joins/interpolate/#example-5,joins/interpolate/05.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,빈 오른쪽 입력에서도 왼쪽 유지,/kr/dbms-v2/query/joins/interpolate/#example-6,joins/interpolate/06.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,0인 MAX GAP 거부,/kr/dbms-v2/query/joins/interpolate/#example-7,joins/interpolate/07.sql,예상 오류 확인,ERR-02379
+시계열 SQL,COLUMNS 밖의 오른쪽 상태 직접 선택 거부,/kr/dbms-v2/query/joins/interpolate/#example-8,joins/interpolate/08.sql,예상 오류 확인,ERR-02378
+시계열 SQL,공통 데이터의 과거 1분 창,/kr/dbms-v2/query/joins/window/#example-1,joins/window/01.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,양끝이 같은 정확 시각 창,/kr/dbms-v2/query/joins/window/#example-2,joins/window/02.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,3초 창의 하한 포함,/kr/dbms-v2/query/joins/window/#example-3,joins/window/03.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,관측 없는 창,/kr/dbms-v2/query/joins/window/#example-4,joins/window/04.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,하한 이전 상태를 추가,/kr/dbms-v2/query/joins/window/#example-5,joins/window/05.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,4초 창과 COUNT(expr),/kr/dbms-v2/query/joins/window/#example-6,joins/window/06.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,WINDOW JOIN의 UNBOUNDED 경계 거부,/kr/dbms-v2/query/joins/window/#example-7,joins/window/07.sql,예상 오류 확인,ERR-02010
+시계열 SQL,집계하지 않은 오른쪽 원시값 거부,/kr/dbms-v2/query/joins/window/#example-8,joins/window/08.sql,예상 오류 확인,ERR-02010
+시계열 SQL,공통 데이터의 전·현재·후 조회,/kr/dbms-v2/query/joins/horizon/#example-1,joins/horizon/01.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,RANGE의 마지막 TO 이하 offset,/kr/dbms-v2/query/joins/horizon/#example-2,joins/horizon/02.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,현재 시각 한 점,/kr/dbms-v2/query/joins/horizon/#example-3,joins/horizon/03.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,초 단위 전후 상태,/kr/dbms-v2/query/joins/horizon/#example-4,joins/horizon/04.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,FROM과 TO가 같은 한 점,/kr/dbms-v2/query/joins/horizon/#example-5,joins/horizon/05.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,양끝을 포함하는 일정 간격,/kr/dbms-v2/query/joins/horizon/#example-6,joins/horizon/06.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,역순 LIST 거부,/kr/dbms-v2/query/joins/horizon/#example-7,joins/horizon/07.sql,예상 오류 확인,ERR-02010
+시계열 SQL,HORIZON의 월 단위 거부,/kr/dbms-v2/query/joins/horizon/#example-8,joins/horizon/08.sql,예상 오류 확인,ERR-02382
+시계열 SQL,INNER의 전체 조합과 미매칭,/kr/dbms-v2/query/joins/ordinary/#example-1,joins/ordinary/01.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,INNER의 ON에서 후보 값 제한,/kr/dbms-v2/query/joins/ordinary/#example-2,joins/ordinary/02.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,INNER 뒤 WHERE가 NULL 확장을 제거,/kr/dbms-v2/query/joins/ordinary/#example-3,joins/ordinary/03.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,INNER 공통 데이터의 108행,/kr/dbms-v2/query/joins/ordinary/#example-4,joins/ordinary/04.sql,확인,108행 · 결과 집합 대조
+시계열 SQL,LEFT의 전체 조합과 미매칭,/kr/dbms-v2/query/joins/ordinary/#example-5,joins/ordinary/05.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,LEFT의 ON에서 후보 값 제한,/kr/dbms-v2/query/joins/ordinary/#example-6,joins/ordinary/06.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,LEFT 뒤 WHERE가 NULL 확장을 제거,/kr/dbms-v2/query/joins/ordinary/#example-7,joins/ordinary/07.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,LEFT 공통 데이터의 108행,/kr/dbms-v2/query/joins/ordinary/#example-8,joins/ordinary/08.sql,확인,108행 · 결과 집합 대조
+시계열 SQL,RIGHT의 전체 조합과 미매칭,/kr/dbms-v2/query/joins/ordinary/#example-9,joins/ordinary/09.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,RIGHT의 ON에서 후보 값 제한,/kr/dbms-v2/query/joins/ordinary/#example-10,joins/ordinary/10.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,RIGHT 뒤 WHERE가 NULL 확장을 제거,/kr/dbms-v2/query/joins/ordinary/#example-11,joins/ordinary/11.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,RIGHT 공통 데이터의 108행,/kr/dbms-v2/query/joins/ordinary/#example-12,joins/ordinary/12.sql,확인,108행 · 결과 집합 대조
+시계열 SQL,전체 사건 시간축 22행,/kr/dbms-v2/query/joins/splice/#example-1,joins/splice/01.sql,확인,22행 · 결과 집합 대조
+시계열 SQL,공통 데이터의 event 존재 조건 19행,/kr/dbms-v2/query/joins/splice/#example-2,joins/splice/02.sql,확인,19행 · 결과 집합 대조
+시계열 SQL,21초 이벤트가 carry되는 구간,/kr/dbms-v2/query/joins/splice/#example-3,joins/splice/03.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,오른쪽 없는 사건 확인,/kr/dbms-v2/query/joins/splice/#example-4,joins/splice/04.sql,확인,0행 · 결과 집합 대조
+시계열 SQL,첫 event 이전 motor 사건,/kr/dbms-v2/query/joins/splice/#example-5,joins/splice/05.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,마지막 이벤트와 직전 motor 상태,/kr/dbms-v2/query/joins/splice/#example-6,joins/splice/06.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,동등 관계가 아닌 ON 키 거부,/kr/dbms-v2/query/joins/splice/#example-7,joins/splice/07.sql,예상 오류 확인,ERR-02010
+시계열 SQL,명시 시간축 없는 입력 거부,/kr/dbms-v2/query/joins/splice/#example-8,joins/splice/08.sql,예상 오류 확인,ERR-02010
+시계열 SQL,모든 장치의 최신 행,/kr/dbms-v2/query/latest/#example-1,latest/01.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,지정 시간 범위 안의 최신 행,/kr/dbms-v2/query/latest/#example-2,latest/02.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,특정 장치 집합,/kr/dbms-v2/query/latest/#example-3,latest/03.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,WHERE로 입력 지역 제한,/kr/dbms-v2/query/latest/#example-4,latest/04.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,최신 선택 전 값 필터,/kr/dbms-v2/query/latest/#example-5,latest/05.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,입력이 없는 장치,/kr/dbms-v2/query/latest/#example-6,latest/06.sql,확인,0행 · 결과 집합 대조
+시계열 SQL,복합 partition 키,/kr/dbms-v2/query/latest/#example-7,latest/07.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,DATETIME이 아닌 LATEST 축 거부,/kr/dbms-v2/query/latest/#example-8,latest/08.sql,예상 오류 확인,ERR-02010
+시계열 SQL,최신 시각의 중복은 기본 오류,/kr/dbms-v2/query/latest/#example-9,latest/09.sql,예상 오류 확인,ERR-02391
+시계열 SQL,공통 데이터의 관측 버킷만 반환,/kr/dbms-v2/query/sample/basic/#example-1,sample/basic/01.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,COUNT로 관측 수 집계,/kr/dbms-v2/query/sample/basic/#example-2,sample/basic/02.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,2초 버킷의 집계,/kr/dbms-v2/query/sample/basic/#example-3,sample/basic/03.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,모든 관측을 10초 버킷으로 집계,/kr/dbms-v2/query/sample/basic/#example-4,sample/basic/04.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,버킷별 합계,/kr/dbms-v2/query/sample/basic/#example-5,sample/basic/05.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,다른 장치와 분리된 버킷,/kr/dbms-v2/query/sample/basic/#example-6,sample/basic/06.sql,확인,5행 · 결과 집합 대조
+시계열 SQL,0 간격 거부,/kr/dbms-v2/query/sample/basic/#example-7,sample/basic/07.sql,예상 오류 확인,ERR-02380
+시계열 SQL,분리한 숫자와 단위 거부,/kr/dbms-v2/query/sample/basic/#example-8,sample/basic/08.sql,예상 오류 확인,ERR-02380
+시계열 SQL,빈 버킷 행 생략,/kr/dbms-v2/query/sample/fill/#example-1,sample/fill/01.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,빈 버킷을 NULL로 표현,/kr/dbms-v2/query/sample/fill/#example-2,sample/fill/02.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,상수 0으로 표현,/kr/dbms-v2/query/sample/fill/#example-3,sample/fill/03.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,원래 관측으로부터 2초까지 유지,/kr/dbms-v2/query/sample/fill/#example-4,sample/fill/04.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,채운 값으로 유효 기간을 갱신하지 않음,/kr/dbms-v2/query/sample/fill/#example-5,sample/fill/05.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,버킷 집계 사이를 선형 보간,/kr/dbms-v2/query/sample/fill/#example-6,sample/fill/06.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,집계 출력마다 다른 정책,/kr/dbms-v2/query/sample/fill/#example-7,sample/fill/07.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,PREV 기간 누락,/kr/dbms-v2/query/sample/fill/#example-8,sample/fill/08.sql,예상 오류 확인,ERR-02369
+시계열 SQL,0인 LINEAR 최대 간격,/kr/dbms-v2/query/sample/fill/#example-9,sample/fill/09.sql,예상 오류 확인,ERR-02370
+시계열 SQL,3초 endpoint 간격을 허용,/kr/dbms-v2/query/sample/linear-gap/#example-1,sample/linear-gap/01.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,최대 간격 경계 포함,/kr/dbms-v2/query/sample/linear-gap/#example-2,sample/linear-gap/02.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,간격 초과 구간은 NULL,/kr/dbms-v2/query/sample/linear-gap/#example-3,sample/linear-gap/03.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,모든 비정확 버킷의 간격 초과,/kr/dbms-v2/query/sample/linear-gap/#example-4,sample/linear-gap/04.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,양끝 밖으로 외삽하지 않음,/kr/dbms-v2/query/sample/linear-gap/#example-5,sample/linear-gap/05.sql,확인,8행 · 결과 집합 대조
+시계열 SQL,실제 관측 NULL을 덮어쓰지 않음,/kr/dbms-v2/query/sample/linear-gap/#example-6,sample/linear-gap/06.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,LINEAR 기간 누락,/kr/dbms-v2/query/sample/linear-gap/#example-7,sample/linear-gap/07.sql,예상 오류 확인,ERR-02369
+시계열 SQL,고정 기간에 월 사용 거부,/kr/dbms-v2/query/sample/linear-gap/#example-8,sample/linear-gap/08.sql,예상 오류 확인,ERR-02370
+시계열 SQL,WHERE만으로 출력 축이 늘어나지 않음,/kr/dbms-v2/query/sample/bounds/#example-1,sample/bounds/01.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,출력 TO는 제외,/kr/dbms-v2/query/sample/bounds/#example-2,sample/bounds/02.sql,확인,5행 · 결과 집합 대조
+시계열 SQL,FROM 밖 실제 근거로 첫 출력 보간,/kr/dbms-v2/query/sample/bounds/#example-3,sample/bounds/03.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,WHERE가 endpoint를 제거하면 다시 찾지 않음,/kr/dbms-v2/query/sample/bounds/#example-4,sample/bounds/04.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,빈 출력 범위,/kr/dbms-v2/query/sample/bounds/#example-5,sample/bounds/05.sql,확인,0행 · 결과 집합 대조
+시계열 SQL,왼쪽 바깥 출력은 PREV 근거가 없으면 NULL,/kr/dbms-v2/query/sample/bounds/#example-6,sample/bounds/06.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,역순 출력 범위 거부,/kr/dbms-v2/query/sample/bounds/#example-7,sample/bounds/07.sql,예상 오류 확인,ERR-02229
+시계열 SQL,FIRST OBSERVATION과 명시 범위 충돌,/kr/dbms-v2/query/sample/bounds/#example-8,sample/bounds/08.sql,예상 오류 확인,ERR-02384
+시계열 SQL,UTC 자정 기준,/kr/dbms-v2/query/sample/alignment/#example-1,sample/alignment/01.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,서울 자정 기준,/kr/dbms-v2/query/sample/alignment/#example-2,sample/alignment/02.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,방콕 자정 기준,/kr/dbms-v2/query/sample/alignment/#example-3,sample/alignment/03.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,OFFSET으로 자정 경계 30분 이동,/kr/dbms-v2/query/sample/alignment/#example-4,sample/alignment/04.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,달력 경계의 공통 2초 버킷,/kr/dbms-v2/query/sample/alignment/#example-5,sample/alignment/05.sql,확인,5행 · 결과 집합 대조
+시계열 SQL,시리즈별 첫 관측의 2초 버킷,/kr/dbms-v2/query/sample/alignment/#example-6,sample/alignment/06.sql,확인,5행 · 결과 집합 대조
+시계열 SQL,FROM으로 1초 원점의 2초 축 지정,/kr/dbms-v2/query/sample/alignment/#example-7,sample/alignment/07.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,DST 전환의 23시간 달력 하루,/kr/dbms-v2/query/sample/alignment/#example-8,sample/alignment/08.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,DST 전환의 25시간 달력 하루,/kr/dbms-v2/query/sample/alignment/#example-9,sample/alignment/09.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,숫자 offset을 TIME ZONE 이름으로 쓰지 않음,/kr/dbms-v2/query/sample/alignment/#example-10,sample/alignment/10.sql,예상 오류 확인,ERR-02229
+시계열 SQL,OFFSET의 잘못된 시각 형식,/kr/dbms-v2/query/sample/alignment/#example-11,sample/alignment/11.sql,예상 오류 확인,ERR-02229
+시계열 SQL,태그 집합의 기준 시각에 최근접 관측,/kr/dbms-v2/query/sample/tag-targets/#example-1,sample/tag-targets/01.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,동일 거리의 과거 관측 선택,/kr/dbms-v2/query/sample/tag-targets/#example-2,sample/tag-targets/02.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,허용차 밖이면 태그 행 유지,/kr/dbms-v2/query/sample/tag-targets/#example-3,sample/tag-targets/03.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,정확 시각만 허용,/kr/dbms-v2/query/sample/tag-targets/#example-4,sample/tag-targets/04.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,정확 시각이 없으면 NULL,/kr/dbms-v2/query/sample/tag-targets/#example-5,sample/tag-targets/05.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,태그 집합의 기준 시각에 원본 보간,/kr/dbms-v2/query/sample/tag-targets/#example-6,sample/tag-targets/06.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,DATETIME 목표 컬럼을 지정하지 않음,/kr/dbms-v2/query/sample/tag-targets/#example-7,sample/tag-targets/07.sql,예상 오류 확인,ERR-02010
+시계열 SQL,문자열을 지정 시간축으로 사용 거부,/kr/dbms-v2/query/sample/tag-targets/#example-8,sample/tag-targets/08.sql,예상 오류 확인,ERR-02010
+시계열 SQL,공통 데이터의 target=4,/kr/dbms-v2/query/subsample/lttb/#example-1,subsample/lttb/01.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,양끝 2개만 선택,/kr/dbms-v2/query/subsample/lttb/#example-2,subsample/lttb/02.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,입력보다 큰 target,/kr/dbms-v2/query/subsample/lttb/#example-3,subsample/lttb/03.sql,확인,8행 · 결과 집합 대조
+시계열 SQL,유효하지 않은 알고리즘 인자,/kr/dbms-v2/query/subsample/lttb/#example-4,subsample/lttb/04.sql,예상 오류 확인,ERR-02010
+시계열 SQL,선택 시각을 출력하지 않은 절 형태,/kr/dbms-v2/query/subsample/lttb/#example-5,subsample/lttb/05.sql,예상 오류 확인,ERR-02010
+시계열 SQL,목표 개수와 선택 위치 변경,/kr/dbms-v2/query/subsample/lttb/#example-6,subsample/lttb/06.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,간격 경계에서 원본 구간 분리,/kr/dbms-v2/query/subsample/lttb/#example-7,subsample/lttb/07.sql,확인,8행 · 결과 집합 대조
+시계열 SQL,gap의 밀리초 문자열은 허용하지 않음,/kr/dbms-v2/query/subsample/lttb/#example-8,subsample/lttb/08.sql,예상 오류 확인,ERR-02010
+시계열 SQL,두 구간의 최소·최대,/kr/dbms-v2/query/subsample/minmax/#example-1,subsample/minmax/01.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,전체 구간의 최고·최저,/kr/dbms-v2/query/subsample/minmax/#example-2,subsample/minmax/02.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,세 구간으로 나누어 선택,/kr/dbms-v2/query/subsample/minmax/#example-3,subsample/minmax/03.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,유효하지 않은 알고리즘 인자,/kr/dbms-v2/query/subsample/minmax/#example-4,subsample/minmax/04.sql,예상 오류 확인,ERR-02010
+시계열 SQL,선택 시각을 출력하지 않은 절 형태,/kr/dbms-v2/query/subsample/minmax/#example-5,subsample/minmax/05.sql,예상 오류 확인,ERR-02010
+시계열 SQL,시작·종료·최소·최대,/kr/dbms-v2/query/subsample/m4/#example-1,subsample/m4/01.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,target이 정확한 행 수를 보장하지 않음,/kr/dbms-v2/query/subsample/m4/#example-2,subsample/m4/02.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,작은 입력 전체 보존,/kr/dbms-v2/query/subsample/m4/#example-3,subsample/m4/03.sql,확인,8행 · 결과 집합 대조
+시계열 SQL,유효하지 않은 알고리즘 인자,/kr/dbms-v2/query/subsample/m4/#example-4,subsample/m4/04.sql,예상 오류 확인,ERR-02010
+시계열 SQL,선택 시각을 출력하지 않은 절 형태,/kr/dbms-v2/query/subsample/m4/#example-5,subsample/m4/05.sql,예상 오류 확인,ERR-02010
+시계열 SQL,공통 데이터의 균등 위치 4행,/kr/dbms-v2/query/subsample/uniform/#example-1,subsample/uniform/01.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,양끝 포함,/kr/dbms-v2/query/subsample/uniform/#example-2,subsample/uniform/02.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,입력 수 이하에서 전체 보존,/kr/dbms-v2/query/subsample/uniform/#example-3,subsample/uniform/03.sql,확인,8행 · 결과 집합 대조
+시계열 SQL,유효하지 않은 알고리즘 인자,/kr/dbms-v2/query/subsample/uniform/#example-4,subsample/uniform/04.sql,예상 오류 확인,ERR-02010
+시계열 SQL,선택 시각을 출력하지 않은 절 형태,/kr/dbms-v2/query/subsample/uniform/#example-5,subsample/uniform/05.sql,예상 오류 확인,ERR-02010
+시계열 SQL,세 행 간격과 마지막 행,/kr/dbms-v2/query/subsample/cadence/#example-1,subsample/cadence/01.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,명시 seed 0과 두 행 간격,/kr/dbms-v2/query/subsample/cadence/#example-2,subsample/cadence/02.sql,확인,5행 · 결과 집합 대조
+시계열 SQL,stride 1은 모든 행,/kr/dbms-v2/query/subsample/cadence/#example-3,subsample/cadence/03.sql,확인,8행 · 결과 집합 대조
+시계열 SQL,유효하지 않은 알고리즘 인자,/kr/dbms-v2/query/subsample/cadence/#example-4,subsample/cadence/04.sql,예상 오류 확인,ERR-02010
+시계열 SQL,선택 시각을 출력하지 않은 절 형태,/kr/dbms-v2/query/subsample/cadence/#example-5,subsample/cadence/05.sql,예상 오류 확인,ERR-02010
+시계열 SQL,stride 3과 명시 seed 1,/kr/dbms-v2/query/subsample/cadence/#example-6,subsample/cadence/06.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,굴곡 신호의 편차 0,/kr/dbms-v2/query/subsample/sdt/#example-1,subsample/sdt/01.sql,확인,8행 · 결과 집합 대조
+시계열 SQL,온도 허용 편차 0.5,/kr/dbms-v2/query/subsample/sdt/#example-2,subsample/sdt/02.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,편차 0이어도 직선은 양끝만 보존,/kr/dbms-v2/query/subsample/sdt/#example-3,subsample/sdt/03.sql,확인,2행 · 결과 집합 대조
+시계열 SQL,유효하지 않은 알고리즘 인자,/kr/dbms-v2/query/subsample/sdt/#example-4,subsample/sdt/04.sql,예상 오류 확인,ERR-02010
+시계열 SQL,선택 시각을 출력하지 않은 절 형태,/kr/dbms-v2/query/subsample/sdt/#example-5,subsample/sdt/05.sql,예상 오류 확인,ERR-02010
+시계열 SQL,같은 온도 입력의 허용 편차 0,/kr/dbms-v2/query/subsample/sdt/#example-6,subsample/sdt/06.sql,확인,6행 · 결과 집합 대조
+시계열 SQL,미관측 장치 Z의 공통 축,/kr/dbms-v2/query/sampling-advanced/#example-1,advanced/sampling/01.sql,확인,12행 · 결과 집합 대조
+시계열 SQL,미관측 버킷의 상수 표현,/kr/dbms-v2/query/sampling-advanced/#example-2,advanced/sampling/02.sql,확인,12행 · 결과 집합 대조
+시계열 SQL,EXPECT KEYS라도 NONE은 빈 행을 만들지 않음,/kr/dbms-v2/query/sampling-advanced/#example-3,advanced/sampling/03.sql,확인,3행 · 결과 집합 대조
+시계열 SQL,키별 LINEAR와 FROM/TO,/kr/dbms-v2/query/sampling-advanced/#example-4,advanced/sampling/04.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,교차 PREV와 출력별 서로 다른 기간,/kr/dbms-v2/query/sampling-advanced/#example-5,advanced/sampling/05.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,SUBSAMPLE 윈도 형태로 선택 여부 필터,/kr/dbms-v2/query/sampling-advanced/#example-6,advanced/sampling/06.sql,확인,4행 · 결과 집합 대조
+시계열 SQL,EXPECT KEYS의 출력 범위 누락,/kr/dbms-v2/query/sampling-advanced/#example-7,advanced/sampling/07.sql,예상 오류 확인,ERR-02010
+시계열 SQL,PREV 대상 별칭 부재,/kr/dbms-v2/query/sampling-advanced/#example-8,advanced/sampling/08.sql,예상 오류 확인,ERR-02374
+시계열 SQL,앞 2행과 현재의 이동 합계,/kr/dbms-v2/query/rows/#example-1,rows/01.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,처음부터 현재까지 누적 합계,/kr/dbms-v2/query/rows/#example-2,rows/02.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,앞뒤 1행의 이동 평균,/kr/dbms-v2/query/rows/#example-3,rows/03.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,빈 프레임의 COUNT=0,/kr/dbms-v2/query/rows/#example-4,rows/04.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,축약된 ROWS 표현,/kr/dbms-v2/query/rows/#example-5,rows/05.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,현재부터 끝까지 합계,/kr/dbms-v2/query/rows/#example-6,rows/06.sql,확인,18행 · 결과 집합 대조
+시계열 SQL,윈도 내부의 모호한 정렬 순서,/kr/dbms-v2/query/rows/#example-7,rows/07.sql,예상 오류 확인,ERR-02391
+시계열 SQL,음수 프레임 폭,/kr/dbms-v2/query/rows/#example-8,rows/08.sql,예상 오류 확인,ERR-02010
+시계열 SQL,장치별 프레임은 서로 넘나들지 않음,/kr/dbms-v2/query/rows/#example-9,rows/09.sql,확인,5행 · 결과 집합 대조
+시계열 SQL,입력 순서와 극값 key로 선택,/kr/dbms-v2/query/aggregates/#example-1,aggregates/01.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,입력 순서를 뒤집은 동률 선택,/kr/dbms-v2/query/aggregates/#example-2,aggregates/02.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,NULL value를 입력에서 명시 제외,/kr/dbms-v2/query/aggregates/#example-3,aggregates/03.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,모든 value와 key가 NULL,/kr/dbms-v2/query/aggregates/#example-4,aggregates/04.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,입력이 없는 집계,/kr/dbms-v2/query/aggregates/#example-5,aggregates/05.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,DECIMAL payload 타입 보존,/kr/dbms-v2/query/aggregates/#example-6,aggregates/06.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,큰 값의 상쇄에서 KSUM과 NSUM 비교,/kr/dbms-v2/query/aggregates/#example-7,aggregates/07.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,일반 유효 관측의 보정 합계,/kr/dbms-v2/query/aggregates/#example-8,aggregates/08.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,ARRAY를 선택 key로 사용 거부,/kr/dbms-v2/query/aggregates/#example-9,aggregates/09.sql,예상 오류 확인,ERR-02037
+시계열 SQL,인자 수가 맞지 않는 선택 집계,/kr/dbms-v2/query/aggregates/#example-10,aggregates/10.sql,예상 오류 확인,ERR-02036
+시계열 SQL,정적 시리즈 열과 빈 셀,/kr/dbms-v2/query/pivot/#example-1,pivot/01.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,빈 셀 COUNT는 0,/kr/dbms-v2/query/pivot/#example-2,pivot/02.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,복수 집계와 출력 열 순서,/kr/dbms-v2/query/pivot/#example-3,pivot/03.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,집계 결과를 사용하는 셀 표현식,/kr/dbms-v2/query/pivot/#example-4,pivot/04.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,IN 순서가 결과 열 순서,/kr/dbms-v2/query/pivot/#example-5,pivot/05.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,prepare에서 결정하는 동적 IN,/kr/dbms-v2/query/pivot/#example-6,pivot/06.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,명시 GROUP BY로만 그룹 구성,/kr/dbms-v2/query/pivot/#example-7,pivot/07.sql,확인,5행 · 결과 집합 대조
+시계열 SQL,중복 pivot 값 거부,/kr/dbms-v2/query/pivot/#example-8,pivot/08.sql,예상 오류 확인,ERR-02385
+시계열 SQL,동적 IN의 다중 열 거부,/kr/dbms-v2/query/pivot/#example-9,pivot/09.sql,예상 오류 확인,ERR-02010
+시계열 SQL,과거 관측의 원본과 음수 시간차,/kr/dbms-v2/query/provenance/#example-1,provenance/01.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,미래 선택의 양수 시간차,/kr/dbms-v2/query/provenance/#example-2,provenance/02.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,미매칭과 실제 NULL의 구분,/kr/dbms-v2/query/provenance/#example-3,provenance/03.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,동일 시각을 제외한 원본,/kr/dbms-v2/query/provenance/#example-4,provenance/04.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,보간 양끝의 원본 ID와 시각,/kr/dbms-v2/query/provenance/#example-5,provenance/05.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,같은 비UTC clock session의 결합,/kr/dbms-v2/query/provenance/#example-6,provenance/06.sql,확인,1행 · 결과 집합 대조
+시계열 SQL,다른 clock domain의 결합 거부,/kr/dbms-v2/query/provenance/#example-7,provenance/07.sql,예상 오류 확인,ERR-02010
+시계열 SQL,명시 원본 ID의 NULL 거부,/kr/dbms-v2/query/provenance/#example-8,provenance/08.sql,예상 오류 확인,ERR-02010
+준비문,재실행 1,/kr/dbms-v2/query/joins/asof/,tolerance · 0 ns,확인,6행
+준비문,재실행 2,/kr/dbms-v2/query/joins/asof/,tolerance · 5000000000 ns,확인,6행
+준비문,재실행 3,/kr/dbms-v2/query/joins/asof/,tolerance · 0 ns,확인,6행
+준비문,재실행 4,/kr/dbms-v2/query/sample/bounds/,sample_bounds,확인,6행
+준비문,재실행 5,/kr/dbms-v2/query/sample/bounds/,sample_bounds,확인,0행
+준비문,재실행 6,/kr/dbms-v2/query/sample/bounds/,sample_bounds,확인,6행
+준비문,재실행 7,/kr/dbms-v2/query/rows/,rows_frame · 폭 0,확인,18행
+준비문,재실행 8,/kr/dbms-v2/query/rows/,rows_frame · 폭 1,확인,18행
+준비문,재실행 9,/kr/dbms-v2/query/rows/,rows_frame · 폭 0,확인,18행
+준비문,재실행 10,/kr/dbms-v2/query/pivot/,pivot_initial,확인,"열 1, 2"
+준비문,재실행 11,/kr/dbms-v2/query/pivot/,pivot_same_prepare,확인,"열 1, 2"
+준비문,재실행 12,/kr/dbms-v2/query/pivot/,pivot_reprepare,확인,"열 1, 2, 3"
+파일 조회,CSV 01,/kr/dbms-v2/files/read/formats/csv/#example-1,csv/01.sql,확인,1행
+파일 조회,CSV 02,/kr/dbms-v2/files/read/formats/csv/#example-2,csv/02.sql,확인,3행
+파일 조회,CSV 03,/kr/dbms-v2/files/read/formats/csv/#example-3,csv/03.sql,확인,3행
+파일 조회,CSV 04,/kr/dbms-v2/files/read/formats/csv/#example-4,csv/04.sql,확인,3행
+파일 조회,CSV 05,/kr/dbms-v2/files/read/formats/csv/#example-5,csv/05.sql,확인,3행
+파일 조회,CSV 06,/kr/dbms-v2/files/read/formats/csv/#example-6,csv/06.sql,확인,1행
+파일 조회,CSV 07,/kr/dbms-v2/files/read/formats/csv/#example-7,csv/07.sql,확인,1행
+파일 조회,CSV 08,/kr/dbms-v2/files/read/formats/csv/#example-8,csv/08.sql,확인,3행
+파일 조회,CSV 09,/kr/dbms-v2/files/read/formats/csv/#example-9,csv/09.sql,확인,1행
+파일 조회,CSV 10,/kr/dbms-v2/files/read/formats/csv/#example-10,csv/10.sql,확인,3행
+파일 조회,CSV 11,/kr/dbms-v2/files/read/formats/csv/#example-11,csv/11.sql,확인,1행
+파일 조회,CSV 12,/kr/dbms-v2/files/read/formats/csv/#지원하지-않는-옵션-사용,csv/12.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,CSV 13,/kr/dbms-v2/files/read/formats/csv/#형식-또는-선택-조건-오류,csv/13.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,HDF5 01,/kr/dbms-v2/files/read/formats/hdf5/#example-1,hdf5/01.sql,확인,1행
+파일 조회,HDF5 02,/kr/dbms-v2/files/read/formats/hdf5/#example-2,hdf5/02.sql,확인,1행
+파일 조회,HDF5 03,/kr/dbms-v2/files/read/formats/hdf5/#example-3,hdf5/03.sql,확인,3행
+파일 조회,HDF5 04,/kr/dbms-v2/files/read/formats/hdf5/#example-4,hdf5/04.sql,확인,3행
+파일 조회,HDF5 05,/kr/dbms-v2/files/read/formats/hdf5/#example-5,hdf5/05.sql,확인,6행
+파일 조회,HDF5 06,/kr/dbms-v2/files/read/formats/hdf5/#example-6,hdf5/06.sql,확인,2행
+파일 조회,HDF5 07,/kr/dbms-v2/files/read/formats/hdf5/#example-7,hdf5/07.sql,확인,1행
+파일 조회,HDF5 08,/kr/dbms-v2/files/read/formats/hdf5/#지원하지-않는-옵션-사용,hdf5/08.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,HDF5 09,/kr/dbms-v2/files/read/formats/hdf5/#형식-또는-선택-조건-오류,hdf5/09.sql,예상 오류 확인,CORRUPT_DATA
+파일 조회,JSON 01,/kr/dbms-v2/files/read/formats/json/#example-1,json/01.sql,확인,1행
+파일 조회,JSON 02,/kr/dbms-v2/files/read/formats/json/#example-2,json/02.sql,확인,1행
+파일 조회,JSON 03,/kr/dbms-v2/files/read/formats/json/#example-3,json/03.sql,확인,3행
+파일 조회,JSON 04,/kr/dbms-v2/files/read/formats/json/#example-4,json/04.sql,확인,3행
+파일 조회,JSON 05,/kr/dbms-v2/files/read/formats/json/#example-5,json/05.sql,확인,2행
+파일 조회,JSON 06,/kr/dbms-v2/files/read/formats/json/#example-6,json/06.sql,확인,1행
+파일 조회,JSON 07,/kr/dbms-v2/files/read/formats/json/#example-7,json/07.sql,확인,1행
+파일 조회,JSON 08,/kr/dbms-v2/files/read/formats/json/#example-8,json/08.sql,확인,3행
+파일 조회,JSON 09,/kr/dbms-v2/files/read/formats/json/#지원하지-않는-옵션-사용,json/09.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,JSON 10,/kr/dbms-v2/files/read/formats/json/#형식-또는-선택-조건-오류,json/10.sql,예상 오류 확인,CORRUPT_DATA
+파일 조회,JSONL 01,/kr/dbms-v2/files/read/formats/jsonl/#example-1,jsonl/01.sql,확인,1행
+파일 조회,JSONL 02,/kr/dbms-v2/files/read/formats/jsonl/#example-2,jsonl/02.sql,확인,1행
+파일 조회,JSONL 03,/kr/dbms-v2/files/read/formats/jsonl/#example-3,jsonl/03.sql,확인,3행
+파일 조회,JSONL 04,/kr/dbms-v2/files/read/formats/jsonl/#example-4,jsonl/04.sql,확인,3행
+파일 조회,JSONL 05,/kr/dbms-v2/files/read/formats/jsonl/#example-5,jsonl/05.sql,확인,2행
+파일 조회,JSONL 06,/kr/dbms-v2/files/read/formats/jsonl/#example-6,jsonl/06.sql,확인,1행
+파일 조회,JSONL 07,/kr/dbms-v2/files/read/formats/jsonl/#example-7,jsonl/07.sql,확인,1행
+파일 조회,JSONL 08,/kr/dbms-v2/files/read/formats/jsonl/#example-8,jsonl/08.sql,확인,3행
+파일 조회,JSONL 09,/kr/dbms-v2/files/read/formats/jsonl/#지원하지-않는-옵션-사용,jsonl/09.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,JSONL 10,/kr/dbms-v2/files/read/formats/jsonl/#형식-또는-선택-조건-오류,jsonl/10.sql,예상 오류 확인,CORRUPT_DATA
+파일 조회,LEROBOT 01,/kr/dbms-v2/files/read/formats/lerobot/#example-1,lerobot/01.sql,확인,1행
+파일 조회,LEROBOT 02,/kr/dbms-v2/files/read/formats/lerobot/#example-2,lerobot/02.sql,확인,3행
+파일 조회,LEROBOT 03,/kr/dbms-v2/files/read/formats/lerobot/#example-3,lerobot/03.sql,확인,2행
+파일 조회,LEROBOT 04,/kr/dbms-v2/files/read/formats/lerobot/#example-4,lerobot/04.sql,확인,2행
+파일 조회,LEROBOT 05,/kr/dbms-v2/files/read/formats/lerobot/#example-5,lerobot/05.sql,확인,2행
+파일 조회,LEROBOT 06,/kr/dbms-v2/files/read/formats/lerobot/#example-6,lerobot/06.sql,확인,9행
+파일 조회,LEROBOT 07,/kr/dbms-v2/files/read/formats/lerobot/#example-7,lerobot/07.sql,확인,1행
+파일 조회,LEROBOT 08,/kr/dbms-v2/files/read/formats/lerobot/#example-8,lerobot/08.sql,확인,1행
+파일 조회,LEROBOT 09,/kr/dbms-v2/files/read/formats/lerobot/#example-9,lerobot/09.sql,확인,2행
+파일 조회,LEROBOT 10,/kr/dbms-v2/files/read/formats/lerobot/#지원하지-않는-옵션-사용,lerobot/10.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,LEROBOT 11,/kr/dbms-v2/files/read/formats/lerobot/#형식-또는-선택-조건-오류,lerobot/11.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,MCAP 01,/kr/dbms-v2/files/read/formats/mcap/#example-1,mcap/01.sql,확인,1행
+파일 조회,MCAP 02,/kr/dbms-v2/files/read/formats/mcap/#example-2,mcap/02.sql,확인,3행
+파일 조회,MCAP 03,/kr/dbms-v2/files/read/formats/mcap/#example-3,mcap/03.sql,확인,3행
+파일 조회,MCAP 04,/kr/dbms-v2/files/read/formats/mcap/#example-4,mcap/04.sql,확인,1행
+파일 조회,MCAP 05,/kr/dbms-v2/files/read/formats/mcap/#example-5,mcap/05.sql,확인,1행
+파일 조회,MCAP 06,/kr/dbms-v2/files/read/formats/mcap/#example-6,mcap/06.sql,확인,2행
+파일 조회,MCAP 07,/kr/dbms-v2/files/read/formats/mcap/#example-7,mcap/07.sql,확인,2행
+파일 조회,MCAP 08,/kr/dbms-v2/files/read/formats/mcap/#지원하지-않는-옵션-사용,mcap/08.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,MCAP 09,/kr/dbms-v2/files/read/formats/mcap/#형식-또는-선택-조건-오류,mcap/09.sql,예상 오류 확인,CORRUPT_DATA
+파일 조회,NPY 01,/kr/dbms-v2/files/read/formats/npy/#example-1,npy/01.sql,확인,1행
+파일 조회,NPY 02,/kr/dbms-v2/files/read/formats/npy/#example-2,npy/02.sql,확인,3행
+파일 조회,NPY 03,/kr/dbms-v2/files/read/formats/npy/#example-3,npy/03.sql,확인,3행
+파일 조회,NPY 04,/kr/dbms-v2/files/read/formats/npy/#example-4,npy/04.sql,확인,1행
+파일 조회,NPY 05,/kr/dbms-v2/files/read/formats/npy/#example-5,npy/05.sql,확인,1행
+파일 조회,NPY 06,/kr/dbms-v2/files/read/formats/npy/#example-6,npy/06.sql,확인,3행
+파일 조회,NPY 07,/kr/dbms-v2/files/read/formats/npy/#example-7,npy/07.sql,확인,1행
+파일 조회,NPY 08,/kr/dbms-v2/files/read/formats/npy/#지원하지-않는-옵션-사용,npy/08.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,NPY 09,/kr/dbms-v2/files/read/formats/npy/#형식-또는-선택-조건-오류,npy/09.sql,예상 오류 확인,CORRUPT_DATA
+파일 조회,NPZ 01,/kr/dbms-v2/files/read/formats/npz/#example-1,npz/01.sql,확인,1행
+파일 조회,NPZ 02,/kr/dbms-v2/files/read/formats/npz/#example-2,npz/02.sql,확인,3행
+파일 조회,NPZ 03,/kr/dbms-v2/files/read/formats/npz/#example-3,npz/03.sql,확인,3행
+파일 조회,NPZ 04,/kr/dbms-v2/files/read/formats/npz/#example-4,npz/04.sql,확인,2행
+파일 조회,NPZ 05,/kr/dbms-v2/files/read/formats/npz/#example-5,npz/05.sql,확인,1행
+파일 조회,NPZ 06,/kr/dbms-v2/files/read/formats/npz/#example-6,npz/06.sql,확인,3행
+파일 조회,NPZ 07,/kr/dbms-v2/files/read/formats/npz/#example-7,npz/07.sql,확인,1행
+파일 조회,NPZ 08,/kr/dbms-v2/files/read/formats/npz/#지원하지-않는-옵션-사용,npz/08.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,NPZ 09,/kr/dbms-v2/files/read/formats/npz/#형식-또는-선택-조건-오류,npz/09.sql,예상 오류 확인,CORRUPT_DATA
+파일 조회,PARQUET 01,/kr/dbms-v2/files/read/formats/parquet/#example-1,parquet/01.sql,확인,1행
+파일 조회,PARQUET 02,/kr/dbms-v2/files/read/formats/parquet/#example-2,parquet/02.sql,확인,3행
+파일 조회,PARQUET 03,/kr/dbms-v2/files/read/formats/parquet/#example-3,parquet/03.sql,확인,3행
+파일 조회,PARQUET 04,/kr/dbms-v2/files/read/formats/parquet/#example-4,parquet/04.sql,확인,1행
+파일 조회,PARQUET 05,/kr/dbms-v2/files/read/formats/parquet/#example-5,parquet/05.sql,확인,1행
+파일 조회,PARQUET 06,/kr/dbms-v2/files/read/formats/parquet/#example-6,parquet/06.sql,확인,6행
+파일 조회,PARQUET 07,/kr/dbms-v2/files/read/formats/parquet/#example-7,parquet/07.sql,확인,2행
+파일 조회,PARQUET 08,/kr/dbms-v2/files/read/formats/parquet/#지원하지-않는-옵션-사용,parquet/08.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,PARQUET 09,/kr/dbms-v2/files/read/formats/parquet/#형식-또는-선택-조건-오류,parquet/09.sql,예상 오류 확인,CORRUPT_DATA
+파일 조회,TSV 01,/kr/dbms-v2/files/read/formats/tsv/#example-1,tsv/01.sql,확인,1행
+파일 조회,TSV 02,/kr/dbms-v2/files/read/formats/tsv/#example-2,tsv/02.sql,확인,3행
+파일 조회,TSV 03,/kr/dbms-v2/files/read/formats/tsv/#example-3,tsv/03.sql,확인,3행
+파일 조회,TSV 04,/kr/dbms-v2/files/read/formats/tsv/#example-4,tsv/04.sql,확인,3행
+파일 조회,TSV 05,/kr/dbms-v2/files/read/formats/tsv/#example-5,tsv/05.sql,확인,3행
+파일 조회,TSV 06,/kr/dbms-v2/files/read/formats/tsv/#example-6,tsv/06.sql,확인,1행
+파일 조회,TSV 07,/kr/dbms-v2/files/read/formats/tsv/#example-7,tsv/07.sql,확인,1행
+파일 조회,TSV 08,/kr/dbms-v2/files/read/formats/tsv/#example-8,tsv/08.sql,확인,3행
+파일 조회,TSV 09,/kr/dbms-v2/files/read/formats/tsv/#example-9,tsv/09.sql,확인,1행
+파일 조회,TSV 10,/kr/dbms-v2/files/read/formats/tsv/#example-10,tsv/10.sql,확인,3행
+파일 조회,TSV 11,/kr/dbms-v2/files/read/formats/tsv/#example-11,tsv/11.sql,확인,1행
+파일 조회,TSV 12,/kr/dbms-v2/files/read/formats/tsv/#지원하지-않는-옵션-사용,tsv/12.sql,예상 오류 확인,INVALID_OPTION
+파일 조회,TSV 13,/kr/dbms-v2/files/read/formats/tsv/#형식-또는-선택-조건-오류,tsv/13.sql,예상 오류 확인,INVALID_OPTION
+함수 첫 예제,ABS,/kr/dbms-v2/sql/functions/abs/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,ADD_TIME,/kr/dbms-v2/sql/functions/add-time/,날짜와 시각 · 9.0 Standard,확인,DATETIME · 1행
+함수 첫 예제,APPROX_MEDIAN,/kr/dbms-v2/sql/functions/approx-median/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,APPROX_P05,/kr/dbms-v2/sql/functions/approx-p05/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,APPROX_P10,/kr/dbms-v2/sql/functions/approx-p10/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,APPROX_P90,/kr/dbms-v2/sql/functions/approx-p90/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,APPROX_P95,/kr/dbms-v2/sql/functions/approx-p95/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,APPROX_PERCENTILE,/kr/dbms-v2/sql/functions/approx-percentile/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,AREA,/kr/dbms-v2/sql/functions/area/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,ARG_MAX,/kr/dbms-v2/sql/functions/arg-max/,집계 · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,ARG_MIN,/kr/dbms-v2/sql/functions/arg-min/,집계 · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,ARRAY_AT,/kr/dbms-v2/sql/functions/array-at/,배열 · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,ARRAY_LENGTH,/kr/dbms-v2/sql/functions/array-length/,배열 · 9.0 Standard,확인,LONG · 1행
+함수 첫 예제,ARRAY_SLICE,/kr/dbms-v2/sql/functions/array-slice/,배열 · 9.0 Standard,확인,LONG · 1행
+함수 첫 예제,ARRAY_SPARSE,/kr/dbms-v2/sql/functions/array-sparse/,배열 · 9.0 Standard,확인,LONG · 1행
+함수 첫 예제,ARRAY_VALID_MASK,/kr/dbms-v2/sql/functions/array-valid-mask/,배열 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,AVG,/kr/dbms-v2/sql/functions/avg/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,BITAND,/kr/dbms-v2/sql/functions/bitand/,수학 · 9.0 Standard,확인,LONG · 1행
+함수 첫 예제,BITOR,/kr/dbms-v2/sql/functions/bitor/,수학 · 9.0 Standard,확인,LONG · 1행
+함수 첫 예제,BLOB_TO_TEXT,/kr/dbms-v2/sql/functions/blob-to-text/,변환 · 9.0 Standard,확인,TEXT · 1행
+함수 첫 예제,CAST,/kr/dbms-v2/sql/functions/cast/,변환 · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,CEIL,/kr/dbms-v2/sql/functions/ceil/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,COS,/kr/dbms-v2/sql/functions/cos/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,COUNT,/kr/dbms-v2/sql/functions/count/,집계 · 9.0 Standard,확인,"LONG, LONG · 1행"
+함수 첫 예제,CUME_DIST,/kr/dbms-v2/sql/functions/cume-dist/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,CURRENT_USER,/kr/dbms-v2/sql/functions/current-user/,세션 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,CURRENT_USER_ID,/kr/dbms-v2/sql/functions/current-user-id/,세션 · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,DATE_BIN,/kr/dbms-v2/sql/functions/date-bin/,날짜와 시각 · 9.0 Standard,확인,DATETIME · 1행
+함수 첫 예제,DATE_TRUNC,/kr/dbms-v2/sql/functions/date-trunc/,날짜와 시각 · 9.0 Standard,확인,DATETIME · 1행
+함수 첫 예제,DAY,/kr/dbms-v2/sql/functions/day/,날짜와 시각 · 9.0 Standard,확인,SHORT · 1행
+함수 첫 예제,DAYOFWEEK,/kr/dbms-v2/sql/functions/dayofweek/,날짜와 시각 · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,DECODE,/kr/dbms-v2/sql/functions/decode/,조건과 NULL · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,DENSE_RANK,/kr/dbms-v2/sql/functions/dense-rank/,순번과 구간 · 9.0 Standard,확인,"INTEGER, LONG · 5행"
+함수 첫 예제,EXP,/kr/dbms-v2/sql/functions/exp/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,EXTRACT_BIT,/kr/dbms-v2/sql/functions/extract-bit/,변환 · 9.0 Standard,확인,"SHORT, SHORT · 1행"
+함수 첫 예제,EXTRACT_LE_BIT,/kr/dbms-v2/sql/functions/extract-le-bit/,변환 · 9.0 Standard,확인,SHORT · 1행
+함수 첫 예제,EXTRACT_LE_LONG,/kr/dbms-v2/sql/functions/extract-le-long/,변환 · 9.0 Standard,확인,LONG · 1행
+함수 첫 예제,EXTRACT_LE_ULONG,/kr/dbms-v2/sql/functions/extract-le-ulong/,변환 · 9.0 Standard,확인,ULONG · 1행
+함수 첫 예제,EXTRACT_LONG,/kr/dbms-v2/sql/functions/extract-long/,변환 · 9.0 Standard,확인,LONG · 1행
+함수 첫 예제,EXTRACT_ULONG,/kr/dbms-v2/sql/functions/extract-ulong/,변환 · 9.0 Standard,확인,ULONG · 1행
+함수 첫 예제,FIRST,/kr/dbms-v2/sql/functions/first/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,FIRST_NOT_NULL,/kr/dbms-v2/sql/functions/first-not-null/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,FIRST_VALUE,/kr/dbms-v2/sql/functions/first-value/,순번과 구간 · 9.0 Standard,확인,"INTEGER, DOUBLE · 5행"
+함수 첫 예제,FLOOR,/kr/dbms-v2/sql/functions/floor/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,FROM_TIMESTAMP,/kr/dbms-v2/sql/functions/from-timestamp/,날짜와 시각 · 9.0 Standard,확인,LONG · 1행
+함수 첫 예제,FROM_UNIXTIME,/kr/dbms-v2/sql/functions/from-unixtime/,날짜와 시각 · 9.0 Standard,확인,LONG · 1행
+함수 첫 예제,GREATEST,/kr/dbms-v2/sql/functions/greatest/,조건과 NULL · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,GROUP_CONCAT,/kr/dbms-v2/sql/functions/group-concat/,집계 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,INSTR,/kr/dbms-v2/sql/functions/instr/,문자열 · 9.0 Standard,확인,UINTEGER · 1행
+함수 첫 예제,ISINF,/kr/dbms-v2/sql/functions/isinf/,조건과 NULL · 9.0 Standard,확인,SHORT · 1행
+함수 첫 예제,ISNAN,/kr/dbms-v2/sql/functions/isnan/,조건과 NULL · 9.0 Standard,확인,SHORT · 1행
+함수 첫 예제,JSON_REMOVE,/kr/dbms-v2/sql/functions/json-remove/,JSON · 9.0 Standard,확인,JSON · 1행
+함수 첫 예제,JSON_SET,/kr/dbms-v2/sql/functions/json-set/,JSON · 9.0 Standard,확인,JSON · 1행
+함수 첫 예제,JSON_SET_JSON,/kr/dbms-v2/sql/functions/json-set-json/,JSON · 9.0 Standard,확인,JSON · 1행
+함수 첫 예제,KSUM,/kr/dbms-v2/sql/functions/ksum/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,LAG,/kr/dbms-v2/sql/functions/lag/,순번과 구간 · 9.0 Standard,확인,"INTEGER, DOUBLE · 5행"
+함수 첫 예제,LAST,/kr/dbms-v2/sql/functions/last/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,LAST_NOT_NULL,/kr/dbms-v2/sql/functions/last-not-null/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,LAST_VALUE,/kr/dbms-v2/sql/functions/last-value/,순번과 구간 · 9.0 Standard,확인,"INTEGER, DOUBLE · 5행"
+함수 첫 예제,LEAD,/kr/dbms-v2/sql/functions/lead/,순번과 구간 · 9.0 Standard,확인,"INTEGER, DOUBLE · 5행"
+함수 첫 예제,LEAST,/kr/dbms-v2/sql/functions/least/,조건과 NULL · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,LENGTH,/kr/dbms-v2/sql/functions/length/,문자열 · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,LN,/kr/dbms-v2/sql/functions/ln/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,LOG,/kr/dbms-v2/sql/functions/log/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,LOWER,/kr/dbms-v2/sql/functions/lower/,문자열 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,LPAD,/kr/dbms-v2/sql/functions/lpad/,문자열 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,LTRIM,/kr/dbms-v2/sql/functions/ltrim/,문자열 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,MAX,/kr/dbms-v2/sql/functions/max/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,MEDIAN,/kr/dbms-v2/sql/functions/median/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,MIN,/kr/dbms-v2/sql/functions/min/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,MOD,/kr/dbms-v2/sql/functions/mod/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,MODE,/kr/dbms-v2/sql/functions/mode/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,MONTH,/kr/dbms-v2/sql/functions/month/,날짜와 시각 · 9.0 Standard,확인,SHORT · 1행
+함수 첫 예제,NEXTVAL,/kr/dbms-v2/sql/functions/nextval/,세션 · 9.0 Standard,확인,"1, pump"
+함수 첫 예제,NOW,/kr/dbms-v2/sql/functions/now/,날짜와 시각 · 9.0 Standard,확인,"DATETIME, DATETIME · 1행"
+함수 첫 예제,NSUM,/kr/dbms-v2/sql/functions/nsum/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,NTILE,/kr/dbms-v2/sql/functions/ntile/,순번과 구간 · 9.0 Standard,확인,"INTEGER, INTEGER · 5행"
+함수 첫 예제,NVL,/kr/dbms-v2/sql/functions/nvl/,조건과 NULL · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,P05,/kr/dbms-v2/sql/functions/p05/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,P10,/kr/dbms-v2/sql/functions/p10/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,P90,/kr/dbms-v2/sql/functions/p90/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,P95,/kr/dbms-v2/sql/functions/p95/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,PERCENTILE_CONT,/kr/dbms-v2/sql/functions/percentile-cont/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,PERCENTILE_DISC,/kr/dbms-v2/sql/functions/percentile-disc/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,PI,/kr/dbms-v2/sql/functions/pi/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,POW,/kr/dbms-v2/sql/functions/pow/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,POWER,/kr/dbms-v2/sql/functions/power/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,QUANTILE,/kr/dbms-v2/sql/functions/quantile/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,RAND,/kr/dbms-v2/sql/functions/rand/,수학 · 9.0 Standard,확인,BOOLEAN · 1행
+함수 첫 예제,RANK,/kr/dbms-v2/sql/functions/rank/,순번과 구간 · 9.0 Standard,확인,"INTEGER, LONG · 5행"
+함수 첫 예제,REGEXP_INSTR,/kr/dbms-v2/sql/functions/regexp-instr/,정규식 · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,REGEXP_LIKE,/kr/dbms-v2/sql/functions/regexp-like/,정규식 · 9.0 Standard,확인,BOOLEAN · 1행
+함수 첫 예제,REGEXP_REPLACE,/kr/dbms-v2/sql/functions/regexp-replace/,정규식 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,REGEXP_SUBSTR,/kr/dbms-v2/sql/functions/regexp-substr/,정규식 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,ROUND,/kr/dbms-v2/sql/functions/round/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,ROWNUM,/kr/dbms-v2/sql/functions/rownum/,순번과 구간 · 9.0 Standard,확인,"ULONG, INTEGER · 5행"
+함수 첫 예제,ROW_NUMBER,/kr/dbms-v2/sql/functions/row-number/,순번과 구간 · 9.0 Standard,확인,"INTEGER, LONG · 5행"
+함수 첫 예제,RPAD,/kr/dbms-v2/sql/functions/rpad/,문자열 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,RTRIM,/kr/dbms-v2/sql/functions/rtrim/,문자열 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,SERIESNUM,/kr/dbms-v2/sql/functions/seriesnum/,순번과 구간 · 9.0 Standard,확인,"ID 2, 3은 같은 구간 1"
+함수 첫 예제,SESSION_USER,/kr/dbms-v2/sql/functions/session-user/,세션 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,SESSION_USER_ID,/kr/dbms-v2/sql/functions/session-user-id/,세션 · 9.0 Standard,확인,INTEGER · 1행
+함수 첫 예제,SIN,/kr/dbms-v2/sql/functions/sin/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,SLOPE,/kr/dbms-v2/sql/functions/slope/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,SQRT,/kr/dbms-v2/sql/functions/sqrt/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,STDDEV,/kr/dbms-v2/sql/functions/stddev/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,STDDEV_POP,/kr/dbms-v2/sql/functions/stddev-pop/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,SUBSTR,/kr/dbms-v2/sql/functions/substr/,문자열 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,SUBSTRING_INDEX,/kr/dbms-v2/sql/functions/substring-index/,문자열 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,SUM,/kr/dbms-v2/sql/functions/sum/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,SUMSQ,/kr/dbms-v2/sql/functions/sumsq/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,SYSDATE,/kr/dbms-v2/sql/functions/sysdate/,날짜와 시각 · 9.0 Standard,확인,DATETIME · 1행
+함수 첫 예제,TAN,/kr/dbms-v2/sql/functions/tan/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,TEXT_TO_BLOB,/kr/dbms-v2/sql/functions/text-to-blob/,변환 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,TOP_K,/kr/dbms-v2/sql/functions/top-k/,집계 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,TO_CHAR,/kr/dbms-v2/sql/functions/to-char/,변환 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,TO_DATE,/kr/dbms-v2/sql/functions/to-date/,날짜와 시각 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,TO_DATE_SAFE,/kr/dbms-v2/sql/functions/to-date-safe/,날짜와 시각 · 9.0 Standard,확인,DATETIME · 1행
+함수 첫 예제,TO_HEX,/kr/dbms-v2/sql/functions/to-hex/,변환 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,TO_INET_STR,/kr/dbms-v2/sql/functions/to-inet-str/,변환 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,TO_IPV4,/kr/dbms-v2/sql/functions/to-ipv4/,변환 · 9.0 Standard,확인,IPV4 · 1행
+함수 첫 예제,TO_IPV4_SAFE,/kr/dbms-v2/sql/functions/to-ipv4-safe/,변환 · 9.0 Standard,확인,BOOLEAN · 1행
+함수 첫 예제,TO_IPV6,/kr/dbms-v2/sql/functions/to-ipv6/,변환 · 9.0 Standard,확인,IPV6 · 1행
+함수 첫 예제,TO_IPV6_SAFE,/kr/dbms-v2/sql/functions/to-ipv6-safe/,변환 · 9.0 Standard,확인,BOOLEAN · 1행
+함수 첫 예제,TO_NUMBER,/kr/dbms-v2/sql/functions/to-number/,변환 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,TO_NUMBER_SAFE,/kr/dbms-v2/sql/functions/to-number-safe/,변환 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,TO_TIMESTAMP,/kr/dbms-v2/sql/functions/to-timestamp/,날짜와 시각 · 9.0 Standard,확인,LONG · 1행
+함수 첫 예제,TRUNC,/kr/dbms-v2/sql/functions/trunc/,수학 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,TS_CHANGE_COUNT,/kr/dbms-v2/sql/functions/ts-change-count/,집계 · 9.0 Standard,확인,같은 값이 연속한 구간 3개
+함수 첫 예제,UNIX_TIMESTAMP,/kr/dbms-v2/sql/functions/unix-timestamp/,날짜와 시각 · 9.0 Standard,확인,UINTEGER · 1행
+함수 첫 예제,UPPER,/kr/dbms-v2/sql/functions/upper/,문자열 · 9.0 Standard,확인,VARCHAR · 1행
+함수 첫 예제,VARIANCE,/kr/dbms-v2/sql/functions/variance/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,VAR_POP,/kr/dbms-v2/sql/functions/var-pop/,집계 · 9.0 Standard,확인,DOUBLE · 1행
+함수 첫 예제,YEAR,/kr/dbms-v2/sql/functions/year/,날짜와 시각 · 9.0 Standard,확인,SHORT · 1행
+활용 사례,진동 파형을 HDF5에 저장한 뒤 원소 수 대조,/kr/dbms-v2/cookbook/array-export/,cookbook/array-export.sql,확인,"HDF5 복원 길이 3, 0, NULL, 2"
+활용 사례,두 관측의 이동 평균으로 표시값 완화,/kr/dbms-v2/cookbook/averages/,cookbook/averages.sql,확인,"M1 이동 평균 25, 26, 31.5"
+활용 사례,정지 경보 직전의 모터 상태 확인,/kr/dbms-v2/cookbook/before-stop/,cookbook/before-stop.sql,확인,"18초의 관측 ID 107, 값 324"
+활용 사례,건물 전체 전력량의 중복 집계 방지,/kr/dbms-v2/cookbook/building/,cookbook/building.sql,확인,"고유 계량기 2건, 합계 11"
+활용 사례,복원한 센서 이력과 JSON NULL 검증,/kr/dbms-v2/cookbook/check-restore/,cookbook/check-restore.sql,확인,"전체·증분 4건과 합계 46, JSON 3건 중 SQL NULL 제외 2건, 기간 복원 2건과 합계 21"
+활용 사례,원본 파형 8개를 차트용 4개로 축소,/kr/dbms-v2/cookbook/downsample/,cookbook/downsample.sql,확인,"선택 ID 0, 3, 4, 7"
+활용 사례,반복 조회할 전력 통계를 ROLLUP으로 관리,/kr/dbms-v2/cookbook/energy-rollup/,cookbook/energy-rollup.sql,확인,두 구간 각각 2건과 평균 13
+활용 사례,분당 평균 전력으로 누적 사용량 계산,/kr/dbms-v2/cookbook/energy-total/,cookbook/energy-total.sql,확인,마지막 누적량 약 0.8667 kWh
+활용 사례,베어링에서 관련 펌프와 점검 근거 추적,/kr/dbms-v2/cookbook/graph/,cookbook/graph.sql,확인,노드 ID 1·2·3
+활용 사례,경보 전후의 같은 간격에서 상태 비교,/kr/dbms-v2/cookbook/horizon/,cookbook/horizon.sql,확인,"직전·현재·이후 NULL, 324, 2500"
+활용 사례,펌프라는 단어와 증상의 의미를 함께 검색,/kr/dbms-v2/cookbook/hybrid-search/,cookbook/hybrid-search.sql,확인,문서 ID 2·1·6
+활용 사례,누락된 모터 측정값 보간,/kr/dbms-v2/cookbook/interpolation/,cookbook/interpolation.sql,확인,21초의 보간값 444
+활용 사례,모터별 최신 온도 한 건씩 조회,/kr/dbms-v2/cookbook/latest/,cookbook/latest.sql,확인,"최신 온도 M1 36, M2 85"
+활용 사례,정비 문서에서 질문과 가까운 문단 찾기,/kr/dbms-v2/cookbook/manual-search/,cookbook/manual-search.sql,확인,문서 ID 1·2·3
+활용 사례,로봇 카메라 데이터의 첫 바이트 확인,/kr/dbms-v2/cookbook/mcap-image/,cookbook/mcap-image.sql,확인,"첫 필드 4바이트, FFD8FFE0"
+활용 사례,시각이 가장 가까운 센서 관측 선택,/kr/dbms-v2/cookbook/nearest/,cookbook/nearest.sql,확인,"22초의 관측 ID 108, 값 484"
+활용 사례,CSV 빈 문자열과 미수집 데이터 구분,/kr/dbms-v2/cookbook/null-count/,cookbook/null-count.sql,확인,"기본 건수 3/3, NULL 변환 3/1"
+활용 사례,최대 전력이 발생한 시각 찾기,/kr/dbms-v2/cookbook/power-peak/,cookbook/power-peak.sql,확인,10시 01분의 16 kW
+활용 사례,두 개의 원격 Parquet 파일을 한 번에 집계,/kr/dbms-v2/cookbook/remote-files/,cookbook/remote-files.sql,확인,"24,000행, 합계 287,988,000"
+활용 사례,변화폭이 큰 센서만 찾기,/kr/dbms-v2/cookbook/spike/,cookbook/spike.sql,확인,경계 5와 9 모두 반환
+활용 사례,서로 다른 시계열의 상태 변화 통합,/kr/dbms-v2/cookbook/splice/,cookbook/splice.sql,확인,이벤트 2와 연결된 측정 ID 107~110
+활용 사례,Express 경고와 SELECT 차단 구분,/kr/dbms-v2/cookbook/storage-limit/,cookbook/storage-limit.sql,확인,"49.10 및 65.10 GiB 조회 허용, 80 GiB 초과 3038, 축소 후 재개"
+활용 사례,생산 라인의 온도 변화량 계산,/kr/dbms-v2/cookbook/temperature-delta/,cookbook/temperature-delta.sql,확인,"M1 NULL, 2, 9 / M2 NULL, 5"
+활용 사례,불량 CSV에서 고칠 줄만 추리기,/kr/dbms-v2/cookbook/validate-csv/,cookbook/validate-csv.sql,확인,"대상 4, 읽기 거부 1, 대상 거부 2, 통과 2"
+활용 사례,설비 경보 전 1분의 평균 조회,/kr/dbms-v2/cookbook/window/,cookbook/window.sql,확인,"7건, 평균 약 129.143"
