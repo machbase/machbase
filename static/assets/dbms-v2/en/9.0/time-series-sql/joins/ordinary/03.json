@@ -1,0 +1,21 @@
+{
+  "index": 57,
+  "topic": "joins/ordinary",
+  "title": "Why the ID check leaves this INNER JOIN unchanged",
+  "file": "joins/ordinary/03.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      1,
+      101
+    ],
+    [
+      1,
+      102
+    ]
+  ],
+  "columns": [
+    "LEFT_ID",
+    "RIGHT_ID"
+  ]
+}

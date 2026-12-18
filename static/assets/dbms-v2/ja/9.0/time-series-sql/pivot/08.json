@@ -1,0 +1,8 @@
+{
+  "index": 205,
+  "topic": "pivot",
+  "title": "PIVOT値の重複は指定できない",
+  "file": "pivot/08.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2385 - PIVOT IN values must be distinct."
+}

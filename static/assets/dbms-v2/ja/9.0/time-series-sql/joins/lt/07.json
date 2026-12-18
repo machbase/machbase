@@ -1,0 +1,17 @@
+{
+  "index": 17,
+  "topic": "joins/lt",
+  "title": "同時刻の候補から論理順序でFIRSTを選ぶ",
+  "file": "joins/lt/07.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      2,
+      324.0
+    ]
+  ],
+  "columns": [
+    "EVENT_ID",
+    "READING"
+  ]
+}

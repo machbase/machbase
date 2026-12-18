@@ -1,0 +1,8 @@
+{
+  "index": 115,
+  "topic": "sample/bounds",
+  "title": "A Reversed Output Range Is Rejected",
+  "file": "sample/bounds/07.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2229 - Invalid argument value for function (SAMPLE FROM/TO)."
+}

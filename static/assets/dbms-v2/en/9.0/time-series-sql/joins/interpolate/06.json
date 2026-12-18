@@ -1,0 +1,17 @@
+{
+  "index": 36,
+  "topic": "joins/interpolate",
+  "title": "The Left Side Is Kept Even with an Empty Right-Hand Input",
+  "file": "joins/interpolate/06.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      2,
+      null
+    ]
+  ],
+  "columns": [
+    "ID",
+    "VALUE"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "index": 18,
+  "topic": "joins/lt",
+  "title": "LAST Selection by Logical Order at the Same Time",
+  "file": "joins/lt/08.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      2,
+      325.0
+    ]
+  ],
+  "columns": [
+    "EVENT_ID",
+    "READING"
+  ]
+}

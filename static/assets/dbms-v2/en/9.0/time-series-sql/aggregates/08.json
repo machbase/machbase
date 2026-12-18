@@ -1,0 +1,17 @@
+{
+  "index": 195,
+  "topic": "aggregates",
+  "title": "A Corrected Sum over Ordinary Valid Observations",
+  "file": "aggregates/08.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      90.0,
+      90.0
+    ]
+  ],
+  "columns": [
+    "KSUM(V)",
+    "NSUM(V)"
+  ]
+}

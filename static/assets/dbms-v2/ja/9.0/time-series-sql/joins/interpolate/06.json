@@ -1,0 +1,17 @@
+{
+  "index": 36,
+  "topic": "joins/interpolate",
+  "title": "右入力が空でも左の行を残す",
+  "file": "joins/interpolate/06.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      2,
+      null
+    ]
+  ],
+  "columns": [
+    "ID",
+    "VALUE"
+  ]
+}

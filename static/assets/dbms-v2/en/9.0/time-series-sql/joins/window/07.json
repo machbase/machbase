@@ -1,0 +1,8 @@
+{
+  "index": 45,
+  "topic": "joins/window",
+  "title": "WINDOW JOIN rejects an UNBOUNDED boundary",
+  "file": "joins/window/07.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2010 - Syntax error: near token (E_WINDOW_UNBOUNDED)."
+}

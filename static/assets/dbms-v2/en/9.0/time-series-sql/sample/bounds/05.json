@@ -1,0 +1,13 @@
+{
+  "index": 113,
+  "topic": "sample/bounds",
+  "title": "An Empty Output Range",
+  "file": "sample/bounds/05.sql",
+  "status": "PASS",
+  "rows": [],
+  "columns": [
+    "NAME",
+    "BUCKET",
+    "V"
+  ]
+}

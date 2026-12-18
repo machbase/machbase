@@ -1,0 +1,21 @@
+{
+  "index": 77,
+  "topic": "latest",
+  "title": "特定の装置集合を取得する",
+  "file": "latest/03.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "alpha",
+      5.0
+    ],
+    [
+      "gamma",
+      18.0
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "VALUE"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "index": 202,
+  "topic": "pivot",
+  "title": "INの順序が出力列の順序になる",
+  "file": "pivot/05.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      12.0,
+      74.0
+    ]
+  ],
+  "columns": [
+    "K2",
+    "K1"
+  ]
+}

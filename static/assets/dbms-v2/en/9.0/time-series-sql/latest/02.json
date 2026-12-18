@@ -1,0 +1,25 @@
+{
+  "index": 76,
+  "topic": "latest",
+  "title": "The Latest Row within a Given Time Range",
+  "file": "latest/02.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "alpha",
+      1.0
+    ],
+    [
+      "beta",
+      30.0
+    ],
+    [
+      "gamma",
+      18.0
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "VALUE"
+  ]
+}

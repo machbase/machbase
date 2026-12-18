@@ -1,0 +1,21 @@
+{
+  "index": 78,
+  "topic": "latest",
+  "title": "Restricting the Input Region with WHERE",
+  "file": "latest/04.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "alpha",
+      5.0
+    ],
+    [
+      "gamma",
+      18.0
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "VALUE"
+  ]
+}

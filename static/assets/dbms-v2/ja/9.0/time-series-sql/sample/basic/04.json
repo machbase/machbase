@@ -1,0 +1,19 @@
+{
+  "index": 87,
+  "topic": "sample/basic",
+  "title": "すべての観測を10秒バケットにまとめる",
+  "file": "sample/basic/04.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "A",
+      0,
+      24.666666666666668
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "BUCKET",
+    "V"
+  ]
+}

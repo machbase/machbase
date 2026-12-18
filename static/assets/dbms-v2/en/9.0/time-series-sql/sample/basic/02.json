@@ -1,0 +1,29 @@
+{
+  "index": 85,
+  "topic": "sample/basic",
+  "title": "Counting Observations with COUNT",
+  "file": "sample/basic/02.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "A",
+      0,
+      1
+    ],
+    [
+      "A",
+      2,
+      1
+    ],
+    [
+      "A",
+      5,
+      1
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "BUCKET",
+    "V"
+  ]
+}

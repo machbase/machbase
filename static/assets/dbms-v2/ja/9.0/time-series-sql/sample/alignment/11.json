@@ -1,0 +1,8 @@
+{
+  "index": 127,
+  "topic": "sample/alignment",
+  "title": "OFFSETに無効な時刻形式は指定できない",
+  "file": "sample/alignment/11.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2229 - Invalid argument value for function (SAMPLE WITH OFFSET)."
+}

@@ -1,0 +1,931 @@
+[
+  {
+    "group": "file",
+    "title": "サーバー上のパスで CSV を読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FILES}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "file",
+    "title": "同じ CSV を file URI で読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FILE_URI}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "file",
+    "title": "URI の空白を %20 で表す",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FILE_URI}/a%20b.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "file",
+    "title": "ファイルパスで %20 をそのまま使う",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FILES}/a%20b.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "HTTP で CSV を読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "HTTPS で Parquet を読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTPS}/measurements.parquet',\n    'format=parquet',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "HTTP 上の Parquet から 1 行を返す",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.parquet',\n    'format=parquet'\n)\nLIMIT 1;",
+    "expected": [
+      [
+        1,
+        10
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "ローカルとリモートの Parquet の基準値を比較",
+    "sql": "SELECT COUNT(*) AS N, SUM(v) AS TOTAL\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.parquet',\n    'format=parquet'\n);",
+    "expected": [
+      [
+        100,
+        50500
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "HTTP の元ファイルを SHA-256 で照合",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.parquet',\n    'format=parquet',\n    'source.consistency=strong',\n    'source.expected_revision=sha256:${DFQ_PARQUET_SHA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "リモートの JSONL を行として読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.jsonl',\n    'format=jsonl',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "CSV の空のヘッダーに列名を付ける",
+    "sql": "SELECT id, c2, unit, c4\nFROM READ('source=${DFQ_HTTP}/blank-header.csv',\n          'format=csv', 'header=true', 'type.id=LONG', 'type.c2=LONG');",
+    "expected": [
+      [
+        1,
+        10,
+        "C",
+        "sensor"
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "TSV の空ヘッダーに付けた列名と既存名の重複を確認",
+    "sql": "SELECT id, c2_2, c2\nFROM READ('source=${DFQ_HTTP}/colliding-header.tsv', 'format=tsv',\n          'header=true', 'type.id=LONG', 'type.c2_2=LONG', 'type.c2=LONG');",
+    "expected": [
+      [
+        1,
+        10,
+        20
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "HTTP 応答が示す別の許可済みアドレスを読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/redirect.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "RAW で元の Parquet サイズを確認",
+    "sql": "SELECT _TOTAL_SIZE AS TOTAL_BYTES\nFROM READ('source=${DFQ_HTTP}/measurements.parquet', 'mode=raw')\nLIMIT 1;",
+    "expected": "raw_size",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "匿名 FTP で CSV を読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTP_ANON}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "FTP で .netrc のアカウントを使う",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "明示的な FTP TLS で CSV を読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_EXPLICIT}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.ftp.tls=required',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "接続開始時から TLS を使用する FTPS",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTPS}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "FTPS で Parquet を読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTPS}/measurements.parquet',\n    'format=parquet',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "TFTP で小さい CSV を読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_TFTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "S3 の共有設定ファイルからプロファイルを指定",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.parquet',\n    'format=parquet',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "プロファイルを指定せず環境の設定を使用",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "明示したオプションでプロファイルのアドレス形式を上書き",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.s3.endpoint=${DFQ_S3}',\n    'source.s3.region=us-east-1',\n    'source.s3.addressing_style=path',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "ホスト名にバケット名を含めて読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.s3.addressing_style=virtual',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "オブジェクトの直接の HTTPS URL に SigV4 を適用",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_S3}/dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.s3.auth=sigv4',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "公開 S3 オブジェクトを匿名で読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-public/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.endpoint=${DFQ_S3}',\n    'source.s3.region=us-east-1',\n    'source.s3.auth=anonymous',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "公開オブジェクトの直接の HTTPS アドレスを使用",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_S3}/dfq-lab-public/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "オブジェクトキーの空白をエンコード",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/a%20b.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "発行済みの署名付き HTTPS URL で読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_SIGNED}',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "署名付き URL の結果表示を確認",
+    "sql": "SELECT CASE WHEN _SOURCE LIKE '%X-Amz-Signature%' THEN 0 ELSE 1 END AS MASKED\nFROM READ(\n    'source=${DFQ_SIGNED}',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}',\n    'columns=envelope'\n)\nLIMIT 1;",
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "errors",
+    "title": "存在しない HTTP ファイル",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/missing.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "404"
+  },
+  {
+    "group": "errors",
+    "title": "平文 HTTP に TLS ファイルオプションを指定",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|TLS"
+  },
+  {
+    "group": "errors",
+    "title": "存在しない CA ファイル",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTPS}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}.missing'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|readable server file"
+  },
+  {
+    "group": "errors",
+    "title": "元ファイルの SHA-256 が期待値と異なる",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.parquet',\n    'format=parquet',\n    'source.expected_revision=sha256:0000000000000000000000000000000000000000000000000000000000000000'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "SOURCE_CHANGED"
+  },
+  {
+    "group": "errors",
+    "title": "暗黙的な FTPS に平文オプションを指定",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTPS}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.ftp.tls=none'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|OPTION_CONFLICT|FTPS"
+  },
+  {
+    "group": "errors",
+    "title": "TFTP に FTP オプションを指定",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_TFTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.ftp.tls=required'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|FTP"
+  },
+  {
+    "group": "errors",
+    "title": "存在しない S3 プロファイルを明示",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-missing',\n    'source.s3.endpoint=${DFQ_S3}',\n    'source.s3.region=us-east-1',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "profile|credential"
+  },
+  {
+    "group": "errors",
+    "title": "完全な S3 HTTPS URL にアドレス形式を指定",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_S3}/dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.s3.addressing_style=path',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|S3"
+  },
+  {
+    "group": "errors",
+    "title": "署名付き URL に別のプロファイルを指定",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_SIGNED}',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|URI|presigned"
+  },
+  {
+    "group": "analyst",
+    "title": "ローカル file URI とディレクトリ権限",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FILE_URI}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "analyst",
+    "title": "サーバー認証情報を使用しないリクエスト",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "analyst",
+    "title": "プロファイル権限で S3 を読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "analyst",
+    "title": "環境変数の権限で S3 を読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "analyst",
+    "title": "NETRC 権限で FTPS を読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTPS}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "analyst",
+    "title": "VIEW の実行ユーザーのアドレス権限",
+    "sql": "SELECT id, v FROM SYS.DFQ_REMOTE_LAB_VIEW ORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "ローカル CSV 2 件を位置引数に指定",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FILES}/multi-1.csv',\n    '${DFQ_FILES}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "ローカル CSV のリストを sources に指定",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_FILES}/multi-1.csv,${DFQ_FILES}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "通常のパスで glob を使用",
+    "sql": "SELECT id, v FROM READ('${DFQ_FILES}/multi-[12].csv', 'header=true') ORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "2 件の file URI を検索",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FILE_URI}/multi-1.csv',\n    '${DFQ_FILE_URI}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "file URI リストの集計",
+    "sql": "SELECT COUNT(*) AS n, SUM(v) AS total\nFROM READ(\n    'sources=${DFQ_FILE_URI}/multi-1.csv,${DFQ_FILE_URI}/multi-2.csv',\n    'header=true'\n);",
+    "expected": [
+      [
+        4,
+        100
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "HTTP で CSV を 2 件読む",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-2.csv',\n    'format=csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "HTTP の JSON を自動判別",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_HTTP}/multi-1.json,${DFQ_HTTP}/multi-2.json'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "HTTPS Parquet の位置引数と明示的な形式",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM READ(\n    '${DFQ_HTTPS}/multi-1.parquet',\n    '${DFQ_HTTPS}/multi-2.parquet',\n    'format=parquet',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "HTTPS Parquet リストの形式を自動判別",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM READ(\n    'sources=${DFQ_HTTPS}/multi-1.parquet,${DFQ_HTTPS}/multi-2.parquet',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "2 つの READ を UNION ALL で比較",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM (\n    SELECT episode_index FROM READ('source=${DFQ_HTTPS}/multi-1.parquet',\n        'format=parquet', 'source.tls.ca_file=${DFQ_CA}', 'source.consistency=strong')\n    UNION ALL\n    SELECT episode_index FROM READ('source=${DFQ_HTTPS}/multi-2.parquet',\n        'format=parquet', 'source.tls.ca_file=${DFQ_CA}', 'source.consistency=strong')\n) files;",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "CSV と JSON を個別に読み、結果を結合",
+    "sql": "SELECT id, v FROM (\n    SELECT id, v FROM READ('source=${DFQ_HTTP}/multi-1.csv', 'format=csv', 'header=true')\n    UNION ALL\n    SELECT id, v FROM READ('source=${DFQ_HTTP}/multi-2.json', 'format=json')\n) files ORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "匿名 FTP で 2 ファイルを読む",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FTP_ANON}/multi-1.csv',\n    '${DFQ_FTP_ANON}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "アカウントを使って FTP で 2 ファイルを読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_FTP}/multi-1.csv,${DFQ_FTP}/multi-2.csv',\n    'header=true',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "明示的 TLS で 2 ファイルを読む",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_EXPLICIT}/multi-1.csv',\n    '${DFQ_EXPLICIT}/multi-2.csv',\n    'header=true',\n    'source.ftp.tls=required',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "FTPS で 2 ファイルを読む",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_FTPS}/multi-1.csv,${DFQ_FTPS}/multi-2.csv',\n    'header=true',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "TFTP で 2 ファイルを読む",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_TFTP}/multi-1.csv',\n    '${DFQ_TFTP}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "S3 の CSV を位置引数で指定",
+    "sql": "SELECT id, v\nFROM READ(\n    's3://dfq-lab-data/multi-1.csv',\n    's3://dfq-lab-data/multi-2.csv',\n    'format=csv',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "S3 CSV リストを自動判別",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=s3://dfq-lab-data/multi-1.csv,s3://dfq-lab-data/multi-2.csv',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "S3 JSON リストを自動判別",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=s3://dfq-lab-data/multi-1.json,s3://dfq-lab-data/multi-2.json',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "S3 の Parquet 2 オブジェクトの集計",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM READ(\n    's3://dfq-lab-data/multi-1.parquet',\n    's3://dfq-lab-data/multi-2.parquet',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "異なるパスの重複行を保持",
+    "sql": "SELECT COUNT(*) AS n, SUM(v) AS total\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-repeat.csv',\n    'header=true'\n);",
+    "expected": [
+      [
+        4,
+        60
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "逆順で指定してから ID で整列",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_HTTP}/multi-2.csv,${DFQ_HTTP}/multi-1.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "入力順とファイル名",
+    "sql": "SELECT id, filename\nFROM READ(\n    '${DFQ_HTTP}/multi-2.csv',\n    '${DFQ_HTTP}/multi-1.csv',\n    'header=true',\n    'filename=true'\n);",
+    "expected": [
+      [
+        3,
+        "${DFQ_HTTP}/multi-2.csv"
+      ],
+      [
+        4,
+        "${DFQ_HTTP}/multi-2.csv"
+      ],
+      [
+        1,
+        "${DFQ_HTTP}/multi-1.csv"
+      ],
+      [
+        2,
+        "${DFQ_HTTP}/multi-1.csv"
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "署名付き HTTPS URL 2 件",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_SIGNED_A}',\n    '${DFQ_SIGNED_B}',\n    'format=csv',\n    'header=true',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi-errors",
+    "title": "HTTP と HTTPS の混在",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTPS}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION"
+  },
+  {
+    "group": "multi-errors",
+    "title": "通常のパスと file URI の混在",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FILES}/multi-1.csv',\n    '${DFQ_FILE_URI}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION"
+  },
+  {
+    "group": "multi-errors",
+    "title": "同じ URL の繰り返し",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-1.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION"
+  },
+  {
+    "group": "multi-errors",
+    "title": "source オプションの重複",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/multi-1.csv',\n    'source=${DFQ_HTTP}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "OPTION_CONFLICT"
+  },
+  {
+    "group": "multi-errors",
+    "title": "スキーマの不一致",
+    "sql": "SELECT *\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-mismatch.csv',\n    'format=csv',\n    'header=true',\n    'union_by_name=false'\n);",
+    "expected": null,
+    "diagnostic": "SCHEMA"
+  },
+  {
+    "group": "multi-errors",
+    "title": "2 番目のファイルがない",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/missing.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "404"
+  },
+  {
+    "group": "multi-errors",
+    "title": "異なる形式の混在",
+    "sql": "SELECT *\nFROM READ(\n    's3://dfq-lab-data/multi-1.csv',\n    's3://dfq-lab-data/multi-2.parquet',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": null,
+    "diagnostic": "UNSUPPORTED_FORMAT"
+  },
+  {
+    "group": "multi-errors",
+    "title": "形式判別の失敗",
+    "sql": "SELECT *\nFROM READ(\n    's3://dfq-lab-data/multi-1.csv',\n    's3://dfq-lab-data/multi-unknown.bin',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": null,
+    "diagnostic": "source\\[2\\].*format"
+  },
+  {
+    "group": "multi-errors",
+    "title": "破損した Parquet ファイル",
+    "sql": "SELECT *\nFROM READ(\n    's3://dfq-lab-data/multi-1.parquet',\n    's3://dfq-lab-data/multi-bad.parquet',\n    'format=parquet',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": null,
+    "diagnostic": "CORRUPT_DATA"
+  },
+  {
+    "group": "multi-analyst",
+    "title": "2 番目のエンドポイントの権限を確認",
+    "sql": "SELECT COUNT(*) AS n\nFROM READ(\n    '${DFQ_OTHER}/multi-1.csv',\n    '${DFQ_HTTP}/multi-2.csv',\n    'header=true'\n);",
+    "expected": [
+      [
+        4
+      ]
+    ],
+    "diagnostic": null
+  }
+]

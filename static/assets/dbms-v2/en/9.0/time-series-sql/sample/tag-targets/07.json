@@ -1,0 +1,8 @@
+{
+  "index": 134,
+  "topic": "sample/tag-targets",
+  "title": "Not Designating the DATETIME Target Column",
+  "file": "sample/tag-targets/07.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."
+}

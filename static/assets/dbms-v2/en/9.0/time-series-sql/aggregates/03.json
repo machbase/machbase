@@ -1,0 +1,21 @@
+{
+  "index": 190,
+  "topic": "aggregates",
+  "title": "Excluding NULL Values from the Input Explicitly",
+  "file": "aggregates/03.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      20.0,
+      40.0,
+      20.0,
+      20.0
+    ]
+  ],
+  "columns": [
+    "FIRST_NOT_NULL(V)",
+    "LAST_NOT_NULL(V)",
+    "ARG_MIN(V,Q)",
+    "ARG_MAX(V,Q)"
+  ]
+}

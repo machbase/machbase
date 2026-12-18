@@ -1,0 +1,8 @@
+{
+  "index": 197,
+  "topic": "aggregates",
+  "title": "選択集計の引数数が一致しない",
+  "file": "aggregates/10.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2036 - Function [ARG_MAX] has an invalid argument."
+}

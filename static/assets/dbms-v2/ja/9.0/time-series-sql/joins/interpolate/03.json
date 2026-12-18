@@ -1,0 +1,37 @@
+{
+  "index": 33,
+  "topic": "joins/interpolate",
+  "title": "最大間隔を超える補間はNULLになる",
+  "file": "joins/interpolate/03.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      1,
+      100.0
+    ],
+    [
+      2,
+      null
+    ],
+    [
+      3,
+      900.0
+    ],
+    [
+      4,
+      null
+    ],
+    [
+      5,
+      null
+    ],
+    [
+      6,
+      null
+    ]
+  ],
+  "columns": [
+    "EVENT_ID",
+    "INTERPOLATED_VALUE"
+  ]
+}

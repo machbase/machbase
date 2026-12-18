@@ -1,0 +1,10 @@
+{
+  "index": 83,
+  "topic": "latest",
+  "title": "最新時刻の重複は既定でエラーになる",
+  "file": "latest/09.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2391 - E_TIE_CONFLICT: LATEST ON found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.",
+  "errno": 2391,
+  "sqlstate": "21000"
+}

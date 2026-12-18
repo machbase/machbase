@@ -1,0 +1,80 @@
+-- HTTP で CSV を読む
+SELECT id, v
+FROM READ(
+    'source=${DFQ_HTTP}/measurements.csv',
+    'format=csv',
+    'header=true',
+    'type.id=LONG',
+    'type.v=LONG'
+)
+ORDER BY id;
+
+-- HTTPS で Parquet を読む
+SELECT id, v
+FROM READ(
+    'source=${DFQ_HTTPS}/measurements.parquet',
+    'format=parquet',
+    'source.tls.ca_file=${DFQ_CA}'
+)
+ORDER BY id;
+
+-- HTTP 上の Parquet から 1 行を返す
+SELECT id, v
+FROM READ(
+    'source=${DFQ_HTTP}/measurements.parquet',
+    'format=parquet'
+)
+LIMIT 1;
+
+-- ローカルとリモートの Parquet の基準値を比較
+SELECT COUNT(*) AS N, SUM(v) AS TOTAL
+FROM READ(
+    'source=${DFQ_HTTP}/measurements.parquet',
+    'format=parquet'
+);
+
+-- HTTP の元ファイルを SHA-256 で照合
+SELECT id, v
+FROM READ(
+    'source=${DFQ_HTTP}/measurements.parquet',
+    'format=parquet',
+    'source.consistency=strong',
+    'source.expected_revision=sha256:${DFQ_PARQUET_SHA}'
+)
+ORDER BY id;
+
+-- リモートの JSONL を行として読む
+SELECT id, v
+FROM READ(
+    'source=${DFQ_HTTP}/measurements.jsonl',
+    'format=jsonl',
+    'type.id=LONG',
+    'type.v=LONG'
+)
+ORDER BY id;
+
+-- CSV の空のヘッダーに列名を付ける
+SELECT id, c2, unit, c4
+FROM READ('source=${DFQ_HTTP}/blank-header.csv',
+          'format=csv', 'header=true', 'type.id=LONG', 'type.c2=LONG');
+
+-- TSV の空ヘッダーに付けた列名と既存名の重複を確認
+SELECT id, c2_2, c2
+FROM READ('source=${DFQ_HTTP}/colliding-header.tsv', 'format=tsv',
+          'header=true', 'type.id=LONG', 'type.c2_2=LONG', 'type.c2=LONG');
+
+-- HTTP 応答が示す別の許可済みアドレスを読む
+SELECT id, v
+FROM READ(
+    'source=${DFQ_HTTP}/redirect.csv',
+    'format=csv',
+    'header=true',
+    'type.id=LONG',
+    'type.v=LONG'
+)
+ORDER BY id;
+
+-- RAW で元の Parquet サイズを確認
+SELECT _TOTAL_SIZE AS TOTAL_BYTES
+FROM READ('source=${DFQ_HTTP}/measurements.parquet', 'mode=raw')
+LIMIT 1;

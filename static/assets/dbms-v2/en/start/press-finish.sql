@@ -1,0 +1,6 @@
+-- Drop only the tables you created for this exercise.
+DROP TABLE ED9_NOTES;
+DROP TABLE ED9_WORK;
+DROP TABLE ED9_READING;
+DROP TABLE ED9_EVENT;
+DROP TABLE ED9_MACHINE;

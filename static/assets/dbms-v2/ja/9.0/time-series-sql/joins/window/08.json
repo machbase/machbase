@@ -1,0 +1,8 @@
+{
+  "index": 46,
+  "topic": "joins/window",
+  "title": "右入力の列を集計せずに選択できない",
+  "file": "joins/window/08.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2010 - Syntax error: near token (E_WINDOW_AGGREGATE)."
+}

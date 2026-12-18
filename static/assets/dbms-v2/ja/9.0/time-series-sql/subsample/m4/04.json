@@ -1,0 +1,8 @@
+{
+  "index": 152,
+  "topic": "subsample/m4",
+  "title": "無効なアルゴリズム引数",
+  "file": "subsample/m4/04.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2010 - Syntax error: near token (E_SUBSAMPLE_TARGET)."
+}

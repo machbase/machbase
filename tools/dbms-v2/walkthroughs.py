@@ -20,7 +20,16 @@ def check(actual, expected):
         raise AssertionError(f'actual {actual!r}, expected {expected!r}')
 
 
-def verify(db):
+FIXTURES = {
+    'kr': ('service started', '베어링', '모터 진동과 베어링 점검 이력'),
+    'en': ('service started', 'Bearing', 'Motor vibration and bearing inspection history'),
+    'ja': ('サービスを開始しました', 'ベアリング', 'モーターの振動とベアリングの点検履歴'),
+}
+
+
+def verify(db, lang='kr'):
+    first_log, part, note = FIXTURES[lang]
+    print(f'[{lang}]')
     created = []
     total = 0
 
@@ -32,7 +41,13 @@ def verify(db):
             return cursor.fetchall() if cursor.description else []
 
     def asset(name):
-        return split_sql((ASSETS / (name + '.sql')).read_text(encoding='utf-8'))
+        relative = name + '.sql'
+        path = ASSETS / lang / relative
+        if not path.is_file():
+            if lang != 'kr' and name in ('start/first-log', 'start/press-setup'):
+                raise FileNotFoundError(path)
+            path = ASSETS / relative
+        return split_sql(path.read_text(encoding='utf-8'))
 
     def run(name):
         result = []
@@ -63,7 +78,7 @@ def verify(db):
         raise RuntimeError('Use a separate scratch DB with no matching practice tables.')
     try:
         initial = run('start/first-log')
-        check([r[-1] for r in initial[0]], ['service started'])
+        check([r[-1] for r in initial[0]], [first_log])
         sensor = run('start/first-sensor')
         check([r[-1] for r in sensor[0]], [31, 35, 34])
         latest, delta = run('start/first-query')
@@ -78,8 +93,9 @@ def verify(db):
         visible, history, last_job, candidates = run('start/press-inspect')
         check(visible[0][-2:], (72, 1.8))
         check(history[0][-2:], (79, 2.9))
-        check(last_job[0][0:5], ('PRESS-07', 'MX7', 'LINE-A', 21, '베어링'))
+        check(last_job[0][0:5], ('PRESS-07', 'MX7', 'LINE-A', 21, part))
         check([r[0] for r in candidates], [301, 302])
+        check(candidates[0][2], note)
         check(isclose(candidates[0][-1], 0.0298575, abs_tol=1e-6), True)
         for tick, temp in [('00', 72), ('02', 72), ('03', 79)]:
             stmt = asset('start/press-inspect')[0]
@@ -116,11 +132,13 @@ def main():
     parser.add_argument('--scratch', action='store_true', required=True,
                         help='use only a dedicated, disposable local test database')
     parser.add_argument('--port', type=int, required=True)
+    parser.add_argument('--lang', choices=[*FIXTURES, 'all'], default='kr')
     args = parser.parse_args()
     from machbaseAPI import connect
     with closing(connect(host='127.0.0.1', port=args.port, user='SYS',
                          password=os.environ['V2_DB_PASSWORD'])) as db:
-        verify(db)
+        for lang in (FIXTURES if args.lang == 'all' else [args.lang]):
+            verify(db, lang)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,19 @@
+{
+  "index": 130,
+  "topic": "sample/tag-targets",
+  "title": "Keeping the Tag Row When outside the Tolerance",
+  "file": "sample/tag-targets/03.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "edu27_main",
+      "2027-01-01 00:01:00",
+      null
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "TARGET_TIME",
+    "MOTOR_VALUE"
+  ]
+}

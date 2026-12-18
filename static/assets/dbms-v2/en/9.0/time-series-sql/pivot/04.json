@@ -1,0 +1,17 @@
+{
+  "index": 201,
+  "topic": "pivot",
+  "title": "A Cell Expression over an Aggregate Result",
+  "file": "pivot/04.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      25.666666666666668,
+      7.0
+    ]
+  ],
+  "columns": [
+    "K1_ADJUSTED",
+    "K2_ADJUSTED"
+  ]
+}

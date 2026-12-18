@@ -1,0 +1,17 @@
+{
+  "index": 8,
+  "topic": "joins/asof",
+  "title": "同時刻の候補から論理順序でLASTを選ぶ",
+  "file": "joins/asof/08.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      2,
+      325.0
+    ]
+  ],
+  "columns": [
+    "EVENT_ID",
+    "READING"
+  ]
+}

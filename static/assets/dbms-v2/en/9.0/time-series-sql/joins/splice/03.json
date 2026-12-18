@@ -1,0 +1,34 @@
+{
+  "index": 69,
+  "topic": "joins/splice",
+  "title": "The Span over Which the 21-Second Event Is Carried",
+  "file": "joins/splice/03.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      2,
+      107,
+      324.0
+    ],
+    [
+      2,
+      108,
+      484.0
+    ],
+    [
+      2,
+      109,
+      576.0
+    ],
+    [
+      2,
+      110,
+      784.0
+    ]
+  ],
+  "columns": [
+    "EVENT_ID",
+    "MOTOR_ID",
+    "MOTOR_VALUE"
+  ]
+}

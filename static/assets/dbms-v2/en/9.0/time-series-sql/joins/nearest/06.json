@@ -1,0 +1,19 @@
+{
+  "index": 26,
+  "topic": "joins/nearest",
+  "title": "The Earlier Observation Wins at Equal Distance",
+  "file": "joins/nearest/06.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      5,
+      116,
+      1936.0
+    ]
+  ],
+  "columns": [
+    "EVENT_ID",
+    "MOTOR_ID",
+    "MOTOR_VALUE"
+  ]
+}

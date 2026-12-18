@@ -1,0 +1,8 @@
+{
+  "index": 126,
+  "topic": "sample/alignment",
+  "title": "数値オフセットをTIME ZONE名に指定できない",
+  "file": "sample/alignment/10.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2229 - Invalid argument value for function (TIME ZONE)."
+}

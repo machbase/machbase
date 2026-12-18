@@ -1,0 +1,8 @@
+{
+  "index": 74,
+  "topic": "joins/splice",
+  "title": "An Input with No Explicit Time Axis Is Rejected",
+  "file": "joins/splice/08.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."
+}

@@ -1,0 +1,13 @@
+{
+  "index": 113,
+  "topic": "sample/bounds",
+  "title": "空の出力範囲",
+  "file": "sample/bounds/05.sql",
+  "status": "PASS",
+  "rows": [],
+  "columns": [
+    "NAME",
+    "BUCKET",
+    "V"
+  ]
+}

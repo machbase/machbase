@@ -1,0 +1,931 @@
+[
+  {
+    "group": "file",
+    "title": "Read a CSV file by server path",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FILES}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "file",
+    "title": "Read the same CSV using a file URI",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FILE_URI}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "file",
+    "title": "Represent spaces as %20 in a URI",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FILE_URI}/a%20b.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "file",
+    "title": "Use a literal %20 in a file path",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FILES}/a%20b.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "Read CSV over HTTP",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "Read Parquet over HTTPS",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTPS}/measurements.parquet',\n    'format=parquet',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "Return one row from a Parquet file over HTTP",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.parquet',\n    'format=parquet'\n)\nLIMIT 1;",
+    "expected": [
+      [
+        1,
+        10
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "Compare reference values in local and remote Parquet files",
+    "sql": "SELECT COUNT(*) AS N, SUM(v) AS TOTAL\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.parquet',\n    'format=parquet'\n);",
+    "expected": [
+      [
+        100,
+        50500
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "Verify an HTTP source with SHA-256",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.parquet',\n    'format=parquet',\n    'source.consistency=strong',\n    'source.expected_revision=sha256:${DFQ_PARQUET_SHA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "Read a remote JSONL file as rows",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.jsonl',\n    'format=jsonl',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "Generate column names for blank CSV headers",
+    "sql": "SELECT id, c2, unit, c4\nFROM READ('source=${DFQ_HTTP}/blank-header.csv',\n          'format=csv', 'header=true', 'type.id=LONG', 'type.c2=LONG');",
+    "expected": [
+      [
+        1,
+        10,
+        "C",
+        "sensor"
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "Resolve a generated TSV header that conflicts with an existing name",
+    "sql": "SELECT id, c2_2, c2\nFROM READ('source=${DFQ_HTTP}/colliding-header.tsv', 'format=tsv',\n          'header=true', 'type.id=LONG', 'type.c2_2=LONG', 'type.c2=LONG');",
+    "expected": [
+      [
+        1,
+        10,
+        20
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "Follow an HTTP redirect to another permitted address",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/redirect.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "http",
+    "title": "Check the original Parquet size in RAW mode",
+    "sql": "SELECT _TOTAL_SIZE AS TOTAL_BYTES\nFROM READ('source=${DFQ_HTTP}/measurements.parquet', 'mode=raw')\nLIMIT 1;",
+    "expected": "raw_size",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "Read CSV using anonymous FTP",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTP_ANON}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "Use a .netrc account with FTP",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "Read CSV with explicit FTP TLS",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_EXPLICIT}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.ftp.tls=required',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "Use FTPS with TLS from the start of the connection",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTPS}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "Read Parquet over FTPS",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTPS}/measurements.parquet',\n    'format=parquet',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "ftp",
+    "title": "Read a small CSV file over TFTP",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_TFTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "Select a profile from the shared S3 configuration",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.parquet',\n    'format=parquet',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "Use environment settings without naming a profile",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "Override the profile's addressing style with an explicit option",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.s3.endpoint=${DFQ_S3}',\n    'source.s3.region=us-east-1',\n    'source.s3.addressing_style=path',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "Use the bucket name in the host name",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.s3.addressing_style=virtual',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "Apply SigV4 to a direct HTTPS object URL",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_S3}/dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.s3.auth=sigv4',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "Read a public S3 object anonymously",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-public/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.endpoint=${DFQ_S3}',\n    'source.s3.region=us-east-1',\n    'source.s3.auth=anonymous',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "Use the direct HTTPS address of a public object",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_S3}/dfq-lab-public/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "Encode a space in an object key",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/a%20b.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "Read with a presigned HTTPS URL",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_SIGNED}',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "s3",
+    "title": "Inspect the displayed result for a presigned URL",
+    "sql": "SELECT CASE WHEN _SOURCE LIKE '%X-Amz-Signature%' THEN 0 ELSE 1 END AS MASKED\nFROM READ(\n    'source=${DFQ_SIGNED}',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}',\n    'columns=envelope'\n)\nLIMIT 1;",
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "errors",
+    "title": "Missing HTTP file",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/missing.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "404"
+  },
+  {
+    "group": "errors",
+    "title": "TLS file option with plain HTTP",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|TLS"
+  },
+  {
+    "group": "errors",
+    "title": "Missing CA file",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTPS}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.tls.ca_file=${DFQ_CA}.missing'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|readable server file"
+  },
+  {
+    "group": "errors",
+    "title": "Source differs from the expected SHA-256 digest",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.parquet',\n    'format=parquet',\n    'source.expected_revision=sha256:0000000000000000000000000000000000000000000000000000000000000000'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "SOURCE_CHANGED"
+  },
+  {
+    "group": "errors",
+    "title": "Plaintext option with implicit FTPS",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTPS}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.ftp.tls=none'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|OPTION_CONFLICT|FTPS"
+  },
+  {
+    "group": "errors",
+    "title": "FTP option with TFTP",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_TFTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.ftp.tls=required'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|FTP"
+  },
+  {
+    "group": "errors",
+    "title": "Explicit S3 profile that does not exist",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-missing',\n    'source.s3.endpoint=${DFQ_S3}',\n    'source.s3.region=us-east-1',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "profile|credential"
+  },
+  {
+    "group": "errors",
+    "title": "Addressing style with a complete S3 HTTPS URL",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_S3}/dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.s3.addressing_style=path',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|S3"
+  },
+  {
+    "group": "errors",
+    "title": "Separate profile with a presigned URL",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_SIGNED}',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION|URI|presigned"
+  },
+  {
+    "group": "analyst",
+    "title": "Local file URI and directory privileges",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FILE_URI}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "analyst",
+    "title": "Request without server credentials",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "analyst",
+    "title": "Read S3 with profile privileges",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG',\n    'source.s3.profile=dfq-lab'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "analyst",
+    "title": "Read S3 with environment variable privileges",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=s3://dfq-lab-data/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "analyst",
+    "title": "Read FTPS with NETRC privileges",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_FTPS}/measurements.csv',\n    'format=csv',\n    'header=true',\n    'type.id=LONG',\n    'type.v=LONG'\n)\nORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "analyst",
+    "title": "Check the view caller's endpoint privileges",
+    "sql": "SELECT id, v FROM SYS.DFQ_REMOTE_LAB_VIEW ORDER BY id;",
+    "expected": "matrix",
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Pass two local CSV files as positional arguments",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FILES}/multi-1.csv',\n    '${DFQ_FILES}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Pass a list of local CSV files in sources",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_FILES}/multi-1.csv,${DFQ_FILES}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Use a glob in an ordinary path",
+    "sql": "SELECT id, v FROM READ('${DFQ_FILES}/multi-[12].csv', 'header=true') ORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Query two file URIs",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FILE_URI}/multi-1.csv',\n    '${DFQ_FILE_URI}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Aggregate a list of file URIs",
+    "sql": "SELECT COUNT(*) AS n, SUM(v) AS total\nFROM READ(\n    'sources=${DFQ_FILE_URI}/multi-1.csv,${DFQ_FILE_URI}/multi-2.csv',\n    'header=true'\n);",
+    "expected": [
+      [
+        4,
+        100
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Read two CSV files over HTTP",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-2.csv',\n    'format=csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Detect JSON over HTTP automatically",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_HTTP}/multi-1.json,${DFQ_HTTP}/multi-2.json'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Pass HTTPS Parquet files as positional arguments and set the format",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM READ(\n    '${DFQ_HTTPS}/multi-1.parquet',\n    '${DFQ_HTTPS}/multi-2.parquet',\n    'format=parquet',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Detect a list of HTTPS Parquet files automatically",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM READ(\n    'sources=${DFQ_HTTPS}/multi-1.parquet,${DFQ_HTTPS}/multi-2.parquet',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Compare two READ calls joined with UNION ALL",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM (\n    SELECT episode_index FROM READ('source=${DFQ_HTTPS}/multi-1.parquet',\n        'format=parquet', 'source.tls.ca_file=${DFQ_CA}', 'source.consistency=strong')\n    UNION ALL\n    SELECT episode_index FROM READ('source=${DFQ_HTTPS}/multi-2.parquet',\n        'format=parquet', 'source.tls.ca_file=${DFQ_CA}', 'source.consistency=strong')\n) files;",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Read CSV and JSON separately and combine the results",
+    "sql": "SELECT id, v FROM (\n    SELECT id, v FROM READ('source=${DFQ_HTTP}/multi-1.csv', 'format=csv', 'header=true')\n    UNION ALL\n    SELECT id, v FROM READ('source=${DFQ_HTTP}/multi-2.json', 'format=json')\n) files ORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Read two files using anonymous FTP",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FTP_ANON}/multi-1.csv',\n    '${DFQ_FTP_ANON}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Read two files using an FTP account",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_FTP}/multi-1.csv,${DFQ_FTP}/multi-2.csv',\n    'header=true',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Read two files with explicit TLS",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_EXPLICIT}/multi-1.csv',\n    '${DFQ_EXPLICIT}/multi-2.csv',\n    'header=true',\n    'source.ftp.tls=required',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Read two files over FTPS",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_FTPS}/multi-1.csv,${DFQ_FTPS}/multi-2.csv',\n    'header=true',\n    'source.tls.ca_file=${DFQ_CA}',\n    'source.ftp.netrc_file=${DFQ_NETRC}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Read two files over TFTP",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_TFTP}/multi-1.csv',\n    '${DFQ_TFTP}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Pass S3 CSV objects as positional arguments",
+    "sql": "SELECT id, v\nFROM READ(\n    's3://dfq-lab-data/multi-1.csv',\n    's3://dfq-lab-data/multi-2.csv',\n    'format=csv',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Detect a list of S3 CSV objects automatically",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=s3://dfq-lab-data/multi-1.csv,s3://dfq-lab-data/multi-2.csv',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Detect a list of S3 JSON objects automatically",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=s3://dfq-lab-data/multi-1.json,s3://dfq-lab-data/multi-2.json',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Aggregate two S3 Parquet objects",
+    "sql": "SELECT COUNT(*) AS n, SUM(episode_index) AS total\nFROM READ(\n    's3://dfq-lab-data/multi-1.parquet',\n    's3://dfq-lab-data/multi-2.parquet',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": [
+      [
+        24000,
+        287988000
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Keep duplicate rows from different paths",
+    "sql": "SELECT COUNT(*) AS n, SUM(v) AS total\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-repeat.csv',\n    'header=true'\n);",
+    "expected": [
+      [
+        4,
+        60
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Supply files in reverse order and sort by ID",
+    "sql": "SELECT id, v\nFROM READ(\n    'sources=${DFQ_HTTP}/multi-2.csv,${DFQ_HTTP}/multi-1.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Input order and file names",
+    "sql": "SELECT id, filename\nFROM READ(\n    '${DFQ_HTTP}/multi-2.csv',\n    '${DFQ_HTTP}/multi-1.csv',\n    'header=true',\n    'filename=true'\n);",
+    "expected": [
+      [
+        3,
+        "${DFQ_HTTP}/multi-2.csv"
+      ],
+      [
+        4,
+        "${DFQ_HTTP}/multi-2.csv"
+      ],
+      [
+        1,
+        "${DFQ_HTTP}/multi-1.csv"
+      ],
+      [
+        2,
+        "${DFQ_HTTP}/multi-1.csv"
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi",
+    "title": "Two presigned HTTPS URLs",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_SIGNED_A}',\n    '${DFQ_SIGNED_B}',\n    'format=csv',\n    'header=true',\n    'source.tls.ca_file=${DFQ_CA}'\n)\nORDER BY id;",
+    "expected": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        4,
+        40
+      ]
+    ],
+    "diagnostic": null
+  },
+  {
+    "group": "multi-errors",
+    "title": "Mix HTTP and HTTPS",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTPS}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION"
+  },
+  {
+    "group": "multi-errors",
+    "title": "Mix plain paths and file URIs",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_FILES}/multi-1.csv',\n    '${DFQ_FILE_URI}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION"
+  },
+  {
+    "group": "multi-errors",
+    "title": "Repeat the same URL",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-1.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "INVALID_OPTION"
+  },
+  {
+    "group": "multi-errors",
+    "title": "Duplicate source options",
+    "sql": "SELECT id, v\nFROM READ(\n    'source=${DFQ_HTTP}/multi-1.csv',\n    'source=${DFQ_HTTP}/multi-2.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "OPTION_CONFLICT"
+  },
+  {
+    "group": "multi-errors",
+    "title": "Incompatible schemas",
+    "sql": "SELECT *\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/multi-mismatch.csv',\n    'format=csv',\n    'header=true',\n    'union_by_name=false'\n);",
+    "expected": null,
+    "diagnostic": "SCHEMA"
+  },
+  {
+    "group": "multi-errors",
+    "title": "Missing second file",
+    "sql": "SELECT id, v\nFROM READ(\n    '${DFQ_HTTP}/multi-1.csv',\n    '${DFQ_HTTP}/missing.csv',\n    'header=true'\n)\nORDER BY id;",
+    "expected": null,
+    "diagnostic": "404"
+  },
+  {
+    "group": "multi-errors",
+    "title": "Mixed file formats",
+    "sql": "SELECT *\nFROM READ(\n    's3://dfq-lab-data/multi-1.csv',\n    's3://dfq-lab-data/multi-2.parquet',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": null,
+    "diagnostic": "UNSUPPORTED_FORMAT"
+  },
+  {
+    "group": "multi-errors",
+    "title": "Format detection fails",
+    "sql": "SELECT *\nFROM READ(\n    's3://dfq-lab-data/multi-1.csv',\n    's3://dfq-lab-data/multi-unknown.bin',\n    'header=true',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": null,
+    "diagnostic": "source\\[2\\].*format"
+  },
+  {
+    "group": "multi-errors",
+    "title": "Corrupt Parquet file",
+    "sql": "SELECT *\nFROM READ(\n    's3://dfq-lab-data/multi-1.parquet',\n    's3://dfq-lab-data/multi-bad.parquet',\n    'format=parquet',\n    'source.s3.profile=dfq-lab',\n    'source.tls.ca_file=${DFQ_CA}'\n);",
+    "expected": null,
+    "diagnostic": "CORRUPT_DATA"
+  },
+  {
+    "group": "multi-analyst",
+    "title": "Check privileges for the second endpoint",
+    "sql": "SELECT COUNT(*) AS n\nFROM READ(\n    '${DFQ_OTHER}/multi-1.csv',\n    '${DFQ_HTTP}/multi-2.csv',\n    'header=true'\n);",
+    "expected": [
+      [
+        4
+      ]
+    ],
+    "diagnostic": null
+  }
+]

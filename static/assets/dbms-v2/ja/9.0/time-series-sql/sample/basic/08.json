@@ -1,0 +1,8 @@
+{
+  "index": 91,
+  "topic": "sample/basic",
+  "title": "数値と単位を離して指定できない",
+  "file": "sample/basic/08.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2380 - SAMPLE BY requires a positive interval with one unit: ns, us, ms, s, m, h, d, w, mo, or y. Examples: 1ns, 1mo."
+}

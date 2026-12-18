@@ -1,0 +1,8 @@
+{
+  "index": 20,
+  "topic": "joins/lt",
+  "title": "A LOG Input with No Time Axis Is Rejected",
+  "file": "joins/lt/10.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."
+}

@@ -1,0 +1,12 @@
+{
+  "index": 80,
+  "topic": "latest",
+  "title": "A Device with No Input",
+  "file": "latest/06.sql",
+  "status": "PASS",
+  "rows": [],
+  "columns": [
+    "NAME",
+    "VALUE"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "index": 120,
+  "topic": "sample/alignment",
+  "title": "Shift midnight by 30 minutes with OFFSET",
+  "file": "sample/alignment/04.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      1798644600000000000,
+      18
+    ]
+  ],
+  "columns": [
+    "BUCKET_NS",
+    "N"
+  ]
+}

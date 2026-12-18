@@ -1,0 +1,19 @@
+{
+  "index": 72,
+  "topic": "joins/splice",
+  "title": "The Last Event and the Preceding motor State",
+  "file": "joins/splice/06.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      6,
+      118,
+      2500.0
+    ]
+  ],
+  "columns": [
+    "EVENT_ID",
+    "MOTOR_ID",
+    "MOTOR_VALUE"
+  ]
+}

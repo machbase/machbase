@@ -1,0 +1,29 @@
+{
+  "index": 123,
+  "topic": "sample/alignment",
+  "title": "FROMで1秒を原点とする2秒軸を指定する",
+  "file": "sample/alignment/07.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "A",
+      1,
+      24.0
+    ],
+    [
+      "A",
+      3,
+      null
+    ],
+    [
+      "A",
+      5,
+      30.0
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "BUCKET",
+    "V"
+  ]
+}

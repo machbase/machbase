@@ -1,0 +1,8 @@
+{
+  "index": 196,
+  "topic": "aggregates",
+  "title": "Using an ARRAY as the Selection Key Is Rejected",
+  "file": "aggregates/09.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2037 - Function [ARG_MIN] argument data type does not match."
+}

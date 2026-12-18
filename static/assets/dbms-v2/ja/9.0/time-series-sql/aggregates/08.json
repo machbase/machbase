@@ -1,0 +1,17 @@
+{
+  "index": 195,
+  "topic": "aggregates",
+  "title": "通常の有効な観測を補正合計する",
+  "file": "aggregates/08.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      90.0,
+      90.0
+    ]
+  ],
+  "columns": [
+    "KSUM(V)",
+    "NSUM(V)"
+  ]
+}

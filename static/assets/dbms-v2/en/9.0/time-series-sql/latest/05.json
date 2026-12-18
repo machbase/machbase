@@ -1,0 +1,17 @@
+{
+  "index": 79,
+  "topic": "latest",
+  "title": "A Value Filter before the Latest Is Selected",
+  "file": "latest/05.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "alpha",
+      5.0
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "VALUE"
+  ]
+}

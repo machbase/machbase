@@ -1,0 +1,19 @@
+{
+  "index": 72,
+  "topic": "joins/splice",
+  "title": "最後のイベントと直前のmotor状態を確認する",
+  "file": "joins/splice/06.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      6,
+      118,
+      2500.0
+    ]
+  ],
+  "columns": [
+    "EVENT_ID",
+    "MOTOR_ID",
+    "MOTOR_VALUE"
+  ]
+}

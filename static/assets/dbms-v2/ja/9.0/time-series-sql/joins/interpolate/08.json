@@ -1,0 +1,8 @@
+{
+  "index": 38,
+  "topic": "joins/interpolate",
+  "title": "COLUMNSにない右入力の列は直接選択できない",
+  "file": "joins/interpolate/08.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2378 - Column (m.ID) is unavailable after INTERPOLATE JOIN. Use an output column from COLUMNS or a supported join key."
+}

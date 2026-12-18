@@ -1,0 +1,13 @@
+{
+  "index": 70,
+  "topic": "joins/splice",
+  "title": "Checking for Events with No Right-Hand Side",
+  "file": "joins/splice/04.sql",
+  "status": "PASS",
+  "rows": [],
+  "columns": [
+    "EVENT_ID",
+    "MOTOR_ID",
+    "MOTOR_VALUE"
+  ]
+}

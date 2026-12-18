@@ -1,0 +1,21 @@
+{
+  "index": 65,
+  "topic": "joins/ordinary",
+  "title": "RIGHT JOIN の後の WHERE で未一致の行を除く",
+  "file": "joins/ordinary/11.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      1,
+      101
+    ],
+    [
+      1,
+      102
+    ]
+  ],
+  "columns": [
+    "LEFT_ID",
+    "RIGHT_ID"
+  ]
+}

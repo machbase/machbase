@@ -1,0 +1,17 @@
+{
+  "index": 133,
+  "topic": "sample/tag-targets",
+  "title": "タグ集合の目標時刻で元の観測を補間する",
+  "file": "sample/tag-targets/06.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "edu27_main",
+      444.0
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "INTERPOLATED_VALUE"
+  ]
+}

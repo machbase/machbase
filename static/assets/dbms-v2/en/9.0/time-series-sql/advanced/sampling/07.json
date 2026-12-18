@@ -1,0 +1,8 @@
+{
+  "index": 177,
+  "topic": "advanced/sampling",
+  "title": "A Missing Output Range for EXPECT KEYS",
+  "file": "advanced/sampling/07.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2010 - Syntax error: near token (EXPECT KEYS requires one key and FROM/TO)."
+}

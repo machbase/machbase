@@ -1,0 +1,19 @@
+{
+  "index": 193,
+  "topic": "aggregates",
+  "title": "Preserving the DECIMAL Payload Type",
+  "file": "aggregates/06.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "20.25",
+      "40.25",
+      "20.25"
+    ]
+  ],
+  "columns": [
+    "FIRST_NOT_NULL(P)",
+    "LAST_NOT_NULL(P)",
+    "ARG_MIN(P,Q)"
+  ]
+}

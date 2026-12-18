@@ -1,0 +1,17 @@
+{
+  "index": 118,
+  "topic": "sample/alignment",
+  "title": "Midnight in Seoul",
+  "file": "sample/alignment/02.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      1798729200000000000,
+      18
+    ]
+  ],
+  "columns": [
+    "BUCKET_NS",
+    "N"
+  ]
+}

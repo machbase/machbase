@@ -1,0 +1,19 @@
+{
+  "index": 128,
+  "topic": "sample/tag-targets",
+  "title": "The Nearest Observation at a Tag Set's Reference Time",
+  "file": "sample/tag-targets/01.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "edu27_main",
+      "2027-01-01 00:00:21",
+      484.0
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "TARGET_TIME",
+    "MOTOR_VALUE"
+  ]
+}

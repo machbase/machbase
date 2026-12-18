@@ -1,0 +1,17 @@
+{
+  "index": 120,
+  "topic": "sample/alignment",
+  "title": "OFFSET で午前 0 時の境界を 30 分移動",
+  "file": "sample/alignment/04.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      1798644600000000000,
+      18
+    ]
+  ],
+  "columns": [
+    "BUCKET_NS",
+    "N"
+  ]
+}

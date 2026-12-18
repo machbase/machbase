@@ -1,0 +1,25 @@
+{
+  "index": 125,
+  "topic": "sample/alignment",
+  "title": "夏時間の終了による 25 時間の日",
+  "file": "sample/alignment/09.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      1729893600000000000,
+      1
+    ],
+    [
+      1729980000000000000,
+      1
+    ],
+    [
+      1730070000000000000,
+      1
+    ]
+  ],
+  "columns": [
+    "BUCKET_NS",
+    "N"
+  ]
+}

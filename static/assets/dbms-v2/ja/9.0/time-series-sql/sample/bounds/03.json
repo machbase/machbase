@@ -1,0 +1,34 @@
+{
+  "index": 111,
+  "topic": "sample/bounds",
+  "title": "FROMの外の実測で最初の出力を補間する",
+  "file": "sample/bounds/03.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      "A",
+      1,
+      22.0
+    ],
+    [
+      "A",
+      2,
+      24.0
+    ],
+    [
+      "A",
+      3,
+      26.0
+    ],
+    [
+      "A",
+      4,
+      28.0
+    ]
+  ],
+  "columns": [
+    "NAME",
+    "BUCKET",
+    "V"
+  ]
+}

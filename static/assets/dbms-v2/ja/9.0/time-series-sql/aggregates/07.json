@@ -1,0 +1,19 @@
+{
+  "index": 194,
+  "topic": "aggregates",
+  "title": "大きな値の相殺でKSUMとNSUMを比較する",
+  "file": "aggregates/07.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "columns": [
+    "SUM(V)",
+    "KSUM(V)",
+    "NSUM(V)"
+  ]
+}

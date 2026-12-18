@@ -1,0 +1,8 @@
+{
+  "index": 158,
+  "topic": "subsample/uniform",
+  "title": "The Clause Form without Emitting the Selected Time",
+  "file": "subsample/uniform/05.sql",
+  "status": "EXPECTED_ERROR",
+  "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."
+}
