@@ -1,10 +1,19 @@
 ---
 type: dbms-v2
-title: 시스템 카탈로그 레퍼런스
+title: 메타 테이블과 가상 테이블
 weight: 30
 toc: true
 original: /kr/dbms/reference/system-catalog/
+description: 열과 키를 확인할 때는 M$SYS, 실행 중인 상태를 점검할 때는 V$로 시작합니다.
 ---
+
+| 질문 | 시작할 곳 |
+|---|---|
+| 컬럼을 생략해도 되나요? | [키·필수 입력·자동 번호](/kr/dbms-v2/reference/system-catalog/meta/#keys90) |
+| 방금 어떤 행이 거부됐나요? | [V$INSERT_ERRORS](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#vinsert-errors) |
+| 검색 인덱스가 준비됐나요? | [검색 인덱스 상태](/kr/dbms-v2/reference/system-catalog/search-indexes/) |
+| 롤업이 지연됐나요? | [V$ROLLUP](/kr/dbms-v2/reference/system-catalog/vrollup/) |
+| 백업 이미지가 연결됐나요? | [V$STORAGE_MOUNT_DATABASES](/kr/dbms-v2/reference/system-catalog/vstorage-mount/) |
 
 {{< dbms_since >}}
 

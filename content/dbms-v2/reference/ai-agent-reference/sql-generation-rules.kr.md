@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: sql-generation-rules
+title: 실행할 SQL 작성과 검증
 weight: 80
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/sql-generation-rules/
+description: 사용 가능한 문법, 입력 제약, 예상 행 수를 확인한 후 실제 문장을 조합합니다.
 ---
+
+[구문도](/kr/dbms-v2/sql/grammar/)에서 선택 경로를 확인한 후 같은 페이지에서 조합 제약까지 읽습니다. 예를 들어 COPY의 대상 열 목록과 BY NAME을 동시에 사용하면 안 됩니다.
+
+[이름 매핑 실습](/kr/dbms-v2/sql/syntax/validate/#mapping)
 
 {{< dbms_since >}}
 

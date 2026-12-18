@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: operations-checklist
+title: 운영 변경 전 점검표
 weight: 100
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/operations-checklist/
+description: 읽기 전용 진단, 실제 변경과 실행 후 판정을 분리합니다.
 ---
+
+서버 기동이 성공해도 의도한 DB를 복원했다는 보장은 없습니다. 복원 경로, 명령 종료 상태, 누락되어서는 안 되는 테이블과 기준 건수 및 합계까지 확인합니다.
+
+[복원 시험의 예](/kr/dbms-v2/cookbook/check-restore/)
 
 {{< dbms_since >}}
 

@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: task-map
+title: 업무별 답변 경로
 weight: 30
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/task-map/
+description: 사용자가 원하는 최종 결과로부터 필요한 테이블과 조회 방식을 선택합니다.
 ---
+
+“여러 설비의 센서를 합산”이라는 요청에는 공유 계량기 한 대를 한 번만 셀지, 설비별로 반복 표시할지 확인이 필요합니다. 합계와 상세 보고서의 집계 단위를 나눠 설명하세요.
+
+[공유 센서의 IN과 JOIN 비교](/kr/dbms-v2/cookbook/building/)
 
 {{< dbms_since >}}
 

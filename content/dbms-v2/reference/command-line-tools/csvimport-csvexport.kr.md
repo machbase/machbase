@@ -73,7 +73,7 @@ id,label
 ```
 
 기존 테이블에 `ID`와 `LABEL`이 같은 순서로 있는지 확인하세요. `-H`는 첫 레코드를 건너뛰며
-이름으로 순서를 맞추지 않습니다. 컬럼 순서가 다르면 [BY NAME](/kr/dbms-v2/reference/sql/syntax/validate/#mapping)을 검토하세요.
+이름으로 순서를 맞추지 않습니다. 컬럼 순서가 다르면 [BY NAME](/kr/dbms-v2/sql/syntax/validate/#mapping)을 검토하세요.
 
 ```bash
 csvimport -t table_name -d data.csv -H

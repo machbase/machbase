@@ -1,21 +1,25 @@
 ---
 type: dbms-v2
-title: canonical-url-map
+title: 작업별 기준 문서 주소
 weight: 20
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/canonical-url-map/
+description: 개편 전 통합본과 한국어 리뷰본의 경로를 섞지 않도록 문서 이름과 기준 주소를 대조합니다.
 ---
+
+아래의 `/kr/dbms-v2/`는 리뷰 환경의 경로입니다. 기존 공개 매뉴얼의 주소가 필요하면 각 문서의 원문 비교를 사용하세요. 외부 답변에 아직 공개되지 않은 리뷰 주소를 포함하지 않습니다.
+
+[개편 전후의 주제별 경로](/kr/dbms-v2/reference/manual-map/)
 
 {{< dbms_since >}}
 
-Machbase DBMS 통합 매뉴얼의 주요 canonical URL입니다. 세부 페이지는 각 장의 목차에서
-찾고, 이전 URL보다 아래 정본을 우선합니다.
+각 주제의 상세 본문은 해당 섹션에서 찾을 수 있습니다.
 
 ## 시작과 개념
 
-| 주제 | Canonical URL |
+| 주제 | 리뷰본 경로 |
 |------|---------------|
-| DBMS 매뉴얼 | `/dbms/` |
+| DBMS 매뉴얼 | `/kr/dbms-v2/` |
 | 시작하기 | `/kr/dbms-v2/getting-started/` |
 | 핵심 개념 | `/kr/dbms-v2/concepts/` |
 | 설치와 업그레이드 | `/kr/dbms-v2/operations/install/` |
@@ -23,7 +27,7 @@ Machbase DBMS 통합 매뉴얼의 주요 canonical URL입니다. 세부 페이�
 
 ## 테이블과 분석
 
-| 주제 | Canonical URL |
+| 주제 | 리뷰본 경로 |
 |------|---------------|
 | TAG | `/kr/dbms-v2/tables/tag/` |
 | ROLLUP | `/kr/dbms-v2/tables/rollup/` |
@@ -39,7 +43,7 @@ Machbase DBMS 통합 매뉴얼의 주요 canonical URL입니다. 세부 페이�
 
 ## 개발, 운영, 레퍼런스
 
-| 주제 | Canonical URL |
+| 주제 | 리뷰본 경로 |
 |------|---------------|
 | SDK/API | `/kr/dbms-v2/connect/` |
 | 성능 | `/kr/dbms-v2/operations/tuning/` |

@@ -1,10 +1,14 @@
 ---
 type: dbms-v2
-title: Timezone 설정 사전
+title: 시간대 이름과 시각 해석
 weight: 50
 toc: true
 original: /kr/dbms/reference/configuration/configuration-timezone/
+description: 시간대 설정을 바꾸기 전에 입력값에 이미 UTC 오프셋이 있는지 확인합니다.
 ---
+
+서버 기록이 정확해도 화면에 적용한 시간대에 따라 날짜가 달라집니다.
+[지역 시간 변환 실습](/kr/dbms-v2/query/time-zones/)에서 UTC, 서울, 뉴욕을 번갈아 비교해 보세요.
 
 {{< dbms_since "v8.5.0" >}}
 

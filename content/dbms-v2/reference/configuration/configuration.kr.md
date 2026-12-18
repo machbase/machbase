@@ -1,10 +1,16 @@
 ---
 type: dbms-v2
-title: 설정 프로퍼티 사전
+title: Standard 설정 키와 기본값
 weight: 10
 toc: true
 original: /kr/dbms/reference/configuration/configuration/
+description: 검색창에 PORT_NO처럼 설정명을 입력하거나 캐시, 메모리 같은 용도로 찾아보세요.
 ---
+
+{{< v2-lookup "설정 키 찾기" "예) PORT_NO, 메모리, CACHE" >}}
+
+값을 변경하기 전 현재 값을 기록합니다. 기본값과 패키지의 예시 설정은 다를 수 있습니다.
+Express 라이선스가 고정하는 항목은 [저장소와 자원 설정](/kr/dbms-v2/operations/license/)도 함께 확인하세요.
 
 {{< dbms_since >}}
 

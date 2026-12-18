@@ -1,10 +1,14 @@
 ---
 type: dbms-v2
-title: 테이블 타입별 기능 지원표
+title: 테이블별 SQL 기능 비교
 weight: 20
 toc: true
 original: /kr/dbms/reference/support-scope-constraints/table-types-type/
+description: 테이블 유형이 정해졌다면 해당 행의 입력·변경·삭제 제약을 확인합니다.
 ---
+
+테이블을 아직 정하지 않았다면 [측정, 사건, 업무 변경과 상태](/kr/dbms-v2/tables/)부터 구분하세요.
+측정값의 정정과 기준 정보 갱신은 대상 행을 고르는 기준이 서로 다릅니다.
 
 {{< dbms_since >}}
 

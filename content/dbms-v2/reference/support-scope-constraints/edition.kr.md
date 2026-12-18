@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: Edition별 기능 지원표
+title: 에디션별 기능 지원표
 weight: 10
 toc: true
 original: /kr/dbms/reference/support-scope-constraints/edition/
+description: 사용할 테이블을 먼저 고르고 운영 방식과 에디션을 결정하세요.
 ---
+
+한 서버에서 지원되는 기능이 여러 Warehouse에 분산되어도 같은 방식으로 실행되는지 확인합니다.
+예를 들어 관계형 트랜잭션과 재귀 SQL을 사용하는 실습은 Standard 기준입니다.
+[Express](/kr/dbms-v2/operations/license/)에는 별도의 라이선스와 자원 한도가 있습니다.
 
 {{< dbms_since >}}
 

@@ -1,10 +1,14 @@
 ---
 type: dbms-v2
-title: V$ROLLUP 사전
+title: V$ROLLUP · 실행 중인 집계 상태
 weight: 30
 toc: true
 original: /kr/dbms/reference/system-catalog/vrollup/
+description: 원본 입력이 있는데 보고서가 비었다면 롤업의 대상, 동작 상태와 처리 구간을 대조합니다.
 ---
+
+집계 주기는 통계 한 행이 대표하는 간격입니다. 작업이 깨어나는 간격은 다를 수 있습니다.
+[원본과 집계 결과 대조](/kr/dbms-v2/cookbook/energy-rollup/) 후에도 누락이 남으면 [지연 원인](/kr/dbms-v2/troubleshooting/rollup/)을 확인합니다.
 
 {{< dbms_since >}}
 

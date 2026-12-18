@@ -4,7 +4,11 @@ title: TRANSACTION 기능 지원표
 weight: 30
 toc: true
 original: /kr/dbms/reference/support-scope-constraints/rdb/
+description: 업무 변경을 한 번에 확정하기 전 사용 중인 클라이언트의 트랜잭션 경계를 확인합니다.
 ---
+
+9.0에서 대상 DDL을 섞으면 선행 변경이 먼저 확정될 수 있습니다.
+[단계별 상태 비교](/kr/dbms-v2/architecture/visibility/)에서 같은 연결의 ROLLBACK이 어떤 행에 영향을 주는지 확인합니다.
 
 {{< dbms_since "v8.7.0" >}}
 

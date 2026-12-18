@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: support-matrix
+title: 버전·에디션·SDK 지원 판정
 weight: 40
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/support-matrix/
+description: 서버의 문법 지원과 프로그램에서 읽을 수 있는 결과 형태를 따로 확인합니다.
 ---
+
+서버가 시간대 없는 TIMESTAMP를 지원하더라도 드라이버의 네이티브 타입과 시간 정밀도는 다를 수 있습니다. 서버의 반환값과 사용자가 관찰한 값을 함께 기록합니다.
+
+[호환 범위](/kr/dbms-v2/reference/support-scope-constraints/compatibility-xma-protocol/) · [SDK 지원표](/kr/dbms-v2/connect/sdk-support-scope/)
 
 {{< dbms_since >}}
 

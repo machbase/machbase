@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: 전체 가상 테이블 레퍼런스
+title: 가상 테이블 전체 컬럼
 weight: 90
 toc: true
 original: /kr/dbms/reference/system-catalog/virtual-table-full/
+description: 뷰 이름이나 컬럼으로 검색해 해당 항목으로 이동합니다. 에디션과 서버 버전에 따라 지원하는 뷰가 다릅니다.
 ---
+
+{{< v2-lookup "가상 테이블 빠른 검색" "예) V$LICENSE_INFO, READ_REJECTED, V$ROLLUP" >}}
 
 {{< dbms_since >}}
 

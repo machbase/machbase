@@ -1,10 +1,16 @@
 ---
 type: dbms-v2
-title: 지원 범위와 제약
+title: 기능 지원과 제약
 weight: 80
 toc: true
 original: /kr/dbms/reference/support-scope-constraints/
+description: 버전, 에디션, 대상 테이블과 클라이언트를 하나씩 대조해 실제로 사용할 수 있는 기능을 판정합니다.
 ---
+
+{{< v2-path "검토 순서" "[서버 버전](/kr/dbms-v2/release-notes/)" "[에디션](/kr/dbms-v2/reference/support-scope-constraints/edition/)" "[테이블](/kr/dbms-v2/reference/support-scope-constraints/table-types-type/)" "[SDK](/kr/dbms-v2/connect/sdk-support-scope/)" >}}
+
+예를 들어 에디션별 표에서 TAG를 지원하더라도 정정할 열과 조건의 제약이 별도로 존재합니다.
+[측정값 UPDATE](/kr/dbms-v2/reference/support-scope-constraints/tag-data-update/)와 메타데이터 변경 권한을 나눠 확인합니다.
 
 {{< dbms_since >}}
 

@@ -1,10 +1,14 @@
 ---
 type: dbms-v2
-title: TAG data UPDATE 지원표
+title: TAG 측정값 정정 조건
 weight: 40
 toc: true
 original: /kr/dbms/reference/support-scope-constraints/tag-data-update/
+description: 특정 시각의 값을 정정하기 전에 대상 행과 영향받는 집계 구간을 확인합니다.
 ---
+
+[TAG 정정 실습](/kr/dbms-v2/tables/tag/tag-data-update-correction/)에서 변경 전후 원본 값을 비교하세요.
+메타데이터의 장비 속성을 고칠 때는 [TAG 메타데이터](/kr/dbms-v2/tables/tag/tag-metadata/)의 절차를 사용합니다.
 
 {{< dbms_since "v8.7.0" >}}
 

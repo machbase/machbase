@@ -1,10 +1,14 @@
 ---
 type: dbms-v2
-title: LOOKUP SQL/JSON 지원표
+title: LOOKUP의 JSON 조회·변경 범위
 weight: 50
 toc: true
 original: /kr/dbms/reference/support-scope-constraints/lookup-sql-json/
+description: 기준 정보에 담긴 속성을 읽고 변경할 때 경로 추출과 행 선택 규칙을 구분합니다.
 ---
+
+같은 키를 가진 원본 한 행에서 경로가 없을 때와 값이 JSON null일 때의 동작을 대조합니다.
+[JSON 경로와 연산자](/kr/dbms-v2/sql/functions/operators-json/)에서 반환 타입을 먼저 확인하세요.
 
 {{< dbms_since >}}
 

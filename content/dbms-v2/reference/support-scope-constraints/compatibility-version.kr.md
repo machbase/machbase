@@ -1,10 +1,19 @@
 ---
 type: dbms-v2
-title: 버전 및 호환성
+title: 버전별 동작과 지원 종료 이력
 weight: 100
 toc: true
 original: /kr/dbms/reference/support-scope-constraints/compatibility-version/
+description: 원래 사용하던 기능의 이름으로 이전 경로를 찾습니다. 종료 시점과 동작 변경을 구분하세요.
 ---
+
+| 설치본 | 먼저 확인할 내용 |
+|---|---|
+| 8.5 | [8.7부터 지원이 끝난 항목](#removed-features-870) |
+| 8.7 | [SQL과 SDK 동작 변경](#upgrade90) 및 [저장소 형식](#dbms-90-array-meta) |
+| 9.0 | [재설정이 필요한 항목과 종료된 기능](#removed-features-900) |
+
+[실제 설치와 데이터 이관 순서](/kr/dbms-v2/operations/install/upgrade/)에서 전환 전후의 점검 절차를 확인합니다.
 
 {{< dbms_since >}}
 

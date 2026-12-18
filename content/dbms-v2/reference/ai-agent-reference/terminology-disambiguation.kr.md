@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: terminology-disambiguation
+title: 혼동하기 쉬운 용어
 weight: 70
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/terminology-disambiguation/
+description: 비슷한 용어가 서로 다른 동작을 가리키는 경우를 구별합니다.
 ---
+
+샘플링은 일정 구간의 새 값을 계산하는 SAMPLE BY와 원본 일부를 선택하는 SUBSAMPLE로 나뉩니다. “한 시간에 한 번 평균”과 “차트에 원본 100개 표시”의 답은 다릅니다.
+
+[시간 구간 집계](/kr/dbms-v2/query/sample/) · [점 선택 비교](/kr/dbms-v2/query/subsample/)
 
 {{< dbms_since >}}
 

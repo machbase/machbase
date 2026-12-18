@@ -1,10 +1,14 @@
 ---
 type: dbms-v2
-title: ROLLUP 지원 범위
+title: ROLLUP 종류별 지원표
 weight: 60
 toc: true
 original: /kr/dbms/reference/support-scope-constraints/rollup/
+description: 기본 통계, 정렬한 극값과 별도 대상에 저장하는 사용자 정의 집계를 비교합니다.
 ---
+
+설계할 때 [원본 테이블과 생성 조건](/kr/dbms-v2/tables/rollup/target-tag-table-design/)을 먼저 확인합니다.
+입력 시각이 늦거나 값이 바뀔 수 있으면 [재집계 가능 범위](/kr/dbms-v2/tables/rollup/rollup-rebuild/)도 검토하세요.
 
 {{< dbms_since >}}
 

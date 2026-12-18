@@ -4,39 +4,36 @@ title: 시스템 레퍼런스
 weight: 160
 toc: true
 original: /kr/dbms/reference/
+description: 운영 중 마주친 이름과 숫자를 기준으로 설정값, 카탈로그, 명령줄 옵션과 오류 대응을 확인합니다.
 ---
 
-{{< dbms_since >}}
+{{< v2-cards >}}
+reference/configuration|설정 키 찾기|기본값과 범위, 변경 후 재기동 여부
+reference/system-catalog|V$와 M$SYS|읽으려는 상태와 컬럼, 뷰별 조회 범위
+reference/command-line-tools|명령줄 도구|서버 제어, 파일 입력, SQL 실행과 Cluster 관리
+reference/error-codes|오류 번호|원인별 진단과 버전별 메시지
+reference/sqlstate|SQLSTATE|SDK가 반환한 오류 상태 대조
+reference/support-scope-constraints|에디션과 버전|테이블 지원표, 동작 변경과 이전 방법
+{{< /v2-cards >}}
 
-문법, 함수, 설정, 시스템 카탈로그의 정확한 정의를 빠르게 찾아보는 종합 레퍼런스입니다.
-SDK/API 문서는 15장 개발 및 애플리케이션 연동에서, 개념이나 사용 예시는 각 기능 장에서
-확인하십시오.
+## 이름만 알고 있다면
 
-## 구성
+| 단서 | 확인할 항목 |
+|---|---|
+| `PORT_NO` 같은 설정 키 | [설정 사전](/kr/dbms-v2/reference/configuration/configuration/) → [동적 변경](/kr/dbms-v2/operations/admin/alter-system/) |
+| `V$INSERT_ERRORS`와 같은 뷰 | [가상 테이블 상세](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#insert-errors) |
+| `M$SYS_COLUMNS`와 같은 스키마 정보 | [메타 테이블](/kr/dbms-v2/reference/system-catalog/meta/) |
+| `machadmin` | [옵션과 실행 위치](/kr/dbms-v2/reference/command-line-tools/machadmin/) |
+| `ERR-`로 시작하는 숫자 | [증상별 해결](/kr/dbms-v2/troubleshooting/faq/) → [전체 오류 사전](/kr/dbms-v2/reference/error-codes/) |
+| `SELECT`, `COPY` 등 SQL 키워드 | [문법 그림](/kr/dbms-v2/sql/grammar/)과 [SQL 구문 색인](/kr/dbms-v2/sql/syntax/) |
+| 함수명 | [함수 이름과 용도](/kr/dbms-v2/sql/functions/) → [입력 데이터](/kr/dbms-v2/sql/functions/sample-data/) |
+| SDK 메서드 | [언어별 연동](/kr/dbms-v2/connect/) |
 
-| 섹션 | 설명 |
-|------|------|
-| [SQL 레퍼런스](/kr/dbms-v2/sql/) | SQL 문법 사전, 함수 사전, 데이터 타입, 힌트, 상대 시간 표현 |
-| [설정 레퍼런스](/kr/dbms-v2/reference/configuration/) | machbase.conf 속성, 동적 변경 가능 속성 목록 |
-| [명령줄 도구](/kr/dbms-v2/reference/command-line-tools/) | machsql, machadmin, machloader 등 CLI 도구 옵션 |
-| [개발 도구 연동](/kr/dbms-v2/connect/) | Go, Python, Java, C 클라이언트 SDK/API (15장) |
-| [시스템 카탈로그](/kr/dbms-v2/reference/system-catalog/) | V$, M$SYS 뷰 목록 및 컬럼 설명 |
-| [에러 코드](/kr/dbms-v2/reference/error-codes/) | 에러 코드 번호, 메시지, 원인 및 조치 방법 |
-| [지원 범위 및 제약](/kr/dbms-v2/reference/support-scope-constraints/) | 테이블 유형별 기능 지원 여부, 알려진 제약 사항 |
-| [AI Agent Reference](/kr/dbms-v2/reference/ai-agent-reference/) | AI와 RAG용 탐색 가이드, 정본 맵과 LLM 출력 |
+{{< dbms_since "v9.0.0" >}} SQLSTATE가 같아도 서버 오류 번호가 다를 수 있습니다.
+예를 들어 `21000`은 단일 행 서브쿼리와 시계열 동률 양쪽에 쓰입니다.
+[오류 위치와 세부 코드](/kr/dbms-v2/reference/error-codes/#sqlstate)를 함께 확인합니다.
 
-## 활용 방법
+## 자동화와 문서 탐색
 
-- **문법 확인** → [SQL 문법 사전](/kr/dbms-v2/sql/syntax/)
-- **함수 인자와 반환값** → [SQL 함수 사전](/kr/dbms-v2/sql/functions/)
-- **데이터 타입 범위와 기본값** → [데이터 타입 사전](/kr/dbms-v2/sql/types/)
-- **설정값 의미와 허용 범위** → [설정 레퍼런스](/kr/dbms-v2/reference/configuration/)
-- **에러 원인 파악** → [에러 코드](/kr/dbms-v2/reference/error-codes/)
-
-> 동작 원리, 선택 기준, 운영 가이드는 해당 기능을 다루는 장을 참고하십시오.
-
-## SQLSTATE
-
-{{< dbms_since "v9.0.0" >}}
-
-[오류 번호와 SQLSTATE 전체 대응표](/kr/dbms-v2/reference/sqlstate/)에서 번호 또는 오류 기호를 검색합니다. [오류 위치 확인](/kr/dbms-v2/reference/error-codes/#sqlstate)
+[AI 에이전트 참조](/kr/dbms-v2/reference/ai-agent-reference/)에는 기계 판독 파일과 버전 판단 기준이 있습니다.
+[문서 전체 지도](/kr/dbms-v2/reference/manual-map/)에서 주제별 목차를 펼쳐 볼 수 있습니다.

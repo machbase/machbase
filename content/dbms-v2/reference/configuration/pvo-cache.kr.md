@@ -1,10 +1,14 @@
 ---
 type: dbms-v2
-title: PVO Cache 프로퍼티 사전
+title: PVO 문장 캐시 설정
 weight: 40
 toc: true
 original: /kr/dbms/reference/configuration/pvo-cache/
+description: 같은 SQL 구조를 반복할 때 재사용하는 실행 계획과 결과 데이터의 차이를 확인합니다.
 ---
+
+캐시가 사용돼도 행이 바뀌면 현재 조회 조건과 가시성 규칙에 맞게 데이터를 다시 읽습니다.
+같은 값이 계속 표시된다면 먼저 바인드 값과 [트랜잭션의 읽기 시점](/kr/dbms-v2/architecture/visibility/)을 확인하세요.
 
 {{< dbms_since >}}
 

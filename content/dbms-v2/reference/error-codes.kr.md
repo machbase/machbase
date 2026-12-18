@@ -4,7 +4,12 @@ title: 오류 번호와 해결 방법
 weight: 180
 toc: true
 original: /kr/dbms/reference/error-codes/
+description: 오류 번호, 메시지에 포함된 객체, 실행한 SQL을 함께 확인합니다. 실행 실패 후에는 저장된 데이터를 먼저 대조하세요.
 ---
+
+{{< v2-lookup "오류 번호·기호·메시지 찾기" "예) 3038, ERR-02391, INVALID_OPTION" >}}
+
+[업무 증상으로 찾기](/kr/dbms-v2/troubleshooting/faq/) · [파일 적재 오류](/kr/dbms-v2/files/read/troubleshooting/#load-errors) · [SQLSTATE](/kr/dbms-v2/reference/sqlstate/)
 
 {{< dbms_since >}}
 

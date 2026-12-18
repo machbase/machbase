@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: 검색 인덱스 상태와 IVF 메모리
+title: V$TEXT_INDEXES와 벡터 인덱스 상태
 weight: 80
 toc: true
 original: /kr/dbms/reference/system-catalog/search-indexes/
+description: 인덱스 생성 문장이 끝난 시점과 검색에 사용할 수 있는 상태를 구별합니다.
 ---
+
+확인 순서는 **대상 테이블 → 인덱스 이름 → 상태와 오류 → 실제 접근 경로**입니다.
+준비된 인덱스가 있어도 필터와 검색 방식에 따라 정확 탐색을 선택할 수 있습니다.
+[검색 경로 확인](/kr/dbms-v2/ai-search/operations/)
 
 {{< dbms_since "v9.0.0" >}}
 

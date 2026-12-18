@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: Agent 사용 가이드
+title: 질문에서 검증된 답변까지
 weight: 10
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/guide-agent/
+description: 질문의 의도와 업무 영향을 분리해 답변의 순서를 결정합니다.
 ---
+
+“원본을 삭제해도 되나요?”라는 질문은 조회 최적화와 복원 가능성이 다릅니다. 보고서가 읽는 집계 범위와 장애 때 필요한 원본 범위부터 확인합니다.
+
+[보존 정책과 원본](/kr/dbms-v2/operations/admin/policy-data-retention/) · [복구 검증](/kr/dbms-v2/cookbook/check-restore/)
 
 {{< dbms_since >}}
 

@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: 전체 본문과 RAG 문서 인덱스
+title: 전체 본문과 문서 단위 색인
 weight: 130
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/llms-full-txt-chunk-index/
+description: 공개 통합본의 본문과 URL을 함께 수집할 때 사용하는 형식을 설명합니다.
 ---
+
+공개 색인과 본문은 기존 통합본에 한정됩니다. 리뷰본의 함수별 페이지와 그림을 함께 비교하려면 페이지의 Markdown 보기와 웹 화면을 함께 사용하세요.
+
+[리뷰용 문서 지도](/kr/dbms-v2/reference/manual-map/)
 
 {{< dbms_since >}}
 

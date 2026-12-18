@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: constraints-index
+title: 기능별 제약 찾기
 weight: 50
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/constraints-index/
+description: 지원 여부를 묻는 질문에는 서버 버전, 대상 테이블과 실제 실행 위치가 필요합니다.
 ---
+
+예를 들어 재귀 CTE로 TAG를 읽을 수 있는지 묻는 경우, 재귀항에서 TAG를 직접 읽는 경우와 탐색을 끝내고 최종 SELECT에서 TAG를 연결하는 경우를 나눕니다.
+
+[재귀 정의 입력 오류](/kr/dbms-v2/reference/error-codes/#recursive-input) · [올바른 결합 예](/kr/dbms-v2/cookbook/building/)
 
 {{< dbms_since >}}
 

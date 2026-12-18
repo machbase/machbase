@@ -1,10 +1,14 @@
 ---
 type: dbms-v2
-title: 권한별 기능 지원표
+title: 작업별 권한 확인표
 weight: 70
 toc: true
 original: /kr/dbms/reference/support-scope-constraints/privileges/
+description: 접속, 스키마 변경, 입력과 조회 권한을 각각 필요한 대상에만 부여합니다.
 ---
+
+파일 적재에는 SQL 대상 권한과 파일 원본 접근 권한이 모두 필요합니다. 사전 검사에도 같은 권한을 확인합니다.
+[로컬 파일 적재 권한](/kr/dbms-v2/files/read/operations/#load-access) · [계정과 권한](/kr/dbms-v2/operations/security/)
 
 {{< dbms_since >}}
 

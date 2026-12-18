@@ -4,7 +4,12 @@ title: SQLSTATE 분류표
 weight: 181
 toc: true
 original: /kr/dbms/reference/sqlstate/
+description: 드라이버가 돌려준 상태 코드 하나에 여러 서버 오류가 대응할 수 있습니다. 같은 행의 오류 번호도 확인하세요.
 ---
+
+{{< v2-lookup "SQLSTATE 또는 오류 번호" "예) 21000, 42P01, ERR-02392" >}}
+
+숫자 5자리 앞에 `ERR-`가 없으면 SQLSTATE로도 검사합니다. 서버 번호를 찾을 때는 `ERR-`를 붙이세요.
 
 {{< dbms_since "v9.0.0" >}}
 

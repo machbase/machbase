@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: llms.txt
+title: llms.txt와 개별 Markdown
 weight: 120
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/llms-txt/
+description: 공개 문서의 진입점과 한국어 리뷰본을 구분해 모델에 필요한 자료만 전달합니다.
 ---
+
+공개 llms.txt에 v2 원고를 중복 수록하지 않습니다. 개별 문서에 표시되는 대화형 그래프는 정적 색인에서 동작하지 않으므로 SQL과 결과표를 함께 확인하세요.
+
+[한국어 공개 인덱스](/kr/llms.txt)
 
 {{< dbms_since >}}
 

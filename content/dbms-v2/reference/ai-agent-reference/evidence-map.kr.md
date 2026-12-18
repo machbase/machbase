@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: evidence-map
+title: 답변의 근거와 확인 방법
 weight: 60
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/evidence-map/
+description: 설치 절차, 기능 지원과 실제 실행 결과에는 서로 다른 근거가 필요합니다.
 ---
+
+예를 들어 COUNT(*)와 COUNT(label)의 차이는 단순한 함수 정의 외에도 파일 입력 옵션과 저장 형식에 따라 달라집니다. 답변에 실행 SQL, 대상 유형, 입력 원본과 결과를 구분해 포함합니다.
+
+[문자열 보존과 결측 변환](/kr/dbms-v2/files/read/formats/csv/#empty-load) · [COUNT 실습](/kr/dbms-v2/sql/functions/count/)
 
 {{< dbms_since >}}
 

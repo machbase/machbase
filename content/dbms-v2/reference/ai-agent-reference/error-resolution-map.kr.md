@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: error-resolution-map
+title: 오류별 진단 경로
 weight: 110
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/error-resolution-map/
+description: 일반적인 오류 번호와 개별 연산이 발생시킨 원인을 구분합니다.
 ---
+
+3038을 받았다면 해당 메시지에 `DBS storage`가 있는지 확인합니다. 차단 중에는 SYS도 SELECT를 실행할 수 없으므로 SQL을 무한 재시도하는 대신 최근 성공 점검 로그를 확인합니다.
+
+[오류 3038](/kr/dbms-v2/troubleshooting/express-3038/) · [오류 사전](/kr/dbms-v2/reference/error-codes/)
 
 {{< dbms_since >}}
 

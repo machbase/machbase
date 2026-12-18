@@ -1,10 +1,14 @@
 ---
 type: dbms-v2
-title: V$STORAGE_MOUNT_DATABASES 사전
+title: V$STORAGE_MOUNT_DATABASES · 연결한 백업
 weight: 50
 toc: true
 original: /kr/dbms/reference/system-catalog/vstorage-mount/
+description: 읽기 전용으로 연결한 백업의 이름과 위치가 조회하려는 이미지와 같은지 확인합니다.
 ---
+
+마운트 별칭은 접속할 논리 DB 이름과 구분합니다.
+[1월 구간 실습](/kr/dbms-v2/operations/admin/backup-restore-mount/#backup-practice)에서 원본 3행과 제한된 이미지의 2행을 비교하세요.
 
 {{< dbms_since >}}
 

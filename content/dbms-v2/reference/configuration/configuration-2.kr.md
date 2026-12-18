@@ -1,10 +1,16 @@
 ---
 type: dbms-v2
-title: 클러스터 설정 프로퍼티 사전
+title: Cluster 노드별 설정
 weight: 20
 toc: true
 original: /kr/dbms/reference/configuration/configuration-2/
+description: 접속 주소, 저장 위치와 노드 등록 정보는 역할에 따라 다른 설정 파일을 사용합니다.
 ---
+
+{{< v2-lookup "노드 설정 찾기" "예) PORT, Warehouse" >}}
+
+변경 대상이 Broker인지 Warehouse인지 구분하고 적용할 노드 목록부터 적습니다.
+대상 노드 하나의 설정이 전체 Cluster에 자동으로 전파된다고 가정하지 마세요. [역할별 구성](/kr/dbms-v2/architecture/cluster/)
 
 {{< dbms_since >}}
 

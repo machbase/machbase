@@ -1,10 +1,16 @@
 ---
 type: dbms-v2
-title: 설정 레퍼런스
+title: 서버 설정 찾기
 weight: 20
 toc: true
 original: /kr/dbms/reference/configuration/
+description: 설정 파일의 기본값, 실제 서버에 적용된 값과 변경 가능한 범위를 구분합니다.
 ---
+
+예를 들어 Express에서 설정 파일의 메모리 값을 바꿨는데도 그대로라면 [라이선스 고정값](/kr/dbms-v2/operations/license/)부터 확인하세요.
+동일한 이름을 가진 여러 설치가 있다면 접속 포트와 서버 홈도 함께 기록합니다.
+
+{{< v2-path "설정 확인 순서" "서버와 에디션" "설정 파일" "현재 적용값" "재기동 필요 여부" >}}
 
 {{< dbms_since >}}
 

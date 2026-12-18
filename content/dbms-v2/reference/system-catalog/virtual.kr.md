@@ -1,10 +1,16 @@
 ---
 type: dbms-v2
-title: 가상 테이블 사전
+title: V$ · 상태별 뷰 선택
 weight: 20
 toc: true
 original: /kr/dbms/reference/system-catalog/virtual/
+description: 원하는 관측 대상을 먼저 정하고, 해당 뷰가 보여 주는 시점과 범위를 확인합니다.
 ---
+
+{{< v2-lookup "작업에 맞는 뷰 찾기" "예) 스토리지, 세션, V$INSERT" >}}
+
+예를 들어 V$INSERT_RESULT는 현재 연결의 최근 수집 결과입니다. V$LICENSE_INFO의 DBS 사용량은
+가장 최근에 성공한 라이선스 점검 기록입니다. 두 값 모두 SQL을 실행한 순간의 전체 시스템 통계로 해석하면 안 됩니다.
 
 {{< dbms_since >}}
 

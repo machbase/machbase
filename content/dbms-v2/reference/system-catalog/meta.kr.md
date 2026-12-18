@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: 메타 테이블 사전
+title: M$SYS · 스키마와 키 정보
 weight: 10
 toc: true
 original: /kr/dbms/reference/system-catalog/meta/
+description: 테이블 목록을 얻은 뒤 소유자, 테이블과 열의 ID로 관계를 확인합니다.
 ---
+
+{{< v2-lookup "테이블 또는 열 검색" "예) M$SYS_INDEXES, IS_NOT_NULL" >}}
+
+이름이 같아도 소유자가 다른 객체일 수 있습니다. 실제 앱과 같은 계정에서 조회한 결과인지 확인합니다.
 
 {{< dbms_since >}}
 

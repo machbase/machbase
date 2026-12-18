@@ -1,10 +1,14 @@
 ---
 type: dbms-v2
-title: 서버와 SDK 호환성
+title: 서버·드라이버와 Native 프로토콜 호환성
 weight: 90
 toc: true
 original: /kr/dbms/reference/support-scope-constraints/compatibility-xma-protocol/
+description: 접속 성공 뒤에도 타입의 실제 반환 형식, 바인딩과 취소 동작을 확인합니다.
 ---
+
+같은 SQL을 서버 콘솔과 앱에서 각각 실행해 시간 정밀도, NULL, 배열 길이와 실제 반환 타입을 비교하세요.
+설치된 드라이버는 [SDK 선택 및 지원 범위](/kr/dbms-v2/connect/sdk-support-scope/)에서 대조합니다.
 
 {{< dbms_since >}}
 

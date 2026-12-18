@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: sdk-api-selection-rules
+title: SDK와 실행 경로 선택
 weight: 90
 toc: true
 original: /kr/dbms/reference/ai-agent-reference/sdk-api-selection-rules/
+description: 연결, 수집, 쿼리 실행과 세션별 진단에 사용할 인터페이스를 비교합니다.
 ---
+
+오류 상세를 읽는 앱은 적재에 사용한 물리 연결을 유지해야 합니다. 여러 연결이 있는 풀에서 호출별로 연결을 빌리면 같은 사용자라도 진단이 비어 있을 수 있습니다.
+
+[클라이언트별 진단 예제](/kr/dbms-v2/files/read/clients/#validate-client)
 
 {{< dbms_since >}}
 
