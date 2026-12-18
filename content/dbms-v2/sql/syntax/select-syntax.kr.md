@@ -1,14 +1,28 @@
 ---
 type: dbms-v2
-title: SELECT
+title: "SELECT · 조회 절 조합"
 weight: 10
 toc: true
+description: "입력, 행 필터, 시간 범위, 집계, 정렬, 페이징 절을 조합하고 같은 쿼리에서 윈도와 하위 조회를 쓰는 위치를 확인합니다."
 original: /kr/dbms/reference/sql/syntax/select-syntax/
 ---
 
 {{< dbms_since >}}
 
-`SELECT`는 Machbase의 다양한 테이블에서 데이터를 조회, 필터링, 집계하는 구문입니다.
+먼저 어떤 입력에서 어떤 행을 읽을지 정하고, 그 결과를 그대로 표시할지 집계할지 선택하세요.
+같은 측정값을 비교하더라도 조건을 넣는 위치에 따라 평균, 이전 값, 표시할 행 수가 달라집니다.
+
+| 찾을 결과 | 먼저 쓸 절 | 다음 단계 |
+|---|---|---|
+| 지정한 범위의 측정값 | [WHERE](#where-절) | LOG 도착 시각을 쓰면 [DURATION](#duration) |
+| 장치별 평균이 50을 넘는 목록 | [GROUP BY와 HAVING](#group-by--having) | 평균으로 걸러낸 뒤 정렬 |
+| 센서마다 최신 측정 한 건 | [LATEST ON](/kr/dbms-v2/sql/syntax/latest-on-syntax/) | 같은 시각의 동률 처리 |
+| 직전 값과의 변화량 | [LAG와 OVER](/kr/dbms-v2/sql/syntax/window-function-over-syntax/) | 계산한 값으로 걸러내려면 바깥 SELECT |
+| 장치명과 측정값을 한 행에 표시 | [JOIN](#join) | 데이터가 없는 장치도 남길지 결정 |
+| 같은 순서로 다음 페이지 조회 | [ORDER BY](#order-by) | [OFFSET과 FETCH](#page90) |
+
+데이터 없이 바로 확인할 수 있는 [상수 SELECT](#from-절-없는-select)와
+[다섯 행으로 실습하는 정렬](#order90)부터 시작할 수 있습니다.
 
 ## SELECT 전체 문법
 
@@ -20,9 +34,10 @@ query_stmt ::=
     select_stmt
 
 select_stmt ::=
-    'SELECT' [ hint_clause ] target_list
+    'SELECT' [ hint_clause ] [ 'DISTINCT' | 'ALL' ] target_list
     [ 'FROM' table_reference_list ]
     [ 'WHERE' condition_expr ]
+    [ 'DURATION' duration_expr ]
     [ 'LATEST ON' timestamp_column 'PARTITION BY' key_list [ tie_clause ] ]
     [ sample_clause ]
     [ 'GROUP BY' expr_list ]
@@ -32,7 +47,6 @@ select_stmt ::=
     [ 'ORDER BY' sort_key [ ',' sort_key ]* ]
     [ 'SERIES BY' condition_expr ]
     [ page_clause ]
-    [ 'DURATION' duration_expr ]
 
 sort_key ::= expr [ 'ASC' | 'DESC' ] [ 'NULLS FIRST' | 'NULLS LAST' ]
 page_clause ::= 'LIMIT' [ offset ',' ] row_count
@@ -45,8 +59,9 @@ fetch_clause ::= 'FETCH' ( 'FIRST' | 'NEXT' ) [ row_count ] ( 'ROW' | 'ROWS' ) '
 select_stmt 'UNION ALL' select_stmt
 ```
 
-`DURATION`은 이 전체 문법에서 마지막에 작성합니다.
-위 문법에 나열된 순서는 SQL 절의 작성 순서이며, 내부 실행 순서를 의미하지 않습니다.
+위 순서는 SQL을 작성하는 순서입니다. 테이블과 집계 유형마다 함께 쓸 수 있는 절이 다릅니다.
+기본 설정에서는 `DURATION`을 `WHERE` 뒤, 그룹화나 정렬 앞에 씁니다.
+호환 모드를 사용하는 기존 스크립트는 [DURATION 위치](#duration)를 확인하세요.
 
 `with_clause`는 Standard Edition에서 일반 CTE와 재귀 CTE를 선언합니다. 전체 문법과 제한은
 [WITH / CTE syntax](/kr/dbms-v2/sql/syntax/cte-syntax/)를 참고하십시오.
@@ -72,6 +87,10 @@ SUBSAMPLE은 HAVING 뒤, WITH PROVENANCE는 최종 ORDER BY 앞에 작성합니�
 
 ### 대상 목록 (target_list)
 
+`SELECT *`는 전체 열을, `SELECT name, value`는 지정한 열을 그 순서대로 가져옵니다.
+한 테이블의 열만 모두 가져오려면 조인 별칭에 `.*`를 붙이세요.
+두 행의 이름은 같아도 값이 다르면 `SELECT DISTINCT name, value`에서는 별도 행입니다.
+
 Machbase 9.0 Standard Edition에서는 일반 SELECT 목록에서 `value - LAG(value, 1) OVER (ORDER BY time)`처럼 윈도
 결과를 계산에 바로 사용할 수 있습니다. 같은 쿼리의 WHERE는 윈도 계산에 들어갈 행을 먼저 제한합니다. 계산된 값으로 필터링하거나 집계하려면 결과에 별칭을 주고 바깥
 SELECT에서 참조합니다.
@@ -85,9 +104,10 @@ target_list ::=
   | target_expr ( ',' target_expr )*
 
 target_expr ::=
-    column_name [ 'AS' alias ]
-  | expr [ 'AS' alias ]
-  | '(' subquery ')' [ 'AS' alias ]
+    table_alias '.' '*'
+  | column_name [ [ 'AS' ] alias ]
+  | expr [ [ 'AS' ] alias ]
+  | '(' subquery ')' [ [ 'AS' ] alias ]
 ```
 
 ### FROM 절
@@ -108,7 +128,9 @@ join_clause ::=
   | time_series_join_clause
 ```
 
-시간 연산 입력에는 alias 뒤 TIMESTAMP와 WITH SOURCE를 선언할 수 있습니다.
+일반 테이블과 뷰 외에 [파일을 읽는 READ](/kr/dbms-v2/sql/syntax/read-syntax/)와
+[검색 함수](/kr/dbms-v2/sql/syntax/search-syntax/)도 `FROM`에 둘 수 있습니다.
+시간 연산 입력에는 별칭 뒤에 `TIMESTAMP`와 `WITH SOURCE`를 선언할 수 있습니다.
 time_series_join_clause의 전체 문법은 [시계열 JOIN](/kr/dbms-v2/sql/syntax/time-series-join-syntax/)을 따릅니다.
 
 ---
@@ -174,7 +196,9 @@ SELECT에서 표시할 행을 고르세요. [집계 범위와 표시 범위](/kr
 condition_expr ::=
     expr comparison_op expr
   | expr [ 'NOT' ] 'BETWEEN' expr 'AND' expr
-  | column_name [ 'NOT' ] 'IN' '(' value_list | subquery ')'
+  | column_name [ 'NOT' ] 'IN' '(' ( value_list | subquery ) ')'
+  | [ 'NOT' ] 'EXISTS' '(' subquery ')'
+  | expr [ 'NOT' ] 'LIKE' pattern_literal
   | column_name 'RANGE' duration_spec
   | column_name [ 'NOT' ] 'SEARCH' string_literal
   | column_name 'ESEARCH' pattern_literal
@@ -191,7 +215,9 @@ condition_expr ::=
 | 연산자 | 설명 |
 |--------|------|
 | `=`, `<>`, `<`, `<=`, `>`, `>=` | 비교 연산자 |
-| `BETWEEN value1 AND value2` | 범위 조건 |
+| `BETWEEN value1 AND value2` | 양쪽 경계값을 포함하는 범위 조건 |
+| `EXISTS (subquery)` | 하위 조회가 한 행 이상을 반환하면 참 |
+| `LIKE '%part%'` | 원문에 부분 문자열이 포함되었는지 검사 |
 | `IN (value_list)` | 값 목록 조건 |
 | `IN (subquery)` | 서브쿼리 IN |
 | `RANGE n unit` | 현재 시각 기준 시간 범위 조건 |
@@ -199,6 +225,10 @@ condition_expr ::=
 | `ESEARCH 'pattern%'` | 확장 텍스트 검색 (% 와일드카드) |
 | `REGEXP 'pattern'` | 정규 표현식 검색 (인덱스 미사용) |
 | `IS NULL` / `IS NOT NULL` | NULL 조건 |
+
+`sensor_log`의 `value`는 숫자, `status`는 문자열입니다.
+아래 `log_table.message`에 `SEARCH`나 `ESEARCH`를 사용하려면
+[KEYWORD 인덱스](/kr/dbms-v2/sql/syntax/search-esearch-regexp-syntax/)가 필요합니다.
 
 ```sql
 -- BETWEEN
@@ -224,7 +254,11 @@ SELECT * FROM log_table WHERE message REGEXP 'error[0-9]+';
 
 ## GROUP BY / HAVING
 
-```sql
+`WHERE`는 집계에 들어갈 원본 행을, `HAVING`은 집계가 끝난 그룹을 거릅니다.
+예를 들어 40과 80을 보낸 센서의 평균은 60입니다. 아래 쿼리에서는 두 값 모두 집계에
+들어갑니다. `WHERE value > 50`으로 바꾸면 80만 남습니다.
+
+```text
 'GROUP BY' expr_list [ 'HAVING' condition_expr ]
 ```
 
@@ -239,7 +273,7 @@ HAVING AVG(value) > 50.0;
 
 ## ORDER BY
 
-```sql
+```text
 'ORDER BY' sort_key [ ',' sort_key ]*
 ```
 
@@ -300,9 +334,14 @@ SELECT id FROM MB90_Q45S ORDER BY v DESC, id;
 
 {{< sql_syntax name="offset" >}}
 
-```sql
+```text
 'LIMIT' [ offset ',' ] row_count
+'LIMIT' row_count [ 'OFFSET' offset ]
 ```
+
+`LIMIT 20, 10`은 20행을 건너뛰고 최대 10행을 읽습니다. `LIMIT 10 OFFSET 20`과 같습니다.
+다음 두 예제에는 정렬 기준이 없습니다. 재실행해도 같은 행을 보려면 `ORDER BY`에
+동률을 구별할 수 있는 키까지 넣어야 합니다.
 
 ```sql
 -- 처음 10건만 조회
@@ -370,11 +409,23 @@ DROP TABLE MB90_Q45S;
 
 ## DURATION
 
-`_arrival_time` 컬럼을 기준으로 조회 시간 범위를 지정합니다.
+LOG 테이블의 `_arrival_time`을 기준으로 조회할 시간 범위를 지정합니다.
+장치가 보낸 측정 시각과 서버 도착 시각이 다르면 목적에 맞게 기준을 고르세요.
+TAG의 시간축이나 사용자가 정의한 시각 열을 제한할 때는 `WHERE`를 사용합니다.
+
+| 서버 설정 | 문장 내 위치 |
+|---|---|
+| `PARSER_COMPATIBILITY=0` (기본) | `WHERE` 뒤, `GROUP BY`와 `ORDER BY` 앞 |
+| 기존 호환 설정(0 이외의 값) | `ORDER BY`와 `LIMIT` 등 뒤, SELECT의 마지막 |
+
+예전 SQL의 위치가 다르면 서버 설정을 먼저 확인하고 해당 연결에 맞는 위치에 한 번만 지정합니다.
 
 ```sql
 duration_expr ::=
-    number time_unit [ ( 'BEFORE' | 'AFTER' ) number time_unit ]
+    'ALL'
+  | number time_unit
+  | number time_unit 'BEFORE' ( number time_unit | datetime_expr )
+  | number time_unit 'AFTER' datetime_expr
   | 'FROM' datetime_expr 'TO' datetime_expr
 
 time_unit ::= 'YEAR' | 'MONTH' | 'WEEK' | 'DAY' | 'HOUR' | 'MINUTE' | 'SECOND'
@@ -384,7 +435,7 @@ time_unit ::= 'YEAR' | 'MONTH' | 'WEEK' | 'DAY' | 'HOUR' | 'MINUTE' | 'SECOND'
 -- 최근 1시간 데이터
 SELECT * FROM sensor_log DURATION 1 HOUR;
 
--- 1일 전부터 1시간 범위
+-- 1일 전의 시각을 끝으로 그 이전 1시간 범위
 SELECT * FROM sensor_log DURATION 1 HOUR BEFORE 1 DAY;
 
 -- 명시적 범위
@@ -395,7 +446,15 @@ DURATION FROM TO_DATE('2024-01-01','YYYY-MM-DD')
 
 ---
 
+`FROM ... TO ...`는 두 끝 시각을 모두 포함합니다. 마지막 쿼리의 끝은 1월 31일 **자정**이므로
+그날 낮의 기록은 포함되지 않습니다. 고정된 기간을 재현하려면
+[시작·끝 시각과 방향](/kr/dbms-v2/sql/relative-time/)을 확인하세요.
+
 ## JOIN
+
+아래 일반 조인은 `sensor_log`에 `id`, `name`, `value`가 있고 `devices`에 같은 타입으로
+비교할 수 있는 `device_id`와 `name`, 위치 열 `location`이 있다고 가정합니다.
+별도 실습 테이블이 필요하면 [세 테이블 조인](#multi-inner-join)부터 시작하세요.
 
 ### INNER JOIN (쉼표 방식)
 
@@ -425,7 +484,9 @@ SELECT t1.value, t2.name
   RIGHT OUTER JOIN devices t2 ON (t1.name = t2.name);
 ```
 
-> FULL OUTER JOIN은 지원하지 않습니다.
+`INNER JOIN`은 양쪽에 일치하는 행만 남깁니다. `LEFT OUTER JOIN`은 장치 등록이 없는 로그도
+남기고, `RIGHT OUTER JOIN`은 로그가 없는 장치도 남깁니다. 짝이 없는 쪽 열은 NULL입니다.
+`FULL OUTER JOIN`은 지원하지 않습니다.
 
 ### 다중 INNER JOIN에서 앞선 테이블 참조하기 {#multi-inner-join}
 
@@ -597,9 +658,11 @@ H와 S에 A를 추가하는 단계에서 다음 항목을 확인합니다.
 
 ## SERIES BY
 
-정렬된 결과에서 조건을 연속으로 만족하는 레코드 그룹을 추출합니다.
+정렬된 결과에서 조건을 연속으로 만족하는 구간을 구합니다. `WHERE`로 중간 행을
+먼저 없애면 별도 구간이 하나로 합쳐질 수 있습니다. [실습 데이터](/kr/dbms-v2/sql/syntax/series-syntax/)에서
+아래 `t1`을 준비할 수 있습니다.
 
-```sql
+```text
 'ORDER BY' expr 'SERIES BY' condition_expr
 ```
 
@@ -633,7 +696,22 @@ SELECT * FROM sensor_log
  WHERE name IN (SELECT name FROM devices WHERE status = 'ACTIVE');
 ```
 
-> 상관 서브쿼리(외부 쿼리 컬럼을 참조하는 서브쿼리)는 지원하지 않습니다.
+### 바깥 행에 따라 존재 여부 확인
+
+{{< dbms_since "v9.0.0" >}}
+
+Standard Edition의 `WHERE EXISTS` 안에서는 바깥 행의 열을 참조할 수 있습니다.
+아래는 1과 2가 들어 있는 LOOKUP 테이블 `Q45COR`에서 바깥 행별로 조건을 검사합니다.
+
+```sql
+SELECT id FROM Q45COR o
+WHERE EXISTS (SELECT 1 WHERE o.id = 2)
+ORDER BY id;
+```
+
+1번에서는 안쪽 조회가 0행이고 2번에서만 1행이므로 결과는 2번 한 건입니다.
+`JOIN ... ON`의 스칼라 하위 조회와 `IN (SELECT ...)`에는 별도 제한이 적용됩니다.
+[여러 원본을 결합할 때의 제약](/kr/dbms-v2/sql/syntax/cte-syntax/#여러-테이블을-결합할-때)을 확인하세요.
 
 ---
 
@@ -641,7 +719,12 @@ SELECT * FROM sensor_log
 
 {{< sql_syntax name="case" >}}
 
-```sql
+`CASE`는 위에서 처음으로 일치한 조건의 결과를 사용합니다. 모두 일치하지 않고
+`ELSE`도 없으면 NULL을 반환합니다. 아래 분류 예제는 80 이상을 먼저 검사합니다.
+값이 NULL이면 두 조건을 모두 통과하지 못하므로 `LOW`가 됩니다.
+미수신 상태를 따로 표시하려면 맨 앞에 `WHEN value IS NULL THEN 'UNKNOWN'`을 추가하세요.
+
+```text
 -- simple CASE
 CASE expr
     WHEN value1 THEN result1
@@ -672,9 +755,10 @@ SELECT name,
 
 ## PIVOT
 
-인라인 뷰의 집계 결과를 행에서 열로 변환합니다.
+인라인 뷰의 집계 결과를 행에서 열로 변환합니다. 아래는 단일 집계의 기본형입니다.
+여러 집계와 동적 열을 지정할 때는 [PIVOT 전체 문법](/kr/dbms-v2/sql/syntax/pivot-syntax/#pivot-bnf)을 사용하세요.
 
-```sql
+```text
 'PIVOT' '(' aggregate_func '(' column ')' 'FOR' pivot_column 'IN' '(' value_list ')' ')'
 ```
 
@@ -688,11 +772,13 @@ SELECT *
 
 ## UNION ALL
 
-```sql
+```text
 select_stmt 'UNION ALL' select_stmt
 ```
 
-두 SELECT 결과를 합칩니다. 컬럼 수와 타입이 호환되어야 합니다. `UNION` (중복 제거), `INTERSECT`, `EXCEPT`는 지원하지 않습니다.
+두 SELECT의 결과를 [열 위치에 따라 결합](/kr/dbms-v2/sql/syntax/set-operator-syntax/)합니다.
+열 수가 같고 각 위치의 타입이 호환되어야 합니다. 일반 집합 연산은 `UNION ALL`만 지원합니다.
+재귀 CTE 내부에서 초기항과 재귀항을 잇는 `UNION`은 별도로 허용됩니다.
 
 ```sql
 SELECT id, name FROM table_a
@@ -704,9 +790,10 @@ SELECT id, name FROM table_b;
 
 ## SAVE DATA INTO
 
-SELECT 결과를 CSV 파일로 저장합니다.
+SELECT 결과를 [서버의 CSV 파일로 저장](/kr/dbms-v2/sql/syntax/save-data-into-syntax/)합니다.
+같은 이름의 파일이 있으면 새 경로를 지정하세요.
 
-```sql
+```text
 'SAVE DATA INTO' 'file_path'
     [ 'HEADER' ( 'ON' | 'OFF' ) ]
     [ ( 'FIELDS' | 'COLUMNS' )

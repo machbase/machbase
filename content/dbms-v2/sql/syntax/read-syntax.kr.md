@@ -1,23 +1,44 @@
 ---
 type: dbms-v2
-title: READ / DFQ
-weight: 230
+title: "READ · 파일과 쿼리 결과 직접 조회"
+weight: 231
 toc: true
+description: "CSV 한 파일부터 여러 원격 객체와 테이블의 JSON 열까지, 입력 종류에 맞는 READ 인자를 선택합니다."
 original: /kr/dbms/reference/sql/syntax/read-syntax/
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
+Standard Edition에서 READ는 행과 열을 반환합니다. SELECT의 `FROM` 뒤에 테이블처럼
+지정하세요. 조회 결과를 테이블에 넣으려면 [INSERT SELECT](/kr/dbms-v2/sql/syntax/dml-syntax/#insert-select)나
+[COPY FROM FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from)을 사용합니다.
+
+## 입력 형식 선택
+
 {{< sql_syntax name="read" >}}
 
-READ는 파일과 데이터셋 또는 지원되는 SELECT 결과의 한 컬럼을 관계로 조회하는 테이블 함수입니다.
-Standard Edition에서 사용하며 scalar 함수로 호출하지 않습니다.
+| 입력 | 지정 방식 | 예제 |
+|---|---|---|
+| 파일 한 개 | 위치 인자 또는 `source=` | [센서 CSV](/kr/dbms-v2/files/read/getting-started/) |
+| 여러 파일 | 개별 위치 인자 또는 `sources=` 목록 | [다중 입력](/kr/dbms-v2/files/read/multiple-files/) |
+| URL·객체 저장소 | 서버에서 접근할 수 있는 URI | [원격 파일](/kr/dbms-v2/files/read/remote-read/) |
+| 테이블의 셀 | 결과 컬럼이 한 개인 내부 SELECT 문자열 | [SQL 결과 입력](/kr/dbms-v2/files/read/sql-source/) |
 
 ```text
 SELECT ... FROM READ('path' [, 'path' ...] [, 'name=value' ...]) [alias];
 SELECT ... FROM READ('source=path' [, 'name=value' ...]) [alias];
 SELECT ... FROM READ('sources=path1,path2' [, 'name=value' ...]) [alias];
 SELECT ... FROM READ('SELECT ...' [, 'name=value' ...]) [alias];
+```
+
+SQL에서 파일 인자와 옵션의 위치를 구분하려면 다음 예제를 사용하세요.
+[입력 데이터](/assets/dbms-9.0/dfq/samples.zip)를 서버의 `/srv/dfq`에 푼 뒤 실행하면
+**5행, 합계 150**이 나옵니다.
+
+```sql
+SELECT COUNT(*) AS N, SUM(v) AS TOTAL
+FROM READ('/srv/dfq/sensor.csv', 'format=csv', 'header=true',
+          'type.id=LONG', 'type.v=LONG');
 ```
 
 모든 READ 인자는 SQL 문자열 리터럴입니다. 위치형 파일, source, sources를 혼합하지 않습니다.
@@ -73,13 +94,15 @@ FROM READ('SELECT ...', ...) alias;
 논리 레코드 합계 20,480개입니다. FULL은 전체 내부 SELECT 결과를 추론에 사용합니다.
 SAMPLE 한도는 양의 값이며 잘못된 alias, 중복, 0, 음수 한도는 오류입니다.
 바깥 WHERE/LIMIT은 내부 추론 범위를 제한하지 않습니다. execute에서는 내부 SELECT를
-다시 실행합니다. 파일 전용 snapshot, revision, filename, 영구 token 기능은 사용할 수 없습니다.
+다시 실행합니다. 두 실행 사이에 입력이 바뀔 수 있으므로 샘플에서 추론한 타입과 실제 값의 범위를 확인하세요.
+파일 전용 snapshot, revision, filename, 영구 token 기능은 사용할 수 없습니다.
 
 [실행 예제와 빈 입력 처리](/kr/dbms-v2/files/read/sql-source/)를 참고하십시오.
 
 ## 권한과 파일 수명
 
-일반 사용자에게는 디렉터리 READ 권한과 서버 OS 파일 읽기 권한이 필요합니다.
+로컬 파일을 읽는 일반 사용자에게는 디렉터리 READ 권한과 서버 OS 파일 읽기 권한이 필요합니다.
+원격 입력은 [엔드포인트와 실제 인증 출처](/kr/dbms-v2/operations/security/privileges/#dfq-파일-읽기)도 확인합니다.
 VIEW를 통하더라도 파일은 실행 사용자 기준으로 검사합니다. 열린 cursor와 새 실행의
 권한 및 원본 검사 시점은 [권한과 운영](/kr/dbms-v2/files/read/operations/)을 참고하십시오.
 

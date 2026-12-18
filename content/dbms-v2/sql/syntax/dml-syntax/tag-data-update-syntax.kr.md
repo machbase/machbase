@@ -1,8 +1,9 @@
 ---
 type: dbms-v2
-title: TAG data UPDATE
+title: "TAG · 측정 데이터 보정"
 weight: 10
 toc: true
+description: "태그 이름과 시간 범위로 원본 행을 골라 값을 바로잡고 메타데이터 수정과 롤업 재집계를 구분합니다."
 original: /kr/dbms/reference/sql/syntax/dml-syntax/tag-data-update-syntax/
 ---
 
@@ -13,11 +14,20 @@ TAG 테이블의 시계열 데이터는 일반 `UPDATE` 문으로 수정합니�
 
 {{< dbms_since "v8.7.0" >}} Machbase 8.7.0부터 지원되는 기능
 
-TAG data UPDATE는 Standard Edition의 논리 TAG 테이블에서만 지원합니다.
+Standard Edition에서 사용자가 만든 TAG 테이블을 대상으로 실행합니다.
+먼저 수정하려는 값이 어떤 열에 있는지 확인하세요.
 
-## Syntax
+| 바꿀 값 | 사용할 구문 |
+|---|---|
+| 특정 시각에 잘못 측정된 온도·상태 코드 | `UPDATE ... SET ... WHERE`에 태그와 시간 조건 지정 |
+| 센서의 설치 장소·담당자 | [UPDATE ... METADATA](#metadata-update)에 태그 조건 지정 |
+| 이미 집계해 둔 분·시간별 값 | 원본을 고친 뒤 [ROLLUP_REBUILD](/kr/dbms-v2/sql/syntax/rollup-rebuild-syntax/) 실행 |
 
-```sql
+<a id="syntax"></a>
+
+## 문법
+
+```text
 UPDATE table_name
    SET data_column = expression [, data_column = expression ...]
  WHERE tag_selector
@@ -29,9 +39,22 @@ UPDATE table_name
 `time_condition`은 BASETIME 컬럼의 등치, `BETWEEN`, 양쪽 범위, 한쪽 범위 조건을 사용할 수
 있습니다.
 
-## Examples
+<a id="examples"></a>
+
+## 예제
+
+`sensor_tag`의 이름과 시각 열은 `name`, `time`입니다.
+`value`와 `status`는 숫자 열이고 `note`와 `grade`는 문자열 열입니다.
+각 문장은 별도로 실행합니다. 준비 데이터가 필요하면
+[오류 값을 찾아 고치는 실습](/kr/dbms-v2/tables/tag/tag-data-update-correction/)부터 진행하세요.
+
+여러 태그를 고치다가 오류가 나면 일부 대상에 이미 적용됐을 수 있습니다.
+수정 전 값을 보관하고, 같은 조건으로 변경 결과를 조회해 남은 범위만 다시 처리하세요.
 
 ### 단일 태그와 시간 범위
+
+7월 1일 하루 전체를 지정합니다. 시작 시각은 포함하고 다음 날 자정은 제외합니다.
+지정한 날짜에 `TEMP-01`이 여러 건이면 모두 `value=110`, `status=1`로 변경됩니다.
 
 ```sql
 UPDATE sensor_tag
@@ -43,6 +66,9 @@ UPDATE sensor_tag
 ```
 
 ### 여러 태그
+
+`BETWEEN`은 양쪽 경계를 포함합니다. 다음 예제는 23시 59분 59초 **정각**까지 포함합니다.
+그 뒤의 소수 초도 고쳐야 하면 위 예제처럼 다음 날 자정 미만으로 지정하세요.
 
 ```sql
 UPDATE sensor_tag
@@ -63,6 +89,10 @@ UPDATE sensor_tag
 ```
 
 ### CASE 표현식
+
+기존 행의 값을 읽지 않는 표현식만 사용할 수 있습니다. 아래 상수 조건은 항상 참이므로
+선택한 모든 행의 `grade`가 `HIGH`로 바뀝니다. `WHEN value > 100` 같은 판정은
+앞의 예처럼 `WHERE`로 옮겨 대상을 먼저 나누세요.
 
 ```sql
 UPDATE sensor_tag
@@ -114,7 +144,9 @@ UPDATE sensor_tag
 SDK별 이름 기반 API와 ordinal 규칙은
 [Named Bind Parameter](/kr/dbms-v2/sql/syntax/named-bind-parameter-syntax/)를 참고하십시오.
 
-## Metadata UPDATE
+<a id="metadata-update"></a>
+
+## 태그 속성 변경
 
 TAG 메타데이터 컬럼은 TAG data UPDATE의 SET 대상이 아닙니다. 메타데이터는
 `UPDATE ... METADATA` 구문으로 수정합니다.
@@ -126,23 +158,27 @@ UPDATE sensor_tag METADATA
  WHERE name = 'TEMP-01';
 ```
 
-## Restrictions
+<a id="restrictions"></a>
+
+## 수정 범위와 제한
 
 - WHERE 절에는 하나의 태그 선택 조건과 하나 이상의 BASETIME 조건이 필요합니다. `name =`,
   `name IN (...)`, `name LIKE ...`와 등치, BETWEEN, 양쪽/한쪽 시간 범위를 사용할 수 있으며,
   데이터 컬럼 조건은 `AND`로 추가할 수 있습니다.
-- `OR`, 서브쿼리, 집계식, non-bare tag/axis 표현식은 UPDATE 대상 조건으로 사용할 수 없습니다.
+- `OR`, 서브쿼리, 집계식, 태그나 시간 열을 함수로 감싼 식은 UPDATE 대상 조건으로 사용할 수 없습니다.
 - `name`(PRIMARY KEY), `time`(BASETIME), 메타데이터 컬럼, 숨김/시스템 컬럼은 data UPDATE의
   SET 대상이 될 수 없습니다.
 - SET 우변은 상수, bind 변수, 기존 행 컬럼을 참조하지 않는 함수와 연산식, `CASE`, NULL만
   사용할 수 있습니다. `value = value + 1`처럼 기존 행 컬럼을 참조하는 식은 허용되지 않습니다.
 - bind parameter는 값만 대체하며 태그 선택 조건, BASETIME 조건, SET 대상 컬럼 제약을
   변경하지 않습니다.
-- UPDATE는 이미 구체화된 롤업 row를 자동으로 보정하지 않습니다. 롤업 조회 전에 영향을
+- UPDATE는 이미 저장된 롤업 결과를 자동으로 보정하지 않습니다. 롤업 조회 전에 영향을
   받은 구간을 `ROLLUP_REBUILD`로 재구성합니다.
 
-## Related
+<a id="related"></a>
 
-- [TAG data UPDATE WHERE/SET constraints](/kr/dbms-v2/sql/syntax/dml-syntax/tag-data-update-where-set-constraints/)
+## 관련 문서
+
+- [TAG UPDATE의 WHERE와 SET 제약](/kr/dbms-v2/sql/syntax/dml-syntax/tag-data-update-where-set-constraints/)
 - [Named Bind Parameter](/kr/dbms-v2/sql/syntax/named-bind-parameter-syntax/)
 - [ROLLUP_REBUILD syntax](/kr/dbms-v2/sql/syntax/rollup-rebuild-syntax/)

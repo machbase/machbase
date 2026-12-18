@@ -3,12 +3,15 @@ type: dbms-v2
 title: INTERVAL과 날짜·시간 연산
 weight: 460
 toc: true
+description: "달력 기준의 한 달, 하루와 경과 시간을 구분하고 자정을 넘는 시각 계산과 결과 타입을 확인합니다."
 original: /kr/dbms/reference/sql/syntax/interval/
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-`INTERVAL`은 기간을 나타냅니다. `INTERVAL '6 hours'`처럼 숫자와 단위를 함께 쓰세요. 단위 없는 `INTERVAL '90'`은 90초입니다. `INTERVAL '01:30'`은 1시간 30분입니다.
+정기 점검일을 한 달 미루거나 교대 종료 시각에 두 시간을 더할 때 `INTERVAL`을 사용합니다.
+단위 없는 `INTERVAL '90'`은 90초이고 `INTERVAL '01:30'`은 1시간 30분입니다.
+90분을 의도했다면 `INTERVAL '90 minutes'`처럼 단위를 적으세요.
 
 ```sql
 SELECT DATE '2024-01-31' + INTERVAL '1 month' AS month_end,
@@ -25,8 +28,7 @@ SELECT DATE '2024-01-31' + INTERVAL '1 month' AS month_end,
 | INTERVAL ± INTERVAL | INTERVAL |
 | INTERVAL × n, INTERVAL / n | INTERVAL |
 
-DATE는 세션 지역의 자정에서 시작합니다. 복합 기간은 월, 일, 경과 시간 순서로 적용합니다. TIME에서는 월과 일 성분을 무시합니다. [일광절약시간
-계산](../../../../time-series-sql/date-arithmetic/)
+DATE는 세션 지역의 자정에서 시작합니다. 복합 기간은 월, 일, 경과 시간 순서로 적용합니다. TIME에서는 월과 일 성분을 무시합니다. [일광절약시간 전환일 계산](/kr/dbms-v2/query/date-arithmetic/)
 
 ## 기간 입력과 단위
 
@@ -81,7 +83,8 @@ SELECT 3 * INTERVAL '5 minutes', INTERVAL '1 day' * 0.5,
        INTERVAL '1 hour' / 2;
 ```
 
-달력의 하루에서 24시간을 빼면 `1 day -24:00:00`이 남습니다. 배율 계산은 월과 일의 정수부를 0 방향으로 자르고 나머지를 작은 단위로 환산해 나노초에서
+일광절약시간 전환일에는 현지의 내일 같은 시각까지 23시간 또는 25시간이 걸릴 수 있습니다.
+그래서 달력의 하루에서 24시간을 빼면 `1 day -24:00:00`이 남습니다. 배율 계산은 월과 일의 정수부를 0 방향으로 자르고 나머지를 작은 단위로 환산해 나노초에서
 반올림합니다. 유한한 수만 사용할 수 있습니다.
 
 ```sql
@@ -109,12 +112,18 @@ SELECT CAST(NULL AS TIME) + INTERVAL '1 hour',
        TIME '01:00' - CAST(NULL AS TIME);
 ```
 
-DATE와 TIME을 먼저 더하면 세션 기준 DATETIME으로 5월 7일 01:30이 됩니다. TIME부터 계산하면 자정에서 순환하여 5월 6일 01:30입니다. TIME끼리
-빼면 부호 있는 기간입니다. TIME끼리 더하거나 기간에서 TIME을 뺄 수 없습니다. NULL은 결과에도 전파됩니다.
+| 계산 순서 | 5월 6일 23:30에 두 시간을 더한 결과 |
+|---|---|
+| `DATE + TIME + INTERVAL` | 날짜를 먼저 붙여 DATETIME으로 계산. 5월 7일 01:30 |
+| `DATE + (TIME + INTERVAL)` | 시각만 먼저 계산해 자정에서 순환. 5월 6일 01:30 |
+
+날짜가 바뀌는 야간 교대 기록에는 첫 번째 순서를 사용합니다. TIME끼리 빼면 부호 있는 기간입니다. TIME끼리 더하거나 기간에서 TIME을 뺄 수 없습니다. NULL은 결과에도 전파됩니다.
 
 ### 잘못된 수량과 기간
 
-다음 문장은 각각 2852, 2853, 2854, 2855, 2856 오류를 발생시킵니다. 한 문장씩 실행하세요.
+앞의 두 문장은 [행 수와 시작 위치](/kr/dbms-v2/sql/syntax/select-syntax/)를 잘못 지정한 예입니다.
+나머지는 INTERVAL의 분 범위, 반복 단위, 0으로 나누기 오류입니다.
+각각 2852, 2853, 2854, 2855, 2856 오류가 발생합니다. 한 문장씩 확인하세요.
 
 ```sql
 SELECT 1 FETCH FIRST -1 ROWS ONLY;

@@ -3,12 +3,16 @@ type: dbms-v2
 title: 문자열 리터럴과 이스케이프
 weight: 450
 toc: true
+description: "파일 경로와 정규식에 백슬래시를 보존하고, 줄바꿈과 작은따옴표를 의도대로 입력합니다."
 original: /kr/dbms/reference/sql/syntax/string-literals/
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-경로나 정규식의 백슬래시를 그대로 전달하려면 현재 연결에서 다음 설정을 사용합니다. 새 연결의 기본값은 `OFF`입니다.
+파일 경로 `C:\temp\new`를 입력했는데 탭이나 줄바꿈이 들어간다면
+`STANDARD_CONFORMING_STRINGS`를 확인하세요. 새 연결의 기본값은 `OFF`입니다.
+현재 연결에서 `ON`으로 바꾸면 일반 문자열의 백슬래시가 그대로 남습니다.
+줄바꿈이 필요한 문자열만 `E`를 앞에 붙여 구분할 수 있습니다.
 
 ```sql
 ALTER SESSION SET STANDARD_CONFORMING_STRINGS = ON;
@@ -17,7 +21,9 @@ SELECT 'C:\temp\new' AS file_path, 'it''s' AS quoted_text;
 ALTER SESSION SET STANDARD_CONFORMING_STRINGS = OFF;
 ```
 
-첫 조회 결과는 4와 3입니다. `E`를 작은따옴표 바로 앞에 붙이면 설정에 관계없이 이스케이프를 해석합니다.
+첫 조회에서 `ordinary_len`은 a, 백슬래시, n, b까지 4자입니다. `escape_len`은
+a, 줄바꿈, b까지 3자입니다. `E`를 작은따옴표 바로 앞에 붙이면 설정에 관계없이 이스케이프를 해석합니다.
+둘째 조회에서는 경로에 적은 두 백슬래시가 남고 `quoted_text`는 `it's`로 표시됩니다.
 
 | SQL | OFF | ON |
 |---|---|---|
@@ -30,7 +36,10 @@ ALTER SESSION SET STANDARD_CONFORMING_STRINGS = OFF;
 
 ## 설정이 적용되는 시점
 
-ON과 OFF는 대소문자를 구분하지 않으며 각각 1과 0으로도 지정합니다. 변경 후 준비하는 SQL에 적용됩니다. 이미 준비한 문장과 생성한 VIEW의 상수는 유지됩니다.
+`ON`과 `OFF`는 대소문자를 구분하지 않으며 각각 1과 0으로도 지정합니다.
+변경 후 준비하는 SQL에 적용됩니다. 이미 준비한 문장과 생성한 VIEW의 상수는 유지됩니다.
+기존 준비문에서 문자열 해석을 바꾸려면 설정을 바꾼 다음 SQL을 다시 준비하세요.
+연결 풀에 반납할 때는 [세션 설정](/kr/dbms-v2/sql/syntax/system-session-alter-syntax/#settings90)을 원래 값으로 복원합니다.
 
 | E'…' | 의미 |
 |---|---|

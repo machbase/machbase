@@ -1,32 +1,41 @@
 ---
 type: dbms-v2
-title: VIEW
+title: "VIEW · 자주 쓰는 조회 정의 저장"
 weight: 140
 toc: true
+description: "같은 SELECT를 여러 문장에서 불러 쓰고, 뷰 소유자와 접속 사용자의 차이, 원본 열이 바뀌었을 때의 조치를 확인합니다."
 original: /kr/dbms/reference/sql/syntax/view-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-VIEW는 `SELECT` 결과를 이름 있는 논리 객체로 저장해 재사용하는 기능입니다. 데이터를 별도로 저장하지 않으며, 조회 시 저장된 정의 SQL이 내부적으로 다시 전개되어 실행됩니다.
+여러 화면에서 같은 열을 선택하거나 센서의 이진 데이터를 같은 방식으로 해석한다면
+`SELECT`에 이름을 붙여 뷰로 저장할 수 있습니다. 저장되는 것은 조회 정의입니다.
+조회할 때마다 그 정의를 원본에 적용하므로 원본 데이터가 바뀌면 결과도 바뀔 수 있습니다.
+
+| 필요 | 선택 |
+|---|---|
+| 한 문장 안에서만 집계 결과에 이름 붙이기 | [WITH / CTE](/kr/dbms-v2/sql/syntax/cte-syntax/) |
+| 여러 쿼리와 사용자에게 같은 조회 정의 제공 | [CREATE VIEW](#create-view) |
+| 시간축 TAG의 집계 결과를 미리 저장 | [ROLLUP](/kr/dbms-v2/sql/syntax/rollup-syntax/) |
 
 ## CREATE VIEW
 
 {{< sql_syntax name="view" >}}
 
-```sql
+```text
 CREATE VIEW view_name AS
 SELECT ...
 FROM ...;
 ```
 
-```sql
+```text
 CREATE VIEW view_name (col1, col2, ...) AS
 SELECT ...
 FROM ...;
 ```
 
-```sql
+```text
 CREATE OR REPLACE VIEW view_name AS
 SELECT ...
 FROM ...;
@@ -34,7 +43,7 @@ FROM ...;
 
 Standard Edition에서는 VIEW 정의의 `SELECT` 앞에 비재귀 CTE를 선언할 수 있습니다.
 
-```sql
+```text
 CREATE VIEW view_name AS
 WITH cte_name AS (
     SELECT ...
@@ -49,6 +58,9 @@ FROM cte_name;
 - `view_name`은 `db.user.view_name` 형태의 schema-qualified 이름도 사용할 수 있습니다.
 
 ### 기본 예시
+
+같은 이름의 객체가 없는 실습용 DB를 사용합니다. `customer`를 만든 직후에는 입력한 행이
+없어서 마지막 조회도 0행입니다. `id=100`인 고객이 추가된 뒤 같은 뷰에서 이름과 도시를 읽을 수 있습니다.
 
 ```sql
 CREATE LOOKUP TABLE customer (
@@ -69,6 +81,8 @@ WHERE id = 100;
 
 ### 컬럼 이름 명시
 
+원본 열은 `id`와 `name`이지만 이 뷰를 읽는 쿼리에는 `cust_id`와 `cust_name`을 씁니다.
+
 ```sql
 CREATE VIEW v_customer_short (cust_id, cust_name) AS
 SELECT id, name
@@ -76,6 +90,10 @@ FROM customer;
 ```
 
 ### 기존 VIEW 정의 교체
+
+`v_customer_amount`가 없으면 새로 만들고, 이미 있다면 정의를 통째로 교체합니다.
+실행 전에 [저장한 정의](#메타-확인)와 이 뷰를 참조하는 쿼리를 확인하세요.
+예제의 `amount`는 원본 값의 열 배입니다. 원본 고객 테이블의 금액은 바뀌지 않습니다.
 
 ```sql
 CREATE OR REPLACE VIEW v_customer_amount AS
@@ -108,9 +126,13 @@ VIEW를 조회하는 `SELECT`에 작성합니다.
 
 {{< dbms_since "v8.7.0" >}}
 
-Machbase 8.7.0부터 VIEW 내부에서 `CURRENT_*`와 `SESSION_*` 함수를 사용해 definer와 caller를
-구분할 수 있습니다. 다음 예제에서 `VIEW_OWNER`는 VIEW를 만들고, `VIEW_CALLER`는 부여받은
+Machbase 8.7.0부터 VIEW 내부에서 `CURRENT_*`와 `SESSION_*` 함수를 사용해 뷰 소유자와 접속 사용자를 구분할 수 있습니다. 다음 예제에서 `VIEW_OWNER`는 VIEW를 만들고, `VIEW_CALLER`는 부여받은
 권한으로 조회합니다.
+
+> 이 실습은 사용자를 만들고 연결을 바꿉니다. 앞의 고객 뷰 실습과 별개입니다.
+> 예시 비밀번호를 실제 운영에 사용하지 마세요. 별도 실습 DB에서 이름 충돌을 확인한 뒤
+> 각 `CONNECT`에 해당 계정의 실습용 접속 정보를 사용합니다. 계정 생성이나 연결 전환이
+> 실패하면 멈추고 현재 사용자와 객체 소유자를 확인하세요.
 
 ```sql
 CONNECT sys/manager;
@@ -143,9 +165,12 @@ CURRENT_NAME  SESSION_NAME  ID_CONTEXT
 VIEW_OWNER    VIEW_CALLER   DIFF
 ```
 
-VIEW 내부의 `CURRENT_*`는 VIEW owner를 반환하고, `SESSION_*`는 연결한 caller를 반환합니다.
+VIEW 내부의 `CURRENT_*`는 뷰 소유자를 반환하고, `SESSION_*`는 현재 접속자를 반환합니다.
 일반 SQL에서는 두 계열이 같은 사용자를 반환합니다. 함수 계약은
 [사용자 컨텍스트 함수](/kr/dbms-v2/sql/functions/functions-full/#current-session-user)를 참고하십시오.
+
+아래 정리는 방금 만든 두 계정과 두 객체에만 적용합니다. 뷰를 먼저 삭제하고
+그 다음에 원본 테이블을 지웁니다. 대상이나 소유자가 다르면 중단하세요.
 
 ```sql
 CONNECT view_owner/VIEW_OWNER;
@@ -159,7 +184,9 @@ DROP USER view_owner;
 
 ## DROP VIEW
 
-```sql
+다음 중 한 문장만 사용합니다. 원본 테이블은 유지됩니다.
+
+```text
 DROP VIEW view_name;
 DROP VIEW IF EXISTS view_name;
 ```
@@ -169,6 +196,9 @@ DROP VIEW IF EXISTS view_name;
 - `DROP TABLE view_name`으로 VIEW를 삭제할 수 없습니다.
 
 ## 메타 확인
+
+machsql에서 `view_name`을 실제 뷰 이름으로 바꿉니다. `M$SYS_VIEWS`를 조회할 때는 이름이 같아도
+`USER_NAME`과 `DB_NAME`이 의도한 소유자와 DB인지 먼저 확인합니다.
 
 ```sql
 SHOW VIEWS;
@@ -185,18 +215,21 @@ WHERE VIEW_NAME = 'V_CUSTOMER';
 
 | 형태 | 지원 여부 |
 |------|-----------|
-| 단순 projection과 predicate | O |
-| expression, 함수, 상수, CASE | O |
+| 원본 열 선택과 조건식 | O |
+| 계산식, 함수, 상수, CASE | O |
 | JOIN | O |
-| subquery 포함 | O |
-| nested VIEW | O |
+| 하위 쿼리 포함 | O |
+| 뷰를 참조하는 뷰 | O |
 | GROUP BY, HAVING | O |
 | DISTINCT | O |
 | UNION ALL | O |
 
 ## Tag / BINARY 컬럼 활용 예시
 
-TAG 테이블의 `BINARY` 컬럼을 `extract_*()` 함수로 해석해 논리 컬럼처럼 노출하는 패턴입니다.
+현장 장비가 보낸 한 개의 `BINARY` 프레임에서 비트, 정수, 실수로 읽은 결과를
+각각 뷰 열로 제공합니다. 아래는 같은 시작 위치에서 여러 방식으로 읽는 예입니다.
+장비의 프레임 규격에 맞게 위치와 길이, 배율을 조정하세요.
+새 테이블이라면 `main`의 프레임이 해당 기간에 입력돼야 결과가 나옵니다.
 
 ```sql
 CREATE TAG TABLE dam (
@@ -238,6 +271,9 @@ ORDER BY time;
 
 {{< dbms_since "v9.0.0" >}}
 
-ERR-02861이 발생하면 VIEW의 컬럼과 원본 테이블 정의를 비교하고 현재 정의에 맞게 VIEW를 다시 만드세요.
+[ERR-02861](/kr/dbms-v2/reference/error-codes/)은 뷰의 열과 원본 열이 더 이상 일치하지 않을 때 발생합니다.
 
-[오류 코드](/kr/dbms-v2/reference/error-codes/)
+1. `M$SYS_VIEWS.VIEW_SQL`에서 문제가 된 조회 정의를 확보합니다.
+2. 원본의 열 이름과 타입, 순서를 확인하고 뷰 안의 `SELECT`만 수정해 먼저 실행합니다.
+3. 조회가 성공하면 `CREATE OR REPLACE VIEW`로 정의를 교체합니다.
+4. 기존 조회 계정으로 다시 읽고 앱이 사용하는 열 이름과 타입이 유지되는지 확인합니다.

@@ -1,16 +1,97 @@
 ---
 type: dbms-v2
-title: Go
+title: Go의 database/sql 드라이버
 weight: 90
 toc: true
 original: /kr/dbms/development-tools-integration/go/
+description: Go에서 DBMS 연결을 확인하고, 같은 세션을 유지해 조회·입력·트랜잭션·Appender 결과를 처리합니다.
+nextstep: connect/data-input-load-export
 ---
 
 {{< dbms_since >}}
 
+`sql.DB`는 여러 연결을 관리합니다. 화면에 조회 결과를 표시할 때는 `QueryContext`부터 시작하세요.
+같은 요청에서 데이터베이스를 바꾸거나 직전 입력 오류를 확인하면 [한 연결을 점유](#session)합니다.
+대량 수집기는 [Appender](#appender)의 종료 결과까지 확인해야 합니다.
+
+## 데이터 변경 없이 첫 연결 확인 {#first-query}
+
+[공통 연결 환경](/kr/dbms-v2/connect/#공통-연결-정보)의 `MACH_HOST`, `MACH_PORT`, `MACH_USER`,
+`MACHBASE_PASSWORD`를 프로그램을 실행하는 셸에 설정합니다.
+아래는 `database/sql`을 사용하는 **독립적인 연결 확인용 프로젝트**입니다. 빈 폴더에서 예제 파일을 저장하고 다음 두 명령으로 모듈을 준비합니다.
+
+```bash
+go mod init example.com/checkserver
+go get github.com/machbase/neo-client@v1.8.5
+```
+
+기존 프로젝트에 이미 9.0 서버와 함께 사용할 수 있는 v2 드라이버가 있다면 아래의 드라이버 임포트 경로를 `github.com/machbase/neo-client/v2`로 바꿔 사용하세요. 두 드라이버를 한 프로그램에 동시에 등록하지 않습니다.
+
+**check_server.go**
+
+```go
+package main
+
+import (
+    "context"
+    "database/sql"
+    "fmt"
+    "log"
+    "net"
+    "net/url"
+    "os"
+    "time"
+
+    _ "github.com/machbase/neo-client"
+)
+
+func check() error {
+    endpoint := url.URL{
+        Scheme: "tcp",
+        Host: net.JoinHostPort(os.Getenv("MACH_HOST"), os.Getenv("MACH_PORT")),
+        User: url.UserPassword(os.Getenv("MACH_USER"), os.Getenv("MACHBASE_PASSWORD")),
+    }
+    db, err := sql.Open("machbase", endpoint.String())
+    if err != nil {
+        return err
+    }
+    defer db.Close()
+    ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+    defer cancel()
+    var edition string
+    if err := db.QueryRowContext(ctx, "SELECT EDITION FROM V$VERSION").Scan(&edition); err != nil {
+        return err
+    }
+    fmt.Println(edition)
+    return nil
+}
+
+func main() {
+    if err := check(); err != nil {
+        log.Fatal(err)
+    }
+}
+```
+
+```bash
+go run check_server.go
+```
+
+Standard 서버라면 `STANDARD`가 한 행에 표시됩니다. `sql.Open`은 연결 풀을 준비합니다.
+실제 접속과 SQL 결과는 `QueryRowContext`와 `Scan`이 모두 성공했을 때 확인할 수 있습니다.
+
+| 증상 | 먼저 확인할 곳 |
+|---|---|
+| `unknown driver "machbase"` | `main`에서 드라이버를 불러오는지 확인합니다. |
+| `sql: Register called twice` | 프로그램과 의존 패키지 양쪽에서 v1과 v2를 함께 불러오지 않았는지 확인합니다. |
+| `driver: bad connection` | 같은 주소·포트·계정으로 [접속 확인](/kr/dbms-v2/operations/install/validation-checklist/) 후, 실제로 빌드한 모듈과 서버가 지원하는 버전을 비교합니다. |
+| `sql: no rows in result set` | 조건과 현재 데이터베이스를 확인합니다. 연결 실패와 구분하세요. |
+
+이후 설명은 **v2 드라이버** 기준입니다. v1과 v2의 확장 API가 모두 같다고 가정하지 마세요.
+
 ## neo-client 개요
 
-`neo-client`는 Machbase Neo용 Go 클라이언트 모듈입니다. v2부터는 표준 `database/sql`
+`neo-client`는 Machbase DBMS와 Machbase Neo의 네이티브 포트에 연결하는 Go 모듈입니다. v2부터는 표준 `database/sql`
 드라이버를 중심으로 재구성되었으며, 이전 버전(v1)에서 제공하던 네이티브 `machgo` 패키지는
 더 이상 제공되지 않습니다. v1 기반 코드는 v2와 호환되지 않으므로, `machgo.Config`나
 `mdb.Connect()`를 사용하는 기존 코드는 아래 내용을 참고해 `database/sql` 기반으로
@@ -34,9 +115,19 @@ original: /kr/dbms/development-tools-integration/go/
 
 ### 설치
 
+첫 조회의 v1 예제와 다른 프로젝트에서 시작하세요. 아래 명령은 새 모듈을 만드는 예입니다.
+기존 프로젝트에서는 초기화를 생략합니다. 서버와 함께 안내받은 v2 버전이 있으면
+`go get`의 모듈 경로 뒤에 `@`와 버전을 붙여 지정하세요.
+
 ```sh
+go mod init example.com/sensorapp
 go get github.com/machbase/neo-client/v2
+go list -m github.com/machbase/neo-client/v2
 ```
+
+마지막에 표시된 버전을 확인하세요. 고급 기능은 서버와 클라이언트가 모두 해당 기능을
+지원해야 사용할 수 있습니다. 빌드한 프로그램에서 실제 의존 모듈을 확인하려면
+`go version -m ./sensorapp`처럼 실행 파일 경로를 지정합니다.
 
 ### Import
 
@@ -108,9 +199,37 @@ tcp://sys:manager@127.0.0.1:5656/DATABASE_A?statement_cache=on&io_metrics=true
 매 물리 연결마다 지정한 데이터베이스가 선택되며, 애플리케이션 코드가 직접 `USE`를 실행한
 경우 해당 연결이 풀에서 재사용되기 전에 지정한 데이터베이스로 복원됩니다.
 
+## 동일한 연결에서 연속 처리 {#session}
+
+`db.QueryContext`를 연달아 호출하면 서로 다른 물리 연결이 선택될 수 있습니다.
+`db.Conn(ctx)`으로 하나를 점유해 같은 `conn`을 전달하세요. 아래 함수는 처음 조회 예제의
+`ctx`와 `db`를 받아 현재 데이터베이스 이름을 확인합니다.
+
+```go
+func currentDatabase(ctx context.Context, db *sql.DB) (string, error) {
+    conn, err := db.Conn(ctx)
+    if err != nil {
+        return "", err
+    }
+    defer conn.Close()
+
+    var name string
+    if err := conn.QueryRowContext(ctx, "SELECT CURRENT_DATABASE()").Scan(&name); err != nil {
+        return "", err
+    }
+    return name, nil
+}
+```
+
+[파일 검증과 입력 진단](/kr/dbms-v2/files/read/clients/#validate-client)을 한 요청에서 처리하려면
+함수 안에서 동일한 `conn`을 사용합니다. 앞에서 받은 `rows`를 읽고 `rows.Err()`와
+`rows.Close()`를 확인한 뒤 진단을 조회하세요. `conn.Close()`는 연결을 풀에 돌려줍니다.
+
 ## 조회 예제
 
 다음 예제는 표준 `database/sql` 패키지로 `M$SYS_TABLES` 시스템 테이블을 조회합니다.
+한 행에 테이블 이름, ID, 유형 번호를 출력합니다. `Next()`가 끝나면 수신 도중 예외가
+발생했는지 `rows.Err()`로 확인해야 합니다. 이 예제와 다음 예제는 별도 파일로 실행하세요.
 
 ```go
 package main
@@ -119,12 +238,20 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"net"
+	"net/url"
+	"os"
 
 	_ "github.com/machbase/neo-client/v2"
 )
 
 func main() {
-	db, err := sql.Open("machbase", "server=tcp://sys:manager@127.0.0.1:5656")
+	endpoint := url.URL{
+        Scheme: "tcp",
+        Host: net.JoinHostPort(os.Getenv("MACH_HOST"), os.Getenv("MACH_PORT")),
+        User: url.UserPassword(os.Getenv("MACH_USER"), os.Getenv("MACHBASE_PASSWORD")),
+    }
+    db, err := sql.Open("machbase", endpoint.String())
 	if err != nil {
 		panic(err)
 	}
@@ -157,12 +284,14 @@ func main() {
 
 ## 테이블 생성과 입력
 
-다음 예제는 `database/sql`로 태그 테이블을 생성하고 `ExecContext`로 행을 입력합니다.
+태그 `example-client`의 측정값 열 개를 1초 간격의 시각으로 입력합니다.
+아래 SQL은 Go 프로그램이 생성하는 테이블의 정의입니다. 직접 실행할 필요가 없습니다.
+`IF NOT EXISTS`는 기존 테이블을 재사용하므로 `EXAMPLE`이 없는 실습 데이터베이스에서 시작하세요.
 
 ```sql
 CREATE TAG TABLE IF NOT EXISTS example (
     name VARCHAR(100) PRIMARY KEY,
-	time DATETIME BASE TIME,
+    time DATETIME BASETIME,
     value DOUBLE
 );
 ```
@@ -174,15 +303,21 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"net"
+	"net/url"
+	"os"
 	"time"
 
 	_ "github.com/machbase/neo-client/v2"
 )
 
 func main() {
-	dsn := "server=tcp://sys:manager@127.0.0.1:5656"
-
-	db, err := sql.Open("machbase", dsn)
+	endpoint := url.URL{
+        Scheme: "tcp",
+        Host: net.JoinHostPort(os.Getenv("MACH_HOST"), os.Getenv("MACH_PORT")),
+        User: url.UserPassword(os.Getenv("MACH_USER"), os.Getenv("MACHBASE_PASSWORD")),
+    }
+    db, err := sql.Open("machbase", endpoint.String())
 	if err != nil {
 		panic(err)
 	}
@@ -192,7 +327,7 @@ func main() {
 
 	_, err = db.ExecContext(ctx, `CREATE TAG TABLE IF NOT EXISTS EXAMPLE (
 		NAME   VARCHAR(100)  PRIMARY KEY,
-		TIME   DATETIME      BASE TIME,
+		TIME   DATETIME      BASETIME,
 		VALUE  DOUBLE
 	)`)
 	if err != nil {
@@ -219,6 +354,9 @@ func main() {
 }
 ```
 
+정상 실행하면 `Rows affected: 1`이 열 번 표시됩니다. 같은 프로그램을 반복 실행하면
+행이 추가로 쌓입니다. 실습에서 직접 만든 테이블은 후속 Appender 예제가 끝난 뒤 정리하세요.
+
 ROWID를 지원하는 Standard Edition에서 단일 `INSERT ... VALUES`가 성공하면
 `Result.LastInsertId()`로 입력된 행의 ROWID를 확인할 수 있습니다. 반환 타입이 `int64`이므로
 ROWID의 64비트 값을 보존하려면 `uint64`로 변환합니다. 배치, Appender, `INSERT ... SELECT`,
@@ -227,11 +365,13 @@ UPSERT에서는 ROWID를 반환하지 않습니다. 자세한 조건은
 
 ## 트랜잭션
 
-Machbase는 `CREATE TABLE`로 만든 일반 테이블(TRANSACTION 테이블)에서 `BEGIN`/`COMMIT`/
-`ROLLBACK`을 지원합니다. TAG/LOG 테이블은 트랜잭션을 지원하지 않으며, 트랜잭션 안에서
-TAG/LOG 테이블에 DML을 실행하면 `MACHCLI-ERR-2362` 오류가 발생합니다.
+트랜잭션은 Standard Edition의 TRANSACTION 테이블에서 사용합니다. DBMS 9.0의
+`CREATE TABLE` 기본 유형이 TRANSACTION입니다. LOG·TAG 입력과 함께 확정할 수 없습니다.
+이전 조합에서 `MACHCLI-ERR-2362`로 보고된 미지원 쓰기는 9.0에서 LOG 오류 2387,
+TAG 등 오류 2388로 구분될 수 있습니다. [적용 범위](/kr/dbms-v2/tables/transaction/transaction/)를 확인하세요.
 
-표준 `database/sql` 트랜잭션 API를 그대로 사용할 수 있습니다.
+`EXAMPLE_TX`는 이름·시각·값을 받는 TRANSACTION 테이블이라고 가정합니다.
+위의 TAG 테이블 `EXAMPLE`과 구분하세요. `db.BeginTx`로 트랜잭션을 시작한 뒤 같은 `tx`로 실행합니다.
 
 ```go
 tx, err := db.BeginTx(ctx, nil)
@@ -262,23 +402,33 @@ err := client.Tx(ctx, db, func(tx *sql.Tx) error {
 })
 
 // TxConn은 db.Conn(ctx)로 확보한 특정 연결에서 트랜잭션을 실행합니다.
-conn, _ := db.Conn(ctx)
+if err != nil {
+    panic(err)
+}
+conn, err := db.Conn(ctx)
+if err != nil {
+    panic(err)
+}
 defer conn.Close()
 err = client.TxConn(ctx, conn, func(tx *sql.Tx) error {
-	// ...
-	return nil
+    // 같은 연결에서 실행할 SQL을 이곳에 작성합니다.
+    return nil
 })
+if err != nil {
+    panic(err)
+}
 ```
 
 클로저가 반환한 오류는 그대로 반환되므로 `errors.Is`/`errors.As`를 계속 사용할 수 있습니다.
 강제로 롤백하려면 sentinel 오류를 반환하는 방식이 관용적입니다. Machbase는 트랜잭션 옵션
 (isolation level, read-only)을 지원하지 않으므로 드라이버가 이를 거부합니다.
 
-## 고성능 대량 입력 (`Appender`)
+## 여러 행을 한 세션으로 입력하는 Appender {#appender}
 
-행 단위 `INSERT` 대신 대량 시계열 입력에는 `client.Appender`를 사용합니다. appender는
-클라이언트에서 레코드를 버퍼링한 뒤 전용 채널로 서버에 스트리밍하므로, 개별 INSERT 문보다
-훨씬 빠릅니다.
+`client.Appender`는 클라이언트 버퍼에 레코드를 모아 전용 채널로 전송합니다.
+측정 한 건을 보낸 시점과 서버가 최종 성공 건수를 돌려주는 시점이 다릅니다.
+`Append` 중의 오류와 `Close`에서 받은 성공·실패 건수를 따로 확인하세요.
+`dsn`은 위의 `endpoint.String()`이며 `records`에는 이름·시각·측정값 순서로 행을 준비합니다.
 
 ```go
 import client "github.com/machbase/neo-client/v2"
@@ -559,7 +709,9 @@ Machbase 8.5 계열에 연결한 경우에는 해당 서버 버전이 지원하�
 
 ## 포함된 예제 실행
 
-실행 가능한 예제는 neo-client 저장소의 `_example/` 아래에 포함되어 있습니다.
+실행 가능한 예제는 neo-client 소스 프로젝트의 `_example/` 아래에 있습니다.
+아래 명령은 별도 로컬 실습 환경에서 실행하는 예로, 입력 예제는 원본을 확인한 뒤 사용하세요.
+실제 계정의 비밀번호를 명령줄이나 셸 이력에 직접 남기지 않습니다.
 
 ```sh
 go run ./_example/query.go -s 127.0.0.1:5656 -u sys -p manager
@@ -585,7 +737,9 @@ go run ./_example/scanbytag.go -s 127.0.0.1:5656 -u sys -p manager
   전달받은 rows를 닫지 않습니다.
 - `Appender.Close()`는 append 세션의 성공/실패 건수를 반환합니다.
 - 파라미터 타입은 드라이버 구현을 따릅니다. 일반적인 SQL 타입, `time.Time`, `[]byte`,
-  `net.IP`, `api.Decimal`을 지원하지만 `bool` 파라미터는 지원하지 않습니다.
+  `net.IP`, `api.Decimal`을 지원합니다. 이 v2 `database/sql` 드라이버의 값 검사에서는
+  Go `bool` 바인드 인자를 거부합니다. SQL의 [BOOLEAN 타입](/kr/dbms-v2/sql/types/boolean/)과
+  드라이버가 받는 Go 타입을 구분하세요.
 
 ## VECTOR 값과 바인딩
 

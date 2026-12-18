@@ -1,17 +1,25 @@
 ---
 type: dbms-v2
-title: INDEX
+title: "CREATE INDEX · DROP INDEX"
 weight: 150
 toc: true
+description: "테이블 유형과 찾을 값에 맞는 인덱스를 고르고 생성 여부, 실제 대상 열, 검색 가능 상태를 확인합니다."
 original: /kr/dbms/reference/sql/syntax/index-syntax/
 ---
 
 {{< dbms_since >}}
 
-인덱스 문법과 테이블 타입별 지원 범위를 설명합니다. 인덱스는 조회 비용을 줄이는 대신
-입력과 변경 때 유지 비용이 발생하므로 실제 조건과 실행 계획을 확인한 뒤 추가하십시오.
+반복 조회에 쓰는 인덱스와 중복을 막는 키는 목적에 따라 다르게 정의합니다.
+인덱스는 입력과 변경 때마다 갱신되므로 [실행 계획](/kr/dbms-v2/operations/tuning/performance-query-tuning/)에서
+필요한 열과 연산자를 확인하세요.
 
-<a id="create-index"></a>
+| 목적 | 찾아갈 곳 |
+|---|---|
+| 특정 시각의 로그나 메시지 단어 검색 | [LOG 인덱스](#log-인덱스) |
+| TAG의 값, 메타데이터, JSON 경로 조회 | [TAG 인덱스](#tag-인덱스) |
+| 키 중복 방지와 복합 조건 조회 | [TRANSACTION 인덱스](#transaction-인덱스) |
+| 메모리 테이블의 상태 조회 | [VOLATILE과 LOOKUP](#volatile과-lookup-인덱스) |
+| 텍스트 관련도 또는 벡터 유사도 순으로 검색 | [BM25, HNSW, IVF](#transaction-search-indexes) |
 
 ## CREATE INDEX
 
@@ -22,9 +30,9 @@ original: /kr/dbms/reference/sql/syntax/index-syntax/
 
 ```sql
 create_index_stmt ::=
-    'CREATE' index_modifier? 'INDEX' [ 'IF NOT EXISTS' ] index_name
+    'CREATE' [ index_modifier ] 'INDEX' [ 'IF NOT EXISTS' ] index_name
     'ON' index_target '(' index_column_list ')'
-    [ 'INDEX_TYPE' ( 'LSM' | 'KEYWORD' | 'BITMAP' | 'REDBLACK' | 'TAG' ) ]
+    [ 'INDEX_TYPE' ( 'LSM' | 'KEYWORD' | 'BITMAP' | 'REDBLACK' | 'TAG' | 'BTREE' ) ]
     [ 'TABLESPACE' tablespace_name ]
     [ index_property_list ]
 
@@ -50,21 +58,17 @@ index_property_list ::=
 
 {{< dbms_since "v8.7.0" >}}
 
-`IF NOT EXISTS`를 지정하면 같은 database와 owner에 동일한 index name이 있을 때 오류 없이
-성공하고 기존 index를 유지합니다.
+`IF NOT EXISTS`는 **현재 데이터베이스, 소유자, 인덱스 이름**이 같으면 기존 인덱스를 유지합니다.
+다른 데이터베이스나 소유자 아래에 있는 같은 이름은 별개로 처리합니다.
 
-- 동일한 이름이 없으면 table, column, index type, property와 권한을 기존 CREATE INDEX와
-  동일하게 검증한 뒤 생성합니다.
-- 동일한 이름이 있으면 table, column, index type, JSON path와 property를 비교하거나
-  변경하지 않습니다.
-- 중복 판정 namespace는 `database + owner + index name`입니다. 다른 database나 owner의 같은
-  이름은 별도 index입니다.
-- 옵션을 생략한 CREATE INDEX는 기존 duplicate-name 오류를 그대로 반환합니다.
+- 같은 이름이 없으면 테이블, 열, 인덱스 유형, 속성, 권한을 확인하고 생성합니다.
+- 같은 이름이 있으면 기존 정의를 유지하고 성공을 반환합니다. 대상 테이블이나 열이 없거나
+  JSON 경로와 속성이 달라도 기존 정의를 바꾸지 않습니다.
+- 옵션을 생략하면 이름이 중복됐다는 오류를 받습니다.
 
 {{< callout type="warning" >}}
-`IF NOT EXISTS`는 index 정의를 일치시키는 기능이 아닙니다. 같은 이름이 있으면 statement의
-target table이나 column이 없거나 정의가 달라도 no-op으로 성공합니다. 반복 배포 뒤에는
-`SHOW INDEX` 또는 system catalog에서 실제 table, column, type과 property를 확인하십시오.
+재배포 직후 `SHOW INDEX` 또는 시스템 카탈로그에서 실제 대상 테이블, 열, 유형, 속성을 확인하세요.
+아래에서 두 번째 생성 명령에 `value`를 지정해도 실제 인덱스 열은 `sensor_id`로 남습니다.
 {{< /callout >}}
 
 ```sql
@@ -76,12 +80,16 @@ CREATE LOG TABLE sensor_log_ifne (
 CREATE INDEX IF NOT EXISTS sensor_log_ifne_idx
     ON sensor_log_ifne(sensor_id);
 
--- 같은 이름이 있으므로 성공하고 기존 SENSOR_ID mapping을 유지합니다.
+-- 같은 이름이 있으므로 기존 SENSOR_ID 인덱스를 유지합니다.
 CREATE INDEX IF NOT EXISTS sensor_log_ifne_idx
     ON sensor_log_ifne(value);
 
 SHOW INDEX sensor_log_ifne_idx;
+```
 
+`SENSOR_ID`를 확인한 뒤 이 실습에서 만든 테이블만 삭제합니다.
+
+```sql
 DROP TABLE sensor_log_ifne;
 ```
 
@@ -89,13 +97,13 @@ DROP TABLE sensor_log_ifne;
 
 | 형식 | 지원 범위 |
 |---|---|
-| 일반 `CREATE INDEX IF NOT EXISTS` | 해당 table type에서 지원하는 일반 index |
+| 일반 `CREATE INDEX IF NOT EXISTS` | 해당 테이블 유형의 일반 인덱스 |
 | `CREATE UNIQUE INDEX IF NOT EXISTS` | Standard Edition TRANSACTION table |
 | `CREATE PRIMARY KEY INDEX IF NOT EXISTS` | Standard Edition TRANSACTION table |
 | TAG data JSON path / TAG METADATA index | Standard Edition, Cluster Edition |
-| 일반 문법의 `INDEX_TYPE` 절 | 해당 table type과 index type의 기존 지원 범위 |
+| 일반 문법의 `INDEX_TYPE` 절 | 해당 테이블과 인덱스 유형의 지원 범위 |
 
-deprecated `CREATE BITMAP INDEX`, `CREATE KEYWORD INDEX`, `CREATE REDBLACK INDEX` 전용 문법에는
+이전 버전에서 사용하던 `CREATE BITMAP INDEX`, `CREATE KEYWORD INDEX`, `CREATE REDBLACK INDEX` 전용 문법에는
 `IF NOT EXISTS`를 사용할 수 없습니다. 일반 문법을 사용합니다.
 
 ```sql
@@ -119,6 +127,10 @@ CREATE INDEX IF NOT EXISTS idx_message
 
 ## LOG 인덱스
 
+이 예제는 `sensor_log`에 `ts` 시각 열과 **숫자형** 상태 코드 `status`가 있다고 가정합니다.
+`status`가 문자열인 테이블에는 세 번째 예제의 BITMAP을 만들 수 없습니다.
+`app_log.message`는 VARCHAR 또는 TEXT 열입니다.
+
 ```sql
 CREATE INDEX idx_ts ON sensor_log (ts);
 CREATE INDEX idx_msg ON app_log (message) INDEX_TYPE KEYWORD;
@@ -138,7 +150,7 @@ LSM의 `MAX_LEVEL`, `PAGE_SIZE`, BITMAP의 `BITMAP_ENCODE` 같은 속성은 데�
 ## TAG 인덱스
 
 TAG 이름과 시간 축의 기본 접근 구조는 자동으로 관리됩니다. 값 컬럼을 단독 조건으로 자주
-사용할 때 TAG/KV secondary index를 검토합니다.
+사용할 때 값 열에 보조 인덱스를 만들 수 있습니다.
 
 ```sql
 CREATE INDEX idx_value ON sensor_tag (value) INDEX_TYPE TAG;
@@ -181,6 +193,7 @@ UNIQUE 인덱스는 복합 키를 지원하며 NULL 포함 키를 서로 중복�
 ## VOLATILE과 LOOKUP 인덱스
 
 VOLATILE과 LOOKUP은 REDBLACK 메모리 인덱스를 사용합니다.
+위 LOG 예제와 같은 데이터베이스와 계정을 쓴다면 `idx_status`가 중복되지 않도록 이름을 바꾸세요.
 
 ```sql
 CREATE INDEX idx_status ON device_status (status) INDEX_TYPE REDBLACK;
@@ -191,15 +204,16 @@ CREATE INDEX idx_status ON device_status (status) INDEX_TYPE REDBLACK;
 - [VOLATILE 인덱스와 성능](/kr/dbms-v2/tables/volatile/index-performance/)
 - [LOOKUP 인덱스와 성능](/kr/dbms-v2/tables/lookup/index-performance/)
 
-<a id="drop-index"></a>
-
 ## DROP INDEX
 
 {{< sql_syntax name="drop-index" >}}
 
 ```sql
-drop_index_stmt ::= 'DROP INDEX' index_name
+drop_index_stmt ::= 'DROP INDEX' index_name [ 'ON' table_name 'METADATA' ]
 ```
+
+TAG 메타데이터 인덱스는 `ON 테이블명 METADATA`로 대상을 표시합니다.
+아래 일반 인덱스는 `SHOW INDEX idx_status;`로 실제 테이블과 열을 먼저 확인한 뒤 삭제합니다.
 
 ```sql
 DROP INDEX idx_status;
@@ -257,6 +271,9 @@ BM25는 키워드 검색과 Hybrid 검색의 텍스트 분기에 사용합니다
 
 ### 생성과 완료 확인
 
+[첫 검색 실습](/kr/dbms-v2/ai-search/getting-started/)의 `M89_DOCS`를 사용합니다.
+실습을 끝까지 진행한 경우 같은 인덱스가 이미 있으므로 아래에서 `ALTER INDEX ... WAIT`만 실행해도 됩니다.
+
 ```sql
 CREATE INDEX M89_DOCS_TEXT ON M89_DOCS(BODY)
  INDEX_TYPE BM25 ANALYZER='CJK_EN';
@@ -266,9 +283,7 @@ CREATE INDEX M89_DOCS_VECTOR ON M89_DOCS(V)
 ALTER INDEX M89_DOCS_VECTOR WAIT TIMEOUT 120;
 ```
 
-이 예제의 M89_DOCS는 [첫 검색 실습](/kr/dbms-v2/ai-search/getting-started/)의
-테이블입니다. 이미 같은 이름의 인덱스가 있으면 생성 명령을 반복하지 않습니다.
-CREATE의 성공은 구축 완료와 다릅니다. WAIT와 상태 뷰에서 READY를 확인합니다.
+생성 명령이 성공한 뒤에도 구축 작업은 이어질 수 있습니다. `WAIT`와 상태 뷰에서 `READY`를 확인합니다.
 `IF NOT EXISTS`는 기존 이름의 정의를 유지하므로 요청한 거리나 옵션으로 바뀌지 않습니다.
 
 ### 변경과 재구축

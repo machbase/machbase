@@ -4,11 +4,25 @@ title: JDBC · 마이그레이션과 문제 해결
 weight: 60
 toc: true
 original: /kr/dbms/development-tools-integration/jdbc/migration-troubleshooting/
+description: Java 연결, 저장점, 바인드, 네트워크 오류를 증상별로 진단하고 이전 배포본의 동작과 구분합니다.
+nextstep: reference/error-codes
 ---
 
 {{< dbms_since >}}
 
-최신 Machbase JDBC는 Java 8/JDBC 4.2를 기준으로 버전 보고, 메타데이터, 타입 변환,
+오류를 조사할 때는 **어느 연결에서 어떤 단계가 실패했는지**부터 기록하세요.
+읽기 실패와 커밋 응답 유실은 후속 조치가 다릅니다.
+
+| 관찰한 증상 | 원인 확인과 조치 |
+|---|---|
+| `No suitable driver` | [클래스 경로와 URL](#driver) 확인 |
+| SQLState `0A000` | [서버와 JAR의 기능 조합](#unsupported) 대조 |
+| SQLState `25000` 또는 `3B001` | [자동 커밋과 저장점 수명](/kr/dbms-v2/connect/jdbc/transaction-pooling/#savepoint) 확인 |
+| 커밋 직후 조회 커서 닫힘 | [커밋 전에 모두 읽기](#commit-이후-resultset이-닫힘) |
+| 네트워크 오류, SQLState `08`로 시작 | [연결 폐기와 처리 결과 조회](#network) |
+| 반환 후 SQLState `08003` 발생 | [새 연결과 그 연결에서 만든 객체 사용](#closed) |
+
+Machbase JDBC는 Java 8/JDBC 4.2를 기준으로 버전 보고, 메타데이터, 타입 변환,
 트랜잭션과 자원 수명주기를 표준 JDBC 계약에 맞춥니다. 이전 동작에 의존하는
 애플리케이션은 다음 차이를 확인합니다.
 
@@ -19,7 +33,7 @@ SQL 저장점은 한 연결의 Statement에서 실행할 수 있습니다. 명�
 | 영역 | 현재 동작 | 애플리케이션 확인 사항 |
 |------|-----------|------------------------|
 | Java/JDBC 기준 | Java 8 바이트코드, JDBC 4.2 보고 | 실행 JDK를 Java 8 이상으로 사용합니다. |
-| 드라이버 버전 | 드라이버와 메타데이터가 3.0.0 보고 | 버전 판별 로직을 갱신합니다. |
+| 드라이버 버전 | `3.0.0`과 9.0 번들의 `3.1.0` 등 | [앱에 실제로 로드된 버전](/kr/dbms-v2/connect/jdbc/#first-query)을 기록합니다. |
 | 자동 검색 | JDBC 서비스 프로바이더 제공 | 명시적 `Class.forName()`은 선택 사항입니다. |
 | ParameterMetaData | JDBC precision, DB 타입 이름과 Java 클래스 반환 | precision의 타입별 의미를 확인하고 저장 바이트 크기로 해석하지 않습니다. |
 | 트랜잭션 | lazy `BEGIN`, 실제 commit/rollback | Standard TRANSACTION 작업을 명시적으로 완료합니다. |
@@ -36,9 +50,13 @@ SQLState `0A000`이 발생하므로 `?` 위치 기반 매개변수로 전환합�
 
 ## 미지원 기능
 
+이전 JDBC 3.0.0에는 `Connection.setSavepoint()` 등의 JDBC 저장점 API가 없습니다.
+9.0과 JDBC 3.1.0 조합에서는 `supportsSavepoints()`가 `true`인 연결에서
+[이 API를 사용할 수 있습니다](/kr/dbms-v2/connect/jdbc/transaction-pooling/#savepoint).
+사용 전 실제 연결에서 확인하세요.
+
 다음 JDBC 선택 기능은 지원하지 않습니다.
 
-- JDBC 저장점 API (`Connection.setSavepoint()` 등)
 - XA와 분산 트랜잭션
 - 저장 프로시저와 CallableStatement 성공 경로
 - scrollable 또는 updateable ResultSet
@@ -56,7 +74,7 @@ Machbase DBMS 8.7.0과 ARRAY 지원 JDBC 빌드에서는 `java.sql.Array`, `crea
 미지원 기능은 일반적으로 `SQLFeatureNotSupportedException`과 SQLState `0A000`을
 반환합니다. 기능을 호출하기 전에 DatabaseMetaData 기능을 확인합니다.
 
-## `No suitable driver`
+## `No suitable driver` {#driver}
 
 **증상**
 
@@ -69,10 +87,9 @@ Machbase DBMS 8.7.0과 ARRAY 지원 JDBC 빌드에서는 `java.sql.Array`, `crea
 3. URL이 `jdbc:machbase://<host>:<port>/machbasedb` 형식인지 확인합니다.
 4. 여러 버전의 Machbase JDBC JAR가 동시에 포함되지 않았는지 확인합니다.
 
-## SQLState `0A000`
+## SQLState `0A000` {#unsupported}
 
-선택한 기능이나 서버가 해당 API를 지원하지 않습니다. savepoint, scrollable 커서와
-XA에는 대체 흐름을 사용합니다. generated keys는 Standard Edition과 ROWID를 지원하는
+선택한 기능이나 서버가 해당 API를 지원하지 않습니다. 저장점을 사용할 수 없는 조합이면 전체 롤백을 검토합니다. scrollable 커서와 XA에는 대체 흐름을 사용합니다. generated keys는 Standard Edition과 ROWID를 지원하는
 서버와 JDBC 조합에서 사용하며, `DatabaseMetaData.supportsGetGeneratedKeys()`로 확인합니다.
 이름 기반 bind에서 발생하면 위치 기반 매개변수인 `?`를 사용합니다.
 
@@ -92,13 +109,14 @@ XA에는 대체 흐름을 사용합니다. generated keys는 Standard Edition과
 
 여러 TRANSACTION 테이블의 변경은 같은 연결에서 하나의 트랜잭션으로 커밋하거나 롤백합니다. 커밋 응답을 받지 못했다면 새 연결에서 업무 키로 결과를 확인한 뒤 재시도하십시오.
 
-## network timeout 또는 연결 오류
+## network timeout 또는 연결 오류 {#network}
 
 소켓 읽기 시간 초과와 SQLState 클래스 `08` 연결 오류가 발생하면 해당 물리 연결을
-재사용하지 않습니다. 커넥션 풀에서 새 연결을 대여하고, 활성 트랜잭션은 업무 멱등성
-정책에 따라 처음부터 다시 실행합니다. 커밋 성공 여부를 예외만으로 추정하지 마십시오.
+재사용하지 않습니다. 커넥션 풀에서 새 연결을 대여하고, 업무 키로 이미 확정된 결과가 있는지 먼저 조회합니다.
+재실행이 필요한 경우 같은 업무가 두 번 반영되지 않도록 키와 처리 상태를 확인하세요.
+커밋 성공 여부를 예외만으로 추정하지 마세요.
 
-## close한 pool 객체 재사용
+## close한 pool 객체 재사용 {#closed}
 
 논리 Connection을 닫은 뒤 그 Connection에서 얻은 Statement, ResultSet과
 DatabaseMetaData를 다음 연결 대여 기간에서 재사용하면 SQLState `08003`이 발생합니다. 각 연결 대여 기간의

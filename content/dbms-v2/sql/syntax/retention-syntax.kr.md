@@ -1,8 +1,9 @@
 ---
 type: dbms-v2
-title: RETENTION
+title: "RETENTION · 보존 정책과 시작 시각"
 weight: 160
 toc: true
+description: "얼마나 오래 남길지, 얼마나 자주 지울지, 언제 처음 실행할지를 각각 지정하고 해제 순서를 확인합니다."
 original: /kr/dbms/reference/sql/syntax/retention-syntax/
 ---
 
@@ -10,6 +11,18 @@ original: /kr/dbms/reference/sql/syntax/retention-syntax/
 
 RETENTION 정책은 TAG, KV, LOG 테이블에서 보존 기간을 지난 데이터를 주기적으로 삭제합니다.
 TRANSACTION, LOOKUP, VOLATILE에는 적용할 수 없습니다.
+
+먼저 `CREATE RETENTION`으로 기간과 주기를 정의하고, 삭제 대상 테이블에
+`ALTER TABLE ... ADD RETENTION`으로 연결합니다. 정책 생성만으로는 삭제가 시작되지 않습니다.
+
+| 질문 | 지정 위치 | 예 |
+|---|---|---|
+| 얼마나 오래 보관할까 | 정책의 `DURATION` | `1 DAY`면 최근 하루 |
+| 얼마나 자주 삭제할까 | 정책의 `INTERVAL` | `1 HOUR`면 한 시간마다 |
+| 처음 언제 실행할까 | 테이블 연결 시 `START AT` | `'02:00'`이면 서버의 다음 새벽 2시 |
+
+> 정책을 연결하면 이미 쌓인 데이터도 삭제 대상이 됩니다. 백업과 대상 기간을 먼저 확인하세요.
+> 이 페이지의 명령은 구문별 예입니다. 처음부터 실행하려면 [전체 예시](#전체-예시)를 사용하세요.
 
 <a id="create-retention"></a>
 
@@ -49,6 +62,9 @@ CREATE RETENTION policy_3m_1d DURATION 3 MONTH INTERVAL 1 DAY;
 drop_retention_stmt ::= 'DROP RETENTION' policy_name
 ```
 
+아래 명령은 정책을 쓰는 모든 테이블의 [연결을 해제](#테이블에서-retention-정책-해제)한 뒤에 실행합니다.
+이후 예제에서 `policy_1d_1h`를 사용할 때는 지금 삭제하지 마세요.
+
 ```sql
 DROP RETENTION policy_1d_1h;
 ```
@@ -71,7 +87,9 @@ ALTER TABLE sensor_tag ADD RETENTION policy_1d_1h;
 
 <a id="retention-start-at-syntax"></a>
 
-### START AT 입력 계약
+<a id="start-at-입력-계약"></a>
+
+### START AT의 입력 형식
 
 {{< dbms_since "v9.0.0" >}}
 
@@ -122,9 +140,9 @@ HH:MI의 실행 시각 동일 조건은 오류 대신 다음 날로 넘어가므
 
 ### 일정과 상태
 
-START AT으로 정한 T0를 기준으로 T0+n×INTERVAL을 유지합니다. 성공 후 다음 예정은 완료
-시각보다 뒤인 원래 슬롯입니다. 재시작 때 지난 회차는 한 번 실행하고 원래 주기로 복귀합니다.
-DURATION의 삭제 cutoff는 실제 실행 시각 기준이며, 예정 시각으로 바꾸지 않습니다.
+`START AT`과 `INTERVAL`이 만든 시간표를 유지합니다. 02:00에 시작해 한 시간마다 실행하는
+작업이 02:12에 끝나면 다음 예정은 03:00입니다. 재시작으로 여러 번을 놓쳐도 한 번 처리한 뒤
+원래 주기로 복귀합니다. `DURATION`으로 삭제 기준을 계산할 때는 실제 실행 시각을 사용합니다.
 
 [운영 예제](/kr/dbms-v2/operations/admin/policy-data-retention/#retention-start-at)에서
 시간대, DST, 재시작, 변경 절차를 확인합니다.
@@ -142,7 +160,8 @@ ALTER TABLE sensor_tag DROP RETENTION;
 
 ## RETENTION 정책 목록 조회
 
-시스템 테이블에서 등록된 RETENTION 정책과 적용 현황을 조회합니다.
+`M$RETENTION`에 정책이 있고 `V$RETENTION_JOB`에 해당 테이블이 없다면 연결 상태를 확인합니다.
+9.0보다 이전 버전에서는 두 번째 조회에서 `START_TIME`과 `NEXT_RUN_TIME`을 제외하세요.
 
 ```sql
 -- 모든 RETENTION 정책 조회
@@ -178,6 +197,13 @@ ALTER TABLE sensor_tag ADD RETENTION ret_1d START AT '02:00';
 SELECT TABLE_NAME, START_TIME, NEXT_RUN_TIME
   FROM V$RETENTION_JOB WHERE TABLE_NAME = 'SENSOR_TAG';
 
+```
+
+`SENSOR_TAG` 한 행과 다음 02:00을 가리키는 시작 시각을 확인합니다.
+아래 정리 문장은 일정 확인 후에 실행합니다. 연결 해제가 실패하면 뒤 문장을 중단하고
+작업 상태와 사용 중인 정책을 다시 확인합니다.
+
+```sql
 -- 5. 정책 해제
 ALTER TABLE sensor_tag DROP RETENTION;
 
@@ -198,8 +224,8 @@ DROP TABLE sensor_tag;
 - RETENTION 작업이 삭제한 row는 되돌릴 수 없으므로 보존 기간과 실행 주기를 신중하게
   설정합니다. `DROP RETENTION`은 table에서 정책을 모두 해제한 뒤 정책 객체만 삭제합니다.
 - `INTERVAL`은 삭제 작업 실행 주기이며, 실제 시작은 부하와 재시도에 따라 지연될 수 있습니다.
-- 시작 시각 변경은 DROP RETENTION 후 새 START AT으로 재ADD합니다. 두 명령 사이에는 연결이 없습니다.
-- NEXT_RUN_TIME은 현재 미완료 회차, LAST_DELETED_TIME은 마지막 성공한 DELETE cutoff입니다.
+- 시작 시각을 바꾸려면 `ALTER TABLE ... DROP RETENTION`으로 연결만 끊고 새 `START AT`으로 다시 연결합니다. 두 명령 사이에는 연결이 없습니다.
+- NEXT_RUN_TIME은 현재 미완료 회차, LAST_DELETED_TIME은 마지막으로 삭제에 성공한 기준 시각입니다.
   START AT 생략 시 START_TIME과 NEXT_RUN_TIME은 NULL입니다.
 - 존재하지 않는 정책, 지원하지 않는 테이블 타입, 한 테이블의 중복 정책 적용은 오류입니다.
 - 적용 중인 정책 객체는 모든 테이블에서 해제한 뒤 삭제합니다.

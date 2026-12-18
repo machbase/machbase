@@ -1,8 +1,9 @@
 ---
 type: dbms-v2
-title: WITH / CTE
+title: "WITH · 공통 테이블 표현식과 재귀 조회"
 weight: 20
 toc: true
+description: "복잡한 조회를 단계별로 나누고, 설비 계층을 탐색한 결과에 TAG 측정값을 결합합니다."
 original: /kr/dbms/reference/sql/syntax/cte-syntax/
 ---
 
@@ -12,8 +13,15 @@ original: /kr/dbms/reference/sql/syntax/cte-syntax/
 붙여 사용하는 기능입니다. 복잡한 인라인 뷰를 단계별로 분리하거나, 집계 결과를 다른
 테이블과 조인할 때 사용합니다.
 
-Machbase 8.7.0 Standard Edition은 비재귀 SELECT CTE를 지원합니다. CTE는 현재 SQL 문에서만
-유효하며 별도 데이터베이스 객체로 저장되지 않습니다.
+Standard Edition은 8.7.0부터 일반 CTE, 9.0부터 [재귀 CTE](#재귀-cte)를 지원합니다.
+CTE 이름은 현재 SQL 문에서만 유효합니다. 다른 문장에서도 같은 정의를 사용하려면
+[VIEW](/kr/dbms-v2/sql/syntax/view-syntax/)에 저장하세요.
+
+| 해결할 문제 | 조립 순서 |
+|---|---|
+| 최근 30분 평균이 80 이상인 장치 찾기 | [측정 행 선택 → 장치별 평균 → 결과 필터](#여러-cte-연결) |
+| 조회한 장치별 합계를 다른 테이블에 넣기 | `INSERT INTO` → `WITH` → 최종 `SELECT` |
+| 건물 아래의 센서 측정값 찾기 | [TRANSACTION 계층 탐색 → 태그 목록 → TAG 결합](#재귀-cte) |
 
 ## 지원 범위
 
@@ -51,7 +59,7 @@ Named parameter의 이름 규칙과 SDK별 바인딩 방법은
 
 ### SELECT
 
-```sql
+```text
 WITH cte_name [(column_name [, ...])] AS (
     select_statement
 )
@@ -61,7 +69,7 @@ select_statement;
 
 ### INSERT SELECT
 
-```sql
+```text
 INSERT INTO target_table [(target_column [, ...])]
 WITH cte_name [(column_name [, ...])] AS (
     select_statement
@@ -75,7 +83,7 @@ select_statement;
 
 ### VIEW
 
-```sql
+```text
 CREATE [OR REPLACE] VIEW view_name AS
 WITH cte_name [(column_name [, ...])] AS (
     select_statement
@@ -86,7 +94,7 @@ select_statement;
 
 ### EXPLAIN
 
-```sql
+```text
 EXPLAIN [FULL | TRACE]
 WITH cte_name [(column_name [, ...])] AS (
     select_statement
@@ -97,7 +105,9 @@ select_statement;
 
 ## 기본 사용법
 
-다음 예제는 현재 사용자가 아래 테이블을 소유한다고 가정합니다.
+아래에서 실제 테이블을 사용하는 예제는 현재 사용자가 다음 세 테이블을 소유한다고 가정합니다.
+`NOW - 30m`처럼 현재 시각을 기준으로 제한한 예제가 0행이면 해당 기간에 원본 측정값이
+있는지 확인하고 실습 데이터의 실제 시각에 맞춰 범위를 바꾸세요.
 
 | 테이블 | 종류 | 사용 컬럼 |
 |---|---|---|
@@ -146,6 +156,11 @@ ORDER BY t.avg_value DESC;
 있습니다.
 
 ### 여러 CTE 연결
+
+같은 장치에서 최근 30분 동안 70과 90을 받았다면 평균은 80입니다.
+먼저 입력 행의 기간을 줄이고 평균을 구한 뒤 바깥에서 `avg_value >= 80`을 검사하면
+이 장치가 결과에 남습니다. 입력 단계에서 `value >= 80`으로 걸러 버리면 90만 남아
+평균이 달라집니다.
 
 ```sql
 WITH recent_data AS (
@@ -322,7 +337,7 @@ Machbase는 비재귀 CTE 참조를 기존 인라인 뷰 형태로 전개하여 
 구체화되거나 한 번만 평가된다고 보장하지 않습니다.
 
 같은 비재귀 CTE를 여러 번 참조하면 각 참조가 별도로 계획되고 실행될 수 있습니다.
-재귀 CTE는 같은 producer의 누적 결과를 공유하며, 각 consumer가 독립적으로 읽습니다.
+재귀 CTE는 각 참조가 같은 누적 결과를 독립적으로 읽습니다.
 
 ```sql
 WITH recent_data AS (
@@ -376,9 +391,21 @@ CTE expansion limit exceeded
 - 문장 선두의 `WITH ... INSERT`, `WITH ... UPDATE`, `WITH ... DELETE`, `WITH ... MERGE`
 - CTE 본문의 INSERT, UPDATE, DELETE, MERGE 또는 DDL
 - `UNION`, `INTERSECT`, `EXCEPT`
-- `FROM` 절 없는 리터럴 `SELECT`끼리의 `UNION ALL`
 - CTE 본문의 `FREQUENCY`
 - 사용자 정의 `CREATE ROLLUP ... AS (...)` 쿼리의 CTE
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+8.7 계열에서 제한되던 `FROM` 없는 리터럴 SELECT의 `UNION ALL`도 9.0에서는
+CTE 본문에 사용할 수 있습니다. 아래는 입력 테이블 없이 두 행을 만든 다음 합계를 구합니다.
+결과는 3입니다.
+
+```sql
+WITH items AS (
+    SELECT 1 AS n UNION ALL SELECT 2 AS n
+)
+SELECT SUM(n) AS total FROM items;
+```
 
 CTE는 테이블 유형별 DML 기능을 확장하지 않습니다. LOG, TAG, LOOKUP, VOLATILE과 TRANSACTION
 테이블의 조회 및 입력은 각 테이블의 기존 규칙을 따릅니다.
@@ -401,9 +428,9 @@ CTE는 테이블 유형별 DML 기능을 확장하지 않습니다. LOG, TAG, LO
 
 | 원본 DBMS 기능 | Machbase에서의 처리 |
 |---|---|
-| PostgreSQL/MySQL의 `WITH RECURSIVE` | 아래 재귀 CTE 지원 범위에 맞게 조정합니다. |
-| PostgreSQL/SQLite의 `MATERIALIZED` | 키워드를 제거하고 한 번 평가된다고 가정하지 마십시오. |
-| PostgreSQL/SQLite의 `NOT MATERIALIZED` | 키워드를 제거하고 실제 계획을 `EXPLAIN`으로 확인합니다. |
+| 다른 DBMS의 `WITH RECURSIVE` | 아래 재귀 CTE 지원 범위에 맞게 조정합니다. |
+| `MATERIALIZED` | 키워드를 제거하고 한 번 평가된다고 가정하지 마십시오. |
+| `NOT MATERIALIZED` | 키워드를 제거하고 실제 계획을 `EXPLAIN`으로 확인합니다. |
 | Oracle의 재귀 subquery factoring | `WITH RECURSIVE`로 바꾸고 anchor와 직접 자기 참조 1개의 재귀 term으로 구성합니다. `SEARCH`/`CYCLE`은 깊이와 경로 조건으로 대체합니다. |
 | SQL Server의 `WITH ... UPDATE/DELETE/MERGE` | CTE와 DML을 분리하고 테이블별 DML 규칙을 적용합니다. |
 | 재귀 CTE의 `SEARCH` 또는 `CYCLE` | 경로와 cycle 검사를 애플리케이션이나 저장 컬럼으로 처리합니다. |
@@ -447,25 +474,33 @@ WITH RECURSIVE R(N) AS (
 ) SELECT N FROM R ORDER BY N;
 ```
 
-`UNION`은 누적 결과의 전체 튜플을 기준으로 중복을 제거합니다. `UNION ALL`은 중복을 유지하므로 종료 조건을 지정합니다.
+초기항은 1을 만들고, 재귀항은 직전에 만든 값이 5보다 작을 때만 1을 더합니다.
+결과는 `1, 2, 3, 4, 5` 다섯 행입니다. 마지막 행이 5이면 다음 입력이 없어 탐색이 끝납니다.
+
+`UNION`은 누적 결과의 모든 열이 같은 행만 중복으로 제거합니다. 같은 설비를 다시 찾아도
+깊이를 열로 함께 반환하면 깊이가 달라 새 행으로 처리될 수 있습니다. 순환 가능한 계층에는
+깊이나 경로 조건을 명시하세요. `UNION ALL`은 중복 행도 유지합니다.
 
 
 | 항목 | 현재 범위 |
 |---|---|
-| 재귀 구조 | anchor와 직접 자기참조 1개를 가진 recursive term, UNION/UNION ALL |
+| 재귀 구조 | 초기항과 자기 자신을 직접 한 번 참조하는 재귀항을 UNION 또는 UNION ALL로 연결 |
 | 혼합 CTE | 같은 WITH RECURSIVE에 비재귀 CTE와 재귀 CTE를 함께 정의 가능 |
-| 여러 consumer | 같은 재귀 producer의 누적 결과를 독립적으로 읽음 |
+| 여러 참조 | 같은 재귀 CTE의 누적 결과를 독립적으로 읽음 |
 | 정수 | 반복 중 범위 축소를 피하도록 LONG/ULONG으로 승격. ID 참조의 타입도 일치시킴 |
-| DECIMAL | anchor의 precision/scale을 유지하고 재귀 값도 같은 도메인으로 CAST |
-| 문자열 경로 | anchor/recursive term에 충분한 VARCHAR 폭을 명시. 긴 경로는 비용과 잘림 여부 확인 |
+| DECIMAL | 초기항의 정밀도와 소수 자릿수를 유지하고 재귀 값도 같은 타입으로 CAST |
+| 문자열 경로 | 초기항과 재귀항에 충분한 VARCHAR 폭을 지정. 긴 경로는 비용과 잘림 여부 확인 |
 | 재귀 UNION의 누적 중복 제거 | 정수, 실수, DECIMAL, DATETIME, VARCHAR, BINARY, IP |
 | 재귀 UNION의 제외 타입 | TEXT/CLOB/BLOB/JSON/ARRAY/VECTOR는 명시 오류 |
-| UNION ALL payload | 누적 중복 제거 없음. 기존 행 운반이 지원하는 타입 범위이며 큰 값, NULL, 타입은 실제 쿼리로 확인 |
+| UNION ALL의 결과 열 | 누적 중복 제거 없음. 원래 쿼리의 타입 제약을 적용하며 큰 값과 NULL은 실제 결과로 확인 |
 
-**지원하지 않는 범위:** 상호 재귀, producer의 외부 상관 참조, 재귀 term 안의 집계, 윈도, 정렬, LIMIT, 서브쿼리, SEARCH/CYCLE, Cluster 전파. 최종 consumer나 비재귀 CTE의 기능까지 모두 금지한다는 뜻은 아닙니다. 예를 들어 최종 consumer의 GROUP BY/ORDER BY와 대표 경로 선택용 NOT EXISTS는 위 실습처럼 사용할 수 있습니다.
+상호 재귀와 외부 행을 참조하는 재귀 정의는 지원하지 않습니다. 재귀항 안에는 집계, 윈도,
+정렬, LIMIT, 하위 쿼리를 넣을 수 없습니다. `SEARCH`, `CYCLE`, `MAXRECURSION`과
+Cluster Edition의 재귀 실행도 지원하지 않습니다. 최종 SELECT에서는 집계·정렬과
+대표 경로를 고르는 `NOT EXISTS` 등을 사용할 수 있습니다.
 
-PostgreSQL의 모든 재귀 확장이나 SQL Server의 MAXRECURSION 옵션을 지원하는 것으로 해석하지 않습니다. 데모 CLI의 depth 0~4 제한은 앱 정책이며 SQL 엔진의 전역 최대 반복 수가 4라는 뜻이 아닙니다. parser의 CTE 전개 한도와 실행 중 재귀 반복 및 깊이도 다른 개념입니다.
-
+실습 도구에서 지정한 깊이 0~4는 그 예제의 값입니다. SQL 실행 중의 반복 횟수나
+[CTE 전개 한도](#cte-확장-한도)와는 별개입니다.
 
 [재귀 SQL 실습](/kr/dbms-v2/ai-search/recursive-sql/)
 

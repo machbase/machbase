@@ -224,7 +224,7 @@ SELECT name, distance_m, value
  ORDER BY distance_m;
 ```
 
-확인할 포인트:
+실행 계획에서 두 부분을 확인하세요.
 
 - `KEYVALUE INDEX SCAN` 또는 유사한 인덱스 스캔이 보이는지
 - `KEY RANGE` 아래에 `distance_m between ...` 조건이 보이는지
@@ -299,18 +299,19 @@ TAG_0002              2018-02-04 04:00:00 000:000:000 14
 
 ### TAG별 통계 뷰 `V$<TABLE>_STAT`
 
-tag 테이블을 생성하면, tag ID별 통계 정보를 집계하는 가상 테이블이 자동으로 만들어집니다. 이 가상 테이블의 이름은 v${tag 테이블 이름}_stat입니다.
+시간축 TAG `TAG`를 생성하면 센서 이름별 통계 뷰 `V$TAG_STAT`도 생깁니다.
+가장 늦은 측정 시각과 마지막으로 입력한 행의 측정 시각은 다를 수 있습니다.
 
 태그명 및 축 관련 통계와 세 번째 SUMMARIZED 컬럼의 값 통계를 구분합니다.
 STAT는 백그라운드 인덱스와 통계 처리 상태를 반영하므로 직전 입력의 검증은 원본 SELECT와
 함께 수행합니다. 즉시 통계 확인이 필요한 실습에서는 TABLE_FLUSH 후 INDEX_FLUSH로
 처리를 기다립니다.
 
-{{< dbms_since "v8.7.0" >}} BASE DISTANCE 축별 STAT 스키마는 Machbase 8.7.0부터 지원
+{{< dbms_since "v8.7.0" >}} 거리축에는 거리 전용 STAT 컬럼을 사용합니다.
 
 축 관련 컬럼 이름과 타입은 TAG 테이블의 축에 따라 달라집니다.
 
-| TAG 축 | 최소/최대 축 | 최소/최대값 발생 축 | 최근 입력 row 축 | 축 통계 타입 |
+| TAG 축 | 최소/최대 축 | 최소/최대값 발생 축 | 최근 입력 행의 축 | 축 통계 타입 |
 |--------|--------------|----------------------|------------------|--------------|
 | `DATETIME BASE TIME` | `MIN_TIME`, `MAX_TIME` | `MIN_VALUE_TIME`, `MAX_VALUE_TIME` | `RECENT_ROW_TIME` | `DATETIME` |
 | `DOUBLE/LONG/ULONG BASE DISTANCE` | `MIN_DISTANCE`, `MAX_DISTANCE` | `MIN_VALUE_DISTANCE`, `MAX_VALUE_DISTANCE` | `RECENT_ROW_DISTANCE` | 원본 BASE DISTANCE 타입 |
@@ -393,6 +394,14 @@ tag-1                                                                           
 [2] row(s) selected.
 ```
 
+`tag-0`의 마지막 입력은 **8월 11일**에 측정한 값입니다.
+실제로 가장 늦게 측정한 값은 8월 14일의 20입니다. 도착 순서와 측정 순서를 구분하세요.
+
+| 태그 | 측정 건수 | 가장 늦은 측정 `MAX_TIME` | 마지막 입력의 시각 `RECENT_ROW_TIME` |
+|---|---:|---|---|
+| `tag-0` | 4 | 2021년 8월 14일 | 2021년 8월 11일 |
+| `tag-1` | 3 | 2022년 8월 12일 | 2022년 8월 10일 |
+
 2. SUMMARIZED 컬럼이 존재하지 않는 경우
 
 ```sql
@@ -430,6 +439,9 @@ tag-1                                                                           
 NULL                            NULL                        NULL                            2022-08-10 00:00:00 000:000:000
 [2] row(s) selected.
 ```
+
+두 번째 테이블에는 `SUMMARIZED`를 지정하지 않았습니다. 관측 건수와 시간 범위는 첫 번째와 같지만
+`MIN_VALUE`, `MAX_VALUE`와 그 값이 발생한 시각은 NULL입니다. 원본 값은 그대로 조회할 수 있습니다.
 
 #### BASE DISTANCE STAT 스키마
 
@@ -494,16 +506,26 @@ SELECT name,
  WHERE name = 'sensor';
 ```
 
-- `MIN_DISTANCE`와 `MAX_DISTANCE`는 해당 통계 row의 최소와 최대 거리입니다.
-- `MIN_VALUE_DISTANCE`와 `MAX_VALUE_DISTANCE`는 각각 최소와 최대 summarized value가
+이 센서에서 가장 먼 지점은 30.75이지만 값이 가장 큰 지점은 20.5입니다.
+거리와 측정값을 같은 열로 해석하지 않도록 다음 결과를 대조하세요.
+
+| 알고 싶은 값 | 통계 뷰에서 확인할 결과 |
+|---|---|
+| 검사 구간 | `MIN_DISTANCE` 10.25, `MAX_DISTANCE` 30.75 |
+| 가장 낮은 측정값과 위치 | `MIN_VALUE` 3, `MIN_VALUE_DISTANCE` 10.25 |
+| 가장 높은 측정값과 위치 | `MAX_VALUE` 8, `MAX_VALUE_DISTANCE` 20.5 |
+| 마지막 입력의 위치 | `RECENT_ROW_DISTANCE` 30.75 |
+
+- `MIN_DISTANCE`와 `MAX_DISTANCE`는 해당 통계 행의 최소와 최대 거리입니다.
+- `MIN_VALUE_DISTANCE`와 `MAX_VALUE_DISTANCE`는 각각 `SUMMARIZED` 컬럼의 최솟값과 최댓값이
   발생한 거리입니다.
-- `RECENT_ROW_DISTANCE`는 가장 큰 거리가 아니라 가장 최근에 입력된 row의 거리입니다.
+- `RECENT_ROW_DISTANCE`는 가장 최근에 입력한 행의 거리입니다. 항상 가장 먼 지점일 필요는 없습니다.
 - `SUMMARIZED` 컬럼이 없으면 `MIN_VALUE_DISTANCE`와 `MAX_VALUE_DISTANCE`는 `NULL`입니다.
 
 ##### Cluster Edition에서 조회
 
-Cluster Edition의 통계 뷰에는 `HOSTNAME`이 추가되고 warehouse별 통계 row가 반환될 수
-있습니다. 먼저 warehouse별 값을 확인합니다.
+Cluster Edition의 통계 뷰에는 `HOSTNAME`이 추가되고 Warehouse별 통계 행가 반환될 수
+있습니다. 먼저 Warehouse별 값을 확인합니다.
 
 ```sql
 SELECT hostname, name, row_count,
@@ -515,7 +537,7 @@ SELECT hostname, name, row_count,
  ORDER BY hostname, name;
 ```
 
-row 수와 거리 경계는 tag 이름으로 안전하게 집계할 수 있습니다.
+행 수와 거리 경계는 태그 이름으로 묶어 집계할 수 있습니다.
 
 ```sql
 SELECT name,
@@ -527,10 +549,10 @@ SELECT name,
 ```
 
 {{< callout type="warning" >}}
-`MIN_VALUE`와 `MIN_VALUE_DISTANCE`, `MAX_VALUE`와 `MAX_VALUE_DISTANCE`는 같은 warehouse
-row의 짝을 유지해야 합니다. 두 컬럼을 각각 독립적으로 `MIN` 또는 `MAX`하면 서로 다른
-warehouse의 값이 결합될 수 있습니다. `RECENT_ROW_DISTANCE`도 warehouse별 최근 입력
-거리이므로 `MAX(RECENT_ROW_DISTANCE)`를 전체 cluster의 최근 입력 row로 해석하지 않습니다.
+최솟값은 그 값이 발생한 거리와 같은 Warehouse의 행에서 함께 읽으세요.
+최댓값과 그 거리도 마찬가지입니다. 두 컬럼을 독립적으로 집계하면 서로 다른 Warehouse의
+결과가 섞일 수 있습니다. `RECENT_ROW_DISTANCE`도 Warehouse마다 최근 입력한 거리입니다.
+그중 가장 큰 값으로 클러스터 전체에서 마지막에 입력한 행을 찾을 수는 없습니다.
 {{< /callout >}}
 
 ##### 8.7.0 호환성

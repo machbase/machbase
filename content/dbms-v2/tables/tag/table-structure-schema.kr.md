@@ -265,22 +265,24 @@ LSL(Lower Specification Limit)은 하한 규격값, USL(Upper Specification Limi
 규격값입니다. TAG 테이블의 METADATA 컬럼에 태그별 허용 범위를 설정하면 범위 밖 DATA
 입력을 차단할 수 있으므로, 태그마다 다른 입력 품질 기준을 적용할 수 있습니다.
 
-값을 보정하는 기능이 아니라 입력을 거부하는 기능입니다. 범위를 벗어난 입력은 수집 오류
-정책에 따라 기록하고 재처리해야 합니다.
+범위를 벗어난 값은 자동으로 한계값에 맞춰 저장되지 않습니다.
+수집기에서 거부된 측정값과 사유를 기록하고 재처리 여부를 결정하세요.
 
 #### 제약 조건
 
-다음 제약 조건이 적용됩니다.
+- Standard와 Cluster 모두 테이블을 만들 때 한계 컬럼을 정의하고 태그별 값을 설정할 수 있습니다.
+  `INSERT`와 Append 입력 모두 한계를 검사합니다.
+  아래에서 기존 METADATA에 한계 컬럼을 추가하는 `ALTER` 실습은 Standard Edition을 사용합니다.
+- 세 번째 측정값 컬럼에 `SUMMARIZED`를 지정해야 합니다.
+- 두 한계를 모두 지정하면 하한이 상한 이하여야 합니다. 양 끝도 허용하므로 `LSL ≤ 값 ≤ USL`이면 입력됩니다.
+- 한계 설정 전에 입력한 기존 값에는 소급 적용하지 않습니다.
 
-* LSL/USL을 Cluster 전체에서 미지원으로 묶지 않습니다. 테이블 생성 시 한계 정의와
-  메타데이터 값 설정, DATA INSERT와 Append의 한계 검사는 공통 경로입니다.
-  기존 METADATA에 한계 컬럼을 ALTER로 추가하는 아래 실습은 Standard Edition에서 수행합니다.
-* LSL/USL을 설정하려면 Tag 테이블의 세 번째 컬럼인 __Value__가 __SUMMARIZED__로 설정되어야 합니다.
-* LSL은 USL보다 작거나 같아야 하며, __Value__ 컬럼의 입력 값은 LSL과 USL 사이에 있어야 합니다 (포함). __(LSL <= Value <= USL)__
-* LSL/USL 설정을 부여하기 전에 입력된 데이터는 검증되지 않습니다.
-* LSL/USL 컬럼을 NULL로 설정하면 입력 데이터를 검증하지 않습니다.
-* LSL/USL 기능은 개별적으로 사용할 수 있습니다. 상한 사양만 일치시키려면 USL만 설정할 수 있습니다.
-* USL만 설정하면 상한 초과만 검사하고, LSL만 설정하면 하한 미달만 검사합니다.
+| 하한(LSL) | 상한(USL) | 검사하는 범위 |
+|---|---|---|
+| 100 | 200 | 100부터 200까지 포함 |
+| 100 | NULL 또는 미지정 | 100 이상만 허용 |
+| NULL 또는 미지정 | 200 | 200 이하만 허용 |
+| NULL | NULL | 하한·상한 모두 검사하지 않음 |
 
 #### 지원되는 데이터 타입
 
@@ -368,7 +370,47 @@ ALTER TABLE example_alter_upper METADATA ADD COLUMN (usl INTEGER UPPER LIMIT);
 INSERT INTO example metadata VALUES ('TAG_01', 100, 200);
 ```
 
-설정 후 태그 데이터를 입력하면 다음과 같이 동작합니다.
+<figure class="v2-figure">
+<figcaption>TAG_01에 100 이상 200 이하만 허용한 결과</figcaption>
+<div class="flow-frame">
+<svg role="img" aria-label="100과 150, 200은 저장되며 95와 205는 허용 범위 밖이라 거부됩니다." viewBox="0 0 760 184" xmlns="http://www.w3.org/2000/svg">
+<title>TAG_01에 100 이상 200 이하만 허용한 결과</title>
+<rect x="20" y="47" width="205" height="65" rx="8" fill="var(--pale)"/>
+<rect x="225" y="47" width="310" height="65" rx="8" fill="var(--tint)"/>
+<rect x="535" y="47" width="205" height="65" rx="8" fill="var(--pale)"/>
+<text x="116" y="31" class="flow-detail">하한 미달</text>
+<text x="380" y="31" class="flow-label">허용 범위 · 양 끝 포함</text>
+<text x="643" y="31" class="flow-detail">상한 초과</text>
+<path d="M38 80 H722" fill="none" stroke="var(--dim)" stroke-width="1"/>
+<path d="M225 80 H535" fill="none" stroke="var(--a)" stroke-width="4"/>
+<path d="M225 47 V114 M535 47 V114" fill="none" stroke="var(--a)" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="108" cy="80" r="7" fill="var(--c)"/>
+<text x="108" y="137">95</text>
+<circle cx="225" cy="80" r="7" fill="var(--a)"/>
+<text x="225" y="137">100</text>
+<circle cx="380" cy="80" r="7" fill="var(--a)"/>
+<text x="380" y="137">150</text>
+<circle cx="535" cy="80" r="7" fill="var(--a)"/>
+<text x="535" y="137">200</text>
+<circle cx="651" cy="80" r="7" fill="var(--c)"/>
+<text x="651" y="137">205</text>
+<text x="108" y="161" class="flow-detail">ERR-02342</text>
+<text x="225" y="161" class="flow-label">LSL</text>
+<text x="380" y="161" class="flow-label">범위 안</text>
+<text x="535" y="161" class="flow-label">USL</text>
+<text x="651" y="161" class="flow-detail">ERR-02341</text>
+</svg>
+</div>
+<div class="flow-compact">
+<div><strong>하한 미달</strong><br>95를 넣으면 ERR-02342</div>
+<div><strong>허용 범위</strong><br>하한 100, 중간값 150, 상한 200 모두 저장</div>
+<div><strong>상한 초과</strong><br>205를 넣으면 ERR-02341</div>
+</div>
+<p>다섯 번 입력했지만 저장된 행은 세 건입니다. 오류가 난 측정값을 그대로 재전송하면 같은 조건에서 다시 거부됩니다.</p>
+</figure>
+
+이제 같은 태그에 95, 100, 150, 200, 205를 차례로 넣습니다. 95와 205는 의도적으로 거부됩니다.
+오류가 나면 다음 문장을 계속 실행해 최종 세 행을 확인하세요.
 
 ```sql
 INSERT INTO example VALUES ('TAG_01', NOW, 95);  -- Failure
@@ -384,7 +426,6 @@ INSERT INTO example VALUES ('TAG_01', NOW, 100); -- Success (Inclusive)
 
 ```text
 1 row(s) inserted.
-Elapsed time: 0.000
 ```
 
 ```sql
@@ -393,7 +434,6 @@ INSERT INTO example VALUES ('TAG_01', NOW, 150); -- Success
 
 ```text
 1 row(s) inserted.
-Elapsed time: 0.000
 ```
 
 ```sql
@@ -402,7 +442,6 @@ INSERT INTO example VALUES ('TAG_01', NOW, 200); -- Success (Inclusive)
 
 ```text
 1 row(s) inserted.
-Elapsed time: 0.000
 ```
 
 ```sql
@@ -426,7 +465,6 @@ TAG_01                                              2023-09-12 09:31:27 923:289:
 TAG_01                                              2023-09-12 09:31:27 929:013:232 150         100         200
 TAG_01                                              2023-09-12 09:31:27 939:209:248 200         100         200
 [3] row(s) selected.
-Elapsed time: 0.001
 ```
 
 ##### UPDATE
@@ -439,7 +477,6 @@ UPDATE example metadata SET lsl = 10, usl = 100 WHERE tag_id = 'TAG_01';
 
 ```text
 1 row(s) updated.
-Elapsed time: 0.001
 ```
 
 ```sql
@@ -451,7 +488,6 @@ TAG_ID                                              LSL         USL
 ----------------------------------------------------------------------------------------
 TAG_01                                              10          100
 [1] row(s) selected.
-Elapsed time: 0.001
 ```
 
 ##### DELETE
@@ -464,7 +500,6 @@ UPDATE EXAMPLE METADATA SET lsl = NULL, usl = NULL WHERE tag_id = 'TAG_01';
 
 ```text
 1 row(s) updated.
-Elapsed time: 0.001
 ```
 
 ```sql
@@ -476,19 +511,19 @@ TAG_ID                                              LSL         USL
 ----------------------------------------------------------------------------------------
 TAG_01                                              NULL        NULL
 [1] row(s) selected.
-Elapsed time: 0.001
 ```
 
 #### TRACE 로그로 LSL/USL 위반 확인
-- 위치: `$MACHBASE_HOME/trc/machbase.trc`
-- 빠른 필터:
+`$MACHBASE_HOME/trc/machbase.trc`에서 `LIMIT_DROP`이 기록된 최근 20줄을 확인합니다.
+
+- 명령
   ```bash
   grep LIMIT_DROP $MACHBASE_HOME/trc/machbase.trc | tail -n 20
   ```
-- 로그 포맷: `LIMIT_DROP (TYPE=<UPPER|LOWER>) TABLE=<테이블명> TAG=<tag name> <컬럼명=값 ...>`
+- 로그 형식은 `LIMIT_DROP (TYPE=<UPPER|LOWER>) TABLE=<테이블명> TAG=<tag name> <컬럼명=값 ...>`
   - TYPE=LOWER/UPPER로 어떤 한계가 위반됐는지 구분.
   - DATETIME은 `YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn` 형태.
-- 실제 예시:
+- 하한과 상한을 벗어난 로그 예제
   ```
   [2025-11-29 13:50:34 P-151395 T-126343511537344][QP-INFO] LIMIT_DROP (TYPE=LOWER) TABLE=TAG3 TAG=tag-1  TIME=2020-01-01 00:00:00 000:000:000 VALUE=5.55
   [2025-11-29 13:50:34 P-151395 T-126343511537344][QP-INFO] LIMIT_DROP (TYPE=UPPER) TABLE=TAG3 TAG=tag-1  TIME=2020-01-01 00:00:04 000:000:000 VALUE=30.55
@@ -498,7 +533,7 @@ Elapsed time: 0.001
 - 활용 포인트
   - TAG별로 LOWER/UPPER 위반 시각과 값을 한눈에 파악.
   - grep으로 TAG/테이블명을 추가 필터하면 특정 대상만 추적 가능.
-- 주의: 한 줄 최대 약 4KB라 컬럼이 많을 때 뒤가 잘릴 수 있으며, 기동 직후 메타 캐시 준비 전에는 테이블명이 ID로 보일 수 있습니다.
+- 한 줄은 최대 약 4KB입니다. 컬럼이 많으면 뒷부분이 잘릴 수 있습니다. 서버 기동 직후에는 메타데이터 캐시가 준비되기 전까지 테이블 이름 대신 ID가 표시될 수 있습니다.
 
 [^1]: [IEEE 754](https://en.wikipedia.org/wiki/IEEE_754)
 

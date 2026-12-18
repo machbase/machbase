@@ -1,20 +1,23 @@
 ---
 type: dbms-v2
-title: SERIES BY
+title: "SERIES BY · 연속 구간 구분"
 weight: 90
 toc: true
+description: "압력이 기준값을 넘는 상태가 몇 번 이어졌는지 찾습니다. 조건이 참인 행마다 번호를 매기는 대신 연속 구간에 하나의 번호를 붙입니다."
 original: /kr/dbms/reference/sql/syntax/series-syntax/
 ---
 
 {{< dbms_since >}}
 
-`SERIES BY` 절은 정렬된 결과 집합에서 특정 조건을 만족하는 연속적인 행의 구간(series)을 추출합니다. 연속된 구간에서 시작/종료 시각과 패턴을 분석할 때 사용합니다.
+예를 들어 측정값 2, 3, 2, 1, 2, 3에 `값 > 1`을 적용하면 앞의 세 행과 뒤의 두 행이
+서로 다른 구간입니다. 중간의 1이 두 구간을 나눕니다. 이 행을 `WHERE`에서 미리 제거하면
+구간 경계를 판정할 때 빠지므로 결과가 달라질 수 있습니다.
 
 ## 문법
 
 {{< sql_syntax name="series" >}}
 
-```sql
+```text
 SELECT ...
   FROM table_name
  [WHERE ...]
@@ -47,9 +50,9 @@ SELECT c1, c2
  SERIES BY c2 > 1;
 ```
 
-결과:
+아래 다섯 행이 남습니다. 조건을 만족하지 않는 C1 4가 중간의 경계를 만듭니다.
 
-```
+```text
 C1          C2
 ---------------------------
 1           2
@@ -68,9 +71,9 @@ SELECT c1, c2, SERIESNUM() AS grp
  SERIES BY c2 > 1;
 ```
 
-결과:
+C1 1부터 3까지는 구간 1, 5와 6은 구간 2입니다.
 
-```
+```text
 C1          C2          GRP
 -----------------------------------
 1           2           1
@@ -82,7 +85,9 @@ C1          C2          GRP
 
 ### TAG 테이블에서 연속 구간 분석
 
-내부 쿼리에서 연속 구간별 번호를 생성하고, 외부 쿼리에서 구간 번호를 기준으로 집계합니다.
+아래 예제는 별도의 `tag` 테이블에서 PRESSURE-01 관측을 시간순으로 읽습니다.
+내부에서 연속 구간에 번호를 부여하고, 외부에서 구간별 시작 시각과 종료 시각, 최댓값을 집계합니다.
+조건을 벗어난 관측까지 내부 입력에 남겨 두세요.
 
 ```sql
 -- 100을 초과하는 연속 구간별 시작/끝 시각과 최댓값 조회
@@ -104,5 +109,5 @@ SELECT MIN(time) AS start_time,
 
 ## 관련 문서
 
-- [SELECT hint syntax](/kr/dbms-v2/sql/syntax/select-hint-syntax/) — SELECT 힌트 문법과 사용 예제
-- [window function / OVER syntax](/kr/dbms-v2/sql/syntax/window-function-over-syntax/) — 윈도우 기반 분석과의 차이
+- [SELECT 힌트](/kr/dbms-v2/sql/syntax/select-hint-syntax/) — SELECT 힌트 문법과 사용 예제
+- [윈도 함수와 OVER](/kr/dbms-v2/sql/syntax/window-function-over-syntax/) — 윈도우 기반 분석과의 차이

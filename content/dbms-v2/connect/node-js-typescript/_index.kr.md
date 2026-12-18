@@ -1,35 +1,85 @@
 ---
 type: dbms-v2
-title: Node.js / TypeScript
+title: Node.js와 TypeScript 클라이언트
 weight: 70
 toc: true
 original: /kr/dbms/development-tools-integration/node-js-typescript/
+description: Node.js 서버에서 첫 조회와 TypeScript 준비문을 실행하고, 수집 배치와 트랜잭션의 성공 여부를 확인합니다.
+nextstep: connect/data-input-load-export
 ---
 
 {{< dbms_since >}}
 
+센서 수집 서버에서 `@machbase/ts-client`를 사용하면 별도의 네이티브 모듈 없이
+Machbase Standard Edition에 접속할 수 있습니다. 조회 앱은 아래 첫 연결을 확인한 다음
+[준비문으로 같은 조건 반복 조회](#prepare-reuse)를 따라 하세요.
+수집 앱은 [배치 전송](#append-log)과 [열린 세션으로 계속 전송](#append-tag)을 비교합니다.
+
+## 데이터 변경 없이 첫 연결 확인 {#first-query}
+
+[공통 연결 환경](/kr/dbms-v2/connect/#공통-연결-정보)의 `MACH_HOST`, `MACH_PORT`, `MACH_USER`,
+`MACHBASE_PASSWORD`를 프로그램을 실행하는 셸에 설정합니다.
+[패키지 설치](#설치) 후 Node.js에서 그대로 실행할 수 있는 CommonJS 예제입니다. 브라우저에는 DB 접속 정보나 이 코드를 배포하지 않습니다.
+
+**check-server.cjs**
+
+```javascript
+const { createConnection } = require('@machbase/ts-client');
+
+async function check() {
+  const conn = createConnection({
+    host: process.env.MACH_HOST ?? '127.0.0.1',
+    port: Number(process.env.MACH_PORT ?? 5656),
+    user: process.env.MACH_USER,
+    password: process.env.MACHBASE_PASSWORD,
+  });
+  await conn.connect();
+  try {
+    const [rows] = await conn.query('SELECT EDITION FROM V$VERSION');
+    console.table(rows);
+  } finally {
+    await conn.end();
+  }
+}
+
+check().catch(err => {
+  console.error(err.message);
+  process.exitCode = 1;
+});
+```
+
+```bash
+node check-server.cjs
+```
+
+Standard 서버라면 `STANDARD`가 한 행에 표시됩니다. `MODULE_NOT_FOUND`가 나오면 프로젝트의 패키지 설치 위치를 확인하세요. `ECONNREFUSED`가 나오면 앱 실행 호스트에서 본 서버 주소와 포트를 확인합니다.
+
 ## 개요
 
-Machbase TypeScript 클라이언트(`@machbase/ts-client`)는 네이티브 바인딩 없이 Machbase
-Standard Edition 서버에 연결하는 라이브러리입니다. Node.js 애플리케이션에서 SQL 실행,
-결과 조회, Prepared Statement 처리, 로그 데이터 Append를 수행할 수 있습니다.
-
-이 문서에서는 설치, 핵심 API, 예제, 테스트 흐름, 동작 특성을 다룹니다.
+| 작업 | 선택할 호출 | 확인할 값 |
+|---|---|---|
+| 현재 연결에서 조회 | `conn.query(sql)` | 구조 분해로 받은 `[rows, fields]` |
+| 값만 바꿔 조회 | `conn.prepare(sql)` → `stmt.execute(values)` | 결과를 읽고 `stmt.close()` |
+| 한 묶음 입력 | `conn.appendBatch()` | 추가·실패 건수 |
+| 연속 입력 | `conn.appendOpen()` → `stream.append()` | `stream.close()`의 응답과 실제 저장 행 |
+| 여러 변경을 함께 확정 | [트랜잭션](#transaction) | 확정·취소 결과를 확인한 뒤 연결 반환 |
 
 ## 다중 데이터베이스
 
-연결 설정 또는 URL의 `database` 값으로 초기 데이터베이스를 지정합니다. 카탈로그 getter는
-제공하지 않으므로 SQL `CURRENT_DATABASE()`와 `USE`로 확인하고 변경합니다.
+설정 객체 또는 URL의 `database`에 초기 데이터베이스 이름을 지정합니다.
+첫 연결의 `createConnection` 설정에 `database: 'FACTORY_A'`를 추가하고
+`try` 블록을 다음 코드로 바꾸세요. 두 데이터베이스에 접근 가능한 계정이 필요합니다.
 
 ```typescript
-const conn = createConnection({
-  host: '127.0.0.1', port: 5656,
-  user: 'APP_A', password: 'secret', database: 'FACTORY_A',
-});
-await conn.connect();
-const [rows] = await conn.query('SELECT CURRENT_DATABASE()');
-console.table(rows);
+const [before] = await conn.query('SELECT CURRENT_DATABASE()');
+console.table(before);
+await conn.execute('USE FACTORY_B');
+const [after] = await conn.query('SELECT CURRENT_DATABASE()');
+console.table(after);
 ```
+
+결과에 `FACTORY_A`, `FACTORY_B`가 차례로 표시됩니다.
+전용 조회 속성이 없으므로 작업 도중에도 `CURRENT_DATABASE()`로 현재 대상을 확인하세요.
 
 Appender와 준비된 문장은 open/prepare 시점의 데이터베이스에 고정됩니다. 세부 규칙은
 [다중 데이터베이스 운영 가이드](/kr/dbms-v2/operations/admin/multi-database/#95-nodejs)를
@@ -44,63 +94,73 @@ Appender와 준비된 문장은 open/prepare 시점의 데이터베이스에 고
 
 ### npm에서 설치
 
-패키지 매니저로 설치합니다.
+프로젝트 디렉터리에서 패키지 관리자를 하나 골라 설치합니다.
 
 ```bash
 npm install @machbase/ts-client
-# or
-yarn add @machbase/ts-client
-# or
-pnpm add @machbase/ts-client
 ```
+
+Yarn은 `yarn add @machbase/ts-client`, pnpm은 `pnpm add @machbase/ts-client`를 사용합니다.
 
 ### 오프라인 설치
 
-Machbase에서 `.tgz` 패키지를 전달받은 경우:
+서버용 패키지를 파일로 받았다면 파일을 복사한 디렉터리에서 실행합니다.
+아래 파일명은 1.2.0 예시입니다. 설치 파일에 포함되지 않은 의존 패키지도
+오프라인 캐시에 준비해야 합니다.
 
 ```bash
-# example file name; your version may differ
-npm install ./machbase-ts-client-<version>.tgz
+npm install --offline ./machbase-ts-client-1.2.0.tgz
 ```
 
 ### 설치 확인
 
 ```bash
-node -e "const { createConnection } = require('@machbase/ts-client'); console.log(typeof createConnection === 'function' ? 'ts-client import ok' : 'ts-client import failed')"
+npm ls @machbase/ts-client
+node -e "const { createConnection } = require('@machbase/ts-client'); console.log(typeof createConnection)"
 ```
 
-> **참고**: 이 클라이언트는 Node.js에서 TCP 소켓을 사용하며, 브라우저용 라이브러리(웹소켓 전송)를 제공하지 않습니다.
-> NFX `cce422d2972` 소스 트리의 `package.json`은 `@machbase/ts-client` 1.0.1입니다. 다만
-> 이름 기반 bind, nullable, PK, ROWID, TRANSACTION 기능 일부는 공개 1.0.1 게시 뒤 같은 소스
-> 버전 문자열 아래 추가되었습니다. npm 버전만으로 동일 기능을 가정하지 말고 배포 산출물의
-> 커밋 출처를 확인하거나 이 NFX 소스에서 빌드하십시오.
->
-> 이 문서의 기본 계정(`SYS`/`MANAGER`)은 로컬 테스트용 예시입니다. 운영 환경에서는 전용 계정과 비밀번호를 사용하십시오.
+마지막 줄이 `function`이면 모듈을 찾았습니다. [첫 연결](#first-query)로 돌아가 서버까지 확인하세요.
+Node.js 서버에서 TCP로 연결하므로 브라우저의 웹소켓 클라이언트로는 사용할 수 없습니다.
+
+이전 1.0.1은 같은 버전 이름의 배포본 간에도 이름 기반 바인딩, NULL 허용 여부, PK,
+ROWID, TRANSACTION 관련 기능에 차이가 있습니다. 이전 앱을 옮길 때는 사용 중인 배포본의
+지원 목록과 필요한 동작을 확인하세요. 트랜잭션 메서드는 아래에서 1.2.0 기준으로 설명합니다.
 
 ## 빠르게 시작하기
 
-아래 예제는 로컬 서버에 연결해 시스템 테이블을 조회하고 세션을 종료합니다.
+TypeScript 프로젝트에서는 다음 파일을 컴파일해 실행합니다.
+환경 변수는 [첫 연결](#first-query)과 같습니다. 기존 앱의 `MACH_PASS`도 예제에서 읽을 수 있도록
+보조 변수로 두었습니다. 별도 이름은 새 코드에 필요하지 않습니다.
 
 ```typescript
 // src/example.ts
 import { createConnection } from '@machbase/ts-client';
 
-const conn = createConnection({
-  host: process.env.MACH_HOST ?? '127.0.0.1',
-  port: +(process.env.MACH_PORT ?? 5656),
-  user: process.env.MACH_USER ?? 'SYS',
-  password: process.env.MACH_PASS ?? 'MANAGER',
-});
+async function listTables() {
+  const conn = createConnection({
+    host: process.env.MACH_HOST ?? '127.0.0.1',
+    port: Number(process.env.MACH_PORT ?? 5656),
+    user: process.env.MACH_USER,
+    password: process.env.MACHBASE_PASSWORD ?? process.env.MACH_PASS,
+  });
+  await conn.connect();
+  try {
+    const [rows] = await conn.query('SELECT NAME FROM V$TABLES ORDER BY NAME LIMIT ?', [5]);
+    console.table(rows);
+  } finally {
+    await conn.end();
+  }
+}
 
-await conn.connect();
-const [rows] = await conn.query('SELECT NAME FROM V$TABLES ORDER BY NAME LIMIT ?', [5]);
-console.log(rows);
-await conn.end();
+listTables().catch(err => {
+  console.error(err.message);
+  process.exitCode = 1;
+});
 ```
 
-> **트랜잭션 안내:** 서버는 TRANSACTION 테이블에 plain `BEGIN`, `COMMIT`, `ROLLBACK` SQL을
-> 지원합니다. 이 클라이언트의 `beginTransaction`, `commit`, `rollback` 편의 메서드는
-> 구현되어 있지 않으므로 `execute()`로 SQL을 직접 실행해야 합니다.
+`?`에 `5`를 바인딩해 테이블 이름을 최대 다섯 개까지 읽습니다.
+테이블이 하나도 없으면 빈 결과가 정상입니다. 연결을 따로 점검하려면 [첫 연결](#first-query)을 사용하세요.
+아래 API 조각의 `await`는 이 예제처럼 연결을 연 `async` 함수 안에서 호출합니다.
 
 ## 자주 발생하는 문제
 
@@ -500,6 +560,10 @@ const safeValue = conn.escape('user input');
 
 ### 스크립트
 
+다음은 **클라이언트 소스 프로젝트**에 포함된 스크립트입니다. npm 패키지를 설치한
+일반 앱에서는 위의 첫 조회로 연결을 확인할 수 있습니다. 통합 시험은 테이블을 생성하고
+데이터를 입력하므로 별도 실습 서버에서만 실행하세요.
+
 - `npm run build` – TypeScript 컴파일
 - `npm run lint` – `src/`에 ESLint 수행
 - `npm run smoke` – 선택적 스모크 테스트(환경변수 없으면 생략)
@@ -511,7 +575,7 @@ const safeValue = conn.escape('user input');
   5. TRANSACTION 테이블에서 직접 SQL `BEGIN`/`ROLLBACK`/`COMMIT` 동작 확인
   6. Machbase 페이사드와 `UPDATE` 제한 동작 검증
 
-샘플 출력:
+이전 버전 통합 시험의 출력 예시입니다. 생성된 테이블명과 집계 결과는 환경에 따라 다릅니다.
 
 ```text
 TRANSACTION transaction commit returned 1 row.
@@ -523,113 +587,162 @@ append-batch final count: 1004
 
 ## 튜토리얼
 
+아래 네 가지 쓰기 실습은 빈 실습 데이터베이스와 테이블 생성 권한이 필요합니다.
+각 예제는 자체적으로 만든 임시 이름의 테이블만 정리합니다.
+파일을 CommonJS로 실행하세요. 프로젝트가 `"type": "module"`이면 확장자를 `.cjs`로 지정합니다.
+
 ### 빠른 시작 (로그 테이블)
+
+`ID=1`, `NAME=A`, `VALUE=0.5`인 행을 확인합니다.
 
 ```javascript
 // quickstart-log.js
 const { createConnection } = require('@machbase/ts-client');
 
 (async () => {
-  const conn = createConnection({ host: '127.0.0.1', port: 5656, user: 'SYS', password: 'MANAGER' });
+  const conn = createConnection({
+    host: process.env.MACH_HOST ?? '127.0.0.1',
+    port: Number(process.env.MACH_PORT ?? 5656),
+    user: process.env.MACH_USER,
+    password: process.env.MACHBASE_PASSWORD,
+  });
   await conn.connect();
   const table = 'JS_LOG_' + Math.random().toString(36).slice(2, 7).toUpperCase();
   try {
     await conn.execute(`CREATE LOG TABLE "${table}" (ID INTEGER, NAME VARCHAR(64), VALUE DOUBLE)`);
-    await conn.execute(`INSERT INTO "${table}" VALUES (1, 'A', 0.5)`);
-    const [rows] = await conn.query(`SELECT * FROM "${table}" ORDER BY ID`);
-    console.table(rows);
+    try {
+      await conn.execute(`INSERT INTO "${table}" VALUES (1, 'A', 0.5)`);
+      const [rows] = await conn.query(`SELECT * FROM "${table}" ORDER BY ID`);
+      console.table(rows);
+    } finally {
+      await conn.execute(`DROP TABLE "${table}"`);
+    }
   } finally {
-    await conn.execute(`DROP TABLE "${table}"`);
     await conn.end();
   }
 })();
 ```
 
-### Prepared Statement 재사용
+### Prepared Statement 재사용 {#prepare-reuse}
+
+한 번 준비한 문장에 ID를 바꿔 전달합니다. 차례대로 `1 N1`, `2 N2`, `3 N3`이 표시됩니다.
 
 ```javascript
 // prepared-reuse.js
 const { createConnection } = require('@machbase/ts-client');
 
 (async () => {
-  const conn = createConnection({ host: '127.0.0.1', user: 'SYS', password: 'MANAGER' });
+  const conn = createConnection({
+    host: process.env.MACH_HOST ?? '127.0.0.1',
+    port: Number(process.env.MACH_PORT ?? 5656),
+    user: process.env.MACH_USER,
+    password: process.env.MACHBASE_PASSWORD,
+  });
   await conn.connect();
   const table = 'JS_VOL_' + Math.random().toString(36).slice(2, 7).toUpperCase();
   try {
     await conn.execute(`CREATE VOLATILE TABLE "${table}" (ID INTEGER PRIMARY KEY, NAME VARCHAR(64))`);
-    for (let i = 1; i <= 3; i++) await conn.execute(`INSERT INTO "${table}" VALUES (${i}, 'N${i}')`);
-    const stmt = await conn.prepare(`SELECT NAME FROM "${table}" WHERE ID = ?`);
     try {
-      for (const id of [1, 2, 3]) {
-        const [rows] = await stmt.execute([id]);
-        console.log(id, rows[0]?.NAME);
+      for (let i = 1; i <= 3; i++) await conn.execute(`INSERT INTO "${table}" VALUES (${i}, 'N${i}')`);
+      const stmt = await conn.prepare(`SELECT NAME FROM "${table}" WHERE ID = ?`);
+      try {
+        for (const id of [1, 2, 3]) {
+          const [rows] = await stmt.execute([id]);
+          console.log(id, rows[0]?.NAME);
+        }
+      } finally {
+        await stmt.close();
       }
     } finally {
-      await stmt.close();
+      await conn.execute(`DROP TABLE "${table}"`);
     }
   } finally {
-    await conn.execute(`DROP TABLE "${table}"`);
     await conn.end();
   }
 })();
 ```
 
-### 로그 테이블 배치 Append
+### 로그 테이블 배치 Append {#append-log}
+
+두 행을 한 번에 전달합니다. `rowsFailed`가 0인지 확인하고, 입력 후 저장된 두 행을 직접 세어 봅니다.
 
 ```javascript
 // append-batch.js
 const { createConnection } = require('@machbase/ts-client');
 
 (async () => {
-  const conn = createConnection({ host: '127.0.0.1', user: 'SYS', password: 'MANAGER' });
+  const conn = createConnection({
+    host: process.env.MACH_HOST ?? '127.0.0.1',
+    port: Number(process.env.MACH_PORT ?? 5656),
+    user: process.env.MACH_USER,
+    password: process.env.MACHBASE_PASSWORD,
+  });
   await conn.connect();
   const table = 'JS_LOGAPP_' + Math.random().toString(36).slice(2, 7).toUpperCase();
   try {
     await conn.execute(`CREATE LOG TABLE "${table}" (ID INTEGER, NAME VARCHAR(64), VALUE DOUBLE)`);
-    const result = await conn.appendBatch(
-      table,
-      [
-        { name: 'ID', type: 'int32' },
-        { name: 'NAME', type: 'varchar' },
-        { name: 'VALUE', type: 'float64' },
-      ],
-      [[1, 'X', 0.5], [2, 'Y', 1.25]],
-    );
-    console.log(result);
+    try {
+      const result = await conn.appendBatch(
+        table,
+        [
+          { name: 'ID', type: 'int32' },
+          { name: 'NAME', type: 'varchar' },
+          { name: 'VALUE', type: 'float64' },
+        ],
+        [[1, 'X', 0.5], [2, 'Y', 1.25]],
+      );
+      console.log(result);
+      const [rows] = await conn.query(`SELECT COUNT(*) AS CNT FROM "${table}"`);
+      console.log('count', rows[0]?.CNT);
+    } finally {
+      await conn.execute(`DROP TABLE "${table}"`);
+    }
   } finally {
-    await conn.execute(`DROP TABLE "${table}"`);
     await conn.end();
   }
 })();
 ```
 
-### TAG 테이블 스트리밍 Append
+### TAG 테이블 스트리밍 Append {#append-tag}
+
+`T-0001`과 `T-0002`의 측정값을 같은 세션에서 보냅니다. 세션을 닫은 뒤 `count 2`를 확인합니다.
 
 ```javascript
 // append-tag-stream.js
 const { createConnection } = require('@machbase/ts-client');
 
 (async () => {
-  const conn = createConnection({ host: '127.0.0.1', user: 'SYS', password: 'MANAGER' });
+  const conn = createConnection({
+    host: process.env.MACH_HOST ?? '127.0.0.1',
+    port: Number(process.env.MACH_PORT ?? 5656),
+    user: process.env.MACH_USER,
+    password: process.env.MACHBASE_PASSWORD,
+  });
   await conn.connect();
   const table = 'JS_TAG_' + Math.random().toString(36).slice(2, 7).toUpperCase();
   try {
     await conn.execute(`CREATE TAG TABLE "${table}" (name VARCHAR(20) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE SUMMARIZED)`);
-    const stream = await conn.appendOpen(table, [
-      { name: 'NAME', type: 'varchar' },
-      { name: 'TIME', type: 'int64' },
-      { name: 'VALUE', type: 'float64' },
-    ]);
-    const now = Date.now();
-    await stream.append([
-      ['T-0001', new Date(now), 1.0],
-      ['T-0002', new Date(now + 1), 2.0],
-    ]);
-    await stream.close();
-    const [rows] = await conn.query(`SELECT COUNT(*) AS CNT FROM "${table}"`);
-    console.log('count', rows[0]?.CNT);
+    try {
+      const stream = await conn.appendOpen(table, [
+        { name: 'NAME', type: 'varchar' },
+        { name: 'TIME', type: 'int64' },
+        { name: 'VALUE', type: 'float64' },
+      ]);
+      const now = Date.now();
+      try {
+        await stream.append([
+          ['T-0001', new Date(now), 1.0],
+          ['T-0002', new Date(now + 1), 2.0],
+        ]);
+      } finally {
+        await stream.close();
+      }
+      const [rows] = await conn.query(`SELECT COUNT(*) AS CNT FROM "${table}"`);
+      console.log('count', rows[0]?.CNT);
+    } finally {
+      await conn.execute(`DROP TABLE "${table}"`);
+    }
   } finally {
-    await conn.execute(`DROP TABLE "${table}"`);
     await conn.end();
   }
 })();
@@ -644,7 +757,12 @@ const { createConnection } = require('@machbase/ts-client');
 const { createConnection } = require('@machbase/ts-client');
 
 (async () => {
-  const conn = createConnection({ host: '127.0.0.1', user: 'SYS', password: 'MANAGER' });
+  const conn = createConnection({
+    host: process.env.MACH_HOST ?? '127.0.0.1',
+    port: Number(process.env.MACH_PORT ?? 5656),
+    user: process.env.MACH_USER,
+    password: process.env.MACHBASE_PASSWORD,
+  });
   await conn.connect();
   try {
     const p = conn.promise();
@@ -659,16 +777,40 @@ const { createConnection } = require('@machbase/ts-client');
 
 ## 동작 특성과 한계
 
-### 트랜잭션
+### 트랜잭션 {#transaction}
 
-서버 SQL 트랜잭션은 TRANSACTION 테이블에서 동작하지만, 페이사드의 트랜잭션 편의 메서드는
-구현되어 있지 않습니다. 동일한 연결에서 SQL을 직접 실행합니다.
+1.2.0은 `beginTransaction()`, `commit()`, `rollback()`을 Promise와 콜백 방식으로 제공합니다.
+`orders`는 TRANSACTION 테이블이고 `order_id=1001`인 주문이 있다고 가정합니다.
+열린 `conn`에 다른 요청을 끼워 넣지 않고 아래 코드 블록을 실행하세요.
+
+```javascript
+await conn.beginTransaction();
+try {
+  await conn.execute('UPDATE orders SET status = ? WHERE order_id = ?', ['DONE', 1001]);
+} catch (err) {
+  await conn.rollback();
+  throw err;
+}
+await conn.commit();
+```
+
+이전 배포본에서 위 메서드가 미구현인 경우 동일한 연결에서 SQL을 직접 실행합니다.
+두 예제 중 하나만 선택하세요.
 
 ```javascript
 await conn.execute('BEGIN');
-await conn.execute('UPDATE orders SET status = ? WHERE order_id = ?', ['DONE', 1001]);
+try {
+  await conn.execute('UPDATE orders SET status = ? WHERE order_id = ?', ['DONE', 1001]);
+} catch (err) {
+  await conn.execute('ROLLBACK');
+  throw err;
+}
 await conn.execute('COMMIT');
 ```
+
+마지막에 주문의 `status`가 `DONE`인지 확인합니다. 커밋 도중 연결이 끊기면 반영 여부가
+불확실합니다. 새 연결에서 조회한 뒤 재처리 여부를 결정하세요.
+LOG와 TAG의 입력 규칙, DDL의 선행 커밋은 [트랜잭션 적용 범위](/kr/dbms-v2/tables/transaction/transaction/)를 참고하세요.
 
 ### 결과 버퍼링 및 페이지네이션
 

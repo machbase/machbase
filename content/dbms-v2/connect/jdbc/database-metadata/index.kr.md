@@ -4,9 +4,25 @@ title: JDBC · DatabaseMetaData
 weight: 40
 toc: true
 original: /kr/dbms/development-tools-integration/jdbc/database-metadata/
+description: 한 연결에서 드라이버 버전, 접근 가능한 표와 열, 기본 키, 저장점과 격리 수준을 확인합니다.
+nextstep: connect/jdbc/transaction-pooling
 ---
 
 {{< dbms_since >}}
+
+연동할 앱에서 테이블이 보이지 않으면 [첫 연결](/kr/dbms-v2/connect/jdbc/#first-query)에 사용한
+같은 계정으로 아래 항목을 확인하세요. `connection`은 열린 JDBC 연결입니다.
+
+| 확인할 대상 | 사용할 API |
+|---|---|
+| 다른 데이터베이스에 연결했는지 | `connection.getCatalog()` |
+| 해당 소유자의 테이블과 뷰가 있는지 | `metadata.getTables()` |
+| 컬럼 이름·타입과 NULL 허용 여부 | `getColumns()` |
+| 기본 키의 순서와 인덱스 구성 | `getPrimaryKeys()`, `getIndexInfo()` |
+| 필요한 기능을 실제로 제공하는지 | [지원 범위 확인](#지원-범위-확인) |
+
+구체적인 컬럼 예제는 [실습 테이블 sensor_tx](/kr/dbms-v2/connect/jdbc/transaction-pooling/#transaction-테이블-생성)를 사용합니다.
+접속 정보만 확인한다면 테이블을 만들 필요가 없습니다.
 
 `Connection.getMetaData()`는 드라이버, 서버, 스키마 객체와 JDBC 기능 정보를
 반환합니다. 결과 컬럼은 JDBC 표준 이름과 순서를 사용하므로 숫자 위치보다 컬럼 이름으로
@@ -148,6 +164,9 @@ ResultSet 종류, savepoint, generated 키와 multiple open results 지원 여�
 
 ```java
 System.out.println(metadata.supportsTransactions());
+System.out.println(connection.getTransactionIsolation());
+System.out.println(metadata.supportsTransactionIsolationLevel(
+    Connection.TRANSACTION_REPEATABLE_READ));
 System.out.println(metadata.supportsTransactionIsolationLevel(
     Connection.TRANSACTION_SERIALIZABLE));
 System.out.println(metadata.supportsResultSetType(
@@ -156,6 +175,12 @@ System.out.println(metadata.supportsSavepoints());
 System.out.println(metadata.supportsGetGeneratedKeys());
 System.out.println(metadata.supportsMultipleOpenResults());
 ```
+
+설치한 JDBC 3.1.0이 9.0 Standard 서버에서 `TX_SAVEPOINTS=1`을 확인하면
+`supportsSavepoints()`는 `true`, `getTransactionIsolation()`은
+`Connection.TRANSACTION_REPEATABLE_READ`(4)를 반환합니다.
+이때 `TRANSACTION_SERIALIZABLE`에 대한 지원 여부는 `false`입니다.
+이전 드라이버와의 차이는 [격리 수준](/kr/dbms-v2/connect/jdbc/transaction-pooling/#격리-수준과-cursor)을 확인하세요.
 
 `Driver.jdbcCompliant()`이 `false`인 것과 개별 JDBC API의 지원 여부는 별개입니다.
 애플리케이션은 필요한 기능을 직접 확인합니다.

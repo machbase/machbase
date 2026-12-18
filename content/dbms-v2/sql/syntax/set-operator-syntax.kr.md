@@ -1,19 +1,22 @@
 ---
 type: dbms-v2
-title: set operator
+title: "UNION ALL · 조회 결과 이어 붙이기"
 weight: 60
 toc: true
+description: "같은 열 순서로 여러 SELECT 결과를 합치고, 중복 제거와 전체 정렬을 바깥 쿼리에서 적용합니다."
 original: /kr/dbms/reference/sql/syntax/set-operator-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-집합 연산자는 두 개 이상의 `SELECT` 쿼리 결과를 합치거나 교집합/차집합을 구하는 연산자입니다.
+여러 설비에서 같은 형식으로 들어온 행을 하나의 목록으로 만들 때 `UNION ALL`을 사용합니다.
+두 결과를 **열의 위치 순서대로 아래에 이어 붙이고 중복 행도 그대로** 둡니다.
+설비 번호를 기준으로 두 테이블의 다른 열을 옆에 붙일 때는
+[JOIN](/kr/dbms-v2/sql/syntax/select-syntax/)을 사용하세요.
 
-> 일반 SELECT 집합 연산은 `UNION ALL` 집합 연산자만 지원합니다. `UNION` (중복 제거),
-> `INTERSECT`, `EXCEPT`는 지원하지 않습니다.
-> 재귀 CTE의 anchor와 recursive term 사이에는 `UNION`과 `UNION ALL`을 사용할 수 있습니다.
-> [재귀 CTE](/kr/dbms-v2/sql/syntax/cte-syntax/#재귀-cte)의 지원 범위를 참고하십시오.
+일반 SELECT는 `UNION ALL`을 지원합니다. `UNION`, `INTERSECT`, `EXCEPT`를 쓸 수 없습니다.
+[재귀 CTE](/kr/dbms-v2/sql/syntax/cte-syntax/#재귀-cte)의 초기항과 재귀항을 연결할 때는
+`UNION`과 `UNION ALL`을 모두 사용할 수 있습니다.
 
 ## UNION ALL
 
@@ -21,7 +24,7 @@ original: /kr/dbms/reference/sql/syntax/set-operator-syntax/
 
 두 쿼리의 결과를 중복 제거 없이 합칩니다.
 
-```sql
+```text
 select_stmt UNION ALL select_stmt
 ```
 
@@ -30,6 +33,23 @@ SELECT i1, i2 FROM table_1
 UNION ALL
 SELECT c1, c2 FROM table_2;
 ```
+
+### 같은 값이 들어온 두 행
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+9.0에서는 `FROM`을 생략한 리터럴 조회도 결합할 수 있습니다.
+기존 버전에서는 각 SELECT에 입력 테이블을 지정하세요.
+
+```sql
+SELECT 1 AS n UNION ALL SELECT 1 AS n;
+
+SELECT DISTINCT n
+FROM (SELECT 1 AS n UNION ALL SELECT 1 AS n);
+```
+
+첫 쿼리는 1을 두 행으로, 두 번째는 중복을 제거해 한 행으로 반환합니다.
+두 번째처럼 여러 열을 선택하면 `DISTINCT`는 선택한 열의 조합 전체를 비교합니다.
 
 ## 사용 조건
 
@@ -46,7 +66,7 @@ SELECT c1, c2 FROM table_2;
 |------|-----------|-----------|
 | 부호 있는 정수 ↔ 부호 없는 정수 | X | 오류 |
 | 정수 ↔ 실수 | O | 실수 타입 |
-| 문자 타입 (다른 길이) | O | 처리됨 |
+| 문자 타입 (다른 길이) | O | 문자 타입 |
 | IPv6 ↔ IPv4 | X | 오류 |
 
 - 결과 컬럼명은 좌측 쿼리의 컬럼명을 따릅니다.
@@ -75,7 +95,8 @@ SELECT name, time, value FROM sensor_c WHERE time > TO_DATE('2024-01-01', 'YYYY-
 ## 주의사항
 
 - `UNION ALL`은 중복 행을 제거하지 않습니다. 중복 제거가 필요하면 `UNION ALL` 결과를 서브쿼리로 감싸고 `DISTINCT`나 `GROUP BY`를 적용합니다.
-- `FROM` 절 없는 리터럴 `SELECT`끼리의 `UNION ALL`은 지원하지 않습니다.
+- 9.0에서 `FROM` 없는 각 조회는 조건을 적용하기 전 한 행으로 시작합니다. [행 수 계산](/kr/dbms-v2/sql/syntax/select-syntax/#from-절-없는-select)을 참고하세요.
+- 두 결과의 이름이 달라도 위치가 같으면 같은 열에 들어갑니다. 이름을 쓰는 바깥 쿼리에서는 왼쪽 SELECT의 열 이름을 사용하세요.
 - 결과 행 순서는 보장되지 않습니다. 정렬이 필요하면 전체를 인라인 뷰로 감싸고 외부에서 `ORDER BY`를 적용합니다.
 
 ```sql

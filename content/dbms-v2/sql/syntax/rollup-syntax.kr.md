@@ -1,15 +1,28 @@
 ---
 type: dbms-v2
-title: ROLLUP
+title: "ROLLUP · 저장 집계 정의와 조회"
 weight: 180
 toc: true
+description: "원본 TAG에서 만들지, 하위 집계를 이어 받을지, 별도 TAG에 사용자 쿼리 결과를 저장할지 선택합니다."
 original: /kr/dbms/reference/sql/syntax/rollup-syntax/
 ---
 
 {{< dbms_since >}}
 
-ROLLUP은 시간축 TAG의 반복 집계를 위한 저장과 조회 기능입니다. 일반, 조건, 확장 ROLLUP은
-공개 `rollup()` 조회로, Custom은 사용자 대상 TAG의 재집계로 읽습니다.
+초 단위로 들어오는 측정값을 매번 분 단위로 조회한다면 시간축 TAG에 집계 결과를 미리 저장할 수 있습니다.
+조회가 필요한 열, 간격, 조건을 먼저 정합니다.
+
+| 만들려는 집계 | 정의 방식 | 결과 확인 |
+|---|---|---|
+| 원본 측정값의 분 평균 | `ON source_tag(value) INTERVAL 1 MIN` | `rollup('min', 1, time)`으로 그룹화 |
+| 분 집계를 이용한 시간 집계 | `FROM source_rollup INTERVAL 1 HOUR` | 상위 간격과 하위 간격의 배수 관계 확인 |
+| 특정 조건에 맞는 행만 집계 | 일반 정의 끝에 `WHERE` 추가 | 집계와 원본을 같은 조건으로 비교 |
+| 첫 값과 마지막 값도 저장 | `EXTENSION`과 필요한 정렬 기준 추가 | `FIRST`와 `LAST`의 정렬 키 대조 |
+| 직접 작성한 집계식의 결과 저장 | `INTO (destination_tag) AS (SELECT ...)` | 대상 TAG를 직접 조회하고 필요에 따라 재집계 |
+
+예를 들어 첫 분의 값이 10, 20이고 둘째 분에 30만 있다면 분별 평균은 15와 30입니다.
+[생성부터 조회까지 실습](/kr/dbms-v2/tables/rollup/create-delete-rollup/#생성중복-확인조회-실습)에서
+이 예제의 테이블과 데이터를 준비합니다.
 
 <a id="create-rollup"></a>
 
@@ -51,14 +64,14 @@ CREATE ROLLUP [IF NOT EXISTS] name
 - WAKEUP은 양수, 집계 간격 이하이며 그 간격을 나누어떨어지게 해야 합니다.
 - Custom은 Standard 전용이고 소스 TAG 하나와 미리 만든 대상 TAG가 필요합니다.
   WHERE는 SELECT 내부에 쓰고 BASETIME 직접 조건, JOIN, FROM 서브쿼리는 허용하지 않습니다.
-- IF NOT EXISTS는 기존 이름에 대해 생성하지 않는 동작이지 정의를 수정하거나 비교해
-  일치시키는 기능이 아닙니다. 문법과 소스 검증을 모두 무시하는 옵션도 아닙니다.
+- `IF NOT EXISTS`는 이름이 있으면 기존 정의를 유지합니다. SQL 문법과 원본 확인은 여전히 필요합니다.
+  `V$ROLLUP`에서 원본 테이블, 집계 간격과 실행 주기가 의도한 대로인지 확인합니다.
 
 <a id="drop-rollup"></a>
 
 ## 삭제
 
-```sql
+```text
 DROP ROLLUP rollup_name;
 ```
 
@@ -70,7 +83,10 @@ DROP ROLLUP rollup_name;
 
 ## 제어
 
-```sql
+아래에서 `rollup_name`을 실제 이름으로 바꾼 뒤 필요한 문장만 실행합니다.
+계층을 강제로 집계하는 경우 원본과 가까운 하위 작업부터 처리하세요.
+
+```text
 ALTER ROLLUP rollup_name STOP;
 ALTER ROLLUP rollup_name START;
 ALTER ROLLUP rollup_name WAKEUP;
@@ -89,9 +105,10 @@ WAKEUP은 완료를 기다리지 않고 FORCE는 대상의 소스 처리 범위�
 rollup(time_unit, period, basetime_column [, origin])
 ```
 
-반환 타입은 DATETIME입니다. period는 양의 정수 리터럴입니다. 일반 DATE_TRUNC +
-GROUP BY 쿼리가 ROLLUP의 존재만으로 자동 전환된다고 안내하지 않습니다. ROLLUP 조회에는
-`rollup()`을 명시하고, 적용 가능한 후보가 없으면 별도의 원본 쿼리를 사용합니다.
+`rollup('min', 1, time)`처럼 단위에 작은따옴표를 쓰고 주기는 양의 정수로 지정합니다.
+결과는 구간의 기준 시각을 나타내는 DATETIME입니다. 저장한 집계를 사용하려면 `rollup()`을 명시합니다.
+`DATE_TRUNC`와 `GROUP BY`를 쓴 기존 쿼리는 원본 대조용으로 유지합니다.
+적용 가능한 집계가 없으면 원본을 직접 조회합니다.
 
 자동 선택은 컬럼, 경로, 모드와 FIRST/LAST의 정렬 키, 방향에 맞는 후보 중 조건 없는 후보를 먼저 찾습니다.
 두 종류를 사용할 수 있는 일반 집계는 같은 조건 범주에서 값 컬럼이 NULL을 허용하면
@@ -109,9 +126,9 @@ SELECT에 name을 반환하는 태그별 집계는 GROUP BY에도 name을 포함
 시간 범위, origin, NULL 처리와 후보 조건을 맞춘 뒤 원본 결과와 비교합니다.
 일반 숫자 ROLLUP은 MIN/MAX/SUM/COUNT/AVG/SUMSQ, 확장은 FIRST/LAST를 추가로 지원합니다.
 원본 FIRST/LAST 사용과 저장 ROLLUP의 확장 필요조건을 구분합니다.
-JSON의 문서 전체 COUNT와 경로별 건수는 별도 계약입니다.
+JSON 문서 전체 건수와 특정 경로에 값이 있는 건수를 구분합니다.
 
-실행 가능한 생성, 조회, 오류 예제는 [6장 ROLLUP 활용](/kr/dbms-v2/tables/rollup/)과
+실행 가능한 생성, 조회, 오류 예제는 [ROLLUP 활용](/kr/dbms-v2/tables/rollup/)과
 [조회 문법](/kr/dbms-v2/tables/rollup/query-syntax-rollup/)을 참고하십시오.
 
 ## 정렬 EXTENSION 정의

@@ -1,6 +1,8 @@
 ---
 type: dbms-v2
-title: 공통 연동 개념
+title: 연결·바인딩·트랜잭션의 기본 원칙
+description: 하나의 요청이 어느 연결에서 시작되고 끝나는지, 실패하면 어디부터 다시 시도할지 정합니다.
+nextstep: connect/sdk-support-scope
 weight: 20
 toc: true
 original: /kr/dbms/development-tools-integration/concepts-common/
@@ -8,8 +10,22 @@ original: /kr/dbms/development-tools-integration/concepts-common/
 
 {{< dbms_since >}}
 
-드라이버나 언어에 관계없이 공통으로 적용되는 연결, 바인딩, 트랜잭션, 대량 입력, 오류 처리
-원칙을 설명합니다. SDK별 함수명과 완전한 코드는 이 장의 SDK별 페이지를 참고하십시오.
+## 연결을 언제까지 유지할까요?
+
+예를 들어 대시보드에서 사용자가 설비 A와 B를 차례로 선택합니다. 한 번 준비한 SQL에 센서명만 바꿔
+다시 실행할 수 있습니다. 앞선 조회 결과를 아직 읽는 중이라면 해당 문장의 결과를 먼저 닫아야 합니다.
+
+{{< v2-path "요청 한 건의 자원 관리" "연결 확보" "SQL 준비와 바인딩" "실행" "결과·진단 읽기" "닫기·반환" >}}
+
+| 작업 | 같은 물리 연결에서 끝낼 범위 | 연결 반환 전 확인 |
+|---|---|---|
+| 일반 SELECT | 실행부터 마지막 행 수신까지 | 남은 결과와 커서 닫기 |
+| 준비문 재사용 | Prepare, Bind, Execute, 결과 읽기 | 이전 결과 종료 후 매개변수 교체 |
+| 트랜잭션 | BEGIN부터 COMMIT 또는 ROLLBACK까지 | 미완료 변경, 오류 및 취소된 호출 확인 |
+| APPEND | 핸들 생성부터 flush와 close까지 | 서버의 성공·실패 건수와 미전송 행 대조 |
+| 적재 전 검증 | VALIDATE 실행, 결과 닫기, 오류 뷰 조회 | 진단 저장 후 세션 초기화 |
+
+언어별 최소 프로그램은 [첫 연결 예제](/kr/dbms-v2/connect/#sdk)를 참고하세요.
 
 <a id="connection-string-authentication"></a>
 
@@ -34,8 +50,10 @@ AUTH KEY는 비밀번호 대신 개인키로 challenge에 서명하는 방식입
 SDK별 옵션은 [AUTH KEY 인증](/kr/dbms-v2/operations/security/authentication-auth-key/)과
 해당 드라이버 문서를 함께 확인합니다.
 
-연결 풀을 사용하면 반환된 연결의 현재 데이터베이스, 세션 설정, 열린 문장이 다음
-요청에 영향을 주지 않도록 초기화 동작을 검증합니다.
+연결 풀에서 빌린 연결이 이전 사용자의 DB나 시간대를 유지할 수 있습니다.
+풀의 초기화 범위를 확인하고 [다중 데이터베이스 선택](/kr/dbms-v2/operations/admin/multi-database/),
+열린 문장, 세션 설정을 점검하세요. 요청마다 새로운 연결을 받으면 같은 이름으로 접속해도
+앞선 연결의 세션 진단은 볼 수 없습니다.
 
 <a id="timezone-connection"></a>
 
@@ -58,7 +76,7 @@ Machbase `DATETIME`은 나노초 정밀도를 지원합니다. 애플리케이�
 
 <a id="prepared-statement"></a>
 
-## Prepared statement
+## 같은 SQL을 여러 번 실행하기 {#prepared-reuse}
 
 준비된 문장(prepared statement)은 SQL 구조와 값을 분리하고 같은 SQL을 반복 실행할 때
 사용합니다.
@@ -78,7 +96,7 @@ CTE, LIMIT 등 문법 위치에 따라 매개변수 자리표시자가 허용되
 
 <a id="parameter-binding"></a>
 
-## Parameter binding
+## 매개변수 타입과 바인딩 {#bind-types}
 
 | 값 종류 | 권장 방식 |
 |---------|-----------|
@@ -110,6 +128,11 @@ CTE, LIMIT 등 문법 위치에 따라 매개변수 자리표시자가 허용되
 
 ## 트랜잭션
 
+{{< dbms_version_status "changed" "v9.0.0" >}}
+9.0 Standard에서 대상 DDL은 선행 DML을 먼저 커밋할 수 있습니다.
+명시적 트랜잭션이라도 스키마 변경 오류 후 모든 DML이 취소됐다고 가정하지 마세요.
+[DDL과 트랜잭션 경계](/kr/dbms-v2/tables/transaction/transaction/#ddl90)에서 확인합니다.
+
 명시적 `BEGIN`, `COMMIT`, `ROLLBACK`은 TRANSACTION 테이블의 관계형 DML에 사용합니다.
 LOG와 TAG Append를 같은 롤백 단위로 가정하지 마십시오.
 
@@ -124,13 +147,31 @@ LOG와 TAG Append를 같은 롤백 단위로 가정하지 마십시오.
 
 <a id="append-api-batch"></a>
 
-## Append API와 batch
+## Append와 SQL 배치 {#append-batch}
 
 입력 방식 선택과 결과 확인 항목은 [데이터 입력과 반출](/kr/dbms-v2/connect/data-input-load-export/)에서,
-클라이언트와 테이블 타입별 Append gate는
+클라이언트와 테이블 유형별 Append 지원 여부는
 [SDK Append 지원표](/kr/dbms-v2/connect/sdk-support-scope/#append-table-type-matrix)에서 다룹니다.
 Append 연결은 일반 쿼리 연결과 분리하고 flush, close와
 실패 행을 확인합니다.
+
+## 검증 결과와 적재 건수 {#validation}
+
+{{< dbms_since "v9.0.0" >}}
+
+파일을 검사한 뒤 다른 연결에서 진단을 읽으면 결과가 비어 있거나 다른 실행을 가리킬 수 있습니다.
+다음 작업을 같은 연결에서 마치세요.
+
+1. `VALIDATE COPY` 또는 `VALIDATE INSERT`의 요약 한 행을 읽고 닫습니다. 검증에서는 실제로 저장하는 행이 없습니다.
+2. [진단 뷰](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#insert-errors)에서 `EXECUTION_ID`,
+   `TARGET_TABLE`, `STATUS`와 거부 행을 확인합니다. SQL 오류가 있었다면 준비 단계에서 실패해 이전 결과가 남았을 수 있습니다.
+3. 실제로 `ON ERROR IGNORE`를 사용해 적재했다면 `APPLY_STATUS`로 커밋 상태까지 확인합니다.
+   일반 적재나 `ON ERROR STOP`은 이전 진단이 남을 수 있습니다.
+4. 필요한 내용을 기록하고 연결을 반환하기 전에 `ALTER SESSION SET CLEAR_INSERT_ERRORS=ON`을 실행합니다.
+   새 진단이 필요하면 다시 실행하세요.
+
+오류 미리보기는 입력값을 추가로 수집하는 옵션입니다. 기본 진단에는 미리보기가 필요하지 않습니다.
+[JDBC·Python·Go에서 확인하는 코드](/kr/dbms-v2/files/read/clients/#validate-client)를 참고하세요.
 
 <a id="error-handling-retry"></a>
 
@@ -145,7 +186,14 @@ Append 연결은 일반 쿼리 연결과 분리하고 flush, close와
 - 서버 오류 코드와 메시지는 기록하되 자격 증명과 원문 민감 데이터는 제거합니다.
 - 연결 풀에서 오류가 난 연결은 유효성 검사 후 반환하거나 폐기합니다.
 
-운영 오류 분류와 진단 순서는 [문제 해결](/kr/dbms-v2/troubleshooting/)을 참고하십시오.
+| 증상 | 다음에 할 일 |
+|---|---|
+| 연결 전 시간 초과 | IP, 네이티브 포트, Broker 상태부터 확인 |
+| SQL 실행 중 취소 요청 | 원래 호출의 종료와 오류 번호를 확인한 뒤 연결 재사용 결정 |
+| 전송 후 응답이 오지 않음 | 서버에 일부 행이 저장됐을 수 있으므로 업무 키로 대조한 후 누락된 행만 재전송 |
+| 문법·권한·타입 오류 | 입력과 권한을 수정한 뒤 같은 범위의 소량 요청으로 재검증 |
+
+[증상별 진단](/kr/dbms-v2/troubleshooting/)과 [SQLSTATE 분류](/kr/dbms-v2/reference/sqlstate/)를 참고하세요.
 
 ## 준비문과 타입 추론 {#bind90}
 

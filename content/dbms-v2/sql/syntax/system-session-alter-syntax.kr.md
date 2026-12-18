@@ -3,16 +3,26 @@ type: dbms-v2
 title: ALTER SYSTEM · ALTER SESSION
 weight: 210
 toc: true
+description: "현재 연결에만 적용할 값과 서버 전역 변경을 구분하고 세션 ID, 설정값, 적재 오류를 같은 연결에서 확인합니다."
 original: /kr/dbms/reference/sql/syntax/system-session-alter-syntax/
 ---
 
 {{< dbms_since >}}
 
-`ALTER SYSTEM`은 서버 전역 자원을 관리하는 구문입니다. `ALTER SESSION`은 현재 세션에만 적용되는 파라미터를 설정합니다.
+서버 전역의 설정을 바꾸거나 다른 세션을 제어할 때 `ALTER SYSTEM`을 사용합니다.
+`ALTER SESSION`은 현재 연결에만 적용됩니다. 연결 풀을 사용한다면 반환 전에 설정을 복원하세요.
 
-> **권한**: `ALTER SYSTEM` 명령은 `SYS` 계정 또는 `GRANT ALTER ON DATABASE database_name TO user_name;`으로 권한을 부여받은 사용자만 실행할 수 있습니다.
+| 상황 | 확인할 명령 |
+|---|---|
+| 오래 걸리는 SQL 하나 중지 | [CANCEL SESSION](#kill-session--cancel-session) |
+| 스키마 변경 중 잠금 충돌 | [DDL_LOCK_TIMEOUT](#set-ddl_lock_timeout) |
+| 쿼리 실행 대기와 유휴 연결 시간 구분 | [QUERY_TIMEOUT](#set-query_timeout) · [SESSION_IDLE_TIMEOUT_SEC](#set-session_idle_timeout_sec) |
+| 현재 연결의 시간대와 오류 상세 정보 | [세션 설정 확인](#settings90) |
+| 입력 파일에서 거절된 값 확인 | [INSERT_ERROR_PREVIEW와 CLEAR_INSERT_ERRORS](#insert-preview) |
 
----
+`ALTER SYSTEM`의 일반 관리자 권한은 `SYS` 또는 대상 데이터베이스의 `ALTER`입니다.
+권한 부여 예시는 [GRANT](/kr/dbms-v2/sql/syntax/user-auth-syntax/#grant-revoke)를 확인하세요.
+세션 종료와 취소에는 아래 대상별 제한도 적용됩니다.
 
 ## ALTER SYSTEM
 
@@ -46,19 +56,28 @@ alter_system_kill_session_stmt   ::= 'ALTER SYSTEM KILL SESSION'   session_id
 alter_system_cancel_session_stmt ::= 'ALTER SYSTEM CANCEL SESSION' session_id
 ```
 
+먼저 대상 연결을 확인합니다. `V$STMT`에서 찾은 문장의 `SESS_ID`를 `V$SESSION.ID`와
+대조하세요. 다음 6과 12는 예제 세션 번호입니다. 현재 접속자와 실행 중인 문장을 확인하지 않고
+이 번호를 그대로 쓰면 다른 작업을 중단할 수 있습니다.
+
 ```sql
 -- 현재 세션 목록 확인
 SELECT id, user_id, client_type FROM v$session;
+```
 
--- 세션 강제 종료 (접속 해제, 트랜잭션 롤백)
-ALTER SYSTEM KILL SESSION 12;
+**현재 문장만 중지**하려면 같은 사용자 또는 SYS가 `CANCEL SESSION`을 사용합니다.
+실행 중이던 문장이 끝났는지, 연결을 다시 쓸 수 있는지 확인하세요.
 
--- 실행 중인 쿼리만 취소 (접속 유지)
+```sql
 ALTER SYSTEM CANCEL SESSION 6;
 ```
 
-- `KILL SESSION`: SYS 사용자만 실행 가능. 대상 세션 즉시 종료.
-- `CANCEL SESSION`: 같은 사용자 또는 SYS만 실행 가능. 세션은 유지되고 현재 실행 중인 SQL만 중단.
+**연결을 종료**할 때만 SYS가 `KILL SESSION`을 실행합니다.
+종료한 뒤 미확정 트랜잭션과 자동 재접속에 따른 재시도 결과를 확인합니다.
+
+```sql
+ALTER SYSTEM KILL SESSION 12;
+```
 
 ---
 
@@ -83,7 +102,10 @@ alter_system_freeze_stmt   ::= 'ALTER SYSTEM FREEZE'
 alter_system_unfreeze_stmt ::= 'ALTER SYSTEM UNFREEZE'
 ```
 
-백업 준비 등 일관성이 필요할 때 모든 DML을 일시 중단합니다.
+파일 시스템 스냅샷 등에서 일관성이 필요할 때 DML을 일시 중단합니다.
+적용 범위와 쓰기 중단 시간을 먼저 확인하세요. 점검이 실패하더라도 `UNFREEZE`를 실행하고
+수집기의 쓰기가 재개됐는지 확인합니다.
+[온라인 백업](/kr/dbms-v2/sql/syntax/backup-restore-mount-syntax/)은 목적에 맞는 백업 구문을 사용합니다.
 
 ```sql
 ALTER SYSTEM FREEZE;
@@ -134,6 +156,10 @@ alter_system_install_license_stmt ::= 'ALTER SYSTEM INSTALL LICENSE'
 alter_system_install_license_path_stmt ::= 'ALTER SYSTEM INSTALL LICENSE' '=' "'" path "'"
 ```
 
+두 명령 중 설치할 파일 위치에 맞는 하나만 실행합니다. 경로는 DB 서버를 기준으로 합니다.
+설치 뒤 [라이선스 유형과 사용량](/kr/dbms-v2/operations/license/)을 조회합니다.
+이미 조회가 차단된 경우 [오류 3038 확인 절차](/kr/dbms-v2/troubleshooting/express-3038/)를 따르세요.
+
 ```sql
 -- 기본 경로에서 설치
 ALTER SYSTEM INSTALL LICENSE;
@@ -170,7 +196,7 @@ value_expr ::=
   | property_name '&' '~' number -- 비트 AND NOT (플래그 제거)
 ```
 
-변경 가능한 속성 목록:
+다음은 변경 가능한 속성의 예입니다. 기존 값을 기록하고 지원 범위 안에서 한 번에 한 항목을 바꿉니다.
 
 | 속성 | 설명 |
 |------|------|
@@ -389,10 +415,18 @@ SELECT ID, TRANSACTION_BUSY_TIMEOUT_MS FROM V$SESSION;
 
 {{< dbms_since "v9.0.0" >}}
 
-[열 매핑 실습](/kr/dbms-v2/sql/syntax/validate/#mapping)의 ZZ_MAP과 ZZ_SOURCE를 사용합니다.
-`INSERT_ERROR_PREVIEW`는 기본 OFF입니다.
-검사 전에 ON으로 설정해야 합니다.
-이전 실행의 값은 복원되지 않습니다.
+`INSERT_ERROR_PREVIEW`가 기본값 `OFF`여도 `VALIDATE`와 `ON ERROR IGNORE`는 진단 정보를 수집합니다.
+`INSERT ... SELECT`와 `COPY ... FROM FILE`에 모두 적용됩니다. 이 설정은 거부한 **값 일부**를
+저장할지 결정합니다. 오류 번호나 사유만 필요하면 꺼 둡니다.
+
+| 확인할 정보 | 같은 연결에서 조회할 뷰 |
+|---|---|
+| 어떤 작업이었는지, 거부 행과 저장 행이 몇 개인지 | `V$INSERT_RESULT` |
+| 각각의 오류에 해당하는 행 수 | `V$INSERT_ERROR_SUMMARY` |
+| 어느 입력 행과 열에서 무슨 오류가 났는지 | `V$INSERT_ERRORS` |
+
+[열 매핑 실습](/kr/dbms-v2/sql/syntax/validate/#mapping)의 빈 `ZZ_MAP`과 3행이 든 `ZZ_SOURCE`를 사용합니다.
+미리보기를 확인하려면 검사 **전**에 켭니다. 이전 검사에서 저장하지 않은 값은 복원되지 않습니다.
 
 ```sql
 ALTER SESSION SET INSERT_ERROR_PREVIEW=ON;
@@ -405,6 +439,12 @@ SELECT ERROR_NO, REASON, COLUMN_NAME, VALUE_KIND, VALUE_LENGTH,
        VALUE_PREVIEW, TRUNCATED
 FROM V$INSERT_ERRORS ORDER BY ERROR_NO;
 
+```
+
+두 번째 행의 키 중복과 세 번째 행의 길이 초과가 보입니다.
+진단에 필요한 항목을 확인한 뒤 오류 정보를 지울 때만 다음 문장을 실행합니다.
+
+```sql
 ALTER SESSION SET CLEAR_INSERT_ERRORS=ON;
 SELECT COUNT(*) FROM V$INSERT_ERRORS;
 ```
@@ -417,4 +457,6 @@ CSV 읽기 오류는 레코드 앞부분, 대상 오류는 확인 가능한 값�
 마지막 조회 결과는 0입니다.
 연결을 풀에 반환하기 전에 필요한 결과를 보관하고 초기화하세요.
 
-[V$INSERT_RESULT](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#insert-errors)
+일반 적재 또는 `ON ERROR STOP`만 실행한 뒤 조회하면 이전 진단이 남아 있을 수 있습니다.
+`EXECUTION_ID`와 대상 테이블을 같이 확인하세요.
+[CSV 검증과 재적재](/kr/dbms-v2/ingestion/validate-load/) · [오류 원인별 조치](/kr/dbms-v2/files/read/troubleshooting/#load-errors) · [세 진단 뷰의 열](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#insert-errors)

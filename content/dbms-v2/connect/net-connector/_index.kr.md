@@ -1,12 +1,60 @@
 ---
 type: dbms-v2
-title: .NET Connector
+title: .NET 통합 커넥터와 ADO.NET
 weight: 80
 toc: true
 original: /kr/dbms/development-tools-integration/net-connector/
+description: .NET 8에서 통합 커넥터로 읽기 전용 연결을 확인하고, 프로토콜별 준비문과 트랜잭션, Append API를 선택합니다.
+nextstep: connect/data-input-load-export
 ---
 
 {{< dbms_since >}}
+
+수집 서비스의 실행 환경과 DBMS가 제공하는 기능을 맞춰서 커넥터를 선택하세요.
+`UniMachNetConnector`는 연결 문자열의 `PROTOCOL`로 실제 프로바이더를 선택합니다.
+.NET 버전, 커넥터 배포 버전, DBMS 버전은 각각 확인해야 합니다.
+
+| 필요한 작업 | 선택과 확인 사항 |
+|---|---|
+| 첫 연결과 조회 | [대상 프레임워크에 맞는 DLL 설치](#install) 후 `4.0-full`로 [첫 조회](#first-query) |
+| 기존 앱을 그대로 실행 | [이전 NuGet 배포 예시](#nuget-unified-connector)와 프로젝트 의존성 비교 |
+| SQL에 값 전달 | [파라미터 바인딩](#파라미터-바인딩)과 [준비 방식](#machparametercollection) 확인 |
+| 업무 변경을 함께 확정 | [명시적 트랜잭션](#transaction)을 제공하는 `4.0-full`과 9.0 Standard |
+| 여러 행을 연속 전송 | [Append 입력](#append) 종료 시 성공·실패 건수 확인 |
+
+## 데이터 변경 없이 첫 연결 확인 {#first-query}
+
+[공통 연결 환경](/kr/dbms-v2/connect/#공통-연결-정보)의 `MACH_HOST`, `MACH_PORT`, `MACH_USER`,
+`MACHBASE_PASSWORD`를 프로그램을 실행하는 셸에 설정합니다.
+[통합 커넥터](#install)를 참조하는 .NET 8 콘솔 프로젝트에서 `Program.cs`를 아래 코드로 교체합니다.
+연결 문자열 값에 세미콜론이 포함된 경우 설치한 프로바이더의 인용 규칙부터 확인하세요.
+
+**Program.cs**
+
+```csharp
+using System;
+using Mach.Data.MachClient;
+
+var host = Environment.GetEnvironmentVariable("MACH_HOST") ?? "127.0.0.1";
+var port = Environment.GetEnvironmentVariable("MACH_PORT") ?? "5656";
+var user = Environment.GetEnvironmentVariable("MACH_USER")
+    ?? throw new InvalidOperationException("MACH_USER is required");
+var password = Environment.GetEnvironmentVariable("MACHBASE_PASSWORD")
+    ?? throw new InvalidOperationException("MACHBASE_PASSWORD is required");
+var dsn = $"SERVER={host};PORT_NO={port};UID={user};PWD={password};PROTOCOL=4.0-full";
+using var conn = new MachConnection(dsn);
+conn.Open();
+using var cmd = new MachCommand("SELECT EDITION FROM V$VERSION", conn);
+using var rows = cmd.ExecuteReader();
+if (!rows.Read()) throw new InvalidOperationException("V$VERSION returned no rows");
+Console.WriteLine(rows.GetString(0));
+```
+
+```bash
+dotnet run
+```
+
+Standard 서버라면 `STANDARD`가 한 행에 표시됩니다. 연결을 열지 못하면 대상 런타임과 DLL, 서버 프로토콜, `PROTOCOL` 값을 먼저 확인합니다. 예제는 `4.0-full`을 명시합니다.
 
 <a id="index"></a>
 
@@ -25,18 +73,26 @@ original: /kr/dbms/development-tools-integration/net-connector/
 ## 개요
 
 Machbase는 와이어 프로토콜 2.1~4.0을 지원하는 범용 ADO.NET 프로바이더
-**UniMachNetConnector**를 제공합니다. 현재 통합 패키지는 `UniMachNetConnector` 8.0.55이며
-`net452`, `net5.0`, `net6.0`, `net7.0`, `net8.0` 타깃을 빌드합니다. 자동 협상은 연결
+**UniMachNetConnector**를 제공합니다. 기존 통합 패키지 `UniMachNetConnector` 8.0.55는
+`net452`, `net5.0`, `net6.0`, `net7.0`, `net8.0`용으로 배포된 예입니다.
+새 기능은 설치한 9.0용 패키지의 대상 목록과 기능을 대조하세요. 자동 협상은 연결
 문자열에 `PROTOCOL=auto` 또는 `auto-full`을 지정했을 때만 동작합니다.
 
 <a id="install"></a>
 
 ## 설치
 
-설치된 Machbase 서버와 클라이언트에는 `$MACHBASE_HOME/lib/` 경로에 범용 .NET 프로바이더가
-함께 배포됩니다. 표준 Linux 설치에는 예를 들어 `UniMachNetConnector-net50-8.0.55.dll`과
-`machNetConnector-40-net50-3.2.2.dll` 같은 프로토콜별 어셈블리가 포함될 수 있습니다.
-소스 프로젝트는 필요한 .NET SDK가 있을 때 추가 target-framework flavor도 빌드할 수 있습니다.
+애플리케이션을 실행할 컴퓨터에서 `dotnet --list-sdks`로 사용 가능한 SDK를 확인합니다.
+Machbase 설치 패키지에 DLL이 들어 있는 경우 설치 디렉터리의 `lib`에서 확인합니다.
+
+```bash
+dotnet --list-sdks
+ls "$MACHBASE_HOME"/lib/*NetConnector*.dll
+```
+
+예를 들어 이전 Linux 패키지에는 `UniMachNetConnector-net50-8.0.55.dll`과
+`machNetConnector-40-net50-3.2.2.dll`이 포함될 수 있습니다. `net50`은 .NET 5용입니다.
+대상 프레임워크가 다르거나 파일이 없으면 제공되는 커넥터 배포본에서 필요한 파일을 준비하세요.
 
 - **UniMachNetConnector**: 프레임워크에 구애받지 않는 진입점입니다. 소스 빌드 파일 이름은
   `UniMachNetConnector-net{452|50|60|70|80}-<version>.dll` 형식이며, 배포 대상
@@ -44,7 +100,37 @@ Machbase는 와이어 프로토콜 2.1~4.0을 지원하는 범용 ADO.NET 프로
 - **레거시 프로토콜 커넥터**: `machNetConnector-XX-net{40|50|60|70|80}-<version>.dll`과 같이
   프로토콜별로 나뉜 어셈블리입니다. UniMachNetConnector가 필요 시 로드합니다.
 
-응용 프로그램에서는 대상 프레임워크에 맞는 DLL을 참조하거나, 배포 시 실행 파일과 같은 위치에 함께 배치하면 됩니다.
+### .NET 8 프로젝트에서 로컬 DLL 참조
+
+빈 실습 디렉터리에서 다음과 같이 콘솔 프로젝트를 만듭니다.
+
+```bash
+dotnet new console --framework net8.0 --name CheckServer
+cd CheckServer
+mkdir -p lib
+```
+
+받은 .NET 8용 통합 DLL을 이 프로젝트의 `lib` 디렉터리에 넣습니다.
+`CheckServer.csproj`에서 마지막 `</Project>` 바로 앞에 아래 항목을 추가하세요.
+`HintPath`는 실제 파일명으로 바꿉니다.
+
+```xml
+<ItemGroup>
+  <Reference Include="UniMachNetConnector">
+    <HintPath>lib/UniMachNetConnector-net80-VERSION.dll</HintPath>
+  </Reference>
+</ItemGroup>
+```
+
+프로토콜별 DLL이 따로 제공된 경우 배포 안내에 따라 필요한 파일을 실행 파일과 함께 둡니다.
+이제 [첫 조회](#first-query)의 `Program.cs`를 저장하고 `dotnet run`을 실행하세요.
+프로젝트에서 이미 NuGet로 참조 중이면 같은 DLL을 중복해서 넣지 마세요.
+
+| 증상 | 먼저 확인할 사항 |
+|---|---|
+| `CS0246`으로 `Mach`를 찾지 못함 | `.csproj`의 `HintPath`, 대상 프레임워크, 패키지 복원 |
+| 실행 중 DLL을 불러오지 못함 | 실행 폴더의 종속 DLL과 사용 중인 프로바이더 |
+| 연결은 되지만 `NotSupportedException` 발생 | `PROTOCOL`과 서버가 요청한 API를 모두 지원하는지 확인 |
 
 ## 다중 데이터베이스
 
@@ -62,9 +148,11 @@ SERVER=127.0.0.1;PORT_NO=5656;UID=APP_A;PWD=secret;DATABASE=FACTORY_A
 
 <a id="nuget-unified-connector"></a>
 
-## NuGet로 설치 (통합 커넥터, 8.0.55)
+## 이전 통합 커넥터 8.0.55의 NuGet 설치 예
 
-통합 커넥터의 패키지 ID는 `UniMachNetConnector`입니다. 새 프로젝트에서는 DLL 복사 대신 NuGet 패키지 참조 방식을 권장합니다.
+통합 커넥터의 패키지 ID는 `UniMachNetConnector`입니다. 다음은 **기존 프로젝트의 8.0.55 설치 예**입니다.
+9.0 기능을 사용할 프로젝트에서는 서버에 대응하는 배포본과 패키지 소스를 먼저 확인하세요.
+패키지 버전을 변경할 때 명령과 프로젝트의 `Version`을 함께 바꿉니다.
 
 - 지원 TFM: net452, net5.0, net6.0, net7.0, net8.0
 - net5.0 이상 빌드는 self-contained입니다. net452 빌드는 소스 프로젝트 기준
@@ -159,13 +247,12 @@ Console.WriteLine($"Tables: {count}");
 | `COMMAND_TIMEOUT`, `CommandTimeout`, `commandTimeout`          | 명령별 타임아웃(밀리초)                                                                               | `COMMAND_TIMEOUT=50000`                          | `60000` |
 | `PROTOCOL`, `ProtocolVersion`, `MachProtocol`                  | 선호하는 와이어 프로토콜 (`2.1`, `3.0`, `4.0`, `4.0-full`, `auto`, `auto-full` 등). 입력하지 않으면 `4.0`을 사용합니다. | `PROTOCOL=auto`                                  | `4.0`   |
 
-예시:
+`host`, `port`, `user`, `password`에는 [첫 연결](#first-query)과 같은 값을 사용합니다.
 
 ```csharp
 var connectionString = string.Format(
-    "SERVER={0};PORT_NO={1};UID=SYS;PWD=MANAGER;COMMAND_TIMEOUT=50000;PROTOCOL=4.0-full",
-    host,
-    port);
+    "SERVER={0};PORT_NO={1};UID={2};PWD={3};COMMAND_TIMEOUT=50000;PROTOCOL=4.0-full",
+    host, port, user, password);
 ```
 
 ### 프로토콜 자동 감지 (`PROTOCOL=auto`)
@@ -559,14 +646,15 @@ public sealed class MachParameterCollection :
 
 `MachCommand`에 바인딩할 파라미터 집합을 관리하는 클래스입니다.
 
-파라미터를 설정한 뒤 실행하면 해당 값이 함께 전송됩니다.
+동일한 SQL을 반복 실행하려면 값을 설정한 뒤 준비와 실행 단계를 구분하세요.
 
-> `MachParameter` 바인딩은 Prepared Statement 의미의 실행 계획 캐시를 제공하지 않습니다.
-> 반복 실행 성능은 실제 쿼리와 서버 캐시 상태로 측정합니다.
->
-> 현재 프로바이더는 파라미터를 타입별 SQL 리터럴로 렌더링한 뒤 ExecDirect로 실행합니다.
-> 따라서 `MachParameterCollection`은 서버의 Prepared Named Bind 프로토콜이나 파라미터
-> 메타데이터를 사용하지 않습니다.
+| 프로바이더와 기능 | 처리 방식 |
+|---|---|
+| 이전 버전의 호환 경로 | 각 값을 타입에 맞는 SQL 리터럴로 바꾸어 `ExecDirect`로 실행합니다. 서버의 준비문이나 파라미터 메타데이터를 사용하지 않습니다. |
+| 9.0에서 프로토콜 4.0.5 기능을 지원하는 4.0·4.0-full | 연결을 열고 파라미터를 추가한 뒤 `Prepare()`로 해당 SQL의 입력 타입을 확인할 수 있습니다. [기간과 페이지 수량 예제](#paging90)를 참고하세요. |
+
+`MachParameterCollection`에 인자를 등록하는 동작만으로 실행 계획 캐시의 재사용이
+보장되지는 않습니다. 사용 중인 서버와 프로바이더 조합에서 지원하는 바인딩 방법을 확인하세요.
 
 #### Add
 
@@ -749,7 +837,9 @@ string GetRowBuffer()
 
 ### 연결
 
-다음 예제는 환경 변수 비밀번호로 연결하고 LOG 테이블을 만들어 데이터를 입력하고 조회한 뒤 삭제합니다.
+다음 예제는 권한이 있는 실습용 데이터베이스에서 LOG 테이블을 만들고 한 행을 입력합니다.
+출력은 `ID : 1`과 `NAME : pump`입니다. `NET_QUERY_DEMO`를 새로 만든 경우에만 정리합니다.
+각 코드 블록은 별도 콘솔 예제입니다. 같은 `Program.cs` 안에 한꺼번에 붙여 넣지 마세요.
 
 ```csharp
 using System;
@@ -829,7 +919,9 @@ NULL은 `DBNull.Value`로 전달합니다. 공통 이름 문법은
 
 ### Append
 
-Append 프로토콜을 사용하면 대량의 시계열 데이터를 빠르게 적재할 수 있습니다.
+다음 예제는 실습용 `NET_APPEND_DEMO`를 만들고 100,000행을 입력한 뒤 테이블을 삭제합니다.
+1,000행마다 `AppendFlush`로 응답을 확인하고 `AppendClose` 후 누적 결과를 읽습니다.
+성공 100,000건과 실패 0건을 예상합니다. 운영 로그에는 원본 행 정보가 남지 않도록 주의하세요.
 
 ```csharp
 using System;
@@ -851,28 +943,28 @@ using (var create = new MachCommand(
 
 try
 {
-using var appendCommand = new MachCommand(connection);
-var writer = appendCommand.AppendOpen(tableName);
-writer.SetErrorDelegator(error =>
-    Console.Error.WriteLine($"Append row error: {error.Message}\n{error.GetRowBuffer()}"));
+    using var appendCommand = new MachCommand(connection);
+    var writer = appendCommand.AppendOpen(tableName);
+    writer.SetErrorDelegator(error =>
+        Console.Error.WriteLine($"Append row error: {error.Message}\n{error.GetRowBuffer()}"));
 
-try
-{
-    for (var i = 1; i <= 100000; i++)
+    try
     {
-        appendCommand.AppendData(writer, new List<object> { i, $"NAME_{i % 100}" });
-        if (i % 1000 == 0) appendCommand.AppendFlush(writer);
+        for (var i = 1; i <= 100000; i++)
+        {
+            appendCommand.AppendData(writer, new List<object> { i, $"NAME_{i % 100}" });
+            if (i % 1000 == 0) appendCommand.AppendFlush(writer);
+        }
     }
-}
-finally
-{
-    if (appendCommand.IsAppendOpened) appendCommand.AppendClose(writer);
-}
+    finally
+    {
+        if (appendCommand.IsAppendOpened) appendCommand.AppendClose(writer);
+    }
 
-Console.WriteLine($"Success Count : {writer.SuccessCount}");
-Console.WriteLine($"Failure Count : {writer.FailureCount}");
-if (writer.FailureCount != 0)
-    throw new InvalidOperationException($"Append failed rows: {writer.FailureCount}");
+    Console.WriteLine($"Success Count : {writer.SuccessCount}");
+    Console.WriteLine($"Failure Count : {writer.FailureCount}");
+    if (writer.FailureCount != 0)
+        throw new InvalidOperationException($"Append failed rows: {writer.FailureCount}");
 }
 finally
 {
@@ -954,8 +1046,8 @@ exception으로 전달되지 않을 수 있으므로 명시 flush, close와 call
 
 ## 프로토콜 4.0-full 전체 API
 
-`PROTOCOL=4.0-full`을 사용하면 확장된 ADO.NET 표면을 사용할 수 있습니다. 8.0.55 소스
-패키지에서 4.0 limited connector는 3.1.3, 4.0-full connector는 3.2.2입니다.
+`PROTOCOL=4.0-full`을 사용하면 확장된 ADO.NET API를 사용할 수 있습니다.
+기존 8.0.55 패키지에서 4.0 limited connector는 3.1.3, 4.0-full connector는 3.2.2입니다.
 설치된 Linux 패키지는 `$MACHBASE_HOME/lib/` 아래에 net50 flavor만 포함할 수 있으므로,
 다른 대상 framework가 필요하면 소스 빌드 또는 NuGet 복원 산출물을 사용하십시오.
 
@@ -1006,7 +1098,7 @@ using var connection = new MachConnection(builder.ConnectionString);
 connection.Open();
 ```
 
-### 예시: MachDataAdapter로 SQL INSERT
+### MachDataAdapter로 SQL INSERT
 
 Lookup 테이블을 `DataTable`로 가져와 새 행을 추가하면 command builder가 일반 SQL INSERT를
 실행합니다. 이 경로는 Append 프로토콜이 아닙니다.
@@ -1055,9 +1147,10 @@ using var drop = new MachCommand("DROP TABLE dotnet_lookup_demo", connection);
 drop.ExecuteNonQuery();
 ```
 
-> **Tip**: 전송 전 SQL을 확인하려면 위처럼 `Update()` 전에 이벤트를 구독하십시오.
+`Update()`를 호출하기 전 이벤트를 구독하면 전송할 SQL을 확인할 수 있습니다.
+도중에 예외가 발생하면 생성된 실습 테이블의 존재 여부를 확인하고 직접 만든 객체만 정리하세요.
 
-### 예시: DbProviderFactory 활용
+### DbProviderFactory 활용
 
 `MachDbProviderFactory.Instance`를 사용하면 `DbProviderFactories`, Dapper 등 프로바이더 중립 구성에 Machbase를 연결할 수 있습니다.
 
@@ -1085,6 +1178,54 @@ Console.WriteLine($"Visible tables: {count}");
 설정 기반 애플리케이션에서 팩터리를 자동으로 노출하려면 시작 시 `MachDbProviderFactory.Register()`를 한 번 호출해 `DbProviderFactories.GetFactory("Mach.Data")`가 동일한 인스턴스를 반환하도록 구성하십시오.
 
 `4.0-full` 프로토콜은 Machbase 7.x 이상 서버에서만 사용 가능합니다. 더 낮은 버전에서는 `PROTOCOL=4.0`(제한된 기능) 또는 2.x/3.x 프로토콜을 사용해야 합니다.
+
+## 명시적 트랜잭션과 저장점 {#transaction}
+
+{{< dbms_since "v9.0.0" >}}
+
+.NET 8의 `BeginTransaction()`을 사용하려면 트랜잭션 API를 제공하는 **4.0-full**과
+프로토콜 4.0.5를 지원하는 Standard 서버가 필요합니다.
+`PROTOCOL`을 생략하면 기본값인 `4.0`이 선택되며, 이 제한형 프로바이더는
+`BeginTransaction()`을 지원하지 않습니다. 서버에서는 다음 조회 결과가 `1`인지 확인하세요.
+
+```sql
+SELECT TX_SAVEPOINTS FROM V$VERSION;
+```
+
+활성 트랜잭션과 열린 결과가 없는 연결에서 시작합니다. 격리 수준은 기본값을 사용하거나
+`IsolationLevel.RepeatableRead`를 지정합니다. 트랜잭션에 참여하는 명령에는 동일한
+`DbTransaction`을 연결합니다. 아래 함수는 TRANSACTION 테이블을 변경하는 고정 SQL
+두 개를 받아 두 번째 변경만 취소하고 첫 번째 변경을 확정합니다.
+
+```csharp
+static void KeepFirstChange(MachConnection conn, string firstSql, string trialSql)
+{
+    using var tx = conn.BeginTransaction(System.Data.IsolationLevel.RepeatableRead);
+    try
+    {
+        using var command = conn.CreateCommand();
+        command.Transaction = tx;
+        command.CommandText = firstSql;
+        command.ExecuteNonQuery();
+        tx.Save("before_trial");
+        command.CommandText = trialSql;
+        command.ExecuteNonQuery();
+        tx.Rollback("before_trial");
+        tx.Release("before_trial");
+    }
+    catch
+    {
+        tx.Rollback();
+        throw;
+    }
+    tx.Commit();
+}
+```
+
+입력한 SQL은 애플리케이션에서 미리 정하고 외부 값은 파라미터로 전달하세요.
+저장점 이후에 실패하면 위 함수는 전체 트랜잭션을 취소합니다.
+커밋 응답을 받지 못했다면 새 연결에서 실제 값부터 확인합니다.
+[저장점과 DDL의 범위](/kr/dbms-v2/tables/transaction/transaction/#transaction-savepoints)도 참고하세요.
 
 ## VECTOR 값과 바인딩
 

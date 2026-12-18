@@ -135,7 +135,7 @@ bind를 지원하지 않습니다. 서버를 8.7.0 이상으로 업그레이드�
 [TAG data UPDATE bind](/kr/dbms-v2/sql/syntax/dml-syntax/tag-data-update-syntax/#tag-data-update-predicate-bind)를
 참고하십시오.
 
-대량 UPDATE 전에는 같은 WHERE 조건으로 `SELECT COUNT(*)`를 실행해 수정 대상 row 수를
+대량 UPDATE 전에는 같은 WHERE 조건으로 `SELECT COUNT(*)`를 실행해 수정 대상 행 수를
 확인합니다.
 
 <a id="column-error-tag-data-update-set"></a>
@@ -180,7 +180,7 @@ UPDATE ch5_error_time
 |-----------|------|:-----------:|
 | PRIMARY KEY (`name`) | TAG를 식별하는 고유 키 | X |
 | BASETIME (`time`) | 시계열 데이터의 타임스탬프 | X |
-| 데이터 컬럼 (`value`, 보조 컬럼) | 실제 row 값 | O |
+| 데이터 컬럼 (`value`, 보조 컬럼) | 실제 관측값 | O |
 | `SUMMARIZED` 데이터 컬럼 | 통계 대상 데이터 컬럼 | O |
 | 메타데이터 컬럼 | METADATA 블록의 태그 속성 | X |
 
@@ -219,7 +219,7 @@ Machbase 8.7.0은 BASE DISTANCE TAG의 `V$<TABLE>_STAT` 축 컬럼을 거리 이
 
 - 업그레이드 후 BASE DISTANCE 통계 뷰에서 기존 `*_TIME` 컬럼을 조회할 수 없습니다.
 - 구버전 서버에서는 거리값이 `DATETIME`으로 해석되어 의미 없는 날짜처럼 보일 수 있습니다.
-- Cluster Edition에서 Standard와 같은 ordinal result mapping을 사용하면 선두의
+- Cluster Edition에서 Standard와 같은 컬럼 순서로 결과를 읽으면 선두의
   `HOSTNAME` 때문에 이후 컬럼이 어긋날 수 있습니다.
 
 ### 진단
@@ -238,10 +238,9 @@ Cluster Edition에서는 `HOSTNAME VARCHAR(64)`가 첫 컬럼에 추가됩니다
 ### 해결 방법
 
 1. SQL의 기존 `*_TIME` 이름을 대응하는 `*_DISTANCE` 이름으로 변경합니다.
-2. SDK result mapping을 `DATETIME`이 아니라 원본 `DOUBLE`, `LONG`, `ULONG` 타입으로
-   변경합니다.
-3. Cluster 결과는 컬럼 이름으로 읽거나 `HOSTNAME`을 포함한 ordinal을 다시 확인합니다.
-4. BASE TIME TAG 쿼리는 기존 `*_TIME DATETIME` mapping을 유지합니다.
+2. SDK에서 축 값에 `DOUBLE`, `LONG`, `ULONG` 중 실제 거리 타입을 지정합니다.
+3. Cluster 결과는 컬럼 이름으로 읽거나 `HOSTNAME`을 포함한 컬럼 순서를 다시 확인합니다.
+4. BASE TIME TAG 쿼리는 기존 `*_TIME DATETIME` 타입을 유지합니다.
 
 전체 변환표와 Cluster 집계 주의사항은
 [TAG별 통계 뷰](/kr/dbms-v2/tables/tag/query-analysis/#tag-stat-axis-schema)를 참고하십시오.

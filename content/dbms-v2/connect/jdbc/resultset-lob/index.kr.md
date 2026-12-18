@@ -4,9 +4,33 @@ title: JDBC · ResultSet, Statement와 LOB
 weight: 20
 toc: true
 original: /kr/dbms/development-tools-integration/jdbc/resultset-lob/
+description: Java에서 0과 NULL, 길이 0인 값, BLOB과 CLOB을 읽고 조회 커서·커밋·시간 초과의 관계를 확인합니다.
+nextstep: connect/jdbc/transaction-pooling
 ---
 
 {{< dbms_since >}}
+
+센서 값이 0으로 표시될 때는 실제 값이 0인지 SQL NULL을 숫자 getter로 읽었는지 먼저 확인합니다.
+`statement`는 [첫 연결](/kr/dbms-v2/connect/jdbc/#first-query)에서 만든 열린 `Statement`입니다.
+다음 코드는 테이블에 데이터가 없어도 실행할 수 있습니다.
+
+```java
+try (java.sql.ResultSet rs = statement.executeQuery(
+        "SELECT 0 AS measured, CAST(NULL AS INTEGER) AS missing")) {
+    if (rs.next()) {
+        int measured = rs.getInt(1);
+        boolean firstNull = rs.wasNull();
+        int missing = rs.getInt(2);
+        boolean secondNull = rs.wasNull();
+        System.out.println(measured + " " + firstNull);
+        System.out.println(missing + " " + secondNull);
+    }
+}
+```
+
+출력은 `0 false`와 `0 true`입니다. `wasNull()`은 **가장 최근에 읽은 컬럼**의 상태이므로
+다른 값을 읽기 전에 확인합니다. `getObject(index, Integer.class)`로 읽으면 두 번째 값은 Java `null`입니다.
+아래 `sensor_tx` 예제는 [TRANSACTION 실습 테이블](/kr/dbms-v2/connect/jdbc/transaction-pooling/#transaction-테이블-생성)을 사용합니다.
 
 Machbase JDBC ResultSet은 forward-only, 읽기 전용 커서입니다. Connection, Statement와
 ResultSet은 try-with-resources로 닫습니다.
@@ -83,8 +107,7 @@ ResultSet에서는 다음 getter를 인덱스 또는 컬럼 이름으로 사용�
 
 길이를 지정한 입력이 선언한 길이보다 짧거나, 길이가 음수이거나,
 `Integer.MAX_VALUE`를 초과하면 `SQLException`이 발생합니다. 현재 스트림은 클라이언트
-메모리에 materialize하므로 일정한 메모리만 사용하는 대용량 스트리밍 용도로 사용하지
-않습니다.
+메모리에 전체 값을 올립니다. 한 번에 처리할 값의 크기와 힙 여유를 먼저 확인하세요.
 
 ## BLOB과 CLOB
 
@@ -147,7 +170,9 @@ int nullable = metadata.isNullable(columnIndex);
 
 ## 행 수와 fetch 설정
 
-JDBC 4.2 large update API는 update 건수를 `long`으로 반환합니다.
+JDBC 4.2 large update API는 변경 건수를 `long`으로 반환합니다.
+아래 `DELETE`는 조건에 맞는 행을 실제로 지웁니다. 비워도 되는 실습 테이블에서만 실행하세요.
+`executeLargeBatch()`는 이전에 `addBatch()`로 등록한 문장을 실행할 때 사용합니다.
 
 ```java
 long count = statement.executeLargeUpdate(

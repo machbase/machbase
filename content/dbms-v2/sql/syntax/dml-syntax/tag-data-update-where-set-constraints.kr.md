@@ -1,15 +1,17 @@
 ---
 type: dbms-v2
-title: TAG data UPDATE WHERE/SET constraints
+title: "TAG · WHERE와 SET 제약"
 weight: 20
 toc: true
+description: "측정값을 수정할 수 없을 때 대상 열의 역할, 태그 선택자, 시각 조건, 우변의 식을 순서대로 확인합니다."
 original: /kr/dbms/reference/sql/syntax/dml-syntax/tag-data-update-where-set-constraints/
 ---
 
 {{< dbms_since >}}
 
-TAG data UPDATE는 대상 범위가 명확해야 합니다. WHERE 절에는 태그 선택 조건과 BASETIME
-조건이 모두 필요하고, SET 절은 실제 데이터 컬럼만 대상으로 합니다.
+측정값 보정이 실패하면 먼저 `DESC sensor_tag;`로 열의 역할을 확인합니다.
+그 뒤 [수정할 값](#set-절-제약)과 [수정할 행](#where-절-제약)을 따로 점검하세요.
+같은 범위를 `SELECT`로 조회할 수 있어도 `UPDATE`에서는 조건이 더 제한됩니다.
 
 {{< dbms_since "v8.7.0" >}} Machbase 8.7.0부터 지원되는 기능
 
@@ -18,7 +20,7 @@ TAG data UPDATE는 대상 범위가 명확해야 합니다. WHERE 절에는 태�
 | 컬럼 역할 | SET 가능 여부 | 설명 |
 |-----------|:------------:|------|
 | 데이터 컬럼 | O | `value`, 보조 수치/문자열 컬럼 등 |
-| `SUMMARIZED` 데이터 컬럼 | O | 원본 TAG row 값이 변경됨 |
+| `SUMMARIZED` 데이터 컬럼 | O | 원본만 변경. 기존 롤업은 별도 재집계 |
 | BASETIME 컬럼 | X | 시간 축 컬럼은 변경 불가 |
 | PRIMARY KEY 컬럼 (`name`) | X | 태그 이름 변경 불가 |
 | 메타데이터 컬럼 | X | `UPDATE ... METADATA`로 별도 처리 |
@@ -26,11 +28,15 @@ TAG data UPDATE는 대상 범위가 명확해야 합니다. WHERE 절에는 태�
 
 SET 표현식에는 상수, bind 변수, 기존 행 컬럼을 참조하지 않는 산술식과 문자열식, `CASE`,
 허용된 형변환 함수와 NULL을 사용할 수 있습니다. 기존 행 컬럼을 참조하는 식, 서브쿼리와
-집계식은 SET RHS로 사용할 수 없습니다.
+집계식은 `SET` 오른쪽에 쓸 수 없습니다.
+
+예를 들어 `SET value = value + 1`은 기존 값이 필요해 거부됩니다.
+변경할 값을 먼저 구한 뒤 `SET value = 21`처럼 직접 지정하거나 바인딩합니다.
+태그와 시각이 같은 행이 여러 건이면 모두 같은 값으로 바뀌므로 대상 건수를 먼저 확인합니다.
 
 ## WHERE 절 제약
 
-```sql
+```text
 UPDATE table_name
    SET col = expr
  WHERE name = 'tag-name'
@@ -69,14 +75,13 @@ NAME과 TIME parameter의 타입 정보와 SDK별 API는
 
 ## 메타데이터 UPDATE
 
-```sql
+```text
 UPDATE table_name METADATA
    SET meta_col = value
  WHERE condition;
 ```
 
-메타데이터 UPDATE는 태그 속성 영역을 수정합니다. 실제 시계열 row의 데이터 컬럼을 수정하는
-TAG data UPDATE와 구문과 대상이 다릅니다.
+메타데이터 UPDATE는 태그 속성을 수정합니다. 태그의 설치 위치를 바꿀 때는 시각 조건이 필요하지 않습니다.
 
 ## 컬럼 역할 확인 방법
 
@@ -86,7 +91,8 @@ TAG data UPDATE와 구문과 대상이 다릅니다.
 DESC sensor_tag;
 ```
 
-또는 시스템 테이블에서 컬럼 FLAG를 조회합니다.
+또는 시스템 테이블에서 열의 `FLAG`를 조회합니다. 아래 조회는 `SENSOR_TAG` 이름이
+하나인 경우에 사용합니다. 같은 이름의 테이블이 둘 이상이면 먼저 데이터베이스와 소유자부터 확인합니다.
 
 ```sql
 SELECT NAME, TYPE, FLAG
@@ -104,6 +110,14 @@ SELECT NAME, TYPE, FLAG
 | 67108864 | Metadata |
 
 ## 오류 사례
+
+다음은 의도적으로 거부되는 세 문장입니다. 변경하려는 내용에 따라 다음과 같이 고칩니다.
+
+| 문제 | 고치는 방법 |
+|---|---|
+| 시각을 `SET`에 지정 | 시각은 행을 찾는 조건으로 사용하고 `SET`에는 바꿀 데이터 열만 지정 |
+| 태그 조건만 지정 | 한 시점 또는 시작과 끝을 `AND`로 추가 |
+| 두 태그를 `OR`로 연결 | `name IN ('TEMP-01','TEMP-02')`로 묶고 시간 조건도 추가 |
 
 ```sql
 -- 오류: BASETIME 컬럼을 SET 대상으로 지정
@@ -126,6 +140,6 @@ UPDATE sensor_tag
 
 ## 관련 문서
 
-- [TAG data UPDATE syntax](/kr/dbms-v2/sql/syntax/dml-syntax/tag-data-update-syntax/)
+- [TAG 측정 데이터 보정 예제](/kr/dbms-v2/sql/syntax/dml-syntax/tag-data-update-syntax/)
 - [Named Bind Parameter](/kr/dbms-v2/sql/syntax/named-bind-parameter-syntax/)
 - [ROLLUP_REBUILD syntax](/kr/dbms-v2/sql/syntax/rollup-rebuild-syntax/)

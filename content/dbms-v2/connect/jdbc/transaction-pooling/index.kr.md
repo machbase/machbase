@@ -4,6 +4,8 @@ title: JDBC · 트랜잭션과 커넥션 풀
 weight: 30
 toc: true
 original: /kr/dbms/development-tools-integration/jdbc/transaction-pooling/
+description: Java에서 두 변경을 함께 확정하거나 저장점으로 일부분만 되돌리고, 커밋 상태와 연결 반환 시점을 확인합니다.
+nextstep: connect/jdbc/database-metadata
 ---
 
 {{< dbms_since >}}
@@ -12,7 +14,20 @@ Machbase JDBC는 Standard Edition의 TRANSACTION 테이블에서 표준 JDBC 로
 지원합니다. Cluster Edition에는 TRANSACTION 테이블이 없으므로 이 페이지의 트랜잭션
 기능을 적용하지 않습니다.
 
+{{< v2-path "하나의 요청에서 연결 사용" "연결 대여" "자동 커밋 해제" "여러 문장 실행" "확정 또는 취소" "결과와 연결 닫기" >}}
+
+| 판단할 상황 | 처리 방법 |
+|---|---|
+| 한 문장이라도 실패하면 요청 전체 취소 | [commit과 rollback](#commit과-rollback) |
+| 앞선 변경은 유지하고 마지막 시도만 취소 | [저장점](#savepoint) |
+| 테이블 생성과 데이터 입력을 함께 처리 | [DDL의 선행 커밋](#ddl) 확인 |
+| 다음 요청이 다른 데이터베이스를 사용 | [풀 반환과 초기화](#connectionpooldatasource) 확인 |
+
 ## TRANSACTION 테이블 생성
+
+다음 SQL을 실습 데이터베이스에서 한 번 실행합니다.
+Java 코드 조각은 [첫 연결](/kr/dbms-v2/connect/jdbc/#first-query)에서 연 `Connection`을
+`connection`이라는 변수로 사용합니다. `import`는 클래스 선언 앞에 둡니다.
 
 ```sql
 CREATE TRANSACTION TABLE sensor_tx
@@ -32,6 +47,7 @@ CREATE TRANSACTION TABLE sensor_tx
 `BEGIN`을 직접 전송할 필요가 없습니다.
 
 ```java
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
@@ -53,6 +69,9 @@ try (PreparedStatement statement = connection.prepareStatement(
 }
 ```
 
+정상 실행하면 `id=1` 행의 `value`가 `10.5000`입니다. 같은 예제를 다시 실행하면
+기본 키가 중복될 수 있습니다. 이미 확정한 행은 자동으로 삭제되지 않습니다.
+
 `setAutoCommit(false)`는 즉시 `BEGIN`을 보내지 않습니다. 수동 모드의 첫 Statement를
 실행할 때 트랜잭션을 시작합니다. 커밋 또는 롤백 뒤에도 auto-commit은 `false`로
 유지되며 다음 Statement가 새 트랜잭션을 시작합니다.
@@ -63,27 +82,85 @@ try (PreparedStatement statement = connection.prepareStatement(
 - Connection을 닫을 때 완료하지 않은 트랜잭션은 롤백됩니다.
 - 커밋과 롤백은 열린 ResultSet을 닫지만 Statement는 재사용할 수 있습니다.
 
+## 저장점으로 일부 변경 취소 {#savepoint}
+
+{{< dbms_since "v9.0.0" >}}
+
+JDBC 3.1.0과 저장점을 지원하는 Standard 서버에서는 `setSavepoint()`를 사용할 수 있습니다.
+먼저 `connection.getMetaData().supportsSavepoints()`의 반환값을 확인하세요.
+다음 예제는 앞에서 입력한 `id=1` 행이 있는 실습용 `sensor_tx`에 두 번 변경을 적용합니다.
+실습 전용 연결에서 실행하고 종료 후 연결을 닫습니다.
+
+```java
+if (!connection.getMetaData().supportsSavepoints()) {
+    throw new java.sql.SQLFeatureNotSupportedException("Savepoint");
+}
+connection.setAutoCommit(false);
+try (java.sql.Statement st = connection.createStatement()) {
+    st.executeUpdate("UPDATE sensor_tx SET value = 11 WHERE id = 1");
+    java.sql.Savepoint beforeTrial = connection.setSavepoint("before_trial");
+    st.executeUpdate("UPDATE sensor_tx SET value = 99 WHERE id = 1");
+    connection.rollback(beforeTrial);
+    connection.releaseSavepoint(beforeTrial);
+    connection.commit();
+} catch (java.sql.SQLException error) {
+    try {
+        connection.rollback();
+    } catch (java.sql.SQLException rollbackError) {
+        error.addSuppressed(rollbackError);
+    }
+    throw error;
+}
+```
+
+| 시점 | 같은 연결에서 읽는 `value` |
+|---|---|
+| 변경 전 | 10.5000 |
+| 저장점 설정 | 11.0000 |
+| 시험 변경 | 99.0000 |
+| `rollback(beforeTrial)` | 11.0000 |
+| `releaseSavepoint` 후 `commit` | 다른 연결에서도 11.0000 |
+
+저장점까지 되돌려도 저장점은 남습니다. `releaseSavepoint`로 해제한 뒤 전체 변경을 확정하거나
+취소하세요. 전체 커밋·롤백 또는 연결 종료 후에는 해당 저장점 객체를 재사용할 수 없습니다.
+자동 커밋 중 생성은 SQLState `25000`, 현재 트랜잭션에 속하지 않는 저장점 사용은 `3B001`로 실패합니다.
+기존 JDBC 3.0.0은 이 API를 지원하지 않습니다.
+[SQL 저장점의 동작](/kr/dbms-v2/tables/transaction/transaction/#transaction-savepoints)도 확인하세요.
+
 ## 격리 수준과 cursor
 
-지원하는 격리 수준은 `Connection.TRANSACTION_SERIALIZABLE`입니다. 다른 격리 수준을
-요청하면 `SQLFeatureNotSupportedException`이 발생합니다.
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
+`connection.getTransactionIsolation()`으로 **현재 연결이 보고하는** 값을 확인하세요.
+
+| 드라이버와 서버 | JDBC에서 보고하는 격리 수준 |
+|---|---|
+| JDBC 3.1.0에서 `TX_SAVEPOINTS=1`을 보고한 서버 | `Connection.TRANSACTION_REPEATABLE_READ` |
+| JDBC 3.0.0 또는 3.1.0에서 저장점을 지원하지 않는 서버 | `Connection.TRANSACTION_SERIALIZABLE` |
+
+보고된 값과 다른 격리 수준을 요청하면 `SQLFeatureNotSupportedException`이 발생합니다.
 지원하는 holdability는 `ResultSet.CLOSE_CURSORS_AT_COMMIT`입니다. 커밋 전에 필요한
-ResultSet을 소비하거나 커밋 후 쿼리를 다시 실행합니다.
+ResultSet을 모두 읽거나 커밋 후 다시 조회하세요.
 
 ## 테이블 종류별 동작
 
-| 작업 | 수동 트랜잭션 동작 |
-|------|--------------------------|
-| TRANSACTION 테이블 DML/SELECT | 트랜잭션에 참여합니다. |
-| LOG/TAG 테이블 SELECT | 실행할 수 있습니다. |
-| TRANSACTION 변경 전 첫 LOG DML | 호환 경로에서 auto-commit으로 재실행될 수 있습니다. |
-| 독립 TAG DML | 트랜잭션에 참여하며 롤백할 수 있습니다. |
-| TRANSACTION 변경 후 LOG/TAG DML 또는 DDL | 오류가 발생합니다. |
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
-호환 경로에서 자동 커밋된 LOG DML은 이후 롤백에 포함되지 않습니다.
+| 작업 | 9.0에서 JDBC 수동 커밋 모드의 처리 |
+|---|---|
+| TRANSACTION 테이블 DML·SELECT | 같은 트랜잭션에 참여합니다. |
+| LOG·TAG 테이블 SELECT | 실행할 수 있습니다. |
+| TRANSACTION 변경 전 첫 LOG 쓰기 | 드라이버가 자동 커밋으로 다시 실행할 수 있습니다. 이후 `rollback()`으로 취소할 수 없습니다. |
+| TRANSACTION 변경 후 LOG 쓰기 | 오류 2387이 발생할 수 있습니다. |
+| TAG 쓰기 | 독립 실행도 오류 2388로 거절됩니다. 자동 커밋을 켠 별도의 연결로 처리하세요. |
+| DDL 실행 | [앞선 변경을 확정](#ddl)하므로 데이터 변경과 분리하세요. |
 
-여러 TRANSACTION 테이블의 변경은 같은 연결에서 하나의 트랜잭션으로 커밋하거나 롤백합니다. 커밋 응답을 받지 못했다면 새 연결에서 업무 키로 결과를 확인한 뒤 재시도하십시오.
+8.7.4의 JDBC에서는 단독 TAG 변경을 수동 커밋 모드에서 롤백할 수 있었습니다.
+이전 버전에서 TRANSACTION 변경 직후 DDL이 거절되던 경우에도 9.0에서는 먼저 커밋될 수 있습니다.
+기존 앱에서 한 요청으로 묶던 작업은 [트랜잭션 적용 범위](/kr/dbms-v2/tables/transaction/transaction/)를 다시 확인하세요.
+
+여러 TRANSACTION 테이블의 변경은 같은 연결에서 하나의 트랜잭션으로 커밋하거나 롤백합니다.
+커밋 응답을 받지 못했다면 새 연결에서 업무 키로 결과를 확인한 뒤 재시도하세요.
 
 ## DataSource
 
@@ -95,7 +172,7 @@ import java.sql.Connection;
 
 MachDataSource dataSource = new MachDataSource();
 dataSource.setUrl("jdbc:machbase://127.0.0.1:5656/machbasedb");
-dataSource.setUser("SYS");
+dataSource.setUser(System.getenv("MACH_USER"));
 dataSource.setPassword(System.getenv("MACHBASE_PASSWORD"));
 dataSource.setLoginTimeout(10);
 
@@ -120,7 +197,7 @@ import javax.sql.PooledConnection;
 MachConnectionPoolDataSource source =
     new MachConnectionPoolDataSource();
 source.setUrl("jdbc:machbase://127.0.0.1:5656/machbasedb");
-source.setUser("SYS");
+source.setUser(System.getenv("MACH_USER"));
 source.setPassword(System.getenv("MACHBASE_PASSWORD"));
 
 PooledConnection pooled = source.getPooledConnection();
@@ -141,7 +218,7 @@ try {
 - URL에서 결정한 초기 카탈로그 복원
 - 네트워크 시간 초과 복원
 
-close를 시작한 논리 핸들의 호출이 끝나기 전에 다음 연결 대여 기간을 대여하지 않습니다. 닫힌
+이전 논리 연결의 `close()`가 끝난 다음에 새 연결을 빌리세요. 닫힌
 Connection, Statement 또는 DatabaseMetaData는 다음 연결을 대여한 요청에서 재사용할 수 없으며
 SQLState `08003`이 발생합니다. Statement pooling은 지원하지 않습니다.
 
@@ -157,7 +234,7 @@ import com.zaxxer.hikari.HikariDataSource;
 
 HikariConfig config = new HikariConfig();
 config.setJdbcUrl("jdbc:machbase://127.0.0.1:5656/machbasedb");
-config.setUsername("SYS");
+config.setUsername(System.getenv("MACH_USER"));
 config.setPassword(System.getenv("MACHBASE_PASSWORD"));
 config.setMaximumPoolSize(10);
 config.setMinimumIdle(2);
@@ -184,11 +261,13 @@ try (HikariDataSource dataSource = new HikariDataSource(config);
 유효하지 않은 상태가 됩니다. 해당 연결에서 만든 Statement와 ResultSet을 재사용하지 말고
 새 연결을 대여합니다. 활성 트랜잭션의 I/O 실패는 자동으로 재실행하지 않습니다.
 
-## DDL과 선행 커밋
+## DDL과 선행 커밋 {#ddl}
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
-수동 커밋에서도 DDL은 앞선 변경을 커밋합니다. 예외 후 rollback()은 그 커밋을 취소하지 않습니다. 재개 실패 시 연결을 폐기하세요.
+저장점·열린 커서·Append 등으로 실행 전 거절되는 경우를 먼저 확인하세요. 선행 커밋 단계까지
+진행한 DDL은 뒤에서 오류가 나더라도 앞선 변경을 확정할 수 있습니다. 예외 후 `rollback()`으로
+그 커밋을 취소할 수 없습니다. 트랜잭션을 재개하지 못했으면 연결을 폐기하세요.
 
 [커밋 결과 확인하기](/kr/dbms-v2/tables/transaction/transaction/#ddl90)
 
@@ -196,7 +275,7 @@ try (HikariDataSource dataSource = new HikariDataSource(config);
 
 {{< dbms_since "v9.0.0" >}}
 
-Standard의 별도 연결 `conn`을 사용하세요. CREATE 준비 단계에서는 커밋하지 않습니다. 실행하면 먼저 1번 행이 확정되고 자동 커밋 설정은 false로 유지됩니다.
+Standard의 별도 연결 `conn`을 사용하세요. `CREATE` 문장을 준비하는 단계에서는 커밋하지 않습니다. 실행하면 먼저 1번 행이 확정되고 자동 커밋 설정은 false로 유지됩니다.
 롤백 후 두 테이블과 1번 행만 남습니다.
 
 ```java
@@ -213,5 +292,13 @@ try (Statement s = conn.createStatement()) {
 }
 ```
 
-결과 확인 후 `MB90_j49_log`와 `MB90_j49`를 삭제하고 연결을 닫으세요. 여러 변경문은 `addBatch()`마다 한 문장씩 등록하고
+`MB90_j49_log`라는 이름에도 불구하고 SQL은 `CREATE TABLE`입니다. 9.0의 기본 타입을 사용합니다.
+다른 연결에서 다음과 같이 확인할 수 있습니다.
+
+```sql
+SELECT id FROM MB90_j49 ORDER BY id;
+SELECT COUNT(*) FROM MB90_j49_log;
+```
+
+첫 결과는 `1` 한 행이고 다음 결과는 `0`입니다. 결과 확인 후 `MB90_j49_log`와 `MB90_j49`를 삭제하고 연결을 닫으세요. 여러 변경문은 `addBatch()`마다 한 문장씩 등록하고
 `executeBatch()`를 호출하세요.

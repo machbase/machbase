@@ -1,14 +1,23 @@
 ---
 type: dbms-v2
-title: PIVOT
+title: "PIVOT · 범주별 집계를 열로 변환"
 weight: 70
 toc: true
+description: "비교할 축과 남겨 둘 그룹을 정하고 빈 셀의 COUNT 0, SUM NULL과 조인에서 행 자체가 없는 경우를 구분합니다."
 original: /kr/dbms/reference/sql/syntax/pivot-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-`PIVOT`은 행(row) 방향 데이터를 열(column) 방향으로 변환하는 구문입니다. GROUP BY 집계 결과를 컬럼으로 재배열해 가독성 높은 리포트 형태로 표현할 때 사용합니다.
+같은 시각에 여러 축에서 읽은 토크를 나란히 비교하려면, 안쪽 `SELECT`에서 시각과 축 이름,
+측정값을 가져온 뒤 축 이름별로 결과 열을 만듭니다.
+
+| 결정할 항목 | 토크 비교 예 |
+|---|---|
+| 한 행에 남길 기준 | 측정 시각 `regtime` |
+| 결과 열로 바꿀 기준 | 축 이름 `FOR tagid` |
+| 비교할 축과 열 순서 | `IN ('FRONT_AXIS_TORQUE', 'REAR_AXIS_TORQUE', …)` |
+| 같은 시각·축에 여러 값이 있을 때 | 합계 `SUM(dvalue)` 또는 평균 `AVG(dvalue)` |
 
 > PIVOT 구문은 Machbase 5.6 버전부터 지원됩니다.
 
@@ -18,7 +27,7 @@ original: /kr/dbms/reference/sql/syntax/pivot-syntax/
 
 {{< dbms_since "v9.0.0" >}} 단일 집계와 고정 IN 목록은 8.5 계열에서도 지원합니다. 여러 집계, 별칭, 명시적 GROUP BY, IN (SELECT ...)는 9.0 계열부터 지원합니다.
 
-```sql
+```text
 SELECT *
   FROM (inline_view)
  PIVOT (aggregate_expr [AS agg_alias] [, ...]
@@ -49,7 +58,7 @@ SELECT *
                    "IN" "(" <palette> ")" <group_opt> ")"
 <cell_list> ::= <cell> | <cell_list> "," <cell>
 <cell> ::= <aggregate_expression> <alias_opt>
-<alias_opt> ::= ε | "AS" <alias>
+<alias_opt> ::= ε | "AS" <alias> | <alias>
 <palette> ::= <pivot_values> | <single_column_select>
 <pivot_values> ::= <pivot_value> | <pivot_values> "," <pivot_value>
 <pivot_value> ::= <constant_expression> <alias_opt>
@@ -67,7 +76,31 @@ SELECT *
 
 ## 예시
 
+### 빈 셀과 숫자 0 구분
+
+[복수 집계 실습](/kr/dbms-v2/query/pivot/#example-3)의 `TS13_PIVOT`를 사용합니다.
+입력에 `K`와 `V`만 남기면 그룹을 나눌 다른 열이 없어 한 행으로 집계됩니다.
+
+```sql
+SELECT * FROM (SELECT K, V FROM TS13_PIVOT)
+PIVOT (
+    SUM(V) AS TOTAL, COUNT(V) AS N
+    FOR K IN (1 AS K1, 2 AS K2, 3 AS K3)
+);
+```
+
+| K1_TOTAL | K1_N | K2_TOTAL | K2_N | K3_TOTAL | K3_N |
+|---:|---:|---:|---:|---:|---:|
+| 74 | 3 | 12 | 2 | NULL | 0 |
+
+`K3`에 더할 값이 없어서 합계는 NULL이고, 셀에서 센 값은 0개입니다.
+0을 한 번 측정했다면 합계는 0이고 건수는 1입니다. 바깥쪽 조인에서 PIVOT 결과 행을
+찾지 못했다면 건수 열도 NULL이 될 수 있습니다.
+
 ### 센서별 집계를 열로 변환
+
+안쪽 `WHERE`로 입력 기간을 정한 뒤 바깥 `WHERE`로 앞축과 뒤축의 **집계 결과**를 검사합니다.
+`BETWEEN`은 두 경계를 포함하므로 아래 예제에는 다음 날 자정 값도 포함됩니다.
 
 ```sql
 -- 인라인 뷰를 사용한 PIVOT
@@ -82,6 +115,10 @@ WHERE FRONT_AXIS_TORQUE >= 40 AND REAR_AXIS_TORQUE >= 20;
 ```
 
 ### CASE 문 대비 간결한 표현
+
+두 예제는 센서별 합계를 만듭니다. 특정 시각에 SENSOR_B만 있다면 첫 예제는 SENSOR_A 자리에
+`ELSE 0`으로 0을 더하고, 두 번째 예제의 SENSOR_A 합계는 NULL입니다.
+누락된 값과 0을 구분하려면 이 차이를 확인하세요.
 
 ```sql
 -- PIVOT 없이 CASE 사용
@@ -118,4 +155,4 @@ SELECT * FROM (
 
 ## 관련 문서
 
-- [SELECT hint syntax](/kr/dbms-v2/sql/syntax/select-hint-syntax/) — SELECT 힌트 문법과 사용 예제
+- [SELECT 힌트](/kr/dbms-v2/sql/syntax/select-hint-syntax/) — SELECT 힌트 문법과 사용 예제

@@ -1,22 +1,68 @@
 ---
 type: dbms-v2
-title: Python
+title: Python DB-API와 machbase 호환 API
 weight: 60
 toc: true
 original: /kr/dbms/development-tools-integration/python/
+description: Python으로 에디션을 조회하고, 측정값을 반복해서 읽고 쓰며 트랜잭션과 Append 세션을 안전하게 종료합니다.
+nextstep: connect/data-input-load-export
 ---
 
 {{< dbms_since >}}
 
+분석 앱은 `connect()`와 커서로 시작하세요. Python을 처음 쓰면
+[태그별 측정값을 집계하는 실습](/kr/dbms-v2/getting-started/first-python/)에서 한 단계씩 따라 할 수 있습니다.
+이 문서의 독립 실행 예제는 [공통 환경 변수](#first-query)를 사용합니다.
+
+| 하려는 일 | 필요한 기능 |
+|---|---|
+| 설치된 패키지 확인 | [설치 및 버전 확인](#설치) |
+| 같은 계산의 입력만 바꿔 실행 | [준비문 재사용](#bind90) |
+| 두 변경을 함께 처리 | [명시적 트랜잭션](#transaction) |
+| 수집기에서 여러 행 전송 | [Append의 타입과 누락값](#append) |
+| 조회 제한 시간 초과 | [취소와 원래 호출 결과 확인](#오래-걸리는-조회-취소하기) |
+
+## 데이터 변경 없이 첫 연결 확인 {#first-query}
+
+[공통 연결 환경](/kr/dbms-v2/connect/#공통-연결-정보)의 `MACH_HOST`, `MACH_PORT`, `MACH_USER`,
+`MACHBASE_PASSWORD`를 프로그램을 실행하는 셸에 설정합니다.
+DB-API를 제공하는 [Python 패키지를 설치](#설치)하고 아래 코드를 저장하세요. `dictionary=False`를 사용해 첫 번째 열을 `row[0]`으로 읽습니다.
+
+**check_server.py**
+
+```python
+from contextlib import closing
+import os
+from machbaseAPI import connect
+
+with closing(connect(
+    host=os.getenv("MACH_HOST", "127.0.0.1"),
+    port=int(os.getenv("MACH_PORT", "5656")),
+    user=os.environ["MACH_USER"],
+    password=os.environ["MACHBASE_PASSWORD"],
+)) as conn:
+    with closing(conn.cursor(dictionary=False)) as cur:
+        cur.execute("SELECT EDITION FROM V$VERSION")
+        row = cur.fetchone()
+        if row is None:
+            raise RuntimeError("V$VERSION에서 행을 받지 못했습니다.")
+        print(row[0])
+```
+
+```bash
+python3 check_server.py
+```
+
+Standard 서버라면 `STANDARD`가 한 행에 표시됩니다. `ModuleNotFoundError`가 나면 스크립트를 실행하는 Python과 패키지를 설치한 Python이 같은 환경인지 확인하세요. `fetchone()`이 `None`을 돌려준 경우와 연결 자체가 실패한 경우를 구분합니다.
+
 ## 개요
 
-2.4 패키지 기준입니다. PyPI 패키지명은 `machbaseapi`(소문자)이고, 순수 Python 구현이라
-네이티브 바이너리(`.so/.dll/.dylib`)가 필요 없습니다. 기존 `machbase` 사용 흐름은
-그대로 유지됩니다.
+`python3 -m pip install machbaseapi`로 설치한 뒤 코드에서는 대소문자를 구분해
+`from machbaseAPI import connect`로 불러옵니다. 순수 Python 패키지이므로
+네이티브 라이브러리(`.so`, `.dll`, `.dylib`)를 따로 설치하지 않아도 됩니다.
+기존 앱은 `machbase` 클래스의 연결·조회·입력 API를 계속 사용할 수 있습니다.
 
-- 패키지 설치명: `machbaseapi`
-- 기존과 동일하게 `import machbaseAPI` 사용
-- DB-API 방식 `connect()`, `cursor()` 지원
+- 2.5에서는 `begin()`, `commit()`, `rollback()`으로 명시적 트랜잭션을 제어
 - 2.4부터 `cursor(prepared=True)`로 서버 문장을 여러 호출에서 재사용
 - `append*`는 `on_ack` 콜백을 추가할 수 있어 ACK 관찰 가능
 - `append()`, `appendByTime()`, `appendData()`, `appendDataByTime()`는 타입 리스트를 생략해도 동작합니다. 서버 메타데이터 기반으로 타입을 자동 추론합니다.
@@ -26,19 +72,32 @@ original: /kr/dbms/development-tools-integration/python/
 
 ## 다중 데이터베이스
 
-`connect(database=...)`로 초기 데이터베이스를 지정할 수 있습니다. current 카탈로그 getter/setter는
-없으므로 연결 후 `SELECT CURRENT_DATABASE()`로 확인하고 SQL `USE`로 변경합니다.
+업무용 데이터베이스를 지정하려면 `connect(database=...)`를 사용합니다.
+현재 데이터베이스를 읽거나 설정하는 전용 속성이 없으므로 `SELECT CURRENT_DATABASE()`로 확인하고
+`USE`로 바꿉니다. 다음 예제는 `FACTORY_A`와 `FACTORY_B`가 있고 두 곳 모두에
+접근 가능한 계정(예: `APP_A`)을 준비한 경우에만 실행하세요.
 
 ```python
-conn = connect(
-    host='127.0.0.1', port=5656,
-    user='APP_A', password='secret', database='FACTORY_A',
-)
-cur = conn.cursor()
-cur.execute('SELECT CURRENT_DATABASE()')
-print(cur.fetchone())
-cur.execute('USE FACTORY_B')
+import os
+from contextlib import closing
+from machbaseAPI import connect
+
+with closing(connect(
+    host=os.getenv("MACH_HOST", "127.0.0.1"),
+    port=int(os.getenv("MACH_PORT", "5656")),
+    user=os.environ["MACH_USER"],
+    password=os.environ["MACHBASE_PASSWORD"],
+    database="FACTORY_A",
+)) as conn, closing(conn.cursor(dictionary=False)) as cur:
+    cur.execute("SELECT CURRENT_DATABASE()")
+    print(cur.fetchone()[0])
+    cur.execute("USE FACTORY_B")
+    cur.execute("SELECT CURRENT_DATABASE()")
+    print(cur.fetchone()[0])
 ```
+
+출력은 `FACTORY_A`, `FACTORY_B` 순서입니다. 데이터베이스를 바꾸기 전에는 이전 결과를 모두 읽고
+이전 데이터베이스에서 만든 준비문을 닫으세요.
 
 기존 호환 `machbase.open()`에는 데이터베이스 인자가 없습니다. multi-database 작업에는 최신
 `connect()`를 사용하십시오. 자세한 연결 풀과 문장 바인딩 규칙은
@@ -51,74 +110,105 @@ cur.execute('USE FACTORY_B')
 
 - `pip`을 사용할 수 있는 Python 3.6 이상
 - 접속 가능한 Machbase 서버와 계정 정보(기본 계정 `SYS/MANAGER`, 포트 `5656`)
-- 2.4는 네이티브 라이브러리 의존성이 없습니다.
 
 ### PyPI에서 설치
 
 ```bash
-pip3 install machbaseapi
+python3 -m pip install machbaseapi
 ```
 
-`pip3`가 PATH에 없다면 `python3 -m pip install machbaseapi` 명령을 사용합니다.
+같은 Python에 연결된 `pip3`이라면 `pip3 install machbaseapi`도 사용할 수 있습니다.
 
 ### 설치 패키지에서 오프라인 설치
 
-인터넷에 연결할 수 없는 환경에서는 Machbase 설치 패키지에 포함된 wheel을 설치합니다.
+인터넷에 연결할 수 없는 환경에서는 Machbase 설치 패키지에 포함된 wheel을 사용합니다.
+애플리케이션을 실행할 컴퓨터에 wheel을 복사했다면 아래 `pkg`를 복사한 디렉터리로 바꾸세요.
 
 ```bash
-python3 -m pip install \
-  $MACHBASE_HOME/3rd-party/python3-module/machbaseapi-2.4-py3-none-any.whl
+pkg="$MACHBASE_HOME/3rd-party/python3-module"
+ls "$pkg"
+python3 -m pip install --no-index "$pkg/machbaseapi-2.5-py3-none-any.whl"
 ```
 
-같은 디렉터리의 `machbaseapi-2.4.tar.gz` 소스 배포 파일도 사용할 수 있습니다. 설치 전에
-Python 3.6 이상인지 확인합니다.
+기존 2.4 패키지가 들어 있다면 파일명으로 `machbaseapi-2.4-py3-none-any.whl`을 사용합니다.
+같은 디렉터리의 `machbaseapi-2.4.tar.gz`는 소스 배포본입니다. 소스 설치에는 빌드 도구가 필요할 수 있습니다.
 
 ### 모듈 확인
 
 ```bash
+python3 -m pip show machbaseapi
 python3 - <<'PY'
+import machbaseAPI
 from machbaseAPI import machbase, connect
-print('machbase 클래스 import:', bool(machbase))
-print('connect 함수 존재:', callable(connect))
-print('module import:', __import__('machbaseAPI'))
+print(machbaseAPI.__file__)
+print(bool(machbase), callable(connect))
 PY
 ```
 
-위 명령이 성공하면 패키지를 정상적으로 import할 수 있습니다.
+버전과 실제 모듈 경로를 확인합니다. 마지막 줄이 `True True`이면 두 API를 불러온 상태입니다.
+[첫 연결](#first-query)로 돌아가서 같은 Python으로 접속하세요.
 
 ## 빠르게 시작하기
 
-다음 DB-API 예제는 샘플 LOG 테이블을 만들고 데이터를 입력한 뒤 조회하고 테이블과 연결을 정리합니다.
-비밀번호는 환경 변수로 전달합니다.
+첫 조회를 마쳤다면 실습 계정으로 LOG 테이블을 만들고 한 건을 넣어 봅니다.
+이 예제는 `py_sample`이 이미 있으면 `CREATE` 단계에서 중단합니다.
+테이블을 직접 만든 경우에만 조회 후 정리합니다.
 
 ```python
 import os
+from contextlib import closing
 from machbaseAPI import connect
 
-conn = connect(
-    host=os.getenv('MACH_HOST', '127.0.0.1'),
-    port=int(os.getenv('MACH_PORT', '5656')),
-    user=os.getenv('MACH_USER', 'SYS'),
-    password=os.environ['MACHBASE_PASSWORD'],
-)
-cur = conn.cursor()
-
-try:
+with closing(connect(
+    host=os.getenv("MACH_HOST", "127.0.0.1"),
+    port=int(os.getenv("MACH_PORT", "5656")),
+    user=os.environ["MACH_USER"],
+    password=os.environ["MACHBASE_PASSWORD"],
+)) as conn, closing(conn.cursor(dictionary=False)) as cur:
     cur.execute(
-        'CREATE LOG TABLE py_sample '
-        '(ts DATETIME, device VARCHAR(40), value DOUBLE)'
+        "CREATE LOG TABLE py_sample "
+        "(ts DATETIME, device VARCHAR(40), value DOUBLE)"
     )
-    cur.execute(
-        "INSERT INTO py_sample VALUES ("
-        "TO_DATE('2026-01-01','YYYY-MM-DD'), 'sensor-1', 20.5)"
-    )
-    cur.execute('SELECT device, value FROM py_sample')
-    print(cur.fetchall())
-finally:
-    cur.execute('DROP TABLE py_sample')
-    cur.close()
-    conn.close()
+    try:
+        cur.execute(
+            "INSERT INTO py_sample VALUES ("
+            "TO_DATE('2026-01-01','YYYY-MM-DD'), 'sensor-1', 20.5)"
+        )
+        cur.execute("SELECT device, value FROM py_sample")
+        print(cur.fetchall())
+    finally:
+        cur.execute("DROP TABLE py_sample")
 ```
+
+결과는 `[('sensor-1', 20.5)]`입니다. `dictionary=False`이므로 각 행은 튜플입니다.
+여러 행을 받을 때는 `fetchmany(size)`로 묶어서 읽거나 전체 행 수를 먼저 확인한 뒤 `fetchall()`을 사용하세요.
+
+## 명시적 트랜잭션 {#transaction}
+
+두 변경을 함께 확정하려면 2.5의 `begin()`으로 시작해 같은 연결로 실행합니다.
+`connect(autocommit=False)`는 지원하지 않습니다. 연결 옵션은 기본값으로 두세요.
+
+```python
+def apply_changes(conn, sql_and_params):
+    conn.begin()
+    try:
+        with closing(conn.cursor()) as cur:
+            for sql, params in sql_and_params:
+                cur.execute(sql, params)
+    except Exception:
+        conn.rollback()
+        raise
+    else:
+        conn.commit()
+```
+
+`closing`은 위 실습에서 가져온 함수입니다. `sql_and_params`에는 TRANSACTION 테이블을 변경하는
+SQL과 바인드 값 쌍을 순서대로 넣습니다. SQL 실행에 실패하고 `rollback()`까지 실패하면
+그 연결은 폐기하세요. 커밋 중 연결이 끊기면 결과가 불확실하므로 재실행 전에 실제 저장 행부터 확인합니다.
+
+2.4에서 `commit()`, `rollback()`은 지원하지 않습니다. 서버가 명시적 트랜잭션을 지원하면
+동일한 연결의 커서로 `BEGIN`, `COMMIT`, `ROLLBACK`을 직접 실행하세요.
+DDL과 LOG·TAG 입력에 대한 적용 범위는 [트랜잭션 동작](/kr/dbms-v2/tables/transaction/transaction/)을 확인하세요.
 
 ## 결과 처리
 
@@ -192,16 +282,21 @@ for column in cursor.column_metadata:
 
 ### Named Bind Parameter
 
+여기서 `SENSOR_DATA`에는 `ID`, `NAME`, `VALUE`와 `PARENT_ID` 컬럼이 있고
+`PARENT_ID`는 생략할 수 있다고 가정합니다. 기존 키에 중복 입력하지 않도록 실습용 테이블을 선택하세요.
+
 Python DB-API 모듈의 `paramstyle`은 `"named"`입니다. `cursor.execute()`와
 `cursor.executemany()`에 매핑을 전달하면 `:name` SQL을 서버의 prepare/bind 경로로
 실행합니다.
 
 ```python
+import os
 from decimal import Decimal
 from machbaseAPI import connect
 
-conn = connect(host="127.0.0.1", port=5656,
-               user="SYS", password="MANAGER")
+conn = connect(host=os.getenv("MACH_HOST", "127.0.0.1"),
+               port=int(os.getenv("MACH_PORT", "5656")),
+               user=os.environ["MACH_USER"], password=os.environ["MACHBASE_PASSWORD"])
 cur = conn.cursor(dictionary=False)
 
 cur.execute(
@@ -219,6 +314,7 @@ cur.execute(
        WHERE ID = :id OR PARENT_ID = :id""",
     {"id": 600},
 )
+print(cur.fetchall())
 ```
 
 `executemany()`는 각 행을 매핑으로 전달합니다.
@@ -233,6 +329,8 @@ cur.executemany(
     ],
 )
 ```
+
+두 코드 조각은 같은 커서를 사용합니다. 마지막 호출 후에는 `cur.close()`와 `conn.close()`를 차례대로 호출하세요.
 
 서버 Prepared Statement의 수명은 커서 종류와 호출 방식에 따라 다릅니다.
 
@@ -266,13 +364,14 @@ cur.executemany(
 사용합니다.
 
 ```python
+import os
 from machbaseAPI import connect
 
 conn = connect(
-    host="127.0.0.1",
-    port=5656,
-    user="SYS",
-    password="MANAGER",
+    host=os.getenv("MACH_HOST", "127.0.0.1"),
+    port=int(os.getenv("MACH_PORT", "5656")),
+    user=os.environ["MACH_USER"],
+    password=os.environ["MACHBASE_PASSWORD"],
 )
 cur = conn.cursor(dictionary=False, raw=False, prepared=True)
 
@@ -413,7 +512,12 @@ select_cur = conn.cursor(prepared=True)
 | `cursor.rowcount` | 영향 행 수 | `int` |
 | `connection.append(table, rows, *, types=None, times=None, date_format=..., strict=False, columns=None)` | Append로 행을 추가합니다. `columns`는 선택 컬럼 또는 ARRAY 요소 대상을 지정합니다. | 입력 행 수 |
 
-## 2.3 append 타입 생략과 trailing NULL padding (권장)
+## 2.3부터 Append 타입과 마지막 컬럼 생략 {#append}
+
+아래 입력 예제는 쓰기 권한이 있는 실습용 데이터베이스에서 실행합니다. 예제별 테이블은
+입력을 확인할 수 있도록 남깁니다. 이름이 이미 있으면 새 이름으로 바꾸고, 사용한 뒤에는
+직접 만든 테이블만 정리하세요. `CREATE LOG TABLE`은 [기본 테이블 유형](/kr/dbms-v2/sql/syntax/ddl-syntax/)과
+관계없이 Append에 쓸 LOG 테이블을 만듭니다.
 
 `append()`와 `appendByTime()`는 타입 리스트를 생략하고 호출할 수 있습니다.
 두 번째 인자로 행 집합을 그대로 전달하면 서버 메타데이터 기반으로 처리합니다.
@@ -421,17 +525,17 @@ select_cur = conn.cursor(prepared=True)
 
 ```python
 #!/usr/bin/env python3
+import os
 from machbaseAPI.machbaseAPI import machbase
 
 def main():
     db = machbase()
-    if db.open('127.0.0.1', 'SYS', 'MANAGER', 5656) == 0:
+    if db.open(os.getenv('MACH_HOST', '127.0.0.1'), os.environ['MACH_USER'],
+               os.environ['MACHBASE_PASSWORD'], int(os.getenv('MACH_PORT', '5656'))) == 0:
         raise SystemExit(db.result())
 
     try:
-        db.execute('drop table py_append_auto')
-        db.result()
-        ddl = 'create table py_append_auto(ts datetime, tag varchar(16), reading double)'
+        ddl = 'create log table py_append_auto(ts datetime, tag varchar(16), reading double)'
         if db.execute(ddl) == 0:
             raise SystemExit(db.result())
         db.result()
@@ -456,25 +560,25 @@ if __name__ == '__main__':
 `connect().append()`도 같은 trailing `NULL` padding 규칙을 사용합니다. 중간 컬럼을 건너뛰는 위치 기반 입력은 지원하지 않으므로, 중간 값을 `NULL`로 입력하려면 해당 위치에 `None`을 명시합니다.
 
 ```python
+import os
+from contextlib import closing
 from machbaseAPI import connect
 
-conn = connect(host='127.0.0.1', port=5656, user='SYS', password='MANAGER')
-cur = conn.cursor()
+with closing(connect(
+    host=os.getenv("MACH_HOST", "127.0.0.1"),
+    port=int(os.getenv("MACH_PORT", "5656")),
+    user=os.environ["MACH_USER"],
+    password=os.environ["MACHBASE_PASSWORD"],
+)) as conn, closing(conn.cursor()) as cur:
+    cur.execute('create log table py_append_null(ts datetime, name varchar(20), value double, note varchar(40))')
 
-try:
-    cur.execute('drop table py_append_null')
-except Exception:
-    pass
-cur.execute('create table py_append_null(ts datetime, name varchar(20), value double, note varchar(40))')
+    conn.append('PY_APPEND_NULL', [
+        ['2024-01-01 10:00:00', 'sensor-1', 12.3],
+        ['2024-01-01 10:00:01', 'sensor-2', None, 'manual null'],
+    ])
 
-conn.append('PY_APPEND_NULL', [
-    ['2024-01-01 10:00:00', 'sensor-1', 12.3],
-    ['2024-01-01 10:00:01', 'sensor-2', None, 'manual null'],
-])
-
-cur.execute('select ts, name, value, note from py_append_null order by ts')
-print(cur.fetchall())
-conn.close()
+    cur.execute('select ts, name, value, note from py_append_null order by ts')
+    print(cur.fetchall())
 ```
 
 첫 번째 행은 `note` 컬럼을 생략했으므로 `NULL`로 저장됩니다. 두 번째 행은 `value` 위치에 `None`을 명시했으므로 `value`가 `NULL`로 저장됩니다.
@@ -484,34 +588,34 @@ conn.close()
 TAG 테이블은 `name`, `time`, `value`에 해당하는 값까지는 반드시 입력해야 합니다. `value` 뒤에 정의한 추가 컬럼 또는 메타데이터 컬럼은 생략할 수 있으며, 생략된 컬럼은 `NULL`로 저장됩니다.
 
 ```python
+import os
+from contextlib import closing
 from machbaseAPI import connect
 
-conn = connect(host='127.0.0.1', port=5656, user='SYS', password='MANAGER')
-cur = conn.cursor()
+with closing(connect(
+    host=os.getenv("MACH_HOST", "127.0.0.1"),
+    port=int(os.getenv("MACH_PORT", "5656")),
+    user=os.environ["MACH_USER"],
+    password=os.environ["MACHBASE_PASSWORD"],
+)) as conn, closing(conn.cursor()) as cur:
+    cur.execute('''
+        create tag table py_tag_append_null (
+            name varchar(40) primary key,
+            time datetime basetime,
+            value double summarized,
+            status varchar(20)
+        ) metadata (
+            site varchar(20),
+            line integer
+        )
+    ''')
 
-try:
-    cur.execute('drop table py_tag_append_null')
-except Exception:
-    pass
-cur.execute('''
-    create tag table py_tag_append_null (
-        name varchar(40) primary key,
-        time datetime basetime,
-        value double summarized,
-        status varchar(20)
-    ) metadata (
-        site varchar(20),
-        line integer
-    )
-''')
+    conn.append('PY_TAG_APPEND_NULL', [
+        ['tag-1', '2024-01-01 10:00:00', 12.3],
+    ])
 
-conn.append('PY_TAG_APPEND_NULL', [
-    ['tag-1', '2024-01-01 10:00:00', 12.3],
-])
-
-cur.execute('select name, time, value, status, site, line from py_tag_append_null')
-print(cur.fetchall())
-conn.close()
+    cur.execute('select name, time, value, status, site, line from py_tag_append_null')
+    print(cur.fetchall())
 ```
 
 위 예제에서 `status`, `site`, `line`은 모두 `NULL`로 저장됩니다. 반대로 `value`를 생략한 TAG append는 오류로 처리됩니다.
@@ -531,6 +635,7 @@ conn.close()
 
 ```python
 #!/usr/bin/env python3
+import os
 from machbaseAPI.machbaseAPI import machbase
 
 def main():
@@ -538,7 +643,8 @@ def main():
     print('isOpened before open:', db.isOpened())
     print('isConnected before open:', db.isConnected())
 
-    if db.open('127.0.0.1', 'SYS', 'MANAGER', 5656) == 0:
+    if db.open(os.getenv('MACH_HOST', '127.0.0.1'), os.environ['MACH_USER'],
+               os.environ['MACHBASE_PASSWORD'], int(os.getenv('MACH_PORT', '5656'))) == 0:
         raise SystemExit(db.result())
 
     print('isOpened after open:', db.isOpened())
@@ -558,12 +664,14 @@ if __name__ == '__main__':
 
 ```python
 #!/usr/bin/env python3
+import os
 from machbaseAPI.machbaseAPI import machbase
 
 def main():
     db = machbase()
     conn_str = 'APP_NAME=python-demo'
-    if db.openEx('127.0.0.1', 'SYS', 'MANAGER', 5656, conn_str) == 0:
+    if db.openEx(os.getenv('MACH_HOST', '127.0.0.1'), os.environ['MACH_USER'],
+                 os.environ['MACHBASE_PASSWORD'], int(os.getenv('MACH_PORT', '5656')), conn_str) == 0:
         raise SystemExit(db.result())
     print('connected with openEx:', db.isConnected())
     if db.close() == 0:
@@ -580,19 +688,17 @@ if __name__ == '__main__':
 ```python
 #!/usr/bin/env python3
 import json
+import os
 from machbaseAPI.machbaseAPI import machbase
 
 def main():
     db = machbase()
-    if db.open('127.0.0.1', 'SYS', 'MANAGER', 5656) == 0:
+    if db.open(os.getenv('MACH_HOST', '127.0.0.1'), os.environ['MACH_USER'],
+               os.environ['MACHBASE_PASSWORD'], int(os.getenv('MACH_PORT', '5656'))) == 0:
         raise SystemExit(db.result())
 
     try:
-        rc = db.execute('drop table py_exec_demo')
-        print('drop table rc:', rc)
-        print('drop table result:', db.result())
-
-        ddl = 'create table py_exec_demo(id integer, note varchar(32))'
+        ddl = 'create log table py_exec_demo(id integer, note varchar(32))'
         if db.execute(ddl) == 0:
             raise SystemExit(db.result())
         print('create table result:', db.result())
@@ -625,19 +731,17 @@ if __name__ == '__main__':
 ```python
 #!/usr/bin/env python3
 import json
+import os
 from machbaseAPI.machbaseAPI import machbase
 
 def main():
     db = machbase()
-    if db.open('127.0.0.1', 'SYS', 'MANAGER', 5656) == 0:
+    if db.open(os.getenv('MACH_HOST', '127.0.0.1'), os.environ['MACH_USER'],
+               os.environ['MACHBASE_PASSWORD'], int(os.getenv('MACH_PORT', '5656'))) == 0:
         raise SystemExit(db.result())
 
     try:
-        rc = db.execute('drop table py_select_demo')
-        print('drop table rc:', rc)
-        print('drop table result:', db.result())
-
-        ddl = 'create table py_select_demo(id integer, value double)'
+        ddl = 'create log table py_select_demo(id integer, value double)'
         if db.execute(ddl) == 0:
             raise SystemExit(db.result())
         print('create table result:', db.result())
@@ -675,19 +779,17 @@ if __name__ == '__main__':
 
 ```python
 #!/usr/bin/env python3
+import os
 from machbaseAPI.machbaseAPI import machbase
 
 def main():
     db = machbase()
-    if db.open('127.0.0.1', 'SYS', 'MANAGER', 5656) == 0:
+    if db.open(os.getenv('MACH_HOST', '127.0.0.1'), os.environ['MACH_USER'],
+               os.environ['MACHBASE_PASSWORD'], int(os.getenv('MACH_PORT', '5656'))) == 0:
         raise SystemExit(db.result())
 
     try:
-        rc = db.schema('drop table py_schema_demo')
-        print('schema drop rc:', rc)
-        print('schema drop result:', db.result())
-
-        ddl = 'create table py_schema_demo(name varchar(20), created datetime)'
+        ddl = 'create log table py_schema_demo(name varchar(20), created datetime)'
         if db.schema(ddl) == 0:
             raise SystemExit(db.result())
         print('schema create result:', db.result())
@@ -701,15 +803,19 @@ if __name__ == '__main__':
 
 ### 메타데이터와 통계
 
+위 `execute()` 예제에서 만든 `PY_EXEC_DEMO`를 사용합니다.
+
 #### machbase.tables(), machbase.columns(), machbase.column(), machbase.statistics()
 
 ```python
 #!/usr/bin/env python3
+import os
 from machbaseAPI.machbaseAPI import machbase
 
 def main():
     db = machbase()
-    if db.open('127.0.0.1', 'SYS', 'MANAGER', 5656) == 0:
+    if db.open(os.getenv('MACH_HOST', '127.0.0.1'), os.environ['MACH_USER'],
+               os.environ['MACHBASE_PASSWORD'], int(os.getenv('MACH_PORT', '5656'))) == 0:
         raise SystemExit(db.result())
 
     try:
@@ -725,7 +831,7 @@ def main():
             raise SystemExit(db.result())
         print('column metadata:', db.result())
 
-        if db.statistics('PY_EXEC_DEMO') == 0:
+        if db.statistics('PY_EXEC_DEMO', os.environ['MACH_USER']) == 0:
             raise SystemExit(db.result())
         print('statistics output:', db.result())
     finally:
@@ -743,19 +849,17 @@ if __name__ == '__main__':
 
 ```python
 #!/usr/bin/env python3
+import os
 from machbaseAPI.machbaseAPI import machbase
 
 def main():
     db = machbase()
-    if db.open('127.0.0.1', 'SYS', 'MANAGER', 5656) == 0:
+    if db.open(os.getenv('MACH_HOST', '127.0.0.1'), os.environ['MACH_USER'],
+               os.environ['MACHBASE_PASSWORD'], int(os.getenv('MACH_PORT', '5656'))) == 0:
         raise SystemExit(db.result())
 
     try:
-        rc = db.execute('drop table py_append_demo')
-        print('drop table rc:', rc)
-        print('drop table result:', db.result())
-
-        ddl = 'create table py_append_demo(ts datetime, device varchar(32), value double)'
+        ddl = 'create log table py_append_demo(ts datetime, device varchar(32), value double)'
         if db.execute(ddl) == 0:
             raise SystemExit(db.result())
         print('create table result:', db.result())
@@ -792,17 +896,17 @@ if __name__ == '__main__':
 
 ```python
 #!/usr/bin/env python3
+import os
 from machbaseAPI.machbaseAPI import machbase
 
 def main():
     db = machbase()
-    if db.open('127.0.0.1', 'SYS', 'MANAGER', 5656) == 0:
+    if db.open(os.getenv('MACH_HOST', '127.0.0.1'), os.environ['MACH_USER'],
+               os.environ['MACHBASE_PASSWORD'], int(os.getenv('MACH_PORT', '5656'))) == 0:
         raise SystemExit(db.result())
 
     try:
-        db.execute('drop table py_append_auto')
-        db.result()
-        ddl = 'create table py_append_auto(ts datetime, tag varchar(16), reading double)'
+        ddl = 'create log table py_append_simple(ts datetime, tag varchar(16), reading double)'
         if db.execute(ddl) == 0:
             raise SystemExit(db.result())
         db.result()
@@ -811,7 +915,7 @@ def main():
             ['2024-01-01 10:00:00', 'node-1', 30.0],
             ['2024-01-01 10:01:00', 'node-1', 30.5],
         ]
-        if db.append('PY_APPEND_AUTO', values) == 0:
+        if db.append('PY_APPEND_SIMPLE', values) == 0:
             raise SystemExit(db.result())
         print('append() result:', db.result())
     finally:
@@ -826,17 +930,17 @@ if __name__ == '__main__':
 
 ```python
 #!/usr/bin/env python3
+import os
 from machbaseAPI.machbaseAPI import machbase
 
 def main():
     db = machbase()
-    if db.open('127.0.0.1', 'SYS', 'MANAGER', 5656) == 0:
+    if db.open(os.getenv('MACH_HOST', '127.0.0.1'), os.environ['MACH_USER'],
+               os.environ['MACHBASE_PASSWORD'], int(os.getenv('MACH_PORT', '5656'))) == 0:
         raise SystemExit(db.result())
 
     try:
-        db.execute('drop table py_append_time')
-        db.result()
-        ddl = 'create table py_append_time(ts datetime, tag varchar(16), reading double)'
+        ddl = 'create log table py_append_time(ts datetime, tag varchar(16), reading double)'
         if db.execute(ddl) == 0:
             raise SystemExit(db.result())
         db.result()
@@ -871,6 +975,29 @@ if __name__ == '__main__':
 `aTimes`는 행과 같은 순서의 epoch 나노초 sequence입니다. 초 단위 Unix 타임스탬프를
 그대로 전달하지 마십시오.
 
+### 예제로 만든 테이블 정리
+
+`db`는 위 호환 API에서 `open()`으로 연 실습 연결입니다. 테이블 목록에서 직접 만든
+객체를 확인한 뒤 해당 문장만 실행하세요. `PY_EXEC_DEMO`는 메타데이터 예제를 마치고 정리합니다.
+
+```python
+rc = db.execute('drop table py_exec_demo')
+print('drop table rc:', rc)
+print('drop table result:', db.result())
+```
+
+`schema()`로 만든 `PY_SCHEMA_DEMO`도 같은 방법으로 확인할 수 있습니다.
+
+```python
+rc = db.schema('drop table py_schema_demo')
+print('schema drop rc:', rc)
+print('schema drop result:', db.result())
+```
+
+나머지 예제에서는 `PY_SELECT_DEMO`, `PY_APPEND_DEMO`, `PY_APPEND_AUTO`,
+`PY_APPEND_SIMPLE`, `PY_APPEND_TIME`, `PY_APPEND_NULL`, `PY_TAG_APPEND_NULL` 중
+실제 만든 테이블명으로 바꾸세요. 정리를 마치면 `db.close()`를 호출합니다.
+
 ## ARRAY와 선택 컬럼 Append
 
 {{< dbms_since "v8.7.0" >}}
@@ -898,13 +1025,14 @@ connection.append("ARRAY_APPEND_FULL_EXAMPLE", [[2, sparse]])
 위치는 0부터 시작하는 인덱스입니다.
 
 ```python
+import os
 from machbaseAPI import SparseArray, connect
 
 connection = connect(
-    host="127.0.0.1",
-    port=5656,
-    user="SYS",
-    password="MANAGER",
+    host=os.getenv("MACH_HOST", "127.0.0.1"),
+    port=int(os.getenv("MACH_PORT", "5656")),
+    user=os.environ["MACH_USER"],
+    password=os.environ["MACHBASE_PASSWORD"],
 )
 try:
     connection.append(

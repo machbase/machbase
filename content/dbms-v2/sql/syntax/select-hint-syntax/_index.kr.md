@@ -3,12 +3,15 @@ type: dbms-v2
 title: SELECT 힌트
 weight: 40
 toc: true
+description: "SELECT 바로 뒤에 힌트를 넣어 인덱스 선택, 병렬 처리, 샘플링과 파일 스키마 추론 범위를 조정합니다."
 original: /kr/dbms/reference/sql/syntax/select-hint-syntax/
 ---
 
 {{< dbms_since >}}
 
-SELECT 힌트는 `/*+ ... */` 형식의 주석 블록으로 옵티마이저 동작을 제어하거나 샘플링 등의 데이터 처리 기능을 지정합니다.
+먼저 힌트가 없는 SQL과 결과를 기록합니다. 특정 접근 경로가 필요한 이유를 확인한 뒤
+같은 조건에서 힌트를 넣은 실행 계획과 대조하세요. 구문이 성공해도 의도한 인덱스가
+사용됐는지는 [실행 계획](/kr/dbms-v2/operations/tuning/performance-query-tuning/#explain-사용)에서 확인합니다.
 
 ## 힌트 문법
 
@@ -16,7 +19,7 @@ SELECT 힌트는 `/*+ ... */` 형식의 주석 블록으로 옵티마이저 동�
 
 {{< sql_syntax name="hint-sampling" >}}
 
-```sql
+```text
 SELECT /*+ hint_clause */ ...
 SELECT /*+ hint1 hint2 */ ...
 ```
@@ -32,6 +35,7 @@ SELECT /*+ hint1 hint2 */ ...
 | `PARALLEL` | `/*+ PARALLEL(table, n) */` | 병렬 처리 계수 지정 |
 | `NOPARALLEL` | `/*+ NOPARALLEL(table) */` | 병렬 처리 비활성화 |
 | `FULL` | `/*+ FULL(table) */` | 인덱스 스캔 대신 풀 스캔 강제 |
+| `INDEX` | `/*+ INDEX(table, index) */` | 지정한 테이블과 인덱스의 접근 경로를 요청 |
 | `NO_INDEX` | `/*+ NO_INDEX(table, index) */` | 특정 인덱스 사용 안 함 |
 | `ROLLUP_TABLE` | `/*+ ROLLUP_TABLE(rollup_table) */` | 특정 ROLLUP 테이블 강제 선택 |
 | `RID_RANGE` | `/*+ RID_RANGE(table, start, end) */` | RID 범위 지정 |
@@ -47,9 +51,18 @@ SELECT /*+ hint1 hint2 */ ...
 
 | 힌트 | 문법 | 설명 |
 |------|------|------|
-| `SAMPLING` | `/*+ SAMPLING(SamplingRate) */` | 실수 값으로 지정한 비율에 따라 데이터 추출 |
+| `SAMPLING` | `/*+ SAMPLING(0.01) */` | 조건에 맞는 입력에서 비율에 따라 표본 추출 |
+
+{{< dbms_since "v9.0.0" >}}
+
+Standard Edition에서 SELECT의 한 열을 [READ의 입력](/kr/dbms-v2/sql/syntax/read-syntax/#sql-결과-입력과-read_infer)으로 사용할 때는
+`/*+ READ_INFER(src, FULL) */` 또는 `/*+ READ_INFER(src, SAMPLE, 32, 20480) */`처럼
+외부 READ의 별칭과 추론 범위를 지정합니다. 파일의 실제 데이터 행 수를 줄이는 SAMPLING과 구분합니다.
 
 ## 예시
+
+각 SQL은 별도 테이블과 인덱스가 있는 경우를 가정합니다. 실제 환경에서 사용하는 이름,
+시간 조건과 ROLLUP을 대입하세요. 병렬 처리 수는 예시입니다.
 
 ```sql
 -- 병렬 처리 8개 스레드

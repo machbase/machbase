@@ -85,9 +85,13 @@ value=25.0, status=1이고 TEMP-02의 20.0은 유지됩니다. 사전 COUNT는 �
 
 ### ROLLUP 재구성
 
-원본 수정은 이미 계산된 ROLLUP을 자동으로 바꾸지 않습니다. 위 실습의 수정 구간을
+원본 수정은 이미 계산된 ROLLUP을 자동으로 바꾸지 않습니다. 위 실습의 `WITH ROLLUP` 계층에서 수정 구간을
 다음처럼 재구성하고 [ROLLUP 재구성](/kr/dbms-v2/tables/rollup/rollup-rebuild/)의 진행 상태와
 조회 검증 절차를 따릅니다.
+
+`ROLLUP_REBUILD`는 종료 시각이 포함된 버킷까지 다시 계산합니다.
+위 `UPDATE`에서 13시 정각의 행은 수정 대상이 아니지만 아래 명령은 13시가 속한 구간도 처리할 수 있습니다.
+운영에서는 [버킷 경계](/kr/dbms-v2/tables/rollup/rollup-rebuild/#시간-인수와-버킷-경계)와 상위 집계에 필요한 원본이 남았는지 확인하세요.
 
 ```sql
 EXEC ROLLUP_REBUILD(ch5_correction, 'TEMP-01',

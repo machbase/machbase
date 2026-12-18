@@ -1,21 +1,46 @@
 ---
 type: dbms-v2
-title: Sparse ARRAY와 선택 컬럼 Append API
+title: 희소 ARRAY와 선택 컬럼 Append
 weight: 10
 toc: true
 original: /kr/dbms/development-tools-integration/data-input-load-export/array-append/
+description: 네 채널 중 일부만 보내는 수집기에서 입력 위치를 정하고, 배열의 누락된 원소와 배열 전체 NULL을 구분합니다.
+nextstep: sql/types/array
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-Machbase DBMS 9.0에서는 숫자 `ARRAY`의 일부 위치만 입력할 수 있습니다. 행마다
-입력 위치가 달라지는 경우에는 희소 ARRAY를 사용하고, 여러 Append 행이 같은 위치를
-입력하는 경우에는 Append Open 단계에서 선택 컬럼을 지정합니다.
+네 채널의 측정값을 한 열 `A INT32[4]`에 저장한다고 가정합니다. 첫 측정에서는 1번·4번
+채널만 값이 왔습니다. SQL에서는 배열 위치를 **0부터** 세므로 `A[0]`과 `A[3]`에 값을 넣습니다.
 
-희소 ARRAY는 **한 컬럼에 넣을 값의 표현 방식**이고, 선택 컬럼은 **한 행에서 입력할
-컬럼이나 요소를 고르는 방식**입니다. 일반 Open으로 전체 행을 입력할 때도 ARRAY 컬럼에
-희소 객체를 전달할 수 있습니다. Node.js는 `appendOpen()`의 컬럼 정의 인자가 필수이므로
-전체 컬럼을 나열하는 방식으로 같은 입력을 수행합니다.
+| 수신한 데이터 | `A[0]` | `A[1]` | `A[2]` | `A[3]` | `ARRAY_LENGTH(A)` |
+|---|---:|---:|---:|---:|---:|
+| 1번과 4번 측정 | 10 | NULL | NULL | 40 | 4 |
+| 2번과 4번 측정 | NULL | 200 | NULL | 400 | 4 |
+| 배열을 보냈지만 측정값 없음 | NULL | NULL | NULL | NULL | 4 |
+| 배열 자체를 보내지 않음 | NULL | NULL | NULL | NULL | NULL |
+
+위치가 매번 다르면 **희소 ARRAY**에 위치와 값 쌍을 담으세요. 항상 같은 두 위치만 보낸다면
+열 때 **선택 컬럼**으로 `ID`, `A[0]`, `A[3]`을 한 번 지정하고 매 행에는 값만 보냅니다.
+두 방식은 함께 쓸 수도 있습니다. 예를 들어 `ID`, `A`만 선택하고 `A`마다 다른 희소 객체를 전달합니다.
+Node.js는 전체 입력도 컬럼 정의가 필요합니다.
+
+## 언어별 예제로 바로 가기
+
+[실습 준비](#실습-준비와-재실행)를 먼저 읽고 한 언어와 한 방식만 골라 실행한 뒤 [네 행을 대조](#결과-확인)하세요.
+각 예제를 같은 테이블에 순서대로 실행하면 입력이 중복됩니다.
+
+| SDK | 일반 입력 | 선택 입력 |
+|---|---|---|
+| [C SQLCLI](/kr/dbms-v2/connect/cli-odbc/) | [일반 Open](#c-full-open) | [열 또는 원소 선택](#c-selected-open) |
+| C++ SQLCLI | [일반 Open](#cpp-full-open) | [열 또는 원소 선택](#cpp-selected-open) |
+| Machbase ODBC 확장 | [일반 Open](#odbc-full-open) | [열 또는 원소 선택](#odbc-selected-open) |
+| [JDBC](/kr/dbms-v2/connect/jdbc/append-api/) | [일반 Open](#jdbc-full-open) | [열 또는 원소 선택](#jdbc-selected-open) |
+| [Python DB-API](/kr/dbms-v2/connect/python/) | [컬럼 인자 생략](#python-full-open) | [columns 지정](#python-selected-open) |
+| Python 호환 API | [appendOpen](#python-legacy-full-open) | [appendOpenColumns](#python-legacy-selected-open) |
+| [Node.js](/kr/dbms-v2/connect/node-js-typescript/) | [전체 열 정의](#node-full-columns) | [선택 열 정의](#선택-컬럼요소를-정의해-입력) |
+| [.NET](/kr/dbms-v2/connect/net-connector/) | [일반 Open](#dotnet-full-open) | [열 또는 원소 선택](#dotnet-selected-open) |
+| [Go](/kr/dbms-v2/connect/go/) | [열 인자 생략](#go-full-open) | [열 또는 원소 선택](#go-selected-open) |
 
 `ARRAY` 타입 선언, 일반 입력, 조회와 SDK별 밀집 ARRAY 처리는
 [숫자 ARRAY 타입](/kr/dbms-v2/sql/types/array/)을 참고하십시오.
@@ -27,13 +52,16 @@ Machbase DBMS 9.0에서는 숫자 `ARRAY`의 일부 위치만 입력할 수 있�
 | SQL 한 행에서 값이 있는 위치만 지정 | `ARRAY_SPARSE(position => value, ...)` |
 | 여러 Append 행이 항상 같은 위치를 입력 | Append Open의 `A[0]`, `A[3]` 대상 |
 | 일반 Open으로 전체 행을 입력하며 ARRAY 위치가 달라짐 | 전체 행의 ARRAY 값에 SDK 희소 객체 전달 |
-| 일부 컬럼만 입력하며 ARRAY 위치도 달라짐 | 선택 목록의 whole `A` 대상과 SDK 희소 객체 |
-| 모든 요소가 NULL인 non-NULL ARRAY | 빈 희소 객체 |
-| ARRAY 자체가 NULL | SQL `NULL` 또는 SDK의 whole-NULL 값 |
+| 일부 컬럼만 입력하며 ARRAY 위치도 달라짐 | 선택 목록의 배열 전체 `A` 대상과 SDK 희소 객체 |
+| 배열이 존재하지만 모든 요소가 NULL인 경우 | 빈 희소 객체 |
+| ARRAY 자체가 NULL | SQL `NULL` 또는 SDK의 전체 NULL 값 |
 
 위치는 SQL과 모든 Machbase 전용 SDK API에서 0부터 시작합니다.
 
-## SQL sparse 입력
+## SQL로 위치가 다른 값 입력 {#sql-sparse-입력}
+
+여기서는 SQL 문법을 비교합니다. 아래 각 `INSERT`는 독립적인 예시입니다.
+뒤의 SDK 실습은 [별도의 빈 테이블](#실습-준비와-재실행)에서 시작합니다.
 
 ### ARRAY_SPARSE
 
@@ -65,7 +93,7 @@ SELECT ARRAY_SPARSE(DECIMAL(12,4)[4], 1 => 1.2500);
 - 배열 전체 NULL은 `ARRAY_SPARSE()`가 아니라 SQL `NULL`로 입력합니다.
 - 잘못된 위치나 요소 변환은 문장 전체를 실패시킵니다.
 
-### Direct sparse shorthand
+### 대괄호 안에 위치와 값 쓰기 {#direct-sparse-shorthand}
 
 `ARRAY_SPARSE` 래퍼 없이 bracket 안에 위치와 value pair를 직접 쓸 수 있습니다.
 
@@ -76,15 +104,15 @@ VALUES (2, [0 => 10, 3 => 40]);
 SELECT [1 => 12, 33 => 23];
 ```
 
-대상 ARRAY가 있으면 대상 타입과 요소 수를 사용합니다. standalone에서는 밀집
+대상 ARRAY가 있으면 대상 타입과 요소 수를 사용합니다. 단독 표현식에서는 밀집
 ARRAY와 같은 숫자 공통 타입을 추론하고 요소 수를 `가장 큰 position + 1`로
 결정합니다. 따라서 두 번째 예제는 `INT32[34]`입니다.
 
-standalone all-NULL 희소는 요소 타입을 알 수 없어 오류입니다. 이 경우
+단독 표현식에서 희소 ARRAY의 원소가 전부 NULL이면 요소 타입을 알 수 없어 오류가 납니다. 이 경우
 `ARRAY_SPARSE(TYPE[N], ...)` 형식을 사용합니다. `[]`는 기존 밀집 empty constructor로
 유지되며 `ARRAY[0 => 1]`은 지원하지 않습니다.
 
-### INSERT target에 위치 지정
+### INSERT 컬럼 목록에 위치 지정 {#insert-target에-위치-지정}
 
 여러 행이 같은 위치를 입력하면 컬럼 목록에 요소 대상을 직접 지정합니다.
 
@@ -101,7 +129,7 @@ INSERT INTO ARRAY_APPEND_EXAMPLE (ID)
 VALUES (4);
 ```
 
-같은 문장에서 `A`와 `A[0]`을 함께 지정하거나 같은 요소를 두 번 지정할 수 없습니다.
+같은 문장의 입력 대상 목록에서 `A`와 `A[0]`을 함께 지정하거나 같은 요소를 두 번 지정할 수 없습니다.
 스칼라 컬럼이나 범위 밖 위치를 요소 대상으로 사용하면 오류입니다.
 
 요소 위치를 지정한 대상은 `INSERT ... VALUES`와 Append 선택 대상에서 지원합니다.
@@ -122,21 +150,27 @@ Node.js는 일반/선택 Open이 별도 메서드로 나뉘지 않습니다. 전
 
 ### 실습 준비와 재실행
 
-일반 예제와 선택 예제를 분리해 실행할 수 있도록 서로 다른 테이블을 사용합니다.
-각 예제를 실행하기 전에 연결할 데이터베이스에서 아래 준비 SQL을 실행합니다.
+먼저 [공통 연결 변수](/kr/dbms-v2/connect/#공통-연결-정보)를 설정한 터미널에서
+사용할 SDK의 읽기 전용 첫 조회를 실행하세요. 프로그램과 SQL에서 같은 데이터베이스와
+계정을 사용합니다. 연결 문자열을 직접 조합하는 예제는 세미콜론이 없는 값을 가정합니다.
+
+**일반 Open 예제**는 파일명에 `full`이 붙으며 다음 빈 테이블이 필요합니다.
 
 ```sql
 CREATE LOG TABLE ARRAY_APPEND_FULL_EXAMPLE (ID LONG, A INT32[4]);
 ```
 
-일반 예제의 파일명에는 `full`을 붙입니다. 선택 예제는 앞에서 만든
-`ARRAY_APPEND_EXAMPLE`을 사용합니다. C 선택 예제는 이 테이블을 직접 다시 생성하므로
-실습 전용 이름인지 확인하십시오. 다른 SDK의 선택 예제를 실행할 때도 같은 구조의 빈
-`ARRAY_APPEND_EXAMPLE`을 준비합니다.
+**선택 Open 예제**는 다음 빈 테이블을 사용합니다.
+다만 [C 선택 예제](#c-selected-open)는 프로그램이 직접 생성하므로 미리 만들지 않습니다.
 
-각 SDK 예제는 **독립 실행**합니다. 다른 SDK를 같은 테이블에 연달아 실행하면 ID가
-중복됩니다. 재실행은 결과를 확인한 뒤 [실습 정리](#sparse-append-cleanup)를 수행하고
-해당 테이블을 다시 생성합니다. 서버 주소, 포트, 계정은 실제 실습 환경에 맞춥니다.
+```sql
+CREATE LOG TABLE ARRAY_APPEND_EXAMPLE (ID LONG, A INT32[4]);
+```
+
+같은 이름의 테이블이 있으면 멈추세요. 앞의 SQL 실습으로 직접 만든 테이블이면
+[실습 정리](#sparse-append-cleanup) 후 빈 테이블을 만듭니다. 다른 사람이 사용하던 테이블이면
+새 실습 데이터베이스를 선택하거나 코드와 준비 SQL의 테이블명을 함께 바꾸세요.
+한 SDK를 마치고 다음 언어를 시험할 때도 빈 테이블이 필요합니다.
 
 ### 공통 결과
 
@@ -227,8 +261,13 @@ int main(void)
     SQLHDBC dbc = SQL_NULL_HDBC;
     SQLHSTMT sql = SQL_NULL_HSTMT;
     SQLHSTMT append = SQL_NULL_HSTMT;
-    SQLCHAR conn[] =
-        "SERVER=127.0.0.1;PORT_NO=5656;UID=SYS;PWD=MANAGER;CONNTYPE=1";
+    SQLCHAR conn[1024];
+    const char *host = getenv("MACH_HOST"), *port = getenv("MACH_PORT");
+    const char *user = getenv("MACH_USER"), *pwd = getenv("MACHBASE_PASSWORD");
+    if (!host || !port || !user || !pwd) return 1;
+    int connLength = snprintf((char *)conn, sizeof(conn),
+        "SERVER=%s;PORT_NO=%s;UID=%s;PWD=%s;CONNTYPE=1", host, port, user, pwd);
+    if (connLength < 0 || connLength >= (int)sizeof(conn)) return 1;
     SQL_APPEND_PARAM row[2];
     SQLUSMALLINT positions[2] = {0, 3};
     SQLINTEGER values[2] = {10, 40};
@@ -328,7 +367,7 @@ int main(void)
 cc -I"$MACHBASE_HOME/include" sparse_append_full.c \
   -L"$MACHBASE_HOME/lib" -lmachbasecli -lm -ldl -lrt -pthread \
   -o sparse_append_full
-LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./sparse_append_full
+LD_LIBRARY_PATH="$MACHBASE_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./sparse_append_full
 ```
 
 프로그램은 Close의 성공 4건과 실패 0건을 확인하고, 조회한 ID와 배열을 출력합니다.
@@ -361,7 +400,8 @@ SQLRETURN SQL_API SQLAppendOpenColumnsW(
 `NULL`을 빠뜨리면 배열 경계를 벗어나 읽을 수 있으므로 안전하게 진단된다고 가정하면 안
 됩니다.
 
-다음 `sparse_append.c`는 테이블을 만들고 네 행을 Append한 뒤 결과를 출력합니다.
+다음 `sparse_append.c`는 실행 시 `ARRAY_APPEND_EXAMPLE`을 직접 만들고 네 행을
+Append한 뒤 결과를 출력합니다. 같은 이름의 테이블이 있으면 생성 단계에서 멈춥니다.
 
 ```c
 /* sparse_append.c */
@@ -393,8 +433,13 @@ int main(void)
     SQLHDBC dbc = SQL_NULL_HDBC;
     SQLHSTMT sql = SQL_NULL_HSTMT;
     SQLHSTMT append = SQL_NULL_HSTMT;
-    SQLCHAR conn[] =
-        "SERVER=127.0.0.1;PORT_NO=5656;UID=SYS;PWD=MANAGER;CONNTYPE=1";
+    SQLCHAR conn[1024];
+    const char *host = getenv("MACH_HOST"), *port = getenv("MACH_PORT");
+    const char *user = getenv("MACH_USER"), *pwd = getenv("MACHBASE_PASSWORD");
+    if (!host || !port || !user || !pwd) return 1;
+    int connLength = snprintf((char *)conn, sizeof(conn),
+        "SERVER=%s;PORT_NO=%s;UID=%s;PWD=%s;CONNTYPE=1", host, port, user, pwd);
+    if (connLength < 0 || connLength >= (int)sizeof(conn)) return 1;
     SQLCHAR *fixed[] = {(SQLCHAR*)"ID", (SQLCHAR*)"A[0]",
                         (SQLCHAR*)"A[3]", NULL};
     SQLCHAR *whole[] = {(SQLCHAR*)"ID", (SQLCHAR*)"A", NULL};
@@ -416,7 +461,6 @@ int main(void)
         !ok(SQLAllocStmt(dbc, &sql)) || !ok(SQLAllocStmt(dbc, &append)))
         fail(env, dbc, SQL_NULL_HSTMT, "connect");
 
-    SQLExecDirect(sql, (SQLCHAR*)"DROP TABLE ARRAY_APPEND_EXAMPLE", SQL_NTS);
     if (!ok(SQLExecDirect(sql,
         (SQLCHAR*)"CREATE LOG TABLE ARRAY_APPEND_EXAMPLE(ID LONG,A INT32[4])",
         SQL_NTS)))
@@ -511,7 +555,7 @@ int main(void)
 cc -I"$MACHBASE_HOME/include" sparse_append.c \
   -L"$MACHBASE_HOME/lib" -lmachbasecli -lm -ldl -lrt -pthread \
   -o sparse_append
-LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./sparse_append
+LD_LIBRARY_PATH="$MACHBASE_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./sparse_append
 ```
 
 디스크립터 위치는 0부터 시작하는 인덱스입니다. 정렬하지 않아도 되지만 중복될 수 없습니다.
@@ -531,6 +575,8 @@ C와 같은 디스크립터와 `SQLAppendOpen()`을 사용합니다. 위치와 �
 ```cpp
 /* sparse_append_full.cpp */
 #include <array>
+#include <stdio.h>
+#include <stdlib.h>
 #include <iostream>
 #include <stdexcept>
 #include <machbase_sqlcli.h>
@@ -552,8 +598,13 @@ struct Handles {
 
 int main() {
     Handles h;
-    SQLCHAR conn[] =
-        "SERVER=127.0.0.1;PORT_NO=5656;UID=SYS;PWD=MANAGER;CONNTYPE=1";
+    SQLCHAR conn[1024];
+    const char *host = getenv("MACH_HOST"), *port = getenv("MACH_PORT");
+    const char *user = getenv("MACH_USER"), *pwd = getenv("MACHBASE_PASSWORD");
+    if (!host || !port || !user || !pwd) return 1;
+    int connLength = snprintf((char *)conn, sizeof(conn),
+        "SERVER=%s;PORT_NO=%s;UID=%s;PWD=%s;CONNTYPE=1", host, port, user, pwd);
+    if (connLength < 0 || connLength >= (int)sizeof(conn)) return 1;
     if (!ok(SQLAllocEnv(&h.env)) || !ok(SQLAllocConnect(h.env, &h.dbc)) ||
         !ok(SQLDriverConnect(h.dbc, nullptr, conn, SQL_NTS, nullptr, 0,
                              nullptr, SQL_DRIVER_NOPROMPT)) ||
@@ -626,8 +677,10 @@ int main() {
 c++ -std=c++11 -I"$MACHBASE_HOME/include" sparse_append_full.cpp \
   -L"$MACHBASE_HOME/lib" -lmachbasecli -lm -ldl -lrt -pthread \
   -o sparse_append_full_cpp
-LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./sparse_append_full_cpp
+LD_LIBRARY_PATH="$MACHBASE_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./sparse_append_full_cpp
 ```
+
+<a id="cpp-selected-open"></a>
 
 ### 선택 컬럼 Open으로 입력
 
@@ -637,6 +690,8 @@ RAII 래퍼로 close를 보장하고 C++ 컨테이너가 살아 있는 동안 �
 ```cpp
 /* sparse_append.cpp */
 #include <array>
+#include <stdio.h>
+#include <stdlib.h>
 #include <iostream>
 #include <stdexcept>
 #include <machbase_sqlcli.h>
@@ -675,8 +730,13 @@ static void append(Handles& h, SQLCHAR **columns,
 
 int main() {
     Handles h;
-    SQLCHAR conn[] =
-        "SERVER=127.0.0.1;PORT_NO=5656;UID=SYS;PWD=MANAGER;CONNTYPE=1";
+    SQLCHAR conn[1024];
+    const char *host = getenv("MACH_HOST"), *port = getenv("MACH_PORT");
+    const char *user = getenv("MACH_USER"), *pwd = getenv("MACHBASE_PASSWORD");
+    if (!host || !port || !user || !pwd) return 1;
+    int connLength = snprintf((char *)conn, sizeof(conn),
+        "SERVER=%s;PORT_NO=%s;UID=%s;PWD=%s;CONNTYPE=1", host, port, user, pwd);
+    if (connLength < 0 || connLength >= (int)sizeof(conn)) return 1;
     if (!ok(SQLAllocEnv(&h.env)) || !ok(SQLAllocConnect(h.env, &h.dbc)) ||
         !ok(SQLDriverConnect(h.dbc, nullptr, conn, SQL_NTS, nullptr, 0,
                              nullptr, SQL_DRIVER_NOPROMPT)) ||
@@ -741,6 +801,7 @@ int main() {
 c++ -std=c++11 -I"$MACHBASE_HOME/include" sparse_append.cpp \
   -L"$MACHBASE_HOME/lib" -lmachbasecli -lm -ldl -lrt -pthread \
   -o sparse_append_cpp
+LD_LIBRARY_PATH="$MACHBASE_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./sparse_append_cpp
 ```
 
 ## Machbase ODBC extension
@@ -758,11 +819,13 @@ Machbase 드라이버를 직접 링크하는 C 프로그램은 [C 일반 Open �
 cc -I"$MACHBASE_HOME/include" sparse_append_full.c \
   -L"$MACHBASE_HOME/lib" -lmachbasecli_dll -lm -ldl -lrt -pthread \
   -o sparse_append_full_odbc
-LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./sparse_append_full_odbc
+LD_LIBRARY_PATH="$MACHBASE_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./sparse_append_full_odbc
 ```
 
 실행 전 일반 실습 테이블을 준비합니다. 이 예제의 핸들은 Machbase 드라이버가 직접
 생성한 것이며, 범용 ODBC Driver Manager의 핸들과 섞지 마십시오.
+
+<a id="odbc-selected-open"></a>
 
 ### 선택 컬럼 Open으로 입력
 
@@ -773,6 +836,7 @@ Machbase 드라이버 라이브러리를 직접 링크하고 `machbase_sqlcli.h`
 ```c
 /* sparse_odbc.c */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <machbase_sqlcli.h>
 
@@ -785,8 +849,13 @@ int main(void) {
     SQLHDBC dbc = SQL_NULL_HDBC;
     SQLHSTMT stmt = SQL_NULL_HSTMT;
     SQLBIGINT success = 0, failure = 0;
-    SQLCHAR connection[] =
-        "SERVER=127.0.0.1;PORT_NO=5656;UID=SYS;PWD=MANAGER;CONNTYPE=1";
+    SQLCHAR connection[1024];
+    const char *host = getenv("MACH_HOST"), *port = getenv("MACH_PORT");
+    const char *user = getenv("MACH_USER"), *pwd = getenv("MACHBASE_PASSWORD");
+    if (!host || !port || !user || !pwd) return 1;
+    int connectionLength = snprintf((char *)connection, sizeof(connection),
+        "SERVER=%s;PORT_NO=%s;UID=%s;PWD=%s;CONNTYPE=1", host, port, user, pwd);
+    if (connectionLength < 0 || connectionLength >= (int)sizeof(connection)) return 1;
 
     if (!ok(SQLAllocEnv(&env)) ||
         !ok(SQLAllocConnect(env, &dbc)) ||
@@ -859,9 +928,9 @@ int main(void) {
 ```
 
 ```bash
-cc sparse_odbc.c -I/opt/machbase/include -L/opt/machbase/lib \
+cc sparse_odbc.c -I"$MACHBASE_HOME/include" -L"$MACHBASE_HOME/lib" \
   -lmachbasecli_dll -lm -ldl -lrt -pthread -o sparse_odbc
-LD_LIBRARY_PATH=/opt/machbase/lib ./sparse_odbc
+LD_LIBRARY_PATH="$MACHBASE_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./sparse_odbc
 ```
 
 {{< callout type="warning" >}}
@@ -897,7 +966,9 @@ import java.util.Map;
 public class SparseAppendFull {
     public static void main(String[] args) throws Exception {
         try (MachConnection con = (MachConnection)DriverManager.getConnection(
-                 "jdbc:machbase://127.0.0.1:5656/machbasedb", "SYS", "MANAGER");
+                 "jdbc:machbase://" + System.getenv("MACH_HOST") + ":" +
+                 System.getenv("MACH_PORT") + "/machbasedb",
+                 System.getenv("MACH_USER"), System.getenv("MACHBASE_PASSWORD"));
              MachStatement st = (MachStatement)con.createStatement()) {
             Map<Integer, Object> entries = new HashMap<Integer, Object>();
             entries.put(0, 10);
@@ -936,12 +1007,15 @@ public class SparseAppendFull {
 ```
 
 ```bash
+export MACHBASE_JDBC_JAR="$MACHBASE_HOME/lib/machbase.jar"
 javac -cp "$MACHBASE_JDBC_JAR" SparseAppendFull.java
 java -cp ".:$MACHBASE_JDBC_JAR" SparseAppendFull
 ```
 
 `MACHBASE_JDBC_JAR`에는 사용하는 JDBC JAR의 실제 경로를 설정합니다. 위 클래스 경로 구분자는
 Linux 기준입니다. 오류 없이 네 행이 조회되는지 확인한 뒤 [공통 기대값](#결과-확인)과 비교합니다.
+
+<a id="jdbc-selected-open"></a>
 
 ### 선택 컬럼 Open으로 입력
 
@@ -986,7 +1060,9 @@ public class SparseAppend {
     public static void main(String[] args) throws Exception {
         Class.forName("com.machbase.jdbc.MachDriver");
         MachConnection con = (MachConnection)DriverManager.getConnection(
-            "jdbc:machbase://127.0.0.1:5656/machbasedb", "SYS", "MANAGER");
+            "jdbc:machbase://" + System.getenv("MACH_HOST") + ":" +
+                 System.getenv("MACH_PORT") + "/machbasedb",
+                 System.getenv("MACH_USER"), System.getenv("MACHBASE_PASSWORD"));
         try {
             try (MachStatement st = (MachStatement)con.createStatement()) {
                 append(st, new String[] {"ID", "A[0]", "A[3]"},
@@ -1018,6 +1094,14 @@ public class SparseAppend {
 }
 ```
 
+`SparseAppend.java`로 저장한 뒤 실행합니다. 앞에서 실행한 일반 예제와 다른 테이블에 입력합니다.
+
+```bash
+export MACHBASE_JDBC_JAR="$MACHBASE_HOME/lib/machbase.jar"
+javac -cp "$MACHBASE_JDBC_JAR" SparseAppend.java
+java -cp ".:$MACHBASE_JDBC_JAR" SparseAppend
+```
+
 `createSparseArrayOf()`에 전달하는 맵의 키는 0부터 시작하는 요소 위치입니다. `MachSparseArray.clear()`와
 `set()`으로 같은 객체를 재사용할 수 있습니다. 빈 맵은 모든 요소가 NULL인 ARRAY이고
 Java `null`은 배열 전체 NULL입니다.
@@ -1033,9 +1117,11 @@ DB-API의 `append()`는 내부에서 Open, 입력, Close를 처리합니다. `co
 `sparse_append_full.py`로 저장해 실행합니다.
 
 ```python
+import os
 from machbaseAPI import SparseArray, connect
 
-conn = connect(host="127.0.0.1", port=5656, user="SYS", password="MANAGER")
+conn = connect(host=os.environ["MACH_HOST"], port=int(os.environ["MACH_PORT"]),
+               user=os.environ["MACH_USER"], password=os.environ["MACHBASE_PASSWORD"])
 try:
     first = SparseArray(4).set(0, 10).set(3, 40)
     second = SparseArray(4).set(1, 200).set(3, 400)
@@ -1065,17 +1151,20 @@ python3 sparse_append_full.py
 
 조회 결과가 기대값과 같으면 `Python full-row sparse append OK`를 출력합니다.
 
+<a id="python-selected-open"></a>
+
 ### 선택 컬럼을 지정해 입력
 
 기존 `append(table, rows)`는 유지되며 `columns=` keyword로 선택 대상을 지정합니다.
 
 ```python
+import os
 from machbaseAPI import SparseArray, connect
 
 
 def main():
-    conn = connect(host="127.0.0.1", port=5656,
-                   user="SYS", password="MANAGER",
+    conn = connect(host=os.environ["MACH_HOST"], port=int(os.environ["MACH_PORT"]),
+                   user=os.environ["MACH_USER"], password=os.environ["MACHBASE_PASSWORD"],
                    database="MACHBASEDB")
     try:
         conn.append(
@@ -1125,10 +1214,12 @@ if __name__ == "__main__":
 `sparse_append_full_legacy.py`로 저장해 실행합니다.
 
 ```python
+import os
 from machbaseAPI import SparseArray, machbase
 
 db = machbase()
-if db.open("127.0.0.1", "SYS", "MANAGER", 5656) != 1:
+if db.open(os.environ["MACH_HOST"], os.environ["MACH_USER"],
+           os.environ["MACHBASE_PASSWORD"], int(os.environ["MACH_PORT"])) != 1:
     raise RuntimeError(db.result())
 try:
     if db.appendOpen("ARRAY_APPEND_FULL_EXAMPLE") != 1:
@@ -1162,16 +1253,20 @@ python3 sparse_append_full_legacy.py
 
 `db.result()`의 조회 결과를 [공통 기대값](#결과-확인)과 비교합니다.
 
+<a id="python-legacy-selected-open"></a>
+
 #### 선택 컬럼 Open으로 입력
 
 기존 `appendOpen(table, types=None)`는 전체 행 API로 유지됩니다. 선택 대상에는
 `appendOpenColumns(table, columns, types=None)`를 사용합니다.
 
 ```python
+import os
 from machbaseAPI import SparseArray, machbase
 
 db = machbase()
-if db.open("127.0.0.1", "SYS", "MANAGER", 5656) != 1:
+if db.open(os.environ["MACH_HOST"], os.environ["MACH_USER"],
+           os.environ["MACHBASE_PASSWORD"], int(os.environ["MACH_PORT"])) != 1:
     raise RuntimeError(db.result())
 try:
     if db.appendOpenColumns(
@@ -1227,7 +1322,8 @@ const { createConnection, SparseArray } = require('@machbase/ts-client');
 
 (async () => {
   const conn = createConnection({
-    host: '127.0.0.1', port: 5656, user: 'SYS', password: 'MANAGER',
+    host: process.env.MACH_HOST, port: Number(process.env.MACH_PORT),
+    user: process.env.MACH_USER, password: process.env.MACHBASE_PASSWORD,
   });
   await conn.connect();
   try {
@@ -1288,7 +1384,8 @@ async function appendRows(connection, columns, rows) {
 
 (async () => {
   const connection = createConnection({
-    host: '127.0.0.1', port: 5656, user: 'SYS', password: 'MANAGER',
+    host: process.env.MACH_HOST, port: Number(process.env.MACH_PORT),
+    user: process.env.MACH_USER, password: process.env.MACHBASE_PASSWORD,
   });
   await connection.connect();
   try {
@@ -1342,7 +1439,10 @@ public class SparseAppendFull
     public static void Main()
     {
         using var conn = new MachConnection(
-            "SERVER=127.0.0.1;PORT_NO=5656;UID=SYS;PWD=MANAGER");
+            "SERVER=" + Environment.GetEnvironmentVariable("MACH_HOST") +
+            ";PORT_NO=" + Environment.GetEnvironmentVariable("MACH_PORT") +
+            ";UID=" + Environment.GetEnvironmentVariable("MACH_USER") +
+            ";PWD=" + Environment.GetEnvironmentVariable("MACHBASE_PASSWORD"));
         conn.Open();
         using var command = new MachCommand(conn);
         var writer = command.AppendOpen("ARRAY_APPEND_FULL_EXAMPLE");
@@ -1414,6 +1514,8 @@ dotnet bin/Debug/net8.0/SparseAppendFull.dll
 
 Close의 실패 건수가 0이고 조회 결과가 네 행인지 확인한 뒤 [공통 기대값](#결과-확인)과 비교합니다.
 
+<a id="dotnet-selected-open"></a>
+
 ### 선택 컬럼 Open으로 입력
 
 full API와 기존 호환 MachConnector40은 선택 대상을 받는 오버로드를 제공합니다. 기존
@@ -1454,7 +1556,10 @@ static void Append(MachConnection connection,
 }
 
 using var connection = new MachConnection(
-    "SERVER=127.0.0.1;PORT_NO=5656;UID=SYS;PWD=MANAGER");
+    "SERVER=" + Environment.GetEnvironmentVariable("MACH_HOST") +
+            ";PORT_NO=" + Environment.GetEnvironmentVariable("MACH_PORT") +
+            ";UID=" + Environment.GetEnvironmentVariable("MACH_USER") +
+            ";PWD=" + Environment.GetEnvironmentVariable("MACHBASE_PASSWORD"));
 connection.Open();
 
 Append(connection,
@@ -1511,6 +1616,9 @@ import (
     "database/sql"
     "errors"
     "fmt"
+    "net"
+    "net/url"
+    "os"
 
     client "github.com/machbase/neo-client/v2"
     "github.com/machbase/neo-client/v2/api"
@@ -1552,7 +1660,12 @@ func appendFull(ctx context.Context, dsn string) error {
 
 func main() {
     ctx := context.Background()
-    dsn := "server=tcp://sys:manager@127.0.0.1:5656"
+    endpoint := url.URL{
+        Scheme: "tcp",
+        Host: net.JoinHostPort(os.Getenv("MACH_HOST"), os.Getenv("MACH_PORT")),
+        User: url.UserPassword(os.Getenv("MACH_USER"), os.Getenv("MACHBASE_PASSWORD")),
+    }
+    dsn := endpoint.String()
     if err := appendFull(ctx, dsn); err != nil { panic(err) }
     db, err := sql.Open(client.DefaultDriverName, dsn)
     if err != nil { panic(err) }
@@ -1583,13 +1696,13 @@ go run sparse_append_full.go
 
 Close의 성공 4건 및 실패 0건과 조회 결과를 확인합니다.
 
+<a id="go-selected-open"></a>
+
 ### 선택 컬럼 Connect로 입력
 
-이 예제는 Machbase Neo 서버가 아니라 `neo-client`가 Machbase DBMS에 직접 연결하는
-경로입니다. 요소 위치가 0부터 시작하는 ARRAY와 선택 컬럼 Append API는
-[`neo-client` PR #17](https://github.com/machbase/neo-client/pull/17) 이후의 v2 module
-소스에 있습니다. 공개 v2 릴리스가 지정되기 전에는 공개 모듈 버전에 같은 기능이
-포함되었다고 가정하지 마십시오.
+`neo-client/v2`가 Machbase DBMS에 직접 접속합니다.
+사용하는 모듈이 0부터 시작하는 숫자 ARRAY와 선택 컬럼 Append를 지원하는지 확인하세요.
+기능이 포함된 모듈을 준비한 뒤 아래 코드를 `sparse_append.go`로 저장합니다.
 
 ```go
 package main
@@ -1599,6 +1712,9 @@ import (
     "database/sql"
     "errors"
     "fmt"
+    "net"
+    "net/url"
+    "os"
 
     client "github.com/machbase/neo-client/v2"
     "github.com/machbase/neo-client/v2/api"
@@ -1626,7 +1742,12 @@ func appendRows(ctx context.Context, dsn, table string,
 
 func main() {
     ctx := context.Background()
-    dsn := "server=tcp://sys:manager@127.0.0.1:5656"
+    endpoint := url.URL{
+        Scheme: "tcp",
+        Host: net.JoinHostPort(os.Getenv("MACH_HOST"), os.Getenv("MACH_PORT")),
+        User: url.UserPassword(os.Getenv("MACH_USER"), os.Getenv("MACHBASE_PASSWORD")),
+    }
+    dsn := endpoint.String()
     db, err := sql.Open(client.DefaultDriverName, dsn)
     if err != nil { panic(err) }
     defer db.Close()
@@ -1669,12 +1790,20 @@ func main() {
 ```
 
 `Appender.Connect(ctx, dsn, table, columns...)`의 가변 인자가 선택 대상입니다.
+선택 입력만 실행하려면 일반 예제와 별도로 아래 명령을 실행하세요.
+
+```bash
+go run sparse_append.go
+```
+
 `WithInputColumns(columns...)`를 사용할 때는 `Connect()`보다 먼저 적용합니다. 하나의
 `Appender`에서 `Append`, `Flush`, `Close`를 동시에 호출하지 마십시오.
 
 ## 결과 확인
 
-일반 예제 실행 후 다음 쿼리로 값, 전체 NULL과 요소 NULL을 확인합니다.
+일반 예제 실행 후 다음 쿼리로 직접 요소를 읽습니다.
+`A[0]`부터 `A[3]`까지 모두 NULL인 경우에는 `ARRAY_LENGTH(A)`도 대조하세요.
+ID 3은 길이가 4인 배열이고 ID 4는 배열 자체가 NULL입니다.
 
 ```sql
 SELECT ID, A, ARRAY_LENGTH(A), A[0], A[1], A[2], A[3]

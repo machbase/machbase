@@ -191,12 +191,21 @@
   }
   $$('[data-find]').forEach(b => b.addEventListener('click', openSearch));
   input.addEventListener('input', search);
+  dialog.addEventListener('click',e=>{
+    if (e.target !== dialog) return;
+    const b = dialog.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close();
+  });
   document.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       openSearch();
     }
-    if (e.key === 'Escape') showMenu(false);
+    if (e.key === 'Escape') {
+      if (dialog.open) { e.preventDefault(); dialog.close(); }
+      showMenu(false);
+      return;
+    }
     if (!dialog.open) return;
     if (e.key === 'Enter' && document.activeElement === input) $('#results a')?.click();
     if (['ArrowUp','ArrowDown'].includes(e.key)) {
@@ -266,7 +275,7 @@ document.querySelectorAll('[data-lookup]').forEach(widget => {
     let key = normalize(q.value);
     list.replaceChildren();
     if(!key){status.textContent='첫 열, 설명 또는 소제목으로 찾기';return;}
-    if(/^(?:err)?\d{3,5}$/.test(key) && location.pathname.match(/\/(error-codes|sqlstate)\//)){
+    if((/^err\d{3,5}$/.test(key) || /^\d{3,4}$/.test(key)) && location.pathname.match(/\/(error-codes|sqlstate)\//)){
       key='err'+key.replace(/^err/,'').padStart(5,'0');
     }
     const found=items.filter(e=>e.match.includes(key)||e.body.includes(key));

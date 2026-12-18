@@ -1,16 +1,29 @@
 ---
 type: dbms-v2
-title: SEARCH / ESEARCH / REGEXP
+title: "SEARCH · ESEARCH · LIKE · REGEXP"
 weight: 50
 toc: true
+description: "로그에서 timeout 한 단어, 단어의 일부분, 원문의 패턴을 찾을 때 달라지는 결과를 비교합니다."
 original: /kr/dbms/reference/sql/syntax/search-esearch-regexp-syntax/
 ---
 
 {{< dbms_since >}}
 
-검색 연산자는 비슷해 보여도 검사하는 대상이 다릅니다.
-SEARCH와 ESEARCH는 KEYWORD 인덱스의 토큰을 사용하고, LIKE와 REGEXP는 원문에 조건을
-평가합니다. 성능 때문에 연산자를 바꾸기 전에 결과 의미가 같은지 확인하세요.
+`timeout`만 찾고 싶은데 `pretimeout`까지 검색된다면 연산자가 비교하는 단위를 확인하세요.
+아래 실습의 1번에는 `ERROR timeout occurred`, 2번에는 `pretimeout normal`,
+3번에는 NULL이 들어 있습니다.
+
+| 조건 | 비교 대상 | 선택한 번호 |
+|---|---|---|
+| `SEARCH 'timeout'` | 색인한 단어 전체 | 1 |
+| `ESEARCH 'time%'` | 색인한 단어의 시작 | 1 |
+| `ESEARCH '%time%'` | 색인한 단어의 일부 | 1, 2 |
+| `LIKE '%TIMEOUT%'` | 원문 문자열의 일부 | 1, 2 |
+| `REGEXP '^ERROR.*timeout'` | 원문의 시작과 이후 패턴 | 1 |
+| `NOT SEARCH 'timeout'` | 단어가 없는 메시지 | 2. NULL인 3번은 제외 |
+
+Standard Edition의 TRANSACTION 테이블에서 관련도 점수로 정렬하려면
+[TEXT_SEARCH와 BM25](/kr/dbms-v2/sql/syntax/search-syntax/)를 사용합니다.
 
 ## SEARCH
 
@@ -137,7 +150,9 @@ SELECT event_id,
 1번의 결과는 0과 1, 3번은 NULL과 NULL입니다.
 `i`는 대소문자 비구분, `c`는 구분이며 옵션을 생략하면 구분 비교입니다.
 
-## 성능 권장사항
+<a id="성능-권장사항"></a>
+
+## 조건 선택과 정리
 
 | 목적 | 선택 기준 |
 |---|---|
@@ -147,7 +162,7 @@ SELECT event_id,
 | 원문 형식, 위치, 복잡한 패턴 | REGEXP와 REGEXP_LIKE |
 
 인덱스 존재와 빌드 완료를 구분하고, 같은 데이터와 시간 범위에서 비교하세요.
-실습을 마쳤으면 테이블을 정리합니다.
+실습을 마쳤으면 이 페이지에서 만든 테이블만 정리합니다.
 
 ```sql
 DROP TABLE ch7_ref_search;

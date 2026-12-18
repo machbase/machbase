@@ -1,7 +1,7 @@
 ---
 type: dbms-v2
 title: VALIDATE
-weight: 232
+weight: 233
 toc: true
 original: /kr/dbms/reference/sql/syntax/validate/
 description: 테이블을 변경하기 전에 파일이나 SELECT 결과에서 읽을 수 없는 값과 대상 제약 위반을 찾습니다.
@@ -9,18 +9,17 @@ description: 테이블을 변경하기 전에 파일이나 SELECT 결과에서 �
 
 {{< dbms_since "v9.0.0" >}}
 
+Standard Edition에서 검사할 **입력 형태**를 먼저 정합니다. 두 구문 모두 테이블에 쓰지 않고
+검사 요약 한 행을 반환합니다. 실행 전 대상 테이블과 원본에 접근할 권한을 확인하세요.
+
+| 입력 | 사용할 문장 | 열 이름으로 맞출 때 |
+|---|---|---|
+| 파일 원본을 그대로 사용 | [VALIDATE COPY](#rail-validate-copy) | 마지막 파일 옵션 뒤에 `BY NAME` |
+| SELECT 결과, 필터, 열 변환, 조인, 집계 | [VALIDATE INSERT](#rail-validate-select) | 대상 테이블 뒤, SELECT 앞에 `BY NAME` |
+
 {{< sql_syntax name="validate-copy" >}}
 
 {{< sql_syntax name="validate-select" >}}
-
-{{< v2-lab "validate" "센서 파일에서 오류 행을 고쳐 다시 적재하기" >}}
-
-실제 파일과 테이블로 확인하려면 [적재 전 검증과 재처리](/kr/dbms-v2/ingestion/validate-load/)로 이동합니다.
-
-[파일 검사부터 오류 행 재처리까지 따라 하기](/kr/dbms-v2/ingestion/validate-load/)
-
-Standard Edition에서 파일이나 SELECT 결과를 대상 테이블에 쓰지 않고 검사합니다.
-파일을 그대로 읽을 때는 [COPY FROM FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from), 열 변환·필터·조인·집계에는 [INSERT SELECT](/kr/dbms-v2/sql/syntax/dml-syntax/#insert-select)를 사용합니다.
 
 ```text
 VALIDATE COPY table_name [METADATA] [(column_list)]
@@ -35,14 +34,21 @@ SELECT ...
 [ON ERROR STOP | ON ERROR IGNORE]
 ```
 
-대상 INSERT 권한과 원본 읽기 권한이 필요합니다.
+[대상 INSERT 권한과 원본 읽기 권한](/kr/dbms-v2/operations/security/privileges/#load-permissions)이 필요합니다.
+구문 오류, 잘못된 열 매핑이나 권한 오류는 실행 전에 실패할 수 있어 행별 오류로 수집되지 않습니다.
 `INSERT ... VALUES`에는 적용되지 않습니다.
 WHERE, JOIN, GROUP BY, LIMIT을 거친 SELECT 출력만 대상 검사를 받습니다.
 검증은 키를 예약하지 않으며 파일과 대상이 바뀌면 실제 적재 결과도 달라질 수 있습니다.
 
 ## 오류 처리 선택 {#policy}
 
-CSV·TSV의 읽기 단계와 대상 테이블에 값을 넣는 단계는 별도로 설정합니다. 표의 —는 옵션 생략입니다.
+예를 들어 CSV의 `bad`를 LONG으로 읽을 수 없는 경우는 읽기 오류이고,
+입력 ID가 이미 대상에 존재하는 경우는 대상 오류입니다. 두 단계의 정책을 각각 선택합니다.
+표의 —는 옵션 생략입니다.
+
+{{< v2-lab "validate" "센서 파일에서 오류 행을 고쳐 다시 적재하기" >}}
+
+[파일 검사부터 오류 행 재처리까지 따라 하기](/kr/dbms-v2/ingestion/validate-load/)
 
 | 실행 | READ | ON ERROR | 동작 |
 |---|---|---|---|
@@ -126,7 +132,10 @@ SELECT_ROWS, VALID_ROWS, READ_REJECTED, TARGET_REJECTED, REJECTED_ROWS,
 INSERTED_ROWS, STORED_ERRORS, OMITTED_ERRORS
 ```
 
-검증은 요약 한 행을 반환합니다.
+`SELECT_ROWS`는 읽기에 성공해 대상으로 넘어온 출력 행 수입니다.
+`REJECTED_ROWS`는 읽기 거부와 대상 거부의 합입니다. `VALID_ROWS`가 양수여도
+`VALIDATE`에서는 `INSERTED_ROWS`가 0입니다.
+
 실제 적재에서는 삽입 건수를 확인하고 `ON ERROR IGNORE`를 썼다면 같은 연결에서 [진단 뷰](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#insert-errors)를 확인합니다.
 
 | STATUS | 처리 결과 |
@@ -141,7 +150,11 @@ INSERTED_ROWS, STORED_ERRORS, OMITTED_ERRORS
 | COMMITTED / PENDING_COMMIT / ROLLED_BACK | 확정 / 명시적 트랜잭션에서 확정 대기 / 취소 |
 | APPLIED / PARTIAL / UNKNOWN | 정상 행 반영 / 중단 전 일부 반영 / 대상 직접 확인 필요 |
 
-위 예제의 ZZ_MAP과 ZZ_SOURCE로 실행합니다. 1건은 확정 대기, 2건은 거부됩니다. 취소 후 ZZ_MAP은 0행입니다.
+### 검사 후 실제 적재와 취소 비교
+
+위 예제의 비어 있는 ZZ_MAP과 ZZ_SOURCE로 실행합니다. 지금부터 `VALIDATE`를 생략하므로
+실제 변경이 발생합니다. 같은 실습 연결에서 문장별로 실행하고 마지막에 롤백합니다.
+결과는 1건 확정 대기, 2건 거부이며 취소 후 ZZ_MAP은 0행입니다.
 
 ```sql
 BEGIN;
@@ -166,4 +179,6 @@ SELECT COUNT(*) FROM ZZ_MAP;
 중단 전에 `INSERTED_ROWS`가 1이어도 TRANSACTION의 ROLLED_BACK이면 0건, LOG의 PARTIAL이면 1건이 남습니다.
 재시도 전에 대상을 조회하세요.
 
-[CSV](/kr/dbms-v2/ingestion/validate-load/) · [ALTER SESSION](/kr/dbms-v2/sql/syntax/system-session-alter-syntax/#insert-preview)
+일반 적재나 `ON ERROR STOP` 뒤에는 이전 검증 정보가 남아 있을 수 있습니다. 현재 대상,
+실행 모드와 실행 번호를 확인하세요. [앱의 연결 관리](/kr/dbms-v2/files/read/clients/#validate-client) ·
+[오류 값 미리보기와 초기화](/kr/dbms-v2/sql/syntax/system-session-alter-syntax/#insert-preview)

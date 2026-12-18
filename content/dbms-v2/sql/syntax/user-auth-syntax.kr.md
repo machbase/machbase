@@ -1,14 +1,27 @@
 ---
 type: dbms-v2
-title: USER/AUTH
+title: "사용자와 권한 · USER, AUTH KEY, GRANT"
 weight: 200
 toc: true
+description: "계정 생성과 인증, 데이터베이스 연결, 대상 테이블의 권한, 파일 읽기와 내보내기에 필요한 권한을 구분합니다."
 original: /kr/dbms/reference/sql/syntax/user-auth-syntax/
 ---
 
 {{< dbms_since >}}
 
-사용자 생성, 삭제, 비밀번호 변경, 권한 부여와 회수, 공개키 기반 AUTH KEY 관리 구문입니다.
+센서 수집 앱에서 DB 연결은 되는데 저장이 거부되면 연결한 DB와 대상 테이블의 권한을 각각 확인하세요.
+파일이 입력이나 출력에 쓰이면 파일을 처리하는 서버의 접근 권한도 필요합니다.
+
+| 작업 | 확인할 항목 |
+|---|---|
+| 새 계정으로 로그인 | [계정과 비밀번호 정책](#create-user), [AUTH KEY](#auth-key) |
+| 다른 공장의 DB에 값 기록 | 활성 DB의 `CONNECT`와 대상 테이블의 [INSERT](#grant-revoke) |
+| 서버의 파일을 읽어 적재 | [디렉터리 READ](#서버-디렉터리-read-권한)와 테이블 `INSERT` |
+| HTTP·S3 원본 조회 | [원격 주소와 인증 방식별 READ](#read-on-endpoint) |
+| 조회 결과를 파일로 저장 | 원본 `SELECT`와 출력 위치의 [COPY](#grant-copy--revoke-copy) |
+
+사용자명과 비밀번호, 키, 파일 경로는 구문을 보여 주는 예입니다.
+같은 이름을 여러 번 생성하거나 권한을 주자마자 회수하지 않도록 필요한 문장만 골라 사용하세요.
 
 ---
 
@@ -23,6 +36,7 @@ create_user_stmt ::=
     'CREATE USER' user_name 'IDENTIFIED BY' password
     [ 'PASSWORD POLICY' ( 'NONE' | 'LOW' | 'HIGH' ) ]
     [ 'WITH AUTH KEY' '(' auth_key_spec ')' ]
+  | 'CREATE USER' user_name 'WITH AUTH KEY' '(' auth_key_spec ')'
 
 auth_key_spec ::=
     "key='" pem_public_key "',"
@@ -30,7 +44,9 @@ auth_key_spec ::=
     "comment='" text "'"
 ```
 
-사용자명은 저장 시 대문자로 변환됩니다.
+사용자명은 저장 시 대문자로 변환됩니다. 비밀번호를 지정할 때만 `PASSWORD POLICY`를 함께 쓸 수 있습니다.
+아래 첫 번째와 세 번째는 `app_user`를 만드는 서로 다른 예제입니다.
+기존 계정에 공개키만 등록하려면 [AUTH KEY 추가](#auth-key-추가)를 사용합니다.
 
 ```sql
 -- 기본 사용자 생성
@@ -53,8 +69,11 @@ WITH AUTH KEY (
 | 정책 | 설명 |
 |------|------|
 | `NONE` | 강도 제약 없음. 만료일 없음 |
-| `LOW` | 최소 10자, 대/소문자/특수문자 포함, 연속 숫자와 키보드 패턴 금지 |
+| `LOW` | 최소 10자, 영문자와 특수문자 포함. 연속 숫자와 키보드 패턴 제한 |
 | `HIGH` | LOW 규칙 + 최근 24개 비밀번호 재사용 금지 + 90일 자동 만료 |
+
+`ENABLE_CASE_SENSITIVE_PASSWORD`로 대소문자를 구분하는 경우 LOW와 HIGH에서 대문자와
+소문자가 모두 필요합니다. 설정 뒤 [정책 수준과 만료일](/kr/dbms-v2/operations/security/account/#비밀번호-정책)을 확인하세요.
 
 ---
 
@@ -105,7 +124,10 @@ ALTER USER app_user IDENTIFIED BY 'NewPass#456' PASSWORD POLICY HIGH;
 user_connect_stmt ::= 'CONNECT' user_name '/' password
 ```
 
-애플리케이션을 종료하지 않고 다른 사용자로 재연결합니다.
+현재 도구를 종료하지 않고 다른 사용자로 재연결합니다.
+아래는 생성 직후의 형식입니다. 위에서 암호를 바꾼 경우 새 비밀번호를 사용하세요.
+재연결 후 [현재 사용자](/kr/dbms-v2/sql/functions/functions-full/#current-session-user)와
+[현재 DB](/kr/dbms-v2/sql/syntax/database-syntax/#현재-데이터베이스-확인)를 확인합니다.
 
 ```sql
 CONNECT app_user/App#1234;
@@ -121,7 +143,7 @@ CONNECT app_user/App#1234;
 
 {{< sql_syntax name="revoke" >}}
 
-다음 문법은 데이터베이스와 테이블 권한에 적용합니다. DFQ는
+다음 문법은 데이터베이스와 테이블 권한에 적용합니다. 파일 조회는
 [디렉터리 READ](#서버-디렉터리-read-권한)와 [엔드포인트 READ](#read-on-endpoint)의
 별도 문법을 사용합니다.
 
@@ -131,8 +153,7 @@ revoke_stmt ::= 'REVOKE' priv_list 'ON' object_ref 'FROM' user_name
 
 priv_list  ::= priv_value ( ',' priv_value )*
 object_ref ::= 'DATABASE' database_name
-             | 'TABLE' ['database_name.'] owner_name '.' table_name
-             | ['database_name.'] owner_name '.' table_name
+             | [ 'TABLE' ] [ [ database_name '.' ] owner_name '.' ] table_name
 ```
 
 ### 테이블 권한
@@ -148,7 +169,7 @@ REVOKE INSERT ON sys.sensor_log FROM writer;
 REVOKE ALL ON sys.sensor_log FROM app_user;
 ```
 
-테이블 권한 종류: `SELECT`, `INSERT`, `DELETE`, `UPDATE`, `ALL`
+테이블 권한에는 `SELECT`, `INSERT`, `DELETE`, `UPDATE`, `ALL`이 있습니다. `ALL`은 해당 테이블의 DML에 적용합니다.
 
 ### 데이터베이스 권한 (Machbase 8.5 이상)
 
@@ -167,21 +188,23 @@ GRANT BACKUP ON DATABASE factory_a TO backup_user;
 GRANT MOUNT  ON DATABASE MACHBASEDB TO mount_user;
 GRANT USAGE  ON DATABASE factory_a_backup TO report_user;
 
--- 모든 데이터베이스 권한
+-- 해당 활성 DB의 CONNECT, CREATE, DROP, ALTER, BACKUP
 GRANT ALL ON DATABASE factory_a TO admin_user;
 
 -- 권한 회수
 REVOKE BACKUP ON DATABASE factory_a FROM backup_user;
 ```
 
-데이터베이스 권한 종류: `CONNECT`, `CREATE`, `DROP`, `ALTER`, `BACKUP`, `MOUNT`, `USAGE`,
-`DDL`(`CREATE+DROP`), `ALL`(`CONNECT+CREATE+DROP+ALTER+BACKUP`)
+활성 DB에 부여하는 `DDL`은 `CREATE`와 `DROP`을 묶습니다.
+`ALL`은 `CONNECT`, `CREATE`, `DROP`, `ALTER`, `BACKUP`을 포함합니다.
+마운트 작업의 `MOUNT`와 마운트한 DB를 조회하는 데 필요한 `USAGE`는 별도로 확인합니다.
 
 ### 데이터베이스 권한이 필요한 작업
 
 | 작업 | 필요한 권한 |
 |------|------------|
-| CREATE/DROP TABLE, VIEW, INDEX, ROLLUP, TABLESPACE, RETENTION | `CREATE`, `DROP`, 또는 `DDL` |
+| TABLE, VIEW, INDEX, ROLLUP, TABLESPACE, RETENTION 생성 | `CREATE` 또는 `DDL` |
+| 위 객체 삭제 | `DROP` 또는 `DDL` |
 | ALTER SYSTEM | `ALTER` |
 | BACKUP DATABASE | `BACKUP` |
 | MOUNT/UMOUNT DATABASE | `MOUNT` |
@@ -202,7 +225,12 @@ REVOKE BACKUP ON DATABASE factory_a FROM backup_user;
 
 {{< dbms_since "v8.5.3" >}} Standard Edition 지원.
 
-AUTH KEY는 비밀번호 대신 공개키 기반 challenge 인증을 사용할 때 Machbase에 등록하는 공개키입니다.
+AUTH KEY는 서버의 인증 요청에 서명하는 방식으로 로그인할 때 등록하는 공개키입니다.
+아래 `key=` 자리에는 공개키만 사용합니다. 개인키 파일은 인증을 수행할 클라이언트가 보관합니다.
+
+예시 ID 3을 그대로 사용하지 말고 먼저 [등록 목록](#auth-key-조회)에서 사용자와 키 ID를 대조하세요.
+새 키로 별도 연결이 되는지 확인한 뒤 이전 키를 비활성화하고, 더 쓰지 않을 때 삭제합니다.
+[키 교체 순서](/kr/dbms-v2/operations/security/authentication-auth-key/#키-롤오버)를 참고하세요.
 
 ### 지원 알고리즘
 
@@ -212,6 +240,9 @@ AUTH KEY는 비밀번호 대신 공개키 기반 challenge 인증을 사용할 �
 | RSA | 2048, 3072, 4096 bits | RSA_PKCS1_V15, RSA_PSS |
 
 ### 키 파일 생성 (openssl)
+
+두 방식 중 사용할 것만 선택합니다. 기존 키가 덮어써지지 않도록 같은 이름의 파일이 없는
+디렉터리에서 실행하세요. 마지막 줄은 ECDSA 공개키 예입니다. RSA를 택했다면 공개키 경로도 바꿉니다.
 
 ```bash
 # ECDSA P-256 키 생성
@@ -300,7 +331,7 @@ SELECT key_id, user_name, key_algo, key_param, activated, valid_before, comment
 
 ## 관련 문서
 
-- [사용자 관리 가이드](/kr/dbms-v2/operations/admin/) - 사용자 운영 절차 및 예시
+- [사용자 관리 가이드](/kr/dbms-v2/operations/security/account/) - 사용자 운영 절차 및 예시
 - [시스템/세션 관리 문법](/kr/dbms-v2/sql/syntax/system-session-alter-syntax/) - ALTER SYSTEM, ALTER SESSION
 
 ## 서버 디렉터리 READ 권한
@@ -312,9 +343,9 @@ GRANT READ ON DIRECTORY '/srv/dfq' TO analyst;
 REVOKE READ ON DIRECTORY '/srv/dfq' FROM analyst;
 ```
 
-SYS가 현재 catalog의 기존 사용자에게 기존 절대 디렉터리와 하위 일반 파일의 읽기를
-허용합니다. 서버 OS 권한도 필요하며 VIEW의 소유자 대신 실행 사용자를 검사합니다.
-REVOKE는 다음 실행과 새 파일 open부터 적용하고 열린 질의를 강제로 종료하지 않습니다.
+SYS가 현재 DB에서 기존 사용자에게 지정한 절대 경로 아래의 일반 파일을 읽도록 허용합니다.
+서버 OS에서도 파일을 읽을 수 있어야 합니다. VIEW를 조회할 때는 실행 사용자의 권한을 검사합니다.
+회수한 권한은 다음 실행과 새로 여는 파일부터 적용합니다. 이미 열린 질의는 계속될 수 있습니다.
 [경로, 다중 파일, 플랫폼의 제약](/kr/dbms-v2/files/read/operations/)을 함께 확인합니다.
 
 ## 원격 ENDPOINT READ 권한 {#read-on-endpoint}

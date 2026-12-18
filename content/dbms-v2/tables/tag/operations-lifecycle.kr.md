@@ -83,9 +83,11 @@ DROP TABLE ch5_lifecycle;
 
 ### ROLLUP 데이터 처리
 
-원시 TAG 데이터의 삭제와 이미 계산된 ROLLUP의 처리는 별개입니다. 원시 데이터를 정정하거나
-삭제한 뒤 집계도 바뀌어야 한다면 대상 범위의 ROLLUP을 재구성합니다. ROLLUP 삭제 구문을
-보관 정책처럼 반복 실행하지 마십시오.
+원본을 지워도 이미 계산한 ROLLUP이 함께 바뀌지는 않습니다.
+과거 집계를 유지해야 한다면 원본이 사라진 구간을 다시 계산하지 마세요.
+반대로 잘못 입력한 행을 제거해 보고서도 고쳐야 한다면 남아 있는 원본 범위와
+[재구성이 가능한 계층](/kr/dbms-v2/tables/rollup/rollup-rebuild/)을 확인하세요.
+정기 보관 작업에는 ROLLUP 삭제 명령을 반복 실행하는 대신 지원되는 보관 정책을 사용합니다.
 
 - [ROLLUP 부분 삭제와 재구성](/kr/dbms-v2/tables/rollup/rollup-rebuild/)
 - [TAG 데이터 정정 후 ROLLUP 재구성](/kr/dbms-v2/tables/tag/tag-data-update-correction/)

@@ -3,16 +3,20 @@ type: dbms-v2
 title: SAVE DATA INTO
 weight: 100
 toc: true
+description: "기존 CSV 출력 스크립트에서 헤더, 구분자, 인용 문자와 인코딩을 지정합니다. 결과 파일은 DB 서버에 생성됩니다."
 original: /kr/dbms/reference/sql/syntax/save-data-into-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-`SAVE DATA INTO`는 `SELECT` 쿼리 결과를 CSV 파일로 저장하는 구문입니다.
+조회 결과를 내보내기 전에 **어떤 열을 어떤 순서로 전달할지** 결정합니다.
+보고서에서 열 이름이 필요하면 `HEADER ON`, 원본에 쉼표가 있다면 파일을 읽는 도구와 필드
+인용 규칙을 먼저 맞추세요. 다른 형식이나 S3가 필요하면
+[9.0의 COPY TO FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-to)을 사용합니다.
 
 ## 문법
 
-```sql
+```text
 SAVE DATA INTO 'file_path'
     [HEADER { ON | OFF }]
     [{ FIELDS | COLUMNS }
@@ -32,9 +36,11 @@ SAVE DATA INTO 'file_path'
 | `ENCLOSED BY 'char'` | `"` | 필드 인용 문자 |
 | `ENCODED BY coding_name` | UTF8 | 출력 파일 인코딩 |
 
-지원 인코딩: `UTF8`, `MS949`, `KSC5601`, `EUCJP`, `SHIFTJIS`, `BIG5`, `GB231280`
+지원하는 인코딩은 `UTF8`, `MS949`, `KSC5601`, `EUCJP`, `SHIFTJIS`, `BIG5`, `GB231280`입니다.
 
 ## 예시
+
+예제는 독립적입니다. 파일명과 테이블명, 시간 열을 실제 환경에 맞춰 사용하고 이미 있는 출력 파일을 확인합니다.
 
 ```sql
 -- 기본 CSV 저장
@@ -84,11 +90,13 @@ SAVE DATA INTO '/tmp/tag_export.csv'
 | --- | --- |
 | 외부 파일 조회 | [READ](/kr/dbms-v2/sql/syntax/read-syntax/) |
 | 선택한 행 적재 | `INSERT … SELECT … FROM READ(...)` |
-| CSV | [SAVE DATA INTO](/kr/dbms-v2/sql/syntax/save-data-into-syntax/) / [LOAD DATA INFILE](/kr/dbms-v2/sql/syntax/load-data-infile-syntax/) |
+| 서버 CSV 입력·출력 | `SAVE DATA INTO`로 출력, [LOAD DATA INFILE](/kr/dbms-v2/sql/syntax/load-data-infile-syntax/)로 입력 |
+| 테이블 직접 적재 | [COPY FROM FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from) |
 | 8종 포맷으로 내보내기 | [COPY TO FILE](/kr/dbms-v2/sql/syntax/copy-syntax/) |
 | 파일 변환 | `COPY (SELECT … FROM READ(...)) TO FILE …` |
 | DB 백업 | [BACKUP](/kr/dbms-v2/sql/syntax/backup-restore-mount-syntax/) |
 
-COPY는 조회 결과를 저장합니다. DB 복구용 상태를 보존하려면 BACKUP을 사용합니다.
+`COPY TO FILE`은 한 SELECT의 결과를 저장합니다. 서버의 DB 복구를 위한 이미지는
+[백업과 복원 가이드](/kr/dbms-v2/operations/admin/backup-restore-mount/)를 따릅니다.
 
 [DFE](/kr/dbms-v2/files/export/)

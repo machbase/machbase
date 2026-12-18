@@ -4,9 +4,18 @@ title: JDBC · PreparedStatement와 타입
 weight: 10
 toc: true
 original: /kr/dbms/development-tools-integration/jdbc/prepared-types/
+description: 같은 SQL에 조회 조건을 반복 바인딩하고, 이름과 위치, 타입 지정 NULL, 빈 값과 배열 길이를 구분합니다.
+nextstep: connect/jdbc/resultset-lob
 ---
 
 {{< dbms_since >}}
+
+센서 ID만 바뀌는 조회라면 SQL을 한 번 준비하고 실행 때 값만 바꾸세요.
+`connection`은 [서버 연결](/kr/dbms-v2/connect/jdbc/#first-query)로 만든 열린 연결입니다.
+이 페이지의 코드 조각은 [sensor_tx 테이블 정의](/kr/dbms-v2/connect/jdbc/transaction-pooling/#transaction-테이블-생성)를
+사용합니다. 테이블을 이미 만들었다면 다시 만들지 마세요. Java 예제에는 `java.sql.*`를 가져옵니다.
+
+{{< v2-path "조건만 바뀌는 반복 조회" "한 번 prepare" "값과 타입 지정" "실행과 결과 읽기" "결과 닫기" "다음 값 지정" >}}
 
 PreparedStatement는 SQL을 서버에서 prepare한 뒤 파라미터만 바꾸어 반복 실행합니다.
 Machbase JDBC는 표준 위치 기반 매개변수와 이름 기반 확장 매개변수를 제공합니다.
@@ -37,6 +46,9 @@ try (PreparedStatement statement = connection.prepareStatement(
 }
 ```
 
+이 예제는 문장만 준비합니다. 입력할 값이 없어도 세 파라미터가 각각 `ID`,
+`VALUE`, `CREATED_AT`에 대응함을 확인할 수 있고, 새 행은 생기지 않습니다.
+
 파라미터 인덱스는 1부터 시작합니다. 0 또는 파라미터 개수를 초과하는 인덱스에는
 `SQLException`이 발생합니다. precision은 타입에 따라 해석합니다. 숫자 타입에서는 저장
 바이트 수가 아니라 JDBC의 10진수 자릿수를 나타냅니다. DATETIME은
@@ -65,7 +77,9 @@ try (MachPreparedStatement statement =
 }
 ```
 
-- 이름은 선행 콜론을 포함하거나 생략할 수 있습니다.
+`id=10` 또는 `parent_id=10`인 행의 ID가 출력됩니다. 해당 행이 없으면 출력은 비어 있습니다.
+
+- setter에 전달하는 이름은 선행 콜론을 포함하거나 생략할 수 있습니다.
 - 이름은 대소문자를 구분합니다.
 - 이름 기반 setter와 숫자 인덱스 setter를 한 문장에서 혼용하지 않습니다.
 - SQL에 없는 이름 또는 named/positional 혼용에는 SQLState `07009`가 발생합니다.
@@ -104,6 +118,8 @@ ResultSet을 소비하고 닫은 뒤 다음 실행을 시작합니다. prepare �
 ## JDBC 4.2 SQLType 바인딩
 
 Java 8의 `JDBCType`으로 파라미터의 SQL 타입을 지정할 수 있습니다.
+아래 예제는 `id=1`을 실제로 입력합니다. 앞서 [커밋 예제](/kr/dbms-v2/connect/jdbc/transaction-pooling/#commit과-rollback)를 실행했다면
+비어 있는 ID로 바꾸세요. 같은 기본 키를 두 번 쓰면 중복 오류가 발생합니다.
 
 ```java
 import java.math.BigDecimal;
@@ -181,7 +197,7 @@ statement.executeUpdate();
 
 ## 빈 인코딩 입력을 명시적으로 바인딩
 
-protocol 4.0.5를 지원하는 서버와 드라이버를 함께 사용합니다. 기존 setString("")과 setText("")의
+프로토콜 4.0.5를 지원하는 서버와 드라이버를 함께 사용합니다. 기존 setString("")과 setText("")의
 NULL 정책은 유지합니다. 실제 빈 텍스트는 길이 0의 character stream으로, 실제 빈 바이너리는
 빈 byte 배열 또는 길이 0의 binary stream으로 전달합니다.
 
@@ -209,7 +225,7 @@ NULL로 조용히 바꾸어 보내지 않습니다. 실제 빈 값을 저장할 
 
 `Connection.createArrayOf()`와 `PreparedStatement.setArray()`로 실제 길이의 배열을
 전달합니다. 빈 Java 배열과 `setNull(index, Types.ARRAY)`를 구분합니다.
-`ResultSet.getArray().getArray()`는 실제 원소를 반환합니다. 먼저 SQL NULL 여부를
+`result.getArray(1)`로 읽은 `java.sql.Array`의 `getArray()`는 실제 원소를 반환합니다. 먼저 SQL NULL 여부를
 확인합니다. `ResultSetMetaData.getPrecision()`은 선언 상한이며 실제 행별 길이는
 반환 배열에서 확인합니다. 대형 및 가변 길이에는 ARRAY 확장을 협상하는 서버와 JDBC를 사용합니다.
 

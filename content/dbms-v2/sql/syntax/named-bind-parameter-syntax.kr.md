@@ -1,16 +1,17 @@
 ---
 type: dbms-v2
-title: Named Bind Parameter
+title: "이름으로 값 바인딩 · :name"
 weight: 30
 toc: true
+description: "같은 이름이 여러 번 나오는 SQL을 SDK와 machsql에서 실행하는 방법과 NULL을 전달할 때의 규칙을 확인합니다."
 original: /kr/dbms/reference/sql/syntax/named-bind-parameter-syntax/
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-Named Bind Parameter는 SQL의 값 위치에 `:name` 형식의 이름을 지정하고 실행할 때 값을
-바인딩하는 기능입니다. 반복되는 파라미터의 의미를 이름으로 표현할 수 있어 SQL과
-애플리케이션 코드의 대응 관계를 명확하게 유지할 수 있습니다.
+센서 번호만 달라지는 조회라면 SQL의 값 자리에 `:id`를 두고 실행할 때 값을 바인딩합니다.
+바인딩은 SQL을 준비한 뒤 실제 값을 연결하는 과정입니다. 아래 문장은 준비해 실행하는 예입니다.
+`:id`에 값을 넣지 않은 채 복사해 직접 실행하면 필요한 값이 누락됩니다.
 
 ```sql
 SELECT ID, NAME
@@ -20,7 +21,7 @@ WHERE ID = :id;
 
 ## 이름 문법
 
-Named marker는 다음 형식을 사용합니다.
+이름은 콜론 뒤에 붙입니다. 공백이나 작은따옴표로 감싸지 않습니다.
 
 ```text
 :[A-Za-z_$][A-Za-z0-9_$]*
@@ -52,7 +53,9 @@ ORDER BY CREATED_AT
 LIMIT :row_count OFFSET :start_row;
 ```
 
-다음과 같은 식별자나 SQL 구조는 파라미터로 대체할 수 없습니다.
+테이블 이름, 열 이름, 정렬 방향 등은 바인딩해 바꿀 수 없습니다.
+예를 들어 `:column_name`에 `'VALUE'`를 주면 문자열을 전달하는 것이며,
+행마다 `VALUE` 열을 읽으려면 SQL 자체에 해당 이름을 써야 합니다.
 
 ```sql
 SELECT * FROM :table_name;               -- 사용할 수 없음
@@ -83,9 +86,13 @@ WHERE ID = :target
 ```
 
 - `SQLNumParams()`는 `2`를 반환합니다.
-- ordinal API는 첫 번째와 두 번째 위치를 각각 바인딩합니다.
+- 위치로 바인딩하는 API는 첫 번째와 두 번째 자리에 각각 값을 전달합니다.
 - 이름 기반 API는 `target` 값 하나를 이름이 같은 두 위치에 모두 적용합니다.
 - 파라미터 메타데이터에는 각 위치가 별도 항목으로 나타납니다.
+
+예를 들어 대상이 900일 때 이름 기반 API에는 `target` 한 개를 전달합니다.
+[machsql 변수](/kr/dbms-v2/reference/command-line-tools/machsql/)를 쓰면
+`$1 := 900;`과 `$2 := 900;`을 모두 지정합니다.
 
 한 SQL 문에 사용할 수 있는 파라미터 발생 횟수는 최대 256개입니다.
 
@@ -97,9 +104,9 @@ WHERE ID = :target
 
 | 방식 | SQL marker | 바인딩 |
 |---|---|---|
-| Positional | `?` | SQL 출현 순서의 1-based ordinal |
-| Named SQL과 ordinal API | `:name` | SQL 출현 순서의 1-based ordinal |
-| Named API | `:name` | 파라미터 이름 |
+| 위치로 바인딩 | `?` | SQL에 나온 순서대로 1부터 |
+| 이름이 있는 SQL과 위치 기반 API | `:name` | SQL에 나온 순서대로 1부터 |
+| 이름 기반 API | `:name` | 파라미터 이름 |
 
 ## DML 사용 예
 
@@ -139,7 +146,7 @@ UPDATE sensor_tag
 일치하는 행이 없으면 affected rows `0`으로 성공합니다. bind 사용 여부와 관계없이 태그 선택
 조건과 BASETIME 조건은 모두 필요하고, SET 대상 컬럼 제약도 그대로 적용됩니다.
 
-지원되는 조건 형태와 parameter metadata는
+지원되는 조건과 이름·타입 정보는
 [TAG data UPDATE](/kr/dbms-v2/sql/syntax/dml-syntax/tag-data-update-syntax/#tag-data-update-predicate-bind)를
 참고하십시오.
 
@@ -161,7 +168,7 @@ WHERE ID = :target_id
 ORDER BY ID;
 ```
 
-위 SQL의 파라미터 ordinal은 `minimum_id`, `label`, `target_id` 순서입니다. CTE의 지원
+위 SQL을 위치로 바인딩할 때는 1번 `minimum_id`, 2번 `label`, 3번 `target_id` 순서로 전달합니다. CTE의 지원
 범위와 Standard Edition 제약은 [WITH / CTE syntax](/kr/dbms-v2/sql/syntax/cte-syntax/)를 참고하십시오.
 
 ## NULL과 데이터 타입

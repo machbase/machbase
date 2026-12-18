@@ -1,12 +1,21 @@
 ---
 type: dbms-v2
 title: COPY FROM FILE / COPY TO FILE
-weight: 231
+weight: 232
 toc: true
+description: "FROM은 파일의 행을 테이블에 넣고 TO는 SELECT 결과를 한 파일에 씁니다. 먼저 데이터가 이동하는 방향을 선택하세요."
 original: /kr/dbms/reference/sql/syntax/copy-syntax/
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+| 목적 | 시작 구문 | 파일·테이블에 미치는 영향 |
+|---|---|---|
+| 파일 내용과 타입만 확인 | [SELECT ... FROM READ(...)](/kr/dbms-v2/sql/syntax/read-syntax/) | 결과를 조회 |
+| 적재 오류를 먼저 검사 | [VALIDATE COPY](/kr/dbms-v2/sql/syntax/validate/) | 대상은 그대로 두고 검사 결과 1행 반환 |
+| 파일의 열을 직접 저장 | [COPY ... FROM FILE](#copy-from) | 대상 테이블에 행 추가 |
+| 필요한 행만 고르거나 변환 | [INSERT ... SELECT](/kr/dbms-v2/sql/syntax/dml-syntax/#insert-select) | SELECT 결과를 대상에 추가 |
+| 조회 결과를 저장 | [COPY (SELECT ...) TO FILE](#copy-to) | 로컬 파일이나 원격 객체 하나를 생성 |
 
 ## COPY FROM FILE {#copy-from}
 
@@ -14,9 +23,9 @@ original: /kr/dbms/reference/sql/syntax/copy-syntax/
 
 [파일 적재 실습](/kr/dbms-v2/ingestion/validate-load/) · [권한 설정](/kr/dbms-v2/files/read/operations/#load-access)
 
-Standard Edition에서 서버가 읽을 수 있는 파일을 테이블로 적재합니다.
-`VALIDATE`를 붙이면 적재 없이 검사합니다.
-[COPY TO FILE](#copy-to)은 조회 결과를 파일로 내보냅니다.
+Standard Edition에서 DB 서버가 읽을 수 있는 파일과 이미 만든 대상 테이블이 필요합니다.
+파일 경로는 작은따옴표로 묶습니다. 대상과 원본의 열 순서가 다르면 **대상 열 목록 또는 BY NAME 중
+한 가지**를 선택합니다. 명시적 대상 열 목록은 테이블 뒤, `BY NAME`은 파일 옵션 뒤에 둡니다.
 
 ```text
 [VALIDATE] COPY table_name [METADATA] [(column_list)]
@@ -28,7 +37,8 @@ FROM FILE 'path_or_uri' [, 'another_path_or_uri' ...]
 ```
 
 `FORMAT`을 생략하면 READ가 형식을 판정합니다.
-`WITH`에는 READ 옵션을 문자열로 지정합니다.
+형식을 지정할 때에는 `FORMAT CSV`처럼 씁니다. 옵션을 추가할 때에는 `WITH ('header=true')`처럼
+각 옵션을 따옴표로 감싸고 괄호 안에서 쉼표로 구분합니다.
 `METADATA`는 TAG 메타데이터를 대상으로 합니다.
 파일의 일반 데이터 열을 읽으며, 같은 옵션과 열 매핑을 쓴 `INSERT INTO ... SELECT * FROM READ(...)`와 같은 방식으로 처리합니다.
 
@@ -42,7 +52,9 @@ FROM FILE 'path_or_uri' [, 'another_path_or_uri' ...]
 원격 URI와 여러 경로는 READ의 지원 범위와 권한을 따릅니다. SQL 문자열 원본, 목록·스키마·검사 모드, RAW 및 envelope 출력은 직접 적재할 수 없습니다.
 
 [매핑 실습](/kr/dbms-v2/sql/syntax/validate/#mapping)의 빈 ZZ_MAP과 [원본](/assets/dbms-9.0/dfq/validation/sensors.csv), [수정 파일](/assets/dbms-9.0/dfq/validation/sensors-fixed.csv)을 함께 검사하면 정상 4건, 거부 3건입니다.
-처음 거부된 ID 2는 키를 선점하지 않습니다.
+두 파일의 열 순서는 LABEL, ID입니다. 대상 테이블의 열은 ID, LABEL 순서이므로 헤더와
+`BY NAME`을 함께 사용합니다. 첫 파일에서 LABEL 길이 초과로 거부된 ID 2는 키를 선점하지 않아
+다음 파일의 올바른 ID 2가 통과합니다.
 
 ```sql
 VALIDATE COPY ZZ_MAP
@@ -52,7 +64,10 @@ FORMAT CSV WITH ('header=true', 'auto_detect=false',
 BY NAME;
 ```
 
-[VALIDATE](/kr/dbms-v2/sql/syntax/validate/) · [12.13](/kr/dbms-v2/ingestion/validate-load/) · [READ](/kr/dbms-v2/sql/syntax/read-syntax/)
+이 문장은 검사만 수행합니다. 교정 전후 파일을 모두 적재하지 마세요.
+[정상 행 적재와 수정 파일만 재처리](/kr/dbms-v2/ingestion/validate-load/#load)에서 확인한 범위를
+기준으로 실제 적재 파일을 정합니다. [오류 처리 정책](/kr/dbms-v2/sql/syntax/validate/#policy)에 따라
+CSV·TSV의 읽기 오류와 대상 제약 오류를 각각 처리할 수 있습니다.
 
 ## COPY TO FILE {#copy-to}
 
@@ -108,10 +123,14 @@ DIRECTORY는 절대경로로 지정한 디렉터리와 그 하위에 적용됩�
 
 machsql에는 `N row(s) saved.`가 표시됩니다. 0행이면 `No row saved.`가 표시되며 빈 결과 파일도 생성됩니다.
 
-COPY를 일반 문장으로 실행하고 영향 행 수를 확인합니다. 임베디드 API의 결과 컬럼 수는 0입니다. COPY에 fetch를 호출하면 오류가 발생합니다. 데이터 확인에는
-별도의 SELECT와 READ를 사용합니다.
+`COPY TO FILE`은 일반 문장으로 실행하고 저장한 행 수를 확인합니다.
+임베디드 API의 결과 컬럼 수는 0이므로 fetch를 호출하면 오류가 발생합니다.
+출력 파일의 내용을 보려면 별도의 SELECT에서 READ를 사용합니다.
+이 규칙은 요약 한 행을 반환하는 `VALIDATE COPY`와 구분하세요.
 
 ### 예제
+
+먼저 서버에 `/srv/export`가 있고 `hello.csv`는 없는지 확인합니다.
 
 ```sql
 COPY (SELECT CAST(4659 AS LONG) AS id)
@@ -119,7 +138,14 @@ TO FILE '/srv/export/hello.csv' FORMAT CSV;
 
 SELECT id FROM READ('/srv/export/hello.csv',
                     'format=csv', 'header=true', 'type.id=LONG');
+```
 
+저장한 파일을 읽으면 정수 4659 한 건이 나옵니다. 파일이 이미 있으면 다른 이름으로 실행합니다.
+
+다음은 별개의 S3 예제입니다. `dfe_events`와 쓰기 가능한 버킷, 서버의 프로필이 준비된 경우에
+사용합니다. 테스트용 버킷·키와 프로필명으로 바꾸세요.
+
+```sql
 COPY (
     SELECT ts, device_id, reading FROM dfe_events ORDER BY ts
 )

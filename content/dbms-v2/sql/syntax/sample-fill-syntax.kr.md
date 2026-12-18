@@ -1,16 +1,21 @@
 ---
 type: dbms-v2
-title: SAMPLE BY / FILL / ALIGN TO / EXPECT KEYS
+title: "SAMPLE BY · FILL과 시간 경계 지정"
 weight: 83
 toc: true
+description: "원본을 같은 길이의 시간 구간으로 묶고 관측이 없는 구간의 표시 방식을 고릅니다. 실측만 필요한 차트에서는 SUBSAMPLE도 비교하세요."
 original: /kr/dbms/reference/sql/syntax/sample-fill-syntax/
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-Standard Edition에서 사용합니다. BNF의 ε는 생략입니다. expression, column, alias, source는
-각각 SELECT의 식, 컬럼, 별칭, 테이블 또는 파생 조회를 뜻합니다. 타입, 범위와 조합 제한은
-BNF 아래의 규칙을 함께 적용합니다.
+Standard Edition에서 구간 통계가 필요할 때 사용합니다.
+[원본 표본 선택](/kr/dbms-v2/sql/syntax/subsample-syntax/)과 달리 시간 구간마다 새 집계 결과를 만듭니다.
+BNF에서 `ε`는 생략을 뜻합니다.
+
+{{< v2-path "구간 집계 절의 작성 순서" "SAMPLE BY 간격" "FROM과 TO" "FILL" "ALIGN TO" "EXPECT KEYS" >}}
+
+간격 뒤의 절은 필요한 것만 순서대로 선택합니다. `FROM`과 `TO`는 함께 사용합니다.
 
 ## BNF
 
@@ -37,7 +42,9 @@ BNF 아래의 규칙을 함께 적용합니다.
 <unit> ::= "ns" | "us" | "ms" | "s" | "m" | "h" | "d" | "w" | "mo" | "y"
 ```
 
-SAMPLE 절은 WHERE와 LATEST 뒤, GROUP BY 앞에 작성합니다.
+`SAMPLE BY`는 `WHERE`와 `LATEST ON` 뒤, `GROUP BY` 앞에 작성합니다.
+기간 안의 관측만 집계할 때는 WHERE로 원본 범위를 제한합니다.
+반면 기간 밖 실측을 채움 근거로 사용할 때는 출력 범위만 FROM과 TO로 자릅니다.
 
 ## 간격, 범위, 정렬
 
@@ -86,6 +93,14 @@ WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 4s)
 ) s ORDER BY NAME,B;
 ```
+
+실습에서 A의 실측은 0초에 20, 2초에 24, 5초에 30입니다.
+앞뒤 실측 간격은 각각 2초와 3초로 `MAX GAP 4s` 이내입니다. 6초는 출력 범위의 끝이라 제외됩니다.
+
+| 구간 시작(초) | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| 집계값 | 20 | 22 | 24 | 26 | 28 | 30 |
+| 근거 | 실측 | 보간 | 실측 | 보간 | 보간 | 실측 |
 
 [범위, 채움, 시간대](/kr/dbms-v2/query/sample/)와
 [기대 키와 교차 PREV](/kr/dbms-v2/query/sampling-advanced/)를 참고하십시오.

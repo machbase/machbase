@@ -4,54 +4,77 @@ title: 개발 및 연동
 weight: 110
 toc: true
 original: /kr/dbms/development-tools-integration/
+description: 사용하는 언어로 한 행을 읽어 접속을 확인하고, 데이터 입력과 조회에 맞는 API를 선택합니다.
+nextstep: connect/selection-integration-method
 ---
 
 {{< dbms_since >}}
 
-애플리케이션 요구사항에 맞는 연동 방식을 선택하고, SDK별 설치, API와 공통 운영 원칙을
-확인합니다. 언어별 구현은 SDK 페이지를, 여러 SDK에 공통인 판단 기준은 선택, 개념, 지원 범위
-페이지를 참고하십시오.
+**테이블 생성 없이 첫 연결을 확인**하려면 아래에서 언어를 선택하세요.
+모두 `V$VERSION`에서 접속한 서버의 에디션을 한 행으로 읽습니다.
+설비 데이터를 모으는 서비스와 대시보드가 서로 다른 DB에 연결되는 실수를 먼저 확인할 수 있습니다.
+
+## 언어별 첫 조회 {#sdk}
+
+{{< v2-cards >}}
+connect/python|Python|DB-API 커서로 한 행을 읽고 연결 닫기
+connect/jdbc|Java와 JDBC|JAR 설정, 드라이버 확인과 ResultSet 처리
+connect/node-js-typescript|Node.js와 TypeScript|Node에서 접속하고 결과 행과 메타데이터 구분
+connect/go|Go|database/sql 연결 풀과 개별 연결 사용
+connect/cli-odbc|C/C++와 ODBC|SQLCLI 헤더, 링크와 첫 행 수신
+connect/net-connector|.NET|.NET 8 콘솔에서 통합 커넥터로 조회
+{{< /v2-cards >}}
+
+## 공통 연결 정보 {#공통-연결-정보}
+
+| 입력 항목 | 이 매뉴얼의 첫 연결 예시 | 실제 환경에서 확인할 값 |
+|---|---|---|
+| `MACH_HOST` | `127.0.0.1` | 앱과 서버가 같은 장비인지 확인합니다. 원격 서버라면 실제 주소를, Cluster라면 Broker 주소를 씁니다. |
+| `MACH_PORT` | `5656` | SQL을 수신하는 포트입니다. DB 서버의 `PORT_NO`와 `MACHBASE_PORT_NO`를 확인합니다. |
+| `MACH_USER` | `SYS` | 설치 직후의 격리된 실습 계정 예시입니다. 앱에는 필요한 [접속·조회 권한](/kr/dbms-v2/operations/security/)을 부여한 별도 계정을 사용합니다. |
+| `MACHBASE_PASSWORD` | 직접 입력 | 해당 사용자 비밀번호입니다. 초기 실습 계정의 비밀번호는 `MANAGER`입니다. |
+
+위 이름은 첫 조회 예제에서 읽는 환경 변수입니다. SDK가 자동으로 같은 환경 변수를 사용하는 것은 아닙니다.
+Bash에서는 다음과 같이 **프로그램을 실행할 터미널에서** 준비합니다.
+
+```bash
+export MACH_HOST=127.0.0.1
+export MACH_PORT=5656
+export MACH_USER=SYS
+read -r -s -p 'Machbase password: ' MACHBASE_PASSWORD
+printf '\n'
+export MACHBASE_PASSWORD
+```
+
+비밀번호는 소스, 명령 이력, 오류 로그에 남기지 마세요. 확인을 마치면 현재 실습 셸에서 `unset MACHBASE_PASSWORD`를 실행합니다.
+운영 앱은 환경에 맞는 비밀 관리 방법으로 주입합니다.
 
 ## 읽는 순서
 
-1. [연동 방식 선택](/kr/dbms-v2/connect/selection-integration-method/)에서 언어와 입력 방식에 맞는 인터페이스를
-   고릅니다.
-2. [공통 연동 개념](/kr/dbms-v2/connect/concepts-common/)에서 인증, 시간값, 바인딩, 트랜잭션과 재시도를
-   확인합니다.
-3. [SDK 기능 지원 범위](/kr/dbms-v2/connect/sdk-support-scope/)에서 필요한 기능의 실제 지원 여부를 비교합니다.
-4. 해당 언어의 SDK 페이지에서 설치, 연결과 실행 코드를 확인합니다.
-5. [데이터 입력과 반출](/kr/dbms-v2/connect/data-input-load-export/)에서 작업별 절차를 적용합니다. SQL의 ROWID
-   의미는 [ROWID](/kr/dbms-v2/sql/rowid/)를 참고하십시오. Machbase DBMS 8.7.0의 ARRAY
-   부분 입력은 [Sparse ARRAY와 선택 컬럼 Append API](/kr/dbms-v2/connect/data-input-load-export/array-append/)를
-   참고하십시오.
+| 지금 하려는 일 | 첫 단계 | 결과를 확인하는 방법 |
+|---|---|---|
+| 서버 준비 | [설치와 접속 확인](/kr/dbms-v2/operations/install/validation-checklist/) | 앱이 실행될 컴퓨터에서 `machsql`로 대상 서버 확인 |
+| 읽기 전용 대시보드 | [첫 번째 Python 프로그램](/kr/dbms-v2/getting-started/first-python/) | 태그별 측정 건수와 최솟값·최댓값 대조 |
+| 기준값에 따른 반복 조회 | [준비문과 파라미터](/kr/dbms-v2/connect/concepts-common/#bind90) | 타입·NULL과 시간대 처리 확인 |
+| 수집기에서 계속 입력 | [입력 방식](/kr/dbms-v2/ingestion/), [Append 지원표](/kr/dbms-v2/connect/sdk-support-scope/#append-table-type-matrix) | flush·close 후 성공·실패 건수와 저장 행 대조 |
+| 파일 데이터 선별 적재 | [검증과 재처리](/kr/dbms-v2/ingestion/validate-load/) | 같은 물리 연결에서 입력과 거부 건수 확인 |
+| 업무 변경을 함께 확정하거나 취소 | [트랜잭션](/kr/dbms-v2/connect/concepts-common/#transaction) | 같은 연결에서 처리하고 실제 확정된 행 확인 |
+| API가 지원하는 기능 비교 | [연동 방식 선택](/kr/dbms-v2/connect/selection-integration-method/) | 서버와 클라이언트의 기능 조합 대조 |
 
 ## SDK별 레퍼런스
 
-| 환경 | 문서 |
+아래 링크에서 각 언어의 **연결만 확인하는 예제**로 바로 이동할 수 있습니다.
+
+| 환경 | 확인할 문서 |
 |---|---|
-| C/C++ 네이티브 또는 ODBC | [Machbase SQLCLI와 ODBC](/kr/dbms-v2/connect/cli-odbc/) |
-| Java와 Spring | [JDBC](/kr/dbms-v2/connect/jdbc/) |
-| Python | [Python](/kr/dbms-v2/connect/python/) |
-| Node.js와 TypeScript | [Node.js / TypeScript](/kr/dbms-v2/connect/node-js-typescript/) |
-| C#과 VB.NET | [.NET Connector](/kr/dbms-v2/connect/net-connector/) |
-| Go 네이티브와 `database/sql` | [Go](/kr/dbms-v2/connect/go/) |
+| C/C++ 네이티브 또는 ODBC | [SQLCLI](/kr/dbms-v2/connect/cli-odbc/#first-query), [Embedded](/kr/dbms-v2/connect/concepts-common/embedded/) |
+| Java와 Spring | [JDBC](/kr/dbms-v2/connect/jdbc/#first-query), [커넥션 풀](/kr/dbms-v2/connect/jdbc/transaction-pooling/) |
+| Python | [Python DB-API](/kr/dbms-v2/connect/python/#first-query) |
+| Node.js와 TypeScript | [TypeScript 클라이언트](/kr/dbms-v2/connect/node-js-typescript/#first-query) |
+| C#과 VB.NET | [.NET Connector](/kr/dbms-v2/connect/net-connector/#first-query) |
+| Go | [neo-client와 database/sql](/kr/dbms-v2/connect/go/#first-query) |
 
-## 공통 연결 정보
-
-| 항목 | 기본값 | 설명 |
-|---|---|---|
-| HOST | `127.0.0.1` | Machbase 서버 호스트명 또는 IP |
-| PORT | `5656` | Machbase 서버 포트 (`machbase.conf`의 `PORT_NO`) |
-| USER | `SYS` | 사용자 ID |
-| PASSWORD | `MANAGER` | 사용자 비밀번호 |
-
-운영 환경에서는 별도 사용자와 필요한 최소 권한을 사용합니다. 계정과 인증 설정은
-[계정, 권한, 접속 제어](/kr/dbms-v2/operations/security/)를 참고하십시오.
-
-## 기존 지원 범위 링크
-
-NULL과 PRIMARY KEY 메타데이터, ROWID, Append와 AUTH KEY의 SDK별 지원 여부는
-[SDK 기능 지원 범위](/kr/dbms-v2/connect/sdk-support-scope/)에서 확인하십시오.
+## 기능별 지원 범위 {#기존-지원-범위-링크}
 
 <a id="support-scope-sdk-nullable-metadata"></a>
 <a id="support-scope-sdk-primary-key-metadata"></a>
@@ -59,18 +82,29 @@ NULL과 PRIMARY KEY 메타데이터, ROWID, Append와 AUTH KEY의 SDK별 지원 
 <a id="support-scope-sdk-append"></a>
 <a id="support-scope-sdk-auth-key"></a>
 <a id="support-scope-sdk-transaction-prepare-bind"></a>
-<a id="sdk"></a>
 
-## DFE · COPY
+- 결과에 NULL이 올 수 있는지, 키 속성을 받을 수 있는지는 [메타데이터 지원 범위](/kr/dbms-v2/connect/sdk-support-scope/#support-scope-sdk-nullable-metadata)에서 확인합니다.
+- 단건 입력 후에는 [ROWID](/kr/dbms-v2/sql/rowid/)와 SDK별 반환 규칙을 구분하세요.
+- {{< dbms_since "v8.7.0" >}} 배열의 일부 위치만 입력하려면 [Sparse ARRAY와 선택 컬럼 Append](/kr/dbms-v2/connect/data-input-load-export/array-append/)를 확인하세요.
+- 인증 방식은 [AUTH KEY 지원표](/kr/dbms-v2/connect/sdk-support-scope/#support-scope-sdk-auth-key)에서 확인합니다.
+
+## 파일 적재와 반출 결과 처리 {#dfe--copy}
 
 {{< dbms_since "v9.0.0" >}}
 
-COPY를 일반 문장으로 실행하고 영향 행 수를 확인합니다. 임베디드 API의 결과 컬럼 수는 0입니다. COPY에 fetch를 호출하면 오류가 발생합니다. 데이터 확인에는 별도의 SELECT와 READ를 사용합니다.
+| Standard Edition에서 실행한 문장 | 애플리케이션에서 읽을 값 |
+|---|---|
+| `VALIDATE COPY`, `VALIDATE INSERT` | 요약 결과 한 행을 읽고 닫습니다. 저장된 행은 0건입니다. |
+| `COPY FROM FILE`, `INSERT ... SELECT` | 영향 행 수를 확인합니다. `ON ERROR IGNORE`로 적재했다면 연결을 반환하기 전에 진단 뷰를 확인합니다. |
+| `COPY TO FILE` | 영향 행 수를 읽습니다. 임베디드 API의 결과 컬럼 수는 0이므로 fetch를 호출하지 않습니다. 반출 결과는 별도의 `SELECT ... FROM READ(...)`로 확인합니다. |
 
-[애플리케이션에서 COPY 실행하기](/kr/dbms-v2/files/export/clients/) · [COPY TO FILE](/kr/dbms-v2/sql/syntax/copy-syntax/)
+[입력·반출 API](/kr/dbms-v2/connect/data-input-load-export/) · [검증 결과 읽기](/kr/dbms-v2/files/read/clients/#validate-client) · [COPY TO FILE 실행](/kr/dbms-v2/files/export/clients/)
 
 ## DB HTTP/REST
 
-{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 서버는 기본 포트 5657의 `/machbase`와 `/machiot`에서 SQL과 Append 요청을 받았습니다. 해당 호출은 지원되는 SDK로 이전하세요. Coordinator 관리용 `/admin/`은 계속 지원합니다.
+{{< dbms_version_status "unsupported" "v8.7.0" >}}
+8.5 서버는 기본 포트 5657의 `/machbase`와 `/machiot`에서 SQL과 Append 요청을 받았습니다.
+해당 호출은 지원되는 SDK를 사용하는 백엔드로 이전하세요. Coordinator 관리용 `/admin/`은 계속 지원합니다.
+HTTP나 MQTT를 사용하는 경우 [Machbase Neo](/kr/neo/)의 API와 대상 버전을 확인하세요.
 
 [8.5에서 이전하기](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#removed-features-870)

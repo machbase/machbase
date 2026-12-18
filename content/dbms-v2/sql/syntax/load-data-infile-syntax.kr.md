@@ -3,22 +3,24 @@ type: dbms-v2
 title: LOAD DATA INFILE
 weight: 130
 toc: true
+description: "DB 서버의 CSV를 기존 텍스트 열에 적재하거나 첫 줄을 기준으로 새 테이블을 만듭니다."
 original: /kr/dbms/reference/sql/syntax/load-data-infile-syntax/
 ---
 
 {{< dbms_since "v8.5.0" >}}
 
-[Standard · VALIDATE COPY](/kr/dbms-v2/sql/syntax/validate/) · [COPY FROM FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from)
-
-`LOAD DATA INFILE`은 CSV 포맷 데이터 파일을 서버에서 직접 읽어 테이블에 입력하는 구문입니다.
-
-> 대용량 데이터 입력에는 `machloader` 유틸리티 사용을 권장합니다. `machloader`는 병렬 처리와 다양한 옵션을 제공하여 더 빠른 입력 성능을 제공합니다.
+| 파일과 목적 | 적합한 방법 |
+|---|---|
+| 서버의 텍스트 파일을 한 행씩 입력 | 이 페이지의 `LOAD DATA INFILE` |
+| 로더가 실행되는 호스트에 파일이 있음 | [machloader](/kr/dbms-v2/reference/command-line-tools/machloader/) |
+| 형식과 대상을 명시해 입력 전에 검사 | 9.0 Standard의 [VALIDATE COPY](/kr/dbms-v2/sql/syntax/validate/) |
+| 헤더로 열을 맞춰 테이블에 적재 | 9.0 Standard의 [COPY FROM FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from) |
 
 ## 문법
 
 {{< sql_syntax name="load" >}}
 
-```sql
+```text
 LOAD DATA INFILE 'file_path' INTO TABLE table_name
     [TABLESPACE tablespace_name]
     [AUTO { BULKLOAD | HEADUSE | HEADUSE_ESCAPE }]
@@ -47,9 +49,12 @@ LOAD DATA INFILE 'file_path' INTO TABLE table_name
 | `ENCODED BY coding_name` | 파일 인코딩 (기본값: UTF8) |
 | `ON ERROR STOP\|IGNORE` | 오류 발생 시 중단 또는 무시 (기본값: STOP) |
 
-지원 인코딩: `UTF8`, `MS949`, `KSC5601`, `EUCJP`, `SHIFTJIS`, `BIG5`, `GB231280`
+지원하는 인코딩은 `UTF8`, `MS949`, `KSC5601`, `EUCJP`, `SHIFTJIS`, `BIG5`, `GB231280`입니다.
 
 ## 예시
+
+각 문장은 서로 다른 입력 파일을 사용하는 독립 예제입니다. 대상이 준비된 문장만 선택하세요.
+헤더를 건너뛸 때는 `IGNORE 1 LINES`, 입력 오류를 건너뛸 때는 문장 끝의 `ON ERROR IGNORE`를 사용합니다.
 
 ```sql
 -- 기본 CSV 파일 입력 (구분자: ,  인용: ")
@@ -76,7 +81,8 @@ LOAD DATA INFILE '/tmp/korean_data.csv' INTO TABLE Korean_table ENCODED BY MS949
 - `AUTO` 옵션을 사용하지 않는 경우, 대상 테이블의 모든 컬럼은 `VARCHAR` 또는 `TEXT` 타입이어야 합니다.
 - 파일 경로는 Machbase 서버 프로세스가 접근 가능한 경로여야 합니다.
 - 입력 도중 오류가 발생해도 이미 입력된 행은 롤백되지 않습니다.
-- 대용량 파일은 `machloader`를 사용하는 것이 성능 면에서 유리합니다.
+- 대량 파일에서는 병렬 입력과 오류 행 파일이 필요한지 검토하고 [machloader의 실패 행 처리](/kr/dbms-v2/troubleshooting/item/#failure-csv-import)와 비교합니다.
+- 이 문장의 `ON ERROR IGNORE`에 [VALIDATE 및 INSERT SELECT의 진단 뷰](/kr/dbms-v2/sql/syntax/validate/#apply) 동작을 그대로 적용하지 않습니다.
 
 ## machloader와의 비교
 
@@ -94,7 +100,7 @@ LOAD DATA INFILE '/tmp/korean_data.csv' INTO TABLE Korean_table ENCODED BY MS949
 
 {{< dbms_since "v9.0.0" >}}
 
-일부 행을 선별해 적재하려면 지원하는 테이블에서 `INSERT … SELECT … FROM READ(...)`를 사용합니다. 파일에 저장하려면 COPY를 사용합니다.
+일부 행을 선별해 적재하려면 지원하는 테이블에서 `INSERT … SELECT … FROM READ(...)`를 사용합니다. 파일로 내보낼 때는 `COPY (SELECT ...) TO FILE`을 사용합니다.
 
 [DFQ](/kr/dbms-v2/files/read/analysis-load/) · [DFQ와 DFE를 이용한 파일 변환](/kr/dbms-v2/files/export/conversion/)
 
