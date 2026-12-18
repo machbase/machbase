@@ -291,15 +291,25 @@
 })();
 
 document.querySelectorAll('[data-expand-rail]').forEach(button => {
-  const svg = button.closest('figure').querySelector('svg');
-  const size = svg.viewBox.baseVal;
+  const figure = button.closest('figure');
+  const viewport = figure.querySelector('.syntax-viewport');
+  const hint = figure.querySelector('.rail-hint');
+  const refresh = () => {
+    hint.hidden = viewport.scrollWidth <= viewport.clientWidth + 1;
+    if (!hint.hidden && button.getAttribute('aria-pressed') === 'false') hint.hidden = true;
+  };
   button.addEventListener('click', () => {
     const enlarge = button.getAttribute('aria-pressed') === 'false';
-    svg.style.width = size.width * (enlarge ? 1.4 : 1) + 'px';
-    svg.style.height = size.height * (enlarge ? 1.4 : 1) + 'px';
+    figure.classList.toggle('is-expanded', enlarge);
+    for (const svg of viewport.querySelectorAll('svg')) {
+      svg.style.width = enlarge ? svg.viewBox.baseVal.width * 1.4 + 'px' : '';
+    }
+    if (!enlarge) viewport.scrollLeft = 0;
     button.setAttribute('aria-pressed', String(enlarge));
     button.textContent = enlarge ? '원래 크기' : '확대';
+    refresh();
   });
+  new ResizeObserver(refresh).observe(viewport);
 });
 
 document.querySelectorAll('[data-filter]').forEach(filter => {

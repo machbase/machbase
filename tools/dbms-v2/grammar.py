@@ -135,8 +135,15 @@ def build(engine):
         return ' '.join(lookup[w] for w in row if lookup[w])
     def add(slug,title,expr,note):
         assert slug not in paths
-        svg,ebnf=diagram(expr,title,{k:BASE+v for k,v in LINKS.items()})
-        paths[slug]={'title':title,'text':ebnf,'svg':svg,'note':note}
+        targets = {k: BASE + v for k, v in LINKS.items()}
+        svg, ebnf = diagram(expr, title, targets)
+        narrow, short = diagram(expr, title, targets, lane_width=270)
+        if short.split() != ebnf.split():
+            raise ValueError(f'{slug}: wrapping changed the SQL syntax')
+        entry = {'title':title,'text':ebnf,'svg':svg,'note':note}
+        if svg != narrow:
+            entry['narrow'] = narrow
+        paths[slug] = entry
     def show(slug,title,lhs,pattern,note,**rename):
         add(slug,title,render(production(lhs,pattern),**rename),note)
     def alternatives(lhs):

@@ -131,6 +131,14 @@ async function actions(browser){
    }
  }
  await p.setViewportSize({width:375,height:812});
+ await go('sql/grammar/');
+ const manualRail=p.locator('.syntax-figure').first();
+ check(await manualRail.locator('.rail-compact').isVisible(),'mobile SQL diagram');
+ const zoom=manualRail.locator('[data-expand-rail]');
+ await zoom.click();
+ check(await manualRail.locator('.rail-hint').isVisible(),'wide mobile diagram hint');
+ await zoom.click();
+ check(await manualRail.locator('.syntax-viewport').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'rail after zoom');
  await p.locator('.menu-btn').click();
  check(await p.locator('#v2-nav').isVisible(),'open mobile');
  await p.keyboard.press('Escape');
@@ -153,7 +161,13 @@ async function inspect(browser,urls,width,mode){
        if(rect.width&&rect.right>innerWidth+3)a.push([e.className,rect.right]);
      }
      for(const el of q('.lab .lab-answer')) if(!el.innerText||/undefined|NaN/.test(el.innerText))a.push('missing answer');
+     for(const el of q('article .syntax-viewport')){
+       if(el.scrollWidth > el.clientWidth + 2)a.push(['rail width',el.clientWidth,el.scrollWidth]);
+       if([...el.querySelectorAll('svg')].filter(e=>e.getBoundingClientRect().width>0).length!==1)
+         a.push(['diagram count',el.getAttribute('aria-label')]);
+     }
      for(const el of q('article .syntax-figure svg text')){
+       if(!el.closest('svg').getBoundingClientRect().width) continue;
        const b=el.getBBox(),r=el.previousElementSibling;
        if(r?.nodeName==='rect'&&b.width>r.getBBox().width-1)a.push(['rail',el.textContent,b.width,r.getBBox().width]);
      }

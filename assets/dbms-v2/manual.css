@@ -282,13 +282,21 @@ dialog input{border:1px solid var(--line);border-radius:8px;width:100%;padding:1
  .tree-paths b{font-size:12px;padding:5px}
 }
 
-.syntax-figure{border:1px solid var(--line);border-radius:12px;margin:22px 0;overflow:hidden}
+.syntax-figure{container-type:inline-size;border:1px solid var(--line);border-radius:12px;margin:22px 0;overflow:hidden}
 .syntax-figure figcaption{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 16px;background:var(--wash);border-bottom:1px solid var(--line)}
 .syntax-figure figcaption span{font-size:13px;color:var(--dim)}
 .syntax-figure button{font-size:13px;font-weight:600;margin-left:auto;color:var(--brand);border-radius:6px;border:1px solid var(--line);background:var(--paper);padding:3px 10px}
 .syntax-viewport{overflow:auto;padding:15px 10px 8px;overscroll-behavior-x:contain}
 .syntax-viewport:focus-visible{outline:2px solid var(--a);outline-offset:-3px}
-.syntax-figure svg{max-width:none;margin:auto}
+.syntax-figure svg{display:block;max-width:100%;height:auto;margin:auto}
+.syntax-figure.is-expanded svg{max-width:none}
+.syntax-figure .rail-hint{color:var(--brand);font-size:13px;margin:0 16px 10px}
+.rail-compact{display:none}
+@container (max-width:570px){
+ .syntax-figure .rail-compact{display:block}
+ .syntax-figure .rail-wide{display:none}
+ .syntax-figure .syntax-viewport{padding:12px 5px 8px}
+}
 .syntax-figure path{fill:none;stroke:var(--dim);stroke-width:1.4}
 .syntax-figure circle,.syntax-figure .rail-arr{fill:var(--dim);stroke:none}
 .syntax-figure text{font:600 13px var(--body);text-anchor:middle;fill:var(--ink);pointer-events:none}

@@ -80,11 +80,11 @@ def parse(spec):
     return take(set())
 
 
-def diagram(spec, title, links):
+def diagram(spec, title, links, lane_width=640):
     tree = parse(spec)
     lanes = []
     for part in tree.children:
-        if not lanes or lanes[-1].width + 19 + part.width > 640:
+        if not lanes or lanes[-1].width + 19 + part.width > lane_width:
             lanes.append(Part('seq', children=(part,)))
         else:
             lanes[-1].children += (part,)
