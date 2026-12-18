@@ -13,6 +13,8 @@ Standard Edition에서 사용합니다. BNF의 ε는 생략입니다. expression
 BNF 아래의 규칙을 함께 적용합니다.
 ## BNF
 
+{{< sql_syntax name="subsample" >}}
+
 ```bnf
 <subsample_opt> ::= ε | "SUBSAMPLE" <method> <null_mode_opt>
 <method> ::= "lttb" "(" <value> "," <target> <gap_opt> ")"

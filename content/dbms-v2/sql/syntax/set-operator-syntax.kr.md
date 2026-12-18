@@ -17,6 +17,8 @@ original: /kr/dbms/reference/sql/syntax/set-operator-syntax/
 
 ## UNION ALL
 
+{{< sql_syntax name="union-all" >}}
+
 두 쿼리의 결과를 중복 제거 없이 합칩니다.
 
 ```sql

@@ -27,6 +27,8 @@ DML(Data Manipulation Language)은 테이블에 데이터를 삽입, 수정, 삭
 
 ## INSERT INTO
 
+{{< sql_syntax name="insert" >}}
+
 ```sql
 insert_stmt ::=
     'INSERT INTO' table_name
@@ -120,6 +122,8 @@ duplicate를 판정할 key가 없는 table에서의 UPSERT, key 변경, `VALUES(
 
 ### 적재 전 검증과 이름 매핑
 
+{{< sql_syntax name="insert-select" >}}
+
 {{< dbms_since "v9.0.0" >}}
 
 Standard Edition에서 SELECT 결과를 검사하려면 `VALIDATE`를 앞에 둡니다.
@@ -181,6 +185,8 @@ SELECT id, name, value FROM filtered;
 
 ## UPDATE
 
+{{< sql_syntax name="update" >}}
+
 TRANSACTION의 일반 UPDATE로 기본 키 값을 바꿀 수 있으며, 새 키에 NULL·중복 제약이 적용됩니다.
 
 ```sql
@@ -241,6 +247,8 @@ UPDATE sensors METADATA
 ---
 
 ## DELETE
+
+{{< sql_syntax name="delete" >}}
 
 ```sql
 -- LOG 테이블용 삭제 (시간/행 수 기반)

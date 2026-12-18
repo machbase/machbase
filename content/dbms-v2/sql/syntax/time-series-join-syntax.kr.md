@@ -14,6 +14,10 @@ BNF 아래의 규칙을 함께 적용합니다.
 
 ## 입력 시간축과 키
 
+{{< sql_syntax name="timestamp" >}}
+
+{{< sql_syntax name="tie" >}}
+
 ```bnf
 <time_source> ::= <source> <alias_opt> <timestamp_opt>
 <alias_opt> ::= ε | <alias> | "AS" <alias>
@@ -34,6 +38,12 @@ NULL이 없는 고유한 순서 키를 지정하세요. 순번까지 중복되�
 [동률 해결 방법](/kr/dbms-v2/troubleshooting/tie-conflict/#tie-policies)
 
 ## ASOF / LT / NEAREST
+
+{{< sql_syntax name="asof" >}}
+
+{{< sql_syntax name="lt" >}}
+
+{{< sql_syntax name="nearest" >}}
 
 ```bnf
 <single_time_join> ::= <time_source> <selection> "JOIN" <time_source>
@@ -61,6 +71,8 @@ NULL이 없는 고유한 순서 키를 지정하세요. 순번까지 중복되�
 
 ## INTERPOLATE
 
+{{< sql_syntax name="interpolate" >}}
+
 ```bnf
 <interpolate_join> ::= <time_source> "INTERPOLATE" "JOIN" <time_source>
                       "ON" <key_condition>
@@ -86,6 +98,8 @@ DECIMAL은 정수 자리수를 보존해 정밀도를 확장합니다. 실제 �
 
 ## WINDOW
 
+{{< sql_syntax name="window" >}}
+
 ```bnf
 <window_join> ::= <time_source> "WINDOW" "JOIN" <time_source>
                  "ON" <key_condition>
@@ -109,6 +123,8 @@ DECIMAL은 정수 자리수를 보존해 정밀도를 확장합니다. 실제 �
 
 ## HORIZON
 
+{{< sql_syntax name="horizon" >}}
+
 ```bnf
 <horizon_chain> ::= <time_source> <horizon_joins> <horizon_offsets>
 <horizon_joins> ::= <horizon_join> | <horizon_joins> <horizon_join>
@@ -128,6 +144,8 @@ FROM은 TO 이하입니다. TO 이하까지 생성합니다. 각 기준 시각�
 조회 DATETIME입니다. 여러 HORIZON 뒤에 LIST/RANGE를 한 번 두면 같은 offset을 공유합니다.
 
 ## SPLICE
+
+{{< sql_syntax name="splice" >}}
 
 ```bnf
 <splice_join> ::= <time_source> "SPLICE" "JOIN" <time_source>

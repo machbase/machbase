@@ -14,6 +14,10 @@ Machbase의 `LAG()`와 `LEAD()`는 조회 결과의 각 행에서 이전 또는 
 
 ## 문법
 
+{{< sql_syntax name="over" >}}
+
+{{< sql_syntax name="rows" >}}
+
 ```sql
 LAG(value_expression, offset) OVER (
     [PARTITION BY partition_expression]

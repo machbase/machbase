@@ -16,6 +16,8 @@ original: /kr/dbms/reference/sql/syntax/load-data-infile-syntax/
 
 ## 문법
 
+{{< sql_syntax name="load" >}}
+
 ```sql
 LOAD DATA INFILE 'file_path' INTO TABLE table_name
     [TABLESPACE tablespace_name]

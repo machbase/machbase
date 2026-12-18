@@ -8,6 +8,8 @@ original: /kr/dbms/reference/sql/types/local-timestamp/
 
 {{< dbms_since "v9.0.0" >}}
 
+{{< sql_syntax name="local-time" >}}
+
 예약표의 현지 날짜와 시각은 `TIMESTAMP(p) WITHOUT TIME ZONE`으로 저장합니다. 연도는 0001–9999, 소수 초 자릿수는 0–9(기본 9)입니다. 지역이
 필요하면 지역 이름을 별도 컬럼에 보관하세요.
 

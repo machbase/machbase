@@ -14,6 +14,8 @@ Machbase 8.7.0 Standard Edition의 논리 데이터베이스 lifecycle과 sessio
 
 ## CREATE DATABASE
 
+{{< sql_syntax name="database" >}}
+
 ```sql
 create_database_stmt ::=
     'CREATE DATABASE' ['IF NOT EXISTS'] database_name

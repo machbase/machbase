@@ -14,6 +14,8 @@ BNF 아래의 규칙을 함께 적용합니다.
 
 ## BNF
 
+{{< sql_syntax name="sample" >}}
+
 ```bnf
 <sample_opt> ::= ε | "SAMPLE" "BY" <interval> <bounds_opt> <fill_opt>
                     <align_opt> <expected_opt>

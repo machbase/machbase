@@ -15,6 +15,8 @@ TRANSACTION, LOOKUP, VOLATILE에는 적용할 수 없습니다.
 
 ## RETENTION 정책 생성
 
+{{< sql_syntax name="retention" >}}
+
 ```sql
 create_retention_stmt ::=
     'CREATE RETENTION' policy_name

@@ -14,6 +14,8 @@ DDL(Data Definition Language)은 테이블, 인덱스, 뷰, 롤업 등 데이터
 
 ## CREATE TABLE
 
+{{< sql_syntax name="create-table" >}}
+
 ```sql
 create_table_stmt ::=
     'CREATE' table_type? 'TABLE' ['IF NOT EXISTS'] table_name
@@ -167,6 +169,8 @@ CREATE TABLE t1 (
 
 ## DROP TABLE
 
+{{< sql_syntax name="drop-table" >}}
+
 ```sql
 drop_table_stmt ::= 'DROP TABLE' table_name
 ```
@@ -180,6 +184,12 @@ DROP TABLE sensor_log;
 ---
 
 ## ALTER TABLE
+
+{{< sql_syntax name="alter-add" >}}
+
+{{< sql_syntax name="alter-drop" >}}
+
+{{< sql_syntax name="rename" >}}
 
 `ALTER TABLE`은 테이블의 스키마를 변경합니다. 사용할 수 있는 하위 구문은 테이블 타입에 따라
 다릅니다. TRANSACTION 테이블은 `ADD COLUMN`, `DROP COLUMN`, `RENAME COLUMN`, `RENAME TO`를
@@ -318,6 +328,8 @@ Retention 연결과 해제 문법은 [RETENTION syntax](/kr/dbms-v2/sql/syntax/r
 ---
 
 ## TRUNCATE TABLE
+
+{{< sql_syntax name="truncate" >}}
 
 ```sql
 truncate_table_stmt ::= 'TRUNCATE TABLE' table_name

@@ -12,6 +12,8 @@ original: /kr/dbms/reference/sql/syntax/series-syntax/
 
 ## 문법
 
+{{< sql_syntax name="series" >}}
+
 ```sql
 SELECT ...
   FROM table_name

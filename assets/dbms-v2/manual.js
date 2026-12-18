@@ -207,3 +207,15 @@
     }
   });
 })();
+
+document.querySelectorAll('[data-expand-rail]').forEach(button => {
+  const svg = button.closest('figure').querySelector('svg');
+  const size = svg.viewBox.baseVal;
+  button.addEventListener('click', () => {
+    const enlarge = button.getAttribute('aria-pressed') === 'false';
+    svg.style.width = size.width * (enlarge ? 1.4 : 1) + 'px';
+    svg.style.height = size.height * (enlarge ? 1.4 : 1) + 'px';
+    button.setAttribute('aria-pressed', String(enlarge));
+    button.textContent = enlarge ? '원래 크기' : '확대';
+  });
+});

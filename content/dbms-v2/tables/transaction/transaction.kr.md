@@ -224,6 +224,8 @@ Standard의 명시적 트랜잭션에서 LOG 입력은 2387, TAG·LOOKUP·VOLATI
 
 ## 트랜잭션 실행
 
+{{< sql_syntax name="transaction" >}}
+
 ```sql
 CREATE TRANSACTION TABLE ch8_tx (
     item_id LONG PRIMARY KEY,

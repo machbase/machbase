@@ -12,6 +12,8 @@ Machbase가 공개하는 table 및 ROLLUP 제어 procedure와 machsql 상태 명
 
 ## 공통 EXEC 형식
 
+{{< sql_syntax name="execute" >}}
+
 ```text
 execute_procedure_stmt ::=
     'EXEC' procedure_name [ '(' argument_list ')' ]

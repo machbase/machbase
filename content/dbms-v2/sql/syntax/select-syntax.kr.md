@@ -12,6 +12,8 @@ original: /kr/dbms/reference/sql/syntax/select-syntax/
 
 ## SELECT 전체 문법
 
+{{< sql_syntax name="select" >}}
+
 ```sql
 query_stmt ::=
     [ with_clause ]
@@ -293,6 +295,10 @@ SELECT id FROM MB90_Q45S ORDER BY v DESC, id;
 ```
 
 ## LIMIT
+
+{{< sql_syntax name="limit" >}}
+
+{{< sql_syntax name="offset" >}}
 
 ```sql
 'LIMIT' [ offset ',' ] row_count
@@ -632,6 +638,8 @@ SELECT * FROM sensor_log
 ---
 
 ## CASE 문
+
+{{< sql_syntax name="case" >}}
 
 ```sql
 -- simple CASE

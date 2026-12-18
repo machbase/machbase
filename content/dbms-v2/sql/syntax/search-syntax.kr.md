@@ -8,6 +8,8 @@ original: /kr/dbms/reference/sql/syntax/search-syntax/
 
 {{< dbms_since "v9.0.0" >}}
 
+{{< sql_syntax name="search" >}}
+
 아래 `[ ]`는 선택 항목 표시이며 실제 SQL에는 입력하지 않습니다.
 
 ```text

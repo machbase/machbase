@@ -14,6 +14,10 @@ BNF 아래의 규칙을 함께 적용합니다.
 
 ## BNF
 
+{{< sql_syntax name="source" >}}
+
+{{< sql_syntax name="provenance" >}}
+
 ```bnf
 <annotated_source> ::= <source> <alias_opt> <timestamp_opt> <source_opt>
 <alias_opt> ::= ε | <alias> | "AS" <alias>

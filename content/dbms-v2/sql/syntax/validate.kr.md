@@ -9,6 +9,10 @@ description: 테이블을 변경하기 전에 파일이나 SELECT 결과에서 �
 
 {{< dbms_since "v9.0.0" >}}
 
+{{< sql_syntax name="validate-copy" >}}
+
+{{< sql_syntax name="validate-select" >}}
+
 {{< v2-lab "validate" "센서 파일에서 오류 행을 고쳐 다시 적재하기" >}}
 
 실제 파일과 테이블로 확인하려면 [적재 전 검증과 재처리](/kr/dbms-v2/ingestion/validate-load/)로 이동합니다.

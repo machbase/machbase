@@ -16,6 +16,8 @@ original: /kr/dbms/reference/sql/syntax/user-auth-syntax/
 
 ## CREATE USER
 
+{{< sql_syntax name="create-user" >}}
+
 ```sql
 create_user_stmt ::=
     'CREATE USER' user_name 'IDENTIFIED BY' password
@@ -114,6 +116,10 @@ CONNECT app_user/App#1234;
 <a id="grant-revoke"></a>
 
 ## GRANT / REVOKE
+
+{{< sql_syntax name="grant" >}}
+
+{{< sql_syntax name="revoke" >}}
 
 다음 문법은 데이터베이스와 테이블 권한에 적용합니다. DFQ는
 [디렉터리 READ](#서버-디렉터리-read-권한)와 [엔드포인트 READ](#read-on-endpoint)의

@@ -8,6 +8,8 @@ original: /kr/dbms/reference/sql/syntax/read-syntax/
 
 {{< dbms_since "v9.0.0" >}}
 
+{{< sql_syntax name="read" >}}
+
 READ는 파일과 데이터셋 또는 지원되는 SELECT 결과의 한 컬럼을 관계로 조회하는 테이블 함수입니다.
 Standard Edition에서 사용하며 scalar 함수로 호출하지 않습니다.
 

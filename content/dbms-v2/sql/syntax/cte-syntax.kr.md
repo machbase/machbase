@@ -45,6 +45,10 @@ Named parameter의 이름 규칙과 SDK별 바인딩 방법은
 
 ## 기본 문법
 
+{{< sql_syntax name="with" >}}
+
+{{< sql_syntax name="cte" >}}
+
 ### SELECT
 
 ```sql

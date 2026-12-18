@@ -10,6 +10,8 @@ original: /kr/dbms/reference/sql/syntax/copy-syntax/
 
 ## COPY FROM FILE {#copy-from}
 
+{{< sql_syntax name="copy-from-file" >}}
+
 [파일 적재 실습](/kr/dbms-v2/ingestion/validate-load/) · [권한 설정](/kr/dbms-v2/files/read/operations/#load-access)
 
 Standard Edition에서 서버가 읽을 수 있는 파일을 테이블로 적재합니다.
@@ -53,6 +55,8 @@ BY NAME;
 [VALIDATE](/kr/dbms-v2/sql/syntax/validate/) · [12.13](/kr/dbms-v2/ingestion/validate-load/) · [READ](/kr/dbms-v2/sql/syntax/read-syntax/)
 
 ## COPY TO FILE {#copy-to}
+
+{{< sql_syntax name="copy-to-file" >}}
 
 DFE(Direct File Export)는 SELECT 결과를 파일 또는 객체 하나로 저장합니다. COPY로 테이블, 뷰, 집계 결과 또는 다른 파일에서 읽은 행을 내보낼 수 있습니다.
 

@@ -16,6 +16,8 @@ original: /kr/dbms/reference/sql/syntax/system-session-alter-syntax/
 
 ## ALTER SYSTEM
 
+{{< sql_syntax name="system" >}}
+
 ### 명령어 목록
 
 | 명령어 | 설명 |
@@ -205,6 +207,8 @@ ALTER SYSTEM SET TRACE_LOG_LEVEL = 0x00000003;
 ---
 
 ## ALTER SESSION
+
+{{< sql_syntax name="session" >}}
 
 [INSERT_ERROR_PREVIEW / CLEAR_INSERT_ERRORS](#insert-preview)
 

@@ -12,6 +12,8 @@ VIEW는 `SELECT` 결과를 이름 있는 논리 객체로 저장해 재사용하
 
 ## CREATE VIEW
 
+{{< sql_syntax name="view" >}}
+
 ```sql
 CREATE VIEW view_name AS
 SELECT ...

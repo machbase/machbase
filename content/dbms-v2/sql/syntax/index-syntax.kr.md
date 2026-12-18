@@ -15,6 +15,8 @@ original: /kr/dbms/reference/sql/syntax/index-syntax/
 
 ## CREATE INDEX
 
+{{< sql_syntax name="create-index" >}}
+
 일반 인덱스 문법은 다음과 같습니다. DBMS 9.0의 검색 인덱스 옵션은
 [TRANSACTION 검색 인덱스](#transaction-검색-인덱스)를 참고하십시오.
 
@@ -192,6 +194,8 @@ CREATE INDEX idx_status ON device_status (status) INDEX_TYPE REDBLACK;
 <a id="drop-index"></a>
 
 ## DROP INDEX
+
+{{< sql_syntax name="drop-index" >}}
 
 ```sql
 drop_index_stmt ::= 'DROP INDEX' index_name

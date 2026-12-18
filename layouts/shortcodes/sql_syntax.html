@@ -1,0 +1,16 @@
+{{- $key := .Get "name" -}}
+{{- $entry := index (index site.Data "dbms-v2").grammar $key -}}
+{{- if not $entry }}{{ errorf "%s: SQL diagram %s missing" .Position $key }}{{ end -}}
+<figure class="syntax-figure" id="rail-{{ $key }}">
+  <figcaption><strong>{{ $entry.title }}</strong> <span>구문도</span>
+    <button type="button" data-expand-rail aria-pressed="false">확대</button>
+  </figcaption>
+  <div class="syntax-viewport" role="group" aria-label="{{ $entry.title }} 문법 그림" tabindex="0">
+    {{ $entry.svg | safeHTML }}
+  </div>
+  <p>{{ $entry.note }}</p>
+  <details><summary>텍스트 문법 보기</summary>
+    <pre><code>{{ $entry.text }}</code></pre>
+    <a href="/kr/dbms-v2/sql/grammar/">구문도와 기호 읽는 법</a>
+  </details>
+</figure>

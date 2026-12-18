@@ -14,6 +14,8 @@ original: /kr/dbms/reference/sql/syntax/pivot-syntax/
 
 ## 문법
 
+{{< sql_syntax name="pivot" >}}
+
 {{< dbms_since "v9.0.0" >}} 단일 집계와 고정 IN 목록은 8.5 계열에서도 지원합니다. 여러 집계, 별칭, 명시적 GROUP BY, IN (SELECT ...)는 9.0 계열부터 지원합니다.
 
 ```sql

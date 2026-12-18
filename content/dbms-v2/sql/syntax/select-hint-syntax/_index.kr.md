@@ -12,6 +12,10 @@ SELECT 힌트는 `/*+ ... */` 형식의 주석 블록으로 옵티마이저 동�
 
 ## 힌트 문법
 
+{{< sql_syntax name="hint-index" >}}
+
+{{< sql_syntax name="hint-sampling" >}}
+
 ```sql
 SELECT /*+ hint_clause */ ...
 SELECT /*+ hint1 hint2 */ ...

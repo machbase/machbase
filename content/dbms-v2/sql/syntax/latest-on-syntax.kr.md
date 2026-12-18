@@ -14,6 +14,8 @@ BNF 아래의 규칙을 함께 적용합니다.
 
 ## BNF
 
+{{< sql_syntax name="latest" >}}
+
 ```bnf
 <latest_opt> ::= ε | "LATEST" "ON" <column> "PARTITION" "BY"
                     <column_list> <tie_opt>

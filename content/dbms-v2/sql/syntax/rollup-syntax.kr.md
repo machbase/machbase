@@ -15,6 +15,10 @@ ROLLUP은 시간축 TAG의 반복 집계를 위한 저장과 조회 기능입니
 
 ## 생성
 
+{{< sql_syntax name="rollup" >}}
+
+{{< sql_syntax name="custom-rollup" >}}
+
 다음은 문법 형식이며 대괄호와 중괄호를 그대로 실행하지 않습니다.
 
 ```text
