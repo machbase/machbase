@@ -2,6 +2,7 @@
 {{- $currentPage := .currentPage -}}
 {{- $link := .link -}}
 {{- $item := .item -}}
+{{- if eq $item.Identifier "dbms-v2" }}{{ $link = relLangURL "dbms-v2/" }}{{ end -}}
 {{- $icon := .icon -}}
 {{- $external := .external -}}
 

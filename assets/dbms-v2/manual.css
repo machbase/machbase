@@ -167,7 +167,7 @@ dialog{padding:24px;width:min(680px,96vw);margin:10vh auto 0;color:var(--text);b
 dialog::backdrop{background:#0d203577}
 dialog form{justify-content:space-between;font-weight:650}
 dialog input{border:1px solid var(--line);border-radius:8px;width:100%;padding:11px;margin:15px 0 0}
-#search-status{font-size:13px;color:var(--dim)}
+#v2-finder-status{font-size:13px;color:var(--dim)}
 #results{max-height:53vh;overflow:auto}
 #results a{display:block;border-top:1px solid var(--line);padding:10px 14px}
 #results a:hover,#results a:focus-visible{background:var(--tint);text-decoration:none}

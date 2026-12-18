@@ -1,10 +1,11 @@
 /* Browser review for a local Hugo preview. Run with Playwright + Chromium installed.
-   node tools/dbms-v2/browser.cjs http://127.0.0.1:12345 [--all] */
+   node tools/dbms-v2/browser.cjs http://127.0.0.1:12345 [--all] [--widths] [--navigation] */
 const { chromium }=require('playwright');
 const assert=require('node:assert/strict');
 const root=process.argv[2]||'http://127.0.0.1:12345';
 const path='/kr/dbms-v2/';
 const all=process.argv.includes('--all');
+const varied=process.argv.includes('--widths');
 const problems=[];
 function check(cond,msg){ if(!cond) problems.push(msg); }
 async function page(browser,width,mode){
@@ -33,6 +34,37 @@ const cases=[
  ['42P01','reference/sqlstate/'],['21000','reference/sqlstate/'],
  ['에지','getting-started/edge-platform/'],['ERR_QP_JOIN_ON_FUTURE_TABLE','reference/error-codes/']
 ];
+async function navigation(browser){
+  // Test real clicks in the existing product menu, including the collapsed mobile tree.
+  for(const width of [1440,390]){
+    const p=await page(browser,width,'light');
+    await p.goto(root+'/kr/dbms/',{waitUntil:'load'});
+    if(width<768){
+      await p.locator('.hextra-hamburger-menu').first().click();
+      await p.locator('.hextra-sidebar-container a[href="/kr/dbms-v2/"]').first().waitFor({state:'visible'});
+    }
+    const link=p.locator('a[href="/kr/dbms-v2/"]:visible').first();
+    check((await link.innerText()).trim()==='DBMS(통합v2)',['review menu label',width]);
+    await link.click();
+    await p.waitForURL(root+path);
+    check(await p.locator('.hero h1').isVisible(),['Korean v2 entry',width]);
+    if(width<768)await p.locator('.menu-btn').click();
+    const back=width<768?'.mobile-products a[href="/kr/dbms/"]':'.products a[href="/kr/dbms/"]';
+    await p.locator(back).click();
+    await p.waitForURL(root+'/kr/dbms/');
+    check(!await p.locator('body.dbms-v2').count(),['Korean original',width]);
+    await p.close();
+  }
+  const p=await page(browser,1440,'light');
+  for(const uri of ['/dbms/','/ja/dbms/']){
+    await p.goto(root+uri,{waitUntil:'load'});
+    check(!await p.locator('a[href*="dbms-v2"]').count(),['review link outside Korean menu',uri]);
+  }
+  await p.close();
+  console.log('기존 페이지에서 통합v2 왕복 · 데스크톱과 모바일 · 영어와 일본어 메뉴 분리');
+}
+
+
 async function actions(browser){
  const p=await page(browser,1420,'light');
  const go=async s=>p.goto(root+path+s,{waitUntil:'load'});
@@ -194,18 +226,21 @@ async function inspect(browser,urls,width,mode){
 (async()=>{
  const browser=await chromium.launch({args:['--no-sandbox']});
  try {
+   if(process.argv.includes('--navigation'))await navigation(browser);
    await actions(browser);
    const p=await page(browser,1400,'light');
    const ix=await (await p.request.get(root+path+'search.json')).json();
    await p.close();
    const urls=ix.map(row=>row.url).filter(u=>all || /\/(dbms-v2|sql|grammar|copy-syntax|before-stop|edge-platform|interpolate|rollup|python|spike|validate-load|express-3038|first-file|tag|getting-started|array|boolean|manual-map|hybrid-search|functions-full|ranges|press-incident|error-codes|license|subsample)\/$/.test(u));
    const jobs=[];
-   for(const [width,mode] of [[390,'dark'],[1440,'light']]){
-     const num=all?3:1;
+   const screens=[[390,'dark'],[1440,'light']];
+   if(varied)screens.push([320,'light'],[768,'dark'],[1024,'light']);
+   for(const [width,mode] of screens){
+     const num=all && !varied ? 3 : 1;
      for(let j=0;j<num;j++)jobs.push(inspect(browser,urls.filter((u,i)=>i%num===j),width,mode));
    }
    await Promise.all(jobs);
-   console.log('렌더링',urls.length,'× 2 · 오류',problems.length);
+   console.log('렌더링',urls.length,'×',screens.length,'· 오류',problems.length);
    if(problems.length){console.log(JSON.stringify(problems));process.exitCode=1;}
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

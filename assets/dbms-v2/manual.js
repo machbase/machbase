@@ -7,7 +7,7 @@
   const dialog = $('#finder');
   const input = $('#find-input');
   const results = $('#results');
-  const status = $('#search-status');
+  const status = $('#v2-finder-status');
   const base = '/kr/dbms-v2/';
   const clean = text => text.toLowerCase().normalize('NFC').replace(/[\s_.$·()/:\-]+/g, '');
   const elem = (tag, text) => Object.assign(document.createElement(tag), {textContent: text});

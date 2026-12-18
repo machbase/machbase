@@ -142,7 +142,7 @@ def check(root, preview=False):
         if doc.tags['main'] != 1 or doc.tags['h1'] != 1:
             errors.append((url, 'expected one main and one h1',doc.tags['h1']))
         if doc.dups:
-            warnings.append((url, 'duplicate id', sorted(doc.dups)[:6]))
+            errors.append((url, "duplicate id", sorted(doc.dups)[:6]))
         for src in doc.missing_alt:
             errors.append((url, 'missing alt', src))
         for link in doc.links:
@@ -191,8 +191,12 @@ def check(root, preview=False):
         for f in (root/'dbms-v2', root/'ja/dbms-v2'):
             if (f/'index.html').exists():
                 errors.append((str(f.relative_to(root)),'unexpected localized review root'))
-        if PREFIX not in (root/'kr/dbms/index.html').read_text():
-            errors.append(('Korean menu', 'v2 missing'))
+        for page in ('kr/neo/index.html', 'kr/dbms/index.html', 'kr/dbms-8.5/index.html'):
+            previous = (root / page).read_text()
+            if previous.count(PREFIX) < 2:
+                errors.append((page, 'missing original-to-v2 navigation'))
+            if re.search(re.escape(PREFIX) + r'[a-z0-9]', previous):
+                errors.append((page, 'v2 tree in original sidebar'))
         for f in ['dbms/index.html','ja/dbms/index.html']:
             if '/dbms-v2/' in (root/f).read_text():
                 errors.append((f,'review menu in another language'))

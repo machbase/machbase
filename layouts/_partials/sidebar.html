@@ -64,7 +64,7 @@
 {{- end -}}
 
 {{- define "sidebar-tree" -}}
-  {{- if or (ge .level 10) (eq .context.Section "dbms-v2") -}}
+  {{- if ge .level 10 -}}
     {{- return -}}
   {{- end -}}
 
@@ -126,7 +126,10 @@
             {{- if and $toc $active (ne .Params.toc false) -}}
               {{- template "sidebar-toc" dict "page" . -}}
             {{- end -}}
-            {{- template "sidebar-tree" dict "context" . "page" $page "pageURL" $pageURL "level" (add $level 1) "toc" $toc -}}
+            {{- /* The review guide owns its tree. Keep this menu entry a direct link. */ -}}
+            {{- if ne .Type "dbms-v2" -}}
+              {{- template "sidebar-tree" dict "context" . "page" $page "pageURL" $pageURL "level" (add $level 1) "toc" $toc -}}
+            {{- end -}}
           </li>
         {{- end -}}
       {{- end -}}
@@ -209,7 +212,7 @@
   {{- $external := strings.HasPrefix .link "http" -}}
   {{- $open := .open | default true -}}
   {{- $hasChildren := false -}}
-  {{- with .context }}{{ if or .RegularPages .Sections }}{{ $hasChildren = true }}{{ end }}{{ end -}}
+  {{- with .context }}{{ if and (ne .Type "dbms-v2") (or .RegularPages .Sections) }}{{ $hasChildren = true }}{{ end }}{{ end -}}
   <div class="hextra-sidebar-item hx:group hx:relative hx:flex hx:items-center" data-active="{{ if .active }}true{{ else }}false{{ end }}">
     <a
       class="hx:flex hx:items-center hx:justify-between hx:gap-2 hx:grow hx:cursor-pointer hx:rounded-sm hx:px-2 hx:py-1.5 hx:text-sm hx:transition-colors [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]
