@@ -98,6 +98,10 @@ menu:
       name: DBMS(Unified)
       pageRef: /dbms
       weight: 30
+    - identifier: dbms-v2
+      name: DBMS(통합v2)
+      pageRef: /dbms-v2
+      weight: 32
     - identifier: dbms-v85
       name: DBMS(old v8.5)
       pageRef: /dbms-8.5
@@ -124,6 +128,11 @@ menu:
       weight: 50
 
 outputFormats:
+  v2search:
+    mediaType: application/json
+    baseName: search
+    isPlainText: true
+    notAlternative: true
   llms:
     mediaType: text/plain
     baseName: llms

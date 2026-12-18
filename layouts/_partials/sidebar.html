@@ -64,7 +64,7 @@
 {{- end -}}
 
 {{- define "sidebar-tree" -}}
-  {{- if ge .level 10 -}}
+  {{- if or (ge .level 10) (eq .context.Section "dbms-v2") -}}
     {{- return -}}
   {{- end -}}
 
@@ -89,7 +89,7 @@
             {{- end -}}
           {{- end -}}
         {{- end -}}
-        {{- if ne $menuPage.Params.sidebar.exclude true -}}
+        {{- if and (ne $menuPage.Params.sidebar.exclude true) (or (ne $menuItem.Identifier "dbms-v2") (eq $page.Lang "kr")) -}}
           {{- $items = $items | append $menuPage -}}
           {{- $menuNamesByPath = merge $menuNamesByPath (dict $menuPage.Path (or (T $menuItem.Identifier) $menuItem.Name)) -}}
         {{- end -}}

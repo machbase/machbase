@@ -1,0 +1,30 @@
+{{- $name := .Get 0 -}}
+{{- $d := index (index site.Data "dbms-v2").figures $name -}}
+{{- if not $d }}{{ errorf "Missing DBMS figure %s at %s" $name .Position }}{{ end -}}
+<figure class="v2-figure">
+<figcaption>{{ $d.title }}</figcaption>
+<div class="flow-frame">
+<svg role="img" aria-label="{{ $d.title }}" viewBox="0 0 760 285" xmlns="http://www.w3.org/2000/svg">
+<title>{{ $d.title }}</title>
+{{ range $k,$name := $d.labels }}<text class="flow-label" x="{{ index (slice 107 380 653) $k }}" y="25">{{ $name }}</text>{{ end }}
+<g fill="none" stroke="var(--a)" stroke-width="2">
+  <path d="M205 76 H226 Q241 76 241 91 V141 Q241 156 256 156 H263 M205 156 H264 M205 236 H226 Q241 236 241 221 V171 Q241 156 256 156"/>
+  <path d="M497 156 H506 Q519 156 519 141 V91 Q519 76 534 76 H552 M497 156 H550 M497 156 H506 Q519 156 519 171 V221 Q519 236 534 236 H552"/>
+  <path d="m256 150 6 6-6 6 M546 70l6 6-6 6 M546 150l6 6-6 6 M546 230l6 6-6 6"/>
+</g>
+{{ range $i,$set := slice $d.left $d.right }}
+  {{ range $j,$line := $set }}
+    <g transform="translate({{ if eq $i 0 }}10{{ else }}555{{ end }} {{ add 45 (mul $j 80) }})">
+      <rect width="195" height="62" rx="8" fill="{{ if eq $i 0 }}var(--wash){{ else }}var(--tint){{ end }}" stroke="var(--line)"/>
+      <text x="97" y="26">{{ index $line 0 }}</text><text x="97" y="47" class="flow-detail">{{ index $line 1 }}</text>
+    </g>
+  {{ end }}
+{{ end }}
+<rect x="265" y="91" width="230" height="130" rx="12" fill="#11364a"/>
+<text x="380" y="132" class="flow-core">{{ index $d.core 0 }}</text>
+<text x="380" y="163" class="flow-info">{{ index $d.core 1 }}</text>
+<text x="380" y="189" class="flow-info">{{ index $d.core 2 }}</text>
+</svg>
+</div>
+<div class="flow-compact">{{ range $i,$rows := slice $d.left (slice $d.core) $d.right }}<div><strong>{{ index $d.labels $i }}</strong><ul>{{ range $rows }}<li>{{ delimit . " · " }}</li>{{ end }}</ul></div>{{ end }}</div>
+<p>{{ $d.note }}</p></figure>

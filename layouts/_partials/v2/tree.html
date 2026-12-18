@@ -1,0 +1,11 @@
+{{- range .Pages.ByWeight -}}
+  {{- if not .Params.hiddenNav -}}
+    {{- if .IsSection -}}
+      <li><details><summary>{{ .LinkTitle }}</summary>
+      <ul><li><a href="{{ .RelPermalink }}">{{ .LinkTitle }} 개요</a></li>{{ partial "v2/tree.html" . }}</ul>
+      </details></li>
+    {{- else -}}
+      <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

@@ -1,0 +1,11 @@
+{{- $items := slice -}}
+{{- range (where .Site.Pages "Section" "dbms-v2").ByTitle -}}
+{{- if in (slice "section" "page") .Kind -}}
+{{- $path := slice -}}
+{{- range .Ancestors.Reverse }}{{ if and (not .IsHome) (ne .RelPermalink $.RelPermalink) }}{{ $path = $path | append .LinkTitle }}{{ end }}{{ end }}
+{{- $text := replaceRE "\\s+" " " .Plain -}}
+{{- $heading := delimit .Fragments.Identifiers " " -}}
+{{- $items = $items | append (dict "title" .Title "path" (delimit $path " / ") "url" .RelPermalink "summary" (.Params.description | default (truncate 105 "" $text)) "h" $heading "text" (truncate 3500 "" $text)) -}}
+{{- end -}}
+{{- end -}}
+{{- $items | jsonify -}}

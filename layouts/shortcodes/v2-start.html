@@ -1,0 +1,22 @@
+{{- $img := (index site.Data "dbms-v2").photos.assembly -}}
+<div class="hero">
+  <div class="hero-story">
+    <p class="overline">MACHBASE V9</p>
+    <h1>에지에서 시작하는<br>산업용 데이터 플랫폼</h1>
+    <p>센서가 기록한 진동, 설비 정보, 작업 이력과 정비 문서를 현장에서 함께 분석하세요. 필요한 결과만 골라 중앙 시스템에 전달할 수 있습니다.</p>
+    <div class="actions"><a href="/kr/dbms-v2/getting-started/quick-start/">10분 SQL 실습 →</a><a href="/kr/dbms-v2/whats-new/">9.0 신규 기능</a></div>
+  </div>
+  <figure><img alt="{{ $img.alt }}" src="/images/dbms-v2/assembly.jpg" fetchpriority="high">
+  <figcaption><a href="{{ $img.source }}">사진 · {{ $img.author }}</a> / <a href="{{ $img.url }}">{{ $img.license }}</a></figcaption></figure>
+</div>
+<button class="hero-search" type="button" data-find>
+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+ <span>SQL, 작업, 오류 번호 검색</span><kbd>Ctrl K</kbd>
+</button>
+<div class="shortcuts"><strong>바로 찾기</strong>
+  <a href="/kr/dbms-v2/operations/install/">설치</a>
+  <a href="/kr/dbms-v2/sql/">SQL 레퍼런스</a>
+  <a href="/kr/dbms-v2/connect/python/">Python</a>
+  <a href="/kr/dbms-v2/ingestion/validate-load/">CSV 검증</a>
+  <a href="/kr/dbms-v2/troubleshooting/express-3038/">오류 3038</a>
+</div>

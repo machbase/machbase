@@ -1,0 +1,35 @@
+assembly:
+  title: KUKA Industrial Robots IR
+  alt: 차체 양쪽에 설치된 여러 산업용 로봇 팔
+  author: Mixabest
+  source: https://commons.wikimedia.org/wiki/File:KUKA_Industrial_Robots_IR.jpg
+  license: CC BY-SA 3.0
+  url: https://creativecommons.org/licenses/by-sa/3.0/
+meter:
+  title: 20250210 Electronic electricity meter
+  alt: 누적 전력량과 단위를 표시하는 전자식 전력량계
+  author: Rakoon
+  source: https://commons.wikimedia.org/wiki/File:20250210_Electronic_electricity_meter.jpg
+  license: CC0 1.0
+  url: https://creativecommons.org/publicdomain/zero/1.0/
+foundry:
+  title: Automation of foundry with robot
+  alt: 주조 공정의 작업물을 다루는 로봇 팔
+  author: KUKA Roboter GmbH, Bachmann
+  source: https://commons.wikimedia.org/wiki/File:Automation_of_foundry_with_robot.jpg
+  license: Public domain
+  url: https://commons.wikimedia.org/wiki/File:Automation_of_foundry_with_robot.jpg#Licensing
+wind:
+  title: Wind farm at sunset
+  alt: 해 질 무렵 산등성이에 늘어선 풍력 발전 터빈
+  author: Always dreamin
+  source: https://commons.wikimedia.org/wiki/File:Wind_farm_at_sunset.jpg
+  license: CC0 1.0
+  url: https://creativecommons.org/publicdomain/zero/1.0/
+server:
+  title: Front of server racks at NERSC
+  alt: 데이터 센터에서 두 줄로 배치한 서버 랙과 가운데 통로
+  author: Derrick Coetzee
+  source: https://commons.wikimedia.org/wiki/File:Front_of_server_racks_at_NERSC.jpg
+  license: CC0 1.0
+  url: https://creativecommons.org/publicdomain/zero/1.0/

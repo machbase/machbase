@@ -1,0 +1,3 @@
+<ol class="path-strip" aria-label="{{ .Get 0 }}">
+{{ range after 1 .Params }}<li>{{ . | markdownify }}</li>{{ end }}
+</ol>

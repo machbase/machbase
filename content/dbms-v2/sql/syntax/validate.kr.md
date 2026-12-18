@@ -1,0 +1,160 @@
+---
+type: dbms-v2
+title: VALIDATE
+weight: 232
+toc: true
+original: /kr/dbms/reference/sql/syntax/validate/
+---
+
+{{< dbms_since "v9.0.0" >}}
+
+[파일 검사부터 오류 행 재처리까지 따라 하기](/kr/dbms-v2/ingestion/validate-load/)
+
+Standard Edition에서 파일이나 SELECT 결과를 대상 테이블에 쓰지 않고 검사합니다.
+파일을 그대로 읽을 때는 [COPY FROM FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from), 열 변환·필터·조인·집계에는 [INSERT SELECT](/kr/dbms-v2/sql/syntax/dml-syntax/#insert-select)를 사용합니다.
+
+```text
+VALIDATE COPY table_name [METADATA] [(column_list)]
+FROM FILE 'path_or_uri' [, 'another_path_or_uri' ...]
+[FORMAT format_name]
+[WITH ('key=value', ...)]
+[BY NAME]
+[ON ERROR STOP | ON ERROR IGNORE]
+
+VALIDATE INSERT INTO table_name [METADATA] [(column_list) | BY NAME]
+SELECT ...
+[ON ERROR STOP | ON ERROR IGNORE]
+```
+
+대상 INSERT 권한과 원본 읽기 권한이 필요합니다.
+`INSERT ... VALUES`에는 적용되지 않습니다.
+WHERE, JOIN, GROUP BY, LIMIT을 거친 SELECT 출력만 대상 검사를 받습니다.
+검증은 키를 예약하지 않으며 파일과 대상이 바뀌면 실제 적재 결과도 달라질 수 있습니다.
+
+## 오류 처리 선택 {#policy}
+
+CSV·TSV의 읽기 단계와 대상 테이블에 값을 넣는 단계는 별도로 설정합니다. 표의 —는 옵션 생략입니다.
+
+| 실행 | READ | ON ERROR | 동작 |
+|---|---|---|---|
+| VALIDATE | — | — | 양쪽 오류 수집, 저장 0건 |
+| VALIDATE | `on_error=error` | STOP | 첫 오류에서 중단 |
+| LOAD | — | — | 첫 오류에서 중단 |
+| LOAD | `on_error=skip` | — | 읽기 오류만 건너뜀. 새 세션 진단 없음 |
+| LOAD | — | IGNORE | 대상 오류만 수집, 읽기 오류에서 중단 |
+| LOAD | `on_error=skip` | IGNORE | 양쪽 오류 수집, 정상 행 저장 |
+
+LOAD는 `VALIDATE`를 생략한 실제 적재를 뜻합니다.
+`ON ERROR STOP`은 대상 오류에 적용됩니다.
+레코드 경계가 모호한 인용 오류, 파일 접근 실패, SELECT 식 평가 실패, 메모리 부족 및 취소는 문장을 중단할 수 있습니다.
+다른 형식은 해당 READ 규칙을 따릅니다.
+
+## 열 순서와 이름으로 매핑하기 {#mapping}
+
+온도와 습도가 모두 DOUBLE이면 순서가 바뀌어도 타입 검사를 통과합니다.
+테이블이 온도, 습도 순이고 입력이 습도 65, 온도 23 순이면 위치순으로는 온도가 65가 됩니다.
+`BY NAME`을 사용하면 온도는 23입니다.
+
+[수정 CSV](/assets/dbms-9.0/dfq/validation/sensors-fixed.csv)를 `/srv/dfq/`에 둡니다.
+빈 실습 스키마에서 아래 세 검사는 모두 2건이 통과합니다.
+[실습 SQL](/assets/dbms-9.0/dfq/validation/mapping.sql)은 다음 트랜잭션과 미리보기 예제도 포함합니다.
+
+```sql
+CREATE TRANSACTION TABLE ZZ_MAP (ID LONG PRIMARY KEY, LABEL VARCHAR(4));
+
+VALIDATE COPY ZZ_MAP(LABEL, ID)
+FROM FILE '/srv/dfq/sensors-fixed.csv' FORMAT CSV
+WITH ('header=true');
+
+VALIDATE COPY ZZ_MAP
+FROM FILE '/srv/dfq/sensors-fixed.csv' FORMAT CSV
+WITH ('header=true') BY NAME;
+
+VALIDATE INSERT INTO ZZ_MAP BY NAME
+SELECT * FROM READ('/srv/dfq/sensors-fixed.csv', 'format=csv', 'header=true');
+```
+
+- 위치순이 기본입니다. 명시적 대상 열 목록과 `BY NAME`은 함께 지정할 수 없습니다. 생략한 대상 열은 기존 INSERT의 DEFAULT, NULL, 자동증가 규칙을 따릅니다.
+- 헤더가 없거나 계산식이면 `AS`로 이름을 지정합니다. 자동 생성된 헤더 이름, 중복 이름, 대상에 없는 이름으로 매핑이 실패하면 IGNORE로 건너뛸 수 없습니다.
+
+```sql
+CREATE TRANSACTION TABLE ZZ_SOURCE (
+    SEQ INTEGER PRIMARY KEY,
+    DEVICE_NO LONG,
+    NOTE VARCHAR(16)
+);
+
+INSERT INTO ZZ_SOURCE VALUES (1, 10, 'ok');
+INSERT INTO ZZ_SOURCE VALUES (2, 10, 'new');
+INSERT INTO ZZ_SOURCE VALUES (3, 11, 'longer');
+
+VALIDATE INSERT INTO ZZ_MAP BY NAME
+SELECT NOTE AS LABEL, DEVICE_NO AS ID
+FROM ZZ_SOURCE
+ORDER BY SEQ;
+
+SELECT SELECT_ROW, COLUMN_NAME, REASON,
+       DUPLICATE_SOURCE, CONFLICT_SELECT_ROW
+FROM V$INSERT_ERRORS ORDER BY ERROR_NO;
+```
+
+첫 행이 통과하고 두 번째는 ID 중복, 세 번째는 LABEL 길이 초과입니다. 한 행에서는 처음 발견한 오류만 기록하므로 수정 후 다시 검사합니다.
+
+## 대상별 검사 범위 {#targets}
+
+- TRANSACTION — PK, 복합 UNIQUE, JSON 경로 UNIQUE를 검사합니다. 생략한 자동증가 값은 예측하지 않습니다.
+- LOOKUP, VOLATILE — 기존 키와 입력 내 중복을 확인합니다. IGNORE로 기존 값을 덮어쓰지 않습니다.
+- LOG — 타입, 길이와 저장 가능한 값을 확인합니다. 재입력 시 중복을 직접 확인합니다.
+- TAG — 같은 이름의 반복 측정은 허용합니다. 상하한과 신규 태그 조건을 검사하되 태그를 등록하지 않습니다. `METADATA`를 지정하면 이름 중복과 상하한을 검사합니다.
+
+## 반영 상태 확인 {#apply}
+
+검증이 끝나면 다음 14개 컬럼을 한 행으로 반환합니다.
+
+```text
+EXECUTION_ID, EXECUTION_MODE, OPERATION, TARGET_TABLE, STATUS, APPLY_STATUS,
+SELECT_ROWS, VALID_ROWS, READ_REJECTED, TARGET_REJECTED, REJECTED_ROWS,
+INSERTED_ROWS, STORED_ERRORS, OMITTED_ERRORS
+```
+
+검증은 요약 한 행을 반환합니다.
+실제 적재에서는 삽입 건수를 확인하고 `ON ERROR IGNORE`를 썼다면 같은 연결에서 [진단 뷰](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#insert-errors)를 확인합니다.
+
+| STATUS | 처리 결과 |
+|---|---|
+| VALID / INVALID | 검증 완료, 거부 없음 / 거부 있음. 입력 0건도 VALID 가능 |
+| SUCCESS / PARTIAL_SUCCESS / ALL_REJECTED | 전체 성공 / 일부 성공 / 전부 거부 |
+| FAILED | 중단. SQL 오류와 FATAL_MESSAGE 확인 |
+
+| APPLY_STATUS | 실제 저장 상태 |
+|---|---|
+| NOT_APPLIED | 검증만 수행 |
+| COMMITTED / PENDING_COMMIT / ROLLED_BACK | 확정 / 명시적 트랜잭션에서 확정 대기 / 취소 |
+| APPLIED / PARTIAL / UNKNOWN | 정상 행 반영 / 중단 전 일부 반영 / 대상 직접 확인 필요 |
+
+위 예제의 ZZ_MAP과 ZZ_SOURCE로 실행합니다. 1건은 확정 대기, 2건은 거부됩니다. 취소 후 ZZ_MAP은 0행입니다.
+
+```sql
+BEGIN;
+
+INSERT INTO ZZ_MAP BY NAME
+SELECT NOTE AS LABEL, DEVICE_NO AS ID
+FROM ZZ_SOURCE
+ORDER BY SEQ
+ON ERROR IGNORE;
+
+SELECT STATUS, APPLY_STATUS, INSERTED_ROWS, REJECTED_ROWS
+FROM V$INSERT_RESULT;
+SELECT ID, LABEL FROM ZZ_MAP ORDER BY ID;
+
+ROLLBACK;
+
+SELECT COUNT(*) FROM ZZ_MAP;
+```
+
+진단은 문장 종료 시점의 기록입니다.
+이후 COMMIT이나 ROLLBACK으로 갱신되지 않습니다.
+중단 전에 `INSERTED_ROWS`가 1이어도 TRANSACTION의 ROLLED_BACK이면 0건, LOG의 PARTIAL이면 1건이 남습니다.
+재시도 전에 대상을 조회하세요.
+
+[CSV](/kr/dbms-v2/ingestion/validate-load/) · [ALTER SESSION](/kr/dbms-v2/sql/syntax/system-session-alter-syntax/#insert-preview)

@@ -1,0 +1,7 @@
+{{- $key := .Get 0 -}}
+{{- $item := index (index site.Data "dbms-v2").photos $key -}}
+{{- if not $item }}{{ errorf "%s: unknown photograph %s" .Position $key }}{{ end }}
+<figure class="field-photo photo-{{ $key }}">
+  <img src="/images/dbms-v2/{{ $key }}.jpg" alt="{{ $item.alt }}" loading="lazy">
+  <figcaption>{{ .Get 1 }} <small>사진 <a href="{{ $item.source }}">{{ $item.title }}</a> · {{ $item.author }} · <a href="{{ $item.url }}">{{ $item.license }}</a></small></figcaption>
+</figure>

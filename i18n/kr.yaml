@@ -23,3 +23,5 @@ dbms-v85: "DBMS(old v8.5)"
 dbms_version_unsupported: "{{ .Version }}부터 미지원"
 dbms_version_changed: "{{ .Version }}부터 동작 변경"
 dfe: "DFE(파일 직접 내보내기)"
+
+dbms-v2: "DBMS(통합v2)"

@@ -1,0 +1,86 @@
+{{- $root := .Site.GetPage "/dbms-v2" -}}
+{{- $home := eq .RelPermalink $root.RelPermalink -}}
+{{- $css := resources.Get "dbms-v2/manual.css" | minify | fingerprint -}}
+{{- $js := resources.Get "dbms-v2/manual.js" | fingerprint -}}
+<!DOCTYPE html>
+<html lang="{{ .Language.LanguageCode }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ .Title }} · Machbase DBMS(통합v2)</title>
+<meta name="robots" content="noindex,nofollow">
+{{- with .Description }}<meta name="description" content="{{ . }}">{{ end }}
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<script>try {document.documentElement.dataset.theme=localStorage.getItem("dbms-v2-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script defer src="{{ $js.RelPermalink }}"></script>
+{{- if or .Params.lab .Params.labs (in .RawContent "v2-lab") }}
+{{- $labJS := resources.Get "dbms-v2/labs.js" | fingerprint }}
+<script defer src="{{ $labJS.RelPermalink }}"></script>
+{{ end }}
+</head>
+<body class="dbms-v2{{ if $home }} manual-home{{ end }}" data-search="{{ $root.RelPermalink }}search.json">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="top"><div class="top-wrap">
+<button class="menu-btn" aria-expanded="false" aria-controls="v2-nav" aria-label="목차 열기">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<a href="{{ $root.RelPermalink }}" class="brand" aria-label="Machbase DBMS 통합v2 홈"><img width="146" height="30" alt="Machbase" src="/images/logo_machbase.png"></a>
+<nav aria-label="제품 메뉴" class="products">
+<a href="/kr/neo/">MACHBASE NEO</a>
+<a href="/kr/dbms/">DBMS(통합)</a>
+<a aria-current="true" href="{{ $root.RelPermalink }}">DBMS(통합v2)</a>
+<a href="/kr/dbms-8.5/">DBMS(old v8.5)</a>
+</nav>
+<button type="button" class="search-button" aria-label="v2 문서 검색" data-find>
+<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<span>v2 문서 검색</span><kbd>Ctrl K</kbd></button>
+<button type="button" class="theme" aria-label="색상 모드 전환" title="색상 모드 전환">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg></button>
+</div></header>
+<div class="frame">
+<aside id="v2-nav"><nav aria-label="매뉴얼 목차">
+<div class="nav-title"><strong>DBMS 가이드</strong><span>통합 v2</span></div>
+<div class="mobile-products"><a href="/kr/dbms/">기존 통합본</a><a href="/kr/neo/">Neo</a></div>
+{{ partialCached "v2/sidebar.html" $root .Language.Lang }}
+</nav></aside>
+<div class="veil" hidden></div>
+<main id="content" tabindex="-1">
+{{- if not $home -}}
+<div class="crumbs"><nav aria-label="현재 위치">
+{{- range .Ancestors.Reverse -}}
+  {{- if not .IsHome }}<a href="{{ .RelPermalink }}">{{ if eq .RelPermalink $root.RelPermalink }}DBMS{{ else }}{{ .LinkTitle }}{{ end }}</a><span>/</span>{{ end }}
+{{- end -}}
+<span aria-current="page">{{ .LinkTitle }}</span>
+</nav>
+{{- with .Params.original -}}<a class="compare" href="{{ . }}" target="_blank" rel="noopener">원문 비교 ↗</a>{{ end }}</div>
+<h1>{{ .Title }}</h1>
+{{- with .Params.description -}}<p class="lead">{{ . }}</p>{{- end }}
+{{ if .Params.toc }}<details class="mobile-toc"><summary>이 페이지에서</summary>{{ .TableOfContents }}</details>{{ end }}
+{{- end -}}
+<article class="prose">{{ .Content }}</article>
+{{ if not $home }}
+<footer class="page-end">
+{{- with .Params.nextstep -}}{{- with site.GetPage (printf "/dbms-v2/%s" .) -}}
+<a href="{{ .RelPermalink }}"><small>다음 단계</small>{{ .Title }} →</a>
+{{- end }}{{ else }}
+{{- with .Parent -}}<a href="{{ .RelPermalink }}"><small>상위 문서</small>← {{ .Title }}</a>{{ end }}
+{{- end }}
+<a href="{{ $root.RelPermalink }}sql/"><small>바로 찾기</small>SQL 레퍼런스 →</a></footer>
+{{ end }}
+<div class="review">한국어 리뷰본 · DBMS 8.5 / 8.7 / 9.0
+{{- with .Params.original }}<a target="_blank" rel="noopener" href="{{ . }}">기존 통합본 열기 ↗</a>{{ end }}</div>
+</main>
+{{ if not $home }}
+<aside class="on-page"><div class="toc-inner">
+{{ if .Params.toc }}<strong>이 페이지에서</strong>{{ .TableOfContents }}{{ end }}
+<div class="more"><button data-top>맨 위로 ↑</button>
+{{- with .OutputFormats.Get "markdown" -}}<a href="{{ .RelPermalink }}">Markdown 보기</a>{{ end }}</div>
+</div></aside>
+{{ end }}
+</div>
+<dialog id="finder" aria-label="DBMS 통합v2 검색">
+<form method="dialog"><label for="find-input">통합v2 검색</label><button aria-label="검색 닫기">닫기 <kbd>Esc</kbd></button></form>
+<input id="find-input" type="search" autocomplete="off" placeholder="기능이나 증상 입력 · 예) 보간, CSV 적재, 3038">
+<p role="status" id="search-status"></p><div id="results"></div>
+</dialog>
+</body></html>
