@@ -2,6 +2,7 @@
 type: dbms-v2
 title: 직접 준비한 정비 문서로 RAG 구성
 weight: 30
+nextstep: ai-search/knowledge-model
 toc: true
 original: /kr/dbms/ai-search-graphrag/document-rag/
 description: 원문과 문단 ID를 남긴 뒤 질문과 문단을 같은 임베딩 공간에서 비교합니다.
@@ -13,26 +14,42 @@ description: 원문과 문단 ID를 남긴 뒤 질문과 문단을 같은 임베
 
 {{< v2-path "한 문서의 검색 준비" "원본과 버전" "문단과 위치" "임베딩" "벡터 저장" "근거 확인" >}}
 
-문서를 바꾸면 이전 문단의 벡터와 인용 위치도 함께 바뀝니다. 같은 제목의 문서가 두 버전일 때 새 문단만 검색되는지 확인하세요. 외부 모델을 사용한다면 원문을 전달하기 전에 전송 범위를 확인합니다.
+예제의 Python 프로그램이 문단과 질문을 각각 CPU에서 숫자 1,024개로 바꾸고,
+Machbase가 허용된 사업장 안의 문단을 검색합니다.
+`ask`의 출력은 원문과 출처를 모은 `evidence`와 답변 생성 모델에 보낼 `prompt`입니다.
+사용자가 읽을 최종 문장을 생성하려면 별도 모델을 연결해야 합니다.
+
+| 단계 | 처리 위치 | 데이터가 이동하는 범위 |
+|---|---|---|
+| 최초 패키지·모델 준비 | Python을 실행할 컴퓨터 | 지정한 패키지와 BGE-M3 모델 파일을 내려받아 캐시에 저장 |
+| 문서 적재 | Python의 CPU → DBMS | 문단 본문·ID·출처와 계산한 벡터를 전송 |
+| 질문 검색 | Python과 DBMS | 검색 종류에 따라 검색어, 질문 벡터 또는 두 값을 전송 |
+| 답변 생성 | 앱이 별도로 선택한 모델 | 사용자가 읽을 수 있고 전달이 허용된 질문·원문·인용 정보만 제공 |
+
+이미 모델과 SDK가 준비된 경우 이 예제의 임베딩 계산은 Python 프로세스에서 이루어집니다.
+별도 서비스에서 임베딩을 계산한다면 질문과 원문이 어디로 전송되는지,
+출력 차원과 정규화 방식이 같은지 확인하세요.
 
 ## 문서 준비와 모델 실행
 
 문서를 청크로 나누고 같은 모델로 문서와 질문을 임베딩해 검색합니다. SQL 검색 실습과 별도의 테이블을 사용합니다.
 
-이 프로그램은 기본 6문장 또는 사용자가 준비한 문서 청크를 **실제 BGE-M3로 임베딩**해
-저장하고, 질문을 같은 모델로 변환해 근거와 LLM용 프롬프트를 만듭니다.
-
-모델은 이 프로그램 안에서 실행됩니다. DB가 모델을 실행하는 구조가 아닙니다. 최종 LLM 호출도
-이 프로그램이 하지 않으므로, 사용하는 서비스의 SDK에 직접 연결해야 합니다.
+[접속 환경 준비](/kr/dbms-v2/ai-search/getting-started/#접속-준비)에서 `M89_HOST`, `M89_PORT`,
+`M89_USER`, `M89_PASSWORD`를 설정하고 `M89_RAG`가 없는 9.0 Standard 실습 DB를 사용합니다.
+[고정 숫자 실습](/kr/dbms-v2/ai-search/getting-started/)의 `M89_DOCS`와 이름과 차원이 모두 다릅니다.
+하나의 문서에 여러 버전이 있다면 문단 ID·출처와 현재 공개할 버전을 먼저 정하세요.
 
 ### 설치
 
-새 Python 가상환경에서, DBMS 9.0 Python SDK wheel을 설치합니다. `M89_PYTHON_WHEEL`에 설치 파일 경로를 지정합니다.
+Python 3.10 이상에서 새 가상환경을 준비합니다.
+다음은 9.0 배포본에 포함된 Python 2.5 wheel을 사용하는 예입니다.
+다른 컴퓨터에 wheel을 복사했다면 `M89_PYTHON_WHEEL`에 그 컴퓨터의 절대 경로를 넣으세요.
+[Python 패키지 설치와 확인](/kr/dbms-v2/connect/python/#설치)에서 파일명과 실제 설치 경로를 확인할 수 있습니다.
 
 ```bash
 python3 -m venv m89-venv
 . m89-venv/bin/activate
-export M89_PYTHON_WHEEL=/path/to/provided-sdk.whl
+export M89_PYTHON_WHEEL="$MACHBASE_HOME/3rd-party/python3-module/machbaseapi-2.5-py3-none-any.whl"
 python -m pip install "$M89_PYTHON_WHEEL"
 python -m pip install 'torch==2.6.0' --index-url https://download.pytorch.org/whl/cpu
 python -m pip install 'sentence-transformers==4.1.0' 'transformers==4.51.3' 'numpy==2.2.4'
@@ -50,7 +67,7 @@ python -c 'import machbaseAPI; print(machbaseAPI.__file__)'
 
 ### `89_rag.py` 전체 코드
 
-[전체 코드 다운로드: 89_rag.py](/assets/dbms-9.0/89_rag.py)
+[89_rag.py 전체 코드 다운로드](/assets/dbms-9.0/89_rag.py)
 
 <details>
 <summary>전체 코드 보기</summary>
@@ -238,37 +255,57 @@ if __name__ == '__main__':
 
 ### 순서대로 실행
 
-앞에서 설정한 M89_HOST, PORT, USER, PASSWORD를 같은 터미널에서 유지합니다.
+앞에서 활성화한 가상환경과 접속 환경 변수를 유지합니다. `89_rag.py`를 저장한 디렉터리에서
+처음에만 `load`를 실행하세요. 아래 명령은 예제 문단 여섯 개를 사용합니다.
+내 문서부터 시작하려면 바로 [JSON 적재](#내-문서-넣기)로 이동합니다.
 
 ```bash
 python 89_rag.py load --index ivf
+```
+
+성공하면 `READY rows=6 dimension=1024 index=ivf`가 표시됩니다. 실패하면 같은 이름으로
+`load`부터 반복하지 마세요. 테이블과 인덱스가 부분적으로 남아 있을 수 있습니다.
+
+```bash
 python 89_rag.py status
+```
+
+행 수 6, `M89_RAG_V`와 `M89_RAG_T`의 `READY`를 확인합니다. 이제 질문만 바꿔 검색할 수 있습니다.
+
+```bash
 python 89_rag.py ask '펌프 밸브를 어떻게 점검하나요?' --tenant 1 --kind text
 python 89_rag.py ask '펌프 밸브를 어떻게 점검하나요?' --tenant 1 --kind exact
 python 89_rag.py ask '펌프 밸브를 어떻게 점검하나요?' --tenant 1 --kind auto
 python 89_rag.py ask '펌프 밸브를 어떻게 점검하나요?' --tenant 1 --kind hybrid --top-k 3
 ```
 
-`load` 출력은 `READY rows=6 dimension=1024 index=ivf`이고, `status`도 행 수 6과 READY를
-보여 줍니다.
+| `--kind` | 질문 임베딩 계산 | `SCORE`를 읽는 방향 |
+|---|---|---|
+| `text` | 없음 | BM25 점수가 큰 순서 |
+| `exact` | CPU에서 계산 | 벡터 거리가 작은 순서 |
+| `auto` | CPU에서 계산 | 선택된 검색 경로에서 벡터 거리가 작은 순서 |
+| `hybrid` | CPU에서 계산 | [결합 점수](/kr/dbms-v2/ai-search/search-indexes/#hybrid-rank)가 큰 순서 |
+
+검색 방식이 다르면 점수의 단위가 다릅니다. 문단 ID와 원문을 나란히 놓고 질문에 대한 근거인지 확인하세요.
 
 `ask`는 두 가지를 출력합니다.
 
 - `evidence`: 문서 ID, 청크 번호, 출처, 본문, 점수
 - `prompt`: 그대로 인용할 수 있게 정리한 근거
 
-확인할 것은 tenant 격리입니다. tenant 1로 검색했을 때 다른 사업장 문서인 ID5가 나오면 안
-됩니다.
+먼저 **사업장 1 결과에 다른 사업장의 ID 5가 없는지** 확인하세요. 첫 검색의
+`M89_DOCS`에서 다른 사업장이었던 ID 4는 이 예제에서는 사업장 1의 DB 복원 문단입니다.
+두 실습의 ID와 순위를 그대로 비교하지 마세요.
 
-순위는 실제 모델과 본문에 따라 정해지므로, [첫 검색](/kr/dbms-v2/ai-search/getting-started/) 숫자 예제의 순위가 그대로 나오기를
-기대하지 마십시오.
+`--tenant`는 실습에서 집합을 바꾸는 용도입니다. 실제 앱은 인증된 사용자의 사업장을 결정하고,
+같은 사업장 안에서도 문서별 제한이 있다면 [접근 목록을 함께 적용](/kr/dbms-v2/ai-search/search-indexes/#권한과-업무-필터)하세요.
 
-HNSW를 실습하려면 이 프로그램이 만든 **M89_RAG만** cleanup한 뒤 `load --index hnsw`로 다시
-시작합니다.
+HNSW로 새로 실습하려면 **직접 만든 M89_RAG**의 보존 필요 여부를 확인하고
+[해당 실습만 정리](/kr/dbms-v2/ai-search/troubleshooting/#cleanup)한 뒤 `load --index hnsw`를 실행합니다.
 
-이 CLI는 새 프로세스를 띄울 때마다 모델을 로딩하므로 질문마다 로딩 시간이 듭니다. 실제
-서비스는 모델을 서버 프로세스에 한 번 올려 두고 질문마다 재사용하며, DB 연결도 pool로
-관리합니다.
+`load`, `replace`와 벡터를 쓰는 `ask`는 새 프로세스마다 모델을 읽습니다.
+`status`, `cleanup`과 `ask --kind text`는 모델을 실행하지 않습니다.
+서비스에서는 모델 인스턴스를 재사용하고 DB 연결의 수명은 별도로 관리하세요.
 
 ### 내 문서 넣기
 
@@ -292,14 +329,24 @@ HNSW를 실습하려면 이 프로그램이 만든 **M89_RAG만** cleanup한 뒤
 ]
 ```
 
+**처음 생성하는 경우**에만 실행합니다. 예시 JSON 두 행을 읽으면 전체 행 수는 2입니다.
+
 ```bash
-# 빈 실습 DB에 자기 자료를 처음 적재할 때
 python 89_rag.py load --documents docs.json --index hnsw
-# 이미 있는 테이블에서 해당 tenant/doc_id 문서의 모든 청크를 원자 교체할 때
-python 89_rag.py replace --documents docs.json
 ```
 
-`load`는 빈 테이블에 처음 적재할 때만 사용합니다. 기본 load를 이미 했다면 같은 테이블에 또
+**기존 테이블에 문서를 추가하거나 교체하는 경우**에는 다음 명령만 실행합니다.
+
+```bash
+python 89_rag.py replace --documents docs.json
+python 89_rag.py status
+```
+
+`REPLACED 2`는 이번 파일에서 입력한 청크 수입니다.
+기본 데이터 6행에 `pump-rev2`를 처음 넣었다면 전체가 8행입니다.
+같은 두 청크를 그대로 교체해도 전체는 8행으로 유지됩니다.
+
+`load`는 `M89_RAG` 테이블이 없는 상태에서 새로 만듭니다. 기본 load를 이미 했다면 같은 테이블에 또
 load하지 않고, 기존 데이터를 유지한 채 문서를 넣거나 바꾸는 `replace`를 사용합니다.
 
 `replace`는 JSON에 들어 있는 `(tenant,doc_id)` 조합마다 다음을 수행합니다.
@@ -318,8 +365,7 @@ load하지 않고, 기존 데이터를 유지한 채 문서를 넣거나 바꾸�
 색인 구축 중 실패했다면 상태를 먼저 확인하고, 자신이 만든 M89_RAG만 정리한 뒤 다시
 load합니다.
 
-이 프로그램은 테이블명과 컬럼명을 코드에 고정해 두고, 질문과 tenant, Top-K만 값으로 바인딩
-합니다.
+이 프로그램은 테이블명과 컬럼명을 코드에 고정합니다. 검색어, 질문 벡터, 사업장과 반환 개수 등은 값으로 바인딩합니다.
 
 ### LLM 연결 시 입력
 

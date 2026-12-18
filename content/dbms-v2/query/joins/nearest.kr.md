@@ -13,11 +13,13 @@ description: 두 수집기의 시계가 어긋난 경우 시간 차가 가장 �
 
 21초에서 NEAREST는 22초의 484를, ASOF는 18초의 324를 고릅니다. 사건의 원인을 분석할 때 미래 값이 섞이지 않아야 한다면 ASOF가 적합합니다.
 
-[ASOF](/kr/dbms-v2/query/joins/asof/)와 [LT](/kr/dbms-v2/query/joins/lt/)는 이벤트보다 과거만 보지만,
-NEAREST는 **전후를 모두 보고 시간차가 가장 작은** 관측을 고릅니다.
+NEAREST는 같은 장치의 앞뒤 실측에서 **시각 차이의 절댓값**이 가장 작은 행을 고릅니다.
+이벤트 순간의 값을 새로 계산하지 않습니다. 정지처럼 값이 갑자기 달라지는 곳에서는
+1초 뒤 관측이 시간상 가깝더라도 정지 전 상태를 나타내지 못할 수 있습니다.
 
-실시간 판정에는 쓸 수 없습니다. 이벤트 직후의 관측을 기다려야 하기 때문입니다.
-대신 데이터가 모두 쌓인 뒤 사후 분석할 때는 이벤트 시점의 값을 가장 정확하게 추정합니다.
+- 경보 시점까지의 마지막 값만 필요하면 [ASOF](/kr/dbms-v2/query/joins/asof/)를 사용합니다.
+- 경보와 같은 시각도 제외하려면 [LT](/kr/dbms-v2/query/joins/lt/)를 사용합니다.
+- 전후 비교가 목적이면 NEAREST를 사용하되 늦게 도착한 실측이 다음 조회의 선택을 바꿀 수 있음을 고려합니다.
 
 시간차가 같으면 **과거를 먼저** 선택합니다(예제 6).
 이 과거 우선 규칙은 "어느 시각을 고를지"에 대한 것이고,
@@ -192,7 +194,7 @@ WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
 
 46초 이벤트만 따로 조회해 동점 처리를 확인합니다.
 과거 44초와 미래 48초가 모두 2초 차이로 같은 거리인데, 과거인 44초의 1936이 선택됩니다.
-시간차가 같을 때 어느 쪽이 나올지 추측하지 말고 이 규칙에 기대십시오.
+이때 44초와 48초는 서로 다른 시각입니다. 같은 거리라는 이유만으로 `TIE ERROR`가 발생하지는 않습니다.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/06.json)
 
@@ -210,8 +212,9 @@ SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE FROM TS13_EVENT 
 ## 7. 동일 시각은 논리 순서로 FIRST 선택 {#example-7}
 
 `TS13_TIES`의 18초에는 SEQ 1(324)과 SEQ 2(325)가 함께 있습니다.
-21초 이벤트에서 가장 가까운 시각이 18초로 정해진 다음에도 후보가 둘이므로
-순서를 정해야 합니다. `TIE FIRST BY r.SEQ`는 SEQ가 작은 324를 선택합니다.
+아래 오른쪽 하위 쿼리에서는 `TIME < 20초`로 22초의 관측을 먼저 제외합니다.
+따라서 21초 경보에 가장 가까운 후보 시각은 18초입니다. 그 시각에 두 행이 있어 순서를 지정합니다.
+이 필터를 빼면 더 가까운 22초가 먼저 선택되어 18초의 중복을 비교하지 않습니다. `TIE FIRST BY r.SEQ`는 SEQ가 작은 324를 선택합니다.
 "가장 가까운 시각 고르기"와 "그 시각 안에서 한 행 고르기"는 별개의 단계입니다.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/nearest/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/nearest/07.json)

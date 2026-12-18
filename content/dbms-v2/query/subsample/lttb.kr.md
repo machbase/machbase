@@ -1,6 +1,6 @@
 ---
 type: dbms-v2
-title: 'LTTB: 곡선의 굴곡 보존'
+title: "LTTB · 파형의 굴곡을 보여 줄 점 선택"
 weight: 10
 toc: true
 original: /kr/dbms/time-series-sql/subsample/lttb/
@@ -13,13 +13,20 @@ description: 꺾은선의 모양을 적은 수의 원본 점으로 근사합니�
 
 점선은 원본, 실선은 선택된 관측의 연결입니다. 아래 SQL은 [공통 실습 자료](/kr/dbms-v2/query/#실습-준비)의 `TS13_SUB`를 사용합니다.
 
-차트에서 선의 **모양**을 가장 잘 살려 주는 알고리즘입니다.
-LTTB는 Largest Triangle Three Buckets의 약자로, 각 구간에서
-"눈에 보이는 굴곡에 가장 크게 기여하는 점" 하나를 고릅니다.
+LTTB는 차트에서 굴곡이 잘 드러나는 원본 행을 남깁니다. 이름은
+Largest Triangle Three Buckets의 약자로, 세 구간에서 만든 삼각형의 면적을 비교하는 방식입니다.
 
-[MINMAX](/kr/dbms-v2/query/subsample/minmax/)나 [M4](/kr/dbms-v2/query/subsample/m4/)처럼 극값만 챙기는 대신
-꺾이는 지점을 고르므로, 완만한 변화와 뾰족한 변화가 섞인 신호에 적합합니다.
-양끝은 항상 보존합니다.
+그래프에서 목표 행 수를 4에서 3으로 내려보세요.
+
+| 목표 행 수 | 선택 ID | 최댓값 7 | 최솟값 −1 |
+|---:|---|---|---|
+| 4 | 0, 3, 4, 7 | 포함 | 포함 |
+| 3 | 0, 3, 7 | 포함 | 제외 |
+
+양끝에는 유효한 첫 관측과 마지막 관측을 둡니다. 목표를 줄이면 중간에 남길 수 있는 점이 줄어듭니다.
+진동의 하한을 넘겼는지 판단해야 한다면 원본을 확인하거나
+[MINMAX](/kr/dbms-v2/query/subsample/minmax/)의 구간별 극값도 비교하세요.
+[M4](/kr/dbms-v2/query/subsample/m4/)는 양끝과 극값을 함께 후보로 삼습니다.
 
 ## 동작 방식
 
@@ -34,7 +41,9 @@ LTTB는 Largest Triangle Three Buckets의 약자로, 각 구간에서
 사전 선별은 중간점을 순서대로 `2 × (target - 2)`개 구간으로 나눕니다. 각 구간에서 최솟값과 최댓값의 원본 행을 순서대로 남기고 같은 행은 한 번만 사용합니다.
 `gap`이 있으면 나뉜 구간마다 배정된 목표 수로 판단합니다.
 
-아래 예제는 1초 간격의 12행을 사용합니다. 기존 테이블과 이름이 겹치면 실습 테이블 이름을 바꾸세요.
+아래는 위 그래프와 다른 `DOC_LTTB` 12행을 쓰는 독립 예제입니다.
+먼저 이름이 겹치지 않는지 확인합니다. 생성이나 입력에 실패했다면 중단하세요.
+공통 8행의 예제만 따라가려면 [목표 4행](#example-1)부터 실행합니다.
 
 ```sql
 CREATE LOG TABLE DOC_LTTB (id INTEGER, tm DATETIME, v DOUBLE);
@@ -51,7 +60,6 @@ INSERT INTO DOC_LTTB VALUES (9, FROM_TIMESTAMP(9000000000), 27);
 INSERT INTO DOC_LTTB VALUES (10, FROM_TIMESTAMP(10000000000), 43);
 INSERT INTO DOC_LTTB VALUES (11, FROM_TIMESTAMP(11000000000), 9);
 SELECT id, tm, v FROM DOC_LTTB TIMESTAMP(tm) SUBSAMPLE LTTB(v, 3) ORDER BY tm;
-DROP TABLE DOC_LTTB;
 ```
 
 `N=12`, `target=3`이면 중간점 10개가 기준 8개를 넘습니다. 두 구간의 후보는 다음과 같습니다.
@@ -61,12 +69,19 @@ DROP TABLE DOC_LTTB;
 | 1–5 | 4 (4) | 1 (43) |
 | 6–10 | 6 (13) | 8 (48) |
 
-전체에서 면적이 가장 큰 ID 10은 사전 선별에서 빠집니다. 남은 후보 1, 4, 6, 8 중 ID 8의 면적이 가장 커서 **0, 8, 11**을 반환합니다.
+전체에서 면적이 가장 큰 ID 10은 사전 선별에서 빠집니다.
+남은 후보 1, 4, 6, 8 중 ID 8의 면적이 가장 커서 **0, 8, 11**을 반환합니다.
+결과를 확인한 뒤 이 예제에서 만든 테이블만 정리하세요.
+
+```sql
+DROP TABLE DOC_LTTB;
+```
 
 ## gap: 끊긴 구간 나누기
 
 수집이 중단된 구간을 직선으로 이어 버리면 없는 데이터가 있는 것처럼 보입니다.
-`gap`은 "이 간격보다 더 떨어진 두 관측은 이어진 신호가 아니다"라고 알려 주는 선택 인자입니다.
+`gap`은 이웃한 유효 관측의 시각 차이가 지정한 값보다 클 때 구간을 나누는 선택 인자입니다.
+결과를 그릴 때도 이 시간 차이를 확인해 긴 공백을 실선으로 잇지 않도록 처리하세요.
 간격을 넘으면 그 지점에서 구간을 끊고 각 구간의 양끝을 보존하므로,
 최종 행 수가 `target`보다 많아질 수 있습니다(예제 7).
 

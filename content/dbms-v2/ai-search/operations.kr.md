@@ -2,6 +2,7 @@
 type: dbms-v2
 title: 검색 인덱스 운영과 변경 반영
 weight: 90
+nextstep: ai-search/troubleshooting
 toc: true
 original: /kr/dbms/ai-search-graphrag/operations/
 description: 원본 행의 변경, 인덱스의 준비 상태, 실제 질의가 선택한 검색 경로를 차례대로 확인합니다.
@@ -16,7 +17,16 @@ description: 원본 행의 변경, 인덱스의 준비 상태, 실제 질의가 
 
 ## 검색 상태의 의미
 
-검색과 관계 탐색을 서비스에 적용할 때 필요한 변경 반영, 읽기 일관성, 자원 관리와 복구 절차입니다.
+| 확인할 내용 | 필요한 준비 | 먼저 볼 신호 |
+|---|---|---|
+| 본문 또는 벡터가 검색되지 않음 | [고정 벡터 실습](/kr/dbms-v2/ai-search/getting-started/#run-first)의 `M89_DOCS` | 원본 행, `V$TEXT_INDEXES`와 `V$VECTOR_INDEXES` |
+| 색인 설정 변경 | 실습 인덱스가 IVF인지 확인 | `INDEX_TYPE`, `LIST_COUNT`, `PROBE_COUNT` |
+| 백업에서 결과가 다름 | 원본과 같은 빌드·형식, 접근 가능한 백업 이미지 | [마운트 별칭·경로](/kr/dbms-v2/reference/system-catalog/vstorage-mount/)와 원본 행 수 |
+| 재귀 계획을 읽을 수 없음 | [관계 실습 SQL](/kr/dbms-v2/ai-search/knowledge-model/#setup)의 `M89_G_` 테이블 | 일반 커서에서 실행한 `EXPLAIN` |
+
+조회만 할 때는 [상태 점검](#상태를-먼저-확인)까지 진행하세요. 인덱스 변경과 백업은
+해당 작업의 [실행 권한](/kr/dbms-v2/operations/security/privileges/)을 가진 관리자가
+별도 실습 환경에서 선택해 진행합니다.
 
 ## 변경이 검색에 반영되는 시점
 
@@ -67,6 +77,11 @@ SELECT POOL,LIMIT_BYTES,MEMORY_BYTES,PEAK_BYTES,OWNER_COUNT,ACTIVE_COUNT,
  RESERVED_BYTES,RETIRED_BYTES FROM V$VECTOR_IVF_MEMORY;
 ```
 
+첫 검색 실습 직후라면 `M89_DOCS_TEXT`와 `M89_DOCS_VECTOR`가 각각 한 행으로 나옵니다.
+실습의 최종 구성은 BM25와 IVF입니다. 벡터 인덱스의 목록은 2개이고 `PROBE_COUNT`는 1입니다.
+벡터 검색에 쓰는 6행 중 ID 6은 SQL NULL이므로 벡터가 있는 행 수는 5입니다.
+두 뷰에서 해당 이름이 없으면 먼저 접속한 데이터베이스와 인덱스 생성 여부를 대조하세요.
+
 - `STATE`는 READY/BUILDING/REBUILDING/FAILED이며, 오류 코드와 메시지를 함께 봅니다.
 - `PENDING_VECTOR_ROWS`는 물리 인덱스 반영을 기다리는 **벡터 행 수**입니다. 파일 수가
   아닙니다.
@@ -78,9 +93,19 @@ SELECT POOL,LIMIT_BYTES,MEMORY_BYTES,PEAK_BYTES,OWNER_COUNT,ACTIVE_COUNT,
 | HNSW | DISTANCE=COSINE, M=16(2–64), EF_CONSTRUCTION=200(M–4096), EF_SEARCH=100(1–10000), STORAGE_PRECISION=FLOAT32/FLOAT16 | 고정 옵션은 재생성 |
 | IVF | DISTANCE=COSINE, LISTS 자동, PROBES=min(32,실제 LISTS) | PROBES만 SET으로 동적 변경 |
 
+아래는 **목록 두 개를 가진 실습용 IVF에만** 적용할 예입니다.
+첫 검색 파일이 중간에 멈춰 HNSW가 남아 있다면 `SET PROBES`를 적용하지 마세요.
+`SET PROBES=2`와 `REBUILD`는 각각 별도의 변경입니다. 탐색량 조절만 필요하면
+재구축할 필요가 없습니다.
+
 ```sql
 ALTER INDEX M89_DOCS_VECTOR WAIT TIMEOUT 120;
 ALTER INDEX M89_DOCS_VECTOR SET PROBES=2;
+```
+
+이번에는 재구축 과정을 실습할 때만 아래 두 문장을 실행합니다.
+
+```sql
 ALTER INDEX M89_DOCS_VECTOR REBUILD;
 ALTER INDEX M89_DOCS_VECTOR WAIT TIMEOUT 120;
 ```
@@ -141,8 +166,11 @@ IVF 메모리는 서버 시작 설정 `VECTOR_IVF_MEMORY_LIMIT`으로 정합니�
 
 ### 도구 입출력
 
-machsql은 VECTOR를 숫자 JSON으로 표시합니다. 다음은 client 측 format/CSV export이며,
-모델 없이 진행하는 [첫 검색](/kr/dbms-v2/ai-search/getting-started/) 실습 뒤에 실행할 수 있습니다.
+`machsql`은 VECTOR를 숫자 JSON으로 표시합니다. 아래는 [첫 검색](/kr/dbms-v2/ai-search/getting-started/) 뒤
+클라이언트에서 실행하는 [machloader](/kr/dbms-v2/reference/command-line-tools/machloader/)의 두 작업입니다.
+`-c`로 형식 파일을 만든 뒤 `-o`로 내보냅니다. `-I`는 진행 출력을 줄이는 옵션입니다.
+기존 파일과 충돌하지 않는 디렉터리에서 실행하고 두 작업의 성공 여부를 각각 확인하세요.
+비밀번호를 전달하는 `-p` 인자는 프로세스 목록에 나타날 수 있습니다.
 
 ```bash
 machloader -s "$M89_HOST" -P "$M89_PORT" -u "$M89_USER" -p "$M89_PASSWORD" \
@@ -168,18 +196,41 @@ SAVE DATA의 경로는 서버 측 파일시스템입니다. 원격 서버에 쓰
 
 ### 백업과 읽기 전용 MOUNT
 
-백업은 새 이름으로 실행합니다. 다음 경로는 서버가 해석하는 백업 경로입니다.
+아래는 `SYS` 소유의 `M89_DOCS`가 있는 전용 실습 DB의 예입니다.
+다른 사용자가 생성했다면 조회 SQL의 소유자를 바꾸세요. `BACKUP DATABASE`는 해당 DB 전체를
+백업합니다. 실습 서버의 백업 권한과 디스크 여유를 확인하고 아직 사용하지 않은 백업 경로를 지정하세요.
+`m89_manual_backup`은 서버가 해석하는 이름입니다.
 
 ```sql
 BACKUP DATABASE INTO DISK='m89_manual_backup';
-MOUNT DATABASE 'm89_manual_backup' TO M89_BAK;
-SELECT COUNT(*) AS BACKUP_ROWS FROM M89_BAK.SYS.M89_DOCS;
-SELECT ID,BODY,VECTOR_DIM(V) AS DIM FROM M89_BAK.SYS.M89_DOCS ORDER BY ID;
-UMOUNT DATABASE M89_BAK;
 ```
 
-[첫 검색](/kr/dbms-v2/ai-search/getting-started/)만 실행한 상태라면 `BACKUP_ROWS`는 6입니다. MOUNT한 DB는 읽기 전용이고 벡터 검색은
-Exact 경로로만 동작하므로, MOUNT 대상에 REBUILD하지 않습니다.
+백업이 성공했고 [기존 마운트 목록](/kr/dbms-v2/reference/system-catalog/vstorage-mount/)에
+`M89_BAK`가 없을 때 연결합니다.
+
+```sql
+MOUNT DATABASE 'm89_manual_backup' TO M89_BAK;
+SELECT NAME, PATH, MOUNTDB FROM V$STORAGE_MOUNT_DATABASES;
+```
+
+목록에서 `MOUNTDB`가 `M89_BAK`이고 `PATH`가 방금 만든 이미지와 일치하는지 확인하세요.
+마운트가 실패했거나 다른 이미지라면 조회와 해제를 중단합니다.
+`ERR-02839`를 받았다면 사용한 별칭을 찾을 수 없는 상태입니다.
+
+```sql
+SELECT COUNT(*) AS BACKUP_ROWS FROM M89_BAK.SYS.M89_DOCS;
+SELECT ID,BODY,VECTOR_DIM(V) AS DIM FROM M89_BAK.SYS.M89_DOCS ORDER BY ID;
+```
+
+[첫 검색](/kr/dbms-v2/ai-search/getting-started/) 직후의 이미지라면 `BACKUP_ROWS`는 6입니다.
+ID 1~5는 `DIM=3`이고, ID 6의 `DIM`은 NULL입니다. 마운트한 DB는 읽기 전용이고 벡터 검색은
+정확 검색 경로만 사용합니다. 재구축을 시도하지 마세요.
+
+결과를 모두 읽고 커서를 닫은 다음 이번에 연결한 마운트만 해제하세요.
+
+```sql
+UMOUNT DATABASE M89_BAK;
+```
 
 물리 복원은 **같은 기능을 포함한 바이너리를 갖춘 새 독립 home**에서 진행합니다.
 
@@ -192,8 +243,8 @@ Exact 경로로만 동작하므로, MOUNT 대상에 REBUILD하지 않습니다.
 
 - TRANSACTION 원본 데이터와 catalog가 백업에 들어갔는지 확인하세요.
 - 백업에는 BM25 원문과 인덱스 등록 정보가 포함됩니다.
-- HNSW/IVF는 복원 후 원본에서 새 incarnation으로 재구축되므로, 물리 파일을 live와
-  공유하지 않습니다.
+- HNSW와 IVF는 복원 후 원본 데이터를 바탕으로 인덱스 파일을 다시 만듭니다.
+  운영 서버와 복원 서버는 해당 파일을 공유하지 않습니다.
 - SQL catalog의 논리 RESTORE는 검색 인덱스의 물리 복원을 대신하지 못합니다.
 
 ### 호환성
@@ -239,7 +290,7 @@ DB 기동, 백업 MOUNT, 물리 복원에는 서버와 데이터의 META major, 
 
 다음 세 가지는 자주 오해하는 부분입니다.
 
-- PostgreSQL의 재귀 확장 전체나 SQL Server의 MAXRECURSION 옵션을 지원하지는 않습니다.
+- 재귀가 끝나야 하는 깊이와 순환 조건을 SQL에 직접 지정하세요. `MAXRECURSION` 옵션은 지원하지 않습니다.
 - 데모 CLI의 depth 0–4 제한은 앱 정책입니다. SQL 엔진의 전역 최대 반복 수가 4라는 뜻이
   아닙니다.
 - parser의 CTE 전개 한도와 실행 중 재귀 반복 횟수 및 깊이는 서로 다른 개념입니다.
@@ -269,6 +320,9 @@ producer의 반복이 조기에 끝나지는 않으므로, `UNION ALL`에는 종
 수가 급증하는 원인은 순환뿐 아니라 분기와 평행 관계이기도 합니다.
 
 ## 재귀 실행 계획
+
+[그래프 실습 테이블](/kr/dbms-v2/ai-search/knowledge-model/#setup)을 만든 곳에서
+일반 커서나 `machsql`을 사용합니다. `M89_DOCS`만으로는 이 절의 두 테이블을 읽을 수 없습니다.
 
 다음 두 문장을 따로 실행합니다. FULL은 실제 쿼리를 실행하므로 계획을 확인하는 것만으로도
 부하가 발생할 수 있습니다.

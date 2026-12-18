@@ -11,16 +11,24 @@ description: 목표 행 수를 바꾸며 같은 신호에서 어떤 실측이 �
 
 {{< v2-lab "samples" "LTTB · MINMAX · M4 · UNIFORM · CADENCE · SDT 비교" >}}
 
-원본의 ID 3이 최댓값 7이고 ID 4는 최솟값 −1입니다. 네 점만 선택할 때 두 극값과 마지막 점이 남는지 살펴보세요. 선택 기준에 따라 목표 수보다 적은 행이 나올 수 있습니다.
+모터 진동 그래프에서 점을 줄일 때는 가장 큰 진동을 놓치지 않아야 하는지,
+처음부터 끝까지 추세를 보면 되는지 먼저 정하세요. 그래프의 점선은 입력 8행이고
+채운 점은 선택한 행입니다. ID 3의 값 7이 가장 크고 ID 4의 −1이 가장 작습니다.
 
-차트 한 장에 찍을 수 있는 점은 화면 가로 픽셀 수만큼입니다.
-수십만 행을 그대로 보내면 네트워크와 브라우저만 느려지고 그림은 같습니다.
-SUBSAMPLE은 그중 **남길 관측을 골라** 출력 행 수를 줄입니다.
+### 같은 여덟 행으로 비교하기
 
-[SAMPLE BY](/kr/dbms-v2/query/sample/)와의 차이가 중요합니다.
-SAMPLE BY는 구간의 값을 **평균해 새 값을 만들고**, SUBSAMPLE은 **원래 관측을 그대로 고릅니다**.
-그래서 결과의 시각과 값은 테이블에 저장된 값과 같고, 보간값이 섞이지 않습니다.
-이상값의 원본 행을 되짚어야 하는 탐색에는 SUBSAMPLE이 맞습니다.
+| 그래프의 선택 방식과 설정 | 남는 원본 ID | 그래프에서 확인할 점 |
+|---|---|---|
+| LTTB, 목표 4 | 0, 3, 4, 7 | 이 입력에서는 양끝과 큰 굴곡이 남음 |
+| MINMAX, 목표 4 | 0, 3, 4, 5 | 두 구간의 최소·최대가 남고 마지막 7번은 빠짐 |
+| M4, 목표 4 | 0, 3, 4, 7 | 한 구간의 처음·끝과 두 극값을 선택 |
+| UNIFORM, 목표 4 | 0, 2, 5, 7 | 행 위치를 고르게 고르므로 두 극값은 모두 빠짐 |
+| CADENCE, 행 간격 3 | 0, 3, 6, 7 | 세 행 간격으로 선택하고 마지막 행도 남김 |
+| SDT, 허용 편차 4 | 0, 3, 4, 7 | 값의 편차로 고름. 목표 행 수를 지정하지 않음 |
+
+`SUBSAMPLE`은 입력에서 일부 행을 골라 시각과 값을 그대로 보여 줍니다.
+[SAMPLE BY](/kr/dbms-v2/query/sample/)로 먼저 평균을 구한 뒤 적용한다면 선택 대상도
+그 **평균이 담긴 행**입니다. 원본 최고점의 값과 시각이 필요하면 집계 전 실측에서 선택하세요.
 
 [공통 실습 준비](/kr/dbms-v2/query/#실습-준비)의 TS13_SUB는 1초 간격 8행입니다.
 
@@ -52,12 +60,14 @@ SAMPLE BY는 구간의 값을 **평균해 새 값을 만들고**, SUBSAMPLE은 *
 | 차트 선의 모양을 최대한 살려야 함 | [LTTB](/kr/dbms-v2/query/subsample/lttb/) |
 | 구간의 양끝과 극값을 후보로 사용 | [M4](/kr/dbms-v2/query/subsample/m4/#target-cap) |
 | 진동 신호의 위아래 폭만 필요함 | [MINMAX](/kr/dbms-v2/query/subsample/minmax/) |
-| 반환 행 수를 정확히 정해야 함 | [UNIFORM](/kr/dbms-v2/query/subsample/uniform/) |
-| 원본을 일정 비율로 표본 추출 | [CADENCE](/kr/dbms-v2/query/subsample/cadence/) |
+| 입력이 충분하고 반환 행 수를 정하고 싶음 | [UNIFORM](/kr/dbms-v2/query/subsample/uniform/) |
+| 일정한 행 간격으로 하나씩 선택 | [CADENCE](/kr/dbms-v2/query/subsample/cadence/) |
 | 직선 복원 오차 상한으로 압축 설정 | [SDT](/kr/dbms-v2/query/subsample/sdt/#linear-error) |
 
-값을 보는 알고리즘은 NULL과 NaN 값 행을 후보에서 제외하고,
-값을 보지 않는 UNIFORM과 CADENCE는 값과 무관하게 행을 셉니다.
+LTTB, MINMAX, M4는 시각이 NULL이거나 값이 NULL·NaN·무한대인 행을 제외합니다.
+UNIFORM과 CADENCE는 값과 무관하게 위치를 셉니다.
+[SDT의 기본 동작](/kr/dbms-v2/query/subsample/sdt/#null-처리)은 유효하지 않은 입력을
+구간 경계로 유지합니다. 데이터가 끊긴 부분을 어떻게 보여 줄지 먼저 결정하세요.
 
 
 ## 선택과 출력 순서

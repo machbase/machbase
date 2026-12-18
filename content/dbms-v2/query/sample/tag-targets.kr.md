@@ -9,23 +9,23 @@ description: 같은 시각의 실측이 없는 설비도 화면에서 사라지�
 
 {{< v2-path "설비 상태판" "등록 태그" "목표 시각 지정" "시간 JOIN" "미매칭은 NULL" >}}
 
-등록된 장비의 수와 최종 행 수가 달라졌다면 입력 집합과 WHERE 조건이 미매칭 행을 제외했는지 확인하세요.
-
 {{< dbms_since "v9.0.0" >}}
 
-"특정 시각에 모든 설비가 각각 어떤 값이었는가"를 조회하는 방법입니다.
-대시보드에서 시간 슬라이더를 특정 지점에 놓았을 때 보여 줄 값을 구하는 상황입니다.
+경보가 발생한 시각에 모든 설비의 상태를 나란히 보여 주려면 **등록된 태그를 먼저 조회**하세요.
+측정 이력에서 시작하면 보고 싶은 시간에 데이터가 없던 장치가 목록에서 빠질 수 있습니다.
 
-핵심은 **왼쪽에 태그 목록을 두는 것**입니다.
-`METADATA`로 대상 태그 집합을 만들고 각 태그에 목표 시각을 붙인 뒤,
-그 목록을 왼쪽으로 삼아 시계열 JOIN을 수행합니다.
-이렇게 하면 해당 시각에 관측이 없는 태그도 행이 유지되어 NULL로 나타납니다(예제 3).
-관측이 있는 태그만 나오면 화면에서 설비가 사라져 보이므로, 이 구조가 중요합니다.
+1. `METADATA`에서 표시할 태그를 고릅니다. 아래 예제 1~6의 `WHERE NAME='edu27_main'`은
+   한 장치의 처리 과정을 보기 위한 제한입니다. 전체를 보려면 이 이름 제한을 빼고 대상 목록을 확인합니다.
+2. 태그마다 목표 시각을 DATETIME으로 만들어 `TIMESTAMP(TARGET_TIME)`으로 지정합니다.
+3. 이 목록을 조인의 왼쪽에 둡니다. 오른쪽 실측을 찾지 못해도 이름과 목표 시각은 남습니다.
+4. 최종 `WHERE`에서 오른쪽 값이 있는 행만 요구하면 미수신 장치가 빠집니다.
+   먼저 왼쪽 태그 수와 결과 행 수를 비교하세요.
 
 무엇을 보여 줄지에 따라 JOIN을 고릅니다.
 
 | 원하는 값 | 사용 |
 |---|---|
+| 특정 시각까지 확인된 마지막 실측 | [ASOF JOIN](/kr/dbms-v2/query/joins/asof/)과 허용차 |
 | 실제로 측정된 값 중 가장 가까운 것 | [NEAREST JOIN](/kr/dbms-v2/query/joins/nearest/) + `TOLERANCE` |
 | 앞뒤 관측으로 계산한 추정값 | [INTERPOLATE JOIN](/kr/dbms-v2/query/joins/interpolate/) + `COLUMNS`, `MAX GAP` |
 
@@ -36,11 +36,11 @@ description: 같은 시각의 실측이 없는 설비도 화면에서 사라지�
 `'2027-01-01'` 같은 문자열은 세션 설정에 따라 해석이 달라지므로,
 `FROM_TIMESTAMP`로 DATETIME을 만들어 노출하십시오.
 
-아래 예제의 TS13_MOTOR는 2초 간격으로 관측되며 값은 지난 초의 제곱입니다.
+공통 실습의 `TS13_MOTOR`에는 2초 또는 4초 간격으로 관측 18건이 들어 있습니다. 값은 지난 초의 제곱입니다.
 10초=100, 18초=324, 22초=484, 44초=1936, 48초=2304, 50초=2500입니다.
 
-작성 순서와 인자 제약의 전체 정의는
-[SAMPLE, FILL, ALIGN, EXPECT KEYS 전체 BNF](/kr/dbms-v2/sql/syntax/sample-fill-syntax/)에 있습니다.
+한 시점의 실측이나 보간값은 [시계열 JOIN](/kr/dbms-v2/sql/syntax/time-series-join-syntax/)으로 구합니다.
+여러 시점의 구간 평균을 채울 때는 [SAMPLE과 EXPECT KEYS](/kr/dbms-v2/sql/syntax/sample-fill-syntax/)를 확인하세요.
 
 [공통 준비와 정리](/kr/dbms-v2/query/#실습-준비)를 먼저 확인합니다. 아래 SQL은 setup.sql 이후 실행합니다.
 
@@ -134,7 +134,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 
 `TOLERANCE 0s`는 목표 시각과 정확히 같은 관측만 허용합니다.
 10초에는 실제 관측이 있어 100이 나옵니다.
-추정값을 전혀 섞지 않고 실측만 보여 줘야 할 때 사용합니다.
+목표 시각과 정확히 일치하는 실측만 인정할 때 사용합니다.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/tag-targets/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/04.json)
 
@@ -158,7 +158,7 @@ NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 
 같은 `TOLERANCE 0s`로 21초를 조회하면 그 시각에 관측이 없어 NULL입니다.
 예제 1은 같은 21초에서 484를 반환했습니다. 허용차만 달랐습니다.
-"실측만 허용"과 "가까운 값 허용" 중 무엇이 업무에 맞는지 먼저 정하십시오.
+두 방식 모두 실제로 측정한 값을 사용합니다. 허용차는 목표 시각과 다른 시각의 실측도 표시할지 결정합니다.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/sample/tag-targets/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/sample/tag-targets/05.json)
 

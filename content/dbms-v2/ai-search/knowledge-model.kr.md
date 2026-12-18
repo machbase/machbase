@@ -1,7 +1,8 @@
 ---
 type: dbms-v2
 title: 설비·관계·원문 근거 모델링
-weight: 50
+weight: 40
+nextstep: ai-search/recursive-sql
 toc: true
 original: /kr/dbms/ai-search-graphrag/knowledge-model/
 description: 장비의 다른 이름과 실제 부품 관계를 분리하고, 검색에서 찾은 관계를 원본 문장으로 확인할 수 있게 저장합니다.
@@ -17,7 +18,9 @@ description: 장비의 다른 이름과 실제 부품 관계를 분리하고, �
 
 ## 관계 표현
 
-문서에서 추출한 개념과 관계를 원문 근거에 연결합니다. 전용 GRAPH 테이블이 아니라 일반 TRANSACTION 테이블을 사용합니다.
+펌프 P-101의 진동을 조사할 때 ‘베어링은 펌프의 일부’라는 문장이 있습니다.
+앱은 **펌프와 베어링**을 노드로, **어느 장비의 부품인지**를 관계로,
+**어느 문서에서 읽은 사실인지**를 근거로 저장합니다. 모두 일반 TRANSACTION 테이블에 넣습니다.
 
 `WITH RECURSIVE`는 이전 반복에서 찾은 행을 다음 반복의 입력으로 사용합니다. 이 성질로
 조직과 부품 계층, 관계망에서 도달 가능한 노드, 그 경로를 SQL로 구할 수 있습니다.
@@ -43,31 +46,32 @@ description: 장비의 다른 이름과 실제 부품 관계를 분리하고, �
   같은 코드의 의미를 알거나 OWL 규칙을 자동 추론하지는 않습니다.
 - 아래 5개 테이블은 실습용 스키마입니다. 기존 문서, 청크 저장소가 있다면 노드, 관계, 근거를 연결해 재사용할 수 있습니다.
 
-## 실습 준비
+<a id="실습-준비"></a>
 
-DBMS 9.0 Standard **전용 실습 서버**를 준비합니다. 이미 실행 중이라면 DB 생성과 서버 시작을
-다시 할 필요가 없습니다.
+## 실습 준비 {#setup}
 
-기존 업무 객체와 이름이 충돌하지 않는지 확인한 뒤, 아래 SQL을 파일로 저장해
-`machsql -f`로 실행합니다.
+[9.0 Standard 접속 준비](/kr/dbms-v2/ai-search/getting-started/#접속-준비)에서
+`M89_HOST`, `M89_PORT`, `M89_USER`와 `M89_PASSWORD`를 설정합니다.
+이미 실행 중인 서버에서 진행할 수 있습니다. 앞의 `M89_DOCS`나 실제 임베딩 모델은 필요하지 않습니다.
+
+1. `machsql`에서 `SHOW TABLES;`로 아래 다섯 이름이 없는지 확인합니다.
+2. [89_graph_setup.sql](/assets/dbms-9.0/89_graph_setup.sql)을 내려받은 디렉터리에서 아래 명령을 한 번 실행합니다.
+3. 먼저 성공 건수와 색인 상태를 확인하고, [관계를 따라가는 SQL](/kr/dbms-v2/ai-search/recursive-sql/)이나
+   [그래프 검색](/kr/dbms-v2/ai-search/graph-search/)으로 이동하세요.
 
 ```bash
-export MACHBASE_HOME=/opt/machbase89-lab
-export PATH="$MACHBASE_HOME/bin:$PATH"
-export M89_HOST=127.0.0.1 M89_PORT=5656 M89_USER=SYS
-read -rsp '실습 DB 비밀번호: ' M89_PASSWORD
-export M89_PASSWORD
-printf '\n'
-
 machsql -s "$M89_HOST" -P "$M89_PORT" -u "$M89_USER" \
   -p "$M89_PASSWORD" -f 89_graph_setup.sql
 ```
 
-예제의 `M89_G_` 객체는 모두 이 절에서 새로 만드는 실습용입니다. 이름이 충돌하면 업무
-테이블을 지우는 대신 실습 쪽 이름을 바꾸세요.
+이미 다섯 테이블을 만들었다면 설정 SQL을 다시 실행하지 않습니다. `CREATE`가 실패한 뒤
+`INSERT`를 계속하면 기본 키 충돌이 잇따를 수 있습니다. 일부만 생성되었다면 직접 만든
+객체와 이미 사용 중인 객체를 구분한 뒤 [실습 정리](/kr/dbms-v2/ai-search/troubleshooting/#실습-정리)를 확인하세요.
+이름을 바꿔야 한다면 설정 SQL과 뒤의 검색 SQL, Python 프로그램에서 일관되게 바꿉니다.
+여러 사용자가 공유하는 컴퓨터에서는 `-p` 옵션을 빼고 비밀번호를 직접 입력하세요.
 
-벡터에 넣은 세 숫자는 SQL 동작을 확인하기 위한 **합성값**입니다. 문장 의미를 담은 임베딩도,
-검색 정확도를 인증하는 자료도 아닙니다.
+이 예제의 `VECTOR(3)` 값은 검색 조건을 비교하기 위해 만든 숫자입니다.
+문장의 실제 의미나 현장 설비의 상태를 평가하는 데 사용하지 마세요.
 
 ### 실습의 5개 테이블
 
@@ -79,13 +83,18 @@ machsql -s "$M89_HOST" -P "$M89_PORT" -u "$M89_USER" \
 | M89_G_EDGE | source/predicate/target과 승인 상태 및 범위 | 5 |
 | M89_G_EVIDENCE | NODE/EDGE와 원문 청크 및 정확 인용 연결 | 13 |
 
+입력 후에는 [시작 노드 검색](/kr/dbms-v2/ai-search/graph-search/#seed)으로 이어갑니다.
+두 BM25 인덱스 `M89_G_NODE_BM25`와 `M89_G_CHUNK_BM25`는 준비가 끝나야 본문 검색에 사용할 수 있습니다.
+마지막 `WAIT`에서 시간이 만료되면 [인덱스 뷰](/kr/dbms-v2/reference/system-catalog/search-indexes/)로
+`STATE`와 `LAST_ERROR`를 확인하세요.
+
 내부 ID와 참조, kb_id는 모두 LONG(INT64)입니다. 이름, 코드, URI는 문자열로 보존합니다.
 
 M89_G_NODE의 9행은 한 테이블에 세 종류를 함께 담은 것입니다.
 
-- ENTITY 5개: 개념 자체
-- RELATION_TYPE 3개: 관계 유형. `predicate_id`가 이 행을 가리킵니다
-- ALIAS 1개: 별칭. `canonical_id`가 정규 개념을 가리키므로 별칭마다 개념을 복제하지 않습니다
+- `ENTITY` 5개는 펌프와 베어링 같은 개념입니다.
+- `RELATION_TYPE` 3개는 관계 유형이고 `predicate_id`가 이 행을 가리킵니다.
+- `ALIAS` 1개는 별칭입니다. `canonical_id`로 정규 개념과 연결하므로 별칭마다 개념을 복제하지 않습니다.
 
 ```text
 베어링2 ── PART_OF ──→ 펌프1
@@ -101,10 +110,22 @@ M89_G_NODE의 9행은 한 테이블에 세 종류를 함께 담은 것입니다.
 - 문서 30은 **미공개**입니다.
 - 문서 40의 청크는 현재 버전 2보다 오래된 **버전 1**입니다.
 
-이 그래프는 학습용 가상 데이터이며, 실제 설비를 판정하는 지식이 아닙니다.
+### 게시된 문서를 가려내는 기준
+
+| 문서 ID | 문서 상태·현재 버전 | 연결한 문단 ID | 공개 검색 대상 |
+|---|---|---|---|
+| 10 | `PUBLISHED`, 1 | 201, 202 | 둘 다 현재 버전 |
+| 20 | `PUBLISHED`, 1 | 203 | 현재 버전. 펌프와 그래프로 연결되어 있는지는 별도로 검사 |
+| 30 | `DRAFT`, 1 | 204 | 미공개이므로 제외 |
+| 40 | `PUBLISHED`, 2 | 205 | 문단은 버전 1이므로 제외 |
+
+204와 205도 펌프 노드 1에 연결되어 있고 벡터가 있습니다.
+관계만 따라가면 미공개 초안이나 개정 전 원문까지 답변에 넣을 수 있습니다.
+실제 검색에서는 문서의 게시 상태, 버전과 사용자별 접근 범위를 함께 확인하세요.
+이 실습의 가상 데이터로 실제 설비 상태를 판정하지 마세요.
 
 
-[전체 코드 다운로드: 89_graph_setup.sql](/assets/dbms-9.0/89_graph_setup.sql)
+[89_graph_setup.sql 전체 코드 다운로드](/assets/dbms-9.0/89_graph_setup.sql)
 
 <details>
 <summary>전체 코드 보기</summary>
@@ -250,6 +271,13 @@ ALTER INDEX M89_G_CHUNK_BM25 WAIT TIMEOUT 60;
 
 </details>
 
+
+## 원문과 대조하기
+
+`M89_G_EDGE`의 101번 관계는 `2 → 1`입니다. 2번 베어링이 1번 펌프의 일부라는 뜻입니다.
+`M89_G_EVIDENCE`에서 501번 근거를 찾으면 201번 문단과 원문 인용이 연결됩니다.
+이제 `M89_G_CHUNK`와 `M89_G_DOCUMENT`에서 문단 위치 `paragraph-201`,
+제목 ‘펌프 점검’, 출처 `lab:pump`를 대조할 수 있습니다.
 
 스키마의 PK, NOT NULL, 인덱스는 온톨로지의 의미 제약까지 강제하지 못합니다. 다음은 적재기와
 검색 SQL에서 직접 검사해야 합니다.

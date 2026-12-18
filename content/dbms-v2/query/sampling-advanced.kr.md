@@ -1,23 +1,23 @@
 ---
 type: dbms-v2
-title: 관측이 없는 장비와 교차 시점 처리
+title: "EXPECT KEYS · 다른 열의 PREV와 표본 필터"
 weight: 50
 toc: true
 original: /kr/dbms/time-series-sql/sampling-advanced/
-description: 장비 목록에 있지만 조회 기간에 한 번도 측정되지 않은 태그와 긴 수집 공백을 구별합니다.
+description: "미관측 장치를 표시하는 방법, 직전의 다른 집계값을 쓰는 방법, 표본을 고른 뒤 표시 범위만 줄이는 방법을 비교합니다."
 ---
-
-장비가 한 번도 나타나지 않는 문제와 특정 시각만 비는 문제는 다릅니다. 전자는 예상 키 집합, 후자는 [FILL의 채움 규칙](/kr/dbms-v2/query/sample/fill/)으로 먼저 접근하세요.
 
 {{< dbms_since "v9.0.0" >}}
 
-세 가지 추가 기능을 다룹니다.
+대시보드에 장치가 아예 보이지 않을 때와 시간축 중간에 값만 빠졌을 때는 확인할 곳이 다릅니다.
 
-- **EXPECT KEYS**: 관측이 전혀 없는 장치도 같은 출력 축에 포함합니다.
-  설비 목록을 고정해 놓고 "오늘 한 건도 안 올라온 설비"를 찾을 때 씁니다.
-- **교차 PREV**: 빈 버킷을 같은 SELECT의 **다른** 집계 출력값으로 채웁니다.
-- **SUBSAMPLE 윈도 형태**: 행을 걸러내는 대신 선택 여부만 BOOL로 받아
-  바깥 쿼리에서 직접 필터링합니다.
+| 증상이나 목표 | 사용할 기능 |
+|---|---|
+| 장치 Z가 기간 내내 한 건도 보내지 않음 | [EXPECT KEYS와 명시적 출력 기간](#example-1) |
+| 장치 A의 빈 구간을 확인 | [FILL의 채움 규칙](/kr/dbms-v2/query/sample/fill/) |
+| 빈 구간에 직전의 다른 집계 열 사용 | [PREV(별칭)와 MAX AGE](#example-5) |
+| 어떤 원본을 선택했고 무엇이 빠졌는지 확인 | [윈도 함수로 선택 여부 계산](#example-6) |
+| 전부에서 고른 뒤 화면에 표시할 범위만 제한 | [선택 뒤 바깥 WHERE](#keep-filter) |
 
 ## EXPECT KEYS와 교차 PREV
 
@@ -27,7 +27,8 @@ description: 장비 목록에 있지만 조회 기간에 한 번도 측정되지
 특정 키만 보려면 입력 `WHERE`를 함께 써야 합니다. 아래 예제가 그 형태입니다.
 
 명시 `FROM`/`TO`와 **하나의** 시리즈 키가 필요하고(예제 7), NULL 기대 키는 쓸 수 없습니다.
-`FILL(NONE)`은 빈 행을 아예 만들지 않으므로 기대 키를 적어도 효과가 없습니다(예제 3).
+`FILL(NONE)`은 빈 구간의 행을 만들지 않습니다. 같은 `EXPECT KEYS('A','Z')`라도
+[예제 1](#example-1)은 두 장치 × 여섯 시점으로 12행, [예제 3](#example-3)은 A의 실측만 3행입니다.
 
 `PREV(alias) MAX AGE 기간`은 같은 SELECT의 **다른** 집계 별칭을 가리킵니다.
 `PREV(B)`를 A 자리의 정책에 적으면, A의 빈 버킷이 B의 직전 값으로 채워집니다(예제 5).
@@ -185,7 +186,9 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
 
 ## 5. 교차 PREV와 출력별 서로 다른 기간 {#example-5}
 
-TS13_MIX의 0초 버킷에는 10과 30이 들어가 AVG는 20, MAX는 30입니다.
+여기서 `A`와 `B`는 앞 예제의 장치 이름이 아닙니다. `TS13_MIX`에서 계산한
+두 집계 열의 별칭으로 `A`는 평균, `B`는 최댓값입니다.
+0초 버킷에는 10과 30이 들어가 AVG는 20, MAX는 30입니다.
 1초 버킷은 비어 있는데, 정책이 `FILL(PREV(B) ..., PREV(A) ...)`이므로 값이 **교차**합니다.
 
 - A 열은 `PREV(B)`를 받아 직전 버킷의 B인 **30**이 됩니다.
@@ -240,8 +243,13 @@ SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FR
 
 ### 선택한 뒤 필터링하기 {#keep-filter}
 
-공통 실습의 `TS13_SUB`에는 ID 0부터 7까지 여덟 행이 있습니다. 먼저 전체에서 네 점을 뽑으면 0, 2, 5, 7입니다. 이후 ID가 5보다 작은 행만 남기면 **0,
-2**입니다.
+공통 실습의 `TS13_SUB`에서 이번에는 앞의 LTTB 대신 `UNIFORM(4)`로 비교합니다.
+ID 0부터 7까지 여덟 행에서 고른 결과와, 처음부터 다섯 행만 남긴 뒤 고른 결과가 다릅니다.
+
+| ID 조건 위치 | 선택할 입력 | 선택 후 화면에 남는 ID |
+|---|---|---|
+| 바깥 SELECT | 0~7에서 0, 2, 5, 7을 고르고 5 이상 제외 | 0, 2 |
+| 안쪽 SELECT | 0~4에서 네 행 선택 | 0, 1, 3, 4 |
 
 ```sql
 SELECT ID FROM (
@@ -318,7 +326,9 @@ Standard에서 `ALIGN TO CALENDAR TIME ZONE`에 지역을 명시하면 그 지�
 
 {{< dbms_since "v9.0.0" >}}
 
-Standard의 실습 연결에서 실행합니다. 시간대는 입력 해석과 달력 경계에 각각 지정합니다. 두 측정값은 같은 날에 포함되어 평균 15를 반환합니다.
+공통 실습과 별개입니다. Standard의 별도 연결에서 `MB90_motor`가 없는지 확인합니다.
+세션 시간대는 입력 시각을 해석하는 데 쓰고 `ALIGN TO CALENDAR TIME ZONE`은 집계 날짜 경계를 정합니다.
+아래는 두 곳 모두 서울입니다.
 
 ```sql
 ALTER SESSION SET TIMEZONE = 'Asia/Seoul';
@@ -336,5 +346,12 @@ WHERE NAME = 'tag1'
 SAMPLE BY 1d
 ALIGN TO CALENDAR TIME ZONE 'Asia/Seoul'
 ORDER BY TIME;
+```
+
+태그 `tag1`의 2020년 1월 1일 08시와 12시 측정은 같은 날짜에 들어갑니다.
+결과는 서울 자정으로 표시되는 한 행이며 평균은 `(10 + 20) ÷ 2 = 15`입니다.
+결과를 확인한 뒤 이번에 만든 테이블만 삭제하고 실습 연결을 닫습니다.
+
+```sql
 DROP TABLE MB90_motor;
 ```

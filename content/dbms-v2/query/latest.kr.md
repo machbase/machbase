@@ -7,17 +7,24 @@ original: /kr/dbms/time-series-sql/latest/
 description: 현재 상태판에서 수집 주기가 서로 다른 여러 장비의 마지막 유효 시각을 함께 봅니다.
 ---
 
-[모터 두 대 실습](/kr/dbms-v2/cookbook/latest/)에서 M1은 20초, M2는 14초가 최신입니다. 두 모터 모두 10초 간격으로 측정하지만 시점이 다릅니다. M2의 최신 측정은 M1보다 6초 전입니다.
-마지막으로 측정한 시각과 그때의 값이 NULL인지는 따로 확인합니다. [동률](/kr/dbms-v2/troubleshooting/tie-conflict/) 또는 결측을 구분해 표시하세요.
-
 {{< dbms_since "v9.0.0" >}}
 
-"지금 각 설비의 상태는?"처럼 대시보드 첫 화면에 쓰는 조회입니다.
-태그마다 가장 최근 한 행만 필요한데, 일반 SQL로 쓰면 그룹별 MAX(TIME)을 구한 뒤
-원본과 다시 JOIN해야 합니다. LATEST ON은 이 과정을 한 번에 처리해
-태그나 그룹마다 최신 관측 한 행을 반환합니다. `LATEST ON TIME PARTITION BY NAME`에서 TIME은 비교할 DATETIME 컬럼이며 PARTITION BY는 그룹 키입니다. TAG는 기본 시간축을 사용할 수 있고 다른 입력은 TIMESTAMP로 시간축을 지정합니다.
+설비별 최신 상태를 그릴 때는 각 장치의 **마지막 측정 시각과 측정값**을 함께 확인하세요.
+[모터 두 대 실습](/kr/dbms-v2/cookbook/latest/)에서 M1은 20초의 36, M2는 14초의 85가 마지막 값입니다.
+두 모터 모두 10초마다 측정하지만 M2의 마지막 기록은 M1보다 6초 앞섭니다.
+전체에서 가장 늦은 20초만 찾으면 M2가 빠집니다.
 
-WHERE를 통과한 입력에서 최신값을 선택합니다. 시간 범위를 제한하면 전체 데이터의 최신값이 아니라 그 범위 안의 최신값을 반환합니다. 값 조건도 먼저 적용하므로 최신 관측이 그 조건을 만족하지 않으면 이전의 적격 관측이 선택될 수 있습니다. 입력이 없는 그룹의 행을 자동으로 만들지 않습니다.
+`LATEST ON TIME PARTITION BY NAME`은 `NAME`별로 `TIME`이 가장 늦은 한 행을 고릅니다.
+TAG는 BASETIME을 기본 시간축으로 사용하고 LOG와 파생 SELECT는 `TIMESTAMP(시각열)`로 지정합니다.
+
+| 확인하려는 것 | 조건을 놓을 위치 |
+|---|---|
+| 기간 안의 마지막 측정 | [예제 2](#example-2)처럼 LATEST 앞에서 시간으로 제한 |
+| 기준보다 낮았던 기록 중 마지막 한 건 | [예제 5](#example-5)처럼 LATEST 앞에서 값으로 제한 |
+| 마지막 측정값이 지금 기준보다 낮은 장치 | 안쪽에서 최신 행을 먼저 고른 뒤 바깥 SELECT에서 값 검사 |
+
+어떤 그룹도 저장된 행이 없으면 결과에 나타나지 않습니다. 마지막 값이 NULL인 경우와 구분하세요.
+동일한 최신 시각에 후보가 여럿이면 [동률 처리](#example-9)를 확인합니다.
 
 ## 키와 순서
 
@@ -25,9 +32,14 @@ WHERE를 통과한 입력에서 최신값을 선택합니다. 시간 범위를 �
 
 복합 PARTITION BY에서 VARCHAR가 마지막이 아닌 구성은 동일 그룹의 최신 한 행으로 축약되지 않을 수 있습니다. 복합 키 예제는 **고정 길이 수치 키 K, 마지막 VARCHAR 키 REGION** 순서를 사용합니다. 문자열 키 여러 개를 조합하는 구성에는 이 예제의 동작을 일반화하지 않습니다.
 
-아래 예제는 TS13_STATUS를 사용합니다. alpha는 0초와 10초에 1과 5,
-beta는 3초와 12초에 30과 42, gamma는 8초에 18을 관측했습니다.
-alpha와 gamma의 REGION은 N, beta는 S입니다.
+예제 1~6은 앞의 모터와 별도로 공통 실습의 `TS13_STATUS`를 사용합니다.
+시각은 공통 기준에서 지난 초입니다.
+
+| 장치 | 지역 | 시각별 값 | 전체 기간의 최신값 | 10초 미만의 최신값 |
+|---|---|---|---:|---:|
+| alpha | N | 0초 1, 10초 5 | 5 | 1 |
+| beta | S | 3초 30, 12초 42 | 42 | 30 |
+| gamma | N | 8초 18 | 18 | 18 |
 
 작성 순서와 인자 제약의 전체 정의는
 [LATEST ON 전체 BNF](/kr/dbms-v2/sql/syntax/latest-on-syntax/)에 있습니다.
@@ -158,7 +170,7 @@ SELECT NAME,VALUE FROM TS13_STATUS WHERE VALUE<10 LATEST ON TIME PARTITION BY NA
 존재하지 않는 태그를 지정하면 0행입니다.
 LATEST ON은 입력이 없는 그룹의 행을 만들어 주지 않습니다.
 화면에 설비 목록을 고정해 보여 주려면 설비 목록을 담은 테이블을 왼쪽에 두고
-JOIN해야 합니다. 결과가 0행인 것과 값이 NULL인 것은 다릅니다.
+LEFT JOIN을 사용할 수 있습니다. [등록 설비를 모두 남기기](/kr/dbms-v2/query/sample/tag-targets/)에서 미수신 설비를 확인하세요.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/latest/06.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/latest/06.json)
 
@@ -215,7 +227,8 @@ SELECT ID FROM TS13_TIES TIMESTAMP(TIME) LATEST ON ID PARTITION BY K;
 
 ## 9. 최신 시각의 중복은 기본 오류 {#example-9}
 
-`TS13_TIES`에는 같은 K에 18초 행이 두 개 있습니다.
+`TS13_TIES`에 같은 K의 관측으로 18초 두 행과 22초 한 행이 있습니다.
+아래 `WHERE`가 20초 미만만 남기므로 18초 두 행이 최신 시각의 후보입니다.
 최신 시각에 후보가 둘이면 어느 쪽이 "마지막"인지 알 수 없으므로,
 임의로 하나를 고르지 않고 오류로 알립니다.
 [ASOF JOIN의 TIE 예제](/kr/dbms-v2/query/joins/asof/#example-7)처럼 비어 있지 않고 고유한 순서 키로 FIRST 또는 LAST를 지정해 해결하십시오.

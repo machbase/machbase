@@ -1,7 +1,8 @@
 ---
 type: dbms-v2
 title: 재귀 SQL로 설비 관계 따라가기
-weight: 40
+weight: 50
+nextstep: ai-search/graph-search
 toc: true
 original: /kr/dbms/ai-search-graphrag/recursive-sql/
 description: 베어링 노드에서 시작해 연결된 설비와 증상을 찾고 같은 노드를 다시 방문하는 상황을 처리합니다.
@@ -11,6 +12,9 @@ description: 베어링 노드에서 시작해 연결된 설비와 증상을 찾�
 
 ## 결과의 단위를 먼저 선택
 
+처음이라면 [그래프 테이블 5개 준비](/kr/dbms-v2/ai-search/knowledge-model/#setup)를 먼저 마치세요.
+테이블이 없어도 숫자 1부터 5까지 만드는 첫 SELECT는 사용할 수 있습니다.
+
 도달한 **노드 목록**에는 ID만 넣어 중복을 제거합니다. **각 경로**가 필요하다면 같은 노드에 다른 경로로 도착할 수 있으므로 깊이와 순환 제외 조건을 함께 지정합니다.
 
 [베어링에서 노드 세 개 찾기](/kr/dbms-v2/cookbook/graph/) · [계층 탐색 후 TAG 조인](/kr/dbms-v2/cookbook/building/)
@@ -19,8 +23,8 @@ description: 베어링 노드에서 시작해 연결된 설비와 증상을 찾�
 
 재귀 CTE는 직전 반복의 결과를 다음 반복의 입력으로 사용합니다.
 
-첫 숫자 반복 예제는 테이블 없이 바로 실행할 수 있습니다. 관계 탐색 예제는
-[그래프 실습 데이터](/kr/dbms-v2/ai-search/knowledge-model/)를 준비한 뒤 실행합니다.
+아래 도식에서 `cte_name`은 한 문장 안에서만 사용하는 중간 결과의 이름입니다.
+첫 SELECT는 출발점, 두 번째 SELECT는 다음 단계로 갈 방법을 정합니다.
 
 ```sql
 WITH RECURSIVE cte_name(col1, col2) AS (
@@ -60,15 +64,25 @@ CTE까지 항상 한 번만 물리화된다는 뜻은 아닙니다.
 
 ## 관계 탐색 실습
 
-[관계 탐색 SQL 다운로드](/assets/dbms-9.0/89_recursive_queries.sql)
+[89_recursive_queries.sql 다운로드](/assets/dbms-9.0/89_recursive_queries.sql)
 
-다음 블록은 설정 파일을 실행한 뒤 `89_recursive_queries.sql`로 실행합니다. 첫 숫자 반복만은
-테이블 없이도 실행할 수 있습니다.
+`89_graph_setup.sql`을 실행한 DB와 같은 계정으로 연결합니다.
+아래 파일은 SELECT 여덟 개를 묶었으므로 테이블을 다시 만들 필요 없이 여러 번 실행할 수 있습니다.
 
-이 절의 순회 예제는 재귀 문법을 설명하기 위한 것입니다. 서비스에 필요한 문서 권한과 버전
-필터까지 갖춘 SQL은 [관계 검색](/kr/dbms-v2/ai-search/graph-search/)에 있습니다.
+```bash
+machsql -s "$M89_HOST" -P "$M89_PORT" -u "$M89_USER" \
+  -p "$M89_PASSWORD" -f 89_recursive_queries.sql
+```
 
-[전체 코드 다운로드: example-4-1.sql](/assets/dbms-9.0/example-4-1.sql)
+[기존 파일명 example-4-1.sql](/assets/dbms-9.0/example-4-1.sql)도 같은 SQL입니다. 둘 중 한 파일만 사용하세요.
+
+`UNION`을 쓰는 순방향 예제에서 베어링 2는 관계 101과 105 양쪽으로 펌프 1에
+도달합니다. 결과가 노드 ID뿐이면 1이 한 번만 보입니다. `UNION ALL`을 쓰고 깊이를
+제한한 예제에서는 각 경로가 살아 있어 깊이 1에서 펌프가 두 번 보입니다.
+
+이 절의 짧은 예제는 탐색 규칙을 보여 줍니다. [관계 검색](/kr/dbms-v2/ai-search/graph-search/)에는
+문서의 공개 상태와 현재 버전을 확인하는 조건이 추가됩니다.
+두 실습 모두 실제 사업장과 사용자별 ACL은 앱에서 따로 적용해야 합니다.
 
 <details>
 <summary>전체 코드 보기</summary>
@@ -161,6 +175,10 @@ WITH RECURSIVE R(NODE_ID) AS (
 | DECIMAL | 1,1.25,1.5. DECIMAL(12,2) 도메인 유지 |
 | 양방향 경로 | 9개 경로, 서로 다른 노드는 1, 2, 3, 4. 한 경로 안의 노드 재방문 없음 |
 | 역방향 PART_OF | 펌프 1과 구성품 2 |
+
+깊이별 합계가 5행(1+3+1)인 예제에서 SQL이 최종 반환하는 행은 **깊이별 집계 3행**입니다.
+[Python 준비문](/kr/dbms-v2/ai-search/application-integration/)은 집계 전의 각 행을 읽으므로
+같은 깊이 제한에서 5행을 받습니다. 노드 수와 경로 수, 집계 결과 행 수를 구분하세요.
 
 NODE_PATH를 `|1|`처럼 구분자로 감싸 두면 1과 11을 혼동하지 않습니다. `INSTR` 검사는 현재
 경로 안의 재방문만 막고, 서로 다른 경로로 같은 노드에 도달하는 것은 그대로 둡니다.

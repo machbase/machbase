@@ -11,18 +11,20 @@ description: 관측이 없는 시점의 값을 앞뒤 두 측정값으로 추정
 
 {{< v2-lab "join" "모터 실측과 이벤트의 매칭 · INTERPOLATE" "interpolate" >}}
 
-21초는 18초와 22초 사이에 있습니다. MAX GAP을 3초에서 4초로 바꿔 보세요. 기준 시각에서 가까운 한쪽까지의 거리만으로는 보간 여부를 판단할 수 없습니다.
+그래프에서 21초를 선택하고 `MAX GAP`을 3초에서 4초로 바꿉니다.
+이벤트 시각에 측정값이 없으면 같은 장치의 직전과 직후 실측을 직선으로 연결해 값을 추정합니다.
 
-앞의 세 JOIN은 저장된 관측 하나를 **고릅니다**.
-INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계산합니다**.
-온도나 압력처럼 연속적으로 변하는 신호에서 이벤트 시점의 값을 추정할 때 씁니다.
+| 단계 | 이 경보에서 계산하는 값 |
+|---|---|
+| 앞뒤 실측 찾기 | 18초의 324, 22초의 484 |
+| 사이 간격과 한도 비교 | `22 − 18 = 4초`. 한도가 3초이면 여기서 멈추고 NULL |
+| 구간에서 경보가 놓인 위치 | `(21 − 18) ÷ (22 − 18) = 3/4` |
+| 한도가 4초 이상이면 보간 | `324 + (484 − 324) × 3/4 = 444` |
 
-반환값은 저장된 관측이 아니라 계산된 값입니다.
-원본 관측과 섞이면 "측정하지 않은 값"이 측정값처럼 보일 수 있으므로,
-어느 행이 보간값인지 구분해야 하면 [SOURCE와 PROVENANCE](/kr/dbms-v2/query/provenance/)를 함께 쓰십시오.
-상태 코드나 밸브 열림 여부처럼 중간값이 없는 신호에는 쓰지 말고 ASOF나 LT를 쓰십시오.
-
-21초의 계산은 `324 + (484 - 324) × (21 - 18) / (22 - 18) = 444`입니다.
+실습 신호의 원본은 초의 제곱으로 만들었습니다. 보간은 두 값 사이를 **직선으로** 잇기 때문에
+21의 제곱 441과 다른 444가 나옵니다. 온도나 압력처럼 연속으로 변하는 값에 사용할 때도
+보간값과 같은 시각의 실측을 [출처 정보](/kr/dbms-v2/query/provenance/#example-5)로 구분하세요.
+열림·닫힘처럼 중간 상태가 없는 값은 ASOF나 LT로 직전 실측을 찾습니다.
 
 `MAX GAP`은 **좌우 두 실측 사이의 전체 시간차**에 대한 한계입니다.
 기준 시각에서 양쪽으로 각각 재는 반경이 아니므로, 21초 기준에 3초와 1초가 떨어져 있어도
@@ -50,7 +52,13 @@ INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계
 
 ## 타입과 입력 범위
 
-수치 scalar와 같은 길이의 수치 ARRAY를 보간합니다. 정수, FLOAT, DOUBLE 결과는 DOUBLE로, 수치 ARRAY는 DOUBLE ARRAY로 승격됩니다. DECIMAL은 정수 자리수를 유지하면서 보간 정밀도를 확장합니다. 문자열을 보간하지 않습니다. NULL endpoint는 해당 값을 보간할 수 없습니다.
+| 양쪽 실측값 | 보간 결과 |
+|---|---|
+| 정수, FLOAT, DOUBLE | DOUBLE |
+| DECIMAL | 정수 자릿수를 유지하면서 소수 자릿수를 확장 |
+| 실제 길이가 같은 숫자 배열 | 같은 위치씩 계산한 DOUBLE 배열 |
+| 양쪽 중 필요한 값 하나가 NULL | 해당 값은 NULL |
+| 문자열 | 보간 불가 |
 
 오른쪽에서 직접 참조할 수 있는 출력은 `COLUMNS`에 적은 것으로 제한됩니다(예제 8).
 보간하지 않는 컬럼을 암묵적으로 가져오지 않기 때문입니다.
@@ -59,7 +67,14 @@ INTERPOLATE JOIN은 기준 시각을 사이에 둔 두 실측으로 값을 **계
 작성 순서와 인자 제약의 전체 정의는
 [시계열 JOIN, TIMESTAMP, TIE 전체 BNF](/kr/dbms-v2/sql/syntax/time-series-join-syntax/)에 있습니다.
 
-[공통 준비와 정리](/kr/dbms-v2/query/#실습-준비)를 먼저 확인합니다. 예제 1–8은 setup.sql 이후 실행합니다.
+### 시작할 실습 선택
+
+| 확인할 내용 | 준비 |
+|---|---|
+| [보간값과 MAX GAP](#example-1) | [공통 setup.sql](/kr/dbms-v2/query/#실습-준비) 한 번으로 예제 1~8 실행 |
+| [공장별 장치 번호](#factory-device) | 별도 REQUESTS4720과 OBSERVATIONS4720 준비 |
+| [계산한 정수 키](#derived-integer-key) | 서버가 읽을 수 있는 CSV와 별도 KEYS4720 사용 |
+| [TAG의 시각 경계와 동률](#tag-interpolation) | DOC_GAP 계열 전용 준비 파일 사용 |
 
 두 끝점의 ARRAY는 실제 원소 수가 같아야 합니다. 선언 상한이 같아도 실제 길이가 다르면
 보간 오류를 반환합니다. 길이가 같은 배열은 원소별로 보간하며 NULL 원소의 위치를 보존합니다.
@@ -160,8 +175,9 @@ DROP TABLE OBSERVATIONS4720;
 두 파생 테이블에서 계산한 정수 컬럼을 `ON L.K = R.K`로 직접 비교할 수 있습니다. 모든 조건이 정수 컬럼의 직접 동등 비교이고 `AND`로 연결되어 있으면 여러 키를
 함께 사용해 후보를 좁힐 수 있습니다.
 
-`03-derived-key.sql`은 독립 실습입니다. ZIP을 DB 서버의 빈 `/srv/dfq/interpolate-key`에 풀고 `KEYS4720`이 없는 실습 DB에서
-실행합니다. 스크립트는 `keys.csv`를 읽고 아래 쿼리를 실행한 뒤 테이블을 삭제합니다.
+`03-derived-key.sql`은 독립 실습입니다. ZIP을 DB 서버의 빈 `/srv/dfq/interpolate-key`에 풀고
+`keys.csv`와 [서버 경로 읽기 권한](/kr/dbms-v2/files/read/operations/#load-access)을 확인합니다.
+`KEYS4720`이 없는 실습 DB에서 시작하세요. 스크립트는 데이터 입력, 아래 조회, 테이블 삭제까지 수행합니다.
 
 ```sql
 SELECT L.SEQ, R.V
@@ -204,7 +220,7 @@ ORDER BY L.SEQ;
 21초는 18초(324)와 22초(484) 사이에서 444,
 41초는 38초(1444)와 42초(1764) 사이에서 1684,
 46초는 44초(1936)와 48초(2304) 사이에서 2120이 계산됩니다.
-60초 이벤트는 오른쪽 실측이 없어 NULL입니다. 끝값을 연장하는 외삽은 하지 않습니다.
+60초 이벤트는 이후의 실측이 없어 NULL입니다. 간격 한도를 120초로 늘려도 마지막 실측 50초의 값을 연장하지 않습니다.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/interpolate/01.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/interpolate/01.json)
 
@@ -544,4 +560,4 @@ ORDER BY c.ts;
 [08-performance.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/08-performance.sql) ·
 [09-cleanup.sql](/assets/dbms-9.0/time-series-sql/tag-interpolate/09-cleanup.sql)
 
-`08-performance.sql`은 별도의 2만 행 실습입니다. 기본 실습이 끝나면 `09-cleanup.sql`로 두 테이블을 정리합니다.
+`08-performance.sql`은 별도 데이터를 사용하는 선택 실습입니다. 기본 실습을 마치면 `09-cleanup.sql`에서 삭제할 이름을 확인한 뒤 직접 만든 두 테이블만 정리합니다.

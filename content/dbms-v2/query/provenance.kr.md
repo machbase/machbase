@@ -11,28 +11,30 @@ description: 미매칭, 실제 NULL과 보간으로 계산한 값을 원본 행�
 
 {{< dbms_since "v9.0.0" >}}
 
-시계열 JOIN의 결과에는 저장된 값과 계산된 값이 섞입니다.
-`324`라는 숫자만 보면 그것이 3초 전의 실측인지, 보간으로 만든 추정값인지,
-아니면 후보가 없어 생긴 NULL인지 알 수 없습니다.
+경보 화면에 값이 있으면 **언제 측정한 값인지, 두 점 사이를 추정한 값인지** 확인합니다.
+값이 NULL이라면 측정은 있었는지부터 확인합니다.
 
-출처 추적은 이 질문에 답합니다.
+- `WITH SOURCE`는 입력마다 **원본 ID와 시계 정보**를 선언합니다.
+- `WITH PROVENANCE`는 결과 마지막에 **출처를 담은 JSON 열**을 추가합니다.
 
-- `WITH SOURCE`는 각 입력에 **안정적인 ID와 clock 정보**를 선언합니다.
-- `WITH PROVENANCE`는 결과 마지막에 **JSON 컬럼 하나**를 추가합니다.
-
-출처를 켜도 데이터 값과 행 수는 그대로입니다. 설명 컬럼만 늘어납니다.
-품질 검증, 이상값 추적, 감사 기록처럼 "이 숫자의 근거"를 남겨야 할 때 사용합니다.
+같은 유효한 입력과 쿼리에 `WITH PROVENANCE`를 붙여도 데이터 값과 행 수는 유지됩니다.
+필요한 숫자만 화면에 표시하고 상세 보고서에서 원본 ID, 시각, 선택 방식을 함께 볼 수 있습니다.
 
 ## 원본 선언
 
-WITH SOURCE는 source alias와 TIMESTAMP 뒤에 둡니다. ID(ID)는 각 원본 행을 식별하는 비NULL scalar 키입니다. 복합 ID도 사용할 수 있으나 서로 다른 원본에 같은 ID를 주지 않습니다. 물리 행 위치를 안정적인 ID로 사용하지 않습니다.
+`WITH SOURCE`는 입력 별칭과 `TIMESTAMP` 뒤에 둡니다. `ID(ID)`의 바깥 ID는
+원본을 식별하겠다는 선언이고 괄호 안 ID는 테이블의 열 이름입니다.
+재적재해도 변하지 않는 고유한 키를 사용하세요. 복합 키도 사용할 수 있지만 키 값에 NULL이 있으면 안 됩니다.
 
-CLOCK_DOMAIN 기본값은 utc입니다. 비UTC 입력은 CLOCK_SESSION도 지정하고 비교 양쪽의 domain/session이 같아야 합니다. 이름만 utc로 바꾸어도 값이 UTC로 변환되지는 않습니다. ORIGINAL_TIME과 RECEIVED_TIME은 metadata이며 TIMESTAMP를 자동 교체하지 않습니다. CLOCK_ERROR는 허용차에 자동 가산되지 않습니다.
+`CLOCK_DOMAIN` 기본값은 `utc`입니다. UTC가 아닌 장비 시계는 `CLOCK_SESSION`도 지정하고,
+비교할 양쪽의 도메인과 세션이 같은지 확인합니다. 이름을 utc로 바꿔도 시각은 변환되지 않습니다.
+`ORIGINAL_TIME`과 `RECEIVED_TIME`은 추적용 정보입니다. 조인 시각은 입력의 시간축으로 정합니다.
+`CLOCK_ERROR`를 지정해도 그 값이 조인 허용차에 자동으로 더해지지는 않습니다.
 
 | SOURCE 항목 | 의미 |
 |---|---|
-| ID(expr, ...) | 원본 관측의 비NULL 고유 scalar tuple |
-| CLOCK_DOMAIN(expr) | clock 이름. 기본 utc |
+| ID(expr, ...) | 원본 관측을 식별하는 하나 이상의 값. NULL은 사용할 수 없음 |
+| CLOCK_DOMAIN(expr) | 관측 시계의 이름. 기본 utc |
 | CLOCK_SESSION(expr) | 비UTC 실행 세션 식별자. 비UTC에서는 필수 |
 | ORIGINAL_TIME(expr) | 원본 DATETIME. 미제공 시 NULL |
 | RECEIVED_TIME(expr) | 수신 DATETIME. 미제공 시 NULL |
@@ -66,7 +68,22 @@ JSON의 구조는 다음과 같습니다.
 | `left` / `right` | 보간에 쓴 양 끝점입니다. |
 | `status`, `observed`, `value_null`, `reason` | 값이 왜 그렇게 됐는지 구분하는 항목입니다. |
 
-배열 첨자는 0부터 시작하지만 각 원소의 `ordinal`은 1부터입니다. 둘을 혼동하지 마십시오.
+배열 위치는 0부터 세고 각 원소의 `ordinal`은 1부터 셉니다.
+예제 1~6의 `P`에서 `sources[1]`은 오른쪽 모터 입력이고 `columns[1]`은 출력한 두 번째 값인 `VALUE`입니다.
+
+| 확인할 값 | 실측 선택 [예제 1](#example-1) | 짝이 없음 [예제 3](#example-3) | 보간 [예제 5](#example-5) |
+|---|---|---|---|
+| 측정값 열 | 324 | NULL | 444 |
+| `sources[1].matched` | true | false | true |
+| `columns[1].status` | observed | unmatched | linear |
+| `columns[1].observed` | true | false | false |
+| `columns[1].value_null` | false | true | false |
+| 원본 ID | `selected`의 107 | 없음 | `left` 107과 `right` 108 |
+
+[예제 1의 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/01.json)을 열면
+`rows`의 첫 행 세 번째 값이 문자열로 저장된 `P`입니다. 이 문자열을 JSON으로 한 번 더 해석하고
+`columns[1].selected.id[0].value`를 확인하면 `"107"`입니다.
+`query.now_ns`는 실행할 때의 시각이라 매번 달라질 수 있습니다.
 
 `status`와 `value_null`을 함께 보면 세 경우를 구분할 수 있습니다.
 실제로 NULL이 측정된 경우, 관측 자체가 없는 빈 버킷, 후보가 없어 미매칭된 경우입니다.
@@ -155,8 +172,9 @@ WITH PROVENANCE AS P;
 ## 3. 미매칭과 실제 NULL의 구분 {#example-3}
 
 60초 이벤트는 허용차 안에 후보가 없어 VALUE가 NULL입니다.
-이 NULL은 "측정값이 NULL이었다"가 아니라 "고를 관측이 없었다"는 뜻입니다.
-출처 JSON의 `status`와 `value_null`이 두 경우를 구분해 줍니다.
+이 행은 `sources[1].matched=false`이고 `columns[1].status`가 `unmatched`입니다.
+실제 관측의 값만 비었을 때는 선택한 원본을 추적할 수 있습니다.
+`value_null` 하나만 보고 두 경우를 같은 것으로 처리하지 마세요.
 값만 집계하면 둘이 똑같이 보이므로, 결측률을 계산할 때는 출처를 함께 보십시오.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/provenance/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/03.json)
@@ -202,8 +220,10 @@ WITH PROVENANCE AS P;
 
 보간값 444는 저장된 관측이 아니라 18초(324)와 22초(484)로 계산한 값입니다.
 그래서 출처에는 `selected` 대신 `left`와 `right` 두 끝점이 들어갑니다.
-계산값에 가짜 원본 ID를 붙이지 않으므로,
-`selected`가 없다는 것만으로도 이 값이 보간값임을 알 수 있습니다.
+`selected`가 NULL인 것만으로는 [미매칭](#example-3)과 구분할 수 없습니다.
+`columns[1].status`가 `linear`이고 두 끝점 ID가 107과 108인지 함께 확인합니다.
+`span_ns`는 4,000,000,000이고 `position_ns`는 3,000,000,000입니다.
+앞의 324에서 뒤의 484까지 4초 중 3초 지점이므로 `324 + (484 − 324) × 3/4 = 444`가 됩니다.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/provenance/05.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/provenance/05.json)
 

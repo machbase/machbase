@@ -11,18 +11,16 @@ description: 한 장비에 여러 경보와 여러 작업이 연결될 때 일�
 
 {{< dbms_since >}} 이 장의 실습은 9.0 Standard Edition을 사용합니다. 일반 JOIN 문법은 8.5 계열에서도 지원합니다.
 
-시계열 JOIN을 쓰지 않고 일반 JOIN으로 같은 일을 하려 하면 무엇이 달라지는지 보여 줍니다.
-이 절은 비교용이며, 시계열 데이터에 일반 JOIN을 쓰라는 안내가 아닙니다.
+설비 하나에 작업 기록 두 건이 있고 두 건 모두 표시해야 한다면 일반 JOIN이 맞습니다.
+`ON` 조건을 만족하는 **모든 조합**이 결과가 됩니다. 경보가 울릴 때의 마지막 실측
+한 건만 필요하다면 [ASOF JOIN](/kr/dbms-v2/query/joins/asof/)이 적합합니다.
 
-**일반 JOIN은 한 행을 고르지 않습니다.**
-ON 조건을 만족하는 **모든 조합**을 반환합니다.
-`ON e.NAME=m.NAME`처럼 키만 비교하면 이벤트 6행과 motor 18행이 전부 짝지어져
-`6 × 18 = 108`행이 됩니다(예제 4).
-
-같은 데이터에서 [ASOF JOIN](/kr/dbms-v2/query/joins/asof/)은 6행을 반환합니다.
-이벤트마다 직전 관측 하나만 고르기 때문입니다.
-시계열 JOIN은 이 "한 행 고르기"를 SQL 한 줄로 처리해 줍니다.
-일반 JOIN으로 같은 결과를 얻으려면 그룹별 최대 시각을 구한 뒤 다시 조인해야 합니다.
+| 오른쪽 측정 18건과 왼쪽 경보 6건을 같은 장치명으로 연결 | 결과 | 이유 |
+|---|---:|---|
+| 일반 INNER JOIN, `ON e.NAME=m.NAME` | 108행 | 경보 한 건마다 같은 장치의 실측 18건을 붙임 |
+| ASOF JOIN, 같은 이름과 5초 허용차 | 6행 | 경보별로 한 행. 60초 경보는 오른쪽만 NULL |
+| [HORIZON JOIN](/kr/dbms-v2/query/joins/horizon/#example-1), 경보당 세 시점 | 18행 | 경보 6건에 시점 세 개씩 |
+| [SPLICE JOIN](/kr/dbms-v2/query/joins/splice/#example-1) | 22행 | 서로 겹치는 기록 시각 두 개는 하나씩 합침 |
 
 INNER는 일치하는 조합만, LEFT는 왼쪽 미매칭 행까지, RIGHT는 오른쪽 미매칭 행까지 보존합니다.
 공통 실습 데이터는 모든 행의 NAME이 같아 세 방식 모두 108행이므로 차이가 드러나지 않습니다.
@@ -41,7 +39,7 @@ A는 양쪽에 있고, B는 왼쪽만, C는 오른쪽만 있으며 양쪽에 NUL
 | 위치 | 효과 |
 |---|---|
 | `ON`에 조건 추가 | 짝지을 **후보**를 줄입니다. 보존 측의 미매칭 행은 남습니다. |
-| `WHERE`에 조건 추가 | **완성된 결과**를 거릅니다. NULL 확장 행이 제거됩니다. |
+| `WHERE`에 조건 추가 | **완성된 결과**에서 조건이 참인 행만 남습니다. NULL인 열에 어떤 조건을 거는지에 따라 미매칭 행의 유지 여부가 달라집니다. |
 
 그래서 LEFT JOIN 뒤 `WHERE`에서 오른쪽 컬럼이 NULL이 아니기를 요구하면
 NULL 확장 행이 모두 사라져 사실상 INNER JOIN과 같아집니다(예제 7).
@@ -85,7 +83,7 @@ Machbase 9.0 Standard Edition의
 ## 1. INNER의 전체 조합과 미매칭 {#example-1}
 
 K=A인 왼쪽 ID 1이 오른쪽 ID 101과 102 **둘 다**와 짝지어져 2행이 됩니다.
-시계열 JOIN이라면 둘 중 하나만 골랐을 자리입니다.
+둘 중 어느 한 행을 남기는 기준은 이 조인에 없습니다. 시간상 마지막 한 행을 원하면 시간축을 지정하고 ASOF를 검토하세요.
 
 왼쪽 ID 2(K=B)는 짝이 없어 INNER에서 제외되고,
 ID 3(K=NULL)도 오른쪽 NULL 키와 일치하지 않아 제외됩니다.
@@ -149,7 +147,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K
 이벤트 6행과 motor 18행의 NAME이 모두 같아 `6 × 18` 조합이 전부 만들어지기 때문입니다.
 
 같은 데이터에서 [ASOF 예제 1](/kr/dbms-v2/query/joins/asof/#example-1)은 6행입니다.
-시계열 JOIN이 "이벤트마다 한 행"을 보장한다는 것이 이 차이입니다.
+이 ASOF 조회에는 오른쪽 실측을 하나 선택하거나 오른쪽을 NULL로 채운 행이 경보마다 하나씩 있습니다.
 시각 조건 없이 키만으로 조인하면 결과 행 수가 데이터 양의 곱으로 늘어납니다.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/04.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/04.json)
@@ -218,11 +216,12 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=
 
 ## 7. LEFT 뒤 WHERE가 NULL 확장을 제거 {#example-7}
 
-같은 LEFT JOIN인데 조건을 `WHERE`로 옮기자 2행만 남았습니다.
-`r.ID IS NOT NULL`이 NULL 확장 행을 모두 걸러내 **INNER JOIN과 같은 결과**가 됐습니다.
+[예제 5](#example-5)의 LEFT JOIN 뒤에서 두 ID가 모두 있는 행만 선택합니다.
+왼쪽 2번과 3번은 짝이 없어 `r.ID`가 NULL이므로 제외됩니다. 남는 두 행은
+왼쪽 1번과 오른쪽 101, 102번의 조합입니다.
 
-예제 6의 3행과 비교하십시오. JOIN 종류도 조건 내용도 비슷한데 결과가 다릅니다.
-LEFT JOIN을 썼는데 왼쪽 행이 사라지면 `WHERE`에 오른쪽 컬럼 조건이 있는지 확인하십시오.
+[예제 6](#example-6)의 `r.V>5` 조건은 여기서 쓰지 않습니다. 따라서 값이 5인 101번도 포함됩니다.
+LEFT JOIN을 썼는데 왼쪽 행이 사라지면 최종 `WHERE` 조건을 먼저 확인하세요.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/07.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/07.json)
 
@@ -313,9 +312,9 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K
 
 ## 11. RIGHT 뒤 WHERE가 NULL 확장을 제거 {#example-11}
 
-조건을 `WHERE`로 옮기면 왼쪽이 NULL인 행이 모두 걸러져 2행만 남습니다.
-RIGHT JOIN도 최종 `WHERE`가 왼쪽 컬럼의 값을 요구하면 INNER와 같아집니다.
-예제 10의 4행과 비교하십시오.
+[예제 9](#example-9)의 RIGHT JOIN에 두 ID가 모두 있어야 한다는 `WHERE` 조건을 추가했습니다.
+왼쪽 ID가 NULL인 103, 104번이 빠지고 101, 102번이 남습니다.
+[예제 10](#example-10)은 `ON`에서 `r.V>5`로 후보를 제한해 101번 자체를 오른쪽에 보존한 별도 경우입니다.
 
 [SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/11.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/11.json)
 

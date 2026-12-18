@@ -2,6 +2,7 @@
 type: dbms-v2
 title: BM25·HNSW·IVF 선택 기준
 weight: 20
+nextstep: ai-search/document-rag
 toc: true
 original: /kr/dbms/ai-search-graphrag/search-indexes/
 description: 모델을 바꾸기 전에 검색 후보에서 빠진 행이 있는지, 권한 필터가 의도대로 동작하는지 확인합니다.
@@ -14,6 +15,13 @@ description: 모델을 바꾸기 전에 검색 후보에서 빠진 행이 있는
 {{< v2-lab "retrieval" "질문에 맞는 검색 방식 선택" >}}
 
 같은 질문에 대해 작은 표본의 정확 검색 결과를 먼저 보관하세요. 근사 인덱스의 반환 ID와 순서를 비교하고, 접근할 수 없는 문단이 후보에 없는지도 대조합니다.
+
+| 찾는 정보 | 먼저 시도할 검색 | 확인할 점 |
+|---|---|---|
+| 경보 코드나 부품명이 그대로 있는 문단 | BM25 | 색인 준비 상태와 실제 검색어 |
+| 필터에 맞는 문단 중 가장 비슷한 문단 | `MODE EXACT` | 같은 벡터 공간과 거리 기준 |
+| 벡터가 많아 후보를 좁혀야 하는 경우 | HNSW 또는 디스크 IVF와 `MODE AUTO` | [선택된 실행 경로](/kr/dbms-v2/ai-search/operations/#실제-경로와-비용)와 정확 검색 대비 누락 |
+| 키워드 또는 뜻이 비슷한 문단 | Hybrid | 양쪽 후보 안에 어느 문단이 들어왔는지, 권한이 양쪽에 적용됐는지 |
 
 ## 검색 방식별 특성
 
@@ -66,13 +74,29 @@ Hybrid에는 `__SEARCH_SCORE`가 추가됩니다. Hybrid에서 한 분기에만 
 
 검색 함수는 순서를 보장하지 않으므로 최종 표시 순서는 ORDER BY로 지정하세요.
 
-Hybrid는 거리와 BM25 점수를 단순 합산하지 않습니다. 각 분기의 rank를 다음 식으로 합칩니다.
+### Hybrid 순위 읽기 {#hybrid-rank}
+
+Hybrid는 각 분기의 순위를 이용하는 RRF(Reciprocal Rank Fusion)로 결과를 결합합니다.
+벡터의 거리는 작을수록, BM25 점수는 클수록 관련성이 높으므로 각 분기에서 우선 순위를 구합니다.
+가장 앞은 1위입니다.
 
 ```text
 score = w/(60 + vector_rank) + (1-w)/(60 + text_rank)
 ```
 
 `w`는 VECTOR_WEIGHT이고, 행이 없는 분기의 기여는 0입니다. score가 클수록 앞입니다.
+
+[6개 문단 실습](/kr/dbms-v2/ai-search/getting-started/#run-first)에서 `w=0.5`를 사용한 결과입니다.
+
+| 문단 | 벡터 순위 | 텍스트 순위 | 결합 점수(근삿값) |
+|---|---:|---:|---:|
+| 2번 진동과 소음 | 2 | 1 | 0.016261 |
+| 1번 밸브 점검 | 1 | 3 | 0.016133 |
+| 6번 임베딩 대기 | 후보 없음 | 2 | 0.008065 |
+
+2번은 벡터에서 2위지만 텍스트에서 1위이므로 `0.5/62 + 0.5/61`이 됩니다.
+6번은 벡터가 NULL이어도 텍스트에서 2위이므로 `0.5/62`가 남습니다.
+이 점수는 정답일 확률이 아닙니다.
 
 분기별 후보 수와 최종 TOP_K는 별개입니다. 예를 들어 분기마다 100개를 모아 결합한 뒤 최종
 5개만 반환할 수 있습니다.
@@ -146,7 +170,20 @@ SELECT ARRAY_LENGTH(CAST(TO_VECTOR('[1,2,3]',4096) AS FLOAT[4096])) AS N;
 사용자와 tenant 값은 인증된 세션의 업무 권한에서 얻어 bind하세요. 화면에서 받은 tenant
 번호를 그대로 믿는 API로 만들지 않습니다.
 
-Python prepared cursor가 이미 있다면 다음처럼 문서 권한을 함께 bind할 수 있습니다. 먼저 `M89_ACL(USER_ID INTEGER,DOC_ID INTEGER)`와 해당 권한 행을 준비해야 합니다.
+### 사용자 7이 읽을 수 있는 문단만 검색
+
+`89_quickstart.sql`은 마지막에 `M89_ACL`을 삭제합니다.
+위 파일을 정상적으로 마쳤고 `M89_DOCS`만 남았다면, 같은 DB·소유자에서 아래처럼
+실습용 접근 목록을 한 번 준비하세요. 이름이 이미 있으면 생성을 중단하고 대상을 확인하세요.
+
+```sql
+CREATE TRANSACTION TABLE M89_ACL(USER_ID INTEGER, DOC_ID INTEGER);
+INSERT INTO M89_ACL VALUES(7,10);
+```
+
+[Python 연결](/kr/dbms-v2/connect/python/#first-query)의 열린 `conn`에서
+`cur = conn.cursor(prepared=True, dictionary=False)`로 커서를 만듭니다.
+예제는 질문 벡터, 사업장 1, 사용자 7, 최대 반환 수 3을 순서대로 전달합니다.
 
 ```python
 query = """SELECT R.ID,R.BODY FROM VECTOR_SEARCH(TABLE M89_DOCS AS D,VECTOR D.V,
@@ -157,6 +194,14 @@ query = """SELECT R.ID,R.BODY FROM VECTOR_SEARCH(TABLE M89_DOCS AS D,VECTOR D.V,
 cur.execute(query, ['[1,0,0]', 1, 7, 3])
 print(cur.fetchall())
 ```
+
+사용자 7에게는 문서 10만 허용됩니다. `TOP_K=3`이어도 1번과 2번 두 문단만 반환되어야 합니다.
+끝나면 `cur.close()`와 `conn.close()`로 연결을 닫습니다.
+직접 만든 `M89_ACL`은 [실습 정리](/kr/dbms-v2/ai-search/troubleshooting/#cleanup)에서 삭제할 수 있습니다.
+
+`M89_ACL`은 이 예제의 업무상 접근 목록입니다. 애플리케이션의 DB 계정에는 두 테이블에 대한 조회 권한이
+따로 필요합니다. 여러 사업장에서 같은 문서 ID를 재사용한다면 접근 목록에도 사업장 키를 포함시키고
+문서와 사업장을 함께 대조하세요.
 
 tenant나 범위처럼 단순한 조건에는 B-tree 인덱스를 함께 두면 선행 필터 최적화에 도움이
 됩니다.

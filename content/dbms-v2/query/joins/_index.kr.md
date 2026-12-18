@@ -11,31 +11,32 @@ description: 같은 21초 경보도 직전 실측, 가장 가까운 실측, 보�
 
 {{< v2-lab "join" "하나의 이벤트로 일곱 가지 JOIN 비교" >}}
 
-이벤트를 21초로 두고 방식을 바꾸세요. ASOF는 18초의 324, NEAREST는 22초의 484를 가져옵니다. INTERPOLATE는 값 444를 계산합니다. 실제 SQL과 의미가 다른 값을 서로 대체하지 마세요.
+경보 2번이 발생한 **21초**를 선택하고 조인 방식을 바꿔 보세요.
+관측은 직전 18초에 324, 직후 22초에 484입니다. 무엇을 확인하려는지에 따라
+다음처럼 다른 결과가 모두 맞을 수 있습니다.
 
-설비 이벤트와 센서 측정은 서로 다른 시각에 기록되므로, 시각이 정확히 일치하는 행은 거의 없습니다.
-"알람이 울린 그 순간의 회전수"를 일반 JOIN으로 구하려면 그룹별 최대 시각을 구한 뒤 다시 조인해야 합니다.
+| 21초에 묻는 질문 | 방식 | 이 실습의 결과 |
+|---|---|---|
+| 이 시각까지의 마지막 실측은? | [ASOF](/kr/dbms-v2/query/joins/asof/) | 18초의 324 |
+| 같은 시각의 기록을 빼면? | [LT](/kr/dbms-v2/query/joins/lt/) | 18초의 324. 10초에서 비교하면 ASOF와 달라짐 |
+| 시간차가 가장 작은 실측은? | [NEAREST](/kr/dbms-v2/query/joins/nearest/) | 1초 뒤인 22초의 484 |
+| 두 값 사이를 직선으로 이으면? | [INTERPOLATE](/kr/dbms-v2/query/joins/interpolate/) | 18~22초 사이의 추정값 444 |
+| 직전 60초의 평균은? | [WINDOW](/kr/dbms-v2/query/joins/window/) | 7건, 약 129.143 |
+| 1분 전, 현재, 1분 후의 상태는? | [HORIZON](/kr/dbms-v2/query/joins/horizon/) | 각 시각까지 확인되는 마지막 값 NULL, 324, 2500 |
+| 다음 경보까지 어떤 측정이 있었나? | [SPLICE](/kr/dbms-v2/query/joins/splice/) | 시작 상태 324와 새 관측 484, 576, 784 |
+| 시각이 정확히 일치하는 모든 쌍은? | [일반 JOIN](/kr/dbms-v2/query/joins/ordinary/) | 이름과 시각이 같은 행만 연결하면 21초에는 짝이 없음 |
 
-시계열 JOIN은 키와 지정한 시각을 기준으로 두 관측을 바로 연결합니다.
-필요한 것이 **그 시점의 상태 한 행**인지, **계산한 추정값**인지,
-**구간 전체의 통계**인지에 따라 방식을 고릅니다. 아래 '방식 선택' 표에서 시작하십시오.
-
-| 주제 |
-|---|
-| [ASOF JOIN: 이벤트 시점의 직전 상태](/kr/dbms-v2/query/joins/asof/) |
-| [LT JOIN: 같은 시각을 제외한 직전 상태](/kr/dbms-v2/query/joins/lt/) |
-| [NEAREST JOIN: 가장 가까운 관측값](/kr/dbms-v2/query/joins/nearest/) |
-| [INTERPOLATE JOIN: 실측 사이의 선형 보간](/kr/dbms-v2/query/joins/interpolate/) |
-| [WINDOW JOIN: 이벤트 시간창의 집계](/kr/dbms-v2/query/joins/window/) |
-| [HORIZON JOIN: 여러 오프셋 시각의 조회](/kr/dbms-v2/query/joins/horizon/) |
-| [일반 JOIN과 시계열 JOIN 비교](/kr/dbms-v2/query/joins/ordinary/) |
-| [SPLICE JOIN: 양쪽 관측의 변화 시점](/kr/dbms-v2/query/joins/splice/) |
+조인을 바꾸기 전에 **시간축의 의미**를 맞추세요. 한쪽은 장비의 측정 시각, 다른 쪽은
+서버 도착 시각이라면 통신 지연만큼 간격이 달라집니다. 합치기 전에 단위, 시간대와
+장비 시계가 같은 기준을 쓰는지 확인합니다.
 
 ## 공통 실습 데이터
 
 [공통 실습 준비](/kr/dbms-v2/query/#실습-준비)의 setup.sql을 먼저 실행합니다.
-TS13_EVENT와 TS13_MOTOR의 NAME은 모두 edu27_main입니다. EVENT의 VALUE는 발생 순서 1~6,
-MOTOR의 VALUE는 기준에서 지난 초의 제곱입니다.
+`TS13_EVENT`와 `TS13_MOTOR`의 `NAME`은 모두 `edu27_main`입니다.
+두 표의 초는 2027년 1월 1일 00시 00분 00초(+09:00)부터 센 값입니다.
+EVENT의 VALUE는 발생 순서 1~6, MOTOR의 VALUE는 지난 초의 제곱으로 만든 연습용 수치입니다.
+원본 ID와 시각은 다릅니다. 예를 들어 2번 경보는 21초, 모터 107번은 18초입니다.
 
 | EVENT_S | VALUE |
 | --- | --- |
@@ -70,8 +71,9 @@ MOTOR의 VALUE는 기준에서 지난 초의 제곱입니다.
 
 ## 입력 시간축
 
-TAG는 BASETIME을 기본으로 사용합니다. LOG와 파생 SELECT는 alias 뒤에 TIMESTAMP(DATETIME컬럼)을
-선언합니다. 이름이 TIME인 문자열이나 정수 컬럼을 자동으로 시간축으로 취급하지 않습니다.
+TAG는 BASETIME을 기본으로 사용합니다. LOG와 파생 SELECT는 별칭 뒤에
+`TIMESTAMP(시각열)`을 선언합니다. 예를 들어 `TS13_TIES r TIMESTAMP(TIME)`에서
+`r`은 입력 별칭, `TIME`은 DATETIME 열입니다. 이름이 TIME인 문자열이나 정수 컬럼을 자동으로 시간축으로 취급하지 않습니다.
 원본 관측 ID와 시간 보정 정보를 명시하려면 [SOURCE와 PROVENANCE](/kr/dbms-v2/query/provenance/)를 사용합니다.
 
 ## 방식 선택
@@ -81,7 +83,7 @@ TAG는 BASETIME을 기본으로 사용합니다. LOG와 파생 SELECT는 alias �
 | 현재까지 알려진 상태 | ASOF | 오른쪽 한 행 또는 NULL |
 | 정확히 같은 시각 제외 | LT | 오른쪽 한 행 또는 NULL |
 | 전후 가장 가까운 실측 | NEAREST | 오른쪽 한 행 또는 NULL |
-| 실측 사이 추정값 | INTERPOLATE | 보간값 또는 NULL |
+| 실측 사이 추정값 | INTERPOLATE | 같은 시각의 실측, 보간값 또는 NULL |
 | 전후 구간 통계 | WINDOW | 창의 집계 |
 | 여러 오프셋의 상태 | HORIZON | 오프셋마다 한 행 |
 | 모든 적격 조합 | 일반 JOIN | 조건에 맞는 조합 |
@@ -113,8 +115,13 @@ ASOF, NEAREST, INTERPOLATE는 왼쪽 기준 시각마다 직전 또는 일치하
 공장마다 장비 번호가 반복되면 공장과 장비를 모두 키로 사용합니다. INTERPOLATE JOIN에서는 서로 다른 폭이나 부호의 정수 컬럼도 직접 비교할 수 있습니다.
 [공장과 장비를 함께 구분하기](/kr/dbms-v2/query/joins/interpolate/#factory-device)
 
-한 시각에 대표 관측을 정할 수 없으면 `ERR-02391`이 발생합니다. `TIE ERROR`로 중복을 검출하거나 `TIE FIRST BY` 또는 `TIE LAST BY`에
-NULL이 없는 고유한 순서 키를 지정하세요. 순번까지 중복되면 ID를 보조 키로 추가합니다.
+`ASOF`, `LT`, `NEAREST`처럼 선택한 시각에서 한 행을 정해야 하는데 후보가 여럿이라면
+`ERR-02391`이 발생할 수 있습니다. `TIE ERROR`로 중복을 검출하거나
+`TIE FIRST BY` 또는 `TIE LAST BY`에 NULL 없는 고유한 순서 키를 지정합니다.
+순번이 중복되면 ID를 보조 키로 추가하세요.
+
+[WINDOW의 창 안](/kr/dbms-v2/query/joins/window/)에서는 같은 시각의 여러 관측도 모두 집계합니다.
+[SPLICE의 동률 정책](/kr/dbms-v2/query/joins/splice/#splice-tie)은 양쪽에 따로 지정합니다.
 [동률 해결 방법](/kr/dbms-v2/troubleshooting/tie-conflict/#tie-policies)
 
 ## READ 입력과 저장 테이블 결합
