@@ -36,7 +36,7 @@ ai-search|정비 문서와 설비 관계 검색|키워드·벡터 검색과 재�
 
 {{< v2-path "원인 조사 과정" "[경보 시각](/kr/dbms-v2/tables/log/)" "[직전 온도](/kr/dbms-v2/cookbook/before-stop/)" "[진동 파형](/kr/dbms-v2/cookbook/array-export/)" "[정비 작업](/kr/dbms-v2/tables/transaction/)" "[점검 문서](/kr/dbms-v2/cookbook/manual-search/)" >}}
 
-[모터 이상 조사 따라 하기](/kr/dbms-v2/getting-started/edge-platform/) · [20가지 산업 데이터 실습](/kr/dbms-v2/cookbook/)
+[모터 이상 조사 따라 하기](/kr/dbms-v2/getting-started/edge-platform/) · [25가지 산업 데이터 실습](/kr/dbms-v2/cookbook/)
 
 ## 운영과 문제 해결
 
