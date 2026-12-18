@@ -285,6 +285,7 @@ html:lang(en) .nav-title strong{letter-spacing:0}
 .lab-head,.lab-inputs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lab-head{justify-content:space-between;padding:18px 20px 10px}
 .lab-head>span{color:var(--dim);font-size:12px}
+.lab-head>strong{text-wrap:balance}
 .lab-inputs{padding:7px 20px 16px;align-items:flex-end}
 .lab-inputs label{display:flex;flex-direction:column;position:relative;gap:5px;min-width:110px;max-width:100%;line-height:1.6;font-size:13px;color:var(--dim)}
 .lab-inputs select{border-radius:7px;border:1px solid var(--line);background:var(--wash);font:600 14px/1.4 var(--body);color:var(--ink);padding:7px 10px;min-height:39px}

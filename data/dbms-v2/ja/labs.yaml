@@ -169,7 +169,7 @@ fileAll: ファイル全体
 firstResponse: 最初の応答
 fixed: source.consistency=strong を指定すると、固定コピーを作成するためにファイル全体を受信します。
 complete: 範囲リクエストに対してサーバーがファイル全体を返しました。SQL の結果が同じでも最初の応答サイズは異なることがあります。
-readAt: 停止アラームを確認する時刻
+readAt: この時刻までに受信したデータを使用
 alarmReport: アラームは 10 時ちょうどです。{0} までに受信した記録のうち、停止直前の温度は {1}°C です。各時刻と選択結果を下の表に示します。
 measuredDot: ● 測定
 receivedDot: ■ 受信
@@ -181,8 +181,8 @@ receipt: 受信
 pending: 未受信
 afterAlarm: 停止後の測定
 picked: 選択
-prior: 以前の測定
-alarmChoice: 停止直前に選ばれたのは {0} です。温度は {1}°C、Y 軸の振動速度は {2} mm/s です。
+prior: より早い測定
+alarmChoice: 停止直前の測定は {0} です。温度は {1}°C、Y 軸の振動速度は {2} mm/s です。
 early: B はアラームの 1 秒前に測定されましたが、まだ受信していません。
 later: C は B より先に届きましたが、停止後に測定されたため除外します。
 latest: 遅れて届いた B を加えると、停止直前の測定値が変わります。
