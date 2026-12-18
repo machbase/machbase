@@ -1,11 +1,16 @@
 {{- $items := slice -}}
 {{- range (where .Site.Pages "Section" "dbms-v2").ByTitle -}}
-{{- if in (slice "section" "page") .Kind -}}
-{{- $path := slice -}}
-{{- range .Ancestors.Reverse }}{{ if and (not .IsHome) (ne .RelPermalink $.RelPermalink) }}{{ $path = $path | append .LinkTitle }}{{ end }}{{ end }}
-{{- $text := replaceRE "\\s+" " " .Plain -}}
-{{- $heading := delimit .Fragments.Identifiers " " -}}
-{{- $items = $items | append (dict "title" .Title "path" (delimit $path " / ") "url" .RelPermalink "summary" (.Params.description | default (truncate 105 "" $text)) "h" $heading "text" (truncate 3500 "" $text)) -}}
-{{- end -}}
+  {{- if in (slice "section" "page") .Kind -}}
+    {{- $path := slice -}}
+    {{- range .Ancestors.Reverse }}{{ if not .IsHome }}{{ $path = $path | append .LinkTitle }}{{ end }}{{ end -}}
+    {{- $text := replaceRE "\\s+" " " .Plain -}}
+    {{- $heading := delimit .Fragments.Identifiers " " -}}
+    {{- /* Exact catalog terms must survive the snippet limit on very long pages. */ -}}
+    {{- $lookup := slice -}}
+    {{- if in .RawContent "{{< v2-lookup " -}}
+      {{- $lookup = uniq (findRE "(?:[VM]\\$[A-Z][A-Z0-9_]+|ERR-[0-9]{5}|\\b[A-Z][A-Z0-9_]{2,}\\b|\\b[0-9]{2}[0-9A-Z]{3}\\b)" .RawContent) -}}
+    {{- end -}}
+    {{- $items = $items | append (dict "title" .Title "path" (delimit $path " / ") "url" .RelPermalink "summary" (.Params.description | default (truncate 105 "" $text)) "h" $heading "text" (truncate 3500 "" $text) "lookup" $lookup) -}}
+  {{- end -}}
 {{- end -}}
 {{- $items | jsonify -}}

@@ -26,7 +26,18 @@
   });
   $('[data-top]')?.addEventListener('click', () => window.scrollTo(0, 0));
 
-  const current = $$('a', menu).find(a => a.pathname === location.pathname);
+  let current = $$('a', menu).find(a => a.pathname === location.pathname);
+  if (!current && location.pathname.startsWith(base + 'sql/functions/')) {
+    // Function pages share a compact index. Add only the open entry to the tree.
+    const ref = $$('a',menu).find(a => a.pathname === base + 'sql/functions/');
+    if (ref) {
+      const item = elem('li','');
+      current = elem('a',$('main h1').textContent);
+      current.href = location.pathname;
+      item.append(current);
+      ref.parentElement.after(item);
+    }
+  }
   if (current) {
     current.setAttribute('aria-current', 'page');
     for (let p = current.parentElement; p && p !== menu; p = p.parentElement) {
@@ -53,34 +64,70 @@
     table.before(wrap);
     wrap.append(table);
   });
+  // Keep the transcript available. Offer SQL separately only for complete examples.
+  function promptSQL(log) {
+    if (!/^Mach> +/m.test(log) || /(?:\[ERR-|\.\.\.)/.test(log)) return '';
+    const statements = [];
+    let sql = '';
+    for (const line of log.split('\n')) {
+      if (line.startsWith('Mach> ')) {
+        if (sql) return '';
+        sql = line.slice(6).trim();
+        if (!/^(?:select|insert|create)\s/i.test(sql)) return '';
+      } else if (sql) {
+        sql += '\n' + line.replace(/^\s*\d+\s+(?=[A-Za-z])/,'').trimEnd();
+      }
+      if (sql && /;\s*(?:(?:--|\/\/).*)?$/.test(sql)) {
+        statements.push(sql.replace(/;\s*(?:(?:--|\/\/).*)?$/, ';'));
+        sql = '';
+      }
+    }
+    return sql ? '' : statements.join('\n');
+  }
+  function copyButton(text, label) {
+    const copy = elem('button', label);
+    copy.type = 'button';
+    copy.setAttribute('aria-live','polite');
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = '복사 완료';
+      } catch (_) {
+        // A preview opened over plain HTTP may not expose the Clipboard API.
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.readOnly = true;
+        field.className = 'copy-buffer';
+        document.body.append(field);
+        field.select();
+        try {
+          copy.textContent = document.execCommand('copy') ? '복사 완료' : '직접 선택해 복사';
+        } catch (_) {
+          copy.textContent = '직접 선택해 복사';
+        }
+        field.remove();
+        copy.focus({preventScroll:true});
+      }
+      setTimeout(() => copy.textContent = label, 2000);
+    });
+    return copy;
+  }
   $$('.prose .hextra-code-block').forEach(block => {
-    const code = $('pre code', block);
+    const code = $('pre code',block);
     if (!code) return;
     const tools = document.createElement('div');
     tools.className = 'code-tools';
     const lang = code.dataset.lang || code.className.match(/language-(\w+)/)?.[1] || '';
-    tools.append(elem('span', lang === 'text' ? 'TEXT' : lang.toUpperCase()));
-    const copy = elem('button', '복사');
-    copy.type = 'button';
-    copy.setAttribute('aria-live', 'polite');
-    copy.addEventListener('click', async () => {
-      try {
-        if (!navigator.clipboard) throw new Error();
-        await navigator.clipboard.writeText(code.textContent);
-        copy.textContent = '복사 완료';
-      } catch (_) {
-        const range = document.createRange();
-        range.selectNodeContents(code);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        copy.textContent = document.execCommand('copy') ? '복사 완료' : '선택됨 · 직접 복사';
-      }
-      setTimeout(() => copy.textContent = '복사', 2000);
-    });
-    tools.append(copy);
+    const record = lang === 'sql' && /^Mach> +/m.test(code.textContent);
+    const sql = record ? promptSQL(code.textContent) : '';
+    const caption = lang === 'sql' && !code.textContent.includes(';') ? 'SQL 형식' : lang.toUpperCase();
+    tools.append(elem('span',record ? '실행 기록' : caption));
+    const buttons = elem('div','');
+    if (sql) buttons.append(copyButton(sql,'SQL만 복사'));
+    buttons.append(copyButton(code.textContent,record ? '기록 복사' : '복사'));
+    tools.append(buttons);
     block.prepend(tools);
-    $('.hextra-code-copy-btn-container', block)?.remove();
+    $('.hextra-code-copy-btn-container',block)?.remove();
   });
   $$('.prose > div[class*="hx:rounded-lg"][class*="hx:border"]').forEach(a => a.classList.add('hextra-callout'));
   const toc = $$('.toc-inner a[href^="#"]').map(a => [a, document.getElementById(decodeURIComponent(a.hash.slice(1)))]).filter(t => t[1]);
@@ -107,6 +154,16 @@
     ['용량 초과|조회 차단|3038|ERR-03038|라이선스 위반|storage exceeds','troubleshooting/express-3038'],
     ['라이선스|Express|EXPRESS-UP','operations/license'],
     ['2391|ERR-02391|동률 오류|E_TIE_CONFLICT','troubleshooting/tie-conflict'],
+    ['2393|ERR-02393|조인 순서|미래 테이블','reference/error-codes#join-future'],
+    ['2101|ERR-02101|조인 조건','sql/syntax/select-syntax#inner-join-errors'],
+    ['정지 경보|PRESS-07|늦게 도착한 값|모터 정지','getting-started/press-incident'],
+    ['원격 조회|원격 파일|읽기 범위|remote_range|Range 요청|ETag','files/read/remote-read/ranges'],
+    ['배열 복원|배열 내보내기|배열 길이 비교','files/export/types#numpy-fields'],
+    ['실습|일반 예제|cookbook|쿡북|활용 사례','cookbook'],
+    ['구문도|문법도|BNF|EBNF|다이어그램','sql/grammar'],
+    ['호환성|업그레이드|마이그레이션','whats-new/upgrade'],
+    ['에지|엣지|산업용 데이터 플랫폼|산업 데이터','getting-started/edge-platform'],
+    ['SQLSTATE','reference/sqlstate'],
     ['2392|ERR-02392|재귀 오류','reference/error-codes#recursive-input'],
     ['이전값|직전값|변화량|lag|lead','sql/syntax/window-function-over-syntax#window-expressions'],
     ['차트 축소|다운샘플링|차트 데이터 축소|샘플링|subsample','query/subsample'],
@@ -140,7 +197,10 @@
           if (!response.ok) throw new Error(response.status);
           return response.json();
         });
-        index = (await loading).map(row => ({...row, name:clean(row.title), terms:clean(row.path + row.h), body:clean(row.text)}));
+        index = (await loading).map(row => ({
+          ...row, name:clean(row.title), terms:clean(row.path + row.h), body:clean(row.text),
+          lookup:new Map((row.lookup || []).map(name => [clean(name),name]))
+        }));
       } catch (_) {
         loading = undefined;
         status.textContent = '검색 목록을 불러오지 못했습니다. 메뉴에서 문서를 선택하거나 잠시 후 다시 시도하세요.';
@@ -154,7 +214,10 @@
     const q = clean(input.value.trim());
     const words = input.value.split(/\s+/).map(clean).filter(Boolean);
     const [path, hash] = (direct.get(q) || '').split('#');
-    const error = /^(?:err)?(\d{4,5})$/.exec(q);
+    const error = /^(?:err)?(\d{3,5})$/.exec(q);
+    const isState = /^[0-9a-z]{5}$/.test(q) && /[0-9]/.test(q);
+    const errorPage = base+'reference/error-codes/';
+    const statePage = base+'reference/sqlstate/';
     const ranked = [];
     for (const item of index) {
       let score = 0;
@@ -166,10 +229,17 @@
       } else if (path && item.url === base+path+'/') {
         score = 1000;
         if (hash) anchor = '#'+hash;
-      } else if (error && !path && item.url === base+'reference/error-codes/') {
+      } else if (item.name === q) score = 850;
+      else if (item.url === statePage && isState && item.lookup.has(q)) {
+        score = 820;
+        anchor = '?find=' + encodeURIComponent(item.lookup.get(q));
+      } else if (error && !path && item.url === errorPage) {
         score = 700;
-        anchor = '?find='+error[1];
-      } else if (item.name === q) score = 600;
+        anchor = '?find=ERR-' + error[1].padStart(5,'0');
+      } else if (item.lookup.has(q)) {
+        score = item.url === statePage ? 570 : item.url === base+'reference/system-catalog/virtual-table-full/' ? 650 : 620;
+        anchor = '?find=' + encodeURIComponent(item.lookup.get(q));
+      }
       else if (item.name.startsWith(q)) score = 400;
       else if (item.name.includes(q)) score = 300;
       else if (item.terms.includes(q)) score = 160;
@@ -183,7 +253,8 @@
     ranked.slice(0,24).forEach(({item,anchor}) => {
       const a = document.createElement('a');
       a.href = item.url + anchor;
-      a.append(elem('small', item.path || 'DBMS'), elem('b', item.title), elem('span', item.summary));
+      const key = anchor.startsWith('?find=') ? decodeURIComponent(anchor.slice(6)) : '';
+      a.append(elem('small', item.path || 'DBMS'), elem('b',key ? key+' · '+item.title : item.title), elem('span', item.summary));
       a.onclick = () => dialog.close();
       results.append(a);
     });
@@ -197,6 +268,7 @@
     if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close();
   });
   document.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       openSearch();
@@ -207,12 +279,12 @@
       return;
     }
     if (!dialog.open) return;
-    if (e.key === 'Enter' && document.activeElement === input) $('#results a')?.click();
+    if (e.key === 'Enter' && document.activeElement === input) { e.preventDefault(); $('#results a')?.click(); }
     if (['ArrowUp','ArrowDown'].includes(e.key)) {
       e.preventDefault();
       const links = $$('a', results);
       const pos = links.indexOf(document.activeElement);
-      const next = e.key === 'ArrowDown' ? links[pos+1] : links[pos-1];
+      const next = e.key === 'ArrowDown' ? links[pos+1] : pos < 0 ? links.at(-1) : links[pos-1];
       (next || input).focus();
     }
   });
@@ -300,6 +372,14 @@ document.querySelectorAll('[data-lookup]').forEach(widget => {
     }
   };
   q.addEventListener('input',show);
+  q.addEventListener('keydown', e => {
+    if (!e.isComposing && (e.key === 'Enter' || e.key === 'ArrowDown') && list.firstChild) {
+      e.preventDefault();
+      const first = list.querySelector('button');
+      if (e.key === 'Enter') first.click();
+      else first.focus();
+    }
+  });
   q.value=new URLSearchParams(location.search).get('find')||'';
   show();
 });

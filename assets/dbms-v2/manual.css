@@ -96,6 +96,9 @@ main{min-width:0;width:100%;max-width:1000px;margin:0 auto;padding:32px clamp(28
 .prose pre code{font:inherit}
 .hextra-code-block{margin:20px 0;border-radius:10px;overflow:hidden;border:1px solid #264156;position:relative;background:var(--night)}
 .code-tools{display:flex;align-items:center;justify-content:space-between;padding:6px 15px;font-size:12px;color:#9fc3d9;background:#19374c;letter-spacing:.03em}
+.copy-buffer{position:fixed;left:-500vw;top:0;width:1px;height:1px}
+.code-tools>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px}
+.code-tools{flex-wrap:wrap}
 .code-tools button{padding:2px 7px;color:#fff;border-radius:4px}
 .code-tools button:hover{background:#2a5068}
 .hextra-code-copy-btn-container{display:none}
