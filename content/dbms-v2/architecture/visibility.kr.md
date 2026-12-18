@@ -30,6 +30,10 @@ description: 장비의 전송 완료, DB의 입력 처리, 조회 결과에 반�
 
 {{< dbms_since "v9.0.0" >}}
 
+Standard Edition에서 일부 DDL은 실행 전에 대기 중인 TRANSACTION 변경을 커밋합니다.
+DDL이 실패했더라도 앞의 변경이 남았는지 확인하세요. 저장점, 열린 커서 또는 Append 핸들 때문에
+DDL을 실행 전에 거부한 경우는 선행 커밋이 없습니다. [오류 후 확인할 필드](/kr/dbms-v2/reference/error-codes/#ddl-오류의-추가-필드)를 함께 봅니다.
+
 {{< v2-lab "txn" "TRANSACTION에서 테이블 생성 전후의 행 상태" >}}
 
 [트랜잭션과 DDL](/kr/dbms-v2/tables/transaction/transaction/#ddl90) · [재귀 탐색과 TAG](/kr/dbms-v2/cookbook/building/) · [입력 진단](/kr/dbms-v2/troubleshooting/item/)

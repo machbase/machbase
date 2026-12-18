@@ -7,6 +7,8 @@ original: /kr/dbms/reference/
 description: 운영 중 마주친 이름과 숫자를 기준으로 설정값, 카탈로그, 명령줄 옵션과 오류 대응을 확인합니다.
 ---
 
+{{< dbms_since >}} 설정·명령·카탈로그는 8.5부터의 이력을 포함합니다. 항목마다 최초 지원 버전과 지원 종료 표시를 확인하세요.
+
 {{< v2-cards >}}
 reference/configuration|설정 키 찾기|기본값과 범위, 변경 후 재기동 여부
 reference/system-catalog|V$와 M$SYS|읽으려는 상태와 컬럼, 뷰별 조회 범위

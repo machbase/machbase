@@ -18,7 +18,9 @@ nextstep: getting-started/first-query
 
 [10분 빠른 시작](/kr/dbms-v2/getting-started/quick-start/)과 같은 방법으로 서버에 연결합니다.
 `V2_TEMPS`가 이미 있으면 그 테이블을 재사용하지 마세요. 다른 실습 DB를 선택하거나
-아래 실습 전체에서 사용하지 않는 이름을 지정합니다.
+전체 실습에서 사용할 새 이름을 지정합니다. 이름을 바꿨다면 **첫 센서 SQL과 모터 B 입력,
+Python 프로그램, 정리 SQL**의 `V2_TEMPS`도 모두 같은 이름으로 바꾸세요.
+연결 정보는 자동으로 전달되지 않으므로 세 단계에서 같은 서버와 DB, 계정을 사용합니다.
 
 [첫 센서 SQL](/assets/dbms-v2/start/first-sensor.sql)을 한 번 실행하거나 아래 문장을 순서대로 실행하세요.
 

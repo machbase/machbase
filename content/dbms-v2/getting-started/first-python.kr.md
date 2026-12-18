@@ -12,10 +12,20 @@ nextstep: connect/python
 
 ## 환경 준비
 
+Linux와 macOS에서는 다음과 같이 실습 디렉터리에 가상 환경을 만듭니다.
+
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install machbaseapi
+```
+
+Windows 명령 프롬프트에서는 아래와 같이 준비합니다.
+
+```bat
+py -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install machbaseapi
 ```
 
 제품 배포본의 SDK를 사용한다면 [SDK 설치 안내](/kr/dbms-v2/connect/python/)에서 서버와의 호환성을 확인하세요.
@@ -24,7 +34,13 @@ python3 -m pip install machbaseapi
 ## 프로그램 실행
 
 [temperatures.py](/assets/dbms-v2/start/temperatures.py)를 저장합니다. 비밀번호는 실행할 때 입력합니다.
-로컬 기본 포트가 아니라면 `MB_HOST`와 `MB_PORT`를 설정하고 `MB_USER`에 실습 계정을 지정하세요.
+아래 코드는 기본 DB에서 테이블을 만든 계정으로 조회하는 예제입니다.
+기본값은 로컬 주소 `127.0.0.1`, 포트 `5656`, 계정 `SYS`입니다.
+실습에 사용한 값과 다른 항목을 각각 `MB_HOST`, `MB_PORT`, `MB_USER`로 지정하세요.
+
+앞서 `USE`로 다른 논리 DB를 선택했어도 이 프로그램은 새 연결을 만듭니다.
+[논리 DB 선택](/kr/dbms-v2/operations/admin/multi-database/)에서 접속한 DB를 확인하고
+실습에 쓴 DB를 선택한 뒤 조회하세요. 테이블 이름을 바꿨다면 프로그램과 정리 파일도 수정합니다.
 
 ```python
 from contextlib import closing
@@ -48,9 +64,8 @@ with closing(connect(
             print(name, count, low, high)
 ```
 
-```bash
-python3 temperatures.py
-```
+Linux와 macOS에서는 `python3 temperatures.py`, Windows에서는 가상 환경을 활성화한
+명령 프롬프트에서 `python temperatures.py`로 실행합니다. 다섯 건을 모두 입력했다면 다음 두 행을 출력합니다.
 
 ```text
 motor-A 3 31.0 35.0

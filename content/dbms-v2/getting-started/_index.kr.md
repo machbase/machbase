@@ -8,6 +8,8 @@ description: 서버 설치 여부와 하고 싶은 일에 따라 첫 실습을 �
 nextstep: getting-started/edge-platform
 ---
 
+{{< dbms_since >}} 기본 연결과 행 입력을 먼저 익힌 뒤 실습에 표시된 버전과 에디션을 확인하세요.
+
 ## 먼저 환경을 확인하세요
 
 | 현재 상태 | 시작할 곳 | 완료 기준 |
@@ -20,12 +22,16 @@ nextstep: getting-started/edge-platform
 
 ## 첫 입력부터 분석까지
 
+센서 실습은 **모터 A 세 건 입력 → 모터 B 두 건 추가 → Python으로 집계** 순서로 진행합니다.
+각 단계가 같은 테이블을 사용합니다. 현장 데이터를 한 번에 연결해 보려면
+[PRESS-07 정지 조사 실습](/kr/dbms-v2/getting-started/press-incident/)을 선택하세요.
+
 {{< v2-cards >}}
 getting-started/overview|테이블과 SQL의 역할|행과 열, 기본 키, 측정 시각을 모터 사례로 이해하기
 getting-started/first-sensor|첫 번째 센서 기록|태그 이름과 시간을 지정해 온도 세 건 저장하기
-getting-started/first-file|첫 번째 CSV|파일 내용을 저장하기 전에 SQL로 확인하기
-getting-started/first-python|첫 번째 Python 프로그램|연결하고 센서별로 값을 조회한 다음 연결 닫기
-getting-started/first-query|첫 번째 시계열 분석|두 센서의 최신 온도와 직전 대비 변화량 비교하기
+getting-started/first-query|두 모터의 시계열 분석|모터 B를 추가하고 두 모터의 최신값과 변화량을 비교하기
+getting-started/first-python|첫 번째 Python 프로그램|앞에서 넣은 다섯 건을 센서별로 요약하기
+getting-started/first-file|첫 번째 CSV|별도 입력 파일을 저장하기 전에 SQL로 확인하기
 getting-started/command-cheatsheet|명령 치트시트|셸 명령, machsql 명령, SQL 구분하기
 {{< /v2-cards >}}
 
@@ -33,4 +39,8 @@ getting-started/command-cheatsheet|명령 치트시트|셸 명령, machsql 명�
 
 개별 행을 입력하는 실습은 구조를 확인하기 위한 것입니다. 수집 방식은 [입력 방법 선택](/kr/dbms-v2/ingestion/)에서,
 실제 저장 모델은 [스키마 설계](/kr/dbms-v2/schema-design/)에서 결정하세요.
+
+{{< dbms_since "v9.0.0" >}} Standard Edition에서 조회 결과를 다른 사람에게 전달하려면 [파일 반출 시작하기](/kr/dbms-v2/files/export/getting-started/)에서
+`COPY`를 사용합니다. 한 문장의 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 중 한 곳에 저장할 수 있습니다.
+[출력 대상과 SQL 문법](/kr/dbms-v2/sql/syntax/copy-syntax/)도 확인하세요.
 [결과를 파일로 저장](/kr/dbms-v2/files/export/getting-started/)하거나 [업무별 경로](/kr/dbms-v2/getting-started/choose-next-doc/)로 이어갈 수 있습니다.

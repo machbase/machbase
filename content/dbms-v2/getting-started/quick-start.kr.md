@@ -58,6 +58,10 @@ SELECT BINARY_SIGNATURE, EDITION FROM V$VERSION;
 실습용 서버와 다른 경우 여기서 멈추세요. 조회 권한만 있는 계정이라면 여기까지 확인한 뒤
 [기본 명령 치트시트](/kr/dbms-v2/getting-started/command-cheatsheet/)를 참고하세요.
 
+`BINARY_SIGNATURE`에는 설치본에 따라 빌드 식별자가 표시될 수 있습니다.
+DB와 META의 저장 형식 번호는 제품 릴리스 번호와 다릅니다.
+[설치 패키지와 서버 정보 대조](/kr/dbms-v2/operations/install/validation-checklist/#version)도 참고하세요.
+
 ## 이벤트 한 건을 저장하고 조회하기 {#대표-실행-예제}
 
 테이블을 생성하고 입력·조회·삭제할 수 있는 **실습용 DB와 계정**을 사용합니다.

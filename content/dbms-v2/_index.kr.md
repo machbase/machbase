@@ -36,7 +36,7 @@ ai-search|정비 문서와 설비 관계 검색|키워드·벡터 검색과 재�
 
 {{< v2-path "원인 조사 과정" "[경보 시각](/kr/dbms-v2/tables/log/)" "[직전 온도](/kr/dbms-v2/cookbook/before-stop/)" "[진동 파형](/kr/dbms-v2/cookbook/array-export/)" "[정비 작업](/kr/dbms-v2/tables/transaction/)" "[점검 문서](/kr/dbms-v2/cookbook/manual-search/)" >}}
 
-[모터 이상 조사 따라 하기](/kr/dbms-v2/getting-started/edge-platform/) · [25가지 산업 데이터 실습](/kr/dbms-v2/cookbook/)
+[PRESS-07 정지 조사 실습](/kr/dbms-v2/getting-started/press-incident/) · [에지에서 처리하는 이유](/kr/dbms-v2/getting-started/edge-platform/) · [25가지 산업 데이터 실습](/kr/dbms-v2/cookbook/)
 
 ## 운영과 문제 해결
 
@@ -50,5 +50,10 @@ reference|시스템 레퍼런스|설정 키, 가상 테이블, 관리 도구와 
 
 이 매뉴얼은 **8.5·8.7·9.0**의 기능과 예제를 함께 제공합니다. 버전 표시는 기능별 최소 지원 버전입니다.
 8.5 이전부터 지원한 기능에는 통합 범위의 시작점인 8.5.0을 표시합니다. 에디션별 지원 차이도 확인하세요.
+
+| 사용 중인 기능 | 대체 방법과 버전 확인 |
+|---|---|
+| DB HTTP/REST, WebAdmin, STREAM, Result Cache, MachCLI | {{< dbms_version_status "unsupported" "v8.7.0" >}} [기능별 이전 방법](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#removed-features-870) |
+| Collector와 이전 저장소 설정 | {{< dbms_version_status "unsupported" "v9.0.0" >}} [수집 프로그램과 설정 전환](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#removed-features-900) |
 
 [버전 표시 읽기](/kr/dbms-v2/release-notes/) · [업그레이드 점검](/kr/dbms-v2/whats-new/upgrade/) · [에디션 비교](/kr/dbms-v2/reference/support-scope-constraints/edition/) · [문서 전체 지도](/kr/dbms-v2/reference/manual-map/)

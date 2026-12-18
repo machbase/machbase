@@ -35,16 +35,23 @@ nextstep: getting-started/overview
 ## 한 건의 경보에서 시작하기
 
 `PRESS-07`의 모터가 10시에 정지했습니다. 경보 직전 5분의 기록을 보고 다음 점검 대상을 고릅니다.
-표의 ID는 예시이며 실제 공장 안에서 유일한 키를 사용해야 합니다.
+[정지 경보 한 건에서 정비 기록까지](/kr/dbms-v2/getting-started/press-incident/)에서 같은 설비의 경보 701번을
+직접 조회할 수 있습니다. 아래 표의 링크는 단계별 사용법을 다루는 **독립적인 예제**입니다.
+실제 설비 모델이나 현장이 바뀌면 다른 설비와 혼동하지 않도록 사업장과 설비를 식별할 키를 정하세요.
 
 | 조사 순서 | 필요한 근거 | 데이터와 SQL |
 |---|---|---|
 | 1. 정지 시점 확정 | 장비가 기록한 경보 시각과 서버 수신 시각 | [LOG 이력](/kr/dbms-v2/tables/log/arrival-time-model/) |
-| 2. 직전 온도 확인 | 경보 뒤에 도착한 관측을 원인 판단에서 제외 | [ASOF JOIN](/kr/dbms-v2/cookbook/before-stop/) |
+| 2. 직전 온도 확인 | 경보 시각과 같거나 그보다 앞서 측정한 마지막 값 | [ASOF JOIN](/kr/dbms-v2/cookbook/before-stop/) |
 | 3. 진동과 온도 비교 | 두 측정 주기의 차이, 관측 사이의 공백 | [시계열 JOIN 비교](/kr/dbms-v2/query/joins/) |
 | 4. 설비와 작업 연결 | 제조사·모델, 최근 교체 부품, 담당 작업 | [LOOKUP](/kr/dbms-v2/tables/lookup/)과 [TRANSACTION](/kr/dbms-v2/tables/transaction/) |
 | 5. 파형·사진 대조 | 진동의 원소 순서와 카메라 원본 | [ARRAY](/kr/dbms-v2/cookbook/array-export/), [MCAP](/kr/dbms-v2/cookbook/mcap-image/) |
 | 6. 정비 절차 탐색 | 유사 증상과 점검 순서가 적힌 원문 | [Hybrid 검색](/kr/dbms-v2/cookbook/hybrid-search/) |
+
+예를 들어 10시 정각에 경보가 울렸고, 9시 59분 59초의 측정값이 10시 00분 03초에
+서버에 도착했다고 가정합니다. 모든 데이터를 받은 후 장비의 측정 시각으로 조회하면 이 값이
+직전 관측이 될 수 있습니다. 경보가 울릴 때 실제로 화면에 표시할 수 있었던 값을 재현하려면
+수신 시각도 따로 기록하고 당시까지 도착한 행으로 입력을 제한하세요.
 
 직전 온도가 높았다는 사실만으로 고장 원인을 확정할 수는 없습니다.
 보간한 점은 실제 관측과 구분하고, 검색으로 찾은 문서의 설비 모델과 개정 날짜를 다시 확인하세요.

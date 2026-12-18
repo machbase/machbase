@@ -13,6 +13,11 @@ description: 기존 서버의 파일을 새 엔진으로 바로 열 수 있는�
 
 {{< v2-path "버전 전환" "기존 버전 기록" "논리 반출" "새 DB 적재" "업무 대조" "전환 결정" >}}
 
+8.5에서 시작한다면 [8.7에서 지원이 끝난 기능](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#removed-features-870)과
+[9.0 지원 종료 항목](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#removed-features-900)을 순서대로 확인하세요.
+설정 파일에 남은 키도 거부되는 경우와 허용되지만 무시되는 경우가 있습니다.
+예를 들어 `COLLECTOR_TIMEOUT_SEC`는 9.0에서 `V$PROPERTY`에 표시돼도 설정값이 작동하지 않습니다.
+
 ## 1. 어떤 파일과 프로그램이 영향을 받나요?
 
 | 구성 요소 | 8.7 | 9.0 | 점검 |

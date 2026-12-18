@@ -49,6 +49,9 @@ Coordinator, Deployer, Broker, Warehouse와 Lookup 노드가 역할을 나눕니
 
 ### 기능 지원 차이
 
+다음 표는 **Machbase 9.0** 기준입니다. TRANSACTION은 8.7부터, 시계열 분석 확장과 파일 직접 조회,
+벡터·혼합 검색은 9.0부터 해당 에디션에서 사용할 수 있습니다.
+
 | 확인할 항목 | Standard Edition | Cluster Edition |
 |---|---|---|
 | 주요 배포 구조 | 단일 DBMS 서버 | 역할을 나눈 여러 노드 |

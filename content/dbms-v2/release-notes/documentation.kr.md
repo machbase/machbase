@@ -11,7 +11,7 @@ description: 문서에 추가된 실습과 수정한 설명을 정리합니다. 
 | 주제 | 새로 읽을 수 있는 내용 |
 |---|---|
 | 제품 소개 | [에지의 모터 한 대](/kr/dbms-v2/getting-started/edge-platform/)에서 측정값과 정비 이력을 연결하는 과정 |
-| 빠른 시작 | [센서 두 대](/kr/dbms-v2/getting-started/first-sensor/)로 온도 차이를 계산하고 Python으로 요약 |
+| 빠른 시작 | [첫 센서](/kr/dbms-v2/getting-started/first-sensor/)에서 [두 모터](/kr/dbms-v2/getting-started/first-query/)로 확장해 최신값과 직전 대비 변화량을 확인하고 Python으로 요약 |
 | SQL | [문법 그림](/kr/dbms-v2/sql/grammar/)과 [함수별 독립 예제](/kr/dbms-v2/sql/functions/) |
 | 분석 | [시간축에서 JOIN 비교](/kr/dbms-v2/query/joins/)와 [여섯 가지 원본 선택 방식](/kr/dbms-v2/query/subsample/) |
 | 운영 | [Express의 경고와 조회 제한 판정](/kr/dbms-v2/operations/license/)과 [오류 3038](/kr/dbms-v2/troubleshooting/express-3038/) |

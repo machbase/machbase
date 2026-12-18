@@ -10,7 +10,18 @@ nextstep: getting-started/first-python
 {{< dbms_since "v9.0.0" >}}
 
 **9.0 Standard**의 [첫 센서 실습](/kr/dbms-v2/getting-started/first-sensor/)에 이어 실행합니다.
-`V2_TEMPS`에 motor-A가 세 건 있어야 합니다. [전체 SQL](/assets/dbms-v2/start/first-query.sql)
+`V2_TEMPS`에 motor-A가 세 건 있어야 합니다. [모터 B 추가와 조회 SQL](/assets/dbms-v2/start/first-query.sql)은
+아래 본문과 같습니다. 둘 중 한 방법으로만 실행하세요.
+
+이미 실행했는지 기억나지 않으면 먼저 모터별 건수를 확인합니다.
+
+```sql
+SELECT name, COUNT(*) AS n FROM V2_TEMPS GROUP BY name ORDER BY name;
+```
+
+- A만 3건이면 1단계부터 시작합니다.
+- A가 3건, B가 2건이면 입력을 생략하고 [2단계의 조회](#latest)부터 실행하세요.
+- 그 외에는 추가 입력을 멈추고 연결한 DB, 테이블 이름과 기존 측정 시각을 대조합니다.
 
 ## 1. 다른 간격으로 들어온 모터 B 추가
 
@@ -20,7 +31,7 @@ INSERT INTO V2_TEMPS VALUES ('motor-B', TO_DATE('2026-01-01 10:00:15'), 28);
 EXEC TABLE_FLUSH(V2_TEMPS);
 ```
 
-## 2. 이름별로 마지막 관측 선택
+## 2. 이름별로 마지막 관측 선택 {#latest}
 
 ```sql
 SELECT name, time, value

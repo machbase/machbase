@@ -317,7 +317,49 @@
     };
   }
 
-  const renderers={ranges,join,samples:sampled,rows:frame,buckets,license,timezone:zone,validate,txn:tx,nulls,hierarchy:tree,tie,retrieval:searchFlow};
+  function press({root,add}) {
+    const readAt=add('정지 경보를 다시 보는 시각',['10:00:00','10:00:02','10:00:03'],'10:00:00');
+    const rows=[
+      {time:-5, received:-4, temp:72, y:1.8, name:'A'},
+      {time:-1, received:3, temp:79, y:2.9, name:'B'},
+      {time:1, received:2, temp:82, y:3.2, name:'C'},
+    ];
+    const clock=s=>s<0?'09:59:'+(60+s):'10:00:0'+s;
+    return () => {
+      const cutoff=Number(readAt.value.slice(-2));
+      const prior=rows.filter(r=>r.time<=0 && r.received<=cutoff).at(-1);
+      const desc='경보는 10시 정각입니다. '+clock(cutoff)+'까지 수신한 기록 중 직전 온도는 '+
+        prior.temp+'°C입니다. 관측별 시각과 선택 여부를 아래 표에 표시합니다.';
+      const {width,label,line,dot,rect}=plot(root,202,desc);
+      const x=t=>34+(t+5)*(width-62)/8;
+      label(0,16,'● 측정',A,'start');
+      label(70,16,'■ 수신',B,'start');
+      label(width-1,16,'10시 정각 기준',FG,'end');
+      line(x(-5),170,x(3),170);
+      line(x(0),46,x(0),174,C,2,'4 3');
+      label(x(0),38,'정지 경보',C);
+      for(const t of [-5,-3,-1,0,1,3]) label(x(t),190,(t>0?'+':'')+t+'초');
+      for(const [i,r] of rows.entries()){
+        const y=62+i*43, active=r===prior;
+        const muted='var(--dim)', show=r.received<=cutoff;
+        label(4,y+4,r.name,active?A:FG,'start');
+        line(x(r.time),y,x(r.received),y,active?A:muted,active?3:1.5,show?'':'3 3');
+        dot(x(r.time),y,5,A);
+        rect(x(r.received)-5,y-5,10,10,show?B:'var(--line)');
+        label(x(r.time),y-11,r.temp+'°',active?A:FG);
+      }
+      grid(root,['행','측정','수신','판정'],rows.map(r=>[
+        r.name,clock(r.time),clock(r.received),
+        r.received>cutoff?'수신 전':r.time>0?'경보 뒤 측정':r===prior?'선택':'더 이른 측정'
+      ]),[rows.indexOf(prior)]);
+      return '정지 직전의 측정은 '+prior.name+'입니다. 온도 '+prior.temp+'°C, 진동 Y축 '+prior.y+
+        ' mm/s입니다. '+(cutoff===0?'B는 1초 전에 측정했지만 아직 수신하지 못했습니다.':
+        cutoff===2?'C를 먼저 받았지만 경보 후의 측정이므로 제외합니다.':
+        '늦게 도착한 B를 추가하면 경보 전 마지막 측정이 바뀝니다.');
+    };
+  }
+
+  const renderers={press,ranges,join,samples:sampled,rows:frame,buckets,license,timezone:zone,validate,txn:tx,nulls,hierarchy:tree,tie,retrieval:searchFlow};
   document.querySelectorAll('.lab[data-lab]').forEach(lab=>{
     const controls=lab.querySelector('.lab-inputs'),root=lab.querySelector('.lab-view'),answer=lab.querySelector('.lab-answer');
     const add=(caption,values,v,unit='')=>{

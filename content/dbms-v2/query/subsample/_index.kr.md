@@ -1,10 +1,10 @@
 ---
 type: dbms-v2
-title: SUBSAMPLE · 원본에서 표본 선택
+title: SUBSAMPLE · 입력에서 표본 선택
 weight: 40
 toc: true
 original: /kr/dbms/time-series-sql/subsample/
-description: 목표 행 수를 바꾸며 같은 신호에서 어떤 실측이 남는지 비교합니다. 집계와 달리 선택된 점은 원본 데이터입니다.
+description: 차트 점 수를 줄일 때 유지할 행을 고릅니다. 원본 측정값과 집계된 결과 중 어떤 데이터를 입력으로 쓰는지도 확인하세요.
 ---
 
 {{< dbms_since "v9.0.0" >}}

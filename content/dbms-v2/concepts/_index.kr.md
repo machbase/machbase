@@ -8,6 +8,8 @@ description: 무엇을 한 행에 담을지, 시간은 어디에서 왔는지, �
 nextstep: schema-design
 ---
 
+{{< dbms_since >}} 테이블과 시간 모델의 기본 개념은 8.5를 사용하는 환경에서도 적용할 수 있습니다.
+
 ## 모터의 기록 한 줄에서 시작하기
 
 `motor-A, 2026-01-01 10:00:10, 35`라는 행을 받았습니다.
@@ -26,4 +28,8 @@ nextstep: schema-design
 
 시간과 식별자가 정해졌다면 [스키마 설계](/kr/dbms-v2/schema-design/)에서 컬럼을 고릅니다.
 디스크, 인덱스와 실행 흐름은 [아키텍처](/kr/dbms-v2/architecture/)를 참고하세요.
-결과를 보관할 파일이 필요하다면 [파일 반출](/kr/dbms-v2/files/export/)로 이동합니다.
+
+{{< dbms_since "v9.0.0" >}} 분석 결과를 보관하려면 Linux, macOS, Windows의 Standard Edition에서
+[파일 반출](/kr/dbms-v2/files/export/)을 사용할 수 있습니다. 설치본에 Parquet용 Arrow, HDF5용 HDF5 라이브러리,
+원격 저장용 libcurl 등 필요한 구성 요소가 포함돼 있는지 확인한 뒤
+[`COPY TO FILE`](/kr/dbms-v2/sql/syntax/copy-syntax/)을 실행하세요.

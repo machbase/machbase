@@ -23,7 +23,15 @@ const cases=[
  ['차트 축소','query/subsample/'], ['계층 조회','sql/syntax/cte-syntax/'], ['배열','sql/types/array/'],
  ['Python','connect/python/'], ['백업','operations/admin/backup-restore-mount/'],
  ['ABS','sql/functions/abs/'],['V$INSERT_ERRORS','reference/system-catalog/virtual-table-full/'],
- ['LAG','sql/functions/lag/'],['EXPRESS-UP','operations/license/']
+ ['LAG','sql/functions/lag/'],['EXPRESS-UP','operations/license/'],
+ ['2393','reference/error-codes/'],['ERR-02101','sql/syntax/select-syntax/'],
+ ['BNF','sql/grammar/'],['remote_range','files/read/remote-read/ranges/'],
+ ['M$SYS_INDEXES','reference/system-catalog/meta/'],
+ ['V$USER_AUTH_KEYS','reference/system-catalog/virtual-table-full/'],
+ ['READ_REMOTE_MAX_SPOOL_BYTES','reference/configuration/configuration/'],
+ ['CLUSTER_LINK_PORT_NO','reference/configuration/configuration-2/'],
+ ['42P01','reference/sqlstate/'],['21000','reference/sqlstate/'],
+ ['에지','getting-started/edge-platform/'],['ERR_QP_JOIN_ON_FUTURE_TABLE','reference/error-codes/']
 ];
 async function actions(browser){
  const p=await page(browser,1420,'light');
@@ -36,10 +44,24 @@ async function actions(browser){
     const results=await p.locator('#results a').evaluateAll(aa=>aa.slice(0,3).map(a=>a.pathname));
     check(results.includes(path+slug),['search',term,results]);
  }
- await p.keyboard.press('Escape');
+ await p.locator('#find-input').fill('READ_REMOTE_MAX_SPOOL_BYTES');
+ await p.locator('#find-input').press('Enter');
+ await p.waitForSelector('[data-lookup] li button');
+ check(await p.locator('[data-lookup] input').inputValue()==='READ_REMOTE_MAX_SPOOL_BYTES','search joins lookup');
+ await p.locator('[data-lookup] input').press('Enter');
+ check((await p.locator('.found-row').first().innerText()).includes('READ_REMOTE_MAX_SPOOL_BYTES'),'open property');
  await p.click('.theme');
  check(await p.locator('html').getAttribute('data-theme')==='dark','dark mode');
+ await go('sql/functions/avg/');
+ check(await p.locator('#v2-nav [aria-current=page]').innerText()==='AVG','active function');
+ const clip=await p.context();
+ await clip.grantPermissions(['clipboard-read','clipboard-write']);
+ await p.getByRole('button',{name:'SQL만 복사',exact:true}).first().click();
+ await p.waitForFunction(async()=>/SELECT/i.test(await navigator.clipboard.readText()));
+ const copied=await p.evaluate(()=>navigator.clipboard.readText());
+ check(!copied.includes('Mach>') && !copied.includes('row(s)') && copied.trim().endsWith(';'),'copy transcript as SQL');
  await go('sql/functions/');
+
  await p.fill('[data-filter] input','SUMSQ');
  check(await p.locator('[data-filter] li:visible').count()>=1,'function finder');
  await go('reference/error-codes/');
@@ -50,6 +72,21 @@ async function actions(browser){
  check(await p.locator('[data-expand-rail]').first().getAttribute('aria-pressed')==='true','rail zoom');
  await p.locator('.syntax-figure summary').first().click();
  check(await p.locator('.syntax-figure pre').first().isVisible(),'EBNF');
+ await go('getting-started/press-incident/');
+ for (const [time,expected] of [['10:00:00','72°C'],['10:00:02','72°C'],['10:00:03','79°C']]) {
+   await p.locator('[data-lab=press] select').selectOption(time);
+   check((await p.locator('[data-lab=press] .lab-answer').innerText()).includes(expected),['late measurement',time]);
+ }
+ await go('files/read/remote-read/ranges/');
+ const ranges = p.locator('[data-lab=ranges]');
+ for (const [format,bytes] of [['CSV','237,793'],['JSONL','517,788'],['Parquet','5,472'],['MCAP','811,715']]) {
+   await ranges.locator('select').first().selectOption(format);
+   for (const mode of ['범위 지원','전체 응답','고정 사본']) {
+     await ranges.locator('select').last().selectOption(mode);
+     const text=await ranges.locator('svg').textContent();
+     check(text.includes(bytes) && text.includes(mode==='범위 지원' ? '206' : '200'), ['range',format,mode]);
+   }
+ }
  await go('query/joins/interpolate/');
  for(const [k,v] of [[3,'NULL'],[4,'444']]){
     await p.locator('.lab select').nth(2).selectOption(String(k));
@@ -98,7 +135,7 @@ async function actions(browser){
  check(await p.locator('#v2-nav').isVisible(),'open mobile');
  await p.keyboard.press('Escape');
  check(!(await p.locator('#v2-nav').isVisible()),'close mobile');
- console.log('검색',cases.length,'· JOIN 42 · 표본',selected,'· 나머지 실습 10종과 메뉴/문법/필터 확인');
+ console.log('검색',cases.length,'· JOIN 42 · 표본',selected,'· 정지 경보 3 · 범위 응답 12 · 나머지 실습 10종과 메뉴/문법/필터/SQL 복사 확인');
  await p.close();
 }
 async function inspect(browser,urls,width,mode){
@@ -122,6 +159,17 @@ async function inspect(browser,urls,width,mode){
      }
      for(const el of q('.prose img'))if(el.complete&&el.naturalWidth===0)a.push(['image',el.src]);
      if(document.querySelectorAll('h1').length!==1)a.push('heading');
+     if(q('#v2-nav [aria-current=page]').length!==1)a.push('active menu entry');
+     for (const diagram of q('article svg[role=img]')) {
+       if(!diagram.getBoundingClientRect().width) continue;
+       const vb=diagram.viewBox.baseVal;
+       if(!vb.width) continue;
+       for (const e of diagram.querySelectorAll('text')) {
+         const box=e.getBoundingClientRect(), viewport=diagram.getBoundingClientRect();
+         if (box.width && (box.left<viewport.left-3 || box.right>viewport.right+3 || box.top<viewport.top-3 || box.bottom>viewport.bottom+3))
+           a.push(['clipped label',e.textContent.slice(0,70)]);
+       }
+     }
      return a;
     });
     if(bad.length)problems.push([width,url,bad]);
@@ -136,7 +184,7 @@ async function inspect(browser,urls,width,mode){
    const p=await page(browser,1400,'light');
    const ix=await (await p.request.get(root+path+'search.json')).json();
    await p.close();
-   const urls=ix.map(row=>row.url).filter(u=>all || /\/(dbms-v2|sql|grammar|copy-syntax|before-stop|edge-platform|interpolate|rollup|python|spike|validate-load|express-3038|first-file|tag|getting-started|array|boolean|manual-map|hybrid-search|functions-full|error-codes|license|subsample)\/$/.test(u));
+   const urls=ix.map(row=>row.url).filter(u=>all || /\/(dbms-v2|sql|grammar|copy-syntax|before-stop|edge-platform|interpolate|rollup|python|spike|validate-load|express-3038|first-file|tag|getting-started|array|boolean|manual-map|hybrid-search|functions-full|ranges|press-incident|error-codes|license|subsample)\/$/.test(u));
    const jobs=[];
    for(const [width,mode] of [[390,'dark'],[1440,'light']]){
      const num=all?3:1;

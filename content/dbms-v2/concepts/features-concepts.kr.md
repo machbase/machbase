@@ -13,10 +13,10 @@ description: 보고서의 평균, 원본 파형의 모양, 장기 보관 비용�
 
 | 질문 | 방법 | 결과에 남는 정보 |
 |---|---|---|
-| 매분 평균 온도는? | [SAMPLE BY](/kr/dbms-v2/query/sample/) | 구간에서 새로 계산한 값 |
+| 매분 평균 온도는? | [SAMPLE BY](/kr/dbms-v2/query/sample/) · 9.0 Standard | 구간에서 새로 계산한 값 |
 | 같은 보고서를 반복 조회하려면? | [ROLLUP](/kr/dbms-v2/tables/rollup/) | 관리되는 구간 통계 |
-| 차트에 원본 일부만 표시하려면? | [SUBSAMPLE](/kr/dbms-v2/query/subsample/) | 원본에 실제로 있던 시각과 값 |
-| 원본을 다른 곳에 전달하려면? | [COPY TO FILE](/kr/dbms-v2/files/export/) | SELECT로 선택한 행과 열 |
+| 차트에 원본 일부만 표시하려면? | [SUBSAMPLE](/kr/dbms-v2/query/subsample/) · 9.0 Standard | 입력으로 지정한 행 가운데 선택된 시각과 값 |
+| 원본을 다른 곳에 전달하려면? | [COPY TO FILE](/kr/dbms-v2/files/export/) · 9.0 Standard | SELECT로 선택한 행과 열 |
 | 장애 이전 상태로 되돌리려면? | [BACKUP과 RESTORE](/kr/dbms-v2/operations/admin/backup-restore-mount/) | 복구에 쓰는 백업 이미지 |
 
 {{< v2-figure "rollup" >}}
@@ -73,17 +73,17 @@ ROLLUP 처리는 원본 입력과 별도로 진행되므로 최신 원본과 집
 |---|---|---|---|
 | ROLLUP | 입력과 별도로 **미리** 계산해 저장 | 구간 집계로 만든 새 값 | 긴 기간의 분·시간 통계를 반복 조회 |
 | SAMPLE BY | **조회할 때** 계산 | 구간 집계로 만든 새 값 | 일정한 시간 격자의 통계가 필요할 때 |
-| SUBSAMPLE | **조회할 때** 계산 | 테이블에 저장된 **원본 관측** | 차트에 보낼 행 수를 줄일 때 |
+| SUBSAMPLE | **조회할 때** 계산 | 입력에서 선택한 행 | 차트에 보낼 행 수를 줄일 때 |
 
-ROLLUP만 미리 저장합니다. 그래서 반복 조회가 가장 빠르지만, 집계가 입력과 별도로 진행되므로
-최신 원본이 아직 반영되지 않을 수 있고 조회에서 `rollup()`을 명시해야 합니다. 대상도 시간축 TAG
-테이블로 제한됩니다.
+TAG의 ROLLUP은 구간 통계를 미리 저장하므로 매번 원본 전체를 집계하는 일을 줄일 수 있습니다.
+입력과 집계가 따로 진행되므로 최근 측정값이 통계에 포함됐는지 확인해야 합니다.
+구간 통계를 읽는 [전력 실습](/kr/dbms-v2/cookbook/energy-rollup/)에서 `rollup()`을 명시한 쿼리를 확인하세요.
 
-SAMPLE BY와 SUBSAMPLE은 조회할 때 계산하므로 미리 만들어 둘 것이 없고 최신 원본을 그대로
-반영합니다. 두 기능의 차이는 값입니다. SAMPLE BY는 구간의 값을 집계해 **새 값**을 만들고,
-SUBSAMPLE은 남길 **원래 관측을 고릅니다**. 따라서 SUBSAMPLE 결과의 시각과 값은 테이블에 저장된
-값과 같고 보간값이 섞이지 않습니다. 이상값의 원본 행을 되짚어야 하는 탐색에는 SUBSAMPLE이
-맞습니다.
+[SAMPLE BY](/kr/dbms-v2/query/sample/)는 구간의 측정값으로 평균과 같은 새 값을 계산합니다.
+[SUBSAMPLE](/kr/dbms-v2/query/subsample/)은 입력으로 주어진 행에서 차트에 남길 행을 고릅니다.
+따라서 원본 측정 테이블을 읽으면 실제 관측이 남고, 1분 평균을 계산한 결과를 읽으면
+선택된 점도 1분 평균입니다. 최고점의 실측 시각과 측정값이 필요하다면 집계 전 원본을
+입력으로 사용하고 [최댓값이 있는 행](/kr/dbms-v2/sql/functions/arg-max/)을 함께 확인하세요.
 
 구간이 비었을 때도 다릅니다. SAMPLE BY는 측정이 끊긴 구간이 결과에서 행째로 빠지므로, 결측을
 드러내려면 `FILL`을 지정합니다. SUBSAMPLE은 있는 관측에서 고르기 때문에 없는 구간을 만들어
@@ -164,7 +164,7 @@ Cluster 환경에서는 해당 Edition의 백업과 장애 복구 절차를 확�
 `machloader` 같은 도구를 검토합니다. 도구마다 지원 테이블, 입력 형식과 실패 확인 방법이
 다르므로 이름이 비슷하다는 이유로 서로 바꿔 사용할 수는 없습니다.
 
-파일을 꼭 적재해야 하는지도 먼저 따져 봅니다. 서버에 둔 CSV, JSON, Parquet, HDF5 등을 한 번
+{{< dbms_since "v9.0.0" >}} 파일을 꼭 적재해야 하는지도 먼저 따져 봅니다. 서버에 둔 CSV, JSON, Parquet, HDF5 등을 한 번
 확인하거나 가끔 분석하는 정도라면 적재하지 않고 `READ()`로 직접 조회할 수 있습니다. 적재는
 반복 조회와 인덱스가 필요할 때 선택합니다. 직접 조회는 Standard Edition 기능이며 자세한 내용은
 [DFQ(DIRECT FILE QUERY)](/kr/dbms-v2/files/read/)에 있습니다.

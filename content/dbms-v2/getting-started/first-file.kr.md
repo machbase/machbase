@@ -7,7 +7,7 @@ description: 행을 저장하기 전에 파일의 열, 숫자 타입, 필터 결
 nextstep: ingestion/validate-load
 ---
 
-{{< dbms_since "v9.0.0" >}}
+{{< dbms_since "v9.0.0" >}} 이 실습은 Standard Edition에서 DB 서버가 읽을 수 있는 CSV 파일로 진행합니다.
 
 ## 1. 서버에 파일 준비
 

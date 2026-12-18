@@ -69,10 +69,15 @@ SELECT BINARY_SIGNATURE, EDITION FROM V$VERSION;
 SELECT CURRENT_DATABASE();
 ```
 
-{{< dbms_since "v9.0.0" >}} 테이블 없이 조회합니다. 첫 결과는 1이고 다음 결과는 현재 날짜, 현지 시각, 현재 시점입니다.
+{{< dbms_since >}} 테이블이 없어도 접속과 조회를 확인할 수 있습니다. 결과는 1입니다.
 
 ```sql
 SELECT 1;
+```
+
+{{< dbms_since "v9.0.0" >}} 현재 날짜, 현지 시각과 현재 시점을 비교합니다.
+
+```sql
 SELECT CURRENT_DATE, LOCALTIME, CURRENT_TIMESTAMP;
 ```
 
