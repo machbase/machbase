@@ -69,6 +69,10 @@ def check(root, preview=False):
     errors = []
     warnings = []
     audit = {}
+    markdown = 0
+    materials = set()
+    guides = 0
+    actions = 0
     source = ROOT / 'content/dbms'
     target = ROOT / 'content/dbms-v2'
     originals = {public_name(f, source, ORIGINAL) for f in source.rglob('*.kr.md')}
@@ -91,7 +95,35 @@ def check(root, preview=False):
         if not page.is_file():
             errors.append((url, 'missing page'))
             continue
+        # The .md URL is /guide.md for a page and /guide/index.md for a section.
+        md = page.with_suffix('.md') if f.name == '_index.kr.md' else page.parent.with_suffix('.md')
+        if not md.is_file():
+            errors.append((url,'missing Markdown'))
+        else:
+            download = md.read_text(encoding='utf-8')
+            if not download.startswith('# ') or re.search(r'\{\{[<%]|ZgotmplZ|HAHAHUGO', download):
+                errors.append((url, 'unexpanded Markdown'))
+            else:
+                markdown += 1
+        if 'nextstep:' in fm:
+            next_step = re.search(r'^nextstep:\s*([^\s]+)', fm, re.M)
+            if not next_step or not (root / PREFIX.strip('/') / next_step[1].strip('/') / 'index.html').is_file():
+                errors.append((url, 'next step'))
+        if re.search(r'pgwire|postgresql.{0,40}(?:client|클라이언트)',raw,re.I):
+            errors.append((url,'out-of-scope client documentation'))
+        # Cookbook pages with a SQL download must agree with the copyable example.
+        if url.startswith(PREFIX + 'cookbook/') and not f.name.startswith('_index'):
+            guides += 1
+            example = ROOT / 'static/assets/dbms-v2/cookbook' / (url.rstrip('/').split('/')[-1] + '.sql')
+            blocks = re.findall(r'(?ms)^\x60{3}sql\n(.*?)^\x60{3}',raw)
+            if not example.is_file() or not blocks or example.read_text().strip() != blocks[0].strip():
+                errors.append((url, 'SQL download does not match first example'))
+        for name in re.findall(r'\]\((/assets/dbms-v2/start/[^()\s]+\.(?:sql|csv|py))\)',raw):
+            materials.add(name)
+        actions += len(re.findall(r'\{\{< v2-lab ',raw))
         text = page.read_text()
+        if not re.search(r'<meta\s+name="?robots"?\s+content="?noindex,nofollow',text):
+            errors.append((url,'missing review robots directive'))
         for marker in ('ZgotmplZ','HAHAHUGOSHORTCODE','<no value>','&lt;no value&gt;'):
             if marker in text:
                 errors.append((url,marker))
@@ -143,18 +175,31 @@ def check(root, preview=False):
     search=json.loads((root/PREFIX.lstrip('/')/'search.json').read_text())
     if {row['url'] for row in search} != set(audit):
         errors.append(('search index',len(search),len(audit)))
+    if len(search) != len(audit):
+        errors.append(('duplicate search route', len(search)))
     if not preview:
-        for file in ('llms.txt','llms-full.txt','llms-chunks.json'):
-            text=(root/'kr'/file).read_text()
-            if PREFIX in text:
-                errors.append((file,'v2 in production LLM file'))
+        for lang in ('kr', 'en', 'ja'):
+            language_root = root / (lang if lang != 'en' else '')
+            paths = [language_root / filename for filename in
+                     ('llms.txt', 'llms-full.txt', 'llms-chunks.json', 'sitemap.xml')]
+            paths.append(root / (lang + '.search-data.json'))
+            for f in paths:
+                if not f.is_file():
+                    errors.append((str(f.relative_to(root)), 'missing production output'))
+                elif '/dbms-v2/' in f.read_text():
+                    errors.append((str(f.relative_to(root)), 'review document in production output'))
+        for f in (root/'dbms-v2', root/'ja/dbms-v2'):
+            if (f/'index.html').exists():
+                errors.append((str(f.relative_to(root)),'unexpected localized review root'))
         if PREFIX not in (root/'kr/dbms/index.html').read_text():
             errors.append(('Korean menu', 'v2 missing'))
         for f in ['dbms/index.html','ja/dbms/index.html']:
             if '/dbms-v2/' in (root/f).read_text():
                 errors.append((f,'review menu in another language'))
     return {'counts':{'original':len(originals),'mapped':len(set(mapped)&originals),'pages':len(audit),
-                      'links':len(seen),'asset_references':asset_count,'rails':len(rails),'labs':len(labs)},
+                      'links':len(seen),'asset_references':asset_count, 'markdown':markdown,
+                      'cookbook':guides, 'start_assets':len(materials), 'rails':len(rails),
+                      'lab_placements':actions, 'labs':len(labs)},
             'issues':errors,'warnings':warnings}
 
 
