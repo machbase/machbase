@@ -1,14 +1,25 @@
 ---
 type: dbms-v2
-title: 보안 설정 체크리스트
-weight: 160
+title: "배포 전·정기 감사 체크리스트"
+weight: 60
 toc: true
+description: "권한 목록과 실제 접속 결과를 함께 남겨 승인된 계정이 필요한 작업만 수행하는지 확인합니다."
 original: /kr/dbms/security-access-control/checklist-configuration/
 ---
 
 {{< dbms_since >}}
 
-운영 배포 전과 정기 감사 때 다음 항목을 점검합니다.
+새 수집 서버를 투입하거나 기존 장비를 교체할 때는 누가 어느 DB의 어느 테이블과 파일을
+사용해야 하는지 기록합니다. 이전 장비의 계정·세션·디렉터리 권한도 함께 정리합니다.
+
+| 검증할 역할 | 허용되어야 하는 작업 | 별도로 확인할 제한 |
+|---|---|---|
+| 대시보드 | 승인된 센서의 이력 조회 | 불필요한 쓰기·DDL 권한 |
+| 파일 수집기 | 허용한 경로 읽기와 대상에 입력 | 허용 범위 밖 파일 및 내보내기 권한 |
+| 운영 담당자 | 배정된 백업 및 점검 작업 | 다른 논리 DB에 대한 권한 |
+
+검증은 실제로 데이터를 변경해도 되는 별도 시험 환경에서 진행합니다. 실제 운영 점검에서는
+변경이 필요한 작업과 읽기 전용 확인 단계를 먼저 구분하세요.
 
 ## 계정과 인증
 
@@ -36,6 +47,7 @@ SELECT USER_NAME, KEY_ID, KEY_ALGO, KEY_PARAM, ACTIVATED, VALID_BEFORE
 - DFQ는 전용 디렉터리 또는 필요한 원격 주소와 실제 인증 출처만 허용합니다.
   VIEW는 소유자가 아닌 실행 계정으로 읽기와 회수를 확인합니다.
 - 임시 권한의 만료와 회수 책임자를 기록합니다.
+- [파일 적재와 반출](/kr/dbms-v2/operations/security/privileges/#load-permissions)의 READ·INSERT·COPY를 구분합니다.
 - 사용자나 테이블을 다시 만든 뒤 권한을 재검증합니다.
 
 ```sql
@@ -45,7 +57,7 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 ```
 
 `PRIV`는 비트 마스크입니다. 숫자를 권한명처럼 표시하는 자체 도구는 사용 중인 배포 버전의
-정의와 대조해 검증하십시오. 권한 부여와 회수 절차는 [권한 관리](/kr/dbms-v2/operations/security/privileges/)를 참고하십시오.
+정의와 대조해 검증하십시오. 파일 권한의 유효 여부는 대상 계정에서 실제로 확인합니다. 권한 부여와 회수 절차는 [권한 관리](/kr/dbms-v2/operations/security/privileges/)를 참고하십시오.
 
 ## 네트워크 접속
 
@@ -69,6 +81,7 @@ SELECT NAME, VALUE
 3. 허용한 주소에서의 정상 접속과 허용하지 않은 주소에서의 차단 결과
 4. AUTH KEY를 변경했다면 새 키 접속 성공과 이전 키 차단 결과
 5. DFQ를 사용한다면 허용할 READ와 회수 후 차단을 실행 계정으로 확인한 결과
+6. 기존 연결 풀에서 남아 있던 진단과 민감한 입력값의 [초기화](/kr/dbms-v2/sql/syntax/system-session-alter-syntax/#insert-preview) 여부
 
 운영 중인 공유 서버에서 `SYS` 비밀번호, 리스너, 방화벽을 시험 목적으로 변경하지 마십시오.
 별도 검증 환경에서 복구 경로까지 확인한 뒤 운영 변경을 승인합니다.

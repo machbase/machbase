@@ -1,8 +1,9 @@
 ---
 type: dbms-v2
-title: AUTH KEY 인증
-weight: 160
+title: "AUTH KEY 등록과 교체 절차"
+weight: 40
 toc: true
+description: "서버에는 공개키를 등록하고 클라이언트는 개인키로 인증합니다. 새 키로 로그인되는지 확인한 뒤에만 이전 키를 비활성화합니다."
 original: /kr/dbms/security-access-control/authentication-auth-key/
 ---
 
@@ -10,20 +11,28 @@ original: /kr/dbms/security-access-control/authentication-auth-key/
 
 {{< dbms_since "v8.5.3" >}} Standard Edition 지원.
 
-AUTH KEY 인증은 서버에 공개키를 등록하고 클라이언트가 보관한 개인키로 서버의 인증 요청값
-(challenge)에 서명하는 방식입니다. 비밀번호 대신 개인키를 사용할 수 있지만, 개인키
-보호와 교체 절차는 별도로 운영해야 합니다. 연결마다 `AUTH_MODE=PASSWORD` 또는
-`AUTH_MODE=CHALLENGE`를 선택합니다.
+| 지금 하려는 일 | 확인할 단계 |
+|---|---|
+| 기존 사용자에 처음 등록 | [키 파일 준비](#auth-key-file) → [ADD AUTH KEY](#alter-user-add-auth-key) → [새 연결 확인](#auth-mode-challenge) |
+| 등록한 키로 접속하지 못함 | [사용자별 활성 상태와 기간](#user-auth-key) → [인증 모드](#authentication-auth-key-challenge) → [서명 방식](#auth-sig-scheme) |
+| 만료 전에 교체 | [키 롤오버](#키-롤오버) → [기존 키 비활성화](#enable-disable-auth-key) → [폐기](#delete-auth-key) |
+
+서버가 보낸 인증 요청값에 클라이언트가 자신의 개인키로 서명합니다.
+연결마다 `AUTH_MODE=PASSWORD` 또는 `AUTH_MODE=CHALLENGE`를 선택합니다.
+키를 교체할 때는 연결 풀에 남은 기존 세션과 새로 인증한 연결을 구분합니다.
 
 {{< dbms_since "v8.5.10" >}} 8.5 계열에서는 8.5.10부터 X.509 인증서를 AUTH KEY로 등록할 수 있습니다. [인증서 등록 절차](/kr/dbms-8.5/sql-reference/user-manage/)를 참고하세요.
 
 ## 준비 사항
 
-1. 애플리케이션 전용 사용자를 만듭니다.
+1. 기존 앱 계정을 확인하거나, 신규 사용자는 공개키와 함께 만들 준비를 합니다.
 2. 클라이언트 호스트에서 키 쌍을 생성합니다.
 3. 공개키만 서버에 등록합니다.
 4. 개인키 파일을 클라이언트의 비밀 저장소에 보관합니다.
 5. CHALLENGE 연결을 확인한 뒤 키 만료와 교체 일정을 기록합니다.
+
+`APP_USER`와 ID 3은 예시입니다. 기존 계정에 공개키를 추가할 때 사용자 생성 절은 건너뜁니다.
+키 상태 변경과 삭제는 순서대로 실행하는 실습이 아닙니다. 현재 사용자와 해당 키 ID를 먼저 대조하세요.
 
 지원되는 키와 AUTH KEY SQL의 전체 문법은
 [USER/AUTH 문법](/kr/dbms-v2/sql/syntax/user-auth-syntax/#auth-key)을
@@ -43,14 +52,16 @@ SELECT KEY_ID, USER_NAME, KEY_ALGO, KEY_PARAM,
  ORDER BY KEY_ID;
 ```
 
-`PUBKEY`에는 공개키 본문이 있으므로 일반 운영 보고서에는 포함하지 않는 것이 좋습니다.
+`ACTIVATED`와 `VALID_AFTER`, `VALID_BEFORE`를 함께 확인합니다. 활성 상태여도 기간 밖이면
+인증이 실패할 수 있습니다. `PUBKEY`에는 공개키 본문이 있으므로 일반 운영 보고서에는
+포함하지 않는 것이 좋습니다.
 
 <a id="create-user-auth-key"></a>
 <a id="user-auth-key-create-user-auth-key"></a>
 
 ### CREATE USER ... WITH AUTH KEY
 
-사용자를 만들면서 공개키를 등록할 수 있습니다. 아래 공개키 문자열은 실제 PEM의 줄바꿈을
+사용자를 만들면서 공개키를 등록할 수 있습니다. 예시 비밀번호를 교체하고, 아래 공개키 문자열은 실제 PEM의 줄바꿈을
 `\n`으로 바꾼 값으로 교체합니다.
 
 ```sql
@@ -121,11 +132,15 @@ ALTER USER app_user DROP AUTH KEY ID 3;
 
 ## 키 롤오버
 
-1. 새 키 쌍을 생성합니다.
-2. 새 공개키를 `ADD AUTH KEY`로 등록합니다.
-3. 새 개인키로 CHALLENGE 연결을 검증합니다.
-4. 이전 키를 비활성화하고 이전 키의 접속 실패를 검증합니다.
-5. 관찰 기간이 끝나면 이전 키를 삭제합니다.
+{{< v2-path "공개키 교체 순서" "새 키 등록" "새 연결 확인" "이전 키 비활성화" "결과 확인 후 폐기" >}}
+
+1. 클라이언트에서 새 키 쌍을 생성합니다.
+2. 새 공개키를 `ADD AUTH KEY`로 등록하고 이전 ID와 새 ID를 기록합니다.
+3. 새 개인키와 CHALLENGE 모드로 새 연결을 열어 대상 DB와 업무 조회를 확인합니다.
+   이 단계에서 실패한다면 기존 키를 유지하고 경로·유효 기간·서명 방식을 다시 확인합니다.
+4. 사용 중인 모든 앱이 새 키를 사용하는지 확인한 뒤 이전 키를 비활성화합니다.
+   새 키로는 접속할 수 있고 이전 키로는 새 연결이 실패하는지 확인합니다.
+5. 관찰 기간이 끝나면 이전 키의 ID를 다시 확인하고 삭제합니다.
 
 한 번에 기존 키를 덮어쓰지 않으면 서비스 중단 없이 교체 결과를 검증할 수 있습니다.
 
@@ -164,14 +179,16 @@ JDBC 연결 속성 예시는 다음과 같습니다.
 jdbc:machbase://127.0.0.1:5656/machbasedb?AUTH_MODE=CHALLENGE&AUTH_KEY_FILE=/secure/path/app_user.key
 ```
 
-로그나 오류 보고서에 개인키 경로의 내용, 비밀번호, 연결 문자열의 비밀값을 남기지 마십시오.
+로그나 오류 보고서에 개인키 내용, 비밀번호, 연결 문자열의 비밀값을 남기지 마세요.
+키가 있는 클라이언트 호스트의 경로와 DB 서버에서 등록한 공개키의 역할은 다릅니다.
 
 <a id="auth-key-file"></a>
 
 ## AUTH_KEY_FILE
 
-개인키는 클라이언트 호스트에서 생성하고 공개키만 SQL 등록에 사용합니다. 예를 들어 ECDSA
-P-256 키 쌍은 다음처럼 만들 수 있습니다.
+개인키는 클라이언트 호스트에서 생성하고 공개키만 SQL 등록에 사용합니다.
+예를 들어 ECDSA P-256 키 쌍은 다음처럼 만들 수 있습니다. 기존 키를 덮어쓰지 않도록
+사용하지 않은 파일 이름과 접근 권한을 제한한 디렉터리에서 실행합니다.
 
 ```bash
 openssl ecparam -name prime256v1 -genkey -noout -out app_user.key

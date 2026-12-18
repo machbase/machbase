@@ -1,15 +1,19 @@
 ---
 type: dbms-v2
-title: 시계열 SQL 동률 오류 해결
-weight: 180
+title: "ERR-02391 · 같은 시각의 관측 선택"
+weight: 80
 toc: true
+description: "같은 키와 시각의 후보 중 어느 값을 남길지 정하고, 중복 관측을 모두 집계해야 하는 경우도 구분합니다."
 original: /kr/dbms/troubleshooting/tie-conflict/
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
 Machbase 9.0 Standard Edition에서 `ERR-02391`은 같은 키와 시각의 관측 중 하나를 선택하거나 윈도 안에서 행 순서를 결정할 수 없을 때 발생합니다.
-오류 메시지의 연산 이름을 확인하고, 어떤 행을 선택할지 결정하는 순서 키를 지정하세요.
+오류 메시지의 연산 이름을 먼저 확인하세요. 태그와 측정 시각만 같은 두 보정값에서
+최종 값을 고르려면 기록 순번을 사용합니다. 순번도 같으면 ID를 함께 지정합니다.
+업무상 두 건을 모두 세야 한다면 한 행만 선택하는 정책을 적용하기 전에
+[행별 누적과 시각별 누적](#row-order)을 비교하세요.
 
 ```text
 [ERR-02391: E_TIE_CONFLICT: LATEST ON found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.]
@@ -48,7 +52,9 @@ Standard 에디션에서 예제의 두 테이블 이름을 사용하고 있지 �
 303                        │              484
 ```
 
-`SEQ`가 1인 ID 301과 2인 ID 302가 18초에 함께 기록되었습니다. 차례로 실행할 때 02의 오류 세 건은 예상된 결과입니다.
+`SEQ`가 1인 ID 301과 2인 ID 302가 18초에 함께 기록되었습니다.
+`02-errors.sql`에서 오류 세 건이 발생해야 합니다. 오류 발생 시 멈추는 도구에서는 각 문장을
+별도로 실행한 뒤 [선택 기준을 붙인 예제](#resolve)로 이동합니다.
 
 ```sql
 CREATE TAG TABLE T4724_EVENT(NAME VARCHAR(40) PRIMARY KEY,TIME DATETIME BASETIME,VALUE DOUBLE SUMMARIZED,ID INTEGER);
@@ -83,6 +89,11 @@ WHERE e.ID=2;
 
 ## 고유한 순서 지정하기 {#resolve}
 
+{{< v2-lab "tie" "18초의 두 기록에서 대표 관측 선택하기" >}}
+
+`TIE ERROR`에서 발생한 오류를 확인하고, 순번을 기준으로 최초 기록과 최종 기록을 각각 선택합니다.
+SQL 결과의 ID와 해당 행의 측정값을 함께 대조하세요.
+
 가장 큰 순번을 원하면 `TIE LAST BY`, 가장 작은 순번을 원하면 `TIE FIRST BY`를 씁니다. 다음 예제에서 LAST를 FIRST로 바꿔 결과를 비교할 수 있습니다.
 
 [03-first.sql](/assets/dbms-9.0/time-series-sql/tie-conflict/03-first.sql) ·
@@ -110,6 +121,9 @@ WHERE e.ID=2;
 | LATEST ON · ID | 301 | 302 |
 | NEAREST JOIN · VALUE | 324 | 325 |
 | INTERPOLATE JOIN · VALUE | 444 | 444.25 |
+
+같은 입력에서 `LATEST ON`은 행 ID를, `NEAREST JOIN`은 선택한 행의 값을 반환합니다.
+보간에서는 양 끝의 실측 중 동률인 18초 값만 바뀝니다.
 
 21초는 두 관측 사이의 3/4 지점입니다. LAST의 보간값은 `325 + (484 - 325) × 3/4 = 444.25`입니다.
 

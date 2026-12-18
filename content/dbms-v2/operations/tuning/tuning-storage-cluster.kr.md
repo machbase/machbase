@@ -1,15 +1,24 @@
 ---
 type: dbms-v2
-title: 스토리지와 Cluster 튜닝
-weight: 140
+title: "스토리지 지연과 Cluster 노드별 부하"
+weight: 70
 toc: true
+description: "DB 전체가 느린지, 특정 장치나 Warehouse에서만 지연이 나타나는지 같은 시각의 기록으로 대조합니다."
 original: /kr/dbms/performance-tuning/tuning-storage-cluster/
 ---
 
 {{< dbms_since >}}
 
-스토리지와 Cluster 튜닝은 워크로드 측정, 장애 복구 목표, 노드별 자원 사용량을 근거로
-진행합니다. 고정 하드웨어 사양이나 임의의 설정 속성 값을 모든 환경에 적용하지 않습니다.
+예를 들어 새벽에만 파일 적재와 대시보드가 함께 느려진다면 당시의 백업·체크포인트·자동 삭제
+실행 시각을 나란히 놓고 봅니다. 한 작업과 지연이 겹쳤다고 원인을 확정하지 않습니다.
+같은 조회 기간과 수집량에서 작업이 겹치지 않은 시점도 함께 비교합니다.
+
+| 증상 | 구분할 관측값 |
+|---|---|
+| 매일 같은 시각에 대기 발생 | 예약 작업의 실제 시작·종료와 같은 장치의 대기열 |
+| 한 그룹의 입력만 지연 | 태그·키별 유입량, 관련 Warehouse와 디스크의 편차 |
+| 일부 앱만 원격 연결 지연 | 앱과 Broker 사이의 왕복 지연 및 배치 크기 |
+| 용량이 충분한데 새 SELECT 거부 | 오류 3038 원문과 [Express 저장소 측정 범위](/kr/dbms-v2/troubleshooting/express-3038/) |
 
 <a id="tuning-storage-checkpoint"></a>
 
@@ -26,6 +35,9 @@ original: /kr/dbms/performance-tuning/tuning-storage-cluster/
 - 메모리와 swap 변화
 - 장애 후 허용 가능한 복구 시간
 
+다음은 Linux 예입니다. `iostat`은 sysstat 패키지에 포함됩니다.
+`df`에서 실제 데이터와 백업이 놓인 파일 시스템을 확인하고 해당 장치의 지표를 대조합니다.
+
 ```bash
 iostat -x 1 5
 df -h
@@ -40,7 +52,9 @@ df -h
 - 데이터, 백업, 내보내기 경로의 소유권과 여유 공간을 확인합니다.
 - 같은 물리 장치에 경로를 나눴다는 이유만으로 I/O가 분산된다고 가정하지 마십시오.
 - 운영 중에는 데이터 파일을 수동으로 이동하지 마십시오.
-- 보존 정책과 백업 공간 증가를 함께 계산합니다.
+- 보존 정책과 백업 공간 증가를 함께 계산합니다. [증분 백업](/kr/dbms-v2/operations/admin/backup-restore-mount/#backup-incremental-after)에도
+  TRANSACTION 저장소의 전체 스냅샷이 포함될 수 있습니다.
+- 원격 파일의 [임시 저장 공간](/kr/dbms-v2/operations/admin/#dfe--copy)을 포함해 같은 시점의 최대 사용량을 확인합니다.
 - 파일 시스템 및 마운트 옵션 변경은 지원 범위와 복구 절차를 검증합니다.
 
 오래된 데이터는 내부 파티션 테이블 이름을 직접 찾아 삭제하지 않습니다. 테이블 타입별
@@ -60,9 +74,9 @@ df -h
 | 노드 간 통신 | 대역폭, 패킷 손실, 지연 시간 |
 | Coordinator | 노드 상태와 disk-full 정책 |
 
-특정 노드에 부하가 몰리면 tag와 키 분포, 라우팅, warehouse 그룹, 노드별 스토리지와
-네트워크를 함께 확인합니다. `TAG_PARTITION_COUNT`를 cluster 노드 분산 제어값으로
-사용하지 않습니다.
+특정 노드에 부하가 몰리면 태그와 키 분포, 라우팅, Warehouse 그룹, 노드별 스토리지와
+네트워크 상태를 같이 봅니다. 노드 상태가 비정상이면 [Cluster 장애 진단](/kr/dbms-v2/troubleshooting/cluster/)부터 시작합니다.
+`TAG_PARTITION_COUNT`로 클러스터 노드 간 부하 분산을 조절할 수는 없습니다.
 
 <a id="property-변경-원칙"></a>
 
@@ -72,7 +86,7 @@ df -h
 - 임의의 추천 숫자보다 현재 기준값과 목표를 기록합니다.
 - 버퍼를 키울 때 처리량뿐 아니라 메모리와 상위 지연 시간을 측정합니다.
 - 복제 관련 값을 바꾸기 전에 정상과 장애 복구 시간을 모두 비교합니다.
-- disk-full 상, 하한에는 hysteresis를 두고 실제 증설, 정리 절차와 연결합니다.
+- 디스크 사용률에 따른 중지와 재개 기준 사이에 여유를 두어 경계에서 반복 전환되지 않도록 합니다.
 - 에디션별 미지원 기능은 [지원 범위](/kr/dbms-v2/reference/support-scope-constraints/)에서
   확인합니다.
 

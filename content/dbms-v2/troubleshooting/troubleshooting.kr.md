@@ -1,30 +1,37 @@
 ---
 type: dbms-v2
-title: 문제 해결 접근법
-weight: 170
+title: "오류 번호와 로그로 원인 찾기"
+weight: 10
 toc: true
+description: "여러 경로에서 같은 시각에 일어난 일을 모으면 서버 중단, 권한 오류, 느린 조회를 구분할 수 있습니다."
 original: /kr/dbms/troubleshooting/troubleshooting/
 ---
 
 {{< dbms_since >}}
 
-문제를 재현하기 전에 상태와 증거를 보존하고, 가장 작은 범위부터 원인을 좁힙니다.
+예를 들어 10시에 대시보드가 멈췄다면 같은 시각의 수집기와 다른 사용자의 상태부터 확인합니다.
+수집은 이어지는데 모든 사용자가 `DBS storage`를 포함한 `ERR-03038`을 받는다면
+[Express 저장소 로그](/kr/dbms-v2/troubleshooting/express-3038/)를 확인하세요.
+로그인 자체가 안 된다면 [접속 진단](/kr/dbms-v2/troubleshooting/server-connection/)부터 진행합니다.
+
+{{< v2-path "장애 범위 확인" "마지막 성공" "최초 실패" "동시간대 로그" "조치와 재검증" >}}
 
 ## SQL 실행 문제 진단
 
 {{< dbms_since "v9.0.0" >}}
 
 | 증상 | 확인할 사항 |
-|---|---|---|
-| 2850 | 요청을 한 문장씩 분리 |
-| 2851 | NULL의 타입 지정 |
-| 2857–2859 | 저장점, 커서, APPEND 정리 |
+|---|---|
+| 2850 | [한 요청에 한 문장](/kr/dbms-v2/sql/syntax/#one-statement)으로 분리하고, 여러 문장 중 일부만 실행됐다고 가정하지 않기 |
+| 2851 | 타입을 추론할 수 없는 NULL에 바인드 타입 또는 `CAST`로 목표 타입 지정 |
+| 2857–2859 | 저장점, 열린 커서, APPEND 상태를 확인하고 미확정 변경 처리 후 DDL 실행 |
 | 3044 | 지역 이름 확인. 이전 시간대 유지 |
 | ROLLBACK 후 남은 행 | 중간 DDL의 선행 커밋 확인 |
 | 날짜가 하루 다름 | Z, 명시적 시차와 세션 시간대 확인 |
 
-[오류 위치 조회](/kr/dbms-v2/reference/error-codes/#sqlstate) · [커밋 결과
-확인하기](../../rdb-table-usage/transaction/#ddl90)
+[오류 위치 조회](/kr/dbms-v2/reference/error-codes/#sqlstate) ·
+[커밋 결과 확인](/kr/dbms-v2/tables/transaction/transaction/#ddl90) ·
+[시간대 선택](/kr/dbms-v2/reference/configuration/configuration-timezone/)
 
 ### 날짜와 페이징 오류
 
@@ -69,6 +76,9 @@ machadmin -e
 tail -100 "$MACHBASE_HOME/trc/machbase.trc"
 ```
 
+서버가 동작하고 SQL 연결이 가능할 때 아래 문장을 하나씩 실행합니다.
+조회가 차단돼 있으면 계정 전환을 반복하지 말고 서버 로그와 요청 시각을 확인합니다.
+
 ```sql
 SELECT * FROM V$VERSION;
 SELECT ID, USER_NAME, CLOSED FROM V$SESSION ORDER BY ID;
@@ -77,8 +87,9 @@ SELECT * FROM V$STORAGE_USAGE;
 SELECT NAME, VALUE FROM V$PROPERTY ORDER BY NAME;
 ```
 
-운영 환경에서는 결과에 SQL 본문, 사용자명, 경로 등 민감한 정보가 포함될 수 있으므로 공유
-전에 검토하십시오.
+`V$SESSION.ID`와 `V$STMT.SESS_ID`로 어느 연결이 어떤 문장을 실행했는지 확인합니다.
+종료된 문장이 뷰에서 보이지 않으면 당시 클라이언트가 남긴 오류와 서버 로그를 대조합니다.
+운영 결과에는 SQL 본문, 사용자명, 경로 등이 포함될 수 있으므로 공유 전에 민감한 값을 가립니다.
 
 <a id="log-logs"></a>
 
@@ -92,6 +103,9 @@ tail -100 "$MACHBASE_HOME/trc/machbase.trc"
 rg -n 'ERR-|ERROR|WARN' "$MACHBASE_HOME/trc/machbase.trc"
 ```
 
+두 번째 명령은 ripgrep(`rg`)이 설치된 환경에서 실행합니다. 로그가 순환했다면
+장애 시각과 겹치는 이전 파일도 확인합니다. 서버와 클라이언트 시각을 같은 시간대로 맞춰 보세요.
+
 로그 레벨이나 파일 수를 바꾸기 전에 현재 `TRACE_LOG_LEVEL`, `TRACE_LOGFILE_SIZE`,
 `TRACE_LOGFILE_COUNT`, `TRACE_LOGFILE_PATH`를 조회하십시오. 장애 중 과도한 상세 로그는
 디스크와 성능에 영향을 줄 수 있습니다.
@@ -103,3 +117,17 @@ rg -n 'ERR-|ERROR|WARN' "$MACHBASE_HOME/trc/machbase.trc"
 정확한 오류 코드를 기록한 뒤
 [오류 코드 사전](/kr/dbms-v2/reference/error-codes/)에서 현재 정의를 확인하십시오.
 코드가 사전에 없으면 전체 메시지, 서버 빌드, 재현 SQL과 로그 시각을 함께 수집합니다.
+
+## 복구 판단과 인계
+
+같은 사용자와 같은 시간 범위로 실패했던 작업이 성공하는지 확인합니다. 쓰기는 이미 반영된 행을
+대조한 뒤 누락분만 재처리합니다. 복구한 시각과 정상으로 판정한 수치, 아직 확인하지 못한 항목을
+분리해 적습니다.
+
+| 인계 항목 | 기록 예시 |
+|---|---|
+| 범위 | 설비 7의 일별 집계만 실패. 실시간 수집은 계속됨 |
+| 비교 결과 | 같은 태그·시간대·조회 기간으로 원본과 집계 건수 비교 |
+| 조치와 확인 | 변경 항목 한 개, 복구 확인 시각, 같은 현상 재발 여부 |
+
+[상세 진단 자료 목록](/kr/dbms-v2/operations/admin/diagnosis-observability/#failure)

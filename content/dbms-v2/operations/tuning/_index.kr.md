@@ -3,34 +3,44 @@ type: dbms-v2
 title: 성능 튜닝
 weight: 60
 toc: true
+description: "입력부터 조회까지 어느 구간이 느려졌는지 구분하고, 변경 전후에 같은 입력과 같은 결과를 비교합니다."
 original: /kr/dbms/performance-tuning/
 ---
 
 {{< dbms_since >}}
 
-성능 문제를 데이터 모델, 입력 경로, 쿼리 실행 계획, 메모리, 스토리지 순서로 진단하고
-조정합니다. 설정값을 변경하기 전에 병목 지점과 재현 조건을 확인하고, 변경 전후를 같은
-워크로드로 측정합니다.
+[진단 순서](/kr/dbms-v2/operations/tuning/performance-approach/) · [실행 계획 읽기](/kr/dbms-v2/operations/tuning/performance-query-tuning/#explain-사용) · [메모리 부족](/kr/dbms-v2/troubleshooting/performance/#memory-out-of)
 
-## 권장 진단 순서
+<a id="이-장의-구성"></a>
 
-1. 대상 쿼리와 입력 작업의 지연, 처리량, 오류율을 기록합니다.
-2. 데이터 특성과 테이블 타입이 일치하는지 확인합니다.
-3. `EXPLAIN`, `V$STMT`, `V$SESSION`으로 실행 상태를 확인합니다.
-4. 인덱스, 배치 크기, 캐시, 스토리지 설정을 한 항목씩 조정합니다.
-5. 같은 데이터와 워크로드로 변경 효과를 다시 측정합니다.
+## 증상별 진입점
 
-## 이 장의 구성
+{{< v2-cards >}}
+operations/tuning/performance-tuning-modeling|장비와 컬럼이 늘수록 처리량 감소|측정 이력과 자주 바뀌지 않는 기준 정보를 구분해 저장
+operations/tuning/index-tuning|인덱스가 있어도 전체를 조회|조회 조건, 키 순서, 구축 상태 및 쓰기 비용 대조
+operations/tuning/performance-tuning|수집 속도가 떨어지거나 입력이 밀림|배치 크기, 동시 연결, 실패 행, 최종 저장 시각을 함께 측정
+operations/tuning/performance-query-tuning|조회와 분석이 느림|실행 계획에서 스캔 범위, JOIN, 정렬과 윈도 확인
+operations/tuning/cache-tuning-memory|반복 조회가 느리거나 메모리 증가|실행 계획 재사용과 데이터 읽기, 동시 작업 메모리 구분
+operations/tuning/tuning-storage-cluster|특정 디스크 또는 노드만 느림|기록 시각을 맞춰 장치 대기, 체크포인트, 노드별 부하 대조
+{{< /v2-cards >}}
 
-| 순서 | 섹션 | 내용 |
-|-----:|------|------|
-| 16.1 | [성능 문제 접근 순서](/kr/dbms-v2/operations/tuning/performance-approach/) | 기준값 수집, 병목 분류, 실행 계획과 시스템 뷰 |
-| 16.2 | [모델링 성능 튜닝](/kr/dbms-v2/operations/tuning/performance-tuning-modeling/) | 테이블 타입과 스키마 설계 점검 |
-| 16.3 | [인덱스 튜닝](/kr/dbms-v2/operations/tuning/index-tuning/) | 테이블 타입별 인덱스 선택과 쓰기 비용 |
-| 16.4 | [입력 성능 튜닝](/kr/dbms-v2/operations/tuning/performance-tuning/) | 입력 경로 선택, Append 운영, 파일 적재, 병목 분류 |
-| 16.5 | [조회와 분석 성능 튜닝](/kr/dbms-v2/operations/tuning/performance-query-tuning/) | 시간 조건, 실행 계획, ROLLUP, 윈도 함수 |
-| 16.6 | [캐시와 메모리 튜닝](/kr/dbms-v2/operations/tuning/cache-tuning-memory/) | PVO Cache, Min-Max Cache, 메모리 사용량 |
-| 16.7 | [스토리지와 Cluster 튜닝](/kr/dbms-v2/operations/tuning/tuning-storage-cluster/) | 디스크 I/O, 체크포인트, Cluster 구성 |
+<a id="권장-진단-순서"></a>
 
-처리량과 응답 시간은 하드웨어, 데이터 분포, 스키마, 인덱스, 동시 사용자 수에 따라 달라집니다.
-문서의 설정 예시는 시작점으로 사용하고 운영 워크로드에서 직접 검증합니다.
+## 어느 시점부터 늦어졌나요?
+
+{{< v2-path "변경 검증" "현재 상태 기록" "병목 구간 분리" "한 항목 변경" "결과와 영향 대조" >}}
+
+먼저 **같은 장비, 같은 조회 기간, 같은 동시 요청 수**의 정상 기록과 문제 기록을 준비합니다.
+정렬 결과나 관측 수가 달라졌다면 응답이 빨라져도 같은 업무를 처리했다고 볼 수 없습니다.
+
+| 처음 느려지는 시점 | 구별할 사항 |
+|---|---|
+| 실행하기 전 | 연결 풀에서 대기하는 시간과 연결을 연 뒤의 실제 요청 지연 |
+| SQL을 실행한 뒤 첫 결과를 받기 전 | 잠금 대기, 스캔 대상, 집계와 정렬 작업량 |
+| 첫 결과 이후 모든 행을 받을 때까지 | 실제 반환 행 수, 열 크기와 클라이언트의 처리 속도 |
+| 파일 업로드나 배치의 끝 | 저장 응답, 실패 처리, 재시도와 파일 시스템의 여유 |
+
+서버가 오류를 반환했다면 [문제 해결](/kr/dbms-v2/troubleshooting/)부터 시작하세요.
+설정이나 인덱스를 바꾸기 전에 [세션과 문장 상태](/kr/dbms-v2/operations/admin/diagnosis-observability/#execution-session)를
+기록합니다. 처리량과 지연은 하드웨어, 분포, 스키마와 동시성에 따라 달라지므로 고정된 추천값을
+모든 운영 환경에 적용하지 마세요.

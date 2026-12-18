@@ -1,16 +1,24 @@
 ---
 type: dbms-v2
-title: 설정 운영
-weight: 150
+title: "서버 설정 변경과 적용 확인"
+weight: 40
 toc: true
+description: "설정 파일을 고친 뒤에도 값이 달라지지 않으면 적용 대상, 재시작 조건, 세션별 설정을 차례로 확인합니다."
 original: /kr/dbms/operations-configuration-recovery/configuration/
 ---
 
 {{< dbms_since >}}
 
-설정 변경은 현재값, 변경 근거, 적용 방식, 검증값, 롤백을 기록하고 한 번에 하나씩
-진행합니다. 설정 속성의 전체 목록과 기본값은 현재 릴리스의
-[설정 레퍼런스](/kr/dbms-v2/reference/configuration/configuration/)를 참고하십시오.
+| 관찰한 현상 | 첫 확인 | 다음 작업 |
+|---|---|---|
+| 파일 값을 바꿔도 실행값이 같음 | 인스턴스 홈과 실제 설정 파일 | [동적 변경과 재시작 구분](#runtime-변경과-restart) |
+| 재시작하니 이전 값으로 돌아감 | 실행 중 변경이 파일에도 반영됐는지 | 유지할 값과 이전 파일을 대조 |
+| 특정 앱만 시각이 다름 | 세션과 연결 풀의 시간대 | [세션의 실제 설정 확인](#server-timezone) |
+| Express에서 자원 한도가 달라지지 않음 | [라이선스별 고정 설정](/kr/dbms-v2/operations/license/) | 에디션 정책과 변경 가능 여부 대조 |
+
+예를 들어 Standard의 PVO 캐시 설정은 활성화 상태와 최대 메모리 등을 실행 중에 바꿀 수 있지만,
+샤드 수는 재시작해야 바뀝니다. [캐시 설정별 조건](/kr/dbms-v2/reference/configuration/pvo-cache/)과
+[서버 설정 레퍼런스](/kr/dbms-v2/reference/configuration/configuration/)에서 정확한 키를 찾으세요.
 
 <a id="file-config-configuration"></a>
 
@@ -62,6 +70,9 @@ SELECT NAME, VALUE FROM V$PROPERTY
 WHERE NAME LIKE 'PVO_CACHE%' ORDER BY NAME;
 ```
 
+행이 없으면 오타, 서버 버전, 에디션 또는 해당 키의 지원 종료 여부부터 확인합니다.
+[버전 변경 사항](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/)에서
+무시되는 과거 설정과 오류로 거부되는 설정을 구분하세요.
 정확한 이름을 알고 있을 때는 `NAME = '...'`로 조회합니다. 이름이 비슷한 설정 속성을
 추정해 설정하지 않습니다.
 
@@ -71,7 +82,7 @@ WHERE NAME LIKE 'PVO_CACHE%' ORDER BY NAME;
 
 ## 메모리 설정
 
-프로세스 상한, 테이블 space와 캐시, 입력 버퍼, 쿼리와 세션의 일시 메모리를 하나의
+프로세스 상한, 테이블스페이스와 캐시, 입력 버퍼, 쿼리와 세션의 일시 메모리를 하나의
 예산으로 봅니다. OS와 같은 호스트의 다른 프로세스에 필요한 메모리도 남깁니다.
 
 - 정상 및 최대 부하 워크로드의 resident 메모리와 available 메모리
@@ -88,7 +99,7 @@ WHERE NAME LIKE 'PVO_CACHE%' ORDER BY NAME;
 
 ## 네트워크와 세션
 
-listener 주소와 포트, 최대 세션, connect와 쿼리 시간 초과는 애플리케이션 연결 수와
+리스너 주소와 포트, 최대 세션, 연결 및 쿼리 시간 제한은 애플리케이션 연결 수와
 장애 격리 요구사항을 기준으로 정합니다. 방화벽과 바인딩을 별도 검증하고, 최대 세션을
 늘리기 전에 연결 누수와 연결 풀 설정을 확인합니다.
 
@@ -115,9 +126,13 @@ FROM V$SESSION ORDER BY LOGIN_TIME DESC;
 
 ## 시간대
 
-시간 문자열을 입력하고 표시할 시간대를 서버, command-line tool, SDK에서 일관되게
-설정합니다. epoch 단위와 `DATETIME` 정밀도를 별도로 확인하고, 같은 값의 입력과 조회 왕복
-테스트를 수행합니다.
+{{< dbms_since "v9.0.0" >}} 아래 예시는 같은 UTC 순간을 서로 다른 지역에서 표시한 결과입니다.
+
+{{< v2-lab "timezone" "동일한 시점의 UTC·서울·뉴욕·베를린 시간 대조" >}}
+
+시각이 9시간 차이 난다면 표본 한 건의 원본 시간, 입력 도구의 시간대와 조회 세션 시간대를
+대조합니다. 예를 들어 00시 UTC와 09시 KST는 같은 순간입니다. 원래 순간이 같은데 현지 표시만
+다른 경우 값을 다시 입력하면 중복이 생길 수 있습니다. epoch 단위와 `DATETIME` 정밀도도 함께 확인하세요.
 
 <a id="timezone-server-configuration"></a>
 <a id="timezone-timezone-server-configuration"></a>
@@ -137,8 +152,13 @@ FROM V$SESSION ORDER BY LOGIN_TIME DESC;
 
 ## machsql `-z`
 
+이하 예제는 `MACH_SAMPLE_PASSWORD`에 실습 계정 비밀번호가 지정된 경우입니다.
+명령행 인자가 프로세스 목록에 표시될 수 있으므로 공유 호스트에서는 주의합니다. 대화형
+machsql에서 비밀번호 입력 안내를 받으려면 `-p "$MACH_SAMPLE_PASSWORD"`를 생략합니다.
+
 ```bash
-"$MACHBASE_HOME/bin/machsql"   -s 127.0.0.1 -P 5656   -u APP_USER -p "$MACH_SAMPLE_PASSWORD"   -z +0900
+"$MACHBASE_HOME/bin/machsql" -s 127.0.0.1 -P 5656 \
+  -u APP_USER -p "$MACH_SAMPLE_PASSWORD" -z +0900
 ```
 
 입력, 출력 문자열이 해당 오프셋으로 해석, 표시되는지 표본으로 확인합니다.
@@ -148,8 +168,12 @@ FROM V$SESSION ORDER BY LOGIN_TIME DESC;
 
 ## machloader `-z`
 
+이 명령은 실제로 데이터를 입력합니다. 빈 실습 테이블과 헤더 없는 파일을 사용하세요.
+
 ```bash
-"$MACHBASE_HOME/bin/machloader"   -s 127.0.0.1 -P 5656   -u APP_USER -p "$MACH_SAMPLE_PASSWORD"   -z +0900 -i -t SENSOR_LOG -d /data/sensor.csv
+"$MACHBASE_HOME/bin/machloader" -s 127.0.0.1 -P 5656 \
+  -u APP_USER -p "$MACH_SAMPLE_PASSWORD" -z +0900 \
+  -i -t SENSOR_LOG -d /data/sensor.csv
 ```
 
 CSV 원본의 시간대와 날짜 형식을 함께 문서화합니다.
@@ -161,9 +185,8 @@ CSV 원본의 시간대와 날짜 형식을 함께 문서화합니다.
 
 ## SDK 연결 시간대
 
-지원 옵션 이름은 SDK마다 다릅니다. [15장 개발 및 애플리케이션 연동](/kr/dbms-v2/connect/)
-에서 해당 드라이버의 연결 옵션을 확인하고, 입력, 조회, 연결 풀 재사용 뒤에도 같은
-시간대가 적용되는지 검증합니다.
+[개발 및 연동](/kr/dbms-v2/connect/)에서 해당 SDK의 연결 옵션을 확인합니다.
+새 연결과 풀에서 재사용한 연결이 같은 표본 값을 같은 시간대로 표시하는지 대조합니다.
 
 ## 변경 기록
 

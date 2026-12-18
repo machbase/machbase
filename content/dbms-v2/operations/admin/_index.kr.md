@@ -3,38 +3,60 @@ type: dbms-v2
 title: 서버 운영과 복구
 weight: 30
 toc: true
+description: "서비스 상태 확인부터 설정 변경과 복구 검증까지, 운영 중인 작업에 맞는 절차를 선택하세요."
 original: /kr/dbms/operations-configuration-recovery/
 ---
 
 {{< dbms_since >}}
 
-Machbase 서버의 시작과 종료, 설정 변경, 관측, 백업과 복원, Cluster 운영 절차를
-다룹니다. 일상 운영 절차를 먼저 정립하고, 변경과 복구 작업은 계획에 따라 수행합니다.
+[서버 기동 실패](/kr/dbms-v2/troubleshooting/server-connection/) · [라이선스 오류](/kr/dbms-v2/troubleshooting/express-3038/) · [복원 실패](/kr/dbms-v2/troubleshooting/recovery-backup/#restore-failed)
 
-## 이 장의 구성
+<a id="이-장의-구성"></a>
 
-| 순서 | 섹션 | 내용 |
-|-----:|------|------|
-| 17.1 | [서버와 데이터베이스 운영](/kr/dbms-v2/operations/admin/server-database/) | 서버 시작과 종료, 데이터베이스 생성과 삭제, 라이선스 |
-| 17.2 | [다중 데이터베이스](/kr/dbms-v2/operations/admin/multi-database/) | 논리 데이터베이스, 권한, 백업과 복원, 클라이언트 연동 |
-| 17.3 | [설정 운영](/kr/dbms-v2/operations/admin/configuration/) | 설정 파일, 메모리, 네트워크, 스토리지, 타임존 |
-| 17.4 | [ALTER SYSTEM 운영](/kr/dbms-v2/operations/admin/alter-system/) | 런타임 설정 변경과 시스템 제어 |
-| 17.5 | [데이터 보존 정책](/kr/dbms-v2/operations/admin/policy-data-retention/) | 보존 기간, 실행 주기, 최초 시각, 일정 점검과 해제 |
-| 17.6 | [관측과 진단](/kr/dbms-v2/operations/admin/diagnosis-observability/) | 시스템 뷰, 로그, 세션, 용량과 장애 징후 |
-| 17.7 | [스키마 변경 체크리스트](/kr/dbms-v2/operations/admin/checklist-schema-alter/) | DDL 전후 영향 분석과 검증 절차 |
-| 17.8 | [백업, 복원, 마운트](/kr/dbms-v2/operations/admin/backup-restore-mount/) | 온라인 백업, 오프라인 복원, 읽기 전용 마운트 |
-| 17.9 | [Cluster 운영](/kr/dbms-v2/operations/admin/cluster/) | 토폴로지, 노드 추가와 제거, 상태 관리 |
+## 작업별 운영 가이드
 
-일상 점검에는 [서버와 데이터베이스 운영](/kr/dbms-v2/operations/admin/server-database/), [설정 운영](/kr/dbms-v2/operations/admin/configuration/),
-[관측과 진단](/kr/dbms-v2/operations/admin/diagnosis-observability/)을 사용합니다. 다중 데이터베이스를 도입할 때는
-[다중 데이터베이스](/kr/dbms-v2/operations/admin/multi-database/)를 먼저 확인합니다. 스키마 또는 설정을 변경할 때는
-[ALTER SYSTEM 운영](/kr/dbms-v2/operations/admin/alter-system/)과 [스키마 변경 체크리스트](/kr/dbms-v2/operations/admin/checklist-schema-alter/)를,
-장애 복구와 백업 검증에는 [백업, 복원, 마운트](/kr/dbms-v2/operations/admin/backup-restore-mount/)를 확인합니다.
+{{< v2-cards >}}
+operations/admin/server-database|인스턴스 시작과 종료|서버 프로세스와 물리 데이터베이스를 구분하고 접속 검증
+operations/admin/diagnosis-observability|서버 점검과 진단|로그, 세션, 실행 SQL, 메모리, 디스크 상태 비교
+operations/admin/multi-database|논리 DB 분리|같은 인스턴스의 공장별 데이터와 권한 분리
+operations/admin/configuration|서버 설정 변경|실제 설정값, 적용 범위와 재시작 여부 확인
+operations/admin/alter-system|실행 중 작업 제어|문장 취소, 체크포인트, 캐시 초기화와 영향 점검
+operations/admin/checklist-schema-alter|스키마 변경|DDL 전후의 데이터, 인덱스, 보존 정책과 잠금 확인
+operations/admin/policy-data-retention|이력 보존과 자동 삭제|보존 기간과 실제 삭제 시점, 재시작 후 일정 판정
+operations/admin/backup-restore-mount|백업과 복구|기간 이미지, 증분 체인, 읽기 전용 조회와 복원 실습
+operations/admin/cluster|Cluster 운영|노드별 역할, 가용성 확인, 복제와 장애 전환
+operations/license|라이선스 관리|적용된 제품과 Express 저장소 기준 확인
+{{< /v2-cards >}}
 
-## DFE · COPY
+## 당장 서비스가 멈췄다면
+
+서버 호스트, `MACHBASE_HOME`, 포트와 장애 발생 시각을 기록합니다. 같은 호스트에서 여러
+인스턴스를 운영하면 환경 변수와 관리 명령이 가리키는 홈이 같은지 대조하세요.
+[서버 기동·연결 실패](/kr/dbms-v2/troubleshooting/server-connection/)나
+[기록 수집 순서](/kr/dbms-v2/troubleshooting/troubleshooting/)에서 시작하면 됩니다.
+
+{{< callout type="warning" >}}
+서버 기동 실패를 고치기 위해 DB를 초기화하거나 내부 데이터 파일을 지우지 마세요.
+복원 작업이 실패했다면 해당 홈의 자동 기동도 중지하고 [복원 대상과 로그](/kr/dbms-v2/troubleshooting/recovery-backup/#restore-failed)를 확인합니다.
+{{< /callout >}}
+
+## 데이터를 정리하기 전 확인할 용량
+
+| 알고 싶은 것 | 확인 방법 |
+|---|---|
+| 파일 시스템에 여유가 있는가 | [실제 DBS 경로와 파일 시스템](/kr/dbms-v2/operations/admin/diagnosis-observability/#capacity-disk) |
+| Express에서 조회를 계속할 수 있는가 | [라이선스의 마지막 점검 결과](/kr/dbms-v2/troubleshooting/express-3038/) |
+| 어떤 기록을 지워도 되는가 | [백업 검증](/kr/dbms-v2/operations/admin/backup-restore-mount/#복구-검증표)과 [보존 기간](/kr/dbms-v2/operations/admin/policy-data-retention/) |
+
+<a id="dfe--copy"></a>
+
+### 파일 작업의 임시 공간
 
 {{< dbms_since "v9.0.0" >}}
 
-READ_REMOTE_MAX_SPOOL_BYTES는 한 문장이 동시에 사용하는 임시 저장량을 제한합니다(기본 1,000,000,000,000바이트). DBS_PATH 아래의 원격 READ 입력, NPY·NPZ·HDF5 작업 파일, HTTPS 출력을 합산합니다. 대상 파일시스템의 여유 공간도 확인합니다.
+`READ_REMOTE_MAX_SPOOL_BYTES`는 한 문장이 동시에 사용하는 임시 저장량을 제한합니다.
+기본값은 1,000,000,000,000바이트입니다. `DBS_PATH` 아래에서 사용하는 원격 READ 입력,
+NPY·NPZ·HDF5 작업 파일과 HTTPS 출력을 합산합니다. 백업이나 내보내기 대상 파일 시스템의
+여유 공간도 별도로 확인합니다.
 
-[권한과 운영](/kr/dbms-v2/files/export/operations/) · [COPY TO FILE](/kr/dbms-v2/sql/syntax/copy-syntax/)
+[파일 반출 권한과 운영](/kr/dbms-v2/files/export/operations/) · [COPY TO FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-to)

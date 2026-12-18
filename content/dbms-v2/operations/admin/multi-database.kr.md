@@ -1,16 +1,22 @@
 ---
 type: dbms-v2
-title: 다중 데이터베이스
-weight: 150
+title: "논리 데이터베이스 분리와 현재 DB 확인"
+weight: 30
 toc: true
+description: "공장별로 이름이 같은 테이블을 관리할 때 현재 연결의 DB와 객체 소유자를 구분합니다. 논리 DB를 나눠도 인스턴스 자원은 공유합니다."
 original: /kr/dbms/operations-configuration-recovery/multi-database/
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-Standard Edition에서는 한 서버 안에 여러 논리 데이터베이스를 만들고 객체와 접근 권한을
-분리할 수 있습니다. 이 페이지는 도입과 운영 흐름만 설명합니다. SQL 문법, 권한, SDK 옵션과
-백업 절차는 연결된 상세 문서를 참고하십시오.
+예를 들어 A 공장과 B 공장에서 모두 `sensor_event`를 사용할 수 있습니다.
+DB 이름으로 데이터를 분리하고, 두 공장의 기록을 함께 볼 때는 대상 객체를 명확히 지정합니다.
+
+| 이름 | 해석 |
+|---|---|
+| `sensor_event` | 현재 DB와 현재 사용자 |
+| `SYS.sensor_event` | 현재 DB 안에서 SYS가 소유한 테이블 |
+| `manual_multidb_a.SYS.sensor_event` | 명시한 DB의 SYS 소유 테이블 |
 
 ## 적용 범위
 
@@ -24,13 +30,16 @@ Standard Edition에서는 한 서버 안에 여러 논리 데이터베이스를 
 
 1. 데이터베이스별 소유자와 애플리케이션 사용자를 정합니다.
 2. `CONNECT`와 객체별 최소 권한을 정의합니다.
-3. 연결 풀이 현재 데이터베이스를 어떻게 초기화와 복원하는지 확인합니다.
+3. 연결 풀이 연결을 빌려주고 돌려받을 때 현재 DB를 어떻게 초기화하는지 확인합니다.
 4. 백업 단위, 복구 순서와 마운트된 데이터베이스 이름 규칙을 정합니다.
 5. 데이터베이스별 사용량과 장애를 구분할 모니터링 기준을 마련합니다.
 
 ## 빠른 검증
 
-다음 예제는 두 데이터베이스가 분리되는지 확인한 뒤 모두 정리합니다.
+전용 Standard 실습 환경에서 SYS로 시작합니다. `manual_multidb_a`와 `manual_multidb_b`가
+없는지 확인합니다. `IF NOT EXISTS`는 같은 이름의 기존 DB도 그대로 사용하므로,
+이미 존재한다면 예제의 두 이름을 일괄 변경합니다. 테이블 생성이나 입력이 실패하면 중단하고
+마지막 삭제 단계로 넘어가지 마세요.
 
 ```sql
 CREATE DATABASE IF NOT EXISTS manual_multidb_a;
@@ -52,7 +61,13 @@ INSERT INTO sensor_event VALUES (SYSDATE, 'from-b');
 
 SELECT message FROM manual_multidb_a.SYS.sensor_event;
 SELECT message FROM manual_multidb_b.SYS.sensor_event;
+```
 
+마지막 `USE`로 B에 연결했더라도 첫 결과는 `from-a`, 둘째는 `from-b`입니다.
+이제 기본 DB로 돌아가 **이 실습에서 새로 만든 DB 두 개만** 정리합니다.
+`CASCADE FORCE`는 대상의 객체와 활성 연결에 영향을 주므로 공유 환경에서 실행하지 마세요.
+
+```sql
 USE MACHBASEDB;
 DROP DATABASE manual_multidb_a CASCADE FORCE;
 DROP DATABASE manual_multidb_b CASCADE FORCE;
@@ -82,6 +97,9 @@ SDK마다 초기 데이터베이스를 지정하는 옵션 이름과 연결 풀 
 SELECT CURRENT_DATABASE();
 ```
 
+다른 DB 이름이 반환되면 그 연결의 조회나 쓰기를 보류합니다. 앱이 지정한 초기 DB와
+이전 요청의 `USE`가 남았는지 확인하고 같은 연결에서 다시 대조합니다.
+
 언어별 설정은 [개발 및 애플리케이션 연동](/kr/dbms-v2/connect/)을,
 서버와 SDK 호환성은
 [서버와 SDK 호환성](/kr/dbms-v2/reference/support-scope-constraints/compatibility-xma-protocol/)을
@@ -89,9 +107,11 @@ SELECT CURRENT_DATABASE();
 
 ## 백업과 복구
 
-백업 전에 포함할 활성 데이터베이스와 복구 순서를 기록합니다. 마운트된 데이터베이스는 `USE`할 수
-있으나 읽기 전용(*read-only*)로 `SELECT`만 가능합니다. 정확한 명령과
-검증 절차는 [백업, 복원, 마운트](/kr/dbms-v2/operations/admin/backup-restore-mount/)를 사용하십시오.
+백업 전에 포함할 활성 데이터베이스와 복구 순서를 기록합니다. 여러 활성 DB가 들어 있는 전체
+인스턴스 이미지를 단일 논리 DB 복원이나 마운트에 사용할 수는 없습니다.
+마운트된 DB는 읽기 전용이며 `USE`로 전환할 수 없습니다. 현재 DB에서
+`마운트별칭.소유자.테이블`로 조회합니다. [백업 유형별 사용 경로](/kr/dbms-v2/reference/support-scope-constraints/backup-mount/#image-type)와
+[마운트 조회 예제](/kr/dbms-v2/operations/admin/backup-restore-mount/#query-database-mount)를 함께 확인합니다.
 
 ## 운영 체크리스트
 

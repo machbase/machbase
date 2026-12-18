@@ -1,15 +1,24 @@
 ---
 type: dbms-v2
-title: 인덱스 튜닝
-weight: 140
+title: "인덱스 선택과 사용 여부 확인"
+weight: 30
 toc: true
+description: "반복 조회의 조건과 키 순서를 기준으로 인덱스를 선정하고, 실제 읽기 경로와 수집 비용을 함께 검증합니다."
 original: /kr/dbms/performance-tuning/index-tuning/
 ---
 
 {{< dbms_since >}}
 
-인덱스는 실제 조건식과 조인 키의 읽기 비용을 줄일 때만 추가합니다. 생성 전후의 쿼리
-지연, 입력 처리량, 메모리와 스토리지를 함께 측정합니다.
+한 달 동안의 전체 경보를 읽는 화면과 특정 장비 한 대의 오류 코드만 찾는 화면은 같은
+테이블을 조회해도 읽는 행의 비율이 다릅니다. 인덱스를 만들기 전에는 아래 질문으로
+조회 패턴을 분류하세요.
+
+| 질문 | 먼저 확인할 것 |
+|---|---|
+| 행 대부분을 반환하는가 | 조건으로 남는 비율과 필요 없는 출력 열 |
+| 몇 개의 키를 반복 조회하는가 | 인덱스의 첫 열과 조건의 타입이 일치하는지 |
+| 만든 직후인데도 쿼리가 느린가 | 구축 진행 상태, 쿼리 계획의 키 범위와 읽은 행 수 |
+| 최신 N건 또는 다음 페이지가 느린가 | [정렬 키와 LIMIT](/kr/dbms-v2/operations/tuning/performance-query-tuning/#transaction-인덱스-순서와-limit) |
 
 <a id="table별-확인"></a>
 
@@ -35,6 +44,9 @@ original: /kr/dbms/performance-tuning/index-tuning/
 5. 같은 조건에서 쿼리와 입력을 다시 측정합니다.
 6. 효과가 없거나 쓰기 비용이 큰 인덱스는 제거합니다.
 
+다음 두 문장은 machsql의 내장 명령입니다. 인덱스 목록과 구축 진행 상태를 확인한 다음,
+실제 조회에 `EXPLAIN`을 적용해 후보 인덱스와 키 범위가 계획에 나타나는지 봅니다.
+
 ```sql
 SHOW INDEXES;
 SHOW INDEXGAP;
@@ -51,5 +63,10 @@ SHOW INDEXGAP;
 - 인덱스 구축 중 입력 및 쿼리 부하와 `SHOW INDEXGAP`을 관찰합니다.
 - 미사용 인덱스를 제거하기 전 최대 부하와 배치 업무에서도 쓰이지 않는지 확인합니다.
 
-테이블별 상세 내용은 TAG, LOG, LOOKUP, VOLATILE, TRANSACTION 장의 “인덱스와 성능” 페이지를
-참고하십시오.
+### 테이블별 인덱스 가이드
+
+[TAG](/kr/dbms-v2/tables/tag/index-performance/) ·
+[LOG](/kr/dbms-v2/tables/log/index-performance/) ·
+[TRANSACTION](/kr/dbms-v2/tables/transaction/index-performance/) ·
+[LOOKUP](/kr/dbms-v2/tables/lookup/index-performance/) ·
+[VOLATILE](/kr/dbms-v2/tables/volatile/index-performance/)

@@ -1,8 +1,9 @@
 ---
 type: dbms-v2
-title: 데이터 보존 정책
-weight: 150
+title: "보존 기간과 자동 삭제 일정"
+weight: 60
 toc: true
+description: "어떤 시각을 기준으로 데이터를 지우는지 정하고, 최초 실행·지연·재기동 뒤의 다음 삭제 시각을 확인합니다."
 original: /kr/dbms/operations-configuration-recovery/policy-data-retention/
 ---
 
@@ -13,9 +14,18 @@ Retention Policy는 TAG, KV, LOG 테이블에서 기준 시각보다 오래된 �
 DBMS 9.0에서는 테이블에 연결할 때 `START AT`으로 최초 실행 기준 시각도 지정할 수 있습니다.
 TRANSACTION, VOLATILE, LOOKUP 테이블에는 적용할 수 없습니다.
 
-```text
-정책 생성 → 테이블 적용 → 실행 상태 확인 → 테이블에서 해제 → 정책 삭제
-```
+{{< v2-path "보존 정책 수명" "정책 생성" "테이블 적용" "상태 확인" "연결 해제" "정책 삭제" >}}
+
+예를 들어 센서 A와 B에서 최근 30일 이력을 남기되 삭제 부하는 나누고 싶다면,
+한 정책을 만든 뒤 A는 02시, B는 03시로 시작 시각을 지정합니다.
+기존 테이블의 데이터는 실제 삭제될 수 있으므로, 아래는 전용 실습 환경에서만 수행합니다.
+
+| 지금 할 일 | 확인할 결과 |
+|---|---|
+| [정책 만들기](#create-retention-policy) | `M$RETENTION`에서 기간과 주기를 확인 |
+| [시작 시각 지정](#retention-start-at) | `V$RETENTION_JOB`에서 대상별 시작 시각을 대조 |
+| [재시작 뒤 점검](#retention-restart) | 지난 회차와 다음 예정 시각, 실제 데이터의 시간 범위를 대조 |
+| [삭제 일정 중지](#detach-retention-policy) | 해당 테이블에 연결된 작업이 사라졌는지 확인 |
 
 <a id="retention-policy"></a>
 
@@ -25,7 +35,10 @@ TRANSACTION, VOLATILE, LOOKUP 테이블에는 적용할 수 없습니다.
 검토합니다. 고정 비율로 `INTERVAL`을 정하지 말고 운영 환경에서 측정한 삭제 시간보다 충분히
 긴 주기를 사용하십시오.
 
-정책과 적용 상태는 다음 뷰에서 확인합니다.
+`M$RETENTION`은 정책 정의이고 `V$RETENTION_JOB`은 실제 대상 테이블별 작업입니다.
+첫 문장으로 정책을 확인하고 두 번째에서 실행 일정을 조회합니다.
+{{< dbms_since "v9.0.0" >}} `START_TIME`과 `NEXT_RUN_TIME`은 9.0에서 추가된 열입니다.
+이전 버전에서는 두 열을 빼고 조회합니다.
 
 ```sql
 SELECT * FROM M$RETENTION;
@@ -39,15 +52,15 @@ SELECT USER_NAME, TABLE_NAME, POLICY_NAME, STATE,
 
 ### Retention Policy 생성
 
-```sql
+```text
 CREATE RETENTION policy_name
     DURATION duration_value {MONTH|DAY|HOUR|MIN|SEC}
     INTERVAL interval_value {DAY|HOUR|MIN|SEC};
 ```
 
-`DURATION`은 월부터 초까지, `INTERVAL`은 `DAY`부터 `SEC`까지 지정할 수 있습니다. `MONTH`는 달력
-월이 아니라 고정 30일이므로 법적 보관처럼 달력 경계가 중요한 정책은 `DAY` 단위로 환산하고
-실제 삭제 기준을 검증합니다. 정확한 파서 문법과 적용 가능한 테이블 타입은
+`DURATION`은 월부터 초까지, `INTERVAL`은 일부터 초까지 지정할 수 있습니다.
+`MONTH`는 고정 30일입니다. 달력 월 기준의 보존 의무가 있다면 월별 일수가 달라지는 경계에서
+실제 보존 기간이 짧아지지 않는지 검토하세요. 정확한 파서 문법과 적용 가능한 테이블 타입은
 [RETENTION 문법](/kr/dbms-v2/sql/syntax/retention-syntax/)을 참고하십시오.
 
 예를 들어 30일을 보존하고 하루마다 삭제 대상을 처리하는 정책은 다음과 같습니다.
@@ -63,6 +76,9 @@ SELECT * FROM M$RETENTION WHERE POLICY_NAME = 'POLICY_30D';
 <a id="retention-policy-retention-policy"></a>
 
 ### 테이블에 적용
+
+이미 보존 작업이 없는 전용 테이블을 사용합니다. [시작 시각을 지정하는 방법](#retention-start-at)과
+아래의 일반 연결 중 하나를 선택하세요. 앞에서 만든 정책을 같은 테이블에 중복 적용할 수 없습니다.
 
 ```sql
 ALTER TABLE sensor_tag ADD RETENTION policy_30d;
@@ -167,11 +183,12 @@ T0 → T0+I → T0+2I → T0+3I → ...
 01:00 회차가 02:10에 끝나면 다음 예정은 03:00입니다. 지나간 02:00 회차를 추가로 연속
 실행하지 않습니다.
 
-**삭제 cutoff는 실제 작업 실행 시각−DURATION**입니다. START AT은 보존 기간이나 TAG의
-BASETIME과 LOG의 _ARRIVAL_TIME 기준을 바꾸지 않습니다. 예정 시각과 실제 시작 및 완료 시각,
-삭제 cutoff를 같은 값으로 해석하지 않습니다.
+**삭제 기준은 실제 작업 실행 시각에서 보존 기간을 뺀 시각**입니다.
+예를 들어 30일을 보존하고 02시 예정 작업이 02시 10분에 시작했다면 삭제 경계는
+실제로 시작한 시점에서 30일 전입니다. `START AT`은 TAG의 `BASETIME`과 LOG의
+`_ARRIVAL_TIME` 기준을 바꾸지 않습니다. 예정 시각과 실제 시작, 완료, 삭제 경계는 각각 다릅니다.
 
-오류는 기존 backoff로 재시도하고 성공 전에는 해당 회차를 완료한 것처럼 예정 시각을
+오류가 발생하면 일정 시간 대기 후 재시도하고 성공 전에는 해당 회차를 완료한 것처럼 예정 시각을
 전진시키지 않습니다. 시스템 시계가 뒤로 움직여도 완료한 슬롯을 다시 예약하지 않습니다.
 기간 환산과 슬롯 계산이 표현 범위를 넘으면 오류이며 잘못된 시각으로 순환하지 않습니다.
 부하와 재시도 때문에 실제 작업은 예정 시각보다 늦게 시작할 수 있습니다.
@@ -196,7 +213,7 @@ DELETE 성공 뒤 다음 예정 시각을 저장하기 전에 장애가 나면 �
 났다는 이유로 저장된 회차를 되돌리지는 않습니다. 한 회차를 정확히 한 번 실행한다는
 보장은 없습니다.
 Cluster에서도 최초 기준은 공통으로 전파하지만, 실행 완료에 따른 다음 예정 시각은
-broker별로 관리합니다. 장애 전환과 상태 점검은 [Cluster 운영](/kr/dbms-v2/operations/admin/cluster/#retention-schedule-cluster)을 참고하십시오.
+Broker별로 관리합니다. 장애 전환과 상태 점검은 [Cluster 운영](/kr/dbms-v2/operations/admin/cluster/#retention-schedule-cluster)을 참고하십시오.
 
 <a id="retention-change-start"></a>
 
@@ -262,6 +279,8 @@ DROP RETENTION policy_30d;
 
 ### 실행 상태 확인
 
+아래 조회는 9.0 기준입니다. 8.5·8.7에서는 `START_TIME`과 `NEXT_RUN_TIME`을 제외하세요.
+
 ```sql
 SELECT USER_NAME, TABLE_NAME, POLICY_NAME, STATE,
        LAST_DELETED_TIME, START_TIME, NEXT_RUN_TIME
@@ -269,16 +288,16 @@ SELECT USER_NAME, TABLE_NAME, POLICY_NAME, STATE,
  ORDER BY USER_NAME, TABLE_NAME;
 ```
 
-`STATE`는 작업의 현재 상태이고, `LAST_DELETED_TIME`은 마지막 삭제 작업에 사용한 기준
-시각입니다. 벽시계 기준의 작업 완료 시각으로 해석하지 마십시오. 실제 삭제 여부는 대상
-테이블의 가장 오래된 시간과 행 수 추세를 함께 확인합니다.
+`STATE`에서 실행 중(`RUNNING`), 대기(`WAITING`), 중지(`STOPPED`) 상태를 확인합니다.
+`LAST_DELETED_TIME`은 마지막 삭제 작업에 적용한 기준 시각입니다. 실제 완료 시각은
+작업 로그와 대조합니다. 대상의 가장 오래된 데이터 시각과 행 수 추세도 확인하세요.
 
 
 | 상태 컬럼 | 의미 |
 |---|---|
 | START_TIME | 최초 실행 기준 시각 |
 | NEXT_RUN_TIME | 현재 미완료 회차의 예정 시각 |
-| LAST_DELETED_TIME | 마지막으로 성공한 DELETE의 cutoff |
+| LAST_DELETED_TIME | 마지막으로 성공한 DELETE의 삭제 기준 시각 |
 
 START AT을 생략한 작업은 START_TIME과 NEXT_RUN_TIME이 모두 NULL입니다.
 NEXT_RUN_TIME은 실행 중, 지연, 재시도 상태에서는 과거일 수 있습니다. 최초 등록 직후에는

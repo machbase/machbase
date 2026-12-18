@@ -1,44 +1,39 @@
 ---
 type: dbms-v2
-title: 보안 모델 개요
-weight: 160
+title: "업무 역할별 계정과 최소 권한"
+weight: 10
 toc: true
+description: "대시보드 조회, 설비 데이터 입력, 테이블 배포를 서로 다른 역할로 나누고 각 연결에서 필요한 권한을 확인합니다."
 original: /kr/dbms/security-access-control/security-model/
 ---
 
 {{< dbms_since >}}
 
-Machbase의 보안 모델은 **사용자 계정**, **권한(GRANT/REVOKE)**, **접속 제어(IP/인증)** 세 요소가 계층적으로 결합된 구조입니다.
+| 연결 주체 | 필요한 동작 | 별도 관리할 동작 |
+|---|---|---|
+| 대시보드 | 허용된 테이블 조회 | 데이터 변경과 객체 생성 |
+| 설비 수집기 | 대상에 데이터 추가, 필요할 때만 결과 대조 | 테이블 구조 변경 |
+| 배포 도구 | 지정한 DB의 객체 생성·삭제 | 운영 조회 및 데이터 입력 |
+| 백업 담당자 | 지정 범위 백업 | 계정 관리, 업무 데이터 수정 |
+
+해당 역할에 실제로 필요한 명령부터 정하세요. 신규 사용자가 `MACHBASEDB`에서 기본으로 갖는
+생성·삭제 권한도 [권한 관리](/kr/dbms-v2/operations/security/privileges/#privileges-grant-exclude)에서 확인합니다.
 
 ## Machbase 보안 구조
 
-```text
-클라이언트 연결 요청
-        │
-        ▼
-┌─────────────────────┐
-│ 접속 제어           │  BIND_IP_ADDRESS, GRANT_REMOTE_ACCESS
-│ (네트워크 레이어)   │
-└──────────┬──────────┘
-           │ 허용된 경우
-           ▼
-┌─────────────────────┐
-│ 인증                │  비밀번호 인증 또는 AUTH KEY(공개키) 인증
-│ (사용자 식별)       │
-└──────────┬──────────┘
-           │ 인증 성공
-           ▼
-┌─────────────────────┐
-│ 권한 검사           │  GRANT/REVOKE로 부여된 권한 확인
-│ (작업 허용 여부)    │  데이터베이스, 테이블, DFQ 파일 읽기 권한
-└─────────────────────┘
-```
+{{< v2-path "연결 단계" "접속 제어" "사용자 인증" "DB 선택" "작업 권한 확인" >}}
 
-연결 요청은 먼저 네트워크 접속 제어를 통과해야 하고, 이후 사용자 인증을 거쳐, 마지막으로 해당 작업에 필요한 권한이 부여되어 있는지 확인하는 순서로 진행됩니다.
+1. `BIND_IP_ADDRESS`와 `GRANT_REMOTE_ACCESS`에 따라 접속할 수 있는 네트워크 범위가 정해집니다.
+2. 연결에서 선택한 비밀번호 또는 AUTH KEY 인증으로 사용자를 확인합니다.
+3. 현재 DB와 테이블 및 파일 원본에 대해 실행 계정의 권한을 확인합니다.
 
-## 기본 계정: SYS
+같은 사용자도 접속한 DB가 다르면 실행 결과가 달라질 수 있습니다.
 
-Machbase를 설치하면 `SYS` 계정이 자동으로 생성됩니다. SYS는 슈퍼유저로서 모든 데이터베이스 작업을 수행할 수 있고, 다른 사용자를 생성하고 권한을 부여합니다.
+## 기본 계정 SYS
+
+초기 관리자 `SYS`는 계정 생성과 권한 관리에 사용합니다. 에디션·라이선스에 따른
+제품 제약은 SYS에게도 적용될 수 있습니다. 예를 들어 Express의 DBS 초과로 인한
+[조회 차단](/kr/dbms-v2/troubleshooting/express-3038/)은 관리자 로그인으로 해제되지 않습니다.
 
 | 항목 | 내용 |
 |------|------|
@@ -47,7 +42,8 @@ Machbase를 설치하면 `SYS` 계정이 자동으로 생성됩니다. SYS는 �
 | 권한 | 모든 권한 보유 (슈퍼유저) |
 | 삭제 가능 여부 | 불가 |
 
-> **운영 환경 필수 조치**: SYS 계정의 기본 비밀번호(`MANAGER`)는 설치 후 즉시 변경해야 합니다.
+> 설치 직후 초기 비밀번호를 변경합니다. 아래 새 비밀번호 자리는 운영 환경의
+> 비밀 관리 절차에 따라 교체하고, 변경 뒤 새 세션의 접속을 확인합니다.
 >
 > ```sql
 > ALTER USER SYS IDENTIFIED BY '새_비밀번호';
@@ -62,8 +58,9 @@ Machbase를 설치하면 `SYS` 계정이 자동으로 생성됩니다. SYS는 �
 - 공개키 등록과 롤오버: [AUTH KEY 인증](/kr/dbms-v2/operations/security/authentication-auth-key/)
 - 원격 접속과 listener: [접속 제어](/kr/dbms-v2/operations/security/access-control/)
 
-계정 생성, 권한 부여와 인증 설정은 각각 별도의 작업입니다. 아래 예제의 계정과 테이블을
-준비한 뒤, 각 계정으로 다시 접속하여 허용한 작업과 제한한 작업을 확인하십시오.
+다음 예제는 SYS 소유의 `sensor_log`와 논리 DB `factory_a`가 준비된 Standard 실습 환경을
+가정합니다. 동일 이름의 기존 계정이 없는지 확인하고 **예시 비밀번호를 교체**한 후 사용합니다.
+각 역할의 구문을 독립적으로 실행하고 새 연결에서 허용 범위를 점검하세요.
 
 ## 최소 권한 원칙
 
@@ -82,7 +79,7 @@ CREATE USER reader IDENTIFIED BY 'Reader#Strong123';
 REVOKE DDL ON DATABASE MACHBASEDB FROM reader;
 GRANT SELECT ON sys.sensor_log TO reader;
 
--- 데이터 입력 전용 계정
+-- 입력한 데이터를 다시 읽어 확인하는 수집 계정
 CREATE USER writer IDENTIFIED BY 'Writer#Strong123';
 REVOKE DDL ON DATABASE MACHBASEDB FROM writer;
 GRANT SELECT, INSERT ON sys.sensor_log TO writer;
@@ -93,3 +90,7 @@ REVOKE DDL ON DATABASE MACHBASEDB FROM deploy;
 GRANT CONNECT ON DATABASE factory_a TO deploy;
 GRANT DDL ON DATABASE factory_a TO deploy;
 ```
+
+위 `writer`는 직접 입력 결과를 조회하기 위해 `SELECT`도 받습니다. 조회가 필요 없다면
+최소 범위의 `INSERT`만 부여합니다. `deploy`의 `DDL`은 CREATE와 DROP을 묶은 권한입니다.
+이미 있는 객체를 변경하려면 별도의 `ALTER` 권한이 필요한지 확인하세요.

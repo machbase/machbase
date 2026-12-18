@@ -1,16 +1,24 @@
 ---
 type: dbms-v2
-title: Cluster 운영
-weight: 150
+title: "Cluster 노드 관리와 서비스 복귀"
+weight: 90
 toc: true
+description: "한 노드의 장애가 어느 연결과 데이터에 영향을 주는지 확인하고, 복제와 업무 조회를 함께 대조합니다."
 original: /kr/dbms/operations-configuration-recovery/cluster/
 ---
 
 {{< dbms_since >}}
 
-Cluster 작업은 노드 구성, 노드 역할, 복제와 데이터 상태를 확인한 뒤 검증된 운영 절차서로
-수행합니다. 이 페이지의 점검 순서로 변경 영향과 복구 경로를 확인한 뒤, 설치된 버전의
-관리 도구 명령을 운영 절차서에 반영합니다.
+| 하려는 작업 | 진행 전에 확인할 기준 |
+|---|---|
+| 일부 경로에서 연결이 끊김 | [노드 장애 진단](/kr/dbms-v2/troubleshooting/cluster/)에서 최초 이상 노드와 영향 범위 확인 |
+| 서비스 중 노드 교체 | [중지와 재기동](#node-start-cluster) 중 남은 노드의 처리 여유 확인 |
+| 노드 추가·제거 | [데이터 이전과 별칭](#node-cluster), 배포 구성의 실제 경로 확인 |
+| Warehouse 복귀 | [복제 상태 및 보관 데이터 대조](#recovery-state-status-warehouse) |
+| 장애 전환 후 보존 작업 점검 | [실행 Broker의 다음 예정 시각](#retention-schedule-cluster) 비교 |
+
+구성 변경은 설치된 버전의 관리 명령과 검증한 운영 절차를 사용하세요.
+노드별 역할이 다르므로 한 명령으로 전체를 재기동하기 전에 중지했을 때의 영향을 확인합니다.
 
 ## 구성 요소
 
@@ -39,9 +47,13 @@ machclusterctl --help
 
 - 예상한 노드가 모두 등록돼 있는가
 - 노드 역할, 호스트, 포트, 그룹이 배포 기록과 같은가
-- 서비스, 복제, scrap 상태가 정상인가
+- 서비스와 복제 상태는 정상이고 격리된 노드(`scrap`)는 예상과 일치하는가
 - 노드별 CPU, 메모리, 디스크, 네트워크 편차가 있는가
 - Broker를 통한 실제 연결과 쿼리가 성공하는가
+
+[machcoordinatoradmin 옵션](/kr/dbms-v2/reference/command-line-tools/machcoordinatoradmin/)과
+[machclusterctl status](/kr/dbms-v2/reference/command-line-tools/machclusterctl/#status)에서
+현재 설치에 맞는 조회 명령을 확인합니다.
 
 <a id="machclusterctl-connect-export"></a>
 
@@ -51,7 +63,9 @@ machclusterctl --help
 
 `machclusterctl connect`로 접속할 때 대상 Broker와 네이티브 포트를 명시하고 실제
 `CURRENT_DATABASE()`와 표본 쿼리를 확인합니다. 설정 내보내기에는 호스트, 포트, 경로와 운영
-정보가 포함될 수 있으므로 접근 권한을 제한하고, 가져오기 전에 diff를 검토합니다.
+정보가 포함될 수 있으므로 접근 권한을 제한하고, 적용 전에 기존 파일과 변경분을 비교합니다.
+구성 내보내기 파일은 노드 설정을 담습니다. 데이터 복구를 위해서는 [데이터 백업](/kr/dbms-v2/operations/admin/backup-restore-mount/)을
+별도로 준비하세요.
 
 <a id="node-start-cluster"></a>
 
@@ -81,7 +95,7 @@ machclusterctl --help
 릴리스 운영 절차서에서 확인합니다. `destroy`는 노드 구성과 노드 데이터를 제거할 수 있는
 파괴적 작업입니다.
 
-- 이름이 비슷한 다른 cluster가 아닌지 확인
+- 대상 클러스터와 배포 설정의 호스트·포트·별칭이 일치하는지 확인
 - 최신 백업과 복원 검증
 - 서비스 소유자 승인과 클라이언트 차단
 - 외부 `DBS_PATH` 포함 삭제 범위 확인
@@ -100,8 +114,7 @@ machclusterctl --help
 
 추가 전 패키지, 버전, 포트, 경로, 파일 시스템, 네트워크를 확인합니다. 제거 전에는 데이터
 이중화와 이전 완료, 노드를 참조하는 별칭, 그룹, 모니터링을 확인합니다. 노드
-remove가 home과 데이터 경로를 삭제할 수 있으므로 정확한 범위는 해당 명령 도움말과 검증 환경
-검증으로 확인합니다.
+제거는 설치 홈과 데이터 경로를 삭제할 수 있으므로 관련 명령의 도움말과 별도 환경에서 삭제 범위를 확인합니다.
 
 <a id="state-alter-status-cluster"></a>
 
@@ -129,6 +142,9 @@ Broker 비활성화, Warehouse 그룹 읽기 전용, 노드 scrap 같은 상태 
 6. 완료 후 노드별 행 및 시간 범위와 쿼리 결과를 비교합니다.
 
 데이터 손상 여부를 확인하지 않고 노드를 normal로 강제 전환하지 않습니다.
+예를 들어 장애 이전에 정상 수집되던 센서 두 개를 고르고 동일한 조회 구간에서 행 수,
+마지막 관측 시각과 대표값을 비교합니다. 클라이언트가 실제로 연결하는 Broker를 통해
+같은 결과가 보이는지까지 확인한 후 트래픽을 복귀시킵니다.
 
 <a id="limitations-cluster"></a>
 
@@ -140,7 +156,7 @@ Broker 비활성화, Warehouse 그룹 읽기 전용, 노드 scrap 같은 상태 
 - 모든 노드와 클라이언트 SDK 릴리스가 호환되는가
 - 유지보수 중 허용되는 읽기와 쓰기 범위가 정의됐는가
 - 백업, 복원과 노드 복구 훈련이 완료됐는가
-- 호스트, 포트, 경로를 두 사람이 교차 확인했는가
+- 호스트, 포트, 경로를 배포 기록과 대조했는가? 운영 변경은 다른 담당자와 교차 확인하는 것을 권장합니다.
 - 모니터링과 알림이 새 노드 구성을 반영하는가
 - 변경 후 Broker 연결, 쿼리, Append, 메타데이터를 검증했는가
 
@@ -150,15 +166,15 @@ Broker 비활성화, Warehouse 그룹 읽기 전용, 노드 scrap 같은 상태 
 
 {{< dbms_since "v9.0.0" >}}
 
-DBMS 9.0의 START AT은 원래 요청을 처리하는 broker에서 최초 절대 시각을 확정해 전파합니다.
+DBMS 9.0의 START AT은 원래 요청을 처리하는 Broker에서 최초 절대 시각을 확정해 전파합니다.
 노드마다 오늘/내일을 다시 판단해 시작 기준을 다르게 만들지 않습니다. 관련 기능을 지원하는
 동일 버전의 노드로 구성하며 구버전 노드와 새 일정 정보의 혼합 실행을 가정하지 마십시오.
 
-실행 완료에 따른 NEXT_RUN_TIME은 실제 작업을 수행한 broker별로 관리합니다.
-원래 시작 기준이 같아도 모든 broker의 완료와 다음 예정 시각이 하나의 전역 checkpoint로
-동기화되는 것은 아닙니다. 실제 실행 broker의 V$RETENTION_JOB과 대상 데이터 상태를 함께 봅니다.
+실행 완료에 따른 NEXT_RUN_TIME은 실제 작업을 수행한 Broker별로 관리합니다.
+원래 시작 기준이 같아도 모든 Broker의 완료와 다음 예정 시각이 단일 기준으로
+동기화되는 것은 아닙니다. 실제 실행 Broker의 `V$RETENTION_JOB`과 대상 데이터 상태를 함께 봅니다.
 
-broker 장애 전환에서 완료가 확인되지 않은 회차는 재실행될 수 있습니다. DELETE와 다음
+Broker 장애 전환에서 완료가 확인되지 않은 회차는 재실행될 수 있습니다. DELETE와 다음
 예정 시각 저장 사이 장애도 같은 회차의 재실행을 유발할 수 있어, 정확히 한 번 실행을
 보장하지 않습니다. 지난 여러 회차를 모두 연속 실행하지 않고 원래 주기의 미래 슬롯으로 복귀합니다.
 

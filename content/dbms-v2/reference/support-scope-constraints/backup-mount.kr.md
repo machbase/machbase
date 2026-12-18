@@ -1,30 +1,47 @@
 ---
 type: dbms-v2
-title: 백업/마운트 지원표
+title: "백업·복원·마운트 지원표"
 weight: 80
 toc: true
+description: "복구할 단위가 인스턴스 전체인지, 한 논리 데이터베이스인지, 표본을 읽는 것인지에 따라 먼저 백업 이미지를 선택하세요."
 original: /kr/dbms/reference/support-scope-constraints/backup-mount/
 ---
 
 {{< dbms_since >}}
 
-백업은 데이터를 파일로 저장하고, 마운트는 저장된 백업 파일을 데이터베이스에 연결하여 조회하는 기능입니다.
+예를 들어 지난달 센서 이력을 확인할 때는 읽기 전용 마운트로 시작합니다.
+다른 환경에서 서비스까지 재개해야 한다면 백업 시점으로 복원한 뒤 별도 검증이 필요합니다.
+
+{{< v2-path "복구 경로 선택" "원본 보존" "이미지 종류 확인" "에디션 대조" "격리 환경 검증" >}}
 
 ## Edition별 지원 여부
 
 | 기능 | Standard | Cluster | 비고 |
 |------|:--------:|:-------:|------|
-| 논리 다중 데이터베이스 | O | X | Standard Edition 전용 |
+| 논리 다중 데이터베이스 | O | X | 8.7.0부터 Standard Edition에서 사용 |
 | BACKUP DATABASE | O | O | 전체 데이터베이스 백업 |
 | BACKUP TABLE | O | O | 특정 테이블만 백업 |
 | MOUNT DATABASE | O | X | Cluster Edition 미지원 |
 | UMOUNT DATABASE | O | X | Cluster Edition 미지원 |
-| machadmin -r 복구 | O | X | Cluster Edition 미지원 |
+| `RESTORE DATABASE` | O | X | 8.7.0부터 Standard Edition의 지원되는 논리 백업에 사용 |
+| `machadmin -r` 복구 | O | X | 빈 물리 DB 경로에 인스턴스 복원 |
 
-`BACKUP DATABASE database_name INTO DISK`는 하나의 active logical database를 백업합니다.
-여러 active database가 포함된 full-instance image는 logical `MOUNT`/`RESTORE DATABASE`의
-입력으로 사용할 수 없습니다. mounted database 조회에는 `USAGE`와 table `SELECT`가
-필요하며 `USE`와 쓰기는 지원하지 않습니다.
+### 이미지별 사용 경로 {#image-type}
+
+| 갖고 있는 백업 | 사용할 수 있는 경로 | 주의할 점 |
+|---|---|---|
+| 인스턴스 전체 백업 | `machadmin -r` | 여러 활성 DB가 포함되면 논리 복원과 마운트의 입력으로 사용 불가 |
+| `BACKUP DATABASE database_name INTO DISK` | 단일 활성 DB의 논리 복원 또는 지원되는 마운트 | SYS 전용 논리 복원 후 객체 권한 재부여 |
+| `BACKUP TABLE` | `MOUNT DATABASE` 후 선별 조회 | 테이블 이미지에 `machadmin -r` 적용 불가 |
+| 증분 체인 | 기준 전체 백업과 부모 증분을 모두 보존하고 최종 경로 지정 | 중간 부모 누락 여부 확인 |
+| 9.0 Standard의 TAG 기간 백업 | DB 단위 이미지 복원 또는 마운트, 테이블 단위 이미지 마운트 | 기간 이미지 뒤 TAG 증분은 `ERR-01654` |
+
+일반 사용자가 마운트한 데이터를 읽으려면 마운트된 DB의 `USAGE`와 대상 테이블의 `SELECT`가 필요합니다.
+`USE`로 이동하거나 쓰기를 실행할 수 없습니다. 연결한 별칭을 포함해 `별칭.소유자.테이블`로 읽습니다.
+
+**조회만 필요한 경우 원본 DB를 삭제하지 마세요.** 복원 대상에 이미 물리 DB가 있거나
+백업 체인이 불완전하면 다음 작업으로 넘어가지 않습니다. [복원 실패 점검표](/kr/dbms-v2/troubleshooting/recovery-backup/#restore-failed)에서
+필요한 자료를 확인하세요.
 
 ## 테이블 타입별 백업 지원
 
@@ -37,10 +54,13 @@ original: /kr/dbms/reference/support-scope-constraints/backup-mount/
 | VOLATILE 테이블 | X | X | 메모리 기반으로 백업 불가 |
 
 
-## 정본
+<a id="정본"></a>
 
-- 문법: [BACKUP · RESTORE · MOUNT](/kr/dbms-v2/sql/syntax/backup-restore-mount-syntax/)
-- 운영 절차: [백업, 복원, 마운트](/kr/dbms-v2/operations/admin/backup-restore-mount/)
+## 목적별 상세 절차
+
+- [BACKUP · RESTORE · MOUNT 문법과 실행 전제](/kr/dbms-v2/sql/syntax/backup-restore-mount-syntax/)
+- [TAG 기간 백업에서 전체·증분 복구까지](/kr/dbms-v2/operations/admin/backup-restore-mount/#backup-practice)
+- [TRANSACTION의 데이터와 고유 키 복구 검증](/kr/dbms-v2/tables/transaction/backup-restore-mount/)
 
 ## Retention 일정 보존
 

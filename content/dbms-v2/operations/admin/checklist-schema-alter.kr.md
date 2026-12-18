@@ -1,14 +1,37 @@
 ---
 type: dbms-v2
-title: 스키마 변경 체크리스트
-weight: 150
+title: "스키마 변경 전 점검과 재시도"
+weight: 70
 toc: true
+description: "에지 수집기가 쓰는 테이블에 열을 추가하거나 삭제할 때 확인할 대상, 잠금과 실패 후 재개 순서를 정합니다."
 original: /kr/dbms/operations-configuration-recovery/checklist-schema-alter/
 ---
 
 {{< dbms_since >}}
 
-운영 중 스키마 변경 전에 아래 항목을 순서대로 확인합니다.
+같은 테이블을 읽는 대시보드와 쓰는 수집기에 어떤 영향이 있는지 먼저 확인합니다.
+예제의 `target_table`, `sensor_log`, `sensor_tag`는 서로 다른 점검 대상을 가리킵니다.
+운영 테이블 이름을 그대로 넣어 모든 명령을 연달아 실행하지 마세요.
+
+{{< v2-path "변경 작업 순서" "스키마와 데이터 확보" "의존 객체 확인" "변경과 오류 확인" "앱과 DB 대조" >}}
+
+## DDL과 선행 커밋
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+대상 DDL 실행 전에 보류 중인 변경을 `COMMIT` 또는 `ROLLBACK`으로 정리합니다.
+저장점, 열린 커서와 APPEND를 확인합니다. 권한 오류나 객체 중복으로 DDL이 실패해도
+앞선 변경이 이미 확정됐을 수 있습니다. 재시도 전에 행과 스키마를 각각 조회하세요.
+
+{{< v2-lab "txn" "DDL 앞뒤의 쓰기와 ROLLBACK 결과 비교" >}}
+
+`INSERT A` 다음에 `CREATE TABLE`을 선택하면 A가 확정됩니다. 마지막 `ROLLBACK`을
+선택하면 어느 행이 취소되고 어떤 객체가 남는지 확인할 수 있습니다.
+
+예를 들어 테이블 교체를 위해 DROP, CREATE, INSERT를 실행하다가 CREATE에서 실패하면
+이전 DROP이 이미 반영되었을 수 있습니다. 복구할 사본을 확보하고
+[커밋 결과](/kr/dbms-v2/tables/transaction/transaction/#ddl90)와 현재 정의를 대조해
+누락된 단계만 재개합니다.
 
 ## 변경 전 점검
 
@@ -20,6 +43,7 @@ SELECT NAME AS TABLE_NAME, TYPE AS TABLE_TYPE
  WHERE NAME = 'TARGET_TABLE';
 ```
 
+같은 이름으로 여러 테이블이 보이면 현재 데이터베이스와 소유자를 확인한 뒤 변경 대상을 정합니다.
 테이블 타입별 ALTER TABLE 지원 범위가 다릅니다. [테이블 타입별 관리 가능 범위](/kr/dbms-v2/reference/support-scope-constraints/table-types-type/)를 미리 확인하십시오.
 
 ### 2. 현재 스키마 확인
@@ -52,7 +76,8 @@ SELECT COUNT(*) FROM target_table;
 SELECT * FROM V$RETENTION_JOB WHERE TABLE_NAME = 'TARGET_TABLE';
 ```
 
-스키마 변경 전 Retention Policy가 실행 중이라면 완료 후 작업하십시오.
+보존 작업이 실행 중이라면 해당 작업이 끝난 뒤 변경합니다. 위 조회로 정책 이름을 확인했다면
+[보존 기간과 다음 실행 시각](/kr/dbms-v2/operations/admin/policy-data-retention/#execution-status-check-state-retention)도 기록합니다.
 
 ### 5. DDL 충돌 정책 설정
 
@@ -87,12 +112,18 @@ Cluster Edition에는 `DDL_LOCK_TIMEOUT`이 없으며 기존 DDL 직렬화 정�
 ## 컬럼 추가 체크리스트
 
 - [ ] 추가할 컬럼의 데이터 타입이 해당 테이블 타입에서 지원되는가?
-- [ ] LOG/TRANSACTION 테이블 컬럼 추가 시 기존 데이터의 새 컬럼 값은 NULL로 채워짐을 인지하고 있는가?
+- [ ] 기존 행에서 새 열의 값이 어떻게 보일지 확인했는가? DEFAULT가 없는 열과 기본값을 지정한 열을 구분합니다.
+- [ ] 위치순 입력, `SELECT *`를 사용하는 앱과 파일 포맷을 확인했는가?
 - [ ] 컬럼명 중복 여부 확인
 
 ```sql
 ALTER TABLE sensor_log ADD COLUMN (new_col DOUBLE);
 ```
+
+이 예제처럼 NULL을 허용하고 기본값을 생략한 LOG 열은 기존 행에서 NULL로 보입니다.
+기본값이 지정된 열은 실제 타입과 기본값에 따라 달라집니다.
+[LOG 열 추가](/kr/dbms-v2/tables/log/create-alter-drop/#기존-행에서-새-컬럼-값을-확인합니다)와
+[TRANSACTION 기본값](/kr/dbms-v2/tables/transaction/create-alter-drop/)을 비교하세요.
 
 ---
 
@@ -100,7 +131,7 @@ ALTER TABLE sensor_log ADD COLUMN (new_col DOUBLE);
 
 - [ ] 삭제할 컬럼이 인덱스에 포함되어 있는가? (인덱스 먼저 삭제 필요)
 - [ ] 애플리케이션에서 해당 컬럼을 참조하는 쿼리가 있는가?
-- [ ] 컬럼 삭제 후 데이터는 복구 불가
+- [ ] 삭제할 열의 값과 되돌릴 경로를 별도로 확보했는가? 열을 다시 만들어도 기존 값은 돌아오지 않습니다.
 
 ```sql
 ALTER TABLE sensor_log DROP COLUMN (old_col);
@@ -119,9 +150,13 @@ ALTER TABLE sensor_log DROP COLUMN (old_col);
 -- 반복 배포에서 조건부 생성
 CREATE INDEX IF NOT EXISTS idx_new ON sensor_log (sensor_id);
 
--- name-only no-op일 수 있으므로 실제 mapping 확인
+-- 같은 이름의 기존 인덱스가 있다면 연결된 테이블과 열 확인
 SHOW INDEX idx_new;
+```
 
+기존 인덱스 삭제는 별도 작업입니다. 대시보드와 배치 작업에 영향이 없는지 확인한 뒤 진행합니다.
+
+```sql
 -- 불필요한 인덱스 삭제
 DROP INDEX idx_old;
 ```
@@ -135,8 +170,9 @@ DROP INDEX idx_old;
 
 ## Retention Policy 변경 체크리스트
 
-- [ ] 정책 변경 필요 시: 기존 정책 해제 → 새 정책 생성/적용
-- [ ] 보존 기간 단축 시: 다음 삭제 작업에서 대상이 늘어날 수 있으므로 데이터 손실 가능성 검토
+- [ ] 기존 정책을 해제하기 전에 새 정책 `new_policy`를 준비하고 기존 정책 이름을 기록했는가?
+- [ ] 보존 기간 단축으로 다음 회차에서 더 많은 데이터를 지워도 되는가?
+- [ ] 정책을 해제한 뒤 새 연결이 실패하면 기존 정책을 다시 연결할 수 있는가?
 
 ```sql
 -- 기존 정책 해제
@@ -182,19 +218,9 @@ SELECT i.NAME AS INDEX_NAME, i.TYPE AS INDEX_TYPE
  WHERE t.NAME = 'TARGET_TABLE';
 ```
 
----
+변경 전 조회와 열 순서, 인덱스 이름과 정의를 대조합니다. 입력이 계속됐다면 건수 차이에
+그 사이의 입력·삭제를 반영합니다. 앱에서 기존 행 하나와 변경 후 들어온 행 하나를 함께 읽어
+새 열의 기본값과 매핑을 확인합니다. 실패 시 이전 사용자가 읽고 쓰던 범위를 회복한 뒤
+후속 작업을 진행하세요.
 
-**다음으로 읽을 내용:**
-- [데이터 보존 정책](/kr/dbms-v2/operations/admin/policy-data-retention/)
-- [운영 및 구성](/kr/dbms-v2/operations/admin/)
-
-## DDL과 선행 커밋
-
-{{< dbms_version_status "changed" "v9.0.0" >}}
-
-DDL 전에 보류 중인 변경을 COMMIT 또는 ROLLBACK합니다. 저장점과 열린 커서, APPEND를 정리하고 오류 후에는 행과 스키마를 각각 확인합니다.
-
-[커밋 결과 확인하기](/kr/dbms-v2/tables/transaction/transaction/#ddl90)
-
-테이블 교체 작업은 DROP, CREATE, INSERT처럼 여러 단계로 이루어질 수 있습니다. 각 DDL은 개별 확정됩니다. 복구할 사본을 확보하고, 재개 시 기존 객체의 컬럼과
-인덱스 정의까지 확인한 뒤 누락된 단계만 실행하세요.
+[데이터 보존 정책](/kr/dbms-v2/operations/admin/policy-data-retention/) · [운영 가이드](/kr/dbms-v2/operations/admin/)

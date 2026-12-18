@@ -1,16 +1,28 @@
 ---
 type: dbms-v2
-title: 조회와 분석 성능 튜닝
-weight: 140
+title: "조회 실행 계획과 시계열 분석 비용"
+weight: 50
 toc: true
+description: "조회 조건을 바꾸면 읽는 행뿐 아니라 결과값도 달라질 수 있습니다. 실행 계획과 결과를 함께 확인하는 사례를 선택하세요."
 original: /kr/dbms/performance-tuning/performance-query-tuning/
 ---
 
 {{< dbms_since >}}
 
-조회 성능은 결과 정확성을 유지하면서 읽는 행과 파티션, 정렬과 집계 작업량을 줄이는
-방향으로 개선합니다. 변경 전후에는 같은 데이터, 조건, 동시성에서 실행 시간과 결과 건수를
-비교합니다.
+{{< sql_syntax name="explain" >}}
+
+| 지금 필요한 점검 | 먼저 볼 항목 |
+|---|---|
+| 특정 오류 코드만 조회해도 느림 | [LOG 인덱스 예제](#검증-가능한-예제), [EXPLAIN 해석](#explain-사용) |
+| 테이블을 결합하면 행 수가 달라짐 | [INNER JOIN 키](#다중-inner-join의-연결-조건), [SPLICE의 직전 관측](#splice-plan) |
+| 보간 대상이 적어도 읽기량이 많음 | [정수 복합 키](#interpolate-key-cost), [TAG 시간 인덱스](#tag-interpolate-plan) |
+| 윈도 함수 정렬과 메모리 문제 | [집계 프레임](#window-frame-cost), [긴 TEXT 키](#text-window-memory) |
+| 뒤쪽 페이지가 느려짐 | [인덱스 순서와 LIMIT](#transaction-인덱스-순서와-limit) |
+| 하위 설비를 찾는 계층 탐색 | [재귀 CTE와 TAG 결합](#재귀-cte의-실행-계획) |
+| 파일의 작은 일부를 읽는데 오래 걸림 | [파일 열기, 변환, 조회 단계](#dfq-파일-조회의-비용) |
+
+종료 조건이나 시간 필터를 고치기 전에 장비, 기간, 입력 행 수와 기대 결과를 기록합니다.
+같은 데이터, 조건과 동시성에서 변경 전후의 실행 시간과 결과 건수를 비교합니다.
 
 ## 핵심 원칙
 
@@ -23,7 +35,9 @@ original: /kr/dbms/performance-tuning/performance-query-tuning/
 
 ## 검증 가능한 예제
 
-다음 예제는 LOG 테이블과 인덱스를 만들고 실행 계획 및 결과를 확인한 뒤 정리합니다.
+최근 1분 동안 오류 코드 1001이 발생한 설비를 조회합니다. 아래는 테이블과 인덱스를 만들고
+삭제하므로 이름이 겹치지 않는 전용 실습 DB에서 실행하세요. 시간 조건은 서버가 기록한
+`_ARRIVAL_TIME`에 적용합니다.
 
 ```sql
 CREATE LOG TABLE perf_event_demo (
@@ -54,6 +68,10 @@ WHERE code = 1001
 DROP TABLE perf_event_demo;
 ```
 
+입력 직후 두 행이 시간 조건 안에 있다면 `DEV-01`, `WARN`, `temperature high` 한 행이
+나옵니다. `DEV-02`는 오류 코드가 1000이라 제외됩니다. 단계별로 실행하면서 1분 넘게 지났다면
+조건을 만족하는 행이 없을 수 있습니다. 마지막 DROP은 이 실습에서 만든 테이블에만 실행합니다.
+
 작은 표본에서 인덱스 스캔이 항상 더 빠르다고 결론 내리지 않습니다. 운영과 유사한 데이터
 분포와 조건 선택도로 인덱스 생성 전후를 비교합니다.
 
@@ -65,7 +83,7 @@ DROP TABLE perf_event_demo;
 - 큰 원본 테이블은 시간과 키 조건으로 먼저 범위를 줄입니다.
 - 새 조인 키의 자료형과 길이는 전체 값 범위에 맞춰 일관되게 설계합니다. 기존 정수 키는 [보간 조인 조건](#interpolate-key-cost)을 확인한 뒤 변환 여부를 결정합니다.
 - WHERE 조건을 함수로 감싸 인덱스 범위를 사용할 수 없게 만드는지 확인합니다.
-- outer JOIN을 inner JOIN으로 바꾸기 전에 NULL 공급 행이 사라지지 않는지 비교합니다.
+- OUTER JOIN을 INNER JOIN으로 바꾸기 전에 일치하는 행이 없는 장비가 결과에서 빠지는지 확인합니다.
 - 결과 순서가 필요하면 `ORDER BY`를 명시합니다.
 - 페이지 나누기는 큰 OFFSET보다 업무 키와 시간을 이용한 이어 읽기를 검토합니다.
 
@@ -115,11 +133,11 @@ SPLICE JOIN에서 한 장치의 관측이 많으면 양쪽의 행 수와 키별 
 
 | 항목 | 질문 |
 |------|------|
-| 대상 테이블 | 의도한 테이블과 view가 선택됐는가 |
+| 대상 테이블 | 의도한 테이블과 뷰가 선택됐는가 |
 | 스캔 종류 | 조건과 인덱스에 맞는 접근 경로인가 |
 | 시간 범위 | TAG와 LOG 파티션 범위가 제한되는가 |
 | JOIN | 입력 행이 큰 상태에서 불필요한 조인이 수행되는가 |
-| 정렬과 집계 | 큰 중간 결과를 정렬하거나 materialize하는가 |
+| 정렬과 집계 | 큰 중간 결과를 저장하거나 정렬하는가 |
 
 버전마다 달라질 수 있는 내부 객체 ID나 실행 계획 전체 문자열을 자동 검사의 고정값으로
 사용하지 않습니다. 테이블 이름, 스캔 종류, 주요 조건식처럼 의미가 안정적인 항목을
@@ -158,6 +176,8 @@ EXPLAIN FULL SELECT K,COUNT(*) OVER() AS VAL FROM WIN4718 WHERE K<=5011;
 | `LAG(K, 1)` | 첫 행은 NULL, 이후 K − 1 | 5,010 |
 | `SUM(K)` | K × (K + 1) ÷ 2 | 12,557,566 |
 | `COUNT(*)` | N | 5,011 |
+
+비교를 마친 경우에만 실습 데이터를 정리합니다.
 
 ```sql
 DROP TABLE WIN4718;
@@ -246,12 +266,12 @@ CTE는 복잡한 쿼리를 읽기 쉽게 만들지만 자동으로 성능을 개
 
 ## 윈도 함수와 PIVOT
 
-윈도우 파티션과 순서 키가 넓으면 정렬 및 메모리 비용이 커질 수 있습니다. 먼저 시간과
-업무 키로 입력 범위를 줄이고, 같은 윈도우를 중복 계산하지 않는지 확인합니다. PIVOT은
+윈도 파티션과 정렬 키가 길면 정렬 및 메모리 비용이 커질 수 있습니다.
+먼저 시간과 업무 키로 입력 범위를 줄이고 같은 윈도를 반복 계산하는지 확인합니다. PIVOT은
 출력 범주 수를 제한하고 예상 밖 범주의 처리 방식을 정합니다.
 
 구문은
-[윈도 함수](/kr/dbms-v2/sql/syntax/window-function-over-syntax/)과
+[윈도 함수](/kr/dbms-v2/sql/syntax/window-function-over-syntax/)와
 [PIVOT](/kr/dbms-v2/sql/syntax/pivot-syntax/)을 참고하십시오.
 
 ### 집계 목적에 맞는 프레임 선택 {#window-frame-cost}
@@ -299,7 +319,7 @@ Machbase 9.0 Standard Edition은 일반 SELECT 결과 식에 연속으로 나타
 
 - 같은 결과 행 수와 NULL 분포를 반환하는가
 - 같은 시간 범위와 시간대를 사용하는가
-- cold와 warm 캐시를 구분했는가
+- 캐시가 채워지기 전과 채워진 뒤의 조회를 구분했는가
 - 단일 실행뿐 아니라 동시 쿼리에서 비교했는가
 - 입력 처리량과 메모리 사용량에 부작용이 없는가
 - 변경을 되돌릴 DDL 및 설정 속성 값과 기준 측정값을 기록했는가
@@ -345,8 +365,8 @@ SELECT ID,BODY FROM SORT_SAMPLE
 
 ### 적용 조건과 실행 계획
 
-- 단일 테이블의 직접 signed 정수 및 VARCHAR 정렬 키와 같은 방향의 ASC 또는 DESC가 대상입니다.
-- JOIN, 집계, 윈도우, ROWNUM/SERIESNUM, 서브쿼리, 정렬 표현식, 혼합 정렬 방향은 기존 경로를 사용합니다.
+- 단일 테이블의 부호 있는 정수와 VARCHAR 열을 직접 정렬하고 키의 방향을 ASC 또는 DESC 중 하나로 맞춥니다.
+- JOIN, 집계, 윈도, ROWNUM/SERIESNUM, 하위 쿼리, 정렬 표현식, 혼합 정렬 방향은 기존 경로를 사용합니다.
 - SELECT 목록의 LENGTH, CAST, 상수와 정렬 키 자체에 적용하는 표현식은 구분합니다.
 - 실행 계획의 `ORDERED INDEX`, 방향과 키, `FILTER=QP_FINAL`, `EARLY_STOP=QP_LIMIT`를
   확인합니다. 잔여 조건으로 탈락하는 행이 있으면 반환 행보다 많은 후보를 읽습니다.
@@ -368,13 +388,13 @@ VARCHAR 정렬 보조 정보는 인덱스 공간과 쓰기 및 구축 비용을 
 
 | 표시 | 의미 |
 |---|---|
-| RECURSIVE CTE WORK | 재귀 term이 읽는 직전 작업 집합 |
-| RECURSIVE CTE RESULT | consumer가 읽는 누적 결과 |
+| RECURSIVE CTE WORK | 재귀항이 읽는 직전 단계의 작업 집합 |
+| RECURSIVE CTE RESULT | 후속 쿼리가 읽는 누적 결과 |
 | ITERATIONS / ROWS / DUPLICATES | 실행 후 반복, 행, 중복 통계 |
 
-실행 전 계획의 0을 예상 행 수로 해석하지 않습니다. UNION ALL의 DUPLICATES=0은 중복이
-없다는 뜻이 아니라 누적 중복 제거를 집계하지 않는다는 뜻입니다. 같은 재귀 producer는
-누적 결과를 공유하지만 일반 비재귀 CTE까지 한 번만 계산된다고 보장하지 않습니다.
+실제 실행 전에는 통계에 0이 표시될 수 있습니다. `UNION ALL`은 누적 중복 제거를 수행하지 않아
+`DUPLICATES=0`으로 표시되며, 중복 행은 결과에 남을 수 있습니다. 한 문장이 같은 재귀 CTE를
+여러 번 참조하면 누적 결과를 공유합니다. 일반 비재귀 CTE는 여러 번 평가될 수 있습니다.
 
 [재귀 쿼리 운영과 실행 계획](/kr/dbms-v2/ai-search/operations/)에서 깊이, 경로 폭,
 읽기 일관성과 메모리 제약을 함께 확인합니다.
@@ -396,9 +416,9 @@ VARCHAR 정렬 보조 정보는 인덱스 공간과 쓰기 및 구축 비용을 
 
 {{< dbms_since "v9.0.0" >}}
 
-READ는 prepare의 추론, source open과 decode, SQL 분석과 전체 fetch의 비용을 구분해 측정합니다.
-LIMIT이 작아도 전체 스키마 추론이나 TEXT 정렬 비용이 남을 수 있습니다. 메모리 예산에 따라
-지원되는 정렬과 집계는 임시 디스크를 사용하며 모든 decoder가 같은 spill 정책을 갖지는 않습니다.
+READ는 준비 단계의 열 추론, 원본 열기와 변환, SQL 처리, 전체 결과 수신 비용을 구분해 측정합니다.
+`LIMIT`이 작아도 전체 스키마 추론이나 TEXT 정렬 비용이 남을 수 있습니다. 메모리 예산에 따라
+일부 정렬과 집계는 임시 디스크를 사용합니다. 디코더별로 임시 공간을 사용하는 조건이 다릅니다.
 EXPLAIN FULL은 실제 질의를 실행합니다. [DFQ 운영](/kr/dbms-v2/files/read/operations/)을 참고하십시오.
 
 ### MCAP 메시지 수를 집계할 때
@@ -412,5 +432,7 @@ EXPLAIN FULL은 실제 질의를 실행합니다. [DFQ 운영](/kr/dbms-v2/files
 {{< dbms_since "v9.0.0" >}}
 
 OFFSET으로 건너뛸 행 수와 FETCH로 읽을 행 수를 구분하세요. 측정 시각이 중복된다면 정렬에 고유 키를 추가합니다.
+예를 들어 한 시각에 센서 두 개가 측정하면 시각만으로 첫 페이지의 마지막 행을 결정하기 어렵습니다.
+같은 시각의 행을 모두 구별할 수 있는 키까지 정한 뒤 페이지별 건수와 ID의 중복 여부를 대조합니다.
 
-[SELECT](/kr/dbms-v2/sql/syntax/select-syntax/)
+[SELECT 문법](/kr/dbms-v2/sql/syntax/select-syntax/) · [앞뒤 페이지 이어 읽기](#transaction-인덱스-순서와-limit)

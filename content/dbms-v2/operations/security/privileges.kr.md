@@ -1,21 +1,44 @@
 ---
 type: dbms-v2
-title: 권한 관리
-weight: 160
+title: "GRANT·REVOKE와 파일 접근 권한"
+weight: 30
 toc: true
+description: "접속한 DB, 작업할 테이블, 읽거나 쓸 파일을 각각 확인합니다. 같은 COPY라도 입력과 출력은 다른 권한이 필요합니다."
 original: /kr/dbms/security-access-control/privileges/
 ---
 
 {{< dbms_since >}}
 
-Machbase는 데이터베이스 연결과 관리, 테이블 DML, DFQ 파일 읽기에 필요한 권한을 작업
-대상별로 부여합니다. 사용자는 데이터베이스에 연결할 `CONNECT` 권한과 수행할 작업에
-필요한 권한을 함께 가져야 합니다.
+예를 들어 공장 A의 수집 앱은 대상 논리 DB의 `CONNECT`와 센서 테이블에 대한 `INSERT`가
+필요합니다. 입력 결과까지 직접 대조한다면 해당 테이블의 `SELECT`도 부여합니다.
+아래 예제의 사용자와 테이블은 이미 존재한다고 가정합니다.
 
 ```sql
 GRANT CONNECT ON DATABASE factory_a TO app_user;
 GRANT SELECT, INSERT ON TABLE factory_a.sys.sensor_log TO app_user;
 ```
+
+## 작업별 권한 확인 {#load-permissions}
+
+{{< dbms_since "v9.0.0" >}}
+
+Standard Edition에서 `COPY`가 거부되면 파일에서 데이터를 읽는지 파일에 쓰는지 구분합니다.
+다음은 실행 계정이 대상 DB에 접근할 수 있는 상태를 전제로 합니다.
+
+| 작업 | 확인할 SQL 권한 | 서버에서 확인할 사항 |
+|---|---|---|
+| `SELECT ... FROM READ(...)` | 입력 위치의 `READ` | 로컬 파일 읽기 또는 원격 주소와 인증 경로 |
+| `VALIDATE COPY`, `COPY ... FROM FILE` | 입력 위치의 `READ`와 대상 테이블의 `INSERT` | DB 서버가 실제로 읽는 파일과 옵션 |
+| `VALIDATE INSERT`, `INSERT ... SELECT` | 원본 조회 권한과 대상 `INSERT`. 입력에 `READ`를 쓰면 파일 읽기 권한도 필요 | 실제 실행 계정과 현재 DB |
+| `COPY (SELECT ...) TO FILE` | 원본 조회 권한과 출력 위치의 `COPY` | 서버의 출력 디렉터리 또는 원격 대상의 쓰기 권한 |
+| 파일을 읽어 다른 파일로 변환 | 입력 `READ`와 출력 `COPY` | 각각의 디렉터리 또는 원격 주소·인증 방식 |
+
+예를 들어 `/srv/dfq`의 CSV를 `SYS.ZZ_MAP`에 넣기 전에 검사한다면,
+실행 계정에 [원본 디렉터리 READ와 대상 INSERT](/kr/dbms-v2/files/read/operations/#load-access)를 부여합니다.
+검사 자체는 데이터를 저장하지 않지만 실제로 넣을 권한이 필요합니다. `COPY ON DIRECTORY`만
+부여하면 이 입력 작업을 수행할 수 없습니다.
+[적재 검증 실습](/kr/dbms-v2/ingestion/validate-load/)과 [반출 권한](/kr/dbms-v2/files/export/operations/)에서
+각 경로의 사용 예를 확인합니다.
 
 <a id="privileges"></a>
 
@@ -49,12 +72,18 @@ GRANT privilege_list ON target TO user_name;
 REVOKE privilege_list ON target FROM user_name;
 ```
 
-다음 예제는 사용자에게 데이터베이스 연결과 한 테이블의 읽기 및 쓰기를 허용합니다.
+다음은 `factory_a`에 연결하여 `SYS.sensor_log`에 행을 추가하고 조회하도록 허용하는 예입니다.
+바로 앞의 부여 예제를 실행했다면 다시 부여할 필요가 없습니다.
 
 ```sql
 GRANT CONNECT ON DATABASE factory_a TO app_user;
 GRANT SELECT, INSERT ON TABLE factory_a.sys.sensor_log TO app_user;
+```
 
+다음은 권한 회수 예제입니다. 첫 문장은 쓰기를 중단하고 조회는 유지할 때 사용합니다.
+두 번째 문장으로 DB 연결 권한도 회수할지 별도로 판단하세요.
+
+```sql
 REVOKE INSERT ON TABLE factory_a.sys.sensor_log FROM app_user;
 REVOKE CONNECT ON DATABASE factory_a FROM app_user;
 ```
@@ -205,8 +234,8 @@ GRANT SELECT, INSERT ON TABLE factory_a.sys.sensor_log TO ingest_user;
 REVOKE INSERT ON TABLE factory_a.sys.sensor_log FROM ingest_user;
 ```
 
-테이블을 삭제할 때 기존 테이블 grant도 정리되며, 같은 이름으로 만든 새 객체에 승계되지
-않습니다. 필요한 권한을 다시 부여한 뒤 `M$SYS_USER_ACCESS`에서 확인하십시오.
+테이블을 삭제하면 그 테이블에 대한 권한도 정리됩니다.
+장애 복구나 배포에서 같은 이름으로 다시 만들어도 기존 권한은 승계되지 않습니다. 필요한 권한을 다시 부여한 뒤 `M$SYS_USER_ACCESS`에서 확인하십시오.
 
 <a id="checklist-diagnosis-privileges"></a>
 
@@ -297,9 +326,15 @@ REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
 
 {{< dbms_since "v9.0.0" >}}
 
-현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다. 준비된 문장도 실행마다 권한을 다시 확인합니다.
+현재 데이터베이스에서 SYS가 기존 사용자에게 파일 **출력** 권한을 부여합니다.
+테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다.
+준비된 문장도 실행마다 권한을 다시 확인합니다.
 
-DIRECTORY는 절대경로로 지정한 디렉터리와 그 하위에 적용됩니다. ENDPOINT는 HTTPS 스킴, 호스트, 유효 포트, 자격증명 출처를 비교합니다. 기본 포트는 443입니다. 경로, 쿼리, 호스트 패턴은 지정할 수 없습니다. 객체 키 제한은 스토리지에서 설정합니다.
+DIRECTORY는 절대 경로로 지정한 디렉터리와 그 하위에 적용됩니다. ENDPOINT는 HTTPS 스킴, 호스트,
+유효 포트와 인증 출처를 비교합니다. 기본 포트는 443입니다. 경로·쿼리·호스트 패턴은 지정할 수
+없습니다. 객체 키 제한은 스토리지에서 설정합니다.
+
+아래는 입력·출력과 인증 방식별 예입니다. 실제 사용할 위치와 작업에 필요한 문장만 선택하세요.
 
 ```sql
 GRANT READ ON DIRECTORY '/srv/export' TO exporter;
@@ -307,7 +342,11 @@ GRANT COPY ON DIRECTORY '/srv/export' TO exporter;
 GRANT COPY ON ENDPOINT 'https://upload.example:443' TO exporter;
 GRANT COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:443' PROFILE 'archive-writer' TO exporter;
 GRANT COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT TO exporter;
+```
 
+다음은 더 이상 필요하지 않은 권한을 **부여한 방식과 같은 조건**으로 회수하는 예입니다.
+
+```sql
 REVOKE READ ON DIRECTORY '/srv/export' FROM exporter;
 REVOKE COPY ON DIRECTORY '/srv/export' FROM exporter;
 REVOKE COPY ON ENDPOINT 'https://upload.example:443' FROM exporter;
@@ -315,7 +354,7 @@ REVOKE COPY ON ENDPOINT 'https://sensor-archive.s3.ap-northeast-2.amazonaws.com:
 REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM exporter;
 ```
 
-[권한과 운영](/kr/dbms-v2/files/export/operations/)
+[파일 반출 권한과 운영](/kr/dbms-v2/files/export/operations/)
 
 ## DDL과 선행 커밋
 

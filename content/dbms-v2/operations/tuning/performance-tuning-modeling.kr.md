@@ -1,15 +1,18 @@
 ---
 type: dbms-v2
-title: 모델링 성능 튜닝
-weight: 140
+title: "입력과 조회에 맞는 스키마 점검"
+weight: 20
 toc: true
+description: "매초 쌓이는 측정값과 한 달에 한 번 바뀌는 장비 속성을 어떻게 나눌지, 실제 조회 조건으로 결정합니다."
 original: /kr/dbms/performance-tuning/performance-tuning-modeling/
 ---
 
 {{< dbms_since >}}
 
-모델링 단계에서는 데이터의 수명, 조회 키, 변경 방식에 맞는 테이블 타입과 스키마를
-선택합니다. 잘못된 테이블 타입을 설정 속성이나 인덱스만으로 보완하려 하지 않습니다.
+설비 식별자, 설치 위치, 온도와 시각을 매 관측에 함께 기록하면 위치가 같은 행이 계속 쌓입니다.
+현재 위치만 필요한 대시보드에서는 TAG 메타데이터나 기준 테이블로 분리할 수 있습니다.
+하지만 **과거 측정 당시의 위치**가 중요한 보고서라면 위치 변경 이력도 보존해야 합니다.
+설계를 바꾸기 전에 지금과 과거 중 어떤 값을 돌려줘야 하는지 결정하세요.
 
 <a id="table-types-selection-schema-type-tuning"></a>
 
@@ -24,6 +27,8 @@ original: /kr/dbms/performance-tuning/performance-tuning-modeling/
 | 관계형 변경과 트랜잭션 | TRANSACTION |
 | 작은 영속 참조 데이터 | LOOKUP |
 | 재생성 가능한 메모리 캐시 | VOLATILE |
+
+[테이블 선택 가이드](/kr/dbms-v2/schema-design/)에서 필요한 갱신, 보존과 재시작 조건도 함께 확인합니다.
 
 <a id="schema-기준"></a>
 
@@ -49,11 +54,15 @@ ROLLUP을 검토하고, 조회가 거의 없는 집계 단위를 무분별하게
 
 ## 검증 순서
 
+대표 설비 하나에 대해 **최근 관측 한 건**, **지난 하루 합계**, **정비 이력과의 결합**을
+기준 조회로 정합니다. 장비 번호가 공장마다 다시 시작한다면 공장과 장비를 함께 비교하세요.
+[서로 다른 공장의 동명 장비](/kr/dbms-v2/query/joins/interpolate/#factory-device)가 섞일 때는
+데이터 모델부터 확인해야 합니다.
+
 1. 대표 데이터와 쿼리를 준비합니다.
 2. 테이블 타입과 최소 스키마로 기준값을 측정합니다.
 3. 인덱스 또는 ROLLUP을 하나 추가합니다.
 4. 읽기, 쓰기, 메모리, 스토리지를 다시 측정합니다.
 5. 유지 가치가 없는 구조는 제거합니다.
 
-테이블별 상세 설계는 [테이블 타입 개념과 선택](/kr/dbms-v2/schema-design/)을
-참고하십시오.
+운영 테이블로 전환하기 전에 [스키마 변경 전후의 대조 항목](/kr/dbms-v2/operations/admin/checklist-schema-alter/)을 기록합니다.

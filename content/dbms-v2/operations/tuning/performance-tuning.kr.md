@@ -1,21 +1,25 @@
 ---
 type: dbms-v2
-title: 입력 성능 튜닝
-weight: 140
+title: "수집 지연과 입력 처리량 점검"
+weight: 40
 toc: true
+description: "장비가 보낸 행과 DB에 반영된 행을 대조하면서 배치 크기와 동시 연결 수를 조정합니다."
 original: /kr/dbms/performance-tuning/performance-tuning/
 ---
 
 {{< dbms_since >}}
 
-입력 성능은 경로, 행 크기, 배치, 동시성, 인덱스, 스토리지의 영향을 함께 받습니다. 대표
-데이터로 전체 경로 처리량과 서버 처리 응답 지연을 측정해 조정합니다.
+한 수집기가 일정 간격으로 측정한 값을 모았다가 한꺼번에 보내면 서버에서 수신한 속도와
+측정부터 조회까지 걸린 시간이 달라집니다. 장비의 측정 시각, 배치를 보낸 시각, DB 응답과
+업무 화면에 표시한 시각을 따로 기록하세요. 서로 다른 장비를 비교할 때는 시계와 시간대를 맞춥니다.
+
+{{< v2-path "수집 지연 분리" "측정" "배치 대기" "서버 응답" "결과 조회" >}}
 
 ## 입력 경로 선택
 
-입력 경로와 SDK 및 테이블 타입별 지원 범위는
-[데이터 입력과 반출](/kr/dbms-v2/connect/data-input-load-export/)에서 선택하고,
-이 페이지에서는 선택한 경로의 처리량과 지연만 조정합니다.
+연속 수집, 개별 SQL, 파일 적재 중 [입력 방식을 먼저 선택](/kr/dbms-v2/ingestion/)합니다.
+언어별 동작은 [SDK 입력과 반출](/kr/dbms-v2/connect/data-input-load-export/)에서 확인합니다.
+서로 다른 경로를 비교할 때는 성공의 기준을 동일하게 맞춥니다.
 
 <a id="performance-tuning-bulk"></a>
 
@@ -34,16 +38,22 @@ original: /kr/dbms/performance-tuning/performance-tuning/
 
 ## Append 운영
 
-Append 생명 주기, 오류, 중복 처리 계약은
+APPEND의 연결, 입력 완료, 실패·재시도 규칙은
 [공통 연동 개념](/kr/dbms-v2/connect/concepts-common/#append-api-batch)과
-[SDK Append matrix](/kr/dbms-v2/connect/sdk-support-scope/#append-table-type-matrix)를
+[테이블별 APPEND 지원표](/kr/dbms-v2/connect/sdk-support-scope/#append-table-type-matrix)를
 따릅니다. 배치 크기와 연결 수를 바꾸면서 초당 입력 행 수(rows/s), p95와 p99 지연,
 서버 처리 응답과 실패 건수를 함께 기록합니다.
 
 ## 파일 적재
 
-파일 형식 검증, 오류 행 파일, 종료 코드와 최종 행 확인은
-[데이터 입력과 반출](/kr/dbms-v2/connect/data-input-load-export/)을 참고하십시오. 여기서는 같은 검증이 끝난 워크로드의 성능만 비교합니다.
+| 방식 | 측정을 끝내기 전에 대조할 자료 |
+|---|---|
+| [machloader](/kr/dbms-v2/reference/command-line-tools/machloader/) | 종료 코드, 요약, 실패 행 파일과 로그 |
+| [VALIDATE](/kr/dbms-v2/sql/syntax/validate/) | 통과·거부 건수. 검증은 대상에 쓰지 않으므로 적재 시간과 별도 기록 |
+| [COPY FROM FILE](/kr/dbms-v2/ingestion/validate-load/) | 실제 삽입 건수와 대상 행 수. 오류를 수집했다면 `APPLY_STATUS`와 거부 건수 |
+
+잘못된 행을 건너뛴 결과가 빨라 보일 수 있습니다. 사전 검증 시간을 포함했는지 표시하고
+[실패 행 재처리](/kr/dbms-v2/troubleshooting/item/#check-insert)까지 마친 결과를 비교하세요.
 
 ## 병목 분류
 

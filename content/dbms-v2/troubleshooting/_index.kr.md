@@ -3,42 +3,56 @@ type: dbms-v2
 title: 문제 해결
 weight: 150
 toc: true
+description: "접속이 안 되거나 값이 예상과 다를 때, 처음 실패한 단계에서 원인을 좁히고 같은 조건으로 복구를 확인합니다."
 original: /kr/dbms/troubleshooting/
 ---
 
 {{< dbms_since >}}
 
-Machbase 운영 중 발생하는 문제를 증상 확인, 원인 진단, 해결, 재발 방지 순서로 다룹니다.
+[오류 번호 찾기](/kr/dbms-v2/reference/error-codes/) · [자주 묻는 질문](/kr/dbms-v2/troubleshooting/faq/) · [진단 명령](/kr/dbms-v2/troubleshooting/troubleshooting/#diagnosis-commands)
 
-{{< callout type="info" >}}
-문제를 분류하기 전에 `machadmin -e`로 서버 상태를 확인하고,
-`$MACHBASE_HOME/trc/machbase.trc`의 최근 오류와 클라이언트의 `ERR-XXXXX` 코드를 기록합니다.
-{{< /callout >}}
+<a id="이-장의-구성"></a>
 
-## 이 장의 구성
+## 지금 어떤 작업이 막혔나요?
 
-| 순서 | 섹션 | 내용 |
-|-----:|------|------|
-| 19.1 | [문제 해결 접근법](/kr/dbms-v2/troubleshooting/troubleshooting/) | 증상 수집, 진단 명령, 로그와 오류 코드 분석 |
-| 19.2 | [서버와 연결 문제](/kr/dbms-v2/troubleshooting/server-connection/) | 서버 시작, 원격 접속, 인증 오류 |
-| 19.3 | [입력과 적재 문제](/kr/dbms-v2/troubleshooting/item/) | Append와 CSV 가져오기 오류 |
-| 19.4 | [쿼리와 성능 문제](/kr/dbms-v2/troubleshooting/performance/) | 느린 쿼리, 빈 결과, 메모리, 트랜잭션 충돌 |
-| 19.5 | [백업과 복구 문제](/kr/dbms-v2/troubleshooting/recovery-backup/) | BACKUP, RESTORE, MOUNT, UMOUNT 오류 |
-| 19.6 | [Cluster 문제](/kr/dbms-v2/troubleshooting/cluster/) | 노드 상태와 Cluster Edition 오류 |
-| 19.7 | [ROLLUP 문제](/kr/dbms-v2/troubleshooting/rollup/) | 집계 지연, 결과 불일치와 재구성 판단 |
-| 19.8 | [시계열 SQL 동률 오류 해결](/kr/dbms-v2/troubleshooting/tie-conflict/) | `ERR-02391`, `TIE`, `ROWS`, SQLSTATE `21000` |
+{{< v2-cards >}}
+troubleshooting/server-connection|서버 기동·연결·인증 실패|로컬 접속과 원격 접속의 차이, 계정과 인증 방식 확인
+troubleshooting/express-3038|오류 3038로 SELECT 차단|Express에서 SYS로도 조회할 수 없을 때 로그로 판정
+troubleshooting/item|입력은 끝났는데 행이 누락됨|APPEND, machloader, COPY에서 거부된 원본을 찾고 재처리
+troubleshooting/performance|조회 지연·빈 결과·메모리 부족|시간 범위, 실행 계획, 트랜잭션 경합과 자원 확인
+troubleshooting/rollup|원본과 ROLLUP 결과 불일치|새 입력의 처리 지연과 과거 데이터 보정 구분
+troubleshooting/tie-conflict|시계열 SQL 동률 오류 2391|같은 시각의 두 후보에서 선택할 행을 정하는 방법
+troubleshooting/recovery-backup|백업·복원·마운트 실패|실패 단계부터 확인하고 원본을 보존하면서 재검증
+troubleshooting/cluster|Cluster 노드 상태 이상|최초 이상 노드 확인과 서비스 복귀 기준
+{{< /v2-cards >}}
 
-[ERR-02392 · 재귀 CTE 입력 제한](/kr/dbms-v2/reference/error-codes/#recursive-input)
+## 특정 SQL만 실패할 때
 
-TAG와 LOOKUP의 UPDATE, DELETE 조건 오류는 각 테이블 장의 제약, 문제 해결 페이지에서
-확인하십시오.
+| 증상 | 가장 먼저 확인할 항목 |
+|---|---|
+| SQL 요청, 바인딩, 날짜, 페이지 조건 오류 | [오류 번호별 진단](/kr/dbms-v2/troubleshooting/troubleshooting/#sql-실행-문제-진단) |
+| `ROLLBACK` 뒤에 행이 남음 | [DDL 직전의 선행 커밋](/kr/dbms-v2/tables/transaction/transaction/#ddl90) |
+| TAG 또는 LOOKUP의 UPDATE·DELETE 실패 | [TAG 변경 조건](/kr/dbms-v2/tables/tag/constraints-errors-troubleshooting/) · [LOOKUP 조건](/kr/dbms-v2/tables/lookup/constraints-errors-troubleshooting/) |
+| `ERR-02392`로 재귀 탐색 실패 | [초기항과 재귀항의 입력 제한](/kr/dbms-v2/reference/error-codes/#recursive-input) |
 
-문제를 해결한 뒤에는 원인, 조치, 확인 쿼리와 재발 방지 항목을 운영 기록에 남깁니다.
+<a id="dfe--copy"></a>
 
-## DFE · COPY
+### 파일 전송 오류
 
 {{< dbms_since "v9.0.0" >}}
 
-COPY가 COMPLETION_UNKNOWN을 반환하면 재시도 전에 원격 객체를 확인합니다.
+[파일 반출](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-to)이 `COMPLETION_UNKNOWN`을 반환하면 원격 객체의 존재와 내용을
+먼저 확인합니다. 결과를 확인하기 전에 같은 요청을 다시 보내면 기존 업로드와 충돌할 수 있습니다.
+[원격 반출 오류와 처리 방법](/kr/dbms-v2/files/export/troubleshooting/)을 참고하세요.
 
-[문제 해결과 지원 범위](/kr/dbms-v2/files/export/troubleshooting/) · [COPY TO FILE](/kr/dbms-v2/sql/syntax/copy-syntax/)
+## 원인을 바로 알 수 없을 때
+
+{{< v2-path "진단 순서" "증상과 시각 기록" "최초 실패 단계 확인" "한 가지 원인 조치" "같은 조건으로 재확인" >}}
+
+운영 중인 서버를 재시작하기 전에 **처음 실패한 시각과 시간대, 마지막 성공 시각, 전체 오류 코드**를 남겨 두세요.
+여러 설비가 한 번에 멈췄는지, 특정 수집기나 특정 태그에만 문제가 있는지도 확인합니다.
+
+서버 호스트에서 `machadmin -e`로 응답을 확인합니다. 기본 로그는
+`$MACHBASE_HOME/trc/machbase.trc`입니다. 실제 설치의 로그 경로를 확인하고 장애 전후의 기록을
+[단계별 진단 절차](/kr/dbms-v2/troubleshooting/troubleshooting/)에 따라 비교하세요.
+조치한 뒤에는 문제가 발생한 계정과 입력으로 다시 확인하고, 정상으로 판단한 근거와 재발 방지 방법을 기록합니다.
