@@ -73,6 +73,35 @@ COLUMN을 사용합니다. 예를 들어 세 값 중 가운데만 상수이고 �
 | Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
 
+## ERR-02393 · 뒤쪽 테이블을 먼저 참조 {#join-future}
+
+{{< dbms_since "v9.0.0" >}}
+
+`JOIN ON cannot reference a table that appears later in FROM.`은
+현재 `ON`에서 아직 조인하지 않은 입력을 사용했다는 뜻입니다.
+[자기 조인 실습](/kr/dbms-v2/sql/syntax/select-syntax/#multi-inner-join)에서 만든 `P169U_H`를 정리하기 전에
+아래 두 문장을 따로 실행합니다. A, B, C는 같은 테이블을 가리켜도 서로 다른 입력입니다.
+
+```sql
+-- 오류 예제. 첫 번째 ON에서 아직 등장하지 않은 C를 사용합니다.
+SELECT A.ID FROM P169U_H A
+JOIN P169U_H B ON A.ID = B.ID AND C.ID = B.ID
+JOIN P169U_H C ON A.ID = C.ID;
+```
+
+C가 사용되는 조건을 C의 `ON`으로 옮기면 각 단계에서 사용할 수 있는 입력만 참조합니다.
+
+```sql
+SELECT A.ID FROM P169U_H A
+JOIN P169U_H B ON A.ID = B.ID
+JOIN P169U_H C ON A.ID = C.ID AND C.ID = B.ID
+ORDER BY A.ID;
+```
+
+ID가 1, 2, 3인 세 행을 준비했다면 각각 한 번씩 조회됩니다.
+반면 `ON 1 = 1`처럼 두 입력을 연결하는 조건을 빠뜨렸을 때는
+[`ERR-02101`](/kr/dbms-v2/sql/syntax/select-syntax/#inner-join-errors)을 확인합니다.
+
 ## ERR-02392 · 재귀 CTE 입력 제한 {#recursive-input}
 
 {{< dbms_since "v9.0.0" >}}
@@ -217,6 +246,75 @@ Standard Edition에서도 윈도 중첩이나 WHERE의 직접 호출은 제한�
 여부를 판단하기 어려우면 [문제 해결](/kr/dbms-v2/troubleshooting/)과 해당 기능 문서의 제약을
 함께 확인하십시오.
 
+## 9.0 오류 메시지 대조 {#current-errors}
+
+{{< dbms_since "v9.0.0" >}}
+
+[9.0 전체 오류 메시지 CSV](/assets/dbms-v2/machbase-errors.csv)에서 오류 번호, 기호, 메시지와 SQLSTATE를 함께 확인할 수 있습니다.
+SQLSTATE가 비어 있는 행은 별도로 분류되지 않아 드라이버의 기본값이 표시될 수 있습니다.
+
+아래 표는 [기존 전체 목록](#full-error-catalog)에서 찾을 수 없거나 메시지 표현이 달라진 항목입니다.
+같은 번호가 두 표에 있으면 9.0 서버가 출력한 메시지는 이 표와 대조하세요.
+
+<!-- v2-current-errors -->
+
+| 오류 번호 | 기호 | 메시지 원문 |
+|---|---|---|
+| <code>ERR-00401</code> | <code>ERR_VERSION_MISMATCH</code> | <code>Version mismatched. In Executable DB(%d.%d) META(%d.%d) CM(%d.%d) But, In File DB(%d.%d) META(%d.%d) CM(%d.%d) </code> |
+| <code>ERR-01425</code> | <code>ERR_SM_KEYVALUE_INDEX_MEMORY_LIMIT</code> | <code>Completion memory reservation unavailable (Current Memory Usage / Threshold Size (%llu/%llu)).</code> |
+| <code>ERR-01426</code> | <code>ERR_SM_KEYVALUE_NOT_READY_TO_BUILD_INDEX</code> | <code>Memory usage exceeds threshold and data file is not full (Current Count / Target Count (%llu/%llu) in File).</code> |
+| <code>ERR-01506</code> | <code>ERR_SM_CPFILE_INVALIDE_FILE_HEAD_CRC</code> | <code>The checksum&lt;write:%#X, read:%#X&gt; of the head of the column partition file&lt;%s&gt; is invalid. </code> |
+| <code>ERR-01649</code> | <code>ERR_SM_BACKUP_TARGET_NOT_FOUND</code> | <code>Backup target metadata for the LOG table&lt;%llu&gt; does not exist.</code> |
+| <code>ERR-01650</code> | <code>ERR_SM_BACKUP_LOG_CHAIN_INCOMPATIBLE</code> | <code>The incremental backup chain for the LOG table&lt;%llu&gt; does not contain the logical begin RID.</code> |
+| <code>ERR-01651</code> | <code>ERR_SM_BACKUP_PARENT_NOT_FOUND</code> | <code>The parent backup&lt;%s&gt; of the backup&lt;%s&gt; cannot be opened, errno = %d.</code> |
+| <code>ERR-01652</code> | <code>ERR_SM_BACKUP_PARENT_INVALID</code> | <code>The backup&lt;%s&gt; is not the parent recorded in the backup&lt;%s&gt;.</code> |
+| <code>ERR-01653</code> | <code>ERR_SM_BACKUP_PARENT_READ</code> | <code>The parent backup&lt;%s&gt; of the backup&lt;%s&gt; cannot be read. %s</code> |
+| <code>ERR-01654</code> | <code>ERR_SM_INC_BACKUP_AFTER_TIME_RANGE</code> | <code>An incremental backup of the TAG table&lt;%llu&gt; cannot follow a time range (FROM .. TO) backup. Create a full backup without FROM .. TO first.</code> |
+| <code>ERR-02363</code> | <code>ERR_QP_JOIN_OPERAND_CROSSES_SIDES</code> | <code>Each equality operand must reference tables from only one JOIN side in Cluster Edition.</code> |
+| <code>ERR-02364</code> | <code>ERR_QP_TRANSACTION_DEADLOCK</code> | <code>Deadlock detected. The TRANSACTION was rolled back.</code> |
+| <code>ERR-02365</code> | <code>ERR_QP_TRANSACTION_ABORTED</code> | <code>The TRANSACTION is aborted. Issue ROLLBACK before executing another statement.</code> |
+| <code>ERR-02366</code> | <code>ERR_QP_TRANSACTION_CLEANUP_FAILED</code> | <code>TRANSACTION resource is unavailable while cleanup or schema recovery is incomplete.</code> |
+| <code>ERR-02367</code> | <code>ERR_QP_TRANSACTION_CURSOR_ABORTED</code> | <code>The cursor was invalidated by a TRANSACTION rollback.</code> |
+| <code>ERR-02368</code> | <code>ERR_QP_SAVEPOINT_REQUIRES_TRANSACTION</code> | <code>SAVEPOINT requires an explicit TRANSACTION.</code> |
+| <code>ERR-02369</code> | <code>ERR_QP_FILL_DURATION_REQUIRED</code> | <code>Specify a duration in the FILL policy, for example FILL(%s 2s).</code> |
+| <code>ERR-02370</code> | <code>ERR_QP_FILL_DURATION_INVALID</code> | <code>FILL(%s) requires a positive fixed duration, such as 2s or 1m30s.</code> |
+| <code>ERR-02371</code> | <code>ERR_QP_FILL_MODIFIER</code> | <code>Invalid FILL modifier (%.*s %.*s) for policy (%.*s). Use MAX AGE with PREV or PREV(alias), or MAX GAP with LINEAR.</code> |
+| <code>ERR-02372</code> | <code>ERR_QP_FILL_NONE_COMBINATION</code> | <code>FILL(NONE) must be specified alone.</code> |
+| <code>ERR-02373</code> | <code>ERR_QP_FILL_POLICY_COUNT</code> | <code>FILL has %d policies for %d aggregate outputs. Specify one policy or one per aggregate output.</code> |
+| <code>ERR-02374</code> | <code>ERR_QP_FILL_PREV_REFERENCE</code> | <code>Invalid FILL PREV reference (%.*s). %s</code> |
+| <code>ERR-02375</code> | <code>ERR_QP_FILL_PREV_TYPE</code> | <code>Invalid FILL PREV reference (%.*s) with type %s for output type %s. %s</code> |
+| <code>ERR-02376</code> | <code>ERR_QP_FILL_LINEAR_KEY_COUNT</code> | <code>LINEAR FILL has %d series keys. It supports at most one series key, including GROUP BY keys.</code> |
+| <code>ERR-02377</code> | <code>ERR_QP_INTERPOLATE_OPTIONS</code> | <code>Invalid INTERPOLATE JOIN options. %s</code> |
+| <code>ERR-02378</code> | <code>ERR_QP_INTERPOLATE_RESULT_COLUMN</code> | <code>Column (%s%s%.*s) is unavailable after INTERPOLATE JOIN. Use an output column from COLUMNS or a supported join key.</code> |
+| <code>ERR-02379</code> | <code>ERR_QP_INTERPOLATE_GAP</code> | <code>INTERPOLATE JOIN MAX GAP requires a positive fixed duration, such as 5m, or a positive integer nanosecond expression in parentheses.</code> |
+| <code>ERR-02380</code> | <code>ERR_QP_SAMPLE_INTERVAL</code> | <code>SAMPLE BY requires a positive interval with one unit: ns, us, ms, s, m, h, d, w, mo, or y. Examples: 1ns, 1mo.</code> |
+| <code>ERR-02381</code> | <code>ERR_QP_TIME_JOIN_TOLERANCE</code> | <code>TOLERANCE requires a nonnegative fixed duration, such as 0ns or 5m, or a nonnegative integer nanosecond expression in parentheses that does not reference input rows.</code> |
+| <code>ERR-02382</code> | <code>ERR_QP_HORIZON_OFFSET</code> | <code>Invalid HORIZON offset. %s</code> |
+| <code>ERR-02383</code> | <code>ERR_QP_WINDOW_INTERVAL_UNIT</code> | <code>WINDOW JOIN RANGE requires a single time unit: ns, us, ms, s, m, h, or d.</code> |
+| <code>ERR-02384</code> | <code>ERR_QP_SAMPLE_RANGE_ALIGNMENT</code> | <code>SAMPLE BY FROM/TO requires ALIGN TO CALENDAR or the default alignment.</code> |
+| <code>ERR-02385</code> | <code>ERR_QP_PIVOT_DUPLICATE_VALUE</code> | <code>PIVOT IN values must be distinct.</code> |
+| <code>ERR-02386</code> | <code>ERR_QP_RECURSIVE_CTE_AGGREGATE_OR_WINDOW</code> | <code>Aggregate and window functions are not supported in the recursive term of a CTE.</code> |
+| <code>ERR-02387</code> | <code>ERR_QP_LOG_WRITE_REQUIRES_AUTOCOMMIT</code> | <code>LOG writes require auto-commit.</code> |
+| <code>ERR-02388</code> | <code>ERR_QP_NONTRANSACTIONAL_WRITE_IN_TRANSACTION</code> | <code>Writes to this table type are not supported in a transaction.</code> |
+| <code>ERR-02389</code> | <code>ERR_QP_SAVEPOINT_NOT_FOUND</code> | <code>Savepoint '%s' does not exist.</code> |
+| <code>ERR-02390</code> | <code>ERR_QP_TABLE_CLEANUP_PENDING</code> | <code>Table name %s is waiting for cleanup of an incomplete CREATE or DROP. Restart the server to use this name.</code> |
+| <code>ERR-02391</code> | <code>ERR_QP_TIE_CONFLICT</code> | <code>E_TIE_CONFLICT: %s. %s</code> |
+| <code>ERR-02392</code> | <code>ERR_QP_RECURSIVE_CTE_INPUT</code> | <code>Recursive CTE '%s' requires TRANSACTION tables in its %s. Use %s '%s' after the recursive CTE.</code> |
+| <code>ERR-02393</code> | <code>ERR_QP_JOIN_ON_FUTURE_TABLE</code> | <code>JOIN ON cannot reference a table that appears later in FROM.</code> |
+| <code>ERR-02693</code> | <code>ERR_QP_INDEX_WAIT_TIMEOUT</code> | <code>Index (%s) build wait timed out. The build was not canceled.</code> |
+| <code>ERR-02694</code> | <code>ERR_QP_INDEX_BUILD_FAILED</code> | <code>Index (%s) build failed (%d): %s</code> |
+| <code>ERR-02695</code> | <code>ERR_QP_SEARCH_ARGUMENT</code> | <code>Invalid search argument: %s</code> |
+| <code>ERR-02696</code> | <code>ERR_QP_SEARCH_INDEX_NOT_READY</code> | <code>INDEX_NOT_READY: no usable BM25 generation for the requested text column.</code> |
+| <code>ERR-02698</code> | <code>ERR_QP_DROP_CASCADE_COMMIT_UNKNOWN</code> | <code>DROP CASCADE metadata commit state is uncertain; server restart is required. (%s)</code> |
+| <code>ERR-02699</code> | <code>ERR_QP_DROP_CASCADE_PENDING</code> | <code>DROP CASCADE is committed; cleanup requires server restart. (%s)</code> |
+| <code>ERR-02813</code> | <code>ERR_QP_INVALID_ROLLUP_EXPR</code> | <code>Invalid ROLLUP expression. (Token = %s, Unit = %lld)</code> |
+| <code>ERR-03216</code> | <code>ERR_MM_SERVER_CONNECT</code> | <code>Cannot connect to Machbase server at %s:%d (rc=%d).</code> |
+| <code>ERR-03217</code> | <code>ERR_MM_CM_PORT_IN_USE</code> | <code>Communication module error (rc=%d): &#91;%s&#93; Port (%d) is already in use.</code> |
+| <code>ERR-07050</code> | <code>ERR_XM_IN_SUBQUERY_NOT_SUPPORTED</code> | <code>In a distributed query, an IN subquery is supported only as a top-level AND condition of the WHERE clause.</code> |
+| <code>ERR-07051</code> | <code>ERR_XM_DML_SUBQUERY_DIST_TABLE_NOT_SUPPORTED</code> | <code>In a cluster, a subquery of UPDATE or DELETE on a LOOKUP table or TAG metadata cannot read a distributed table such as a LOG or TAG table.</code> |
+
+<!-- /v2-current-errors -->
+
 ## 8.5 HTTP 및 STREAM 오류 {#legacy-errors-85}
 
 {{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 로그를 해석할 때 사용합니다. 이후 버전에서 같은 번호를 다른 기능에 사용할 수 있으므로 기호도 대조하세요.
@@ -273,7 +371,8 @@ Standard Edition에서도 윈도 중첩이나 WHERE의 직접 호출은 제한�
 
 ## 전체 오류 메시지
 
-아래 1,086개 항목은 8.7 오류 카탈로그를 보존한 것입니다. 9.0 서버를 진단할 때는 코드 옆의 지원 상태를 확인하세요.
+8.7 오류 카탈로그와 이후 문서에 추가한 항목을 함께 보존합니다.
+9.0 서버는 코드 옆의 지원 상태와 [9.0 메시지 대조표](#current-errors)를 확인하세요.
 
 ### `ERR-00000`–`ERR-00999` (157)
 
@@ -633,7 +732,7 @@ Standard Edition에서도 윈도 중첩이나 WHERE의 직접 호출은 제한�
 | <code>ERR-01951</code> | <code>ERR_SM_FUNCTION_CALL</code> | <code>Failed to call function &lt;%s&gt;, errno=%d</code> |
 | <code>ERR-01952</code> | <code>ERR_SM_TABLE_RESOURCE_BUSY</code> | <code>Table (0x%llx) resource busy (%s).</code> |
 
-### `ERR-02000`–`ERR-02999` (442)
+### `ERR-02000`–`ERR-02999` (456)
 
 | 코드 | 심볼 | 메시지 원문 |
 |------|------|------|

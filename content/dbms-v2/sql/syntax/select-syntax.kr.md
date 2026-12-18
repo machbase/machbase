@@ -1,9 +1,9 @@
 ---
 type: dbms-v2
-title: "SELECT · 조회 절 조합"
+title: SELECT · 조회 절 조합
 weight: 10
 toc: true
-description: "입력, 행 필터, 시간 범위, 집계, 정렬, 페이징 절을 조합하고 같은 쿼리에서 윈도와 하위 조회를 쓰는 위치를 확인합니다."
+description: 입력, 행 필터, 시간 범위, 집계, 정렬, 페이징 절을 조합하고 같은 쿼리에서 윈도와 하위 조회를 쓰는 위치를 확인합니다.
 original: /kr/dbms/reference/sql/syntax/select-syntax/
 ---
 
@@ -644,10 +644,11 @@ OUTER JOIN이나 시계열 JOIN을 섞어 쓰면 각 JOIN의 입력 순서와 �
 ### JOIN 오류 해결 {#inner-join-errors}
 
 H와 S에 A를 추가하는 단계에서 다음 항목을 확인합니다.
+뒤에서 합류할 B를 먼저 참조한 경우와 현재 단계에 필요한 연결 조건이 빠진 경우는 오류 번호가 다릅니다.
 
 | 오류 | 조건 예 | 확인할 내용 |
 |---|---|---|
-| `ERR-02101` | `A.ID = B.ID` | B가 아직 등장하지 않았습니다. B를 연결하는 단계에서 참조하세요. |
+| [`ERR-02393`](/kr/dbms-v2/reference/error-codes/#join-future) | `A.ID = B.ID` | B가 아직 등장하지 않았습니다. B를 연결하는 단계에서 참조하세요. |
 | `ERR-02101` | `H.K = S.K` | 새 입력 A가 빠졌습니다. |
 | `ERR-02101` | `A.ID > 0`, `1 = 1` | 앞선 입력과 새 입력을 함께 참조하세요. |
 | `ERR-02101` | `H.ID > 0 AND A.K > 0` | `WHERE`까지 포함해도 A와 연결하는 조건이 없습니다. |

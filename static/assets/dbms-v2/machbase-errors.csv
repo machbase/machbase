@@ -1,0 +1,1119 @@
+error_id,symbol,sqlstate,message
+1,ERR_FILE_CREATE,,"Failed to create file<%s>, errno = %d."
+2,ERR_FILE_TRUNCATE,,"Failed to truncate file<%s>, errno = %d."
+3,ERR_FILE_DUP,,"Failed to duplicate file<%s>, errno = %d."
+4,ERR_FILE_COPY,,"Failed to copy file<%s> to file<%s>, errno = %d."
+5,ERR_FILE_RENAME,,"Failed to rename file<%s> to file<%s>, errno = %d."
+6,ERR_FILE_REMOVE,,"Failed to remove file<%s>, errno = %d."
+7,ERR_FILE_GETKEY,,"Failed to get key file<%s>, errno = %d."
+8,ERR_FILE_PIPE,,"Failed to create pipe<%s>, errno = %d."
+9,ERR_FILE_STAT,,"Failed to stat file<%s>, errno = %d."
+10,ERR_FILE_OPEN,,"Failed to open file<%s>, errno = %d."
+11,ERR_FILE_CLOSE,,"Failed to close file<%s>, errno = %d."
+12,ERR_FILE_SEEK,,"Failed to seek file<%s>, offset:%lld, Whence:%d, errno = %d."
+13,ERR_FILE_READ,,"Failed to read file<%s>, size:%llu, errno = %d."
+14,ERR_FILE_WRITE,,"Failed to write file<%s>, size:%llu, errno = %d."
+15,ERR_FILE_READ_SIZE,,"Failed to read file<%s> (offset:%llu, req size:%llu, read size: %llu), errno = %d."
+16,ERR_FILE_WRITE_SIZE,,"Failed to write file<%s> (offset:%llu, req size:%llu, read size: %llu), errno = %d."
+17,ERR_FILE_SYNC,,"Failed to sync file<%s>, errno = %d."
+18,ERR_FILE_LOCK,,"Failed to lock file<%s>, errno = %d."
+19,ERR_FILE_TRYLOCK,,"Failed to trylock file<%s>, errno = %d."
+20,ERR_FILE_UNLOCK,,"Failed to unlock file<%s>, errno = %d."
+21,ERR_FILE_NO_EXTENSION,,There is no file extension.
+22,ERR_FILE_RENAME_RETRY,,"Failed to rename file<%s> to file<%s>, retry count<%d>, msec<%d>, errno = %d."
+31,ERR_STRING_SNPRINTF,,"Error occurred during snprintf: buffer size<%d>, errno = %d."
+61,ERR_ENV_GET,,"Failed to getenv variable<%s>, errno = %d."
+62,ERR_ENV_SET,,"Failed to setenv variable<%s> to value<%s>, errno = %d."
+67,ERR_DIR_OPEN,,"Failed to opendir <%s>, errno = %d."
+68,ERR_DIR_CLOSE,,"Failed to closedir, errno = %d."
+69,ERR_DIR_READ,,"Failed to readdir, errno = %d."
+70,ERR_DIR_REWIND,,"Failed to rewinddir, errno = %d."
+71,ERR_DIR_MAKE,,"Failed to makedir <%s>, errno = %d."
+72,ERR_DIR_REMOVE,,"Failed to removedir, errno = %d."
+73,ERR_DIR_SETCWD,,"Failed to setcwd, errno = %d."
+74,ERR_DIR_GETCWD,,"Failed to getcwd, errno = %d."
+75,ERR_DIR_GETHOME,,"Failed to gethome, errno = %d."
+76,ERR_DIR_PATH_TOO_LONG1,,"Path<%s> is too long, errno = %d."
+77,ERR_DIR_PATH_TOO_LONG2,,"Path<%s/%s> is too long, errno = %d."
+78,ERR_DIR_PATH_TOO_LONG3,,"Path<%s/%s/%s> is too long, errno = %d."
+79,ERR_DIR_NOT_EXIST,,"The directory does not exist in this path<%s>, errno = %d."
+80,ERR_DIR_REMOVE_WITH_INFO,,"Failed to call removedir (%s), errno = %d."
+91,ERR_PM_STORAGE_OPERATION,,%1$s failed: [%2$d: %3$s].
+92,ERR_PM_STORAGE_FULL,,%1$s failed because the metadata store is full: [%2$d: %3$s].
+121,ERR_STACK_CREATE,,"Stack create failed, errno = %d."
+122,ERR_STACK_PUSH,,"Stack push failed, errno = %d."
+123,ERR_STACK_POP,,"Stack pop failed, errno = %d."
+131,ERR_MEMORY_ALLOC,,"Failed to allocate memory(%lu bytes), errno = %d."
+132,ERR_MEMORY_ALLOC_BOUND,,"Memory allocation error (alloc'd: %llu, max: %llu)."
+133,ERR_PM_PROCESS_MEMORY_LIMIT,,Failed to allocate memory (ID = %d) (Request Size = %llu) : (Current Allocated Size / PROCESS_MAX_SIZE (%llu/%llu)).
+141,ERR_MEMPOOL_CREATE,,"Failed to create memory pool, errno = %d."
+142,ERR_MEMPOOL_ALLOC,,"Failed to allocate memory from memory pool, errno = %d."
+151,ERR_MUTEX_CREATE,,"Failed to create mutex, errno = %d."
+152,ERR_MUTEX_DESTROY,,"Failed to destroy mutex, errno = %d."
+153,ERR_MUTEX_LOCK,,"Failed to lock mutex, errno = %d."
+154,ERR_MUTEX_TRYLOCK,,"Failed to trylock mutex, errno = %d."
+155,ERR_MUTEX_UNLOCK,,"Failed to unlock mutex, errno = %d."
+161,ERR_QUEUE_CREATE,,"Failed to create queue, errno = %d."
+162,ERR_QUEUE_DESTROY,,"Failed to destroy queue, errno = %d."
+163,ERR_QUEUE_ENQUEUE,,"Failed to enqueue queue, errno = %d."
+164,ERR_QUEUE_DEQUEUE,,"Failed to dequeue queue, errno = %d."
+171,ERR_THR_ATTR_CREATE,,"Failed to create thread_attr, errno = %d."
+172,ERR_THR_ATTR_DESTROY,,"Failed to destroy thread_attr, errno = %d."
+173,ERR_THR_ATTR_SET_BOUND,,"Failed to set thread_attr bound, errno = %d."
+174,ERR_THR_ATTR_SET_DETACH,,"Failed to set thread_attr detach, errno = %d."
+175,ERR_THR_ATTR_SET_STACK_SIZE,,"Failed to set thread_attr stack size, errno = %d."
+176,ERR_THR_CREATE,,"Failed to create thread, errno = %d."
+177,ERR_THR_DETACH,,"Failed to detach thread, errno = %d."
+178,ERR_THR_JOIN,,"Failed to join thread, errno = %d."
+179,ERR_THR_GETID,,"Failed to get id of thread, errno = %d."
+191,ERR_THR_CV_CREATE,,"Failed to create thread condition variable, errno = %d."
+192,ERR_THR_CV_DESTROY,,"Failed to destroy thread condition variable, errno = %d."
+193,ERR_THR_CV_TIMEDWAIT,,"Failed to call cond_timedwait, errno = %d."
+194,ERR_THR_CV_SIGNAL,,"Failed to call cond_signal, errno = %d."
+195,ERR_THR_CV_BROADCAST,,"Failed to call cond_broadcast, errno = %d."
+196,ERR_THR_CV_WAIT,,"Failed to call cond_wait, errno = %d."
+201,ERR_RWMUTEX_CREATE,,"Failed to create rwlock, errno = %d."
+202,ERR_RWMUTEX_DESTROY,,"Failed to destroy rwlock, errno = %d."
+203,ERR_RWMUTEX_LOCK_READ,,"Failed to call rwlock_lock_read, errno = %d."
+204,ERR_RWMUTEX_TRYLOCK_READ,,"Failed to call rwlock_trylock_read, errno = %d."
+205,ERR_RWMUTEX_LOCK_WRITE,,"Failed to call rwlock_lock_write, errno = %d."
+206,ERR_RWMUTEX_TRYLOCK_WRITE,,"Failed to call rwlock_trylock_write, errno = %d."
+211,ERR_RBTREE_TOO_SMALL_BUFFER,,"RBTREE buffer<%d> is too small for value<%d>, errno = %d."
+212,ERR_RBTREE_CURSOR_OP_NOT_APPLICABLE,,RBTREE cursor op not applicable. errno = %d.
+213,ERR_RBTREE_ALREADY_FREE_NODE,,"RBTREE node is already freed, errno = %d."
+216,ERR_TREEMAP_KEY_EXISTS,,Key already exists.
+221,ERR_LZO_COMPRESS,,"LZO compress failed, errno = %d."
+222,ERR_LZO_DECOMPRESS,,"LZO decompress failed, errno = %d."
+231,ERR_GET_CPU_COUNT,,"Failed to get CPU count, errno = %d."
+232,ERR_CONF_NO_FILE,,Configuration file does not exist(%S).
+251,ERR_TLSF_MEL_INITIALIZE,,"Tlsf memory manager initialization failed, errno = %d."
+252,ERR_TLSF_MEL_FINALIZE,,"Tlsf memory manager finalization failed, errno = %d."
+253,ERR_TLSF_MEL_ALLOC,,"Tlsf memory manager allocation(%lld) failed, errno = %d."
+254,ERR_TLSF_MEL_FREE,,"Tlsf memory manager free failed, errno = %d."
+255,ERR_TLSF_MEL_CONTROL,,"Tlsf memory manager control failed, errno = %d."
+256,ERR_TLSF_MEL_SHRINK,,"Tlsf memory manager shrink failed, errno = %d."
+257,ERR_TLSF_MEL_GETSTATISTICS,,"Tlsf memory manager getstatistics failed, errno = %d."
+271,ERR_SESSION_CLOSED,,The session is closed.
+272,ERR_SESSION_CANCELED,57014,The session is canceled.
+291,ERR_LICENSE_INVALID,,The license is invalid or expired.
+292,ERR_LICENSE_NOTEXIST_VALUE,,The value<%s> does not exist in the license file.
+293,ERR_LICENSE_GET_HARDWARE_KEY,,"Failed to get hardware key, errno =%d"
+294,ERR_LICENSE_VERIFY,,"Failed to verify the license, errno = %d"
+300,ERR_INVALID_DATE_VALUE,22007,Invalid date value.(%s)
+301,ERR_INVALID_NETWORK_TYPE,,Invalid network string.(%s)
+321,ERR_SHA_SHA1_INIT_ERROR,,"Error in initializing sha1, errno = %d"
+322,ERR_SHA_SHA1_UPDATE_ERROR,,"Error in updating sha1, errno = %d"
+323,ERR_SHA_SHA1_FINAL_ERROR,,"Error in finalizing sha1, errno = %d"
+324,ERR_SHA_INVALID_TYPE_ERROR,,Invalid SHA type.(%d)
+325,ERR_SHA_INVALID_HEX_STRING,,Invalid SHA hex string.(%s)
+341,ERR_PARALLEL_JOB_MANAGER_THREAD_ABNORMAL_SHUTDOWN,,Parallel job thread abnormally terminated
+342,ERR_PARALLEL_JOB_MANAGER_INVALID_THREAD_COUNT,,The thread count should be between %d and %d
+361,ERR_RESFILE_BUFFER_SET_LOG_ERROR,,"Error in setting a log to the buffer of the result file: %s, errno = %d"
+381,ERR_PCRE_COMPILE_ERROR,,Regular expression error: an error occurred at offset %d of (%s).
+400,ERR_VERSION_NO_META,,This DB file is older than binary (no meta-version table). Check database image and binary.
+401,ERR_VERSION_MISMATCH,,"Version mismatched. In Executable DB(%d.%d) META(%d.%d) CM(%d.%d) But, In File DB(%d.%d) META(%d.%d) CM(%d.%d) "
+402,ERR_META_VERSION_TOO_HIGH,,Incompatible meta version. File Meta Version(%d.%d) is higher than Executable Version(%d.%d)
+420,ERR_GET_SYS_INFO,,"Error in getting system information by the sysinfo, errno = %d"
+421,ERR_GET_STACK_SIZE,,"Error in getting stack information by the pmuSysSetStackSize, errno = %d"
+422,ERR_SET_STACK_SIZE,,"Error in setting stack information by the pmuSysSetStackSize, errno = %d"
+431,ERR_MEM_MMAP,,"mmap (size<%u>) error, errno = %d"
+432,ERR_MEM_UNMMAP,,"unmap (address<%p>, size<%u>) error, errno = %d"
+451,ERR_CPU_AFFINITY_SET,,"Failed to set the CPU affinity [%u, %u), errno = %d"
+452,ERR_CPU_AFFINITY_INVALID_CPUID,,"The IDs of CPUs should be between [0, %u), but [%u, %u) given."
+453,ERR_CPU_AFFINITY_INVALID_CPURANGE,,Maximum abs value of CPU_AFFINITY_COUNT(%d) should be less than CPU count(%u).
+461,ERR_SYSCONF_CPUCNT,,"Failed to get the number of CPUs in sysconf, errno = %d"
+471,ERR_PM_HEAP_INIT,,Failed to initialize a heap.
+472,ERR_PM_HEAP_PUSH,,"Heap push failed, errno = %d"
+481,ERR_PM_AUTH_NONCE_GENERATE,,Failed to generate auth nonce.
+482,ERR_PM_AUTH_SIGN,,Failed to sign auth challenge.
+483,ERR_PM_AUTH_VERIFY,28000,Failed to verify auth signature.
+484,ERR_PM_AUTH_INVALID_KEY,,Invalid auth key.
+485,ERR_PM_AUTH_INVALID_SIG_SCHEME,,Invalid auth signature scheme.
+486,ERR_PM_AUTH_INVALID_SIGNATURE,28000,Invalid auth signature.
+487,ERR_PM_AUTH_INVALID_NONCE,28000,Invalid auth nonce.
+488,ERR_PM_AUTH_KEY_FILE_TOO_LARGE,,"Auth key file is too large. path=[%s], size=[%llu], limit=[%llu]"
+491,ERR_JSON_DUMP,,Error in json dump.
+492,ERR_JSON_LOAD,,Error in json load.
+493,ERR_JSON_OBJ,,json object error: %s
+494,ERR_JSON_ARR,,Error in json-array.
+495,ERR_JSON_STR,,Error in json-string (%s).
+496,ERR_JSON_INT,,Error in json-integer (%lld).
+497,ERR_JSON_REAL,,Error in json-real (%lf).
+498,ERR_JSON_COPY,,Error in json copy.
+499,ERR_JSON_PACK,,Error in json pack.
+500,ERR_JSON_UPACK,,Error in json unpack.
+501,ERR_JSON_EXTR_PATH,,No data matches for the json path (%s)
+502,ERR_JSON_PATH_LEN,,Json path is too long.
+503,ERR_JSON_OBJECT_VALUE_SET,,Error json object set (%s).
+504,ERR_JSON_OBJECT_ARRAY_APPEND,,Error json array append.
+505,ERR_JSON_ENCODE,,Error encode base64.
+506,ERR_JSON_DECODE,,Error decode base64.
+507,ERR_JSON_OBJECT_VALUE_DEL,,Error json object del (%s).
+600,ERR_INVALID_PROPERTY_VALUE,,Invalid property value: %s.
+601,ERR_PM_CONVERSION_UTF8,22021,"Failed to convert %s to UTF8. (%s, errno=%d)"
+602,ERR_PM_CONVERTSION_STRING_LENGTH,,Buffer size is not enough for code conversion. (%d > %d)
+611,ERR_INVALID_PROPERTY_EXPRESSION,,Invalid property expression for %s: %s.
+701,ERR_PM_GEOHASH_INVALID_PRECISION,,Geohash invalid precision (%u)
+702,ERR_PM_GEOHASH_INVALID_LENGTH,,Geohash invalid length
+703,ERR_PM_GEOHASH_INVALID_DIRECTION,,Geohash invalid direction
+1000,ERR_SM_INVALID_DISK_FILE,,File<%s> is invalid.
+1001,ERR_SM_INVALID_OBJ_STORAGE_ID,,"Invalid object storage id, errno = %d."
+1002,ERR_SM_INVALID_ALREADY_FREE_OBJECT_STORAGE,,"Object storage<%d> already freed, errno = %d."
+1003,ERR_SM_DBS_DIR_ALREADY_EXIST,,"Group storage dir<%s> already exists, errno = %d."
+1004,ERR_SM_DBS_INVALID_OBJECT_FILENAME,,"Object filename<%s> is invalid, errno = %d."
+1005,ERR_SM_DISK_FILE_IN_USE,,"Disk file<%s> is in use, errno = %d."
+1006,ERR_SM_NOT_SUPPORT_FUNCTION,0A000,Functionality is not supported yet.
+1007,ERR_SM_FILE_NO_AVAILABLE_DISK_SPACE,,"There is no available disk space for writing <%lld>bytes to the file<%s>, errno = %d."
+1008,ERR_SM_FILE_DUPLICATE,,"Error in the duplicating file<%s>, errno = %d."
+1009,ERR_SM_WRONG_READ_SIZE,,"Error in the read file size.(<io: %u>, <disk: %u>)"
+1010,ERR_SM_SPACE_NOT_AVAILABLE_4_APPEND,,Used media space is reached to threshold. (%4.1lf%% cap < %4.1lf%% used)
+1011,ERR_SM_FILE_WRITE_SIZE_MISMATCH,,"Error in the write file size.(<write: %u>, <written: %u>)"
+1031,ERR_SM_DB_ALREADY_MOUNTED,,The database in <%s> has already been mounted.
+1032,ERR_SM_DB_NOT_MOUNTED,,The database in <%s> is not mounted.
+1033,ERR_SM_DB_MOUNTING,,The mount operation of database in <%s> is not completed.
+1034,ERR_SM_DB_MOUNT_BUSY,,The mounted database<%s> is busy.
+1035,ERR_SM_DB_ALREADY_EXIST,,The database creation is not complete. Destroy it and create a new one.
+1036,ERR_SM_DB_CREATE_NOT_COMPLETE,,The database creation is not complete. Destroy it and create a new one.
+1037,ERR_SM_DB_MOUNT_INVALIDE_BASEDB,,The mount database<%s> is not backed up from the primary database
+1038,ERR_SM_DB_COULD_NOT_FIND_MOUNTDB,,Cannot find MountDB with <TBSID: %lld>.
+1039,ERR_SM_DB_STATE_OF_MOUNTDB_IS_ABNORMAL,,Mount DB<%s>'s state is invalid.
+1101,ERR_SM_COLUMN_PARTITION_CACHE_READ_BLOCK,,"Error in reading column partition cache block. Reading block of RID<%lld> in the column partition<%lld> failed, errno = %d."
+1102,ERR_SM_INVALID_CACHE_OBJECT,,Invalid cache object.
+1103,ERR_SM_CHECKPOINT_THREAD_ABNORMAL_SHUTDOWN,,Error occurred in checkpoint thread. Processing abnormal shutdown.
+1104,ERR_SM_CACHE_WAIT_READ_PAGE,,Error in waiting to read a page.
+1105,ERR_SM_CACHE_PAGE_CLEAR_THREAD_ABNORMAL_SHUTDOWN,,Error in clear thread of the page cache.
+1106,ERR_SM_CACHE_PAGE_MAX_SET_SMALLER_SIZE,,It<%llu> is smaller than the max size value of the page cache currently set<%llu>.
+1107,ERR_SM_CACHE_PAGE_MAX_SET_IMPOSSIBLE_SIZE,,It<%llu> is impossible to set a value larger than the memory size set in the current process<%llu>.
+1108,ERR_SM_CP_INVALID_PAGE_ID,,Invalid page id in column partition. Page id<%d> is greater than the page max id<%d>.
+1201,ERR_SM_ALREADY_EXIST_TABLE_ID_TABLES,,"Duplicated table id<%llu> in SYS_STORAGE_TABLES, errno = %d."
+1202,ERR_SM_ALREADY_EXIST_TABLE_ID_COLUMNS,,"Duplicated table id<%llu>, column id<%u> in the SYS_STORAGE_COLUMNS, errno = %d."
+1203,ERR_SM_NOT_EXIST_TABLE_ID_IN_TABLES,,"Table id<%lld> does not exist in SYS_STORAGE_TABLES, errno = %d."
+1204,ERR_SM_ALREADY_EXIST_INDEX_ID_INDEXES,,"Duplicated (table id<%llu>, index id<%llu>) in SYS_STORAGE_INDEXES, errno = %d."
+1205,ERR_SM_ALREADY_EXIST_INDEX_ID_COLUMNS,,"Duplicated (table id<%llu>, index id<%llu>, column id<%u>) in SYS_STORAGE_INDEXES_COLUMNS, errno = %d."
+1206,ERR_SM_NOT_EXIST_INDEX_ID_IN_INDEXES,,"Index ID<%llu> of table ID<%llu> does not exist in SYS_STORAGE_INDEXES, errno = %d."
+1207,ERR_SM_INVALID_RECOVERY_MODE_STRING,,"Available recovery modes: simple, complex, reset"
+1301,ERR_SM_NOT_EXIST_PARTION_RANGE,,Partition range does not exist. Partition id is less than <%lld> in the table(id<%lld>) with partitions between <%lld> and <%lld>.
+1302,ERR_SM_NOT_EXIST_RECORD_RANGE,,Invalid record range. No such record whose id is less than <%llu> in the table(id<%llu>) with records between <%llu> and <%llu>.
+1303,ERR_SM_TOO_MANY_COLUMNS_FOR_TABLE,,Maximum number of columns in a table is %d.
+1304,ERR_SM_INVALID_COLUMN_ID,,Invalid column ID (<%d>).
+1305,ERR_SM_TABLE_NOT_EXIST,42P01,Invalid table ID (<%llu>).
+1306,ERR_SM_TABLE_ALREADY_DROPPED,,Table has been dropped.
+1307,ERR_SM_TABLE_STRUCTURE_MODIFIED,,Table structure was modified.
+1308,ERR_SM_TABLE_INVALID_FIXED_COLUMN_SIZE,,Invalid fixed column size. Invalid value size(<%u>) for the fixed column.
+1309,ERR_SM_TABLE_VAR_COLUMN_SIZE_TOO_BIG,,Invalid varying column size. Value size(<%u>) for the variable column is greater than the max size (<%u>).
+1310,ERR_SM_TABLE_FLUSH_THREAD_ABNORMAL_SHUTDOWN,,Table flush thread terminated abnormally.
+1311,ERR_SM_TABLE_COLUMN_PARTITION_PREPARE_THREAD_ABNORMAL_SHUTDOWN,,Table column partition prepare thread terminated abnormally.
+1312,ERR_SM_TABLE_COLUMN_PARTITION_FILE_READ_HEAD,,Failed to read the head of the table column partition file (<%s>).
+1313,ERR_SM_TABLE_COLUMN_PARTITION_FILE_READ,,Failed to read the table column partition file (<%s>).
+1314,ERR_SM_TABLE_INDEX_BUILD_THREAD_ABNORMAL_SHUTDOWN,,Index build thread terminated abnormally.
+1315,ERR_SM_TABLE_INVALID_TYPE,,Invalid table type<%d>.
+1316,ERR_SM_TABLE_COLUMN_SIZE_TOO_BIG,,Column size<%u> is too big.
+1317,ERR_SM_TABLE_COLUMN_INVALID_TIME_VALUE,,Value of the time column(<%lld>) is less than the last time value(<%lld>).
+1318,ERR_SM_TABLE_COLUMN_INVALID_VARCHAR_SIZE,,The size of VARCHAR column must be less than (<%llu>).
+1319,ERR_SM_TABLE_COLUMN_INVALID_VALUE_SIZE,22001,The size of column value must be less than (<%u>).
+1320,ERR_SM_TABLE_COLUMN_REFERENCED_BY_INDEX,,There is an index on the column(<%u>) of the table(<%llu>)
+1321,ERR_SM_TABLE_NOT_SUPPORT_FUNCTION,0A000,This feature is not supported on this table type.
+1322,ERR_SM_TABLE_COLUMN_INVALID_NEWSIZE,,The new column size(<%u>) should be greater than the old one(<%u>)
+1323,ERR_SM_TABLE_COLUMN_MAX,,The table(%llu) reached max column count limit (%u) already.
+1324,ERR_SM_TABLE_COLUMN_PARTITION_FILE_ADJUST_END_RID,,"An error occurred adjusting end rid of the table<%llu> column partition(<%llu>), errno = %d."
+1325,ERR_SM_TABLE_COLUMN_TOO_SMALL_END_RID,,The end RID<%lld> of the column<%d> is less than the end RID<%llu> of the table<%llu>
+1330,ERR_SM_TABLE_COLUMN_NOT_FOUND,42703,The column with ID<%hu> does not exist in the table with ID<%llu>
+1331,ERR_SM_TABLE_CHECKPOINT_THREAD_ABNORMAL_SHUTDOWN,,Table checkpoint thread terminated abnormally.
+1332,ERR_SM_TABLE_NOT_EXIST_PARTION,,Partition ID <%llu> of the table(id<%llu>) does not exist between <%llu> and <%llu>.
+1333,ERR_SM_TABLE_MOUNT_ALREADY,,The table<%llu> in the backup database<%s> has been mounted already.
+1334,ERR_SM_TABLE_MOUNT_BUSY_WITH_MOUNTING,,The table is busy with mounting.
+1335,ERR_SM_TABLE_MOUNT_BUSY_WITH_UNMOUNTING,,The mounted table is busy with unmounting.
+1336,ERR_SM_TABLE_MOUNT_INVALID_STATE,,The mounted table is invalid.
+1337,ERR_SM_TABLE_MOUNT_IS_BUSY,,The mounted table is busy.
+1338,ERR_SM_TABLE_MOUNT_NOT_EXIST,,The table is not mounted.
+1339,ERR_SM_TABLE_MOUNT_TABLE_NOT_SAME_WITH_TABLE,,The table<%llu> of the backup tablespace<%s> is different from the table in main database.
+1340,ERR_SM_TABLE_MOUNT_TABLE_DROPPED_IN_MAIN_DATABASE,,The table<%llu> of the backup tablespace<%s> is dropped from the main database.
+1341,ERR_SM_TABLE_HAS_MOUNTED_TABLE,,There is a mounted table in the table<%llu>.
+1342,ERR_SM_TABLE_MOUNT_HAS_FUTURE_DATA,,The mount table<end_rid:%llu> has more furture data than the base table<end_rid:%llu.
+1343,ERR_SM_TABLE_UPDATE_COLUMN_INDEX_CREATED,,Cannot update columns with indexes in VOLATILE / LOOKUP table.
+1344,ERR_SM_TABLE_VOLITILE_MEMORY_LIMIT,,The memory size<%llu bytes> of VOLATILE / LOOKUP tables exceeds <%llu bytes>.
+1345,ERR_SM_TABLE_COLUMN_VALUE_NOT_NULL,23502,The value of the column<%u> must not be NULL
+1346,ERR_SM_PROCESS_MEMORY_LIMIT,,"Current Allocate Memory / PROCESS_MAX_SIZE (%llu/%llu), increase PROCESS_MAX_SIZE property and restart."
+1401,ERR_SM_INDEX_INVALID_TYPE,,Invalid index type. Index type<%d> does not exist.
+1402,ERR_SM_INDEX_NOT_EXIST_IN_TABLE,,Index id(<%llu>) does not exist in table id <%llu>.
+1403,ERR_SM_INDEX_INVALID_COLUMN_COUNT,,Index has invalid column count(<%d>).
+1404,ERR_SM_INDEX_INVALID_KEYVALUE_COUNT,,Index has invalid key value count(<%d>).
+1405,ERR_SM_INDEX_INVALID_KEYVALUE_SIZE,,Index has invalid key value size(<%d>).
+1406,ERR_SM_INDEX_INVALID_FILE,,Index column file(<%s>) is invalid.
+1407,ERR_SM_INDEX_COLUMN_PARTITION_FILE_READ_HEAD,,Failed to read the head of the index column partition file(<%s>).
+1408,ERR_SM_INDEX_COLUMN_PARTITION_FILE_READ,,Failed to read the index column partition file(<%s>).
+1409,ERR_SM_INDEX_COLUMN_INVALID_COLUMN_TYPE,,Type of the column for the index is invalid.
+1410,ERR_SM_INDEX_FLUSH_THREAD_ABNORMAL_SHUTDOWN,,Index flush thread terminated abnormally.
+1411,ERR_SM_INDEX_BUILD_THREAD_ABNORMAL_SHUTDOWN,,Index build thread terminated abnormally.
+1412,ERR_SM_KDW_INDEX_INVALID_KEY_SIZE,,The keyword size<%d> should be less than the max size<%d>.
+1413,ERR_SM_INDEX_INVALID_WORDBITCNT,,The word bit count(%d) is over than %d in the partition<%lld> of the index <%lld>
+1414,ERR_SM_INDEX_INVALID_KEYVALCNT,,Invalid key count <%u> is not equal to the count <%u> in partition <%lld> of index <%lld>.
+1415,ERR_SM_INDEX_INVALID_LEVEL,,The level<%u> of the index is bigger than the max level<%u>
+1416,ERR_SM_INDEX_INVALID_LEVEL_PART_SIZE,,The partition size<%u> of level<%u> is bigger than the max level<%u>
+1417,ERR_SM_INDEX_ALREADY_DROPPED,,The index has been dropped.
+1418,ERR_SM_INDEX_UNIQUE_VIOLATION,23505,The key already exists in the unique index.
+1419,ERR_SM_INDEX_PRIMARY_INDEX_ALREADY_CREATED,,The primary index is already created on the table.
+1420,ERR_SM_INDEX_INVALID_KEYVALUE_N_BITVECTOR_COUNT,,The number<%llu> of key values is different from the number<%llu> of bitvectors.
+1421,ERR_SM_INDEX_LSM_INVALID_PART_FILE,,"The partition file<%llu> on the level<%u> of the index<%llu> is invalid.(KPC:%u, BPC:%u)"
+1422,ERR_SM_INDEX_PRAIMARY_INDEX_NOT_NULL,23502,NULL value is not allowed for the primary index column
+1423,ERR_SM_KEYVALUE_CACHE_EXHAUSTED,,"TAG cache exhausted, increase TAG_CACHE_MAX_MEMORY_SIZE(%llu)"
+1424,ERR_SM_KEYVALUE_CACHE_TIMEOUT,,"Could not allocate TAG cache: (Table,part=%llu,%llu) offset/size=%llu/%llu"
+1425,ERR_SM_KEYVALUE_INDEX_MEMORY_LIMIT,,Completion memory reservation unavailable (Current Memory Usage / Threshold Size (%llu/%llu)).
+1426,ERR_SM_KEYVALUE_NOT_READY_TO_BUILD_INDEX,,Memory usage exceeds threshold and data file is not full (Current Count / Target Count (%llu/%llu) in File).
+1501,ERR_SM_CPFILE_INVALID_PAGE_ID,,Invalid page id in cpfile. Page id<%d> for the column partition file<%s> is greater than the page max id.
+1502,ERR_SM_CPFILE_INVALID_PAGE_TIMESTAMP,,"Error in reading page<%d> in the column partition file<%s>. Page timestamps <head:%lld, tail:%lld> are invalid."
+1503,ERR_SM_CPFILE_INVALID_PAGE_CHECKSUM,,"Error in reading page<%d> in the column partition file<%s>. Page checksum <write:%#X, read:%#X> are invalid"
+1504,ERR_SM_CPFILE_FILE_INVALID_SIZE,,The size<%u> of the column partition file<%s> is too small. It is supposed to be greater than the size<%u>
+1505,ERR_SM_CPFILE_FILE_INVALID_PAGE_UPDATE,,"The offset<%u> and size<%u> of the update value for the page<id:%u, offset:%u, size:%u> in the column partition file<%s> is invalid"
+1506,ERR_SM_CPFILE_INVALIDE_FILE_HEAD_CRC,,"The checksum<write:%#X, read:%#X> of the head of the column partition file<%s> is invalid. "
+1551,ERR_SM_FDCACHE_GET_FD_FOR_FILE,,Error in getting the fd of the file<%s> from the fd cache.
+1601,ERR_SM_AGER_THREAD_ABNORMAL_SHUTDOWN,,Ager thread terminated abnormally.
+1631,ERR_SM_BACKUP_NOT_EXIST_BACKUP_ROOT_DIR,,There is no root dir<%s> for the database backup.
+1632,ERR_SM_BACKUP_NOT_DATABASE_DESTROYED,,The database is not destroyed.
+1633,ERR_SM_BACKUP_STATFILE_WRITE,,Failed to write data<%u> of the backup stat file<%s>.
+1634,ERR_SM_BACKUP_STATFILE_READ,,Failed to read data<%u> of the backup stat file<%s>.
+1635,ERR_SM_BACKUP_STATFILE_INVALID,,"The backup statfile<%s> is invalid(CRC<H:%u, B:%u, T:%u)."
+1636,ERR_SM_BACKUP_NOT_COMPLETE,,The backup <%s> is not completed.
+1637,ERR_SM_BACKUP_DIR_ALREADY_EXIST,,The backup <%s> has already exist.
+1638,ERR_SM_BACKUP_INVALID_END_RID,,The end rid<%llu> of the table<%llu> in the restored database is invalid.
+1639,ERR_SM_BACKUP_NAME_TOO_LONG,,"The name<%s> of backup is too long, errno = %d."
+1640,ERR_SM_BACKUP_FILE_ALREADY_EXIST,,The backup file<%s> already exists.
+1641,ERR_SM_BACKUP_FILE_INVALID_MAGIC_STRING,,The backup file<%s> has the invalid magic string<%s>.
+1642,ERR_SM_BACKUP_FILE_HEAD_INVALID_CRC32,,The header of backup file<%s> has the invalid crc32<%u>.
+1643,ERR_SM_BACKUP_FILE_INVALID_FILENAME_LEN,,Length<%u> of backup file<%s> is too long.
+1644,ERR_SM_BACKUP_FILE_INVALID_PAGESIZE,,The page size <%u> of backup file<%s> is invalid.
+1645,ERR_SM_BACKUP_FILE_INVALID_SIZE,,The file size <%llu> of the head is different from the size<%llu> on the disk.
+1646,ERR_SM_BACKUP_FILE_INVALID_STATE,,The backup file is invalid since the backup is not completed.
+1647,ERR_SM_INC_BACKUP_NOT_LATEST,,An incremental backup requires a previous backup.
+1648,ERR_SM_INC_BACKUP_TARGET_NOT_SAME,,Backup targets are different from that of previous target.
+1649,ERR_SM_BACKUP_TARGET_NOT_FOUND,,Backup target metadata for the LOG table<%llu> does not exist.
+1650,ERR_SM_BACKUP_LOG_CHAIN_INCOMPATIBLE,,The incremental backup chain for the LOG table<%llu> does not contain the logical begin RID.
+1651,ERR_SM_BACKUP_PARENT_NOT_FOUND,,"The parent backup<%s> of the backup<%s> cannot be opened, errno = %d."
+1652,ERR_SM_BACKUP_PARENT_INVALID,,The backup<%s> is not the parent recorded in the backup<%s>.
+1653,ERR_SM_BACKUP_PARENT_READ,,The parent backup<%s> of the backup<%s> cannot be read. %s
+1654,ERR_SM_INC_BACKUP_AFTER_TIME_RANGE,,An incremental backup of the TAG table<%llu> cannot follow a time range (FROM .. TO) backup. Create a full backup without FROM .. TO first.
+1701,ERR_SM_TBS_REFERENCED_BY_OBJECTS,,The tablespace<%s> is still referenced by other objects such as tables and indexes.
+1702,ERR_SM_TBS_NOT_EXIST,,The tablespace<%s> does not exist in the database.
+1703,ERR_SM_TBS_CANNOT_DROP_SYSTEM_TBS,,The SYSTEM_TABLESPACE cannot be dropped.
+1704,ERR_SM_TBS_ALEADY_EXIST,,Tablespace already exists. <%s>
+1705,ERR_SM_TBS_DISKDIR_ALEADY_EXIST,,The dir<%s> for the tablespace<%s> of datadisk<%s> already exists.
+1706,ERR_SM_TBS_PHYDISK_NOT_EXIST,,Disk<%s> does not exist in the tablespace<%s>.
+1707,ERR_SM_TBS_PHYDISK_INVALID_PARALLEL_IO,,The parallel I/O of a disk should be between %d and %d.
+1708,ERR_SM_TBS_FILE_READ,,"Failed to read <%ld> bytes from the file<%s>, errno = %d."
+1709,ERR_SM_TBS_FILE_PAGE_INVALID_TIMESTAMP,,"The page<offset:%u, size:%u> of the file<%s> is invalid because it has the invalid timestamp<head:%lld, tail:%lld>"
+1710,ERR_SM_TBS_FILE_PAGE_INVALID_CRC32,,"The page<offset:%u, size:%u> of the file<%s> is invalid because it has the invalid crc<memory:%u, disk:%u>"
+1711,ERR_SM_TBS_VIRDISK_DIR_CREATE,,Failed to create directory<%s> for virtual disk.
+1712,ERR_SM_TBS_MEMORY_DIR_SHORTAGE,,Failed to allocate memory for directory to be removed.
+1801,ERR_SM_EXTCP_WAIT_READ_VALUE,,"Error in waiting to read value: value offset<%lld>, value size<%u>, and file<%s>"
+1821,ERR_SM_DWFILE_INVALID_IMAGE,,The image in the DWFile<%s> is invalid.
+1841,ERR_SM_ART_ABORT,,The operation is aborted by ART.
+1851,ERR_SM_NO_VAR_IN_TAG,,Variable length columns are not allowed in tag table.
+1852,ERR_SM_DELETE_IN_PROGRESS,,Another deletion is in progress for table <%llX>.
+1853,ERR_SM_KEYVALUE_CREATE_APPENDFILE,,"Cannot create append file for Key-Value table <%llX>, errno = %d."
+1854,ERR_SM_KEYVALUE_SYNC_APPENDFILE,,"Cannot sync append file for Key-Value table <%llX>, errno = %d."
+1855,ERR_SM_KEYVALUE_CLOSE_APPENDFILE,,"Cannot close append file for Key-Value table <%llX>, errno = %d."
+1856,ERR_SM_KEYVALUE_CREATE_DATAFILE,,"Cannot create data file <%llX> for Key-Value table <%llX>, errno = %d."
+1857,ERR_SM_KEYVALUE_OPEN_DATAFILE,,"Cannot open data file <%llX> for Key-Value table <%llX>, errno = %d."
+1858,ERR_SM_KEYVALUE_READ_DATAFILE,,"Cannot read data file <%llX> for Key-Value table <%llX>, errno = %d."
+1859,ERR_SM_KEYVALUE_WRITE_DATAFILE,,"Cannot write data file <%llX> for Key-Value table <%llX>, errno = %d."
+1860,ERR_SM_KEYVALUE_CORRUPTED_DATAFILE,,Data file <%llX> is corrupted for Key-Value table <%llX>.
+1861,ERR_SM_KEYVALUE_CREATE_INDEXFILE,,"Cannot create index file <%llX> for Key-Value table <%llX>, errno = %d."
+1862,ERR_SM_KEYVALUE_OPEN_INDEXFILE,,"Cannot open index file <%llX> for Key-Value table <%llX>, errno = %d."
+1863,ERR_SM_KEYVALUE_READ_INDEXFILE,,"Cannot read <.%s> file <%llX> for Key-Value table <%llX>, errno = %d."
+1864,ERR_SM_KEYVALUE_WRITE_INDEXFILE,,"Cannot write <.%s> file <%llX> for Key-Value table <%llX>, errno = %d."
+1865,ERR_SM_KEYVALUE_CORRUPTED_INDEXFILE,,Index file <%llX> is corrupted for Key-Value table <%llX>.
+1866,ERR_SM_KEYVALUE_IOERROR,,Cannot perform I/O for Key-Value table <%llX>.
+1867,ERR_SM_KEYVALUE_INVALID_PATH_APPENDFILE,,"Invalid path to append file for Key-Value table <%llX>, errno = %d."
+1868,ERR_SM_KEYVALUE_OPEN_APPENDFILE,,"Cannot open append file for Key-Value table <%llX>, errno = %d."
+1869,ERR_SM_KEYVALUE_NO_DATAFILE,,"RID-based SELECT is not allowed without datafile, Table<%llX>/RID<%llu>."
+1870,ERR_SM_KEYVALUE_OPEN_MOUNTED_APPENDFILE,,"Cannot open append file for mounted Key-Value table <%llX>, errno = %d."
+1871,ERR_SM_KEYVALUE_READ_MOUNTED_APPENDFILE,,"Cannot read append file for mounted Key-Value table <%llX>, errno = %d."
+1872,ERR_SM_BACKUP_IN_PROGRESS,,Another backup is in progress for table <%llX>.
+1873,ERR_SM_KEYVALUE_NO_INDEXFILE,,No index-file <%llx> for Key-Value table Table<%llX>.
+1874,ERR_SM_KEYVALUE_OPEN_FILE,,"Cannot open file <%llX> for Key-Value table <%llX> path<%s>, errno = %d."
+1875,ERR_SM_KEYVALUE_NO_UNPURGED_NODE,,Cannot find unpurged node for Key-Value table <%llX>.
+1876,ERR_SM_KEYVALUE_FILE_DECOMPRESS,,"Failed to use %s to decompress file <%llX> for key-value table <%llx>, error = %d."
+1877,ERR_SM_KEYVALUE_NOT_FOUND_STAT_DATA,,Tag stat for id[%llu] is not found.
+1878,ERR_SM_STAT_WRITE_FILE,,Cannot write stat file for Key-Value table <%llX> path<%s> errno = %d.
+1879,ERR_SM_STAT_READ_FILE,,Cannot read stat file for Key-Value table <%llX> path<%s> errno = %d.
+1880,ERR_SM_STAT_OPEN_FILE,,"Cannot open stat file for Key-Value table <%llX> path<%s>, errno = %d."
+1881,ERR_SM_STAT_INVALID_FILE,,"Stat File Invalid TableID[%llu], TablePath[%s]."
+1882,ERR_SM_KEYVALUE_NO_KVINDEXFILE,,No kvindex-file <%llx> for Key-Value table Table<%llX>.
+1883,ERR_SM_KEYVALUE_INVALID_TIME_VALUE,,Value of the time column(<%lld>) must be greater than or equal to <%lld>.
+1884,ERR_SM_KEYVALUE_THREAD_STOPPED,,keyvalue table<%llx> thread for [%s] stopped.
+1885,ERR_SM_KEYVALUE_DATA_CORRUPTED,,"Data row value is corrupted: required RID<%llu>, value RID<%llu>."
+1886,ERR_SM_KEYVALUE_VDATA_CORRUPTED,,"%s varchar data is corrupted: required VRID<%u>, value VRID<%u>."
+1887,ERR_SM_UPDATE_IN_PROGRESS,,Another update is in progress for table <%llX>.
+1900,ERR_SM_SNAPSHOT_NOT_VALID,,Snapshot ID <%s> is invalid.
+1901,ERR_SM_SNAPSHOT_NO_TABLE,,Cannot snapshot with no table.
+1902,ERR_SM_SNAPSHOT_TIMEOUT,,Snapshot timed out.
+1903,ERR_SM_SNAPSHOT_NOT_EXISTS,,Snapshot ID <%s> does not exist.
+1904,ERR_SM_SNAPSHOT_ALREADY_EXISTS,,Snapshot ID <%s> already exists.
+1910,ERR_SM_FREEZE_NO_TABLE,,Cannot freeze with no table.
+1911,ERR_SM_ALREADY_FROZEN,,Snapshot already frozen.
+1951,ERR_SM_FUNCTION_CALL,,"Failed to call function <%s>, errno=%d"
+1952,ERR_SM_TABLE_RESOURCE_BUSY,,Table (0x%llx) resource busy (%s).
+2000,QPE_TEST,,"Memory allocation error, Error code = %d"
+2001,ERR_QP_OPEN_META,,Error in opening meta.
+2002,ERR_QP_EXEC_META,,Error in executing meta.
+2003,ERR_QP_CLOSE_META,,Error in closing meta.
+2004,ERR_QP_CRT_HASH,,Error in creating hash. (errno=%d)
+2005,ERR_QP_ALLOC_MEM,,Error in allocating memory.
+2006,ERR_QP_HASH_ADD,,Error in adding hash. (errno=%d)
+2007,ERR_QP_FETCH_META,,Error in fetching meta.
+2008,ERR_QP_HASH_TRAV,,Error in traversing hash.
+2009,ERR_QP_MEMORY_INSUFFICIENT,,Insufficient parser memory.
+2010,ERR_QP_PARSE_ERROR,42601,Syntax error: near token (%s).
+2011,ERR_QP_TOKEN_ERROR,42601,Unrecognized token (%s).
+2012,ERR_QP_SINGLE_ROW_ERROR,,Single row error. Single-row subquery returns more than one row. (NOT USED)
+2013,ERR_QP_NEED_GROUPBY_ERROR,,A GROUP BY clause is required before HAVING.
+2014,ERR_QP_COLUMN_NAME_DUPLICATED,42000,Column name is duplicated: (%s).
+2015,ERR_QP_COLUMN_TYPE_INVALID,,Invalid column type: (%s).
+2016,ERR_QP_NO_TABLE_PROPETY_FOUND,,Table property (%s) does not exist.
+2017,ERR_QP_NO_TABLE_PROPETY_CONVERT,,Error in converting table property. Cannot convert string (%s) to integer.
+2018,ERR_QP_NO_TABLE_PROPETY_VALUE_RANGE,,Table property value is out of range: (%s).
+2019,ERR_QP_VARCHAR_TYPE_SIZE_ERROR,,Column size must be specified for a variable-length column type.
+2020,ERR_QP_TYPE_SIZE_ZERO,,Invalid size specified. Cannot specify type size to (%s).
+2021,ERR_QP_CREATE_INDEX_INVALID_BITMAP_DATATYPE,,Cannot create bitmap index on data type (%s)
+2022,ERR_QP_CREATE_INDEX_INVALID_KEYWORD_DATATYPE,,Cannot create keyword index on data type (%s)
+2023,ERR_QP_SNPRINTF_ERROR,,snprintf function error (%d).
+2024,ERR_QP_TABLE_CREATE_DUPLICATE,42P07,Table %s already exists.
+2025,ERR_QP_TABLE_NO_EXISTS,42P01,Table %s does not exist.
+2026,ERR_QP_TABLE_INSERT_COLUMN_MISMATCH,,The number of insert values does not match the number of columns.
+2027,ERR_QP_TABLE_INSERT_COLUMN_INT_CONVERSION,22P02,Error in table insert column integer conversion. Insert value conversion to integer error (%s).
+2028,ERR_QP_TABLE_INSERT_COLUMN_DOUBLE_CONVERSION,22P02,Error in table insert column double conversion. Insert value conversion to double error (%s)
+2029,ERR_QP_TABLE_INSERT_COLUMN_TIME_FORMAT,22007,Error in table insert column time format. Insert _arrival_time value conversion error.
+2030,ERR_QP_TABLE_INSERT_NO_COLUMN,42703,Column name (%s) does not exist.
+2031,ERR_QP_TABLE_RESOURCE_BUSY,,Resource busy (%s).
+2032,ERR_QP_TYPE_COMPARE_CONVERSION,42804,Type conversion error: error occurred while comparing the values of type (%s) and type (%s).
+2033,ERR_QP_TYPE_CONCAT,,Cannot concatenate non varchar types.
+2034,ERR_QP_TIME_FORMAT,22007,Invalid format of time expression.
+2035,ERR_QP_FUNCTION_NO_EXISTS,42883,Function [%s] does not exist.
+2036,ERR_QP_FUNCTION_ARG,,Function [%s] has an invalid argument.
+2037,ERR_QP_FUNCTION_ARG_TYPE,42804,Function [%s] argument data type does not match.
+2038,ERR_QP_TABLE_NO_SUCH_FOR_STAR,,Table [%s] does not exist.
+2039,ERR_QP_TABLE_NO_SPECIFIED_FOR_STAR,,No table specified in the target list.
+2040,ERR_QP_TIME_RANGE_ERROR,,Invalid time range.
+2041,ERR_QP_TIME_NEGATIVE_ERROR,22008,Time value must be positive.
+2042,ERR_QP_NULL_EXPRESSION,,Expression cannot have a NULL value.
+2043,ERR_QP_AGGR_WHERE,,Group function is not allowed here.
+2044,ERR_QP_NO_GROUPBY,,Not a GROUP BY expression.
+2045,ERR_QP_TYPE_UNKNOWN,,Type is not supported(typecode is %u). Internal error.
+2046,ERR_QP_BUFFER_SHORTAGE,,String buffer is not enough.
+2047,ERR_QP_LOCK_BUFFER_SHORTAGE,,Lock buffer is not enough. Table counts are too many.
+2048,ERR_QP_BIND_COUNT_OVERFLOW,54000,Bind parameter count is overflowed. (max=%u)
+2049,ERR_QP_BIND_UNABLE,,Cannot apply bind parameter.
+2050,ERR_QP_BIND_BUFFER_CORRUPTED,,Bind data from client is corrupted.
+2051,ERR_QP_BIND_TYPE_UNKNOWN,,Bind data type unknown (typecode is %u).
+2052,ERR_QP_INSERT_UNABLE_TABLE,,Cannot insert data into this table (%s).
+2053,ERR_QP_TYPE_VALUE_CONVERSION,22000,Failed to convert type (%s) to type (%s).
+2054,ERR_QP_AGGR_ERROR_ON_FUNCTION,,Aggregation error on function usage (NOT USED)
+2055,ERR_QP_ERROR_ON_INSERT_VALUE,,Invalid insert value.
+2056,ERR_QP_COLUMN_NAME_NOT_FOUND,42703,Column name (%s) not found.
+2057,ERR_QP_SEARCH_STRING_ERROR,,Only literal type can be used in SEARCH keyword.
+2058,ERR_QP_INDEX_CREATE_DUPLICATE,42P07,Index %s already exists
+2059,ERR_QP_INDEX_NO_EXISTS,42704,Index %s does not exist
+2060,ERR_QP_INDEX_ONLY_ONE_COLUMN,,Composite index is not supported.
+2061,ERR_QP_DIVIDE_BY_ZERO,22012,Cannot divide a value by zero.
+2062,ERR_QP_DATE_CALC_INVALID,,Cannot calculate date type.
+2063,ERR_QP_SEARCH_TYPE_INVALID,,Invalid search type. Search type must be VARCHAR.
+2064,ERR_QP_ADD_TIME_FORMAT_ERROR,22007,"Invalid time format. (format: ""year/mon/day hour:min:sec"")"
+2065,ERR_QP_NO_INDEX_PROPETY_FOUND,,Index property (%s) does not exist.
+2066,ERR_QP_INDEX_PROPETY_VALUE_INVALID,,Invalid index property value: (%s).
+2067,ERR_QP_TO_ADDR4_FUNCTION_ARG,,Error in TO_ADDR4 function aggregate. Argument type to TO_ADDR4 function must be an integer.
+2068,ERR_QP_IPV4_FORMAT,,Invalid IPv4 address format (%s).
+2069,ERR_QP_INDEX_FOR_INVALID_TABLE,,%s index can only be created for %s table.
+2070,ERR_QP_INDEX_NEEDED_FOR_SEARCH,,Search predicate needs keyword index.
+2071,ERR_QP_INDEX_COUNT,,Only one index is allowed for a single column.
+2072,ERR_QP_DELETE_UNABLE_TABLE,,Cannot delete data from this table (%s).
+2073,ERR_QP_TABLE_DELETE_CONDITION,,Invalid DELETE condition. %s
+2074,ERR_QP_TABLE_DELETE_TIME_RANGE,,Invalid delete time range. BEFORE time range should be older than present.
+2075,ERR_QP_TABLE_DROP_NO_INFO_IN_DB,,Table(%s) record does not exist in meta database.
+2076,ERR_QP_TABLEID_DROP_NO_INFO_IN_DB,,Table(%lld) record does not exist in meta database.
+2077,ERR_QP_VARCHAR_SIZE_MAX,,Invalid %s size. %s type size cannot be more than %d.
+2078,ERR_QP_UNKNOWN_STMT_TYPE,,Invalid statement type. Statement type(%d) is unsupported.
+2079,ERR_QP_FUNCTION_ARG_COUNT,,The number of arguments for function (%s) does not match.
+2080,ERR_QP_USER_NOT_EXIST,42704,User (%s) does not exist.
+2081,ERR_QP_USER_PASSWORD_ERROR,28P01,Invalid username/password.
+2082,ERR_QP_USER_ALREADY_EXISTS,42710,User (%s) already exists.
+2083,ERR_QP_USER_SELF_DROP,,You cannot drop yourself(%s).
+2084,ERR_QP_USER_TABLE_EXIST,,User drop error. This user's tables still exist. Drop those tables first.
+2085,ERR_QP_USER_NO_ALTER_PRIV,42501,The user(%s) does not have alter privileges.
+2086,ERR_QP_USER_NO_CONNECT_PRIV,42501,The user(%s) does not have connect privileges.
+2087,ERR_QP_USER_NO_PRIV_TABLE_ACCESS,42501,The user does not have access privileges on table(%s.%s).
+2088,ERR_QP_ALTER_TABLE_NO_RIGHT,,Error in altering table. Only the LOG table can be altered.
+2089,ERR_QP_ALTER_TABLE_SAME_COLUMN_EXISTS,42701,Error in altering table. Column name(%s) already exists.
+2090,ERR_QP_ALTER_TABLE_MODIFY_TYPE,,Error in altering table. Only varchar type can be modified.
+2091,ERR_QP_ALTER_TABLE_MODIFY_VARCHAR_SIZE,,Error in altering table. Varchar length should be greater than previous value length
+2092,ERR_QP_ALTER_TABLE_DROP_BUILTIN_COLUMN,,Error in altering table. Column (%s) cannot be dropped.
+2093,ERR_QP_ALTER_TABLE_DROP_COLUMN_ON_INDEX,,Error in altering table. Column (%s) having index cannot be dropped.
+2094,ERR_QP_ALTER_TABLE_DUP_COLUMN,,Error in altering table. Column (%s) already exists.
+2095,ERR_QP_TRUNCATE_NON_LOG_TABLE,,Error in truncating table. Only the LOG table can be truncated.
+2096,ERR_QP_TABLE_TRUNCATE_NO_EXISTS,42P01,Error in truncating table. Table %s does not exist.
+2097,ERR_QP_TABLE_DROP_COLUMN_LIMIT,,Error in altering table. The table must have at least one column.
+2098,ERR_QP_NOT_EQUJOIN,,Error in joining tables. Only equi-join is allowed.
+2099,ERR_QP_JOIN_OR,,Error in joining tables. The OR condition for a join predicate is not allowed.
+2100,ERR_QP_JOIN_FUNCTION_EXPR,,Error in joining tables. The join predicate cannot use functions.
+2101,ERR_QP_JOIN_PERMUTATION,,Error in joining tables. Cannot join without join predicate.
+2109,ERR_QP_JOIN_LOG_LOG,,Cannot join two or more LOG tables.
+2110,ERR_QP_KEYWD_MIN_LENGTH,,Search condition argument is too short. It needs more than (%d) characters.
+2111,ERR_QP_NO_SUCH_COMMAND,,Invalid option.
+2112,ERR_QP_NO_DISTINCT_GRBY,,Cannot use DISTINCT with GROUP BY clause.
+2113,ERR_QP_NO_DISTINCT_AGGR,,Cannot use DISTINCT with aggregation function.
+2114,ERR_QP_FUNCTION_DISTINCT,,DISTINCT clause is not allowed here.
+2115,ERR_QP_INVALID_COL_NAME,,Internal column cannot be modified.
+2116,ERR_QP_SEARCH_FILTER,,Search predicate must use an index.
+2117,ERR_QP_TABLE_NAME_INVALID,,DDL on table (%s) is forbidden.
+2118,ERR_QP_TABLE_LOCK_ALREADY_INIT,,Lock object was already initialized. (Do not use select and append simultaneously in single session.)
+2119,ERR_QP_NOT_IMPLEMENTED,,This functionality has not been implemented.
+2120,ERR_QP_SESSION_ID_INVALID,,Invalid session ID (%s).
+2121,ERR_QP_SESSION_PRIV_OF_KILL,42501,No privileges to kill the session.
+2122,ERR_QP_SESSION_PRIV_OF_CANCEL,42501,No privileges to cancel the session.
+2123,ERR_QP_NOT_EXIST_TABLE_ID_META,,Table id (%lld) does not exist in meta database.
+2124,ERR_QP_NOT_EXIST_COLUMN_ID_META,,Column id (%llu) does not exist in table (%llu).
+2125,ERR_QP_VARCHAR_TO_DATE_HEURISTIC,,Error in converting string (%s) to datetime with heuristic method. Check the default date string format in this session.
+2126,ERR_QP_NO_ORDERBY_SUBQ,,ORDER BY clause is not allowed in a subquery
+2127,ERR_QP_ORDERBY_TERMS,,Only integer constants must be used for ORDER BY column position.
+2128,ERR_QP_ORDERBY_OOR,,ORDER BY column position %d is out of range - should be between 1 and %d.
+2129,ERR_QP_GRBY_INT,,GROUP BY terms must be integer constants
+2130,ERR_QP_NO_GRBY_HAVING,,A GROUP BY clause is required before HAVING
+2131,ERR_QP_SUBQ_NOT_SINGLE,21000,Single row error. Single-row subquery returns more than one row.
+2132,ERR_QP_SUBQ_NOT_ALLOWED,,"Cannot use subquery on HAVING, ORDER BY and GROUP BY clauses."
+2133,ERR_QP_INVALID_SUBQ,,Invalid subquery.
+2134,ERR_QP_REGEX_MAX_COUNT,,Too many REGEXP in WHERE clause. No more than %d REGEXP in WHERE clause.
+2135,ERR_QP_WHERE_TYPE,,WHERE clause has to return a boolean result.
+2136,ERR_QP_TBS_INVALID_TYPE,,Invalid tablespace type.
+2137,ERR_QP_TBS_TOO_MANY_DISKS,,There are too many disks<%ud> for tablespace %s.
+2138,ERR_QP_TBS_DISK_INVALID_PARALLEL_IO_VALUE,,The PARALLEL_IO value<%d> for the disk<%s> must be higher than <%d>.
+2139,ERR_QP_NO_MINMAX_ON_VARCHAR,,MINMAX CACHE is not allowed for VARCHAR column(%s).
+2140,ERR_QP_TABLE_NOT_SUPPORT_TABLESPACE,,This type of tables do not support the tablespace functionality.
+2141,ERR_QP_TYPE_COMPARE_NOT_APPLICABLE,,Type comparison error.
+2142,ERR_QP_NO_AGGR_LOB,,Cannot use lob type in the GROUP BY clause.
+2143,ERR_QP_NO_ORDER_LOB,,Cannot use lob type in the ORDER BY clause.
+2144,ERR_QP_OUTERJOIN_LIMIT,,Outerjoin permits only 2 tables.
+2145,ERR_QP_NOT_NUMBER_STRING,,The string cannot be converted to number value.(%s)
+2146,ERR_QP_TS_JOIN_LIMIT,,Cannot join tables with timeseries function.
+2147,ERR_QP_TS_VIEW_LIMIT,,Cannot use inline view with timeseries function.
+2148,ERR_QP_IPV6_FORMAT,,Invalid IPv6 address format.(%s)
+2149,ERR_QP_CONTAINS_TYPE_INVALID,,Error in executing CONTAINS. Cannot convert from type(%d) to type(%d).
+2150,ERR_QP_IP_NETWORK_TYPE_CLASS_MISMATCHED,,"Network type error. Network Mask length does not match with the column's length.(mask=%s, column=%s)"
+2151,ERR_QP_NO_MORE_DISK_FOR_EVALUATION,,Error in adding disk to tablespace. You cannot use multiple disks for tablespace without valid license.
+2152,ERR_QP_PARTITION_PROPERTY_NOT_COMPLETE,,Error in setting column property. You should specify a positive value of column property PARTITION_PAGE_COUNT as well as PAGE_VALUE_COUNT.
+2153,ERR_QP_UNKNOWN_COLUMN_PROPERTY,,Invalid column property name (%s). Specify a valid property name.
+2154,ERR_QP_SET_OP_NO_SELECT,,Select set operator parsing error.
+2155,ERR_QP_UNSURPPORTED_SET_OP,,Only UNION ALL set operator is supported.
+2156,ERR_QP_SET_OP_TARGET_MISMATCH,,Set operator column types do not match at column (%d).
+2157,ERR_QP_VALIDATE_INTERNAL,,Internal error on validating query
+2158,ERR_QP_INVALID_TYPE,,Error in evaluating data type. You must specify a valid data type.
+2159,ERR_QP_INVALID_BACKUP_RANGE,,'FROM DATETIME' must be earlier than 'TO DATETIME'.
+2160,ERR_QP_UNMOUNT_NOT_MOUNTED_TABLE,,Error in doing unmount table(%s). You can unmount only mounted tables.
+2161,ERR_QP_NO_DDL_ON_MOUTE_MODE,,Error in executing DDL. You cannot execute DDL with mounted DB. (*NOT USED*)
+2162,ERR_QP_NO_UNMOUTE_DB,,Error in doing unmount DB. You cannot umount database which is not mounted.
+2163,ERR_QP_WRONG_RESTORE_PATH,,Invalid directory path (%s). You should specify a valid path.
+2164,ERR_QP_INVALID_ALTER_INDEX_PROPETY,,Invalid index property. Property (%s) for index cannot be altered.
+2165,ERR_QP_FUNCTION_POS,,Function (%s) is not allowed here.
+2166,ERR_QP_FUNCTION_ORDER_BY,,Cannot use ORDER BY clause with aggregation function.
+2167,ERR_QP_FUNCTION_GROUP_CONCAT_WRONG_SEPARATOR,,GROUP_CONCAT function error. Separator should be a string constant.
+2168,ERR_QP_OPERATOR_ARG_ERROR,,Operator argument count or type does not match.
+2169,ERR_QP_WRONG_COLUMN_PROPERTY_VALUE,,Invalid column property value: (%s)
+2170,ERR_QP_NO_ALIAS_IN_TABLE_INLINE_VIEW,,Every specified table or inline view in FROM clause must have its own alias.
+2171,ERR_QP_PRIMARY_KEY_DUPLICATE_PK_DECL,42P16,VOLATILE / LOOKUP / TRANSACTION table cannot have more than one primary key.
+2172,ERR_QP_PRIMARY_KEY_INVALID_TABLE,,Primary key is allowed only for VOLATILE / LOOKUP / TRANSACTION table.
+2173,ERR_QP_VOLATILE_TABLE_INVALID_TYPE,,Cannot create columns with data type (%s) in VOLATILE / LOOKUP table.
+2174,ERR_QP_INDEX_TARGET_COLUMN_DUPLICATE,42701,The index already exists in the column(%s).
+2175,ERR_QP_VTABLE_UPDATE_INVALID_FORM,,SET clause must be written as a list of 'column = value' expression.
+2176,ERR_QP_VTABLE_UPDATE_TO_PRIMARY_KEY,,Cannot update primary key column in SET clause.
+2177,ERR_QP_VTABLE_UPDATE_NOT_IN_VOLATILE,,ON DUPLICATE UPDATE clause is allowed only in LOOKUP / VOLATILE / TRANSACTION table.
+2178,ERR_QP_TABLE_UPDATE_NO_COLUMN,42703,Error in updating table. Column name (%s) does not exist in this table.
+2179,ERR_QP_VTABLE_INSERT_WITHOUT_PRIMARY_KEY_VAL,,INSERT on a %s table without primary key value cannot be proceeded.
+2180,ERR_QP_VTABLE_UPDATE_ON_NO_PRIMARY_KEY,,Primary key is mandatory for UPDATE.
+2181,ERR_QP_INDEX_WITH_PRIMARY_KEY_PREFIX,,Invalid index name starting with (%s) which is the same as primary key index.
+2182,ERR_QP_PRIMARY_KEY_INDEX_DROP,,You cannot drop the primary key index (%s).
+2183,ERR_QP_APPEND_TO_VTABLE_UNSUPPORTED,,Append mode for table (%s) is not supported.
+2184,ERR_QP_PROPERTY_ON_INVALID_TABLE_TYPE,,Specified property value is invalid in %s table.
+2185,ERR_QP_MOUNT_DB_DUPLICATED,,Invalid database name. This database name is already used for mount.
+2186,ERR_QP_MOUNT_DB_INVALID,,Invalid database name.
+2187,ERR_QP_UNMOUNT_TABLE_IN_ACCESS,,Error in unmounting database. Some tables in mounted database are accessed by other transactions
+2188,ERR_QP_MOUNT_DB_NOT_FOUND,,The database is not mounted.
+2189,ERR_QP_DELETE_WHERE_INVALID_TABLE,,Error in deleting rows. Only rows in VOLATILE / LOOKUP table can be deleted.
+2190,ERR_QP_UPDATE_DELETE_WHERE_INVALID_CONDITION,,Invalid UPDATE/DELETE condition. Specify it as (primary key column) = (value)
+2191,ERR_QP_DELETE_WHERE_UNSUPPORTED,,WHERE clause in DELETE statement is not supported yet.
+2192,ERR_QP_KEYWORD_INDEX_TYPE,,Index type for keyword index only supports keyword bitmap or keyword LSM.
+2195,ERR_QP_BUFFER_OVERFLOW,,Buffer size insufficient.
+2196,ERR_QP_NO_FILE_TO_LOAD,,Error in loading data. File (%s) does not exist.
+2197,ERR_QP_LOAD_TABLE_ALREADY_EXISTS,42P07,Error in loading data with automatic mode. The table (%s) already exists.
+2198,ERR_QP_LOAD_TABLE_NON_EXISTS,42P01,Error loading data. Table (%s) does not exist.
+2199,ERR_QP_LOAD_TABLE_PARSING_ERROR,,CSV parsing error on line %d: [%s].
+2200,ERR_QP_LOAD_TABLE_DELIMITOR_ERROR,,[%s] is not a valid string terminator or enclosure.
+2201,ERR_QP_LOAD_TABLE_UNKNOWN_AUTOMODE,,The automatic loading mode is invalid.
+2202,ERR_QP_LOAD_TABLE_HEADER_DETECT_ERROR,,Automatic column detection failed because the data is empty or the headers are invalid.
+2203,ERR_QP_LOAD_TABLE_UNKNOWN_ENCODINGMODE,,Invalid encoding.
+2204,ERR_QP_LOAD_TABLE_CHAR_CONVERSION_ERROR,,Failed to convert %s to UTF8.
+2205,ERR_QP_NO_SUPPORT_DOUBLE_MOD,,A modulo operator can be applied only for integer types.
+2206,ERR_QP_NO_SUPPORT_TBS_NON_AUTO,,Tablespace name cannot be specified in non automode
+2207,ERR_QP_SAVE_FILE_ALREADY_EXISTS,,Error in saving table into file (%s). File already exists.
+2208,ERR_QP_EXPR_TYPE,,Expression argument type does not match.
+2221,ERR_QP_NO_MANAGER_NAME_SETTED,,Manager name is not specified.
+2222,ERR_QP_RECEIVE_DIFF_PROTOCOL,,"Error in read protocol. Send %s protocol, but received %d protocol."
+2225,ERR_QP_SET_COLUMN_UNIT_ERROR,,Invalid set column unit.
+2226,ERR_QP_INVALID_CHARACTER,,Invalid character ('%c').
+2228,ERR_QP_UNSUPPORT_PROCEDURE,,Invalid procedure (%s).
+2229,ERR_QP_INVALID_ARG_VALUE,,Invalid argument value for function (%s).
+2230,ERR_QP_PROCEDURE_WRONG_NUMBER_OF_ARGUMENTS,,Wrong number of arguments in call to '%s'.
+2231,ERR_QP_STRCPY_ERROR,,strcpy function error (%d).
+2232,ERR_QP_CALC_TYPE,42804,"Calculation argument type (%s), (%s) error."
+2233,ERR_QP_INSERT_VALUE_LOCATION,22000,Error occurred at column (%u): (%s)
+2234,ERR_QP_SET_OP_COUNT,42601,Set operator column counts do not match (%d and %d).
+2235,ERR_QP_SERIES_BY,,SERIES BY clause is not allowed here.
+2236,ERR_QP_TOO_MANY_TABLES_IN_JOIN,54000,"For a table list in FROM clause, The number of tables should be less than 32."
+2237,ERR_QP_INDEX_NOT_CREATED_ON_TABLE,,The index <%s> is not an index for the table <%s>.
+2238,ERR_QP_NO_JOIN_TYPE,,This type of join is not allowed.
+2239,ERR_QP_INVALID_USE_AGGR_FUNC,,Invalid use of aggregation function.
+2240,ERR_QP_INVALID_COLUMN_TYPE_FOR_FETCH,,Cannot fetch column with type (%s).
+2241,ERR_QP_UNSUPPORTED_JOIN_TABLES,,Join between LOG table and fixed table is not supported in Cluster Edition.
+2242,ERR_QP_EQUIJOIN_WITH_LOGTABLE_JOIN,,Only equality predicates are supported when joining LOG tables in Cluster Edition.
+2243,ERR_QP_UNSUPPORTED_ROW_BASED_DELETE,,DELETE statement with the number of rows is not supported in Cluster Edition.
+2246,ERR_QP_IDENTIFIER_TOO_LONG,42622,Identifier %.*s is too long.
+2247,ERR_QP_DATETIME_NOT_PROPER,22008,DATETIME earlier than 1970-01-01 00:00:00 (UTC) is not valid.
+2248,ERR_QP_INSUFFICIENT_COLUMN_DEF,,Insufficient column definitions.
+2249,ERR_QP_TABLE_DELETE_INVALID_COND,,Invalid DELETE condition.
+2250,ERR_QP_TAGDATA_COMPONENT_DDL_BLOCKED,,You cannot execute DDL on compoment table/index of TAGDATA table explictly.
+2251,ERR_QP_TAGDATA_DUPLICATE_FLAG,,You cannot define columns with duplicate flag (%s) in TAGDATA table.
+2252,ERR_QP_TAGDATA_INVALID_TYPE_FOR_FLAG,,Invalid column type (%s) for flag (%s) in TAGDATA table.
+2253,ERR_QP_TAGDATA_INSUFFICIENT_MANDATORY,,Mandatory column definition (PRIMARY KEY / BASE TIME) is missing.
+2254,ERR_QP_INVALID_TAGDATA_FLAG_ON_OTHER_TABLE,,Column flag (%s) is only allowed for TAG table.
+2255,ERR_QP_TAGDATA_INSERT_META_NO_PK,,Primary key of TAGDATA table is not defined in metadata.
+2256,ERR_QP_TAGDATA_INVALID_META_COLUMN_CLAUSE,,Metadata column definition is allowed only in TAGDATA table.
+2257,ERR_QP_TAGDATA_INSERT_META_INVALID_TYPE,,Metadata insertion is allowed only in TAGDATA table.
+2258,ERR_QP_TAGDATA_ALREADY_INSERTED,,Metadata key (%.*s) for the TAG table has already been inserted.
+2259,ERR_QP_TAGDATA_NOT_FOUND,,Metadata of TAGDATA table is not found. (Key = %s)
+2260,ERR_QP_TAGDATA_ALLOC_FAILURE,,Failed to allocate new metadata of TAGDATA table (Current Size=%llu).
+2261,ERR_QP_NO_TAGDATA_METADATA_INSERT_UPDATE,,You cannot insert metadata into TAGDATA table with ON DUPLICATE KEY UPDATE clause.
+2262,ERR_QP_TAGDATA_DIRECT_DML_BLOCKED,,Direct DML on component tables of TAGDATA table is not allowed.
+2263,ERR_QP_TAGDATA_MORE_TAGDATA_TABLE,,You can create only one TAGDATA table.
+2264,ERR_QP_TAGDATA_SCAN_OTHER_COLUMN_IN_ROLLUP,,Cannot read a column (%s) in ROLLUP query because it is not a ROLLUP column.
+2265,ERR_QP_TAGDATA_SCAN_WITHOUT_KEY_CONDITION,,Reading TAGDATA table without primary key condition is not allowed.
+2266,ERR_QP_TAGDATA_DELETE_RAW_CONDITION,,You cannot delete raw data of TAGDATA table with WHERE condition.
+2267,ERR_QP_TAGDATA_UNSUPPORTED_KEY_PREDICATE,,Primary key in TAGDATA table should be compared by '=' or 'IN' operation.
+2268,ERR_QP_TAGDATA_COMPARE_KEY_ONLY_CONSTANT,,Primary key in TAGDATA table should be compared with constant value.
+2269,ERR_QP_TAGDATA_OUTERJOIN,,Outerjoin on TAGDATA table is not allowed.
+2270,ERR_QP_TAGDATA_NAME_VIOLATION,,TAGDATA table's name should be 'TAG'.
+2271,ERR_QP_TAGDATA_NOT_CONSTANT_PK_VALUE,,You must insert key value of TAGDATA table as constant.
+2272,ERR_QP_NOT_EXIST_INDEX_ID_META,,Index id (%llu) does not exist in meta database.
+2273,ERR_QP_TAGDATA_USER_NO_PRIV_DDL,42501,The user does not have privileges on TAGDATA DDL.
+2274,ERR_QP_TAGDATA_FREE_FAILURE,,Failed to free new metadata of TAGDATA table.
+2275,ERR_QP_TAGDATA_INSERT_SELECT_IN_EE,,The INSERT SELECT statement to the TAGDATA table is not allowed in enterprise edition.
+2276,ERR_QP_TAGDATA_COMPONENT_EXISTS,,Component table (%s) of TAGDATA table already exists.
+2277,ERR_QP_TAGDATA_COMPONENT_NAME_RESERVED,,Table or index name that starts with '_TAG' is reserved.
+2278,ERR_QP_UPDATE_INVALID_TABLE_TYPE,,UPDATE statement is not allowed for %s.
+2279,ERR_QP_TAGDATA_INVALID_PRIMARY_NAME,,Invalid tag name insertion to TAGDATA table (name = '%s').
+2280,ERR_QP_TAGDATA_INVALID_BIND_TAGNAME,,Invalid tag name insertion due to wrong bind variable.
+2281,ERR_QP_DURATION_NOT_APPLICABLE,,DURATION clause is not applicable on %s.
+2282,ERR_QP_DELETE_ALREADY_DOING,,The DELETE statement for table '%s' is already been executed.
+2283,ERR_QP_TAGDATA_IN_SUBQUERY_NOT_ALLOWED,,IN subquery on TAGDATA table is not allowed.
+2284,ERR_QP_INTERNAL_NULL_EXIST,,Internal NULL value exists in the condition expression.
+2285,ERR_QP_INTERNAL_ERROR,,Internal error: %s.
+2286,ERR_QP_KV_TABLE_MEMORY_ALLOC,,Memory allocation failed while creating TAGDATA table. You may need to decrease TAG_DATA_PART_SIZE in machbase.conf.
+2287,ERR_QP_TAGDATA_NAME_TRUNCATED,,TAGDATA name value (%s) is too long.
+2288,ERR_QP_AGGR_EXPECTED,,Aggregate function is expected at (%.*s).
+2289,ERR_QP_NON_CONST,,Non-constant expression is not allowed for PIVOT values.
+2290,ERR_QP_CANNOT_ALTER,,%s cannot be altered.
+2291,ERR_QP_INVALID_TABLE_NAME_TAG,,Table name 'TAG' must be used for TAGDATA table.
+2292,ERR_QP_TAGDATA_INVALID_CONSTRAINT_ORDER,,"The order of columns in TAGDATA table must be (PRIMARY, BASE TIME, SUMMARIZED, other columns, .. )."
+2293,ERR_QP_NO_BIND_PARAM_COLUMN,,Column meta for bind param[%d] is not available.
+2294,ERR_QP_TAGDATA_JOIN,,Joining more than one TAGDATA table is not supported.
+2295,ERR_QP_INVALID_ORDINAL_NUMBER,,Invalid ordinal number ID_COLUMN (%lld) and TIME_COLUMN (%lld).
+2296,ERR_QP_INTERPOLATION_ONE_BETWEEN,,Interpolation requires only one BETWEEN expression.
+2297,ERR_QP_BETWEEN_HAS_INVALID_EXPR,,BETWEEN has invalid expression (%s).
+2298,ERR_QP_NOT_FACTOR_OF_INTERPOLATION_INTERVAL,,FREQUENCE must be a factor of INTERPOLATION_INTERVAL (%lld).
+2299,ERR_QP_ONLY_BETWEEN_SUPPORTED,,Only BETWEEN condition is supported.
+2300,ERR_QP_INSUFFICIENT_COLUMN_FOR_INTERPOLATION,,Interpolation column is missing. (%s)
+2301,ERR_QP_INSUFFICIENT_PROPERTIES_FOR_INTERPOLATION,,Some properties are missing for interpolation.
+2302,ERR_QP_INVALID_INTERVAL_INTERPOLATION_PROPERTY,,Invalid interpolation interval property: %lld.
+2303,ERR_QP_INVALID_ROLLUP_UNIT,,You must use higher ROLLUP unit.
+2304,ERR_QP_INTERPOLATION_VIEW_LIMIT,,Interpolation is not applicable on (%s).
+2305,ERR_QP_INTERPOLATION_ONE_TARGET,,JOIN is not applicable for interpolation.
+2306,ERR_QP_CHEKPOINT_INVALID_SIZE,,Interpolation interval value(%lld) should be less than checkpoint interval value(%lld).
+2307,ERR_QP_ROLLUPUNIT_INTERVALVALUE,,Interpolation interval value(%lld) should be less than ROLLUP unit (%s).
+2308,ERR_QP_ROLLUPUNIT_CHECKPOINTVALUE,,Checkpoint interval value(%lld) should be less than ROLLUP unit (%s).
+2309,ERR_QP_INVALID_INTERPOLATION_DIVIDE,,Checkpoint interval value(%lld) should be divide by interpolation value(%lld).
+2310,ERR_QP_INVALID_CHECKPOINT_INTERPOLATION_PROPERTY,,Invalid interpolation checkpoint property: %lld.
+2311,ERR_QP_INVALID_KEYWORD_INTERPOLATION,,%s cannot be used in interpolation query.
+2312,ERR_QP_NOT_INTERPOLATION_TABLE,,Rollup delete can only be done on the Interpolation Tag table.
+2313,ERR_QP_ROLLUP_REBUILD_RANGE_ERROR,,Unable to execute ROLLUP DELETE with the given range.
+2314,ERR_QP_TAG_UNSUPPORT_DURATION_BACKUP,,Regular duration backup does not support a backup of the TAG table (Try incremental backup which permits the action on the TAG table).
+2315,ERR_QP_FOG_SNAPSHOT_NOT_SUPPORTED,0A000,Snapshot is not supported.
+2316,ERR_QP_INVALID_EXPR_IN_DURATION,,Invalid expression in DURATION clause: %.*s
+2317,ERR_QP_FUNCTION_EXECUTION,,Function execution failed: %s
+2318,ERR_QP_LOOKUP_NODE_CONNECT_FAIL,,Cannot connect to the lookup node.
+2319,ERR_QP_LOOKUP_NODE_ERROR,,Error on Lookup Node
+2320,ERR_QP_LOOKUP_NODE_PENDING,,Lookup Node is not ready
+2321,ERR_QP_LOOKUP_NODE_NIL,,No data was found in the lookup node.
+2322,ERR_QP_LOOKUP_TABLE_MISSING_PRIMARY_KEY,,Mandatory column definition (PRIMARY KEY) is missing.
+2323,ERR_QP_EXEC_FUNCTION_NOT_SUPPORTED_TABLE_TYPE,,EXEC %s is not supported for %s table type.
+2324,ERR_QP_USED_TAG_ID_DATA,,Cannot delete tagmeta. there exist data with deleted_tag key.
+2325,ERR_QP_INTEGER_OVERFLOW,22003,Integer %s type overflow.
+2326,ERR_QP_EDGE_BACKUP_MOUNT_NOT_SUPPORTED,0A000,Backup/Mount is not supported.
+2327,ERR_QP_PIVOT_IN_ROLLUP_NOT_SUPPORTED,0A000,Pivot is not supported in rollup query.
+2328,ERR_QP_TAGMETA_INSERT_COUNT_EXCEEDED,,Cannot insert a new tag since the number of tags has exceeded MAX_TAG_COUNT(%lld).
+2329,ERR_QP_TAGMETA_INSERT_COUNT_EXCEEDED_LIMIT,,Cannot insert a new tag since the number of tags has exceeded TAG_COUNT_LIMIT(%lld).
+2330,ERR_QP_KV_INSUFFICIENT_MANDATORY,,Mandatory column definition (ULONG / DATETIME) is missing.
+2331,ERR_QP_RANGE_EXPR,,RANGE expression is not applicable on the table (%s).
+2332,ERR_QP_UNABLE_CREATE_INDEX_ON_COLUMN,,Unable to create an index on the column (%s).
+2333,ERR_QP_KV_TABLE_PREDICATE_MAX_OVER,,Column (%s) cannot exceed %d.
+2334,ERR_QP_TAG_INDEX_NOT_YET_SUPPORTED,,Tag Index is not yet supported.
+2335,ERR_QP_FAILED_TO_DELETE_ALL,,Failed to delete all on this table. It is recommended to use EXEC TABLE_REFRESH(%s).
+2336,ERR_QP_CASCADE_ONLY_TAG_TABLE,,CASCADE option is not applicable on %s.
+2337,ERR_QP_TAGMETA_DUPLICATE_FLAG,,Unable to define more than one column attribute (%s).
+2339,ERR_QP_TAGMETA_DIFFERENT_SUMMARY_TYPE,,The type of %s column (%s) is different from that of VALUE column (%s).
+2340,ERR_QP_TAGMETA_NOT_FOUND_SUMMARY_VALUE,,SUMMARIZED column does not exist for %s.
+2341,ERR_QP_SUMMARY_GREATER_THAN_USL,,SUMMARIZED value is greater than UPPER LIMIT.
+2342,ERR_QP_SUMMARY_LESS_THAN_LSL,,SUMMARIZED value is less than LOWER LIMIT.
+2343,ERR_QP_LSL_GREATER_THAN_USL,,LOWER LIMIT must not be greater than UPPER LIMIT.
+2344,ERR_QP_NOT_NUMERIC_TYPE,42804,Not numeric type. (%s)
+2345,ERR_QP_INVALID_TAGMETA_FLAG_ON_OTHER_TABLE,,Column flag (%s) is only allowed for TAGMETA table.
+2346,ERR_QP_DEFAULT_ONLY_FOR_TYPE_DATETIME,,Column type (%s) is not allowed for default value.
+2347,ERR_QP_DEFAULT_ONLY_FOR_FLAG_SYSDATE,,SYSDATE is only allowed for default value.
+2348,ERR_QP_ALTER_SET_PROP_NOT_SUPPORT_ON_CLUSTER,0A000,Alter table set %s not support on cluster.
+2349,ERR_QP_BIND_VARIABLE_NOT_SUPPORTED_NEW_TAG,0A000,Bind variable is not supported for new tag.
+2350,ERR_QP_WINDOW_FUNCTION_OVER_EXISTS,,The function (%s) requires OVER clause.
+2351,ERR_QP_NO_WINDOW_CONTEXT,,Window function is allowed only in SELECT list.
+2352,ERR_QP_FUNCTION_OVER,,OVER clause is not applicable on (%s).
+2353,ERR_QP_OVER_INVALID_TYPE,,Invalid data type (%s) in OVER clause.
+2354,ERR_QP_OVER_CONSTANT,,Constant is not allowed in OVER clause.
+2355,ERR_QP_TYPE_UNSUPPORTED,,Type (%s) is not supported.
+2356,ERR_QP_FIRST_DAY_OF_THE_MONTH,,Origin must be the first day of the month.
+2357,ERR_QP_JOIN_NOT_APPLICABLE,,JOIN is not applicable on the table (%s).
+2358,ERR_QP_INVALID_METADATA_ALTER_TABLE,,"When altering a table, the METADATA keyword is only applied to the tag table."
+2359,ERR_QP_TAG_TABLE_ONLY_META_CHANGE,,Tag table (%s) can only be modified in the metadata area.
+2360,ERR_QP_WINDOW_FUNCTION_NOT_ALLOWED,,Window function is not allowed with %s.
+2361,ERR_QP_TABLE_STRUCTURE_MODIFIED,,Table (%d) structure was modified.
+2362,ERR_QP_STATEMENT_NOT_SUPPORTED,0A000,This statement is not supported.
+2363,ERR_QP_JOIN_OPERAND_CROSSES_SIDES,,Each equality operand must reference tables from only one JOIN side in Cluster Edition.
+2364,ERR_QP_TRANSACTION_DEADLOCK,40P01,Deadlock detected. The TRANSACTION was rolled back.
+2365,ERR_QP_TRANSACTION_ABORTED,25P02,The TRANSACTION is aborted. Issue ROLLBACK before executing another statement.
+2366,ERR_QP_TRANSACTION_CLEANUP_FAILED,,TRANSACTION resource is unavailable while cleanup or schema recovery is incomplete.
+2367,ERR_QP_TRANSACTION_CURSOR_ABORTED,,The cursor was invalidated by a TRANSACTION rollback.
+2368,ERR_QP_SAVEPOINT_REQUIRES_TRANSACTION,,SAVEPOINT requires an explicit TRANSACTION.
+2369,ERR_QP_FILL_DURATION_REQUIRED,,"Specify a duration in the FILL policy, for example FILL(%s 2s)."
+2370,ERR_QP_FILL_DURATION_INVALID,,"FILL(%s) requires a positive fixed duration, such as 2s or 1m30s."
+2371,ERR_QP_FILL_MODIFIER,,"Invalid FILL modifier (%.*s %.*s) for policy (%.*s). Use MAX AGE with PREV or PREV(alias), or MAX GAP with LINEAR."
+2372,ERR_QP_FILL_NONE_COMBINATION,,FILL(NONE) must be specified alone.
+2373,ERR_QP_FILL_POLICY_COUNT,,FILL has %d policies for %d aggregate outputs. Specify one policy or one per aggregate output.
+2374,ERR_QP_FILL_PREV_REFERENCE,,Invalid FILL PREV reference (%.*s). %s
+2375,ERR_QP_FILL_PREV_TYPE,,Invalid FILL PREV reference (%.*s) with type %s for output type %s. %s
+2376,ERR_QP_FILL_LINEAR_KEY_COUNT,,"LINEAR FILL has %d series keys. It supports at most one series key, including GROUP BY keys."
+2377,ERR_QP_INTERPOLATE_OPTIONS,,Invalid INTERPOLATE JOIN options. %s
+2378,ERR_QP_INTERPOLATE_RESULT_COLUMN,,Column (%s%s%.*s) is unavailable after INTERPOLATE JOIN. Use an output column from COLUMNS or a supported join key.
+2379,ERR_QP_INTERPOLATE_GAP,,"INTERPOLATE JOIN MAX GAP requires a positive fixed duration, such as 5m, or a positive integer nanosecond expression in parentheses."
+2380,ERR_QP_SAMPLE_INTERVAL,,"SAMPLE BY requires a positive interval with one unit: ns, us, ms, s, m, h, d, w, mo, or y. Examples: 1ns, 1mo."
+2381,ERR_QP_TIME_JOIN_TOLERANCE,,"TOLERANCE requires a nonnegative fixed duration, such as 0ns or 5m, or a nonnegative integer nanosecond expression in parentheses that does not reference input rows."
+2382,ERR_QP_HORIZON_OFFSET,,Invalid HORIZON offset. %s
+2383,ERR_QP_WINDOW_INTERVAL_UNIT,,"WINDOW JOIN RANGE requires a single time unit: ns, us, ms, s, m, h, or d."
+2384,ERR_QP_SAMPLE_RANGE_ALIGNMENT,,SAMPLE BY FROM/TO requires ALIGN TO CALENDAR or the default alignment.
+2385,ERR_QP_PIVOT_DUPLICATE_VALUE,,PIVOT IN values must be distinct.
+2386,ERR_QP_RECURSIVE_CTE_AGGREGATE_OR_WINDOW,,Aggregate and window functions are not supported in the recursive term of a CTE.
+2387,ERR_QP_LOG_WRITE_REQUIRES_AUTOCOMMIT,,LOG writes require auto-commit.
+2388,ERR_QP_NONTRANSACTIONAL_WRITE_IN_TRANSACTION,,Writes to this table type are not supported in a transaction.
+2389,ERR_QP_SAVEPOINT_NOT_FOUND,3B001,Savepoint '%s' does not exist.
+2390,ERR_QP_TABLE_CLEANUP_PENDING,,Table name %s is waiting for cleanup of an incomplete CREATE or DROP. Restart the server to use this name.
+2391,ERR_QP_TIE_CONFLICT,21000,E_TIE_CONFLICT: %s. %s
+2392,ERR_QP_RECURSIVE_CTE_INPUT,0A000,Recursive CTE '%s' requires TRANSACTION tables in its %s. Use %s '%s' after the recursive CTE.
+2393,ERR_QP_JOIN_ON_FUTURE_TABLE,,JOIN ON cannot reference a table that appears later in FROM.
+2600,ERR_QP_WRONG_SEQUENCE_TABLE_TYPE,,SEQUENCE property is not applicable in the table.
+2601,ERR_QP_INVALID_FUNCTION_IN_SEQUENCE_COLUMN,,Invalid function in a SEQUENCE column. NEXTVAL must be used.
+2602,ERR_QP_INVALID_NEXTVAL_FUNCTION_QUERY,,NEXTVAL is applicable only in INSERT statement.
+2603,ERR_QP_INVALID_COLUMN_NEXTVAL,,NEXTVAL is applicable only in SEQUENCE columns.
+2604,ERR_QP_INVALID_SEQUENCE_COLUMN_DATA_TYPE,,Sequence column must be LONG type.
+2651,ERR_QP_EXIST_DEPENDENT_ROLLUP_TABLE,,Dependent ROLLUP (%s) exists.
+2652,ERR_QP_NOT_ROLLUP_TABLE,,Not a ROLLUP table. (%s)
+2653,ERR_QP_ROLLUP_INTERVAL_GREATER_THAN_SRC_ROLLUP,,Rollup interval must be greater than source rollup interval.
+2654,ERR_QP_ROLLUP_NOT_FOUND,,ROLLUP (%s) is not found.
+2655,ERR_QP_ROLLUP_INTERVAL_DIVIDE_REMAINDER_ZERO,,Rollup interval source rollup interval Must Divide Zero.
+2656,ERR_QP_ROLLUP_INTERVAL_POSITIVE_INTEGER,,Rollup interval must positive integer.
+2657,ERR_QP_ROLLUP_INTERVAL_SMALLER_THAN_YEAR,,Rollup interval must be smaller than year.
+2658,ERR_QP_ROLLUP_NOT_ENABLE,,ROLLUP is not enabled for %s.
+2659,ERR_QP_ROLLUP_MAX_COUNT,,Rollup maximum count is 100.
+2670,ERR_QP_ROLLUP_SOURCE_USERID,,Rollup user ID(%d) is not equal to Source user ID(%d)
+2671,ERR_QP_ROLLUP_COLUMN_INVALID_TYPE,,Invalid type for ROLLUP column (%s).
+2672,ERR_QP_ROLLUP_JSON_PATH_NOT_EXISTS,,Json path is not specified on %s.
+2673,ERR_QP_ROLLUP_JSON_PATH_EXISTS,,Json path is not applicable on %s.
+2674,ERR_QP_ROLLUP_NOT_FOUND_COLUMN,42703,ROLLUP query must have a target column.
+2675,ERR_QP_CAN_SCAN_ONE_ROLLUP_COLUMN,,Cannot use more than one ROLLUP column in a ROLLUP query.
+2676,ERR_QP_NOT_TAG_TABLE,,Not a TAG table.
+2677,ERR_QP_INVALID_ROLLUP_TIME_UNIT,,Invalid rollup time unit (%s).
+2678,ERR_QP_NEED_SUMMARIZED_COLUMN,,WITH ROLLUP requires a SUMMARIZED column.
+2679,ERR_QP_AUTO_GENERATE_ROLLUP_FAIL,,Failed to create ROLLUP by WITH ROLLUP option.
+2680,ERR_QP_PROCESS_ALREADY_START,,PROCESS %s (%s) is already started.
+2681,ERR_QP_PROCESS_ALREADY_STOP,,PROCESS %s (%s) is already stopped.
+2682,ERR_QP_ROLLUP_EXT_TYPE_DIFFER,,ROLLUP extension type is different.
+2683,ERR_QP_TAGDATA_SCAN_OTHER_TIME_COLUMN_IN_ROLLUP,,Cannot read a column (%s) in ROLLUP query because it is not a ROLLUP time column.
+2684,ERR_QP_NOT_EXIST_DEPENDENT_ROLLUP_TABLE,,Dependent ROLLUP table does not exist.
+2685,ERR_QP_NO_APPLICABLE_ROLLUP_TABLE,,There are no applicable ROLLUP tables.
+2686,ERR_QP_RENAME_NO_APPLICABLE_ROLLUP_TABLE,,The names of column(%s) associated with ROLLUP cannot be changed.
+2687,ERR_QP_ROLLUP_WAKEUP_INTERVAL_SMALLER_THAN_SRC_ROLLUP,,Rollup wakeup interval must be same or smaller than rollup interval.
+2688,ERR_QP_ROLLUP_WAKEUP_INTERVAL_DIVIDE_REMAINDER_ZERO,,Rollup wakeup interval must exactly divide the rollup interval.
+2689,ERR_QP_CUSTOM_ROLLUP_FROM_ALIAS_NOT_ALLOWED,,Cannot use alias in custom ROLLUP SELECT FROM clause.
+2690,ERR_QP_CUSTOM_ROLLUP_OWNER_MISMATCH,,"Custom ROLLUP source and destination table owners must be same. (source:%s, destination:%s)"
+2691,ERR_QP_INDEX_TABLE_OWNER_MISMATCH,,"Index owner and table owner must be same. (index owner:%s, table owner:%s)"
+2692,ERR_QP_CIRCULAR_VIEW_DEFINITION,,Circular view definition is not allowed: (%s).
+2693,ERR_QP_INDEX_WAIT_TIMEOUT,,Index (%s) build wait timed out. The build was not canceled.
+2694,ERR_QP_INDEX_BUILD_FAILED,,Index (%s) build failed (%d): %s
+2695,ERR_QP_SEARCH_ARGUMENT,,Invalid search argument: %s
+2696,ERR_QP_SEARCH_INDEX_NOT_READY,,INDEX_NOT_READY: no usable BM25 generation for the requested text column.
+2698,ERR_QP_DROP_CASCADE_COMMIT_UNKNOWN,,DROP CASCADE metadata commit state is uncertain; server restart is required. (%s)
+2699,ERR_QP_DROP_CASCADE_PENDING,,DROP CASCADE is committed; cleanup requires server restart. (%s)
+2700,ERR_QP_DUPLICATE_RETENTION,,Policy (%s) already exists.
+2701,ERR_QP_NOT_EXISTS_RETENTION,,Policy (%s) does not exist.
+2702,ERR_QP_EXIST_DEPENDENT_RETENTION_TABLE,,Policy (%s) is in use.
+2703,ERR_QP_NOT_EXISTS_RETENTIONJOB,,Table (%s) has no retention policy.
+2704,ERR_QP_DUPLICATE_RETENTIONJOB,,Table (%s) already has a retention policy.
+2705,ERR_QP_RETENTION_DURATION_RANGE,,Retention duration must be longer than 1 day.
+2706,ERR_QP_RETENTION_INTERVAL_RANGE,,Retention interval must be longer than 1 hour.
+2707,ERR_QP_RETENTION_TABLE_TYPE,,Retention is not applicable on the table (%s).
+2708,ERR_QP_RETENTION_PRIVILEGE,42501,Only SYS user can create or drop RETENTION.
+2813,ERR_QP_INVALID_ROLLUP_EXPR,,"Invalid ROLLUP expression. (Token = %s, Unit = %lld)"
+2814,ERR_QP_INVALID_ROLLUP_TARGET,,Invalid ROLLUP target. BASETIME column of TAGDATA table is the only target.
+2815,ERR_QP_DIFFERENT_ROLLUP_EXPR,,Different ROLLUP expressions are used in a single SELECT query.
+2816,ERR_QP_INVALID_USE_IN_ROLLUP,,Only rollup column with aggregate function can be referenced in ROLLUP SELECT query.
+2817,ERR_QP_INVALID_ROLLUP_NOT_SELECT,,ROLLUP expression must be used in SELECT query.
+2818,ERR_QP_UNSUPPORT_ROLLUP_TARGET,,Invalid ROLLUP target (%s).
+2819,ERR_QP_ROLLUP_RUNNING,,ROLLUP thread is running.
+2820,ERR_QP_ROLLUP_NOT_RUNNING,,ROLLUP thread is not running.
+2821,ERR_QP_OPERATION_IN_PROGRESS,,Another DDL/DELETE/SNAPSHOT is in progress.
+2822,ERR_QP_INVALID_EXPRESSION_IN_ROLLUP_QUERY,,Invalid expression in ROLLUP query : %.*s
+2823,ERR_QP_ROLLUP_SELECT_FROM,,Invalid table in ROLLUP query: %s
+2824,ERR_QP_CUSTOM_ROLLUP_FIRST_COLUMN_NOT_TAGNAME,,"In custom ROLLUP SELECT, first column must be TAG key column (%s)."
+2825,ERR_QP_INVALID_EXTENDED_COLUMN_ROLLUP_QUERY,,Extended column(%s) cannot be used in ROLLUP query.
+2826,ERR_QP_CANT_REVOKE,,User (%s) can't revoke from table (%s.%s).
+2827,ERR_QP_USER_NO_GRANT_PRIV,42501,User does not have grant privileges.
+2828,ERR_QP_USER_NO_REVOKE_PRIV,42501,User does not have revoke privileges.
+2829,ERR_QP_USER_ONLY_SYS_CAN_DO_CREATE_DROP,,Only SYS user can create or drop user.
+2830,ERR_QP_USER_NO_PRIV_TABLE_FOR_EACH_CASE,42501,The user does not have (%s) privilege on table(%s.%s).
+2831,ERR_QP_USER_NO_GRANT_UPDATE_PRIV_FOR_LOG_TABLE,,You can't grant UPDATE privilege on Log Table.
+2832,ERR_QP_USER_NO_REVOKE_UPDATE_PRIV_FOR_LOG_TABLE,,You can't revoke UPDATE privilege on Log Table.
+2833,ERR_QP_USER_SELECT_ONLY_FOR_MOUNT_TABLE,,You can only grant SELECT privileges on Mounted database.
+2834,ERR_QP_PASSWORD_REUSED,,Cannot use new password as previously used.
+2835,ERR_QP_USER_NO_PRIV_DATABASE_FOR_EACH_CASE,42501,The user does not have (%s) privilege on database(%s).
+2837,ERR_QP_CUSTOM_ROLLUP_NOT_SUPPORTED_IN_CLUSTER,0A000,Custom rollup is not supported in cluster edition.
+2838,ERR_QP_USER_NO_MOUNT_PRIV,42501,The user(%s) does not have mount privileges.
+2839,ERR_QP_DATABASE_NOT_FOUND,3D000,Database (%s) does not exist.
+2840,ERR_QP_DATABASE_NOT_ACTIVE,,Database (%s) is not an active database.
+2841,ERR_QP_DATABASE_USE_IN_TRANSACTION,,Cannot change the current database while a transaction is active.
+2842,ERR_QP_DATABASE_ALREADY_EXISTS,42P04,Database (%s) already exists.
+2843,ERR_QP_DATABASE_SELF_DROP,,Cannot drop current database (%s).
+2844,ERR_QP_DATABASE_DEFAULT_DROP,,Default database (%s) cannot be dropped.
+2845,ERR_QP_DATABASE_READ_ONLY,,Database (%s) is read only.
+2846,ERR_QP_DATABASE_RESERVED_NAME,,Database name (%s) is reserved and cannot be used.
+2847,ERR_QP_PREPARED_CATALOG_CHANGED,,Prepared statement target database (%s) changed.
+2848,ERR_QP_READ,,READ %s: %s
+2849,ERR_QP_COPY,,COPY %s: %s
+2850,ERR_QP_MULTIPLE_STATEMENTS,42601,Multiple SQL statements are not allowed in a single request.
+2851,ERR_QP_INDETERMINATE_PARAMETER,42P18,Cannot determine parameter type. Specify a bind type or use CAST.
+2852,ERR_QP_PAGE_COUNT,2201W,Invalid row count in FETCH or LIMIT.
+2853,ERR_QP_PAGE_OFFSET,2201X,Invalid row count in OFFSET.
+2854,ERR_QP_INTERVAL_FIELD,22015,Interval field out of range.
+2855,ERR_QP_INTERVAL_TEXT,22007,Invalid interval literal.
+2856,ERR_QP_INTERVAL_ZERO,22012,Division of an interval by zero.
+2857,ERR_QP_DDL_SAVEPOINT,25001,Cannot execute DDL while a savepoint is active.
+2858,ERR_QP_DDL_CURSOR,25001,Cannot execute DDL while a cursor is open.
+2859,ERR_QP_DDL_APPEND,25001,Cannot execute DDL while an append handle is open.
+2860,ERR_QP_DDL_RESUME,08006,Failed to resume the transaction after DDL. Reconnect.
+2861,ERR_QP_VIEW_COLUMN_CHANGED,,View column (%s.%s) no longer matches its source. Recreate the view.
+3000,MMP_STMT_OVERFLOWS,,"Statement ID overflow (Limit = %u, Curr = %u)."
+3001,MMP_STMT_QUERY_ZERO,,Statement query length is zero.
+3002,MMT_TASK_POOL_INITIALIZE_ERROR,,Task pool initialization error.
+3003,MMS_STMT_POOL_INITIALIZE_ERROR,,Statement pool initialization error.
+3004,MMT_QUEUE_CREATE_ERROR,,Queue creation error.
+3005,MMS_STMT_ALLOC_ERROR,,Statement allocation error.
+3006,MMP_META_UNKNOWN_TYPE_ERROR,,Unknown meta type error (typecode is %u). Internal error.
+3007,MMP_PROTOCOL_BUFFER_INSUFFICIENT,,Insufficient protocol buffer size. Increase it.
+3008,MMP_PROTOCOL_STATE_INVALID,,"Invalid protocol state. Check your application again. (Protocol = %s, State = %s)"
+3009,MMP_EXECUTE_PROTOCOL_DATA_INVALID,,Invalid execute protocol data (%s).
+3010,MMS_FETCH_PROTOCOL_INSUFFICIENT,,Error in fetch protocol: not enough buffer size to execute it. Increase the size.
+3011,MMP_SEND_ERROR,,Send error.
+3012,MMP_MEMORY_ALLOC_ERROR,,Memory allocation error.
+3013,MMP_STMT_APPEND_TABLE_ZERO,,Invalid table name for append table. Table name is omitted.
+3014,MMP_APPEND_PROTOCOL_DATA_INVALID,,Invalid append protocol data (%s).
+3015,MMP_STMT_APPEND_NO_ENDIAN,,Endian is not specified for append. Check endian information.
+3016,MMP_STMT_APPEND_MAX_COLUMN,,Too many columns are specified for append. Cannot append more than %d columns
+3017,MMP_STMT_APPEND_MAX_RECORD_SIZE,,Too large record size for append. Cannot append more than %d bytes per record.
+3018,MMP_STMT_APPEND_MAX_BLOCK_SIZE,,The specified maximum block size (%d) was exceeded. Check the application's append data structure.
+3019,MMP_STMT_EXPLAIN_PLAN_ERROR,,Explain plan error. Use it for SELECT statement only.
+3020,MMP_STMT_EXPLAIN_ONLY_DIRECT_EXECUTE,,Explain plan is not allowed in prepared mode.
+3021,MMP_CONNECT_VERSION_MISMATCHED,,"Protocol versions do not match: server (%d.%d.%d), client (%d.%d.%d)."
+3022,MMP_OS_GET_HANDLE_LIMIT_ERROR,,Failed to get handle limit from the system.
+3023,MMP_OS_CHECK_HANDLE_LIMIT_ERROR,,Handle limit(%d) from the system is less than that of property(%d). Tune system handle limit or decrease the property 'HANDLE_LIMIT'
+3024,ERR_MM_SESSION_ID_NOT_FOUND,,Invalid session ID (%llu).
+3025,ERR_MM_SESSION_SELF_OP_ERROR,42501,Not enough privileges to manipulate the session. (%llu)
+3026,ERR_MM_SESSION_DIFF_USER_CANCEL,,You should log in with the same user name in the target session. Now (%d) Target(%d)
+3027,ERR_MM_SESSION_CANCELLED,57014,This statement has been canceled.
+3028,ERR_MM_NO_SESSION_PROPETY,,Invalid session property name. Name (%s) does not exist.
+3029,ERR_MM_SESSION_PROPETY_CONVERT,,Error in converting session property (%s). Cannot convert string (%s) to integer.
+3030,ERR_MM_SESSION_PROPETY_VALUE_RANGE,22023,Invalid session property value. Check the session value (%s)
+3031,ERR_MM_PROTOCOL_BROKEN,,Protocol error.
+3032,ERR_MM_LICENSE_NO_META,,Error in getting license meta. Check DB image and binary.
+3033,ERR_MM_LICENSE_OPEN_META,,Error in opening meta.
+3034,ERR_MM_LICENSE_EXEC_META,,Error in executing meta.
+3035,ERR_MM_LICENSE_CLOSE_META,,Error in closing meta.
+3036,ERR_MM_LICENSE_EXPIRED,,The license is expired(%s).
+3037,ERR_MM_LICENSE_INVALID,,The license is invalid or the license file does not exist(%s).
+3038,ERR_MM_LICENSE_VIOLATION,,License violation detected (%s). contact sales@machbase.com
+3039,ERR_MM_SESSION_COUNT_EXCEED,53300,Session count exceeded the maximum (%llu).
+3040,ERR_MM_SHUTDOWN_FAIL,,Unable to shutdown since the server is busy.
+3041,ERR_MM_APPEND_BATCH,,AppendBatch error: %s.
+3042,ERR_MM_RECOVERY_BEGUN,,Recovery in progress.
+3043,ERR_MM_EXECARRAY_NOT_FOR_SELECT,,Array Execute is not applicable for SELECT query.
+3044,MMP_CONNECT_WRONG_TIMEZONE,,Invalid TIMEZONE string: %s.
+3045,ERR_MM_INVALID_CONTEXT,,Invalid context at %s.
+3046,ERR_MM_CM_ERROR,,Communication module error (rc=%d): [%s].
+3047,ERR_MM_FUNCTION,,Failed to call function %s (rc=%d)
+3048,ERR_MM_PREPARED_STMT_USER_CHANGED,,Prepared statement cannot be used after CONNECT USER.
+3200,ERR_MM_SERVER_NOT_RUNNING,,Server is not running.
+3201,ERR_MM_INVALID_STMT_STATE,,Invalid statement state: (%d)
+3202,ERR_MM_COLUMN_RANGE,,Column index is out of range.
+3203,ERR_MM_BUFFER_SIZE_EXCEEDED,,The data length exceeded the buffer size.
+3204,ERR_MM_APPEND_PARAM_IP_STRING_NULL,,Append data ip string is null.
+3205,ERR_MM_APPEND_PARAM_DATETIME_STRING_NULL,,Append data datetime string(%s) is null.
+3206,ERR_MM_INVALID_COLUMN_TYPE,,Invalid column type (%d).
+3207,ERR_MM_INVALID_STMT_TYPE,,Invalid statement type (%d).
+3208,ERR_MM_SERVER_THREAD_ERR,,Server thread error: %d - %s
+3209,ERR_MM_BUSY_STMT_STATE,,statement is busy. (%d)
+3210,ERR_MM_CONN_INVALID_STATE,,This connection already has been already disconnected
+3211,ERR_MM_DB_EXIST,,Database already exists.
+3212,ERR_MM_DB_NOT_EXIST,,Database does not exist.
+3213,ERR_MM_SERVER_RUNNING,,Server is running.
+3214,ERR_MM_DBS_OPEN_FAIL,,Failed to open dbs(%s) directory.
+3215,ERR_MM_ALTER_SESSION,,ALTER SESSION statement is not supported.
+3216,ERR_MM_SERVER_CONNECT,,Cannot connect to Machbase server at %s:%d (rc=%d).
+3217,ERR_MM_CM_PORT_IN_USE,,Communication module error (rc=%d): [%s] Port (%d) is already in use.
+4000,CMI_PROTOCOL_MSG_ERROR_IN_CONNECTION,,Protocol message error in connection.
+4001,CMI_PROTOCOL_LENGTH_ERROR_IN_CONNECTION,,Protocol length error in connection (%llu but %llu).
+4002,CMI_DOUBLE_CREATE_COMMUNICATION_CHANNEL,,Cannot create duplicate communication channels.
+4003,CMI_SOCKET_CREATION_ERROR,,Socket creation error (%d).
+4004,CMI_BIND_ERROR,,Socket bind error. Errorcode is (%d)
+4005,CMI_LISTEN_ERROR,,Listen error (%d).
+4006,CMI_POLL_CREATION_ERROR,,Poll creation error (%d).
+4007,CMI_POLL_ADD_ERROR,,Poll add error (%d).
+4008,CMI_CONNECTION_ERROR,,Creation error (%d).
+4009,CMI_SEND_ERROR,,Send error (%d).
+4010,CMI_RECV_ERROR,,Receive error (%d).
+4011,CMI_DISPATCH_ERROR,,Dispatch error (%d).
+4012,CMI_SETSOCKOPT_ERROR,,nbp_sock_set_opt() error (%d).
+4013,CMI_RECV_RETRY_ERROR,,Failed to receive accept data repeatedly in %u milliseconds.
+4014,CMI_MEMORY_ALLOC_ERROR,,Memory allocation error.
+4015,CMI_INVALID_PROTOCOL_ERROR,,Receive invalid protocol (%d).
+4016,CMI_TIMEDOUT_ERROR,,Communication timed out error. (%d)
+4017,CMI_SOCKET_CLOSED,,Remote socket closed.
+4018,CMI_INVALID_BIND_IP_ADDR,,BIND_IP_ADDRESS [%s] is invalid
+4019,CMI_BIND_ADDR_NOT_AVAILABLE,,BIND_IP_ADDRESS [%s] is not available. Errorcode is[%d]
+4020,CMI_BIND_PORT_INUSE,,Port[%d] is already in use. Errorcode is [%d]
+4021,CMI_OS_NOT_SUPPORT_FUNCTION,,Function[%s] is not supported in this OS[%s]
+4999,ERR_QP_ROLLUP_NOT_SUPPORTED_ON_DISTANCE_AXIS,,ROLLUP is not supported on DISTANCE axis TAG table.
+6000,ERR_LM_FUNCTION_EXECUTION,,"Function execution failed: ""%s""."
+6001,ERR_LM_RESPONSE_FAILED,,Response failed: %s
+6002,ERR_LM_ACCEPT_TIMEOUT,,"Accept timeout: ""%s:%u""."
+6003,ERR_LM_SEND_BUFFER_OVERFLOW,,"Send buffer overflow: ""%s""."
+6004,ERR_LM_COMMAND_EXECUTION_FAILED,,"Command execution failed: Application-Id = %u, Command-Code = %u."
+6005,ERR_LM_UNSUPPORTED_COMMAND,,"Unsupported command: Application-Id = %u, Command-Code = %u."
+6006,ERR_LM_ALREADY_CONNECTED,,"Already connected: ""%s""."
+6007,ERR_LM_CSTR_TO_INT32_FAILED,,"Failed to convert string ""%s"" to int."
+6008,ERR_LM_DESTINATION_HOST_TOO_LONG,,"Destination-Host too long: ""%s""."
+6009,ERR_LM_DISCONNECTED,,"Disconnected: ""%s""."
+6010,ERR_LM_HOST_NOT_FOUND,,"Host not found: ""%s""."
+6011,ERR_LM_GROUPED_AVP_TOO_DEEP,,Grouped AVP too deep: %d.
+6012,ERR_LM_HANDSHAKE_TIMEOUT,,"Handshake timeout: ""%s""."
+6013,ERR_LM_INITIALIZED,,Link manager already initialized.
+6014,ERR_LM_INVALID_HEADER,,"Invalid header: ""%s""."
+6015,ERR_LM_INVALID_HOST,,"Invalid host: ""%s"" and ""%s""."
+6016,ERR_LM_INVALID_PORT_NO,,Invalid port no: %d.
+6017,ERR_LM_MESSAGE_TOO_LONG,,Message too long: %d
+6018,ERR_LM_MISSING_AVP,,"Missing AVP: ""%s"""
+6019,ERR_LM_NOT_INITIALIZED,,Link manager not initialized.
+6020,ERR_LM_NO_OPENED_GROUPED_AVP_FOUND,,No opened grouped AVP found.
+6021,ERR_LM_NULL_POINTER_ACCESS,,"NULL pointer access: ""%s""."
+6022,ERR_LM_ORIGIN_HOST_TOO_LONG,,"Origin-Host too long: ""%s""."
+6023,ERR_LM_REQUIRE_REQUEST_MESSAGE,,Require request message.
+6024,ERR_LM_SESSION_ID_TOO_LONG,,"Session-Id too long: ""%s""."
+6025,ERR_LM_CONNECTION_TIMEOUT,,"Connection timeout: ""%s""."
+6026,ERR_LM_UNABLE_TO_BIND_ADDRESS,,"Unable to bind address: ""%s""."
+6027,ERR_LM_ABORT_CALLBACK_TIMEOUT,,"Abort callback: ""Timeout""."
+6028,ERR_LM_ABORT_CALLBACK_DISCONNECTED,,"Abort callback: ""Disconnected""."
+6029,ERR_LM_ABORT_CALLBACK_SHUTDOWN,,"Abort callback: ""Shutdown""."
+6030,ERR_LM_NO_MORE_ADDRESS,,"No more address: ""%s""."
+6031,ERR_LM_HANDSHAKE_FAILED,,"Handshake failed: ""%s""."
+6032,ERR_LM_PROCESS_MEMORY_LIMIT,,Failed to allocate connection (Current Allocate Memory / PROCESS_MAX_SIZE (%llu/%llu)).
+6033,ERR_LM_ABORT_CONN_FREED,,connection object for (%s) has been freed. please retry.
+6034,ERR_LM_ABORT_SEND_RETRY_COUNT_EXHAUSETED,,The number of send repetitions has been exhausted.
+7000,ERR_XM_CREATE_HASH,,Error in creating hashtable for global metadata.
+7001,ERR_XM_OPEN_META,,Error in opening meta. Cannot open meta database.
+7002,ERR_XM_EXEC_META,,Error in executing meta. Cannot execute meta database
+7003,ERR_XM_CLOSE_META,,Error in closing meta. Cannot close meta database.
+7004,ERR_XM_FETCH_META,,Error in fetching meta.
+7005,ERR_XM_GLOB_OBJECT_NOT_EXISTS_BY_LOID,,"No global object found. (Local Object ID=%llu, Host=%s)"
+7006,ERR_XM_GLOB_OBJECT_NOT_EXISTS_BY_GOID,,"No global object found. (Global Object ID=%llu, Host=%s)"
+7007,ERR_XM_GLOB_OBJECT_EXISTS,,"Global object already exists. (Global Object ID=%llu, Host=%s)"
+7008,ERR_XM_HASH_ADD_FAILURE,,Error in hash add (Memory allocation failed).
+7009,ERR_XM_STATEMENT_ALREADY_EXISTS,,Failed to add query statement due to unfinished one.
+7010,ERR_XM_STATEMENT_NO_EXISTS,,Failed to find query statement.
+7011,ERR_XM_NOT_SUPPORTED_YET,0A000,This query type is not supported yet.
+7012,ERR_XM_NOT_SUPPORTED_PLANNODE_YET,0A000,This plan node (%s) is not supported yet.
+7013,ERR_XM_STATEMENT_CANCELLED,57014,Statement is canceled by the broker.
+7014,ERR_XM_NODE_INFO_EXISTS,,Node information already exists.
+7015,ERR_XM_INVALID_MESSAGE,,Invalid message from XM: %u
+7016,ERR_XM_DDL_ON_WAREHOUSE_NOT_SUPPORTED,0A000,DDL/DELETE statement on warehouse node is not supported.
+7017,ERR_XM_NOT_SUPPORTED_AGG_FUNC_YET,0A000,This aggregate function (%s) is not supported yet.
+7018,ERR_XM_STANDBY_INSERT,,INSERT/APPEND to warehouse standby is not available.
+7019,ERR_XM_UNSUPPORTED_STMT_TYPE,,Unsupported query statement type in the Cluster Edition.
+7020,ERR_XM_INTERNAL_ERROR,,XM internal error (XMART_POINT:%s)
+7021,ERR_XM_XMART_TARGET_NOT_NODE_ID,,[XM-ART] Targeted node is not valid. (%s)
+7022,ERR_XM_ERROR_VIA_ANSWER_MSG,,An error occurred after processing a %s message. [Src='%s']: %s
+7023,ERR_XM_ERROR_STAFF_ALREADY_GONE,,Execution unit from remote note is already gone.
+7024,ERR_XM_INVALID_APPEND_ON_WAREHOUSE,,APPEND operation on warehouse node is not supported.
+7025,ERR_XM_INVALID_NODE_HOSTS,,Host information from broker is invalid. Please check coordinator's status.
+7026,ERR_XM_CLUSTER_INVALID,,Cluster node information is invalid.
+7027,ERR_XM_CLUSTER_CHANGED,,Cluster node information has changed during query execution.
+7028,ERR_XM_CANNOT_EXPLAIN_STAGE,,This execution plan does not need to generate stage(s).
+7029,ERR_XM_CLUSTER_CONNECTION_ABORT_TIMEOUT,,Cluster connection aborted: Time-out
+7030,ERR_XM_CLUSTER_CONNECTION_ABORT_LINK_BROKEN,,Cluster connection aborted: Disconnected by warehouse.
+7031,ERR_XM_BLOCKED_BY_DEACTIVATED_MODE,,DML/DDL is disabled in DEACTIVATED mode.
+7032,ERR_XM_DELETE_NOT_AVAILABLE,,DELETE is not available since a read-only group exists.
+7033,ERR_XM_WAREHOUSE_DROPPED_OUT,,Participating warehouse has been dropped out.
+7034,ERR_XM_INVALID_BROKER_STORED,,Broker info has been changed. Please free statement and initalize again.
+7035,ERR_XM_WAREHOUSE_DIRECT_DML_NOW_ALLOWED,,Direct DML on warehouse is not allowed.
+7036,ERR_XM_WAREHOUSE_NOT_AVAILABLE,,Warehouse is not available.
+7037,ERR_XM_STAGE_MEMORY_LIMIT,,"Execution stage memory usage exceeded the limit. (used: %llu, maximum: %llu)"
+7038,ERR_XM_ARCHIVE_INTERNAL_ERROR,,XM archiving error occurred. (%s)
+7039,ERR_XM_BROKER_DISCONN,,Broker (%s) is disconnected.
+7040,ERR_XM_BROKER_NOT_LEADER,,Only leader broker can execute DML on LOOKUP table.
+7041,ERR_XM_BROKER_REMOTE_ERROR,,Remote error. (%s)
+7042,ERR_XM_RESTORE_LOOKUP_TIMEOUT,,LOOKUP table restore timeout: (%s)
+7043,ERR_XM_BROKER_NOT_ACTIVE,,Broker is not ACTIVE.
+7044,ERR_XM_VERSION_NOT_MATCH,,XM version does not match. (%s - %s)
+7045,ERR_XM_SNAPSHOT_FAIL,,Snapshot failed: %s.
+7046,ERR_XM_MESSAGE_EXPIRED,,Message %d is expired.
+7047,ERR_XM_SNAPSHOT_RECOVER_IN_PROGRESS,,Snapshot recover is in progress.
+7048,ERR_XM_QUEUE_TIMEOUT,,Queue timeout.
+7049,ERR_XM_VERSION_UNMATCHED,,XM version does not match. (%d - %d)
+7050,ERR_XM_IN_SUBQUERY_NOT_SUPPORTED,0A000,"In a distributed query, an IN subquery is supported only as a top-level AND condition of the WHERE clause."
+7051,ERR_XM_DML_SUBQUERY_DIST_TABLE_NOT_SUPPORTED,0A000,"In a cluster, a subquery of UPDATE or DELETE on a LOOKUP table or TAG metadata cannot read a distributed table such as a LOG or TAG table."
+8000,ERR_CC_FUNCTION_EXECUTION,,"Function execution failed: ""%s""."
+8001,ERR_CC_BUFFER_OVERRUN,,Buffer overrun.
+8002,ERR_CC_END_OF_FILE,,End of file.
+8003,ERR_CC_HEADER_OCCURS_TOO_MANY_TIMES,,"Header occurs too many times: ""%s""."
+8004,ERR_CC_JSON_DEPTH_OUT_OF_RANGE,,JSON depth: Out of range.
+8005,ERR_CC_CONNECTION_TIMEOUT,,Connection timeout.
+8006,ERR_CC_PACKAGE_NOT_FOUND,,"Package not found: ""%s""."
+8007,ERR_CC_FILE_NAME_MISMATCH,,"File name mismatch: ""%s"" and ""%s"""
+8008,ERR_CC_BLOCK_SIZE_OVERRUN,,Block size overrun: %llu and %llu
+8009,ERR_CC_FILE_SIZE_MISMATCH,,File size mismatch: %llu and %llu
+8010,ERR_CC_FILE_READ_SIZE_MISMATCH,,File read size mismatch: %llu and %llu
+8011,ERR_CC_FILE_WRITE_SIZE_MISMATCH,,File write size mismatch: %llu and %llu
+8012,ERR_CC_NODE_NOT_FOUND,,"Node not found: ""%s"""
+8013,ERR_CC_NODE_EXIST,,"Node exist: ""%s"""
+8014,ERR_CC_INVALID_PACKAGE_FILE_SIZE,,"Invalid package file size: ""%s"" = %llu / %llu"
+8015,ERR_CC_UNMATCHED_HOST,,"Unmatched host: ""%s"" and ""%s"""
+8016,ERR_CC_DASHBOARD_INITIALIZED,,Dashboard initialized
+8017,ERR_CC_DASHBOARD_NOT_INITIALIZED,,Dashboard is not initialized
+8018,ERR_CC_NULL_POINTER_ACCESS,,"NULL pointer access: ""%s""."
+8019,ERR_CC_STATUS_NOT_FOUND,,"Status not found: ""%s"""
+8020,ERR_CC_HASH_INSERT_FAILED,,"Hash insert failed: ""%s"""
+8021,ERR_CC_HASH_DELETE_FAILED,,"Hash delete failed: ""%s"""
+8022,ERR_CC_HOST_TOO_LONG,,"Host too long: ""%s"""
+8023,ERR_CC_ACTIVE_TOO_LONG,,"Active too long: ""%s"""
+8024,ERR_CC_COORDINATOR_HOST_TOO_LONG,,"Coordinator-Host too long: ""%s"""
+8025,ERR_CC_SPIN_TIMEOUT,,Spin timeout
+8026,ERR_CC_DDL_DISABLED,,DDL disabled: %s
+8027,ERR_CC_STATUS_UNINITALIZED,,Status uninitialized
+8028,ERR_CC_UNSUPPORTED_NODE_TYPE,,Unsupported Node-Type: %u
+8029,ERR_CC_SEQUENCE_NUMBER_UNINITIALIZED,,Sequence number uninitialized
+8030,ERR_CC_SEQUENCE_NUMBER_UNMATCHED,,Sequence number unmatched: %lld and %lld
+8031,ERR_CC_DDL_INCOMPLETED,,DDL[%lld] incomplete: [%s]
+8032,ERR_CC_INVALID_BROKER_COUNT,,Invalid broker count: %lld
+8033,ERR_CC_DDL_FAILED,,DDL failed
+8034,ERR_CC_DDL_SEQUENCE_NOT_FOUND,,DDL sequence not found
+8035,ERR_CC_INVALID_DDL_STATE,,Invalid DDL state: %lld
+8036,ERR_CC_INVALID_DDL_RETURNED,,Invalid DDL returned: %lld and %lld
+8037,ERR_CC_STANDBY_TOO_LONG,,"Standby too long: ""%s"""
+8038,ERR_CC_INVALID_STATE_CHANGE,,Invalid state change: %u => %u
+8039,ERR_CC_INVALID_STATE,,Invalid state: %u
+8040,ERR_CC_INVALID_NODE_TYPE,,Invalid Node-Type: %u
+8041,ERR_CC_COORDINATOR_INACTIVE,,Coordinator inactive
+8042,ERR_CC_NOT_LEADER,,Only leader can execute DDL.
+8043,ERR_CC_DDL_TIMEOUT,,DDL timeout
+8044,ERR_CC_DDL_ERROR_MESSAGE,,%s
+8045,ERR_CC_DDL_NOT_FOUND,,DDL not found: %llu
+8046,ERR_CC_DDL_INCOMPLETNESS,,"DDL incompleteness: ""%s"""
+8047,ERR_CC_UNSUPPORTED_PACKAGE,,"Unsupported package: ""%s"""
+8048,ERR_CC_DDL_DISABLED_BY_MODE_CHANGE,,DDL disabled by mode change
+8049,ERR_CC_FAILED_TO_FORKED_COMMAND,,Failed to fork and execute command: %s. Please check deployer's trace log.
+8050,ERR_CC_FUNCTION_EXECUTION_WITH_RC,,"Function execution failed: ""%s"" (errno=%d)."
+8051,ERR_CC_DDL_DISABLED_READONLY_GROUP,,DDL disabled because a part of group is not normal.
+8052,ERR_CC_DDLSYNC_EXECUTE_FAILED_AFTER_RETRY,,DDL[%llu] execution during DDL-Sync failed after several attempts.
+8053,ERR_CC_INVALID_OPTION,,Invalid option (%s).
+8054,ERR_CC_GROUP_NOT_FOUND,,Group (%s) is not found.
+8055,ERR_CC_PORT_CHECK_REQUIRED,,Check %s port number (%d).
+8056,ERR_CC_DEPLOYER_DISABLED,,"Deployer is disabled: ""%s""."
+8057,ERR_CC_ONLY_PRIMARY_COORDINATOR_AVAILABLE,,Command is not available in the secondary coordinator.
+8058,ERR_CC_CLUSTER_SYNC_FAILURE,,Cluster synchronization failed.
+8059,ERR_CC_INVALID_DECISION_STATE,,Invaid decision state: %s
+8060,ERR_CC_MISSING_ATTRIBUTE,,Missing attribute: %s
+8061,ERR_CC_ATTRIBUTE_OCCURS_TOO_MANY_TIMES,,Attribute occurs too many times: %s
+8062,ERR_CC_EXECUTE_COMMAND_FAILURE,,Failed to execute command (%s).
+8063,ERR_CC_PACKAGE_ALREADY_EXISTS,,Package name or file name already exists (%s = %s).
+8064,ERR_CC_HOST_RES_INFO_NOT_FOUND,,"Host resource info not found: ""%s"""
+8065,ERR_CC_DISK_INFO_NOT_FOUND,,"Disk info not found: ""%s"""
+8066,ERR_CC_INTEGER_OVERFLOW,,Integer overflow.
+8067,ERR_CC_COORDINATOR_COUNT_EXCEEDED,,The number of coordinators exceeded %d.
+8068,ERR_CC_DDL_DISABLED_BY_INITIAL_STATE,,DDL disabled since some of nodes are in initial states.
+8069,ERR_CC_COORD_ROLE_HANDSHAKE,,Coordinator role handshake failed: [%s]
+8070,ERR_CC_HOST_RESOURCE_DISABLED,,Collecting host resource is disabled.
+8071,ERR_CC_REQUEST_FAILED,,Request to execute command %s failed. (code=%d)
+8072,ERR_CC_CLUSTER_ACTIVATION_FAILED,,Cluster activation failed: %lld / %lld.
+8073,ERR_CC_ENVIRONMENT_VARIABLE_NOT_SET,,Environment (%s) is not set.
+8074,ERR_CC_OPTION_DUPLICATED,,Option duplicated.
+8075,ERR_CC_OPTION_REQUIRED,,Option required (%s).
+8076,ERR_CC_LOCK_FAILED,,Cannot read Lock File! Check $MACHBASE_COORDINATOR_HOME/conf/machbasecoordinator.lock* and Tracelog in $MACHBASE_COORDINATOR_HOME/trc.
+8077,ERR_CC_COORDINATOR_RUNNING,,Machbase coordinator is running.
+8078,ERR_CC_COORDINATOR_NOT_RUNNING,,Machbase coordinator is not running.
+8079,ERR_CC_COORDINATOR_PHASE1_FAILED,,Machbase Coordinator %s Phase1 failed: %s
+8080,ERR_CC_COORDINATOR_PHASE2_FAILED,,Machbase Coordinator %s Phase2 failed: %s
+8081,ERR_CC_COORDINATOR_DEAD,,Machbase Coordinator has been DEAD! Check Tracelog in $MACHBASE_COORDINATOR_HOME/trc.
+8082,ERR_CC_METADATA_NOT_CREATED,,Machbase Coordinator metadata is not created. Check Tracelog in $MACHBASE_COORDINATOR_HOME/trc.
+8083,ERR_CC_METADATA_ALREADY_CREATED,,Machbase Coordinator metadata is already created. Check Tracelog in $MACHBASE_COORDINATOR_HOME/trc.
+8084,ERR_CC_INVALID_PROCESS_ID,,Invalid process id.
+8085,ERR_CC_OPTION_INIT_FAILED,,Option initialization error: %d.
+8086,ERR_CC_OPTION_CHECK_FAILED,,Option check error: %d.
+8087,ERR_CC_OPTION_GET_FAILED,,Option retrieval error: %d (%s).
+8088,ERR_CC_COMMAND_OPTION_NOT_FOUND,,Command option is not found.
+8089,ERR_CC_COLLECTING_HOST_RES_FAILED,,Failed to collect '%s': %s.
+8090,ERR_CC_INVALID_ATTRIBUTE,,Invalid attribute: %s
+8091,ERR_CC_DDL_RECOVERY_FAILED,,DDL recovery failed: %s.
+8092,ERR_CC_DESIRED_STATE_NOT_APPLICABLE,,Desired state (%s) is not applicable.
+8093,ERR_CC_NODE_STILL_RUNNING,,%s is still running.
+8094,ERR_CC_SNAPSHOT_NOT_EXIST,,SNAPSHOT on %s does not exist.
+8095,ERR_CC_RECOVER_NON_READONLY,,Group %s is not readonly mode. Snapshot recovery works only for a readonly group
+8096,ERR_CC_SNAPSHOT_NOT_AVAILABLE,,Snapshot is not available: %s
+8097,ERR_CC_NOT_SCRAPPED,,Warehouse %s is not scrapped. %s only works on a scrapped warehouse.
+8098,ERR_CC_MASTER_NOT_FOUND,,Cannot add lookup node %s (%s) before adding the lookup master node.
+8099,ERR_CC_MASTER_NOT_MONITOR,,Lookup monitor node (%s) cannot change the lookup master node.
+8100,ERR_CC_SNAPSHOT_FAIL_PUBLISH,,Failed to publish SnapshotID to warehouse.
+8101,ERR_CC_NOT_READONLY,,Group (%s) is not readonly.
+8102,ERR_CC_NODE_FIX,,Fix node (%s) failed. (refcnt=%d)
+8103,ERR_CC_LOOKUP_ALREADY_RUNNING,,Lookup node running already. (%s:%d)
+8104,ERR_CC_LOOKUP_CONNECT_FAILED,,Connect to lookup node failed. (%s:%d)
+8105,ERR_CC_LOOKUP_STARTUP_FAILED,,Startup lookup node failed. (%s:%d)
+8106,ERR_CC_NORMAL_SHUTDOWN,,Unable to shutdown warehouse (%s) since it is not INACTIVE status.
+8107,ERR_CC_MESSAGE_EXPIRED,,Expired message (%llu) received.
+8108,ERR_CC_SNAPSHOT_FAIL,,Snapshot failed: %s
+9000,ERR_RP_BUFFER_POOL_ITEM_ALLOC_FAIL,,Failed to allocate buffer pool item.
+9001,ERR_RP_TARGET_FILE_OPEN_FAIL,,"Failed to open replication target file <Table %llu, FileID %llu, PartID %llu - Level %d Type %d>"
+9002,ERR_RP_PROTOCOL_ERROR,,Invalid protocol received.
+9003,ERR_RP_SOCKET_ERROR,,Socket write failed.
+9004,ERR_RP_APPEND_VALUE_ERROR,,Failed to append target table<%llu>.
+9005,ERR_RP_VALUE_BUFFER_ALLOC_MEM_FAIL,,Failed to allocate value buffer.
+9006,ERR_RP_TABLE_CURSOR_OPEN_FAIL,,Failed to open table <%llu>'s cursor.
+9007,ERR_RP_POLL_REMOVE,,Failed to remove poll socket. (%d)
+9008,ERR_RP_POLL_DESTROY,,Failed to destroy poll socket. (%d)
+9009,ERR_RP_CANNOT_REPLICATE2_LARGER,,Cannot replicate to larger dbs.
+9010,ERR_RP_HOST_NOT_FOUND,,"Host not found: ""%s""."

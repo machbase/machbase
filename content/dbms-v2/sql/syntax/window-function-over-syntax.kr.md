@@ -1,9 +1,9 @@
 ---
 type: dbms-v2
-title: "윈도 함수 · OVER, ROWS, RANGE"
+title: 윈도 함수 · OVER, ROWS, RANGE
 weight: 80
 toc: true
-description: "각 측정 행을 유지하며 직전 값, 장비별 순위와 누적합을 구합니다. 동률과 누락된 측정값에 따라 달라지는 결과도 비교합니다."
+description: 각 측정 행을 유지하며 직전 값, 장비별 순위와 누적합을 구합니다. 동률과 누락된 측정값에 따라 달라지는 결과도 비교합니다.
 original: /kr/dbms/reference/sql/syntax/window-function-over-syntax/
 ---
 
@@ -727,7 +727,7 @@ Machbase 9.0 Standard Edition에서는 집계 함수와 프레임에 따라 다�
 |---|---|
 | 전체 파티션의 `COUNT(*)`, `COUNT(expr)` | 파티션마다 한 번 계산합니다. `COUNT(expr)`는 NULL을 제외합니다. |
 | `UNBOUNDED PRECEDING`부터 `CURRENT ROW`까지의 숫자형 `SUM` | 새로 포함된 값만 더합니다. 기본 누적 프레임에도 적용됩니다. |
-| 이동 프레임 | 출력 행마다 해당 범위를 다시 읽습니다. `ROWS 99 PRECEDING`은 현재 행을 포함해 최대 100행을 읽습니다. |
+| 이동 프레임과 그 밖의 일반 집계 | 출력 행마다 해당 범위를 다시 읽습니다. `ROWS 99 PRECEDING`은 현재 행을 포함해 최대 100행을 읽습니다. |
 
 `COUNT(DISTINCT expr)`이나 `WITH PROVENANCE`를 사용하면 프레임을 다시 읽을 수 있습니다. JSON 값을 더하는 SUM에도 위의 숫자형 누적 계산이
 적용되지 않습니다.

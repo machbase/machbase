@@ -1,9 +1,9 @@
 ---
 type: dbms-v2
-title: "백업·복원·마운트 실패"
+title: 백업·복원·마운트 실패
 weight: 50
 toc: true
-description: "복원 실패 뒤 빈 데이터베이스가 열리거나 일부 테이블이 보이지 않을 때, 복구 대상과 백업 시점을 먼저 확인합니다."
+description: 복원 실패 뒤 빈 데이터베이스가 열리거나 일부 테이블이 보이지 않을 때, 복구 대상과 백업 시점을 먼저 확인합니다.
 original: /kr/dbms/troubleshooting/recovery-backup/
 ---
 
@@ -83,6 +83,15 @@ TAG가 포함된 시간 범위 백업 또는 이 이미지에서 이어진 증�
 JDBC로 SQL NULL을 바인딩한 이전 백업에서는 원본의 `IS NULL`이 참이어도 복원 중
 `Error in json load.`가 발생할 수 있습니다. Standard 전체 백업을 9.0의 수정된
 `machadmin -r`로 빈 홈에 복원합니다.
+
+서버를 업그레이드해도 기존 행의 저장 표현이 자동으로 바뀌지 않습니다. **업그레이드 후에 새로 만든
+백업**에도 이전 형식의 행이 남을 수 있으므로 백업을 만든 날짜만으로 판단하지 마세요.
+
+| 복구 방법 | 이전 형식의 JSON NULL 처리 |
+|---|---|
+| 별도의 빈 홈에서 `machadmin -r`로 DB 전체 복원 | 아래 조건에 해당하는 값을 SQL NULL로 교정 |
+| `MOUNT DATABASE` 또는 SQL `RESTORE DATABASE ... FROM DISK` | 교정하지 않음. JSON 읽기 오류가 발생할 수 있음 |
+| 테이블 단위 백업 | 이 방식의 자동 교정을 사용할 수 없음. 검증한 전체 DB 백업 확보 |
 
 - 무결성 검사를 통과한 백업에서 NULL 허용 JSON 열의 길이가 0이고 NULL 표시가 빠진 경우에만
   SQL NULL로 해석합니다. 원본 백업은 바뀌지 않습니다.
