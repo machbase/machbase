@@ -9,9 +9,7 @@ description: 문자열이나 바이너리 값의 길이를 확인합니다. 한�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT LENGTH('MOTOR');

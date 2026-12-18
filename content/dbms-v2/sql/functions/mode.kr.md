@@ -9,13 +9,11 @@ description: 가장 자주 나타난 측정값을 찾습니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
+**Machbase 9.0 Standard 실행 예제**
 
-[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](../sample-data/)
+[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](/kr/dbms-v2/sql/functions/sample-data/)
 
 아래 쿼리는 `V2_FN`의 ID 순서로 10, 20, 20, 50, NULL을 읽습니다.
-
-
 
 ```sql
 SELECT MODE(v)
@@ -41,7 +39,9 @@ MODE(value)
 - 최빈값이 여러 개면 더 작은 값을 반환합니다.
 - 반환 타입은 `DOUBLE`입니다.
 
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 ```sql
 SELECT MODE(alarm_code)
-FROM event_log;
+FROM V2F_EVENT_LOG;
 ```

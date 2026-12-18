@@ -9,9 +9,7 @@ description: 연결을 연 사용자의 내부 ID를 구해 카탈로그의 사�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT SESSION_USER_ID();

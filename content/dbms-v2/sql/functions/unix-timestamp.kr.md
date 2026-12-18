@@ -9,9 +9,7 @@ description: DATETIME의 Unix 시각을 초 단위로 구합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT UNIX_TIMESTAMP(FROM_TIMESTAMP(1000000000));

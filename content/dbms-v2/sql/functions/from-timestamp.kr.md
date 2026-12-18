@@ -9,9 +9,7 @@ description: Unix 기준 나노초를 DATETIME으로 변환합니다. 초 단위
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_TIMESTAMP(FROM_TIMESTAMP(1000000000));
@@ -47,13 +45,13 @@ FROM_TIMESTAMP(1562302560007248869)
 아래 예제는 현재 시각을 그대로 변환하는 경우와 1밀리초(1,000,000나노초)를 빼는 경우를 보여줍니다.
 
 ```sql
-Mach> select sysdate, from_timestamp(sysdate) from test_tbl;
+Mach> select sysdate, from_timestamp(sysdate);
 sysdate                         from_timestamp(sysdate)
 -------------------------------------------------------------------
 2019-07-05 14:00:59 722:822:443 2019-07-05 14:00:59 722:822:443
 [1] row(s) selected.
 
-Mach> select sysdate, from_timestamp(sysdate-1000000) from test_tbl;
+Mach> select sysdate, from_timestamp(sysdate-1000000);
 sysdate                         from_timestamp(sysdate-1000000)
 -------------------------------------------------------------------
 2019-07-05 14:01:05 130:939:525 2019-07-05 14:01:05 129:939:525      -- 1 ms (1,000,000 ns) 차이가 발생함

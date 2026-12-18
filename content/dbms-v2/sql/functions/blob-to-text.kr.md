@@ -9,9 +9,7 @@ description: 저장한 바이트를 원래 문자셋으로 디코딩해 메시�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT BLOB_TO_TEXT(TEXT_TO_BLOB('motor', 'UTF-8'), 'UTF-8');

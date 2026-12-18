@@ -9,9 +9,7 @@ description: 무한대 값이 포함되었는지 확인합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT ISINF(3.5);

@@ -9,9 +9,7 @@ description: 같은 행의 여러 값 가운데 가장 작은 값을 구합니�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT LEAST(3, 9, 4);

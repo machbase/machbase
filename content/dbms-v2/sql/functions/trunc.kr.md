@@ -9,9 +9,7 @@ description: 지정한 소수 자릿수 뒤를 잘라냅니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TRUNC(12.349, 2);
@@ -34,19 +32,19 @@ TRUNC(number [, n])
 ```
 
 ```sql
-Mach> CREATE LOG TABLE trunc_table (i1 DOUBLE);
+Mach> CREATE LOG TABLE num_trunc_table (i1 DOUBLE);
 Created successfully.
 
-Mach> INSERT INTO trunc_table VALUES (158.799);
+Mach> INSERT INTO num_trunc_table VALUES (158.799);
 1 row(s) inserted.
 
-Mach> SELECT TRUNC(i1, 1), TRUNC(i1, -1) FROM trunc_table;
+Mach> SELECT TRUNC(i1, 1), TRUNC(i1, -1) FROM num_trunc_table;
 TRUNC(i1, 1)                TRUNC(i1, -1)
 -----------------------------------------------------------
 158.7                       150
 [1] row(s) selected.
 
-Mach> SELECT TRUNC(i1, 2), TRUNC(i1, -2) FROM trunc_table;
+Mach> SELECT TRUNC(i1, 2), TRUNC(i1, -2) FROM num_trunc_table;
 TRUNC(i1, 2)                TRUNC(i1, -2)
 -----------------------------------------------------------
 158.79                      100

@@ -9,9 +9,7 @@ description: 긴 진동 파형에서 시작 위치와 반환할 점의 수를 �
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT ARRAY_LENGTH(ARRAY_SLICE([10,20,30], 1, 2));

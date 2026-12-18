@@ -9,9 +9,7 @@ description: 접속에 사용한 계정 이름을 확인합니다. 연결 풀에
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT SESSION_USER();

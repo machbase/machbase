@@ -9,9 +9,7 @@ description: 문자열을 지정한 문자 인코딩으로 바꿔 바이트로 �
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_HEX(TEXT_TO_BLOB('AB', 'UTF-8'));

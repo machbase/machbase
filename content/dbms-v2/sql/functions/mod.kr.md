@@ -9,9 +9,7 @@ description: 나눗셈의 나머지를 구해 장비 번호를 순환 그룹에 
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT MOD(10,3);

@@ -8,7 +8,7 @@ description: 측정값 10, 20, 20, 50, NULL로 건수, 합계와 순위가 어�
 
 {{< dbms_since "v9.0.0" >}} Standard
 
-## 준비
+## 다섯 건으로 시작하기
 
 [준비 SQL](/assets/dbms-v2/functions/setup.sql)을 빈 실습 DB에서 한 번 실행합니다. `V2_FN`이 이미 있다면 원래 테이블을 삭제하지 마세요.
 다른 이름을 선택해 예제의 테이블 참조까지 바꿉니다.
@@ -39,6 +39,52 @@ INSERT INTO V2_FN VALUES (5, NULL, 'E');
 실행 결과의 타입은 입력식과 버전에 따라 달라집니다. 개별 함수의 짧은 예제에는 해당 식으로 얻는 결과 타입을 표시합니다.
 근삿값이나 실수의 마지막 자릿수는 출력 정밀도에 따라 다르게 표시될 수 있습니다.
 
+## 참고 예제의 별도 입력 데이터
+
+첫 예제에 `FROM`이 없으면 준비가 필요 없습니다. `V2_FN`을 읽는 예제는 위의 다섯 건으로 충분합니다.
+사전의 **문법과 사용 조건**에서 다른 테이블을 읽을 때만 아래에서 해당 자료를 받으세요.
+`Mach>`로 시작하는 블록은 실행 기록입니다. 직접 입력할 때는 프롬프트와 결과 행을 빼고 SQL만 사용하세요.
+
+각 준비 SQL은 빈 실습 환경에서 한 번 실행합니다. 기존에 같은 이름의 테이블이 있으면
+다른 실습 환경을 사용하세요. 같은 입력을 공유하는 예제를 마칠 때까지 테이블을 남겨 둡니다.
+
+### 설비·이벤트 표본 {#sensors}
+
+[설비·이벤트 준비 SQL](/assets/dbms-v2/functions/sensors.sql)
+
+1초 간격으로 얻은 다섯 개의 센서값 20, 25, 27, 20, 28을 저장합니다.
+`V2F_SENSOR_LOG`의 한 행에는 같은 장비의 시각, 온도, 상태를 담은 JSON도 들어 있습니다.
+정비 로그, API 지연, 전력 등 별도 입력이 필요한 예제도 같은 파일에서 준비합니다.
+
+| 질문 | 테이블 | 확인할 결과 |
+|---|---|---|
+| 온도의 중앙값은? | `V2F_SENSOR_LOG` | [MEDIAN](/kr/dbms-v2/sql/functions/median/) 25 |
+| 24를 넘는 연속 구간은? | `V2F_SENSOR_LOG` | [SERIES BY](/kr/dbms-v2/sql/functions/series/) 2개 구간의 평균 26, 28 |
+| 가장 흔한 경보는? | `V2F_EVENT_LOG` | [MODE](/kr/dbms-v2/sql/functions/mode/) 경보 코드 2 |
+| 전력 곡선 아래 면적은? | `V2F_POWER_LOG` | [AREA](/kr/dbms-v2/sql/functions/area/) 48 kW·s |
+
+### 집계 검산 표본 {#stats}
+
+[집계 준비 SQL](/assets/dbms-v2/functions/stats.sql)
+
+[집계 함수 선택](/kr/dbms-v2/sql/functions/aggregation/)에서 같은 입력을 여러 방식으로 계산해 보세요.
+`V2F_STDDEV_TABLE`의 그룹 1은 1, 2이고 그룹 2는 5, 6입니다. 두 그룹의 평균은 다르지만
+값의 간격이 같아 모집단 표준편차는 모두 0.5입니다. 표본 표준편차는 약 0.707107입니다.
+
+### 시각 변환 표본 {#clocks}
+
+[날짜와 시간 구간 준비 SQL](/assets/dbms-v2/functions/clocks.sql)
+
+`V2F_TIME_BINS`의 시각은 09시 00분 00초, 01초, 03초와 09시 01분 03초입니다.
+[DATE_TRUNC](/kr/dbms-v2/sql/functions/datetime/#date_trunc)로 2초씩 묶으면 00초와 01초가 같은 구간에 포함됩니다.
+같은 네 행을 2분 단위로 묶으면 하나의 구간이 됩니다.
+
 ## 정리
 
-예제를 마치고 직접 생성한 `V2_FN`만 [정리 SQL](/assets/dbms-v2/functions/cleanup.sql)로 삭제합니다.
+실제로 실행한 준비 파일에 맞는 정리 SQL만 선택합니다. 삭제할 테이블 이름을 확인하고
+본인이 만든 것만 삭제하세요. `V2F_SENSOR_LOG`를 사용한 뷰가 있다면 뷰를 먼저 정리합니다.
+
+- [기본 다섯 건과 V2_FN](/assets/dbms-v2/functions/cleanup.sql)
+- [설비·이벤트 표본 10개 테이블](/assets/dbms-v2/functions/sensors-cleanup.sql)
+- [집계 검산 표본 10개 테이블](/assets/dbms-v2/functions/stats-cleanup.sql)
+- [시각 변환 표본 5개 테이블](/assets/dbms-v2/functions/clocks-cleanup.sql)

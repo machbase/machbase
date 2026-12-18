@@ -9,9 +9,7 @@ description: 경로에서 위치와 길이를 지정해 일부 문자열을 꺼�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT SUBSTR('line07',5,2);

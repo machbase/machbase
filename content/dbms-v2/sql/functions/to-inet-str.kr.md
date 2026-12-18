@@ -9,9 +9,7 @@ description: IP 주소를 정해진 인터넷 주소 표기로 변환합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_INET_STR(TO_IPV4('192.0.2.1'));

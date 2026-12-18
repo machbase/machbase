@@ -9,9 +9,7 @@ description: 장비 번호의 왼쪽을 채워 고정 폭 식별자를 만듭니
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT LPAD('72',4,'0');

@@ -9,13 +9,11 @@ description: 0과 1 사이의 비율로 지정한 위치의 분위값을 구합�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
+**Machbase 9.0 Standard 실행 예제**
 
-[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](../sample-data/)
+[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](/kr/dbms-v2/sql/functions/sample-data/)
 
 아래 쿼리는 `V2_FN`의 ID 순서로 10, 20, 20, 50, NULL을 읽습니다.
-
-
 
 ```sql
 SELECT QUANTILE(v, 0.5)
@@ -41,7 +39,9 @@ QUANTILE(value, ratio)
 - 반환 타입은 `DOUBLE`입니다.
 - `PERCENTILE_CONT`와 같은 연속 분위수 의미를 사용합니다.
 
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 ```sql
 SELECT QUANTILE(cpu_usage, 0.75)
-FROM host_metric;
+FROM V2F_HOST_METRIC;
 ```

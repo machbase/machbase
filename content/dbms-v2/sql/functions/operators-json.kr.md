@@ -13,6 +13,8 @@ description: 객체 전체를 유지할지, 센서 속성 한 개를 SQL 값으�
 
 Machbase는 `JSON` 타입 컬럼에 저장된 데이터를 조작 및 조회하기 위한 함수와 JSON dot 표기법을 제공합니다.
 
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 ## 빠른 참조
 
 | 함수/표기법 | 문법 | 설명 |
@@ -43,15 +45,23 @@ json_column.key
 
 ```sql
 -- JSON 컬럼에서 특정 키 값 추출
-SELECT data.temperature AS temp FROM sensor_log;
+SELECT data.temperature AS temp FROM V2F_SENSOR_LOG;
 
 -- WHERE 절에서 사용
-SELECT * FROM sensor_log
+SELECT * FROM V2F_SENSOR_LOG
  WHERE data.status = 'active';
 ```
 
 JSONPath 문자열을 직접 지정할 때는 `data -> '$.temperature'`처럼 `->` 연산자를 사용합니다.
-위의 JSON dot 표기법과 구분하여 작성합니다.
+경로 앞의 `$`가 문서의 시작점입니다. 다음 조회에서 두 열은 같은 측정값을 가리킵니다.
+
+```sql
+SELECT data.temperature AS dot_value, data -> '$.temperature' AS path_value
+FROM V2F_SENSOR_LOG ORDER BY ts;
+```
+
+처음 두 행은 각각 20과 25를 보여 줍니다. 숫자로 비교하거나 집계하려면
+`JSON_EXTRACT_DOUBLE(data, '$.temperature')`처럼 결과 타입을 정합니다.
 
 ---
 
@@ -69,10 +79,10 @@ JSON_SET(json_doc, path, scalar)
 - 배열 요소 갱신(`$.items[0]`)은 지원하지 않습니다.
 
 ```sql
-Mach> SELECT JSON_SET('{"ship":{"status":"READY"}}', '$.ship.status', 'DONE') FROM dual;
+Mach> SELECT JSON_SET('{"ship":{"status":"READY"}}', '$.ship.status', 'DONE');
 {"ship":{"status":"DONE"}}
 
-Mach> SELECT JSON_SET('{"count":0}', '$.count', 42) FROM dual;
+Mach> SELECT JSON_SET('{"count":0}', '$.count', 42);
 {"count":42}
 ```
 
@@ -91,10 +101,10 @@ JSON_SET_JSON(json_doc, path, json_text)
 - 배열 요소 갱신은 지원하지 않습니다.
 
 ```sql
-Mach> SELECT JSON_SET_JSON('{"ship":{}}', '$.ship.owner', '{"name":"machbase"}') FROM dual;
+Mach> SELECT JSON_SET_JSON('{"ship":{}}', '$.ship.owner', '{"name":"machbase"}');
 {"ship":{"owner":{"name":"machbase"}}}
 
-Mach> SELECT JSON_SET_JSON('{"tags":{}}', '$.tags.sensors', '[1,2,3]') FROM dual;
+Mach> SELECT JSON_SET_JSON('{"tags":{}}', '$.tags.sensors', '[1,2,3]');
 {"tags":{"sensors":[1,2,3]}}
 ```
 
@@ -114,10 +124,10 @@ JSON_REMOVE(json_doc, path)
 - JSON 문서 인자가 SQL `NULL`이면 결과는 SQL `NULL`입니다.
 
 ```sql
-Mach> SELECT JSON_REMOVE('{"owner":{"name":"machbase","team":"db"}}', '$.owner.team') FROM dual;
+Mach> SELECT JSON_REMOVE('{"owner":{"name":"machbase","team":"db"}}', '$.owner.team');
 {"owner":{"name":"machbase"}}
 
-Mach> SELECT JSON_REMOVE('{"a":1,"b":2}', '$.a') FROM dual;
+Mach> SELECT JSON_REMOVE('{"a":1,"b":2}', '$.a');
 {"b":2}
 ```
 

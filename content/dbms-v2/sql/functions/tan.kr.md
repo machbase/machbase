@@ -9,9 +9,7 @@ description: 라디안으로 입력한 각도의 탄젠트를 구합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TAN(0);

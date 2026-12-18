@@ -9,7 +9,9 @@ original: /kr/dbms/reference/sql/functions/
 {{< dbms_since >}}
 
 목록에서 함수 이름을 선택하면 입력 예, SQL, 결과 타입을 볼 수 있습니다.
-[공통 실습 데이터](./sample-data/)를 한 번 준비해 집계와 윈도 함수의 차이를 비교하세요.
+첫 예제의 **9.0 Standard**는 실행 환경을 나타냅니다. 각 기능이 처음 지원된 버전과 변경 이력은
+문법 설명의 버전 표지를 확인하세요.
+[공통 실습 데이터](/kr/dbms-v2/sql/functions/sample-data/)를 한 번 준비해 집계와 윈도 함수의 차이를 비교하세요.
 
 {{< v2-finder >}}
 

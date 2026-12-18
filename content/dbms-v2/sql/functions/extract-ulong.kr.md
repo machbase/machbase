@@ -9,9 +9,7 @@ description: 바이너리 프레임 일부를 부호 없는 정수로 읽습니�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT EXTRACT_ULONG(X'FF',0,8);

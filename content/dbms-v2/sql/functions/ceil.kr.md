@@ -9,9 +9,7 @@ description: 입력보다 작지 않은 가장 작은 정수를 구합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT CEIL(-1.2);

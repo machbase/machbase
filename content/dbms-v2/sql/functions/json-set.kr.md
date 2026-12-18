@@ -9,9 +9,7 @@ description: JSON 객체의 경로에 스칼라 값을 지정합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT JSON_SET('{"temp":18}', '$.temp', 20);
@@ -32,7 +30,7 @@ JSON_SET(json_doc, path, scalar)
 ```
 
 ```sql
-Mach> SELECT JSON_SET('{"ship":{"status":"READY"}}', '$.ship.status', 'DONE') FROM dual;
+Mach> SELECT JSON_SET('{"ship":{"status":"READY"}}', '$.ship.status', 'DONE');
 JSON_SET('{"ship":{"status":"READY"}}', '$.ship.status', 'DONE')
 --------------------------------------------------------------------------------
 {"ship":{"status":"DONE"}}

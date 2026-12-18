@@ -9,9 +9,7 @@ description: 괄호 없는 NOW와 트랜잭션 기준의 NOW()를 구분합니�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT NOW, NOW();

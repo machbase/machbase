@@ -9,9 +9,7 @@ description: 각도와 라디안 사이의 변환에 쓰는 원주율을 반환�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT PI();

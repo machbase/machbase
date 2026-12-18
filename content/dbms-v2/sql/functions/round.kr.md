@@ -9,9 +9,7 @@ description: 소수점 아래 표시할 자릿수에 맞춰 수치를 반올림�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT ROUND(12.346,2);

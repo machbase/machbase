@@ -9,13 +9,11 @@ description: 두 값 사이를 보간할 수 있는 연속 분위값을 구합�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
+**Machbase 9.0 Standard 실행 예제**
 
-[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](../sample-data/)
+[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](/kr/dbms-v2/sql/functions/sample-data/)
 
 아래 쿼리는 `V2_FN`의 ID 순서로 10, 20, 20, 50, NULL을 읽습니다.
-
-
 
 ```sql
 SELECT PERCENTILE_CONT(v, 0.75)
@@ -45,8 +43,10 @@ PERCENTILE_DISC(value, ratio)
 - `PERCENTILE_DISC`는 목표 순위에 해당하는 실제 관측값 중 하나를 선택합니다.
 - 두 함수 모두 반환 타입은 `DOUBLE`입니다.
 
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 ```sql
 SELECT PERCENTILE_CONT(latency_ms, 0.95) AS pcont95,
        PERCENTILE_DISC(latency_ms, 0.95) AS pdisc95
-FROM api_log;
+FROM V2F_API_LOG;
 ```

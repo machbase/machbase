@@ -15,6 +15,12 @@ description: 한 개의 요약값이 필요한지, 특정 행의 다른 컬럼�
 
 집계 함수는 여러 행의 값을 하나의 결과로 계산합니다. `GROUP BY` 절과 함께 사용하면 그룹별 집계 결과를 얻을 수 있습니다. NULL 처리는 함수별 규칙을 따릅니다. FIRST/LAST는 선택된 행의 NULL 반환값을 유지합니다.
 
+[SUM부터 값 변경 집계까지 통계 표본 준비](/assets/dbms-v2/functions/stats.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#stats)
+
+`V2F_`로 시작하는 예제는 준비 SQL을 한 번 실행한 뒤 사용합니다. `TS13_`는 [시계열 분석 실습](/kr/dbms-v2/query/#실습-준비)에서 별도로 준비합니다. `COUNT` 예제는 자체 테이블을 만듭니다.
+
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 ## 빠른 참조
 
 | 함수 | 문법 | 설명 |
@@ -42,7 +48,7 @@ description: 한 개의 요약값이 필요한지, 특정 행의 다른 컬럼�
 | AREA | `AREA(y, x)` | 곡선 아래 면적 (사다리꼴 적분) |
 | SLOPE | `SLOPE(y, x)` | 선형 회귀 기울기 |
 | GROUP_CONCAT | `GROUP_CONCAT(col ...)` | 그룹 내 값을 문자열로 연결 |
-| TS_CHANGE_COUNT | `TS_CHANGE_COUNT(col)` | 값 변경 횟수 |
+| TS_CHANGE_COUNT | `TS_CHANGE_COUNT(col)` | 연속된 값의 구간 수. 첫 구간 포함 |
 | TOP_K | `TOP_K(col, k)` | 상위 k개 빈도 값 |
 | PERCENTILE_CONT | `PERCENTILE_CONT(col, ratio)` | 연속 분위수 |
 | PERCENTILE_DISC | `PERCENTILE_DISC(col, ratio)` | 이산 분위수 |
@@ -227,20 +233,27 @@ COUNT(column_name)
 ```
 
 ```sql
-Mach> CREATE LOG TABLE count_table (id1 INTEGER, id2 INTEGER);
-Mach> INSERT INTO count_table VALUES(1, 1);
-Mach> INSERT INTO count_table VALUES(2, 2);
-Mach> INSERT INTO count_table VALUES(null, 4);
+Mach> CREATE LOG TABLE v2f_count_three (id1 INTEGER, id2 INTEGER);
+Mach> INSERT INTO v2f_count_three VALUES(1, 1);
+Mach> INSERT INTO v2f_count_three VALUES(2, 2);
+Mach> INSERT INTO v2f_count_three VALUES(null, 4);
 
-Mach> SELECT COUNT(*) FROM count_table;
+Mach> SELECT COUNT(*) FROM v2f_count_three;
 COUNT(*)
 ---------
 3
 
-Mach> SELECT COUNT(id1) FROM count_table;
+Mach> SELECT COUNT(id1) FROM v2f_count_three;
 COUNT(id1)
 -----------
 2
+```
+
+`v2f_count_three`는 세 행을 입력합니다. [COUNT 상세 예제](/kr/dbms-v2/sql/functions/count/)의 일곱 행과
+구분하세요. 세 행을 확인한 뒤 이 실습에서 직접 만든 테이블만 삭제합니다.
+
+```sql
+DROP TABLE v2f_count_three;
 ```
 
 각 행에 전체 행 수를 표시하려면 `COUNT(*) OVER ()`를 사용합니다. 센서별 개수는 `COUNT(*) OVER (PARTITION BY sensor)`로, NULL이
@@ -262,7 +275,7 @@ SUM(column_name)
 ```
 
 ```sql
-Mach> SELECT c1, SUM(c2) FROM sum_table GROUP BY c1;
+Mach> SELECT c1, SUM(c2) FROM V2F_SUM_TABLE GROUP BY c1;
 c1          SUM(c2)
 --------------------
 1           6
@@ -287,7 +300,7 @@ AVG(column_name)
 ```
 
 ```sql
-Mach> SELECT id1, AVG(id2) FROM avg_table GROUP BY id1;
+Mach> SELECT id1, AVG(id2) FROM V2F_AVG_TABLE GROUP BY id1;
 id1         AVG(id2)
 ---------------------
 1           2
@@ -306,7 +319,7 @@ MIN(column_name)
 ```
 
 ```sql
-Mach> SELECT MIN(c1) FROM min_table;
+Mach> SELECT MIN(c1) FROM V2F_MIN_TABLE;
 MIN(c1)
 --------
 1
@@ -323,7 +336,7 @@ MAX(column_name)
 ```
 
 ```sql
-Mach> SELECT MAX(c) FROM max_table;
+Mach> SELECT MAX(c) FROM V2F_MAX_TABLE;
 MAX(c)
 -------
 30
@@ -341,13 +354,13 @@ STDDEV_POP(column)
 ```
 
 ```sql
-Mach> SELECT c2, STDDEV(c1) FROM stddev_table GROUP BY c2;
+Mach> SELECT c2, STDDEV(c1) FROM V2F_STDDEV_TABLE GROUP BY c2;
 c2          STDDEV(c1)
 -----------------------
 1           0.707107
 2           0.707107
 
-Mach> SELECT c2, STDDEV_POP(c1) FROM stddev_table GROUP BY c2;
+Mach> SELECT c2, STDDEV_POP(c1) FROM V2F_STDDEV_TABLE GROUP BY c2;
 c2          STDDEV_POP(c1)
 ---------------------------
 1           0.5
@@ -366,12 +379,12 @@ VAR_POP(column_name)
 ```
 
 ```sql
-Mach> SELECT VARIANCE(c1) FROM var_table;
+Mach> SELECT VARIANCE(c1) FROM V2F_VAR_TABLE;
 VARIANCE(c1)
 --------------
 0.333333
 
-Mach> SELECT VAR_POP(c1) FROM var_table;
+Mach> SELECT VAR_POP(c1) FROM V2F_VAR_TABLE;
 VAR_POP(c1)
 -------------
 0.25
@@ -417,7 +430,7 @@ LAST는 마지막 행의 반환식을 반환합니다. 키 개수를 3개로 제
 SELECT code,
        FIRST((time, seq, event_id), price) AS first_price,
        LAST((time ASC, seq ASC, event_id DESC), price) AS last_price
-  FROM raw_tab
+  FROM V2F_RAW_TAB
  GROUP BY code;
 ```
 
@@ -425,7 +438,7 @@ SELECT와 ORDER BY에서 다른 키 방향을 지정하면 각각 별도 후보�
 
 ```sql
 SELECT code, FIRST((time, seq, event_id), price) AS first_price
-  FROM raw_tab
+  FROM V2F_RAW_TAB
  GROUP BY code
  ORDER BY FIRST((time, seq, event_id DESC), price);
 ```
@@ -440,13 +453,13 @@ SELECT code, FIRST((time, seq, event_id), price) AS first_price
 ### 단일 키 예제
 
 ```sql
-Mach> SELECT group_no, FIRST(id, name) FROM firstlast_table GROUP BY group_no;
+Mach> SELECT group_no, FIRST(id, name) FROM V2F_FIRSTLAST_TABLE GROUP BY group_no;
 group_no    first(id, name)
 ----------------------------
 0           John
 1           Grey
 
-Mach> SELECT group_no, LAST(id, name) FROM firstlast_table GROUP BY group_no;
+Mach> SELECT group_no, LAST(id, name) FROM V2F_FIRSTLAST_TABLE GROUP BY group_no;
 group_no    last(id, name)
 ---------------------------
 0           Ryan
@@ -464,7 +477,7 @@ SUMSQ(value)
 ```
 
 ```sql
-Mach> SELECT c1, SUMSQ(c2) FROM sumsq_table GROUP BY c1;
+Mach> SELECT c1, SUMSQ(c2) FROM V2F_SUMSQ_TABLE GROUP BY c1;
 c1          SUMSQ(c2)
 ----------------------
 1           14
@@ -482,7 +495,7 @@ MEDIAN(value)
 ```
 
 ```sql
-SELECT MEDIAN(temp_c) FROM sensor_log;
+SELECT MEDIAN(temp_c) FROM V2F_SENSOR_LOG;
 ```
 
 ---
@@ -496,7 +509,7 @@ MODE(value)
 ```
 
 ```sql
-SELECT MODE(alarm_code) FROM event_log;
+SELECT MODE(alarm_code) FROM V2F_EVENT_LOG;
 ```
 
 ---
@@ -510,7 +523,7 @@ AREA(y, x)
 ```
 
 ```sql
-SELECT AREA(power_kw, sample_sec) FROM power_log;
+SELECT AREA(power_kw, sample_sec) FROM V2F_POWER_LOG;
 ```
 
 ---
@@ -524,7 +537,7 @@ SLOPE(y, x)
 ```
 
 ```sql
-SELECT SLOPE(temp_c, sample_sec) FROM sensor_log;
+SELECT SLOPE(temp_c, sample_sec) FROM V2F_SENSOR_LOG;
 ```
 
 ---
@@ -546,13 +559,13 @@ GROUP_CONCAT(
 ```
 
 ```sql
-Mach> SELECT GROUP_CONCAT(name) FROM concat_table GROUP BY id2;
+Mach> SELECT GROUP_CONCAT(name) FROM V2F_CONCAT_TABLE GROUP BY id2;
 G_NAMES
 ---------
 Jack,Jack,Ram
 Jill,Zara,John
 
-Mach> SELECT GROUP_CONCAT(DISTINCT name SEPARATOR '.') FROM concat_table GROUP BY id2;
+Mach> SELECT GROUP_CONCAT(DISTINCT name SEPARATOR '.') FROM V2F_CONCAT_TABLE GROUP BY id2;
 G_NAMES
 ---------
 Jack.Ram
@@ -563,7 +576,7 @@ Jill.Zara.John
 
 ## TS_CHANGE_COUNT
 
-시간순으로 입력된 컬럼 값의 변경 횟수를 반환합니다. VARCHAR 타입은 지원하지 않습니다.
+첫 값부터 시작해 같은 값이 이어지는 구간을 셉니다. 예를 들어 0, 1, 1, 0의 결과는 3입니다. VARCHAR 타입은 지원하지 않습니다.
 
 {{< callout type="warning" >}}
 Cluster Edition에서는 사용할 수 없습니다.
@@ -574,7 +587,7 @@ TS_CHANGE_COUNT(column)
 ```
 
 ```sql
-Mach> SELECT id, TS_CHANGE_COUNT(ip) FROM ipcount_table GROUP BY id;
+Mach> SELECT id, TS_CHANGE_COUNT(ip) FROM V2F_IPCOUNT_TABLE GROUP BY id;
 id          TS_CHANGE_COUNT(ip)
 --------------------------------
 1           4
@@ -592,7 +605,7 @@ TOP_K(value, k)
 ```
 
 ```sql
-SELECT TOP_K(alarm_code, 3) FROM event_log;
+SELECT TOP_K(alarm_code, 3) FROM V2F_EVENT_LOG;
 -- 결과 예: 101:532,205:317,301:90
 ```
 
@@ -615,10 +628,10 @@ PERCENTILE_DISC(value, ratio)
 ```sql
 SELECT PERCENTILE_CONT(latency_ms, 0.95) AS p95,
        PERCENTILE_DISC(latency_ms, 0.50) AS p50
-FROM api_log;
+FROM V2F_API_LOG;
 
 -- 축약형
-SELECT P05(response_ms), P95(response_ms) FROM web_log;
+SELECT P05(response_ms), P95(response_ms) FROM V2F_WEB_LOG;
 ```
 
 ---
@@ -636,7 +649,7 @@ APPROX_P95(value)
 ```sql
 SELECT APPROX_PERCENTILE(latency_ms, 0.95) AS ap95,
        APPROX_MEDIAN(latency_ms)            AS amedian
-FROM api_log;
+FROM V2F_API_LOG;
 ```
 
 ---
@@ -650,5 +663,5 @@ CUME_DIST(value, threshold)
 ```
 
 ```sql
-SELECT CUME_DIST(latency_ms, 100) FROM api_log;
+SELECT CUME_DIST(latency_ms, 100) FROM V2F_API_LOG;
 ```

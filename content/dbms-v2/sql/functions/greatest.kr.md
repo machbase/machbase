@@ -9,9 +9,7 @@ description: 한 행에서 읽은 여러 채널 중 최댓값을 구합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT GREATEST(3, 9, 4);

@@ -9,9 +9,7 @@ description: 날짜나 숫자를 보고서에서 사용할 형식의 문자열�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_CHAR(TO_DATE('2026-05-02'), 'YYYY-MM-DD');

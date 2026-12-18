@@ -9,13 +9,11 @@ description: 조회 결과의 행에 순번을 부여합니다. 안정적인 순
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
+**Machbase 9.0 Standard 실행 예제**
 
-[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](../sample-data/)
+[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](/kr/dbms-v2/sql/functions/sample-data/)
 
 아래 쿼리는 `V2_FN`의 ID 순서로 10, 20, 20, 50, NULL을 읽습니다.
-
-
 
 ```sql
 SELECT ROWNUM(), id
@@ -83,23 +81,23 @@ INNER_RANK           NAME
 SELECT에 ORDER BY 절이 있으면 Target List의 ROWNUM() 결과가 순차적으로 부여되지 않을 수 있습니다. 이는 ROWNUM()이 ORDER BY보다 먼저 처리되기 때문입니다. 순차 번호가 필요하면 ORDER BY를 포함한 쿼리를 인라인 뷰로 만든 뒤, 외부 SELECT에서 ROWNUM()을 호출하십시오.
 
 ```sql
-Mach> CREATE LOG TABLE rownum_table(c1 INTEGER, c2 DOUBLE, c3 VARCHAR(10));
+Mach> CREATE LOG TABLE rownum_names(c1 INTEGER, c2 DOUBLE, c3 VARCHAR(10));
 Created successfully.
 
-Mach> INSERT INTO rownum_table VALUES(1, 1.0, '');
+Mach> INSERT INTO rownum_names VALUES(1, 1.0, '');
 1 row(s) inserted.
 
-Mach> INSERT INTO rownum_table VALUES(2, 2.0, 'John');
+Mach> INSERT INTO rownum_names VALUES(2, 2.0, 'John');
 1 row(s) inserted.
 
-Mach> INSERT INTO rownum_table VALUES(3, 3.3, 'Sarah');
+Mach> INSERT INTO rownum_names VALUES(3, 3.3, 'Sarah');
 1 row(s) inserted.
 
-Mach> INSERT INTO rownum_table VALUES(4, 4.3, 'Micheal');
+Mach> INSERT INTO rownum_names VALUES(4, 4.3, 'Micheal');
 1 row(s) inserted.
 
 Mach> SELECT ROWNUM(), c2 AS SORT, c3 AS NAME
-    2 FROM   ( SELECT * FROM rownum_table ORDER BY c3 );
+    2 FROM   ( SELECT * FROM rownum_names ORDER BY c3 );
 ROWNUM()             SORT                        NAME
 -----------------------------------------------------------------
 1                    1                           NULL

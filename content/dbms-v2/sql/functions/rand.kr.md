@@ -9,9 +9,7 @@ description: 같은 시드를 사용했을 때 난수의 재현 여부를 비교
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT RAND(5) = RAND(5);

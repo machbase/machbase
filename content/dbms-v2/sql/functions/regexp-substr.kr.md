@@ -9,9 +9,7 @@ description: 센서 이름에서 숫자 부분만 추출합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT REGEXP_SUBSTR('MOTOR-07','[0-9]+');

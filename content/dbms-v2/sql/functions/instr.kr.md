@@ -9,9 +9,7 @@ description: 센서 경로 문자열에서 구분자가 처음 나타나는 위�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT INSTR('line/motor','/');

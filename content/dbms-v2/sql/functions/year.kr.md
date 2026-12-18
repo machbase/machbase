@@ -9,9 +9,7 @@ description: 측정 시각에서 연도를 꺼냅니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT YEAR(TO_DATE('2026-05-02'));

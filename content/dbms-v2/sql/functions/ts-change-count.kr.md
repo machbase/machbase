@@ -9,9 +9,9 @@ description: 시간 흐름을 따라 값이 달라진 횟수를 계산합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
+**Machbase 9.0 Standard 실행 예제**
 
-[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](../sample-data/)
+[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](/kr/dbms-v2/sql/functions/sample-data/)
 
 아래 쿼리는 `V2_FN`의 ID 순서로 10, 20, 20, 50, NULL을 읽습니다.
 
@@ -40,7 +40,7 @@ DROP TABLE V2_TEMP_FN;
 
 {{< v2-cut >}}
 
-특정 컬럼 값의 변경 횟수를 구하는 집계 함수입니다.
+같은 값이 이어지는 구간의 개수를 반환합니다. 첫 번째 값도 새 구간의 시작으로 셉니다.
 
 입력 데이터가 시간순으로 입력된다는 것을 보장할 수 없으므로 1) Join 또는 2) Inline view와 함께 사용할 수 없습니다.
 VARCHAR 타입은 지원하지 않습니다.

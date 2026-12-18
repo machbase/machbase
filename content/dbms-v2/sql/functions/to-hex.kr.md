@@ -9,9 +9,7 @@ description: 센서의 원본 바이트를 16진수 문자열로 점검합니다
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_HEX(TEXT_TO_BLOB('A','UTF-8'));

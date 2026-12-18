@@ -9,13 +9,11 @@ description: 정렬 기준이 가장 이른 행에서 지정한 다른 열을 �
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
+**Machbase 9.0 Standard 실행 예제**
 
-[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](../sample-data/)
+[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](/kr/dbms-v2/sql/functions/sample-data/)
 
 아래 쿼리는 `V2_FN`의 ID 순서로 10, 20, 20, 50, NULL을 읽습니다.
-
-
 
 ```sql
 SELECT FIRST(id, v)
@@ -67,11 +65,13 @@ LAST는 마지막 행의 반환식을 반환합니다. 키 개수를 3개로 제
 
 시간과 seq가 같은 행은 event_id로 구분합니다. time은 ASC로 유지하고 event_id만 DESC로 바꿀 수도 있습니다.
 
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 ```sql
 SELECT code,
        FIRST((time, seq, event_id), price) AS first_price,
        LAST((time ASC, seq ASC, event_id DESC), price) AS last_price
-  FROM raw_tab
+  FROM V2F_RAW_TAB
  GROUP BY code;
 ```
 
@@ -79,7 +79,7 @@ SELECT와 ORDER BY에서 다른 키 방향을 지정하면 각각 별도 후보�
 
 ```sql
 SELECT code, FIRST((time, seq, event_id), price) AS first_price
-  FROM raw_tab
+  FROM V2F_RAW_TAB
  GROUP BY code
  ORDER BY FIRST((time, seq, event_id DESC), price);
 ```

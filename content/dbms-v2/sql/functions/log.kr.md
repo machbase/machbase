@@ -9,9 +9,7 @@ description: 밑을 지정해 신호의 로그값을 계산합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT LOG(2, 8);

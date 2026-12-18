@@ -9,9 +9,7 @@ description: 지정한 경로의 항목을 제거한 JSON 결과를 구합니다
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT JSON_REMOVE('{"temp":18,"id":7}', '$.temp');
@@ -32,7 +30,7 @@ JSON_REMOVE(json_doc, path)
 ```
 
 ```sql
-Mach> SELECT JSON_REMOVE('{"owner":{"name":"machbase","team":"db"}}', '$.owner.team') FROM dual;
+Mach> SELECT JSON_REMOVE('{"owner":{"name":"machbase","team":"db"}}', '$.owner.team');
 JSON_REMOVE('{"owner":{"name":"machbase","team":"db"}}', '$.owner.team')
 --------------------------------------------------------------------------
 {"owner":{"name":"machbase"}}

@@ -9,9 +9,7 @@ description: 장비 상태 번호를 운영자가 읽을 수 있는 표시명으
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT DECODE(1, 1, 'RUN', 0, 'STOP', 'UNKNOWN');

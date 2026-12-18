@@ -9,9 +9,7 @@ description: 기준 온도와 실제 온도의 차이에서 부호를 제거합�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT ABS(21.5 - 23.0);

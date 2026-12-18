@@ -9,9 +9,7 @@ description: DATETIME을 Unix 기준 나노초로 변환합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_TIMESTAMP(FROM_TIMESTAMP(1000000000));
@@ -21,7 +19,7 @@ SELECT TO_TIMESTAMP(FROM_TIMESTAMP(1000000000));
 
 **예상 결과**  `1000000000`
 
-1초는 1,000,000,000나노초입니다. 초 단위의 [UNIX_TIMESTAMP](../unix-timestamp/)와 구별하세요.
+1초는 1,000,000,000나노초입니다. 초 단위의 [UNIX_TIMESTAMP](/kr/dbms-v2/sql/functions/unix-timestamp/)와 구별하세요.
 
 ## 문법과 사용 조건 {#reference}
 

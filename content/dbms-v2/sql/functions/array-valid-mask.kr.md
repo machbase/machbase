@@ -9,9 +9,7 @@ description: NULL이 아닌 원소 위치를 비트로 확인합니다. 첫 원�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_HEX(ARRAY_VALID_MASK([10,NULL,30]));

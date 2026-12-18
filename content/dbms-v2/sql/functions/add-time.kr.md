@@ -9,9 +9,7 @@ description: 점검일에서 날짜와 시간을 더하거나 빼서 다음 작�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT ADD_TIME(TO_DATE('2026-01-30'), '0/0/2 0:0:0');

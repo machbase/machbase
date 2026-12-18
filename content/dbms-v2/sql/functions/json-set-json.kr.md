@@ -9,9 +9,7 @@ description: 문자열로 인용하지 않고 JSON 객체나 배열 자체를 �
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT JSON_SET_JSON('{"temp":18}', '$.temp', '[18,20]');
@@ -32,7 +30,7 @@ JSON_SET_JSON(json_doc, path, json_text)
 ```
 
 ```sql
-Mach> SELECT JSON_SET_JSON('{"ship":{}}', '$.ship.owner', '{"name":"machbase"}') FROM dual;
+Mach> SELECT JSON_SET_JSON('{"ship":{}}', '$.ship.owner', '{"name":"machbase"}');
 JSON_SET_JSON('{"ship":{}}', '$.ship.owner', '{"name":"machbase"}')
 ----------------------------------------------------------------------------
 {"ship":{"owner":{"name":"machbase"}}}

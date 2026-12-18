@@ -13,6 +13,8 @@ description: 장비 코드에서 형식 검사와 값 추출, 교체를 구분�
 
 Machbase는 PCRE(Perl Compatible Regular Expressions) 기반의 정규식 함수를 제공합니다. 모든 정규식 함수는 `VARCHAR` 타입 컬럼에서만 동작합니다.
 
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 ## 빠른 참조
 
 | 함수 | 문법 | 설명 |
@@ -47,17 +49,17 @@ REGEXP_LIKE(source, pattern, match_param)
 ```sql
 -- 'error' 또는 'warn'을 포함하는 메시지 조회 (대소문자 무시)
 SELECT *
-  FROM sensor_text
+  FROM V2F_SENSOR_TEXT
  WHERE REGEXP_LIKE(message, 'error|warn', 'i');
 
 -- 숫자로 시작하는 코드 조회
 SELECT *
-  FROM event_log
+  FROM V2F_EVENT_LOG
  WHERE REGEXP_LIKE(code, '^[0-9]+');
 
--- 이메일 형식 검증
+-- 예제 형식과 일치하는 이메일 찾기
 SELECT name
-  FROM users
+  FROM V2F_USERS
  WHERE REGEXP_LIKE(email, '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
 ```
 
@@ -117,10 +119,10 @@ SELECT REGEXP_SUBSTR('TechOnTheNet', 'a|e|i|o|u', 1, 2, 'i');
 -- 결과: 'O'
 
 -- IP 주소에서 첫 번째 옥텟 추출
-SELECT REGEXP_SUBSTR(ip_str, '[0-9]+', 1, 1) FROM log_table;
+SELECT REGEXP_SUBSTR(ip_str, '[0-9]+', 1, 1) FROM V2F_LOG_TABLE;
 
 -- 로그에서 오류 코드 추출
-SELECT REGEXP_SUBSTR(message, 'ERR-[0-9]+') FROM event_log;
+SELECT REGEXP_SUBSTR(message, 'ERR-[0-9]+') FROM V2F_EVENT_LOG;
 ```
 
 ---
@@ -152,10 +154,10 @@ SELECT REGEXP_REPLACE('TechOnTheNet', 'a|e|i|o|u', 'Z', 1, 2, 'i');
 -- 결과: 'TechZnTheNet'
 
 -- 모든 숫자 제거
-SELECT REGEXP_REPLACE(code, '[0-9]', '') FROM log_table;
+SELECT REGEXP_REPLACE(code, '[0-9]', '') FROM V2F_LOG_TABLE;
 
 -- 공백 정규화 (연속 공백을 단일 공백으로)
-SELECT REGEXP_REPLACE(message, '\s+', ' ') FROM event_log;
+SELECT REGEXP_REPLACE(message, '\s+', ' ') FROM V2F_EVENT_LOG;
 ```
 
 ---

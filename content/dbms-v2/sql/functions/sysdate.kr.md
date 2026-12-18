@@ -9,9 +9,7 @@ description: 현재 시각을 DATETIME으로 읽습니다. 괄호가 없는 의�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT SYSDATE;

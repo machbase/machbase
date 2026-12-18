@@ -9,9 +9,7 @@ description: 이름이 지정한 센서 코드 형식에 맞는지 검사합니�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT REGEXP_LIKE('MOTOR-07', '^MOTOR-[0-9]+$');
@@ -38,8 +36,10 @@ REGEXP_LIKE(source, pattern, match_param)
 - `match_param`은 선택 항목이며 상수 `VARCHAR`여야 합니다. `c`는 대소문자를
   구분하고, `i`는 대소문자를 구분하지 않습니다. 기본값은 `c`입니다.
 
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 ```sql
 SELECT *
-FROM sensor_text
+FROM V2F_SENSOR_TEXT
 WHERE REGEXP_LIKE(message, 'error|warn', 'i');
 ```

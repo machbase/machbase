@@ -9,9 +9,7 @@ description: 장비 상태 코드에서 확인할 비트만 남깁니다. 값 5�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT BITAND(5, 1);

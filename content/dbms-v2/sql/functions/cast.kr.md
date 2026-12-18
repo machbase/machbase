@@ -9,9 +9,7 @@ description: 문자열로 받은 장비 번호를 정수로 바꿔 숫자 기준
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT CAST('007' AS INTEGER);
@@ -317,17 +315,24 @@ SELECT CAST(CAST('"abc"' AS JSON) AS VARCHAR(16));
 CAST는 일반 SQL 표현식이므로 WHERE 조건, `CASE`, `UNION ALL`, VIEW 정의에서도 사용할 수
 있습니다.
 
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 ```sql
 SELECT CASE
          WHEN reading >= 0 THEN CAST(reading AS VARCHAR(32))
          ELSE 'invalid'
        END AS reading_text
-  FROM sensor_log;
+  FROM V2F_SENSOR_LOG;
 
-CREATE VIEW sensor_cast_view AS
+CREATE VIEW V2F_SENSOR_CAST_VIEW AS
 SELECT CAST(sensor_id AS VARCHAR(100)) AS sensor_id_text,
        CAST(value AS DECIMAL(12,3)) AS value_decimal
-  FROM sensor_log;
+  FROM V2F_SENSOR_LOG;
+
+SELECT * FROM V2F_SENSOR_CAST_VIEW;
+
+-- 이 실습에서 만든 뷰만 정리합니다.
+DROP VIEW V2F_SENSOR_CAST_VIEW;
 ```
 
 prepared statement에서도 CAST 구문은 동일합니다. 입력값은 `?` 또는 SDK가 제공하는 named

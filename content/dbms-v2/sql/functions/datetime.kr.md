@@ -19,6 +19,10 @@ description: 문자열 해석, Unix 시각 변환, 구간 경계 계산과 화�
 
 Machbase의 `DATETIME` 타입은 1970-01-01 00:00:00 UTC 이후 경과한 나노초 값을 내부적으로 저장합니다. 날짜/시간 함수는 이 값을 인간이 읽을 수 있는 형식으로 변환하거나 산술 연산을 수행합니다.
 
+[날짜와 시간 구간 표본 준비](/assets/dbms-v2/functions/clocks.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#clocks)
+
+`V2F_UNIX_TABLE`은 빈 상태로 준비됩니다. INSERT는 한 번만 실행합니다. 아래 출력은 UTC+09:00 기준입니다.
+
 ## 빠른 참조
 
 | 함수 | 문법 | 설명 |
@@ -51,7 +55,7 @@ NOW
 ```
 
 ```sql
-Mach> SELECT SYSDATE, NOW FROM t1;
+Mach> SELECT SYSDATE, NOW;
 SYSDATE                         NOW
 -------------------------------------------------------------------
 2017-01-16 14:14:53 310:973:000 2017-01-16 14:14:53 310:973:000
@@ -122,12 +126,13 @@ TO_CHAR(datetime_col [, format_string])
 | `nnn` | 나노초 3자리 (`0~999`) |
 
 ```sql
-Mach> SELECT TO_CHAR(dt, 'YYYY-MM-DD HH24:MI:SS') FROM datetime_table;
+Mach> SELECT TO_CHAR(dt, 'YYYY-MM-DD HH24:MI:SS') FROM V2F_DATETIME_TABLE;
 2014-12-30 11:22:33
 2013-11-11 01:02:03
 
-Mach> SELECT TO_CHAR(dt, 'YYYY-MM-DD HH24:MI:SS mmm.uuu.nnn') FROM datetime_table;
+Mach> SELECT TO_CHAR(dt, 'YYYY-MM-DD HH24:MI:SS mmm.uuu.nnn') FROM V2F_DATETIME_TABLE;
 2014-12-30 11:22:33 444.555.666
+2013-11-11 01:02:03 000.000.000
 ```
 
 ---
@@ -144,13 +149,13 @@ ADD_TIME(column, time_diff_format)
 
 ```sql
 -- 1년 후
-Mach> SELECT ADD_TIME(dt, '1/0/0 0:0:0') FROM t;
+Mach> SELECT ADD_TIME(dt, '1/0/0 0:0:0') FROM V2F_TIME_BINS;
 
 -- 1시간 1분 1초 후
-Mach> SELECT ADD_TIME(dt, '0/0/0 1:1:1') FROM t;
+Mach> SELECT ADD_TIME(dt, '0/0/0 1:1:1') FROM V2F_TIME_BINS;
 
 -- 1년 1개월 1일 전
-Mach> SELECT ADD_TIME(dt, '-1/-1/-1 0:0:0') FROM t;
+Mach> SELECT ADD_TIME(dt, '-1/-1/-1 0:0:0') FROM V2F_TIME_BINS;
 ```
 
 ---
@@ -180,13 +185,13 @@ DATE_TRUNC(field, date_val [, count])
 
 ```sql
 -- 초 단위 절사
-Mach> SELECT COUNT(*), DATE_TRUNC('second', i2) tm FROM t GROUP BY tm ORDER BY 2;
+Mach> SELECT COUNT(*), DATE_TRUNC('second', i2) tm FROM V2F_TIME_BINS GROUP BY tm ORDER BY 2;
 
 -- 2초 단위 절사
-Mach> SELECT COUNT(*), DATE_TRUNC('second', i2, 2) tm FROM t GROUP BY tm ORDER BY 2;
+Mach> SELECT COUNT(*), DATE_TRUNC('second', i2, 2) tm FROM V2F_TIME_BINS GROUP BY tm ORDER BY 2;
 
 -- 2분 단위 절사 (DATE_TRUNC('second', time, 120)과 동일)
-Mach> SELECT COUNT(*), DATE_TRUNC('minute', ts, 2) tm FROM t GROUP BY tm;
+Mach> SELECT COUNT(*), DATE_TRUNC('minute', ts, 2) tm FROM V2F_TIME_BINS GROUP BY tm;
 ```
 
 ---
@@ -201,10 +206,10 @@ DATE_BIN(field, count, source [, origin])
 
 ```sql
 -- 2시간 버킷 (특정 origin 기준)
-SELECT DATE_BIN('hour', 2, time, TO_DATE('2020-01-01 00:00:00')) FROM log ORDER BY time;
+SELECT DATE_BIN('hour', 2, time, TO_DATE('2020-01-01 00:00:00')) FROM V2F_TIME_BINS ORDER BY time;
 
 -- 3시간 버킷 (로컬 타임존 경계 기준)
-SELECT DATE_BIN('hour', 3, ts) FROM t ORDER BY ts;
+SELECT DATE_BIN('hour', 3, ts) FROM V2F_TIME_BINS ORDER BY ts;
 ```
 
 ---
@@ -228,7 +233,7 @@ DAYOFWEEK(date_val)
 | 6 | 토요일 |
 
 ```sql
-SELECT DAYOFWEEK(dt) FROM log_table;
+SELECT DAYOFWEEK(dt) FROM V2F_TIME_BINS;
 ```
 
 ---
@@ -244,7 +249,7 @@ DAY(datetime_col)
 ```
 
 ```sql
-Mach> SELECT YEAR(c1), MONTH(c1), DAY(c1) FROM extract_table;
+Mach> SELECT YEAR(c1), MONTH(c1), DAY(c1) FROM V2F_EXTRACT_TABLE;
 year(c1)    month(c1)   day(c1)
 ---------------------------------
 2001        1           1
@@ -265,8 +270,8 @@ UNIX_TIMESTAMP(datetime_value)
 Mach> SELECT FROM_UNIXTIME(315540671);
 1980-01-01 11:11:11 000:000:000
 
-Mach> INSERT INTO unix_table VALUES (UNIX_TIMESTAMP('2001-01-01'));
-Mach> SELECT * FROM unix_table;
+Mach> INSERT INTO V2F_UNIX_TABLE VALUES (UNIX_TIMESTAMP('2001-01-01'));
+Mach> SELECT * FROM V2F_UNIX_TABLE;
 C1
 -----------
 978274800
@@ -291,7 +296,7 @@ TO_TIMESTAMP(datetime_value)
 Mach> SELECT FROM_TIMESTAMP(1562302560007248869);
 2019-07-05 13:56:00 007:248:869
 
-Mach> SELECT TO_TIMESTAMP(c1) FROM datetime_tbl;
+Mach> SELECT TO_TIMESTAMP(c1) FROM V2F_DATETIME_TBL;
 to_timestamp(c1)
 -----------------------
 1262308210000000000
@@ -301,10 +306,13 @@ to_timestamp(c1)
 
 ```sql
 -- 현재 시각에서 1ms (1,000,000 ns) 전
-SELECT FROM_TIMESTAMP(SYSDATE - 1000000) FROM t;
+SELECT FROM_TIMESTAMP(SYSDATE - 1000000);
 ```
 
 ## 현재 시각 선택 {#clocks}
+
+아래는 시간대를 바꾸어 보는 실습입니다. 별도 연결을 사용하세요. `UTC`로 설정한 뒤
+UTC+09:00 기준의 예제와 대조하려면 새로 연결하거나 세션 시간대를 `Asia/Seoul`로 되돌립니다.
 
 {{< dbms_since "v9.0.0" >}}
 

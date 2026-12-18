@@ -9,9 +9,7 @@ description: 조회 기준점을 지정해 일관된 시간 구간의 시작값�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT DATE_BIN('hour', 2, TO_DATE('2026-01-01 10:07:23'), TO_DATE('2026-01-01 01:00:00'));

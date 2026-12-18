@@ -9,9 +9,7 @@ description: 센서 배열의 위치 하나를 고릅니다. 0부터 세므로 �
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT ARRAY_AT([10,20,30], 1);

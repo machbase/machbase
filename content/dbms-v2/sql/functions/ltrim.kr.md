@@ -9,9 +9,7 @@ description: 코드 왼쪽의 불필요한 채움 문자를 제거합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT LTRIM('007','0');

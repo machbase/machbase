@@ -9,9 +9,7 @@ description: 올바르지 않은 IPv6 주소를 처리합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_IPV6_SAFE('invalid') IS NULL;

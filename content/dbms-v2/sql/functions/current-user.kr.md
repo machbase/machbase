@@ -9,9 +9,7 @@ description: 현재 SQL에 권한을 적용하는 사용자를 확인합니다. 
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT CURRENT_USER();

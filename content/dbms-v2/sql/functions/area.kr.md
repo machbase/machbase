@@ -9,13 +9,11 @@ description: 관측값과 축을 함께 사용해 구간의 면적을 구합니�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
+**Machbase 9.0 Standard 실행 예제**
 
-[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](../sample-data/)
+[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](/kr/dbms-v2/sql/functions/sample-data/)
 
 아래 쿼리는 `V2_FN`의 ID 순서로 10, 20, 20, 50, NULL을 읽습니다.
-
-
 
 ```sql
 SELECT AREA(v, id)
@@ -41,7 +39,9 @@ AREA(y, x)
 - 유효한 점이 2개 미만이면 결과는 `NULL`입니다.
 - 반환 타입은 `DOUBLE`입니다.
 
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 ```sql
 SELECT AREA(power_kw, sample_sec)
-FROM power_log;
+FROM V2F_POWER_LOG;
 ```

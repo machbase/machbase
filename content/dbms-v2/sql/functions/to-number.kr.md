@@ -9,9 +9,7 @@ description: 문자로 도착한 수치를 숫자로 바꿉니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_NUMBER('17.5');

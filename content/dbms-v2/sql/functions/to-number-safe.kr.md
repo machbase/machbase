@@ -9,9 +9,7 @@ description: 수치로 읽을 수 없는 문자열을 구별합니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_NUMBER_SAFE('offline');

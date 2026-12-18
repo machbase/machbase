@@ -9,9 +9,7 @@ description: 입력보다 크지 않은 가장 큰 정수를 구합니다. 음�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT FLOOR(-1.2);

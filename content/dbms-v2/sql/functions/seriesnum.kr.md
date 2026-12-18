@@ -9,7 +9,7 @@ description: SERIES BY 조건이 연속으로 성립한 구간을 구분합니�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
+**Machbase 9.0 Standard 실행 예제**
 
 빈 실습 DB에 `V2_TEMP_FN`이 없는지 확인한 후 순서대로 실행하세요.
 

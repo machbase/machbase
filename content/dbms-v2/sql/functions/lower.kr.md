@@ -9,9 +9,7 @@ description: 대소문자가 섞인 영문 장비 이름을 소문자로 통일�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT LOWER('LineA');

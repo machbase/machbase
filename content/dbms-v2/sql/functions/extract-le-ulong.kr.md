@@ -9,9 +9,7 @@ description: 리틀엔디안 장비 프레임에서 부호 없는 정수를 구�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT EXTRACT_LE_ULONG(X'FE',0,8);

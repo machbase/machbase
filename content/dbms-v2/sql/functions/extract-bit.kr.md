@@ -9,9 +9,7 @@ description: 바이너리 프레임 안의 비트나 숫자를 추출합니다. 
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT EXTRACT_BIT(X'80',0), EXTRACT_LE_BIT(X'80',0);
@@ -61,7 +59,7 @@ EXTRACT_BIT(frame, bit_pos) / EXTRACT_LE_BIT(frame, bit_pos) → TINYINT
 -- frame = 0x80 (1000 0000)
 SELECT EXTRACT_BIT(frame, 0)    AS be_bit0,
        EXTRACT_LE_BIT(frame, 0) AS le_bit0
-FROM t;
+FROM (SELECT X'80' AS frame) bits;
 ```
 
 ### EXTRACT_LONG, EXTRACT_ULONG
@@ -79,8 +77,10 @@ EXTRACT_LE_LONG(frame, start_bit, bit_count) → BIGINT
 -- frame = 0x12 34
 SELECT EXTRACT_ULONG(frame, 0, 16)    AS be_u16,  -- 0x1234
        EXTRACT_LE_ULONG(frame, 0, 16) AS le_u16   -- 0x3412
-FROM t;
+FROM (SELECT X'1234' AS frame) bytes_in;
 ```
+
+첫 열은 4,660이고 두 번째 열은 13,330입니다. 같은 2바이트를 읽어도 어느 바이트를 상위 자리로 해석하느냐에 따라 달라집니다.
 
 ### EXTRACT_FLOAT,EXTRACT_DOUBLE
 
@@ -99,7 +99,7 @@ SELECT EXTRACT_FLOAT(frame, 0)      AS be_f32,
        EXTRACT_LE_FLOAT(frame, 0)   AS le_f32,
        EXTRACT_DOUBLE(frame, 64)    AS be_f64,
        EXTRACT_LE_DOUBLE(frame, 64) AS le_f64
-FROM sensor_bin;
+FROM (SELECT X'3F800000000000003FF0000000000000' AS frame) sensor_bin;
 ```
 
 ### EXTRACT_SCALED_DOUBLE
@@ -116,5 +116,8 @@ EXTRACT_LE_SCALED_DOUBLE(frame, start_bit, bit_count, signed, scale, offset) →
 -- 20비트 센서값, scale 0.01, offset -40.0
 SELECT EXTRACT_SCALED_DOUBLE(frame, 0, 20, 0, 0.01, -40.0)    AS be_value,
        EXTRACT_LE_SCALED_DOUBLE(frame, 0, 20, 0, 0.01, -40.0) AS le_value
-FROM t_bin;
+FROM (SELECT X'010203' AS frame) sample;
 ```
+
+이 설정에서는 앞의 20비트를 큰 쪽부터 읽으면 약 1.28, 작은 쪽부터 읽으면 약 1,931.21이 됩니다.
+실제 센서 프레임은 장비 사양에서 바이트 순서, 비트 시작 위치, 부호 여부를 먼저 확인하세요.

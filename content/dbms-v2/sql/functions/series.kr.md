@@ -36,6 +36,18 @@ description: 한 행을 식별하는 순번과 연속해서 조건을 만족하�
 ROWNUM()
 ```
 
+### 표본 네 행 준비
+
+행 번호가 바뀌는 이유를 확인할 수 있도록 입력 순서와 이름순이 다른 LOG 테이블을 만듭니다.
+
+```sql
+CREATE LOG TABLE V2F_ROWS (c1 INTEGER, c2 DOUBLE, c3 VARCHAR(10));
+INSERT INTO V2F_ROWS VALUES (1, 1.0, NULL);
+INSERT INTO V2F_ROWS VALUES (2, 2.0, 'John');
+INSERT INTO V2F_ROWS VALUES (3, 3.3, 'Sarah');
+INSERT INTO V2F_ROWS VALUES (4, 4.3, 'Micheal');
+```
+
 ### 사용 가능 절
 
 | 사용 가능 | 사용 불가 |
@@ -47,12 +59,12 @@ ROWNUM()
 ```sql
 -- 상위 2개 행만 선택
 Mach> SELECT INNER_RANK, c3 AS NAME
-        FROM (SELECT ROWNUM() AS INNER_RANK, * FROM rownum_table)
+        FROM (SELECT ROWNUM() AS INNER_RANK, * FROM V2F_ROWS)
        WHERE INNER_RANK < 3;
 INNER_RANK           NAME
 --------------------------
-1                    Fourth Row
-2                    Third Row
+1                    Micheal
+2                    Sarah
 ```
 
 ### ORDER BY와 함께 사용
@@ -61,7 +73,7 @@ INNER_RANK           NAME
 
 ```sql
 Mach> SELECT ROWNUM(), c2 AS SORT, c3 AS NAME
-        FROM (SELECT * FROM rownum_table ORDER BY c3);
+        FROM (SELECT * FROM V2F_ROWS ORDER BY c3);
 ROWNUM()    SORT    NAME
 --------------------------
 1           1       NULL
@@ -113,17 +125,27 @@ SERIESNUM()  C1  C2
 
 `SERIES BY` 절은 `ORDER BY`와 함께 사용하며, 지정한 조건을 연속으로 만족하는 행들을 하나의 시리즈로 묶습니다. `SERIESNUM()`으로 각 시리즈를 구분하고, 집계 함수와 조합하면 연속 구간별 통계를 계산할 수 있습니다.
 
+[설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
+
 구간별 통계는 내부 쿼리에서 구간 번호를 생성한 뒤 외부 쿼리에서 집계합니다.
-아래 예제의 `threshold`는 비교할 임계값으로 바꾸어 사용합니다.
+아래 예제의 `threshold`는 표본에 저장한 임계값 24입니다.
+시각 순서로 측정값이 20, 25, 27, 20, 28이면 24를 넘는 구간은 두 곳입니다.
 
 ```sql
 SELECT series_id, COUNT(*), AVG(value)
   FROM (
       SELECT value, SERIESNUM() AS series_id
-        FROM sensor_log
+        FROM V2F_SENSOR_LOG
        ORDER BY ts
        SERIES BY value > threshold
   )
  GROUP BY series_id
  ORDER BY series_id;
+```
+
+앞의 행 번호와 구간 실습을 마친 뒤 직접 만든 테이블만 정리합니다.
+
+```sql
+DROP TABLE V2F_ROWS;
+DROP TABLE T1;
 ```

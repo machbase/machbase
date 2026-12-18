@@ -9,9 +9,7 @@ description: 두 장비 상태 마스크에서 어느 한쪽이라도 켜진 비
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT BITOR(4, 1);

@@ -9,9 +9,7 @@ description: Unix 초 단위로 기록된 시각을 DATETIME으로 읽습니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_TIMESTAMP(FROM_UNIXTIME(1));
@@ -34,12 +32,12 @@ FROM_UNIXTIME(unix_timestamp_value)
 ```
 
 ```sql
-Mach> SELECT FROM_UNIXTIME(315540671) FROM TEST;
+Mach> SELECT FROM_UNIXTIME(315540671);
 FROM_UNIXTIME(315540671)
 ----------------------------------
 1980-01-01 11:11:11 000:000:000
 
-Mach> SELECT FROM_UNIXTIME(UNIX_TIMESTAMP('2001-01-01')) FROM unix_table;
+Mach> SELECT FROM_UNIXTIME(UNIX_TIMESTAMP('2001-01-01'));
 FROM_UNIXTIME(UNIX_TIMESTAMP('2001-01-01'))
 ------------------------------------------
 2001-01-01 00:00:00 000:000:000

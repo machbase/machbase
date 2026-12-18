@@ -849,11 +849,11 @@ Mach> SELECT user_id,
 
 {{< dbms_since "v9.0.0" >}}
 
-- [LTTB(timestamp, value, target[, gap])](../subsample/#lttb)는 삼각형 면적으로 굴곡을 선택합니다. gap으로 나눈 구간의 양끝을 보존하면 target을 넘을 수 있습니다.
+- [LTTB(timestamp, value, target[, gap])](/kr/dbms-v2/sql/functions/subsample/#lttb)는 삼각형 면적으로 굴곡을 선택합니다. gap으로 나눈 구간의 양끝을 보존하면 target을 넘을 수 있습니다.
 - [MINMAX(timestamp, value, target)](/kr/dbms-v2/sql/functions/subsample/#minmax)는 시간 구간별 최소와 최대 원본 행을 선택합니다. 끝 관측을 반드시 보존하지 않습니다.
 - [M4(timestamp, value, target)](/kr/dbms-v2/sql/functions/subsample/#m4)는 구간별 시작, 종료, 최소, 최대 행을 선택하고 같은 행은 한 번만 남깁니다.
 - [UNIFORM(target)](/kr/dbms-v2/sql/functions/subsample/#uniform)는 값과 관계없이 행 위치를 고르게 선택합니다. target 이하 입력은 모두 보존하며 양끝을 포함합니다.
-- [CADENCE(stride[, seed])](../subsample/#cadence)는 행 간격으로 선택합니다. 생략 seed의 offset은 0이며 마지막 행도 보존합니다. stride가 입력 수보다 크면 첫 행만 선택합니다.
+- [CADENCE(stride[, seed])](/kr/dbms-v2/sql/functions/subsample/#cadence)는 행 간격으로 선택합니다. 생략 seed의 offset은 0이며 마지막 행도 보존합니다. stride가 입력 수보다 크면 첫 행만 선택합니다.
 - [SDT(timestamp, value, compdev)](/kr/dbms-v2/sql/functions/subsample/#sdt)는 값 단위의 허용 편차로 직선 구간의 관측을 줄입니다. 기본 RESPECT NULLS이며 IGNORE NULLS도 지정할 수 있습니다.
 
 각 함수는 OVER의 정렬 입력에서 행별 선택 여부 BOOL을 반환합니다. 호출 인자, 범위, NULL 규칙과

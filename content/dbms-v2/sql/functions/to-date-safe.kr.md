@@ -9,9 +9,7 @@ description: 잘못된 날짜 표기가 섞였을 때 변환할 수 없는 입�
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
-{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
-
-
+**Machbase 9.0 Standard 실행 예제**
 
 ```sql
 SELECT TO_DATE_SAFE('not-a-date');
