@@ -298,3 +298,23 @@ dialog input{border:1px solid var(--line);border-radius:8px;width:100%;padding:1
 .syntax-figure details{border:0;border-radius:0;border-top:1px solid var(--line);margin:0;padding:10px 16px;font-size:13px}
 .syntax-figure pre{margin:12px 0;border-radius:8px;font-size:13px;white-space:pre-wrap}
 .prose .syntax-figure a:hover{text-decoration:none}
+
+.inline-finder{margin:20px 0;padding:16px 20px;font-size:14px;border:1px solid var(--line);background:var(--wash);border-radius:11px}
+.inline-finder label{display:block;font-weight:600;color:var(--ink)}
+.inline-finder input{display:block;border:1px solid var(--line);background:var(--paper);width:100%;padding:10px;font-size:16px;border-radius:6px;margin:8px 0}
+.inline-finder ul{max-height:22rem;overflow:auto;padding:0;list-style:none}
+.inline-finder li{padding:10px 2px;border-top:1px solid var(--line)}
+.inline-finder small{margin-left:10px;color:var(--brand)}
+.inline-finder p{margin:4px 0;color:var(--dim)}
+
+.lookup{margin:15px 0 24px;background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:14px 18px;line-height:1.55}
+.lookup label{font-weight:650;color:var(--ink)}
+.lookup input{display:block;width:100%;background:var(--paper);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px 12px;font-size:16px;margin-top:7px}
+.lookup [role=status]{font-size:13px;color:var(--dim)}
+.prose .lookup ul{padding-left:0;list-style:none;max-height:290px;overflow:auto;margin:0}
+.prose .lookup li{padding-top:7px;border-top:1px solid var(--line);margin-top:8px}
+.lookup button{text-align:left;display:block;width:100%;font-size:14px}
+.lookup b{color:var(--link);margin-right:12px}
+.lookup button:hover{text-decoration:underline}
+.lookup span{color:var(--dim)}
+.prose .found-row,.prose .found-row td{background:var(--sand);outline:2px solid var(--warn);outline-offset:-2px}

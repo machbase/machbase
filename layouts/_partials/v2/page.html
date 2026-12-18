@@ -58,7 +58,7 @@
 {{- with .Params.original -}}<a class="compare" href="{{ . }}" target="_blank" rel="noopener">원문 비교 ↗</a>{{ end }}</div>
 <h1>{{ .Title }}</h1>
 {{- with .Params.description -}}<p class="lead">{{ . }}</p>{{- end }}
-{{ if .Params.toc }}<details class="mobile-toc"><summary>이 페이지에서</summary>{{ .TableOfContents }}</details>{{ end }}
+{{ if .Params.toc }}<details class="mobile-toc"><summary>이 페이지에서</summary>{{ replace .TableOfContents "TableOfContents" "MobileContents" | safeHTML }}</details>{{ end }}
 {{- end -}}
 <article class="prose">{{ .Content }}</article>
 {{ if not $home }}

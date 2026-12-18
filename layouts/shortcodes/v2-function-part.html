@@ -1,0 +1,9 @@
+{{- $path := printf "/dbms-v2/sql/functions/%s" (.Get 0) -}}
+{{- with site.GetPage $path -}}
+  {{- $sections := split .Content "<span data-function-entry=\"start\" hidden></span>" -}}
+  {{- if ne (len $sections) 2 }}{{ errorf "%s: no unique function delimiter" .File.Path }}{{ end -}}
+  <p><a href="{{ .RelPermalink }}">{{ .Title }} 예제와 결과 보기 →</a></p>
+  {{ index $sections 1 | safeHTML }}
+{{- else -}}
+  {{- errorf "Missing function page %s" $path -}}
+{{- end -}}

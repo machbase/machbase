@@ -114,7 +114,7 @@
     ['배열|array','sql/types/array'],
     ['python|파이썬','connect/python'],
     ['백업|복원|복구|backup|restore','operations/admin/backup-restore-mount'],
-    ['docker|설치|서버 설치','operations/install'],
+    ['설치|서버 설치','operations/install'],
     ['시간대|timezone|시간 차이','query/time-zones'],
     ['입력|데이터 입력|쓰기','ingestion'],
     ['직접 조회|파일 조회|dfq|read','files/read'],
@@ -168,6 +168,7 @@
         if (hash) anchor = '#'+hash;
       } else if (error && !path && item.url === base+'reference/error-codes/') {
         score = 700;
+        anchor = '?find='+error[1];
       } else if (item.name === q) score = 600;
       else if (item.name.startsWith(q)) score = 400;
       else if (item.name.includes(q)) score = 300;
@@ -218,4 +219,78 @@ document.querySelectorAll('[data-expand-rail]').forEach(button => {
     button.setAttribute('aria-pressed', String(enlarge));
     button.textContent = enlarge ? '원래 크기' : '확대';
   });
+});
+
+document.querySelectorAll('[data-filter]').forEach(filter => {
+  const input = filter.querySelector('input');
+  const list = filter.querySelector('ul');
+  const status = filter.querySelector('[role=status]');
+  const items = [...list.children];
+  function update(){
+    const q = input.value.trim().toLowerCase();
+    list.hidden = q === '';
+    let count = 0;
+    items.forEach(item => {
+      item.hidden = !item.textContent.toLowerCase().includes(q);
+      if(!item.hidden) count++;
+    });
+    status.textContent = q ? count+'개 일치' : '전체 '+items.length+'개';
+  }
+  input.addEventListener('input', update);
+  update();
+});
+
+document.querySelectorAll('[data-lookup]').forEach(widget => {
+  const normalize = s => s.normalize('NFKC').toLowerCase().replace(/[\s_.$-]/g,'');
+  const q = widget.querySelector('input');
+  const list = widget.querySelector('ul');
+  const status = widget.querySelector('[role=status]');
+  const items = [];
+  let latest = '', section = '';
+  function entry(type,node,label,summary) {
+    if (!label) return;
+    items.push({node,type,label,summary,match:normalize(label),body:normalize(summary)});
+  }
+  document.querySelectorAll('.prose h2,.prose h3,.prose h4,.prose tbody tr').forEach(el => {
+    if (el.closest('.lookup')) return;
+    if (el.tagName.startsWith('H')) {
+      if(el.tagName==='H2')section=el.textContent.trim();
+      latest=el.textContent.trim();
+      entry('제목',el,latest,section===latest?'':section);
+    } else {
+      const cells=Array.from(el.cells,c=>c.textContent.trim());
+      entry('항목',el,cells[0],latest+' · '+cells.slice(1).join(' / '));
+    }
+  });
+  const show = () => {
+    let key = normalize(q.value);
+    list.replaceChildren();
+    if(!key){status.textContent='첫 열, 설명 또는 소제목으로 찾기';return;}
+    if(/^(?:err)?\d{3,5}$/.test(key) && location.pathname.match(/\/(error-codes|sqlstate)\//)){
+      key='err'+key.replace(/^err/,'').padStart(5,'0');
+    }
+    const found=items.filter(e=>e.match.includes(key)||e.body.includes(key));
+    const score=e=>e.match===key?3:e.match.startsWith(key)?2:e.match.includes(key)?1:0;
+    found.sort((a,b)=>score(b)-score(a));
+    status.textContent = found.length ? '일치 '+found.length+'개 · 항목 선택 시 본문으로 이동' : '일치하는 항목이 없습니다.';
+    for (const x of found.slice(0,40)) {
+      const li=document.createElement('li'), button=document.createElement('button');
+      const name=document.createElement('b'),summary=document.createElement('span');
+      name.textContent=x.label;summary.textContent=x.summary.slice(0,145);
+      button.append(name,summary);
+      button.addEventListener('click',()=>{
+        for(let p=x.node.parentElement;p;p=p.parentElement) if(p.tagName==='DETAILS')p.open=true;
+        x.node.scrollIntoView({block:'center',inline:'nearest'});
+        x.node.setAttribute('tabindex','-1');
+        x.node.focus({preventScroll:true});
+        x.node.classList.add('found-row');
+        window.setTimeout(()=>x.node.classList.remove('found-row'),3200);
+      });
+      li.append(button);
+      list.append(li);
+    }
+  };
+  q.addEventListener('input',show);
+  q.value=new URLSearchParams(location.search).get('find')||'';
+  show();
 });

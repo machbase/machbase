@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: 윈도우/시리즈 함수
+title: 행 번호와 연속 구간 번호
 weight: 20
 toc: true
 original: /kr/dbms/reference/sql/functions/series/
+description: 한 행을 식별하는 순번과 연속해서 조건을 만족하는 여러 행을 묶는 구간 번호의 차이를 확인합니다.
 ---
+
+센서가 연속으로 기준치를 넘은 횟수를 구한다면 기준을 넘은 행 수와 구간 수가 다릅니다. [SERIESNUM](/kr/dbms-v2/sql/functions/seriesnum/)에서 연속한 두 행이 동일한 번호를 받는 예를 확인하세요.
 
 {{< dbms_since >}}
 

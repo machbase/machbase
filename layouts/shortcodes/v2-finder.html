@@ -1,0 +1,11 @@
+<div class="inline-finder" data-filter>
+  <label>함수 이름 또는 활용 목적 <input type="search" placeholder="예) MAX, 시간, 순위, NULL"></label>
+  <span role="status"></span>
+  <ul hidden>
+    {{- range .Page.RegularPages.ByTitle -}}
+      {{- if .Params.funcgroup }}
+        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> <small>{{ .Params.funcgroup }}</small><p>{{ .Description }}</p></li>
+      {{ end -}}
+    {{- end -}}
+  </ul>
+</div>

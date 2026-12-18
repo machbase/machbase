@@ -8,7 +8,58 @@ original: /kr/dbms/reference/sql/functions/
 
 {{< dbms_since >}}
 
-내장 함수를 카테고리별로 정리합니다.
+목록에서 함수 이름을 선택하면 입력 예, SQL, 결과 타입을 볼 수 있습니다.
+[공통 실습 데이터](./sample-data/)를 한 번 준비해 집계와 윈도 함수의 차이를 비교하세요.
+
+{{< v2-finder >}}
+
+## 이름으로 찾기 {#by-name}
+
+### JSON
+
+[JSON_REMOVE](/kr/dbms-v2/sql/functions/json-remove/) · [JSON_SET](/kr/dbms-v2/sql/functions/json-set/) · [JSON_SET_JSON](/kr/dbms-v2/sql/functions/json-set-json/)
+
+### 날짜와 시각
+
+[ADD_TIME](/kr/dbms-v2/sql/functions/add-time/) · [DATE_BIN](/kr/dbms-v2/sql/functions/date-bin/) · [DATE_TRUNC](/kr/dbms-v2/sql/functions/date-trunc/) · [DAY](/kr/dbms-v2/sql/functions/day/) · [DAYOFWEEK](/kr/dbms-v2/sql/functions/dayofweek/) · [FROM_TIMESTAMP](/kr/dbms-v2/sql/functions/from-timestamp/) · [FROM_UNIXTIME](/kr/dbms-v2/sql/functions/from-unixtime/) · [MONTH](/kr/dbms-v2/sql/functions/month/) · [NOW](/kr/dbms-v2/sql/functions/now/) · [SYSDATE](/kr/dbms-v2/sql/functions/sysdate/) · [TO_DATE](/kr/dbms-v2/sql/functions/to-date/) · [TO_DATE_SAFE](/kr/dbms-v2/sql/functions/to-date-safe/) · [TO_TIMESTAMP](/kr/dbms-v2/sql/functions/to-timestamp/) · [UNIX_TIMESTAMP](/kr/dbms-v2/sql/functions/unix-timestamp/) · [YEAR](/kr/dbms-v2/sql/functions/year/)
+
+### 문자열
+
+[INSTR](/kr/dbms-v2/sql/functions/instr/) · [LENGTH](/kr/dbms-v2/sql/functions/length/) · [LOWER](/kr/dbms-v2/sql/functions/lower/) · [LPAD](/kr/dbms-v2/sql/functions/lpad/) · [LTRIM](/kr/dbms-v2/sql/functions/ltrim/) · [RPAD](/kr/dbms-v2/sql/functions/rpad/) · [RTRIM](/kr/dbms-v2/sql/functions/rtrim/) · [SUBSTR](/kr/dbms-v2/sql/functions/substr/) · [SUBSTRING_INDEX](/kr/dbms-v2/sql/functions/substring-index/) · [UPPER](/kr/dbms-v2/sql/functions/upper/)
+
+### 배열
+
+[ARRAY_AT](/kr/dbms-v2/sql/functions/array-at/) · [ARRAY_LENGTH](/kr/dbms-v2/sql/functions/array-length/) · [ARRAY_SLICE](/kr/dbms-v2/sql/functions/array-slice/) · [ARRAY_SPARSE](/kr/dbms-v2/sql/functions/array-sparse/) · [ARRAY_VALID_MASK](/kr/dbms-v2/sql/functions/array-valid-mask/)
+
+### 변환
+
+[BLOB_TO_TEXT](/kr/dbms-v2/sql/functions/blob-to-text/) · [CAST](/kr/dbms-v2/sql/functions/cast/) · [EXTRACT_BIT](/kr/dbms-v2/sql/functions/extract-bit/) · [EXTRACT_LE_BIT](/kr/dbms-v2/sql/functions/extract-le-bit/) · [EXTRACT_LE_LONG](/kr/dbms-v2/sql/functions/extract-le-long/) · [EXTRACT_LE_ULONG](/kr/dbms-v2/sql/functions/extract-le-ulong/) · [EXTRACT_LONG](/kr/dbms-v2/sql/functions/extract-long/) · [EXTRACT_ULONG](/kr/dbms-v2/sql/functions/extract-ulong/) · [TEXT_TO_BLOB](/kr/dbms-v2/sql/functions/text-to-blob/) · [TO_CHAR](/kr/dbms-v2/sql/functions/to-char/) · [TO_HEX](/kr/dbms-v2/sql/functions/to-hex/) · [TO_INET_STR](/kr/dbms-v2/sql/functions/to-inet-str/) · [TO_IPV4](/kr/dbms-v2/sql/functions/to-ipv4/) · [TO_IPV4_SAFE](/kr/dbms-v2/sql/functions/to-ipv4-safe/) · [TO_IPV6](/kr/dbms-v2/sql/functions/to-ipv6/) · [TO_IPV6_SAFE](/kr/dbms-v2/sql/functions/to-ipv6-safe/) · [TO_NUMBER](/kr/dbms-v2/sql/functions/to-number/) · [TO_NUMBER_SAFE](/kr/dbms-v2/sql/functions/to-number-safe/)
+
+### 세션
+
+[CURRENT_USER](/kr/dbms-v2/sql/functions/current-user/) · [CURRENT_USER_ID](/kr/dbms-v2/sql/functions/current-user-id/) · [NEXTVAL](/kr/dbms-v2/sql/functions/nextval/) · [SESSION_USER](/kr/dbms-v2/sql/functions/session-user/) · [SESSION_USER_ID](/kr/dbms-v2/sql/functions/session-user-id/)
+
+### 수학
+
+[ABS](/kr/dbms-v2/sql/functions/abs/) · [BITAND](/kr/dbms-v2/sql/functions/bitand/) · [BITOR](/kr/dbms-v2/sql/functions/bitor/) · [CEIL](/kr/dbms-v2/sql/functions/ceil/) · [COS](/kr/dbms-v2/sql/functions/cos/) · [EXP](/kr/dbms-v2/sql/functions/exp/) · [FLOOR](/kr/dbms-v2/sql/functions/floor/) · [LN](/kr/dbms-v2/sql/functions/ln/) · [LOG](/kr/dbms-v2/sql/functions/log/) · [MOD](/kr/dbms-v2/sql/functions/mod/) · [PI](/kr/dbms-v2/sql/functions/pi/) · [POW](/kr/dbms-v2/sql/functions/pow/) · [POWER](/kr/dbms-v2/sql/functions/power/) · [RAND](/kr/dbms-v2/sql/functions/rand/) · [ROUND](/kr/dbms-v2/sql/functions/round/) · [SIN](/kr/dbms-v2/sql/functions/sin/) · [SQRT](/kr/dbms-v2/sql/functions/sqrt/) · [TAN](/kr/dbms-v2/sql/functions/tan/) · [TRUNC](/kr/dbms-v2/sql/functions/trunc/)
+
+### 순번과 구간
+
+[DENSE_RANK](/kr/dbms-v2/sql/functions/dense-rank/) · [FIRST_VALUE](/kr/dbms-v2/sql/functions/first-value/) · [LAG](/kr/dbms-v2/sql/functions/lag/) · [LAST_VALUE](/kr/dbms-v2/sql/functions/last-value/) · [LEAD](/kr/dbms-v2/sql/functions/lead/) · [NTILE](/kr/dbms-v2/sql/functions/ntile/) · [RANK](/kr/dbms-v2/sql/functions/rank/) · [ROWNUM](/kr/dbms-v2/sql/functions/rownum/) · [ROW_NUMBER](/kr/dbms-v2/sql/functions/row-number/) · [SERIESNUM](/kr/dbms-v2/sql/functions/seriesnum/)
+
+### 정규식
+
+[REGEXP_INSTR](/kr/dbms-v2/sql/functions/regexp-instr/) · [REGEXP_LIKE](/kr/dbms-v2/sql/functions/regexp-like/) · [REGEXP_REPLACE](/kr/dbms-v2/sql/functions/regexp-replace/) · [REGEXP_SUBSTR](/kr/dbms-v2/sql/functions/regexp-substr/)
+
+### 조건과 NULL
+
+[DECODE](/kr/dbms-v2/sql/functions/decode/) · [GREATEST](/kr/dbms-v2/sql/functions/greatest/) · [ISINF](/kr/dbms-v2/sql/functions/isinf/) · [ISNAN](/kr/dbms-v2/sql/functions/isnan/) · [LEAST](/kr/dbms-v2/sql/functions/least/) · [NVL](/kr/dbms-v2/sql/functions/nvl/)
+
+### 집계
+
+[APPROX_MEDIAN](/kr/dbms-v2/sql/functions/approx-median/) · [APPROX_P05](/kr/dbms-v2/sql/functions/approx-p05/) · [APPROX_P10](/kr/dbms-v2/sql/functions/approx-p10/) · [APPROX_P90](/kr/dbms-v2/sql/functions/approx-p90/) · [APPROX_P95](/kr/dbms-v2/sql/functions/approx-p95/) · [APPROX_PERCENTILE](/kr/dbms-v2/sql/functions/approx-percentile/) · [AREA](/kr/dbms-v2/sql/functions/area/) · [ARG_MAX](/kr/dbms-v2/sql/functions/arg-max/) · [ARG_MIN](/kr/dbms-v2/sql/functions/arg-min/) · [AVG](/kr/dbms-v2/sql/functions/avg/) · [COUNT](/kr/dbms-v2/sql/functions/count/) · [CUME_DIST](/kr/dbms-v2/sql/functions/cume-dist/) · [FIRST](/kr/dbms-v2/sql/functions/first/) · [FIRST_NOT_NULL](/kr/dbms-v2/sql/functions/first-not-null/) · [GROUP_CONCAT](/kr/dbms-v2/sql/functions/group-concat/) · [KSUM](/kr/dbms-v2/sql/functions/ksum/) · [LAST](/kr/dbms-v2/sql/functions/last/) · [LAST_NOT_NULL](/kr/dbms-v2/sql/functions/last-not-null/) · [MAX](/kr/dbms-v2/sql/functions/max/) · [MEDIAN](/kr/dbms-v2/sql/functions/median/) · [MIN](/kr/dbms-v2/sql/functions/min/) · [MODE](/kr/dbms-v2/sql/functions/mode/) · [NSUM](/kr/dbms-v2/sql/functions/nsum/) · [P05](/kr/dbms-v2/sql/functions/p05/) · [P10](/kr/dbms-v2/sql/functions/p10/) · [P90](/kr/dbms-v2/sql/functions/p90/) · [P95](/kr/dbms-v2/sql/functions/p95/) · [PERCENTILE_CONT](/kr/dbms-v2/sql/functions/percentile-cont/) · [PERCENTILE_DISC](/kr/dbms-v2/sql/functions/percentile-disc/) · [QUANTILE](/kr/dbms-v2/sql/functions/quantile/) · [SLOPE](/kr/dbms-v2/sql/functions/slope/) · [STDDEV](/kr/dbms-v2/sql/functions/stddev/) · [STDDEV_POP](/kr/dbms-v2/sql/functions/stddev-pop/) · [SUM](/kr/dbms-v2/sql/functions/sum/) · [SUMSQ](/kr/dbms-v2/sql/functions/sumsq/) · [TOP_K](/kr/dbms-v2/sql/functions/top-k/) · [TS_CHANGE_COUNT](/kr/dbms-v2/sql/functions/ts-change-count/) · [VARIANCE](/kr/dbms-v2/sql/functions/variance/) · [VAR_POP](/kr/dbms-v2/sql/functions/var-pop/)
+
+## 주제별 문법과 예제
 
 | 카테고리 | 설명 |
 |----------|------|

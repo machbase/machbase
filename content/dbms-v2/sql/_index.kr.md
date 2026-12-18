@@ -4,30 +4,37 @@ title: SQL 레퍼런스
 weight: 120
 toc: true
 original: /kr/dbms/reference/sql/
+description: 문법이 필요하면 키워드로, 계산 방법이 필요하면 함수로 찾습니다. 사용 중인 테이블의 지원 범위도 함께 확인하세요.
 ---
 
-{{< dbms_since >}}
+## 바로 찾기
 
-SQL 문법, 함수, 데이터 타입, 쿼리 힌트, 상대 시간 표현의 정확한 정의를 제공합니다.
+{{< v2-cards >}}
+sql/grammar|SQL 문법 다이어그램|생략 가능한 절, 선택지, 쉼표로 반복하는 항목을 선으로 따라가기
+sql/syntax|SQL 구문|테이블 생성부터 조회, 변경, 백업까지
+sql/functions|함수 사전|함수명이나 계산 목적 검색, 입력값·결과 비교
+sql/types|데이터 타입|값 범위, 정밀도, NULL 의미, 테이블별 사용 가능 여부
+reference/error-codes|오류 번호|오류 메시지와 확인 순서
+reference/sqlstate|SQLSTATE|드라이버에서 받은 5자리 상태 코드 대조
+{{< /v2-cards >}}
 
-## 하위 섹션
+## 작업별로 선택
 
-| 섹션 | 설명 |
-|------|------|
-| [SQL 문법 사전](/kr/dbms-v2/sql/syntax/) | CREATE, DROP, ALTER, SELECT, WITH/CTE, INSERT, DELETE, UPDATE, BACKUP, MOUNT 등 모든 SQL 구문의 BNF 문법과 예시 |
-| [함수 사전](/kr/dbms-v2/sql/functions/) | 집계 함수, 수학 함수, 문자열 함수, 날짜/시간 함수, 타입 변환 함수, TAG 전용 함수 목록 및 설명 |
-| [데이터 타입 사전](/kr/dbms-v2/sql/types/) | 지원 데이터 타입의 크기, 범위, 기본값, 테이블 유형별 사용 가능 여부 |
-| [SELECT hint syntax](/kr/dbms-v2/sql/syntax/select-hint-syntax/) | SELECT 힌트 문법, 사용법, 적용 대상 |
-| [상대 시간 표현 사전](/kr/dbms-v2/sql/relative-time/) | `now - 1h` 형태의 상대 시간 literal과 접미사 |
-| [ROWID](/kr/dbms-v2/sql/rowid/) | 테이블별 ROWID 의미, 조회 조건과 INSERT 결과 |
+| 해야 할 일 | 시작할 구문 | 함께 확인할 내용 |
+|---|---|---|
+| 새 테이블 설계 | [CREATE TABLE](/kr/dbms-v2/sql/syntax/ddl-syntax/#rail-create-table) | [테이블 선택](/kr/dbms-v2/tables/) · [데이터 타입](/kr/dbms-v2/sql/types/) |
+| 파일 검사와 적재 | [VALIDATE](/kr/dbms-v2/sql/syntax/validate/) · [COPY FROM FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from) | [거부된 행](/kr/dbms-v2/files/read/troubleshooting/#load-errors) |
+| 센서 간격 맞추기 | [시계열 JOIN](/kr/dbms-v2/sql/syntax/time-series-join-syntax/) | [일곱 방식 비교](/kr/dbms-v2/query/joins/) |
+| 계층 탐색 | [WITH RECURSIVE](/kr/dbms-v2/sql/syntax/cte-syntax/) | [건물별 사용량](/kr/dbms-v2/cookbook/building/) |
+| 분석 결과 저장 | [COPY TO FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-to) | [파일 형식](/kr/dbms-v2/files/export/formats/) |
+| 이름·시간 구간 검색 | [SELECT](/kr/dbms-v2/sql/syntax/select-syntax/) | [힌트](/kr/dbms-v2/sql/syntax/select-hint-syntax/) · [상대 시간](/kr/dbms-v2/sql/relative-time/) · [ROWID](/kr/dbms-v2/sql/rowid/) |
+| 읽기 권한 부여 | [GRANT](/kr/dbms-v2/sql/syntax/user-auth-syntax/) | [접근 제어](/kr/dbms-v2/operations/security/) |
+| 변경 확정과 취소 | [트랜잭션](/kr/dbms-v2/tables/transaction/transaction/) | [DDL 실행 시 선행 커밋](/kr/dbms-v2/tables/transaction/transaction/#ddl90) |
 
-## SQL 특징
+## SQL을 실행하기 전에
 
-표준 ANSI SQL을 기반으로 시계열 데이터 처리에 최적화된 확장 문법을 제공합니다.
-
-- **TAG 시계열 기능**: BASETIME, METADATA, `FIRST`/`LAST`, `SERIES BY`, ROLLUP
-- **시간 범위 조회**: `DURATION`, `BEFORE`, `AFTER`, `RANGE` 절
-- **공통 테이블 표현식**: Standard Edition의 비재귀 `WITH`/CTE
-- **대량 입력 연동**: 클라이언트 SDK의 Append API (SQL 문장이 아닌 별도 입력 API)
-- **텍스트 검색**: `SEARCH`, `ESEARCH`, `REGEXP` 연산자
-- **집합 연산**: `UNION ALL` (UNION, INTERSECT, EXCEPT 미지원)
+- **요청 단위** {{< dbms_version_status "changed" "v9.0.0" >}} SDK의 한 실행 요청에 SQL 한 문장을 보냅니다. 스크립트는 도구가 문장 단위로 읽게 하세요.
+- **결합** 결과 집합을 이어 붙일 때는 [UNION ALL](/kr/dbms-v2/sql/syntax/set-operator-syntax/)을 사용합니다. 재귀 정의 내부에서는 `UNION`도 사용합니다.
+- **연속 수집** [Append](/kr/dbms-v2/connect/data-input-load-export/)는 SDK 입력 API입니다. 개별 행 입력은 [INSERT](/kr/dbms-v2/sql/syntax/dml-syntax/)에서 확인하세요.
+- **텍스트 검색** LOG의 [SEARCH·ESEARCH·REGEXP](/kr/dbms-v2/sql/syntax/search-esearch-regexp-syntax/)와 TRANSACTION의 [벡터·키워드 검색](/kr/dbms-v2/sql/syntax/search-syntax/)은 대상과 인덱스가 다릅니다.
+- **TAG** BASETIME과 METADATA, [SERIES BY](/kr/dbms-v2/sql/syntax/series-syntax/), [ROLLUP](/kr/dbms-v2/sql/syntax/rollup-syntax/)을 먼저 확인합니다.

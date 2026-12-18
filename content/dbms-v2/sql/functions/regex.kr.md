@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: 정규식 함수
+title: 문자열 정규식과 부분 추출
 weight: 30
 toc: true
 original: /kr/dbms/reference/sql/functions/regex/
+description: 장비 코드에서 형식 검사와 값 추출, 교체를 구분합니다.
 ---
+
+`MOTOR-07`이 규칙에 맞는지 [REGEXP_LIKE](/kr/dbms-v2/sql/functions/regexp-like/)로 검사합니다. 숫자만 남기려면 [REGEXP_SUBSTR](/kr/dbms-v2/sql/functions/regexp-substr/)로 `07`을 추출합니다. 숫자의 시작 위치가 필요할 때는 [REGEXP_INSTR](/kr/dbms-v2/sql/functions/regexp-instr/)를 사용합니다.
 
 {{< dbms_since >}}
 

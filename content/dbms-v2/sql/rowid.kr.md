@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: ROWID
+title: ROWID와 업무 식별자
 weight: 60
 toc: true
 original: /kr/dbms/reference/sql/rowid/
+description: 내부 행 식별자를 어디까지 사용할 수 있는지 테이블에 선언한 기본 키와 비교합니다.
 ---
+
+여러 장비에서 동일 시각의 측정값이 들어올 수 있습니다. [동률을 선택할 키](/kr/dbms-v2/troubleshooting/tie-conflict/)나 다른 서버에서도 유지해야 하는 업무 식별자는 원본 장비 번호와 순번으로 따로 관리하세요.
 
 {{< dbms_since "v8.7.0" >}} Machbase 8.7.0부터 지원되는 기능
 

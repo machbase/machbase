@@ -4,11 +4,22 @@ title: SQL 문법 찾기
 weight: 10
 toc: true
 original: /kr/dbms/reference/sql/syntax/
+description: 입력한 SQL의 실행 단위와 문법을 확인하고, 데이터 타입과 테이블별 제약을 대조합니다.
 ---
 
 {{< dbms_since >}}
 
-SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기와 최소 예시를 제공합니다.
+## 어떤 문장이 필요한가요?
+
+| 작업 | 자주 쓰는 구문 |
+|---|---|
+| 개체 생성·변경 | [CREATE TABLE](/kr/dbms-v2/sql/syntax/ddl-syntax/#rail-create-table) · [INDEX](/kr/dbms-v2/sql/syntax/index-syntax/) · [VIEW](/kr/dbms-v2/sql/syntax/view-syntax/) |
+| 입력·수정·삭제 | [DML](/kr/dbms-v2/sql/syntax/dml-syntax/) · [VALIDATE](/kr/dbms-v2/sql/syntax/validate/) · [COPY](/kr/dbms-v2/sql/syntax/copy-syntax/) |
+| 조회·집계 | [SELECT](/kr/dbms-v2/sql/syntax/select-syntax/) · [WITH](/kr/dbms-v2/sql/syntax/cte-syntax/) · [OVER](/kr/dbms-v2/sql/syntax/window-function-over-syntax/) |
+| 시계열 처리 | [JOIN](/kr/dbms-v2/sql/syntax/time-series-join-syntax/) · [SAMPLE BY](/kr/dbms-v2/sql/syntax/sample-fill-syntax/) · [LATEST ON](/kr/dbms-v2/sql/syntax/latest-on-syntax/) |
+| 데이터베이스 관리 | [백업과 복원](/kr/dbms-v2/sql/syntax/backup-restore-mount-syntax/) · [세션과 시스템 설정](/kr/dbms-v2/sql/syntax/system-session-alter-syntax/) |
+
+[문법 그림 찾아보기](/kr/dbms-v2/sql/grammar/) · [데이터 타입](/kr/dbms-v2/sql/types/) · [함수 사전](/kr/dbms-v2/sql/functions/)
 
 ## SQL 요청 단위 {#one-statement}
 
@@ -18,7 +29,7 @@ SQL 문법 사전은 Machbase에서 지원하는 모든 SQL 구문의 BNF 표기
 반환합니다. 문자열과 주석 안의 세미콜론과 빈 구분자는 문장으로 세지 않습니다.
 
 [문자열 리터럴](/kr/dbms-v2/sql/syntax/string-literals/) · [INTERVAL](/kr/dbms-v2/sql/syntax/interval/) · [버전별
-변경](../../support-scope-constraints/compatibility-version/#upgrade90)
+변경](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#upgrade90)
 
 ### 세미콜론과 일괄 처리
 

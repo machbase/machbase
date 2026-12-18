@@ -1,10 +1,15 @@
 ---
 type: dbms-v2
-title: 집계 함수
+title: 집계 함수 선택
 weight: 10
 toc: true
 original: /kr/dbms/reference/sql/functions/aggregation/
+description: 한 개의 요약값이 필요한지, 특정 행의 다른 컬럼도 필요한지 구분합니다.
 ---
+
+[공통 측정값](/kr/dbms-v2/sql/functions/sample-data/)에서 `MAX(v)`는 50, `ARG_MAX(id,v)`는 4를 반환합니다. 전체 5행에서 값이 있는 측정은 4건입니다.
+
+[건수](/kr/dbms-v2/sql/functions/count/) · [중앙값](/kr/dbms-v2/sql/functions/median/) · [빈도 상위](/kr/dbms-v2/sql/functions/top-k/) · [표준편차](/kr/dbms-v2/sql/functions/stddev/)
 
 {{< dbms_since >}}
 

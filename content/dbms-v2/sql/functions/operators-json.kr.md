@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: JSON 함수와 JSON dot 표기법
+title: JSON 함수와 경로 연산자
 weight: 40
 toc: true
 original: /kr/dbms/reference/sql/functions/operators-json/
+description: 객체 전체를 유지할지, 센서 속성 한 개를 SQL 값으로 꺼낼지 확인합니다.
 ---
+
+문자열을 넣는 [JSON_SET](/kr/dbms-v2/sql/functions/json-set/)과 객체 또는 배열을 넣는 [JSON_SET_JSON](/kr/dbms-v2/sql/functions/json-set-json/)을 비교하세요. JSON null, 경로 부재, SQL NULL은 서로 다른 조건이므로 [복원 검증](/kr/dbms-v2/cookbook/check-restore/)에서도 구분합니다.
 
 {{< dbms_since >}}
 

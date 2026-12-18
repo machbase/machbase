@@ -56,7 +56,7 @@ NAMES = {
     'insert_error':'[ON ERROR { STOP | IGNORE }]',
     'insert_select_target':'[VALIDATE] INSERT INTO <테이블> [METADATA]',
     'itemlist':'<값>+', 'opt_dupkey_update':'[<중복 키 처리>]','update_exprlist':'<열 대입>+',
-    'copy_file_mode':'[MODE { CREATE | REPLACE }]','copy_file_profile':'[WITH ( <출력 옵션>+ )]',
+    'copy_file_mode':'[MODE { CREATE | REPLACE }]','copy_file_profile':'[WITH ( <S3 프로필 옵션> )]',
     'ts_precision':'[( <정밀도> )]','viewcollist_opt':'[( <열>+ )]',
     'time_latest_keys':'<그룹 키>+', 'time_tie_opt':'[<동률 정책>]','time_tie_keys':'<순서 키>',
     'sample_interval':'<시간 간격>', 'sample_bounds':'[FROM <시작> TO <끝>]',
@@ -161,8 +161,9 @@ def build(engine):
     show('drop-table','DROP TABLE','cmd','DROP TABLE if_exists_opt table_obj','종속 객체를 함께 삭제하는 CASCADE는 별도 옵션입니다.')
     show('truncate','TRUNCATE TABLE','cmd','TRUNCATE TABLE table_obj','실행 전 대상과 커밋 범위를 확인하세요.')
     show('create-index','CREATE INDEX','create_index_header','CREATE INDEX if_not_exists_opt index_obj ON table_obj',
-         '일반 인덱스의 이름과 대상입니다. 이후 열 목록과 유형을 지정합니다.',table_obj='<테이블> ( <인덱스 열>+ ) INDEX_TYPE <인덱스 유형> [<저장 공간>] [<인덱스 속성>]')
+         '일반 인덱스의 이름과 대상입니다. 열 목록을 적고 유형 생략이 허용되는 대상에서는 기본 인덱스를 사용합니다.',table_obj='<테이블> ( <인덱스 열>+ ) [INDEX_TYPE <인덱스 유형>] [<저장 공간>] [<인덱스 속성>]')
     production('cmd','create_index_header index_column_list INDEX_TYPE .*')
+    production('cmd','create_index_header index_column_list opt_index_tablespace_name proplist')
     show('drop-index','DROP INDEX','cmd','DROP INDEX index_obj','일반 인덱스의 기본형입니다.')
     show('insert','INSERT INTO … VALUES','cmd','INSERT INTO insert_target VALUES .*',
          '값 목록은 대상 컬럼의 순서를 따릅니다. ON ERROR IGNORE는 단일 VALUES에 적용되지 않습니다.',
@@ -205,7 +206,9 @@ def build(engine):
     show('over','OVER','term_expr','func_expr OVER LP .*','인자 수, 정렬과 프레임 지원은 함수별로 다릅니다.')
     show('rows','ROWS BETWEEN','rows_frame_opt','ROWS BETWEEN .*','프레임의 시작과 끝은 물리적인 행 순서를 기준으로 정합니다.')
     show('source','WITH SOURCE','time_source_meta_opt','SOURCE_WITH .*','입력별 출처 메타데이터 설정입니다.',ID='SOURCE')
-    show('provenance','WITH PROVENANCE','time_provenance_opt','PROVENANCE_WITH ID AS nm','별칭이 필요 없으면 AS와 이름을 함께 생략합니다.',ID='PROVENANCE',nm='<별칭>')
+    production('time_provenance_opt','PROVENANCE_WITH ID AS nm')
+    production('time_provenance_opt','PROVENANCE_WITH ID')
+    add('provenance','WITH PROVENANCE','WITH PROVENANCE [AS <별칭>]','별칭이 필요 없으면 AS와 이름을 함께 생략합니다.')
     for key,token in [('asof','ASOF'),('lt','TS_LT'),('nearest','NEAREST'),('splice','TS_SPLICE'),('window','WJ_WINDOW'),('interpolate','INTERPOLATE'),('horizon','HZN_JOIN')]:
         start='<왼쪽 입력> '+render(production('joinop',token+' JOIN'))+' <오른쪽 입력> ON <키 조건> '
         if key=='window':
@@ -246,7 +249,7 @@ def build(engine):
     add('limit','LIMIT','LIMIT <행 수> [OFFSET <건너뛸 수>]','반환할 행 수를 먼저 지정하는 형태입니다.')
     production('page_offset','PAGE_SKIP page_arg page_rows_opt')
     production('page_fetch','PAGE_FETCH page_count page_rows PAGE_ONLY')
-    add('offset','OFFSET / FETCH','OFFSET <건너뛸 수> [ { ROW | ROWS } ] [ FETCH { FIRST | NEXT } <행 수> { ROW | ROWS } ONLY ]',
+    add('offset','OFFSET / FETCH','OFFSET <건너뛸 수> [ { ROW | ROWS } ] [ FETCH { FIRST | NEXT } [<행 수>] { ROW | ROWS } ONLY ]',
         'OFFSET이 먼저 나오는 예입니다. LIMIT과 FETCH를 섞지 마세요.')
     show('timestamp','TIMESTAMP · 시간축','time_source_spec','TS_TIMESTAMP LP time_timestamp_column RP','시계열 연산에서 사용할 시각 컬럼을 지정합니다.',time_timestamp_column='<시간 키>')
     show('local-time','TIMESTAMP WITHOUT TIME ZONE','ts_decl','TS_TYPED ts_precision WITHOUT TS_TIME ZONE','정밀도는 소수 초 자릿수입니다.',TS_TIME='TIME')

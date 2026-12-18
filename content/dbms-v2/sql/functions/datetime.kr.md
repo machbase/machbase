@@ -1,10 +1,19 @@
 ---
 type: dbms-v2
-title: 날짜/시간 함수
+title: 날짜·시각 함수 선택
 weight: 50
 toc: true
 original: /kr/dbms/reference/sql/functions/datetime/
+description: 문자열 해석, Unix 시각 변환, 구간 경계 계산과 화면 표시를 분리합니다.
 ---
+
+| 입력과 목적 | 선택 |
+|---|---|
+| 문자열을 DATETIME으로 읽기 | [TO_DATE](/kr/dbms-v2/sql/functions/to-date/) |
+| Unix 나노초를 DATETIME으로 | [FROM_TIMESTAMP](/kr/dbms-v2/sql/functions/from-timestamp/) |
+| Unix 초를 DATETIME으로 | [FROM_UNIXTIME](/kr/dbms-v2/sql/functions/from-unixtime/) |
+| 기준점을 지정한 구간 | [DATE_BIN](/kr/dbms-v2/sql/functions/date-bin/) |
+| 화면에 표시할 문자열 | [TO_CHAR](/kr/dbms-v2/sql/functions/to-char/) |
 
 {{< dbms_since >}}
 
@@ -365,7 +374,7 @@ SELECT TO_TIMESTAMP(TO_DATE('2024-05-06T07:00:00.1Z')) -
 
 결과는 100,000,000나노초입니다. 기존 입력의 `.1`이 1밀리초라면 `YYYY-MM-DD HH24:MI:SS.mmm`을 명시하세요. ISO 서식 끝의 Z를 문자로 붙였던
 현지 시각은 입력과 서식에서 Z를 제거하세요. [이전
-안내](../../../support-scope-constraints/compatibility-version/#upgrade90)
+안내](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#upgrade90)
 
 ### 소수 초 표시
 

@@ -1,0 +1,33 @@
+---
+type: dbms-v2
+title: STDDEV_POP
+weight: 306
+toc: true
+hiddenNav: true
+funcgroup: 집계
+description: 측정한 전체 모집단의 표준편차를 구합니다.
+original: /kr/dbms/reference/sql/functions/functions-full/
+---
+
+{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
+
+[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](../sample-data/)
+
+아래 쿼리는 `V2_FN`의 ID 순서로 10, 20, 20, 50, NULL을 읽습니다.
+
+
+
+```sql
+SELECT STDDEV_POP(v)
+FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
+```
+
+**이 입력의 결과 타입**  `DOUBLE`
+
+**예상 결과**  `15`
+
+함께 보기 · [STDDEV](/kr/dbms-v2/sql/functions/stddev/)
+
+## 인자와 제약
+
+같은 계열의 [STDDEV](/kr/dbms-v2/sql/functions/stddev/) 문서에서 인자 범위, 반환값과 관련 예제를 비교하세요.

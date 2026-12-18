@@ -1,10 +1,53 @@
 ---
 type: dbms-v2
-title: NEXTVAL 함수
+title: NEXTVAL
 weight: 60
 toc: true
 original: /kr/dbms/reference/sql/functions/nextval/
+funcgroup: 세션
+description: LOOKUP의 SEQUENCE 컬럼에 다음 자동 증가값을 넣습니다. 단독 SELECT에서는 사용할 수 없습니다.
 ---
+
+{{< dbms_since "v9.0.0" >}} **9.0 Standard 실행 예제**
+
+아래 첫 예제는 9.0 기준입니다. 기존 버전의 사용법은 [시퀀스 설정](#sequence-컬럼-생성)을 확인하세요.
+
+빈 실습 DB에 `V2_SEQ`이 없는지 확인한 후 순서대로 실행하세요.
+
+```sql
+CREATE LOOKUP TABLE V2_SEQ (
+    id LONG PROPERTY(SEQUENCE=1) PRIMARY KEY,
+    name VARCHAR(16)
+);
+INSERT INTO V2_SEQ (id,name) VALUES (NEXTVAL(id), 'pump');
+SELECT id, name FROM V2_SEQ;
+```
+
+첫 행은 번호 1과 이름 pump입니다. 증가값은 INSERT 대상의 시퀀스 컬럼에 적용합니다.
+
+실습 후 직접 만든 테이블만 정리합니다.
+
+```sql
+DROP TABLE V2_SEQ;
+```
+
+## 문법과 사용 조건 {#reference}
+
+{{< v2-cut >}}
+
+`NEXTVAL(sequence_column)`은 Lookup 테이블의 Sequence 컬럼에 대해 다음 값을 반환합니다.
+
+```sql
+NEXTVAL(sequence_column)
+```
+
+- `NEXTVAL`은 `INSERT` 문에서만 사용할 수 있습니다.
+- 인자는 `PROPERTY(SEQUENCE=...)`로 설정된 컬럼이어야 합니다.
+- Sequence 컬럼 생성과 예제는 [Sequence Column](/kr/dbms-v2/tables/lookup/sequence-column/)을 참고하십시오.
+
+```sql
+INSERT INTO seq_lookup (id, name) VALUES (NEXTVAL(id), 'sensor-a');
+```
 
 {{< dbms_since "v8.5.0" >}}
 

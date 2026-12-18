@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: 상대 시간 표현
+title: 상대 시간과 고정 시간 범위
 weight: 40
 toc: true
 original: /kr/dbms/reference/sql/relative-time/
+description: 최근 구간을 주기적으로 조회할 때와 어제 본 경보를 다시 분석할 때의 기준이 다릅니다.
 ---
+
+대시보드는 현재 시각을 기준으로 범위를 이동합니다. 재현이 필요한 보고서는 조회할 때 사용한 절대 시작·종료 시각과 시간대를 기록하세요. [일광절약시간 전환](/kr/dbms-v2/query/date-arithmetic/)이 있는 지역은 달력 하루와 24시간도 다릅니다.
 
 {{< dbms_since "v8.5.0" >}}
 

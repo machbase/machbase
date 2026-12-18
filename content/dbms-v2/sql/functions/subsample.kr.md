@@ -1,10 +1,13 @@
 ---
 type: dbms-v2
-title: 선택 윈도 함수 / SUBSAMPLE
+title: 선택 윈도 함수와 SUBSAMPLE 절
 weight: 25
 toc: true
 original: /kr/dbms/reference/sql/functions/subsample/
+description: 원본을 모두 표시하면서 대표점만 강조할지, 선택된 행만 반환할지 결정합니다.
 ---
+
+[여섯 가지 선택 방식](/kr/dbms-v2/query/subsample/)에서 같은 신호의 반환점을 비교할 수 있습니다. 선택 여부가 필요한 앱은 BOOL을, 전송할 행 수를 줄여야 하는 차트는 SUBSAMPLE 절을 검토하세요.
 
 {{< dbms_since "v9.0.0" >}}
 
