@@ -4,6 +4,7 @@ title: 함수 찾기
 weight: 30
 toc: true
 original: /kr/dbms/reference/sql/functions/
+description: 계산하려는 값이나 함수 이름으로 찾고, 짧은 SQL을 실행해 입력과 결과 타입을 대조합니다.
 ---
 
 {{< dbms_since >}}

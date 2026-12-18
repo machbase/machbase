@@ -1,7 +1,7 @@
 """Extract documented Machbase SQL paths and generate SVG and text together.
 
 Run this against a reviewed, clean nfx source checkout. No source code
-or development checkout is needed by the website. --check is read-only.
+or development checkout is needed by the website. Without --write the check is read-only.
 """
 from __future__ import annotations
 import argparse

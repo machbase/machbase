@@ -13,6 +13,7 @@ cascade:
   sitemap:
     disable: true
 excludeSearch: true
+description: Machbase V9은 설비 곁에서 센서 이력, 정지 경보, 작업 기록과 정비 문서를 함께 분석하는 산업용 데이터 플랫폼입니다.
 ---
 
 {{< v2-start >}}

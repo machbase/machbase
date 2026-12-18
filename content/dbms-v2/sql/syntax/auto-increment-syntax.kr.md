@@ -1,9 +1,9 @@
 ---
 type: dbms-v2
-title: "AUTO_INCREMENT · 일련번호 생성"
+title: AUTO_INCREMENT · 일련번호 생성
 weight: 230
 toc: true
-description: "생략, NULL, 명시한 번호가 다음 기본 키에 미치는 영향과 서버 재시작 뒤의 차이를 확인합니다."
+description: 생략, NULL, 명시한 번호가 다음 기본 키에 미치는 영향과 서버 재시작 뒤의 차이를 확인합니다.
 original: /kr/dbms/reference/sql/syntax/auto-increment-syntax/
 ---
 
@@ -87,7 +87,20 @@ SELECT id, device_name FROM device_master ORDER BY id;
 | `INSERT ... SELECT` 자동값 생성 | O | X | X |
 | 단일 INSERT 결과 ROWID | O | O | O |
 
-VOLATILE 테이블은 서버 재시작 시 테이블과 값이 사라집니다. TRANSACTION의 데이터 이관에서만
+예를 들어 세 테이블에 자동 번호 1, 2를 받아 두 행씩 넣고 서버를 정상 종료한 뒤 다시 기동하면
+아래처럼 달라집니다. 실습을 위해 운영 중인 서버를 재기동할 필요는 없습니다.
+
+| 같은 테이블을 다시 열었을 때 | 조회한 ID | 새 행의 자동 번호 |
+|---|---|---:|
+| TRANSACTION | 1, 2 | 3 |
+| LOOKUP | 1, 2 | 3 |
+| VOLATILE | 0행 | 1 |
+
+VOLATILE은 테이블 정의가 남지만 행과 다음 자동 번호가 유지되지 않습니다.
+재시작 전후에 같은 번호가 다른 대상을 가리킬 수 있으므로 외부 시스템의 영구 키로 저장하지 마세요.
+기동 후 [기준 데이터에서 캐시를 다시 만드는 절차](/kr/dbms-v2/tables/volatile/operations-lifecycle/)를 따릅니다.
+
+TRANSACTION의 데이터 이관에서만
 자동 컬럼을 생략한 `INSERT ... SELECT`를 사용할 수 있습니다.
 아래 `staging_device`는 `device_name`과 `site_code`를 가진 이관용 원본 테이블입니다.
 

@@ -4,11 +4,19 @@ title: 전체 함수 사전
 weight: 70
 toc: true
 original: /kr/dbms/reference/sql/functions/functions-full/
+description: 여러 함수의 인자, NULL 처리와 지원 버전을 한 페이지에서 대조합니다. 바로 실행할 SQL은 함수별 예제에서 확인하세요.
 ---
 
 [이름과 용도별로 찾기](/kr/dbms-v2/sql/functions/) · [함수 실습 준비](/kr/dbms-v2/sql/functions/sample-data/)
 
 {{< dbms_since >}}
+
+## 이 사전에서 찾는 방법
+
+- 하나의 숫자를 찾으면 [집계 함수 선택](/kr/dbms-v2/sql/functions/aggregation/), 각 행에 직전 값을 붙이려면 [윈도 함수](#window-function)를 봅니다.
+- `JSON` 안에서만 쓰는 키를 찾으면 [JSON 관련 함수](#json-related-function)와 경로 예제를 확인합니다.
+- 실습에서 `Mach>`가 포함된 블록은 실행 기록입니다. `SQL만 복사`가 표시되면 프롬프트와 출력 행을 뺀 명령을 가져올 수 있습니다.
+- `COUNT(*)`처럼 전체 행을 셀 때와 `COUNT(value)`처럼 유효한 값만 셀 때의 차이는 [공통 실습 데이터](/kr/dbms-v2/sql/functions/sample-data/)에서 직접 비교합니다.
 
 ## 오류 처리
 
@@ -471,14 +479,20 @@ BLOB/CLOB의 허용 여부와 필수 charset 인자는 해당 함수 절을 참�
 <a id="json-related-function"></a>
 ## JSON 관련 함수
 
-이 함수들은 JSON 데이터 타입을 인자로 사용합니다.
+온도 값이 없는 열을 다른 데이터로 채울 때는 **경로가 없을 때의 동작**을 먼저 선택하세요.
+`JSON_EXTRACT`로 없는 키를 지정하면 `ERR-00501`이 발생합니다. 같은 상황에서
+`JSON_EXTRACT_STRING`과 숫자 추출 함수는 NULL을 돌려줍니다. 경로 자체가 있는지 알고 싶다면
+`JSON_TYPEOF`를 확인하세요. 아래 `jsontbl` 예제에서 네 번째 행에는 `name` 키가 없어 `None`이 표시됩니다.
+
+JSON 객체 안의 참과 거짓을 `JSON_EXTRACT`로 추출하면 각각 `true`, `false` 문자열입니다.
+한편 `JSON_IS_VALID`는 문서가 유효한지 숫자 1과 0으로 구분합니다.
 
 |함수명|설명|비고|
 |--|--|--|
-|JSON_EXTRACT(JSON column name, 'json path')|값을 문자열 타입으로 반환합니다.<br>(값이 없으면 ERROR를 반환합니다.)| - JSON object or array : 모든 객체를 문자열로 변환해 반환합니다.<br> - String type : 그대로 반환합니다.<br> - Numeric type : 문자열로 변환해 반환합니다.<br> - boolean type : \"True\" 또는 \"False\"를 반환합니다.|
+|JSON_EXTRACT(JSON column name, 'json path')|값을 문자열 타입으로 반환합니다.<br>(값이 없으면 ERROR를 반환합니다.)| - JSON object or array : 모든 객체를 문자열로 변환해 반환합니다.<br> - String type : 그대로 반환합니다.<br> - Numeric type : 문자열로 변환해 반환합니다.<br> - boolean type : `true` 또는 `false`를 반환합니다.|
 |JSON_EXTRACT_DOUBLE(JSON column name, 'json path')|값을 64비트 double 타입으로 반환합니다.<br>(값이 없으면 NULL을 반환합니다.)| - JSON object or array : NULL을 반환합니다.<br> - String type : 변환 가능하면 변환해 반환하고, 불가능하면 NULL을 반환합니다.<br> - Numeric type : 64비트 실수로 반환합니다.<br> - boolean type : \"True\"는 1.0, \"False\"는 0.0으로 반환합니다.|
 |JSON_EXTRACT_INTEGER(JSON column name, 'json path')|값을 64비트 정수 타입으로 반환합니다.<br>(값이 없으면 NULL을 반환합니다.)| - JSON object or array : NULL을 반환합니다.<br> - String type : 변환 가능하면 변환해 반환하고, 불가능하면 NULL을 반환합니다.<br> - Numeric type : 64비트 정수로 반환합니다.<br> - boolean type : \"True\"는 1, \"False\"는 0으로 반환합니다.|
-|JSON_EXTRACT_STRING(JSON column name, 'json path')|값을 문자열 타입으로 반환합니다.<br>(값이 없으면 NULL을 반환합니다.)<br>연산자(→)와 동일한 결과를 반환합니다.| - JSON object or array : 모든 객체를 문자열로 변환해 반환합니다.<br> - String type : 그대로 반환합니다. <br> - Numeric type : 문자열로 변환해 반환합니다. <br> - boolean type : \"True\" 또는 \"False\"를 반환합니다.|
+|JSON_EXTRACT_STRING(JSON column name, 'json path')|값을 문자열 타입으로 반환합니다.<br>(값이 없으면 NULL을 반환합니다.)<br>연산자(→)와 동일한 결과를 반환합니다.| - JSON object or array : 모든 객체를 문자열로 변환해 반환합니다.<br> - String type : 그대로 반환합니다. <br> - Numeric type : 문자열로 변환해 반환합니다. <br> - boolean type : `true` 또는 `false`를 반환합니다.|
 |JSON_SET(json_doc, path, scalar)|지정한 경로에 SQL scalar 값을 JSON scalar로 저장한 새 JSON 문서를 반환합니다.| - `path` 는 full JSONPath를 사용합니다.<br> - `NULL` 값은 JSON `null` 로 저장됩니다.<br> - object 경로만 지원합니다.|
 |JSON_SET_JSON(json_doc, path, json_text)|지정한 경로에 JSON 문자열을 object 또는 array subtree로 저장한 새 JSON 문서를 반환합니다.| - `path` 는 full JSONPath를 사용합니다.<br> - 세 번째 인자가 SQL `NULL` 이면 결과는 SQL `NULL` 입니다.<br> - 유효하지 않은 JSON 문자열은 오류가 발생합니다.|
 |JSON_REMOVE(json_doc, path)|지정한 경로의 멤버 또는 subtree를 제거한 새 JSON 문서를 반환합니다.| - `path` 는 full JSONPath를 사용합니다.<br> - 존재하지 않는 경로는 no-op 입니다.<br> - `JSON_REMOVE(..., '$')` 는 허용되지 않습니다.|
@@ -489,15 +503,15 @@ BLOB/CLOB의 허용 여부와 필수 charset 인자는 해당 함수 절을 참�
 Mach> CREATE LOG TABLE jsontbl (name VARCHAR(20), jval JSON);
 Created successfully.
 
-Mach> INSERT INTO jsontbl VALUES("name1", '{"name":"test1"}');
+Mach> INSERT INTO jsontbl VALUES('name1', '{"name":"test1"}');
 1 row(s) inserted.
-Mach> INSERT INTO jsontbl VALUES("name2", '{"name":"test2", "value":123}');
+Mach> INSERT INTO jsontbl VALUES('name2', '{"name":"test2", "value":123}');
 1 row(s) inserted.
-Mach> INSERT INTO jsontbl VALUES("name3", '{"name":{"class1": "test3"}}');
+Mach> INSERT INTO jsontbl VALUES('name3', '{"name":{"class1": "test3"}}');
 1 row(s) inserted.
-Mach> INSERT INTO jsontbl VALUES("name4", '{"myarray": [1, 2, 3, 4]}');
+Mach> INSERT INTO jsontbl VALUES('name4', '{"myarray": [1, 2, 3, 4]}');
 1 row(s) inserted.
-Mach> INSERT INTO jsontbl VALUES("name5", '{"name":"error"');
+Mach> INSERT INTO jsontbl VALUES('name5', '{"name":"error"');
 [ERR-02233: Error occurred at column (2): (Error in json load.)]
 
 Mach> SELECT name, JSON_EXTRACT_STRING(jval, '$.name') FROM jsontbl;
@@ -725,9 +739,18 @@ name.member
 <a id="window-function"></a>
 ## 윈도우 함수
 
-윈도우 함수는 행 간 비교, 연산, 정의를 위한 함수이며 분석 함수 또는 랭킹 함수라고도 합니다.
+센서별로 어제의 값과 오늘의 값을 비교할 때는 날짜 순서가 필요합니다.
+윈도 함수는 행을 하나로 합치지 않고 각 행 옆에 이전 값·다음 값·순위 같은 결과를 표시합니다.
+아래에서 같은 `name`의 값 1, 2, 3을 `dt` 순으로 읽으면 결과가 이렇게 달라집니다.
 
-SELECT 문에서만 사용할 수 있습니다.
+| 일자 | 값 | LAG로 읽은 앞 행 | LEAD로 읽은 뒤 행 |
+|---|---:|---:|---:|
+| 1일 | 1 | NULL | 2 |
+| 2일 | 2 | 1 | 3 |
+| 3일 | 3 | 2 | NULL |
+
+윈도 함수는 SELECT 문에서 사용합니다. 결과로 행을 걸러낼 때는
+[계산과 필터를 두 단계로 분리](/kr/dbms-v2/sql/syntax/window-function-over-syntax/)하세요.
 
 ### 윈도우 함수 구문
 
@@ -740,7 +763,7 @@ WINDOW_FUNCTION (ARGUMENTS) OVER ([PARTITION BY column_name] [ORDER BY column_na
 * WINDOW_FUNCTION: 윈도우 함수 이름
 * ARGUMENTS: 함수에 따라 0~N개의 인자를 지정할 수 있습니다.
 * PARTITION BY clause: 전체 집합을 기준에 따라 작은 그룹으로 나눕니다. (생략 가능)
-* ORDER BY clause: 정렬 기준이 되는 ORDER BY 절을 지정합니다. (생략 가능)
+* `ORDER BY`는 파티션 안의 순서입니다. 생략 가능 여부는 함수마다 다릅니다. 예를 들어 `NTILE`에는 필수입니다.
 
 ### 윈도우 함수 목록
 
@@ -761,7 +784,7 @@ Machbase 9.0 Standard Edition에서 윈도 결과를 SELECT 식에 바로 쓸 �
 LAG(column_name, N) OVER ([PARTITION BY column_name] [ORDER BY column_name])
 ```
 
-```
+```sql
 Mach> CREATE LOG TABLE lag_table (name varchar(10), dt datetime, value INTEGER);
 Created successfully.
 
@@ -774,7 +797,7 @@ Mach> INSERT INTO lag_table VALUES('name1', TO_DATE('2024-01-02'), 2);
 Mach> INSERT INTO lag_table VALUES('name1', TO_DATE('2024-01-03'), 3);
 1 row(s) inserted.
 
--- Divide the set by name, sort by dt, and retrieve the first previous value.
+-- 이름별로 묶고 날짜순으로 정렬해 앞의 값을 읽습니다.
 Mach> SELECT name, dt, value, LAG(value, 1) OVER(PARTITION BY name ORDER BY dt) FROM lag_table;
 name        dt                              value       LAG(value, 1)
 ---------------------------------------------------------------------------
@@ -802,7 +825,7 @@ NULL입니다. `LEAD(value, 1) OVER (PARTITION BY name ORDER BY time) - value`
 LEAD(column_name, N) OVER ([PARTITION BY column_name] [ORDER BY column_name])
 ```
 
-```
+```sql
 Mach> CREATE LOG TABLE lead_table (name varchar(10), dt datetime, value INTEGER);
 Created successfully.
 
@@ -815,7 +838,7 @@ Mach> INSERT INTO lead_table VALUES('name1', TO_DATE('2024-01-02'), 2);
 Mach> INSERT INTO lead_table VALUES('name1', TO_DATE('2024-01-03'), 3);
 1 row(s) inserted.
 
--- Divide the set by name, sort by dt, and retrieve the first and subsequent values.
+-- 이름별로 묶고 날짜순으로 정렬해 뒤의 값을 읽습니다.
 Mach> SELECT name, dt, value, LEAD(value, 1) OVER(PARTITION BY name ORDER BY dt) FROM lead_table;
 name        dt                              value       LEAD(value, 1)
 ----------------------------------------------------------------------------
@@ -838,11 +861,33 @@ NTILE(n) OVER ([PARTITION BY column_name] ORDER BY column_name)
 - `OVER (...)` 안의 `ORDER BY`는 필수입니다.
 - 행 수가 균등하게 나누어지지 않으면 앞쪽 버킷이 한 행씩 더 가집니다.
 
+점수 여섯 개를 네 그룹으로 나누는 예입니다. 빈 실습 DB에서 다음 문장을 순서대로 실행합니다.
+
+```sql
+CREATE LOG TABLE V2RX_EXAM (user_id INTEGER, score INTEGER);
+INSERT INTO V2RX_EXAM VALUES (1, 10);
+INSERT INTO V2RX_EXAM VALUES (2, 20);
+INSERT INTO V2RX_EXAM VALUES (3, 30);
+INSERT INTO V2RX_EXAM VALUES (4, 40);
+INSERT INTO V2RX_EXAM VALUES (5, 50);
+INSERT INTO V2RX_EXAM VALUES (6, 60);
+
+SELECT user_id, score, NTILE(4) OVER (ORDER BY score) AS score_band
+FROM V2RX_EXAM
+ORDER BY score;
 ```
-Mach> SELECT user_id,
-             score,
-             NTILE(4) OVER (ORDER BY score) AS score_band
-      FROM exam_result;
+
+| 그룹 | 점수 | 인원 |
+|---:|---|---:|
+| 1 | 10, 20 | 2 |
+| 2 | 30, 40 | 2 |
+| 3 | 50 | 1 |
+| 4 | 60 | 1 |
+
+첫 두 그룹에 한 행씩 더 배정됩니다. 실습이 끝나면 직접 만든 테이블만 정리하세요.
+
+```sql
+DROP TABLE V2RX_EXAM;
 ```
 
 ## 시계열 선택 윈도 함수 {#subsample-functions}

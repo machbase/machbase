@@ -1,9 +1,9 @@
 ---
 type: dbms-v2
-title: "백업·복원·마운트 운영 절차"
+title: 백업·복원·마운트 운영 절차
 weight: 80
 toc: true
-description: "같은 백업이라도 읽기 전용 마운트와 서비스 복원의 전제 조건이 다릅니다. 복구할 시점과 데이터 범위를 먼저 정하세요."
+description: 같은 백업이라도 읽기 전용 마운트와 서비스 복원의 전제 조건이 다릅니다. 복구할 시점과 데이터 범위를 먼저 정하세요.
 original: /kr/dbms/operations-configuration-recovery/backup-restore-mount/
 ---
 
@@ -309,7 +309,8 @@ WHERE _ARRIVAL_TIME >= TO_DATE('2026-01-01', 'YYYY-MM-DD');
 ## 테이블 타입과 에디션별 범위
 
 LOG, TAG, TRANSACTION, LOOKUP, VOLATILE의 백업과 마운트 동작은 동일하지 않습니다.
-VOLATILE은 서버 재시작에 유지되지 않는 메모리 테이블입니다. 테이블과 에디션별 범위는
+VOLATILE은 재시작 후 테이블 정의가 남지만 행은 유지되지 않습니다.
+서비스에서 사용하기 전에 [캐시를 다시 채우고 확인](/kr/dbms-v2/tables/volatile/operations-lifecycle/)합니다. 테이블과 에디션별 범위는
 [백업과 마운트 지원 범위](/kr/dbms-v2/reference/support-scope-constraints/backup-mount/)를
 확인합니다.
 

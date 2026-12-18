@@ -38,6 +38,11 @@ SELECT ROWID, name, time, value
  WHERE name = 'TAG-01';
 ```
 
+예시의 `sensor_tag`는 태그 이름, 시각, 측정값이 있는 TAG 테이블입니다.
+위 조회로 받은 번호로 **같은 테이블의 한 행**을 다시 찾을 수 있습니다.
+아래 SQL에서 `?`는 [준비문](/kr/dbms-v2/connect/jdbc/prepared-types/)으로 받은 번호를 바인딩할 자리입니다.
+빈 DB에서 실행하려면 [업무 키와 함께 확인하는 예제](#rowid-lab)부터 시작하세요.
+
 ## 테이블별 지원 범위
 
 | 테이블 | ROWID의 의미 | 조회 조건 | 단일 INSERT 결과 |
@@ -99,25 +104,41 @@ TAG ROWID에는 다음 조건을 사용할 수 없습니다.
 
 ### TRANSACTION, LOOKUP, VOLATILE 비교
 
-다음 세 테이블은 같은 `AUTO_INCREMENT` 선언을 사용할 수 있지만 재시작과 입력 기능이
-다릅니다.
+<a id="rowid-lab"></a>
+
+아래 세 테이블은 모두 `AUTO_INCREMENT`를 사용합니다. 같은 이름의 객체가 없는 실습용 DB에서
+직접 번호를 넣어 기본 키와 ROWID를 비교합니다.
 
 ```sql
-CREATE TRANSACTION TABLE orders (
+CREATE TRANSACTION TABLE V2R_ORDERS (
+    id LONG PRIMARY KEY AUTO_INCREMENT,
+    item VARCHAR(100), customer VARCHAR(32)
+);
+
+CREATE LOOKUP TABLE V2R_LOOKUP_ORDERS (
     id   LONG PRIMARY KEY AUTO_INCREMENT,
     item VARCHAR(100)
 );
 
-CREATE LOOKUP TABLE lookup_orders (
-    id   LONG PRIMARY KEY AUTO_INCREMENT,
-    item VARCHAR(100)
-);
-
-CREATE VOLATILE TABLE volatile_orders (
+CREATE VOLATILE TABLE V2R_VOLATILE_ORDERS (
     id   LONG PRIMARY KEY AUTO_INCREMENT,
     item VARCHAR(100)
 );
 ```
+
+```sql
+INSERT INTO V2R_ORDERS VALUES (41, 'motor', 'LINE-A');
+INSERT INTO V2R_LOOKUP_ORDERS VALUES (41, 'motor');
+INSERT INTO V2R_VOLATILE_ORDERS VALUES (41, 'motor');
+
+SELECT ROWID, id, item FROM V2R_ORDERS WHERE id = 41;
+SELECT ROWID, id, item FROM V2R_LOOKUP_ORDERS WHERE id = 41;
+SELECT ROWID, id, item FROM V2R_VOLATILE_ORDERS WHERE id = 41;
+```
+
+각 조회는 `41, 41, motor`를 출력합니다. `LONG` 기본 키가 41이라서 세 테이블의
+ROWID가 모두 41입니다. 다른 테이블의 41번 행과 같은 주문이라는 의미는 없습니다.
+[재시작 후 자동 번호의 차이](/kr/dbms-v2/sql/syntax/auto-increment-syntax/#테이블별-차이)도 확인하세요.
 
 | 항목 | TRANSACTION | LOOKUP | VOLATILE |
 |------|-------------|--------|----------|
@@ -136,21 +157,28 @@ LOOKUP의 `PROPERTY(SEQUENCE)`와 `NEXTVAL()`은 `AUTO_INCREMENT`와 별개의 �
 
 [커밋 결과 확인하기](/kr/dbms-v2/tables/transaction/transaction/#ddl90)
 
-8.5 및 8.7 계열에 적용되는 제한입니다.
+다음은 TRANSACTION 테이블을 사용하는 **8.7 계열**의 제한입니다.
 명시적 트랜잭션이 진행 중일 때는 TRANSACTION 테이블 DDL을 실행할 수 없습니다.
 `CREATE TRANSACTION TABLE`이 `ERR-02362`로 실패하면 먼저 `COMMIT` 또는 `ROLLBACK`한 뒤
 다시 실행합니다.
 
 ### JOIN, 집계와 View
 
-JOIN 결과에는 전체 결과를 대표하는 ROWID가 없습니다. 필요한 원본 테이블 별칭의 ROWID를
-각각 조회합니다.
+주문 41에 품목 두 개를 연결합니다. JOIN 결과에는 전체 결과를 대표하는 ROWID가 없으므로
+필요한 원본 테이블 별칭의 ROWID를 각각 조회합니다.
 
 ```sql
+CREATE TRANSACTION TABLE V2R_ORDER_ITEMS (
+    line_no LONG PRIMARY KEY, order_id LONG, item VARCHAR(100)
+);
+INSERT INTO V2R_ORDER_ITEMS VALUES (501, 41, 'motor');
+INSERT INTO V2R_ORDER_ITEMS VALUES (502, 41, 'bearing');
+
 SELECT a.ROWID AS order_rowid,
        b.ROWID AS item_rowid,
        a.customer, b.item
-  FROM orders a JOIN order_items b ON a.id = b.order_id;
+  FROM V2R_ORDERS a JOIN V2R_ORDER_ITEMS b ON a.id = b.order_id
+ ORDER BY b.line_no;
 ```
 
 | 조회 형태 | ROWID 처리 |
@@ -158,6 +186,22 @@ SELECT a.ROWID AS order_rowid,
 | JOIN | 필요한 원본 테이블 별칭마다 `alias.ROWID` 지정 |
 | 집계, `GROUP BY`, `DISTINCT`, 집합 연산 | 결과 행에 새 ROWID를 만들지 않음 |
 | View, CTE, inline view | 내부 SELECT에서 ROWID를 명시적으로 선택한 경우에만 전달 |
+
+두 품목에서 주문 쪽의 번호는 41로 반복되고, 품목 쪽의 번호만 달라집니다.
+
+| order_rowid | item_rowid | customer | item |
+|---:|---:|---|---|
+| 41 | 501 | LINE-A | motor |
+| 41 | 502 | LINE-A | bearing |
+
+실습을 마치면 위에서 직접 만든 객체만 삭제합니다.
+
+```sql
+DROP TABLE V2R_ORDER_ITEMS;
+DROP TABLE V2R_ORDERS;
+DROP TABLE V2R_LOOKUP_ORDERS;
+DROP TABLE V2R_VOLATILE_ORDERS;
+```
 
 ## INSERT 결과로 ROWID를 받는 조건
 

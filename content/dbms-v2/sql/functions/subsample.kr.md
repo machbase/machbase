@@ -14,6 +14,32 @@ description: 원본을 모두 표시하면서 대표점만 강조할지, 선택�
 선택 여부 BOOL을 각 원본 행에 반환하는 윈도 함수입니다. 절 형태의 SUBSAMPLE은
 시각 인자를 생략하며 선택된 행만 반환합니다. 아래 문법은 윈도 함수 호출 형식입니다.
 
+## 같은 여덟 행에서 선택 결과 비교
+
+[시계열 공통 데이터](/kr/dbms-v2/query/#실습-준비)의 `TS13_SUB`를 사용합니다.
+아래 첫 쿼리는 선택 여부를 붙여 **여덟 행 전부**를 반환합니다.
+두 번째 쿼리는 같은 기준으로 선택된 **네 행만** 반환합니다.
+
+```sql
+SELECT id, v, LTTB(time, v, 4) OVER (ORDER BY time) AS keep
+FROM TS13_SUB ORDER BY time;
+
+SELECT id, time, v FROM TS13_SUB TIMESTAMP(time)
+SUBSAMPLE LTTB(v, 4) ORDER BY time;
+```
+
+| 확인할 값 | 결과 |
+|---|---|
+| `keep`이 참인 ID | 0, 3, 4, 7 |
+| `keep`이 거짓인 ID | 1, 2, 5, 6 |
+| `SUBSAMPLE`이 반환한 ID | 0, 3, 4, 7 |
+
+원본 위에 선택점을 강조할 때는 첫 쿼리가 편리합니다. 차트로 보낼 행만 원할 때는 두 번째 쿼리를 사용합니다.
+정렬 키가 같거나 입력을 여러 구간으로 나누면 선택 기준과 개수가 달라질 수 있으므로
+[공통 규칙](#subsample-function-rules)을 함께 확인하세요.
+
+{{< v2-lab "samples" "같은 데이터에서 선택 기준 바꾸기" >}}
+
 ## LTTB {#lttb}
 
 ```bnf

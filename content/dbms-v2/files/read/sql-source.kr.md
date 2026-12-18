@@ -51,6 +51,11 @@ INSERT INTO DFQ_BINARY SELECT 1,_CONTENT
 FROM READ('/srv/dfq/sensor.parquet','mode=raw','raw.chunk_bytes=1048576');
 SELECT COUNT(*) AS N,SUM(v) AS TOTAL
 FROM READ('SELECT PAYLOAD FROM DFQ_BINARY WHERE ID=1','format=parquet');
+```
+
+직접 만든 바이너리 실습 테이블만 정리합니다.
+
+```sql
 DROP TABLE DFQ_BINARY;
 ```
 
@@ -88,6 +93,31 @@ FROM READ('SELECT PAYLOAD FROM DFQ_PAYLOAD ORDER BY ID','format=csv') r;
 결과 셀의 1부터 시작하는 번호이며 원래 ID나 셀 안 레코드 번호가 아닙니다.
 재현 가능한 순서를 원하면 내부 SELECT에 안정적인 ORDER BY를 지정합니다.
 
+## 파일 두 개를 셀 두 개로 전달하기 {#two-cells}
+
+첫 실습의 `DFQ_PAYLOAD`에 ID 1인 행만 있을 때 아래 INSERT를 한 번 실행합니다.
+셀마다 완전한 CSV가 들어 있으므로 두 번째 셀도 헤더로 시작합니다.
+
+```sql
+INSERT INTO DFQ_PAYLOAD VALUES(2,'id,v
+3,30
+4,40');
+
+SELECT COUNT(*), SUM(v)
+FROM READ('SELECT PAYLOAD FROM DFQ_PAYLOAD ORDER BY ID',
+          'format=csv','header=true','type.id=LONG','type.v=LONG');
+```
+
+| 입력 | 헤더를 제외한 데이터 | 합계 |
+|---|---:|---:|
+| 첫 번째 셀 | 2행 | 30 |
+| 두 번째 셀 | 2행 | 70 |
+| 두 셀을 읽은 결과 | 4행 | 100 |
+
+내부 SELECT는 두 행을 반환하고 바깥쪽에서 집계하는 데이터는 네 행입니다.
+두 번째 셀이 헤더 없는 CSV 조각이라면 첫 행을 헤더로 해석할 수 있으므로
+원래 파일로 복원한 뒤 같은 옵션으로 조회하세요.
+
 실습을 마친 뒤 직접 만든 `DFQ_PAYLOAD`만 `DROP TABLE DFQ_PAYLOAD`로 정리합니다.
 
 ## 바이너리 해석과 문자셋 변환 선택
@@ -107,6 +137,11 @@ INSERT INTO DFQ_CP949 VALUES(1,TEXT_TO_BLOB('id,label
 SELECT * FROM READ(
  'SELECT BLOB_TO_TEXT(PAYLOAD,''CP949'') FROM DFQ_CP949 WHERE ID=1',
  'format=csv','header=true');
+```
+
+직접 만든 문자셋 실습 테이블만 정리합니다.
+
+```sql
 DROP TABLE DFQ_CP949;
 ```
 

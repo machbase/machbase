@@ -15,6 +15,21 @@ description: 최근 구간을 주기적으로 조회할 때와 어제 본 경보
 
 > 상대 시간 리터럴(`now - 1h` 형태)은 Machbase 8.0.50 이상에서 지원됩니다. 월/연 단위 보정이 필요하면 `ADD_TIME`, 문자열 변환이 필요하면 `TO_DATE`를 사용합니다.
 
+## 10시 정지 전 5분을 다시 찾으려면
+
+[정지 경보 실습](/kr/dbms-v2/getting-started/press-incident/)의 경보 시각은 오전 10시입니다.
+현재 시각에서 5분을 빼면 어제 발생한 경보를 오늘 다시 조사할 수 없습니다.
+경보 자체의 시각에서 5분을 빼 구간을 고정합니다. 아래 쿼리에는 테이블이 필요 없습니다.
+
+```sql
+SELECT TO_CHAR(TO_DATE('2026-03-01 10:00:00') - 5m,
+               'YYYY-MM-DD HH24:MI:SS');
+```
+
+결과는 `2026-03-01 09:55:00`입니다. 경보 시각에 실제로 관측한 값도 포함하려면
+`ts >= 시작 AND ts <= 경보시각`으로 조회합니다.
+매시간 조회하면서 한 행을 한 번만 세려면 종료 조건을 `ts < 끝`으로 바꿉니다.
+
 ## 빠른 참조표
 
 | 표현 | 예시 | 설명 |
@@ -56,6 +71,10 @@ description: 최근 구간을 주기적으로 조회할 때와 어제 본 경보
 
 ### 시간 구간 필터링
 
+아래 쿼리는 업무 테이블에 적용할 조건의 예입니다. `sensor_tag`의 `time`은 장비의 측정 시각,
+`app_log`의 `_arrival_time`은 LOG에 기록한 도착 시각입니다. `alert_log`는 경보 발생 시각을
+`occurred_at`에 보관한다고 가정합니다. 실제 테이블과 DATETIME 열 이름으로 바꿔 실행하세요.
+
 ```sql
 -- 최근 1시간 데이터 (상대 시간 리터럴)
 SELECT * FROM sensor_tag WHERE time > now - 1h;
@@ -72,6 +91,9 @@ SELECT alert_id, level, occurred_at FROM alert_log
 ```
 
 ### 복합 시간 표현
+
+`maintenance_plan`은 예정 시각을 `planned_at`에 저장하는 점검 일정표입니다.
+단위를 이어서 쓰면 `2d6h15m`은 54시간 15분, `3s125ms10us4ns`는 3,125,010,004나노초입니다.
 
 ```sql
 -- 2일 6시간 15분 후
@@ -98,7 +120,8 @@ SELECT TO_CHAR(
 
 ### 나노초 정수 직접 사용
 
-숫자 리터럴은 나노초로 해석됩니다.
+숫자 리터럴은 나노초로 해석됩니다. 같은 시각에 `1s`를 더한 것과 `1`을 더한 것의 차이는
+999,999,999나노초입니다. 아래 예의 `events.event_time`은 DATETIME 열입니다.
 
 ```sql
 -- 1초 = 1,000,000,000 나노초
@@ -121,7 +144,7 @@ SELECT event_time - 250 AS event_time_minus_250ns FROM events;
 |------|------|-----------|
 | 지원하지 않는 접미사(`1y`, `5mo`) | `ERR-02034` invalid time expression | 달력 단위는 `ADD_TIME()`, 고정 기간은 `d` 등 지원 접미사 사용 |
 | 단위 누락(`now + 10`) | 나노초로 해석됨 | 의도한 단위 접미사 명시 |
-| 너무 큰 값(`1000000d`) | `ERR_OVERFLOW_INTERVAL` | 값 범위 축소 |
+| 너무 큰 값(`1000000d`) | `ERR-02040` (9.0에서 `now + 1000000d`) | 날짜와 간격이 허용하는 범위로 축소 |
 
 <a id="log-duration"></a>
 
@@ -160,7 +183,7 @@ DURATION은 WHERE 다음, GROUP BY와 ORDER BY 앞에 둡니다.
 스캔 방향과 조인 및 집계 이후의 최종 출력 순서는 구분하세요.
 결과 순서가 필요하면 ORDER BY를 명시하고, 같은 시각의 여러 행에는 추가 정렬 기준을 둡니다.
 
-다음 예제에서는 끝 시각에 있는 2번 행도 선택됩니다.
+다음 예제에서는 끝 시각에 있는 2번 행도 선택됩니다. 같은 이름의 테이블이 없는 실습 환경을 사용하세요.
 
 ```sql
 CREATE LOG TABLE ch7_ref_duration (event_id INTEGER);
@@ -172,7 +195,11 @@ VALUES (TO_DATE('2026-01-01 11:00:00', 'YYYY-MM-DD HH24:MI:SS'), 2);
 SELECT event_id FROM ch7_ref_duration
  DURATION 1 HOUR BEFORE TO_DATE('2026-01-01 11:00:00', 'YYYY-MM-DD HH24:MI:SS')
  ORDER BY event_id;
+```
 
+확인 후 직접 만든 테이블만 정리합니다.
+
+```sql
 DROP TABLE ch7_ref_duration;
 ```
 
