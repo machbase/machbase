@@ -107,6 +107,7 @@ ORDER BY id;
 `values[offsets[i]:offsets[i+1]]`입니다. `i + offsets[i]` 비트는 배열, 다음 비트부터는 각 원소의 유효 여부입니다.
 
 Machbase가 기록한 원소 타입과 선언 상한은 READ가 자동으로 복원합니다.
+[선택한 위치만 읽을 때의 결과](/kr/dbms-v2/files/export/types/#numpy-fields)에서 원소가 NULL인 경우와 길이가 짧은 경우를 구분하세요.
 
 파일이 있는 디렉터리에서 실행합니다.
 

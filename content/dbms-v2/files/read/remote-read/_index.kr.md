@@ -30,6 +30,9 @@ x86-64와 ARM64, Windows x86-64 배포에서 사용합니다. 위치를 읽을 �
 
 주소가 하나라면 `source=`로 지정합니다. 여러 주소는 위치 인자로 나열하거나 `sources=`에 넣습니다. 서명 URL의 쿼리 문자열과 등호를 그대로 유지합니다. [입력 문법](/kr/dbms-v2/files/read/read-options/#source-list)
 
+몇 행만 요청했는데 큰 파일 전체를 받았다면 [범위 요청 실습](/kr/dbms-v2/files/read/remote-read/ranges/)에서
+파일 형식별 읽기 조건과 첫 응답을 확인하세요.
+
 <a id="setup"></a>
 
 ## 같은 데이터로 실습하기

@@ -23,6 +23,8 @@ nextstep: files/read/clients
 
 `target=topics`는 채널 정보를 보여 줍니다. 측정 건수는 `target=messages`를 지정하거나 원하는 `topic`을 골라 셉니다.
 
+원격 저장소의 한 토픽을 읽을 때는 [`remote_range`의 기본값과 인덱스의 역할](/kr/dbms-v2/files/read/remote-read/ranges/#conditions)을 확인합니다.
+
 ## 실습 준비
 
 [실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 빈 `/srv/dfq`에 풉니다. 경로를 바꿨다면
@@ -550,6 +552,7 @@ FROM READ('/srv/dfq/bad.mcap',
 | 옵션 | 기본값 | 허용값과 범위 | 역할 |
 |---|---|---|---|
 | `topic` | 지정하지 않음 | 형식별 규칙 참조 | 대소문자를 구분하는 정확한 MCAP 토픽명 |
+| `remote_range` | false | true, false | [원격 파일 한 개의 토픽을 범위로 읽기](/kr/dbms-v2/files/read/remote-read/ranges/#binary). 강한 일관성을 선택하면 전체 사본 사용 |
 | `decode` | 지정하지 않음 | none,auto | 명시적인 메시지 해석 정책. 생략한 자동 native 조회와 구분  · [생략과 명시의 차이](#count-decode) |
 | `sensor` | 지정하지 않음 | points,pixels,joints | 해석된 points/pixels/joints 배열 선택 |
 | `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |

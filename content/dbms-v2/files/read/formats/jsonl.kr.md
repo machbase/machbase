@@ -21,6 +21,10 @@ nextstep: files/export/formats/jsonl
 
 한 줄의 루트가 배열이어도 자동으로 여러 행으로 펼쳐지지 않으므로 행 단위가 무엇인지 확인하세요.
 
+원격 JSONL에서 `sample_size`를 양수로 설정하면 처음 일부 행으로 구조를 추론합니다.
+뒤쪽 레코드만 가진 필드가 있다면 표본이 전체 구조를 대표하는지 확인하세요.
+[예시 파일의 요청과 결과](/kr/dbms-v2/files/read/remote-read/ranges/#run)에서 전체를 집계할 때의 차이도 살펴볼 수 있습니다.
+
 ## 실습 준비
 
 [실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 빈 `/srv/dfq`에 풉니다. 경로를 바꿨다면

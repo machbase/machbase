@@ -146,6 +146,82 @@ ORDER BY id;
 DROP TABLE DOC_SENSOR;
 ```
 
+### NPY·NPZ에서 일부 축만 읽을 때 {#numpy-fields}
+
+두 번째 축의 측정값이 없는 이유를 알려면 배열 전체와 길이를 함께 봅니다.
+[입력과 반출, 조회, 정리 SQL](/assets/dbms-v2/array-fields.sql)에서 새 실습 테이블 `V2_AXES`와 출력 경로를 확인하세요.
+이 예제는 앞의 `DOC_SENSOR`와 **입력 순서와 길이가 다릅니다**.
+
+```sql
+CREATE LOG TABLE V2_AXES (id INTEGER, a DOUBLE[4]);
+INSERT INTO V2_AXES VALUES (1, [1, NULL, 3, 4]);
+INSERT INTO V2_AXES VALUES (2, NULL);
+INSERT INTO V2_AXES VALUES (3, [5]);
+INSERT INTO V2_AXES VALUES (4, []);
+EXEC TABLE_FLUSH(V2_AXES);
+
+COPY (SELECT id, a FROM V2_AXES ORDER BY id)
+TO FILE '/srv/export/axes.npy' FORMAT NPY;
+COPY (SELECT id, a FROM V2_AXES ORDER BY id)
+TO FILE '/srv/export/axes.npz' FORMAT NPZ;
+```
+
+#### 배열과 길이를 함께 확인
+
+```sql
+SELECT id, a, ARRAY_LENGTH(a) AS len, a[0], a[1], a[3]
+FROM READ('/srv/export/axes.npy', 'format=npy')
+ORDER BY id;
+```
+
+| ID | A | 길이 | A[0] | A[1] | A[3] |
+|---:|---|---:|---:|---:|---:|
+| 1 | `[1, NULL, 3, 4]` | 4 | 1 | NULL | 4 |
+| 2 | NULL | NULL | NULL | NULL | NULL |
+| 3 | `[5]` | 1 | 5 | NULL | NULL |
+| 4 | `[]` | 0 | NULL | NULL | NULL |
+
+`A[1]`만 보면 네 행이 모두 NULL입니다. 1번은 **두 번째 자리가 있으나 값이 없고**,
+2번은 배열 자체가 NULL입니다. 3번은 실제 길이가 1이므로 두 번째 자리가 없습니다.
+4번은 배열이 있지만 길이가 0입니다. 파일에 자리를 맞추려고 저장한 여분의 바이트를
+측정값 0으로 해석하지 마세요.
+
+#### 필요한 축만 결과 열로 받기
+
+```sql
+SELECT id, x, y, w
+FROM READ('/srv/export/axes.npy', 'format=npy',
+          'project.id=id', 'project.x=a[0]', 'project.y=a[1]', 'project.w=a[3]',
+          'type.x=DOUBLE', 'type.y=DOUBLE', 'type.w=DOUBLE')
+ORDER BY id;
+```
+
+첫 행은 `(1, 1, NULL, 4)`, 세 번째 행은 `(3, 5, NULL, NULL)`입니다.
+한 위치의 NULL과 길이 부족을 구별해야 한다면 배열을 통째로 읽는 첫 번째 조회를 사용하세요.
+
+#### NPZ의 여러 배열을 열로 결합
+
+```sql
+SELECT id, a, ARRAY_LENGTH(a) AS len, a[0], a[1], a[3]
+FROM READ('/srv/export/axes.npz', 'format=npz', 'arrays_as_columns=true')
+ORDER BY id;
+
+SELECT COUNT(*) AS named_rows
+FROM READ('/srv/export/axes.npz', 'format=npz',
+          'arrays_as_columns=true', 'filename=true')
+WHERE filename IS NOT NULL;
+```
+
+첫 번째 결과는 위 NPY 표와 같습니다. 마지막 조회의 4는 파일 이름이 있는 **행 수**입니다.
+파일은 하나입니다. 여러 파일에서 같은 이름의 열을 읽을 때 특정 파일에 그 열이 없으면
+결합한 해당 행에는 NULL이 들어갑니다. 두 파일의 공통 키와 `filename`을 함께 확인하세요.
+
+실습을 마치면 직접 만든 테이블만 삭제합니다. 다시 실습하려면 출력 파일 이름도 바꿉니다.
+
+```sql
+DROP TABLE V2_AXES;
+```
+
 ### HDF5에 배열 원소를 열로 나누어 저장하기 {#hdf5-array}
 
 세 축의 측정값을 따로 저장하려면 `A[0]`처럼 배열 이름 뒤에 0부터 시작하는 원소 번호를 씁니다.

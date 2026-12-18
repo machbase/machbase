@@ -20,6 +20,9 @@ nextstep: files/export/formats/csv
 | 입력이 5건인데 조회가 4건 | [`view=rejects`에서 거부된 줄 확인](/kr/dbms-v2/files/read/troubleshooting/#csv-rejected-row) |
 | 값이 없는 칸과 NULL이 같은 값처럼 보임 | [길이 0 보존과 결측 변환](#empty-load) |
 
+원격 CSV의 구조를 알고 있다면 `auto_detect=false`로 헤더·구분자·열 타입을 직접 지정하세요.
+[원격 CSV 첫 세 행 조회](/kr/dbms-v2/files/read/remote-read/ranges/#run)에서 범위 요청의 조건을 확인할 수 있습니다.
+
 ## 실습 준비
 
 [실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 빈 `/srv/dfq`에 풉니다. 경로를 바꿨다면

@@ -52,6 +52,7 @@ READ('sources=파일1,파일2' [, '옵션=값' ...])
 입력 설정은 `'name=value'` 형식입니다. `config={...}` 형태의 JSON 객체는 허용하지 않습니다.
 결과의 `DATA`, `_META`, `DETAILS`에는 JSON 표현을 사용할 수 있습니다.
 [경로와 별칭을 실제 입력에 적용하는 예제](/kr/dbms-v2/files/read/extract/)를 확인하세요.
+등록된 포맷이 없는 두 파일은 [RAW로 청크 수와 파일 크기 확인](/kr/dbms-v2/files/read/extract/#raw-list)을 참고하세요.
 
 ## 공통 옵션
 

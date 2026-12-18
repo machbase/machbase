@@ -119,6 +119,43 @@ mapping과 _META.identity.parent_key별로 나눈 뒤 _OFFSET 순으로 합칩�
 청크를 섞지 마십시오. _OFFSET은 반환 바이트열의 위치이며 원본 파일의 물리 offset과 같다고
 가정하지 마십시오. 청크 경계가 바뀌어도 부모 key와 청크 위치의 역할은 구분합니다.
 
+## 포맷을 알 수 없는 두 파일을 바이트로 읽기 {#raw-list}
+
+같은 센서에서 수집한 바이너리 조각이 둘이라면 각 원본의 마지막 청크가 몇 번 나오는지 셉니다.
+알려진 포맷으로 판별할 수 없는 아래 파일은 포맷을 생략해도 RAW로 읽힙니다.
+파일의 물리 바이트가 목적이면 `mode=raw`를 명시하세요.
+
+### 파일 준비
+
+실습 서버의 비어 있는 디렉터리에서 다음 Python 코드를 한 번 실행합니다. 기존 파일을 덮어쓰지 않습니다.
+
+```python
+from pathlib import Path
+
+for name in ("part-a.bin", "part-b.bin"):
+    with Path(name).open("xb") as out:
+        out.write(bytes(range(256)) * 31)
+```
+
+`/srv/dfq/`를 위 파일을 만든 디렉터리로 바꿉니다. 두 문장의 결과는 같습니다.
+
+```sql
+SELECT COUNT(*), SUM(_LENGTH), SUM(_LAST)
+FROM READ('/srv/dfq/part-a.bin', '/srv/dfq/part-b.bin');
+
+SELECT COUNT(*), SUM(_LENGTH), SUM(_LAST)
+FROM READ('sources=file:///srv/dfq/part-a.bin,file:///srv/dfq/part-b.bin',
+          'mode=raw');
+```
+
+| 청크 수 | 전체 바이트 | 각 파일의 마지막 청크 수 합계 |
+|---:|---:|---:|
+| 2 | 15,872 | 2 |
+
+한 파일은 256 × 31 = 7,936바이트입니다. 이 예에서는 파일당 한 청크가 반환됩니다.
+더 큰 파일이나 작은 `raw.chunk_bytes`를 사용하면 한 파일이 여러 행으로 나뉠 수 있습니다.
+마지막 청크는 파일마다 하나이므로 `SUM(_LAST)`로 두 원본의 끝을 확인합니다.
+
 ## 참조와 큰 metadata 재조회
 
 큰 값의 _REFS와 inspect의 references/ref_operations/ref_arguments를 확인해 제공되는

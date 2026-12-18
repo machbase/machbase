@@ -287,7 +287,37 @@
       return ['고장 코드나 부품 이름을 포함한 문단은 키워드 검색으로 좁힙니다.','같은 모델과 차원으로 만든 질문 벡터와 문서 벡터를 비교합니다.','장비명과 증상 설명을 함께 반영합니다. 실제 후보 수와 가중치는 질문별로 평가하세요.'][i];
     };
   }
-  const renderers={join,samples:sampled,rows:frame,buckets,license,timezone:zone,validate,txn:tx,nulls,hierarchy:tree,tie,retrieval:searchFlow};
+  // First response in the loopback example. Later requests depend on the query.
+  function ranges({root,add}) {
+    const inputs = {
+      CSV: {name:'meter.csv', size:237793, first:65536, tail:false, hint:'헤더와 타입을 지정하고 자동 감지를 끈 표본입니다. 첫 범위에서 세 행을 얻습니다.'},
+      JSONL: {name:'meter.jsonl', size:517788, first:65536, tail:false, hint:'처음 100행으로 구조를 확인합니다. 전체 합계를 구할 때는 나머지 범위도 읽습니다.'},
+      Parquet: {name:'measurements.parquet', size:5472, first:5472, tail:true, hint:'파일이 64 KiB보다 작아 마지막 구간 하나에 파일 전체가 포함됩니다.'},
+      MCAP: {name:'frame.mcap', size:811715, first:65536, tail:true, hint:'파일 끝을 확인한 뒤 메시지 위치를 찾아 여러 범위를 더 읽습니다.'},
+    };
+    const file=add('실습 파일',Object.keys(inputs),'CSV');
+    const response=add('읽기 조건',['범위 지원','전체 응답','고정 사본'],'범위 지원');
+    return () => {
+      const x=inputs[file.value], range=response.selectedIndex===0, fixed=response.selectedIndex===2;
+      const size=range?x.first:x.size;
+      const area=plot(root,114,x.name+' 파일 '+f(x.size)+'바이트 중 첫 응답으로 '+f(size)+'바이트 수신');
+      const {width,rect,label}=area, left=6, right=width-6;
+      const used=(width-12)*size/x.size;
+      label(left,19,x.name,FG,'start');
+      label(right,19,f(x.size)+' B',FG,'end');
+      rect(left,34,width-12,22,'var(--line)');
+      rect(x.tail?right-used:left,34,used,22,A);
+      label(left,80,'요청',FG,'start');
+      label(right,80,fixed?'전체 파일':x.tail?'bytes=-65536':'bytes=0-65535',FG,'end');
+      label(left,105,'첫 응답',FG,'start');
+      label(right,105,(range?'206':'200')+'  ·  '+f(size)+' B',A,'end');
+      if(fixed) return 'source.consistency=strong을 지정하면 고정 사본을 준비하기 위해 파일 전체를 받습니다.';
+      if(!range) return '서버가 범위 요청에 파일 전체를 응답했습니다. SQL 결과가 같아도 첫 응답 크기는 달라질 수 있습니다.';
+      return x.hint;
+    };
+  }
+
+  const renderers={ranges,join,samples:sampled,rows:frame,buckets,license,timezone:zone,validate,txn:tx,nulls,hierarchy:tree,tie,retrieval:searchFlow};
   document.querySelectorAll('.lab[data-lab]').forEach(lab=>{
     const controls=lab.querySelector('.lab-inputs'),root=lab.querySelector('.lab-view'),answer=lab.querySelector('.lab-answer');
     const add=(caption,values,v,unit='')=>{

@@ -517,6 +517,9 @@ float16과 float128, 의미 없는 단독 void dtype, 암호화 ZIP, 중복 논�
 
 ## 내보낸 파일 다시 읽기
 
+[숫자 배열의 일부 축을 읽는 실습](/kr/dbms-v2/files/export/types/#numpy-fields)에서 `A[1]`이 NULL인 네 행을
+배열 길이와 함께 대조하세요.
+
 [반출 실습](/kr/dbms-v2/files/export/formats/npz/)에서 `/srv/export/out.npz`를 생성한 뒤 실행합니다. 기댓값은 전체 4행, 유효값 3건, 합계 30, 평균 10입니다.
 
 ```sql

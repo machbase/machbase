@@ -1,6 +1,6 @@
 {{- $kind := .Get 0 -}}
 {{- $cap := .Get 1 -}}
-{{- if not (in (slice "join" "samples" "rows" "buckets" "license" "timezone" "validate" "txn" "nulls" "hierarchy" "tie" "retrieval") $kind) }}{{ errorf "Unexpected lab %q at %s" $kind .Position }}{{ end }}
+{{- if not (in (slice "join" "samples" "rows" "buckets" "license" "timezone" "validate" "txn" "nulls" "hierarchy" "ranges" "tie" "retrieval") $kind) }}{{ errorf "Unexpected lab %q at %s" $kind .Position }}{{ end }}
 <section class="lab" data-lab="{{ $kind }}" data-preset="{{ .Get 2 | default "" }}" aria-label="{{ $cap }}">
   <div class="lab-head"><strong>{{ $cap }}</strong><span>예시 데이터</span></div>
   <div class="lab-inputs"></div>

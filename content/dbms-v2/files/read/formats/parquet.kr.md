@@ -29,6 +29,7 @@ Parquet를 지원하는 패키지에서 실행합니다. `sensor.parquet`에는 
 여러 파일의 선언이 일치하지 않으면 `SCHEMA_MISMATCH`가 발생합니다. 원격 파일에서는
 [`validate_columns=projected`와 읽기 범위](/kr/dbms-v2/files/read/operations/#remote-parquet-io)도 확인하세요.
 선택한 열만 검사했을 때는 다른 열의 무결성까지 판단할 수 없습니다.
+[원격 파일의 첫 응답](/kr/dbms-v2/files/read/remote-read/ranges/#binary)에서 작은 파일은 `206` 응답에도 전체가 포함되는 이유를 확인하세요.
 
 <a id="example-1"></a>
 
