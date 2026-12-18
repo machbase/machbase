@@ -60,4 +60,3 @@ if __name__ == '__main__':
         additional = current - first
         if additional:
             raise SystemExit(f'New warnings: {additional}')
-
