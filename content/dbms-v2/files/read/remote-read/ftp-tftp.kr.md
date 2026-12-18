@@ -1,14 +1,17 @@
 ---
 type: dbms-v2
-title: FTP, FTPS, TFTP
+title: FTP·FTPS·TFTP 파일 조회
 weight: 20
 toc: true
 original: /kr/dbms/dfq/remote-read/ftp-tftp/
+description: FTP의 TLS 전환, FTPS 및 TFTP를 구분하고 인증 설정에 맞는 주소와 계정을 선택합니다.
+nextstep: files/read/operations
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-파일 서버가 제공하는 전송 방식을 확인하고 `READ` 주소를 선택합니다. 서버에 설치한
+먼저 전송 서버가 연결을 시작할 때부터 TLS를 쓰는지, FTP 연결을 맺은 뒤 TLS로 전환하는지 확인합니다.
+주소의 스킴이 달라지면 필요한 권한과 옵션도 달라집니다. 서버에 설치한
 CA와 계정 파일을 사용하는 절차는 [TLS와 계정 파일](/kr/dbms-v2/files/read/operations/#remote-read-auth)을
 참고하십시오.
 
@@ -27,9 +30,11 @@ CA와 계정 파일을 사용하는 절차는 [TLS와 계정 파일](/kr/dbms-v2
 
 ## 실행 예제
 
-전용 실습 서버의 설정 파일에서 CA와 .netrc를 준비합니다. 다음 SYS 예제의 호출별 옵션은
+[실습 서비스](/kr/dbms-v2/files/read/remote-read/#setup)의 `ftp.sql`을 사용합니다.
+정상 CSV의 ID 범위는 1~100, `v`의 합계는 50,500입니다.
+전용 실습 서버의 설정 파일에서 CA와 `.netrc`를 준비합니다. 다음 SYS 예제의 호출별 옵션은
 실습에서 만든 서버 파일을 선택합니다. 익명 FTP 예제는 계정이 지정되지 않은 `localhost`
-주소를 사용합니다. 평문 FTP의 계정과 데이터는 전송 중 암호화되지 않습니다.
+주소를 사용합니다. 평문 FTP의 계정과 데이터는 전송 중 암호화되지 않습니다. TFTP는 이 실습처럼 별도 계정이 필요 없는 작은 파일을 지정합니다.
 
 **익명 FTP로 CSV 읽기**
 
@@ -112,6 +117,9 @@ ORDER BY id;
 전체 조회는 `/tmp/dfq-read-lab/sql/ftp.sql`을 실행합니다.
 
 ## 여러 파일과 인증 설정 {#multi-ftp}
+
+명시적 TLS의 `ftp://`와 연결부터 TLS를 쓰는 `ftps://`는 서로 다른 입력 방식입니다.
+한 목록에는 같은 스킴의 주소만 넣고 [각 주소의 권한](/kr/dbms-v2/files/read/operations/#list-privileges)을 확인하세요.
 
 [실습 서비스](/kr/dbms-v2/files/read/remote-read/#multi-lab)의 두 CSV를 조회합니다. 각 SQL은 ID 1–4의 네 행을 반환합니다. 같은 호출에서는 같은 URI 방식을 사용하고 모든 접속 대상의 권한을 확인합니다.
 

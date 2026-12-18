@@ -1,15 +1,135 @@
 ---
 type: dbms-v2
-title: 파일 조회 · 문제 해결과 지원 범위
+title: 파일 조회 문제 해결과 누락 행 추적
 weight: 110
 toc: true
 original: /kr/dbms/dfq/troubleshooting/
+description: 읽기에서 빠진 행을 다시 찾고, 파일 형식·열 변환·저장 제약·원격 접근 문제를 구분합니다.
+nextstep: ingestion/validate-load
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-오류 이름과 발생 단계, 파일, target, row를 함께 확인합니다. 오류를 무조건 skip하거나
-타입을 VARCHAR로 바꿔 성공시키기 전에 원래 데이터 의미를 확인합니다.
+오류가 없는데 행이 적을 때는 **처음 건수가 줄어든 단계**부터 찾으세요.
+파일을 해석할 때, SQL로 걸러낼 때, 테이블에 쓸 때 각각 제외되는 행이 다릅니다.
+
+{{< v2-path "행 수를 대조할 위치" "원본 레코드" "READ 출력" "SELECT 결과" "실제 저장 행" >}}
+
+| 증상 | 먼저 확인할 곳 |
+|---|---|
+| CSV에서 한 건이 사라짐 | [읽기 단계에서 제외된 레코드](#csv-rejected-row) |
+| 적재는 성공했는데 테이블에 일부만 남음 | [대상 오류와 실제 반영 상태](#load-errors) |
+| 메시지 수를 셀 수 있지만 본문 조회 실패 | [MCAP 디코딩](#mcap-decode-errors) |
+| 이미지가 열리지 않거나 일부만 수신됨 | [필드와 메시지의 차이](#binary-errors) |
+| 한 파일씩 성공하지만 목록 조회 실패 | [두 번째 파일의 진단](#multi-errors) |
+| HTTPS·S3·FTP 접근 실패 | [원격 원본 진단](#remote-read-errors) |
+| 형식이나 플랫폼을 지원하는지 모름 | [지원표](#지원표)와 [실행 환경](#실행-환경) |
+
+## CSV의 5건이 4건으로 줄어든 이유 {#csv-rejected-row}
+
+[센서 입력 파일](/assets/dbms-9.0/dfq/validation/sensors.csv)을 서버의 `/srv/dfq/sensors.csv`로 저장합니다.
+헤더를 제외한 다섯 레코드에서 ID를 정수로 읽습니다. 원본의 4번째 줄은 `abc,bad`입니다.
+
+```csv
+label,id
+ok,1
+longer,2
+abc,bad
+ok,1
+z,3
+```
+
+<figure class="v2-figure">
+<figcaption>원본은 5건인데 검사에 통과한 행은 왜 2건일까요?</figcaption>
+<div class="flow-frame">
+<svg role="img" aria-label="원본 5건 중 읽기에서 1건, 대상에서 2건을 거부해 최종 2건이 통과합니다." viewBox="0 0 760 221" xmlns="http://www.w3.org/2000/svg">
+<title>센서 CSV의 다섯 레코드를 두 단계로 검사한 결과</title>
+<g stroke="var(--line)" fill="var(--wash)">
+<rect x="18" y="45" width="146" height="63" rx="8"/>
+<rect x="275" y="45" width="178" height="63" rx="8"/>
+</g>
+<rect x="567" y="45" width="174" height="63" rx="8" fill="var(--tint)"/>
+<text x="91" y="29" class="flow-label">센서 CSV</text>
+<text x="364" y="29" class="flow-label">READ 출력</text>
+<text x="654" y="29" class="flow-label">대상 검사 통과</text>
+<text x="91" y="72">원본 5건</text>
+<text x="91" y="93" class="flow-detail">헤더 제외</text>
+<text x="364" y="72">읽기 성공 4건</text>
+<text x="364" y="93" class="flow-detail">ID 1, 2, 1, 3</text>
+<text x="654" y="72">정상 2건</text>
+<text x="654" y="93" class="flow-detail">ID 1, 3</text>
+<g stroke="var(--a)" stroke-width="2" fill="none"><path d="M164 76 H274 m-8 -6 8 6 -8 6 M453 76 H566 m-8 -6 8 6 -8 6"/></g>
+<g stroke="var(--c)" stroke-width="2" fill="none"><path d="M219 76 V141 m-6 -8 6 8 6 -8 M510 76 V141 m-6 -8 6 8 6 -8"/></g>
+<g fill="var(--sand)"><rect x="97" y="144" width="244" height="61" rx="7"/><rect x="368" y="144" width="284" height="61" rx="7"/></g>
+<text x="219" y="168">읽기 거부 1건</text>
+<text x="219" y="190" class="flow-detail">4행 · 숫자 변환 실패</text>
+<text x="510" y="168">대상 거부 2건</text>
+<text x="510" y="190" class="flow-detail">3행 · 열 길이 초과, 5행 · ID 중복</text>
+</svg>
+</div>
+<div class="flow-compact">
+<div><strong>원본 5건</strong><br>헤더 제외</div>
+<div><strong>읽기 성공 4건</strong><br>4행의 숫자 변환 실패 1건 제외</div>
+<div><strong>대상 검사 통과 2건</strong><br>3행의 길이 초과와 5행의 중복 키 제외</div>
+</div>
+<p>대상은 ID가 기본 키이고 LABEL이 최대 4바이트인 테이블입니다. VALIDATE는 통과한 2건도 실제로 저장하지 않습니다.</p>
+</figure>
+
+### 읽은 행 수와 서로 다른 키의 개수 비교
+
+```sql
+SELECT COUNT(*) AS n, COUNT(DISTINCT id) AS keys_seen
+FROM READ('/srv/dfq/sensors.csv','format=csv','header=true',
+          'auto_detect=false','type.id=LONG','type.label=VARCHAR',
+          'on_error=skip');
+```
+
+결과는 **4행, 고유 ID 3개**입니다. ID를 LONG으로 해석할 수 없는 레코드 한 건은 읽기에서 빠졌고,
+정상적으로 읽은 ID는 1, 2, 1, 3입니다. 같은 ID의 두 행을 모두 반환합니다.
+실제 파일에서는 `header`, `skip`, `comment`와 SQL의 `WHERE`·`LIMIT`도 점검합니다.
+
+### 같은 설정으로 거부 위치 확인
+
+```sql
+SELECT "ROW", START_LINE, COLUMN_NAME, CODE
+FROM READ('/srv/dfq/sensors.csv','format=csv','header=true',
+          'auto_detect=false','type.id=LONG','type.label=VARCHAR',
+          'mode=inspect','view=rejects')
+ORDER BY "ROW";
+```
+
+| ROW | START_LINE | COLUMN_NAME | CODE |
+|---:|---:|---|---|
+| 2 | 4 | id | CORRUPT_DATA |
+
+`ROW`는 0부터 센 데이터 레코드 순번입니다. 파일 편집기에서는 1부터 세는 `START_LINE`을 찾아
+4번째 줄의 `bad`를 확인합니다. 인용된 필드가 여러 줄을 차지할 수 있으므로 순번으로 줄 번호를 추정하지 마세요.
+
+두 번째 조회는 **원본을 다시 읽습니다**. 그 사이 파일이 바뀌면 결과도 달라질 수 있습니다.
+같은 파일 버전과 헤더·구분자·열 타입 설정을 사용하세요. 닫히지 않은 따옴표처럼 레코드 경계가
+불분명한 손상은 `on_error=skip`으로도 건너뛸 수 없습니다.
+
+### 파일에서 읽은 4행이 모두 저장될까요?
+
+대상이 `ID LONG PRIMARY KEY, LABEL VARCHAR(4)`라면 길이 6인 `longer`와 두 번째 ID 1은
+추가로 거부됩니다. 같은 입력에 [VALIDATE COPY](/kr/dbms-v2/ingestion/validate-load/#validate)를 적용하면
+다음과 같이 구분할 수 있습니다.
+
+| 확인 단계 | 판정 | 거부 원인 |
+|---|---|---|
+| `READ`의 `view=rejects` | 읽기 실패 1건 | 4번째 줄의 `CORRUPT_DATA` |
+| `VALIDATE`의 읽기 진단 | `READ_REJECTED=1` | 같은 4번째 줄의 `INVALID_NUMBER` |
+| `VALIDATE`의 대상 진단 | `TARGET_REJECTED=2` | 길이 초과 1건, 중복 키 1건 |
+| `VALIDATE`의 정상 행 | `VALID_ROWS=2` | 검사만 수행했으므로 저장은 0건 |
+
+첫 두 줄은 **같은 레코드 한 건**에 대한 서로 다른 진단입니다.
+아직 테이블에 넣기 전이면 [정상 행부터 적재](/kr/dbms-v2/ingestion/validate-load/#load)하고, 일부가 이미 저장됐다면 [수정 행 재검사](/kr/dbms-v2/ingestion/validate-load/#retry)부터 진행합니다.
+
+## 오류 이름으로 찾기 {#read-diagnostics}
+
+진단의 파일, 단계, 대상(`target`), 행 번호를 기록합니다.
+숫자 변환 실패를 피하려고 모든 값을 VARCHAR로 읽으면 같은 수치를 문자열로 비교할 수 있으니
+원본에서 기대한 데이터 타입을 먼저 확인하세요.
 
 | 증상과 오류 | 확인과 해결 |
 |---|---|
@@ -157,9 +277,9 @@ FROM READ(
 | LeRobot | steps/episodes/tasks/media | 배열과 미디어 참조 | v2.1/v3.0 root 하나, 미디어 디코딩 제외 |
 
 DFQ는 Standard Edition 기능입니다. Cluster의 분산 파일 읽기를 의미하지 않습니다.
-지원 reader와 옵션은 해당 서버 빌드의 HELP, inspect, capability 및 포맷별 설명으로 확인합니다.
+`HELP READ`로 문법을 찾은 뒤 실제 서버의 [조회 대상과 지원 작업](/kr/dbms-v2/files/read/inspect/#목적별-탐색)을 확인합니다.
 Arrow 라이브러리가 포함되어 있다고 독립 Arrow 파일 reader가 제공되는 것은 아닙니다.
-YAML, ROS bag, Zarr 등 예정, 관련 형식을 지원 목록에 추가하지 않습니다.
+YAML, ROS bag, Zarr는 표의 지원 형식에 포함되지 않습니다.
 
 on_error=skip은 일부 reader의 완전한 레코드 오류 복구에만 사용합니다. Parquet와 LeRobot은
 skip을 허용하지 않으며 I/O, 자원, 취소, 경계를 복구할 수 없는 손상은 쿼리를 중단합니다.
@@ -195,15 +315,21 @@ macOS의 해당 reader 배포는 11.0 이상을 대상으로 합니다. 실제 �
 잘못된 TLS 옵션과 CA 파일, revision 불일치와 잘못된 S3 옵션을 비교합니다.
 정상 조회를 먼저 확인하고 오류 SQL은 문장별로 실행합니다.
 
-## DFE · COPY
+<a id="dfe--copy"></a>
+
+## 결과 파일을 만들 수 없을 때
 
 READ 입력은 10종, COPY 출력은 8종입니다. MCAP과 LeRobot은 입력 전용입니다.
-
-[문제 해결과 지원 범위](/kr/dbms-v2/files/export/troubleshooting/)
+저장 중 경로 충돌이나 업로드 완료 여부를 확인하려면 [반출 문제 해결](/kr/dbms-v2/files/export/troubleshooting/)을 참고하세요.
 
 ## 거부된 행 수정 {#load-errors}
 
-[12.13](/kr/dbms-v2/ingestion/validate-load/) · [V$INSERT_ERRORS](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#insert-errors)
+[적재 검증과 수정 파일 재처리](/kr/dbms-v2/ingestion/validate-load/) · [V$INSERT_ERRORS](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#insert-errors)
+
+`VALIDATE`와 `ON ERROR IGNORE`의 진단은 **같은 물리 연결**에서 확인합니다.
+세션의 [V$INSERT_RESULT](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#vinsert-result)에서
+실행 번호, 대상 테이블, `STATUS`와 `APPLY_STATUS`를 먼저 확인하세요. 일반 적재 뒤에는
+이전 검증 결과가 남을 수 있습니다. 중단 전 일부 행이 저장됐다면 대상 키를 대조한 뒤 남은 행만 재처리합니다.
 
 파일은 SOURCE와 START_LINE으로 찾습니다.
 한 레코드가 여러 줄에 걸칠 수 있습니다.

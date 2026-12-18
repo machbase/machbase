@@ -1,19 +1,34 @@
 ---
 type: dbms-v2
-title: 권한과 운영
+title: READ 권한과 원격 파일 운영
 weight: 100
 toc: true
 original: /kr/dbms/dfq/operations/
+description: 로컬과 원격 파일을 읽는 계정, 권한, 임시 디스크, 실행 계획의 파일 통계를 확인합니다.
+nextstep: files/read/troubleshooting
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-로컬 파일 조회에는 DB와 서버 OS 권한이 필요합니다. 원격 조회는 실제 접속 주소와
-인증 출처의 권한을 사용합니다. VIEW의 READ 권한은 실행 사용자 기준으로 검사합니다.
+DB 서버가 읽을 수 있는 경로여도 현재 사용자의 DB 권한에 따라 조회가 거절될 수 있습니다.
+입력 위치와 실행 목적에 맞춰 권한을 확인합니다.
+
+| 사용자의 작업 | DB에서 확인할 권한 | 서버 측 확인 |
+|---|---|---|
+| 로컬 파일이나 `file://` 조회 | [READ ON DIRECTORY](#디렉터리-권한) | 실행 계정의 파일 읽기 권한 |
+| HTTP·FTP·S3 조회 | [READ ON ENDPOINT](#endpoint-read-permissions) | 접속 주소와 [인증 설정](#remote-read-auth) |
+| VIEW 안의 READ | VIEW를 조회하는 계정의 SELECT 및 원본 READ | 실행 시점의 원본 존재와 접근 가능 여부 |
+| 여러 URI를 함께 조회 | [모든 접속 주소](#list-privileges) | 각 파일의 권한과 유효 기간 |
+| 파일 적재 가능 여부만 검사 | [READ와 대상 INSERT](#load-access) | 테이블 소유자, 이름, 읽기 위치 |
+| 조회 결과를 파일에 기록 | [대상 COPY](/kr/dbms-v2/files/export/operations/)와 원본 읽기 | 쓰기 경로, 여유 공간, 원격 서비스 정책 |
+
+`LIMIT`으로 반환 행 수를 줄여도 원본 확인에 필요한 전송량이나 임시 공간이 비례해 줄지 않습니다.
+원격 파일은 [다운로드와 임시 공간](#remote-read-spool), 대형 카메라 데이터는 [바이너리 크기](#binary-size)도 확인하세요.
 
 ## 디렉터리 권한
 
-SYS가 기존 절대 디렉터리에 권한을 부여합니다. analyst는 이미 존재하는 사용자 예입니다.
+SYS가 이미 존재하는 `analyst` 사용자에게 디렉터리 권한을 줍니다. 디렉터리는 서버의 절대 경로로 지정합니다.
+아래 첫 문장은 권한을 부여하고 **두 번째 문장은 회수**합니다. 사용자가 파일을 조회할 때는 첫 문장만 실행합니다.
 
 ```sql
 GRANT READ ON DIRECTORY '/srv/dfq' TO analyst;
@@ -31,9 +46,13 @@ REVOKE는 다음 실행과 새 open부터 적용하고 이미 열린 cursor는 �
 
 ## 파일 변경과 일관성
 
-best_effort는 실행 중 파일 내용 전체를 불변 snapshot으로 보장하지 않습니다.
-고정 내용이 필요하면 지원되는 source.consistency=strong을 사용합니다. 큰 source와 다중
-source는 복사, 검사, 임시 공간 비용이 있으므로 필요한 범위와 reader의 한도를 확인합니다.
+파일이 주기적으로 교체되면 같은 SQL로 조회해도 내용이 바뀔 수 있습니다.
+
+| 필요한 일관성 | 선택할 방법 | 주의점 |
+|---|---|---|
+| 현재 파일을 일반 조회 | 기본 `best_effort` | 실행 중 원본 전체가 고정되지는 않음 |
+| 한 번의 조회에서 고정된 내용 필요 | 지원되는 입력에서 `source.consistency=strong` | 복사·검사 및 임시 공간 필요 |
+| 전달받은 원본과 같은 파일인지 대조 | [SHA-256 확인](/kr/dbms-v2/files/read/remote-read/file-http/#조회-범위와-원본-확인) | 예상 해시가 다르면 `SOURCE_CHANGED` |
 
 원본 revision 및 mapping token과 구조 schema ID는 서로 다릅니다. 재조회에서
 SOURCE_CHANGED와 MAPPING_CHANGED가 나면 오래된 token을 다른 설정에 재사용하지 않고
@@ -41,20 +60,22 @@ SOURCE_CHANGED와 MAPPING_CHANGED가 나면 오래된 token을 다른 설정에 
 
 ## 병렬, 메모리, 임시 디스크
 
-CSV/TSV 및 JSON/JSONL의 parallel=auto/true/false와 threads 상한은 reader에 따라 적용됩니다.
-CPU_COUNT와 실효 작업자 수를 확인하며 auto가 항상 빠르다고 가정하지 마십시오.
-Parquet, NumPy, MCAP, HDF5, LeRobot의 동기 실행을 같은 병렬 계약으로 해석하지 않습니다.
+| 확인 항목 | 적용 범위 |
+|---|---|
+| `parallel`, `threads` | CSV·TSV, JSON·JSONL은 형식별 병렬 처리 규칙을 따릅니다. `CPU_COUNT`와 실제 작업자 수를 확인합니다. |
+| 동기 조회 | Parquet, NumPy, MCAP, HDF5, LeRobot에는 CSV의 작업자 수 규칙을 그대로 적용하지 않습니다. |
+| `MAX_QPX_MEM` | SQL 작업 메모리와 별도로 레코드 크기, 압축 해제, 임시 저장 및 메타데이터의 형식별 한도도 적용됩니다. |
 
-MAX_QPX_MEM, SQL 결과의 타입 한도, reader별 레코드, 해제, spool, metadata 예산을 함께 적용합니다.
-메모리가 부족하면 지원 연산은 임시 디스크로 전환할 수 있지만 모든 decoder의 내부 heap에
-동일한 hard cap을 보장하지는 않습니다. 오류와 디스크 부족 시 잘린 결과를 성공으로 취급하지 않습니다.
+일부 연산은 가용 메모리가 부족하면 임시 디스크를 사용합니다. 내부 디코더의 전체 메모리 사용량은
+`MAX_QPX_MEM` 값과 다를 수 있습니다. 오류나 디스크 부족으로 중단된 결과는 일부 행만 반환했을 수 있습니다.
 
 ## 취소와 측정
 
-QUERY_TIMEOUT, SQLCancel 또는 관리 연결의 세션 취소를 사용하고 열린 cursor를 정리합니다.
-취소된 요청의 일부 행을 완전한 결과로 사용하지 않습니다.
-EXPLAIN FULL은 실제 쿼리를 실행하므로 부하가 생깁니다. prepare, 추론, 실행, 전체 fetch와
-디코딩과 후처리 시간을 분리합니다. 단순 집계와 전체 원문 전송의 시간을 비교하지 않습니다.
+시간 제한은 `QUERY_TIMEOUT`으로 설정합니다. 중단할 때는 `SQLCancel`이나 관리 연결의 세션 취소를 사용하고
+열린 커서를 정리합니다. 일부 행만 도착했다면 최종 결과로 사용하지 마세요.
+
+`EXPLAIN FULL`은 쿼리를 실제로 실행합니다. 파일 구조 추론, 쿼리 실행, 클라이언트의 모든 행 수신과
+디코딩은 서로 다른 단계입니다. 단순 건수 집계와 파일 본문 전체를 전송하는 작업의 비용도 구분하세요.
 
 LIMIT 성공은 파일 전체 검사의 성공이 아닙니다. 압축 chunk의 손상은 해당 chunk를 읽을 때
 발견될 수 있습니다. LeRobot 미디어의 목록 조회는 실제 영상의 존재, 내용, 시간 정합성을
@@ -62,7 +83,7 @@ LIMIT 성공은 파일 전체 검사의 성공이 아닙니다. 압축 chunk의 
 
 ## CSV/TSV 병렬 처리와 실행 통계
 
-threads는 1~32의 동시 제출 작업 상한이고 기본은 min(4,CPU_COUNT)입니다.
+`threads`는 동시에 제출할 작업 수의 상한입니다. 1~32를 지정할 수 있으며 기본값은 `min(4, CPU_COUNT)`입니다.
 CPU_COUNT 기본 1이면 auto도 순차이며 threads=1도 순차입니다. auto는 입력 크기와 실측
 압축률을 사용해 디코딩 입력이 8 MiB 이상으로 추정되거나 관측되면 병렬 처리를 시작합니다.
 true는 작은 입력에서도 병렬 경로를 요청하지만 실제 작업자 사용을 보장하지 않습니다.
@@ -143,7 +164,7 @@ FROM READ(
 ```
 
 [실습 파일](/kr/dbms-v2/files/read/#binary-lab)의 두 행은 10,016바이트와 2,672바이트입니다. `LIMIT`은 행 수를 제한합니다. 큰 값 하나를 나눠야 하면 해당 포맷의
-[RAW 표현](/kr/dbms-v2/files/read/extract/#binary-or-raw)을 확인하고, 여러 행은 [스트리밍](/kr/dbms-v2/files/read/clients/#save-images)으로 처리합니다.
+[RAW 표현](/kr/dbms-v2/files/read/extract/#binary-or-raw)을 확인하고, 여러 행은 [스트리밍](/kr/dbms-v2/files/read/clients/#stream)으로 처리합니다.
 
 ## 원격 ENDPOINT 읽기 권한 {#endpoint-read-permissions}
 
@@ -158,6 +179,8 @@ VIEW로 읽을 때도 실행 사용자의 권한을 확인합니다. VIEW 자체
 | `USING ENVIRONMENT` | 서버의 AWS 자격증명 환경변수 |
 | `USING NETRC` | 서버 .netrc의 FTP와 FTPS 계정 |
 
+[전용 실습 환경](/kr/dbms-v2/files/read/remote-read/#setup)에서만 계정·뷰 생성 및 권한 변경을 진행합니다.
+`DFQ_REMOTE_LAB` 계정과 `DFQ_REMOTE_LAB_VIEW` 이름이 사용 중이라면 다른 실습 DB를 준비합니다.
 실습 서비스가 생성한 `/tmp/dfq-read-lab/sql/grant.sql`은 디렉터리,
 공개 HTTP, 같은 S3 주소의 두 인증 출처, FTPS 계정과 VIEW의 SELECT 권한을 각각
 설정합니다. 다음은 문서의 실습 포트를 기준으로 한 원격 권한 부분입니다.
@@ -182,19 +205,20 @@ GRANT READ ON ENDPOINT 'ftps://127.0.0.1:18990' USING NETRC TO DFQ_REMOTE_LAB;
   전환도 거부합니다.
 - `REVOKE`는 다음 실행에 적용되며 이미 준비한 SQL을 다시 실행할 때도 확인합니다.
 
+두 주소의 권한을 함께 시험하려면 다음 절의 `multi-analyst.sql`까지 실행한 뒤에만 아래 권한을 회수합니다.
+
 ```sql
 REVOKE READ ON ENDPOINT 'http://127.0.0.1:18080' FROM DFQ_REMOTE_LAB;
 ```
 
-`analyst.sql`로 권한 적용 후 결과를 확인합니다. 위 권한을 회수한 뒤 같은 VIEW를
-조회하면 `ACCESS_DENIED`가 발생합니다. 문법은 [ENDPOINT READ 권한](/kr/dbms-v2/sql/syntax/user-auth-syntax/#read-on-endpoint)을 참고하십시오.
+먼저 `analyst.sql`로 일반 사용자의 조회 결과를 확인합니다. 권한을 회수한 뒤 같은 VIEW를 조회하면 `ACCESS_DENIED`가 발생합니다. 문법은 [ENDPOINT READ 권한](/kr/dbms-v2/sql/syntax/user-auth-syntax/#read-on-endpoint)을 참고하십시오.
 
 ### 두 번째 파일의 권한 확인 {#list-privileges}
 
 목록의 각 로컬 파일에는 디렉터리 및 OS 권한이, 각 원격 주소에는 해당 endpoint와 인증 방식에 맞는 권한이 필요합니다. 서로 다른 호스트를 지정할 수 있어도 첫 주소에
 대한 권한만으로 다른 주소를 읽을 수 없습니다.
 
-[실습 환경](/kr/dbms-v2/files/read/remote-read/#multi-lab)에서 SYS로 `grant.sql`을 실행한 후 DFQ_REMOTE_LAB으로 `multi-analyst.sql`을 실행합니다. 두 주소에 모두 권한이 있으면 결과는 4입니다.
+[실습 환경](/kr/dbms-v2/files/read/remote-read/#multi-lab)에서 관리자가 `grant.sql`을 한 번 실행한 뒤 `DFQ_REMOTE_LAB`으로 `multi-analyst.sql`을 실행합니다. 이전 절에서 계정을 만들었다면 다시 생성하지 마세요. 두 주소에 모두 권한이 있으면 결과는 4입니다.
 
 ```sql
 SELECT COUNT(*) AS n
@@ -309,13 +333,13 @@ LIMIT 5;
 | row_groups | 실제로 읽은 row group 수 |
 | transferred_bytes | 실제 원격 전송 바이트 수 |
 
-## DFE · COPY
+<a id="dfe--copy"></a>
 
-현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다. 준비된 문장도 실행마다 권한을 다시 확인합니다.
+## 파일 반출 권한과 임시 공간
 
-READ_REMOTE_MAX_SPOOL_BYTES는 한 문장이 동시에 사용하는 임시 저장량을 제한합니다(기본 1,000,000,000,000바이트). DBS_PATH 아래의 원격 READ 입력, NPY·NPZ·HDF5 작업 파일, HTTPS 출력을 합산합니다. 대상 파일시스템의 여유 공간도 확인합니다.
+`READ`의 파일 읽기 권한과 출력 대상의 `COPY` 권한은 별개입니다. 테이블이나 뷰를 내보내려면 SELECT 권한도 필요합니다. 준비문도 실행마다 다시 검사합니다.
 
-[권한과 운영](/kr/dbms-v2/files/export/operations/)
+파일을 변환할 때는 [입력 임시 공간](#remote-read-spool)에 NPY·NPZ·HDF5 작업 파일과 HTTPS 출력이 함께 포함될 수 있습니다. [반출 권한과 임시 공간](/kr/dbms-v2/files/export/operations/)을 확인하세요.
 
 ## 파일 검증과 적재 권한 {#load-access}
 

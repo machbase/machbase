@@ -4,104 +4,31 @@ title: NPZ 읽기
 weight: 70
 toc: true
 original: /kr/dbms/dfq/formats/npz/
+description: 여러 배열이 들어 있는 한 파일에서 배열을 선택하거나 길이가 같은 배열을 열로 결합합니다.
+nextstep: files/export/formats/npz
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-ZIP 안의 NPY 배열을 선택해 조회합니다. arrays.npz에는 main과 matrix 두 배열이 있으므로 데이터 조회에는 array를 지정합니다.
+`arrays.npz` 안에는 관측 레코드와 행렬이 함께 있습니다. [배열 목록](#example-4)으로 멤버를 확인한 뒤
+`array=`에 확장자 `.npy`를 뺀 이름을 적습니다. 배열 이름은 대소문자를 구분합니다.
 
-[여러 파일](/kr/dbms-v2/files/read/multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
-파일마다 선택한 배열의 데이터 타입과 차원이 호환되는지 확인합니다.
+| 목적 | 지정할 값 | 얻는 결과 |
+|---|---|---|
+| 레코드 집계 | [`array=main`](#example-1) | `id`와 `v`가 있는 5행 |
+| 행렬 조회 | [`array=matrix`](#example-6) | 행마다 `C1`과 `C2` |
+| COPY로 저장한 열 단위 파일 복원 | [`arrays_as_columns=true`](#read-copy-array) | 같은 위치의 값을 한 행으로 결합 |
+
+하나를 고르는 `array=`와 열로 묶는 `arrays_as_columns=true`는 함께 지정할 수 없습니다.
 
 ## 실습 준비
 
-[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
-경로가 다르면 SQL의 `/srv/dfq`를 실제 서버 경로로 바꿉니다. 접속과 권한 준비는
-[시작하기](/kr/dbms-v2/files/read/getting-started/)를 참고하십시오. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
-센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
-LeRobot 샘플은 이 센서 파일과 별개입니다.
+[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 빈 `/srv/dfq`에 풉니다. 경로를 바꿨다면
+SQL의 `/srv/dfq`도 바꿉니다. [접속과 권한 확인](/kr/dbms-v2/files/read/getting-started/) 후 SQL을 한 문장씩 실행합니다.
 
-## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
-
-[바이너리 실습](/kr/dbms-v2/files/read/#binary-lab)의 별도 샘플을 사용합니다. `TO_HEX`로 반환된 바이트를 확인합니다.
-
-```sql
-SELECT TO_HEX(id), TO_HEX(v)
-FROM READ(
-    '/srv/dfq/binary/samples/sensor.npz', 'format=npz', 'type.id=BINARY',
-    'type.v=VARBINARY'
-);
-```
-
-선택한 원소, 고정 배열과 구조화 레코드를 `numpy_bytes`와 같은 순서로 읽습니다. dtype의 폭과 바이트 순서를 유지합니다. 빅 엔디언 32비트 정수 123은
-`0000007B`, 리틀 엔디언 16비트 정수 두 개 `[1,256]`은 `01000001`입니다. object dtype은 지원하지 않습니다.
-
-## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
-
-이 예제는 별도의 입력 파일을 사용합니다. 아래 링크의 COPY 예제로 파일을 먼저 만드세요.
-[숫자 배열 저장과 복원](/kr/dbms-v2/files/export/formats/npz/#array-export)
-
-```sql
-SELECT id, a, ARRAY_LENGTH(a) AS n
-FROM READ('/srv/export/sensor.npz', 'format=npz',
-    'arrays_as_columns=true')
-ORDER BY id;
-```
-
-Machbase가 기록한 원소 타입과 선언 상한은 READ가 자동으로 복원합니다.
-
-## 작업별 빠른 찾기
-
-| 목적 | 조합한 설정 | 예제 |
-|---|---|---|
-| 구조화 배열의 숫자 집계 | `format`, `array`, `parallel` | [예제 1](#example-1) |
-| 출력 별칭과 타입 지정 | `format`, `array`, `names`, `type.key` | [예제 2](#example-2) |
-| 구조화 필드를 선택해 투영 | `format`, `array`, `project.key`, `project.reading` | [예제 3](#example-3) |
-| 배열 구조와 압축 확인 | `format`, `mode`, `view` | [예제 4](#example-4) |
-| 행 하나를 envelope로 조회 | `format`, `array`, `columns`, `target`, `row` | [예제 5](#example-5) |
-| 행렬 배열을 컬럼으로 조회 | `format`, `array`, `parallel` | [예제 6](#example-6) |
-| 선택 배열의 강한 일관성 조회 | `format`, `array`, `source.consistency` | [예제 7](#example-7) |
-
-## 파일과 조회 대상
-
-```text
-arrays.npz (ZIP)
- ├─ main.npy   → array=main   → structured id/v, 5행
- └─ matrix.npy → array=matrix → shape [5,2], C1/C2
-
- mode=inspect + view=arrays → 배열 이름과 dtype, shape, 압축 목록
- array 선택                → 선택 member의 데이터 조회
-```
-
-## 전체 포맷 옵션
-
-| 옵션 | 기본값 | 허용값과 범위 | 역할 |
-|---|---|---|---|
-| `array` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | NPZ member의 마지막 .npy를 제거한 논리 이름 |
-| `nan_as_null` | false | true, false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
-| `arrays_as_columns` | false | true, false | 길이가 같은 1차원 스칼라 배열을 위치별로 결합합니다. `array=`와 함께 사용할 수 없습니다. COPY로 저장한 숫자 배열 컬럼은 보조 정보를 이용해 복원합니다. |
-| `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
-| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,BOOLEAN,DATE,TIME,LOCAL_TIMESTAMP | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
-| `filename` | false | true / false | 출처 파일명 컬럼 추가 |
-| `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 아래 reader별 제약 확인 |
-| `on_error` | error | error,skip | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
-| `max_uncompressed_bytes` | 1073741824 | 1~9223372036854775807 | 선택 압축 chunk/member의 해제 바이트 상한 |
-| `max_spool_bytes` | 4294967296 | 1~9223372036854775807 | 실행 단위 spool 바이트 상한 |
-| `parallel` | auto | auto / false (순차 실행) | 실행 정책. 아래 지원 조합 확인 |
-| `threads` | 지정하지 않음 | 1~32 | 작업자 수 상한. reader에 따라 병렬 작업자를 만들지 않음 |
-| `sources` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 순서 있는 파일 목록. 위치형, source와 혼용 금지 |
-
-공통 mode, columns, target, row, field, project, column, source, raw 설정은
-[READ 공통 옵션](/kr/dbms-v2/files/read/read-options/)을 함께 적용합니다. 위 표의 값 목록은 입력 형식이며
-아래 제약에서 제한한 값은 해당 reader에서 실행할 수 없습니다. 특히 parallel의 등록된 값 목록이
-실제 병렬 처리 지원을 뜻하지 않습니다. view별 상세 설정은 inspect의 options/capabilities도 확인합니다.
-
-## 우선순위와 허용 조합
-
-여러 멤버 중 하나만 읽으려면 `array=`로 선택합니다. array 이름은 마지막 .npy만 제거한 값이고 대소문자를 구분합니다. 선택 member의 CRC를 확인하되 비선택
-member까지 전체 데이터 조회한 것은 아닙니다. ZIP 손상은 on_error=skip으로 숨기지 않습니다.
-
-## 옵션 조합 예제
+`arrays.npz` 안의 `main`과 `matrix`는 쓰임새가 다릅니다. 첫 쿼리는 `main`만 읽고 `matrix`는 [예제 6](#example-6)에서 선택합니다.
+기본 센서 샘플에서 `id`는 1~5이고 `v`는 ID의 10배입니다. 따라서 ID의 합은 15, 측정값의 합은 150입니다.
+다른 파일의 배열과 함께 읽으려면 선택한 배열의 타입과 차원을 먼저 확인합니다.
 
 <a id="example-1"></a>
 
@@ -115,21 +42,46 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=main',
  'parallel=false') ;
 ```
 
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | N | TOTAL |
 | --- | --- |
 | 5 | 150 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/npz/01.sql)
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/npz/01.sql)
+
+## 작업별 빠른 찾기
+
+| 목적 | 조합한 설정 | 예제 |
+|---|---|---|
+| 구조화 배열의 숫자 집계 | `format`, `array`, `parallel` | [예제 1](#example-1) |
+| 출력 별칭과 타입 지정 | `format`, `array`, `names`, `type.key` | [예제 2](#example-2) |
+| 필요한 레코드 필드만 선택 | `format`, `array`, `project.key`, `project.reading` | [예제 3](#example-3) |
+| 배열 구조와 압축 확인 | `format`, `mode`, `view` | [예제 4](#example-4) |
+| 행 하나를 envelope로 조회 | `format`, `array`, `columns`, `target`, `row` | [예제 5](#example-5) |
+| 행렬 배열을 컬럼으로 조회 | `format`, `array`, `parallel` | [예제 6](#example-6) |
+| 선택 배열의 강한 일관성 조회 | `format`, `array`, `source.consistency` | [예제 7](#example-7) |
+
+[전체 옵션](#전체-포맷-옵션) · [오류와 해결](#오류와-해결) · [타입과 구조](#타입-구조-표현의-상세-규칙) · [바이트 추출](#field-bytes) · [COPY 파일의 배열 복원](#read-copy-array)
+
+긴 출력은 앞부분만 표시합니다. 실제 반환 행 수와 표시한 예시 행 수를 구분하세요.
+
+## 파일과 조회 대상
+
+```text
+arrays.npz (ZIP)
+ ├─ main.npy   → array=main   → structured id/v, 5행
+ └─ matrix.npy → array=matrix → shape [5,2], C1/C2
+
+ mode=inspect + view=arrays → 배열 이름과 dtype, shape, 압축 목록
+ array 선택                → 선택 member의 데이터 조회
+```
+
+## 옵션 조합 예제
 
 <a id="example-2"></a>
 
 ### 2. 출력 별칭과 타입 지정
 
-원본 순서대로 별칭을 정하고 정수 carrier를 유지합니다.
+원본 순서대로 별칭을 정하고 ID를 정수로 읽습니다.
 
 ```sql
 SELECT key,reading
@@ -138,21 +90,17 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=main',
  'type.key=LONG') ORDER BY key LIMIT 3;
 ```
 
-반환 컬럼: `key`, `reading`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | key | reading |
 | --- | --- |
 | 1 | 10 |
 | 2 | 20 |
 | 3 | 30 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/npz/02.sql)
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/npz/02.sql)
 
 <a id="example-3"></a>
 
-### 3. 구조화 필드를 선택해 투영
+### 3. 필요한 레코드 필드만 선택
 
 출력 필드를 제한해 SQL에 사용합니다.
 
@@ -163,17 +111,13 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=main',
  'project.reading=v') ORDER BY key LIMIT 3;
 ```
 
-반환 컬럼: `key`, `reading`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | key | reading |
 | --- | --- |
 | 1 | 10 |
 | 2 | 20 |
 | 3 | 30 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/npz/03.sql)
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/npz/03.sql)
 
 <a id="example-4"></a>
 
@@ -187,9 +131,9 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'mode=inspect',
  'view=arrays') ;
 ```
 
-반환 컬럼: `SOURCE`, `ARRAY_NAME`, `DTYPE`, `SHAPE`, `FORTRAN_ORDER`, `COMPRESSION`, `STORED_BYTES`, `UNCOMPRESSED_BYTES`, `VALIDATION`. 반환 행 수: 2.
+결과는 2행이며 반환 열은 `SOURCE`, `ARRAY_NAME`, `DTYPE`, `SHAPE`, `FORTRAN_ORDER`, `COMPRESSION`, `STORED_BYTES`, `UNCOMPRESSED_BYTES`, `VALIDATION`입니다.
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/npz/04.sql)
+반환 행 수: 2 · [SQL 다운로드](/assets/dbms-9.0/dfq/npz/04.sql)
 
 <a id="example-5"></a>
 
@@ -205,15 +149,11 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=main',
  'row=0') ;
 ```
 
-반환 컬럼: `DATA`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | DATA |
 | --- |
 | {"id":1,"v":10} |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/npz/05.sql)
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/npz/05.sql)
 
 <a id="example-6"></a>
 
@@ -227,23 +167,19 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=matrix',
  'parallel=false') ORDER BY C1 LIMIT 3;
 ```
 
-반환 컬럼: `C1`, `C2`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | C1 | C2 |
 | --- | --- |
 | 0 | 1 |
 | 2 | 3 |
 | 4 | 5 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/npz/06.sql)
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/npz/06.sql)
 
 <a id="example-7"></a>
 
 ### 7. 선택 배열의 강한 일관성 조회
 
-원본을 고정해야 하는 조회에 strong 정책을 사용합니다.
+조회 중 파일이 교체될 수 있고 한 시점의 내용이 필요할 때 `source.consistency=strong`을 사용합니다. 전체 입력을 위한 [임시 디스크](/kr/dbms-v2/files/read/operations/#remote-read-spool) 여유를 확인하세요.
 
 ```sql
 SELECT COUNT(*) AS N,SUM(v) AS TOTAL
@@ -251,15 +187,73 @@ FROM READ('/srv/dfq/arrays.npz', 'format=npz', 'array=main',
  'source.consistency=strong') ;
 ```
 
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | N | TOTAL |
 | --- | --- |
 | 5 | 150 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/npz/07.sql)
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/npz/07.sql)
+
+## 수치 배열 반환
+
+NPZ 멤버의 구조화 레코드에서 1차원 수치 배열 필드를 선택합니다.
+반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
+처리는 [READ의 숫자 목록 변환](/kr/dbms-v2/files/read/read-options/#typed-numeric-array)을 참고하십시오.
+
+## 시각 컬럼 읽기
+
+{{< dbms_since "v9.0.0" >}}
+
+시각에는 `type.t=TIME`, 지역 일시에는 `type.l=LOCAL_TIMESTAMP`를 사용합니다. NULL을 포함한 논리값은 `nan_as_null=true`와
+`type.b=BOOLEAN`으로 복원합니다.
+
+[파일 타입 지정](/kr/dbms-v2/files/read/read-options/#file90)
+
+### COPY와 READ의 정밀도 확인
+
+Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.npz' FORMAT NPZ;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.npz', 'format=npz',
+    'arrays_as_columns=true','nan_as_null=true','type.b=BOOLEAN','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[형식별 저장 타입](/kr/dbms-v2/files/export/types/#file90)
+
+## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
+
+[바이너리 실습](/kr/dbms-v2/files/read/#binary-lab)의 별도 파일을 준비하고 `TO_HEX`로 바이트를 확인합니다.
+
+```sql
+SELECT TO_HEX(id), TO_HEX(v)
+FROM READ(
+    '/srv/dfq/binary/samples/sensor.npz', 'format=npz', 'type.id=BINARY',
+    'type.v=VARBINARY'
+);
+```
+
+선택한 원소, 고정 배열과 구조화 레코드를 `numpy_bytes`와 같은 순서로 읽습니다. dtype의 폭과 바이트 순서를 유지합니다. 빅 엔디언 32비트 정수 123은
+`0000007B`, 리틀 엔디언 16비트 정수 두 개 `[1,256]`은 `01000001`입니다. object dtype은 지원하지 않습니다.
+
+## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
+
+이 절의 입력은 `/srv/dfq`의 기본 센서 샘플과 다릅니다. 아래 COPY 예제로 `/srv/export`에 배열 파일을 먼저 만드세요.
+[숫자 배열 저장과 복원](/kr/dbms-v2/files/export/formats/npz/#array-export)
+
+```sql
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.npz', 'format=npz',
+    'arrays_as_columns=true')
+ORDER BY id;
+```
+
+Machbase가 기록한 원소 타입과 선언 상한은 READ가 자동으로 복원합니다.
 
 ## 오류와 해결
 
@@ -273,7 +267,7 @@ FROM READ('/srv/dfq/arrays.npz',
  'unknown_option=true');
 ```
 
-예상 오류: `INVALID_OPTION`. 등록되지 않은 옵션은 무시되지 않고 INVALID_OPTION으로 거부됩니다. 옵션표의 이름을 사용합니다.
+예상 오류: `INVALID_OPTION`. `unknown_option`을 제거하세요. [옵션표](#전체-포맷-옵션)에서 정확한 이름과 대소문자를 확인합니다.
 
 [오류 SQL 다운로드](/assets/dbms-9.0/dfq/npz/08.sql)
 
@@ -285,9 +279,40 @@ FROM READ('/srv/dfq/bad.npz',
  'format=npz');
 ```
 
-예상 오류: `CORRUPT_DATA`. 손상된 파일은 정상 빈 결과가 아닙니다. 원본 형식과 파일 내용을 확인합니다.
+예상 오류: `CORRUPT_DATA`. `bad.npz`는 의도적으로 손상된 샘플입니다. 원본을 다시 받거나 정상 실습 파일로 바꿔 조회하세요.
 
 [오류 SQL 다운로드](/assets/dbms-9.0/dfq/npz/09.sql)
+
+## 전체 포맷 옵션
+
+| 옵션 | 기본값 | 허용값과 범위 | 역할 |
+|---|---|---|---|
+| `array` | 지정하지 않음 | 형식별 규칙 참조 | NPZ member의 마지막 .npy를 제거한 논리 이름 |
+| `nan_as_null` | false | true, false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
+| `arrays_as_columns` | false | true, false | 길이가 같은 1차원 스칼라 배열을 위치별로 결합합니다. `array=`와 함께 사용할 수 없습니다. COPY로 저장한 숫자 배열 컬럼은 보조 정보를 이용해 복원합니다. |
+| `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
+| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,BOOLEAN,DATE,TIME,LOCAL_TIMESTAMP | 열별 SQL 타입. `*` 자리에 열 이름 사용 |
+| `filename` | false | true / false | 출처 파일명 컬럼 추가 |
+| `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 형식별 제약 확인 |
+| `on_error` | error | error,skip | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
+| `max_uncompressed_bytes` | 1073741824 | 1~9223372036854775807 | 선택 압축 chunk/member의 해제 바이트 상한 |
+| `max_spool_bytes` | 4294967296 | 1~9223372036854775807 | 실행 단위 spool 바이트 상한 |
+| `parallel` | auto | auto / false (순차 실행) | 실제로 지원하는 값은 아래 조합 규칙 참조 |
+| `threads` | 지정하지 않음 | 1~32 | 작업자 수 상한. 형식에 따라 순차 실행 가능 |
+| `sources` | 지정하지 않음 | 쉼표 목록. 필요하면 큰따옴표로 인용 | 순서 있는 파일 목록. 위치 인자, `source`와 함께 사용 불가 |
+
+[READ 공통 옵션](/kr/dbms-v2/files/read/read-options/)에서 `mode`, `columns`, `target`, `row`, `field`, `project.*`, `column.*`, `source`, `raw`를 확인합니다.
+`parallel` 옵션이 있어도 실제 병렬 실행 여부는 형식과 입력에 따라 다릅니다.
+현재 파일에서 가능한 작업은 [`view=capabilities`](/kr/dbms-v2/files/read/inspect/#목적별-탐색)로 확인하세요.
+
+## 우선순위와 허용 조합
+
+- `array=`에는 멤버 이름에서 마지막 `.npy`만 제거한 값을 사용합니다. 대소문자도 맞춥니다.
+- 선택한 멤버의 CRC를 확인합니다. 다른 멤버의 손상 여부까지 확인하려면 각각 조회하세요.
+- ZIP 자체가 손상된 경우에는 `on_error=skip`으로 해결할 수 없습니다.
+
+[여러 파일](/kr/dbms-v2/files/read/multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
+파일마다 선택한 배열의 데이터 타입과 차원이 호환되는지 확인합니다.
 
 ## 타입, 구조, 표현의 상세 규칙
 
@@ -312,7 +337,7 @@ FROM READ('/srv/dfq/bad.npz',
 | `i1`, `i2` / `i4` / `i8` | SHORT / INTEGER / LONG | 부호 있는 정수 |
 | `u1`, `u2` / `u4` / `u8` | USHORT / UINTEGER / ULONG | 부호 없는 정수 |
 | `f4` / `f8` | FLOAT / DOUBLE | IEEE 원값. native에서는 NaN과 ±Infinity 구분 |
-| `S` | BINARY | 고정 폭 원 byte와 0 padding까지 보존 |
+| `S` | BINARY | 고정 폭 원본 바이트와 0 padding까지 보존 |
 | `U` | VARCHAR 또는 TEXT | UTF-32을 검증해 UTF-8로 전달; 끝의 NUL padding만 제거 |
 | `datetime64` | DATETIME | UTC 기준 naive epoch 시각; NaT는 SQL NULL |
 | `timedelta64` | LONG | 단위 변환 없는 원 tick; NaT는 SQL NULL |
@@ -357,9 +382,9 @@ NPZ에 배열이 하나면 자동으로 선택합니다. 둘 이상이면 `array
 추측하지 않습니다. `mode=inspect,view=columns`로 결과 컬럼의 SQL 타입을 미리
 확인할 수 있습니다.
 
-SQL byte carrier의 실제 타입 이름은 **BINARY**이며 가변 길이 byte를 담습니다.
+바이트를 담는 SQL 타입은 **BINARY**이며 가변 길이 입력을 받습니다.
 `type.컬럼=BINARY`와 `type.컬럼=VARBINARY`는 같은 선언입니다. `S`의 논리
-`DATA`와 canonical JSON에서는 원 byte를 **base64 문자열**로 표현하고 `_META`의
+`DATA`와 canonical JSON에서는 원본 바이트를 **base64 문자열**로 표현하고 `_META`의
 encoding을 `base64`로 표시합니다. native BINARY와 논리 base64 문자열을 같은
 값의 표시 형식으로 혼동하지 마십시오.
 
@@ -377,7 +402,7 @@ NULL 충돌 여부는 원본 dtype이 아니라 **선택한 SQL 출력 타입**�
 
 `S0`과 `U0`은 각각 빈 byte와 빈 문자열이며 SQL NULL과 구분합니다. `U` 안의
 끝 padding이 아닌 NUL 문자, 잘못된 UTF-32 코드포인트, native로 표현할 수 없는
-값은 조용히 변환하지 않고 오류와 원 byte 조회 경로를 제공합니다.
+값은 조용히 변환하지 않고 오류와 원본 바이트 조회 경로를 제공합니다.
 기존 `JSON_EXTRACT_STRING` 함수는 빈 JSON 문자열을 추출하면 SQL NULL로
 돌려주는 동작이 있으므로, 원본의 빈 값 여부는 native 컬럼이나 envelope의
 `DATA` JSON 값을 직접 확인합니다. 빈 문자열 예제는 인라인 JSON 리터럴 대신
@@ -410,7 +435,7 @@ dtype 해석에 적용하지 않습니다.
 이 정책은 `numpy_source.nat_reporting=selected_scalar_only`에 표시하며,
 배열 전체의 dtype, shape, 단위와 원 bit는 별도로 보존합니다.
 
-### 큰 값, 참조, 원 byte
+### 큰 값, 참조, 원본 바이트
 
 일반 native JSON 셀은 실제 canonical 크기가 **32,768 byte 이하**일 때만
 전달합니다. 임의의 행 크기 추정 기준으로 그보다 작은 값을 거부하지 않습니다.
@@ -426,8 +451,8 @@ number로 나타낼 수 없습니다. 이 경우 envelope의 DATA는 SQL NULL,
 `_META.selection.status`는 `REFERENCE`이고 `_REFS`에서
 `raw_canonical=no`, `raw_numpy=yes`와 실행 가능한 조회 인자를 확인합니다.
 
-`numpy_bytes`는 선택한 값의 **NPY payload 원 byte**를 논리적 C 순서로 모아
-반환합니다. 각 scalar의 원 byte order를 유지하며 `S`/`U` padding도 그대로입니다.
+`numpy_bytes`는 선택한 값의 **NPY payload 원본 바이트**를 논리적 C 순서로 모아
+반환합니다. 각 scalar의 원본 바이트 order를 유지하며 `S`/`U` padding도 그대로입니다.
 Fortran 저장 순서에서는 서로 떨어진 위치를 각 원소 offset으로 찾아 모읍니다.
 NPZ에서 이는 선택 멤버를 해제한 뒤의 NPY payload byte이며 ZIP 안의 압축
 byte나 원본 파일 offset이 아닙니다. `_OFFSET`도 이렇게 반환되는 byte열의 offset입니다.
@@ -449,7 +474,7 @@ NPZ 단일 배열 자동 선택은 재조회에 실제 선택 이름을 고정�
 재조회는 `SOURCE_CHANGED` 오류를 내며, 임시로 풀어 놓은 멤버를 새
 원본인 것처럼 취급하지 않습니다.
 
-첫 SQL의 `replay_sql`을 새 질의로 실행하면 locator가 지정한 원 byte를 다시
+첫 SQL의 `replay_sql`을 새 질의로 실행하면 locator가 지정한 원본 바이트를 다시
 조회합니다. 직접 표시할 수 없는 긴 설정은 `READ_SQL` 대신 `READ_TOKEN`을 확인합니다.
 
 ### 여러 파일, 오류 행, 실행 정책
@@ -488,19 +513,11 @@ float16과 float128, 의미 없는 단독 void dtype, 암호화 ZIP, 중복 논�
 알립니다. 외부 `.npy.gz`, `.npy.zst`, `.npz.gz`, `.npz.zst` wrapping은 이 형식에
 적용하지 않습니다. NPZ 내부 deflate와 구분합니다.
 
-## 관련 문서
+<a id="dfe--copy"></a>
 
-- [구조와 컬럼 확인](/kr/dbms-v2/files/read/inspect/)
-- [구조화된 값과 원문 추출](/kr/dbms-v2/files/read/extract/)
-- [권한과 운영](/kr/dbms-v2/files/read/operations/)
+## 내보낸 파일 다시 읽기
 
-## 수치 배열 반환
-
-NPZ 멤버의 구조화 레코드에서 1차원 수치 배열 필드를 선택합니다.
-반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
-처리는 [READ의 숫자 목록 변환](/kr/dbms-v2/files/read/read-options/#typed-numeric-array)을 참고하십시오.
-
-## DFE · COPY
+[반출 실습](/kr/dbms-v2/files/export/formats/npz/)에서 `/srv/export/out.npz`를 생성한 뒤 실행합니다. 기댓값은 전체 4행, 유효값 3건, 합계 30, 평균 10입니다.
 
 ```sql
 SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
@@ -512,29 +529,8 @@ FROM READ('/srv/export/out.npz',
 
 [COPY → NPZ](/kr/dbms-v2/files/export/formats/npz/) · [DFQ와 DFE를 이용한 파일 변환](/kr/dbms-v2/files/export/conversion/)
 
-## 시각 컬럼 읽기
+## 관련 문서
 
-{{< dbms_since "v9.0.0" >}}
-
-시각에는 `type.t=TIME`, 지역 일시에는 `type.l=LOCAL_TIMESTAMP`를 사용합니다. NULL을 포함한 논리값은 `nan_as_null=true`와
-`type.b=BOOLEAN`으로 복원합니다.
-
-[파일 타입 지정](/kr/dbms-v2/files/read/read-options/#file90)
-
-### COPY와 READ의 정밀도 확인
-
-Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
-
-```sql
-COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
-             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
-TO FILE '/tmp/mb90_round.npz' FORMAT NPZ;
-SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.npz', 'format=npz',
-    'arrays_as_columns=true','nan_as_null=true','type.b=BOOLEAN','type.t=TIME','type.l=LOCAL_TIMESTAMP');
-```
-
-| b | d | t | l |
-|---|---|---|---|
-| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
-
-[형식별 저장 타입](/kr/dbms-v2/files/export/types/#file90)
+- [구조와 컬럼 확인](/kr/dbms-v2/files/read/inspect/)
+- [구조화된 값과 원문 추출](/kr/dbms-v2/files/read/extract/)
+- [권한과 운영](/kr/dbms-v2/files/read/operations/)

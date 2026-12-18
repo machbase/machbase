@@ -4,55 +4,50 @@ title: TSV 읽기
 weight: 20
 toc: true
 original: /kr/dbms/dfq/formats/tsv/
+description: 탭으로 나뉜 센서 이력을 읽고, 숫자 표기·인용·NULL 규칙을 원본에 맞춥니다.
+nextstep: files/export/formats/tsv
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-탭으로 구분된 입력을 독립적인 TSV 형식으로 읽습니다. delimiter는 탭으로 고정하며 CSV의 다른 구분자 옵션을 그대로 적용하지 않습니다.
+TSV의 필드 구분자는 탭입니다. 공백 여러 개로 정렬한 텍스트를 그대로 읽으면 예상한 위치에서 열이 나뉘지 않습니다.
+탭은 그대로 두고, 필드 안 숫자의 쉼표나 마침표는 별도 옵션으로 지정합니다.
 
-[여러 파일](/kr/dbms-v2/files/read/multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
-헤더 이름을 기준으로 열을 맞추려면 `header=true`와 `union_by_name=true`를 함께 지정합니다.
+| 첫 줄 또는 데이터 | 선택 |
+|---|---|
+| `id`, `v`, `label`, `day`가 탭으로 나뉜 헤더 | [헤더와 숫자 타입 지정](#example-1) |
+| 첫 줄부터 측정값 | [헤더 없는 TSV](#example-2) |
+| 숫자 필드 안에 `1.234,50` 포함 | [소수점과 천 단위 분리](#example-9) |
+| 앞에 배너와 주석이 있는 파일 | [첫 줄과 주석 제외](#example-11) |
+
+탭 이외의 구분자를 사용한다면 [CSV의 `delimiter`](/kr/dbms-v2/files/read/formats/csv/#example-9)를 확인하세요.
 
 ## 실습 준비
 
-[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
-경로가 다르면 SQL의 `/srv/dfq`를 실제 서버 경로로 바꿉니다. 접속과 권한 준비는
-[시작하기](/kr/dbms-v2/files/read/getting-started/)를 참고하십시오. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
-센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
-LeRobot 샘플은 이 센서 파일과 별개입니다.
+[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 빈 `/srv/dfq`에 풉니다. 경로를 바꿨다면
+SQL의 `/srv/dfq`도 바꿉니다. [접속과 권한 확인](/kr/dbms-v2/files/read/getting-started/) 후 SQL을 한 문장씩 실행합니다.
 
-## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
+`sensor.tsv`의 필드는 `id`, `v`, `label`, `day` 순서입니다. 눈으로 구분하기 어려운 탭은 텍스트 편집기의 공백 문자 표시 기능으로 확인합니다.
+기본 센서 샘플에서 `id`는 1~5이고 `v`는 ID의 10배입니다. 따라서 ID의 합은 15, 측정값의 합은 150입니다.
 
-[바이너리 실습](/kr/dbms-v2/files/read/#binary-lab)의 별도 샘플을 사용합니다. `TO_HEX`로 반환된 바이트를 확인합니다.
+<a id="example-1"></a>
 
-```sql
-SELECT TO_HEX(id), TO_HEX(s)
-FROM READ(
-    '/srv/dfq/binary/samples/tokens.tsv', 'format=tsv', 'header=true',
-    'type.id=BINARY', 'type.s=VARBINARY'
-);
-```
+### 1. 헤더와 숫자 타입 고정
 
-NULL 옵션을 먼저 적용합니다. 인용 부호와 이스케이프는 포함하고 구분자와 행 끝은 제외합니다. `001`은 `303031`, `"a""b"`는 `226122226222`입니다.
-
-UTF-8은 토큰을 직접 읽습니다. CP949, Latin-1, UTF-16은 해석한 원문을 해당 문자 집합으로 다시 인코딩합니다. UTF-16은 입력 바이트 순서를 따릅니다.
-같은 문자를 여러 방식으로 표현할 수 있으면 원본과 바이트가 달라질 수 있습니다.
-
-## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
-
-이 예제는 별도의 입력 파일을 사용합니다. 아래 링크의 COPY 예제로 파일을 먼저 만드세요.
-[숫자 배열 저장과 복원](/kr/dbms-v2/files/export/formats/tsv/#array-export)
+헤더를 명시하고 숫자 합계를 정확하게 계산합니다.
 
 ```sql
-SELECT id, a, ARRAY_LENGTH(a) AS n
-FROM READ('/srv/export/sensor.tsv', 'format=tsv',
-    'header=true', 'null_values=NULL',
-    'project.id=id', 'project.a=a',
-    'type.a=DOUBLE[3]')
-ORDER BY id;
+SELECT COUNT(*) AS N,SUM(v) AS TOTAL
+FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'header=true',
+ 'type.id=LONG',
+ 'type.v=LONG') ;
 ```
 
-출력된 필드 이름과 대소문자를 맞춥니다. `project.a=a`로 필드를 선택하고 `type.a=DOUBLE[3]`로 원래 원소 타입과 선언 상한을 지정합니다.
+| N | TOTAL |
+| --- | --- |
+| 5 | 150 |
+
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/tsv/01.sql)
 
 ## 작업별 빠른 찾기
 
@@ -70,81 +65,13 @@ ORDER BY id;
 | NULL 표식, 인용 NULL, 누락 필드 조합 | `format`, `header`, `type.id`, `type.v`, `type.label`, `null_values`, `allow_quoted_nulls`, `null_padding`, `force_not_null` | [예제 10](#example-10) |
 | 주석, 앞줄 건너뛰기, 헤더 없는 타입 조합 | `format`, `skip`, `comment`, `header`, `names`, `all_varchar`, `type.v` | [예제 11](#example-11) |
 
-## 전체 포맷 옵션
+[전체 옵션](#전체-포맷-옵션) · [오류와 해결](#오류와-해결) · [타입과 구조](#타입-구조-표현의-상세-규칙) · [바이트 추출](#field-bytes) · [COPY 파일의 배열 복원](#read-copy-array)
 
-| 옵션 | 기본값 | 허용값과 범위 | 역할 |
-|---|---|---|---|
-| `parallel` | auto | auto,true,false | 실행 정책. 아래 지원 조합 확인 |
-| `threads` | 지정하지 않음 | 1~32 | 작업자 수 상한. reader에 따라 병렬 작업자를 만들지 않음 |
-| `header` | true | true / false | 첫 논리 레코드를 헤더로 사용 |
-| `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
-| `delimiter` | 탭(고정) | 아래 설명의 문자열과 타입 규칙 | 구분 문자 하나. TSV는 탭 고정 |
-| `encoding` | auto | auto,utf-8,cp949,latin-1,utf-16 | 입력 문자를 엄격하게 디코딩 |
-| `null_values` | 빈 값 | CSV 인용을 사용하는 쉼표 목록 | 정확하게 일치하는 비인용 NULL 표식 목록 |
-| `type.*` | 지정하지 않음 | string,int64,uint64,float64,bool,int16,int32,uint16,uint32,float32,VARCHAR,LONG,BIGINT,ULONG,UBIGINT,SHORT,SMALLINT,INTEGER,INT,USHORT,USMALLINT,UINTEGER,FLOAT,REAL,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,date,datetime,TIMESTAMP,TIME,TEXT | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
-| `auto_detect` | true | true / false | 헤더, 구분자, 타입 추론 |
-| `all_varchar` | false | true / false | 추론 타입 대신 VARCHAR 사용. 명시 type은 우선 |
-| `sample_size` | 20480 | 아래 설명의 문자열과 타입 규칙 | 양의 레코드 수 또는 -1(전체) |
-| `quote` | 큰따옴표 | 아래 설명의 문자열과 타입 규칙 | 인용 문자. 빈 값은 인용 해제 |
-| `escape` | 큰따옴표 | 아래 설명의 문자열과 타입 규칙 | escape 문자. 빈 값은 escape 해제 |
-| `dateformat` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 공통 날짜 해석 형식 |
-| `dateformat.*` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 컬럼별 날짜 형식, 공통 형식보다 우선 |
-| `timestampformat.*` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 컬럼별 시각 형식 |
-| `timestampformat` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 공통 시각 해석 형식 |
-| `timezone` | UTC | 아래 설명의 문자열과 타입 규칙 | UTC 또는 숫자 offset. 이름 기반 시간대 제외 |
-| `auto_type_candidates` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 타입 추론 후보군. 문자열 fallback은 별도 |
-| `on_error` | error | error,skip | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
-| `null_padding` | false | true / false | 부족한 뒤쪽 필드를 SQL NULL로 채움 |
-| `allow_quoted_nulls` | false | true / false | 인용 필드에도 NULL 표식 적용 |
-| `force_not_null` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 현재 값이 NULL 표식과 일치해도 NULL로 바꾸지 않는 컬럼 |
-| `decimal_separator` | . | 아래 설명의 문자열과 타입 규칙 | 숫자 소수점 문자 |
-| `thousands` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 숫자 천 단위 구분 문자 |
-| `comment` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 인용 밖 물리 줄의 주석 시작 문자 |
-| `skip` | 0 | 0~9223372036854775807 | 헤더 감지 전 건너뛸 물리 줄 수 |
-| `strict_mode` | true | true / false | 잘못된 인용에 대한 엄격한 처리 |
-| `compression` | auto | auto,none,gzip,zstd | 외부 파일 압축 형식 |
-| `sources` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 순서 있는 파일 목록. 위치형, source와 혼용 금지 |
-| `union_by_name` | false | true / false | 여러 입력의 컬럼 결합 정책. 아래 reader별 제약 확인 |
-| `filename` | false | true / false | 출처 파일명 컬럼 추가 |
-
-공통 mode, columns, target, row, field, project, column, source, raw 설정은
-[READ 공통 옵션](/kr/dbms-v2/files/read/read-options/)을 함께 적용합니다. 위 표의 값 목록은 입력 형식이며
-아래 제약에서 제한한 값은 해당 reader에서 실행할 수 없습니다. 특히 parallel의 등록된 값 목록이
-실제 병렬 처리 지원을 뜻하지 않습니다. view별 상세 설정은 inspect의 options/capabilities도 확인합니다.
-
-## 우선순위와 허용 조합
-
-- `delimiter`는 탭으로 고정됩니다.
-- `names`는 `header=false`와 함께 사용합니다.
-- `type.*`은 **원본 입력** 컬럼명에 지정합니다.
-- 명시한 옵션이 자동 추정보다 우선합니다.
-
-탭이 아닌 구분자로 읽어야 하는 입력은 TSV가 아니라 `format=csv`를 사용합니다.
+긴 출력은 앞부분만 표시합니다. 실제 반환 행 수와 표시한 예시 행 수를 구분하세요.
 
 ## 옵션 조합 예제
 
-<a id="example-1"></a>
-
-### 1. 헤더와 숫자 타입 고정
-
-헤더를 명시하고 숫자 합계를 정확하게 계산합니다.
-
-```sql
-SELECT COUNT(*) AS N,SUM(v) AS TOTAL
-FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'header=true',
- 'type.id=LONG',
- 'type.v=LONG') ;
-```
-
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| N | TOTAL |
-| --- | --- |
-| 5 | 150 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/01.sql)
+여러 일자의 파일을 하나로 읽을 때는 [이름을 기준으로 입력 열 결합](#example-6)과 적재문의 [BY NAME](/kr/dbms-v2/sql/syntax/validate/#mapping)을 구분하세요.
 
 <a id="example-2"></a>
 
@@ -160,17 +87,13 @@ FROM READ('/srv/dfq/no-header.tsv', 'format=tsv', 'header=false',
  'type.v=LONG') ORDER BY id LIMIT 3;
 ```
 
-반환 컬럼: `id`, `v`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | id | v |
 | --- | --- |
 | 1 | 10 |
 | 2 | 20 |
 | 3 | 30 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/02.sql)
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/tsv/02.sql)
 
 <a id="example-3"></a>
 
@@ -185,17 +108,13 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'type.day=DATE',
  'sample_size=-1') LIMIT 3;
 ```
 
-반환 컬럼: `id`, `day`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | id | day |
 | --- | --- |
 | 1 | 2026-11-01 09:00:00 |
 | 2 | 2026-11-01 09:00:00 |
 | 3 | 2026-11-01 09:00:00 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/03.sql)
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/tsv/03.sql)
 
 <a id="example-4"></a>
 
@@ -210,17 +129,13 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'project.key=id',
  'type.id=LONG') ORDER BY key LIMIT 3;
 ```
 
-반환 컬럼: `key`, `reading`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | key | reading |
 | --- | --- |
 | 1 | 10 |
 | 2 | 20 |
 | 3 | 30 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/04.sql)
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/tsv/04.sql)
 
 <a id="example-5"></a>
 
@@ -234,17 +149,13 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'column.source_file=meta.source',
  'column.line_no=meta.csv.start_line') LIMIT 3;
 ```
 
-반환 컬럼: `id`, `source_file`, `line_no`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | id | source_file | line_no |
 | --- | --- | --- |
 | 1 | /srv/dfq/sensor.tsv | 2 |
 | 2 | /srv/dfq/sensor.tsv | 3 |
 | 3 | /srv/dfq/sensor.tsv | 4 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/05.sql)
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/tsv/05.sql)
 
 <a id="example-6"></a>
 
@@ -259,15 +170,11 @@ FROM READ('format=tsv', 'sources=/srv/dfq/part-1.tsv,/srv/dfq/part-2.tsv',
  'filename=true') ;
 ```
 
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | N | TOTAL |
 | --- | --- |
 | 10 | 300 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/06.sql)
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/tsv/06.sql)
 
 <a id="example-7"></a>
 
@@ -282,15 +189,11 @@ FROM READ('/srv/dfq/sensor.tsv.gz', 'format=tsv', 'compression=gzip',
  'parallel=false') ;
 ```
 
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | N | TOTAL |
 | --- | --- |
 | 5 | 150 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/07.sql)
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/tsv/07.sql)
 
 <a id="example-8"></a>
 
@@ -305,23 +208,20 @@ FROM READ('/srv/dfq/sensor.tsv', 'format=tsv', 'type.label=TEXT',
  'header=true') LIMIT 3;
 ```
 
-반환 컬럼: `id`, `BYTES`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | id | BYTES |
 | --- | --- |
 | 1 | 8 |
 | 2 | 8 |
 | 3 | 8 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/08.sql)
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/tsv/08.sql)
 
 <a id="example-9"></a>
 
 ### 9. 소수점 및 천 단위와 명시 타입 조합
 
-구분자와 숫자의 소수점 및 천 단위 문자를 별도로 지정합니다. 천 단위는 엄격한 세 자리 그룹 규칙입니다.
+`locale.tsv`에서 열은 탭으로 나뉘고 `1.234,50`은 하나의 숫자 필드입니다.
+`decimal_separator=,`로 소수점을 지정하고 천 단위 구분은 세 자리씩 맞춥니다. 쉼표 뒤에는 공백이나 줄바꿈을 넣지 마세요.
 
 ```sql
 SELECT COUNT(*) AS N,SUM(v) AS TOTAL
@@ -330,26 +230,23 @@ FROM READ('/srv/dfq/locale.tsv',
  'header=true',
  'type.id=LONG',
  'type.v=DOUBLE',
- 'decimal_separator=,
- ',
+ 'decimal_separator=,',
  'thousands=.');
 ```
-
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
 
 | N | TOTAL |
 | --- | --- |
 | 2 | 3234.75 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/09.sql)
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-v2/dfq/tsv/09.sql)
 
 <a id="example-10"></a>
 
 ### 10. NULL 표식, 인용 NULL, 누락 필드 조합
 
-비인용 NULL과 인용 NULL 모두 표식으로 읽고, 짧은 마지막 행의 누락 label도 SQL NULL로 채웁니다. 실제 빈 문자열과 구분합니다.
+첫 행의 `NULL`은 지정한 표식과 일치합니다. 둘째 행의 `"NULL"`은 `allow_quoted_nulls=true`이므로
+같은 표식을 적용합니다. 셋째 행은 끝의 `label` 필드가 없어 `null_padding=true`로 채웁니다.
+세 경우 모두 SQL NULL입니다. 빈 필드 자체를 읽는 [빈 문자열 실습](/kr/dbms-v2/files/read/formats/csv/#empty-load)과 비교하세요.
 
 ```sql
 SELECT id,label
@@ -365,17 +262,13 @@ FROM READ('/srv/dfq/nulls.tsv',
  'force_not_null=id') ORDER BY id;
 ```
 
-반환 컬럼: `id`, `label`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | id | label |
 | --- | --- |
 | 1 | NULL |
 | 2 | NULL |
 | 3 | NULL |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/10.sql)
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/tsv/10.sql)
 
 <a id="example-11"></a>
 
@@ -395,15 +288,76 @@ FROM READ('/srv/dfq/comments.tsv',
  'type.v=LONG');
 ```
 
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
 | N | TOTAL |
 | --- | --- |
 | 2 | 30 |
 
-[SQL 다운로드](/assets/dbms-9.0/dfq/tsv/11.sql)
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/tsv/11.sql)
+
+## 시각 컬럼 읽기
+
+{{< dbms_since "v9.0.0" >}}
+
+현지 예약 일시는 `LOCAL_TIMESTAMP`로 읽습니다. 시차가 있는 측정값에는 DATETIME을 지정하세요.
+
+[파일 타입 지정](/kr/dbms-v2/files/read/read-options/#file90)
+
+### COPY와 READ의 정밀도 확인
+
+Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.tsv' FORMAT TSV;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.tsv', 'format=tsv',
+    'header=true','type.b=BOOLEAN','type.d=DATE','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[형식별 저장 타입](/kr/dbms-v2/files/export/types/#file90)
+
+## 빈 필드 적재
+
+탭 사이의 빈 필드를 결측으로 처리할 때만 `null_values=""`를 지정합니다.
+인용된 빈 값까지 바꾸려면 `allow_quoted_nulls=true`를 추가합니다.
+[빈 값 저장](/kr/dbms-v2/files/read/formats/csv/#empty-load) · [오류 처리](/kr/dbms-v2/sql/syntax/validate/#policy)
+
+## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
+
+[바이너리 실습](/kr/dbms-v2/files/read/#binary-lab)의 별도 파일을 준비하고 `TO_HEX`로 바이트를 확인합니다.
+
+```sql
+SELECT TO_HEX(id), TO_HEX(s)
+FROM READ(
+    '/srv/dfq/binary/samples/tokens.tsv', 'format=tsv', 'header=true',
+    'type.id=BINARY', 'type.s=VARBINARY'
+);
+```
+
+NULL 옵션을 먼저 적용합니다. 인용 부호와 이스케이프는 포함하고 구분자와 행 끝은 제외합니다. `001`은 `303031`, `"a""b"`는 `226122226222`입니다.
+
+UTF-8은 토큰을 직접 읽습니다. CP949, Latin-1, UTF-16은 해석한 원문을 해당 문자 집합으로 다시 인코딩합니다. UTF-16은 입력 바이트 순서를 따릅니다.
+같은 문자를 여러 방식으로 표현할 수 있으면 원본과 바이트가 달라질 수 있습니다.
+
+## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
+
+이 절의 입력은 `/srv/dfq`의 기본 센서 샘플과 다릅니다. 아래 COPY 예제로 `/srv/export`에 배열 파일을 먼저 만드세요.
+[숫자 배열 저장과 복원](/kr/dbms-v2/files/export/formats/tsv/#array-export)
+
+```sql
+SELECT id, a, ARRAY_LENGTH(a) AS n
+FROM READ('/srv/export/sensor.tsv', 'format=tsv',
+    'header=true', 'null_values=NULL',
+    'project.id=id', 'project.a=a',
+    'type.a=DOUBLE[3]')
+ORDER BY id;
+```
+
+출력된 필드 이름과 대소문자를 맞춥니다. `project.a=a`로 필드를 선택하고 `type.a=DOUBLE[3]`로 원래 원소 타입과 선언 상한을 지정합니다.
 
 ## 오류와 해결
 
@@ -416,7 +370,7 @@ FROM READ('/srv/dfq/sensor.tsv',
  'unknown_option=true');
 ```
 
-예상 오류: `INVALID_OPTION`. 등록되지 않은 옵션은 무시되지 않고 INVALID_OPTION으로 거부됩니다. 옵션표의 이름을 사용합니다.
+예상 오류: `INVALID_OPTION`. `unknown_option`을 제거하세요. [옵션표](#전체-포맷-옵션)에서 정확한 이름과 대소문자를 확인합니다.
 
 [오류 SQL 다운로드](/assets/dbms-9.0/dfq/tsv/12.sql)
 
@@ -434,10 +388,64 @@ FROM READ('/srv/dfq/sensor.tsv',
 
 [오류 SQL 다운로드](/assets/dbms-9.0/dfq/tsv/13.sql)
 
+열 개수가 맞지 않거나 값 변환에 실패했다면 [누락된 행의 원본 줄 찾기](/kr/dbms-v2/files/read/troubleshooting/#csv-rejected-row)에서 `view=rejects`를 확인하세요.
+
+## 전체 포맷 옵션
+
+| 옵션 | 기본값 | 허용값과 범위 | 역할 |
+|---|---|---|---|
+| `parallel` | auto | auto,true,false | 실제로 지원하는 값은 아래 조합 규칙 참조 |
+| `threads` | 지정하지 않음 | 1~32 | 작업자 수 상한. 형식에 따라 순차 실행 가능 |
+| `header` | 자동 감지를 끄면 true | true / false | 첫 논리 레코드를 헤더로 사용. [자동 감지 규칙](#자동-감지-인용-null의-세부-규칙) 참조 |
+| `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
+| `delimiter` | 탭(고정) | 형식별 규칙 참조 | 탭으로 고정. 쉼표나 세미콜론으로 바꿀 수 없음 |
+| `encoding` | auto | auto,utf-8,cp949,latin-1,utf-16 | 입력 문자를 엄격하게 디코딩 |
+| `null_values` | 빈 목록 | CSV 인용을 사용하는 쉼표 목록 | 정확하게 일치하는 비인용 NULL 표식 목록 |
+| `type.*` | 지정하지 않음 | string,int64,uint64,float64,bool,int16,int32,uint16,uint32,float32,VARCHAR,LONG,BIGINT,ULONG,UBIGINT,SHORT,SMALLINT,INTEGER,INT,USHORT,USMALLINT,UINTEGER,FLOAT,REAL,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,date,datetime,TIMESTAMP,TIME,TEXT | 열별 SQL 타입. `*` 자리에 열 이름 사용 |
+| `auto_detect` | true | true / false | 헤더, 구분자, 타입 추론 |
+| `all_varchar` | false | true / false | 추론 타입 대신 VARCHAR 사용. 명시 type은 우선 |
+| `sample_size` | 20480 | 형식별 규칙 참조 | 양의 레코드 수 또는 -1(전체) |
+| `quote` | 큰따옴표 | 형식별 규칙 참조 | 인용 문자. 빈 값은 인용 해제 |
+| `escape` | 큰따옴표 | 형식별 규칙 참조 | escape 문자. 빈 값은 escape 해제 |
+| `dateformat` | 지정하지 않음 | 형식별 규칙 참조 | 공통 날짜 해석 형식 |
+| `dateformat.*` | 지정하지 않음 | 형식별 규칙 참조 | 컬럼별 날짜 형식, 공통 형식보다 우선 |
+| `timestampformat.*` | 지정하지 않음 | 형식별 규칙 참조 | 컬럼별 시각 형식 |
+| `timestampformat` | 지정하지 않음 | 형식별 규칙 참조 | 공통 시각 해석 형식 |
+| `timezone` | UTC | 형식별 규칙 참조 | UTC 또는 숫자 offset. 이름 기반 시간대 제외 |
+| `auto_type_candidates` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 타입 추론 후보군. 문자열 fallback은 별도 |
+| `on_error` | error | error,skip | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
+| `null_padding` | false | true / false | 부족한 뒤쪽 필드를 SQL NULL로 채움 |
+| `allow_quoted_nulls` | false | true / false | 인용 필드에도 NULL 표식 적용 |
+| `force_not_null` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 현재 값이 NULL 표식과 일치해도 NULL로 바꾸지 않는 컬럼 |
+| `decimal_separator` | . | 형식별 규칙 참조 | 숫자 소수점 문자 |
+| `thousands` | 지정하지 않음 | 형식별 규칙 참조 | 숫자 천 단위 구분 문자 |
+| `comment` | 지정하지 않음 | 형식별 규칙 참조 | 인용 밖 물리 줄의 주석 시작 문자 |
+| `skip` | 0 | 0~9223372036854775807 | 헤더 감지 전 건너뛸 물리 줄 수 |
+| `strict_mode` | true | true / false | 잘못된 인용에 대한 엄격한 처리 |
+| `compression` | auto | auto,none,gzip,zstd | 외부 파일 압축 형식 |
+| `sources` | 지정하지 않음 | 쉼표 목록. 필요하면 큰따옴표로 인용 | 순서 있는 파일 목록. 위치 인자, `source`와 함께 사용 불가 |
+| `union_by_name` | false | true / false | 여러 입력의 컬럼 결합 정책. 형식별 제약 확인 |
+| `filename` | false | true / false | 출처 파일명 컬럼 추가 |
+
+[READ 공통 옵션](/kr/dbms-v2/files/read/read-options/)에서 `mode`, `columns`, `target`, `row`, `field`, `project.*`, `column.*`, `source`, `raw`를 확인합니다.
+`parallel` 옵션이 있어도 실제 병렬 실행 여부는 형식과 입력에 따라 다릅니다.
+현재 파일에서 가능한 작업은 [`view=capabilities`](/kr/dbms-v2/files/read/inspect/#목적별-탐색)로 확인하세요.
+
+## 우선순위와 허용 조합
+
+- `delimiter`는 탭으로 고정됩니다.
+- `names`는 `header=false`와 함께 사용합니다.
+- `type.*`은 **원본 입력** 컬럼명에 지정합니다.
+- 명시한 옵션이 자동 추정보다 우선합니다.
+
+탭이 아닌 구분자로 읽어야 하는 입력은 TSV가 아니라 `format=csv`를 사용합니다.
+
+[여러 파일](/kr/dbms-v2/files/read/multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
+헤더 이름을 기준으로 열을 맞추려면 `header=true`와 `union_by_name=true`를 함께 지정합니다.
+
 ## 타입, 구조, 표현의 상세 규칙
 
-TSV는 탭으로 필드를 나누는 표 형식입니다. `format=tsv`는 `tsv@1` reader를 선택하며, 내부적으로는
-CSV와 같은 파서, 타입 변환, 파일 provider를 공유합니다. Standard Edition에서 사용합니다.
+`format=tsv`는 탭으로 열을 나누는 `tsv@1`을 선택합니다. CSV와 인용·타입 변환 규칙을 공유합니다.
 
 형식을 어떻게 정하는지는 `format` 지정 여부에 달려 있습니다.
 
@@ -499,7 +507,6 @@ CSV와 같습니다.
 자동 조회가 TSV로 판정하는 것과는 별개입니다. reader token과 context는 SYS 정책과
 source/mapping guard를 그대로 유지합니다.
 
-
 ## 자동 감지, 인용, NULL의 세부 규칙
 
 명시하지 않은 구분자, 헤더, 타입은 auto_detect로 추정합니다. CSV에서 auto_detect=false의
@@ -526,12 +533,6 @@ VARCHAR 한도를 유지하고 명시 TEXT는 그보다 우선합니다. TEXT �
 CSV/TSV 레코드는 디코딩된 필드 바이트와 필드별 terminator 1바이트 합계가 64 MiB 이하여야 합니다.
 따라서 한 필드 payload도 정확히 64 MiB를 모두 사용할 수 없습니다.
 
-## 관련 문서
-
-- [구조와 컬럼 확인](/kr/dbms-v2/files/read/inspect/)
-- [구조화된 값과 원문 추출](/kr/dbms-v2/files/read/extract/)
-- [권한과 운영](/kr/dbms-v2/files/read/operations/)
-
 ## 비어 있는 헤더 이름
 
 헤더에 이름 없는 필드가 있으면 원래 위치를 유지하며 1부터 센 위치에 따라 `cN`을
@@ -540,38 +541,14 @@ CSV/TSV 레코드는 디코딩된 필드 바이트와 필드별 terminator 1바�
 만듭니다. SELECT와 `type.<컬럼명>`에는 이 이름을 사용합니다.
 [원격 실습](/kr/dbms-v2/files/read/remote-read/)에서 생성한 `/tmp/dfq-read-lab/sql/http.sql`로 확인합니다.
 
-## DFE · COPY
+<a id="dfe--copy"></a>
+
+## 내보낸 파일 다시 읽기
 
 [COPY → TSV](/kr/dbms-v2/files/export/formats/tsv/) · [DFQ와 DFE를 이용한 파일 변환](/kr/dbms-v2/files/export/conversion/)
 
-## 시각 컬럼 읽기
+## 관련 문서
 
-{{< dbms_since "v9.0.0" >}}
-
-현지 예약 일시는 `LOCAL_TIMESTAMP`로 읽습니다. 시차가 있는 측정값에는 DATETIME을 지정하세요.
-
-[파일 타입 지정](/kr/dbms-v2/files/read/read-options/#file90)
-
-### COPY와 READ의 정밀도 확인
-
-Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
-
-```sql
-COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
-             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
-TO FILE '/tmp/mb90_round.tsv' FORMAT TSV;
-SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.tsv', 'format=tsv',
-    'header=true','type.b=BOOLEAN','type.d=DATE','type.t=TIME','type.l=LOCAL_TIMESTAMP');
-```
-
-| b | d | t | l |
-|---|---|---|---|
-| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
-
-[형식별 저장 타입](/kr/dbms-v2/files/export/types/#file90)
-
-## 빈 필드 적재
-
-탭 사이의 빈 필드를 결측으로 처리할 때만 `null_values=""`를 지정합니다.
-인용된 빈 값까지 바꾸려면 `allow_quoted_nulls=true`를 추가합니다.
-[빈 값 저장](/kr/dbms-v2/files/read/formats/csv/#empty-load) · [오류 처리](/kr/dbms-v2/sql/syntax/validate/#policy)
+- [구조와 컬럼 확인](/kr/dbms-v2/files/read/inspect/)
+- [구조화된 값과 원문 추출](/kr/dbms-v2/files/read/extract/)
+- [권한과 운영](/kr/dbms-v2/files/read/operations/)

@@ -1,22 +1,34 @@
 ---
 type: dbms-v2
-title: 파일 반출 · 권한과 운영
+title: COPY 반출 권한과 임시 디스크
 weight: 110
 toc: true
 original: /kr/dbms/dfe/operations/
+description: 원본을 읽는 권한, 결과를 쓰는 권한과 다시 조회하는 권한을 구분하고 임시 저장 공간을 점검합니다.
+nextstep: files/export/troubleshooting
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다.
-준비된 문장도 실행마다 권한을 다시 확인합니다.
+조회한 값이 화면에 보이더라도 새 파일에 기록하려면 대상의 권한이 별도로 필요합니다.
+관리자 SYS는 현재 데이터베이스의 기존 사용자에게 실제 사용하는 경로만 허용합니다.
+준비된 문장도 실행할 때마다 권한을 다시 확인합니다.
+
+| 실행할 작업 | 원본에 필요한 권한 | 출력에 필요한 권한 |
+|---|---|---|
+| 테이블·뷰 결과 반출 | SELECT | 대상 DIRECTORY 또는 ENDPOINT의 COPY |
+| 파일을 읽어 다른 파일로 변환 | [원본 READ](/kr/dbms-v2/files/read/operations/) | 대상 COPY |
+| 저장한 파일을 다시 조회 | 방금 저장한 파일의 READ | 없음 |
+| `COPY FROM FILE`로 테이블 적재 | 파일 READ | [대상 테이블 INSERT](/kr/dbms-v2/files/read/operations/#load-access) |
+
+로컬 파일에는 서버 실행 계정의 OS 권한, 원격 객체에는 저장소가 요구하는 권한도 필요합니다.
 
 DIRECTORY는 절대경로로 지정한 디렉터리와 그 하위에 적용됩니다. ENDPOINT는 HTTPS 스킴, 호스트, 유효 포트, 자격증명 출처를 비교합니다. 기본 포트는
 443입니다. 경로, 쿼리, 호스트 패턴은 지정할 수 없습니다. 객체 키 제한은 스토리지에서 설정합니다.
 
 ## 필요한 권한만 부여하기
 
-08은 문장별로 사용하세요. 파일 전체를 실행하면 부여한 권한을 즉시 회수합니다.
+아래 스크립트에는 권한 부여와 회수 문장이 모두 들어 있습니다. 계정 `exporter`는 실습용 예시입니다. **파일 전체를 한 번에 실행하지 마세요.**
 
 [08-privileges.sql](/assets/dbms-9.0/dfe/sql/08-privileges.sql)
 
@@ -31,6 +43,9 @@ GRANT COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT TO expor
 ```
 
 ## 실습에서 부여한 권한 회수하기
+
+[사용자 계정으로 반출](/kr/dbms-v2/files/export/getting-started/#한-행-저장하고-읽기)하고 결과를 확인한 뒤,
+이번 실습에서 추가한 권한에 해당하는 문장만 실행하세요. 기존 업무에 사용하던 권한은 유지합니다.
 
 ```sql
 REVOKE READ ON DIRECTORY '/srv/export' FROM exporter;

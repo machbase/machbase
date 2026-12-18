@@ -1,16 +1,27 @@
 ---
 type: dbms-v2
-title: 파일 URI와 HTTP(S)
+title: file URI와 HTTP(S) 파일 조회
 weight: 10
 toc: true
 original: /kr/dbms/dfq/remote-read/file-http/
+description: 경로 인코딩, 중복 행, 읽기 범위와 파일 버전을 실제 조회 결과에 맞춰 확인합니다.
+nextstep: files/read/multiple-files
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
+[전용 실습 서비스](/kr/dbms-v2/files/read/remote-read/#setup)를 기동한 후 `file.sql`과 `http.sql`을 실행합니다.
+첫 CSV의 기준은 100행, `v`의 합계는 50,500입니다.
 같은 CSV를 먼저 서버 파일로 확인한 뒤 HTTP로 조회합니다. HTTPS에서는 서버 인증서의
 신뢰 체인과 호스트명을 검사합니다. 실습 인증서를 신뢰하려면 생성된 PEM을 SYS의
 호출별 옵션으로 지정하거나 서버 기본 CA 설정을 사용합니다.
+
+| 어느 단계에서 달라지나요? | 확인할 내용 |
+|---|---|
+| 공백이 들어간 파일을 찾지 못함 | [일반 경로와 file URI의 %20 처리](#로컬-경로와-file-uri) |
+| 두 주소를 합치니 센서값이 두 배 | [출처 파일과 중복 행](#multi-http) |
+| LIMIT을 걸어도 네트워크 사용량이 큼 | [Parquet 읽기 범위](/kr/dbms-v2/files/read/operations/#remote-read-spool) |
+| 원본 파일이 교체되면 실패해야 함 | [SHA-256과 원본 일치 검사](#조회-범위와-원본-확인) |
 
 ## 로컬 경로와 file URI
 
@@ -26,7 +37,7 @@ original: /kr/dbms/dfq/remote-read/file-http/
 URI의 path는 한 번 해석하며, 원격 객체 키의 역슬래시는 `%5C`로 인코딩합니다.
 SQL 문자열 안의 작은따옴표는 두 번 씁니다.
 
-**기존 서버 경로로 CSV 읽기**
+### 서버의 절대 경로로 CSV 읽기
 
 ```sql
 SELECT id, v
@@ -40,7 +51,7 @@ FROM READ(
 ORDER BY id;
 ```
 
-**파일 URI로 같은 CSV 읽기**
+### file URI로 같은 CSV 읽기
 
 ```sql
 SELECT id, v
@@ -185,8 +196,7 @@ FROM READ(
 
 ### MCAP의 HTTP 전송량 확인 {#mcap-transfer}
 
-[메시지 수 실습](/kr/dbms-v2/files/read/formats/mcap/#count-messages)의 `frame.mcap`을 로컬 HTTP 서버에서 읽은 예입니다. 기본 일관성과
-`source.consistency=strong`으로 각각 한 번씩 실행하고 HTTP 서버 로그를 확인했습니다.
+[메시지 수 실습](/kr/dbms-v2/files/read/formats/mcap/#count-messages)의 `frame.mcap`을 로컬 HTTP 서버에서 읽은 예입니다. 같은 파일에 두 일관성 옵션을 적용했을 때의 HTTP 서버 로그를 비교합니다. 이 값은 실습 환경의 전송 예시입니다.
 
 | 일관성 | 메시지 수 | GET 요청 | 응답 본문 |
 |---|---:|---:|---:|
@@ -215,7 +225,7 @@ FROM READ(
 LIMIT 1;
 ```
 
-**HTTP 원본을 SHA-256으로 확인하기**
+### HTTP 원본을 SHA-256으로 확인하기
 
 ```sql
 SELECT id, v

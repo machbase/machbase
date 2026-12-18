@@ -1,15 +1,26 @@
 ---
 type: dbms-v2
-title: SQL 결과를 입력으로 조회
+title: TEXT·BINARY 셀을 READ로 조회
 weight: 70
 toc: true
 original: /kr/dbms/dfq/sql-source/
+description: 테이블의 한 컬럼에 담긴 CSV 문자열과 Parquet 바이트를 임시 파일 없이 다시 읽습니다.
+nextstep: files/read/analysis-load
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
 파일 대신 SELECT가 반환하는 TEXT/BINARY 셀을 READ의 입력으로 사용할 수 있습니다.
-각 셀은 독립 입력이며 셀 문자열을 서로 이어 붙이지 않습니다.
+**셀 하나가 독립 입력 하나**입니다. 여러 셀의 문자열이나 바이트를 자동으로 이어 붙이지 않습니다.
+
+| 저장한 내용 | 선택할 방법 |
+|---|---|
+| 한 셀에 헤더와 데이터 여러 줄이 들어 있는 CSV | TEXT 셀을 반환하는 내부 SELECT와 `format=csv` |
+| Parquet 파일 전체를 담은 BINARY | 원본 바이트를 그대로 전달하고 `format=parquet` 지정 |
+| CP949로 인코딩한 문자열 바이트 | 문자셋을 명시해 한 번만 디코딩 |
+| 하나의 파일을 잘라 여러 셀에 나눠 넣은 조각 | 먼저 외부에서 원래 순서대로 복원 |
+
+{{< v2-path "두 단계 조회" "내부 SELECT" "셀별 READ" "바깥 SELECT" >}}
 
 ## 작은 CSV 셀로 시작
 
@@ -24,13 +35,13 @@ SELECT id,v FROM READ('SELECT PAYLOAD FROM DFQ_PAYLOAD WHERE ID=1',
  'format=csv','header=true','type.id=LONG','type.v=LONG') ORDER BY id;
 ```
 
-결과는 (1,10)과 (2,20)입니다. 내부 SELECT가 원래 ID를 자동으로 출력하지는 않습니다.
+첫 INSERT는 테이블에 **한 행**을 저장하고 그 안의 CSV는 헤더와 데이터 **두 행**을 포함합니다. 따라서 바깥 조회 결과는 (1,10)과 (2,20)입니다. 내부 SELECT가 원래 ID를 자동으로 출력하지는 않습니다.
 파일 데이터가 이미 BINARY/BLOB에 있으면 그 바이트를 입력으로 사용하며 HEX/Base64 문자열을
 자동으로 복원하지 않습니다. 파일로 내보내 다시 읽는 과정은 필요하지 않습니다.
 
 ## BINARY에 저장한 Parquet 읽기
 
-다음은 제공한 작은 Parquet 파일을 셀 하나로 저장해 다시 조회하는 독립 실습입니다.
+다음은 [센서 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)의 작은 Parquet 파일을 셀 하나로 저장해 다시 조회하는 독립 실습입니다.
 파일이 청크 크기 1 MiB보다 작을 때만 이 INSERT를 그대로 사용합니다. 큰 파일의 여러
 청크를 각각 독립 Parquet 파일처럼 읽으면 안 되며 원래 파일 바이트를 셀 단위로 보존해야 합니다.
 

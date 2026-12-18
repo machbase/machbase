@@ -1,15 +1,17 @@
 ---
 type: dbms-v2
-title: READ 공통 사용법
+title: READ 경로와 공통 옵션
 weight: 30
 toc: true
 original: /kr/dbms/dfq/read-options/
+description: 입력 위치 지정부터 내부 대상 선택, 컬럼 이름·타입 매핑, 원문·배열 반환까지 필요한 옵션을 고릅니다.
+nextstep: files/read/formats
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-옵션은 각각 `'name=value'` SQL 문자열로 전달합니다. 입력 설정의 JSON 객체와 결과의
-DATA, _META, DETAILS JSON 표현을 혼동하지 마십시오. `config={...}` 입력은 허용하지 않습니다.
+아래 표기는 서버 경로나 URI를 지정하는 세 가지 문법입니다. `READ`의 인자는
+SQL 문자열입니다. **경로를 먼저** 쓴 뒤 옵션마다 작은따옴표를 사용합니다.
 
 ```text
 READ('파일' [, '추가 파일' ...] [, '옵션=값' ...])
@@ -32,6 +34,24 @@ READ('sources=파일1,파일2' [, '옵션=값' ...])
 | `READ('source=A','source=B')`, `READ('A','source=B')`, `READ('A','sources=B,C')` | 옵션 충돌 |
 
 [입력 방식별 지원표](/kr/dbms-v2/files/read/multiple-files/#input-methods) · [S3 목록과 prefix](/kr/dbms-v2/files/read/remote-read/s3/#s3-list) · [SQL 입력](/kr/dbms-v2/files/read/sql-source/)
+
+## 업무에 맞는 옵션 고르기 {#pick-options}
+
+예를 들어 로봇의 가동 기록이 JSON으로 들어오면 원래 필드 중 시간과 위치만 선택한 뒤,
+시각 값을 SQL의 날짜 타입으로 읽을 수 있습니다. 필요한 조건만 추가하세요.
+
+| 순서 | 선택 | 예 |
+|---|---|---|
+| 1. 어디서 읽을까? | `source` 또는 위치 인자 | 로컬 파일, `https://`, `s3://` |
+| 2. 어떻게 해석할까? | `format`과 형식별 설정 | `format=csv`, `header=true` |
+| 3. 무엇을 읽을까? | `target`, `dataset`, `topic` 등 | MCAP의 `target=messages` |
+| 4. 어떤 열을 남길까? | `project.*`로 선택, `column.*`으로 추가 | `project.x=pose.x` |
+| 5. 어떤 타입으로 받을까? | `type.*` | `type.d=BINARY` 또는 `type.a=DOUBLE[3]` |
+| 6. 전체 값을 읽을까? | `mode`, `columns` | `mode=inspect`로 컬럼 확인 후 `mode=data`로 조회 |
+
+입력 설정은 `'name=value'` 형식입니다. `config={...}` 형태의 JSON 객체는 허용하지 않습니다.
+결과의 `DATA`, `_META`, `DETAILS`에는 JSON 표현을 사용할 수 있습니다.
+[경로와 별칭을 실제 입력에 적용하는 예제](/kr/dbms-v2/files/read/extract/)를 확인하세요.
 
 ## 공통 옵션
 
@@ -60,9 +80,14 @@ READ('sources=파일1,파일2' [, '옵션=값' ...])
 
 ## 결과 모드와 적용 조건
 
+`target`은 **읽을 대상**을, `mode`는 **가져올 내용**을, `columns`는 **열의 모양**을 정합니다.
+예를 들어 센서 한 건의 `id`를 SQL로 계산하려면 일반 열(`native`)을 고릅니다.
+원본 위치와 구조를 함께 확인하려면 `envelope`를 선택합니다. 이때 `DATA`에는 값이, `_META`에는 설명이,
+`_REFS`에는 같은 값을 다시 읽기 위한 정보가 담길 수 있습니다.
+
 | 모드 | 용도 | 주요 조건 |
 |---|---|---|
-| data | native 컬럼 또는 envelope | 선택한 target의 반환 계약 적용 |
+| data | 일반 열 또는 구조와 참조 | 선택한 `target`의 행과 열 구성 사용 |
 | list | 대상과 capability | 데이터 행 자체의 SELECT와 구분 |
 | schema | 선언 구조 | 원본 타입과 native SQL 타입 구분 |
 | inspect | 관계형 설명과 진단 | view별 입력 조건 적용 |
@@ -87,14 +112,18 @@ SQL 문자열 안의 작은따옴표는 두 번 씁니다. names/null_values/sou
 
 ## 타입, 스키마, 값
 
-원래 dtype 및 논리 타입과 SQL carrier는 다릅니다. 자동 추론은 prepare 단계의 표본으로 고정하며
-실행 중 새 값이 나왔다고 메타데이터를 조용히 바꾸지 않습니다. 표본을 늘리거나 타입을
-명시하고 새로 prepare합니다. 데이터값 변경, 구조 변경, 원본 revision과 mapping 변경은
-서로 다른 개념입니다. SCHEMA_CHANGED면 구조를 다시 확인하고 statement를 새로 준비합니다.
+파일에 명시된 타입(예: NumPy의 `dtype`)과 SQL로 전달되는 타입은 다를 수 있습니다.
+자동 추론은 문장을 준비할 때 읽은 표본으로 결과 열의 타입을 정합니다.
+이후 다른 값이 나와도 실행 중에 타입을 바꾸지 않습니다.
 
-native 정수의 NULL 예약값, JSON 32 KiB, VARCHAR 32 KiB, TEXT/BINARY의 64 MiB 한도와
-reader별 레코드와 작업 예산을 함께 적용합니다. native에서 표현할 수 없는 원래 값은
-지원되는 envelope와 원문 경로를 확인하며 오류를 임의의 NULL이나 잘린 값으로 대체하지 않습니다.
+- 뒤쪽 행에서 더 큰 값이나 다른 형식이 나오면 표본 범위를 늘리거나 타입을 명시한 후 문장을 다시 준비합니다.
+- `SCHEMA_CHANGED`면 [컬럼 목록](/kr/dbms-v2/files/read/inspect/)을 다시 확인합니다.
+- 파일 내용이나 해석 설정이 달라졌다면 [원본·설정 변경 확인](/kr/dbms-v2/files/read/operations/#파일-변경과-일관성)으로 이동합니다.
+
+일반 열에는 정수의 NULL 예약값과 결과 타입의 길이 제한이 있습니다.
+JSON과 VARCHAR는 각각 32 KiB, TEXT와 BINARY는 각각 64 MiB가 상한입니다.
+파일 형식별 레코드 한도나 작업 메모리 한도에 먼저 도달할 수도 있습니다.
+원본을 그대로 표현하지 못하면 [구조화된 값과 원문 추출](/kr/dbms-v2/files/read/extract/)에서 가능한 대안을 확인합니다.
 
 ## 1차원 숫자 목록을 ARRAY로 반환하기 {#typed-numeric-array}
 
@@ -188,8 +217,7 @@ SELECT * FROM READ('file:///tmp/doc90_schedule.csv','header=true',
 결과는 `true`, `2024-02-29`, `09:30:00.123456789`입니다. 지역 시각은 `LOCAL_TIMESTAMP` 또는 `TIMESTAMP WITHOUT
 TIME ZONE`으로 지정합니다. Z나 시차가 있는 값은 DATETIME으로 읽습니다.
 
-기존에 BOOL을 INTEGER, DATE를 DATETIME, TIME을 LONG으로 받던 코드는 결과 타입을 다시 확인하세요. [이전
-안내](../../reference/support-scope-constraints/compatibility-version/#upgrade90)
+기존에 BOOL을 INTEGER, DATE를 DATETIME, TIME을 LONG으로 받던 코드는 [이전 안내](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#upgrade90)에서 결과 타입을 다시 확인하세요.
 
 ### 입력 데이터와 지역 시각
 
@@ -203,5 +231,6 @@ LONG이 우선입니다. DATE에 자정 이외의 시각을 넣거나 잘못된 
 
 ## 적재 중 읽기 오류
 
-CSV·TSV의 `on_error=skip`은 읽을 수 없는 레코드를 건너뜁니다.
+CSV·TSV의 `on_error=skip`은 레코드 경계를 구분할 수 있을 때 열 개수나 값 변환 오류가 있는 행을 건너뜁니다.
+[누락된 한 행 찾기](/kr/dbms-v2/files/read/troubleshooting/#csv-rejected-row)에서 `view=rejects` 결과와 적재 진단을 대조할 수 있습니다.
 대상 열 길이 초과나 중복 키를 처리하려면 [ON ERROR 정책](/kr/dbms-v2/sql/syntax/validate/#policy)을 지정합니다.

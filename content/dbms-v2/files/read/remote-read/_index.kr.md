@@ -1,16 +1,20 @@
 ---
 type: dbms-v2
-title: 로컬 URI와 원격 파일 읽기
+title: 파일 URI와 원격 저장소 실습
 weight: 120
 toc: true
 original: /kr/dbms/dfq/remote-read/
+description: 서버에서 같은 센서 파일을 로컬 경로와 여러 URI로 읽고 행 수·합계를 대조합니다.
+nextstep: files/read/remote-read/file-http
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-파일을 DB에 적재하기 전에 `READ()`로 내용과 타입을 확인합니다. 파일의 **위치**는
-경로나 URI로 지정하고 **데이터 형식**은 `format`으로 지정합니다. 예를 들어 CSV를
-로컬 파일에서 읽다가 같은 CSV를 HTTPS로 제공하면 위치만 바꿔 같은 열을 조회할 수 있습니다.
+한 대의 센서가 매일 같은 형식의 파일을 남기고, 지난달 파일은 원격 저장소로 이동했다고 가정합니다.
+`READ`에서 **파일의 위치**는 경로나 URI로, **해석 방법**은 `format` 등의 옵션으로 선택합니다.
+CSV의 위치를 HTTPS로 바꿔도 헤더와 타입이 같으면 같은 열을 조회할 수 있습니다.
+
+{{< v2-path "서버에서 원격 파일 조회" "경로 또는 URI" "서버 권한·인증" "파일 형식" "결과 건수 대조" >}}
 
 | 읽을 위치 | 주소 예 | 다음 단계 |
 |---|---|---|
@@ -26,25 +30,45 @@ x86-64와 ARM64, Windows x86-64 배포에서 사용합니다. 위치를 읽을 �
 
 주소가 하나라면 `source=`로 지정합니다. 여러 주소는 위치 인자로 나열하거나 `sources=`에 넣습니다. 서명 URL의 쿼리 문자열과 등호를 그대로 유지합니다. [입력 문법](/kr/dbms-v2/files/read/read-options/#source-list)
 
+<a id="setup"></a>
+
 ## 같은 데이터로 실습하기
 
+실제 외부 저장소가 없어도 전용 Linux 서버에서 예제 서비스를 실행할 수 있습니다.
+**전체 실습용 ZIP에는 가상 환경이 들어 있지 않습니다.** Linux에서 Python 3.10 이상과 OpenSSL을 준비하고
+압축을 푼 디렉터리에서 시작하세요. 운영 서버의 프로필이나 권한을 바꾸지 말고 전용 설치를 사용합니다.
+
 1. [전체 실습 자료](/assets/dbms-9.0/dfq/remote-read/samples.zip)를 내려받습니다.
-2. 묶음의 [실행 안내](/assets/dbms-9.0/dfq/remote-read/README.md)에 따라 Machbase 서버와
-   같은 호스트에서 전용 DBMS를 준비하고 아래 명령으로 실습 서비스를 시작합니다.
+2. [실행 안내](/assets/dbms-9.0/dfq/remote-read/README.md)를 열고 첫 번째 터미널에서 가상 환경을 생성한 뒤 서비스를 시작합니다.
+   파일을 읽을 Machbase 서버와 같은 호스트를 사용합니다.
    `/tmp/dfq-read-lab`은 아직 존재하지 않는 경로여야 합니다.
 
    ```bash
+   python3 -m venv .venv
+   .venv/bin/python -m pip install -r requirements.txt
    .venv/bin/python lab.py --example-ports /tmp/dfq-read-lab
    ```
 
-3. 각 절의 SQL을 복사하거나 `/tmp/dfq-read-lab/sql/file.sql`과
+3. `DFQ lab ready`가 표시되면 첫 번째 터미널을 열어 둡니다. 두 번째 터미널에서
+   [실행 안내](/assets/dbms-9.0/dfq/remote-read/README.md)에 따라 전용 DBMS의 CA와 FTP 계정 파일을 지정하고
+   `server.env`를 적용한 뒤 DB를 기동합니다. 기존 서비스에서 사용 중인 포트가 있다면
+   `--example-ports`를 생략해 별도 포트를 할당하고 생성된 SQL을 사용합니다.
+4. 각 절의 SQL을 복사하거나 `/tmp/dfq-read-lab/sql/file.sql`과
    `/tmp/dfq-read-lab/sql/http.sql`을 `machsql -f`로 실행합니다. 본문의 경로와 포트는
    위 실습 명령 기준입니다.
-4. 공통 CSV와 Parquet에서 `ID`와 `V`가 모두 LONG인지 확인합니다. 첫 행은 (1, 10),
+5. 공통 CSV와 Parquet에서 `ID`와 `V`가 모두 LONG인지 확인합니다. 첫 행은 (1, 10),
    마지막 행은 (100, 1000), 전체는 100행입니다. `V`의 합계는 50500입니다.
 
+| 실습 파일 | 검증 범위 |
+|---|---|
+| `file.sql`, `http.sql` | 같은 데이터를 로컬 경로·file URI·HTTP(S)로 대조 |
+| `ftp.sql`, `s3.sql` | 인증 설정과 저장소별 읽기 |
+| `multi.sql` | 파일을 여러 개 선택하는 문법과 결과 |
+| `errors.sql`, `multi-errors.sql` | 의도적으로 실패하는 조건과 진단 비교 |
+
+사전 서명 URL 실습은 발급 후 30분 안에 실행합니다. 서명된 URL이 포함된 SQL과 로그를 외부에 공유하지 마세요.
 같은 조회를 일반 사용자로 실행할 때는 [디렉터리 또는 ENDPOINT 읽기 권한](/kr/dbms-v2/files/read/operations/#endpoint-read-permissions)을
-먼저 받습니다. 오류 사례는 성공 조회와 분리해 실행합니다.
+먼저 받습니다. 오류 사례는 성공 조회와 분리해 실행합니다. 실습을 마치면 전용 DB 서버를 먼저 정상 종료하고 첫 번째 터미널에서 Ctrl+C로 서비스를 종료합니다.
 
 ## 여러 주소로 실습하기 {#multi-lab}
 
@@ -111,8 +135,10 @@ SELECT id, v FROM (
 
 [파일 형식별 결합 규칙](/kr/dbms-v2/files/read/multiple-files/#format-rules) · [권한과 전송량](/kr/dbms-v2/files/read/operations/#remote-read-spool) · [JOIN과 적재](/kr/dbms-v2/files/read/analysis-load/)
 
-## DFE · COPY
+<a id="dfe--copy"></a>
 
-S3 입력은 source.s3.profile, 출력은 target.s3.profile을 사용합니다. COPY의 원격 대상은 S3와 HTTPS PUT입니다.
+## 조회한 결과를 다른 저장소로 전송하기
+
+S3에서 원본을 읽을 때는 `source.s3.profile`을, 결과를 S3에 쓸 때는 `target.s3.profile`을 사용합니다. `COPY TO FILE`의 원격 대상은 S3와 HTTPS PUT입니다. 입력에 사용할 수 있는 모든 프로토콜이 출력도 지원하는 것은 아닙니다.
 
 [S3 객체 저장](/kr/dbms-v2/files/export/s3/) · [HTTPS PUT](/kr/dbms-v2/files/export/https/)

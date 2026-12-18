@@ -4,26 +4,243 @@ title: JSON 읽기
 weight: 30
 toc: true
 original: /kr/dbms/dfq/formats/json/
+description: 파일 전체가 한 객체인지 배열인지 확인한 뒤, 행으로 펼칠 경로와 열로 꺼낼 필드를 고릅니다.
+nextstep: files/export/formats/json
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-객체는 한 행, 최상위 배열은 원소별 행으로 읽습니다. 샘플은 5개 객체의 배열이며 pose와 items가 중첩값입니다.
+같은 다섯 관측이 파일에 저장되어 있어도 **배열의 위치**에 따라 기본 행 수가 달라집니다.
+파일 전체에 JSON 값 하나가 들어 있는 경우에 `format=json`을 사용합니다.
+줄마다 독립된 JSON 값이 있으면 [JSONL](/kr/dbms-v2/files/read/formats/jsonl/)을 선택하세요.
 
-[여러 파일](/kr/dbms-v2/files/read/multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
-기본값인 `union_by_name=true`에서는 처음 나타난 키 순서로 열을 결합합니다.
+| 데이터 구조 | 읽을 단위 | 샘플 |
+|---|---|---|
+| `[{…},{…}]` | 최상위 배열의 원소당 한 행 | [sensor.json](#example-1) |
+| `{"items":[{…},{…}]}` | `records=items`로 지정한 배열의 원소당 한 행 | [wrapped.json](#example-2) |
+| `{"pose":{"x":0.5}}` | `project.x=pose.x`로 중첩 값을 열 하나로 선택 | [필드 투영](#example-3) |
+
+`records`는 집계할 행을 정하고 `project.*`는 각 행에 들어갈 열을 정합니다.
 
 ## 실습 준비
 
-[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
-경로가 다르면 SQL의 `/srv/dfq`를 실제 서버 경로로 바꿉니다. 접속과 권한 준비는
-[시작하기](/kr/dbms-v2/files/read/getting-started/)를 참고하십시오. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
-센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
-LeRobot 샘플은 이 센서 파일과 별개입니다.
+[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 빈 `/srv/dfq`에 풉니다. 경로를 바꿨다면
+SQL의 `/srv/dfq`도 바꿉니다. [접속과 권한 확인](/kr/dbms-v2/files/read/getting-started/) 후 SQL을 한 문장씩 실행합니다.
+
+`sensor.json`은 최상위 배열입니다. `wrapped.json`은 같은 레코드를 객체의 `items` 안에 담았습니다. 예제 1과 2의 건수와 합계가 같아야 합니다.
+기본 센서 샘플에서 `id`는 1~5이고 `v`는 ID의 10배입니다. 따라서 ID의 합은 15, 측정값의 합은 150입니다.
+
+<a id="example-1"></a>
+
+### 1. 숫자 타입과 순차 실행
+
+기본 행 매핑에서 숫자 합계를 확인합니다.
+
+```sql
+SELECT COUNT(*) AS N,SUM(v) AS TOTAL
+FROM READ('/srv/dfq/sensor.json', 'format=json', 'type.id=LONG',
+ 'parallel=false') ;
+```
+
+| N | TOTAL |
+| --- | --- |
+| 5 | 150 |
+
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/json/01.sql)
+
+## 작업별 빠른 찾기
+
+| 목적 | 조합한 설정 | 예제 |
+|---|---|---|
+| 숫자 타입과 순차 실행 | `format`, `type.id`, `parallel` | [예제 1](#example-1) |
+| 중첩 배열을 행으로 선택 | `format`, `records`, `type.id` | [예제 2](#example-2) |
+| 중첩 필드와 배열 원소를 투영 | `format`, `project.key`, `project.x`, `project.first`, `type.key` | [예제 3](#example-3) |
+| 날짜 문자열을 명시 변환 | `format`, `type.day`, `dateformat.day`, `timezone` | [예제 4](#example-4) |
+| 부모 한 행의 배열 원소 펼치기 | `format`, `mode`, `target`, `row`, `field` | [예제 5](#example-5) |
+| 원문 구조를 envelope로 보존 | `format`, `columns`, `target`, `row`, `field` | [예제 6](#example-6) |
+| 압축과 전체 스키마 추론 | `format`, `compression`, `sample_size`, `parallel` | [예제 7](#example-7) |
+| 필드 선택과 원래 행 순번 추가 | `format`, `project.key`, `column.position`, `column.original_v` | [예제 8](#example-8) |
+
+[전체 옵션](#전체-포맷-옵션) · [오류와 해결](#오류와-해결) · [타입과 구조](#타입-구조-표현의-상세-규칙) · [바이트 추출](#field-bytes) · [COPY 파일의 배열 복원](#read-copy-array)
+
+긴 출력은 앞부분만 표시합니다. 실제 반환 행 수와 표시한 예시 행 수를 구분하세요.
+
+## 옵션 조합 예제
+
+<a id="example-2"></a>
+
+### 2. 중첩 배열을 행으로 선택
+
+records는 객체 안의 배열을 행으로 펼칩니다.
+
+```sql
+SELECT COUNT(*) AS N,SUM(v) AS TOTAL
+FROM READ('/srv/dfq/wrapped.json', 'format=json', 'records=items',
+ 'type.id=LONG') ;
+```
+
+| N | TOTAL |
+| --- | --- |
+| 5 | 150 |
+
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/json/02.sql)
+
+<a id="example-3"></a>
+
+### 3. 중첩 필드와 배열 원소를 투영
+
+`pose.x`는 객체 안의 필드이고 `items[0]`은 배열의 첫 원소입니다. 입력 첫 행에서 각각 0.5와 1을 읽습니다. `type.key`에는 원본 `id`가 아닌 별칭 `key`를 사용합니다.
+
+```sql
+SELECT key,x,first
+FROM READ('/srv/dfq/sensor.json', 'format=json', 'project.key=id',
+ 'project.x=pose.x',
+ 'project.first=items[0]',
+ 'type.key=LONG') ORDER BY key LIMIT 3;
+```
+
+| key | x | first |
+| --- | --- | --- |
+| 1 | 0.5 | 1 |
+| 2 | 1.0 | 2 |
+| 3 | 1.5 | 3 |
+
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/json/03.sql)
+
+<a id="example-4"></a>
+
+### 4. 날짜 문자열을 명시 변환
+
+JSON 문자열은 날짜처럼 보여도 자동으로 날짜가 되지 않습니다.
+
+```sql
+SELECT id,day
+FROM READ('/srv/dfq/sensor.json', 'format=json', 'type.day=DATE',
+ 'dateformat.day=%Y-%m-%d',
+ 'timezone=UTC') LIMIT 3;
+```
+
+| id | day |
+| --- | --- |
+| 1 | 2026-11-01 09:00:00 |
+| 2 | 2026-11-01 09:00:00 |
+| 3 | 2026-11-01 09:00:00 |
+
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/json/04.sql)
+
+<a id="example-5"></a>
+
+### 5. 부모 한 행의 배열 원소 펼치기
+
+row는 WHERE 적용 전의 0부터 시작하는 원래 부모 행 번호입니다.
+
+```sql
+SELECT *
+FROM READ('/srv/dfq/sensor.json', 'format=json', 'mode=elements',
+ 'target=rows',
+ 'row=0',
+ 'field=items') ;
+```
+
+결과는 2행이며 반환 열은 `_SOURCE`, `_TARGET`, `_ROW`, `_TIME_NS`, `_CLOCK`, `DATA`, `_META`, `_REFS`, `_ELEMENT`, `_INDEX`입니다.
+
+반환 행 수: 2 · [SQL 다운로드](/assets/dbms-9.0/dfq/json/05.sql)
+
+<a id="example-6"></a>
+
+### 6. 원문 구조를 envelope로 보존
+
+native 컬럼 대신 선택한 논리 구조를 DATA로 받습니다.
+
+```sql
+SELECT DATA
+FROM READ('/srv/dfq/sensor.json', 'format=json', 'columns=envelope',
+ 'target=rows',
+ 'row=0',
+ 'field=pose') ;
+```
+
+| DATA |
+| --- |
+| {"x":0.5} |
+
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/json/06.sql)
+
+<a id="example-7"></a>
+
+### 7. 압축과 전체 스키마 추론
+
+전체 표본은 prepare 비용을 늘릴 수 있습니다.
+
+```sql
+SELECT COUNT(*) AS N,SUM(v) AS TOTAL
+FROM READ('/srv/dfq/sensor.json.gz', 'format=json', 'compression=gzip',
+ 'sample_size=-1',
+ 'parallel=false') ;
+```
+
+| N | TOTAL |
+| --- | --- |
+| 5 | 150 |
+
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/json/07.sql)
+
+<a id="example-8"></a>
+
+### 8. 필드 선택과 원래 행 순번 추가
+
+project와 column은 원래 본문 경로를 기준으로 값을 선택합니다.
+
+```sql
+SELECT key,position,original_v
+FROM READ('/srv/dfq/sensor.json', 'format=json', 'project.key=id',
+ 'column.position=meta.row',
+ 'column.original_v=data.v') ORDER BY key LIMIT 3;
+```
+
+| key | position | original_v |
+| --- | --- | --- |
+| 1 | 0 | 10 |
+| 2 | 1 | 20 |
+| 3 | 2 | 30 |
+
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/json/08.sql)
+
+## 수치 배열 반환
+
+JSON 숫자 목록에서 LONG 또는 DECIMAL처럼 원소 타입을 지정하면 해당 타입의 정밀도를 유지할 수 있습니다.
+반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
+처리는 [READ의 숫자 목록 변환](/kr/dbms-v2/files/read/read-options/#typed-numeric-array)을 참고하십시오.
+
+## 시각 컬럼 읽기
+
+{{< dbms_since "v9.0.0" >}}
+
+현지 예약 일시는 `LOCAL_TIMESTAMP`로 읽습니다. 시차가 있는 측정값에는 DATETIME을 지정하세요.
+
+[파일 타입 지정](/kr/dbms-v2/files/read/read-options/#file90)
+
+### COPY와 READ의 정밀도 확인
+
+Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.json' FORMAT JSON;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.json', 'format=json',
+    'type.b=BOOLEAN','type.d=DATE','type.t=TIME','type.l=LOCAL_TIMESTAMP');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[형식별 저장 타입](/kr/dbms-v2/files/export/types/#file90)
 
 ## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
 
-[바이너리 실습](/kr/dbms-v2/files/read/#binary-lab)의 별도 샘플을 사용합니다. `TO_HEX`로 반환된 바이트를 확인합니다.
+[바이너리 실습](/kr/dbms-v2/files/read/#binary-lab)의 별도 파일을 준비하고 `TO_HEX`로 바이트를 확인합니다.
 
 ```sql
 SELECT TO_HEX(n), TO_HEX(s), TO_HEX(v)
@@ -42,7 +259,7 @@ UTF-8은 토큰을 직접 읽습니다. CP949, Latin-1, UTF-16은 해석한 원�
 
 ## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
 
-이 예제는 별도의 입력 파일을 사용합니다. 아래 링크의 COPY 예제로 파일을 먼저 만드세요.
+이 절의 입력은 `/srv/dfq`의 기본 센서 샘플과 다릅니다. 아래 COPY 예제로 `/srv/export`에 배열 파일을 먼저 만드세요.
 [숫자 배열 저장과 복원](/kr/dbms-v2/files/export/formats/json/#array-export)
 
 ```sql
@@ -55,237 +272,6 @@ ORDER BY id;
 
 출력된 필드 이름과 대소문자를 맞춥니다. `project.a=a`로 필드를 선택하고 `type.a=DOUBLE[3]`로 원래 원소 타입과 선언 상한을 지정합니다.
 
-## 작업별 빠른 찾기
-
-| 목적 | 조합한 설정 | 예제 |
-|---|---|---|
-| 숫자 타입과 순차 실행 | `format`, `type.id`, `parallel` | [예제 1](#example-1) |
-| 중첩 배열을 행으로 선택 | `format`, `records`, `type.id` | [예제 2](#example-2) |
-| 중첩 필드와 배열 원소를 투영 | `format`, `project.key`, `project.x`, `project.first`, `type.key` | [예제 3](#example-3) |
-| 날짜 문자열을 명시 변환 | `format`, `type.day`, `dateformat.day`, `timezone` | [예제 4](#example-4) |
-| 부모 한 행의 배열 원소 펼치기 | `format`, `mode`, `target`, `row`, `field` | [예제 5](#example-5) |
-| 원문 구조를 envelope로 보존 | `format`, `columns`, `target`, `row`, `field` | [예제 6](#example-6) |
-| 압축과 전체 스키마 추론 | `format`, `compression`, `sample_size`, `parallel` | [예제 7](#example-7) |
-| 필드 선택과 원래 행 순번 추가 | `format`, `project.key`, `column.position`, `column.original_v` | [예제 8](#example-8) |
-
-## 전체 포맷 옵션
-
-| 옵션 | 기본값 | 허용값과 범위 | 역할 |
-|---|---|---|---|
-| `parallel` | auto | auto,true,false | 실행 정책. 아래 지원 조합 확인 |
-| `threads` | 지정하지 않음 | 1~32 | 작업자 수 상한. reader에 따라 병렬 작업자를 만들지 않음 |
-| `encoding` | auto | auto,utf-8,cp949,latin-1,utf-16 | 입력 문자를 엄격하게 디코딩 |
-| `compression` | auto | auto,none,gzip,zstd | 외부 파일 압축 형식 |
-| `records` | 지정하지 않음 | 논리 필드 경로 | 행으로 펼칠 JSON 배열 경로 |
-| `on_error` | error | error,skip | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
-| `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 아래 reader별 제약 확인 |
-| `filename` | false | true / false | 출처 파일명 컬럼 추가 |
-| `sources` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 순서 있는 파일 목록. 위치형, source와 혼용 금지 |
-| `sample_size` | -1 | 아래 설명의 문자열과 타입 규칙 | 양의 레코드 수 또는 -1(전체) |
-| `max_record_bytes` | 67108864 | 1~9223372036854775807 | 디코딩된 UTF-8 레코드 바이트 상한 |
-| `type.*` | 지정하지 않음 | VARCHAR,TEXT,LONG,ULONG,SHORT,INTEGER,USHORT,UINTEGER,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,LOCAL_TIMESTAMP | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
-| `dateformat` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 공통 날짜 해석 형식 |
-| `dateformat.*` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 컬럼별 날짜 형식, 공통 형식보다 우선 |
-| `timestampformat` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 공통 시각 해석 형식 |
-| `timestampformat.*` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | 컬럼별 시각 형식 |
-| `timezone` | UTC | 아래 설명의 문자열과 타입 규칙 | UTC 또는 숫자 offset. 이름 기반 시간대 제외 |
-
-공통 mode, columns, target, row, field, project, column, source, raw 설정은
-[READ 공통 옵션](/kr/dbms-v2/files/read/read-options/)을 함께 적용합니다. 위 표의 값 목록은 입력 형식이며
-아래 제약에서 제한한 값은 해당 reader에서 실행할 수 없습니다. 특히 parallel의 등록된 값 목록이
-실제 병렬 처리 지원을 뜻하지 않습니다. view별 상세 설정은 inspect의 options/capabilities도 확인합니다.
-
-## 우선순위와 허용 조합
-
-기본 sample_size=-1은 전체 입력으로 스키마를 추론합니다. 문자열 숫자와 날짜는 자동 변환하지 않습니다. records는 배열을 선택해야 합니다. type과 dateformat의 이름은 project 사용 시 출력 별칭입니다. on_error=skip은 복구 가능한 레코드만 건너뛰며 손상된 전체 문서의 성공을 보장하지 않습니다.
-
-## 옵션 조합 예제
-
-<a id="example-1"></a>
-
-### 1. 숫자 타입과 순차 실행
-
-기본 행 매핑에서 숫자 합계를 확인합니다.
-
-```sql
-SELECT COUNT(*) AS N,SUM(v) AS TOTAL
-FROM READ('/srv/dfq/sensor.json', 'format=json', 'type.id=LONG',
- 'parallel=false') ;
-```
-
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| N | TOTAL |
-| --- | --- |
-| 5 | 150 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/json/01.sql)
-
-<a id="example-2"></a>
-
-### 2. 중첩 배열을 행으로 선택
-
-records는 객체 안의 배열을 행으로 펼칩니다.
-
-```sql
-SELECT COUNT(*) AS N,SUM(v) AS TOTAL
-FROM READ('/srv/dfq/wrapped.json', 'format=json', 'records=items',
- 'type.id=LONG') ;
-```
-
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| N | TOTAL |
-| --- | --- |
-| 5 | 150 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/json/02.sql)
-
-<a id="example-3"></a>
-
-### 3. 중첩 필드와 배열 원소를 투영
-
-중첩 경로와 출력 별칭의 역할을 구분합니다.
-
-```sql
-SELECT key,x,first
-FROM READ('/srv/dfq/sensor.json', 'format=json', 'project.key=id',
- 'project.x=pose.x',
- 'project.first=items[0]',
- 'type.key=LONG') ORDER BY key LIMIT 3;
-```
-
-반환 컬럼: `key`, `x`, `first`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| key | x | first |
-| --- | --- | --- |
-| 1 | 0.5 | 1 |
-| 2 | 1.0 | 2 |
-| 3 | 1.5 | 3 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/json/03.sql)
-
-<a id="example-4"></a>
-
-### 4. 날짜 문자열을 명시 변환
-
-JSON 문자열은 날짜처럼 보여도 자동으로 날짜가 되지 않습니다.
-
-```sql
-SELECT id,day
-FROM READ('/srv/dfq/sensor.json', 'format=json', 'type.day=DATE',
- 'dateformat.day=%Y-%m-%d',
- 'timezone=UTC') LIMIT 3;
-```
-
-반환 컬럼: `id`, `day`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| id | day |
-| --- | --- |
-| 1 | 2026-11-01 09:00:00 |
-| 2 | 2026-11-01 09:00:00 |
-| 3 | 2026-11-01 09:00:00 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/json/04.sql)
-
-<a id="example-5"></a>
-
-### 5. 부모 한 행의 배열 원소 펼치기
-
-row는 WHERE 적용 전의 0부터 시작하는 원래 부모 행 번호입니다.
-
-```sql
-SELECT *
-FROM READ('/srv/dfq/sensor.json', 'format=json', 'mode=elements',
- 'target=rows',
- 'row=0',
- 'field=items') ;
-```
-
-반환 컬럼: `_SOURCE`, `_TARGET`, `_ROW`, `_TIME_NS`, `_CLOCK`, `DATA`, `_META`, `_REFS`, `_ELEMENT`, `_INDEX`. 반환 행 수: 2.
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/json/05.sql)
-
-<a id="example-6"></a>
-
-### 6. 원문 구조를 envelope로 보존
-
-native 컬럼 대신 선택한 논리 구조를 DATA로 받습니다.
-
-```sql
-SELECT DATA
-FROM READ('/srv/dfq/sensor.json', 'format=json', 'columns=envelope',
- 'target=rows',
- 'row=0',
- 'field=pose') ;
-```
-
-반환 컬럼: `DATA`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| DATA |
-| --- |
-| {"x":0.5} |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/json/06.sql)
-
-<a id="example-7"></a>
-
-### 7. 압축과 전체 스키마 추론
-
-전체 표본은 prepare 비용을 늘릴 수 있습니다.
-
-```sql
-SELECT COUNT(*) AS N,SUM(v) AS TOTAL
-FROM READ('/srv/dfq/sensor.json.gz', 'format=json', 'compression=gzip',
- 'sample_size=-1',
- 'parallel=false') ;
-```
-
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| N | TOTAL |
-| --- | --- |
-| 5 | 150 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/json/07.sql)
-
-<a id="example-8"></a>
-
-### 8. 필드 선택과 원래 행 순번 추가
-
-project와 column은 원래 본문 경로를 기준으로 값을 선택합니다.
-
-```sql
-SELECT key,position,original_v
-FROM READ('/srv/dfq/sensor.json', 'format=json', 'project.key=id',
- 'column.position=meta.row',
- 'column.original_v=data.v') ORDER BY key LIMIT 3;
-```
-
-반환 컬럼: `key`, `position`, `original_v`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| key | position | original_v |
-| --- | --- | --- |
-| 1 | 0 | 10 |
-| 2 | 1 | 20 |
-| 3 | 2 | 30 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/json/08.sql)
-
 ## 오류와 해결
 
 ### 지원하지 않는 옵션 사용
@@ -297,7 +283,7 @@ FROM READ('/srv/dfq/sensor.json',
  'unknown_option=true');
 ```
 
-예상 오류: `INVALID_OPTION`. 등록되지 않은 옵션은 무시되지 않고 INVALID_OPTION으로 거부됩니다. 옵션표의 이름을 사용합니다.
+예상 오류: `INVALID_OPTION`. `unknown_option`을 제거하세요. [옵션표](#전체-포맷-옵션)에서 정확한 이름과 대소문자를 확인합니다.
 
 [오류 SQL 다운로드](/assets/dbms-9.0/dfq/json/09.sql)
 
@@ -309,9 +295,42 @@ FROM READ('/srv/dfq/bad.json',
  'format=json');
 ```
 
-예상 오류: `CORRUPT_DATA`. 손상된 파일은 정상 빈 결과가 아닙니다. 원본 형식과 파일 내용을 확인합니다.
+예상 오류: `CORRUPT_DATA`. `bad.json`는 의도적으로 손상된 샘플입니다. 원본을 다시 받거나 정상 실습 파일로 바꿔 조회하세요.
 
 [오류 SQL 다운로드](/assets/dbms-9.0/dfq/json/10.sql)
+
+## 전체 포맷 옵션
+
+| 옵션 | 기본값 | 허용값과 범위 | 역할 |
+|---|---|---|---|
+| `parallel` | auto | auto,true,false | 실제로 지원하는 값은 아래 조합 규칙 참조 |
+| `threads` | 지정하지 않음 | 1~32 | 작업자 수 상한. 형식에 따라 순차 실행 가능 |
+| `encoding` | auto | auto,utf-8,cp949,latin-1,utf-16 | 입력 문자를 엄격하게 디코딩 |
+| `compression` | auto | auto,none,gzip,zstd | 외부 파일 압축 형식 |
+| `records` | 지정하지 않음 | 논리 필드 경로 | 행으로 펼칠 JSON 배열 경로 |
+| `on_error` | error | error,skip | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
+| `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 형식별 제약 확인 |
+| `filename` | false | true / false | 출처 파일명 컬럼 추가 |
+| `sources` | 지정하지 않음 | 쉼표 목록. 필요하면 큰따옴표로 인용 | 순서 있는 파일 목록. 위치 인자, `source`와 함께 사용 불가 |
+| `sample_size` | -1 | 형식별 규칙 참조 | 양의 레코드 수 또는 -1(전체) |
+| `max_record_bytes` | 67108864 | 1~9223372036854775807 | 디코딩된 UTF-8 레코드 바이트 상한 |
+| `type.*` | 지정하지 않음 | VARCHAR,TEXT,LONG,ULONG,SHORT,INTEGER,USHORT,UINTEGER,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATE,DATETIME,TIMESTAMP,TIME,JSON,LOCAL_TIMESTAMP | 열별 SQL 타입. `*` 자리에 열 이름 사용 |
+| `dateformat` | 지정하지 않음 | 형식별 규칙 참조 | 공통 날짜 해석 형식 |
+| `dateformat.*` | 지정하지 않음 | 형식별 규칙 참조 | 컬럼별 날짜 형식, 공통 형식보다 우선 |
+| `timestampformat` | 지정하지 않음 | 형식별 규칙 참조 | 공통 시각 해석 형식 |
+| `timestampformat.*` | 지정하지 않음 | 형식별 규칙 참조 | 컬럼별 시각 형식 |
+| `timezone` | UTC | 형식별 규칙 참조 | UTC 또는 숫자 offset. 이름 기반 시간대 제외 |
+
+[READ 공통 옵션](/kr/dbms-v2/files/read/read-options/)에서 `mode`, `columns`, `target`, `row`, `field`, `project.*`, `column.*`, `source`, `raw`를 확인합니다.
+`parallel` 옵션이 있어도 실제 병렬 실행 여부는 형식과 입력에 따라 다릅니다.
+현재 파일에서 가능한 작업은 [`view=capabilities`](/kr/dbms-v2/files/read/inspect/#목적별-탐색)로 확인하세요.
+
+## 우선순위와 허용 조합
+
+기본 sample_size=-1은 전체 입력으로 스키마를 추론합니다. 문자열 숫자와 날짜는 자동 변환하지 않습니다. records는 배열을 선택해야 합니다. type과 dateformat의 이름은 project 사용 시 출력 별칭입니다. on_error=skip은 복구 가능한 레코드만 건너뛰며 손상된 전체 문서의 성공을 보장하지 않습니다.
+
+[여러 파일](/kr/dbms-v2/files/read/multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
+기본값인 `union_by_name=true`에서는 처음 나타난 키 순서로 열을 결합합니다.
 
 ## 타입, 구조, 표현의 상세 규칙
 
@@ -389,45 +408,14 @@ JSON과 JSONL의 rejects는 원문 레코드 단위입니다. PATH와 START_LINE
 
 rejects의 PATH는 원문에서 레코드 위치를 표시하는 메타데이터입니다. `records=`와 `project.*=`의 입력 경로 문법과 구분합니다.
 
+<a id="dfe--copy"></a>
+
+## 내보낸 파일 다시 읽기
+
+[COPY → JSON](/kr/dbms-v2/files/export/formats/json/) · [DFQ와 DFE를 이용한 파일 변환](/kr/dbms-v2/files/export/conversion/)
 
 ## 관련 문서
 
 - [구조와 컬럼 확인](/kr/dbms-v2/files/read/inspect/)
 - [구조화된 값과 원문 추출](/kr/dbms-v2/files/read/extract/)
 - [권한과 운영](/kr/dbms-v2/files/read/operations/)
-
-## 수치 배열 반환
-
-JSON 숫자 목록에서 LONG 또는 DECIMAL처럼 원소 타입을 지정하면 해당 타입의 정밀도를 유지할 수 있습니다.
-반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
-처리는 [READ의 숫자 목록 변환](/kr/dbms-v2/files/read/read-options/#typed-numeric-array)을 참고하십시오.
-
-## DFE · COPY
-
-[COPY → JSON](/kr/dbms-v2/files/export/formats/json/) · [DFQ와 DFE를 이용한 파일 변환](/kr/dbms-v2/files/export/conversion/)
-
-## 시각 컬럼 읽기
-
-{{< dbms_since "v9.0.0" >}}
-
-현지 예약 일시는 `LOCAL_TIMESTAMP`로 읽습니다. 시차가 있는 측정값에는 DATETIME을 지정하세요.
-
-[파일 타입 지정](/kr/dbms-v2/files/read/read-options/#file90)
-
-### COPY와 READ의 정밀도 확인
-
-Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
-
-```sql
-COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
-             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
-TO FILE '/tmp/mb90_round.json' FORMAT JSON;
-SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.json', 'format=json',
-    'type.b=BOOLEAN','type.d=DATE','type.t=TIME','type.l=LOCAL_TIMESTAMP');
-```
-
-| b | d | t | l |
-|---|---|---|---|
-| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
-
-[형식별 저장 타입](/kr/dbms-v2/files/export/types/#file90)

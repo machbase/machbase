@@ -1,12 +1,24 @@
 ---
 type: dbms-v2
-title: 파일 반출 · 문제 해결과 지원 범위
+title: 파일 저장 실패와 결과 대조
 weight: 120
 toc: true
 original: /kr/dbms/dfe/troubleshooting/
+description: 이미 존재하는 파일, 업로드 응답 유실, 배열 길이 초과를 구분해 재시도 방법을 선택합니다.
+nextstep: files/export/operations
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+반출이 실패한 경우 같은 SQL을 바로 반복하면 최종 파일이 이미 생성되었거나 기존 객체가 교체될 수 있습니다.
+먼저 **어느 단계까지 성공했는지** 확인합니다.
+
+1. 원본을 읽는 SELECT 자체가 실패하면 [READ와 원본 권한](/kr/dbms-v2/files/read/troubleshooting/)부터 확인합니다.
+2. 출력 중에 실패하면 저장 위치와 `FORMAT`, `MODE`를 확인합니다.
+3. 원격 응답이 유실됐다면 [저장 완료 여부](#remote-completion)를 먼저 확인합니다.
+4. 파일이 이미 열리지만 결과가 다르면 [NULL과 타입 보존 규칙](/kr/dbms-v2/files/export/types/)에 따라 읽기 설정을 대조합니다.
+
+## 진단별 조치 {#export-diagnostics}
 
 Linux, macOS, Windows의 Standard Edition에서 지원합니다. Parquet 출력에는 Arrow, HDF5 출력에는 HDF5 라이브러리, 원격 저장에는
 libcurl이 포함된 빌드가 필요합니다.
@@ -22,11 +34,24 @@ libcurl이 포함된 빌드가 필요합니다.
 | IO_ERROR | 디스크, 인코딩, TLS, 업로드 응답을 확인합니다. 일반 HTTP 409, REPLACE의 409·412, S3 중간 단계 오류는 업로드 오류입니다. |
 | COMPLETION_UNKNOWN | 저장이 성공했을 수 있습니다. 재시도 전에 객체 존재 여부, 내용과 버전을 확인합니다. |
 
+## 원격 저장 결과가 불확실할 때 {#remote-completion}
+
+`COMPLETION_UNKNOWN`은 수신 측에서 이미 파일을 저장한 상황도 포함합니다.
+
+| 확인 결과 | 다음 조치 |
+|---|---|
+| 요청한 키·파일이 있고 예상 건수와 값이 일치 | 해당 배치를 완료한 것으로 기록하고 같은 요청을 반복하지 않습니다. |
+| 같은 이름의 이전 배치이거나 내용이 다름 | 배치 ID, 시간 범위, 저장소 버전과 원본을 대조하고 교체 여부를 결정합니다. |
+| 최종 대상이 없음이 확인됨 | 업로드 실패 원인을 수정하고 새 대상 또는 조건부 생성으로 재시도합니다. |
+
+권한이 없어 목록을 조회할 수 없는 상황을 ‘파일 없음’으로 간주하지 마세요.
+[S3에서 다시 읽기](/kr/dbms-v2/files/export/s3/#저장하고-확인하기) · [HTTPS 업로드 응답](/kr/dbms-v2/files/export/https/)
+
 ## 자주 발생하는 오류 재현하기
 
 [09-errors.sql](/assets/dbms-9.0/dfe/sql/09-errors.sql)
 
-01과 03을 실행한 뒤 한 문장씩 테스트합니다. 차례대로 기존 파일 충돌, 로컬 모드 문법 오류, NPZ 옵션 충돌이 발생합니다.
+[첫 파일 저장](/kr/dbms-v2/files/export/getting-started/)과 [8개 파일 생성](/kr/dbms-v2/files/export/formats/)을 마친 뒤 한 문장씩 테스트합니다. 차례대로 기존 파일 충돌, 로컬 모드 문법 오류, NPZ 옵션 충돌이 발생합니다.
 
 ```sql
 COPY (SELECT 2 AS id) TO FILE '/srv/export/hello.csv' FORMAT CSV;

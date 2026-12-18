@@ -1,6 +1,8 @@
 ---
 type: dbms-v2
 title: Cluster Edition 설치와 배포
+description: 세 호스트에 역할과 포트를 배정하고, 한 가지 배포 방식을 선택해 Broker 접속과 복제를 확인합니다.
+nextstep: operations/install/validation-checklist
 weight: 30
 toc: true
 original: /kr/dbms/installation-deployment-upgrade/cluster-edition/
@@ -8,9 +10,23 @@ original: /kr/dbms/installation-deployment-upgrade/cluster-edition/
 
 {{< dbms_since >}}
 
-Cluster Edition은 SQL 접속, 데이터 저장, 복제와 노드 관리를 여러 역할로 나눕니다.
-설치 전에 각 역할을 어느 호스트에 배치할지, 어떤 포트와 저장 경로를 사용할지 정합니다.
-일반 SQL 접속은 Broker로, 운영 명령은 해당 관리 노드로 보내야 합니다.
+**애플리케이션은 Broker의 SQL 포트에 연결합니다.** 클러스터 설치·관리는 Primary Coordinator에서,
+실제 데이터와 복제는 Warehouse에서 확인합니다. 같은 호스트에서 여러 역할을 실행할 수 있으므로
+서버 주소뿐 아니라 역할과 포트까지 구분해서 기록하세요.
+
+{{< v2-path "SQL 요청과 실행" "SQL 클라이언트" "Broker 접속" "Warehouse 실행" "Broker 결과 전달" >}}
+
+## 내 환경에 맞는 절차
+
+| 상황 | 시작할 곳 | 완료 기준 |
+|---|---|---|
+| 처음 구성하는 서버 | [노드 역할과 배치](#overview) | 호스트별 실행 계정·포트·설치 홈 결정 |
+| `machclusterctl`이 포함된 새 설치 | [YAML 자동 배포](#machclusterctl) | 정적 검증과 설치 계획 확인 후 일괄 기동 |
+| 개별 관리 도구로 직접 구축 | [수동 배포](#manual-machcoordinatoradmin) | 관리 노드·패키지·데이터 노드 순서로 등록 |
+| 이미 실행 중인 클러스터 | [구성 변경](/kr/dbms-v2/operations/admin/cluster/) 또는 [업그레이드](/kr/dbms-v2/operations/install/upgrade/#cluster-edition) | 기존 노드와 변경 계획 대조 |
+| 사용자가 이미 접속할 수 있음 | [설치 검증](/kr/dbms-v2/operations/install/validation-checklist/#cluster) | SQL과 복제 상태 개별 확인 |
+
+**자동과 수동은 별개의 예제입니다.** 자동 배포가 끝났다면 수동 설치 명령을 실행하지 마세요.
 
 ## 노드 역할
 
@@ -22,8 +38,8 @@ Cluster Edition은 SQL 접속, 데이터 저장, 복제와 노드 관리를 여�
 | **Broker** | SQL 파싱 및 쿼리 분배, 클라이언트 접점 |
 | **Warehouse** | 실제 데이터 저장 및 쿼리 실행 |
 
-아래 YAML 예시는 세 호스트에 Coordinator 2개, Deployer 3개, Lookup 2개(master 1개,
-monitor 1개), Broker 2개와 Warehouse 2개(하나의 복제 그룹)를 배치합니다.
+아래 [자동 배포 예시](#machclusterctl-cluster-yaml)는 세 호스트에 Coordinator 2개, Deployer 3개,
+Lookup 2개(master 1개, monitor 1개), Broker 2개와 Warehouse 2개를 배치합니다. Warehouse 2개는 같은 복제 그룹에 속합니다.
 실제 노드 수와 배치는 가용성, 처리량과 장애 시 남아 있어야 할 용량을 기준으로 정합니다.
 
 ## 배포 방식
@@ -62,7 +78,7 @@ monitor 1개), Broker 2개와 Warehouse 2개(하나의 복제 그룹)를 배치�
 - 관리 도구: `machcoordinatoradmin`
 - 주요 포트: `CLUSTER_LINK_PORT_NO`, `HTTP_ADMIN_PORT`
 
-기본값은 `CLUSTER_LINK_PORT_NO=3868`, `HTTP_ADMIN_PORT=5779`입니다. 이 장의 예제에서는 운영 중 포트 충돌을 피하기 위해 Coordinator link/admin 포트로 `5101`/`5102`를 명시합니다.
+기본값은 `CLUSTER_LINK_PORT_NO=3868`, `HTTP_ADMIN_PORT=5779`입니다. 이 페이지의 예제에서는 운영 중 포트 충돌을 피하기 위해 Coordinator link/admin 포트로 `5101`/`5102`를 명시합니다.
 
 #### Deployer
 
@@ -85,29 +101,48 @@ Broker 주소로 연결합니다. Warehouse 직접 연결은 복제 상태 비�
 
 #### Warehouse
 
-실제 데이터를 저장하고 쿼리를 실행합니다. 같은 그룹의 Warehouse끼리 데이터를 복제하여 고가용성을 제공합니다. 그룹당 2개 이상을 권장합니다.
+실제 데이터를 저장하고 쿼리를 실행합니다. 같은 그룹의 Warehouse끼리 데이터를 복제합니다.
+복제가 필요하면 서로 다른 호스트에 한 그룹의 두 노드를 배치합니다. `machclusterctl apply`에서는 한 그룹에 최대 두 노드를 지정합니다.
 
 ### 구성 예시
 
-```
-[클라이언트]
-     │ (SQL, 5656)
-     ▼
-[Broker ×2]  ──────────────────────────────────────────
-     │ (쿼리 분배)
-     ├─► [Warehouse group1-node1] ◄──복제──► [Warehouse group1-node2]
-     └─► [Warehouse group2-node1] ◄──복제──► [Warehouse group2-node2]
+**자동 배포 계획**은 아래의 세 호스트로 이루어집니다. 같은 IP에서 실행되는 역할마다 설치 홈이 다릅니다.
 
-[Coordinator Primary] ◄──HA──► [Coordinator Secondary]
-     │ (메타 관리, 노드 감시)
-[Deployer]
-     │
-[Lookup master / monitor]
+| 호스트와 IP | 관리 역할 | 데이터 역할 |
+|---|---|---|
+| node1 · 192.168.1.10 | Coordinator Primary, Deployer 1 | Lookup master, Broker 1 |
+| node2 · 192.168.1.11 | Coordinator Secondary, Deployer 2 | Lookup monitor, Broker 2, Warehouse 1 |
+| node3 · 192.168.1.12 | Deployer 3 | Warehouse 2 |
+
+```text
+SQL 클라이언트
+   ├─ Broker 1  192.168.1.10:5656
+   └─ Broker 2  192.168.1.11:5656
+                  ↓ 쿼리 분배
+      group1   ┌ Warehouse 1  192.168.1.11
+               └ Warehouse 2  192.168.1.12
+                   같은 그룹에서 복제
 ```
+
+| 확인할 연결 | 예시 포트 | 사용하는 곳 |
+|---|---:|---|
+| SQL 서비스 | 5656 | 앱, `machsql` → Broker |
+| Coordinator | 5101 / 5102 | 클러스터 링크 / HTTP 관리 |
+| Deployer | 5201 / 5202 | 클러스터 링크 / HTTP 관리 |
+| Lookup | 5301 | 클러스터 링크 |
+| Broker | 5401 | 클러스터 링크 |
+| Warehouse | 5500 / 5501 / 5502 | 서비스 / 클러스터 링크 / 복제 관리자 |
+
+예를 들어 `192.168.1.11:5401`은 Broker 등록에 쓰는 주소입니다. 이 Broker로 SQL을 보내려면
+`192.168.1.11:5656`을 사용합니다. `machclusterctl`은 Warehouse 자체의 `service_port + 2`를
+복제 관리자 포트로 계산합니다. 위 예제에서는 `5500 + 2 = 5502`입니다.
+
+그룹을 추가하면 다른 그룹으로 데이터가 분산됩니다. 한 그룹의 복제본은 같은 데이터를 보관하지만
+서로 다른 그룹의 행 수가 같을 필요는 없습니다.
 
 ### 에디션 비교
 
-Standard Edition과의 상세 비교는 [에디션 차이점](/kr/dbms-v2/concepts/concepts-edition/#differences-standard-edition-cluster)을 참고하십시오.
+Standard Edition과의 상세 비교는 [에디션 차이점](/kr/dbms-v2/concepts/concepts-edition/)을 참고하십시오.
 
 ---
 
@@ -117,17 +152,26 @@ Standard Edition과의 상세 비교는 [에디션 차이점](/kr/dbms-v2/concep
 
 배포 전에 모든 노드에 다음 환경을 준비합니다.
 
+### OS 사용자 생성
+
+서버 실행 계정이 없는 경우에만 각 호스트에 전용 계정을 생성합니다.
+
+```bash
+sudo useradd -m machbase --home-dir /home/machbase
+sudo passwd machbase
+```
+
 ### 파일 디스크립터 한도
 
-모든 노드에서 아래 설정을 적용합니다.
+각 노드의 서버 실행 계정에서 `ulimit -Sn` 및 `ulimit -Hn`을 확인합니다. 아래는 해당 계정이 `machbase`인 경우의 예입니다. 기존 한도가 충분하다면 변경하지 마세요.
 
 ```bash
 sudo vi /etc/security/limits.conf
 ```
 
 ```
-*  hard  nofile  65535
-*  soft  nofile  65535
+machbase  hard  nofile  65535
+machbase  soft  nofile  65535
 ```
 
 서버 실행 계정으로 새 로그인 세션을 연 뒤 확인합니다. 서비스 관리자로 시작한다면
@@ -138,18 +182,10 @@ ulimit -Sn
 # 65535
 ```
 
-### OS 사용자 생성
-
-모든 노드에 `machbase` 계정을 생성합니다.
-
-```bash
-sudo useradd -m machbase --home-dir /home/machbase
-sudo passwd machbase
-```
-
 ### SSH 키 기반 인증
 
-`machclusterctl`을 사용하는 경우, 배포 서버에서 모든 노드로 비밀번호 없이 SSH 접속이 가능해야 합니다.
+`machclusterctl`을 사용한다면 배포 서버에서 대상 노드별 SSH 접속을 확인합니다.
+아래는 두 번째 호스트 예시입니다. 기존 키가 있으면 덮어쓰지 말고 YAML의 `key_file` 경로와 맞추세요.
 
 ```bash
 # 배포 서버에서 SSH 키 생성 (이미 있으면 생략)
@@ -181,7 +217,7 @@ sudo sysctl -w 'net.ipv4.tcp_wmem=262144 33554432 268435456'
 sudo sysctl -w 'net.ipv4.tcp_mem=8388608 8388608 8388608'
 ```
 
-영구 적용은 `/etc/sysctl.conf`에 추가합니다.
+부하 시험에서 효과를 확인한 값만 시스템의 영구 설정에 반영합니다.
 
 ### 시간 동기화 (NTP)
 
@@ -220,6 +256,8 @@ sudo sysctl -w net.ipv4.ip_local_reserved_ports="${current:+$current,}$ports"
 
 ## machclusterctl 기반 배포
 
+[도구별 옵션과 실행 대상](/kr/dbms-v2/reference/command-line-tools/machclusterctl/)을 먼저 확인하세요.
+
 `machclusterctl`은 `cluster.yaml` 파일 하나로 전체 클러스터를 자동으로 배포하고 관리하는 도구입니다. SSH를 통해 각 노드에 원격 접속하여 패키지 배포, 초기화, 시작과 종료를 일괄 처리합니다.
 
 ### 사전 조건
@@ -227,7 +265,8 @@ sudo sysctl -w net.ipv4.ip_local_reserved_ports="${current:+$current,}$ports"
 - Primary Coordinator를 설치할 호스트에서 명령을 실행하며, 패키지와 SSH 개인키를
   해당 호스트에서 읽을 수 있어야 합니다.
 - Primary 호스트에서 모든 대상 호스트로 SSH 키 기반 인증이 설정되어 있어야 합니다.
-- 각 노드의 `home_path`와 `dbs_path` 상위 경로를 만들고 기록할 권한이 있어야 합니다.
+- 새 설치에 사용할 각 노드의 `home_path` 상위 경로에서 쓰기가 가능해야 합니다.
+- `dbs_path`를 따로 지정한 경우 노드를 추가할 때 대상 호스트에 해당 디렉터리가 존재하고 쓰기 가능해야 합니다.
 - 별도 라이선스가 필요하면 자동 기동 전에 배포 패키지와 라이선스 적용 절차를 준비합니다.
   YAML에 임의의 라이선스 속성을 추가하지 않습니다.
 - [Cluster Edition 설치 환경 준비](/kr/dbms-v2/operations/install/cluster-edition/#preparation-environment-cluster-edition) 완료
@@ -248,6 +287,10 @@ sudo sysctl -w net.ipv4.ip_local_reserved_ports="${current:+$current,}$ports"
 <a id="machclusterctl-cluster-yaml"></a>
 
 ### cluster.yaml 작성
+
+아래 YAML은 앞서 소개한 호스트 3대와 노드 11개를 사용합니다.
+`192.168.1.10`에서 이 파일을 작성하고, 예제에 적힌 패키지·주소와 키 경로는 실제 배포 환경으로 바꾸세요.
+공통값인 `defaults`를 먼저 보고 노드별로 덮어쓰는 값만 대조하면 설정 차이를 확인하기 쉽습니다.
 
 `cluster.yaml`은 설치할 노드 구성과 경로를 선언합니다. 아래 주소는 예시이므로 실제 호스트로
 바꿉니다. `origin_path`는 명령을 실행하는 Primary Coordinator 호스트에서 읽는 압축 파일,
@@ -479,9 +522,10 @@ machclusterctl install -f cluster.yaml --yes --verbose
 
 #### 2. 클러스터 시작
 
-`install`은 Coordinator, Deployer, Lookup, Broker, Warehouse를 준비하고 기동합니다. 설치 후 전체 클러스터를 다시 시작해야 할 때만 다음 명령을 사용합니다.
+`install`은 Coordinator, Deployer, Lookup, Broker, Warehouse를 준비하고 기동합니다. 설치 직후에는 3단계로 이동하세요. 나중에 중지한 클러스터를 다시 시작할 때만 Primary의 설치 홈을 지정하고 아래 명령을 실행합니다.
 
 ```bash
+export MACHBASE_COORDINATOR_HOME=/home/machbase/coordinator
 machclusterctl start
 ```
 
@@ -501,31 +545,36 @@ machclusterctl status --coordinator /home/machbase/coordinator
 ```
 
 출력은 `machcoordinatoradmin --cluster-status-full --verbose` 형식입니다. 아래는 출력 열을
-보여 주는 일부 행의 예시이며 YAML의 전체 노드 목록이 아닙니다. Coordinator와 Broker는
+보여 주는 일부 행의 예시입니다. 실제 화면에서는 모든 역할의 노드를 확인합니다. Coordinator와 Broker는
 `primary`, `leader` 같은 역할 상태를 가질 수 있으므로 모든 행이 `normal`인지가 아니라
 등록 노드 수와 역할별 목표 상태 및 실제 상태가 맞는지 확인합니다.
 
-```
-+-------------+--------------------------------+--------------------------------+--------------------------------+-------------------------------+-------------+-----------------+----------+
-|  Node Type  |           Node Name            |           Group Name           |           Group State          |    Desired & Actual State     |  RP State   | Disk(%) (00/00) | Ping(μs) |
-+-------------+--------------------------------+--------------------------------+--------------------------------+-------------------------------+-------------+-----------------+----------+
-| coordinator | coord-1(192.168.1.10:5101)     | Coordinator                    | normal                         | primary       | primary       | ----------- | --------------- |      214 |
-| deployer    | deployer-1(192.168.1.10:5201)  | Deployer                       | normal                         | running       | running       | ----------- | --------------- |      100 |
-| broker      | broker-1(192.168.1.11:5401)    | Broker                         | normal                         | leader        | leader        | ----------- | --------------- |      100 |
-| warehouse   | wh-g1-1(192.168.1.13:5501)     | group1                         | normal                         | normal        | normal        | running     | 26.9            |      100 |
-+-------------+--------------------------------+--------------------------------+--------------------------------+-------------------------------+-------------+-----------------+----------+
-```
+| 역할 | 예제의 링크 주소 | 점검할 항목 |
+|---|---|---|
+| Coordinator | 192.168.1.10:5101, 192.168.1.11:5101 | Primary·Secondary 상태와 연결 |
+| Deployer | 192.168.1.10:5201, 192.168.1.11:5201, 192.168.1.12:5201 | 세 호스트의 배포 노드 기동 |
+| Lookup | 192.168.1.10:5301, 192.168.1.11:5301 | master와 monitor 등록 상태 |
+| Broker | 192.168.1.10:5401, 192.168.1.11:5401 | 두 노드의 역할과 SQL 접속 가능 여부 |
+| Warehouse | 192.168.1.11:5501, 192.168.1.12:5501 | group1에 두 노드가 모두 속하고 복제 동작 |
+
+화면의 `Desired & Actual State`에서 목표와 실제 상태를 대조합니다.
+`RP State`와 디스크 사용률, 응답 지연도 함께 확인합니다.
 
 #### 4. 클라이언트 접속 테스트
 
 Broker 노드의 IP와 포트로 접속합니다.
 
 ```bash
-machsql -s 192.168.1.11 -P 5656 -u SYS -p MANAGER
+machsql -s 192.168.1.11 -P 5656 -u SYS
 # Mach>
 ```
 
+비밀번호 입력 후 `Mach>`에서 [Broker SQL 및 그룹 복제 검증](/kr/dbms-v2/operations/install/validation-checklist/#cluster)을
+수행합니다. 서비스에 투입할 클러스터라면 이 아래의 종료 명령은 건너뜁니다.
+
 #### 클러스터 종료
+
+정상 중지가 필요할 때만 SQL 클라이언트에서 나온 뒤 Primary 관리 셸에서 실행합니다. 전체 서비스 연결에 영향을 미칩니다.
 
 ```bash
 machclusterctl stop
@@ -550,7 +599,9 @@ machclusterctl stop
 
 `machclusterctl`을 사용할 수 없을 때는 Coordinator와 Deployer를 직접 준비하고 패키지와
 노드를 등록합니다. 자동 배포가 끝난 환경에 아래 생성 명령을 다시 실행하지 마십시오.
-수동 예제는 YAML과 별개의 구성입니다. 역할별 실행 위치를 바꾸어 명령을 수행합니다.
+수동 예제는 앞의 YAML과 다른 IP 구성을 사용합니다. 역할별로 지정한 호스트와 셸을 전환하세요.
+
+{{< v2-path "수동 배포 순서" "패키지 준비" "Coordinator" "Deployer" "패키지 등록" "데이터 노드" "검증" >}}
 
 | 호스트 | 역할 |
 |---|---|
@@ -567,9 +618,9 @@ machclusterctl stop
 
 1. [Package 준비와 등록](/kr/dbms-v2/operations/install/cluster-edition/#manual-machcoordinatoradmin-package) — 전체 패키지 설치와 경량 패키지 등록 준비
 2. [Coordinator / Deployer 설치](/kr/dbms-v2/operations/install/cluster-edition/#manual-machcoordinatoradmin-coordinator-deployer) — 핵심 관리 노드 구동
-3. [Package 등록](/kr/dbms-v2/operations/install/cluster-edition/#manual-machcoordinatoradmin-package) — 실행 중인 Coordinator에 경량 패키지 등록
+3. [패키지 등록](#register-package) — 실행 중인 Coordinator에 경량 패키지 등록
 4. [Lookup / Broker / Warehouse 설치](/kr/dbms-v2/operations/install/cluster-edition/#manual-machcoordinatoradmin-lookup-broker-warehouse) — 데이터 처리 노드 등록 및 구동
-5. [전체 상태 확인](/kr/dbms-v2/operations/install/cluster-edition/#manual-machcoordinatoradmin-lookup-broker-warehouse) — 등록과 구동 후 최초 상태 검증
+5. [전체 상태 확인](#manual-machcoordinatoradmin-status-check-node-state) — 등록과 구동 후 최초 상태 검증
 
 ### machclusterctl 대비 차이점
 
@@ -626,17 +677,6 @@ tar zxf /home/machbase/machbase-cluster-8.7.0.official-LINUX-X86-64-release.tgz 
 
 Broker와 Warehouse 노드에는 이 단계에서 경량 패키지를 직접 압축 해제하지 않습니다. 경량 패키지를 Coordinator에 등록하면, 이후 `--add-node`로 지정한 Deployer가 대상 노드의 `--home-path`에 패키지를 배포합니다.
 
-#### Coordinator에 패키지 등록
-
-Broker와 Warehouse를 Coordinator에서 기동하려면 경량 패키지를 Coordinator에 등록해야 합니다. Coordinator와 Deployer를 설치하고 Coordinator가 실행 중인 상태에서 다음 명령을 실행합니다.
-
-```bash
-$MACHBASE_COORDINATOR_HOME/bin/machcoordinatoradmin --add-package=machbase \
-  --file-name="/home/machbase/machbase-cluster-8.7.0.official-LINUX-X86-64-release-lightweight.tgz"
-```
-
-등록된 패키지는 이후 Broker와 Warehouse를 `--add-node`로 등록할 때 `--package-name=machbase`로 참조합니다.
-
 #### 환경 변수 설정
 
 `package-host`와 `/path/to/`는 실제 패키지 보관 위치로 바꿉니다. Coordinator와 Deployer를
@@ -648,7 +688,7 @@ $MACHBASE_COORDINATOR_HOME/bin/machcoordinatoradmin --add-package=machbase \
 export MACHBASE_COORDINATOR_HOME=/home/machbase/coordinator
 export MACHBASE_HOME=$MACHBASE_COORDINATOR_HOME
 export PATH=$MACHBASE_HOME/bin:$PATH
-export LD_LIBRARY_PATH=$MACHBASE_HOME/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH="$MACHBASE_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 ```
 
 ```bash
@@ -762,6 +802,17 @@ machcoordinatoradmin --add-node="192.168.1.14:5201" \
   --node-type=deployer --http-admin-port=5202
 ```
 
+### Coordinator에 패키지 등록 {#register-package}
+
+Broker와 Warehouse를 Coordinator에서 기동하려면 경량 패키지를 Coordinator에 등록해야 합니다. Coordinator와 Deployer를 설치하고 Coordinator가 실행 중인 상태에서 다음 명령을 실행합니다.
+
+```bash
+$MACHBASE_COORDINATOR_HOME/bin/machcoordinatoradmin --add-package=machbase \
+  --file-name="/home/machbase/machbase-cluster-8.7.0.official-LINUX-X86-64-release-lightweight.tgz"
+```
+
+등록된 패키지는 이후 Broker와 Warehouse를 `--add-node`로 등록할 때 `--package-name=machbase`로 참조합니다.
+
 ---
 
 <a id="manual-machcoordinatoradmin-lookup-broker-warehouse"></a>
@@ -833,7 +884,7 @@ machcoordinatoradmin --add-node="192.168.1.11:5401" \
 | `--home-path` | 노드 홈 디렉터리 |
 | `--dbs-path` | Broker/Warehouse의 데이터 파일 경로. 생략하면 기본 `DBS_PATH`를 사용 |
 | `--port-no` | 클라이언트 또는 노드 서비스 포트 |
-| `--replication` | Warehouse 복제 관리자 주소입니다. `host:port` 형식을 사용합니다. |
+| `--replication` | 이 Warehouse 자신의 복제 관리자 주소입니다. 상대 노드의 주소와 구분합니다. `host:port` 형식을 사용합니다. |
 
 ##### 3. 노드 시작
 
@@ -906,4 +957,4 @@ Coordinator, Lookup, Broker, Warehouse가 각 역할에 맞는 정상 상태로 
 
 #### 최초 접속 확인
 
-Broker 네이티브 포트로 접속해 `SELECT CURRENT_DATABASE();`와 표본 조회를 실행합니다. 최초 설치 검증이 끝난 뒤의 개별 노드 시작, 종료와 상태 복구는 [Cluster 운영](/kr/dbms-v2/operations/admin/cluster/)과 [Cluster 문제 해결](/kr/dbms-v2/troubleshooting/cluster/)을 사용하십시오.
+수동 예시의 Broker `192.168.1.11:5656`으로 접속해 `SELECT BINARY_SIGNATURE, EDITION FROM V$VERSION;`과 [표본 조회 및 그룹 검증](/kr/dbms-v2/operations/install/validation-checklist/#cluster)을 실행합니다. 최초 설치 검증이 끝난 뒤의 개별 노드 시작, 종료와 상태 복구는 [Cluster 운영](/kr/dbms-v2/operations/admin/cluster/)과 [Cluster 문제 해결](/kr/dbms-v2/troubleshooting/cluster/)을 사용하십시오.

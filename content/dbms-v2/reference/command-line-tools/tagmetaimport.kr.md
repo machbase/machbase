@@ -1,6 +1,8 @@
 ---
 type: dbms-v2
 title: tagmetaimport
+description: 여러 센서 이름과 단위를 미리 등록하고, 중복 입력과 기존 값 변경을 구분합니다.
+nextstep: tables/tag/tagmetaimport
 weight: 50
 toc: true
 original: /kr/dbms/reference/command-line-tools/tagmetaimport/
@@ -8,8 +10,17 @@ original: /kr/dbms/reference/command-line-tools/tagmetaimport/
 
 {{< dbms_since >}}
 
-`tagmetaimport`는 TAG 테이블의 메타데이터를 CSV 파일에서 일괄 가져오는 도구입니다. 대량의 TAG 이름과 메타데이터를 등록할 때 사용합니다. 기존 태그를 자동 갱신하거나
-파일 전체를 하나의 트랜잭션으로 반영하는 도구는 아닙니다.
+태그 이름, 단위, 위치를 CSV로 미리 등록합니다. 센서의 시각과 측정값은 별도의 데이터 입력 절차로 처리합니다.
+이미 등록된 태그의 속성은 [메타데이터 변경](/kr/dbms-v2/tables/tag/tag-metadata/)을 참고하세요.
+
+| 구분 | 이 예제에서 쓰는 이름 | 용도 |
+|---|---|---|
+| SQL에서 사용할 논리 TAG | `sensor_tag` | 테이블 정의, 메타데이터 조회와 변경 |
+| `tagmetaimport -t`에 줄 대상 | `_SENSOR_TAG_META` | 메타데이터 입력 대상 지정 |
+| 실행 장비의 입력 파일 | `tag_meta.csv` | 이름, 단위, 위치 순으로 작성 |
+
+원본 행을 추가하는 도구로, 기존 태그를 자동 갱신하지 않습니다. 파일 전체가 단일 트랜잭션으로
+확정되지 않으므로 오류가 발생해도 먼저 성공한 행이 남을 수 있습니다.
 
 ## 옵션 목록
 
@@ -37,7 +48,7 @@ tagmetaimport -h
 
 메타데이터 CSV 파일은 TAG 테이블의 메타 컬럼 순서에 맞게 작성합니다.
 
-TAG 테이블 정의 예시:
+새 실습 DB에서 먼저 다음 테이블을 생성합니다. 같은 이름의 테이블이 이미 있으면 기존 테이블을 변경하지 말고 실습 이름 전체를 바꿉니다.
 
 ```sql
 CREATE TAG TABLE sensor_tag (
@@ -50,7 +61,7 @@ CREATE TAG TABLE sensor_tag (
 );
 ```
 
-이 테이블의 메타데이터 CSV 파일 (`tag_meta.csv`):
+헤더를 포함한 `tag_meta.csv`를 아래와 같이 저장합니다. 데이터 행은 4건입니다.
 
 ```
 name,unit,location
@@ -60,7 +71,7 @@ sensor_003,bar,Boiler-Room
 sensor_004,rpm,Motor-Section
 ```
 
-헤더 없이 데이터만 있는 경우:
+헤더 없는 파일을 사용하려면 아래 내용으로 `tag_meta_no_header.csv`를 준비합니다. 앞의 파일과 이름이 겹치므로 둘 중 하나만 선택하세요.
 
 ```
 sensor_001,celsius,Building-A Floor-1
@@ -69,12 +80,16 @@ sensor_002,celsius,Building-A Floor-2
 
 ## 사용 예시
 
+다음의 `SYS`와 `MANAGER`는 초기 실습 환경의 예시입니다. 운영 환경의 실제 비밀번호를 명령 이력에 남기지 마세요.
+
 ### 기본 가져오기
 
 ```bash
 tagmetaimport -s 127.0.0.1 -P 5656 -u SYS -p MANAGER \
-    -t _SENSOR_TAG_META -d tag_meta.csv -H
+    -t _SENSOR_TAG_META -d tag_meta_no_header.csv
 ```
+
+헤더가 없으므로 `-H`를 지정하지 않습니다. 위의 예시라면 2건이 입력 대상입니다.
 
 ### 헤더가 있는 CSV 파일 가져오기
 
@@ -82,6 +97,9 @@ tagmetaimport -s 127.0.0.1 -P 5656 -u SYS -p MANAGER \
 tagmetaimport -s 127.0.0.1 -P 5656 -u SYS -p MANAGER \
     -t _SENSOR_TAG_META -d tag_meta.csv -H
 ```
+
+여기서는 `-H`가 제목 행을 제외합니다. 같은 이름이 없는 빈 대상이라면 4건 성공, 0건 실패가 기대 결과입니다.
+아래 예제들은 입력 환경이 다른 경우에 선택할 옵션입니다.
 
 ### 원격 서버에 가져오기
 
@@ -97,7 +115,7 @@ tagmetaimport -s 127.0.0.1 -P 5656 -u SYS -p MANAGER \
     -t _SENSOR_TAG_META -d tag_meta.tsv -D '\t' -H
 ```
 
-### EUC-KR 인코딩 파일
+### MS949 인코딩 파일 {#euc-kr-인코딩-파일}
 
 ```bash
 tagmetaimport -s 127.0.0.1 -P 5656 -u SYS -p MANAGER \
@@ -109,14 +127,20 @@ tagmetaimport -s 127.0.0.1 -P 5656 -u SYS -p MANAGER \
 - `-t`는 자동으로 논리 TAG를 METADATA 대상으로 바꾸지 않습니다. 논리 테이블 sensor_tag의
   대상은 `_SENSOR_TAG_META`입니다. 이 이름은 도구의 입력 대상 지정에만 사용합니다.
 - 이미 존재하는 태그 이름은 일반 METADATA INSERT에서 오류이며 실패 건수와 bad/log 파일로 확인합니다.
-- 데이터가 입력된 이후에 메타데이터를 추가하려는 경우 이 도구를 사용하면 효율적입니다.
-- 소량의 메타데이터는 SQL INSERT 또는 `machsql`에서 직접 입력할 수도 있습니다.
+- 측정값이 먼저 들어와 이름이 이미 등록됐다면 메타데이터를 변경하는 SQL을 선택하세요.
+- 소량의 신규 태그는 `machsql`에서 논리 TAG 테이블에 `INSERT ... METADATA`로 입력할 수 있습니다.
 
 ```sql
 -- machsql에서 직접 메타데이터 삽입
 INSERT INTO sensor_tag METADATA (name, unit, location)
 VALUES ('sensor_005', 'volt', 'Panel-Room');
 ```
+
+## 입력 결과 확인
+
+1. 명령 완료 요약에서 성공·실패 건수의 합을 헤더 제외 입력 행 수와 대조합니다.
+2. 중복이 있다면 `-l`과 `-b`로 남긴 파일에서 해당 이름을 확인합니다. 원본 전체를 다시 넣지 않습니다.
+3. 실제 등록된 태그와 컬럼 값은 [메타데이터 조회](/kr/dbms-v2/tables/tag/tagmetaimport/) 절차로 확인합니다.
 
 ## 주의 사항
 

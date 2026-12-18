@@ -1,6 +1,8 @@
 ---
 type: dbms-v2
-title: 업그레이드
+title: 업그레이드와 데이터 이관
+description: 실행 파일을 교체해도 되는지 먼저 판단한 뒤, 백업과 데이터 대조를 마치고 전환합니다.
+nextstep: operations/install/validation-checklist
 weight: 40
 toc: true
 original: /kr/dbms/installation-deployment-upgrade/upgrade/
@@ -8,10 +10,33 @@ original: /kr/dbms/installation-deployment-upgrade/upgrade/
 
 {{< dbms_since >}}
 
-업그레이드는 실행 파일 교체뿐 아니라 기존 데이터, 설정과 애플리케이션이 새 버전에서
-같은 의미로 동작하는지 확인하는 작업입니다. 먼저 지원되는 버전 간 경로를 확인하고,
-복원 가능한 백업과 서비스 재개 기준을 준비합니다. 다음 예제의 8.7.0 패키지명과 경로는
-제공받은 실제 배포본에 맞춥니다.
+**8.7에서 9.0으로 옮길 때는 기존 DB 파일을 그대로 열 수 없습니다.**
+이전 서버와 새 서버를 분리하고 [논리 이관 절차](#storage-format-migration)부터 읽으세요.
+아래의 8.7.0 패키지 이름은 절차를 보여 주는 예시입니다. 실제 지원되는 출발 버전과 대상 버전을 확인하고 적용하세요.
+
+## 먼저 전환 방식 정하기 {#choose-path}
+
+| 현재 상황 | 따라갈 절차 | 진행 조건 |
+|---|---|---|
+| 8.7 → 9.0 또는 물리 파일 호환 불가 | [논리 반출 및 재적재](#storage-format-migration) | 새 DB에서 스키마·데이터·권한과 업무 결과 대조 |
+| 8.5 → 8.7 계열 | [지원 종료 기능 점검](#upgrade-check-870) 후 해당 릴리스의 이관 방법 | 기존 의존성 정리 및 실제 버전 조합 확인 |
+| 기존 DB를 직접 열 수 있는 Standard | [서버 중지 후 패키지 교체](#standard-edition) | 지원되는 물리 호환 경로와 복구 가능한 백업 확보 |
+| 호환 가능한 Cluster에서 Broker와 Warehouse만 교체 | [온라인 업그레이드](#cluster-edition-online) | 일시적 접속 단절과 쓰기 지연에 대한 대비 |
+| 호환 가능한 Cluster의 전체 역할 교체 | [전체 중지 방식](#cluster-edition-full-stop) | 모든 역할의 패키지와 유지보수 시간 확보 |
+
+{{< v2-path "전환 전후 작업" "현재 상태 기록" "백업·복원 시험" "별도 환경에서 검증" "전환" "결과 대조" >}}
+
+### 전환 전 기록할 값
+
+| 기록 | 전환 후 확인할 기준 |
+|---|---|
+| 서버의 `V$VERSION`과 에디션, 드라이버 버전 | 대상 빌드에서 필요한 SQL과 SDK 타입 지원 |
+| 설치 홈, 실제 `DBS_PATH`, 로그 위치, 포트 | 기존 파일을 실수로 새 홈에서 사용하지 않았는지 |
+| 테이블별 행 수, 최초·마지막 시각과 주요 집계 | 같은 입력 종료 시점에 같은 범위를 조회해 대조 |
+| 쓰기 애플리케이션의 마지막 성공 시각과 키 | 중단 중 발생한 행의 누락·재처리·중복 여부 |
+| 기존 패키지·설정·라이선스와 복구 가능한 백업 | 복귀 가능 버전, 예상 소요 시간과 담당자 |
+
+처음에는 [설치 검증 체크리스트](/kr/dbms-v2/operations/install/validation-checklist/)로 대상 서버와 접속 경로부터 확인하세요.
 
 ## 업그레이드 전 확인사항
 
@@ -49,7 +74,7 @@ original: /kr/dbms/installation-deployment-upgrade/upgrade/
 [버전 및 호환성](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#removed-features-870)을
 참고하십시오.
 
-## 업그레이드 경로
+## 물리 호환 경로의 패키지 교체 {#업그레이드-경로}
 
 | 에디션 | 방식 | 링크 |
 |--------|------|------|
@@ -57,7 +82,9 @@ original: /kr/dbms/installation-deployment-upgrade/upgrade/
 | Cluster Edition | Broker/Warehouse 순차 업그레이드 | [온라인 업그레이드](/kr/dbms-v2/operations/install/upgrade/#cluster-edition-online) |
 | Cluster Edition | 전체 중지 | [전체 중지 업그레이드](/kr/dbms-v2/operations/install/upgrade/#cluster-edition-full-stop) |
 
-Cluster Edition의 경우 데이터 가용성 요구사항에 따라 온라인 또는 전체 중지 방식을 선택합니다.
+위 세 절차는 **기존 물리 파일을 계속 읽을 수 있는 경우**에 한합니다.
+Cluster의 전체 중지는 파일 포맷을 변환하지 않습니다.
+물리 형식이 다르면 [데이터 이관](#storage-format-migration)을 먼저 계획합니다.
 
 ---
 
@@ -71,13 +98,13 @@ Cluster Edition의 경우 데이터 가용성 요구사항에 따라 온라인 �
 
 ### 업그레이드 전 준비
 
-1. **백업 수행**: 지원되는 BACKUP 명령으로 백업을 만들고 별도 환경에서 복원 여부를
+1. **백업 검증** — 지원되는 BACKUP 명령으로 백업을 만들고 별도 환경에서 복원 여부를
    확인합니다. 실행 중인 데이터 디렉터리의 단순 복사만으로 복구 가능한 백업을 확보했다고
    판단하지 마십시오.
 
-2. **클라이언트 연결 종료**: 진행 중인 Append 또는 INSERT 작업을 모두 완료합니다.
+2. **입력 종료** — 진행 중인 Append 또는 INSERT 작업을 모두 완료하고 마지막 성공 행을 기록합니다.
 
-3. **현재 버전 확인**:
+3. **현재 버전 확인** — 서버 설치 홈을 지정한 터미널에서 실행합니다.
    ```bash
    machbased -v
    ```
@@ -157,12 +184,20 @@ machadmin -u
 machbased -v
 
 # 서버 접속
-machsql -s 127.0.0.1 -P 5656 -u SYS -p MANAGER
+machsql -s 127.0.0.1 -P 5656 -u SYS
 ```
 
 ```sql
 SELECT EDITION, BINARY_DB_MAJOR_VERSION, BINARY_DB_MINOR_VERSION FROM V$VERSION;
 ```
+
+위의 두 숫자는 파일 형식에 관한 정보입니다. 실제 서버 빌드는 같은 연결에서 확인합니다.
+
+```sql
+SELECT BINARY_SIGNATURE, EDITION FROM V$VERSION;
+```
+
+버전이나 데이터가 예상과 다르면 입력을 재개하기 전에 대상 홈, 복원 상태와 로그부터 확인하세요.
 
 ### 주의사항
 
@@ -181,14 +216,14 @@ SELECT EDITION, BINARY_DB_MAJOR_VERSION, BINARY_DB_MINOR_VERSION FROM V$VERSION;
 | 방식 | 서비스 중단 | 적합한 상황 |
 |------|-----------|------------|
 | [온라인 업그레이드](/kr/dbms-v2/operations/install/upgrade/#cluster-edition-online) | Broker/Warehouse 순차 재기동 | Broker와 Warehouse만 교체하는 운영 환경 |
-| [전체 중지 업그레이드](/kr/dbms-v2/operations/install/upgrade/#cluster-edition-full-stop) | 있음 | 유지보수 창이 허용되는 경우, Major 버전 변경 |
+| [전체 중지 업그레이드](/kr/dbms-v2/operations/install/upgrade/#cluster-edition-full-stop) | 있음 | 전체 역할을 교체해야 하고 물리 호환 경로가 확인된 경우 |
 
 ### 업그레이드 전 공통 주의사항
 
 - 업그레이드 중에는 DDL 또는 DELETE를 실행하지 마십시오.
 - 업그레이드 중 노드 추가, 시작, 종료, 삭제 작업을 병행하지 마십시오.
 - 온라인 업그레이드는 Broker와 Warehouse를 대상으로 합니다. Coordinator, Deployer, Lookup까지 교체하려면 전체 중지 업그레이드를 사용합니다.
-- 업그레이드 전 백업을 권장합니다.
+- 업그레이드 전 백업과 별도 환경에서의 복구 검증을 권장합니다.
 
 ---
 
@@ -196,7 +231,7 @@ SELECT EDITION, BINARY_DB_MAJOR_VERSION, BINARY_DB_MINOR_VERSION FROM V$VERSION;
 
 ### 온라인 업그레이드
 
-실행 중인 클러스터에서 Broker와 Warehouse를 순차적으로 업그레이드합니다. Coordinator, Deployer, Lookup까지 포함한 전체 바이너리 교체가 필요하면 [전체 중지 업그레이드](/kr/dbms-v2/operations/install/upgrade/#cluster-edition-full-stop)를 사용합니다.
+실행 중인 클러스터에서 Broker와 Warehouse를 순차적으로 업그레이드합니다. 마지막 Broker가 재기동하면 접속이 끊길 수 있고 Warehouse 그룹이 일시적으로 읽기 전용이 될 수 있습니다. Coordinator, Deployer, Lookup까지 포함한 전체 바이너리 교체가 필요하면 [전체 중지 업그레이드](/kr/dbms-v2/operations/install/upgrade/#cluster-edition-full-stop)를 사용합니다.
 
 #### 업그레이드 절차
 
@@ -245,9 +280,7 @@ machcoordinatoradmin --upgrade-node=192.168.1.11:5401 --package-name=machbase-v8
 
 온라인 대상은 Broker와 Warehouse로 제한합니다. Broker가 하나만 남아 있을 때 해당 Broker를 업그레이드하면 그 시간 동안 클라이언트 접속이 끊길 수 있습니다.
 
-온라인 모드는 전체 클러스터 중지를 생략하는 방식이며 무중단을 보장하는 HA-aware rolling
-upgrade는 아닙니다. Warehouse 그룹이 일시적으로 읽기 전용이 될 수 있으므로 애플리케이션의
-재접속, 재시도와 쓰기 지연을 검증해야 합니다. 프로토콜 호환성이 달라지거나 모든 역할의
+온라인 모드에서도 애플리케이션의 재접속, 재시도와 쓰기 지연을 검증해야 합니다. 프로토콜 호환성이 달라지거나 모든 역할의
 바이너리를 맞춰야 한다면 전체 중지 방식을 사용합니다.
 
 모든 대상 노드의 역할 상태와 버전을 확인한 뒤 대표 조회, 입력과 복제 상태까지 검증합니다.
@@ -258,7 +291,7 @@ upgrade는 아닙니다. Warehouse 그룹이 일시적으로 읽기 전용이 �
 
 ### 전체 중지 업그레이드
 
-클러스터를 완전히 종료한 후 모든 노드를 일괄 업그레이드합니다. Coordinator, Deployer, Lookup까지 포함해 전체 바이너리를 교체해야 하거나 DB 파일 형식 변경이 수반되는 경우에 사용합니다.
+클러스터를 완전히 종료한 후 모든 노드를 일괄 업그레이드합니다. Coordinator, Deployer, Lookup까지 전체 바이너리를 교체해야 하고 기존 물리 DB와 호환되는 경우에 사용합니다.
 
 #### 업그레이드 절차
 
@@ -351,16 +384,42 @@ machclusterctl status
 
 {{< dbms_since "v9.0.0" >}}
 
-9.0은 Standard META 19.0과 Cluster META 18.0을 사용합니다. 8.7의 META 17.0 DB와
-백업은 기동, MOUNT, 물리 RESTORE의 major, minor 일치 조건을 충족하지 않습니다.
-논리 반출과 재적재를 계획하고 전용 환경에서 결과를 대조한 후 전환합니다.
-[버전별 호환성](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#dbms-90-array-meta)을 참고하십시오.
+META는 테이블과 인덱스 등의 구조 정보를 관리하는 내부 형식입니다.
+서버의 버전을 올릴 때는 물리 형식의 호환성도 확인해야 합니다.
+
+| 출발 | 대상 | 기존 물리 DB 또는 백업 직접 사용 |
+|---|---|---|
+| 8.7 META 17.0 | 9.0 Standard META 19.0 | 불가 |
+| 8.7 META 17.0 | 9.0 Cluster META 18.0 | 불가 |
+
+8.7의 DB와 백업은 기동, MOUNT, 물리 RESTORE의 META major·minor 일치 조건을 충족하지 않습니다.
+[버전별 호환성](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#dbms-90-array-meta)을 확인하고
+기존 DB에 새 실행 파일을 직접 연결하지 마세요.
 
 ## 저장소 형식 변경 전 데이터 이관 {#storage-format-migration}
 
 {{< dbms_version_status "unsupported" "v9.0.0" >}} [9.0.0부터 지원이 종료된 프로퍼티](/kr/dbms-v2/reference/configuration/configuration/#removed-properties-900)
 
-구형 카탈로그는 새 저장소로 자동 변환되지 않습니다. 이전 서버에서 스키마와 데이터를 논리적으로 내보내고, 새 DB를 생성한 뒤 재적재합니다. 전환 전에 별도 환경에서 키 제약과 행 수를 확인하십시오. 기존 설정 파일을 재사용한다면 다음 항목을 제거합니다.
+구형 카탈로그를 자동으로 변환하지 않습니다. **논리 이관**은 이전 서버에서 구조와 값을 꺼내
+새 버전에서 사용할 테이블에 다시 넣는 작업입니다.
+
+1. **기존 서버를 보존합니다.** 버전, 테이블 정의, 인덱스, 계정과 권한, 기준 건수와 시각 범위를 기록합니다.
+  변경 전 백업은 이전 버전에서 복원 가능한지 별도 검증합니다.
+2. **이전 서버가 지원하는 방법으로 반출합니다.** [machloader](/kr/dbms-v2/reference/command-line-tools/machloader/)나 해당 SDK의
+  조회 기능으로 자료형과 시각 정밀도를 유지합니다. 8.7에서 9.0 전용 `COPY TO FILE`을 전제하지 마세요.
+3. **별도 설치 홈과 데이터 경로에 새 DB를 준비합니다.** 아래의 이전 설정 키를 정리한 뒤
+  대상 에디션에서 사용할 스키마를 만들고 열 순서, 키, 제약과 기본값을 확인합니다.
+4. **먼저 소량을 재적재합니다.** 9.0 Standard에서는 [VALIDATE](/kr/dbms-v2/sql/syntax/validate/)로
+  변환 실패, 중복과 길이 초과를 검사합니다. 빈 문자열과 NULL의 차이도 확인하세요.
+5. **쓰기 전환 시점을 정합니다.** 원본 반출 뒤에 추가된 행을 따로 반영하며 최종 시각과 키로 누락·중복을 점검합니다.
+  결과가 다르면 원인을 해결할 때까지 기존 환경과 복귀 수단을 유지하세요.
+6. **전체 결과를 대조합니다.** 기존 서버와 같은 범위에서 행 수, 시간 범위, 대표 집계, 권한과 앱 조회를 확인합니다.
+  Cluster라면 [그룹별 복제](/kr/dbms-v2/operations/install/validation-checklist/#cluster)도 확인합니다.
+
+### 이전 설정 파일을 사용할 때
+
+다음 일곱 키는 9.0에서 제거되었습니다. 새 `machbase.conf`에 남기면 알 수 없는 키로 처리되므로
+시작 전에 삭제하세요. 이전 버전에 필요한 원본 파일은 별도로 보관합니다.
 
 - `TRANSACTION_BUSY_TIMEOUT_MS`
 - `TRANSACTION_SYNCHRONOUS`
@@ -374,10 +433,13 @@ machclusterctl status
 
 [9.0.0부터 지원이 종료된 기능](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#removed-features-900)
 
-## 9.0 이전 점검
+## 9.0으로 이전한 뒤 점검 {#upgrade-90-check}
 
 {{< dbms_since "v9.0.0" >}}
 
-DDL 실패 후 저장된 행, 날짜 입력의 소수 초와 Z, 한 요청에 보내는 SQL 문장 수를 점검합니다. 새 SDK에서 결과 타입과 오류 코드도 확인하세요.
+- DDL 오류 뒤에 이전 DML이 커밋되었는지 같은 테이블에서 확인합니다.
+- 날짜 입력의 소수 초와 `Z`, 저장한 결과의 타임존 및 정밀도를 대조합니다.
+- 한 번의 실행 요청에 SQL 한 문장만 보내고, 지원되는 SDK의 결과 타입과 오류 코드도 확인합니다.
+- 조회 결과와 쓰기·재시도 경로까지 확인한 뒤 서비스를 재개합니다.
 
 [변경표](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#upgrade90)

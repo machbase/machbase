@@ -1,51 +1,54 @@
 ---
 type: dbms-v2
 title: 업무별 학습 경로
-weight: 40
+weight: 95
 toc: true
 original: /kr/dbms/getting-started/choose-next-doc/
+description: 센서 수집, CSV 검사, 앱 개발, 장애 대응 등 지금 맡은 일에 맞는 문서부터 읽으세요.
 ---
 
-{{< dbms_since >}}
+## 바로 실행할 실습
 
-빠른 시작에서는 한 행을 저장하고 조회했습니다. 실제 시스템을 만들 때는 데이터의
-형태뿐 아니라 변경 방식, 시간 기준, 조회 패턴과 보관 기간을 함께 결정합니다.
+{{< v2-cards >}}
+getting-started/first-sensor|온도 센서부터 연결하기|태그 이름과 측정 시각으로 첫 데이터 저장
+getting-started/first-file|CSV를 테이블 생성 전에 열어 보기|서버의 파일에서 열과 값을 SQL로 확인
+ingestion/validate-load|파일에서 오류 행 찾기|검증 결과로 잘못된 값과 중복 키를 확인한 후 재처리
+getting-started/first-query|최신 측정값과 변화량 구하기|같은 센서의 측정 이력끼리 비교
+getting-started/first-python|Python으로 조회하기|프로그램에서 접속부터 결과 처리까지
+cookbook|업무 사례 골라 따라 하기|설비 정지, 누락값, 사용량과 문서 검색 사례
+{{< /v2-cards >}}
 
 ## 설계 전에 답할 질문
 
-- 같은 대상의 값을 시간에 따라 누적합니까, 현재 상태를 덮어씁니까?
-- 측정 및 발생 시각과 서버 수신 시각 중 어떤 시각이 조회의 기준입니까?
-- 특정 태그의 구간 조회, 여러 컬럼 검색, 키 조회와 조인 중 무엇을 자주 수행합니까?
-- 늦게 도착하거나 중복된 데이터, 잘못된 값을 어떻게 처리합니까?
-- 원본과 집계는 각각 얼마나 오래 필요하며, 재시작 후 반드시 남아야 하는 데이터는 무엇입니까?
-- 측정 주기가 서로 다른 값을 한 행으로 비교하거나, 차트에 보낼 행 수를 줄여야 합니까?
-- DB에 적재하지 않고 서버의 파일을 그대로 조회해야 합니까?
-- 문장이나 문서를 뜻으로 찾고 근거를 함께 제시해야 합니까?
-- 필요한 기능을 어느 Edition에서 사용할 수 있습니까?
+온도 센서 2개를 설치하는 현장을 예로 들어 봅니다. 하나는 매초, 다른 하나는 10초마다
+온도를 보냅니다. 두 가지 기록을 비교하는 방법은 어떤 질문에 답할지에 따라 달라집니다.
+
+| 필요한 정보 | 먼저 정할 기준 | 이어서 볼 문서 |
+|---|---|---|
+| 지금 온도와 한 시간 전 온도 | 같은 대상의 이력을 쌓을지, 최신 상태만 남길지 | [테이블 선택](/kr/dbms-v2/schema-design/), [TAG](/kr/dbms-v2/tables/tag/), [VOLATILE](/kr/dbms-v2/tables/volatile/) |
+| 장비가 정지했을 때의 마지막 온도 | 발생 시각과 수신 시각 중 무엇으로 연결할지 | [LOG](/kr/dbms-v2/tables/log/), [정지 직전 상태](/kr/dbms-v2/cookbook/before-stop/) |
+| 두 센서의 온도 차이 | 일치 시각이 없을 때 직전 값, 가까운 값, 보간값 중 어느 값을 허용할지 | [시계열 JOIN 선택](/kr/dbms-v2/query/joins/) |
+| 한 달치 기록을 차트 한 장에 표시 | 구간 통계를 계산할지, 원래 관측점 중 일부를 고를지 | [SAMPLE BY](/kr/dbms-v2/query/sample/), [SUBSAMPLE](/kr/dbms-v2/query/subsample/) |
+| 늦게 도착한 값과 중복 입력 | 정정 가능 범위와 중복 판정 키 | [변경 정책](/kr/dbms-v2/schema-design/alter-data-mutation-policy/), [입력 방법](/kr/dbms-v2/ingestion/) |
+| 설비별 월간 통계와 사고 재현 | 원본과 집계를 각각 얼마나 오래 보관할지 | [ROLLUP](/kr/dbms-v2/tables/rollup/), [보존 정책](/kr/dbms-v2/operations/admin/policy-data-retention/) |
 
 ## 다음 경로
 
-| 해야 할 일 | 다음 문서 |
-|---|---|
-| 시간 이력, 저장, 조회 원리 이해 | [핵심 개념](/kr/dbms-v2/concepts/) |
-| 테이블 유형과 변경 정책 결정 | [테이블 타입 선택과 스키마 설계](/kr/dbms-v2/schema-design/) |
-| 센서와 계측 이력 저장 | [TAG 테이블 활용](/kr/dbms-v2/tables/tag/) |
-| 이벤트와 로그 수집 및 검색 | [LOG 테이블 활용](/kr/dbms-v2/tables/log/) |
-| 장기간의 태그 통계 조회 | [TAG 테이블을 위한 ROLLUP 활용](/kr/dbms-v2/tables/rollup/) |
-| 기준 정보와 업무 데이터 관리 | [LOOKUP](/kr/dbms-v2/tables/lookup/), [TRANSACTION](/kr/dbms-v2/tables/transaction/) |
-| 다시 생성할 수 있는 상태 관리 | [VOLATILE 테이블 활용](/kr/dbms-v2/tables/volatile/) |
-| 시각이 다른 관측 결합, 샘플링, 최신값 조회 | [시계열 분석 SQL](/kr/dbms-v2/query/) |
-| 적재 없이 서버 파일을 SQL로 조회 | [DFQ(DIRECT FILE QUERY)](/kr/dbms-v2/files/read/) |
-| 문서 의미 검색과 근거 기반 답변 | [AI 벡터 검색과 GraphRAG](/kr/dbms-v2/ai-search/) |
-| 애플리케이션에서 입력과 조회 | [개발 및 애플리케이션 연동](/kr/dbms-v2/connect/) |
-| 조회와 수집 성능 개선 | [성능 튜닝](/kr/dbms-v2/operations/tuning/) |
-| SQL 문법과 타입 확인 | [SQL 레퍼런스](/kr/dbms-v2/sql/) |
-| 운영, 백업, 권한 설정 | [운영, 설정, 복구](/kr/dbms-v2/operations/admin/), [계정과 권한](/kr/dbms-v2/operations/security/) |
-| 오류 원인 확인 | [문제 해결](/kr/dbms-v2/troubleshooting/) |
+| 할 일 | 첫 문서 | 함께 확인할 내용 |
+|---|---|---|
+| 저장·조회 원리 파악 | [핵심 개념](/kr/dbms-v2/concepts/) | [저장소와 SQL 실행 구조](/kr/dbms-v2/architecture/storage/) |
+| 기준 정보와 작업 이력 관리 | [LOOKUP](/kr/dbms-v2/tables/lookup/) | [TRANSACTION](/kr/dbms-v2/tables/transaction/) |
+| 서버 파일 조회 및 결과 반출 | [파일 직접 조회](/kr/dbms-v2/files/read/) | [파일 저장](/kr/dbms-v2/files/export/) |
+| 애플리케이션에서 입력과 조회 | [연동 방식 선택](/kr/dbms-v2/connect/selection-integration-method/) | [SDK 지원표](/kr/dbms-v2/connect/sdk-support-scope/) |
+| 쿼리 작성과 실행 중 오류 확인 | [SQL 레퍼런스](/kr/dbms-v2/sql/) | [오류 번호 사전](/kr/dbms-v2/reference/error-codes/) |
+| 설비 문서 검색과 근거 기반 답변 | [AI 및 벡터 검색](/kr/dbms-v2/ai-search/) | [설비 자료 검색](/kr/dbms-v2/cookbook/manual-search/) |
+| 운영·백업·권한 설정 | [운영과 배포](/kr/dbms-v2/operations/) | [백업과 복구](/kr/dbms-v2/operations/admin/backup-restore-mount/), [계정과 권한](/kr/dbms-v2/operations/security/) |
+| 입력·조회 지연과 장애 진단 | [문제 해결](/kr/dbms-v2/troubleshooting/) | [성능 튜닝](/kr/dbms-v2/operations/tuning/) |
 
-시계열 분석 SQL, DFQ, AI 벡터 검색은 Standard Edition 기능입니다. Cluster Edition을
-검토한다면 [Edition 개념](/kr/dbms-v2/concepts/concepts-edition/)에서 기능 차이를 먼저
-확인하십시오.
+## 실제 환경에 적용하기 전
 
-처음에는 대표 데이터와 자주 쓰는 조회를 정해 작은 규모로 실행합니다. 입력 속도, 조회
-지연과 저장 공간을 측정한 뒤 수집 방식, 인덱스, 집계와 보관 정책을 조정합니다.
+1. 사용 중인 버전과 에디션을 확인하세요. Machbase 9.0의 시계열 확장 SQL, DFQ, AI 벡터 검색 실습은
+   Standard Edition 기준입니다. Cluster Edition은 [에디션별 지원표](/kr/dbms-v2/reference/support-scope-constraints/edition/)를 확인하세요.
+2. 대표 데이터를 작은 규모로 넣고 자주 실행할 쿼리의 결과를 먼저 대조합니다.
+   재시작 후에도 필요한 이력과 다시 만들 수 있는 상태를 구분하세요.
+3. 실제 입력 속도, 조회 지연과 저장 공간을 측정한 후 수집 방식, 인덱스, 집계와 보존 정책을 조정합니다.

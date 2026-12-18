@@ -1,14 +1,23 @@
 ---
 type: dbms-v2
-title: 파일 반출 · DFQ와 DFE를 이용한 파일 변환
+title: READ와 COPY로 파일 형식 변환
 weight: 80
 toc: true
 original: /kr/dbms/dfe/conversion/
+description: 테이블 생성 없이 파일에서 필요한 열을 골라 분석용 형식으로 변환하고 결측값과 시간 정밀도를 대조합니다.
+nextstep: files/export/types
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-13.1의 `mixed.csv`에서 시작합니다. DFQ로 입력을 읽고 COPY로 선택한 컬럼을 새 파일에 저장합니다. 테이블 생성 없이 다음 순서대로 실행합니다.
+서버의 `/srv/export/mixed.csv`에서 시작합니다. 테이블을 만들지 않고
+`READ`로 입력을 해석한 뒤 `COPY TO FILE`로 필요한 열을 새 파일에 저장합니다.
+두 번째 변환부터는 바로 앞 단계에서 생성한 파일을 사용합니다.
+
+{{< v2-path "스칼라 파일 변환" "mixed.csv" "mixed.parquet" "mixed.npz" "mixed.h5" "mixed.npy" >}}
+
+행 수가 모두 4여도 NULL이 숫자 0으로 바뀌면 유효값 건수와 평균이 달라집니다.
+각 단계에서 [4행, 유효 측정 3개, 합계 30, 평균 10](/kr/dbms-v2/files/export/getting-started/#mixedcsv-확인하기)인지 대조합니다.
 
 [시작하기](/kr/dbms-v2/files/export/getting-started/) · [04-conversion.sql](/assets/dbms-9.0/dfe/sql/04-conversion.sql)
 
@@ -16,7 +25,7 @@ original: /kr/dbms/dfe/conversion/
 | --- | --- |
 | CSV, TSV, JSON, JSONL, Parquet, NPY, NPZ, HDF5, MCAP, LeRobot | CSV, TSV, JSON, JSONL, Parquet, NPY, NPZ, HDF5 |
 
-MCAP과 LeRobot은 지원되는 스칼라 필드를 먼저 선택합니다. CSV를 필터링해 TSV로 저장하는 예제는 다음 절을 참고하세요. [로컬 파일과 file URI](/kr/dbms-v2/files/export/local/)
+MCAP과 LeRobot은 지원하는 스칼라 필드를 먼저 선택합니다. [CSV를 필터링해 TSV로 저장](/kr/dbms-v2/files/export/local/)할 수도 있습니다.
 
 ## CSV → Parquet → JSON / JSONL
 
@@ -46,6 +55,9 @@ COPY (
 TO FILE '/srv/export/mixed.jsonl'
 FORMAT JSONL;
 ```
+
+위의 두 텍스트 출력은 같은 네 레코드입니다. `mixed.json`에서는 하나의 배열을 읽고,
+`mixed.jsonl`에서는 줄마다 한 객체를 읽습니다.
 
 ## Parquet → NPZ → HDF5 → NPY
 
@@ -87,6 +99,12 @@ FROM READ('/srv/export/mixed.npy',
 ## S3 → CSV / CSV → S3
 
 [S3 객체 저장](/kr/dbms-v2/files/export/s3/) · [06-s3.sql](/assets/dbms-9.0/dfe/sql/06-s3.sql)
+
+첫 문장은 S3에서 `events.parquet`을 조회한 뒤 기기별 평균을 로컬 CSV로 저장합니다.
+[S3 저장 예제](/kr/dbms-v2/files/export/s3/#저장하고-확인하기)를 완료했다면 결과는 A와 B의 두 행입니다.
+두 번째 문장은 로컬 `mixed.csv`의 네 행을 S3에 저장합니다.
+입력 프로필은 `source.s3.profile`, 출력 프로필은 `target.s3.profile`로 구분하세요.
+아래 버킷과 프로필은 시험 환경에 맞게 바꿔 실행합니다.
 
 ```sql
 COPY (

@@ -1,22 +1,42 @@
 ---
 type: dbms-v2
-title: 파일 반출 · 데이터 타입과 NULL 처리
+title: 파일의 타입·NULL·배열 보존
 weight: 50
 toc: true
 original: /kr/dbms/dfe/types/
+description: 데이터 타입에 맞는 형식을 고르고 NULL, 정밀도, 원소 순서와 날짜의 의미가 유지되는지 확인합니다.
+nextstep: files/export/formats
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-NULL이 있는 컬럼과 DECIMAL 정밀도를 보존하려면 Parquet을 사용하세요. 텍스트로 교환할 때는 NULL 표기, 시간대, 바이너리 인코딩을 먼저 정합니다.
+값을 내보낸 뒤에는 원래 행 수와 컬럼 이름 외에도 아래 조건을 대조하세요.
+텍스트와 숫자가 섞인 파일을 공유할 때는 결과를 읽을 도구의 자동 형 변환 규칙도 확인합니다.
+
+| 지키려는 정보 | 읽고 쓸 때의 기준 |
+|---|---|
+| SQL NULL과 문자 `NULL` | CSV에서 인용 여부와 `null_values=NULL` 확인 |
+| DECIMAL 정밀도와 스케일 | [Parquet](/kr/dbms-v2/files/export/formats/parquet/) 사용 |
+| 숫자 0과 결측 | [스칼라 NULL과 NaN](#scalar-null) 비교 |
+| 배열 전체, 빈 배열과 NULL 원소 | [숫자 배열 예제](#numeric-arrays)에서 구조와 길이 확인 |
+| 외부 도구에서 쓰는 개별 축 값 | [HDF5의 축별 컬럼](#hdf5-array) 사용 |
+| 시각의 소수 초와 지역 시계값 | [날짜·시각 저장 타입](#file90) 확인 |
 
 UTF-8 텍스트의 줄 끝은 LF입니다. DECIMAL은 고정소수점, DATETIME은 소수점 아래 9자리의 UTC ISO 시각, 바이너리는 소문자 16진수로 씁니다. 잘못된
 UTF-8이나 비유한 실수는 저장 전에 오류가 발생합니다.
 
 ## CSV / TSV
 
-SQL NULL은 인용하지 않습니다. `"NULL"`은 문자열 NULL, `""`은 빈 문자열입니다. 인용된 필드 안의 큰따옴표는 두 번 씁니다. 예제를 다시 읽을 때
-header와 null_values를 지정합니다.
+다음은 `header=true`, `null_values=NULL`을 지정하고 `allow_quoted_nulls`를 기본값으로 둘 때의 구분입니다.
+
+| 파일의 한 필드 | 읽은 값 |
+|---|---|
+| `NULL` | SQL NULL |
+| `"NULL"` | 길이 4인 문자열 |
+| `""` | 길이 0인 문자열 |
+| `0` | 숫자 타입으로 읽을 때 0 |
+
+인용된 필드 안의 큰따옴표는 두 번 씁니다. [빈 값 보존과 NULL 변환](/kr/dbms-v2/files/read/formats/csv/#empty-load)을 비교하세요.
 
 ## JSON / JSONL
 
@@ -42,7 +62,7 @@ NULL과 함께 저장할 때 `9007199254740993`은 정확히 변환할 수 없�
 ## 숫자 배열 저장과 복원 {#numeric-arrays}
 
 Machbase 9.0 Standard Edition에서는 센서 파형처럼 한 행에 여러 측정값이 있는 숫자 배열을 `COPY`로 저장하고 `READ`로 다시 읽을 수 있습니다.
-배열 하나가 한 컬럼에 들어갑니다. 같은 행에 ID 같은 스칼라와 여러 배열을 함께 저장할 수 있습니다.
+배열 하나가 한 컬럼에 들어갑니다. 한 행에 ID 같은 스칼라 값과 여러 배열을 함께 저장할 수 있습니다.
 
 | 원소 종류 | 지원 타입 |
 |---|---|
@@ -57,9 +77,42 @@ Machbase 9.0 Standard Edition에서는 센서 파형처럼 한 행에 여러 측
 
 한 행의 배열 전체를 저장하려면 `SELECT id, a`를 사용합니다. 개별 측정값을 별도 열로 저장하려면 `SELECT id, a[0], a[1], a[2]`처럼 원소를 선택합니다.
 
+<figure class="v2-figure">
+<figcaption>NULL 원소, 빈 배열, 배열 전체의 NULL 구분</figcaption>
+<div class="flow-frame">
+<svg role="img" aria-label="첫 행은 원소 세 개 중 가운데가 NULL입니다. 나머지는 빈 배열, 배열 전체가 NULL인 경우, 원소가 두 개인 배열입니다." viewBox="0 0 760 246" xmlns="http://www.w3.org/2000/svg">
+<title>센서 배열의 길이와 결측 구분</title>
+<text x="71" y="30" class="flow-label">ID</text>
+<text x="201" y="30" class="flow-label">A[0]</text><text x="319" y="30" class="flow-label">A[1]</text><text x="437" y="30" class="flow-label">A[2]</text>
+<text x="616" y="30" class="flow-label">ARRAY_LENGTH(A)</text>
+<g fill="var(--tint)"><rect x="148" y="46" width="106" height="34" rx="7"/><rect x="384" y="46" width="106" height="34" rx="7"/><rect x="148" y="184" width="106" height="34" rx="7"/><rect x="266" y="184" width="106" height="34" rx="7"/></g>
+<rect x="266" y="46" width="106" height="34" rx="7" fill="var(--sand)"/>
+<rect x="148" y="92" width="342" height="34" rx="7" fill="var(--wash)" stroke="var(--line)"/>
+<rect x="148" y="138" width="342" height="34" rx="7" fill="var(--sand)"/>
+<rect x="384" y="184" width="106" height="34" rx="7" fill="var(--wash)" stroke="var(--line)" stroke-dasharray="4 4"/>
+<text x="71" y="69">1</text><text x="71" y="115">2</text><text x="71" y="161">3</text><text x="71" y="207">4</text>
+<text x="201" y="69">1</text><text x="319" y="69">NULL</text><text x="437" y="69">3</text>
+<text x="319" y="115">[] · 원소 없음</text><text x="319" y="161">NULL · 배열 값 없음</text>
+<text x="201" y="207">1</text><text x="319" y="207">2</text><text x="437" y="207" class="flow-detail">위치 없음</text>
+<text x="616" y="69">3</text><text x="616" y="115">0</text><text x="616" y="161">NULL</text><text x="616" y="207">2</text>
+</svg>
+</div>
+<div class="flow-compact">
+<div><strong>ID 1 · 길이 3</strong><br>[1, NULL, 3]은 NULL도 자리를 차지합니다.</div>
+<div><strong>ID 2 · 길이 0</strong><br>[]는 원소가 없는 배열입니다.</div>
+<div><strong>ID 3 · 길이 NULL</strong><br>배열 자체가 NULL입니다.</div>
+<div><strong>ID 4 · 길이 2</strong><br>[1, 2]에는 세 번째 자리가 없습니다.</div>
+</div>
+<p>특정 열만으로는 배열의 상태를 판별하기 어렵습니다. 원소의 NULL과 위치가 없는 경우를 구분하려면 배열과 실제 길이를 함께 읽습니다.</p>
+</figure>
+
 ### 센서 배열을 HDF5로 저장하기 {#sensor-example}
 
-`DOUBLE[3]`의 3은 행마다 저장할 수 있는 최대 원소 수입니다. 다음 예제는 DB 서버에 쓰기 가능한 `/srv/export` 디렉터리, 새 파일 이름과 사용하지 않는
+`DOUBLE[3]`의 3은 행마다 저장할 수 있는 최대 원소 수입니다.
+[형식별 배열 예제](/kr/dbms-v2/files/export/formats/#array-formats)의 입력 테이블만 필요하다면 아래에서 CREATE 한 문장과 INSERT 네 문장까지만 실행합니다.
+이미 `10-array-export.sql`을 실행했다면 테이블은 정리됐고 각 파일은 남아 있으므로 `11-array-read.sql`로 확인합니다.
+
+다음 예제는 DB 서버에 쓰기 가능한 `/srv/export` 디렉터리, 새 파일 이름과 사용하지 않는
 테이블 이름을 사용합니다.
 
 ```sql
@@ -85,7 +138,7 @@ ORDER BY id;
 | 3 | `NULL` | NULL |
 | 4 | `[1,2]` | 2 |
 
-첫 행은 NULL 원소까지 세어 길이가 3입니다. 빈 배열은 길이가 0이고 배열 자체가 NULL이면 길이도 NULL입니다. 마지막 행은 두 원소만 저장합니다.
+`ARRAY_LENGTH`는 배열의 실제 위치 수를 셉니다. 첫 행은 NULL 원소까지 세어 길이가 3입니다. 빈 배열은 길이가 0이고 배열 자체가 NULL이면 길이도 NULL입니다. 마지막 행은 두 원소만 저장합니다.
 
 다른 [출력 포맷](/kr/dbms-v2/files/export/formats/#array-formats)을 더 시험하려면 테이블을 유지하세요. 실습을 마친 뒤 다음 문장으로 정리합니다.
 

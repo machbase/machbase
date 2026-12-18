@@ -1,12 +1,19 @@
 ---
 type: dbms-v2
-title: COPY 기본 문법과 저장 모드
+title: COPY TO FILE 문법과 저장 모드
 weight: 20
 toc: true
 original: /kr/dbms/dfe/syntax/
+description: 대상 경로·파일 형식·저장 모드의 순서를 확인하고 로컬 파일과 원격 객체의 덮어쓰기 정책을 비교합니다.
+nextstep: files/export/formats
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+`COPY (SELECT …) TO FILE`은 SELECT의 결과를 서버가 접근하는 경로 하나에 씁니다.
+테이블로 넣을 때는 [`COPY … FROM FILE`](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from)을 선택하세요.
+
+{{< v2-path "COPY TO FILE 작성 순서" "COPY (SELECT …)" "TO FILE '경로'" "FORMAT" "선택적 MODE" "S3의 WITH" >}}
 
 ```bnf
 <copy> ::= "COPY" "(" <select> ")" "TO" "FILE" <destination>
@@ -21,6 +28,11 @@ original: /kr/dbms/dfe/syntax/
 SELECT를 괄호로 감싸고 서버 경로나 URI 하나를 작은따옴표로 지정합니다. 확장자와 관계없이 FORMAT이 출력 형식을 결정합니다. FORMAT, MODE, WITH
 순서를 지킵니다. ε는 생략을 뜻합니다.
 
+## 기존 파일을 보존할지 결정하기 {#create-or-replace}
+
+같은 로컬 파일명으로 반복 실행할 때는 출력 파일명에 배치나 실행 순번을 붙여 새 경로를 사용하세요.
+객체 저장소에서 기존 버전을 교체해야 할 때만 `MODE REPLACE`를 검토합니다.
+
 | 대상 | CREATE (기본값) | REPLACE |
 | --- | --- | --- |
 | 경로 또는 file URI | 새 파일 생성 | 문법 오류 |
@@ -29,6 +41,10 @@ SELECT를 괄호로 감싸고 서버 경로나 URI 하나를 작은따옴표로 
 
 WITH에는 S3에서만 `WITH ('target.s3.profile=archive-writer')`처럼 옵션 하나를 지정합니다. 이름이 겹치는 컬럼은 별칭으로 구분하고 미지원
 타입은 CAST로 변환합니다. 컬럼 순서는 SELECT 목록을 따릅니다. 일정한 행 순서가 필요하면 동률을 구분하는 키까지 ORDER BY에 지정합니다.
+
+## 출력을 한 건으로 확인하기 {#single-row}
+
+다음 예제는 `id` 열 하나를 가진 `single.csv`를 생성합니다. 헤더와 데이터 한 행이 저장됩니다.
 
 ```sql
 COPY (SELECT CAST(4659 AS LONG) AS id)

@@ -1,14 +1,24 @@
 ---
 type: dbms-v2
-title: 구조화된 값과 원문 추출
+title: 중첩 필드와 원본 바이트 추출
 weight: 50
 toc: true
 original: /kr/dbms/dfq/extract/
+description: 필드만 골라 계산하거나, 이미지 한 장과 메시지 전체를 서로 다른 방식으로 추출합니다.
+nextstep: files/read/clients
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-출력 컬럼을 구성하는 것과 원래 구조 및 바이트를 보존하는 것은 별도의 작업입니다.
+카메라 메시지 한 건에 포함된 이미지와 메시지 전체는 바이트 길이가 다릅니다.
+값을 집계할 때는 필요한 열만 고르고, 파일을 복원하려면 이미지 필드와 메시지 중 어느 범위를 받을지 정하세요.
+
+{{< v2-path "필드에서 원문까지" "파일" "메시지 한 건" "data 필드" "바이트 또는 배열" >}}
+
+## 중첩 JSON에서 필요한 값만 꺼내기 {#projection}
+
+[센서 샘플](/assets/dbms-9.0/dfq/samples.zip)의 `sensor.json`에는 ID, 위치 객체 `pose`, 배열 `items`가 있습니다.
+`columns=native`는 일반 SQL 열을, `columns=envelope`는 구조와 원본 참조를 함께 반환합니다.
 
 | 선택 방법 | 결과 |
 |---|---|
@@ -28,6 +38,13 @@ SELECT DATA FROM READ('/srv/dfq/sensor.json','columns=envelope',
 SELECT * FROM READ('/srv/dfq/sensor.json','mode=elements',
  'target=rows','row=0','field=items');
 ```
+
+| 위 예제 | 읽는 단위 |
+|---|---|
+| `project.key=id`와 `project.x=pose.x` | 원본 객체마다 ID와 위치의 x 좌표 |
+| `column.pos=meta.row` | 선택한 ID와 원본의 행 순번 |
+| `columns=envelope`와 `field=pose` | 첫 번째 행의 위치 객체 |
+| `mode=elements`와 `field=items` | 첫 행의 배열 원소별 결과 |
 
 project와 column은 원래 논리 행의 경로를 사용합니다. column이 다른 project 별칭을
 다시 참조하는 것으로 해석하지 않습니다. metadata 컬럼의 타입은 고정되므로 바꾸려면
@@ -63,8 +80,16 @@ FROM READ(
 ORDER BY _OFFSET;
 ```
 
-`00010000 04000000 FFD8FFE0`에서 앞 4바이트는 CDR 헤더, 다음 4바이트는 원소 수, 끝 4바이트는 `data`입니다. 파일 전체를 읽을 때는 아래의
-`stored` 청크를 사용합니다.
+아래는 첫 메시지 한 건의 구조입니다. `message_bytes`는 세 구간을 합친 12바이트입니다.
+
+| 시작 위치 | 16진수 | 의미 |
+|---:|---|---|
+| 0 | `00010000` | CDR 헤더 |
+| 4 | `04000000` | 원소 수 4개 |
+| 8 | `FFD8FFE0` | `data`만 BINARY로 읽은 결과 |
+
+이 네 바이트는 예제용입니다. 열 수 있는 사진은 [`robot.mcap`의 실제 JPEG·PNG 추출](/kr/dbms-v2/files/read/clients/#save-images)로 확인합니다.
+파일 전체가 필요하면 다음 절의 `stored` 청크를 사용하세요.
 
 ## 원문 표현 선택
 

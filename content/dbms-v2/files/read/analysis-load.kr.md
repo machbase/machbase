@@ -1,15 +1,29 @@
 ---
 type: dbms-v2
-title: 분석과 테이블 적재
+title: 파일 분석과 테이블 적재
 weight: 80
 toc: true
 original: /kr/dbms/dfq/analysis-load/
+description: 센서 기록을 집계하고 저장 이력과 시각을 맞춘 뒤 필요한 열과 이미지만 테이블에 보관합니다.
+nextstep: ingestion/validate-load
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-READ 결과에 WHERE, 집계, JOIN, 정렬을 적용합니다. 파일 내용을 확인하고 필요할 때만
-테이블에 저장합니다. 파일 조회 자체는 DB 테이블을 생성하지 않습니다.
+파일에서 읽은 측정값을 먼저 조회하고, 키·시각·건수가 맞을 때 저장합니다.
+특히 **같은 장비의 모든 이력**과 **그 시각 이전의 가장 최근 한 건**은 조회 기준이 다릅니다.
+
+| 하려는 일 | 필요한 실습 자료 |
+|---|---|
+| 센서 CSV와 JSON을 ID로 결합 | [기본 파일 묶음](/assets/dbms-9.0/dfq/samples.zip) |
+| 파일의 기준 시각에서 DB 실측값 찾기 | [배열과 시간 조인](#read-storage-join) |
+| 데이터 검증 후 적재 | [대상 검사](/kr/dbms-v2/ingestion/validate-load/)와 [저장 실습](#store-selected) |
+| 라인별 직전 측정과 차이 계산 | [토픽별 CSV](#topic-files) |
+| 카메라 이미지 보관 | [실제 이미지가 든 MCAP](#camera-binary) |
+
+## 파일에서 필요한 범위만 조회 {#read-analysis}
+
+`sensor.csv`와 `sensor.json`을 DB 서버의 `/srv/dfq`에 준비합니다. 이 두 조회는 테이블을 만들지 않습니다.
 
 ```sql
 SELECT COUNT(*) AS N,SUM(v) AS TOTAL FROM READ('/srv/dfq/sensor.csv',
@@ -18,17 +32,45 @@ SELECT A.id,A.v,B.label FROM READ('/srv/dfq/sensor.csv') A
  JOIN READ('/srv/dfq/sensor.json') B ON A.id=B.id ORDER BY A.id;
 ```
 
-첫 집계는 N=3, TOTAL=120입니다. JOIN은 id로 연결된 5행입니다. 큰 두 파일의 JOIN이
+첫 집계는 id 3, 4, 5의 측정값 30, 40, 50을 합하므로 `N=3`, `TOTAL=120`입니다. JOIN은 id로 연결된 5행입니다. 큰 두 파일의 JOIN이
 각 파일의 모든 데이터를 메모리 없이 처리한다는 의미는 아닙니다. 범위를 먼저 줄이고
 계획과 자원을 확인합니다.
 
 ## 파일 관측을 저장 테이블과 결합하기 {#read-storage-join}
 
-파일의 관측 시각을 기준으로 장치별 직전 저장값을 조회합니다.
+장치에 이력이 여러 건 있으면 `LEFT JOIN`은 같은 키의 후보들을 모두 연결합니다.
+`ASOF JOIN`은 파일의 관측 시각을 넘지 않는 가장 최근의 한 행을 고릅니다.
+이 실습에서는 장치별 이력이 한 건씩이라 두 결과가 같습니다.
 [전체 실습 자료](/assets/dbms-9.0/array-read/samples.zip)를 내려받습니다. 전용 실습 DB를 사용하고
 [anchors.csv](/assets/dbms-9.0/array-read/anchors.csv)와 [payload.jsonl](/assets/dbms-9.0/array-read/payload.jsonl)을 서버의
 `/srv/dfq/array-read/`에 저장합니다. 실행 계정은 이 경로를 읽을 수 있어야 합니다.
 다른 경로에 저장했다면 SQL의 경로를 바꿉니다.
+
+<figure class="v2-figure">
+<figcaption>파일의 관측 시점에서 같은 로봇의 직전 파형 찾기</figcaption>
+<div class="flow-frame">
+<svg role="img" aria-label="1초에 기록된 장치 A와 B의 파형을 2초의 파일 관측에 연결합니다. 장치 C에는 앞선 이력이 없습니다." viewBox="0 0 760 232" xmlns="http://www.w3.org/2000/svg">
+<title>세 로봇의 파일 기준 시각과 DB 실측 시각 비교</title>
+<text x="219" y="29" class="flow-label">DB 기록 · 00:00:01</text>
+<text x="485" y="29" class="flow-label">파일 기준 · 00:00:02</text>
+<text x="655" y="29" class="flow-label">조회 결과</text>
+<g stroke="var(--chart)" stroke-width="2" stroke-dasharray="4 5" fill="none"><path d="M219 43 V211 M485 43 V211"/></g>
+<g fill="var(--wash)"><rect x="99" y="51" width="240" height="37" rx="6"/><rect x="99" y="108" width="240" height="37" rx="6"/><rect x="99" y="165" width="240" height="37" rx="6"/></g>
+<g stroke="var(--a)" fill="none" stroke-width="2"><path d="M485 70 H341 m7 -6 -7 6 7 6 M485 127 H341 m7 -6 -7 6 7 6"/></g>
+<path d="M485 184 H341" stroke="var(--dim)" fill="none" stroke-width="2" stroke-dasharray="5 5"/>
+<g fill="var(--b)"><circle cx="485" cy="70" r="6"/><circle cx="485" cy="127" r="6"/><circle cx="485" cy="184" r="6"/></g>
+<text x="53" y="76">robot-a</text><text x="53" y="133">robot-b</text><text x="53" y="190">robot-c</text>
+<text x="219" y="76">ID 1 · [10, NULL, 30]</text><text x="219" y="133">ID 2 · []</text><text x="219" y="190" class="flow-detail">기록 없음</text>
+<text x="655" y="76">원소 3개</text><text x="655" y="133">빈 배열 · 길이 0</text><text x="655" y="190">미일치 · NULL</text>
+</svg>
+</div>
+<div class="flow-compact">
+<div><strong>robot-a</strong><br>이전 파형 [10, NULL, 30] · 길이 3</div>
+<div><strong>robot-b</strong><br>이전 파형 [] · 길이 0</div>
+<div><strong>robot-c</strong><br>이력 없음 · NULL</div>
+</div>
+<p>2024년 1월 1일 UTC 기준입니다. 기준 시각에서 과거로 이동해 키가 같은 실측을 선택합니다. 빈 배열과 이력 부재는 서로 다른 결과입니다.</p>
+</figure>
 
 [전체 SQL](/assets/dbms-9.0/array-read/read-join.sql)을 `machsql -f read-join.sql`로 실행합니다.
 
@@ -100,9 +142,12 @@ DROP TABLE M89_READ_TAG;
 저장 ID 101을 선택합니다. 두 번째 행은 세션이 다르므로 HISTORY_ID가 NULL입니다.
 TAG의 BASETIME은 기본 시간축으로 사용됩니다.
 
+<a id="store-selected"></a>
+
 ## 필요한 데이터만 저장
 
-전용 실습 DB에서 같은 이름의 객체가 없을 때 실행합니다.
+아래 예제는 네 컬럼 중 `id`와 `v` 두 컬럼만 골라 TRANSACTION에 넣고, 건수와 합계를 확인한 후 실습 테이블을 삭제합니다.
+실습용 DB에서 같은 이름의 객체가 없을 때 실행하세요. 외부에서 받은 파일은 [적재 전 검사](/kr/dbms-v2/sql/syntax/validate/)로 먼저 확인하세요.
 
 ```sql
 CREATE TRANSACTION TABLE DFQ_SENSOR(ID LONG PRIMARY KEY,V LONG);
@@ -113,7 +158,7 @@ DROP TABLE DFQ_SENSOR;
 ```
 
 집계는 5와 150입니다. 대상 테이블의 타입, 키, DML, 트랜잭션 규칙을 따르며 파일을 읽는 것과
-대상 DB에 커밋하는 것은 별개입니다. 기존 업무 테이블에는 검증 없이 반복 적재하지 않습니다.
+대상 DB에 커밋하는 것은 별개입니다. 기존 업무 테이블에는 검증 없이 반복 적재하지 않습니다. [거부된 행](/kr/dbms-v2/files/read/troubleshooting/#load-errors)은 같은 DB 연결에서 확인하세요.
 
 ## 긴 TEXT 분석
 

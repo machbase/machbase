@@ -1,6 +1,8 @@
 ---
 type: dbms-v2
 title: Standard Edition 설치
+description: Linux 패키지, Docker, Windows 중 한 경로를 선택해 새 인스턴스를 기동한 뒤 실제 SQL로 확인합니다.
+nextstep: operations/install/validation-checklist
 weight: 20
 toc: true
 original: /kr/dbms/installation-deployment-upgrade/standard-edition/
@@ -8,14 +10,18 @@ original: /kr/dbms/installation-deployment-upgrade/standard-edition/
 
 {{< dbms_since >}}
 
-Standard Edition은 한 서버에서 SQL 처리와 데이터 저장을 수행합니다. 설치는 패키지 준비,
-서버 실행 환경 설정, 데이터베이스 생성, 라이선스 확인, 시작과 SQL 검증 순서로 진행합니다.
-단일 서버라고 해서 소량 데이터만 다루는 것은 아니며, 처리량과 보관 기간에 필요한 자원을
-실제 워크로드로 확인해야 합니다.
+Standard Edition은 하나의 서버에서 SQL 처리와 데이터 저장을 담당합니다. 이 페이지의 절차는 **새 설치용**입니다.
+같은 서버에서 처음 설치하는 사람과 이미 설치된 DB에 연결하려는 개발자는 시작 위치가 다릅니다.
+
+- 서버가 이미 실행 중이면 [접속과 첫 SQL](/kr/dbms-v2/getting-started/quick-start/#connect)로 이동합니다.
+- 기존 설치를 새 버전으로 옮긴다면 [업그레이드 경로](/kr/dbms-v2/operations/install/upgrade/)부터 확인합니다.
+- 새 설치라면 전용 홈과 데이터 경로를 준비하고 아래 경로 하나만 따라 합니다.
+
+{{< v2-path "신규 설치 과정" "패키지 확인" "홈과 설정 지정" "DB 생성" "서버 기동" "테스트 데이터 조회" >}}
 
 ## 설치 경로
 
-운영체제에 따라 아래 경로 중 하나를 선택합니다.
+패키지 설치와 시작 방법이 다릅니다. 담당자에게 받은 배포본에 맞는 경로를 선택하세요.
 
 | OS | 설치 방식 | 링크 |
 |----|-----------|------|
@@ -57,18 +63,20 @@ Tarball 설치는 [설치 전 준비](/kr/dbms-v2/operations/install/pre-install
 
 ### Tarball 설치
 
-Linux 환경에 tarball(.tgz)을 압축 해제하여 Standard Edition을 설치하는 절차입니다.
+설치 패키지의 `.tgz` 압축을 풀어 서버 실행 계정의 홈 아래에 설치합니다.
+여기서는 설명을 위해 8.7.0 파일명을 사용합니다. **9.0 실습에는 실제로 받은 9.0 패키지 파일명**을 지정하세요.
+[패키지 이름 확인](/kr/dbms-v2/operations/install/pre-install-preparation/#package)에서 운영체제와 CPU 표기를 대조할 수 있습니다.
 
 #### 1. 사용자 생성
 
-Machbase 전용 OS 사용자를 생성합니다.
+서버를 실행할 운영체제 계정이 없다면 관리자 권한으로 만듭니다. 이미 준비된 계정이라면 이 단계를 건너뜁니다.
 
 ```bash
 sudo useradd -m -d /home/machbase machbase
 sudo passwd machbase
 ```
 
-이후 `machbase` 계정으로 로그인하여 작업합니다.
+이후에는 서버 실행 계정인 `machbase`로 로그인합니다. 2~6단계는 같은 터미널에서 실행하세요.
 
 #### 2. 패키지 다운로드 및 압축 해제
 
@@ -84,7 +92,9 @@ tar zxf "$machbase_package" -C /home/machbase/machbase_home &&
 cd /home/machbase/machbase_home
 ```
 
-압축 해제 후 디렉터리 구조를 확인합니다.
+위 명령에서 오류가 발생하면 다음 단계로 넘어가지 마세요. `test -r`이 실패하면 다운로드한 경로와 권한을,
+`mkdir`이 실패하면 기존 설치 유무와 새 홈의 위치를 확인합니다. 압축이 정상적으로 풀렸으면
+아래 명령에서 설치 홈 바로 아래에 `bin`과 `conf`가 보여야 합니다.
 
 ```bash
 ls -l
@@ -93,7 +103,7 @@ ls -l
 
 #### 3. 환경 변수 설정
 
-`~/.bashrc`에 환경 변수를 추가합니다.
+먼저 현재 Bash 셸에 설치 홈, 실행 파일 검색 경로와 라이브러리 경로를 설정합니다.
 
 ```bash
 export MACHBASE_HOME=/home/machbase/machbase_home
@@ -101,18 +111,38 @@ export PATH="$MACHBASE_HOME/bin:$PATH"
 export LD_LIBRARY_PATH="$MACHBASE_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 ```
 
-적용합니다.
+새 셸에서도 유지하려면 위 세 줄을 `~/.bashrc`에 한 번만 추가한 뒤 다시 읽습니다.
 
 ```bash
 source ~/.bashrc
 ```
 
-#### 4. 데이터베이스 생성
+#### 4. 설치 홈 확인 후 DB 생성
 
-`machadmin -c`는 물리 인스턴스의 데이터베이스 파일을 생성합니다. SQL의
-`CREATE DATABASE`로 논리 데이터베이스를 추가하는 작업과 구분하십시오. 실행 전에
-`MACHBASE_HOME`, `conf/machbase.conf`와 실제 `DBS_PATH`가 새 설치 대상인지 확인합니다.
-기존 데이터베이스가 있다는 오류가 나면 삭제하고 다시 만들지 말고 대상 경로부터 확인합니다.
+먼저 실행 파일과 설정의 위치를 확인합니다.
+
+```bash
+printf 'MACHBASE_HOME=%s\nMACHBASE_PORT_NO=%s\n' "$MACHBASE_HOME" "$MACHBASE_PORT_NO"
+command -v machadmin
+command -v machsql
+machbased -v
+grep -E '^[[:space:]]*(PORT_NO|DBS_PATH)[[:space:]]*=' "$MACHBASE_HOME/conf/machbase.conf"
+```
+
+| 확인 대상 | 이 예제의 값 | 다른 값이 보인다면 |
+|---|---|---|
+| 실행 파일 | `/home/machbase/machbase_home/bin/` 아래 | 다른 버전의 `PATH`가 우선하는지 확인 |
+| 설정 파일 | `$MACHBASE_HOME/conf/machbase.conf` | 파일이 없으면 [Standard 샘플 설정](/kr/dbms-v2/operations/install/pre-install-preparation/#설정-파일)을 확인 |
+| 데이터 경로 | `?/dbs`는 `$MACHBASE_HOME/dbs` | 지정한 경로에 기존 DB 파일이 없는지 확인 |
+| SQL 포트 | `5656` | 유효한 `MACHBASE_PORT_NO` 환경 변수와 포트 충돌 여부 확인 |
+
+별도 라이선스를 사용할 때는 [설치 방법](/kr/dbms-v2/operations/install/pre-install-preparation/#license)에 따라
+시작 전에 파일을 준비합니다. 9.0 Standard는 `conf/license.dat`가 없으면 기본 Express로 기동합니다.
+
+`machadmin -c`는 새 인스턴스의 물리 DB 파일을 만듭니다. SQL로 논리 DB를 추가하는
+[CREATE DATABASE](/kr/dbms-v2/sql/syntax/database-syntax/)와 구분하세요.
+**새 인스턴스에만 한 번** 실행합니다. DB가 이미 있다는 메시지가 나오면 삭제나 재생성을 시도하지 말고
+설치 홈과 데이터 경로를 다시 확인합니다.
 
 ```bash
 machadmin -c
@@ -121,9 +151,9 @@ machadmin -c
 
 #### 서버 시작 전 설정과 라이선스 확인
 
-`conf/machbase.conf`에서 `PORT_NO`와 `DBS_PATH`를 확인합니다. 별도 라이선스를 사용하는
-경우 [라이선스 설치](/kr/dbms-v2/operations/install/pre-install-preparation/#license)의 파일 복사 또는
-`machadmin -t` 방법으로 설치하고 `machadmin -f`로 확인한 뒤 시작합니다.
+위의 성공 메시지가 표시되면 데이터베이스가 생성된 상태입니다. `PORT_NO`와 실제 `DBS_PATH`를
+기록해 두세요. 별도 라이선스를 쓰는 경우 `machadmin -t` 설치 또는 파일 복사를 완료하고
+`machadmin -f`로 종류를 확인합니다. 서버에 접속하려면 이어서 기동해야 합니다.
 
 #### 5. 서버 시작
 
@@ -132,15 +162,20 @@ machadmin -u
 # Machbase server started successfully.
 ```
 
-프로세스 확인:
+서버가 기동되면 이번에 선택한 설치 홈에서 상태를 확인합니다.
 
 ```bash
 machadmin -e
 ```
 
+실행 중인 서버의 PID가 표시되면 다음 단계로 이동합니다. 기동이 실패하면
+`$MACHBASE_HOME/trc/machbase.trc`의 첫 오류와 [서버 진단](/kr/dbms-v2/troubleshooting/server-connection/)을 확인하세요.
+
 #### 6. 접속 테스트
 
-`machsql`로 서버에 접속합니다. 기본 관리자 계정은 `SYS / MANAGER`입니다.
+`machsql`로 접속합니다. 같은 서버의 초기 실습 환경이라면 주소와 사용자 이름에서 Enter로 기본값을
+선택하고 비밀번호를 입력합니다. 초기 관리자 계정은 `SYS`, 초기 비밀번호는 `MANAGER`입니다.
+다른 포트나 원격 주소라면 [접속 옵션](/kr/dbms-v2/getting-started/command-cheatsheet/)을 명시합니다.
 
 ```bash
 machsql
@@ -151,21 +186,41 @@ machsql
 # Mach>
 ```
 
-간단한 테스트를 수행합니다.
+`Mach>`가 나타나면 먼저 서버의 빌드와 에디션을 확인합니다. 에디션은 `STANDARD`로 표시됩니다.
+
+```sql
+SELECT BINARY_SIGNATURE, EDITION FROM V$VERSION;
+```
+
+**데이터를 써 볼 경우**에는 `SHOW TABLES;`로 `install_check`가 없는지 확인합니다.
+이미 있으면 아래 세 단계의 모든 명령에서 새 이름으로 바꾸세요.
+생성이 실패하면 입력과 삭제를 진행하지 않습니다.
 
 ```sql
 CREATE LOG TABLE install_check (id INTEGER, val DOUBLE);
+```
+
+```sql
 INSERT INTO install_check (id, val) VALUES (1, 3.14);
 SELECT id, val FROM install_check;
+```
+
+| id | val |
+|---:|---:|
+| 1 | 3.14 |
+
+한 행을 확인하고 **직접 만든 실습 테이블만** 삭제합니다.
+
+```sql
 DROP TABLE install_check;
 ```
 
-`id=1`, `val=3.14` 한 행이 반환되고 마지막 DROP이 성공하는지 확인합니다.
-`install_check`가 이미 있으면 기존 객체를 삭제하지 말고 사용하지 않는 실습 이름으로 바꿉니다.
+`EXIT;`로 SQL 접속을 종료하고 [설치 검증](/kr/dbms-v2/operations/install/validation-checklist/) 또는
+[10분 SQL 실습](/kr/dbms-v2/getting-started/quick-start/)으로 이동하세요. 이어서 실습할 때는 서버를 실행해 둡니다.
 
 #### 서버 종료
 
-설치 확인이 끝난 뒤 서버를 중지해야 할 때만 실행합니다.
+점검이나 설정 변경을 위해 서버를 중지해야 할 때만 아래 명령을 **서버 터미널**에서 실행합니다.
 
 ```bash
 machadmin -s
@@ -174,7 +229,8 @@ machadmin -s
 
 #### 포트 변경
 
-기본 포트(5656)를 변경하려면 `$MACHBASE_HOME/conf/machbase.conf`의 `PORT_NO`를 수정하거나 환경 변수를 설정합니다.
+기본 포트 5656 대신 7878을 쓰는 예입니다. `conf/machbase.conf`의 `PORT_NO`를 수정하거나 환경 변수를 설정합니다.
+환경 변수에 유효한 값이 있으면 그 포트가 우선합니다.
 
 ```bash
 export MACHBASE_PORT_NO=7878
@@ -190,6 +246,10 @@ export MACHBASE_PORT_NO=7878
 
 ### Docker 설치
 
+컨테이너를 만들기 전에 호스트 경로, DB 서버의 내부 경로, 두 포트의 연결 관계를 확인하세요.
+
+{{< v2-path "Docker SQL 접속 경로" "호스트의 machsql" "호스트 포트 5656" "컨테이너 포트 5656" "DBMS" >}}
+
 Docker 이미지를 사용하면 서버와 실행 환경을 컨테이너로 배포할 수 있습니다. 개발과 테스트
 환경에서도 호스트의 Docker Engine, 저장 볼륨, 포트와 파일 디스크립터 한도를 준비해야 합니다.
 
@@ -202,20 +262,25 @@ docker pull machbase/machbase
 docker image ls machbase/machbase
 ```
 
-#### 컨테이너 실행
+#### 컨테이너 만들기
+
+호스트 `/data/machbase`에는 실습 전용 빈 디렉터리를 사용합니다. 이미지 내부의
+`MACHBASE_HOME`과 데이터 경로가 아래 배포 예제와 같은지 먼저 확인하세요.
+기존 데이터가 있다면 버전과 백업을 확인하기 전까지 그 디렉터리를 연결하지 마세요.
+여기서는 로컬 접속만 허용하도록 호스트 주소를 지정합니다.
 
 ```bash
 docker create \
   --name machbase \
   --ulimit nofile=65535 \
-  -p 5656:5656 \
+  -p 127.0.0.1:5656:5656 \
   -v /data/machbase:/home/machbase/machbase/dbs \
   machbase/machbase
 ```
 
 | 옵션 | 설명 |
 |------|------|
-| `-p 5656:5656` | 호스트 SQL 포트:컨테이너 SQL 포트 매핑 |
+| `-p 127.0.0.1:5656:5656` | 호스트 주소와 포트 5656을 컨테이너의 포트 5656으로 연결합니다. 호스트의 5656을 이미 쓰면 `127.0.0.1:7878:5656`처럼 앞쪽 포트만 바꿉니다. |
 | `--ulimit nofile=65535` | 컨테이너 안에서 서버가 사용할 파일 디스크립터 한도 |
 | `-v /data/machbase:...` | 데이터 디렉터리를 호스트에 보존하는 볼륨 마운트 |
 
@@ -225,7 +290,7 @@ docker create \
 `docker create`는 아직 서버를 시작하지 않습니다. `/data/machbase`는 컨테이너의 서버
 실행 계정이 쓸 수 있어야 하며, 기존 DB 파일이 있으면 버전과 인스턴스가 맞는지 확인합니다.
 이미지의 실제 버전과 `MACHBASE_HOME` 경로를 확인한 뒤 운영에서는 검증한 이미지 태그나
-digest를 고정합니다. 태그 없는 공개 이미지가 항상 8.7.0이라고 가정하지 마십시오.
+digest를 고정합니다. 태그 없는 공개 이미지의 버전은 설치 후 `V$VERSION`에서 직접 확인하세요.
 
 별도 라이선스를 사용하는 경우 시작 전에 다음처럼 준비한 파일을 복사합니다.
 
@@ -248,6 +313,8 @@ docker logs machbase
 
 #### 접속 테스트
 
+`docker ps`의 실행 상태와 `docker logs`의 기동 메시지를 확인한 다음, 아래 두 경로 중 하나로 접속합니다.
+
 ##### machsql (컨테이너 내부)
 
 ```bash
@@ -257,11 +324,14 @@ docker exec -it machbase machsql
 
 ##### 호스트에서 접속
 
-호스트에 machsql이 설치된 경우:
+호스트에 `machsql`이 설치되어 있으면 호스트 포트를 지정합니다. 앞에서 호스트 포트를 7878로 바꿨다면 `-P 7878`을 씁니다.
 
 ```bash
-machsql -s 127.0.0.1 -P 5656 -u SYS -p MANAGER
+machsql -s 127.0.0.1 -P 5656 -u SYS
 ```
+
+비밀번호 입력 후 `Mach>`가 보이면 `SELECT BINARY_SIGNATURE, EDITION FROM V$VERSION;`으로
+빌드와 에디션을 확인하고 [검증 체크리스트](/kr/dbms-v2/operations/install/validation-checklist/)로 이동합니다.
 
 #### 컨테이너 종료 및 재시작
 
@@ -297,9 +367,12 @@ docker exec machbase machadmin -f
 
 ### 설치 방식
 
-| 방식 | 설명 |
-|------|------|
-| [Windows 패키지 설치](/kr/dbms-v2/operations/install/standard-edition/#windows-package) | 설치 마법사를 통한 설치. 환경 변수와 바로가기 생성 |
+| 받은 파일 | 사용할 절차 | 설치 홈 |
+|---|---|---|
+| ZIP | [압축 해제 및 초기화](#zip-패키지-초기화) | `bin`과 `conf`를 포함하는 압축 해제 경로 |
+| 설치 실행 파일 | [설치 마법사](#windows-package) | 선택한 경로 아래 `machbase_home` |
+
+두 방법 중 하나만 실행합니다. 다음 예시에서 패키지 이름은 8.7.0 기준입니다. 9.0 실습이라면 받은 9.0 파일명으로 바꿉니다.
 
 ---
 
@@ -311,7 +384,7 @@ Windows에 설치하기 전에 방화벽 설정을 확인합니다.
 
 #### 방화벽 포트 열기
 
-Machbase가 사용하는 포트를 Windows 방화벽 인바운드 규칙에 추가합니다.
+다른 컴퓨터에서 접속할 경우에만 수신 규칙을 확인하세요. 같은 컴퓨터에서만 실습하면 이 단계를 건너뜁니다.
 
 | 포트 | 프로토콜 | 용도 |
 |------|---------|------|
@@ -338,10 +411,10 @@ Machbase가 사용하는 포트를 Windows 방화벽 인바운드 규칙에 추�
 
 ##### PowerShell로 설정 (관리자 권한)
 
-GUI 대신 PowerShell로 빠르게 설정합니다.
+PowerShell을 사용하는 경우 예제의 원격 주소를 접속할 클라이언트의 실제 주소로 바꿉니다. 다음은 개인 네트워크 프로필에 적용하는 예입니다.
 
 ```powershell
-New-NetFirewallRule -DisplayName "Machbase SQL" -Direction Inbound -Protocol TCP -LocalPort 5656 -Action Allow
+New-NetFirewallRule -DisplayName "Machbase SQL" -Direction Inbound -Protocol TCP -LocalPort 5656 -RemoteAddress 192.168.1.25 -Profile Private -Action Allow
 ```
 
 #### Visual C++ 재배포 패키지
@@ -358,20 +431,19 @@ Windows 버전은 ZIP 패키지 또는 설치 실행 파일로 제공됩니다. 
 
 #### 설치 절차
 
-1. Windows 배포 패키지를 다운로드합니다.
+**ZIP**을 받았다면 Windows 명령 프롬프트에서 압축을 해제합니다.
+실제 배포 파일이 있는 폴더에서 시작하고 `C:\machbase`가 비어 있는 새 설치 경로인지 확인합니다.
 
-2. ZIP 패키지를 사용하는 경우 원하는 설치 디렉터리에 압축을 해제합니다.
+```cmd
+mkdir C:\machbase
+tar -xf machbase-SDK-8.7.0.official-WINDOWS-X86-64-release.zip -C C:\machbase
+```
 
-   ```cmd
-   mkdir C:\machbase
-   tar -xf machbase-SDK-8.7.0.official-WINDOWS-X86-64-release.zip -C C:\machbase
-   ```
+아래의 ZIP 초기화 단계로 이어갑니다.
 
-3. 설치 실행 파일이 제공된 경우 파일을 실행합니다. 설치 시작 화면이 표시되면 **Next**를 클릭합니다.
-
-4. 설치 경로를 선택합니다. 기본값은 `C:\machbase-<short_version>\` 형식입니다. 변경이 필요하면 경로를 수정한 후 **Next**를 클릭합니다.
-
-5. 설치가 진행됩니다. 완료되면 **Next** → **Close**를 클릭합니다.
+**설치 실행 파일**을 받았다면 마법사의 **Next**를 누르고 설치 경로를 지정합니다.
+기본값은 `C:\machbase-<short_version>\` 형식입니다. 설치가 끝나면 **Next**와 **Close**를 선택합니다.
+마법사가 DB를 만들었다면 [서버 시작과 종료](#서버-시작과-종료)로 이동하세요.
 
 #### ZIP 패키지 초기화
 
@@ -382,7 +454,19 @@ ZIP을 해제했다면 명령 프롬프트에서 해당 디렉터리를 설치 �
 ```cmd
 set "MACHBASE_HOME=C:\machbase"
 set "PATH=%MACHBASE_HOME%\bin;%PATH%"
+where machadmin.exe
+machbased.exe -v
+```
+
+실행 위치가 실제 설치 홈 아래인지 확인합니다. 지정된 `DBS_PATH`에 기존 DB가 없다면 한 번만 생성합니다.
+
+```cmd
 machadmin.exe -c
+```
+
+성공하면 라이선스를 확인하고 기동합니다. 상태 확인에서 서버 PID가 출력되어야 합니다.
+
+```cmd
 machadmin.exe -f
 machadmin.exe -u
 machadmin.exe -e
@@ -405,10 +489,12 @@ machadmin.exe -e
 설치 후 명령 프롬프트에서 `machsql`을 실행하여 서버에 접속합니다. 설치 실행 파일을 사용한 경우 `<설치 경로>\machbase_home\bin`이 시스템 `PATH`에 추가됩니다. ZIP 패키지를 사용한 경우 압축을 해제한 디렉터리의 `bin\`을 `PATH`에 추가하거나 전체 경로로 실행합니다.
 
 ```cmd
-machsql -s 127.0.0.1 -P 5656 -u SYS -p MANAGER
+machsql -s 127.0.0.1 -P 5656 -u SYS
 ```
 
-기본 관리자 계정: `SYS` / `MANAGER`
+실습용 초기 관리자 계정은 `SYS`, 초기 비밀번호는 `MANAGER`입니다.
+`Mach>`에서 `SELECT BINARY_SIGNATURE, EDITION FROM V$VERSION;`을 실행해 버전과 에디션을
+확인한 뒤 [첫 번째 입력](/kr/dbms-v2/getting-started/quick-start/#대표-실행-예제)으로 이동합니다.
 
 #### 설치 경로 구조
 

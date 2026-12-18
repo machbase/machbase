@@ -1,9 +1,11 @@
 ---
 type: dbms-v2
-title: 테이블 데이터 추출과 분석 결과 저장
+title: 기기별 집계와 원본 데이터 반출
 weight: 90
 toc: true
 original: /kr/dbms/dfe/table-export/
+description: 기기별 평균을 Parquet에 저장하고 원본 3행에 결합해 분석용 CSV를 만듭니다.
+nextstep: files/export/conversion
 ---
 
 {{< dbms_since "v9.0.0" >}}
@@ -12,6 +14,11 @@ original: /kr/dbms/dfe/table-export/
 
 테이블 생성 권한이 있는 테스트 DB에서 `events.csv`의 세 행을 새 VOLATILE 테이블에 적재합니다. FROM_TIMESTAMP로 epoch 나노초를
 DATETIME으로 변환합니다.
+
+`dfe_events`는 VOLATILE입니다. 서버를 재시작했다면 데이터가 남아 있는지 먼저 확인합니다.
+아래 SQL과 위 스크립트는 같은 객체와 파일을 만들므로 한쪽만 실행하세요.
+
+{{< v2-path "측정 파일과 집계 결과 연결" "events.csv" "dfe_events 3행" "summary.parquet 2행" "compared.csv 3행" >}}
 
 ```csv
 device_id,t_ns,reading
@@ -43,7 +50,12 @@ TO FILE '/srv/export/summary.parquet'
 FORMAT PARQUET;
 ```
 
-두 그룹을 저장합니다. A의 두 측정값은 평균 15이고 B의 측정값은 0 하나입니다.
+기기별 한 행씩 저장합니다. B의 0도 측정 건수에 포함됩니다.
+
+| device_id | samples | min_v | max_v | avg_v |
+|---|---:|---:|---:|---:|
+| A | 2 | 10 | 20 | 15 |
+| B | 1 | 0 | 0 | 0 |
 
 ## 기기와 기간을 지정해 추출하기
 
@@ -57,7 +69,7 @@ TO FILE '/srv/export/device-a.npy'
 FORMAT NPY;
 ```
 
-시작을 포함하고 끝을 제외하면 인접 기간이 겹치지 않습니다. TAG 테이블에는 같은 조건에 태그 이름과 기준 시간 컬럼을 사용합니다.
+`device-a.npy`에는 A의 두 측정값 10과 20이 들어갑니다. 시작을 포함하고 끝을 제외하면 인접 기간이 겹치지 않습니다. TAG 테이블에는 같은 조건에 태그 이름과 기준 시간 컬럼을 사용합니다.
 
 ## 측정값과 기기 평균 결합하기
 
@@ -71,7 +83,14 @@ TO FILE '/srv/export/compared.csv'
 FORMAT CSV;
 ```
 
-CSV에는 측정값과 기기 평균을 나란히 담은 세 행이 저장됩니다.
+`compared.csv`에는 원래 세 관측이 남습니다. 기기별로 하나씩 연결하므로 A 두 행에는 모두 평균 15가 붙습니다.
+조인할 파일에 같은 기기가 두 번 나타나면 측정 행도 늘어날 수 있어 집계 파일의 키를 먼저 확인하세요.
+
+| device_id | reading | avg_v |
+|---|---:|---:|
+| A | 10 | 15 |
+| A | 20 | 15 |
+| B | 0 | 0 |
 
 [S3 객체 저장](/kr/dbms-v2/files/export/s3/) · [HTTPS PUT](/kr/dbms-v2/files/export/https/)
 

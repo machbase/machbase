@@ -4,26 +4,269 @@ title: HDF5 읽기
 weight: 90
 toc: true
 original: /kr/dbms/dfq/formats/hdf5/
+description: 한 데이터셋을 직접 선택하는 경우와 같은 그룹의 여러 데이터셋을 열로 합치는 경우를 비교합니다.
+nextstep: files/export/formats/hdf5
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-dataset 하나 또는 같은 group의 직계 dataset들을 컬럼으로 묶어 조회합니다. 샘플에는 /records, /table/id, /table/v와 /matrix가 있습니다.
+HDF5 내부 경로는 DB 서버의 파일 경로와 구분합니다. 파일명은 `READ` 첫 인자에,
+그 안의 경로는 `dataset` 또는 `group`에 지정합니다. **두 옵션 중 하나만 선택**하세요.
 
-[여러 파일](/kr/dbms-v2/files/read/multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
-파일마다 선택한 배열의 데이터 타입과 차원이 호환되는지 확인합니다.
+| 파일 안의 구조 | 선택 | SQL에서 얻는 결과 |
+|---|---|---|
+| `/records`의 복합 레코드 | [`dataset=/records`](#example-1) | 각 레코드의 필드가 `id`와 `v` 열 |
+| `/table/id`와 `/table/v` | [`group=/table`](#example-2) | 그룹 바로 아래 배열의 같은 위치를 한 행으로 묶음 |
+| `/matrix`의 5×2 행렬 | [`dataset=/matrix`](#example-4) | 5행, 열 이름 `C1`과 `C2` |
+
+모르는 파일은 [데이터셋 목록](#example-5)에서 경로와 차원부터 확인합니다.
+같은 그룹에 있어도 두 배열의 행 순서가 같은 관측을 가리키는지는 원본 작성 규칙으로 확인하세요.
+
+<figure class="v2-figure">
+<figcaption>같은 센서 5건을 저장한 두 가지 구조</figcaption>
+<div class="flow-frame">
+<svg role="img" aria-label="records의 복합 레코드와 table 그룹의 id와 v 배열이 동일한 두 열을 구성합니다." viewBox="0 0 760 238" xmlns="http://www.w3.org/2000/svg">
+<title>HDF5 dataset과 group의 SQL 열 매핑</title>
+<rect x="18" y="20" width="315" height="83" rx="8" fill="var(--wash)" stroke="var(--line)"/>
+<rect x="18" y="124" width="315" height="94" rx="8" fill="var(--wash)" stroke="var(--line)"/>
+<text x="175" y="51">dataset=/records</text>
+<text x="175" y="78" class="flow-detail">(1, 10)   (2, 20)   …   (5, 50)</text>
+<text x="175" y="150">group=/table</text>
+<text x="175" y="176" class="flow-detail">/table/id　[ 1, 2, 3, 4, 5 ]</text>
+<text x="175" y="198" class="flow-detail">/table/v　[ 10, 20, 30, 40, 50 ]</text>
+<g stroke="var(--a)" stroke-width="2" fill="none"><path d="M333 60 H382 Q395 60 395 73 V155 Q395 170 382 170 H333 M395 115 H470 m-8 -6 8 6 -8 6"/></g>
+<rect x="472" y="20" width="265" height="198" rx="8" fill="var(--tint)"/>
+<text x="605" y="49">SQL 결과 · 5행</text>
+<g stroke="var(--a)" stroke-width="1"><path d="M503 84 H707 M605 60 V199"/></g>
+<text x="555" y="76">id</text><text x="655" y="76">v</text>
+<text x="555" y="103" class="flow-detail">1</text><text x="655" y="103" class="flow-detail">10</text>
+<text x="555" y="125" class="flow-detail">2</text><text x="655" y="125" class="flow-detail">20</text>
+<text x="555" y="147" class="flow-detail">3</text><text x="655" y="147" class="flow-detail">30</text>
+<text x="555" y="169" class="flow-detail">4</text><text x="655" y="169" class="flow-detail">40</text>
+<text x="555" y="191" class="flow-detail">5</text><text x="655" y="191" class="flow-detail">50</text>
+</svg>
+</div>
+<div class="flow-compact">
+<div><strong>dataset=/records</strong><br>한 레코드 안에 id와 v가 함께 저장됩니다.</div>
+<div><strong>group=/table</strong><br>두 배열의 첫 원소가 각각 ID 1, 값 10으로 같은 행을 이룹니다.</div>
+</div>
+<p>두 경로는 같은 관측을 서로 다르게 배치한 예입니다. 둘 중 하나만 읽어도 5행, 측정값 합계 150입니다.</p>
+</figure>
 
 ## 실습 준비
 
-[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 `/srv/dfq`에 풉니다.
-경로가 다르면 SQL의 `/srv/dfq`를 실제 서버 경로로 바꿉니다. 접속과 권한 준비는
-[시작하기](/kr/dbms-v2/files/read/getting-started/)를 참고하십시오. SQL마다 별도의 준비 명령 없이 같은 입력을 사용합니다.
-센서 샘플의 id=1~5, v=id×10이므로 COUNT=5, SUM(id)=15, SUM(v)=150입니다.
-LeRobot 샘플은 이 센서 파일과 별개입니다.
+[실습 파일 묶음](/assets/dbms-9.0/dfq/samples.zip)을 **DB 서버**의 빈 `/srv/dfq`에 풉니다. 경로를 바꿨다면
+SQL의 `/srv/dfq`도 바꿉니다. [접속과 권한 확인](/kr/dbms-v2/files/read/getting-started/) 후 SQL을 한 문장씩 실행합니다.
+
+HDF5를 지원하는 패키지에서 실행합니다. 첫 쿼리는 `sensor.h5`의 `/records`를, 다음 쿼리는 `/table`을 읽습니다. 둘은 같은 측정의 서로 다른 저장 예입니다.
+기본 센서 샘플에서 `id`는 1~5이고 `v`는 ID의 10배입니다. 따라서 ID의 합은 15, 측정값의 합은 150입니다.
+
+<a id="example-1"></a>
+
+### 1. dataset 레코드와 집계
+
+`/records`의 레코드 한 건이 SQL 한 행입니다. 그 안의 `id`와 `v` 필드를 열로 읽어 `v`를 합산합니다.
+
+```sql
+SELECT COUNT(*) AS N,SUM(v) AS TOTAL
+FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'dataset=/records',
+ 'parallel=false') ;
+```
+
+| N | TOTAL |
+| --- | --- |
+| 5 | 150 |
+
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/01.sql)
+
+## 작업별 빠른 찾기
+
+| 목적 | 조합한 설정 | 예제 |
+|---|---|---|
+| dataset 레코드와 집계 | `format`, `dataset`, `parallel` | [예제 1](#example-1) |
+| group의 dataset을 컬럼으로 결합 | `format`, `group`, `source.consistency` | [예제 2](#example-2) |
+| dataset의 필드 투영과 타입 지정 | `format`, `dataset`, `project.key`, `project.reading`, `type.key` | [예제 3](#example-3) |
+| 행렬 데이터셋의 첫 세 행 조회 | `format`, `dataset`, `parallel` | [예제 4](#example-4) |
+| dataset과 group 목록 탐색 | `format`, `mode`, `view` | [예제 5](#example-5) |
+| 선택한 dataset의 SQL 스키마 | `format`, `dataset`, `mode`, `view` | [예제 6](#example-6) |
+| 논리 행을 envelope로 보존 | `format`, `dataset`, `columns`, `target`, `row` | [예제 7](#example-7) |
+
+[전체 옵션](#전체-포맷-옵션) · [오류와 해결](#오류와-해결) · [타입과 구조](#타입-구조-표현의-상세-규칙) · [바이트 추출](#field-bytes) · [COPY 파일의 배열 복원](#read-copy-array)
+
+긴 출력은 앞부분만 표시합니다. 실제 반환 행 수와 표시한 예시 행 수를 구분하세요.
+
+## 파일과 조회 대상
+
+```text
+sensor.h5
+ ├─ /records        → dataset=/records → compound id/v, 5행
+ ├─ /table
+ │   ├─ id [5]      ┐
+ │   └─ v  [5]      ┴→ group=/table → id/v, 5행
+ └─ /matrix [5,2]   → dataset=/matrix → C1/C2
+
+ mode=inspect + view=datasets → 내부 경로 탐색
+```
+
+## 옵션 조합 예제
+
+<a id="example-2"></a>
+
+### 2. group의 dataset을 컬럼으로 결합
+
+직계 dataset의 첫 축을 기준으로 행을 결합합니다.
+
+```sql
+SELECT COUNT(*) AS N,SUM(v) AS TOTAL
+FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'group=/table',
+ 'source.consistency=strong') ;
+```
+
+| N | TOTAL |
+| --- | --- |
+| 5 | 150 |
+
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/02.sql)
+
+<a id="example-3"></a>
+
+### 3. dataset의 필드 투영과 타입 지정
+
+원본 경로와 출력 별칭을 구분합니다.
+
+```sql
+SELECT key,reading
+FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'dataset=/records',
+ 'project.key=id',
+ 'project.reading=v',
+ 'type.key=LONG') ORDER BY key LIMIT 3;
+```
+
+| key | reading |
+| --- | --- |
+| 1 | 10 |
+| 2 | 20 |
+| 3 | 30 |
+
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/03.sql)
+
+<a id="example-4"></a>
+
+### 4. 행렬 데이터셋의 첫 세 행 조회
+
+`/matrix`의 모양은 `[5,2]`입니다. 첫 번째 축의 길이 5는 전체 행 수, 두 번째 축의 길이 2는 열 수입니다. 예제는 `C1` 순으로 정렬해 세 행만 반환합니다.
+
+```sql
+SELECT C1,C2
+FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'dataset=/matrix',
+ 'parallel=false') ORDER BY C1 LIMIT 3;
+```
+
+| C1 | C2 |
+| --- | --- |
+| 0 | 1 |
+| 2 | 3 |
+| 4 | 5 |
+
+반환 행 수: 3 · [SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/04.sql)
+
+<a id="example-5"></a>
+
+### 5. dataset과 group 목록 탐색
+
+선택하기 전에 내부 경로와 타입을 확인합니다.
+
+```sql
+SELECT DATASET,KIND,DTYPE,SHAPE
+FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'mode=inspect',
+ 'view=datasets') ;
+```
+
+결과 6행 중 처음 3행입니다.
+
+| DATASET | KIND | DTYPE | SHAPE |
+| --- | --- | --- | --- |
+| / | group | none | [] |
+| /matrix | dataset | int64 | [5,2] |
+| /records | dataset | compound | [5] |
+
+반환 행 수: 6 · [SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/05.sql)
+
+<a id="example-6"></a>
+
+### 6. 선택한 dataset의 SQL 스키마
+
+HDF5의 원래 타입(`dtype`)과 SQL 반환 타입은 다를 수 있습니다.
+
+```sql
+SELECT COLUMN_NAME,SQL_TYPE
+FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'dataset=/records',
+ 'mode=inspect',
+ 'view=columns') ORDER BY COLUMN_ORDINAL;
+```
+
+| COLUMN_NAME | SQL_TYPE |
+| --- | --- |
+| id | LONG |
+| v | LONG |
+
+반환 행 수: 2 · [SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/06.sql)
+
+<a id="example-7"></a>
+
+### 7. 논리 행을 envelope로 보존
+
+compound record의 원래 구조를 보존합니다.
+
+```sql
+SELECT DATA
+FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'dataset=/records',
+ 'columns=envelope',
+ 'target=rows',
+ 'row=0') ;
+```
+
+| DATA |
+| --- |
+| {"id":"1","v":"10"} |
+
+반환 행 수: 1 · [SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/07.sql)
+
+## 수치 배열 반환
+
+compound 수치 배열 필드와 지원되는 가변 길이 수치 데이터셋을 읽습니다.
+반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
+처리는 [READ의 숫자 목록 변환](/kr/dbms-v2/files/read/read-options/#typed-numeric-array)을 참고하십시오.
+
+## 시각 컬럼 읽기
+
+{{< dbms_since "v9.0.0" >}}
+
+현지 예약 일시는 `LOCAL_TIMESTAMP`로 읽습니다. 시차가 있는 측정값에는 DATETIME을 지정하세요.
+
+[파일 타입 지정](/kr/dbms-v2/files/read/read-options/#file90)
+
+### COPY와 READ의 정밀도 확인
+
+Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
+
+```sql
+COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
+             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
+TO FILE '/tmp/mb90_round.h5' FORMAT HDF5;
+SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.h5', 'format=hdf5',
+    'group=/','nan_as_null=true','fill_value_as_null=true');
+```
+
+| b | d | t | l |
+|---|---|---|---|
+| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
+
+[형식별 저장 타입](/kr/dbms-v2/files/export/types/#file90)
 
 ## 필드의 바이트를 BINARY로 읽기 {#field-bytes}
 
-[바이너리 실습](/kr/dbms-v2/files/read/#binary-lab)의 별도 샘플을 사용합니다. `TO_HEX`로 반환된 바이트를 확인합니다.
+[바이너리 실습](/kr/dbms-v2/files/read/#binary-lab)의 별도 파일을 준비하고 `TO_HEX`로 바이트를 확인합니다.
 
 ```sql
 SELECT TO_HEX("VALUE")
@@ -47,7 +290,7 @@ FROM READ(
 
 ## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
 
-이 예제는 별도의 입력 파일을 사용합니다. 아래 링크의 COPY 예제로 파일을 먼저 만드세요.
+이 절의 입력은 `/srv/dfq`의 기본 센서 샘플과 다릅니다. 아래 COPY 예제로 `/srv/export`에 배열 파일을 먼저 만드세요.
 [숫자 배열 저장과 복원](/kr/dbms-v2/files/export/formats/hdf5/#array-export)
 
 ```sql
@@ -58,226 +301,6 @@ ORDER BY id;
 ```
 
 Machbase가 기록한 원소 타입과 선언 상한은 READ가 자동으로 복원합니다.
-
-## 작업별 빠른 찾기
-
-| 목적 | 조합한 설정 | 예제 |
-|---|---|---|
-| dataset 레코드와 집계 | `format`, `dataset`, `parallel` | [예제 1](#example-1) |
-| group의 dataset을 컬럼으로 결합 | `format`, `group`, `source.consistency` | [예제 2](#example-2) |
-| dataset의 필드 투영과 타입 지정 | `format`, `dataset`, `project.key`, `project.reading`, `type.key` | [예제 3](#example-3) |
-| 행렬 dataset의 첫 행 조회 | `format`, `dataset`, `parallel` | [예제 4](#example-4) |
-| dataset과 group 목록 탐색 | `format`, `mode`, `view` | [예제 5](#example-5) |
-| 선택한 dataset의 SQL 스키마 | `format`, `dataset`, `mode`, `view` | [예제 6](#example-6) |
-| 논리 행을 envelope로 보존 | `format`, `dataset`, `columns`, `target`, `row` | [예제 7](#example-7) |
-
-## 파일과 조회 대상
-
-```text
-sensor.h5
- ├─ /records        → dataset=/records → compound id/v, 5행
- ├─ /table
- │   ├─ id [5]      ┐
- │   └─ v  [5]      ┴→ group=/table → id/v, 5행
- └─ /matrix [5,2]   → dataset=/matrix → C1/C2
-
- mode=inspect + view=datasets → 내부 경로 탐색
-```
-
-## 전체 포맷 옵션
-
-| 옵션 | 기본값 | 허용값과 범위 | 역할 |
-|---|---|---|---|
-| `dataset` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | /로 시작하는 HDF5 dataset 경로 |
-| `group` | 지정하지 않음 | 아래 설명의 문자열과 타입 규칙 | /로 시작하는 HDF5 group 경로 |
-| `nan_as_null` | false | true, false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
-| `fill_value_as_null` | false | true, false | 숫자 데이터셋에 명시한 동일 타입의 `_FillValue`를 NULL로 읽습니다. |
-| `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
-| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,DATE,TIME,LOCAL_TIMESTAMP | 컬럼별 SQL 타입. * 위치에 컬럼명 사용 |
-| `filename` | false | true / false | 출처 파일명 컬럼 추가 |
-| `sources` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 순서 있는 파일 목록. 위치형, source와 혼용 금지 |
-| `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 아래 reader별 제약 확인 |
-| `on_error` | error | error,skip | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
-| `parallel` | auto | auto / false (순차 실행) | 실행 정책. 아래 지원 조합 확인 |
-| `threads` | 1 | 1~32 | 작업자 수 상한. reader에 따라 병렬 작업자를 만들지 않음 |
-| `max_value_bytes` | 67108864 | 1~2147483647 | 논리값과 읽기 chunk 바이트 상한. 전체 작업 예산과 별개 |
-
-공통 mode, columns, target, row, field, project, column, source, raw 설정은
-[READ 공통 옵션](/kr/dbms-v2/files/read/read-options/)을 함께 적용합니다. 위 표의 값 목록은 입력 형식이며
-아래 제약에서 제한한 값은 해당 reader에서 실행할 수 없습니다. 특히 parallel의 등록된 값 목록이
-실제 병렬 처리 지원을 뜻하지 않습니다. view별 상세 설정은 inspect의 options/capabilities도 확인합니다.
-
-## 우선순위와 허용 조합
-
-dataset과 group은 상호 배타이며 /로 시작하는 내부 경로입니다. group은 직계 dataset을 결합합니다. parallel=auto/false는 순차 실행이고 true는 지원하지 않습니다. external link, VDS, 외부 raw storage, 임의 동적 plugin은 지원하지 않습니다.
-
-## 옵션 조합 예제
-
-<a id="example-1"></a>
-
-### 1. dataset 레코드와 집계
-
-선택한 compound dataset의 필드를 컬럼으로 읽습니다.
-
-```sql
-SELECT COUNT(*) AS N,SUM(v) AS TOTAL
-FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'dataset=/records',
- 'parallel=false') ;
-```
-
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| N | TOTAL |
-| --- | --- |
-| 5 | 150 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/01.sql)
-
-<a id="example-2"></a>
-
-### 2. group의 dataset을 컬럼으로 결합
-
-직계 dataset의 첫 축을 기준으로 행을 결합합니다.
-
-```sql
-SELECT COUNT(*) AS N,SUM(v) AS TOTAL
-FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'group=/table',
- 'source.consistency=strong') ;
-```
-
-반환 컬럼: `N`, `TOTAL`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| N | TOTAL |
-| --- | --- |
-| 5 | 150 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/02.sql)
-
-<a id="example-3"></a>
-
-### 3. dataset의 필드 투영과 타입 지정
-
-원본 경로와 출력 별칭을 구분합니다.
-
-```sql
-SELECT key,reading
-FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'dataset=/records',
- 'project.key=id',
- 'project.reading=v',
- 'type.key=LONG') ORDER BY key LIMIT 3;
-```
-
-반환 컬럼: `key`, `reading`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| key | reading |
-| --- | --- |
-| 1 | 10 |
-| 2 | 20 |
-| 3 | 30 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/03.sql)
-
-<a id="example-4"></a>
-
-### 4. 행렬 dataset의 첫 행 조회
-
-행렬의 첫 축이 SQL 행입니다.
-
-```sql
-SELECT C1,C2
-FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'dataset=/matrix',
- 'parallel=false') ORDER BY C1 LIMIT 3;
-```
-
-반환 컬럼: `C1`, `C2`. 반환 행 수: 3.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| C1 | C2 |
-| --- | --- |
-| 0 | 1 |
-| 2 | 3 |
-| 4 | 5 |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/04.sql)
-
-<a id="example-5"></a>
-
-### 5. dataset과 group 목록 탐색
-
-선택하기 전에 내부 경로와 타입을 확인합니다.
-
-```sql
-SELECT DATASET,KIND,DTYPE,SHAPE
-FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'mode=inspect',
- 'view=datasets') ;
-```
-
-반환 컬럼: `DATASET`, `KIND`, `DTYPE`, `SHAPE`. 반환 행 수: 6.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| DATASET | KIND | DTYPE | SHAPE |
-| --- | --- | --- | --- |
-| / | group | none | [] |
-| /matrix | dataset | int64 | [5,2] |
-| /records | dataset | compound | [5] |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/05.sql)
-
-<a id="example-6"></a>
-
-### 6. 선택한 dataset의 SQL 스키마
-
-원래 dtype과 SQL carrier는 다를 수 있습니다.
-
-```sql
-SELECT COLUMN_NAME,SQL_TYPE
-FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'dataset=/records',
- 'mode=inspect',
- 'view=columns') ORDER BY COLUMN_ORDINAL;
-```
-
-반환 컬럼: `COLUMN_NAME`, `SQL_TYPE`. 반환 행 수: 2.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| COLUMN_NAME | SQL_TYPE |
-| --- | --- |
-| id | LONG |
-| v | LONG |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/06.sql)
-
-<a id="example-7"></a>
-
-### 7. 논리 행을 envelope로 보존
-
-compound record의 원래 구조를 보존합니다.
-
-```sql
-SELECT DATA
-FROM READ('/srv/dfq/sensor.h5', 'format=hdf5', 'dataset=/records',
- 'columns=envelope',
- 'target=rows',
- 'row=0') ;
-```
-
-반환 컬럼: `DATA`. 반환 행 수: 1.
-
-다음은 처음 최대 3행의 표시입니다. 긴 값은 미리보기로 줄였습니다.
-
-| DATA |
-| --- |
-| {"id":"1","v":"10"} |
-
-[SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/07.sql)
 
 ## 오류와 해결
 
@@ -291,7 +314,7 @@ FROM READ('/srv/dfq/sensor.h5',
  'unknown_option=true');
 ```
 
-예상 오류: `INVALID_OPTION`. 등록되지 않은 옵션은 무시되지 않고 INVALID_OPTION으로 거부됩니다. 옵션표의 이름을 사용합니다.
+예상 오류: `INVALID_OPTION`. `unknown_option`을 제거하세요. [옵션표](#전체-포맷-옵션)에서 정확한 이름과 대소문자를 확인합니다.
 
 [오류 SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/08.sql)
 
@@ -303,9 +326,41 @@ FROM READ('/srv/dfq/bad.h5',
  'format=hdf5');
 ```
 
-예상 오류: `CORRUPT_DATA`. 손상된 파일은 정상 빈 결과가 아닙니다. 원본 형식과 파일 내용을 확인합니다.
+예상 오류: `CORRUPT_DATA`. `bad.h5`는 의도적으로 손상된 샘플입니다. 원본을 다시 받거나 정상 실습 파일로 바꿔 조회하세요.
 
 [오류 SQL 다운로드](/assets/dbms-9.0/dfq/hdf5/09.sql)
+
+## 전체 포맷 옵션
+
+| 옵션 | 기본값 | 허용값과 범위 | 역할 |
+|---|---|---|---|
+| `dataset` | 지정하지 않음 | 형식별 규칙 참조 | /로 시작하는 HDF5 dataset 경로 |
+| `group` | 지정하지 않음 | 형식별 규칙 참조 | /로 시작하는 HDF5 group 경로 |
+| `nan_as_null` | false | true, false | 타입 변환 전에 실제 NaN을 포함한 모든 NaN을 SQL NULL로 읽습니다. |
+| `fill_value_as_null` | false | true, false | 숫자 데이터셋에 명시한 동일 타입의 `_FillValue`를 NULL로 읽습니다. |
+| `names` | 지정하지 않음 | CSV 인용을 사용하는 쉼표 목록 | 원본 순서대로 출력 컬럼명 지정 |
+| `type.*` | 지정하지 않음 | VARCHAR,TEXT,SHORT,INTEGER,LONG,USHORT,UINTEGER,ULONG,FLOAT,DOUBLE,BOOLEAN,DECIMAL,NUMERIC,DATETIME,TIMESTAMP,JSON,BINARY,VARBINARY,DATE,TIME,LOCAL_TIMESTAMP | 열별 SQL 타입. `*` 자리에 열 이름 사용 |
+| `filename` | false | true / false | 출처 파일명 컬럼 추가 |
+| `sources` | 지정하지 않음 | 쉼표 목록. 필요하면 큰따옴표로 인용 | 순서 있는 파일 목록. 위치 인자, `source`와 함께 사용 불가 |
+| `union_by_name` | true | true / false | 여러 입력의 컬럼 결합 정책. 형식별 제약 확인 |
+| `on_error` | error | error,skip | 복구 가능한 완전한 행의 변환 오류 처리. 손상 전체를 무시하는 기능 아님 |
+| `parallel` | auto | auto / false (순차 실행) | 실제로 지원하는 값은 아래 조합 규칙 참조 |
+| `threads` | 1 | 1~32 | 작업자 수 상한. 형식에 따라 순차 실행 가능 |
+| `max_value_bytes` | 67108864 | 1~2147483647 | 논리값과 읽기 chunk 바이트 상한. 전체 작업 예산과 별개 |
+
+[READ 공통 옵션](/kr/dbms-v2/files/read/read-options/)에서 `mode`, `columns`, `target`, `row`, `field`, `project.*`, `column.*`, `source`, `raw`를 확인합니다.
+`parallel` 옵션이 있어도 실제 병렬 실행 여부는 형식과 입력에 따라 다릅니다.
+현재 파일에서 가능한 작업은 [`view=capabilities`](/kr/dbms-v2/files/read/inspect/#목적별-탐색)로 확인하세요.
+
+## 우선순위와 허용 조합
+
+- `dataset`과 `group` 중 하나를 선택하고 `/`로 시작하는 내부 경로를 지정합니다.
+- `group`은 바로 아래 데이터셋만 열로 결합합니다.
+- `parallel=auto`와 `parallel=false`는 순차 처리하며 `true`는 지원하지 않습니다.
+- 외부 링크, 가상 데이터셋(VDS), 외부 원본 저장소와 임의 동적 플러그인은 지원하지 않습니다.
+
+[여러 파일](/kr/dbms-v2/files/read/multiple-files/#format-rules)을 읽을 때 URI는 같은 방식으로 하나씩 나열합니다. glob은 일반 경로에서만 사용합니다.
+파일마다 선택한 배열의 데이터 타입과 차원이 호환되는지 확인합니다.
 
 ## 타입, 구조, 표현의 상세 규칙
 
@@ -321,15 +376,8 @@ FROM READ('/srv/dfq/bad.h5',
 | 첫 축이 0 또는 null dataspace |0행 | 선언 dtype에 따른 컬럼 |
 | `(N,0)` |N행 | 빈 배열 값 |
 
-이 절은 조회 결과의 구조와 타입이 어떻게 정해지는지 설명합니다. 파일 경로는 DBMS 서버가
-해석하고, 옵션은 다른 READ와 같이 각각 `'name=value'` 문자열로 지정합니다.
-
-보통 다음 순서로 확인합니다.
-
-1. 읽을 dataset 또는 group을 고릅니다.
-2. 그 모양이 몇 행, 어떤 컬럼이 되는지 확인합니다.
-3. 컬럼 이름과 필요한 필드를 정합니다.
-4. SQL 반환 타입과 큰 값 처리를 확인합니다.
+먼저 `dataset` 또는 `group`을 고른 뒤 차원과 필드별로 열을 선택하세요.
+원본의 타입과 SQL 타입이 같은지 [예제 6](#example-6)에서 대조할 수 있습니다.
 
 ### dataset과 group 선택
 
@@ -397,7 +445,7 @@ SQL에서 점이 포함된 컬럼 이름은 `"state.C1"`처럼 큰따옴표로 �
 
 ### SQL 타입과 큰 값
 
-HDF5는 dtype을 갖고 있어 일반 숫자를 문자열 표본으로 추측하지 않습니다. 원래 dtype과 SQL로 반환하는 타입은 구분합니다.
+HDF5는 dtype을 갖고 있어 일반 숫자를 문자열 표본으로 추측하지 않습니다. 원본 dtype과 SQL로 반환하는 타입은 구분합니다.
 
 native로 반환하는 실수는 표준 IEEE 32/64비트뿐입니다. IEEE 16비트와 128비트, 비표준 정밀도와
 지수 배치는 `type.*=DOUBLE`을 지정해도 자동 변환하지 않으므로, 메타데이터나 지원되는 고정폭
@@ -406,7 +454,7 @@ raw bytes로 값을 확인합니다.
 enum을 bool로 해석하는 것도 FALSE=0과 TRUE=1이 정확히 대응하는 표준 형태로 제한합니다. 그
 밖의 enum은 원래 정수 code와 라벨을 보존합니다.
 
-기본 반환 타입을 바꾸려면 type.*를 씁니다. 원래 dtype, enum 라벨, byte order는 이 설정으로 바뀌지 않습니다.
+기본 반환 타입을 바꾸려면 type.*를 씁니다. 원본 dtype, enum 라벨, byte order는 이 설정으로 바뀌지 않습니다.
 
 SQL 정수에는 NULL을 나타내는 예약값이 있어 그 값을 정상 숫자로 반환할 수 없습니다. 예를
 들어 LONG의 최솟값과 ULONG의 최댓값이 해당합니다.
@@ -459,7 +507,7 @@ attributes는 현재 실행에서 파일을 열 때 읽어 고정합니다. 같�
 
 일반 조회는 기본 mode=data를 사용합니다. 다른 모드는 구조 확인, 선택한 값 펼치기, bytes 조회에 사용합니다.
 
-row는 **0부터 시작하는 원본 행 번호**입니다. WHERE나 LIMIT과 다른 옵션이며, row를 쓸 때는 기존 READ 계약에 따라 target=rows도 명시합니다. 배열 index도 0부터 시작합니다.
+`row`는 **0부터 시작하는 원본 행 번호**입니다. `WHERE`와 `LIMIT`을 적용하기 전 순번이며 `target=rows`도 함께 지정합니다. 배열 index도 0부터 시작합니다.
 
 columns=envelope는 기본 SQL 컬럼 대신 DATA와 `_SOURCE`, `_TARGET`, `_ROW`, `_META`, `_REFS` 등을 반환합니다. 공통 `_TIME_NS`, `_CLOCK` 컬럼도 있지만 HDF5 숫자나 attributes에서 시각을 자동 추정하지 않습니다. DATA가 셀 한도를 넘으면 참조로 다시 읽을 수 있으므로 `_REFS`도 함께 확인합니다.
 
@@ -469,7 +517,7 @@ metadata target인 @read/catalog은 원래 타입 정의와 reader 사실, @read
 
 ### 원문 bytes를 BINARY로 받기
 
-mode=raw의 `_CONTENT`는 문자열이 아닌 **BINARY**입니다. 다음 표현을 구분합니다.
+mode=raw의 `_CONTENT`는 문자열이 아닌 **BINARY**입니다. 원본 파일을 복원하는 작업과 값 하나의 바이트를 읽는 작업을 구분합니다.
 
 클라이언트는 `_CONTENT`를 바이너리로 받아 `_OFFSET` 순서대로 연결합니다. `_LENGTH`는 해당 청크 크기, `_LAST`=1은 마지막 청크입니다. `_TOTAL_SIZE`는 전체 크기를 알 수 있을 때 제공합니다. raw.chunk_bytes는 1바이트부터 1 MiB까지 지정할 수 있습니다.
 
@@ -513,24 +561,17 @@ Windows 일반 사용자의 directory READ 권한은 `E:/data`처럼 drive가 �
 
 위 최대치 이내라도 작업과 metadata 예산에 따라 더 일찍 거부될 수 있습니다.
 
-SQL, VLEN, 작업 buffer는 예산에 계상하지만 공식 HDF5 내부 heap 전체의 정확한 statement hard limit을 보장하지는 않습니다. Attribute VLEN의 내부 임시 할당은 공개 DXPL callback을 쓸 수 없어 복사 후 즉시 반환하는 한계가 있습니다.
+SQL, 가변 길이 데이터(VLEN), 작업 버퍼의 사용량은 문장의 메모리 예산에 포함됩니다. 다만 HDF5 라이브러리가 속성 등을 처리할 때 내부적으로 할당하는 임시 메모리까지 항상 이 범위에 머무르지는 않습니다.
 
-외부 links, VDS, external raw storage, family/multi driver, 임의 동적 plugin, 활성 SWMR 의존은 지원하지 않습니다. 내부 hard/soft link는 순환과 깊이를 제한해 탐색합니다. 미지원 객체는 목록과 진단에 남기며 정상 dataset을 명시해 조회할 수 있습니다. 단위와 시간 정보를 담은 속성을 timestamp 타입으로 자동 해석하지 않습니다.
+외부 링크, 가상 데이터셋(VDS), 외부 원본 저장소, family/multi 드라이버, 임의 동적 플러그인과 활성 SWMR에 의존하는 읽기는 지원하지 않습니다.
+내부 하드 링크와 소프트 링크는 순환과 깊이를 제한해 탐색합니다. 미지원 객체가 목록에 있어도 사용 가능한 데이터셋을 명시해 조회할 수 있습니다.
+단위나 시간 정보가 속성에 있더라도 자동으로 타임스탬프 컬럼이 되지는 않습니다.
 
+<a id="dfe--copy"></a>
 
-## 관련 문서
+## 내보낸 파일 다시 읽기
 
-- [구조와 컬럼 확인](/kr/dbms-v2/files/read/inspect/)
-- [구조화된 값과 원문 추출](/kr/dbms-v2/files/read/extract/)
-- [권한과 운영](/kr/dbms-v2/files/read/operations/)
-
-## 수치 배열 반환
-
-compound 수치 배열 필드와 지원되는 가변 길이 수치 데이터셋을 읽습니다.
-반환 타입은 `type.payload=DOUBLE[65536]`처럼 지정합니다. 중첩 배열이나 선언 상한을 넘는 입력의
-처리는 [READ의 숫자 목록 변환](/kr/dbms-v2/files/read/read-options/#typed-numeric-array)을 참고하십시오.
-
-## DFE · COPY
+[반출 실습](/kr/dbms-v2/files/export/formats/hdf5/)에서 `/srv/export/out.h5`를 생성한 뒤 실행합니다. 기댓값은 전체 4행, 유효값 3건, 합계 30, 평균 10입니다.
 
 ```sql
 SELECT COUNT(*) AS rows_total, COUNT(v) AS rows_valid,
@@ -542,28 +583,8 @@ FROM READ('/srv/export/out.h5',
 
 [COPY → HDF5](/kr/dbms-v2/files/export/formats/hdf5/) · [DFQ와 DFE를 이용한 파일 변환](/kr/dbms-v2/files/export/conversion/)
 
-## 시각 컬럼 읽기
+## 관련 문서
 
-{{< dbms_since "v9.0.0" >}}
-
-현지 예약 일시는 `LOCAL_TIMESTAMP`로 읽습니다. 시차가 있는 측정값에는 DATETIME을 지정하세요.
-
-[파일 타입 지정](/kr/dbms-v2/files/read/read-options/#file90)
-
-### COPY와 READ의 정밀도 확인
-
-Standard Edition에서 서버가 쓸 수 있는 새 경로로 실행하세요. 다음 두 문장에서 같은 파일을 지정합니다.
-
-```sql
-COPY (SELECT TRUE AS b, DATE '2024-02-29' AS d, TIME '09:30:00.123456789' AS t,
-             TIMESTAMP WITHOUT TIME ZONE '2024-02-29 09:30:00.123456789' AS l)
-TO FILE '/tmp/mb90_round.h5' FORMAT HDF5;
-SELECT b, d, t, l FROM READ('source=/tmp/mb90_round.h5', 'format=hdf5',
-    'group=/','nan_as_null=true','fill_value_as_null=true');
-```
-
-| b | d | t | l |
-|---|---|---|---|
-| true | 2024-02-29 | 09:30:00.123456789 | 2024-02-29 09:30:00.123456789 |
-
-[형식별 저장 타입](/kr/dbms-v2/files/export/types/#file90)
+- [구조와 컬럼 확인](/kr/dbms-v2/files/read/inspect/)
+- [구조화된 값과 원문 추출](/kr/dbms-v2/files/read/extract/)
+- [권한과 운영](/kr/dbms-v2/files/read/operations/)

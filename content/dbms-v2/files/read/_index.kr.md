@@ -4,39 +4,50 @@ title: 파일 직접 조회 · READ
 weight: 10
 toc: true
 original: /kr/dbms/dfq/
+description: DB에 적재하기 전에 파일을 열어 열 이름·타입·값을 확인하고 필요한 데이터만 선택합니다.
+nextstep: files/read/getting-started
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-DFQ는 외부 파일을 읽습니다. 조회 결과를 저장하려면 READ와 COPY를 함께 사용합니다. [DFQ와 DFE를 이용한 파일 변환](/kr/dbms-v2/files/export/conversion/)
-
-```text
-File → READ (DFQ) → SELECT → COPY (DFE) → File
-```
-
-DFQ(Direct File Query)는 파일을 DB에 적재하지 않고 SQL로 직접 탐색하고 조회, 분석하는 기능입니다.
-처음 사용할 때는 작은 CSV로 시작하고, 실제 파일을 다룰 때는 해당 포맷의 옵션표와 조합 예제를 참고하십시오.
-
-```text
-서버 파일/데이터셋과 원격 파일 URI → DESC와 탐색 → target, 타입, 옵션 선택 → READ → SQL 분석/클라이언트 수신
-DB의 TEXT/BINARY → 내부 SELECT → 셀별 READ ──────────────────┘
-```
+현장 PC에 있는 파일은 DB 서버가 접근할 수 있는 위치에 먼저 둡니다.
+Machbase 9.0 Standard Edition의 `READ()`는 파일을 테이블처럼 읽습니다.
+원본 파일만 두고 조회하는 기능을 **DFQ(Direct File Query)**라고 합니다.
 
 ## 읽는 순서
 
-- 첫 조회: 12.1 → 12.2 → 해당 포맷
-- 파일 URI와 원격 파일: 12.12 → 프로토콜별 실습 → 12.10 권한과 운영
-- 로봇과 센서 데이터: 12.2 → MCAP/HDF5/LeRobot → 12.5
-- 애플리케이션: 기본 조회 → 12.7 또는 12.8 → 12.9 → 12.10
+{{< v2-cards >}}
+files/read/getting-started|CSV 첫 조회|파일을 준비하고 센서 5건의 합계가 150인지 확인
+files/read/inspect|처음 받은 파일 조사|NPZ 배열 이름, HDF5 경로, SQL에 나타날 컬럼 찾기
+files/read/remote-read|원격 저장소 연결|HTTPS·S3·FTP에서 서버가 읽을 주소와 권한 확인
+files/read/troubleshooting|누락된 행 찾기|원본 오류와 테이블 제약 위반을 분리해서 진단
+{{< /v2-cards >}}
+
+## 결과를 어디에 쓸까요? {#choose-destination}
+
+{{< v2-path "파일 조회 절차" "서버 경로·URI" "구조 확인" "READ로 열 선택" "SELECT로 분석" >}}
+
+| 원하는 결과 | 사용할 방법 | 확인할 사항 |
+|---|---|---|
+| 파일의 일부만 화면에서 확인 | [`SELECT … FROM READ(…)`](/kr/dbms-v2/files/read/read-options/) | 서버의 파일 접근 권한과 결과 타입 |
+| 센서 파일과 이미 저장된 실측값 비교 | [파일과 테이블의 시간 조인](/kr/dbms-v2/files/read/analysis-load/#read-storage-join) | 장비 키와 기준 시각의 단위 |
+| CSV를 그대로 테이블에 적재 | [`VALIDATE COPY`와 `COPY … FROM FILE`](/kr/dbms-v2/ingestion/validate-load/) | 거부 행과 실제 커밋 상태 |
+| 필요한 열과 행만 테이블에 적재 | [`INSERT … SELECT`](/kr/dbms-v2/files/read/analysis-load/#store-selected) | 컬럼 순서, 변환식, 키 충돌 |
+| CSV를 Parquet 파일로 저장 | [`COPY (SELECT …) TO FILE`](/kr/dbms-v2/files/export/conversion/) | 원본과 결과 파일을 다른 경로로 지정 |
+| 카메라 이미지의 바이트 수신 | [바이너리 실습](#binary-lab) | 메시지 본문, 첨부 파일, 원시 픽셀 구분 |
+
+파일 대신 테이블의 TEXT 또는 BINARY 컬럼에 데이터가 있다면
+[SQL 결과를 입력으로 조회](/kr/dbms-v2/files/read/sql-source/)합니다.
+여러 파일에 같은 옵션을 적용할 수 있는지는 [여러 파일과 압축 파일](/kr/dbms-v2/files/read/multiple-files/)에서 확인하세요.
 
 ## 구성
 
-| 절 | 내용 |
+| 찾아보기 | 다루는 내용 |
 |---|---|
 | [시작하기](/kr/dbms-v2/files/read/getting-started/) | 서버 실습 파일, 접속, 권한과 첫 SELECT |
 | [파일 구조와 컬럼 확인하기](/kr/dbms-v2/files/read/inspect/) | DESC, SOURCE MAP, schema, inspect |
 | [READ 공통 사용법](/kr/dbms-v2/files/read/read-options/) | 입력 구문, 공통 옵션, 반환 모드, 타입 |
-| [포맷별 상세 사용법](/kr/dbms-v2/files/read/formats/) | 10개 포맷의 전체 옵션, 조합 SQL, 예상 결과 |
+| [포맷별 상세 사용법](/kr/dbms-v2/files/read/formats/) | 입력 형식 10종의 옵션, 조합 SQL, 예상 결과 |
 | [구조화된 값과 원문 추출](/kr/dbms-v2/files/read/extract/) | 필드, 배열, 노드, 추가 컬럼, 원문 청크 |
 | [여러 파일과 압축 파일](/kr/dbms-v2/files/read/multiple-files/) | 일반 경로와 URI 목록, glob, 포맷별 결합 규칙, 압축 |
 | [SQL 결과를 입력으로 조회](/kr/dbms-v2/files/read/sql-source/) | TEXT/BINARY 셀, 스키마 추론, READ_INFER |
@@ -50,18 +61,22 @@ DB의 TEXT/BINARY → 내부 SELECT → 셀별 READ ─────────�
 [실습 파일](/assets/dbms-9.0/dfq/samples.zip)을 서버에 준비한 뒤 시작합니다.
 각 포맷에는 목적별 예제와 정상 및 오류 SQL 다운로드가 있습니다.
 
-[전체 예제 SQL 묶음](/assets/dbms-9.0/dfq/sql-examples.zip)도 제공합니다. 오류 SQL은 각 포맷 폴더의 마지막 두 파일입니다.
+[입력 형식별 예제 SQL 묶음](/assets/dbms-v2/dfq/sql-examples.zip)도 제공합니다. 형식별 폴더의 **마지막 두 파일은 의도적으로 실패하는 실습**입니다. 정상 결과를 확인한 뒤 한 문장씩 실행하세요.
 
 ## 바이너리 실습 {#binary-lab}
 
 [전체 실습 파일](/assets/dbms-9.0/dfq/binary/samples.zip)을 DB 서버의 빈 `/srv/dfq/binary`에 풉니다. Python을 다른
 컴퓨터에서 실행하면 같은 압축 파일을 그곳에도 풉니다. 서버 계정에 파일 읽기 권한이 필요합니다.
 
-1. `01-mcap-binary.sql`로 [필드와 메시지 전체](/kr/dbms-v2/files/read/extract/#binary-or-raw)를 비교합니다. `frame.mcap`의 첫 4바이트는 시험값입니다.
-2. `02-attachments.sql`과 `03-camera.sql`로 [실제 이미지](/kr/dbms-v2/files/read/formats/mcap/#mcap-images)를 찾고 [Python으로 저장](/kr/dbms-v2/files/read/clients/#save-images)합니다.
+1. `01-mcap-binary.sql`로 [필드와 메시지 전체](/kr/dbms-v2/files/read/extract/#binary-or-raw)를 비교합니다. `frame.mcap`의 첫 4바이트는 시험용 바이트이며 완성된 이미지가 아닙니다.
+2. `02-attachments.sql`과 `03-camera.sql`로 `robot.mcap`의 [JPEG와 PNG](/kr/dbms-v2/files/read/formats/mcap/#mcap-images)를 찾고 [Python으로 저장](/kr/dbms-v2/files/read/clients/#save-images)합니다.
 3. `04-formats.sql`에서 [포맷별 바이트](/kr/dbms-v2/files/read/read-options/#binary-fields)를 비교합니다. `05-insert.sql`은 [실습 테이블](/kr/dbms-v2/files/read/analysis-load/#camera-binary)을 만들고 삭제합니다. `06-errors.sql`은 [오류 확인용](/kr/dbms-v2/files/read/troubleshooting/#binary-errors)입니다.
+
+아래 명령은 압축을 푼 디렉터리에서 실행합니다. 서버가 다른 호스트에 있거나 기본 포트가 다르면 [연결 옵션](/kr/dbms-v2/files/read/clients/#save-images)을 지정하세요.
 
 ```bash
 python3 -m pip install -r requirements.txt
 python3 verify_binary.py
 ```
+
+`verify_binary.py`는 형식별 바이트와 샘플 파일을 비교합니다. DB에서 조회할 파일의 루트는 `--root`로 지정합니다.

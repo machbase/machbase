@@ -1,14 +1,26 @@
 ---
 type: dbms-v2
-title: 파일 구조와 컬럼 확인하기
+title: 파일 구조와 반환 컬럼 확인
 weight: 20
 toc: true
 original: /kr/dbms/dfq/inspect/
+description: DESC에서 원본 구조를 찾고, 선택한 데이터셋의 SQL 컬럼과 지원 작업을 확인합니다.
+nextstep: files/read/read-options
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-파일을 처음 받았을 때는 내부 대상과 실제 반환 컬럼을 먼저 확인합니다.
+장비 한 대가 여러 센서의 시계열을 HDF5 하나에 기록했다고 가정합니다.
+먼저 파일 안에서 데이터를 꺼낼 **대상**을 고른 뒤, SQL에서 쓸 **컬럼 이름과 타입**을 확인합니다.
+[기본 실습 파일](/assets/dbms-9.0/dfq/samples.zip)을 DB 서버의 `/srv/dfq`에 준비하세요.
+
+{{< v2-path "READ 탐색 흐름" "DESC로 구조 확인" "target·경로 선택" "view=columns" "SELECT로 값 확인" >}}
+
+| 알고 싶은 것 | 탐색 방법 | 다음 행동 |
+|---|---|---|
+| 파일 안의 어느 부분을 읽을까? | `DESC` 또는 `mode=list` | 이름과 대소문자를 그대로 복사 |
+| 실제로 어떤 열을 받을까? | `mode=inspect`, `view=columns` | 입력의 원래 타입과 SQL 결과 타입을 비교 |
+| 예상한 행이 빠진 이유는? | `mode=inspect`, `view=rejects` | [문제 레코드](/kr/dbms-v2/files/read/troubleshooting/#csv-rejected-row)의 시작 줄 확인 |
 
 ## DESC와 도움말
 
@@ -38,6 +50,12 @@ HELP는 machsql의 정적 도움말입니다. 파일을 열어 검사하지 않�
 
 LeRobot의 `[reference; not opened]`는 미디어 파일을 실제로 읽어 확인했다는 뜻이 아닙니다.
 DESC는 dataset의 선언과 이미 연 metadata/data의 연결을 보여 줍니다.
+
+| 원본 | 구조에서 찾을 값 | 선택한 뒤의 실습 |
+|---|---|---|
+| `arrays.npz` | `main.npy` | [`array=main`으로 한 배열 선택](/kr/dbms-v2/files/read/formats/npz/#example-1) |
+| `sensor.h5` | `/records` 또는 `/table` | [데이터셋과 그룹 선택](/kr/dbms-v2/files/read/formats/hdf5/) |
+| `lerobot/v30` | `steps`, `episodes`, `tasks`, `media` | [실행 단계와 미디어 참조 확인](/kr/dbms-v2/files/read/formats/lerobot/) |
 
 ## 목적별 탐색
 
@@ -73,8 +91,7 @@ SELECT DATASET,KIND,DTYPE,SHAPE FROM READ('/srv/dfq/sensor.h5',
  'mode=inspect','view=datasets');
 ```
 
-`mode=list`의 `ROW_COUNT`가 NULL이면 행 수를 빠르게 확정하지 못했다는 뜻입니다. 행이 없다는
-뜻이 아닙니다.
+`mode=list`의 `ROW_COUNT`가 NULL이면 행 수가 아직 확인되지 않은 상태입니다. 빈 결과의 행 수 0과 구분합니다.
 
 - READABLE과 작업별 capability를 함께 확인합니다. `unknown`을 지원으로 해석하지 않습니다.
 - 이후 조회에는 목록이 돌려준 target과 경로를 그대로 사용합니다. 이름과 대소문자, 슬래시를
@@ -87,8 +104,9 @@ SELECT COLUMN_NAME,SQL_TYPE FROM READ('/srv/dfq/sensor.h5',
  'dataset=/records','mode=inspect','view=columns') ORDER BY COLUMN_ORDINAL;
 ```
 
-기본 target과 직접 선택한 target의 컬럼이 다를 수 있습니다. 그래서 projection과 이름, 타입,
-target을 **실제 조회와 같게** 지정해야 결과 컬럼이 일치합니다.
+이 결과는 `/records` 데이터셋을 기준으로 합니다. `group=/table`을 선택하면
+그룹 바로 아래의 데이터셋을 각각 열로 읽기 때문에 결과 열이 달라질 수 있습니다.
+실제 조회와 동일한 `target`, 경로, `project.*`와 `type.*`를 유지한 채 확인하세요.
 
 바깥 SELECT의 집계나 표현식이 만든 컬럼은 이 방법으로 확인할 수 없습니다. JDBC 메타데이터나
 `SQLDescribeCol` 같은 클라이언트 API를 사용합니다.

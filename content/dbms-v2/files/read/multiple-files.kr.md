@@ -1,15 +1,26 @@
 ---
 type: dbms-v2
-title: 여러 파일과 압축 파일
+title: 여러 파일과 압축 파일 읽기
 weight: 60
 toc: true
 original: /kr/dbms/dfq/multiple-files/
+description: 여러 파일을 한 번에 읽는 조건과 이름 기준 열 결합, glob 및 압축 입력의 차이를 확인합니다.
+nextstep: files/read/remote-read
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-Machbase 9.0에서는 같은 방식으로 접근하는 파일 여러 개를 한 번의 `READ`로 조회할 수 있습니다. 예를 들어 일별 센서 파일을 DB에 적재하지 않고 전체 건수와
-합계를 구할 수 있습니다.
+오전과 오후 기록을 합칠 때는 **원본 위치**, **파일 형식**, **컬럼 구조**를 대조합니다.
+세 조건을 모두 만족하면 Machbase 9.0 Standard Edition의 `READ` 한 번으로 일별 합계를 계산합니다.
+
+| 두 파일의 관계 | 권장 방법 |
+|---|---|
+| 같은 헤더의 CSV 두 개 | [두 경로를 위치 인자로 전달](#two-csv) |
+| 같은 이름의 CSV 열이 다른 순서로 등장 | `header=true`와 `union_by_name=true` 지정 |
+| HTTP와 HTTPS, CSV와 JSON 등 서로 다른 입력 | [각각 조회한 뒤 UNION ALL](/kr/dbms-v2/files/read/remote-read/#https-union) |
+| 같은 날짜의 값이 파일 사이에서 중복 | 파일 출처와 업무 키 확인 후 필요한 행을 명시적으로 선택 |
+
+여러 파일을 합치면 행도 모두 합쳐집니다. 서로 다른 파일에 같은 관측이 복제돼 있다면 합계도 중복됩니다.
 
 ## 입력 방식 선택 {#input-methods}
 
@@ -55,7 +66,7 @@ ORDER BY id;
 | 3 | 30 |
 | 4 | 40 |
 
-명시 목록은 지정한 순서로 처리합니다. 같은 경로를 두 번 지정하면 오류입니다. 서로 다른 파일에 있는 같은 값은 모두 유지하므로 중복 행도 집계에 포함됩니다. 표시 순서는
+두 방식 모두 네 행이며 v를 합하면 100입니다. 명시 목록은 지정한 순서로 처리합니다. 같은 경로를 두 번 지정하면 오류입니다. 서로 다른 파일에 있는 같은 값은 모두 유지하므로 중복 행도 집계에 포함됩니다. 표시 순서는
 ORDER BY로 정하세요.
 
 ### 일반 경로에서 glob 사용하기
@@ -114,5 +125,7 @@ Parquet codec, NPZ member 압축, MCAP chunk 압축과 HDF5 filter는 각 컨테
 
 ## 여러 파일을 함께 검사하기
 
-[COPY FROM FILE](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from)로 여러 파일을 함께 검사하면 파일 간 중복도 확인할 수 있습니다.
+[VALIDATE COPY](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from)로 여러 파일을 함께 검사하면 파일 간 중복도 확인할 수 있습니다.
 `SOURCE_ROW`는 파일 간에 이어지지만 `START_LINE`은 파일마다 1부터 시작합니다.
+
+`union_by_name`은 여러 파일의 **입력 열끼리** 맞춥니다. 적재문의 [`BY NAME`](/kr/dbms-v2/sql/syntax/validate/#mapping)은 SELECT 결과 또는 파일의 열을 **대상 테이블의 열**에 맞춥니다.
