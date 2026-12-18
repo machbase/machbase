@@ -9,8 +9,14 @@ original: /kr/dbms/reference/support-scope-constraints/backup-mount/
 
 {{< dbms_since >}}
 
-예를 들어 지난달 센서 이력을 확인할 때는 읽기 전용 마운트로 시작합니다.
-다른 환경에서 서비스까지 재개해야 한다면 백업 시점으로 복원한 뒤 별도 검증이 필요합니다.
+지난달 이력 한 건만 확인할 때는 운영 DB를 유지한 채 지원되는 이미지를 읽기 전용으로
+마운트합니다. 장애가 난 인스턴스로 서비스를 재개해야 한다면 복원 대상과 백업 체인을
+따로 준비하고 복원 결과를 대조합니다.
+
+1. 아래 에디션 표에서 **백업을 만들 서버와 읽을 서버**를 각각 확인합니다.
+2. [이미지 종류](#image-type)에서 DB 전체인지, 특정 테이블인지, 어느 시점까지 포함하는지 확인합니다.
+3. [물리 형식](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#dbms-90-array-meta)이 맞지 않으면
+   직접 마운트하거나 복원하지 말고 원래 지원 버전에서 [논리 반출](/kr/dbms-v2/operations/install/upgrade/#storage-format-migration)을 검토하세요.
 
 {{< v2-path "복구 경로 선택" "원본 보존" "이미지 종류 확인" "에디션 대조" "격리 환경 검증" >}}
 
@@ -27,6 +33,9 @@ original: /kr/dbms/reference/support-scope-constraints/backup-mount/
 | `machadmin -r` 복구 | O | X | 빈 물리 DB 경로에 인스턴스 복원 |
 
 ### 이미지별 사용 경로 {#image-type}
+
+다음 표는 Standard의 사용 경로입니다. Cluster에서 백업이 가능해도
+같은 이미지에 아래의 Standard 전용 마운트와 복원 명령을 적용할 수 있다는 뜻은 아닙니다.
 
 | 갖고 있는 백업 | 사용할 수 있는 경로 | 주의할 점 |
 |---|---|---|
@@ -45,13 +54,24 @@ original: /kr/dbms/reference/support-scope-constraints/backup-mount/
 
 ## 테이블 타입별 백업 지원
 
+첫 번째 표에서 해당 에디션이 지원하는 작업인지 확인한 뒤 읽으세요.
+아래의 ‘MOUNT 후 조회’는 마운트할 수 있는 Standard 이미지의 경우입니다.
+
 | 테이블 유형 | BACKUP 지원 | MOUNT 후 조회 | 비고 |
 |------------|:-----------:|:------------:|------|
 | TAG 테이블 | O | O | |
 | LOG 테이블 | O | O | |
 | LOOKUP 테이블 | O | O | |
 | TRANSACTION 테이블 | O | O | |
-| VOLATILE 테이블 | X | X | 메모리 기반으로 백업 불가 |
+| VOLATILE 테이블 | X | X | 메모리의 데이터 행은 백업·마운트 대상에서 제외 |
+
+VOLATILE은 서버를 다시 시작하면 테이블 정의가 남아도 행이 사라집니다.
+[원본에서 상태를 재구성하는 방법](/kr/dbms-v2/tables/volatile/operations-lifecycle/)을 준비하세요.
+
+시간 범위가 있는 백업과 최종 증분을 비교할 때는 **기대하는 값도 다릅니다**.
+[복원 확인 실습](/kr/dbms-v2/cookbook/check-restore/)에서 1월 기간 이미지는 2행과 합계 21,
+나중의 전체 백업과 증분은 4행과 합계 46입니다. 결과가 다르면 먼저 복원한 이미지 종류와
+끝 시점을 대조하고 원본을 유지하세요.
 
 
 <a id="정본"></a>

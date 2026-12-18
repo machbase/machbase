@@ -12,21 +12,39 @@ description: 접속 성공 뒤에도 타입의 실제 반환 형식, 바인딩�
 
 {{< dbms_since >}}
 
-Machbase 서버와 SDK의 버전이 다르면 기본 연결은 가능하더라도 최신 인증, 메타데이터,
-Named Bind Parameter 기능이 제한될 수 있습니다. 이 절에서는 서버와 SDK 버전 조합별 지원
-범위와 업그레이드 순서를 설명합니다.
+## 9.0으로 옮기는 앱에서 확인할 항목
+
+{{< dbms_since "v9.0.0" >}}
+
+새 서버에서 로그인이 되더라도 입력과 조회까지 같은 결과를 내는지 확인해야 합니다.
+제품 버전, 앱이 실제로 불러온 [드라이버 버전](#sdk-버전-확인), 연결에서 양쪽이 지원하는
+Native 통신 버전은 서로 다른 값입니다. 물리 백업의 호환 여부는 [META 버전](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#dbms-90-array-meta)으로
+따로 판단합니다.
+
+| 먼저 실행할 작업 | 앱에서 확인할 것 |
+|---|---|
+| 날짜와 시각 읽기 | [TIME의 소수 초](/kr/dbms-v2/sql/types/time/)가 필요한 자릿수까지 남는지 확인 |
+| 길이가 다른 측정 배열 읽기 | [4.0.5 지원 여부](#array-extension-negotiation)와 행의 실제 길이 확인 |
+| 빈 문자열 또는 0바이트 입력 | [입력 API에 따른 NULL과 빈 값](#실제-빈-값의-전송)을 따로 시험 |
+| 같은 준비문을 다른 값으로 재실행 | [실행 후 반환 타입 정보](#native-드라이버의-타입-정보-갱신)가 바뀔 때 앱의 읽기 방식 확인 |
+| 긴 조회 취소 | [SDK별 취소 방식](/kr/dbms-v2/connect/sdk-support-scope/)과 취소 후 같은 연결을 계속 쓸 수 있는지 확인 |
+
+예를 들어 8.7 드라이버로 기존 길이 3의 배열을 읽는 데 성공했어도 길이 2 또는 빈 배열을
+같이 받을 수 있다고 판단하면 안 됩니다. 9.0에서 새 데이터 타입과 가변 길이 배열을 쓸 때는
+서버와 드라이버 **모두** Native 4.0.5 지원 여부를 확인하세요.
 
 ## 서버와 SDK 버전 호환 표
+
+다음은 **8.5와 8.7.0 간**의 기본 연결과 기능 범위입니다. 9.0의 새 타입과 입력 기능은 위 점검표를 따릅니다.
 
 | 서버 버전 | 8.5 클라이언트 드라이버 | 8.7.0 클라이언트 드라이버 |
 |-----------|:---------------------:|:---------------------:|
 | **8.7.0 서버** | 제한적 호환 | 완전 호환 |
 | **8.5 서버** | 완전 호환 | 하위 호환, 8.7.0 이름 API 미지원 |
 
-- **완전 호환**: 같은 버전 조합입니다. 실제 사용 가능 기능은 Edition, 테이블 유형과
-  SDK별 지원 범위에 따르며, 해당 기능이 포함된 빌드를 사용해야 합니다.
-- **제한적 호환**: 기본 연결은 가능하나 8.7.0 신규 기능(AUTH KEY 확장 등)이 동작하지 않을 수 있습니다.
-- **하위 호환**: 8.5 서버 범위의 기능만 사용 가능합니다.
+- **완전 호환**은 같은 버전의 조합입니다. 에디션·테이블·SDK별 지원 범위는 여전히 적용됩니다.
+- **제한적 호환**은 기본 연결이 가능해도 새 서버의 이름 기반 바인딩 같은 기능을 쓰지 못할 수 있음을 뜻합니다.
+- **하위 호환**에서는 8.5 서버가 제공하는 기능만 사용할 수 있습니다.
 
 ## Machbase 8.7.0 SDK의 주요 변경 사항
 
@@ -34,23 +52,29 @@ Named Bind Parameter 기능이 제한될 수 있습니다. 이 절에서는 서�
 
 ### AUTH KEY 인증 확장
 
-8.7.0에서 AUTH KEY challenge 인증 방식이 확장되었습니다.
+8.7.0으로 이전할 때는 설치한 클라이언트가 서버에 등록한 공개키와 같은 서명 방식을
+지원하는지 확인합니다. AUTH KEY는 Cluster의 8.5.0, Standard의 8.5.3부터 사용할 수 있습니다.
 
-- 지원 서명 방식: `ECDSA`, `RSA_PKCS1_V15`, `RSA_PSS`
-- 8.5 이하 드라이버는 신규 서명 방식(`RSA_PSS`)을 지원하지 않을 수 있습니다.
-- AUTH KEY 인증을 사용하는 경우 드라이버를 8.7.0으로 업데이트하십시오.
+- 지원 서명 방식은 `ECDSA`, `RSA_PKCS1_V15`, `RSA_PSS`입니다.
+- 8.5를 사용하는 경우에도 패치와 드라이버 종류에 따라 지원 방식이 다릅니다.
+  8.7.0으로 전환할 때는 인증을 지원하는 해당 버전의 드라이버로 새 연결을 먼저 확인합니다.
+
+아래는 기존 사용자에게 키를 추가하는 형식입니다. 생략 기호를 실제 **공개키**로 바꾸고
+만료일과 설명을 지정합니다. [키 등록과 교체 절차](/kr/dbms-v2/operations/security/authentication-auth-key/)에서
+활성 상태와 새 연결을 확인한 뒤 기존 키를 정리하세요.
 
 ```text
 -- AUTH KEY 등록 (서버)
 ALTER USER app_user ADD AUTH KEY (
     KEY='-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n',
-    VALID_BEFORE='2047-12-31'
+    VALID_BEFORE='2047-12-31',
+    COMMENT='app_user key'
 );
 ```
 
 ### 연결 문자열 호환성
 
-Machbase SQLCLI와 ODBC에서 AUTH KEY 관련 파라미터:
+Machbase SQLCLI와 ODBC에서는 다음 옵션으로 인증 모드와 키 파일, 서명 방식을 지정합니다.
 
 ```ini
 AUTH_MODE=CHALLENGE;
@@ -58,7 +82,8 @@ AUTH_KEY_FILE=./private_key.pem;
 AUTH_SIG_SCHEME=ECDSA;
 ```
 
-8.5 드라이버는 `AUTH_SIG_SCHEME` 파라미터를 무시할 수 있습니다.
+8.5 드라이버는 빌드에 따라 `AUTH_SIG_SCHEME`을 처리하지 않을 수 있습니다.
+옵션을 전달한 뒤 실제 [서명 방식과 클라이언트 지원 범위](/kr/dbms-v2/operations/security/authentication-auth-key/#auth-sig-scheme)를 대조하세요.
 
 ### Nullable 메타데이터
 
@@ -77,10 +102,9 @@ AUTH_SIG_SCHEME=ECDSA;
 
 숫자 ARRAY와 선택 컬럼 APPEND는 8.7부터 지원합니다. 9.0에서는 [Native 버전별 지원 범위](#array-extension-negotiation)를 확인하세요.
 
-ARRAY의 SQL 요소 위치와 Machbase 전용 SDK position은 0-based입니다. 기존 1-based SQL,
-sparse 객체와 indexed Append target은 위치를 1씩 낮춥니다. 저장 데이터와 dense ARRAY
-요소 순서는 바뀌지 않습니다. JDBC parameter ordinal이나 `java.sql.Array` slice처럼
-표준 API가 정의한 1-based 위치는 이 변경의 대상이 아닙니다.
+SQL에서 `A[0]`은 첫 원소입니다. Machbase 전용 SDK의 희소 배열과 요소별 Append 위치도
+0부터 셉니다. 기존 코드가 1부터 센 경우에만 위치를 1씩 낮추세요.
+저장된 원소 순서와 JDBC의 첫 매개변수 번호 1, `java.sql.Array`의 부분 읽기 위치는 유지합니다.
 
 Cluster Edition은 coordinator, broker와 warehouse를 모두 ARRAY를 지원하는 같은 DBMS
 빌드로 구성합니다. 혼합 버전 상태에서는 ARRAY DDL이나 ARRAY 데이터를 사용하는
@@ -93,7 +117,11 @@ SQL과 SDK별 요구사항은
 
 ## SDK 버전 확인
 
-JDBC:
+아래는 **이미 연결한 프로그램 안에서** 드라이버 버전을 읽는 코드입니다.
+서버는 [V$VERSION](/kr/dbms-v2/operations/install/validation-checklist/#version)에서 별도로 확인합니다.
+드라이버의 버전 문자열만으로 실제 통신에서 사용하는 기능을 확정할 수는 없습니다.
+
+### JDBC
 
 ```java
 Connection conn = DriverManager.getConnection(url, props);
@@ -101,19 +129,25 @@ DatabaseMetaData meta = conn.getMetaData();
 System.out.println("Driver: " + meta.getDriverVersion());
 ```
 
-Machbase SQLCLI:
+### Machbase SQLCLI
 
 ```c
 SQLGetInfo(conn, SQL_DRIVER_VER, buf, sizeof(buf), NULL);
 ```
 
-ODBC:
+### ODBC
 
 ```c
 SQLGetInfo(conn, SQL_DRIVER_VER, buf, sizeof(buf), NULL);
 ```
 
 ## 업그레이드 권장 사항
+
+**9.0으로 전환할 때**는 기존 드라이버로 읽을 데이터와 새 드라이버가 필요한 데이터를 구분합니다.
+[버전별 SQL 변경](/kr/dbms-v2/reference/support-scope-constraints/compatibility-version/#upgrade90)과
+실제 반환 결과를 함께 점검한 후 새 열 타입을 배포하세요.
+
+**8.5에서 8.7.0으로 전환할 때**는 다음 사항을 확인합니다.
 
 1. 서버와 SDK를 같은 버전(8.7.0)으로 함께 업그레이드하십시오.
 2. SDK를 순차적으로 업그레이드하는 경우, 업그레이드 기간 동안 8.5 SDK가 8.7.0 서버에 제한적으로 연결될 수 있음을 인지하십시오.
@@ -129,6 +163,8 @@ SQLGetInfo(conn, SQL_DRIVER_VER, buf, sizeof(buf), NULL);
 ## 실제 빈 값의 전송
 
 {{< dbms_since "v9.0.0" >}}
+
+하나의 빈 문자열도 전달 방법에 따라 뜻이 다릅니다. 아래 표에서 앱의 실제 호출 방법을 찾으세요.
 
 | 입력 | 의미 |
 |---|---|
@@ -155,6 +191,18 @@ INSERT는 오류입니다. Cluster는 관련 함수를 지원하는 같은 버�
 {{< dbms_since "v9.0.0" >}}
 
 서버와 SDK 양쪽이 Native 4.0.5 이상이면 가변 길이와 대형 ARRAY 메타데이터를 자동으로 사용합니다. 별도 기능 플래그는 필요 없습니다. 8.7(4.0.4)은 상한 1,024 이하에서 선언 길이와 같은 dense 값과 전체 NULL을 처리합니다. 짧은 값, 빈 배열 또는 상한 1,024 초과 컬럼의 메타데이터 요청은 호환 오류를 반환합니다.
+
+예를 들어 `A DOUBLE[3]`의 네 값을 비교합니다. 앱에서는 SQL 질의의
+[ARRAY_LENGTH 결과](/kr/dbms-v2/sql/types/array/#배열의-길이와-null-확인)와 받은 배열의 길이를 대조하세요.
+
+| 입력 | 실제 길이 | 4.0.4에서 확인할 점 |
+|---|---:|---|
+| `[10,NULL,30]` | 3 | 선언 길이와 같은 배열. 가운데 원소만 비어 있음 |
+| `[10,30]` | 2 | 짧은 배열이므로 4.0.5 필요 |
+| `[]` | 0 | 빈 배열이므로 4.0.5 필요 |
+| `NULL` | NULL | 배열 전체가 없는 상태 |
+
+### 전송 형식이 필요한 드라이버 구현자용
 
 | 값 | dense 길이 헤더 |
 |---|---|

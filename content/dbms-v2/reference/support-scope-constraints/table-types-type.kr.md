@@ -12,7 +12,20 @@ description: 테이블 유형이 정해졌다면 해당 행의 입력·변경·�
 
 {{< dbms_since >}}
 
-Machbase는 용도에 따라 다섯 가지 테이블 유형을 제공합니다. 각 테이블 유형은 설계 목적에 따라 지원하는 기능 범위가 다릅니다.
+## 어떤 작업이 꼭 필요한가요?
+
+동일한 설비라도 온도 이력과 관리 정보는 갱신 방식이 다릅니다. 아래 표는 **지원되는 작업과 대상 조건**을 함께 설명합니다.
+
+| 하고 싶은 작업 | 선택할 테이블과 조건 |
+|---|---|
+| 특정 장치의 잘못된 온도만 보정 | 시간축 TAG. 8.7 이상 Standard에서 태그와 시각을 모두 제한 |
+| 가장 오래된 로그부터 지우기 | [LOG 보존형 삭제](/kr/dbms-v2/tables/log/operations-lifecycle/). 임의의 행에 일반 `DELETE WHERE` 적용 불가 |
+| 같은 현장에 속한 여러 장비의 상태 변경 | [LOOKUP 일반 조건식](/kr/dbms-v2/tables/lookup/predicate-update-delete/) 사용. 8.7부터 지원 |
+| 장치 번호로 메모리 상태 한 건 변경 | [VOLATILE](/kr/dbms-v2/tables/volatile/data-input-mutation/#volatile-primary-key-update)의 기본 키 일치 조건 사용 |
+| 두 테이블의 변경을 함께 취소 | 같은 연결의 [TRANSACTION](/kr/dbms-v2/reference/support-scope-constraints/rdb/) 테이블 사용 |
+
+종합 표에서 `DELETE`가 O인 경우에도 지울 행을 지정하는 방법은 다릅니다.
+특히 VOLATILE은 조건부 삭제에 기본 키가 필요하며 `WHERE`를 빼면 모든 행이 삭제됩니다.
 
 ## 테이블 유형 개요
 
@@ -22,9 +35,12 @@ Machbase는 용도에 따라 다섯 가지 테이블 유형을 제공합니다. 
 | **LOG** | 로그와 이벤트를 정의한 컬럼에 순차 저장, 텍스트 검색 |
 | **LOOKUP** | 메타데이터, 코드 테이블, 참조 데이터 (UPDATE/DELETE 지원) |
 | **VOLATILE** | 메모리 기반 서버 상태와 캐시, 재시작 시 데이터 소멸 |
-| **TRANSACTION** | 트랜잭션이 필요한 일반 관계형 데이터 |
+| **TRANSACTION** | {{< dbms_since "v8.7.0" >}} Standard의 트랜잭션이 필요한 일반 관계형 데이터 |
 
 ## 테이블 유형별 기능 지원 종합 표
+
+아래는 Standard를 기준으로 합니다. Cluster 배포라면 먼저 [에디션별 지원표](/kr/dbms-v2/reference/support-scope-constraints/edition/)로
+지원 여부를 확인하세요. 예를 들어 Cluster에서 TAG 생성이 가능해도 측정 데이터 UPDATE는 지원하지 않습니다.
 
 | 기능 | TAG | LOG | LOOKUP | VOLATILE | TRANSACTION |
 |------|:---:|:---:|:------:|:--------:|:---:|
@@ -38,6 +54,7 @@ Machbase는 용도에 따라 다섯 가지 테이블 유형을 제공합니다. 
 | **집계 및 검색** | | | | | |
 | ROLLUP | O | X | X | X | X |
 | 텍스트 검색 (KEYWORD INDEX) | X | O | X | X | X |
+| BM25, HNSW, IVF 검색 인덱스 (9.0) | X | X | X | X | O |
 | **JSON** | | | | | |
 | JSON 컬럼 | O | O | O | X | O |
 | JSON path query | O | O | O | X | O |
@@ -56,7 +73,12 @@ Machbase는 용도에 따라 다섯 가지 테이블 유형을 제공합니다. 
 | Subquery | O | O | O | O | O |
 | VIEW | O | O | O | O | O |
 
-> 기호: O = 지원, X = 미지원, △ = 일부 지원 또는 제약 있음
+> O는 지원, X는 미지원, △는 일부 지원 또는 추가 제약이 있음을 뜻합니다.
+
+‘최신값 조회’ 행은 TAG 전용 통계와 접근 방식을 가리킵니다. 다른 유형에서 최근 기록을 확인하려면
+시각과 동률을 구별할 수 있는 열로 정렬하거나, 9.0 Standard에서 그룹별 시각을 지정할 수 있을 때
+[LATEST ON](/kr/dbms-v2/query/latest/)을 검토하세요. LOG의 KEYWORD와 TRANSACTION의
+[BM25 검색](/kr/dbms-v2/sql/syntax/search-syntax/)은 용도와 사용 구문이 다릅니다.
 
 Append가 지원하는 테이블 유형은 클라이언트 API에 따라 다릅니다. 사용하는 언어와 API의
 지원 범위는 [SDK Append 지원표](/kr/dbms-v2/connect/sdk-support-scope/#append-table-type-matrix)를
@@ -71,22 +93,20 @@ DECIMAL은 다섯 가지 테이블 유형에서 사용할 수 있는 정확한 �
 ARRAY ADD/DROP은 Standard Edition의 LOG, VOLATILE, LOOKUP, TRANSACTION, TAG METADATA에서
 지원합니다. TAG 열의 `△`는 TAG DATA 일반 컬럼을 ALTER로 추가할 수 없고 TAG METADATA만
 지원한다는 의미입니다. Cluster Edition에서는 LOG 경로만 지원합니다. 정확한 문법과 기존
-row의 DEFAULT 규칙은 [DDL 문법](/kr/dbms-v2/sql/syntax/ddl-syntax/#add-column)과
+행에 대한 DEFAULT 규칙은 [DDL 문법](/kr/dbms-v2/sql/syntax/ddl-syntax/#add-column)과
 [숫자 ARRAY 타입](/kr/dbms-v2/sql/types/array/)을 참고하십시오.
 
 ## 주요 제약 상세
 
 ### TAG 테이블 UPDATE 제약 (△, Standard Edition)
 
-TAG 테이블의 UPDATE는 다음 조건을 모두 만족해야 합니다.
-
-Cluster Edition에서는 TAG data UPDATE를 사용할 수 없습니다.
+8.7부터 Standard Edition의 시간축 TAG에서 아래 조건을 모두 만족해야 측정값을 바꿀 수 있습니다.
 
 - `WHERE` 절에 태그 선택 조건(`name =`, `name IN`, `name LIKE`) 포함
 - `WHERE` 절에 BASETIME 컬럼 조건 포함
 - SET 대상은 실제 데이터 컬럼
 - `time` (BASETIME) 컬럼과 `name` 컬럼, 메타데이터 컬럼은 data UPDATE로 수정 불가
-- SET 우변에서 기존 행의 컬럼을 참조할 수 없으며, 상수, bind, column-free 식만 사용 가능
+- SET 오른쪽에는 상수, 바인딩한 값, 기존 행의 열을 참조하지 않는 식만 사용
 
 아래 예제는 **9.0 Standard의 실습용 TAG 테이블**에서만 실행합니다.
 다른 실습에서 만든 `SENSOR_DATA`가 LOG라면 `UPDATE` 자체가 허용되지 않아
@@ -107,7 +127,10 @@ INSERT INTO scope_sensor_tag VALUES
     ('sensor01', TO_DATE('2026-07-01 12:00:00', 'YYYY-MM-DD HH24:MI:SS'), 100);
 ```
 
-태그명과 시간 조건을 함께 지정하면 실제 측정값을 변경할 수 있습니다.
+먼저 `SELECT name, time, value FROM scope_sensor_tag ORDER BY time;`으로 두 행을 확인합니다.
+2024년의 20과 2026년의 100이 모두 보일 때만 진행하세요. 예상과 다르면
+[입력 직후의 조회](/kr/dbms-v2/architecture/visibility/)를 확인하고 데이터를 다시 넣지 마세요.
+아래는 태그명과 시각으로 범위를 한정해 두 번째 행만 수정합니다.
 
 ```sql
 UPDATE scope_sensor_tag
@@ -119,6 +142,7 @@ SELECT name, time, value FROM scope_sensor_tag ORDER BY time;
 ```
 
 2024년의 측정값은 20으로 남고 2026년의 측정값만 100에서 101로 바뀝니다.
+아래 [시간 범위 조회](#tag-테이블-최신값과-시간-범위-조회)까지 이 테이블을 유지하세요.
 
 다음 문장은 **변경할 수 없는 BASETIME을 지정해 오류를 확인하는 예**입니다.
 `WHERE`에 태그와 시간을 모두 넣어도 `SET`에서 시간 축을 변경할 수 없습니다.
@@ -137,6 +161,19 @@ UPDATE scope_sensor_tag
 
 LOOKUP과 VOLATILE 테이블의 각 DML은 문장 단위로 반영됩니다. 여러 DML을 `BEGIN`과
 `COMMIT`/`ROLLBACK`으로 묶는 TRANSACTION 테이블 트랜잭션에는 참여하지 않습니다.
+
+재시작 후 행의 유지 여부도 구분하세요. 예를 들어 새 테이블에 자동 번호 1과 2를 발급한 뒤
+서버를 다시 시작하고 새 행 하나를 추가하는 경우입니다.
+
+| 테이블 | 재시작 직후 기존 행 | 다음 자동 번호 |
+|---|---:|---:|
+| LOOKUP | 2행 | 3 |
+| TRANSACTION | 2행 | 3 |
+| VOLATILE | 정의만 남고 0행 | 1 |
+
+VOLATILE은 [원본에서 캐시를 다시 채울 절차](/kr/dbms-v2/tables/volatile/operations-lifecycle/)가 필요합니다.
+재시작 전과 후에 같은 번호가 나올 수 있으므로 [자동 번호](/kr/dbms-v2/sql/syntax/auto-increment-syntax/)만으로
+두 시기의 기록을 연결하지 마세요.
 
 ### JSON 컬럼 지원 범위
 
@@ -161,6 +198,8 @@ WHERE name = 'sensor01'
 ```
 
 위의 실습 데이터만 있다면 첫 조회는 두 행, 두 번째는 측정값 20인 한 행입니다.
+두 번째의 `BETWEEN`은 1월 2일 00시 정각도 포함합니다. 날짜별 보고서에서 다음 날의 첫 행을
+중복 집계하지 않으려면 시작 시각 이상, 다음 날 자정 미만으로 제한하세요.
 실습이 끝난 뒤 직접 만든 테이블만 `DROP TABLE scope_sensor_tag`로 정리하세요.
 
 ## 새 컬럼 타입
