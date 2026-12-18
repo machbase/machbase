@@ -110,9 +110,22 @@ SPACE는 그 약속에 이름을 붙여 두는 장치입니다. 모델을 실행
 나왔는지 검증하지는 않습니다. 차원이 같아도 서로 다른 모델의 벡터를 한 컬럼에 섞으면 의미
 검색이 깨집니다.
 
-VECTOR(4096)은 저장할 수 있지만 SQL `DOUBLE[4096]`으로 CAST할 수는 없습니다. ARRAY 선언
-상한이 65,536이어도 CAST가 되는 것은 아니므로, 큰 벡터는 native SDK 결과나
-`VECTOR_TO_JSON(V)`의 TEXT로 읽습니다.
+### 벡터의 원소 수 확인하기 {#vector-array}
+
+{{< dbms_since "v9.0.0" >}}
+
+9.0 Standard에서 4,096차원 벡터를 같은 길이의 숫자 배열로 변환할 수 있습니다.
+질문 벡터가 모델에서 기대한 차원과 일치하는지 먼저 확인합니다.
+아래는 짧은 입력을 0으로 채운 뒤 **변환된 배열 길이**를 검사하는 실습입니다.
+
+```sql
+SELECT ARRAY_LENGTH(CAST(TO_VECTOR('[1,2,3]',4096) AS DOUBLE[4096])) AS N;
+SELECT ARRAY_LENGTH(CAST(TO_VECTOR('[1,2,3]',4096) AS FLOAT[4096])) AS N;
+```
+
+두 결과는 모두 4096입니다. 처음 세 숫자만 의미가 있는 예시이므로 실제 임베딩으로 사용하지 마세요.
+문자로 읽으려면 `VECTOR_TO_JSON(V)`을, 앱으로 가져가려면 [SDK의 VECTOR 처리](/kr/dbms-v2/ai-search/application-integration/)를 확인하세요.
+[숫자 배열의 실제 길이](/kr/dbms-v2/sql/types/array/)도 함께 비교하세요.
 
 입력이 전체 SQL NULL이면 각 함수의 계약대로 NULL을 전파합니다. 타입이 맞지 않는 입력까지
 허용한다는 뜻은 아닙니다.

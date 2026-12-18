@@ -49,3 +49,6 @@ ORDER BY id;
 [포맷별 배열 복원 규칙](/kr/dbms-v2/files/export/types/#numeric-arrays)
 
 같은 실습 데이터를 사용하는 사례를 마친 후에만 정리하세요. [배열 테이블 정리](/assets/dbms-v2/cookbook/array-cleanup.sql)
+
+정리 SQL은 `EDGE_AXIS`만 삭제합니다. 출력 파일은 남으므로 다시 실습할 때는
+새 파일 이름을 쓰고 `COPY`와 `READ`의 경로를 함께 바꾸세요.

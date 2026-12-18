@@ -7,6 +7,8 @@ original: /kr/dbms/getting-started/choose-next-doc/
 description: 센서 수집, CSV 검사, 앱 개발, 장애 대응 등 지금 맡은 일에 맞는 문서부터 읽으세요.
 ---
 
+{{< dbms_since >}}
+
 ## 바로 실행할 실습
 
 {{< v2-cards >}}

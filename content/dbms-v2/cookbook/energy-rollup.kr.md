@@ -35,17 +35,18 @@ ORDER BY name, bucket;
 
 ## 결과 해석
 
-| 구간 시작 | 원본 행 수 | 평균(kW) |
+| 구간 시작 | 유효 전력값 수 | 평균(kW) |
 |---|---:|---:|
 | 10:00 | 2 | 13 |
 | 10:02 | 2 | 13 |
 
+`COUNT(value)`는 NULL을 제외합니다. 이 실습에서는 네 건 모두 전력값이 있습니다.
 10시와 10시 1분의 10, 16은 평균 13입니다. 다음 두 값 12, 14의 평균도 13입니다.
 평균은 같지만 피크는 다르므로 피크를 보려면 최댓값 통계나 원본을 함께 확인합니다.
 
 ## 내 데이터에 적용할 때
 
-결과가 아직 없으면 집계 진행 상태부터 확인하세요. 생성한 [ROLLUP을 먼저 삭제](/assets/dbms-v2/cookbook/rollup-cleanup.sql)한 후 원본을 정리합니다.
+결과가 아직 없으면 집계 진행 상태부터 확인하세요. 생성한 [`EDGE_RU`를 먼저 삭제](/assets/dbms-v2/cookbook/rollup-cleanup.sql)한 후 원본 `EDGE_POWER`를 정리합니다.
 
 [ROLLUP 조회](/kr/dbms-v2/tables/rollup/query-syntax-rollup/)
 

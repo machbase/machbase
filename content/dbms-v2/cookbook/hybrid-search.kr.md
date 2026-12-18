@@ -48,4 +48,5 @@ FROM HYBRID_SEARCH(
 
 [검색 방식과 인덱스 선택](/kr/dbms-v2/ai-search/search-indexes/)
 
-같은 실습 데이터를 사용하는 사례를 마친 후에만 정리하세요. [검색 실습 정리](/kr/dbms-v2/ai-search/troubleshooting/)
+벡터 검색과 혼합 검색을 모두 마치면 [검색 실습 정리](/kr/dbms-v2/ai-search/troubleshooting/#정리)에서
+직접 만든 `M89_DOCS`만 삭제하세요.

@@ -18,6 +18,19 @@ INSERT INTO V2_TEMPS (name, time, value)
 VALUES ('motor-A', TO_DATE('2026-01-01 10:00:30'), 36);
 ```
 
+## 입력 성공과 조회 결과 구분
+
+INSERT의 결과가 1행이면 다시 입력하지 않습니다. 아래의 좁은 시간 조건으로 곧바로 읽으면
+TAG의 입력 반영 시점 때문에 일시적으로 0행이 나올 수 있습니다.
+같은 WHERE 조건을 유지한 채 SELECT만 다시 실행하세요.
+
+이 실습에서는 다음 명령으로 버퍼를 내린 뒤 측정값을 확인합니다.
+운영 중인 모든 입력마다 호출하는 명령은 아닙니다.
+
+```sql
+EXEC TABLE_FLUSH(V2_TEMPS);
+```
+
 ```sql
 SELECT name, time, value
 FROM V2_TEMPS
@@ -26,7 +39,9 @@ WHERE name = 'motor-A'
   AND time <  TO_DATE('2026-01-01 10:00:31');
 ```
 
-10시 00분 30초의 값 36이 한 건 나오는지 확인합니다.
+입력이 반영되면 10시 00분 30초의 값 36이 한 건입니다.
+계속 보이지 않으면 연결한 DB와 태그 이름, 세션 시간대를 대조하고
+[읽기 경로와 가시성](/kr/dbms-v2/architecture/visibility/)을 확인하세요.
 같은 입력을 여러 번 실행했다면 먼저 [중복 처리 조건](/kr/dbms-v2/ingestion/quality/)을 확인하세요.
 
 ## 어떤 열을 직접 넣을까요?

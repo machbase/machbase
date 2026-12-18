@@ -71,15 +71,31 @@ UPDATE ch9_err_pk SET code = 'KO' WHERE code = 'KR';
 `TEXT`, `CLOB`, `BLOB`, `BINARY`는 LOOKUP 컬럼으로 사용할 수 없습니다.
 긴 문자열은 `VARCHAR`로 선언하고, 원문 보관이 필요하면 LOG 테이블에 분리합니다.
 
+기존에 `memo TEXT`로 설계했다면 해당 정의로 컬럼을 추가하지 마세요.
+짧은 비고는 최대 길이를 정해 `memo VARCHAR(256)`으로 선언합니다.
+긴 정비 일지는 LOG에 저장하고 LOOKUP에는 문서 번호와 요약만 둡니다.
+이렇게 하면 자주 조회하는 기준 정보와 계속 쌓이는 정비 이력을 따로 관리할 수 있습니다.
+
+예를 들어 LOOKUP에서 국가별 비고를 보관할 때는 다음과 같이 구성합니다.
+
 ```sql
--- 실패: 지원하지 않는 컬럼 타입입니다. (ERR-02173)
-ALTER TABLE ch9_err_pk ADD COLUMN (memo TEXT);
+CREATE LOOKUP TABLE ch9_note (
+    code VARCHAR(16) PRIMARY KEY,
+    memo VARCHAR(256)
+);
+INSERT INTO ch9_note VALUES ('KR', '국내 출하');
+SELECT memo FROM ch9_note WHERE code = 'KR';
 ```
+
+조회 결과는 `국내 출하`입니다.
 
 JSON은 일반 컬럼으로 사용할 수 있습니다. 사용 범위는
 [JSON 컬럼과 조회](/kr/dbms-v2/tables/lookup/json-column-query/)를 참고하십시오.
 
+직접 만든 실습 테이블만 정리합니다. 앞의 기본 키 실습을 생략했다면 두 번째 문장은 건너뜁니다.
+
 ```sql
+DROP TABLE ch9_note;
 DROP TABLE ch9_err_pk;
 ```
 

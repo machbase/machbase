@@ -7,7 +7,8 @@ original: /kr/dbms/time-series-sql/latest/
 description: 현재 상태판에서 수집 주기가 서로 다른 여러 장비의 마지막 유효 시각을 함께 봅니다.
 ---
 
-[모터 두 대 실습](/kr/dbms-v2/cookbook/latest/)에서 M1은 20초, M2는 14초가 최신입니다. 마지막 측정이 6초 늦은 장비와 측정값이 NULL인 장비는 상태가 다릅니다. [동률](/kr/dbms-v2/troubleshooting/tie-conflict/) 또는 결측을 구분해 표시하세요.
+[모터 두 대 실습](/kr/dbms-v2/cookbook/latest/)에서 M1은 20초, M2는 14초가 최신입니다. 두 모터 모두 10초 간격으로 측정하지만 시점이 다릅니다. M2의 최신 측정은 M1보다 6초 전입니다.
+마지막으로 측정한 시각과 그때의 값이 NULL인지는 따로 확인합니다. [동률](/kr/dbms-v2/troubleshooting/tie-conflict/) 또는 결측을 구분해 표시하세요.
 
 {{< dbms_since "v9.0.0" >}}
 

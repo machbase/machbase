@@ -24,7 +24,10 @@ CSV를 서버가 읽을 수 있는 디렉터리에 두고 SQL의 `/srv/dfq/`를 
 
 ## 1. 입력 파일 준비 {#prepare}
 
-먼저 `validate.sql`로 실습 테이블을 만들고 검사합니다.
+[CSV 오류 찾기](/kr/dbms-v2/cookbook/validate-csv/)에서 이미 검사했다면 아래 1~3단계를 건너뛰고
+같은 연결에서 [4단계](#load)로 이동합니다.
+
+처음 실습한다면 `validate.sql`로 실습 테이블을 만들고 검사합니다.
 `load.sql`은 4단계부터 한 문장씩 실행합니다.
 두 파일은 아래 SQL을 모은 것이므로 같은 단계를 두 번 실행하지 마세요.
 
@@ -160,5 +163,14 @@ SELECT ID, LABEL FROM ZZ_SENSOR ORDER BY ID;
 마지막 기본 적재 후 `V$INSERT_RESULT`에는 5단계의 검사 결과가 남습니다.
 실제 반영은 삽입 건수와 대상 조회로 확인합니다.
 LOG와 TAG에 원본을 다시 넣으면 관측값이 중복될 수 있습니다.
+
+## 실습을 마친 뒤 {#cleanup}
+
+결과를 대조한 뒤 이 실습에서 직접 만든 테이블만 삭제하세요. 파일이 남아 있어도 테이블을
+다시 만든 뒤 적재하면 새로운 실습을 시작할 수 있습니다.
+
+```sql
+DROP TABLE ZZ_SENSOR;
+```
 
 [VALIDATE](/kr/dbms-v2/sql/syntax/validate/) · [COPY FROM](/kr/dbms-v2/sql/syntax/copy-syntax/#copy-from) · [V$INSERT_ERRORS](/kr/dbms-v2/reference/system-catalog/virtual-table-full/#insert-errors) · [CSV](/kr/dbms-v2/files/read/formats/csv/#empty-load)

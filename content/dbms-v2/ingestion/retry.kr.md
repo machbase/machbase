@@ -19,9 +19,10 @@ SELECT execution_id, operation, target_table, status, apply_status,
 FROM V$INSERT_RESULT;
 ```
 
-| 보이는 상태 | 다음 행동 |
+| APPLY_STATUS와 필요한 경우 STATUS | 다음 행동 |
 |---|---|
-| NOT_APPLIED | 원본을 수정하고 같은 조건으로 재검증 |
+| NOT_APPLIED + VALID | 저장 전 검사만 통과. 입력 수와 대상이 맞으면 실제 적재 실행 |
+| NOT_APPLIED + INVALID | 거부 사유를 확인하고 원본을 수정한 뒤 같은 조건으로 재검증 |
 | PENDING_COMMIT | 같은 연결에서 정상 행을 확정할지 취소할지 결정 |
 | COMMITTED 또는 APPLIED | 저장된 키는 제외하고 거부된 행만 준비 |
 | ROLLED_BACK | 취소 범위와 데이터를 확인하고 다시 수행 |

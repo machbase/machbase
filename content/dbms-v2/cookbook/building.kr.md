@@ -11,6 +11,8 @@ nextstep: cookbook/validate-csv
 
 ## 입력과 실행 조건
 
+이미 [건물과 설비 상세 실습](/kr/dbms-v2/tables/tag/patterns-scenarios/#building-sensors)에서 같은 표본을
+만들었다면 기존 데이터를 확인하고 준비 SQL은 생략하세요. 처음 실습하는 경우에만
 [건물 4의 계층과 측정값 준비](/assets/dbms-v2/cookbook/building-setup.sql)를 실행합니다.
 `BIM_NODE`는 TRANSACTION 테이블, `BIM_USAGE`는 TAG 테이블입니다.
 `WITH RECURSIVE`부터 마지막 SELECT까지 한 문장으로 실행하세요.
@@ -37,8 +39,8 @@ WHERE d.name IN (SELECT sensor FROM tree WHERE sensor IS NOT NULL)
 
 | 집계 범위 | 측정 건수 | 합계 |
 |---|---:|---:|
-| 고유 계량기 | 2 | 11 |
-| 설비별로 조인한 결과의 합 | 4 | 22 |
+| **현재 SQL의 결과 한 행** · 고유 계량기 | 2 | 11 |
+| 비교값 · 설비별 두 행을 다시 합산했을 때 | 4 | 22 |
 
 M5의 구간 사용량 2와 9를 한 번씩만 더하면 11입니다. 설비 5와 7의 보고서에는 각각 11을 표시해도 되지만,
 두 값을 다시 더하면 공유 계량기의 기록이 중복됩니다. 건물 밖의 M9는 포함되지 않습니다.

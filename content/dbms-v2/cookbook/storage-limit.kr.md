@@ -24,14 +24,20 @@ SELECT TYPE, VIOLATE_STATUS, VIOLATE_MSG FROM V$LICENSE_INFO;
 
 ## 결과 해석
 
-| 기본 Express의 점검 예시 | 로그 | 새 SELECT |
+조회가 가능할 때의 예입니다. `TYPE`이 `EXPRESS`이고 `VIOLATE_STATUS`가 0이어도
+`VIOLATE_MSG`가 `Valid : DBS storage (65.10/64.00 GiB), limit 80.00 GiB`라면
+기본 용량 64 GiB를 넘어 65.10 GiB를 사용 중입니다. 조회는 가능하지만 공간 확보가 필요합니다.
+
+아래 표는 사용량별 판정 기준입니다. 64 GiB부터 80 GiB까지 양 끝을 포함해 Neo 경고 대상입니다.
+
+| 기본 Express의 점검 예시 | 경고와 판정 | 새 SELECT |
 |---|---|---|
 | 49 GiB | MM-WARN | 허용 |
 | 65 GiB | MM-WARN, Neo 경고 대상 | 허용 |
-| 정확히 80 GiB | MM-WARN | 허용 |
+| 정확히 80 GiB | MM-WARN, Neo 경고 대상 | 허용 |
 | 80 GiB + 1바이트 | SELECT=blocked | SYS 포함 차단 |
 
-위 쿼리는 조회가 가능한 동안에만 동작합니다. 오류 3038이 발생하면 서버 로그의 최근 성공 점검 기록부터 확인합니다.
+조회가 차단되면 `V$LICENSE_INFO`도 읽을 수 없습니다. 오류 3038이 발생하면 서버 로그의 최근 성공 점검 기록부터 확인합니다.
 
 {{< v2-lab "license" "용량 경계에서 차단 조건 확인" "" >}}
 
