@@ -14,9 +14,10 @@ import sys
 from railroad import diagram
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'data/dbms-v2/grammar.json'
+OUT = ROOT / 'data/dbms-v2'
+LABELS = Path(__file__).with_name('grammar_labels.json')
 LOCK = Path(__file__).with_name('grammar.lock.json')
-BASE = '/kr/dbms-v2/'
+BASES = {'kr': '/kr/dbms-v2/', 'en': '/dbms-v2/', 'ja': '/ja/dbms-v2/'}
 LINKS = {
     '조회문':'sql/syntax/select-syntax/', '시간 조인':'sql/syntax/time-series-join-syntax/',
     'WITH 절':'sql/syntax/cte-syntax/', '테이블':'tables/', '대상':'sql/syntax/dml-syntax/',
@@ -112,7 +113,14 @@ def digest(data):
     return sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def build(engine):
+def build(engine, lang='kr'):
+    labels = json.loads(LABELS.read_text(encoding='utf-8'))
+
+    def translate(label):
+        if lang == 'kr' or not re.search('[가-힣]', label):
+            return label
+        return labels[label][lang]
+
     qpp = Path(engine)/'qp/src/qpp'
     files = ['parse.ly','parse1.ly','qppHintParse.ly','qppLexer.re','qppHintLexer.re']
     sql,alt,hints = (productions(qpp/f) for f in files[:3])
@@ -135,9 +143,13 @@ def build(engine):
         return ' '.join(lookup[w] for w in row if lookup[w])
     def add(slug,title,expr,note):
         assert slug not in paths
-        targets = {k: BASE + v for k, v in LINKS.items()}
-        svg, ebnf = diagram(expr, title, targets)
-        narrow, short = diagram(expr, title, targets, lane_width=270)
+        # Translate display names only. SQL tokens, grammar operations and paths stay intact.
+        targets = {translate(k): BASES[lang] + LINKS[k]
+                   for k in re.findall(r'<([^<>]+)>', expr) if k in LINKS}
+        expr = re.sub(r'<([^<>]+)>', lambda m: '<' + translate(m[1]) + '>', expr)
+        title, note = translate(title), translate(note)
+        svg, ebnf = diagram(expr, title, targets, lang=lang)
+        narrow, short = diagram(expr, title, targets, lane_width=270, lang=lang)
         if short.split() != ebnf.split():
             raise ValueError(f'{slug}: wrapping changed the SQL syntax')
         entry = {'title':title,'text':ebnf,'svg':svg,'note':note}
@@ -280,10 +292,14 @@ def main():
     ap.add_argument('engine',type=Path,help='Path to the engine source checkout')
     ap.add_argument('--write',action='store_true',help='Refresh reviewed outputs')
     a=ap.parse_args()
-    diagrams,lock=build(a.engine)
-    print(len(diagrams),'diagrams;',len(lock['productions']['main']),'SQL rule groups')
     failed=False
-    for p,data in ((LOCK,lock),(OUT,diagrams)):
+    outputs=[]
+    for lang in BASES:
+        diagrams,lock = build(a.engine,lang)
+        print(lang, len(diagrams),'diagrams;',len(lock['productions']['main']),'SQL rule groups')
+        outputs.append((OUT / lang / 'grammar.json', diagrams))
+    outputs.append((LOCK,lock))
+    for p,data in outputs:
         now=json.dumps(data,indent=2,ensure_ascii=False,sort_keys=True)+'\n'
         if a.write:
             p.write_text(now)

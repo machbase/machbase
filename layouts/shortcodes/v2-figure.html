@@ -1,5 +1,5 @@
 {{- $name := .Get 0 -}}
-{{- $d := index (index site.Data "dbms-v2").figures $name -}}
+{{- $d := index (index (index site.Data "dbms-v2") site.Language.Lang).figures $name -}}
 {{- if not $d }}{{ errorf "Missing DBMS figure %s at %s" $name .Position }}{{ end -}}
 <figure class="v2-figure">
 <figcaption>{{ $d.title }}</figcaption>

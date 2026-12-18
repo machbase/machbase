@@ -1,4 +1,3 @@
-{{- if or (ne .item.Identifier "dbms-v2") (eq .currentPage.Lang "kr") -}}
 {{- $currentPage := .currentPage -}}
 {{- $link := .link -}}
 {{- $item := .item -}}
@@ -95,6 +94,4 @@
     {{- or (T $item.Identifier) $item.Name | safeHTML -}}
   </span>
 </a>
-{{- end -}}
-
 {{- end -}}

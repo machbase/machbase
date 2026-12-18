@@ -1,5 +1,5 @@
 <div class="inline-finder" data-filter>
-  <label>함수 이름 또는 활용 목적 <input type="search" placeholder="예) MAX, 시간, 순위, NULL"></label>
+  <label>{{ T "v2FunctionName" }} <input type="search" placeholder="{{ T "v2FunctionHint" }}"></label>
   <span role="status"></span>
   <ul hidden>
     {{- range .Page.RegularPages.ByTitle -}}

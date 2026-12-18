@@ -1,0 +1,188 @@
+sql: 이 조건의 SQL
+joinMode: JOIN 방식
+eventTime: 이벤트 시각
+sec: 초
+exact: '{0}초에 실측이 있어 그 값 {1}을 그대로 사용합니다.'
+outside: 두 실측으로 감쌀 수 없는 시각입니다. 범위 밖의 값을 연장하지 않으므로 결과는 NULL입니다.
+gap: 양쪽 실측 간격 {0}초
+gapExceeded: 두 실측의 간격 {0}초가 MAX GAP {1}초를 초과하므로 결과는 NULL입니다.
+linear: 두 실측 사이의 시간 비율로 추정한 값입니다.
+windowMean: 이벤트 직전 60초부터 현재까지 측정 {0}건의 평균은 {1}입니다. 합산할 관측을 아래에서 확인하세요.
+windowSize: 현재 행 포함 · 60초 창
+relative: 기준 대비
+queryTime: 조회 시각
+chosen: 선택 실측
+value: 값
+atOffsets: 이벤트 {0}초에서 1분 전·현재·1분 후의 세 시각을 만들고 각 시각에 ASOF를 적용합니다. 이후 관측이 없어도 직전 값은 남습니다.
+eventId: 이벤트 ID
+motorId: 모터 ID
+readingTime: 실측 시각
+splice: 이벤트 {0}은 다음 이벤트까지 {1}행에 나타납니다. 첫 행에는 해당 시점까지 알려진 모터값을 붙이고 새 측정마다 갱신합니다.
+asof: 같은 시각을 포함한 직전
+lt: 같은 시각을 제외한 직전
+nearest: 앞뒤에서 가장 가까운
+tolerance: 허용차 5초 안에서 {0} 관측을 찾습니다.
+atTime: 선택 시각 {0}초, 측정값 {1}.
+noValue: 조건에 맞는 관측이 없어 결과는 NULL입니다.
+timeSelection: 이벤트 {0}초. 선택된 실측 {1}.
+eventAt: 이벤트 {0}초
+readingSeconds: 선택한 실측 시각(초)
+readings: 관측값
+selection: 선택 방식
+target: 목표 행 수
+deviation: 허용 편차
+stride: 선택 간격(행)
+ids: 선택된 ID {0}
+chartKey: 가로축 ID · 채운 점은 선택한 원본
+m4: 구간의 첫 값·최솟값·최댓값·끝값 후보를 중복 제거한 뒤 시간순으로 선택합니다.
+minmax: 구간에서 작은 값과 큰 값을 고릅니다.
+lttb: 삼각형의 면적을 비교해 변화가 큰 지점을 남깁니다.
+uniform: 행 위치를 기준으로 고르게 선택합니다.
+cadence: 일정한 행 간격으로 선택하고 마지막 행도 남깁니다.
+sdt: 편차를 기준으로 기울기가 유지되는 구간을 압축합니다.
+selected: 원본 8행 중 {0}행 선택. ID는 {1}입니다.
+currentId: 현재 ID
+preceding: 앞쪽 행 수
+sum: ID {0}부터 {1}까지 합산
+current: 현재
+frame: 현재 행을 포함해 {0}행을 더합니다.
+interval: 시간 간격
+meanAlt: '{0}초마다 구한 모터 평균 {1}개'
+vertical: 세로축  구간 평균
+starts: 첫 세 구간의 시작
+count: 건수
+mean: 평균
+grouped: 18개 실측을 {0}초 간격으로 묶으면 관측이 있는 구간은 {1}개입니다. 빈 구간의 막대는 표시하지 않습니다.
+licenseBase: 라이선스 기준
+used: DBS 사용량
+boundary: 경계 확인
+noExtra: 추가 없음
+oneMore: 1바이트 추가
+ok: 정상
+warn: 로그 경고
+neoWarn: Neo 경고 대상
+blocked: 새 SELECT 차단
+check: 이번 점검
+log: 로그
+newSelect: 새 SELECT
+writes: 쓰기
+deny: 차단
+allow: 허용
+express: 기본 Express
+up: EXPRESS-UP 예시
+bound: '{0}의 제한 용량은 {1} GiB입니다.'
+over: 한도를 초과해 SYS를 포함한 모든 계정의 새 SELECT가 거절됩니다.
+within: 경계값과 같거나 작으므로 조회할 수 있습니다.
+simulated: 측정이 성공한 시점의 모의 판정입니다.
+timezone: 표시 시간대
+utc: UTC 기준 시각
+zone: 지역
+sameTime: 같은 순간의 시계값
+local: 선택한 지역은 {0}입니다. 뉴욕의 11월 두 예시는 시계값이 01:30으로 같아도 UTC 오프셋이 다릅니다. 지역 표기는 브라우저의 시간대 자료를 사용합니다.
+method: 실행 방식
+collect: COPY · 오류 수집
+recheck: 수정 파일 재검증
+tooLong: 길이 초과
+invalid: 숫자 변환 실패
+duplicate: 키 중복
+line: 원본 줄
+verdict: 판정
+readRejected: 읽기 거부
+targetRejected: 대상 거부
+inserted: 삽입
+validHelp: 정상 2건도 쓰지 않습니다. 읽기 실패 1건은 SELECT_ROWS에 포함되지 않아 대상 검사는 4건입니다.
+ignoreHelp: 읽기 오류 건너뛰기와 ON ERROR IGNORE를 함께 사용합니다. 처음에 비어 있던 테이블에 ID 1과 3만 저장합니다.
+fixedHelp: ID 1과 3을 먼저 저장한 뒤 수정 파일만 검사한 상태입니다. 중복을 제외한 ID 2와 4를 실제 적재하면 총 4건입니다.
+lastStatement: 마지막 실행 문장
+step: 순서
+stmt: 문장
+newTable: 새 테이블
+none: 없음
+uncommitted: 미확정
+committed: 확정
+undone: 취소
+kept: 유지
+beginHelp: 같은 연결에서 트랜잭션을 시작합니다.
+insertA: 다른 연결에는 아직 A가 보이지 않습니다.
+createHelp: 9.0 Standard에서 대상 DDL은 앞선 A를 먼저 커밋합니다. 이 예제에서는 테이블 생성도 성공합니다.
+insertB: B는 새 테이블을 생성한 뒤 입력했으므로 아직 확정되지 않았습니다.
+rollbackHelp: 마지막 ROLLBACK은 B를 취소합니다. A와 새 테이블은 남습니다.
+emptyField: 빈 필드 처리
+keepEmpty: 빈 문자열 보존
+toNull: 인용 여부와 무관하게 NULL로 변환
+csvRow: CSV 행
+qty: 수량
+length: LABEL의 길이
+nullHelp: null_values=""와 allow_quoted_nulls=true로 바꾼 두 NULL은 집계에서 빠집니다.
+zeroHelp: 숫자 0과 문자 0, 길이가 0인 값도 각각 하나의 값입니다.
+combine: 결합 방법
+eachNode: 노드별 JOIN
+afterDistinct: DISTINCT 후 LEFT JOIN
+building: 건물 4
+floor: 층 40
+direct: 직속
+asset5: 설비 5
+asset6: 설비 6
+asset7: 설비 7
+role: 구분
+samples: 측정 건수
+total: 합계
+inHelp: M5의 측정값 2와 9는 한 번씩만 합산합니다. M6에는 측정값이 없습니다.
+joinHelp: M5가 두 설비에 연결돼 같은 측정이 각각 표시됩니다. 두 행을 더한 22를 건물 전체 사용량으로 쓰면 중복입니다.
+leftHelp: 센서 이름을 먼저 중복 제거합니다. 기간 조건은 ON에 두고 COUNT(d.name)으로 M6의 관측 수를 0으로 표시합니다.
+tie: 동률 정책
+time: 시각
+key: 키
+seq: 순번
+measurement: 측정값
+t18: 18초
+tieFail: 같은 키의 최신 관측 두 건을 구별할 수 없어 ERR-02391이 발생합니다.
+tieFirst: 작은 순번 1을 선택합니다. 결과 ID는 301입니다.
+tieLast: 큰 순번 2를 선택합니다. 결과 ID는 302입니다.
+searchTask: 검색 목적
+term: 정확한 용어
+similar: 유사한 내용
+both: 용어와 의미 결합
+input: 입력
+rank: 순위 기준
+machineName: 장비 명칭
+score: 텍스트 점수
+queryVector: 질문 벡터
+distance: 벡터 거리
+bothInputs: 두 입력
+combined: 결합 점수
+textHelp: 고장 코드나 부품 이름을 포함한 문단은 키워드 검색으로 좁힙니다.
+vectorHelp: 같은 모델과 차원으로 만든 질문 벡터와 문서 벡터를 비교합니다.
+hybridHelp: 장비명과 증상 설명을 함께 반영합니다. 실제 후보 수와 가중치는 질문별로 평가하세요.
+csv: 헤더와 타입을 지정하고 자동 감지를 끈 표본입니다. 첫 범위에서 세 행을 얻습니다.
+jsonl: 처음 100행으로 구조를 확인합니다. 전체 합계를 구할 때는 나머지 범위도 읽습니다.
+parquet: 파일이 64 KiB보다 작아 마지막 구간 하나에 파일 전체가 포함됩니다.
+mcap: 파일 끝을 확인한 뒤 메시지 위치를 찾아 여러 범위를 더 읽습니다.
+file: 실습 파일
+mode: 읽기 조건
+partial: 범위 지원
+full: 전체 응답
+snapshot: 고정 사본
+received: '{0} 파일 {1}바이트 중 첫 응답으로 {2}바이트 수신'
+request: 요청
+fileAll: 전체 파일
+firstResponse: 첫 응답
+fixed: source.consistency=strong을 지정하면 고정 사본을 준비하기 위해 파일 전체를 받습니다.
+complete: 서버가 범위 요청에 파일 전체를 응답했습니다. SQL 결과가 같아도 첫 응답 크기는 달라질 수 있습니다.
+readAt: 정지 경보를 다시 보는 시각
+alarmReport: 경보는 10시 정각입니다. {0}까지 수신한 기록 중 직전 온도는 {1}°C입니다. 관측별 시각과 선택 여부를 아래 표에 표시합니다.
+measuredDot: ● 측정
+receivedDot: ■ 수신
+ten: 10시 정각 기준
+alarm: 정지 경보
+row: 행
+measured: 측정
+receipt: 수신
+pending: 수신 전
+afterAlarm: 경보 뒤 측정
+picked: 선택
+prior: 더 이른 측정
+alarmChoice: 정지 직전의 측정은 {0}입니다. 온도 {1}°C, 진동 Y축 {2} mm/s입니다.
+early: B는 1초 전에 측정했지만 아직 수신하지 못했습니다.
+later: C를 먼저 받았지만 경보 후의 측정이므로 제외합니다.
+latest: 늦게 도착한 B를 추가하면 경보 전 마지막 측정이 바뀝니다.

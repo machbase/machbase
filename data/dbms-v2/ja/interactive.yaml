@@ -1,0 +1,64 @@
+open: 目次を開く
+close: 目次を閉じる
+copied: コピーしました
+select: 選択してコピーしてください
+sqlSyntax: SQL 書式
+transcript: 実行記録
+onlySql: SQL のみコピー
+fullLog: 記録をコピー
+copy: コピー
+loading: ドキュメントを読み込んでいます…
+loadError: 検索インデックスを読み込めません。目次から選ぶか、しばらくしてからもう一度お試しください。
+frequent: よく参照されるトピック
+searchCount: 該当するページ {0} 件
+none: 該当するページがありません。別の語句や SQL キーワードをお試しください。
+reset: 元のサイズ
+larger: 拡大
+matches: 該当 {0} 件
+total: 全 {0} 件
+heading: 見出し
+entry: 項目
+hint: 先頭の列、説明、見出しから検索
+found: '{0} 件一致しました。項目を選択すると本文に移動します。'
+notFound: 一致する項目がありません。
+topics:
+  query/joins/interpolate: 補間|線形補間|欠測値|interpolation|interpolate join
+  query/latest: 最新値|最終値|最新データ|latest on
+  sql/syntax/copy-syntax#copy-from: CSV 取込|CSV 取り込み|CSV インポート|ファイル取込|ファイルの取込|copy from file|copy from
+  ingestion/validate-load: 不良データ|CSV 検証|エラー行|事前検証|validate copy|取込前検証
+  reference/system-catalog/virtual-table-full#insert-errors: 挿入エラー|拒否行|エラー行の確認|V$INSERT_ERRORS|V$INSERT_RESULT|V$INSERT_ERROR_SUMMARY
+  troubleshooting/express-3038: 容量超過|容量制限|クエリ制限|SELECT 制限|3038|ERR-03038|ライセンス違反|storage exceeds
+  operations/license: ライセンス|Express|EXPRESS-UP
+  troubleshooting/tie-conflict: 2391|ERR-02391|同順位|同時刻の競合|E_TIE_CONFLICT
+  reference/error-codes#join-future: 2393|ERR-02393|結合順序|後続テーブル
+  sql/syntax/select-syntax#inner-join-errors: 2101|ERR-02101|結合条件
+  getting-started/press-incident: 停止アラーム|PRESS-07|遅れて届いた値|モーター停止
+  files/read/remote-read/ranges: リモートファイル|リモート読み取り|範囲読み取り|remote_range|Range リクエスト|ETag
+  files/export/types#numpy-fields: 配列の復元|配列のエクスポート|配列長の比較
+  cookbook: 実習|例題|cookbook|活用事例|レシピ
+  sql/grammar: 構文図|構文ダイアグラム|BNF|EBNF|文法
+  whats-new/upgrade: 互換性|アップグレード|移行
+  getting-started/edge-platform: エッジ|エッジコンピューティング|産業用データプラットフォーム|産業データ
+  reference/sqlstate: SQLSTATE
+  reference/error-codes#recursive-input: 2392|ERR-02392|再帰エラー
+  sql/syntax/window-function-over-syntax#window-expressions: 前の値|直前の値|変化量|差分|lag|lead
+  query/subsample: ダウンサンプリング|グラフの点数削減|サンプリング|subsample|標本選択|サンプル選択|間引き
+  sql/syntax/cte-syntax: 階層検索|階層問い合わせ|組織図|再帰|with recursive
+  sql/types/array: 配列|array
+  connect/python: python|パイソン
+  operations/admin/backup-restore-mount: バックアップ|復元|リストア|リカバリ|backup|restore
+  operations/install: インストール|サーバーのインストール|セットアップ
+  query/time-zones: タイムゾーン|時間帯|時差|timezone
+  ingestion: データ入力|データ取込|データの書き込み|データ取り込み
+  files/read: ファイル読み取り|ファイル照会|ファイルを読む|dfq|read
+  files/export: エクスポート|ファイル出力|ファイルへの保存|dfe|copy to file
+  schema-design: テーブル選択|テーブル設計|スキーマ|設計
+  whats-new: 9.0|新機能|変更点
+  ai-search: ベクトル検索|セマンティック検索|hybrid|ハイブリッド検索
+  troubleshooting/server-connection: 接続エラー|接続失敗|接続できない|サーバーエラー
+  files/read/formats/csv#empty-load: NULL|空の値|空文字列|空文字
+  getting-started/quick-start: クイックスタート|はじめに|quick start
+  ai-search/graph-search: GraphRAG|グラフ検索|グラフ探索|関係検索|ナレッジグラフ|グラフをたどる
+  ai-search/document-rag: RAG|BGE-M3|文書検索|文書埋め込み
+  ai-search/ollama: Ollama|回答生成
+  query/select: SELECT の基本|最初の SELECT

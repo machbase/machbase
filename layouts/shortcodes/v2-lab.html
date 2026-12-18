@@ -2,9 +2,9 @@
 {{- $cap := .Get 1 -}}
 {{- if not (in (slice "join" "samples" "rows" "buckets" "license" "timezone" "validate" "txn" "nulls" "hierarchy" "press" "ranges" "tie" "retrieval") $kind) }}{{ errorf "Unexpected lab %q at %s" $kind .Position }}{{ end }}
 <section class="lab" data-lab="{{ $kind }}" data-preset="{{ .Get 2 | default "" }}" aria-label="{{ $cap }}">
-  <div class="lab-head"><strong>{{ $cap }}</strong><span>예시 데이터</span></div>
+  <div class="lab-head"><strong>{{ $cap }}</strong><span>{{ T "v2Demo" }}</span></div>
   <div class="lab-inputs"></div>
   <div class="lab-view"></div>
   <p class="lab-answer" aria-live="polite"></p>
-  <noscript>대화형 예제에는 JavaScript가 필요합니다. 아래 본문의 SQL과 결과표도 참고하세요.</noscript>
+  <noscript>{{ T "v2NoScript" }}</noscript>
 </section>

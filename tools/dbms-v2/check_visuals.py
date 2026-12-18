@@ -67,7 +67,7 @@ def verify(connection):
         samples["gaps"] = gaps
         selected = {}
         for method in ["lttb", "minmax", "m4", "uniform", "cadence", "sdt"]:
-            count = range(3 if method == "lttb" else 2, 9)
+            count = range(1 if method == "cadence" else 2, 9)
             if method == 'sdt':
                 count = range(6)
             samples_for_method = []
@@ -79,6 +79,8 @@ def verify(connection):
                 assert all(samples["signal"][idx] == val for idx, val, _ in rows)
                 samples_for_method.append({"n": n, "ids": [r[0] for r in rows]})
             selected[method] = samples_for_method
+        assert selected["lttb"][0] == {"n": 2, "ids": [0, 7]}
+        assert selected["cadence"][0] == {"n": 1, "ids": list(range(8))}
         samples["selected"] = selected
         windows = {}
         for n in (1, 2, 3, 4, 7):

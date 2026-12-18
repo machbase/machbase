@@ -1,0 +1,662 @@
+{
+  "CTE 이름": {
+    "en": "CTE name",
+    "ja": "CTE 名"
+  },
+  "CTE 정의": {
+    "en": "CTE definition",
+    "ja": "CTE 定義"
+  },
+  "DB 이름": {
+    "en": "DB name",
+    "ja": "DB 名"
+  },
+  "LATEST 절": {
+    "en": "LATEST clause",
+    "ja": "LATEST 句"
+  },
+  "NULL 처리": {
+    "en": "NULL handling",
+    "ja": "NULL 処理"
+  },
+  "ROLLUP 설정": {
+    "en": "ROLLUP options",
+    "ja": "ROLLUP 設定"
+  },
+  "S3 프로필 옵션": {
+    "en": "S3 profile options",
+    "ja": "S3 プロファイル設定"
+  },
+  "SAMPLE 절": {
+    "en": "SAMPLE clause",
+    "ja": "SAMPLE 句"
+  },
+  "SELECT 본문": {
+    "en": "SELECT body",
+    "ja": "SELECT 本体"
+  },
+  "SERIES 절": {
+    "en": "SERIES clause",
+    "ja": "SERIES 句"
+  },
+  "SUBSAMPLE 절": {
+    "en": "SUBSAMPLE clause",
+    "ja": "SUBSAMPLE 句"
+  },
+  "WITH 절": {
+    "en": "WITH clause",
+    "ja": "WITH 句"
+  },
+  "값": {
+    "en": "value",
+    "ja": "値"
+  },
+  "건너뛸 수": {
+    "en": "skip count",
+    "ja": "スキップ数"
+  },
+  "건너뛸 행": {
+    "en": "rows to skip",
+    "ja": "読み飛ばす行"
+  },
+  "검색 옵션": {
+    "en": "search options",
+    "ja": "検索オプション"
+  },
+  "검색 함수": {
+    "en": "Search functions",
+    "ja": "検索関数"
+  },
+  "결과": {
+    "en": "result",
+    "ja": "結果"
+  },
+  "경계": {
+    "en": "boundary",
+    "ja": "境界"
+  },
+  "공간 이름": {
+    "en": "tablespace name",
+    "ja": "表領域名"
+  },
+  "공백 처리": {
+    "en": "trim options",
+    "ja": "空白処理"
+  },
+  "교체 옵션": {
+    "en": "replace option",
+    "ja": "置換オプション"
+  },
+  "권한": {
+    "en": "privilege",
+    "ja": "権限"
+  },
+  "그룹 키": {
+    "en": "group key",
+    "ja": "グループキー"
+  },
+  "기본 결과": {
+    "en": "default result",
+    "ja": "既定の結果"
+  },
+  "기본 키": {
+    "en": "primary key",
+    "ja": "主キー"
+  },
+  "끝": {
+    "en": "end",
+    "ja": "終了"
+  },
+  "다음 조건 쌍": {
+    "en": "next WHEN pair",
+    "ja": "次の条件と結果"
+  },
+  "단위": {
+    "en": "unit",
+    "ja": "単位"
+  },
+  "대상 객체": {
+    "en": "target object",
+    "ja": "対象オブジェクト"
+  },
+  "동률 정책": {
+    "en": "tie policy",
+    "ja": "同順位処理"
+  },
+  "롤업 이름": {
+    "en": "rollup name",
+    "ja": "ロールアップ名"
+  },
+  "메타 열": {
+    "en": "metadata column",
+    "ja": "メタデータ列"
+  },
+  "백업 경로": {
+    "en": "backup path",
+    "ja": "バックアップパス"
+  },
+  "별칭": {
+    "en": "alias",
+    "ja": "別名"
+  },
+  "뷰 이름": {
+    "en": "view name",
+    "ja": "ビュー名"
+  },
+  "비교 식": {
+    "en": "comparison",
+    "ja": "比較式"
+  },
+  "비율": {
+    "en": "ratio",
+    "ja": "比率"
+  },
+  "사용자": {
+    "en": "user",
+    "ja": "ユーザー"
+  },
+  "새 이름": {
+    "en": "new name",
+    "ja": "新しい名前"
+  },
+  "선택 목록": {
+    "en": "select list",
+    "ja": "選択リスト"
+  },
+  "설정값": {
+    "en": "value to set",
+    "ja": "設定値"
+  },
+  "설정명": {
+    "en": "setting",
+    "ja": "設定名"
+  },
+  "소유자 매핑": {
+    "en": "owner mapping",
+    "ja": "所有者の対応"
+  },
+  "순서 키": {
+    "en": "order key",
+    "ja": "順序キー"
+  },
+  "숫자": {
+    "en": "number",
+    "ja": "数値"
+  },
+  "시간 간격": {
+    "en": "interval",
+    "ja": "時間間隔"
+  },
+  "시간 조건": {
+    "en": "time condition",
+    "ja": "時間条件"
+  },
+  "시간 키": {
+    "en": "time key",
+    "ja": "時刻キー"
+  },
+  "시작": {
+    "en": "start",
+    "ja": "開始"
+  },
+  "식": {
+    "en": "expression",
+    "ja": "式"
+  },
+  "암호": {
+    "en": "password",
+    "ja": "パスワード"
+  },
+  "암호 정책": {
+    "en": "password policy",
+    "ja": "パスワードポリシー"
+  },
+  "열": {
+    "en": "column",
+    "ja": "列"
+  },
+  "열 대입": {
+    "en": "assignment",
+    "ja": "列への代入"
+  },
+  "열 정의": {
+    "en": "column definition",
+    "ja": "列定義"
+  },
+  "예상 키": {
+    "en": "expected key",
+    "ja": "想定キー"
+  },
+  "오른쪽 입력": {
+    "en": "right input",
+    "ja": "右入力"
+  },
+  "오프셋": {
+    "en": "offset",
+    "ja": "オフセット"
+  },
+  "왼쪽 입력": {
+    "en": "left input",
+    "ja": "左入力"
+  },
+  "윈도 범위": {
+    "en": "window frame",
+    "ja": "ウィンドウ範囲"
+  },
+  "이름": {
+    "en": "name",
+    "ja": "名前"
+  },
+  "이름 또는 단위": {
+    "en": "name or unit",
+    "ja": "名前または単位"
+  },
+  "인덱스": {
+    "en": "index",
+    "ja": "インデックス"
+  },
+  "인덱스 속성": {
+    "en": "index properties",
+    "ja": "インデックス属性"
+  },
+  "인덱스 열": {
+    "en": "index column",
+    "ja": "インデックス列"
+  },
+  "인덱스 유형": {
+    "en": "index type",
+    "ja": "インデックス種別"
+  },
+  "인자 목록": {
+    "en": "arguments",
+    "ja": "引数リスト"
+  },
+  "인코딩": {
+    "en": "encoding",
+    "ja": "エンコーディング"
+  },
+  "읽기 옵션": {
+    "en": "read options",
+    "ja": "読み取り設定"
+  },
+  "입력": {
+    "en": "input",
+    "ja": "入力"
+  },
+  "자동 인식": {
+    "en": "auto-detection",
+    "ja": "自動判定"
+  },
+  "저장 공간": {
+    "en": "tablespace",
+    "ja": "表領域"
+  },
+  "저장 형식": {
+    "en": "output format",
+    "ja": "出力形式"
+  },
+  "정렬 기준": {
+    "en": "sort order",
+    "ja": "並べ替えの基準"
+  },
+  "정렬 기준 시각": {
+    "en": "alignment",
+    "ja": "整列基準時刻"
+  },
+  "정밀도": {
+    "en": "precision",
+    "ja": "精度"
+  },
+  "정수": {
+    "en": "integer",
+    "ja": "整数"
+  },
+  "정책 이름": {
+    "en": "policy name",
+    "ja": "ポリシー名"
+  },
+  "조건": {
+    "en": "condition",
+    "ja": "条件"
+  },
+  "조회문": {
+    "en": "query",
+    "ja": "照会文"
+  },
+  "중복 키 처리": {
+    "en": "duplicate key action",
+    "ja": "キー重複時の処理"
+  },
+  "직전값 포함": {
+    "en": "include prevailing",
+    "ja": "直前値を含める"
+  },
+  "집계 열": {
+    "en": "aggregate column",
+    "ja": "集計列"
+  },
+  "채움 규칙": {
+    "en": "fill policy",
+    "ja": "補完規則"
+  },
+  "최대 행 길이": {
+    "en": "max. row length",
+    "ja": "最大行長"
+  },
+  "출력 경로": {
+    "en": "output path",
+    "ja": "出力パス"
+  },
+  "출처 절": {
+    "en": "provenance clause",
+    "ja": "出所情報の句"
+  },
+  "키 조건": {
+    "en": "key predicate",
+    "ja": "キー条件"
+  },
+  "테이블": {
+    "en": "table",
+    "ja": "テーブル"
+  },
+  "테이블 속성": {
+    "en": "table properties",
+    "ja": "テーブル属性"
+  },
+  "테이블 유형": {
+    "en": "table type",
+    "ja": "テーブル種別"
+  },
+  "파일 경로": {
+    "en": "file path",
+    "ja": "ファイルパス"
+  },
+  "페이지 범위": {
+    "en": "page range",
+    "ja": "ページ範囲"
+  },
+  "표본 함수": {
+    "en": "sampling function",
+    "ja": "標本選択関数"
+  },
+  "프로시저": {
+    "en": "procedure",
+    "ja": "プロシージャ"
+  },
+  "피벗 키와 값": {
+    "en": "pivot keys and values",
+    "ja": "ピボットキーと値"
+  },
+  "필드 설정": {
+    "en": "field options",
+    "ja": "フィールド設定"
+  },
+  "함수": {
+    "en": "function",
+    "ja": "関数"
+  },
+  "행 구분": {
+    "en": "line separator",
+    "ja": "行区切り"
+  },
+  "행 수": {
+    "en": "row count",
+    "ja": "行数"
+  },
+  "허용 간격": {
+    "en": "maximum gap",
+    "ja": "最大間隔"
+  },
+  "허용차": {
+    "en": "tolerance",
+    "ja": "許容差"
+  },
+  "형식": {
+    "en": "format",
+    "ja": "形式"
+  },
+  "힌트": {
+    "en": "hint",
+    "ja": "ヒント"
+  },
+  "CREATE ROLLUP · 사용자 정의": {
+    "en": "CREATE ROLLUP · custom",
+    "ja": "CREATE ROLLUP · カスタム"
+  },
+  "TIE · 동률 처리": {
+    "en": "TIE · resolve ties",
+    "ja": "TIE · 同順位の処理"
+  },
+  "TIMESTAMP · 시간축": {
+    "en": "TIMESTAMP · time axis",
+    "ja": "TIMESTAMP · 時間軸"
+  },
+  "트랜잭션 제어": {
+    "en": "Transaction control",
+    "ja": "トランザクション制御"
+  },
+  "단일 일반 컬럼을 대상으로 한 기본형입니다. 메타데이터와 필수 열의 변경 제약은 본문을 확인하세요.": {
+    "en": "This form changes one ordinary column. See the accompanying rules for metadata and required columns.",
+    "ja": "一般列を 1 列変更する基本形です。メタデータ列と必須列の変更制約は本文を確認してください。"
+  },
+  "ON으로 키를 연결한 대표 경로입니다. 입력에는 필요에 따라 별칭과 TIMESTAMP 지정을 포함합니다.": {
+    "en": "This form matches keys in ON. Add aliases and TIMESTAMP specifications to the inputs as needed.",
+    "ja": "ON でキーを対応付ける基本形です。必要に応じて入力に別名と TIMESTAMP を指定します。"
+  },
+  "FROM과 TO가 있으면 기간 백업입니다. TAG 기간 백업을 증분 체인의 시작으로 쓰지 마세요.": {
+    "en": "FROM and TO specify a time-range backup. A TAG time-range backup cannot start an incremental chain.",
+    "ja": "FROM と TO を付けると期間バックアップになります。TAG の期間バックアップを増分チェーンの起点にはできません。"
+  },
+  "WHEN과 THEN을 한 쌍으로 필요할 만큼 지정합니다.": {
+    "en": "Repeat the WHEN and THEN pair for each condition.",
+    "ja": "必要な条件の数だけ WHEN と THEN の組を指定します。"
+  },
+  "대상 컬럼 목록과 BY NAME은 동시에 지정할 수 없습니다. 여러 경로는 각각 따옴표로 감쌉니다.": {
+    "en": "Choose either a target column list or BY NAME. Quote each path separately.",
+    "ja": "格納先の列リストと BY NAME は併用できません。パスが複数あれば個別に引用符で囲みます。"
+  },
+  "기본 출력은 파일 한 개입니다. MODE와 WITH의 허용 옵션은 저장 위치에 따라 다릅니다.": {
+    "en": "The default output is a single file. The destination determines which MODE and WITH options are available.",
+    "ja": "既定の出力はファイル 1 個です。MODE と WITH に指定できるオプションは保存先によって異なります。"
+  },
+  "일반 인덱스의 이름과 대상입니다. 열 목록을 적고 유형 생략이 허용되는 대상에서는 기본 인덱스를 사용합니다.": {
+    "en": "Name the index and list its target columns. If the target allows you to omit the type, Machbase uses the default index type.",
+    "ja": "通常のインデックス名と対象列を指定します。種類を省略できる場合は既定のインデックスが使われます。"
+  },
+  "METADATA와 ROLLUP 등은 대상 유형에서 지원하는 옵션만 선택합니다.": {
+    "en": "Select only options that the table type supports, including METADATA and ROLLUP.",
+    "ja": "METADATA や ROLLUP などは対象のテーブル種別で利用できるものだけを選びます。"
+  },
+  "비밀번호로 인증하는 계정의 예입니다.": {
+    "en": "This example creates an account that uses a password.",
+    "ja": "パスワードで認証するアカウントの例です。"
+  },
+  "선택한 컬럼 이름의 수와 하위 SELECT의 결과 열 수를 맞춥니다.": {
+    "en": "The column name list must match the number of columns returned by the inner SELECT.",
+    "ja": "指定する列名の数を内側の SELECT が返す列数に合わせます。"
+  },
+  "집계 결과를 저장할 대상과 조회문을 함께 지정합니다.": {
+    "en": "Specify both the query and the table that will store the aggregate results.",
+    "ja": "集計結果を保存するテーブルと照会文を指定します。"
+  },
+  "Standard의 논리 DB에 사용할 이름을 정합니다.": {
+    "en": "Set the logical database name in Standard Edition.",
+    "ja": "Standard Edition の論理 DB 名を指定します。"
+  },
+  "조건식 기반 삭제의 기본형입니다. 저장 유형별 삭제 단위를 확인합니다.": {
+    "en": "This is the basic form of a conditional delete. Check what can be deleted for your table type.",
+    "ja": "条件を指定して削除する基本形です。テーブル種別ごとに削除単位を確認してください。"
+  },
+  "일반 인덱스의 기본형입니다.": {
+    "en": "This form drops an ordinary index.",
+    "ja": "通常のインデックスを削除する基本形です。"
+  },
+  "종속 객체를 함께 삭제하는 CASCADE는 별도 옵션입니다.": {
+    "en": "Use CASCADE if you also want to drop dependent objects.",
+    "ja": "依存オブジェクトも削除する場合は CASCADE を指定します。"
+  },
+  "인자가 있는 서버 프로시저의 예입니다.": {
+    "en": "This example invokes a server procedure with arguments.",
+    "ja": "引数を取るサーバープロシージャの例です。"
+  },
+  "FULL은 질의를 실제로 실행합니다.": {
+    "en": "FULL runs the query.",
+    "ja": "FULL はクエリを実際に実行します。"
+  },
+  "테이블 권한을 부여하는 형태입니다.": {
+    "en": "This form grants a table privilege.",
+    "ja": "テーブル権限を付与する例です。"
+  },
+  "첫 번째는 테이블 또는 별칭, 두 번째는 사용할 인덱스 이름입니다.": {
+    "en": "Specify the table name or alias first, then the index name.",
+    "ja": "最初にテーブル名または別名、次に使用するインデックス名を指定します。"
+  },
+  "SELECT 힌트 주석 안에서 지정합니다.": {
+    "en": "Put this hint inside the hint comment in SELECT.",
+    "ja": "SELECT のヒントコメント内に指定します。"
+  },
+  "이전 전체 또는 증분 백업과 새 출력 경로를 구분합니다.": {
+    "en": "Use separate paths for the preceding full or incremental backup and the new output.",
+    "ja": "直前のフルまたは増分バックアップと新しい出力先には別のパスを指定します。"
+  },
+  "값 목록은 대상 컬럼의 순서를 따릅니다. ON ERROR IGNORE는 단일 VALUES에 적용되지 않습니다.": {
+    "en": "Order the values to match the target columns. ON ERROR IGNORE does not apply to a single VALUES input.",
+    "ja": "格納先の列順に値を並べます。単一の VALUES 入力に ON ERROR IGNORE は適用されません。"
+  },
+  "BY NAME은 SELECT 앞에 둡니다. 단일 VALUES 입력과 구분하세요.": {
+    "en": "Put BY NAME before SELECT. This form takes a query as input instead of a single VALUES row.",
+    "ja": "BY NAME は SELECT の前に置きます。単一行の VALUES 入力とは構文が異なります。"
+  },
+  "동일 시각의 후보가 여러 개라면 고유한 순서 키를 지정하세요.": {
+    "en": "If readings share a timestamp, specify a sort key that distinguishes them.",
+    "ja": "同じ時刻の候補が複数ある場合は、一意に区別できる順序キーを指定してください。"
+  },
+  "반환할 행 수를 먼저 지정하는 형태입니다.": {
+    "en": "This form gives the row count first.",
+    "ja": "先に返す行数を指定する形式です。"
+  },
+  "LOAD와 COPY는 옵션 이름과 입력 범위가 다릅니다.": {
+    "en": "LOAD and COPY support different options and input sources.",
+    "ja": "LOAD と COPY ではオプション名と入力の対応範囲が異なります。"
+  },
+  "정밀도는 소수 초 자릿수입니다.": {
+    "en": "Precision is the number of fractional second digits.",
+    "ja": "精度は秒の小数部の桁数です。"
+  },
+  "별칭으로 읽기 전용 조회를 수행합니다.": {
+    "en": "Use the alias to query the mounted backup in read-only mode.",
+    "ja": "別名を使って読み取り専用で照会します。"
+  },
+  "OFFSET이 먼저 나오는 예입니다. LIMIT과 FETCH를 섞지 마세요.": {
+    "en": "OFFSET comes first in this form. Do not combine LIMIT and FETCH.",
+    "ja": "OFFSET を先に書く例です。LIMIT と FETCH は併用しないでください。"
+  },
+  "인자 수, 정렬과 프레임 지원은 함수별로 다릅니다.": {
+    "en": "Argument counts, ordering requirements, and supported frames depend on the function.",
+    "ja": "引数の数、並べ替え、フレームの対応範囲は関数によって異なります。"
+  },
+  "열로 펼칠 값과 그룹 키를 지정합니다.": {
+    "en": "Specify the values to turn into columns and the grouping keys.",
+    "ja": "列に展開する値とグループキーを指定します。"
+  },
+  "별칭이 필요 없으면 AS와 이름을 함께 생략합니다.": {
+    "en": "If you do not need an alias, omit both AS and the name.",
+    "ja": "別名が不要なら AS と名前の両方を省略します。"
+  },
+  "일반 파일의 위치 인자 형식입니다. SQL 입력·목록·검사 모드는 하단의 별도 옵션을 확인하세요.": {
+    "en": "This form uses positional file arguments. See the separate options for SQL input, listing, and inspection.",
+    "ja": "通常のファイルを位置引数で指定する形式です。SQL 入力、一覧、検査モードの個別設定は本文を参照してください。"
+  },
+  "기존 테이블의 새 이름을 지정합니다.": {
+    "en": "Give the existing table a new name.",
+    "ja": "既存のテーブルに新しい名前を指定します。"
+  },
+  "논리 DB 복원 구문입니다. 인스턴스의 오프라인 복원은 machadmin을 사용합니다.": {
+    "en": "This syntax restores a logical database. Use machadmin for an offline instance restore.",
+    "ja": "論理 DB を復元する構文です。インスタンスのオフライン復元には machadmin を使います。"
+  },
+  "DURATION은 보유 기간, INTERVAL은 정책 실행 간격입니다.": {
+    "en": "DURATION sets the retention period. INTERVAL sets how often the policy runs.",
+    "ja": "DURATION は保存期間、INTERVAL はポリシーの実行間隔です。"
+  },
+  "필요한 권한과 영향을 확인한 후 회수하세요.": {
+    "en": "Check the privilege and its effect on users before revoking it.",
+    "ja": "対象の権限と利用者への影響を確認してから取り消します。"
+  },
+  "TAG 원본에 만드는 기본 경로입니다. ORDER BY는 정렬 EXTENSION에서 사용합니다.": {
+    "en": "This is the standard form for a TAG source. ORDER BY applies to a sorted EXTENSION rollup.",
+    "ja": "元の TAG テーブルに作成する基本形です。ORDER BY は並べ替えを行う EXTENSION に使います。"
+  },
+  "프레임의 시작과 끝은 물리적인 행 순서를 기준으로 정합니다.": {
+    "en": "Frame boundaries refer to physical row positions in the specified order.",
+    "ja": "フレームの開始と終了は並べ替えた行の物理的な位置を基準に決まります。"
+  },
+  "구간을 만든 뒤 채움 방식과 정렬 기준 시각을 지정합니다.": {
+    "en": "Define the intervals, then choose a fill policy and time alignment.",
+    "ja": "区間を定義し、補完方法と基準時刻を指定します。"
+  },
+  "검색 대상과 검색 옵션은 TEXT_SEARCH, VECTOR_SEARCH, HYBRID_SEARCH에서 각각 확인합니다.": {
+    "en": "See TEXT_SEARCH, VECTOR_SEARCH, or HYBRID_SEARCH for the target and available options.",
+    "ja": "検索対象とオプションは TEXT_SEARCH、VECTOR_SEARCH、HYBRID_SEARCH の各項目を確認します。"
+  },
+  "절이 등장하는 순서입니다. 생략 가능한 절도 함께 쓸 수 있는 조합은 테이블과 질의 종류에 따라 달라집니다.": {
+    "en": "The diagram shows clause order. Which optional clauses can be combined depends on the table and query.",
+    "ja": "句を記述する順序を示します。省略可能な句の組み合わせは、テーブルやクエリの種類によって異なります。"
+  },
+  "연속 구간의 경계를 정하는 식을 지정합니다.": {
+    "en": "Use an expression to define the boundaries of a run.",
+    "ja": "連続区間の境界を決める式を指定します。"
+  },
+  "현재 연결에 적용하는 설정입니다.": {
+    "en": "The setting applies to the current connection.",
+    "ja": "現在の接続に適用する設定です。"
+  },
+  "입력별 출처 메타데이터 설정입니다.": {
+    "en": "Set provenance metadata for each input.",
+    "ja": "入力ごとに出所のメタデータを設定します。"
+  },
+  "원본 행에서 표본을 고르는 기본형입니다. 처리할 시간축과 키를 확인합니다.": {
+    "en": "This form selects samples from the input rows. Check the time axis and keys.",
+    "ja": "入力行から標本を選ぶ基本形です。対象の時間軸とキーを確認してください。"
+  },
+  "숫자 설정 변경의 예입니다. 동적 변경 가능 여부를 확인하세요.": {
+    "en": "This example changes a numeric setting. Check whether it can be changed at runtime.",
+    "ja": "数値設定を変更する例です。稼働中に変更できるか確認してください。"
+  },
+  "순번으로 후보를 구분하는 경우입니다. SPLICE에서는 입력 방향도 명시할 수 있습니다.": {
+    "en": "A sequence number breaks ties here. SPLICE also accepts an input direction.",
+    "ja": "連番で同順位の候補を区別する例です。SPLICE では入力の方向も指定できます。"
+  },
+  "시계열 연산에서 사용할 시각 컬럼을 지정합니다.": {
+    "en": "Choose the time column for time series operations.",
+    "ja": "時系列演算で使う時刻列を指定します。"
+  },
+  "각 경로가 독립 문장입니다. ROLLBACK TO는 지정한 저장점까지 변경을 되돌립니다.": {
+    "en": "Each path is a separate statement. ROLLBACK TO undoes changes back to the specified savepoint.",
+    "ja": "各経路は独立した文です。ROLLBACK TO は指定したセーブポイントまで変更を戻します。"
+  },
+  "실행 전 대상과 커밋 범위를 확인하세요.": {
+    "en": "Check the target and commit boundary before running this statement.",
+    "ja": "実行前に対象とコミット範囲を確認してください。"
+  },
+  "마운트할 때 부여한 별칭을 사용합니다.": {
+    "en": "Use the alias assigned when you mounted the backup.",
+    "ja": "マウント時に付けた別名を指定します。"
+  },
+  "지원되는 SELECT의 결과를 중복 제거 없이 이어 붙입니다.": {
+    "en": "Combine the results of supported SELECT statements and keep duplicate rows.",
+    "ja": "対応する SELECT の結果を重複行も含めて連結します。"
+  },
+  "필터가 있는 형태입니다. WHERE 생략 가능 여부는 테이블 유형에 따라 확인합니다.": {
+    "en": "This form includes a filter. Check the table type to see if WHERE can be omitted.",
+    "ja": "絞り込み条件を付ける例です。WHERE を省略できるかはテーブル種別ごとに確認してください。"
+  },
+  "뷰 이름 뒤에 결과 컬럼 목록을 지정할 수 있습니다.": {
+    "en": "An optional list of result columns can follow the view name.",
+    "ja": "ビュー名の後に結果の列リストを指定できます。"
+  },
+  "자기 참조가 있는 정의의 초기항과 재귀항은 Standard의 TRANSACTION 입력만 허용합니다.": {
+    "en": "In a recursive definition, both the anchor and recursive terms accept only TRANSACTION inputs in Standard Edition.",
+    "ja": "自己参照する定義の初期項と再帰項に使えるのは、Standard Edition の TRANSACTION 入力だけです。"
+  }
+}

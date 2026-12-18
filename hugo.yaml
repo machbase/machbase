@@ -99,7 +99,7 @@ menu:
       pageRef: /dbms
       weight: 30
     - identifier: dbms-v2
-      name: DBMS(통합v2)
+      name: DBMS(Unified v2)
       pageRef: /dbms-v2
       weight: 32
     - identifier: dbms-v85

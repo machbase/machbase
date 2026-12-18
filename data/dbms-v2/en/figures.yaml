@@ -1,0 +1,130 @@
+edge:
+  title: Collect data on site and share selected results
+  labels: [Factory floor, Edge server, Use the results]
+  left:
+    - [Sensors, Temperature and vibration]
+    - [Work orders, Alarms and repairs]
+    - [Source files, MCAP and PDF]
+  core: [Machbase DBMS, TAG · LOG · TRANSACTION, READ · SQL · vector search]
+  right:
+    - [Local decisions, Analyze alarm events]
+    - [Visualization, Neo dashboards]
+    - [Central reporting, Summaries and exports]
+  note: A collection app or Neo sends records to the DBMS, which relates them by key and time. The app extracts text and generates embeddings before storing documents.
+standard:
+  title: Request flow in Standard Edition
+  labels: [Request, Server, Storage and response]
+  left:
+    - [Collector, APPEND · INSERT]
+    - [Analytics app, SQL query]
+    - [Operator, machadmin]
+  core: [Single instance, Connections and privileges, SQL plans and storage]
+  right:
+    - [Data files, Raw data and indexes]
+    - [Response, Rows and errors]
+    - [Operations, Traces and status views]
+  note: On a single instance, ingestion and analytics share resources. Test the ingestion workload while dashboard queries run.
+cluster:
+  title: Node roles in Cluster Edition
+  labels: [Roles, Query path, Distributed storage]
+  left:
+    - [Application, Queries and writes]
+    - [Coordinator, Cluster management]
+    - [Deployer, Packages and processes]
+  core: [Broker, Handle client requests, Merge distributed results]
+  right:
+    - [Warehouse, Store data]
+    - [Warehouse, Run local queries]
+    - [Query results, Return to Broker]
+  note: This diagram summarizes the roles. Coordinator and Deployer manage the cluster. Follow the deployment guide for the actual node layout and ingestion paths.
+ingest:
+  title: Three ways to ingest data
+  labels: [Source, Decision, Ingestion method]
+  left:
+    - [Equipment, Continuous readings]
+    - [Business app, Row changes]
+    - [External files, CSV · Parquet]
+  core: [Choose a method, Order · keys · frequency, What to retry on failure]
+  right:
+    - [APPEND, Stream readings]
+    - [INSERT, Add individual rows]
+    - [COPY FROM, Load files]
+  note: Check the data with VALIDATE before a basic load. Use INSERT SELECT to calculate or filter input columns.
+file:
+  title: Query, load, and export data
+  labels: [Data source, Query and transform, Destination]
+  left:
+    - [Local files, CSV · JSONL]
+    - [Remote objects, HTTPS · S3]
+    - [Stored rows, Tables and views]
+  core: [SQL, Parse files with READ, Select columns and rows]
+  right:
+    - [Return to the app, SELECT]
+    - [Add to a table, INSERT SELECT]
+    - [Write a file, COPY TO FILE]
+  note: If you want to load file columns directly into a table, COPY FROM FILE performs the load in a single step.
+rag:
+  title: Find supporting evidence in equipment manuals
+  labels: [Inputs, Search in the DBMS, Application]
+  left:
+    - [Manual, Passages and pages]
+    - [Embedding model, Text and query vectors]
+    - [Equipment links, Models · parts · jobs]
+  core: [Find evidence, Text and vector rankings, Follow links with SQL]
+  right:
+    - [Check the source, Document ID and version]
+    - [Language model, Answer from evidence]
+    - [Reviewer, Check citations and steps]
+  note: A model running on site or externally produces embeddings or generates the answer. The DBMS searches the data and traverses relationships.
+model:
+  title: A data model for one motor
+  labels: [Field questions, Shared identifier, Where to store it]
+  left:
+    - ['How hot was it?', Temperature readings]
+    - ['What happened?', Alarms and stops]
+    - ['Who changed what?', Jobs and parts]
+  core: [Equipment key, Plant 1 · Motor 7, Reading and job times]
+  right:
+    - [TAG, Time series readings]
+    - [LOG, Event history]
+    - [TRANSACTION, Repairs and updates]
+  note: If equipment numbers repeat across plants, identify the plant and machine together. Consider LOOKUP for the current model name and VOLATILE for state you can reconstruct.
+rollup:
+  title: From per-minute statistics to an overall mean
+  labels: [Readings, Interval statistics, Query]
+  left:
+    - ['10:00', 10 · 14]
+    - ['10:01', '20']
+    - ['10:02', 12 · 14 · 20]
+  core: [Sum and count, 24 / 2     20 / 1     46 / 3, Total 90 · 6 readings]
+  right:
+    - [Minute means, 12 · 20 · 15.33…]
+    - [Overall mean, 90 ÷ 6 = 15]
+    - [Check raw data, Individual times]
+  note: When counts differ, averaging the interval means would give each interval equal weight. Divide the total of 90 by all six readings to get 15.
+backup:
+  title: From backup to service recovery
+  labels: [Preparation, Isolated restore, Verification]
+  left:
+    - [Backup type, Full or incremental]
+    - [Restore point, Version and time]
+    - [Baseline, Tables · counts · totals]
+  core: [Separate location, Inspect exit code and logs, Diagnose before startup]
+  right:
+    - [Start the instance, Check home and port]
+    - [Verify data, Counts · NULLs · dates]
+    - [Resume service, Test reads and writes]
+  note: If a restore fails, keep the original and inspect the logs first. Do not initialize a new database in the failed restore path.
+transaction:
+  title: How DDL affects rollback
+  labels: [Sequence, DDL step, After ROLLBACK]
+  left:
+    - [BEGIN, Start transaction]
+    - [INSERT A, First row]
+    - [CREATE TABLE, Request a new table]
+  core: [Commit before DDL, Commit A and run DDL, INSERT B then ROLLBACK]
+  right:
+    - [A, Committed and retained]
+    - [New table, Kept if DDL succeeded]
+    - [B, Rolled back]
+  note: This example applies to DDL that commits prior work on 9.0 Standard. Syntax errors or an active SAVEPOINT can cause rejection before that commit.

@@ -80,7 +80,7 @@ def parse(spec):
     return take(set())
 
 
-def diagram(spec, title, links, lane_width=640):
+def diagram(spec, title, links, lane_width=640, lang='kr'):
     tree = parse(spec)
     lanes = []
     for part in tree.children:
@@ -165,5 +165,7 @@ def diagram(spec, title, links, lane_width=640):
         else:
             track(36+lane.width,y,end,True)
             out.append(f'<circle cx="{end}" cy="{y}" r="5"/>')
-    svg=f'<svg role="img" aria-label="{escape(title)} 구문 경로" viewBox="0 0 {width} {height}" width="{width}" height="{height}" xmlns="http://www.w3.org/2000/svg"><title>{escape(title)} 구문</title>'+''.join(out)+'</svg>'
+    desc = {'kr':'구문 경로', 'en':'syntax diagram', 'ja':'構文図'}[lang]
+    syntax = {'kr':'구문', 'en':'syntax', 'ja':'構文'}[lang]
+    svg=f'<svg role="img" aria-label="{escape(title)} {desc}" viewBox="0 0 {width} {height}" width="{width}" height="{height}" xmlns="http://www.w3.org/2000/svg"><title>{escape(title)} {syntax}</title>'+''.join(out)+'</svg>'
     return svg,'\n    '.join(row.ebnf() for row in lanes)

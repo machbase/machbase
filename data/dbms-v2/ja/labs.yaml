@@ -1,0 +1,188 @@
+sql: この条件の SQL
+joinMode: 結合方法
+eventTime: イベント時刻
+sec: 秒
+exact: '{0} 秒に実測値があるため、その値 {1} を使います。'
+outside: 前後にそろった実測値がありません。範囲外へは外挿しないため、結果は NULL です。
+gap: 前後の実測値の間隔 {0} 秒
+gapExceeded: 実測値の間隔 {0} 秒が MAX GAP の {1} 秒を超えるため、結果は NULL です。
+linear: 前後の実測値の時間差に対するイベントの位置から推定します。
+windowMean: イベント時刻までの 60 秒間に得た {0} 件の平均は {1} です。対象の実測値は下の表で確認できます。
+windowSize: 現在行を含む 60 秒の窓
+relative: オフセット
+queryTime: 検索時刻
+chosen: 選んだ実測時刻
+value: 値
+atOffsets: イベント時刻（{0} 秒）とその 1 分前、1 分後に ASOF を適用します。新しい観測がなくても直前の値が残ります。
+eventId: イベント ID
+motorId: モーター ID
+readingTime: 測定時刻
+splice: イベント {0} は次のイベントまでに {1} 行に現れます。最初の行にはその時点までの直近のモーター測定値が入り、測定のたびに更新されます。
+asof: 同じ時刻を含む直前の
+lt: 同じ時刻を除く直前の
+nearest: 前後で最も近い
+tolerance: 許容差 5 秒以内で{0}実測値を探します。
+atTime: 選んだ時刻は {0} 秒、測定値は {1} です。
+noValue: 条件を満たす観測がないため、結果は NULL です。
+timeSelection: イベントは {0} 秒、対象の測定時刻は {1} です。
+eventAt: イベント {0}秒
+readingSeconds: 選んだ実測時刻（秒）
+readings: 観測値
+selection: 選択方法
+target: 目標行数
+deviation: 許容偏差
+stride: 選択間隔（行）
+ids: 選択した ID：{0}
+chartKey: 横軸は ID、塗りつぶした点は選択行
+m4: 区間の先頭、最小、最大、末尾の候補から重複を除き、時刻順に選びます。
+minmax: 各区間の最小値と最大値を選びます。
+lttb: 三角形の面積を比較し、変化の大きい点を残します。
+uniform: 行の位置を基準に等間隔で選びます。
+cadence: 一定の行間隔で選択し、最後の行も残します。
+sdt: 指定した偏差の範囲で傾きが保たれる区間を圧縮します。
+selected: 元の 8 行から {0} 行を選択しました。ID は {1} です。
+currentId: 現在の ID
+preceding: 先行する行数
+sum: ID {0} から {1} までの値を合計
+current: 現在
+frame: 現在行を含む {0} 行を合計します。
+interval: 時間間隔
+meanAlt: '{0} 秒間隔のモーター平均値 {1} 件'
+vertical: 縦軸：区間平均
+starts: 最初の 3 区間の開始時刻
+count: 件数
+mean: 平均
+grouped: 実測値 18 件を {0} 秒ごとにまとめると、観測がある区間は {1} 個です。空の区間には棒を表示しません。
+licenseBase: 基準容量
+used: DBS 使用量
+boundary: 境界の確認
+noExtra: 追加なし
+oneMore: 1 バイト追加
+ok: 正常
+warn: ログ警告
+neoWarn: Neo 警告対象
+blocked: 新規 SELECT を制限
+check: 今回の判定
+log: ログ
+newSelect: 新規 SELECT
+writes: 書き込み
+deny: 制限
+allow: 許可
+express: 標準の Express
+up: EXPRESS-UP の例
+bound: '{0}の容量上限は {1} GiB です。'
+over: 上限を超えているため、SYS を含むすべてのアカウントで新しい SELECT が拒否されます。
+within: 上限以下なので照会できます。
+simulated: 使用量の測定に成功した場合のシミュレーションです。
+timezone: 表示タイムゾーン
+utc: UTC 基準時刻
+zone: 地域
+sameTime: 同じ瞬間の現地時刻
+local: 選んだ地域の表示は {0} です。ニューヨークの 11 月の例はどちらも 01:30 ですが、UTC との差が異なります。地域ごとの表示にはブラウザーのタイムゾーン情報を使います。
+method: 実行方法
+collect: COPY とエラー収集
+recheck: 修正ファイルを再検証
+tooLong: 長さ超過
+invalid: 数値変換エラー
+duplicate: キー重複
+line: 元の行番号
+verdict: 判定
+readRejected: 読み取り時の拒否
+targetRejected: 格納先での拒否
+inserted: 挿入
+validHelp: 正常な 2 件も書き込みません。読み取り時に失敗した 1 件は SELECT_ROWS に含まれず、格納先での検査は 4 件です。
+ignoreHelp: 読み取りエラーのスキップと ON ERROR IGNORE を併用します。空だったテーブルに ID 1 と 3 だけを保存します。
+fixedHelp: ID 1 と 3 を保存した後、修正ファイルだけを検査した状態です。重複を除いた ID 2 と 4 を取り込むと計 4 件になります。
+lastStatement: 最後に実行した文
+step: 順番
+stmt: 文
+newTable: 新しいテーブル
+none: なし
+uncommitted: 未確定
+committed: 確定
+undone: 取り消し
+kept: 保持
+beginHelp: この接続でトランザクションを開始します。
+insertA: ほかの接続から A はまだ見えません。
+createHelp: 9.0 Standard では、この DDL が先に A をコミットします。この例ではテーブルの作成にも成功します。
+insertB: テーブル作成後に挿入した B はまだコミットされていません。
+rollbackHelp: 最後の ROLLBACK で B が取り消され、A と新しいテーブルは残ります。
+emptyField: 空フィールドの処理
+keepEmpty: 空文字列を保持
+toNull: 引用符の有無を問わず NULL に変換
+csvRow: CSV 行
+qty: 数量
+length: LABEL の長さ
+nullHelp: null_values="" と allow_quoted_nulls=true で変換した 2 つの NULL は COUNT(label) に含まれません。
+zeroHelp: 数値の 0、文字の 0、長さ 0 の文字列はいずれも値として数えます。
+combine: 結合方法
+eachNode: ノードごとに JOIN
+afterDistinct: DISTINCT 後に LEFT JOIN
+building: 建物 4
+floor: 40 階
+direct: 直下
+asset5: 設備 5
+asset6: 設備 6
+asset7: 設備 7
+role: 区分
+samples: 測定件数
+total: 合計
+inHelp: M5 の測定値 2 と 9 をそれぞれ 1 回だけ加算します。M6 に測定値はありません。
+joinHelp: M5 は 2 台の設備につながっているため、両方に同じ測定が表示されます。2 行を合算して 22 とすると、建物の使用量を二重に計上してしまいます。
+leftHelp: 先にセンサー名の重複を除きます。期間条件を ON に置き、COUNT(d.name) で M6 の件数を 0 と表示します。
+tie: 同順位の扱い
+time: 時刻
+key: キー
+seq: 連番
+measurement: 測定値
+t18: 18秒
+tieFail: 同じキーの最新の観測が 2 件あり、選択できないため ERR-02391 になります。
+tieFirst: 小さい連番 1 を選びます。結果は ID 301 です。
+tieLast: 大きい連番 2 を選びます。結果は ID 302 です。
+searchTask: 検索目的
+term: 正確な用語
+similar: 意味が近い内容
+both: 用語と意味の両方
+input: 入力
+rank: 順位の基準
+machineName: 機器名
+score: テキストスコア
+queryVector: 質問ベクトル
+distance: ベクトル距離
+bothInputs: 両方の入力
+combined: 統合スコア
+textHelp: キーワード検索で故障コードや部品名を含む段落に絞ります。
+vectorHelp: 同じモデルと次元数で作った質問ベクトルと文書ベクトルを比較します。
+hybridHelp: 機器名と症状の説明を合わせて検索します。候補数と重みは質問ごとに評価してください。
+csv: ヘッダーと型を指定し、自動検出を無効にしています。最初の範囲から 3 行を取得できます。
+jsonl: 最初の 100 行から構造を推定します。全体の合計を求めるときは残りの範囲も読み取ります。
+parquet: ファイルは 64 KiB より小さいため、末尾の範囲にファイル全体が含まれます。
+mcap: ファイル末尾を確認してからメッセージの位置を特定し、複数の範囲を追加で読み取ります。
+file: サンプルファイル
+mode: 読み取り条件
+partial: 範囲対応
+full: 全体を応答
+snapshot: 固定コピー
+received: '{0} の {1} バイト中、最初の応答で {2} バイト受信'
+request: リクエスト
+fileAll: ファイル全体
+firstResponse: 最初の応答
+fixed: source.consistency=strong を指定すると、固定コピーを作成するためにファイル全体を受信します。
+complete: 範囲リクエストに対してサーバーがファイル全体を返しました。SQL の結果が同じでも最初の応答サイズは異なることがあります。
+readAt: 停止アラームを確認する時刻
+alarmReport: アラームは 10 時ちょうどです。{0} までに受信した記録のうち、停止直前の温度は {1}°C です。各時刻と選択結果を下の表に示します。
+measuredDot: ● 測定
+receivedDot: ■ 受信
+ten: 10 時基準
+alarm: 停止アラーム
+row: 行
+measured: 測定
+receipt: 受信
+pending: 未受信
+afterAlarm: 停止後の測定
+picked: 選択
+prior: 以前の測定
+alarmChoice: 停止直前に選ばれたのは {0} です。温度は {1}°C、Y 軸の振動速度は {2} mm/s です。
+early: B はアラームの 1 秒前に測定されましたが、まだ受信していません。
+later: C は B より先に届きましたが、停止後に測定されたため除外します。
+latest: 遅れて届いた B を加えると、停止直前の測定値が変わります。

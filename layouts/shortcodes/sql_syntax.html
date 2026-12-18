@@ -1,11 +1,11 @@
 {{- $key := .Get "name" -}}
-{{- $entry := index (index site.Data "dbms-v2").grammar $key -}}
+{{- $entry := index (index (index site.Data "dbms-v2") site.Language.Lang).grammar $key -}}
 {{- if not $entry }}{{ errorf "%s: SQL diagram %s missing" .Position $key }}{{ end -}}
 <figure class="syntax-figure" id="rail-{{ $key }}">
-  <figcaption><strong>{{ $entry.title }}</strong> <span>구문도</span>
-    <button type="button" data-expand-rail aria-pressed="false">확대</button>
+  <figcaption><strong>{{ $entry.title }}</strong> <span>{{ T "v2Caption" }}</span>
+    <button type="button" data-expand-rail aria-pressed="false">{{ T "v2Larger" }}</button>
   </figcaption>
-  <div class="syntax-viewport" role="group" aria-label="{{ $entry.title }} 문법 그림" tabindex="0">
+  <div class="syntax-viewport" role="group" aria-label="{{ $entry.title }} {{ T "v2Caption" }}" tabindex="0">
     {{- with $entry.narrow -}}
       <div class="rail-compact">{{ . | safeHTML }}</div>
       <div class="rail-wide">{{ $entry.svg | safeHTML }}</div>
@@ -13,10 +13,10 @@
       {{ $entry.svg | safeHTML }}
     {{- end -}}
   </div>
-  <div class="rail-hint" hidden>확대한 그림은 좌우로 움직여 읽을 수 있습니다.</div>
+  <div class="rail-hint" hidden>{{ T "v2Scroll" }}</div>
   <p>{{ $entry.note }}</p>
-  <details><summary>텍스트 문법 보기</summary>
+  <details><summary>{{ T "v2Notation" }}</summary>
     <pre><code>{{ $entry.text }}</code></pre>
-    <a href="/kr/dbms-v2/sql/grammar/">구문도와 기호 읽는 법</a>
+    <a href="{{ relLangURL "dbms-v2/" }}sql/grammar/">{{ T "v2ReadDiagram" }}</a>
   </details>
 </figure>

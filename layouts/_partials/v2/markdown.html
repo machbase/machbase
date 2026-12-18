@@ -2,13 +2,15 @@
 {{- $body := partial "llms/localized-markdown.html" . -}}
 {{- $html := (.OutputFormats.Get "html").RelPermalink -}}
 {{- $data := index site.Data "dbms-v2" -}}
+{{- $local := index $data .Language.Lang -}}
+{{- $root := relLangURL "dbms-v2/" -}}
 {{- range findRE "\u007b\u007b< v2-function-part \"[a-z0-9-]+\" >}}" $body -}}
   {{- $token := . -}}
   {{- $id := index (split $token "\"") 1 -}}
   {{- with site.GetPage (printf "/dbms-v2/sql/functions/%s" $id) -}}
     {{- $doc := partial "llms/localized-markdown.html" . -}}
     {{- $section := index (split $doc "{{< v2-cut >}}") 1 -}}
-    {{- $body = replace $body $token (printf "[%s 예제와 결과](%s)%s" .Title (.OutputFormats.Get "html").RelPermalink $section) -}}
+    {{- $body = replace $body $token (printf "[%s](%s)%s" (T "v2FunctionPage" .Title) (.OutputFormats.Get "html").RelPermalink $section) -}}
   {{- end -}}
 {{- end -}}
 {{- $body = replace $body "{{< v2-cut >}}" "" -}}
@@ -19,7 +21,7 @@
   {{- range split $panel "\n" -}}
     {{- $args := split . "|" -}}
     {{- if eq (len $args) 3 -}}
-      {{- $cards = $cards | append (printf "- [%s](/kr/dbms-v2/%s/) · %s" (index $args 1) (index $args 0) (index $args 2)) -}}
+      {{- $cards = $cards | append (printf "- [%s](%s%s/) · %s" (index $args 1) $root (index $args 0) (index $args 2)) -}}
     {{- end -}}
   {{- end -}}
   {{- $body = replace $body $panel (delimit $cards "\n") -}}
@@ -32,11 +34,11 @@
   {{- if gt (len $parts) 1 }}{{ $key = index $parts 1 }}{{ end -}}
   {{- $value := "" -}}
   {{- if eq $kind "sql_syntax" -}}
-    {{- with index $data.grammar $key -}}
-      {{- $value = printf "**%s 구문도**\n\n%s\n\n~~~bnf\n%s\n~~~" .title .note .text -}}
+    {{- with index $local.grammar $key -}}
+      {{- $value = printf "**%s · %s**\n\n%s\n\n~~~bnf\n%s\n~~~" .title (T "v2Caption") .note .text -}}
     {{- end -}}
   {{- else if eq $kind "v2-lab" -}}
-    {{- $value = printf "[대화형 예제 · %s](%s)" (index $parts 3) $html -}}
+    {{- $value = printf "[%s · %s](%s)" (T "v2Lab") (index $parts 3) $html -}}
   {{- else if eq $kind "v2-path" -}}
     {{- $steps := slice -}}
     {{- range $i, $part := $parts -}}
@@ -44,7 +46,7 @@
     {{- end -}}
     {{- $value = printf "**%s**\n\n%s" $key (delimit $steps " → ") -}}
   {{- else if eq $kind "v2-figure" -}}
-    {{- $f := index $data.figures $key -}}
+    {{- $f := index $local.figures $key -}}
     {{- $rows := slice (printf "**%s**\n" $f.title) -}}
     {{- range $i, $items := slice $f.left (slice $f.core) $f.right -}}
       {{- $group := slice -}}
@@ -56,12 +58,12 @@
     {{- $caption := "" -}}
     {{- if eq $kind "v2-start" -}}
       {{- $key = "assembly" -}}
-      {{- $value = printf "에지에서 센서 측정값, 설비 정보, 작업 이력과 정비 문서를 함께 분석하고 필요한 결과만 중앙에 전달합니다.\n\n[10분 SQL 실습](/kr/dbms-v2/getting-started/quick-start/) · [9.0 신규 기능](/kr/dbms-v2/whats-new/)\n\n" -}}
+      {{- $value = printf "%s\n\n[%s](%sgetting-started/quick-start/) · [%s](%swhats-new/)\n\n" (T "v2Intro") (T "v2Start") $root (T "v2WhatsNew") $root -}}
     {{- else -}}
       {{- $caption = printf "%s\n\n" (index $parts 3) -}}
     {{- end -}}
     {{- with index $data.photos $key -}}
-      {{- $value = printf "%s![%s](/images/dbms-v2/%s.jpg)\n\n%s[사진 · %s](%s) · [%s](%s)" $value .alt $key $caption .author .source .license .url -}}
+      {{- $value = printf "%s![%s](/images/dbms-v2/%s.jpg)\n\n%s[%s · %s](%s) · [%s](%s)" $value (index .alt $.Language.Lang) $key $caption (T "v2Photo") .author .source .license .url -}}
     {{- end -}}
   {{- else if eq $kind "v2-map" -}}
     {{- $links := slice -}}
@@ -75,13 +77,13 @@
   {{- else if eq $kind "v2-lookup" -}}
     {{- $value = printf "[%s](%s)" $key $html -}}
   {{- else if eq $kind "v2-finder" -}}
-    {{- $value = printf "[이름과 용도로 함수 검색](%s)" $html -}}
+    {{- $value = printf "[%s](%s)" (T "v2Finder") $html -}}
   {{- else -}}
     {{- errorf "DBMS v2 Markdown missing shortcode %s at %s" $token $html -}}
   {{- end -}}
   {{- $body = replace $body $token $value -}}
 {{- end -}}
-{{- $body = replaceRE "\\{\\{< callout.*? >\\}\\}" "**주의**\n" $body -}}
+{{- $body = replaceRE "\\{\\{< callout.*? >\\}\\}" (printf "**%s**\n" (T "v2Caution")) $body -}}
 {{- $body = replace $body "{{< /callout >}}" "" -}}
 {{- $body = replaceRE "\n{4,}" "\n\n" $body -}}
 {{- return (printf "# %s\n\n%s\n" .Title (strings.TrimSpace $body)) -}}

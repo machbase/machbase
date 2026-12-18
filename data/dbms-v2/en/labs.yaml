@@ -1,0 +1,189 @@
+sql: SQL for these settings
+joinMode: Join type
+eventTime: Event time
+sec: s
+exact: A reading exists at {0}s. Use its value of {1}.
+outside: Interpolation needs a reading on each side. The result is NULL outside the observed range.
+gap: Readings {0}s apart
+gapExceeded: The {0}s gap exceeds MAX GAP {1}s. The result is NULL.
+linear: The estimate depends on how far the event falls between the two readings.
+windowMean: The {0} readings in the 60 seconds up to and including the event average {1}. The table shows which readings count.
+windowSize: 60s window, current row included
+relative: Offset
+queryTime: Target time
+chosen: Reading time
+value: Value
+atOffsets: Apply ASOF at the event time ({0}s), one minute before, and one minute after. The last reading carries forward until a new one arrives.
+eventId: Event ID
+motorId: Motor ID
+readingTime: Reading time
+splice: Event {0} appears in {1} rows before the next event. The first row uses the last known motor reading. Each new reading updates the value.
+asof: last reading at or before the event
+lt: last reading strictly before the event
+nearest: nearest reading on either side
+tolerance: Find the {0} within a 5s tolerance.
+atTime: Selected {1} at {0}s.
+noValue: No reading qualifies. The result is NULL.
+timeSelection: Event at {0}s. Selected readings at {1}.
+eventAt: Event {0}s
+readingSeconds: Selected times (s)
+readings: Readings
+selection: Method
+target: Target rows
+deviation: Allowed deviation
+stride: Stride (rows)
+ids: 'Selected IDs: {0}'
+chartKey: ID · filled dots mark selected rows
+m4: Choose the first, lowest, highest, and last readings per interval. Remove duplicates and take them in time order.
+minmax: Keep the lowest and highest readings in each interval.
+lttb: Compare triangle areas to keep points that capture large changes.
+uniform: Space the points evenly by row position.
+cadence: Take every nth row and keep the last row.
+sdt: Compress intervals whose slope stays within the specified deviation.
+selected: 'Selected {0} of 8 rows. IDs: {1}.'
+currentId: Current ID
+preceding: Preceding rows
+sum: Sum of IDs {0} through {1}
+current: Now
+frame: Add {0} rows including the current row.
+interval: Interval
+meanAlt: '{1} motor averages in {0}s intervals'
+vertical: 'Y axis: interval mean'
+starts: First three start times
+count: Count
+mean: Mean
+grouped: Grouping 18 readings into {0}s intervals gives {1} nonempty intervals. Empty intervals have no bars.
+licenseBase: Base capacity
+used: DBS usage
+boundary: Check the limit
+noExtra: No extra bytes
+oneMore: Add 1 byte
+ok: OK
+warn: Log warning
+neoWarn: Neo warning range
+blocked: New SELECT blocked
+check: This check
+log: Log
+newSelect: New SELECT
+writes: Writes
+deny: Blocked
+allow: Allowed
+express: Express
+up: EXPRESS-UP example
+bound: The storage limit for {0} is {1} GiB.
+over: Usage is over the limit. The server rejects new SELECT statements from all accounts, including SYS.
+within: Usage is at or below the limit. Queries are allowed.
+simulated: This example assumes a successful storage check.
+timezone: Display time zone
+utc: UTC instant
+zone: Zone
+sameTime: Local time at the same instant
+local: The selected zone shows {0}. Both November examples show 01:30 in New York, with different UTC offsets. Local times use your browser’s time zone data.
+method: Operation
+collect: COPY with error collection
+recheck: Check corrected file
+tooLong: Too long
+invalid: Invalid number
+duplicate: Duplicate key
+line: Source line
+verdict: Result
+readRejected: Read errors
+targetRejected: Target errors
+inserted: Inserted
+validHelp: Neither valid row is written. One row fails while reading and is excluded from SELECT_ROWS. Four rows reach the target checks.
+ignoreHelp: Skip read errors and use ON ERROR IGNORE. Only IDs 1 and 3 are written to the empty table.
+fixedHelp: IDs 1 and 3 are already stored. This step checks only the corrected file. Loading IDs 2 and 4 after excluding the duplicate brings the total to four rows.
+lastStatement: Last statement executed
+step: Step
+stmt: Statement
+newTable: New table
+none: None
+uncommitted: Pending
+committed: Committed
+undone: Rolled back
+kept: Retained
+beginHelp: Start the transaction on this connection.
+insertA: Other connections cannot see A yet.
+createHelp: On 9.0 Standard, this DDL commits A first. The table is then created successfully.
+insertB: B was inserted after the table was created. It is still pending.
+rollbackHelp: The final ROLLBACK undoes B. A and the new table remain.
+emptyField: Empty fields
+keepEmpty: Preserve empty strings
+toNull: Treat quoted and unquoted blanks as NULL
+csvRow: CSV row
+qty: Quantity
+length: LABEL length
+nullHelp: COUNT(label) skips the two NULLs produced by null_values="" and allow_quoted_nulls=true.
+zeroHelp: Numeric zero, the character 0, and an empty string each count as a value.
+combine: Combine by
+eachNode: JOIN per node
+afterDistinct: DISTINCT, then LEFT JOIN
+building: Building 4
+floor: Floor 40
+direct: Direct
+asset5: Unit 5
+asset6: Unit 6
+asset7: Unit 7
+role: Group
+samples: Readings
+total: Total
+inHelp: Count M5’s readings of 2 and 9 once each. M6 has no readings.
+joinHelp: Both units share M5, so both rows show the same readings. Adding them to get 22 double-counts the building’s usage.
+leftHelp: Deduplicate sensor names first. Put the time condition in ON and use COUNT(d.name) to show zero readings for M6.
+tie: Tie handling
+time: Time
+key: Key
+seq: Sequence
+measurement: Reading
+t18: 18s
+tieFail: Two readings share the latest time for this key. The query reports ERR-02391.
+tieFirst: Choose the lower sequence number, 1. The result is ID 301.
+tieLast: Choose the higher sequence number, 2. The result is ID 302.
+searchTask: Search goal
+term: Exact term
+similar: Similar content
+both: Terms and meaning
+input: Input
+rank: Rank by
+machineName: Equipment name
+score: Text score
+queryVector: Query vector
+distance: Vector distance
+bothInputs: Both inputs
+combined: Combined score
+textHelp: Search by keyword to find passages with a fault code or part name.
+vectorHelp: Compare query and document vectors produced with the same model and dimensions.
+hybridHelp: Combine the equipment name with the symptom description. Evaluate the candidate count and weights for each query.
+csv: The header and types are specified and auto-detection is off. The first range contains the three rows requested.
+jsonl: Infer the schema from the first 100 rows. A sum over the whole file also reads the remaining ranges.
+parquet: The file is smaller than 64 KiB, so the last range contains the entire file.
+mcap: After inspecting the end of the file, the reader locates the messages and requests additional ranges.
+file: Sample file
+mode: Read mode
+partial: Range support
+full: Full response
+snapshot: Fixed copy
+received: '{0}: first response contains {2} of {1} bytes'
+request: Request
+fileAll: Entire file
+firstResponse: First response
+fixed: With source.consistency=strong, the reader downloads the entire file to create a fixed copy.
+complete: The server returned the entire file for a range request. Identical SQL results can involve first responses of different sizes.
+readAt: Review the stop alarm as of
+alarmReport: The alarm occurred at 10:00. Of the readings received by {0}, the latest before the stop was {1}°C. The table shows the times and selection for each
+  reading.
+measuredDot: ● Taken
+receivedDot: ■ Received
+ten: From 10:00
+alarm: Stop alarm
+row: Row
+measured: Taken
+receipt: Received
+pending: Pending
+afterAlarm: After stop
+picked: Selected
+prior: Earlier
+alarmChoice: Reading {0} is the last one before the stop. The temperature was {1}°C and Y-axis vibration was {2} mm/s.
+early: B was measured one second before the alarm but has not arrived yet.
+later: C arrived before B but was measured after the alarm, so it is excluded.
+latest: The late arrival of B changes which reading was last before the alarm.

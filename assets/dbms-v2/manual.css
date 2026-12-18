@@ -1,4 +1,4 @@
-/* Loaded only by the Korean DBMS review manual. */
+/* Loaded only by the DBMS v2 review manual. */
 :root{
  color-scheme:light;
  --paper:#fff;--wash:#f5f8fa;--line:#dce4e8;--ink:#14283f;--text:#283e51;--dim:#53687b;
@@ -51,7 +51,7 @@ kbd{font:12px/1.4 var(--mono);border:1px solid var(--line);border-radius:5px;bac
 .frame{max-width:1560px;margin:auto;display:grid;grid-template-columns:262px minmax(0,1fr) 215px;align-items:start}
 .manual-home .frame{grid-template-columns:262px minmax(0,1fr)}
 #v2-nav,.on-page{position:sticky;top:var(--top);height:calc(100dvh - var(--top));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;font-size:14px;line-height:1.5}
-#v2-nav{border-right:1px solid var(--line);padding:25px 14px 80px 23px}
+#v2-nav{display:grid;grid-template-rows:minmax(0,1fr) auto;border-right:1px solid var(--line);overflow:visible}
 #v2-nav ul,.on-page ul,.mobile-toc ul{list-style:none;margin:0;padding:0}
 #v2-nav ul ul{border-left:1px solid var(--line);margin:3px 0 6px 9px;padding-left:5px;font-size:13px}
 #v2-nav h2,.nav-title span,.overline,.on-page strong,.review,.nav-cards a>span,.guide-list li>span{letter-spacing:0}
@@ -86,6 +86,9 @@ main{min-width:0;width:100%;max-width:1000px;margin:0 auto;padding:32px clamp(28
 .prose img{display:block;max-width:100%;height:auto}
 .prose a:not(.subheading-anchor){text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--link) 37%,transparent)}
 .prose a:hover{color:var(--brand)}
+/* Place Hugo's inline fragment on the first line even for wrapped headings. */
+.prose :is(h2,h3,h4,h5,h6){position:relative}
+.prose :is(h2,h3,h4,h5,h6)>span[id]{position:absolute;inset:0 auto auto 0}
 .prose h2{border-top:1px solid var(--line);padding-top:1.35em}
 .prose h2:first-child,.manual-home .prose h2{border:none;padding-top:0}
 .subheading-anchor:after{content:"#";color:var(--accent);margin-left:7px;opacity:0;font-size:.85em}
@@ -174,6 +177,30 @@ dialog input{border:1px solid var(--line);border-radius:8px;width:100%;padding:1
 #results small{display:block;font-size:12px;color:var(--dim)}
 #results b{display:block;font-size:16px;color:var(--ink)}
 #results span{color:var(--dim);font-size:14px}
+/* Keep the language selector outside the scrolling tree, including the mobile drawer. */
+html:lang(ja){--body:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif}
+html:lang(en){--body:system-ui,-apple-system,"Segoe UI",sans-serif}
+html:lang(ja) body,html:lang(en) body{word-break:normal;letter-spacing:normal}
+html:lang(ja) .hero h1{font-size:clamp(1.6rem,2.45vw,2.55rem);text-wrap:balance;line-break:strict}
+html:lang(en) .hero h1{font-size:clamp(1.8rem,3.05vw,3.1rem);letter-spacing:-.035em}
+html:lang(en) .nav-cards strong,html:lang(ja) .nav-cards strong{line-height:1.46}
+html:lang(en) .nav-title strong{letter-spacing:0}
+#v2-tree{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:24px 14px 28px 22px}
+#v2-nav .language-picker{margin:0 14px;padding:10px 0 max(10px,env(safe-area-inset-bottom));position:relative;border-top:1px solid var(--line);background:var(--paper)}
+#v2-nav .language-picker summary{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 28px 8px 12px;color:var(--ink);font-size:14px;font-weight:550}
+#v2-nav .language-picker summary:after{right:15px;top:19px;transform:rotate(-135deg)}
+#v2-nav .language-picker[open] summary:after{top:15px;transform:rotate(45deg)}
+#v2-nav .language-picker[open] summary{background:var(--wash)}
+#v2-nav .language-picker ul{position:absolute;bottom:calc(100% + 3px);inset-inline:0;z-index:3;border:1px solid var(--line);padding:5px;background:var(--paper);box-shadow:0 8px 28px #0d21302b;border-radius:10px;max-height:calc(100dvh - var(--top) - 85px);overflow:auto}
+#v2-nav .language-picker a{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:7px 12px}
+#v2-nav .language-picker a[aria-current]{color:var(--brand);background:var(--tint);font-weight:650}
+#v2-nav .language-picker a[aria-current]:after{content:'✓'}
+@media(max-width:560px){
+ html:lang(en) .hero h1{font-size:clamp(1.45rem,6.4vw,2rem)}
+ html:lang(ja) .hero h1{font-size:clamp(1.25rem,5.8vw,1.75rem)}
+ #v2-tree{padding:19px 12px 16px 17px}
+}
+
 @media(max-width:1220px){
  .frame{grid-template-columns:242px minmax(0,1fr)!important}
  .on-page{display:none}
@@ -185,7 +212,7 @@ dialog input{border:1px solid var(--line);border-radius:8px;width:100%;padding:1
 @media(max-width:1000px){
  .menu-btn{display:block}
  #v2-nav{background:var(--paper);display:none;position:fixed;width:min(86vw,330px);left:0;z-index:10}
- body.menu-open #v2-nav{display:block}
+ body.menu-open #v2-nav{display:grid}
  .veil:not([hidden]){display:block;background:#00142566;position:fixed;inset:var(--top) 0 0;z-index:9}
  .frame{display:block!important}
  .top-wrap{padding:0 18px;gap:12px}

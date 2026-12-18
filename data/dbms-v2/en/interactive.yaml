@@ -1,0 +1,64 @@
+open: Open navigation
+close: Close navigation
+copied: Copied
+select: Select and copy manually
+sqlSyntax: SQL syntax
+transcript: Session transcript
+onlySql: Copy SQL only
+fullLog: Copy transcript
+copy: Copy
+loading: Loading documentation…
+loadError: The search index could not be loaded. Choose a topic from the sidebar or try again later.
+frequent: Popular topics
+searchCount: 'Matching pages: {0}'
+none: No matches. Try another term or a SQL keyword.
+reset: Reset zoom
+larger: Zoom in
+matches: 'Matches: {0}'
+total: 'Total: {0}'
+heading: Heading
+entry: Entry
+hint: Search the first column, descriptions, or headings
+found: '{0} found. Select an entry to go to its description.'
+notFound: No matching entries.
+topics:
+  query/joins/interpolate: interpolation|interpolate join|interpolate|missing reading
+  query/latest: latest value|last reading|latest reading|latest on
+  sql/syntax/copy-syntax#copy-from: import csv|load csv|csv import|import files|file import|copy from file|copy from
+  ingestion/validate-load: bad data|validate csv|bad rows|validate copy|validate before import|preflight
+  reference/system-catalog/virtual-table-full#insert-errors: insert errors|rejected rows|rejections|V$INSERT_ERRORS|V$INSERT_RESULT|V$INSERT_ERROR_SUMMARY
+  troubleshooting/express-3038: storage limit|storage exceeded|select blocked|3038|ERR-03038|license violation|storage exceeds
+  operations/license: license|Express|EXPRESS-UP
+  troubleshooting/tie-conflict: 2391|ERR-02391|tie conflict|tie error|E_TIE_CONFLICT
+  reference/error-codes#join-future: 2393|ERR-02393|join order|future table
+  sql/syntax/select-syntax#inner-join-errors: 2101|ERR-02101|join condition
+  getting-started/press-incident: stop alarm|PRESS-07|late reading|motor stop
+  files/read/remote-read/ranges: remote query|remote file|remote read|remote_range|range requests|etag
+  files/export/types#numpy-fields: restore array|array export|array length comparison
+  cookbook: tutorials|examples|cookbook|recipes|use cases
+  sql/grammar: syntax diagram|railroad diagram|bnf|ebnf|grammar
+  whats-new/upgrade: compatibility|upgrade|migration
+  getting-started/edge-platform: edge|edge computing|industrial data platform|industrial data
+  reference/sqlstate: SQLSTATE
+  reference/error-codes#recursive-input: 2392|ERR-02392|recursion error
+  sql/syntax/window-function-over-syntax#window-expressions: previous value|previous row|change|difference|lag|lead
+  query/subsample: downsample|downsampling|reduce chart points|sampling|subsample|sample selection|chart sampling
+  sql/syntax/cte-syntax: hierarchy|tree query|org chart|recursive|with recursive
+  sql/types/array: array|arrays
+  connect/python: python
+  operations/admin/backup-restore-mount: backup|restore|recovery
+  operations/install: install|installation|server setup
+  query/time-zones: time zone|time difference|time offset
+  ingestion: data ingestion|ingest|write data|insert data
+  files/read: read a file|read files|file query|dfq|read
+  files/export: export|save to file|dfe|copy to file
+  schema-design: table selection|choose a table|schema design|schema
+  whats-new: 9.0|new features|what’s new|what's new
+  ai-search: vector search|semantic search|hybrid|hybrid search
+  troubleshooting/server-connection: connection error|connection failure|cannot connect|server error
+  files/read/formats/csv#empty-load: null|empty value|empty string
+  getting-started/quick-start: quick start|getting started
+  ai-search/graph-search: GraphRAG|graph search|graph traversal|relationship search|knowledge graph
+  ai-search/document-rag: RAG|BGE-M3|document search|document embedding
+  ai-search/ollama: Ollama|generate answers
+  query/select: basic select|first select

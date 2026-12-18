@@ -89,7 +89,7 @@
             {{- end -}}
           {{- end -}}
         {{- end -}}
-        {{- if and (ne $menuPage.Params.sidebar.exclude true) (or (ne $menuItem.Identifier "dbms-v2") (eq $page.Lang "kr")) -}}
+        {{- if ne $menuPage.Params.sidebar.exclude true -}}
           {{- $items = $items | append $menuPage -}}
           {{- $menuNamesByPath = merge $menuNamesByPath (dict $menuPage.Path (or (T $menuItem.Identifier) $menuItem.Name)) -}}
         {{- end -}}

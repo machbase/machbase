@@ -8,13 +8,59 @@
   const input = $('#find-input');
   const results = $('#results');
   const status = $('#v2-finder-status');
-  const base = '/kr/dbms-v2/';
-  const clean = text => text.toLowerCase().normalize('NFC').replace(/[\s_.$·()/:\-]+/g, '');
+  const base = document.body.dataset.base;
+  const clean = text => text.toLowerCase().normalize('NFKC').replace(/[\s_.$·()/:\-]+/g, '');
   const elem = (tag, text) => Object.assign(document.createElement(tag), {textContent: text});
+  const languages = $('.language-picker');
+  const tree = $('#v2-tree');
+  function updateLanguageLinks() {
+    const aliases = JSON.parse(languages.dataset.anchors || '{}');
+    const fromKorean = languages.dataset.lang === 'kr';
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { id = ''; }
+    const find = new URLSearchParams(location.search).get('find');
+    const controls = $$('.lab[data-lab]').map(lab => lab.dataset.choices || '');
+    for (const link of $$('a[data-lang]', languages)) {
+      const toKorean = link.dataset.lang === 'kr';
+      const url = new URL(link.href);
+      if (id && document.getElementById(id)) {
+        let target = id;
+        if (fromKorean && !toKorean) target = aliases[id] || id;
+        if (!fromKorean && toKorean) target = Object.keys(aliases).find(k=>aliases[k]===id) || id;
+        url.hash = target;
+      } else url.hash = '';
+      if (find && /^[A-Za-z0-9_.$-]+$/.test(find)) url.searchParams.set('find', find);
+      url.searchParams.delete('lab');
+      if (controls.some(Boolean)) controls.forEach(value => url.searchParams.append('lab', value));
+      link.href = url.href;
+    }
+  }
+  updateLanguageLinks();
+  window.addEventListener('hashchange',updateLanguageLinks);
+  languages.addEventListener('toggle',()=>{ if (languages.open) updateLanguageLinks(); });
+  document.addEventListener('click',e=>{ if (!languages.contains(e.target)) languages.open=false; });
+  languages.addEventListener('focusout',e=>{ if (e.relatedTarget && !languages.contains(e.relatedTarget)) languages.open=false; });
+  languages.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && languages.open) {
+      e.stopPropagation();
+      e.preventDefault();
+      languages.open=false;
+      $('summary',languages).focus();
+    }
+    if (e.key==='ArrowUp' || e.key==='ArrowDown') {
+      e.preventDefault();
+      languages.open=true;
+      const list=$$('a',languages);
+      const i=list.indexOf(document.activeElement);
+      const delta=e.key==='ArrowDown' ? 1 : -1;
+      list[(i<0 ? (delta>0?0:list.length-1) : (i+delta+list.length)%list.length)].focus();
+    }
+  });
   const showMenu = open => {
+    if (!open) languages.open=false;
     document.body.classList.toggle('menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? '목차 닫기' : '목차 열기');
+    toggle.setAttribute('aria-label', open ? manualStrings.close : manualStrings.open);
     $('.veil').hidden = !open;
   };
   toggle.addEventListener('click', () => showMenu(!document.body.classList.contains('menu-open')));
@@ -26,10 +72,10 @@
   });
   $('[data-top]')?.addEventListener('click', () => window.scrollTo(0, 0));
 
-  let current = $$('a', menu).find(a => a.pathname === location.pathname);
+  let current = $$('a', tree).find(a => a.pathname === location.pathname);
   if (!current && location.pathname.startsWith(base + 'sql/functions/')) {
     // Function pages share a compact index. Add only the open entry to the tree.
-    const ref = $$('a',menu).find(a => a.pathname === base + 'sql/functions/');
+    const ref = $$('a',tree).find(a => a.pathname === base + 'sql/functions/');
     if (ref) {
       const item = elem('li','');
       current = elem('a',$('main h1').textContent);
@@ -43,10 +89,11 @@
     for (let p = current.parentElement; p && p !== menu; p = p.parentElement) {
       if (p.tagName === 'DETAILS') p.open = true;
     }
-    menu.scrollTop = Math.max(0, current.getBoundingClientRect().top - innerHeight * .48);
+    tree.scrollTop = Math.max(0, current.getBoundingClientRect().top - innerHeight * .48);
   }
 
   // Keep deep links useful for long catalog entries and folded examples.
+  const section = el => el?.closest('h2,h3,h4,h5,h6') || el;
   function reveal(hash) {
     if (!hash) return;
     let id;
@@ -56,7 +103,7 @@
     for (let p = target.parentElement; p; p = p.parentElement) {
       if (p.tagName === 'DETAILS') p.open = true;
     }
-    target.scrollIntoView({block: 'start'});
+    section(target).scrollIntoView({block: 'start'});
   }
   $$('.prose table').forEach(table => {
     const wrap = document.createElement('div');
@@ -91,7 +138,7 @@
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(text);
-        copy.textContent = '복사 완료';
+        copy.textContent = manualStrings.copied;
       } catch (_) {
         // A preview opened over plain HTTP may not expose the Clipboard API.
         const field = document.createElement('textarea');
@@ -101,9 +148,9 @@
         document.body.append(field);
         field.select();
         try {
-          copy.textContent = document.execCommand('copy') ? '복사 완료' : '직접 선택해 복사';
+          copy.textContent = document.execCommand('copy') ? manualStrings.copied : manualStrings.select;
         } catch (_) {
-          copy.textContent = '직접 선택해 복사';
+          copy.textContent = manualStrings.select;
         }
         field.remove();
         copy.focus({preventScroll:true});
@@ -120,17 +167,17 @@
     const lang = code.dataset.lang || code.className.match(/language-(\w+)/)?.[1] || '';
     const record = lang === 'sql' && /^Mach> +/m.test(code.textContent);
     const sql = record ? promptSQL(code.textContent) : '';
-    const caption = lang === 'sql' && !code.textContent.includes(';') ? 'SQL 형식' : lang.toUpperCase();
-    tools.append(elem('span',record ? '실행 기록' : caption));
+    const caption = lang === 'sql' && !code.textContent.includes(';') ? manualStrings.sqlSyntax : lang.toUpperCase();
+    tools.append(elem('span',record ? manualStrings.transcript : caption));
     const buttons = elem('div','');
-    if (sql) buttons.append(copyButton(sql,'SQL만 복사'));
-    buttons.append(copyButton(code.textContent,record ? '기록 복사' : '복사'));
+    if (sql) buttons.append(copyButton(sql,manualStrings.onlySql));
+    buttons.append(copyButton(code.textContent,record ? manualStrings.fullLog : manualStrings.copy));
     tools.append(buttons);
     block.prepend(tools);
     $('.hextra-code-copy-btn-container',block)?.remove();
   });
   $$('.prose > div[class*="hx:rounded-lg"][class*="hx:border"]').forEach(a => a.classList.add('hextra-callout'));
-  const toc = $$('.toc-inner a[href^="#"]').map(a => [a, document.getElementById(decodeURIComponent(a.hash.slice(1)))]).filter(t => t[1]);
+  const toc = $$('.toc-inner a[href^="#"]').map(a => [a, section(document.getElementById(decodeURIComponent(a.hash.slice(1))))]).filter(t => t[1]);
   let active;
   function updateToc() {
     const target = toc.filter(([,n]) => n.getBoundingClientRect().top <= 120).at(-1)?.[0];
@@ -145,45 +192,29 @@
   }
   window.addEventListener('hashchange', () => reveal(location.hash));
   if (location.hash) window.addEventListener('load', () => reveal(location.hash));
-  const topics = [
-    ['보간|누락값|interpolation|interpolate join', 'query/joins/interpolate'],
-    ['최신값|마지막값|최신데이터|latest on', 'query/latest'],
-    ['CSV 적재|CSV 입력|파일 적재|파일 입력|COPY FROM FILE|COPY FROM','sql/syntax/copy-syntax#copy-from'],
-    ['불량 데이터|적재 검사|오류 행|사전 검증|VALIDATE COPY|적재 전 검증','ingestion/validate-load'],
-    ['오류 데이터|삽입 오류|오류 행 조회|V$INSERT_ERRORS|V$INSERT_RESULT|V$INSERT_ERROR_SUMMARY','reference/system-catalog/virtual-table-full#insert-errors'],
-    ['용량 초과|조회 차단|3038|ERR-03038|라이선스 위반|storage exceeds','troubleshooting/express-3038'],
-    ['라이선스|Express|EXPRESS-UP','operations/license'],
-    ['2391|ERR-02391|동률 오류|E_TIE_CONFLICT','troubleshooting/tie-conflict'],
-    ['2393|ERR-02393|조인 순서|미래 테이블','reference/error-codes#join-future'],
-    ['2101|ERR-02101|조인 조건','sql/syntax/select-syntax#inner-join-errors'],
-    ['정지 경보|PRESS-07|늦게 도착한 값|모터 정지','getting-started/press-incident'],
-    ['원격 조회|원격 파일|읽기 범위|remote_range|Range 요청|ETag','files/read/remote-read/ranges'],
-    ['배열 복원|배열 내보내기|배열 길이 비교','files/export/types#numpy-fields'],
-    ['실습|일반 예제|cookbook|쿡북|활용 사례','cookbook'],
-    ['구문도|문법도|BNF|EBNF|다이어그램','sql/grammar'],
-    ['호환성|업그레이드|마이그레이션','whats-new/upgrade'],
-    ['에지|엣지|산업용 데이터 플랫폼|산업 데이터','getting-started/edge-platform'],
-    ['SQLSTATE','reference/sqlstate'],
-    ['2392|ERR-02392|재귀 오류','reference/error-codes#recursive-input'],
-    ['이전값|직전값|변화량|lag|lead','sql/syntax/window-function-over-syntax#window-expressions'],
-    ['차트 축소|다운샘플링|차트 데이터 축소|샘플링|subsample','query/subsample'],
-    ['계층 조회|계층형 쿼리|조직도|재귀|with recursive','sql/syntax/cte-syntax'],
-    ['배열|array','sql/types/array'],
-    ['python|파이썬','connect/python'],
-    ['백업|복원|복구|backup|restore','operations/admin/backup-restore-mount'],
-    ['설치|서버 설치','operations/install'],
-    ['시간대|timezone|시간 차이','query/time-zones'],
-    ['입력|데이터 입력|쓰기','ingestion'],
-    ['직접 조회|파일 조회|dfq|read','files/read'],
-    ['반출|파일 저장|dfe|copy to file','files/export'],
-    ['테이블 선택|설계|스키마','schema-design'],
-    ['9.0|신기능|새로운 기능','whats-new'],
-    ['벡터 검색|의미 검색|hybrid|하이브리드','ai-search'],
-    ['접속 오류|접속 실패|서버 오류','troubleshooting/server-connection'],
-    ['NULL|빈값|빈 문자열','files/read/formats/csv#empty-load'],
-    ['빠른 시작|quick start','getting-started/quick-start']
-  ];
+  const topics = Object.entries(manualStrings.topics).map(([path, terms])=>[terms,path]);
   const direct = new Map(topics.flatMap(([terms, path]) => terms.split('|').map(term => [clean(term), path])));
+  // SQL commands share stable destinations across all three languages.
+  const syntax = {
+    select: 'select-syntax', join: 'select-syntax#join', duration: 'select-syntax#duration',
+    orderby: 'select-syntax#order-by', groupby: 'select-syntax#group-by--having',
+    insert: 'dml-syntax#insert-into', insertinto: 'dml-syntax#insert-into',
+    insertselect: 'dml-syntax#insert-select', update: 'dml-syntax#update', delete: 'dml-syntax#delete',
+    copy: 'copy-syntax', copyto: 'copy-syntax#copy-to', dml: 'dml-syntax', ddl: 'ddl-syntax',
+    createtable: 'ddl-syntax#create-table', altertable: 'ddl-syntax#alter-table',
+    droptable: 'ddl-syntax#drop-table', createindex: 'ddl-syntax#create-index',
+    dropindex: 'ddl-syntax#drop-index', truncatetable: 'ddl-syntax#truncate-table',
+    autoincrement: 'auto-increment-syntax', pivot: 'pivot-syntax', rollup: 'rollup-syntax', sampleby: 'sample-fill-syntax',
+    cte: 'cte-syntax', seriesby: 'series-syntax', over: 'window-function-over-syntax'
+  };
+  for (const [key, route] of Object.entries(syntax)) direct.set(key, 'sql/syntax/'+route);
+  for (const key of ['asof','lt','nearest','window','horizon','splice','interpolate']) {
+    direct.set(key+'join', 'query/joins/'+key);
+    if (!direct.has(key)) direct.set(key, 'query/joins/'+key);
+  }
+  for (const format of ['csv','tsv','jsonl','parquet','hdf5','npy','npz','mcap','lerobot']) {
+    direct.set(format, 'files/read/formats/'+format);
+  }
   let index, loading;
   async function openSearch() {
     showMenu(false);
@@ -191,7 +222,7 @@
     input.focus();
     input.select();
     if (!index) {
-      status.textContent = 'v2 문서를 불러오는 중…';
+      status.textContent = manualStrings.loading;
       try {
         loading ||= fetch(document.body.dataset.search).then(response => {
           if (!response.ok) throw new Error(response.status);
@@ -203,7 +234,7 @@
         }));
       } catch (_) {
         loading = undefined;
-        status.textContent = '검색 목록을 불러오지 못했습니다. 메뉴에서 문서를 선택하거나 잠시 후 다시 시도하세요.';
+        status.textContent = manualStrings.loadError;
         return;
       }
     }
@@ -248,7 +279,7 @@
       if (score) ranked.push({item,score,anchor});
     }
     ranked.sort((a,b)=>b.score-a.score || a.item.title.length-b.item.title.length);
-    status.textContent = !q ? '자주 찾는 문서' : ranked.length ? '관련 문서 '+ranked.length+'개' : '결과가 없습니다. SQL 키워드나 다른 표현을 입력해 보세요.';
+    status.textContent = !q ? manualStrings.frequent : ranked.length ? manualStrings.searchCount.replace('{0}', ranked.length) : manualStrings.none;
     results.replaceChildren();
     ranked.slice(0,24).forEach(({item,anchor}) => {
       const a = document.createElement('a');
@@ -306,7 +337,7 @@ document.querySelectorAll('[data-expand-rail]').forEach(button => {
     }
     if (!enlarge) viewport.scrollLeft = 0;
     button.setAttribute('aria-pressed', String(enlarge));
-    button.textContent = enlarge ? '원래 크기' : '확대';
+    button.textContent = enlarge ? manualStrings.reset : manualStrings.larger;
     refresh();
   });
   new ResizeObserver(refresh).observe(viewport);
@@ -325,7 +356,7 @@ document.querySelectorAll('[data-filter]').forEach(filter => {
       item.hidden = !item.textContent.toLowerCase().includes(q);
       if(!item.hidden) count++;
     });
-    status.textContent = q ? count+'개 일치' : '전체 '+items.length+'개';
+    status.textContent = q ? manualStrings.matches.replace('{0}',count) : manualStrings.total.replace('{0}',items.length);
   }
   input.addEventListener('input', update);
   update();
@@ -347,23 +378,23 @@ document.querySelectorAll('[data-lookup]').forEach(widget => {
     if (el.tagName.startsWith('H')) {
       if(el.tagName==='H2')section=el.textContent.trim();
       latest=el.textContent.trim();
-      entry('제목',el,latest,section===latest?'':section);
+      entry(manualStrings.heading,el,latest,section===latest?'':section);
     } else {
       const cells=Array.from(el.cells,c=>c.textContent.trim());
-      entry('항목',el,cells[0],latest+' · '+cells.slice(1).join(' / '));
+      entry(manualStrings.entry,el,cells[0],latest+' · '+cells.slice(1).join(' / '));
     }
   });
   const show = () => {
     let key = normalize(q.value);
     list.replaceChildren();
-    if(!key){status.textContent='첫 열, 설명 또는 소제목으로 찾기';return;}
+    if(!key){status.textContent=manualStrings.hint;return;}
     if((/^err\d{3,5}$/.test(key) || /^\d{3,4}$/.test(key)) && location.pathname.match(/\/(error-codes|sqlstate)\//)){
       key='err'+key.replace(/^err/,'').padStart(5,'0');
     }
     const found=items.filter(e=>e.match.includes(key)||e.body.includes(key));
     const score=e=>e.match===key?3:e.match.startsWith(key)?2:e.match.includes(key)?1:0;
     found.sort((a,b)=>score(b)-score(a));
-    status.textContent = found.length ? '일치 '+found.length+'개 · 항목 선택 시 본문으로 이동' : '일치하는 항목이 없습니다.';
+    status.textContent = found.length ? manualStrings.found.replace('{0}',found.length) : manualStrings.notFound;
     for (const x of found.slice(0,40)) {
       const li=document.createElement('li'), button=document.createElement('button');
       const name=document.createElement('b'),summary=document.createElement('span');
