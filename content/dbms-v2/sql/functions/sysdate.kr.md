@@ -35,7 +35,7 @@ NOW
 ```
 
 ```sql
-Mach> SELECT SYSDATE, NOW FROM t1;
+Mach> SELECT SYSDATE, NOW;
 
 SYSDATE                         NOW
 -------------------------------------------------------------------

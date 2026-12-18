@@ -35,7 +35,14 @@ Machbase는 PCRE(Perl Compatible Regular Expressions) 기반의 정규식 함수
 
 ## REGEXP_LIKE
 
-문자열이 정규식 패턴과 일치하는지 검사합니다. `WHERE` 절에서 주로 사용하며 Boolean(1/0)을 반환합니다.
+문자열이 정규식 패턴과 일치하는지 검사합니다. `WHERE` 절에서는 일치하는 행만 남습니다.
+Machbase 9.0에서 결과 타입은 `BOOLEAN`입니다. 아래 세 열은 차례대로 `true`, `false`, `NULL`입니다.
+
+```sql
+SELECT REGEXP_LIKE('MOTOR-07', '^MOTOR'),
+       REGEXP_LIKE('PUMP-07', '^MOTOR'),
+       REGEXP_LIKE(CAST(NULL AS VARCHAR(20)), '^MOTOR');
+```
 
 ```sql
 REGEXP_LIKE(source, pattern)

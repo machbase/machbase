@@ -29,6 +29,9 @@ SELECT TO_HEX(TEXT_TO_BLOB('A','UTF-8'));
 TO_HEX(column)
 ```
 
+다음 예제의 DATETIME 출력은 서울 시간대(UTC+09:00) 기준입니다.
+`1999-01-01 00:00:00`을 다른 시간대로 해석하면 마지막 열의 값도 바뀝니다.
+
 ```sql
 Mach> CREATE LOG TABLE hex_table (id1 SHORT, id2 INTEGER, id3 VARCHAR(10), id4 FLOAT, id5 DOUBLE, id6 LONG, id7 IPV4, id8 IPV6, id9 TEXT, id10 BINARY,
 id11 DATETIME);

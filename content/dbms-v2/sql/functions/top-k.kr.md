@@ -11,7 +11,7 @@ original: /kr/dbms/reference/sql/functions/functions-full/
 
 **Machbase 9.0 Standard 실행 예제**
 
-[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](/kr/dbms-v2/sql/functions/sample-data/)
+[처음 한 번만 측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](/kr/dbms-v2/sql/functions/sample-data/)
 
 아래 쿼리는 `V2_FN`의 ID 순서로 10, 20, 20, 50, NULL을 읽습니다.
 
@@ -49,8 +49,11 @@ SELECT TOP_K(alarm_code, 3)
 FROM V2F_EVENT_LOG;
 ```
 
-예시 결과:
+여섯 행의 경보 코드는 1, 2, 2, 3, 2, 1입니다. 빈도가 높은 코드부터 표시됩니다.
 
 ```text
-101:532,205:317,301:90
+2:3,1:2,3:1
 ```
+
+예를 들어 `2:3`은 코드 2가 세 번 발생했다는 뜻입니다. 코드 101이 532회,
+205가 317회, 301이 90회 발생한 다른 입력에서는 `101:532,205:317,301:90`으로 표시됩니다.

@@ -39,6 +39,10 @@ INSERT INTO V2_FN VALUES (5, NULL, 'E');
 실행 결과의 타입은 입력식과 버전에 따라 달라집니다. 개별 함수의 짧은 예제에는 해당 식으로 얻는 결과 타입을 표시합니다.
 근삿값이나 실수의 마지막 자릿수는 출력 정밀도에 따라 다르게 표시될 수 있습니다.
 
+여러 함수의 첫 예제에 같은 테이블이 나옵니다. `V2_FN`을 준비한 후에는 `setup.sql`을 다시 실행할 필요가 없습니다.
+한 번에 확인하려면 `SELECT COUNT(*), COUNT(v), SUM(v) FROM V2_FN;`을 실행하세요.
+결과는 5, 4, 100입니다.
+
 ## 참고 예제의 별도 입력 데이터
 
 첫 예제에 `FROM`이 없으면 준비가 필요 없습니다. `V2_FN`을 읽는 예제는 위의 다섯 건으로 충분합니다.
@@ -47,6 +51,22 @@ INSERT INTO V2_FN VALUES (5, NULL, 'E');
 
 각 준비 SQL은 빈 실습 환경에서 한 번 실행합니다. 기존에 같은 이름의 테이블이 있으면
 다른 실습 환경을 사용하세요. 같은 입력을 공유하는 예제를 마칠 때까지 테이블을 남겨 둡니다.
+
+각 파일을 내려받은 디렉터리에서 다음과 같이 실행할 수 있습니다.
+`127.0.0.1`, `5656`, `SYS`는 자신의 실습 DB 주소, 포트와 계정으로 바꿉니다.
+다른 파일이 필요하면 `sensors.sql` 대신 해당 파일명을 지정하세요.
+
+```bash
+machsql -s 127.0.0.1 -P 5656 -u SYS -f sensors.sql
+```
+
+모든 표본 테이블 이름에는 아래 접두어 `V2F_`가 붙습니다. 예를 들어 `SENSOR_LOG`의 실제 이름은 `V2F_SENSOR_LOG`입니다.
+
+| 파일 | `V2F_` 뒤에 오는 이름 |
+|---|---|
+| `sensors.sql` | SENSOR_LOG, EVENT_LOG, POWER_LOG, API_LOG, WEB_LOG, HOST_METRIC, RAW_TAB, SENSOR_TEXT, LOG_TABLE, USERS |
+| `stats.sql` | SUM_TABLE, AVG_TABLE, MIN_TABLE, MAX_TABLE, STDDEV_TABLE, VAR_TABLE, FIRSTLAST_TABLE, SUMSQ_TABLE, CONCAT_TABLE, IPCOUNT_TABLE |
+| `clocks.sql` | DATETIME_TABLE, TIME_BINS, EXTRACT_TABLE, DATETIME_TBL, UNIX_TABLE |
 
 ### 설비·이벤트 표본 {#sensors}
 

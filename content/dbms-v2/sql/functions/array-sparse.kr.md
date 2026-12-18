@@ -30,10 +30,10 @@ SELECT ARRAY_LENGTH(ARRAY_SPARSE(INT32[4], 0 => 10, 3 => 40));
 
 ```sql
 -- 이 이름의 테이블이 없는 실습 환경에서 한 번만 만듭니다.
-CREATE LOG TABLE sensor_array (id INTEGER, channels INTEGER[4]);
+CREATE LOG TABLE V2F_SPARSE (id INTEGER, channels INTEGER[4]);
 
 -- 대상 컬럼에서 타입과 길이를 결정합니다.
-INSERT INTO sensor_array (id, channels)
+INSERT INTO V2F_SPARSE (id, channels)
 VALUES (1, ARRAY_SPARSE(0 => 10, 3 => 40));
 
 -- 대상이 없는 표현식은 타입과 cardinality를 명시합니다.
@@ -41,7 +41,7 @@ SELECT ARRAY_SPARSE(INT32[4], 0 => 10, 3 => 40);
 
 -- bracket 축약형은 가장 큰 position + 1로 cardinality를 추론합니다.
 SELECT [1 => 12, 33 => 23];
-SELECT id, channels[0], channels[1], channels[2], channels[3] FROM sensor_array;
+SELECT id, channels[0], channels[1], channels[2], channels[3] FROM V2F_SPARSE;
 ```
 
 마지막 조회의 1번 행에서 네 원소는 10, NULL, NULL, 40입니다.
@@ -53,9 +53,9 @@ SELECT id, channels[0], channels[1], channels[2], channels[3] FROM sensor_array;
 오류가 발생합니다. 실습을 마치면 직접 만든 테이블만 정리합니다.
 
 ```sql
-DROP TABLE sensor_array;
+DROP TABLE V2F_SPARSE;
 ```
 
- 입력 방식과 SDK sparse 객체는
+입력 방식과 SDK sparse 객체는
 [Sparse ARRAY와 선택 컬럼 Append API](/kr/dbms-v2/connect/data-input-load-export/array-append/)를
 참고하십시오.

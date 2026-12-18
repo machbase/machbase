@@ -37,7 +37,8 @@ ISINF(number)
 ### Python으로 특수한 값 준비
 
 SQL에서 `nan` 또는 `inf`라는 단어를 값으로 직접 입력할 수는 없습니다.
-[Python DB-API로 접속](/kr/dbms-v2/connect/python/#first-query)한 뒤 열린 커서 `cur`에 값을 바인딩합니다.
+[Python DB-API로 접속](/kr/dbms-v2/connect/python/#first-query)하는 코드에서 첫 조회 부분을 다음 코드로 교체합니다.
+`with closing(conn.cursor(...)) as cur:` 블록 **안에** 들여쓰기해 커서가 열려 있을 때 실행하세요.
 이름이 같은 테이블이 없는 환경에서 한 번만 실행하세요.
 
 ```python
@@ -81,9 +82,14 @@ nan                         inf                         0
 [1] row(s) selected.
 ```
 
-마지막으로 아래 두 열의 값을 대조하세요. 직접 만든 실습 테이블은 확인 후 정리합니다.
+마지막으로 아래 두 열의 값을 대조하세요. 각각 0, 1입니다.
 
 ```sql
 SELECT ISNAN(i2), ISINF(i2) FROM V2F_NAN_TEST WHERE i3 = 0;
+```
+
+직접 만든 실습 테이블만 정리합니다.
+
+```sql
 DROP TABLE V2F_NAN_TEST;
 ```

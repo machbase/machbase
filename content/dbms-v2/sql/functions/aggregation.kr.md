@@ -17,7 +17,8 @@ description: 한 개의 요약값이 필요한지, 특정 행의 다른 컬럼�
 
 [SUM부터 값 변경 집계까지 통계 표본 준비](/assets/dbms-v2/functions/stats.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#stats)
 
-`V2F_`로 시작하는 예제는 준비 SQL을 한 번 실행한 뒤 사용합니다. `TS13_`는 [시계열 분석 실습](/kr/dbms-v2/query/#실습-준비)에서 별도로 준비합니다. `COUNT` 예제는 자체 테이블을 만듭니다.
+두 입력을 한 번씩 준비합니다. 예를 들어 `FIRST`의 복합 정렬 키 예제는 `sensors.sql`의
+`V2F_RAW_TAB`을 읽고, 단일 정렬 키 예제는 `stats.sql`의 `V2F_FIRSTLAST_TABLE`을 읽습니다. `TS13_`는 [시계열 분석 실습](/kr/dbms-v2/query/#실습-준비)에서 별도로 준비합니다. `COUNT` 예제는 자체 테이블을 만듭니다.
 
 [설비·이벤트 표본 준비](/assets/dbms-v2/functions/sensors.sql) · [실습 범위와 정리](/kr/dbms-v2/sql/functions/sample-data/#sensors)
 
@@ -606,7 +607,8 @@ TOP_K(value, k)
 
 ```sql
 SELECT TOP_K(alarm_code, 3) FROM V2F_EVENT_LOG;
--- 결과 예: 101:532,205:317,301:90
+-- 경보 코드 2가 세 번, 1이 두 번, 3이 한 번 나옵니다.
+-- 2:3,1:2,3:1
 ```
 
 ---

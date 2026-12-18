@@ -11,15 +11,15 @@ original: /kr/dbms/reference/sql/functions/functions-full/
 
 **Machbase 9.0 Standard 실행 예제**
 
-빈 실습 DB에 `V2_TEMP_FN`이 없는지 확인한 후 순서대로 실행하세요.
+빈 실습 DB에 `V2F_SECTIONS` 테이블이 없는지 확인한 후 순서대로 실행하세요.
 
 ```sql
-CREATE LOG TABLE V2_TEMP_FN (id INTEGER, v INTEGER);
-INSERT INTO V2_TEMP_FN VALUES(1,0);
-INSERT INTO V2_TEMP_FN VALUES(2,1);
-INSERT INTO V2_TEMP_FN VALUES(3,1);
-INSERT INTO V2_TEMP_FN VALUES(4,0);
-SELECT SERIESNUM(), id, v FROM V2_TEMP_FN ORDER BY id SERIES BY v > 0;
+CREATE LOG TABLE V2F_SECTIONS (id INTEGER, v INTEGER);
+INSERT INTO V2F_SECTIONS VALUES(1,0);
+INSERT INTO V2F_SECTIONS VALUES(2,1);
+INSERT INTO V2F_SECTIONS VALUES(3,1);
+INSERT INTO V2F_SECTIONS VALUES(4,0);
+SELECT SERIESNUM(), id, v FROM V2F_SECTIONS ORDER BY id SERIES BY v > 0;
 ```
 
 ID 2, 3은 모두 조건을 만족하며 연속하므로 두 행 모두 구간 번호 1을 받습니다.
@@ -27,7 +27,7 @@ ID 2, 3은 모두 조건을 만족하며 연속하므로 두 행 모두 구간 �
 실습 후 직접 만든 테이블만 정리합니다.
 
 ```sql
-DROP TABLE V2_TEMP_FN;
+DROP TABLE V2F_SECTIONS;
 ```
 
 ## 문법과 사용 조건 {#reference}
@@ -43,35 +43,35 @@ SERIESNUM()
 ```
 
 ```sql
-Mach> CREATE LOG TABLE T1 (C1 INTEGER, C2 INTEGER);
+Mach> CREATE LOG TABLE V2F_INTERVAL_LOG (C1 INTEGER, C2 INTEGER);
 Created successfully.
 
-Mach> INSERT INTO T1 VALUES (0, 1);
+Mach> INSERT INTO V2F_INTERVAL_LOG VALUES (0, 1);
 1 row(s) inserted.
 
-Mach> INSERT INTO T1 VALUES (1, 2);
+Mach> INSERT INTO V2F_INTERVAL_LOG VALUES (1, 2);
 1 row(s) inserted.
 
-Mach> INSERT INTO T1 VALUES (2, 3);
+Mach> INSERT INTO V2F_INTERVAL_LOG VALUES (2, 3);
 1 row(s) inserted.
 
-Mach> INSERT INTO T1 VALUES (3, 2);
+Mach> INSERT INTO V2F_INTERVAL_LOG VALUES (3, 2);
 1 row(s) inserted.
 
-Mach> INSERT INTO T1 VALUES (4, 1);
+Mach> INSERT INTO V2F_INTERVAL_LOG VALUES (4, 1);
 1 row(s) inserted.
 
-Mach> INSERT INTO T1 VALUES (5, 2);
+Mach> INSERT INTO V2F_INTERVAL_LOG VALUES (5, 2);
 1 row(s) inserted.
 
-Mach> INSERT INTO T1 VALUES (6, 3);
+Mach> INSERT INTO V2F_INTERVAL_LOG VALUES (6, 3);
 1 row(s) inserted.
 
-Mach> INSERT INTO T1 VALUES (7, 1);
+Mach> INSERT INTO V2F_INTERVAL_LOG VALUES (7, 1);
 1 row(s) inserted.
 
 
-Mach> SELECT SERIESNUM(), C1, C2 FROM T1 ORDER BY C1 SERIES BY C2 > 1;
+Mach> SELECT SERIESNUM(), C1, C2 FROM V2F_INTERVAL_LOG ORDER BY C1 SERIES BY C2 > 1;
 SERIESNUM() C1 C2
 -------------------------------------------------
 1 1 2
@@ -80,4 +80,10 @@ SERIESNUM() C1 C2
 2 5 2
 2 6 3
 [5] row(s) selected.
+```
+
+실습을 마친 뒤, 여덟 행 예제에서 직접 만든 테이블만 삭제합니다.
+
+```sql
+DROP TABLE V2F_INTERVAL_LOG;
 ```

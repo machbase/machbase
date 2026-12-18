@@ -5,25 +5,23 @@ weight: 328
 toc: true
 hiddenNav: true
 funcgroup: 집계
-description: 시간 흐름을 따라 값이 달라진 횟수를 계산합니다.
+description: 첫 값을 한 구간으로 세고 같은 값이 연속하는 동안 추가로 세지 않습니다.
 original: /kr/dbms/reference/sql/functions/functions-full/
 ---
 
 **Machbase 9.0 Standard 실행 예제**
 
-[측정값 다섯 건 준비](/assets/dbms-v2/functions/setup.sql) · [입력값과 예상 결과 확인](/kr/dbms-v2/sql/functions/sample-data/)
+모터 가동 상태를 정지 0, 운전 1로 기록합니다. 0, 1, 1, 0은 상태가 두 번 바뀌고 세 구간으로 나뉩니다.
 
-아래 쿼리는 `V2_FN`의 ID 순서로 10, 20, 20, 50, NULL을 읽습니다.
-
-빈 실습 DB에 `V2_TEMP_FN`이 없는지 확인한 후 순서대로 실행하세요.
+빈 실습 DB에 `V2F_STATE` 테이블이 없는지 확인한 후 순서대로 실행하세요.
 
 ```sql
-CREATE LOG TABLE V2_TEMP_FN (id INTEGER, v INTEGER);
-INSERT INTO V2_TEMP_FN VALUES(1,0);
-INSERT INTO V2_TEMP_FN VALUES(2,1);
-INSERT INTO V2_TEMP_FN VALUES(3,1);
-INSERT INTO V2_TEMP_FN VALUES(4,0);
-SELECT TS_CHANGE_COUNT(v) FROM V2_TEMP_FN;
+CREATE LOG TABLE V2F_STATE (id INTEGER, v INTEGER);
+INSERT INTO V2F_STATE VALUES(1,0);
+INSERT INTO V2F_STATE VALUES(2,1);
+INSERT INTO V2F_STATE VALUES(3,1);
+INSERT INTO V2F_STATE VALUES(4,0);
+SELECT TS_CHANGE_COUNT(v) FROM V2F_STATE;
 ```
 
 결과는 3입니다. 값이 같은 연속 행을 묶으면 0, 1, 0의 세 구간입니다.
@@ -33,7 +31,7 @@ SELECT TS_CHANGE_COUNT(v) FROM V2_TEMP_FN;
 실습 후 직접 만든 테이블만 정리합니다.
 
 ```sql
-DROP TABLE V2_TEMP_FN;
+DROP TABLE V2F_STATE;
 ```
 
 ## 문법과 사용 조건 {#reference}

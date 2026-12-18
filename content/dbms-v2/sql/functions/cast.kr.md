@@ -331,7 +331,11 @@ SELECT CAST(sensor_id AS VARCHAR(100)) AS sensor_id_text,
 
 SELECT * FROM V2F_SENSOR_CAST_VIEW;
 
--- 이 실습에서 만든 뷰만 정리합니다.
+```
+
+조회 결과 확인 후 **위에서 직접 생성한 뷰만** 정리하세요. 뷰 생성에 실패했다면 다음 명령을 실행하지 마세요.
+
+```sql
 DROP VIEW V2F_SENSOR_CAST_VIEW;
 ```
 
