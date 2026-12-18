@@ -1,7 +1,7 @@
 {
   "index": 135,
   "topic": "sample/tag-targets",
-  "title": "文字列を指定時間軸に使えない",
+  "title": "文字列を時間軸に指定した場合のエラー",
   "file": "sample/tag-targets/08.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."

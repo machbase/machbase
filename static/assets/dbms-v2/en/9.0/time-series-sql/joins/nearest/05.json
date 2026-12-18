@@ -1,7 +1,7 @@
 {
   "index": 25,
   "topic": "joins/nearest",
-  "title": "Restricting the Selected Result with the Final WHERE",
+  "title": "Filter the result with WHERE after the join",
   "file": "joins/nearest/05.sql",
   "status": "PASS",
   "rows": [

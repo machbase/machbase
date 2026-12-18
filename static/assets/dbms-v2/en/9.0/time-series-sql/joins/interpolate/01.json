@@ -1,7 +1,7 @@
 {
   "index": 31,
   "topic": "joins/interpolate",
-  "title": "Interpolating Source Observations on the Common Data",
+  "title": "Interpolate between motor readings",
   "file": "joins/interpolate/01.sql",
   "status": "PASS",
   "rows": [

@@ -44,11 +44,11 @@ IDs in this exercise are consecutive from zero, so positions and IDs coincide. I
 
 The value-based methods [LTTB](/dbms-v2/query/subsample/lttb/), [MINMAX](/dbms-v2/query/subsample/minmax/), and [M4](/dbms-v2/query/subsample/m4/) exclude rows with NULL timestamps or NULL, NaN, or infinite values. For clause order and restrictions, see the [full BNF for the SUBSAMPLE clause and window functions](/dbms-v2/sql/syntax/subsample-syntax/).
 
-When using the clause form, the designated time column must be included directly in the SELECT list (example 5). TIME_NS in the SQL below is a column added to check the source time, unaffected by the display time zone.
+In clause form, include the designated timestamp column directly in the SELECT list (example 5). TIME_NS shows the original timestamp independently of the display time zone.
 
 ![The source signal compared with the points UNIFORM selects](/assets/dbms-9.0/time-series-sql/plots/uniform.svg)
 
-The grey line is the source and the coloured points are the selected observations.
+The gray line shows the original signal. The colored dots mark the selected readings.
 
 Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run `setup.sql` before trying the SQL below.
 
@@ -57,10 +57,10 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 | No. | Purpose | Run |
 | --- | --- | --- |
 | 1 | [Four evenly spaced rows from the shared data](#example-1) | Success |
-| 2 | [Including both ends](#example-2) | Success |
+| 2 | [Include both endpoints](#example-2) | Success |
 | 3 | [Fewer input rows than requested](#example-3) | Success |
-| 4 | [An invalid algorithm argument](#example-4) | Expected error |
-| 5 | [The clause form without emitting the selected time](#example-5) | Expected error |
+| 4 | [Why the target must be at least two](#example-4) | Expected error |
+| 5 | [Missing timestamp column in SELECT](#example-5) | Expected error |
 
 ## 1. Four evenly spaced rows from the shared data {#example-1}
 
@@ -72,7 +72,7 @@ Picking 4 rows out of 8 adds the middle positions ID 2 and ID 5 to the two ends,
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4) ORDER BY TIME;
 ```
 
-The result is **4 rows**.
+The query returns **4 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ The result is **4 rows**.
 | 7 | 2027-01-01 00:00:07 | 3 | 1798729207000000000 |
 
 
-## 2. Including Both Ends {#example-2}
+## 2. Include both endpoints {#example-2}
 
 A `target` of 2 keeps only the first and last rows. UNIFORM always includes both ends, so it can be used to check the start and end times of a query range. Everything that changes between the two points is lost, however.
 
@@ -92,7 +92,7 @@ A `target` of 2 keeps only the first and last rows. UNIFORM always includes both
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(2) ORDER BY TIME;
 ```
 
-The result is **2 rows**.
+The query returns **2 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ A `target` of 12 is larger than the 8 input rows, so there is nothing to thin an
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(12) ORDER BY TIME;
 ```
 
-The result is **8 rows**.
+The query returns **8 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ The result is **8 rows**.
 | 7 | 2027-01-01 00:00:07 | 3 | 1798729207000000000 |
 
 
-## 4. An Invalid Algorithm Argument {#example-4}
+## 4. Why the target must be at least two {#example-4}
 
 `target` must be 2 or more. 1 is rejected because it cannot hold the two end rows. The per-algorithm lower bounds are a `target` of 2 for UNIFORM, LTTB, MINMAX, and M4, while CADENCE's `stride` is 1, and SDT's tolerance is a finite value of 0 or more.
 
@@ -134,16 +134,16 @@ The result is **8 rows**.
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(1);
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_SUBSAMPLE_TARGET).
 ```
 
 
-## 5. The Clause Form without Emitting the Selected Time {#example-5}
+## 5. Missing timestamp column in SELECT {#example-5}
 
-It is rejected because the time column designated with `TIMESTAMP()` is absent from the SELECT list. That is because the result would not show which times were selected. Include `TIME` in the SELECT as in example 1.
+The query fails because the time column designated with `TIMESTAMP()` is absent from the SELECT list. That is because the result would not show which times were selected. Include `TIME` in the SELECT as in example 1.
 
 [Download SQL](/assets/dbms-9.0/time-series-sql/subsample/uniform/05.sql) · [Full result JSON](/assets/dbms-v2/en/9.0/time-series-sql/subsample/uniform/05.json)
 
@@ -151,7 +151,7 @@ It is rejected because the time column designated with `TIMESTAMP()` is absent f
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4);
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).

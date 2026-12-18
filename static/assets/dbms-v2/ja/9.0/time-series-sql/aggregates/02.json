@@ -1,7 +1,7 @@
 {
   "index": 189,
   "topic": "aggregates",
-  "title": "入力順を逆にして同順位の選択を比較する",
+  "title": "入力順を逆にして同順位の選択を比べる",
   "file": "aggregates/02.sql",
   "status": "PASS",
   "rows": [

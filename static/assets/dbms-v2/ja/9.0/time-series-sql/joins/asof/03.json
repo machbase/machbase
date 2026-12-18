@@ -1,7 +1,7 @@
 {
   "index": 3,
   "topic": "joins/asof",
-  "title": "許容差2秒の境界を含む",
+  "title": "許容差 2 秒の境界を含める",
   "file": "joins/asof/03.sql",
   "status": "PASS",
   "rows": [

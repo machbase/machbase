@@ -1,7 +1,7 @@
 {
   "index": 35,
   "topic": "joins/interpolate",
-  "title": "ARRAYとDECIMALを補間する",
+  "title": "配列の要素と DECIMAL 値を補間する",
   "file": "joins/interpolate/05.sql",
   "status": "PASS",
   "rows": [

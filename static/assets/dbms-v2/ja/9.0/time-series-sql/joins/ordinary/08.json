@@ -1,7 +1,7 @@
 {
   "index": 62,
   "topic": "joins/ordinary",
-  "title": "共通データではLEFTも108行になる",
+  "title": "共通データの LEFT JOIN で 108 行になる理由",
   "file": "joins/ordinary/08.sql",
   "status": "PASS",
   "rows": [

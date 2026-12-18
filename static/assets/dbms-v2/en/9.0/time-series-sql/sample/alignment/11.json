@@ -1,7 +1,7 @@
 {
   "index": 127,
   "topic": "sample/alignment",
-  "title": "An Invalid Time Format for OFFSET",
+  "title": "Invalid clock time in OFFSET",
   "file": "sample/alignment/11.sql",
   "status": "EXPECTED_ERROR",
   "error": "2229 - Invalid argument value for function (SAMPLE WITH OFFSET)."

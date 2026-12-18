@@ -1,7 +1,7 @@
 {
   "index": 190,
   "topic": "aggregates",
-  "title": "Excluding NULL Values from the Input Explicitly",
+  "title": "Exclude NULL values from the input",
   "file": "aggregates/03.sql",
   "status": "PASS",
   "rows": [

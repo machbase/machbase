@@ -20,22 +20,22 @@ description: 3 個の数値で表したサンプルの段落で、キーワー�
 
 ## 方法別に必要なもの {#what-you-need-for-each-method}
 
-この節では、数値ベクトルで検索SQLを身につけます。埋め込みモデルとLLMは必要ありません。
+この節では、数値ベクトルで検索 SQL を身につけます。埋め込みモデルと LLM は必要ありません。
 
 | 方式 | 適した出発点 | 必要な準備 | 結果の解釈 |
 |---|---|---|---|
-| BM25 | 製品名、エラーコード、正確な用語、キーワード | BODYのBM25インデックス | テキストスコアが大きいほど上位 |
-| Exact vector | 小規模な文書、狭い業務条件、ANN精度の比較 | 保存ベクトルと質問ベクトル | 距離が小さいほど上位 |
-| HNSW | 近傍グラフを用いたANN | VECTORのHNSWインデックス | 近似検索、グラフ資源を考慮 |
-| ディスクIVF | インデックス全体をメモリに置きにくい規模 | VECTORのIVFインデックスと学習 | 一部のリストを検索し、PROBESで探索量を調節 |
-| Hybrid | キーワードと意味を併せて反映 | BM25と質問・文書ベクトル | 二つの分岐の順位をRRFで結合 |
+| BM25 | 製品名、エラーコード、正確な用語、キーワード | BODY の BM25 インデックス | テキストスコアが大きいほど上位 |
+| Exact vector | 小規模な文書、狭い業務条件、ANN 精度の比較 | 保存ベクトルと質問ベクトル | 距離が小さいほど上位 |
+| HNSW | 近傍グラフを用いた ANN | VECTOR の HNSW インデックス | 近似検索、グラフ資源を考慮 |
+| ディスク IVF | インデックス全体をメモリに置きにくい規模 | VECTOR の IVF インデックスと学習 | 一部のリストを検索し、PROBES で探索量を調節 |
+| Hybrid | キーワードと意味を併せて反映 | BM25 と質問・文書ベクトル | 二つの分岐の順位を RRF で結合 |
 
-- **Standard のTRANSACTIONテーブルが対象**です。LOG/TAGのベクトル検索やClusterのサポートとは解釈しません。
-- VECTORをサポートするプラットフォームは Linux x86-64、Darwin arm64、Windows x86-64 MinGW UCRT64 です。 同じプラットフォームでも、インストールしたパッケージにVECTOR機能が含まれているか確認します。
-- `VECTOR(n)` は有限のFLOAT32数値を1～65,536個保存します。数値ARRAYは宣言した上限の範囲で、行ごとに実際の長さが異なることがあります。
-- 文書を段落・節・表・手順の単位の**チャンク**に分けて出典を保存すること、埋め込みモデルの実行、最終的なLLM呼び出しはアプリケーションが担当します。
+- **Standard の TRANSACTION テーブルが対象**です。LOG/TAG のベクトル検索や Cluster のサポートとは解釈しません。
+- VECTOR をサポートするプラットフォームは Linux x86-64、Darwin arm64、Windows x86-64 MinGW UCRT64 です。同じプラットフォームでも、インストールしたパッケージに VECTOR 機能が含まれているか確認します。
+- `VECTOR(n)` は有限の FLOAT32 数値を 1～65,536 個保存します。数値 ARRAY は宣言した上限の範囲で、行ごとに実際の長さが異なることがあります。
+- 文書を段落・節・表・手順の単位の**チャンク**に分けて出典を保存すること、埋め込みモデルの実行、最終的な LLM 呼び出しはアプリケーションが担当します。
 - `TO_VECTOR('文',1024)` で文章の埋め込みは生成できません。この関数は **数値配列を表す文字列** を VECTOR に変換します。
-- HNSWとIVFはANN方式です。`MODE AUTO` はANNの強制ではなく、インデックスの状態、距離、フィルタに応じてExactの経路を選択することがあります。
+- HNSW と IVF は ANN 方式です。`MODE AUTO` は ANN の強制ではなく、インデックスの状態、距離、フィルタに応じて Exact の経路を選択することがあります。
 
 ## 接続の準備 {#preparing-the-connection}
 
@@ -52,7 +52,7 @@ export M89_PASSWORD
 printf '\n'
 ```
 
-DBを新しく作るのは、**管理者が新しい専用のインストールhomeを用意し、そのhomeにまだDBがない 場合だけ**です。この場合はそのhomeで `machadmin -c` で作成し、`machadmin -u` で 起動します。
+DB を新しく作るのは、**管理者が新しい専用のインストール home を用意し、その home にまだ DB がない場合だけ**です。この場合はその home で `machadmin -c` で作成し、`machadmin -u` で起動します。
 
 `M89_PORT` にはアプリから到達できる **実際の SQL ポート** を指定します。サーバーの `MACHBASE_PORT_NO` が `conf/machbase.conf` の `PORT_NO` より優先される場合があります。ポートマッピングがあれば、クライアントの接続ポートとサーバー内部のポートが異なることもあります。`M89_` はこの実習専用で、[連携例の環境変数](/ja/dbms-v2/connect/#common-connection-information)と区別してください。
 
@@ -73,7 +73,7 @@ EXIT;
 
 最初の結果が `STANDARD` で、`M89_DOCS` と `M89_ACL` がどちらもなければ新しく始められます。由来の分からない `M89_DOCS` があれば削除せず、別の実習環境を選んでください。`SHOW TABLES` と `EXIT` は `machsql` 専用のコマンドです。
 
-| 演習 | ランタイムの準備 |
+| 実習 | ランタイムの準備 |
 |---|---|
 | SQL | DBMS 9.0 Standard サーバー、machsql |
 | Python RAG | Python 3.10 以上と [BGE-M3 実習用パッケージ](/ja/dbms-v2/ai-search/document-rag/#installation) |
@@ -82,13 +82,13 @@ EXIT;
 | Go | Go 1.22 以上と VECTOR 対応の neo-client/v2 |
 | .NET | この例は .NET 8 と `4.0-full` を指定した統合コネクターを使用 |
 
-SQLだけを演習する場合、Pythonのモデル、ONNX、LLMは必要ありません。
+SQL だけを実習する場合、Python のモデル、ONNX、LLM は必要ありません。
 
-native VECTOR SDKの演習では、サーバーとSDKの両方がCMI 4.0.5をサポートしている必要があります。以前に インストールした wheel、JAR、npm、NuGet のファイルが残っていることがあるため、実際に読み込まれるファイルのバージョンを 確認してください。
+native VECTOR SDK の実習では、サーバーと SDK の両方が CMI 4.0.5 をサポートしている必要があります。以前にインストールした wheel、JAR、npm、NuGet のファイルが残っていることがあるため、実際に読み込まれるファイルのバージョンを確認してください。
 
 <a id="run-first-ref"></a>
 
-## 最初の検索演習 {#run-first}
+## 最初の検索実習 {#run-first}
 
 [89_quickstart.sql をダウンロード](/assets/dbms-v2/ja/9.0/89_quickstart.sql)
 

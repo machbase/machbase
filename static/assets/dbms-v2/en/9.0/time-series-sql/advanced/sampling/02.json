@@ -1,7 +1,7 @@
 {
   "index": 172,
   "topic": "advanced/sampling",
-  "title": "Representing Unobserved Buckets with a Constant",
+  "title": "Fill unobserved buckets with a constant",
   "file": "advanced/sampling/02.sql",
   "status": "PASS",
   "rows": [

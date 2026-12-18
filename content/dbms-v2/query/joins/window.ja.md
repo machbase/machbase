@@ -32,7 +32,7 @@ description: 1 件のイベントに複数の測定が対応するとき、区�
 
 ## 窓の境界と直前の状態 {#window-boundaries-and-the-prevailing-state}
 
-境界にはPRECEDING、CURRENT ROW、FOLLOWINGを使います。WINDOW JOINはUNBOUNDEDをサポートしません。 NULL境界は空の窓になり、負の幅は0に補正されます。上下限が逆の範囲はエラーです。
+境界には PRECEDING、CURRENT ROW、FOLLOWING を使います。WINDOW JOIN は UNBOUNDED をサポートしません。NULL 境界は空の窓になり、負の幅は 0 に補正されます。上下限が逆の範囲はエラーです。
 
 既定の `EXCLUDE PREVAILING` では時間窓内の行だけを集計します。`INCLUDE PREVAILING` では、有効な時間窓の **開始時刻にちょうど一致する観測がない場合**、同じキーの直前の状態を 1 行追加します。時間窓内にほかの測定があっても適用されます。
 
@@ -48,7 +48,7 @@ description: 1 件のイベントに複数の測定が対応するとき、区�
 
 この節の時間窓は **時間範囲** を基準にします。[ROWS ウィンドウフレーム](/ja/dbms-v2/query/rows/) では行数で範囲を決めます。
 
-句の順序と引数の制約は、[時系列JOIN、TIMESTAMP、TIEのBNF](/ja/dbms-v2/sql/syntax/time-series-join-syntax/)を参照してください。
+句の順序と引数の制約は、[時系列 JOIN、TIMESTAMP、TIE の BNF](/ja/dbms-v2/sql/syntax/time-series-join-syntax/)を参照してください。
 
 [共通の準備と後片付け](/ja/dbms-v2/query/#exercise-setup)を確認し、`setup.sql` を実行してから以下の SQL を試してください。
 
@@ -56,20 +56,20 @@ description: 1 件のイベントに複数の測定が対応するとき、区�
 
 | 番号 | 目的 | 実行 |
 | --- | --- | --- |
-| 1 | [共通データの過去1分間を集計する](#example-1) | 正常終了 |
-| 2 | [両端が同じ時刻の窓](#example-2) | 正常終了 |
-| 3 | [3秒窓の下限を含める](#example-3) | 正常終了 |
-| 4 | [観測がない窓](#example-4) | 正常終了 |
-| 5 | [下限より前の状態を追加する](#example-5) | 正常終了 |
-| 6 | [4秒窓とCOUNT(expr)](#example-6) | 正常終了 |
-| 7 | [WINDOW JOINにUNBOUNDEDは指定できない](#example-7) | エラーの確認 |
-| 8 | [右入力の列を集計せずに選択できない](#example-8) | エラーの確認 |
+| 1 | [イベントごとに直前 1 分間を集計する](#example-1) | 正常終了 |
+| 2 | [時間窓の両端をイベント時刻にそろえる](#example-2) | 正常終了 |
+| 3 | [3 秒の時間窓に下限を含める](#example-3) | 正常終了 |
+| 4 | [観測のない時間窓を確認する](#example-4) | 正常終了 |
+| 5 | [開始時刻の直前の状態を加える](#example-5) | 正常終了 |
+| 6 | [4 秒の時間窓に COUNT(expr) を適用](#example-6) | 正常終了 |
+| 7 | [WINDOW JOIN で UNBOUNDED が使えない理由](#example-7) | エラーの確認 |
+| 8 | [右側の測定値に集計が必要な理由](#example-8) | エラーの確認 |
 
-## 1. 共通データの過去1分間を集計する {#example-1}
+## 1. イベントごとに直前 1 分間を集計する {#example-1}
 
-60秒の広い窓なので、多くの観測が含まれます。 21秒のイベントには0、4、8、10、12、16、18秒の7行が入り、平均は `904 / 7 = 129.1428571` です。 イベント時刻が進むにつれ、行数は4 → 7 → 11 → 14 → 16 → 18と増えます。 窓の始点がデータの開始より前なら、存在する観測だけを集計します。 初期区間は標本が少ないため、平均とともにNも確認してください。
+60 秒の広い窓なので、多くの観測が含まれます。21 秒のイベントには 0、4、8、10、12、16、18 秒の 7 行が入り、平均は `904 / 7 = 129.1428571` です。イベント時刻が進むにつれ、行数は 4 → 7 → 11 → 14 → 16 → 18 と増えます。窓の始点がデータの開始より前なら、存在する観測だけを集計します。初期区間は標本が少ないため、平均とともに N も確認してください。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/01.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/01.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/01.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/01.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -79,7 +79,7 @@ RANGE BETWEEN 60s PRECEDING AND CURRENT ROW
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-結果は**6行**です。
+結果は **6 行** です。
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -91,11 +91,11 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 | 6 | 18 | 884.2222222 |
 
 
-## 2. 両端が同じ時刻の窓 {#example-2}
+## 2. 時間窓の両端をイベント時刻にそろえる {#example-2}
 
 `0s PRECEDING` は時間窓の下限と上限が共にイベント時刻となる 1 点だけの範囲です。同時刻の測定がある 10 秒と 30 秒のイベントだけが各 1 行を集計します。ほかの時間窓は空で、`COUNT(*)` は 0、AVG は NULL です。件数が 0 で平均が NULL なら、その時刻に測定がなかったことを示します。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/02.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/02.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/02.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/02.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -105,7 +105,7 @@ RANGE BETWEEN 0s PRECEDING AND CURRENT ROW
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-結果は**6行**です。
+結果は **6 行** です。
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -117,11 +117,11 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 | 6 | 0 | NULL |
 
 
-## 3. 3秒窓の下限を含める {#example-3}
+## 3. 3 秒の時間窓に下限を含める {#example-3}
 
 21 秒のイベントの時間窓は `[18, 21]` です。下限を含むので 18 秒の測定が 1 行入ります。10 秒では `[7, 10]` 内の 8 秒と 10 秒を集計して平均 82、30 秒では `[27, 30]` 内の 28 秒と 30 秒を集計して平均 842 になります。下限が含まれることを 21 秒のイベントで確認できます。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/03.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/03.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/03.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/03.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -131,7 +131,7 @@ RANGE BETWEEN 3s PRECEDING AND CURRENT ROW
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-結果は**6行**です。
+結果は **6 行** です。
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -143,11 +143,11 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 | 6 | 0 | NULL |
 
 
-## 4. 観測がない窓 {#example-4}
+## 4. 観測のない時間窓を確認する {#example-4}
 
-窓を2秒に縮めると、21秒の窓は `[19, 21]` になり、18秒の観測が外れます。 21、41、60秒の窓は空で、`COUNT(*)` は0、平均はNULLになります。 窓幅が収集周期より狭いと、空の窓が増えます。
+窓を 2 秒に縮めると、21 秒の窓は `[19, 21]` になり、18 秒の観測が外れます。21、41、60 秒の窓は空で、`COUNT(*)` は 0、平均は NULL になります。窓幅が収集周期より狭いと、空の窓が増えます。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/04.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/04.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/04.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/04.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -157,7 +157,7 @@ RANGE BETWEEN 2s PRECEDING AND CURRENT ROW
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-結果は**6行**です。
+結果は **6 行** です。
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -169,11 +169,11 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 | 6 | 0 | NULL |
 
 
-## 5. 下限より前の状態を追加する {#example-5}
+## 5. 開始時刻の直前の状態を加える {#example-5}
 
 例 4 と同じ 2 秒の時間窓に `INCLUDE PREVAILING` だけを追加しました。空だった 21 秒の時間窓には下限直前の 18 秒の 324 が、41 秒には 38 秒の 1444 が、60 秒には 50 秒の 2500 が加わり、NULL がなくなります。10、30、46 秒の結果は変わりません。それぞれ下限の 8、28、44 秒にちょうど測定があるためです。追加分は時間窓外の観測なので、区間平均の意味が変わることに注意してください。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/05.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/05.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/05.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/05.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -183,7 +183,7 @@ INCLUDE PREVAILING
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-結果は**6行**です。
+結果は **6 行** です。
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -195,11 +195,11 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 | 6 | 1 | 2500 |
 
 
-## 6. 4秒窓とCOUNT(expr) {#example-6}
+## 6. 4 秒の時間窓に COUNT(expr) を適用 {#example-6}
 
-4秒窓では46秒の範囲が `[42, 46]` になり、42秒と44秒の2行が入ります。 平均は `(1764 + 1936) / 2 = 1850` です。例4の2秒窓では1行だけで1936でした。 窓幅によって標本数も平均も変わるため、Nを併せて確認してください。
+4 秒窓では 46 秒の範囲が `[42, 46]` になり、42 秒と 44 秒の 2 行が入ります。平均は `(1764 + 1936) / 2 = 1850` です。例 4 の 2 秒窓では 1 行だけで 1936 でした。窓幅によって標本数も平均も変わるため、N を併せて確認してください。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/06.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/06.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/06.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/06.json)
 
 ```sql
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
@@ -209,7 +209,7 @@ RANGE BETWEEN 4s PRECEDING AND CURRENT ROW
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-結果は**6行**です。
+結果は **6 行** です。
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -221,34 +221,34 @@ WHERE e.NAME='edu27_main' ORDER BY e.ID;
 | 6 | 0 | NULL |
 
 
-## 7. WINDOW JOINにUNBOUNDEDは指定できない {#example-7}
+## 7. WINDOW JOIN で UNBOUNDED が使えない理由 {#example-7}
 
-WINDOW JOINの境界はイベント時刻を基準とする有限範囲である必要があり、`UNBOUNDED` は使えません。 `60s PRECEDING` のような具体的な期間を指定してください。 先頭から累積したい場合は、[ROWSウィンドウフレーム](/ja/dbms-v2/query/rows/)を使います。
+WINDOW JOIN の境界はイベント時刻を基準とする有限範囲である必要があり、`UNBOUNDED` は使えません。 `60s PRECEDING` のような具体的な期間を指定してください。先頭から累積したい場合は、[ROWS ウィンドウフレーム](/ja/dbms-v2/query/rows/)を使います。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/07.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/07.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/07.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/07.json)
 
 ```sql
 SELECT COUNT(*) FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW;
 ```
 
-このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+この SQL はエラーを確認する例です。次の診断が返ります。
 
 ```text
 2010 - Syntax error: near token (E_WINDOW_UNBOUNDED).
 ```
 
 
-## 8. 右入力の列を集計せずに選択できない {#example-8}
+## 8. 右側の測定値に集計が必要な理由 {#example-8}
 
 `m.VALUE` を集計せずに取得しようとするとエラーになります。時間窓内には複数の行があり得るため、どの値を表示するかを決められません。`AVG(m.VALUE)` や `MAX(m.VALUE)` のように集計するか、1 行だけ必要なら [ASOF](/ja/dbms-v2/query/joins/asof/) を使ってください。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/08.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/08.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/joins/window/08.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/joins/window/08.json)
 
 ```sql
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN 1s PRECEDING AND CURRENT ROW;
 ```
 
-このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+この SQL はエラーを確認する例です。次の診断が返ります。
 
 ```text
 2010 - Syntax error: near token (E_WINDOW_AGGREGATE).

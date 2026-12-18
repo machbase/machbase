@@ -1,7 +1,7 @@
 {
   "index": 69,
   "topic": "joins/splice",
-  "title": "21秒のイベントが持ち越される区間を確認する",
+  "title": "21 秒のアラームが続く 4 行を確認する",
   "file": "joins/splice/03.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 149,
   "topic": "subsample/m4",
-  "title": "先頭・末尾・最小・最大を選ぶ",
+  "title": "先頭・末尾・最小値・最大値を選ぶ",
   "file": "subsample/m4/01.sql",
   "status": "PASS",
   "rows": [

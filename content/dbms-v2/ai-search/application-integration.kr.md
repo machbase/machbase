@@ -406,6 +406,10 @@ go run -buildvcs=false .
 제공하는지 확인하세요. `driver: bad connection`이면 입력을 거듭하지 말고
 같은 호스트·포트에서 [기본 연결 확인](/kr/dbms-v2/connect/go/#first-query)부터 진행합니다.
 
+기본 연결 예제에서도 드라이버 경로를 `github.com/machbase/neo-client/v2`로 바꾸고
+VECTOR 실습과 **같은 버전**으로 실행하세요. v1으로 연결되더라도 v2에서
+`SELECT EDITION FROM V$VERSION`이 실패하면 먼저 서버와 v2 드라이버의 호환성을 확인하세요.
+
 Go에서 고정 `VECTOR(3)` 컬럼에는 정확히 3개 요소를 넘겨야 합니다. 짧은 입력을 0으로 채워
 주는 다른 SDK와 혼동하지 마십시오.
 

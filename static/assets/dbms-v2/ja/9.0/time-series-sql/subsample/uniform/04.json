@@ -1,7 +1,7 @@
 {
   "index": 157,
   "topic": "subsample/uniform",
-  "title": "無効なアルゴリズム引数",
+  "title": "目標行数が 1 ではエラーになる理由",
   "file": "subsample/uniform/04.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_SUBSAMPLE_TARGET)."

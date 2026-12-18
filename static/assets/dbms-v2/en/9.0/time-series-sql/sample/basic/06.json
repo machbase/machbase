@@ -1,7 +1,7 @@
 {
   "index": 89,
   "topic": "sample/basic",
-  "title": "Buckets Kept Separate per Device",
+  "title": "Keep each device in separate buckets",
   "file": "sample/basic/06.sql",
   "status": "PASS",
   "rows": [

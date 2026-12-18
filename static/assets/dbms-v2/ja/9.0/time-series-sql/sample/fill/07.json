@@ -1,7 +1,7 @@
 {
   "index": 98,
   "topic": "sample/fill",
-  "title": "集計出力ごとに方針を変える",
+  "title": "集計列ごとに補完規則を指定する",
   "file": "sample/fill/07.sql",
   "status": "PASS",
   "rows": [

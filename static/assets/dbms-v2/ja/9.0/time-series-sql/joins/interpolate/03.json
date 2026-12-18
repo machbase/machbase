@@ -1,7 +1,7 @@
 {
   "index": 33,
   "topic": "joins/interpolate",
-  "title": "最大間隔を超える補間はNULLになる",
+  "title": "上限を超える間隔では NULL を返す",
   "file": "joins/interpolate/03.sql",
   "status": "PASS",
   "rows": [

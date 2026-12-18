@@ -1,7 +1,7 @@
 {
   "index": 93,
   "topic": "sample/fill",
-  "title": "空のバケットをNULLで表す",
+  "title": "空のバケットを NULL で表す",
   "file": "sample/fill/02.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 60,
   "topic": "joins/ordinary",
-  "title": "LEFT: Restricting Candidate Values in the ON",
+  "title": "Limit LEFT JOIN candidates in ON",
   "file": "joins/ordinary/06.sql",
   "status": "PASS",
   "rows": [

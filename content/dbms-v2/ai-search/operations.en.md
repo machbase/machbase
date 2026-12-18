@@ -27,12 +27,12 @@ For read-only checks, stop after [Check status](#check-the-state-first). Adminis
 
 ## When Changes Become Visible to Search {#when-changes-become-visible-to-search}
 
-INSERT, UPDATE, DELETE, and search on a TRANSACTION table follow the transaction lifetime. Uncommitted changes in the same session are visible to that session, and they appear to other connections in a new read snapshot after COMMIT.
+In a TRANSACTION table, you can search your own changes before committing them. Other connections see the results of INSERT, UPDATE, and DELETE when they take a new read snapshot after COMMIT.
 
 How changes are applied differs by index type.
 
 - For a BM25 index in READY state, DML changes are part of the same transaction as the source. Only the initial build and REBUILD are background work.
-- For HNSW and IVF, writing to the physical files is background work. Search still checks the unapplied changes in the same snapshot together with the current rows, so you do not need to call REBUILD after every COMMIT.
+- For HNSW and IVF, Machbase updates index files in the background. Searches include changes that are visible in the current snapshot even before the index files reflect them. You do not need to run REBUILD after every COMMIT.
 
 Call `WAIT` and `REBUILD` outside a user transaction.
 
@@ -117,16 +117,16 @@ The index options have the following constraints.
 
 ### IVF Resource Budget {#ivf-resource-budget}
 
-IVF memory is set by the server startup property `VECTOR_IVF_MEMORY_LIMIT`. The default is 1 GiB (`1073741824`) and the minimum is 1 MiB; it cannot be changed with `ALTER SYSTEM` while running. The default 1 GiB is divided into BUILD 512 MiB, CACHE 256 MiB, and SEARCH 256 MiB. Up to 8 searches are active at once, and the default budget per search is 32 MiB.
+Set the IVF memory budget with `VECTOR_IVF_MEMORY_LIMIT` at server startup. The default is 1 GiB (`1073741824` bytes), and the minimum is 1 MiB. You cannot change it at runtime with `ALTER SYSTEM`. By default, BUILD uses 512 MiB, CACHE 256 MiB, and SEARCH 256 MiB. Up to eight searches can run at once, with 32 MiB per search.
 
-This is an **IVF-only budget**. It is not a ceiling on total process RSS, which also covers HNSW, the source DB buffers, plain SQL, and the OS file cache.
+This budget covers **IVF only**. Allow additional memory for HNSW, database buffers, other SQL operations, and the operating system’s file cache.
 
 Check free disk space as well.
 
 - When the training sample is larger than the BUILD budget, temporary disk is used. If even the minimum space for centroids and auxiliary arrays is short, the build ends in an error.
-- While a large index is being built, the sort stage and the new search files briefly coexist. Do not look only at the final file size; reserve room for both.
+- During a large index build, temporary sort files can coexist with the new search files. Reserve disk space for both.
 
-When measuring performance, separate the file verification and loading time of the first search from the warm repeat latency. Record model inference time, DB execute and full fetch, rerank, and LLM generation time separately as well.
+The first query includes time to verify and load files. Measure it separately from repeated queries. To find where the application spends time, record model inference, database execution and fetching, reranking, and answer generation separately.
 
 ## Backup and Compatibility {#backup-and-compatibility}
 
@@ -220,27 +220,27 @@ Installing a new SDK package can still leave an older JAR, assembly, or module o
 |---|---|
 | Recursive structure | Anchor and recursive term with one direct self-reference, joined by UNION or UNION ALL |
 | Mixed CTEs | Non-recursive and recursive CTEs can be defined together in the same WITH RECURSIVE |
-| Several consumers | Each reads the accumulated result of the same recursive producer independently |
+| Multiple references to one recursive CTE | Each reader accesses the same accumulated result independently |
 | Integers | Promote to LONG or ULONG to avoid narrowing the range during iteration. Match the type of ID references too |
 | DECIMAL | Keep the anchor's precision and scale and CAST recursive values into the same domain |
 | String paths | Declare a sufficient VARCHAR width in the anchor and recursive term. For long paths, check the cost and whether truncation occurs |
 | Accumulated deduplication under recursive UNION | Integers, reals, DECIMAL, DATETIME, VARCHAR, BINARY, IP |
 | Types excluded from recursive UNION | TEXT, CLOB, BLOB, JSON, ARRAY, and VECTOR raise an explicit error |
-| UNION ALL payload | No accumulated deduplication. The type range is what ordinary row transport supports; verify large values, NULLs, and types with a real query |
+| Columns in UNION ALL | Preserves duplicates across iterations. Use supported row types and test large values and NULLs with your query. |
 
-**Not supported:** mutual recursion, an outer correlated reference from the producer, and aggregates, windows, sorting, LIMIT, subqueries, SEARCH/CYCLE, or Cluster propagation inside the recursive term.
+**Restrictions on recursion**  The recursive term cannot contain aggregates, window functions, sorting, LIMIT, or subqueries. Machbase also excludes mutual recursion, correlated references to the outer query, SEARCH/CYCLE, and propagation to Cluster.
 
-That list covers what is forbidden inside the recursive term; it does not restrict the final consumer or a non-recursive CTE. For example, GROUP BY and ORDER BY in the final consumer, and NOT EXISTS for picking a representative path, can be used as in the exercises above.
+You can still filter, group, and order the result in the outer query or a separate non-recursive CTE. The examples use GROUP BY and ORDER BY after recursion and NOT EXISTS to select a representative path.
 
-The following three points are often misread.
+Keep these limits in mind when planning a traversal.
 
 - Specify the stopping depth and cycle conditions directly in SQL. Machbase does not support `MAXRECURSION`.
-- The depth 0 to 4 limit in the demo CLI is an application policy. It does not mean the SQL engine's global maximum iteration count is 4.
-- The parser's CTE expansion limit and the recursive iteration count and depth at run time are different concepts.
+- The example CLI accepts a depth from 0 through 4. The application sets that limit. The SQL engine can run more than four iterations.
+- The parser limits CTE expansion separately from the iteration count and traversal depth at runtime.
 
 ## Read Consistency {#read-consistency}
 
-The several TRANSACTION files a recursive statement references are pinned so their read points do not mix. If the read state cannot be captured, a partial result is not returned as success.
+A recursive statement holds a consistent read point across all the TRANSACTION files it uses. If Machbase cannot capture that state, the statement fails without returning partial results as a successful query.
 
 | Error or state | Meaning and handling |
 |---|---|
@@ -252,13 +252,13 @@ The several TRANSACTION files a recursive statement references are pinned so the
 
 A `RECURSIVE_READ_CONTEXT` does not mean uncommitted changes were rolled back automatically. The application has to decide whether to end the transaction, ROLLBACK explicitly, or retry.
 
-The consistency epoch is currently global, so a commit on an unrelated table or even a failed commit attempt can conservatively conflict with a user transaction that has already started. Do not assume contention disappears merely because you wrapped the work in BEGIN.
+The current implementation tracks consistency with a global generation number. A commit on an unrelated table, or even a failed commit attempt, may cause a conflict with an active user transaction. BEGIN alone cannot prevent such conflicts.
 
-Recursive results are built in execution memory and do not spill to disk. A consumer's LIMIT alone does not end the producer's iteration early, so give `UNION ALL` a termination condition. Path counts explode not only from cycles but also from branching and parallel relationships.
+Recursive results stay in memory. Machbase does not move them to disk when memory runs low. A LIMIT on the outer query cannot stop the recursion early, so include a stopping condition in `UNION ALL`. Branches, parallel edges, and cycles can all increase the number of paths quickly.
 
 ## Recursive Execution Plans {#recursive-execution-plans}
 
-Use `machsql` or a regular cursor in the database where you created the [graph tables](/dbms-v2/ai-search/knowledge-model/#setup). The `M89_DOCS` table alone is insufficient for the two graph tables this section queries.
+Use `machsql` or a regular cursor in the database where you created the [graph tables](/dbms-v2/ai-search/knowledge-model/#setup). The queries use `M89_G_NODE` and `M89_G_EDGE`. Creating `M89_DOCS` alone does not set up those tables.
 
 Run the following two statements separately. FULL runs the query for real, so even checking the plan can create load.
 
@@ -270,9 +270,9 @@ EXPLAIN FULL WITH RECURSIVE R(NODE_ID) AS (SELECT node_id FROM M89_G_NODE WHERE 
 Check the following in the plan.
 
 - In the operator tree of a plain EXPLAIN, look for `RECURSIVE CTE RESULT` and `WORK`, and for the INDEX or FULL SCAN and key range of the real tables.
-- Distinguish the RESULT reader, which reads the same recursive producer, from the WORK reader, which reads the previous working set. The cost of a plain non-recursive CTE being inlined repeatedly is separate from this.
+- RESULT reads the accumulated result of the recursive CTE. WORK reads only the previous iteration’s working set. Evaluate repeated expansion of non-recursive CTEs separately.
 - Indexes such as `(kb_id,source_id,predicate_id)` and `(kb_id,target_id,predicate_id)` for the forward and reverse directions of a relationship, and `(kb_id,target_kind,target_id,chunk_id)` for evidence, are useful. Check that the actual key range reaches down to the ID.
-- Read EXACT vector candidate scoring and a FULL SCAN of a plain structural table as different things.
+- Distinguish scoring vector candidates in EXACT mode from a FULL SCAN of a table that stores graph relationships.
 
 The following three points are easy to misread in the plan output.
 

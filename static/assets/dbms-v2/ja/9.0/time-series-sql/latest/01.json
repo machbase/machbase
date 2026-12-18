@@ -1,7 +1,7 @@
 {
   "index": 75,
   "topic": "latest",
-  "title": "すべての装置の最新行を取得する",
+  "title": "機器ごとの最新行を取得する",
   "file": "latest/01.sql",
   "status": "PASS",
   "rows": [

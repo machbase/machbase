@@ -1,7 +1,7 @@
 {
   "index": 29,
   "topic": "joins/nearest",
-  "title": "既定のTIE ERRORで重複を検出",
+  "title": "既定の TIE ERROR で同時刻の重複を検出",
   "file": "joins/nearest/09.sql",
   "status": "EXPECTED_ERROR",
   "error": "2391 - E_TIE_CONFLICT: NEAREST JOIN found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.",

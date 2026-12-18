@@ -1,7 +1,7 @@
 {
   "index": 185,
   "topic": "rows",
-  "title": "An Ambiguous Sort Order inside the Window",
+  "title": "Resolve an ambiguous order inside the window",
   "file": "rows/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "2391 - E_TIE_CONFLICT: ROWS found duplicate ORDER BY keys within a partition. Add a unique secondary key to ORDER BY inside OVER.",

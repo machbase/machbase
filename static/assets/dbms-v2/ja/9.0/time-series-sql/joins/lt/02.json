@@ -1,7 +1,7 @@
 {
   "index": 12,
   "topic": "joins/lt",
-  "title": "同時刻だけを許可する0秒の許容差",
+  "title": "許容差 0 秒で LT が 1 件も一致しない理由",
   "file": "joins/lt/02.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 143,
   "topic": "subsample/lttb",
-  "title": "gapにミリ秒文字列は使えない",
+  "title": "gap にミリ秒を指定できない理由",
   "file": "subsample/lttb/08.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_SUBSAMPLE_TARGET)."

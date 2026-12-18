@@ -1,7 +1,7 @@
 {
   "index": 32,
   "topic": "joins/interpolate",
-  "title": "MAX GAPと等しい間隔を許可する",
+  "title": "MAX GAP と等しい間隔を許可する",
   "file": "joins/interpolate/02.sql",
   "status": "PASS",
   "rows": [

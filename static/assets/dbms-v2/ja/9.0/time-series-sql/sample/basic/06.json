@@ -1,7 +1,7 @@
 {
   "index": 89,
   "topic": "sample/basic",
-  "title": "装置ごとにバケットを分ける",
+  "title": "機器ごとにバケットを分ける",
   "file": "sample/basic/06.sql",
   "status": "PASS",
   "rows": [

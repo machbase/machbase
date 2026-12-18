@@ -1,7 +1,7 @@
 {
   "index": 134,
   "topic": "sample/tag-targets",
-  "title": "目標のDATETIME列は明示する必要がある",
+  "title": "対象時刻の TIMESTAMP 宣言を省略した場合",
   "file": "sample/tag-targets/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."

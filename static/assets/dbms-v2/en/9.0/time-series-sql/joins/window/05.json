@@ -1,7 +1,7 @@
 {
   "index": 43,
   "topic": "joins/window",
-  "title": "Adding the State before the Lower Bound",
+  "title": "Add the last state before the window starts",
   "file": "joins/window/05.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 187,
   "topic": "rows",
-  "title": "装置ごとのフレームは境界を越えない",
+  "title": "機器ごとの境界でフレームを区切る",
   "file": "rows/09.sql",
   "status": "PASS",
   "rows": [

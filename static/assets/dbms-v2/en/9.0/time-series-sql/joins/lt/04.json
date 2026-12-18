@@ -1,7 +1,7 @@
 {
   "index": 14,
   "topic": "joins/lt",
-  "title": "A Query with the Tolerance Omitted",
+  "title": "Omit the tolerance",
   "file": "joins/lt/04.sql",
   "status": "PASS",
   "rows": [

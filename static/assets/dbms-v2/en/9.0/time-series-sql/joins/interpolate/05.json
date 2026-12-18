@@ -1,7 +1,7 @@
 {
   "index": 35,
   "topic": "joins/interpolate",
-  "title": "Element-Wise Interpolation of ARRAY and DECIMAL",
+  "title": "Interpolate array elements and DECIMAL values",
   "file": "joins/interpolate/05.sql",
   "status": "PASS",
   "rows": [

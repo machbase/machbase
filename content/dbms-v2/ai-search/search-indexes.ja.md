@@ -25,9 +25,9 @@ description: モデルを変える前に、検索候補から漏れた行がな�
 
 ## 検索方法ごとの特徴 {#search-methods-compared}
 
-最初の検索演習を終えたら、検索方式とインデックスを選択します。意味検索は近いベクトルを探し、 BM25はキーワードの関連度を計算し、Hybrid検索は二つの結果を結合します。
+最初の検索実習を終えたら、検索方式とインデックスを選択します。意味検索は近いベクトルを探し、BM25 はキーワードの関連度を計算し、ハイブリッド検索は二つの結果を結合します。
 
-以下の `[ ]` は任意項目であることの表示で、実際のSQLには入力しません。
+以下の `[ ]` は任意項目であることの表示で、実際の SQL には入力しません。
 
 ```text
 TEXT_SEARCH(TABLE table [AS alias],TEXT column,QUERY_TEXT expression,TOP_K integer
@@ -47,27 +47,27 @@ HYBRID_SEARCH(TABLE table [AS alias],VECTOR column,TEXT column,TOP_K integer
 | 項目 | 使用規則 |
 |---|---|
 | TABLE, VECTOR, TEXT | テーブル・列の識別子。値バインド `?` でテーブル名を置き換えることはできない |
-| QUERY_VECTOR | VECTOR式、JSON変換式、または目標の型が分かっているnativeバインド |
+| QUERY_VECTOR | VECTOR 式、JSON 変換式、または目標の型が分かっている native バインド |
 | QUERY_TEXT | 通常の文字列式またはバインド |
 | TOP_K | 必須の整数、1～1000。値バインド可 |
-| MODE | 既定はAUTO。EXACTはベクトルインデックスなしで動作。Hybridではベクトル分岐に適用 |
-| METRIC | 既定はCOSINE。検索オプションは `METRIC COSINE` のように識別子として書く |
-| SPACE | 列にEMBEDDING_SPACEが宣言されていれば同じ文字列リテラルが必須。未宣言の列では省略 |
-| FILTER | Top-K候補の選定前に適用。通常のSQL条件と相関EXISTSを使用できる |
+| MODE | 既定は AUTO。EXACT はベクトルインデックスなしで動作。Hybrid ではベクトル分岐に適用 |
+| METRIC | 既定は COSINE。検索オプションは `METRIC COSINE` のように識別子として書く |
+| SPACE | 列に EMBEDDING_SPACE が宣言されていれば同じ文字列リテラルが必須。未宣言の列では省略 |
+| FILTER | Top-K 候補の選定前に適用。通常の SQL 条件と相関 EXISTS を使用できる |
 | RESULT_PREFIX | 既定は `__SEARCH_`。元の列と返却名が衝突する場合に変更する。結果名は大文字に正規化 |
-| VECTOR_WEIGHT | Hybridで0～1、既定は0.5。0はテキストのみ、1はベクトルのみを有効にする |
-| VECTOR_CANDIDATES と TEXT_CANDIDATES | Hybridの分岐ごとの候補上限。TOP_K以上～10000、既定は max(100,10×TOP_K) |
+| VECTOR_WEIGHT | Hybrid で 0～1、既定は 0.5。0 はテキストのみ、1 はベクトルのみを有効にする |
+| VECTOR_CANDIDATES と TEXT_CANDIDATES | Hybrid の分岐ごとの候補上限。TOP_K 以上～10000、既定は max(100,10×TOP_K) |
 
 呼び出し規則は次のとおりです。
 
-- 検索関数はFROM句の関係として呼び出します。`SELECT VECTOR_SEARCH(...)` のようなscalar呼び出しは サポートする構文ではありません。
+- 検索関数は FROM 句の関係として呼び出します。`SELECT VECTOR_SEARCH(...)` のような scalar 呼び出しはサポートする構文ではありません。
 - オプションを重複して書いたり、不明な名前を入れたりするとエラーです。
-- テキスト分岐を使うには、準備済みのBM25インデックスが必要です。
-- 重みが0ならQUERY_VECTORを、1ならQUERY_TEXTを省略できます。省略しても、列や SPACEなどの静的な検査はそのまま行われます。
+- テキスト分岐を使うには、準備済みの BM25 インデックスが必要です。
+- 重みが 0 なら QUERY_VECTOR を、1 なら QUERY_TEXT を省略できます。省略しても、列や SPACE などの静的な検査はそのまま行われます。
 
-返却行には、元の列とともに `__SEARCH_TEXT_SCORE`、`__SEARCH_VECTOR_DISTANCE` が、 Hybridでは `__SEARCH_SCORE` が追加されます。Hybridで片方の分岐にだけ入った行は、もう一方の分岐の スコアがNULLになることがあります。
+返却行には、元の列とともに `__SEARCH_TEXT_SCORE`、`__SEARCH_VECTOR_DISTANCE` が、Hybrid では `__SEARCH_SCORE` が追加されます。Hybrid で片方の分岐にだけ入った行は、もう一方の分岐のスコアが NULL になることがあります。
 
-検索関数は順序を保証しないため、最終的な表示順はORDER BYで指定してください。
+検索関数は順序を保証しないため、最終的な表示順は ORDER BY で指定してください。
 
 ### ハイブリッド検索の順位の読み方 {#hybrid-rank}
 
@@ -77,7 +77,7 @@ HYBRID_SEARCH(TABLE table [AS alias],VECTOR column,TEXT column,TOP_K integer
 score = w/(60 + vector_rank) + (1-w)/(60 + text_rank)
 ```
 
-`w` はVECTOR_WEIGHTで、行がない分岐の寄与は0です。scoreが大きいほど上位です。
+`w` は VECTOR_WEIGHT で、行がない分岐の寄与は 0 です。score が大きいほど上位です。
 
 [6 段落の実習](/ja/dbms-v2/ai-search/getting-started/#run-first)で `w=0.5` を使った結果です。
 
@@ -89,34 +89,34 @@ score = w/(60 + vector_rank) + (1-w)/(60 + text_rank)
 
 2 番はベクトルで 2 位、テキストで 1 位なので `0.5/62 + 0.5/61` です。6 番はベクトルが NULL でもテキストで 2 位のため `0.5/62` が残ります。このスコアは正解の確率を示すものではありません。
 
-分岐ごとの候補数と最終のTOP_Kは別物です。たとえば分岐ごとに100件を集めて結合し、最終的に 5件だけ返すこともできます。
+分岐ごとの候補数と最終の TOP_K は別物です。たとえば分岐ごとに 100 件を集めて結合し、最終的に 5 件だけ返すこともできます。
 
-### VECTORの値と距離 {#vector-values-and-distance}
+### VECTOR の値と距離 {#vector-values-and-distance}
 
 | 式 | 結果と規則 |
 |---|---|
-| `TO_VECTOR(value,n)` | 数値JSONのVARCHAR/TEXT/CLOB、またはFLOAT ARRAY → VECTOR(n) |
-| `VECTOR_DIM(v)` | 次元のINTEGER |
+| `TO_VECTOR(value,n)` | 数値 JSON の VARCHAR/TEXT/CLOB、または FLOAT ARRAY → VECTOR(n) |
+| `VECTOR_DIM(v)` | 次元の INTEGER |
 | `VECTOR_NORM(v)` | L2 norm DOUBLE |
 | `VECTOR_NORMALIZE(v)` | 同じ次元の単位ベクトル。ゼロベクトルはエラー |
 | `VECTOR_DISTANCE(a,b,'COSINE')` | 1−cosine similarity。ゼロベクトルは拒否 |
-| `VECTOR_DISTANCE(a,b,'L2')` | 二乗しないEuclidean距離 |
+| `VECTOR_DISTANCE(a,b,'L2')` | 二乗しない Euclidean 距離 |
 | `VECTOR_DISTANCE(a,b,'INNER_PRODUCT')` | 内積の符号を反転した値 |
-| `VECTOR_TO_JSON(v)` | 数値JSONのTEXT |
-| `CAST(v AS FLOAT[n])` / `DOUBLE[n]` | 同じ次元のSQL ARRAY。ARRAY宣言の上限は n≤65536 |
+| `VECTOR_TO_JSON(v)` | 数値 JSON の TEXT |
+| `CAST(v AS FLOAT[n])` / `DOUBLE[n]` | 同じ次元の SQL ARRAY。ARRAY 宣言の上限は n≤65536 |
 
 三つの距離関数はいずれも**小さい値が上位**です。第三引数は `'L2'` のように文字列で書きます。
 
 入力値の処理規則は次のとおりです。
 
-- 二つの入力の次元は同じでなければなりません。NaNとInfinity、数値でないJSON、範囲を超える値は 拒否します。
+- 二つの入力の次元は同じでなければなりません。NaN と Infinity、数値でない JSON、範囲を超える値は拒否します。
 - 宣言した次元より短い JSON や固定 VECTOR 列への入力は末尾が 0 で埋まります。次元数を超えるとエラーになります。
-- JSON内のNULL要素は0に補正します。列の値全体がSQL NULLである場合とゼロベクトルは、互いに 異なる値として区別します。
-- 要素のNULLをどう扱うかはSDKごとに異なります。
+- JSON 内の NULL 要素は 0 に補正します。列の値全体が SQL NULL である場合とゼロベクトルは、互いに異なる値として区別します。
+- 要素の NULL をどう扱うかは SDK ごとに異なります。
 
-`TO_VECTOR` は自動的に正規化しません。文書と質問に同じモデル、同じrevision、同じ 前処理と正規化の方針を適用するのはアプリケーションの責任です。
+`TO_VECTOR` は自動的に正規化しません。文書と質問に同じモデル、同じ revision、同じ前処理と正規化の方針を適用するのはアプリケーションの責任です。
 
-SPACEはその約束に名前を付けておく仕組みです。モデルを実行したり、ベクトルが実際にそのモデルから 出たものかを検証したりはしません。次元が同じでも、異なるモデルのベクトルを一つの列に混ぜると意味 検索は壊れます。
+SPACE はその約束に名前を付けておく仕組みです。モデルを実行したり、ベクトルが実際にそのモデルから出たものかを検証したりはしません。次元が同じでも、異なるモデルのベクトルを一つの列に混ぜると意味検索は壊れます。
 
 ### ベクトルの要素数を確認する {#vector-array}
 
@@ -131,20 +131,20 @@ SELECT ARRAY_LENGTH(CAST(TO_VECTOR('[1,2,3]',4096) AS FLOAT[4096])) AS N;
 
 結果はどちらも 4096 です。先頭 3 個の数値だけに意味がある例なので、実際の埋め込みには使用しないでください。文字列で読む場合は `VECTOR_TO_JSON(V)` を使います。アプリに取得するには [SDK の VECTOR 処理](/ja/dbms-v2/ai-search/application-integration/)を参照します。[数値配列の実際の長さ](/ja/dbms-v2/sql/types/array/)とも比較してください。
 
-入力が全体としてSQL NULLであれば、各関数の契約どおりNULLを伝播します。型が合わない入力まで 許容するという意味ではありません。
+入力が全体として SQL NULL であれば、各関数の契約どおり NULL を伝播します。型が合わない入力まで許容するという意味ではありません。
 
 ## 権限と業務フィルタ {#permissions-and-business-filters}
 
 条件をどこに置くかで結果が変わります。
 
-- `FILTER(TENANT=1)` は**Top-Kを選ぶ前に**絞り込み、tenant 1 の中でTop-Kを求めます。
-- 検索の外側の `WHERE R.TENANT=1` は、**すでに選ばれたTop-Kを**後から絞り込みます。そのため結果集合と 件数が変わることがあります。
+- `FILTER(TENANT=1)` は**Top-K を選ぶ前に**絞り込み、tenant 1 の中で Top-K を求めます。
+- 検索の外側の `WHERE R.TENANT=1` は、**すでに選ばれた Top-K を**後から絞り込みます。そのため結果集合と件数が変わることがあります。
 
 業務上の権限は後から絞り込んではならないため、アプリケーションが検索関数の中に入れる必要があります。
 
 [最初の検索](/ja/dbms-v2/ai-search/getting-started/)の ACL の例では `D` が検索対象行の別名、`R` が結果の別名です。`FILTER` 内ではまだ結果がないので `D` を使用します。
 
-ユーザーとtenantの値は、認証済みセッションの業務権限から取得してバインドしてください。画面から受け取ったtenant 番号をそのまま信用するAPIにはしません。
+ユーザーと tenant の値は、認証済みセッションの業務権限から取得してバインドしてください。画面から受け取った tenant 番号をそのまま信用する API にはしません。
 
 ### ユーザー 7 が読める段落だけを検索する {#search-only-passages-that-user-7-can-read}
 
@@ -171,17 +171,17 @@ print(cur.fetchall())
 
 `M89_ACL` は実習の業務上のアクセスリストです。アプリの DB アカウントには両方のテーブルの読み取り権限が別途必要です。複数の拠点で同じ文書 ID を使う場合は、アクセスリストにも拠点キーを含め、文書と拠点を一緒に照合してください。
 
-tenantや範囲のような単純な条件には、B-treeインデックスを併せて置くと先行フィルタの最適化に役立ち ます。
+tenant や範囲のような単純な条件には、B-tree インデックスを併せて置くと先行フィルターの最適化に役立ちます。
 
-OR、関数式、相関EXISTSを使った条件も、SQLとしてはすべてサポートします。ただし単純なB-treeの先行経路 ではなく、通常のFILTER評価が選択されることがあります。
+OR、関数式、相関 EXISTS を使った条件も、SQL としてはすべてサポートします。ただし単純な B-tree の先行経路ではなく、通常の FILTER 評価が選択されることがあります。
 
-一つの文書にACLの行が複数ある場合にJOINを使うと、元のチャンクがその分だけ複製されます。このような場合は EXISTSが適しています。
+一つの文書に ACL の行が複数ある場合に JOIN を使うと、元のチャンクがその分だけ複製されます。このような場合は EXISTS が適しています。
 
 公開されている検索関数は TEXT_SEARCH、VECTOR_SEARCH、HYBRID_SEARCH の三つだけです。
 
-内部の候補実行器の名前をSQL関数 `SEARCH_CANDIDATES` として呼び出すことはできず、 `CANDIDATES(SELECT...)`、GRAPH_TRAVERSE、`MODE ANN`、VECTOR_TO_STR もサポートする構文では ありません。
+内部の候補実行器の名前を SQL 関数 `SEARCH_CANDIDATES` として呼び出すことはできず、 `CANDIDATES(SELECT...)`、GRAPH_TRAVERSE、`MODE ANN`、VECTOR_TO_STR もサポートする構文ではありません。
 
 ## 構文リファレンス {#syntax-reference}
 
-- [VECTOR型](/ja/dbms-v2/sql/types/vector/)
+- [VECTOR 型](/ja/dbms-v2/sql/types/vector/)
 - [検索構文と関数](/ja/dbms-v2/sql/syntax/search-syntax/)

@@ -1,7 +1,7 @@
 {
   "index": 109,
   "topic": "sample/bounds",
-  "title": "WHEREだけでは出力軸は広がらない",
+  "title": "WHERE だけでは出力範囲が広がらない理由",
   "file": "sample/bounds/01.sql",
   "status": "PASS",
   "rows": [

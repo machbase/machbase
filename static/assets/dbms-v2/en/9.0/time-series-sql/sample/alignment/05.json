@@ -1,7 +1,7 @@
 {
   "index": 121,
   "topic": "sample/alignment",
-  "title": "Shared 2-Second Buckets on a Calendar Boundary",
+  "title": "Align two-second buckets to the same calendar boundaries",
   "file": "sample/alignment/05.sql",
   "status": "PASS",
   "rows": [

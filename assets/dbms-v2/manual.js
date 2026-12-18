@@ -62,6 +62,7 @@
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? manualStrings.close : manualStrings.open);
     $('.veil').hidden = !open;
+    if (open) showCurrentTopic();
   };
   toggle.addEventListener('click', () => showMenu(!document.body.classList.contains('menu-open')));
   $('.veil').addEventListener('click', () => showMenu(false));
@@ -84,12 +85,19 @@
       ref.parentElement.after(item);
     }
   }
+  function showCurrentTopic() {
+    if (!current || !tree.clientHeight) return;
+    const active = current.getBoundingClientRect(), box = tree.getBoundingClientRect();
+    if (active.top < box.top || active.bottom > box.bottom) {
+      tree.scrollTop += active.top - box.top - (box.height - active.height) / 2;
+    }
+  }
   if (current) {
     current.setAttribute('aria-current', 'page');
     for (let p = current.parentElement; p && p !== menu; p = p.parentElement) {
       if (p.tagName === 'DETAILS') p.open = true;
     }
-    tree.scrollTop = Math.max(0, current.getBoundingClientRect().top - innerHeight * .48);
+    showCurrentTopic();
   }
 
   // Keep deep links useful for long catalog entries and folded examples.
@@ -159,7 +167,8 @@
     });
     return copy;
   }
-  $$('.prose .hextra-code-block').forEach(block => {
+  function decorateCode(block) {
+    if (!block || $('.code-tools',block)) return;
     const code = $('pre code',block);
     if (!code) return;
     const tools = document.createElement('div');
@@ -175,7 +184,14 @@
     tools.append(buttons);
     block.prepend(tools);
     $('.hextra-code-copy-btn-container',block)?.remove();
-  });
+  }
+  $$('.prose .hextra-code-block').forEach(decorateCode);
+  // A control change replaces the SQL, so decorate the newly opened example.
+  document.addEventListener('toggle', e => {
+    if (e.target.matches?.('.lab-view details[open]')) {
+      decorateCode($('.hextra-code-block',e.target));
+    }
+  }, true);
   $$('.prose > div[class*="hx:rounded-lg"][class*="hx:border"]').forEach(a => a.classList.add('hextra-callout'));
   const toc = $$('.toc-inner a[href^="#"]').map(a => [a, section(document.getElementById(decodeURIComponent(a.hash.slice(1))))]).filter(t => t[1]);
   let active;

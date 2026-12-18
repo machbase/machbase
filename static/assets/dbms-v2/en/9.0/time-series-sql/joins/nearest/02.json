@@ -1,7 +1,7 @@
 {
   "index": 22,
   "topic": "joins/nearest",
-  "title": "An Exact Time and a 0-Second Tolerance",
+  "title": "Match exact timestamps with zero tolerance",
   "file": "joins/nearest/02.sql",
   "status": "PASS",
   "rows": [

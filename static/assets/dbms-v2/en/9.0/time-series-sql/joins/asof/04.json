@@ -1,7 +1,7 @@
 {
   "index": 4,
   "topic": "joins/asof",
-  "title": "A Query with the Tolerance Omitted",
+  "title": "Omit the tolerance",
   "file": "joins/asof/04.sql",
   "status": "PASS",
   "rows": [

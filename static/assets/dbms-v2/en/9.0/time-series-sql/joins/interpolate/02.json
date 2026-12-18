@@ -1,7 +1,7 @@
 {
   "index": 32,
   "topic": "joins/interpolate",
-  "title": "A Gap Equal to MAX GAP Is Allowed",
+  "title": "Allow a span equal to MAX GAP",
   "file": "joins/interpolate/02.sql",
   "status": "PASS",
   "rows": [

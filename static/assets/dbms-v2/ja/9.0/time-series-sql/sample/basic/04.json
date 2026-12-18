@@ -1,7 +1,7 @@
 {
   "index": 87,
   "topic": "sample/basic",
-  "title": "すべての観測を10秒バケットにまとめる",
+  "title": "全観測を 1 つの 10 秒バケットにまとめる",
   "file": "sample/basic/04.sql",
   "status": "PASS",
   "rows": [

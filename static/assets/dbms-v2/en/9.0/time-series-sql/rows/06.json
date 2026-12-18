@@ -1,7 +1,7 @@
 {
   "index": 184,
   "topic": "rows",
-  "title": "A Sum from the Current Row to the End",
+  "title": "Sum from the current row to the end",
   "file": "rows/06.sql",
   "status": "PASS",
   "rows": [

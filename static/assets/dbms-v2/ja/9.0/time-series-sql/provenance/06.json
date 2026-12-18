@@ -1,7 +1,7 @@
 {
   "index": 212,
   "topic": "provenance",
-  "title": "同じ非UTCクロックセッションを結合する",
+  "title": "同じ非 UTC クロックセッションで結合",
   "file": "provenance/06.sql",
   "status": "PASS",
   "rows": [

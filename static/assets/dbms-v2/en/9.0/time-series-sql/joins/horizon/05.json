@@ -1,7 +1,7 @@
 {
   "index": 51,
   "topic": "joins/horizon",
-  "title": "A single point with equal FROM and TO",
+  "title": "Set FROM and TO to the same time",
   "file": "joins/horizon/05.sql",
   "status": "PASS",
   "rows": [

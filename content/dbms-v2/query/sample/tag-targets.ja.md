@@ -40,20 +40,20 @@ description: 指定時刻に実測値のない設備も画面に残るように�
 
 | 番号 | 目的 | 実行 |
 | --- | --- | --- |
-| 1 | [タグ集合の目標時刻で最も近い観測を選ぶ](#example-1) | 正常終了 |
-| 2 | [同距離なら過去の観測を選ぶ](#example-2) | 正常終了 |
-| 3 | [許容差を超えてもタグ行を保持する](#example-3) | 正常終了 |
-| 4 | [完全一致だけを許可する](#example-4) | 正常終了 |
-| 5 | [完全一致がなければNULLになる](#example-5) | 正常終了 |
-| 6 | [タグ集合の目標時刻で元の観測を補間する](#example-6) | 正常終了 |
-| 7 | [目標のDATETIME列は明示する必要がある](#example-7) | エラーの確認 |
-| 8 | [文字列を指定時間軸に使えない](#example-8) | エラーの確認 |
+| 1 | [指定時刻に最も近い実測値をタグごとに探す](#example-1) | 正常終了 |
+| 2 | [時間差が等しい場合に過去の測定を選ぶ](#example-2) | 正常終了 |
+| 3 | [許容差を超えてもタグの行を残す](#example-3) | 正常終了 |
+| 4 | [時刻が一致する測定だけを選ぶ](#example-4) | 正常終了 |
+| 5 | [同時刻の測定がなければ NULL を返す](#example-5) | 正常終了 |
+| 6 | [対象時刻の値をタグごとに補間する](#example-6) | 正常終了 |
+| 7 | [対象時刻の TIMESTAMP 宣言を省略した場合](#example-7) | エラーの確認 |
+| 8 | [文字列を時間軸に指定した場合のエラー](#example-8) | エラーの確認 |
 
-## 1. タグ集合の目標時刻で最も近い観測を選ぶ {#example-1}
+## 1. 指定時刻に最も近い実測値をタグごとに探す {#example-1}
 
-21秒の目標時刻に最も近い実測を探します。 過去の18秒は3秒差、未来の22秒は1秒差なので、22秒の484を選びます。 METADATAから作ったタグ一覧を左に置くため、結果はタグの件数だけ返ります。
+21 秒の目標時刻に最も近い実測を探します。過去の 18 秒は 3 秒差、未来の 22 秒は 1 秒差なので、22 秒の 484 を選びます。METADATA から作ったタグ一覧を左に置くため、結果はタグの件数だけ返ります。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/01.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/01.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/01.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/01.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -64,18 +64,18 @@ FROM (
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 ```
 
-結果は**1行**です。
+結果は **1 行** です。
 
 | NAME | TARGET_TIME | MOTOR_VALUE |
 | --- | --- | --- |
 | edu27_main | 2027-01-01 00:00:21 | 484 |
 
 
-## 2. 同距離なら過去の観測を選ぶ {#example-2}
+## 2. 時間差が等しい場合に過去の測定を選ぶ {#example-2}
 
-46秒の目標時刻から44秒と48秒は、どちらも2秒差です。 NEARESTは同距離なら過去を選ぶので、44秒の1936になります。 候補が同距離の場合は、この規則に従って選択されます。
+46 秒の目標時刻から 44 秒と 48 秒は、どちらも 2 秒差です。NEAREST は同距離なら過去を選ぶので、44 秒の 1936 になります。候補が同距離の場合は、この規則に従って選択されます。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/02.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/02.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/02.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/02.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -86,18 +86,18 @@ FROM (
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 ```
 
-結果は**1行**です。
+結果は **1 行** です。
 
 | NAME | TARGET_TIME | MOTOR_VALUE |
 | --- | --- | --- |
 | edu27_main | 2027-01-01 00:00:46 | 1936 |
 
 
-## 3. 許容差を超えてもタグ行を保持する {#example-3}
+## 3. 許容差を超えてもタグの行を残す {#example-3}
 
-60秒に最も近い観測は50秒ですが、10秒差で `TOLERANCE 5s` を超えます。 値はNULLでも、**タグ行は消えません**。 画面上の設備を残し、値だけを「データなし」と表示できます。 許容差を広げると10秒前の値が現在値に見えるため、用途によってはNULLにする方が適切です。
+60 秒に最も近い観測は 50 秒ですが、10 秒差で `TOLERANCE 5s` を超えます。値は NULL でも、**タグ行は消えません**。画面上の設備を残し、値だけを「データなし」と表示できます。許容差を広げると 10 秒前の値が現在値に見えるため、用途によっては NULL にする方が適切です。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/03.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/03.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/03.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/03.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -108,18 +108,18 @@ FROM (
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 ```
 
-結果は**1行**です。
+結果は **1 行** です。
 
 | NAME | TARGET_TIME | MOTOR_VALUE |
 | --- | --- | --- |
 | edu27_main | 2027-01-01 00:01:00 | NULL |
 
 
-## 4. 完全一致だけを許可する {#example-4}
+## 4. 時刻が一致する測定だけを選ぶ {#example-4}
 
 `TOLERANCE 0s` は対象時刻と完全に一致する測定だけを許可します。10 秒には実測値があるので 100 を返します。時刻が一致した実測値だけを採用する場合に使います。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/04.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/04.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/04.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/04.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -130,18 +130,18 @@ FROM (
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 ```
 
-結果は**1行**です。
+結果は **1 行** です。
 
 | NAME | TARGET_TIME | MOTOR_VALUE |
 | --- | --- | --- |
 | edu27_main | 2027-01-01 00:00:10 | 100 |
 
 
-## 5. 完全一致がなければNULLになる {#example-5}
+## 5. 同時刻の測定がなければ NULL を返す {#example-5}
 
 同じ `TOLERANCE 0s` で 21 秒を指定すると、その時刻に測定がないため NULL です。例 1 では同じ 21 秒で 484 を返しました。違うのは許容差だけです。どちらも実測値を使います。対象時刻と異なる時刻の測定も表示するかどうかを許容差で決めます。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/05.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/05.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/05.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/05.json)
 
 ```sql
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
@@ -152,20 +152,20 @@ FROM (
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 ```
 
-結果は**1行**です。
+結果は **1 行** です。
 
 | NAME | TARGET_TIME | MOTOR_VALUE |
 | --- | --- | --- |
 | edu27_main | 2027-01-01 00:00:21 | NULL |
 
 
-## 6. タグ集合の目標時刻で元の観測を補間する {#example-6}
+## 6. 対象時刻の値をタグごとに補間する {#example-6}
 
-同じ21秒をINTERPOLATE JOINで取得すると444です。 18秒の324と22秒の484を結ぶ直線上の21秒を計算します。 例1の484は実測、この444は計算値です。
+同じ 21 秒を INTERPOLATE JOIN で取得すると 444 です。18 秒の 324 と 22 秒の 484 を結ぶ直線上の 21 秒を計算します。例 1 の 484 は実測、この 444 は計算値です。
 
-補間するのは**元の観測の間**です。 SAMPLEバケットの平均を補間する[LINEAR](/ja/dbms-v2/query/sample/linear-gap/)とは別の処理です。
+補間するのは**元の観測の間**です。SAMPLE バケットの平均を補間する[LINEAR](/ja/dbms-v2/query/sample/linear-gap/)とは別の処理です。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/06.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/06.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/06.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/06.json)
 
 ```sql
 SELECT t.NAME,m.VALUE AS INTERPOLATED_VALUE
@@ -174,41 +174,41 @@ FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_M
 INTERPOLATE JOIN TS13_MOTOR m ON t.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;
 ```
 
-結果は**1行**です。
+結果は **1 行** です。
 
 | NAME | INTERPOLATED_VALUE |
 | --- | --- |
 | edu27_main | 444 |
 
 
-## 7. 目標のDATETIME列は明示する必要がある {#example-7}
+## 7. 対象時刻の TIMESTAMP 宣言を省略した場合 {#example-7}
 
-派生入力にTARGET_TIMEというDATETIME列があっても、TIMESTAMP()の宣言がなければエラーになります。 列名から時間軸を推測しないためです。 `t TIMESTAMP(TARGET_TIME)` のように、基準時刻に使う列を明示してください。
+派生入力に TARGET_TIME という DATETIME 列があっても、TIMESTAMP()の宣言がなければエラーになります。列名から時間軸を推測しないためです。 `t TIMESTAMP(TARGET_TIME)` のように、基準時刻に使う列を明示してください。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/07.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/07.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/07.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/07.json)
 
 ```sql
 SELECT t.NAME FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA) t NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;
 ```
 
-このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+この SQL はエラーを確認する例です。次の診断が返ります。
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).
 ```
 
 
-## 8. 文字列を指定時間軸に使えない {#example-8}
+## 8. 文字列を時間軸に指定した場合のエラー {#example-8}
 
-`'2027-01-01'` は文字列なので時間軸に使えません。 文字列はセッションの日付形式やタイムゾーン設定によって解釈が変わります。 FROM_TIMESTAMPまたはTO_DATEでDATETIMEを作って公開してください。
+`'2027-01-01'` は文字列なので時間軸に使えません。文字列はセッションの日付形式やタイムゾーン設定によって解釈が変わります。FROM_TIMESTAMP または TO_DATE で DATETIME を作って公開してください。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/08.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/08.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/sample/tag-targets/08.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/sample/tag-targets/08.json)
 
 ```sql
 SELECT t.NAME FROM (SELECT NAME,'2027-01-01' AS TARGET_TIME FROM TS13_MOTOR METADATA) t TIMESTAMP(TARGET_TIME) NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;
 ```
 
-このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+この SQL はエラーを確認する例です。次の診断が返ります。
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).

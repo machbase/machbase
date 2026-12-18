@@ -1,7 +1,7 @@
 {
   "index": 103,
   "topic": "sample/linear-gap",
-  "title": "間隔を超える区間はNULLになる",
+  "title": "許容間隔を超える区間は NULL にする",
   "file": "sample/linear-gap/03.sql",
   "status": "PASS",
   "rows": [

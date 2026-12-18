@@ -142,4 +142,4 @@ ordinary production cleanup. CASCADE on a Custom source can remove associated jo
 automatically delete user target TAG tables.
 
 Conditional, extension, JSON, and Custom exercises are provided independently in their sections. For
-full syntax, see the [SQL Reference](/dbms-v2/sql/syntax/rollup-syntax/).
+full syntax, see the [SQL reference](/dbms-v2/sql/syntax/rollup-syntax/).

@@ -1,7 +1,7 @@
 {
   "index": 150,
   "topic": "subsample/m4",
-  "title": "target Does Not Guarantee an Exact Row Count",
+  "title": "Why a target of six can return four rows",
   "file": "subsample/m4/02.sql",
   "status": "PASS",
   "rows": [

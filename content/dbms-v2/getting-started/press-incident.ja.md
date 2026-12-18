@@ -62,7 +62,7 @@ CREATE TRANSACTION TABLE ED9_NOTES (
 
 ### 3 件の測定値を比較する {#compare-the-three-readings}
 
-| 行 | 測定時刻 `ts` | 受信時刻 `received_at` | 温度 | X・Y・Z 軸の振動速度（mm/s） |
+| 行 | 測定時刻 `ts` | 受信時刻 `received_at` | 温度 | X ・ Y ・ Z 軸の振動速度（mm/s） |
 |---|---|---|---:|---|
 | A | 09:59:55 | 09:59:56 | 72°C | `[1.2, 1.8, 0.7]` |
 | B | 09:59:59 | 10:00:03 | 79°C | `[1.3, 2.9, 0.8]` |

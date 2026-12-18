@@ -34,9 +34,9 @@ A real user question does not contain a node_id. The application finds the start
 
 1. Extract term candidates from the question with an LLM or identifier extraction.
 2. Check whether those candidates exist among the canonical names and aliases in the DB.
-3. When there is no exact match, top up the candidates with a vector search and a BM25 search over the concept descriptions.
+3. When there is no exact match, find more candidates by running vector and BM25 searches on the concept descriptions.
 
-The search scores obtained in step 3 order the ranking; they are not probabilities of being correct.
+Step 3 uses scores to rank the candidates. A score does not give the probability that a candidate is correct.
 
 The three SQL statements below are, in order, an alias check, a Hybrid search over concepts, and a Hybrid search over documents without a graph restriction. The question vector in the example is the synthetic `[1,0,0]`.
 

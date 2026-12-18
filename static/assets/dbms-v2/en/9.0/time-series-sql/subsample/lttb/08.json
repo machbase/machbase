@@ -1,7 +1,7 @@
 {
   "index": 143,
   "topic": "subsample/lttb",
-  "title": "A Millisecond String Is Not Allowed for gap",
+  "title": "Why gap excludes milliseconds",
   "file": "subsample/lttb/08.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_SUBSAMPLE_TARGET)."

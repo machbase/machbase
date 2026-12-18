@@ -1,7 +1,7 @@
 {
   "index": 102,
   "topic": "sample/linear-gap",
-  "title": "The Maximum Gap Boundary Is Inclusive",
+  "title": "Include the maximum gap boundary",
   "file": "sample/linear-gap/02.sql",
   "status": "PASS",
   "rows": [

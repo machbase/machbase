@@ -81,7 +81,7 @@ DBMS はデータを保存し、要求を処理し、誰がどのデータを読
 | 目的 | 参照先 |
 |---|---|
 | センサー値とアラームを継続して入力 | [入力方法を選択](/ja/dbms-v2/ingestion/) |
-| 周期の異なる温度センサーと振動センサーの値を比較 | [時系列JOIN](/ja/dbms-v2/query/joins/) |
+| 周期の異なる温度センサーと振動センサーの値を比較 | [時系列 JOIN](/ja/dbms-v2/query/joins/) |
 | 分単位・時間単位の統計を繰り返し照会 | [TAG と ROLLUP](/ja/dbms-v2/tables/rollup/) |
 | CSV、Parquet、HDF5 の原本を移す前に内容を確認 | [ファイルの直接照会](/ja/dbms-v2/files/read/) |
 | 似た整備事例と根拠文書を検索 | [ベクトル検索、キーワード検索、GraphRAG](/ja/dbms-v2/ai-search/) |

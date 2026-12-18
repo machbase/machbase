@@ -1,7 +1,7 @@
 {
   "index": 77,
   "topic": "latest",
-  "title": "A Specific Set of Devices",
+  "title": "Restrict the device list",
   "file": "latest/03.sql",
   "status": "PASS",
   "rows": [

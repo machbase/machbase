@@ -1,7 +1,7 @@
 {
   "index": 132,
   "topic": "sample/tag-targets",
-  "title": "NULL When There Is No Exact Time",
+  "title": "Return NULL when no timestamp matches",
   "file": "sample/tag-targets/05.sql",
   "status": "PASS",
   "rows": [

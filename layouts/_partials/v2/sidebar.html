@@ -9,7 +9,7 @@
     {{- if eq $gi $k -}}
       <li class="top-item">{{ if .Pages }}
         <details><summary>{{ .Title }}</summary>
-          <ul><li><a href="{{ .RelPermalink }}">{{ T "v2Summary" .Title }}</a></li>{{ partial "v2/tree.html" . }}</ul>
+          <ul><li><a aria-label="{{ T "v2SummaryLabel" .LinkTitle }}" href="{{ .RelPermalink }}">{{ T "v2Summary" .Title }}</a></li>{{ partial "v2/tree.html" . }}</ul>
         </details>
       {{- else -}}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</li>
     {{- end -}}

@@ -1,7 +1,7 @@
 {
   "index": 76,
   "topic": "latest",
-  "title": "The Latest Row within a Given Time Range",
+  "title": "Find the latest row in a time range",
   "file": "latest/02.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 210,
   "topic": "provenance",
-  "title": "The Source with the Same Time Excluded",
+  "title": "Trace a result that excludes the event timestamp",
   "file": "provenance/04.sql",
   "status": "PASS",
   "rows": [

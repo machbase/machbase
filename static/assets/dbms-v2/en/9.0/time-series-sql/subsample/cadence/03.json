@@ -1,7 +1,7 @@
 {
   "index": 161,
   "topic": "subsample/cadence",
-  "title": "A stride of 1 Keeps Every Row",
+  "title": "A stride of one retains every row",
   "file": "subsample/cadence/03.sql",
   "status": "PASS",
   "rows": [

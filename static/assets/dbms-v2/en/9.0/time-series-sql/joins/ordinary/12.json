@@ -1,7 +1,7 @@
 {
   "index": 66,
   "topic": "joins/ordinary",
-  "title": "RIGHT on the Common Data: 108 Rows",
+  "title": "How RIGHT JOIN produces 108 rows",
   "file": "joins/ordinary/12.sql",
   "status": "PASS",
   "rows": [

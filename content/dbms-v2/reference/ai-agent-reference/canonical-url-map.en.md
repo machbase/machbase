@@ -27,7 +27,7 @@ Removing only `-v2` from the v2 path leaves out `reference`, so it will not lead
 |---|---|---|
 | [DBMS manual](/dbms-v2/) | Where do I start with the server user guide? | `/dbms/` |
 | [Getting started](/dbms-v2/getting-started/) | Can I run my first query without changing connections? | `/dbms/getting-started/` |
-| [Core Concepts](/dbms-v2/concepts/) | How do the editions and node roles differ? | `/dbms/core-concepts/` |
+| [Core concepts](/dbms-v2/concepts/) | How do the editions and node roles differ? | `/dbms/core-concepts/` |
 | [Installation and upgrades](/dbms-v2/operations/install/) | What do I keep when migrating existing data? | `/dbms/installation-deployment-upgrade/` |
 | [Choose a Table Type](/dbms-v2/schema-design/) | Where should I store equipment history and reference values separately? | `/dbms/data-modeling-table-design/` |
 

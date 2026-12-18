@@ -367,6 +367,8 @@ go run -buildvcs=false .
 
 Expect `[0.25 -1 0]`. If `api.Vector` is missing, check whether the installed module provides VECTOR. If you see `driver: bad connection`, start with the [basic connection check](/dbms-v2/connect/go/#first-query) on the same host and port before repeating any inserts.
 
+In the connection test, change the driver import to `github.com/machbase/neo-client/v2`. Use the **same module version** as in the VECTOR exercise. If v1 connects but `SELECT EDITION FROM V$VERSION` fails with v2, check whether your v2 driver is compatible with the server.
+
 Go requires exactly three elements for a fixed `VECTOR(3)` column. Some other SDKs pad shorter input with zeros.
 
 If you run the model in a separate process or service, pass the resulting float32 array as `api.Vector(vector)`. The Go DB client does not require ONNX.

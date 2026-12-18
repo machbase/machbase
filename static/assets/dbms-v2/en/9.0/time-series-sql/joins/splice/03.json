@@ -1,7 +1,7 @@
 {
   "index": 69,
   "topic": "joins/splice",
-  "title": "The Span over Which the 21-Second Event Is Carried",
+  "title": "Follow the alarm at 21 seconds across four rows",
   "file": "joins/splice/03.sql",
   "status": "PASS",
   "rows": [

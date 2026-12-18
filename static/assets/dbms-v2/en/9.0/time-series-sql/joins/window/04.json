@@ -1,7 +1,7 @@
 {
   "index": 42,
   "topic": "joins/window",
-  "title": "A Window with No Observations",
+  "title": "Check a window with no readings",
   "file": "joins/window/04.sql",
   "status": "PASS",
   "rows": [

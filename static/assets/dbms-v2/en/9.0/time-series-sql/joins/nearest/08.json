@@ -1,7 +1,7 @@
 {
   "index": 28,
   "topic": "joins/nearest",
-  "title": "LAST Selection by Logical Order at the Same Time",
+  "title": "Use LAST to select the highest sequence number",
   "file": "joins/nearest/08.sql",
   "status": "PASS",
   "rows": [

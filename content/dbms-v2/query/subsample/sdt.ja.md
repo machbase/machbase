@@ -26,14 +26,14 @@ SDT（Swinging Door Trending）は、値が緩やかに変化する区間で中�
 
 **正の偏差を使って保存した 2 点を直線で結ぶと、元の観測時刻における復元誤差の上限は `2 × compdev` です。** たとえば温度を 0.5°C 以内の誤差で復元するには、`compdev` を 0.25 以下に設定します。
 
-## 許容偏差compdev {#the-compdev-tolerance}
+## 許容偏差 compdev {#the-compdev-tolerance}
 
-compdevは、**値と同じ単位**の許容偏差です。 温度を摂氏で保存している場合、0.5は0.5度であり、比率ではありません。
+compdev は、**値と同じ単位**の許容偏差です。温度を摂氏で保存している場合、0.5 は 0.5 度であり、比率ではありません。
 
 - `compdev` を大きくすると省略できる行が増えますが、復元誤差の上限も大きくなります。
 - `0` にすると直線上に正確に載る観測だけを除きます（例 3）。観測のたびに傾きが変わる信号では、すべての行が残ることがあります（[例 1](#example-1)、[例 6](#example-6)）。
 
-compdevは定数でなければならず、バインドパラメーターは使えません。
+compdev は定数でなければならず、バインドパラメーターは使えません。
 
 ### 復元誤差を計算する {#linear-error}
 
@@ -59,7 +59,7 @@ SELECT id, tm, v FROM DOC_SDT TIMESTAMP(tm) SUBSAMPLE SDT(v, 1) ORDER BY tm;
 DROP TABLE DOC_SDT;
 ```
 
-## NULLの扱い {#null-handling}
+## NULL の扱い {#null-handling}
 
 センサーが一時的に応答せず値のない点がある場合、区間を線で結んでよいかを先に判断します。線を切って表示する場合は既定値のままにし、グラフでもその点を欠測として表示します。
 
@@ -72,13 +72,13 @@ DROP TABLE DOC_SDT;
 
 | 項目 | 内容 |
 |---|---|
-| `value` | 大小を比較する数値式。DECIMAL引数はサポートしません。 |
+| `value` | 大小を比較する数値式。DECIMAL 引数はサポートしません。 |
 | `compdev` | 0 以上の有限な数値定数です。 |
-| 保持する列 | 選択した行のDECIMAL、ARRAY、文字列のペイロード列はそのまま保持します。 |
+| 保持する列 | 選択した行の DECIMAL、ARRAY、文字列のペイロード列はそのまま保持します。 |
 
 同じ階層の JOIN、GROUP BY、SAMPLE BY、DISTINCT と組み合わせたい場合は、派生クエリで先に入力を構成してください。記述順序と引数の制約は [SUBSAMPLE 句とウィンドウ形式の BNF 全文](/ja/dbms-v2/sql/syntax/subsample-syntax/)を参照してください。
 
-句形式では、指定した時刻列をSELECTに直接含める必要があります（例5）。 以下のTIME_NSは、表示タイムゾーンに左右されず元の時刻を確認するための列です。
+句形式では、指定した時刻列を SELECT に直接含める必要があります（例 5）。以下の TIME_NS は、表示タイムゾーンに左右されず元の時刻を確認するための列です。
 
 ![元の信号と SDT で選択した点の比較](/assets/dbms-v2/ja/9.0/time-series-sql/plots/sdt.svg)
 
@@ -90,24 +90,24 @@ DROP TABLE DOC_SDT;
 
 | 番号 | 目的 | 実行 |
 | --- | --- | --- |
-| 1 | [曲がりの多い信号に偏差0を指定する](#example-1) | 正常終了 |
-| 2 | [温度の許容偏差を0.5にする](#example-2) | 正常終了 |
-| 3 | [偏差0でも直線は両端だけになる](#example-3) | 正常終了 |
-| 4 | [無効なアルゴリズム引数](#example-4) | エラーの確認 |
-| 5 | [時刻を出力しない句形式は使えない](#example-5) | エラーの確認 |
-| 6 | [同じ温度入力で許容偏差を0にする](#example-6) | 正常終了 |
+| 1 | [傾きが変わる信号で偏差を 0 にする](#example-1) | 正常終了 |
+| 2 | [温度の許容偏差を 0.5 にする](#example-2) | 正常終了 |
+| 3 | [偏差 0 でも直線なら両端だけが残る](#example-3) | 正常終了 |
+| 4 | [負の許容偏差を指定した場合のエラー](#example-4) | エラーの確認 |
+| 5 | [SELECT から時刻列を省略した場合のエラー](#example-5) | エラーの確認 |
+| 6 | [同じ温度の入力で許容偏差 0 を試す](#example-6) | 正常終了 |
 
-## 1. 曲がりの多い信号に偏差0を指定する {#example-1}
+## 1. 傾きが変わる信号で偏差を 0 にする {#example-1}
 
-値が0、4、2、7、−1、5、1、3と、各点で上下する信号です。 許容偏差0では直線で代用できる観測がなく、8行すべてが残ります。 変動の大きい信号では、SDTでほとんど圧縮できない場合があります。
+値が 0、4、2、7、−1、5、1、3 と、各点で上下する信号です。許容偏差 0 では直線で代用できる観測がなく、8 行すべてが残ります。変動の大きい信号では、SDT でほとんど圧縮できない場合があります。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/01.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/01.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/01.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
 ```
 
-結果は**8行**です。
+結果は **8 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -121,17 +121,17 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 | 7 | 2027-01-01 00:00:07 | 3 | 1798729207000000000 |
 
 
-## 2. 温度の許容偏差を0.5にする {#example-2}
+## 2. 温度の許容偏差を 0.5 にする {#example-2}
 
-20、21、22.25、23、24、30の温度から3行が残ります。 20から24まではほぼ一定の傾きで、途中の21、22.25、23は位置0と4を結ぶ直線から 0.5度以内で復元できるため除かれます。 24から30への急上昇は0.5度で説明できず、ID 5が残ります。 緩やかな上昇を圧縮し、急上昇を保持する動作です。
+20、21、22.25、23、24、30 の温度から 3 行が残ります。20 から 24 まではほぼ一定の傾きで、途中の 21、22.25、23 は位置 0 と 4 を結ぶ直線から 0.5 度以内で復元できるため除かれます。24 から 30 への急上昇は 0.5 度で説明できず、ID 5 が残ります。緩やかな上昇を圧縮し、急上昇を保持する動作です。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/02.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/02.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/02.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5) ORDER BY TIME;
 ```
 
-結果は**3行**です。
+結果は **3 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -140,17 +140,17 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUB
 | 5 | 2027-01-01 00:00:05 | 30 | 1798729205000000000 |
 
 
-## 3. 偏差0でも直線は両端だけになる {#example-3}
+## 3. 偏差 0 でも直線なら両端だけが残る {#example-3}
 
-値が20、21、22、23、24、25と正確に1ずつ上がる直線です。 中間の観測はすべて両端を結ぶ直線上にあり、偏差0でも両端の2行だけになります。 例1と比べると、同じ偏差0でも信号の形によって結果が変わることが分かります。
+値が 20、21、22、23、24、25 と正確に 1 ずつ上がる直線です。中間の観測はすべて両端を結ぶ直線上にあり、偏差 0 でも両端の 2 行だけになります。例 1 と比べると、同じ偏差 0 でも信号の形によって結果が変わることが分かります。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/03.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/03.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/03.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
 ```
 
-結果は**2行**です。
+結果は **2 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -158,51 +158,51 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SU
 | 5 | 2027-01-01 00:00:05 | 25 | 1798729205000000000 |
 
 
-## 4. 無効なアルゴリズム引数 {#example-4}
+## 4. 負の許容偏差を指定した場合のエラー {#example-4}
 
-許容偏差は0以上で、負数、無限大、NaNは指定できません。 SDTの偏差は有限の0以上、LTTB、MINMAX、M4、UNIFORMのtargetは2以上、CADENCEのstrideは1以上です。
+許容偏差は 0 以上で、負数、無限大、NaN は指定できません。SDT の偏差は有限の 0 以上、LTTB、MINMAX、M4、UNIFORM の target は 2 以上、CADENCE の stride は 1 以上です。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/04.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/04.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/04.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,-1);
 ```
 
-このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+この SQL はエラーを確認する例です。次の診断が返ります。
 
 ```text
 2010 - Syntax error: near token (E_SUBSAMPLE_COMPDEV).
 ```
 
 
-## 5. 時刻を出力しない句形式は使えない {#example-5}
+## 5. SELECT から時刻列を省略した場合のエラー {#example-5}
 
-TIMESTAMP()で指定した時刻列がSELECTにないためエラーになります。 選択時刻を結果から確認できないためです。例2のようにTIMEをSELECTに含めてください。
+TIMESTAMP()で指定した時刻列が SELECT にないためエラーになります。選択時刻を結果から確認できないためです。例 2 のように TIME を SELECT に含めてください。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/05.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/05.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/05.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5);
 ```
 
-このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+この SQL はエラーを確認する例です。次の診断が返ります。
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).
 ```
 
 
-## 6. 同じ温度入力で許容偏差を0にする {#example-6}
+## 6. 同じ温度の入力で許容偏差 0 を試す {#example-6}
 
-例2の温度入力で偏差だけを0にすると、6行すべてが残ります。 22.25が20と23を結ぶ直線から少し外れており、偏差0では除けないためです。 同じデータでも偏差0.5では3行、偏差0では6行になります。 compdevを決める際は、このように複数の値で実際の圧縮率を比較してください。
+例 2 の温度入力で偏差だけを 0 にすると、6 行すべてが残ります。22.25 が 20 と 23 を結ぶ直線から少し外れており、偏差 0 では除けないためです。同じデータでも偏差 0.5 では 3 行、偏差 0 では 6 行になります。compdev を決める際は、このように複数の値で実際の圧縮率を比較してください。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/06.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/06.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/sdt/06.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/sdt/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
 ```
 
-結果は**6行**です。
+結果は **6 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |

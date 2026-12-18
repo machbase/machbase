@@ -1,7 +1,7 @@
 {
   "index": 164,
   "topic": "subsample/cadence",
-  "title": "stride=3とseed=1を指定する",
+  "title": "stride 3 と seed 1 で開始位置をずらす",
   "file": "subsample/cadence/06.sql",
   "status": "PASS",
   "rows": [

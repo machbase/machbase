@@ -1,7 +1,7 @@
 {
   "index": 33,
   "topic": "joins/interpolate",
-  "title": "Interpolation beyond the Maximum Gap Is NULL",
+  "title": "Return NULL when the gap is too wide",
   "file": "joins/interpolate/03.sql",
   "status": "PASS",
   "rows": [

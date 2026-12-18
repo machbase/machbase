@@ -103,10 +103,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="rebuild archives")
     options = parser.parse_args()
-    for locale in TASKS:
+    for locale in ('kr', *TASKS):
         localized = LOCAL / locale / "9.0"
         count = 0
         for source in sorted(SOURCE.rglob("*.zip")):
+            if locale == 'kr' and source != SOURCE / 'time-series-sql/samples.zip':
+                continue
             # The GraphRAG demonstration has its own source and citation checks.
             if source.name == "graph-rag-example.zip":
                 continue

@@ -1,7 +1,7 @@
 {
   "index": 22,
   "topic": "joins/nearest",
-  "title": "同時刻だけを許可する0秒の許容差",
+  "title": "許容差 0 秒で同時刻だけを選ぶ",
   "file": "joins/nearest/02.sql",
   "status": "PASS",
   "rows": [

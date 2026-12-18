@@ -100,7 +100,7 @@ Wait until you finish graph SQL and the Python recursion example before [droppin
 
 | Symptom | What to check |
 |---|---|
-| WITH RECURSIVE itself is rejected | Whether the server is a DBMS 9.0 that supports WITH RECURSIVE, the host and port you actually connected to, and whether it is the Standard edition |
+| WITH RECURSIVE itself is rejected | Verify the host and SQL port and confirm that you are connected to Machbase DBMS 9.0 Standard Edition |
 | [ERR-02392](/dbms-v2/reference/error-codes/#recursive-input) | Check the tables read by the anchor and recursive term, including references through CTEs, views and subqueries. Find asset keys in TRANSACTION first, then join TAG readings or LOG alarms after traversal. |
 | A cycle never terminates | Whether depth or path is part of the whole output tuple under UNION, and whether UNION ALL has depth and visit conditions |
 | The same node appears several times | Whether this is a parallel edge, a different path, or the intended result of UNION ALL |
@@ -110,9 +110,9 @@ Wait until you finish graph SQL and the Python recursion example before [droppin
 | Old or unpublished sources are returned | DOCUMENT.state and current_version, CHUNK.document_version, and kb_id in every evidence JOIN |
 | Running EXPLAIN as prepared fails | Run the plan with a plain cursor. Keep it separate from the prepared business SELECT |
 | FULL alone cannot prove index use | Read the plain EXPLAIN tree and KEY RANGE together with FULL's execution statistics |
-| The SQL succeeded but there is no evidence for an answer | Graph and search scores do not guarantee a correct business answer. Check the sources and your abstention policy |
+| The SQL succeeded but there is no evidence for an answer | Read the source passages and check when the application should withhold an answer for lack of evidence |
 
-### Examples That Are Meant to Fail {#examples-that-are-meant-to-fail}
+### Examples that should return errors {#examples-that-are-meant-to-fail}
 
 The two queries below are **meant to be rejected**, so run them apart from the normal exercises. The first has a mismatched column count; the second fails because recursive UNION does not support deduplicating TEXT.
 

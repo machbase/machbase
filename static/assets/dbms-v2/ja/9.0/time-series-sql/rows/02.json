@@ -1,7 +1,7 @@
 {
   "index": 180,
   "topic": "rows",
-  "title": "先頭から現在までの累積合計",
+  "title": "先頭から現在行までの累積合計",
   "file": "rows/02.sql",
   "status": "PASS",
   "rows": [

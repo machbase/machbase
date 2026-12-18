@@ -1,7 +1,7 @@
 {
   "index": 201,
   "topic": "pivot",
-  "title": "集計結果を使うセル式",
+  "title": "集計結果を使ってセルの値を計算",
   "file": "pivot/04.sql",
   "status": "PASS",
   "rows": [

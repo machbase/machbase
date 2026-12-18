@@ -1,7 +1,7 @@
 {
   "index": 18,
   "topic": "joins/lt",
-  "title": "同時刻の候補から論理順序でLASTを選ぶ",
+  "title": "同時刻の候補から LAST で最大の連番を選ぶ",
   "file": "joins/lt/08.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 6,
   "topic": "joins/asof",
-  "title": "Filtering the Right-Hand Input First",
+  "title": "Filter the right input before the join",
   "file": "joins/asof/06.sql",
   "status": "PASS",
   "rows": [

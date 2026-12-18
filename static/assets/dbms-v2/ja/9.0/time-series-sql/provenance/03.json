@@ -1,7 +1,7 @@
 {
   "index": 209,
   "topic": "provenance",
-  "title": "未一致と実測NULLを区別する",
+  "title": "未一致と観測値の NULL を区別",
   "file": "provenance/03.sql",
   "status": "PASS",
   "rows": [

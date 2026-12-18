@@ -29,7 +29,7 @@ You can interpolate numeric values and numeric arrays. Integers and floating-poi
 
 In the examples below, A observed 20, 24, and 30 at 0, 2, and 5 seconds, and the output buckets cover 0 to 5 seconds.
 
-The full definition of the writing order and argument restrictions is in [the full BNF of SAMPLE, FILL, ALIGN, and EXPECT KEYS](/dbms-v2/sql/syntax/sample-fill-syntax/).
+For the clause order and argument restrictions, see [the full BNF of SAMPLE, FILL, ALIGN, and EXPECT KEYS](/dbms-v2/sql/syntax/sample-fill-syntax/).
 
 Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run `setup.sql` before trying the SQL below.
 
@@ -37,16 +37,16 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [Allowing a 3-second endpoint gap](#example-1) | Success |
-| 2 | [The maximum gap boundary is inclusive](#example-2) | Success |
-| 3 | [A span beyond the gap is NULL](#example-3) | Success |
-| 4 | [Every inexact bucket exceeds the gap](#example-4) | Success |
-| 5 | [No extrapolation beyond the two ends](#example-5) | Success |
-| 6 | [A real NULL observation is not overwritten](#example-6) | Success |
-| 7 | [A missing LINEAR duration](#example-7) | Expected error |
-| 8 | [Using a month as a fixed duration is rejected](#example-8) | Expected error |
+| 1 | [Allow a three-second gap between endpoints](#example-1) | Success |
+| 2 | [Include the maximum gap boundary](#example-2) | Success |
+| 3 | [Return NULL for gaps above the limit](#example-3) | Success |
+| 4 | [When all gaps exceed the limit](#example-4) | Success |
+| 5 | [Stop at the first and last observations](#example-5) | Success |
+| 6 | [Keep a recorded NULL unchanged](#example-6) | Success |
+| 7 | [LINEAR without MAX GAP](#example-7) | Expected error |
+| 8 | [Why a month is invalid as a fixed duration](#example-8) | Expected error |
 
-## 1. Allowing a 3-Second Endpoint Gap {#example-1}
+## 1. Allow a three-second gap between endpoints {#example-1}
 
 `MAX GAP 4s` allows both gaps. Between 0 and 2 seconds (a 2-second gap) 1 second = 22, and between 2 and 5 seconds (a 3-second gap) 3 seconds = 26 and 4 seconds = 28, so all 6 rows are filled.
 
@@ -60,7 +60,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | NAME | BUCKET | V |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ The result is **6 rows**.
 | A | 5 | 30 |
 
 
-## 2. The Maximum Gap Boundary Is Inclusive {#example-2}
+## 2. Include the maximum gap boundary {#example-2}
 
 `MAX GAP 3s` is **exactly equal** to the 3-second gap between 2 and 5 seconds. The boundary is inclusive, so the result matches example 1. Use this example as the reference when checking whether a boundary value is inclusive.
 
@@ -86,7 +86,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | NAME | BUCKET | V |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ The result is **6 rows**.
 | A | 5 | 30 |
 
 
-## 3. A Span beyond the Gap Is NULL {#example-3}
+## 3. Return NULL for gaps above the limit {#example-3}
 
 Reducing it to `MAX GAP 2s` makes 3 and 4 seconds NULL. That is because the whole 3-second gap between 2 and 5 seconds exceeds the limit.
 
@@ -114,7 +114,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | NAME | BUCKET | V |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ The result is **6 rows**.
 | A | 5 | 30 |
 
 
-## 4. Every Inexact Bucket Exceeds the Gap {#example-4}
+## 4. When all gaps exceed the limit {#example-4}
 
 The gaps between observed buckets are 2 and 3 seconds. Both exceed `MAX GAP 1s`, so no rows are interpolated. Only 0, 2, and 5 seconds retain values. All other buckets are NULL. A `MAX GAP` shorter than the collection period can yield the same output as `FILL(NULL)`.
 
@@ -140,7 +140,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | NAME | BUCKET | V |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ The result is **6 rows**.
 | A | 5 | 30 |
 
 
-## 5. No Extrapolation beyond the Two Ends {#example-5}
+## 5. Stop at the first and last observations {#example-5}
 
 The output range is widened to run from -1 second to 6 seconds. -1 second has no left endpoint and 6 seconds has no right endpoint, so both are NULL. LINEAR fills only **between** two observations and does not extend the line outward. It does not carry the trend past the last observation, so compute a forecast separately if you need one.
 
@@ -166,7 +166,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729199000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-The result is **8 rows**.
+The query returns **8 rows**.
 
 | NAME | BUCKET | V |
 | --- | --- | --- |
@@ -180,7 +180,7 @@ The result is **8 rows**.
 | A | 6 | NULL |
 
 
-## 6. A Real NULL Observation Is Not Overwritten {#example-6}
+## 6. Keep a recorded NULL unchanged {#example-6}
 
 At 0 seconds TS13_NULL has an observation, but its value is NULL. That NULL is kept as it is and not overwritten by an interpolated value. The 1-second bucket is NULL too, because the left endpoint's value is NULL and interpolation is impossible. It does not skip a NULL endpoint to look for a more distant observation as evidence. 3 and 4 seconds interpolate normally to 26 and 28 between 2 seconds (24) and 5 seconds (30).
 
@@ -194,7 +194,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | NAME | BUCKET | V |
 | --- | --- | --- |
@@ -206,7 +206,7 @@ The result is **6 rows**.
 | N | 5 | 30 |
 
 
-## 7. A Missing LINEAR Duration {#example-7}
+## 7. LINEAR without MAX GAP {#example-7}
 
 Leaving out `MAX GAP`, as in `FILL(LINEAR)`, is rejected. That is because there is no default meaning "interpolate without limit". No session setting substitutes for it either, so it must always be stated. Making unlimited interpolation the default would quietly fill long outages.
 
@@ -220,14 +220,14 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2369 - Specify a duration in the FILL policy, for example FILL(LINEAR MAX GAP 2s).
 ```
 
 
-## 8. Using a Month as a Fixed Duration Is Rejected {#example-8}
+## 8. Why a month is invalid as a fixed duration {#example-8}
 
 `MAX GAP` must be a fixed-length duration, so a month unit cannot be used. Months differ in length, so the same `1mo` would range from 28 to 31 days. Specify a fixed duration such as `30d`. The two arguments differ in that the interval of SAMPLE BY accepts `mo` while `MAX GAP` does not.
 
@@ -241,7 +241,7 @@ SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2370 - FILL(LINEAR MAX GAP) requires a positive fixed duration, such as 2s or 1m30s.

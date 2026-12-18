@@ -1,7 +1,7 @@
 {
   "index": 141,
   "topic": "subsample/lttb",
-  "title": "Changing the Target Count and the Selected Positions",
+  "title": "Compare the selected points at a lower target",
   "file": "subsample/lttb/06.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 60,
   "topic": "joins/ordinary",
-  "title": "LEFTのONで候補値を絞る",
+  "title": "LEFT JOIN の ON で候補を絞る",
   "file": "joins/ordinary/06.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 206,
   "topic": "pivot",
-  "title": "動的INは複数列を返せない",
+  "title": "動的 IN が複数の列を返す場合",
   "file": "pivot/09.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_PIVOT_SCHEMA_ARITY)."

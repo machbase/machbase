@@ -1,7 +1,7 @@
 {
   "index": 193,
   "topic": "aggregates",
-  "title": "Preserving the DECIMAL Payload Type",
+  "title": "Preserve the type of a selected DECIMAL value",
   "file": "aggregates/06.sql",
   "status": "PASS",
   "rows": [

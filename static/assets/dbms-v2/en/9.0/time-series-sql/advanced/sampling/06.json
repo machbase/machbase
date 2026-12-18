@@ -1,7 +1,7 @@
 {
   "index": 176,
   "topic": "advanced/sampling",
-  "title": "Filtering on Selection with the SUBSAMPLE Window Form",
+  "title": "Filter rows with a SUBSAMPLE window function",
   "file": "advanced/sampling/06.sql",
   "status": "PASS",
   "rows": [

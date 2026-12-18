@@ -1,7 +1,7 @@
 {
   "index": 141,
   "topic": "subsample/lttb",
-  "title": "目標件数を変えて選択位置を比較する",
+  "title": "目標数を減らして選択位置の変化を確認",
   "file": "subsample/lttb/06.sql",
   "status": "PASS",
   "rows": [

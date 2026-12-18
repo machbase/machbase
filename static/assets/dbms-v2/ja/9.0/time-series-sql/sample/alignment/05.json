@@ -1,7 +1,7 @@
 {
   "index": 121,
   "topic": "sample/alignment",
-  "title": "暦境界で共通の2秒バケットを作る",
+  "title": "暦に合わせて共通の 2 秒バケットを作る",
   "file": "sample/alignment/05.sql",
   "status": "PASS",
   "rows": [

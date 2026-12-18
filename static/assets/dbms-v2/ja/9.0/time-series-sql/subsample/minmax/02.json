@@ -1,7 +1,7 @@
 {
   "index": 145,
   "topic": "subsample/minmax",
-  "title": "全区間から最高点と最低点を選ぶ",
+  "title": "全範囲の最高点と最低点を選ぶ",
   "file": "subsample/minmax/02.sql",
   "status": "PASS",
   "rows": [

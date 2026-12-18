@@ -1,7 +1,7 @@
 {
   "index": 174,
   "topic": "advanced/sampling",
-  "title": "Per-Key LINEAR with FROM/TO",
+  "title": "Apply LINEAR per key between FROM and TO",
   "file": "advanced/sampling/04.sql",
   "status": "PASS",
   "rows": [

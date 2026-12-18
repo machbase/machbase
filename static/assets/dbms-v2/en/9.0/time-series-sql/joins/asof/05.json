@@ -1,7 +1,7 @@
 {
   "index": 5,
   "topic": "joins/asof",
-  "title": "Restricting the Selected Result with the Final WHERE",
+  "title": "Filter the result with WHERE after the join",
   "file": "joins/asof/05.sql",
   "status": "PASS",
   "rows": [

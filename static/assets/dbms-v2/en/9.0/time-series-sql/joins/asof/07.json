@@ -1,7 +1,7 @@
 {
   "index": 7,
   "topic": "joins/asof",
-  "title": "FIRST Selection by Logical Order at the Same Time",
+  "title": "Use FIRST to select the lowest sequence number",
   "file": "joins/asof/07.sql",
   "status": "PASS",
   "rows": [

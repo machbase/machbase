@@ -1,7 +1,7 @@
 {
   "index": 67,
   "topic": "joins/splice",
-  "title": "The Full Event Time Axis, 22 Rows",
+  "title": "Display all 22 change points",
   "file": "joins/splice/01.sql",
   "status": "PASS",
   "rows": [

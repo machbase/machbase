@@ -1,7 +1,7 @@
 {
   "index": 198,
   "topic": "pivot",
-  "title": "Static Series Columns and Empty Cells",
+  "title": "Define fixed pivot columns and check empty cells",
   "file": "pivot/01.sql",
   "status": "PASS",
   "rows": [

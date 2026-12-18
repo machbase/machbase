@@ -1,7 +1,7 @@
 {
   "index": 39,
   "topic": "joins/window",
-  "title": "共通データの過去1分間を集計する",
+  "title": "イベントごとに直前 1 分間を集計する",
   "file": "joins/window/01.sql",
   "status": "PASS",
   "rows": [

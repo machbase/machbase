@@ -1,7 +1,7 @@
 {
   "index": 203,
   "topic": "pivot",
-  "title": "A Dynamic IN Settled at Prepare Time",
+  "title": "Resolve dynamic IN columns at prepare time",
   "file": "pivot/06.sql",
   "status": "PASS",
   "rows": [

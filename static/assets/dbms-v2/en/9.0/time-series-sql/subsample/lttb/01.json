@@ -1,7 +1,7 @@
 {
   "index": 136,
   "topic": "subsample/lttb",
-  "title": "target=4 on the Common Data",
+  "title": "Select four points from the shared data",
   "file": "subsample/lttb/01.sql",
   "status": "PASS",
   "rows": [

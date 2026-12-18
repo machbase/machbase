@@ -1,7 +1,7 @@
 {
   "index": 31,
   "topic": "joins/interpolate",
-  "title": "共通データの実測値を補間する",
+  "title": "前後のモーターの実測値から補間する",
   "file": "joins/interpolate/01.sql",
   "status": "PASS",
   "rows": [

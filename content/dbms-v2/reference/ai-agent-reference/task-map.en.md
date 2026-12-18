@@ -26,7 +26,7 @@ Choose the result you need from the table. Start with the first page in the midd
 
 | Task | What to check first | How to tell when you are done |
 |---|---|---|
-| First installation | [Installation](/dbms-v2/operations/install/) → [Getting Started](/dbms-v2/getting-started/) | Did you connect to the intended address and port and read the edition and one sample row? |
+| First installation | [Installation](/dbms-v2/operations/install/) → [Getting started](/dbms-v2/getting-started/) | Did you connect to the intended address and port and read the edition and one sample row? |
 | Table selection | [Selection criteria](/dbms-v2/schema-design/) → [Behavior by table type](/dbms-v2/tables/) | Does the edition meet your requirements for measurement time, editable values, query criteria and retention? |
 | Bulk ingestion | [Integration methods](/dbms-v2/connect/concepts-common/) → [Input and export](/dbms-v2/connect/data-input-load-export/) | Did you compare the batch completion response and success and failure counts with both the input and the rows actually stored? |
 | Writing SQL | [SQL syntax](/dbms-v2/sql/) → [Supported features](/dbms-v2/reference/support-scope-constraints/) | Do the meaning of one row, the sample results and the handling of ties and NULLs match the request? |

@@ -1,6 +1,6 @@
 ---
 type: dbms-v2
-title: MINMAX · 区間ごとの最小値と最大値の選択
+title: MINMAX · 区間別の最小値と最大値
 weight: 20
 toc: true
 original: /ja/dbms/time-series-sql/subsample/minmax/
@@ -35,16 +35,16 @@ MINMAX は両端を別途追加しません。上の目標 4 の場合、先頭�
 
 | 項目 | 内容 |
 |---|---|
-| `value` | 大小を比較する数値式。DECIMAL引数はサポートしません。 |
-| `target` | 2〜2147483647の整数。 |
-| 除外する入力 | NULL時刻と、NULL、NaN、Infの値は候補から除外します。 |
-| 保持する列 | 選択した行のDECIMAL、ARRAY、文字列のペイロード列はそのまま保持します。 |
+| `value` | 大小を比較する数値式。DECIMAL 引数はサポートしません。 |
+| `target` | 2〜2147483647 の整数。 |
+| 除外する入力 | NULL 時刻と、NULL、NaN、Inf の値は候補から除外します。 |
+| 保持する列 | 選択した行の DECIMAL、ARRAY、文字列のペイロード列はそのまま保持します。 |
 
-値の大きさを使わない[UNIFORM](/ja/dbms-v2/query/subsample/uniform/)と[CADENCE](/ja/dbms-v2/query/subsample/cadence/)は、値にかかわらず行を数えるため、 NULLやNaNの行も候補に含めます。句の順序と引数の制約は、 [SUBSAMPLE句とウィンドウ形式のBNF](/ja/dbms-v2/sql/syntax/subsample-syntax/)を参照してください。
+値の大きさを使わない[UNIFORM](/ja/dbms-v2/query/subsample/uniform/)と[CADENCE](/ja/dbms-v2/query/subsample/cadence/)は、値にかかわらず行を数えるため、NULL や NaN の行も候補に含めます。句の順序と引数の制約は、 [SUBSAMPLE 句とウィンドウ形式の BNF](/ja/dbms-v2/sql/syntax/subsample-syntax/)を参照してください。
 
-句形式では、指定した時刻列をSELECTに直接含める必要があります（例5）。 以下のTIME_NSは、表示タイムゾーンに左右されず元の時刻を確認するための列です。
+句形式では、指定した時刻列を SELECT に直接含める必要があります（例 5）。以下の TIME_NS は、表示タイムゾーンに左右されず元の時刻を確認するための列です。
 
-![元の信号とMINMAXの選択点](/assets/dbms-v2/ja/9.0/time-series-sql/plots/minmax.svg)
+![元の信号と MINMAX の選択点](/assets/dbms-v2/ja/9.0/time-series-sql/plots/minmax.svg)
 
 灰色の線は元の信号、色付きの点は選択した観測です。
 
@@ -55,22 +55,22 @@ MINMAX は両端を別途追加しません。上の目標 4 の場合、先頭�
 | 番号 | 目的 | 実行 |
 | --- | --- | --- |
 | 1 | [2 区間の最小値と最大値](#example-1) | 正常終了 |
-| 2 | [全区間から最高点と最低点を選ぶ](#example-2) | 正常終了 |
+| 2 | [全範囲の最高点と最低点を選ぶ](#example-2) | 正常終了 |
 | 3 | [3 区間に分けて選ぶ](#example-3) | 正常終了 |
-| 4 | [無効なアルゴリズム引数](#example-4) | エラーの確認 |
-| 5 | [時刻を出力しない句形式は使えない](#example-5) | エラーの確認 |
+| 4 | [目標行数が 1 ではエラーになる理由](#example-4) | エラーの確認 |
+| 5 | [SELECT から時刻列を省略した場合のエラー](#example-5) | エラーの確認 |
 
 ## 1. 2 区間の最小値と最大値 {#example-1}
 
 `target` が 4 なら区間は 2 つです（4 / 2）。7 秒間を半分に分けると、前半には ID 0～3、後半には ID 4～7 が入ります。前半では最小値の ID 0（V=0）と最大値の ID 3（V=7）、後半では最小値の ID 4（V=−1）と最大値の ID 5（V=5）が選ばれます。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/01.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/minmax/01.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/01.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/minmax/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,4) ORDER BY TIME;
 ```
 
-結果は**4行**です。
+結果は **4 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -80,17 +80,17 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 | 5 | 2027-01-01 00:00:05 | 5 | 1798729205000000000 |
 
 
-## 2. 全区間から最高点と最低点を選ぶ {#example-2}
+## 2. 全範囲の最高点と最低点を選ぶ {#example-2}
 
-target=2では1区間なので、全体の最大ID 3（V=7）と最小ID 4（V=−1）だけが残ります。 先頭のID 0と末尾のID 7はありません。 MINMAXは両端を保持しないため、この結果で線を描くと3秒から4秒までしか表示されません。
+target=2 では 1 区間なので、全体の最大 ID 3（V=7）と最小 ID 4（V=−1）だけが残ります。先頭の ID 0 と末尾の ID 7 はありません。MINMAX は両端を保持しないため、この結果で線を描くと 3 秒から 4 秒までしか表示されません。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/02.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/minmax/02.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/02.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/minmax/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,2) ORDER BY TIME;
 ```
 
-結果は**2行**です。
+結果は **2 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -102,13 +102,13 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 
 `target` が 6 なら 3 区間です（6 / 2）。各区間の最小値と最大値を選び、ID 0 と 1、ID 3 と 4、ID 5 と 6 の計 6 行になります。区間を増やすと値の変化をより細かく追えますが、この場合も最後の ID 7 は落ちます。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/03.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/minmax/03.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/03.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/minmax/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,6) ORDER BY TIME;
 ```
 
-結果は**6行**です。
+結果は **6 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -120,34 +120,34 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 | 6 | 2027-01-01 00:00:06 | 1 | 1798729206000000000 |
 
 
-## 4. 無効なアルゴリズム引数 {#example-4}
+## 4. 目標行数が 1 ではエラーになる理由 {#example-4}
 
-targetは2以上です。1では最小と最大を指定できずエラーになります。 MINMAX、M4、LTTBのtargetは2以上、CADENCEのstrideは1以上、SDTの許容偏差は有限の0以上です。
+target は 2 以上です。1 では最小と最大を指定できずエラーになります。MINMAX、M4、LTTB の target は 2 以上、CADENCE の stride は 1 以上、SDT の許容偏差は有限の 0 以上です。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/04.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/minmax/04.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/04.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/minmax/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,1);
 ```
 
-このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+この SQL はエラーを確認する例です。次の診断が返ります。
 
 ```text
 2010 - Syntax error: near token (E_SUBSAMPLE_TARGET).
 ```
 
 
-## 5. 時刻を出力しない句形式は使えない {#example-5}
+## 5. SELECT から時刻列を省略した場合のエラー {#example-5}
 
-TIMESTAMP()で指定した時刻列がSELECTにないためエラーになります。 結果から選択時刻を確認できないためです。例1のようにTIMEをSELECTに含めてください。
+TIMESTAMP()で指定した時刻列が SELECT にないためエラーになります。結果から選択時刻を確認できないためです。例 1 のように TIME を SELECT に含めてください。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/05.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/minmax/05.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/minmax/05.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/minmax/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,4);
 ```
 
-このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+この SQL はエラーを確認する例です。次の診断が返ります。
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).

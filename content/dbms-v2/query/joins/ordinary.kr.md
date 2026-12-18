@@ -127,7 +127,7 @@ INNER JOIN은 애초에 NULL 확장 행을 만들지 않으므로,
 `WHERE`에서 양쪽 ID가 NULL이 아니기를 요구해도 예제 1과 결과가 같습니다.
 이 조건이 의미를 갖는 것은 LEFT와 RIGHT입니다(예제 7, 11).
 
-[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/03.sql) · [전체 결과 JSON](/assets/dbms-9.0/time-series-sql/joins/ordinary/03.json)
+[SQL 다운로드](/assets/dbms-9.0/time-series-sql/joins/ordinary/03.sql) · [전체 결과 JSON](/assets/dbms-v2/kr/9.0/time-series-sql/joins/ordinary/03.json)
 
 ```sql
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;

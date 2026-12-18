@@ -1,7 +1,7 @@
 {
   "index": 183,
   "topic": "rows",
-  "title": "ROWSの短縮形を使う",
+  "title": "ROWS の省略形を使う",
   "file": "rows/05.sql",
   "status": "PASS",
   "rows": [

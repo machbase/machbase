@@ -1,7 +1,7 @@
 {
   "index": 72,
   "topic": "joins/splice",
-  "title": "最後のイベントと直前のmotor状態を確認する",
+  "title": "最後のアラームと直前のモーターの状態",
   "file": "joins/splice/06.sql",
   "status": "PASS",
   "rows": [

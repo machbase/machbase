@@ -1,7 +1,7 @@
 {
   "index": 163,
   "topic": "subsample/cadence",
-  "title": "The Clause Form without Emitting the Selected Time",
+  "title": "Missing timestamp column in SELECT",
   "file": "subsample/cadence/05.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."

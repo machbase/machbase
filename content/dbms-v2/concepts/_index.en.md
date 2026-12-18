@@ -1,6 +1,6 @@
 ---
 type: dbms-v2
-title: Core Concepts
+title: Core concepts
 weight: 30
 toc: true
 original: /dbms/core-concepts/

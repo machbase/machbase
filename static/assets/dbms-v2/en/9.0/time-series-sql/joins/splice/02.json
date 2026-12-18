@@ -1,7 +1,7 @@
 {
   "index": 68,
   "topic": "joins/splice",
-  "title": "Requiring an Event on the Common Data, 19 Rows",
+  "title": "Keep the 19 rows with an alarm",
   "file": "joins/splice/02.sql",
   "status": "PASS",
   "rows": [

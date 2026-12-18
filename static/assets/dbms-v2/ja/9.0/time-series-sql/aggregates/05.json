@@ -1,7 +1,7 @@
 {
   "index": 192,
   "topic": "aggregates",
-  "title": "入力がない集計",
+  "title": "入力がない場合の集計",
   "file": "aggregates/05.sql",
   "status": "PASS",
   "rows": [

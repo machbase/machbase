@@ -1,7 +1,7 @@
 {
   "index": 77,
   "topic": "latest",
-  "title": "特定の装置集合を取得する",
+  "title": "対象の機器を限定する",
   "file": "latest/03.sql",
   "status": "PASS",
   "rows": [

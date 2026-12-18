@@ -1,7 +1,7 @@
 {
   "index": 154,
   "topic": "subsample/uniform",
-  "title": "共通データから均等な位置の4行を選ぶ",
+  "title": "共通データから均等な位置の 4 行を選ぶ",
   "file": "subsample/uniform/01.sql",
   "status": "PASS",
   "rows": [

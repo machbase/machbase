@@ -1,7 +1,7 @@
 {
   "index": 139,
   "topic": "subsample/lttb",
-  "title": "無効なアルゴリズム引数",
+  "title": "目標行数が 1 ではエラーになる理由",
   "file": "subsample/lttb/04.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_SUBSAMPLE_TARGET)."

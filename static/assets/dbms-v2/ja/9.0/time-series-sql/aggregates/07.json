@@ -1,7 +1,7 @@
 {
   "index": 194,
   "topic": "aggregates",
-  "title": "大きな値の相殺でKSUMとNSUMを比較する",
+  "title": "大きな値が相殺するときの KSUM と NSUM の比較",
   "file": "aggregates/07.sql",
   "status": "PASS",
   "rows": [

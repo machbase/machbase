@@ -1,7 +1,7 @@
 {
   "index": 86,
   "topic": "sample/basic",
-  "title": "2秒バケットで集計する",
+  "title": "2 秒バケットで集計する",
   "file": "sample/basic/03.sql",
   "status": "PASS",
   "rows": [

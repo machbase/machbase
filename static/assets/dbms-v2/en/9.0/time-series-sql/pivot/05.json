@@ -1,7 +1,7 @@
 {
   "index": 202,
   "topic": "pivot",
-  "title": "The IN Order Is the Result Column Order",
+  "title": "Use IN to set the column order",
   "file": "pivot/05.sql",
   "status": "PASS",
   "rows": [

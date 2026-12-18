@@ -1,7 +1,7 @@
 {
   "index": 114,
   "topic": "sample/bounds",
-  "title": "左側にPREVの根拠がなければNULL",
+  "title": "最初の観測より前は PREV が NULL を返す",
   "file": "sample/bounds/06.sql",
   "status": "PASS",
   "rows": [

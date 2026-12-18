@@ -1,7 +1,7 @@
 {
   "index": 150,
   "topic": "subsample/m4",
-  "title": "targetは正確な返却件数ではない",
+  "title": "目標が 6 行でも 4 行になる理由",
   "file": "subsample/m4/02.sql",
   "status": "PASS",
   "rows": [

@@ -144,243 +144,243 @@ EXEC TABLE_FLUSH(TS13_PIVOT);
 EXEC TABLE_FLUSH(TS13_CAL);
 
 
--- joins/asof/01.sql · A 5-Second Tolerance on the Common Data
+-- joins/asof/01.sql · Use a five-second tolerance
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
  m.ID AS MOTOR_ID,CAST((TO_TIMESTAMP(m.TIME)-1798729200000000000)/1000000000 AS LONG) AS MOTOR_S,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME
 TOLERANCE 5s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/asof/02.sql · An Exact Time and a 0-Second Tolerance
+-- joins/asof/02.sql · Match exact timestamps with zero tolerance
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME
 TOLERANCE 0s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/asof/03.sql · The Inclusive Boundary of a 2-Second Tolerance
+-- joins/asof/03.sql · Include the two-second boundary
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME
 TOLERANCE 2s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/asof/04.sql · A Query with the Tolerance Omitted
+-- joins/asof/04.sql · Omit the tolerance
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME
 
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/asof/05.sql · Restricting the Selected Result with the Final WHERE
+-- joins/asof/05.sql · Filter the result with WHERE after the join
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
 
--- joins/asof/06.sql · Filtering the Right-Hand Input First
+-- joins/asof/06.sql · Filter the right input before the join
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e ASOF JOIN (
  SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE VALUE>500
 ) m TIMESTAMP(TIME) ON e.NAME=m.NAME
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/asof/07.sql · FIRST Selection by Logical Order at the Same Time
+-- joins/asof/07.sql · Use FIRST to select the lowest sequence number
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
 FROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME
 TOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;
 
--- joins/asof/08.sql · LAST Selection by Logical Order at the Same Time
+-- joins/asof/08.sql · Use LAST to select the highest sequence number
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
 FROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME
 TOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;
 
--- joins/lt/01.sql · A 5-Second Tolerance on the Common Data
+-- joins/lt/01.sql · Use a five-second tolerance
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
  m.ID AS MOTOR_ID,CAST((TO_TIMESTAMP(m.TIME)-1798729200000000000)/1000000000 AS LONG) AS MOTOR_S,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e LT JOIN TS13_MOTOR m ON e.NAME=m.NAME
 TOLERANCE 5s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/lt/02.sql · An Exact Time and a 0-Second Tolerance
+-- joins/lt/02.sql · Why zero tolerance leaves LT with no matches
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e LT JOIN TS13_MOTOR m ON e.NAME=m.NAME
 TOLERANCE 0s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/lt/03.sql · The Inclusive Boundary of a 2-Second Tolerance
+-- joins/lt/03.sql · Include the two-second boundary
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e LT JOIN TS13_MOTOR m ON e.NAME=m.NAME
 TOLERANCE 2s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/lt/04.sql · A Query with the Tolerance Omitted
+-- joins/lt/04.sql · Omit the tolerance
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e LT JOIN TS13_MOTOR m ON e.NAME=m.NAME
 
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/lt/05.sql · Restricting the Selected Result with the Final WHERE
+-- joins/lt/05.sql · Filter the result with WHERE after the join
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e LT JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
 
--- joins/lt/06.sql · Filtering the Right-Hand Input First
+-- joins/lt/06.sql · Filter the right input before the join
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e LT JOIN (
  SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE VALUE>500
 ) m TIMESTAMP(TIME) ON e.NAME=m.NAME
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/lt/07.sql · FIRST Selection by Logical Order at the Same Time
+-- joins/lt/07.sql · Use FIRST to select the lowest sequence number
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
 FROM TS13_EVENT e LT JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME
 TOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;
 
--- joins/lt/08.sql · LAST Selection by Logical Order at the Same Time
+-- joins/lt/08.sql · Use LAST to select the highest sequence number
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
 FROM TS13_EVENT e LT JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME
 TOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;
 
--- joins/nearest/01.sql · A 5-Second Tolerance on the Common Data
+-- joins/nearest/01.sql · Use a five-second tolerance
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
  m.ID AS MOTOR_ID,CAST((TO_TIMESTAMP(m.TIME)-1798729200000000000)/1000000000 AS LONG) AS MOTOR_S,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME
 TOLERANCE 5s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/nearest/02.sql · An Exact Time and a 0-Second Tolerance
+-- joins/nearest/02.sql · Match exact timestamps with zero tolerance
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME
 TOLERANCE 0s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/nearest/03.sql · The Inclusive Boundary of a 2-Second Tolerance
+-- joins/nearest/03.sql · Include the two-second boundary
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME
 TOLERANCE 2s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/nearest/04.sql · A Query with the Tolerance Omitted
+-- joins/nearest/04.sql · Omit the tolerance
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME
 
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/nearest/05.sql · Restricting the Selected Result with the Final WHERE
+-- joins/nearest/05.sql · Filter the result with WHERE after the join
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
 
--- joins/nearest/06.sql · The Earlier Observation Wins at Equal Distance
+-- joins/nearest/06.sql · Prefer the earlier reading at equal distances
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=5 ORDER BY e.ID;
 
--- joins/nearest/07.sql · FIRST Selection by Logical Order at the Same Time
+-- joins/nearest/07.sql · Use FIRST to select the lowest sequence number
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
 FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME
 TOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;
 
--- joins/nearest/08.sql · LAST Selection by Logical Order at the Same Time
+-- joins/nearest/08.sql · Use LAST to select the highest sequence number
 SELECT e.ID AS EVENT_ID,r.VALUE AS READING
 FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME
 TOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;
 
--- joins/interpolate/01.sql · Interpolating Source Observations on the Common Data
+-- joins/interpolate/01.sql · Interpolate between motor readings
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,m.VALUE AS INTERPOLATED_VALUE
 FROM TS13_EVENT e WITH SOURCE(ID(ID))
 INTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID))
 ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 120s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/interpolate/02.sql · A Gap Equal to MAX GAP Is Allowed
+-- joins/interpolate/02.sql · Allow a span equal to MAX GAP
 SELECT e.ID AS EVENT_ID,m.VALUE AS INTERPOLATED_VALUE
 FROM TS13_EVENT e WITH SOURCE(ID(ID))
 INTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID))
 ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/interpolate/03.sql · Interpolation beyond the Maximum Gap Is NULL
+-- joins/interpolate/03.sql · Return NULL when the gap is too wide
 SELECT e.ID AS EVENT_ID,m.VALUE AS INTERPOLATED_VALUE
 FROM TS13_EVENT e WITH SOURCE(ID(ID))
 INTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID))
 ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 3s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/interpolate/04.sql · An Exact Match Returns without the Other Endpoint
+-- joins/interpolate/04.sql · Use an exact match without a second endpoint
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 1ns WHERE e.ID=1;
 
--- joins/interpolate/05.sql · Element-Wise Interpolation of ARRAY and DECIMAL
+-- joins/interpolate/05.sql · Interpolate array elements and DECIMAL values
 SELECT l.ID,r.V,r.AR,r.D FROM TS13_REF l TIMESTAMP(TIME) WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_RAW r TIMESTAMP(TIME) WITH SOURCE(ID(ID)) ON l.K=r.K COLUMNS(r.V,r.AR,r.D) MAX GAP 4s ORDER BY l.ID;
 
--- joins/interpolate/06.sql · The Left Side Is Kept Even with an Empty Right-Hand Input
+-- joins/interpolate/06.sql · Keep events when the right input is empty
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN (SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE ID<0) m TIMESTAMP(TIME) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2;
 
--- joins/window/01.sql · One-minute lookback on the shared data
+-- joins/window/01.sql · Average the minute leading up to each event
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
 FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME
 RANGE BETWEEN 60s PRECEDING AND CURRENT ROW
 
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/window/02.sql · An Exact-Time Window Whose Ends Coincide
+-- joins/window/02.sql · Set both window bounds to the event time
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
 FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME
 RANGE BETWEEN 0s PRECEDING AND CURRENT ROW
 
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/window/03.sql · The Lower Bound of a 3-Second Window Is Inclusive
+-- joins/window/03.sql · Include the lower bound of a three-second window
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
 FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME
 RANGE BETWEEN 3s PRECEDING AND CURRENT ROW
 
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/window/04.sql · A Window with No Observations
+-- joins/window/04.sql · Check a window with no readings
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
 FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME
 RANGE BETWEEN 2s PRECEDING AND CURRENT ROW
 
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/window/05.sql · Adding the State before the Lower Bound
+-- joins/window/05.sql · Add the last state before the window starts
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
 FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME
 RANGE BETWEEN 2s PRECEDING AND CURRENT ROW
 INCLUDE PREVAILING
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/window/06.sql · A 4-Second Window and COUNT(expr)
+-- joins/window/06.sql · Apply COUNT(expr) over four seconds
 SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN
 FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME
 RANGE BETWEEN 4s PRECEDING AND CURRENT ROW
 
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 
--- joins/horizon/01.sql · Querying Before, At, and After on the Common Data
+-- joins/horizon/01.sql · Compare the state before, at, and after an event
 SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,
  h.offset AS OFFSET_NS,CAST((TO_TIMESTAMP(h.timestamp)-1798729200000000000)/1000000000 AS LONG) AS QUERY_S,
  CAST((TO_TIMESTAMP(m.TIME)-1798729200000000000)/1000000000 AS LONG) AS MOTOR_S,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME
 LIST(-1m,0,1m) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 
--- joins/horizon/02.sql · RANGE's Last Offset at Most TO
+-- joins/horizon/02.sql · Stop at the last RANGE step within TO
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME
 RANGE FROM -1s TO 4s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 
--- joins/horizon/03.sql · Event time only
+-- joins/horizon/03.sql · Look up only the event time
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME
 LIST(0) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 
--- joins/horizon/04.sql · The State One Second Before and After
+-- joins/horizon/04.sql · Compare one second before and after the event
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME
 LIST(-1s,0,1s) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 
--- joins/horizon/05.sql · A single point with equal FROM and TO
+-- joins/horizon/05.sql · Set FROM and TO to the same time
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME
 RANGE FROM 1s TO 1s STEP 1s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
 
--- joins/horizon/06.sql · A Regular Step That Includes Both Ends
+-- joins/horizon/06.sql · Include both endpoints with a regular step
 SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME
 RANGE FROM -2s TO 2s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;
@@ -388,251 +388,251 @@ RANGE FROM -2s TO 2s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offs
 -- joins/ordinary/01.sql · Find every matching pair with INNER JOIN
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
 
--- joins/ordinary/02.sql · INNER: Restricting Candidate Values in the ON
+-- joins/ordinary/02.sql · Limit INNER JOIN candidates in ON
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
 
 -- joins/ordinary/03.sql · Why the ID check leaves this INNER JOIN unchanged
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
 
--- joins/ordinary/04.sql · INNER on the Common Data: 108 Rows
+-- joins/ordinary/04.sql · How INNER JOIN produces 108 rows
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e INNER JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
 
--- joins/ordinary/05.sql · LEFT: All Combinations and the Unmatched
+-- joins/ordinary/05.sql · Find pairs and unmatched rows with LEFT JOIN
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
 
--- joins/ordinary/06.sql · LEFT: Restricting Candidate Values in the ON
+-- joins/ordinary/06.sql · Limit LEFT JOIN candidates in ON
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
 
 -- joins/ordinary/07.sql · Filter out unmatched rows after LEFT JOIN
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
 
--- joins/ordinary/08.sql · LEFT on the Common Data: 108 Rows
+-- joins/ordinary/08.sql · How LEFT JOIN produces 108 rows
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e LEFT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
 
--- joins/ordinary/09.sql · RIGHT: All Combinations and the Unmatched
+-- joins/ordinary/09.sql · Find pairs and unmatched rows with RIGHT JOIN
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
 
--- joins/ordinary/10.sql · RIGHT: Restricting Candidate Values in the ON
+-- joins/ordinary/10.sql · Limit RIGHT JOIN candidates in ON
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
 
 -- joins/ordinary/11.sql · Filter out unmatched rows after RIGHT JOIN
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
 
--- joins/ordinary/12.sql · RIGHT on the Common Data: 108 Rows
+-- joins/ordinary/12.sql · How RIGHT JOIN produces 108 rows
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e RIGHT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
 
--- joins/splice/01.sql · The Full Event Time Axis, 22 Rows
+-- joins/splice/01.sql · Display all 22 change points
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
  ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 
--- joins/splice/02.sql · Requiring an Event on the Common Data, 19 Rows
+-- joins/splice/02.sql · Keep the 19 rows with an alarm
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.ID IS NOT NULL ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 
--- joins/splice/03.sql · The Span over Which the 21-Second Event Is Carried
+-- joins/splice/03.sql · Follow the alarm at 21 seconds across four rows
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.ID=2 ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 
--- joins/splice/04.sql · Checking for Events with No Right-Hand Side
+-- joins/splice/04.sql · Check for events with no motor reading
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE m.ID IS NULL ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 
--- joins/splice/05.sql · motor Events before the First Event
+-- joins/splice/05.sql · Readings before the first alarm
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.ID IS NULL ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 
--- joins/splice/06.sql · The Last Event and the Preceding motor State
+-- joins/splice/06.sql · Motor state at the last alarm
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE
 FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.ID=6 ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 
--- latest/01.sql · The Latest Row of Every Device
+-- latest/01.sql · Get the latest row for each device
 SELECT NAME,VALUE FROM TS13_STATUS  LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
 
--- latest/02.sql · The Latest Row within a Given Time Range
+-- latest/02.sql · Find the latest row in a time range
 SELECT NAME,VALUE FROM TS13_STATUS WHERE TIME<FROM_TIMESTAMP(1798729210000000000) LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
 
--- latest/03.sql · A Specific Set of Devices
+-- latest/03.sql · Restrict the device list
 SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME IN ('alpha','gamma') LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
 
--- latest/04.sql · Restricting the Input Region with WHERE
+-- latest/04.sql · Filter the input by region with WHERE
 SELECT NAME,VALUE FROM TS13_STATUS WHERE REGION='N' LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
 
--- latest/05.sql · A Value Filter before the Latest Is Selected
+-- latest/05.sql · Filter values before choosing the latest row
 SELECT NAME,VALUE FROM TS13_STATUS WHERE VALUE<10 LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
 
--- latest/06.sql · A Device with No Input
+-- latest/06.sql · Check a device with no readings
 SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME='missing' LATEST ON TIME PARTITION BY NAME ORDER BY NAME;
 
--- latest/07.sql · A Composite Partition Key
+-- latest/07.sql · Group by a composite partition key
 SELECT K,REGION,VALUE FROM TS13_KEYS TIMESTAMP(TIME) LATEST ON TIME PARTITION BY K,REGION ORDER BY K,REGION;
 
--- sample/basic/01.sql · Returning Only the Observed Buckets of the Common Data
+-- sample/basic/01.sql · Return only buckets with readings
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 ) s ORDER BY NAME,B;
 
--- sample/basic/02.sql · Counting Observations with COUNT
+-- sample/basic/02.sql · Count readings in each bucket
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,COUNT(*) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 ) s ORDER BY NAME,B;
 
--- sample/basic/03.sql · Aggregation in 2-Second Buckets
+-- sample/basic/03.sql · Group readings into two-second buckets
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 2s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 ) s ORDER BY NAME,B;
 
--- sample/basic/04.sql · Aggregating Every Observation into a 10-Second Bucket
+-- sample/basic/04.sql · Collect all readings in one ten-second bucket
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 10s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 ) s ORDER BY NAME,B;
 
--- sample/basic/05.sql · The Sum per Bucket
+-- sample/basic/05.sql · Calculate the sum per bucket
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,SUM(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 2s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 ) s ORDER BY NAME,B;
 
--- sample/basic/06.sql · Buckets Kept Separate per Device
+-- sample/basic/06.sql · Keep each device in separate buckets
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME IN('A','B')
 SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 ) s ORDER BY NAME,B;
 
--- sample/fill/01.sql · Omitting the Rows for Empty Buckets
+-- sample/fill/01.sql · Omit empty buckets
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NONE)
 ) s ORDER BY NAME,B;
 
--- sample/fill/02.sql · Representing Empty Buckets as NULL
+-- sample/fill/02.sql · Show NULL in empty buckets
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NULL)
 ) s ORDER BY NAME,B;
 
--- sample/fill/03.sql · Representing Them with the Constant 0
+-- sample/fill/03.sql · Fill empty buckets with zero
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(0)
 ) s ORDER BY NAME,B;
 
--- sample/fill/04.sql · Carrying a Value up to 2 Seconds from the Original Observation
+-- sample/fill/04.sql · Carry forward a reading for up to two seconds
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(PREV MAX AGE 2s)
 ) s ORDER BY NAME,B;
 
--- sample/fill/05.sql · A Filled Value Does Not Refresh the Validity Period
+-- sample/fill/05.sql · Measure age from the last observed bucket
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(PREV MAX AGE 1s)
 ) s ORDER BY NAME,B;
 
--- sample/fill/06.sql · Linear Interpolation between Bucket Aggregates
+-- sample/fill/06.sql · Interpolate between bucket aggregates
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 4s)
 ) s ORDER BY NAME,B;
 
--- sample/fill/07.sql · A Different Policy per Aggregate Output
+-- sample/fill/07.sql · Set a policy for each aggregate column
 SELECT CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V,N FROM (
  SELECT TIME AS B,AVG(VALUE) AS V,COUNT(*) AS N FROM TS13_FILL
  WHERE NAME='A' SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NULL,0)
 ) s ORDER BY B;
 
--- sample/linear-gap/01.sql · Allowing a 3-Second Endpoint Gap
+-- sample/linear-gap/01.sql · Allow a three-second gap between endpoints
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 4s)
 ) s ORDER BY NAME,B;
 
--- sample/linear-gap/02.sql · The Maximum Gap Boundary Is Inclusive
+-- sample/linear-gap/02.sql · Include the maximum gap boundary
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 3s)
 ) s ORDER BY NAME,B;
 
--- sample/linear-gap/03.sql · A Span beyond the Gap Is NULL
+-- sample/linear-gap/03.sql · Return NULL for gaps above the limit
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 2s)
 ) s ORDER BY NAME,B;
 
--- sample/linear-gap/04.sql · Every Inexact Bucket Exceeds the Gap
+-- sample/linear-gap/04.sql · When all gaps exceed the limit
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 1s)
 ) s ORDER BY NAME,B;
 
--- sample/linear-gap/05.sql · No Extrapolation beyond the Two Ends
+-- sample/linear-gap/05.sql · Stop at the first and last observations
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729199000000000) TO FROM_TIMESTAMP(1798729207000000000) FILL(LINEAR MAX GAP 4s)
 ) s ORDER BY NAME,B;
 
--- sample/linear-gap/06.sql · A Real NULL Observation Is Not Overwritten
+-- sample/linear-gap/06.sql · Keep a recorded NULL unchanged
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_NULL TIMESTAMP(TIME)
 WHERE NAME='N'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 4s)
 ) s ORDER BY NAME,B;
 
--- sample/bounds/01.sql · WHERE Alone Does Not Extend the Output Axis
+-- sample/bounds/01.sql · Why WHERE alone leaves the output range unchanged
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s  FILL(NONE)
 ) s ORDER BY NAME,B;
 
--- sample/bounds/02.sql · The Output TO Is Excluded
+-- sample/bounds/02.sql · Exclude the TO boundary
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729205000000000) FILL(NULL)
 ) s ORDER BY NAME,B;
 
--- sample/bounds/03.sql · Interpolating the First Output from Real Evidence outside FROM
+-- sample/bounds/03.sql · Use a reading before FROM to interpolate the first bucket
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729201000000000) TO FROM_TIMESTAMP(1798729205000000000) FILL(LINEAR MAX GAP 4s)
 ) s ORDER BY NAME,B;
 
--- sample/bounds/04.sql · When WHERE Removes an Endpoint It Is Not Sought Again
+-- sample/bounds/04.sql · Why a WHERE filter can remove an endpoint
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A' AND TIME>=FROM_TIMESTAMP(1798729202000000000)
 SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729201000000000) TO FROM_TIMESTAMP(1798729205000000000) FILL(LINEAR MAX GAP 4s)
 ) s ORDER BY NAME,B;
 
--- sample/bounds/05.sql · An Empty Output Range
+-- sample/bounds/05.sql · Return no rows for an empty range
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
@@ -670,21 +670,21 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
  SAMPLE BY 1d ALIGN TO CALENDAR TIME ZONE 'Asia/Seoul' WITH OFFSET '00:30'
 ) s ORDER BY BUCKET;
 
--- sample/alignment/05.sql · Shared 2-Second Buckets on a Calendar Boundary
+-- sample/alignment/05.sql · Align two-second buckets to the same calendar boundaries
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME IN('A','B')
 SAMPLE BY 2s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 ) s ORDER BY NAME,B;
 
--- sample/alignment/06.sql · 2-Second Buckets from Each Series' First Observation
+-- sample/alignment/06.sql · Start two-second buckets at each series’ first reading
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME IN('A','B')
 SAMPLE BY 2s   ALIGN TO FIRST OBSERVATION
 ) s ORDER BY NAME,B;
 
--- sample/alignment/07.sql · Setting a 2-Second Axis with a 1-Second Origin via FROM
+-- sample/alignment/07.sql · Start two-second buckets at 1 second using FROM
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (
 SELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL
 WHERE NAME='A'
@@ -705,7 +705,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
  SAMPLE BY 1d ALIGN TO CALENDAR TIME ZONE 'Europe/Berlin'
 ) s ORDER BY BUCKET;
 
--- sample/tag-targets/01.sql · The Nearest Observation at a Tag Set's Reference Time
+-- sample/tag-targets/01.sql · Find the nearest reading for each tag at a given time
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
 FROM (
  SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA
@@ -713,7 +713,7 @@ FROM (
 ) t TIMESTAMP(TARGET_TIME)
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 
--- sample/tag-targets/02.sql · Choosing the Earlier Observation at Equal Distance
+-- sample/tag-targets/02.sql · Choose the earlier reading at equal distances
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
 FROM (
  SELECT NAME,FROM_TIMESTAMP(1798729246000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA
@@ -721,7 +721,7 @@ FROM (
 ) t TIMESTAMP(TARGET_TIME)
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 
--- sample/tag-targets/03.sql · Keeping the Tag Row When outside the Tolerance
+-- sample/tag-targets/03.sql · Keep the tag when no reading is within tolerance
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
 FROM (
  SELECT NAME,FROM_TIMESTAMP(1798729260000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA
@@ -729,7 +729,7 @@ FROM (
 ) t TIMESTAMP(TARGET_TIME)
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 
--- sample/tag-targets/04.sql · Allowing Only the Exact Time
+-- sample/tag-targets/04.sql · Accept only exact timestamp matches
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
 FROM (
  SELECT NAME,FROM_TIMESTAMP(1798729210000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA
@@ -737,7 +737,7 @@ FROM (
 ) t TIMESTAMP(TARGET_TIME)
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 
--- sample/tag-targets/05.sql · NULL When There Is No Exact Time
+-- sample/tag-targets/05.sql · Return NULL when no timestamp matches
 SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE
 FROM (
  SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA
@@ -745,116 +745,116 @@ FROM (
 ) t TIMESTAMP(TARGET_TIME)
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 
--- sample/tag-targets/06.sql · Interpolating the Source at a Tag Set's Reference Time
+-- sample/tag-targets/06.sql · Interpolate each tag at the target time
 SELECT t.NAME,m.VALUE AS INTERPOLATED_VALUE
 FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA
  WHERE NAME='edu27_main') t TIMESTAMP(TARGET_TIME)
 INTERPOLATE JOIN TS13_MOTOR m ON t.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;
 
--- subsample/lttb/01.sql · target=4 on the Common Data
+-- subsample/lttb/01.sql · Select four points from the shared data
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4) ORDER BY TIME;
 
 -- subsample/lttb/02.sql · Keep only the two endpoints
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,2) ORDER BY TIME;
 
--- subsample/lttb/03.sql · A target Larger than the Input
+-- subsample/lttb/03.sql · Set a target larger than the input
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,12) ORDER BY TIME;
 
--- subsample/lttb/06.sql · Changing the Target Count and the Selected Positions
+-- subsample/lttb/06.sql · Compare the selected points at a lower target
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,3) ORDER BY TIME;
 
--- subsample/lttb/07.sql · Splitting the Source Range at an Interval Boundary
+-- subsample/lttb/07.sql · Split the signal at gaps longer than one second
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM (SELECT ID,FROM_TIMESTAMP(1798729200000000000+ID*2000000000) AS TIME,V FROM TS13_SUB) S TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'1s') ORDER BY TIME;
 
 -- subsample/minmax/01.sql · Minimum and maximum in two intervals
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,4) ORDER BY TIME;
 
--- subsample/minmax/02.sql · The Highest and Lowest over the Whole Range
+-- subsample/minmax/02.sql · Find the extremes over the entire range
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,2) ORDER BY TIME;
 
 -- subsample/minmax/03.sql · Select from three intervals
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,6) ORDER BY TIME;
 
--- subsample/m4/01.sql · Start, End, Minimum, and Maximum
+-- subsample/m4/01.sql · Select the first, last, lowest, and highest values
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE m4(V,4) ORDER BY TIME;
 
--- subsample/m4/02.sql · target Does Not Guarantee an Exact Row Count
+-- subsample/m4/02.sql · Why a target of six can return four rows
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE m4(V,6) ORDER BY TIME;
 
--- subsample/m4/03.sql · Preserving a Small Input in Full
+-- subsample/m4/03.sql · Keep a small input intact
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE m4(V,12) ORDER BY TIME;
 
 -- subsample/uniform/01.sql · Four evenly spaced rows from the shared data
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4) ORDER BY TIME;
 
--- subsample/uniform/02.sql · Including Both Ends
+-- subsample/uniform/02.sql · Include both endpoints
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(2) ORDER BY TIME;
 
 -- subsample/uniform/03.sql · Fewer input rows than requested
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(12) ORDER BY TIME;
 
--- subsample/cadence/01.sql · Stride of three and the last row
+-- subsample/cadence/01.sql · A stride of three and the final row
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3) ORDER BY TIME;
 
 -- subsample/cadence/02.sql · Seed 0 and a stride of two
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(2,0) ORDER BY TIME;
 
--- subsample/cadence/03.sql · A stride of 1 Keeps Every Row
+-- subsample/cadence/03.sql · A stride of one retains every row
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(1) ORDER BY TIME;
 
--- subsample/cadence/06.sql · A stride of 3 with an Explicit seed of 1
+-- subsample/cadence/06.sql · Shift the starting position with seed 1 and stride 3
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3,1) ORDER BY TIME;
 
--- subsample/sdt/01.sql · A Tolerance of 0 on a Bending Signal
+-- subsample/sdt/01.sql · Zero deviation on a signal that changes slope
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
 
--- subsample/sdt/02.sql · A Temperature Tolerance of 0.5
+-- subsample/sdt/02.sql · Allow a deviation of 0.5 for temperature
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5) ORDER BY TIME;
 
--- subsample/sdt/03.sql · Even at a Tolerance of 0, a Straight Line Keeps Only Its Ends
+-- subsample/sdt/03.sql · A straight line retains only its endpoints at zero deviation
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
 
--- subsample/sdt/06.sql · The Same Temperature Input at a Tolerance of 0
+-- subsample/sdt/06.sql · Compare the same temperatures at zero deviation
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
 
--- advanced/sampling/01.sql · A Shared Axis for the Unobserved Device Z
+-- advanced/sampling/01.sql · Include device Z even when it sends no data
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
 FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
  WHERE NAME='A' SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NULL)
  EXPECT KEYS('A','Z')) s ORDER BY NAME,B;
 
--- advanced/sampling/02.sql · Representing Unobserved Buckets with a Constant
+-- advanced/sampling/02.sql · Fill unobserved buckets with a constant
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
 FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
  WHERE NAME='A' SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(0)
  EXPECT KEYS('A','Z')) s ORDER BY NAME,B;
 
--- advanced/sampling/03.sql · Even with EXPECT KEYS, NONE Creates No Empty Rows
+-- advanced/sampling/03.sql · Why NONE omits empty rows even with EXPECT KEYS
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
 FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
  WHERE NAME='A' SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NONE)
  EXPECT KEYS('A','Z')) s ORDER BY NAME,B;
 
--- advanced/sampling/04.sql · Per-Key LINEAR with FROM/TO
+-- advanced/sampling/04.sql · Apply LINEAR per key between FROM and TO
 SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V
 FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
  WHERE NAME IN('A','B') SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 4s)
  EXPECT KEYS('A','B','Z')) s ORDER BY NAME,B;
 
--- advanced/sampling/05.sql · Cross PREV with a Different Duration per Output
+-- advanced/sampling/05.sql · Fill from another column with separate PREV age limits
 SELECT CAST((TO_TIMESTAMP(BUCKET)-1798729200000000000)/1000000000 AS LONG) AS SECOND,A,B
 FROM (SELECT TIME AS BUCKET,AVG(V) AS A,MAX(V) AS B FROM TS13_MIX TIMESTAMP(TIME)
  SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729204000000000)
  FILL(PREV(B) MAX AGE 2s,PREV(A) MAX AGE 1s)) s ORDER BY BUCKET;
 
--- advanced/sampling/06.sql · Filtering on Selection with the SUBSAMPLE Window Form
+-- advanced/sampling/06.sql · Filter rows with a SUBSAMPLE window function
 SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FROM TS13_SUB) s WHERE KEEP ORDER BY TIME;
 
--- rows/01.sql · A Moving Sum of the 2 Preceding Rows and the Current One
+-- rows/01.sql · Sum the current row and two preceding rows
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS RESULT
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 
--- rows/02.sql · A Cumulative Sum from the Start to the Current Row
+-- rows/02.sql · Compute the running total through the current row
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RESULT
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 
@@ -862,95 +862,95 @@ FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 SELECT ID,AVG(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS RESULT
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 
--- rows/04.sql · COUNT=0 on an Empty Frame
+-- rows/04.sql · COUNT returns zero for an empty frame
 SELECT ID,COUNT(*) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 FOLLOWING AND 2 FOLLOWING) AS RESULT
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 
--- rows/05.sql · The Shorthand ROWS Form
+-- rows/05.sql · Use the short form of ROWS
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS 2 PRECEDING) AS RESULT
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 
--- rows/06.sql · A Sum from the Current Row to the End
+-- rows/06.sql · Sum from the current row to the end
 SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS RESULT
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 
--- rows/09.sql · Per-Device Frames Never Cross into Each Other
+-- rows/09.sql · Keep frames within device boundaries
 SELECT NAME,ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS RESULT
 FROM TS13_FILL ORDER BY NAME,TIME,ID;
 
 -- aggregates/01.sql · Select by input order and minimum or maximum key
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;
 
--- aggregates/02.sql · Tie Selection with the Input Order Reversed
+-- aggregates/02.sql · Reverse the input order to break a tie
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID DESC) s;
 
--- aggregates/03.sql · Excluding NULL Values from the Input Explicitly
+-- aggregates/03.sql · Exclude NULL values from the input
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE V IS NOT NULL ORDER BY ID) s;
 
--- aggregates/04.sql · Every Value and Key Is NULL
+-- aggregates/04.sql · All values and keys are NULL
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE K=2 ORDER BY ID) s;
 
--- aggregates/05.sql · An Aggregate with No Input
+-- aggregates/05.sql · Aggregate an empty input
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE ID<0 ORDER BY ID) s;
 
--- aggregates/06.sql · Preserving the DECIMAL Payload Type
+-- aggregates/06.sql · Preserve the type of a selected DECIMAL value
 SELECT FIRST_NOT_NULL(P),LAST_NOT_NULL(P),ARG_MIN(P,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;
 
--- aggregates/07.sql · Comparing KSUM and NSUM under Large-Value Cancellation
+-- aggregates/07.sql · Compare KSUM and NSUM when large values cancel
 SELECT SUM(V),KSUM(V),NSUM(V) FROM (SELECT ID,V FROM TS13_SUM ORDER BY ID) s;
 
--- aggregates/08.sql · A Corrected Sum over Ordinary Valid Observations
+-- aggregates/08.sql · Compare compensated sums for ordinary measurements
 SELECT KSUM(V),NSUM(V) FROM TS13_AGG WHERE K=1;
 
--- pivot/01.sql · Static Series Columns and Empty Cells
+-- pivot/01.sql · Define fixed pivot columns and check empty cells
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (1 AS K1,2 AS K2,3 AS K3));
 
--- pivot/02.sql · COUNT Is 0 in an Empty Cell
+-- pivot/02.sql · COUNT returns zero for an empty cell
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(COUNT(V) FOR K IN (1 AS K1,2 AS K2,3 AS K3));
 
--- pivot/03.sql · Several Aggregates and the Output Column Order
+-- pivot/03.sql · Check column order with several aggregates
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) AS TOTAL,COUNT(V) AS N FOR K IN (1 AS K1,2 AS K2,3 AS K3));
 
--- pivot/04.sql · A Cell Expression over an Aggregate Result
+-- pivot/04.sql · Calculate a cell from an aggregate result
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(AVG(V)+1 AS ADJUSTED FOR K IN (1 AS K1,2 AS K2));
 
--- pivot/05.sql · The IN Order Is the Result Column Order
+-- pivot/05.sql · Use IN to set the column order
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (2 AS K2,1 AS K1));
 
--- pivot/06.sql · A Dynamic IN Settled at Prepare Time
+-- pivot/06.sql · Resolve dynamic IN columns at prepare time
 SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (SELECT DISTINCT K FROM TS13_PIVOT ORDER BY K));
 
--- pivot/07.sql · Forming Groups Only with an Explicit GROUP BY
+-- pivot/07.sql · Specify the grouping keys with GROUP BY
 SELECT * FROM (SELECT ID,K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS K1,2 AS K2) GROUP BY ID) ORDER BY ID;
 
--- provenance/01.sql · The Source of an Earlier Observation and a Negative Delta
+-- provenance/01.sql · Trace an earlier reading with a negative time difference
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
 ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
 ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2
 WITH PROVENANCE AS P;
 
--- provenance/02.sql · A Positive Delta for a Later Selection
+-- provenance/02.sql · Trace a later reading with a positive time difference
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
 NEAREST JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
 ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2
 WITH PROVENANCE AS P;
 
--- provenance/03.sql · Telling a Non-Match from a Genuine NULL
+-- provenance/03.sql · Distinguish an unmatched row from a recorded NULL
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
 ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
 ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=6
 WITH PROVENANCE AS P;
 
--- provenance/04.sql · The Source with the Same Time Excluded
+-- provenance/04.sql · Trace a result that excludes the event timestamp
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
 LT JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))
 ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=1
 WITH PROVENANCE AS P;
 
--- provenance/05.sql · The Source IDs and Times of the Interpolation Endpoints
+-- provenance/05.sql · Inspect the IDs and times of interpolation endpoints
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2 WITH PROVENANCE AS P;
 
--- provenance/06.sql · Joining under the Same Non-UTC Clock Session
+-- provenance/06.sql · Join observations in the same non-UTC clock session
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2 WITH PROVENANCE AS P;
 
 -- Drop only the practice objects you created with setup.sql.

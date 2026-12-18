@@ -1,7 +1,7 @@
 {
   "index": 173,
   "topic": "advanced/sampling",
-  "title": "EXPECT KEYSでもNONEは空の行を作らない",
+  "title": "EXPECT KEYS を指定しても NONE で空の行が現れない理由",
   "file": "advanced/sampling/03.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 21,
   "topic": "joins/nearest",
-  "title": "共通データで許容差5秒",
+  "title": "許容差を 5 秒にする",
   "file": "joins/nearest/01.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 8,
   "topic": "joins/asof",
-  "title": "LAST Selection by Logical Order at the Same Time",
+  "title": "Use LAST to select the highest sequence number",
   "file": "joins/asof/08.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 181,
   "topic": "rows",
-  "title": "前後1行の移動平均",
+  "title": "前後 1 行ずつを含む移動平均",
   "file": "rows/03.sql",
   "status": "PASS",
   "rows": [

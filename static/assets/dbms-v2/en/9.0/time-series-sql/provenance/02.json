@@ -1,7 +1,7 @@
 {
   "index": 208,
   "topic": "provenance",
-  "title": "A Positive Delta for a Later Selection",
+  "title": "Trace a later reading with a positive time difference",
   "file": "provenance/02.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 72,
   "topic": "joins/splice",
-  "title": "The Last Event and the Preceding motor State",
+  "title": "Motor state at the last alarm",
   "file": "joins/splice/06.sql",
   "status": "PASS",
   "rows": [

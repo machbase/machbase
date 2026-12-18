@@ -1,7 +1,7 @@
 {
   "index": 195,
   "topic": "aggregates",
-  "title": "通常の有効な観測を補正合計する",
+  "title": "通常の測定値で合計の誤差補正を比較",
   "file": "aggregates/08.sql",
   "status": "PASS",
   "rows": [

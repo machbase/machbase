@@ -1,7 +1,7 @@
 {
   "index": 202,
   "topic": "pivot",
-  "title": "INの順序が出力列の順序になる",
+  "title": "IN で出力列の順序を指定する",
   "file": "pivot/05.sql",
   "status": "PASS",
   "rows": [

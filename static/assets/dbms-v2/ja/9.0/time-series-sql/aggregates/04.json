@@ -1,7 +1,7 @@
 {
   "index": 191,
   "topic": "aggregates",
-  "title": "valueとkeyがすべてNULLの場合",
+  "title": "すべての値とキーが NULL の場合",
   "file": "aggregates/04.sql",
   "status": "PASS",
   "rows": [

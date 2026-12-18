@@ -1,7 +1,7 @@
 {
   "index": 9,
   "topic": "joins/asof",
-  "title": "The Default TIE ERROR Diagnoses a Duplicate",
+  "title": "Detect duplicate timestamps with TIE ERROR",
   "file": "joins/asof/09.sql",
   "status": "EXPECTED_ERROR",
   "error": "2391 - E_TIE_CONFLICT: ASOF JOIN found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.",

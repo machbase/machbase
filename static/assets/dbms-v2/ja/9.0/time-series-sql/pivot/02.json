@@ -1,7 +1,7 @@
 {
   "index": 199,
   "topic": "pivot",
-  "title": "空のセルのCOUNTは0になる",
+  "title": "空のセルで COUNT は 0 を返す",
   "file": "pivot/02.sql",
   "status": "PASS",
   "rows": [

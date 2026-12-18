@@ -15,7 +15,7 @@ description: 観測を時間区間に分けて件数と平均を計算し、入�
 
 | グラフの間隔 | 観測がある区間の数 | 最初の区間の測定時刻 | 最初の区間の平均 |
 |---|---:|---|---:|
-| 1秒 | 18 | 0 秒 | 0 |
+| 1 秒 | 18 | 0 秒 | 0 |
 | 2 秒 | 18 | 0 秒 | 0 |
 | 5 秒 | 11 | 0 秒、4 秒 | 8 |
 | 10 秒 | 6 | 0 秒、4 秒、8 秒 | 約 26.67 |
@@ -26,8 +26,8 @@ description: 観測を時間区間に分けて件数と平均を計算し、入�
 |---|---|
 | [時間区間ごとの集計](/ja/dbms-v2/query/sample/basic/) | 間隔、集計、系列 |
 | [FILL の規則の比較](/ja/dbms-v2/query/sample/fill/) | 直前値、線形補間、定数、NULL |
-| [LINEAR と MAX GAP](/ja/dbms-v2/query/sample/linear-gap/) | 補間の上限と実測NULL |
-| [入力範囲と出力範囲](/ja/dbms-v2/query/sample/bounds/) | 元の観測のWHEREと出力のFROM/TO |
+| [LINEAR と MAX GAP](/ja/dbms-v2/query/sample/linear-gap/) | 補間の上限と実測 NULL |
+| [入力範囲と出力範囲](/ja/dbms-v2/query/sample/bounds/) | 元の観測の WHERE と出力の FROM/TO |
 | [ALIGN TO とタイムゾーン](/ja/dbms-v2/query/sample/alignment/) | 整列、タイムゾーン、夏時間 |
 | [指定時刻のタグ集合の検索](/ja/dbms-v2/query/sample/tag-targets/) | メタデータのタグ集合と目標時刻 |
 
@@ -50,4 +50,4 @@ description: 観測を時間区間に分けて件数と平均を計算し、入�
 
 ## リファレンス {#reference}
 
-句の順序と引数の制約は、[SAMPLE、FILL、ALIGN、EXPECT KEYSのBNF](/ja/dbms-v2/sql/syntax/sample-fill-syntax/)を参照してください。
+句の順序と引数の制約は、[SAMPLE、FILL、ALIGN、EXPECT KEYS の BNF](/ja/dbms-v2/sql/syntax/sample-fill-syntax/)を参照してください。

@@ -1,7 +1,7 @@
 {
   "index": 47,
   "topic": "joins/horizon",
-  "title": "Querying Before, At, and After on the Common Data",
+  "title": "Compare the state before, at, and after an event",
   "file": "joins/horizon/01.sql",
   "status": "PASS",
   "rows": [

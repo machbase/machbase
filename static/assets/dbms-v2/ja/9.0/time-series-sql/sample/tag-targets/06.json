@@ -1,7 +1,7 @@
 {
   "index": 133,
   "topic": "sample/tag-targets",
-  "title": "タグ集合の目標時刻で元の観測を補間する",
+  "title": "対象時刻の値をタグごとに補間する",
   "file": "sample/tag-targets/06.sql",
   "status": "PASS",
   "rows": [

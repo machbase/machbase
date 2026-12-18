@@ -1,7 +1,7 @@
 {
   "index": 209,
   "topic": "provenance",
-  "title": "Telling a Non-Match from a Genuine NULL",
+  "title": "Distinguish an unmatched row from a recorded NULL",
   "file": "provenance/03.sql",
   "status": "PASS",
   "rows": [

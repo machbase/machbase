@@ -32,7 +32,7 @@ The sample data has 18 distinct motor timestamps and 6 alarm timestamps. The sha
 
 The motor starts reporting at 0 seconds and the first alarm occurs at 10 seconds. At 0, 4, and 8 seconds the alarm side is NULL (example 5). Removing these three rows leaves 19 (example 2). **The filter determines the count of 19. The number of rows returned by SPLICE depends on the data.**
 
-The full definition of the writing order and argument restrictions is in [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
+For the clause order and argument restrictions, see [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
 
 Check [the common setup and cleanup](/dbms-v2/query/#exercise-setup) first. Examples 1–8 use setup.sql.
 
@@ -42,16 +42,16 @@ Check [the common setup and cleanup](/dbms-v2/query/#exercise-setup) first. Exam
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [The full event time axis, 22 rows](#example-1) | Success |
-| 2 | [Requiring an event on the common data, 19 rows](#example-2) | Success |
-| 3 | [The span over which the 21-second event is carried](#example-3) | Success |
-| 4 | [Checking for events with no right-hand side](#example-4) | Success |
-| 5 | [motor events before the first event](#example-5) | Success |
-| 6 | [The last event and the preceding motor state](#example-6) | Success |
-| 7 | [A non-equality ON key is rejected](#example-7) | Expected error |
-| 8 | [An input with no explicit time axis is rejected](#example-8) | Expected error |
+| 1 | [Display all 22 change points](#example-1) | Success |
+| 2 | [Keep the 19 rows with an alarm](#example-2) | Success |
+| 3 | [Follow the alarm at 21 seconds across four rows](#example-3) | Success |
+| 4 | [Check for events with no motor reading](#example-4) | Success |
+| 5 | [Readings before the first alarm](#example-5) | Success |
+| 6 | [Motor state at the last alarm](#example-6) | Success |
+| 7 | [Why ON requires equal keys](#example-7) | Expected error |
+| 8 | [Missing time axis on a LOG input](#example-8) | Expected error |
 
-## 1. The Full Event Time Axis, 22 Rows {#example-1}
+## 1. Display all 22 change points {#example-1}
 
 This is the full merge, queried without a filter. The first 3 rows are motor observations before the first event (10 seconds), so their EVENT_ID is NULL. Event 1 (10 seconds) pairs with motor 104, 105, 106, and 107 and appears across 4 rows. That is because after the event arrived at 10 seconds, motor changed three more times at 12, 16, and 18 seconds.
 
@@ -63,7 +63,7 @@ FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
  ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 ```
 
-The first 8 of **22 rows**.
+The table shows the first 8 of **22 rows**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ The first 8 of **22 rows**.
 | 2 | 107 | 324 |
 
 
-## 2. Requiring an Event on the Common Data, 19 Rows {#example-2}
+## 2. Keep the 19 rows with an alarm {#example-2}
 
 Filtering the first 3 event-less rows with `e.ID IS NOT NULL` leaves 19 rows. This is the form to use when you want only "the span after an event has occurred at least once". Conversely, to see both sides, query without a filter as in example 1.
 
@@ -89,7 +89,7 @@ FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.ID IS NOT NULL ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 ```
 
-The first 8 of **19 rows**.
+The table shows the first 8 of **19 rows**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ The first 8 of **19 rows**.
 | 2 | 110 | 784 |
 
 
-## 3. The Span over Which the 21-Second Event Is Carried {#example-3}
+## 3. Follow the alarm at 21 seconds across four rows {#example-3}
 
 Filtering to alarm 2 at 21 seconds produces four rows. The first row carries forward motor reading 107 from three seconds before the alarm. The new readings are 108, 109, and 110. The final `WHERE e.ID=2` filters the joined rows, keeping motor readings until the next alarm.
 
@@ -115,7 +115,7 @@ FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.ID=2 ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 ```
 
-The result is **4 rows**.
+The query returns **4 rows**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ The result is **4 rows**.
 | 2 | 110 | 784 |
 
 
-## 4. Checking for Events with No Right-Hand Side {#example-4}
+## 4. Check for events with no motor reading {#example-4}
 
 There are 0 rows where `m.ID IS NULL`. That is because motor is recorded from 0 seconds, so a preceding state already exists at every event time. Conversely, when one side starts recording late, NULLs appear in that span (example 5).
 
@@ -137,13 +137,13 @@ FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE m.ID IS NULL ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 ```
 
-The result is **0 rows**.
+The query returns **0 rows**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
 
 
-## 5. motor Events before the First Event {#example-5}
+## 5. Readings before the first alarm {#example-5}
 
 Querying `e.ID IS NULL` gives the 3 rows at 0, 4, and 8 seconds where only motor existed. SPLICE merges both sides, so a span where only one side exists still appears in the result. Those 3 rows show the fact that "no event had occurred yet".
 
@@ -155,7 +155,7 @@ FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.ID IS NULL ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 ```
 
-The result is **3 rows**.
+The query returns **3 rows**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
@@ -164,7 +164,7 @@ The result is **3 rows**.
 | NULL | 103 | 64 |
 
 
-## 6. The Last Event and the Preceding motor State {#example-6}
+## 6. Motor state at the last alarm {#example-6}
 
 Event 6 (60 seconds) gives only 1 row, because there is no motor observation after 60 seconds. The value carries the 2500 at 50 seconds, motor's last observation. A value from 10 seconds earlier appears as the current state, so at the end of the time axis, query motor's time alongside to see how old the state is.
 
@@ -176,14 +176,14 @@ FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.ID=6 ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
 | 6 | 118 | 2500 |
 
 
-## 7. A Non-Equality ON Key Is Rejected {#example-7}
+## 7. Why ON requires equal keys {#example-7}
 
 An inequality predicate such as `ON e.VALUE>m.VALUE` is rejected. SPLICE has to decide "which series pair with which", so the ON must be an equality comparison. To narrow the input with a value predicate, put it in the WHERE of the right-hand input subquery.
 
@@ -193,14 +193,14 @@ An inequality predicate such as `ON e.VALUE>m.VALUE` is rejected. SPLICE has to 
 SELECT e.ID FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.VALUE>m.VALUE;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_JOIN_ON_OP).
 ```
 
 
-## 8. An Input with No Explicit Time Axis Is Rejected {#example-8}
+## 8. Missing time axis on a LOG input {#example-8}
 
 `TS13_L` and `TS13_R` are LOG tables, so their time axes are not determined automatically. Both sides must declare the time axis with `TIMESTAMP(TIME)`. SPLICE merges the times of the two inputs, so declaring it on only one side is not enough.
 
@@ -210,7 +210,7 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 SELECT l.ID FROM TS13_L l SPLICE JOIN TS13_R r ON l.K=r.K;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).

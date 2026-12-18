@@ -1,7 +1,7 @@
 {
   "index": 129,
   "topic": "sample/tag-targets",
-  "title": "同距離なら過去の観測を選ぶ",
+  "title": "時間差が等しい場合に過去の測定を選ぶ",
   "file": "sample/tag-targets/02.sql",
   "status": "PASS",
   "rows": [

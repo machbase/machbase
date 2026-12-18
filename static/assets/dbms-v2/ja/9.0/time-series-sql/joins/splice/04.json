@@ -1,7 +1,7 @@
 {
   "index": 70,
   "topic": "joins/splice",
-  "title": "右側がない変化時点を確認する",
+  "title": "モーターの測定がないイベントを調べる",
   "file": "joins/splice/04.sql",
   "status": "PASS",
   "rows": [],

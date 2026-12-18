@@ -1,7 +1,7 @@
 {
   "index": 136,
   "topic": "subsample/lttb",
-  "title": "共通データからtarget=4で選ぶ",
+  "title": "共通データから 4 点を選ぶ",
   "file": "subsample/lttb/01.sql",
   "status": "PASS",
   "rows": [

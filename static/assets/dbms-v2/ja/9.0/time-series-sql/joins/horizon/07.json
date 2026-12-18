@@ -1,7 +1,7 @@
 {
   "index": 53,
   "topic": "joins/horizon",
-  "title": "降順のLISTは指定できない",
+  "title": "LIST を降順にした場合のエラー",
   "file": "joins/horizon/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_HORIZON_ORDER)."

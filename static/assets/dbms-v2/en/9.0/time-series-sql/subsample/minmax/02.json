@@ -1,7 +1,7 @@
 {
   "index": 145,
   "topic": "subsample/minmax",
-  "title": "The Highest and Lowest over the Whole Range",
+  "title": "Find the extremes over the entire range",
   "file": "subsample/minmax/02.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 37,
   "topic": "joins/interpolate",
-  "title": "A MAX GAP of 0 Is Rejected",
+  "title": "Invalid zero value for MAX GAP",
   "file": "joins/interpolate/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "2379 - INTERPOLATE JOIN MAX GAP requires a positive fixed duration, such as 5m, or a positive integer nanosecond expression in parentheses."

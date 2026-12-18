@@ -1,7 +1,7 @@
 {
   "index": 106,
   "topic": "sample/linear-gap",
-  "title": "実測のNULLを上書きしない",
+  "title": "実測の NULL を上書きしない",
   "file": "sample/linear-gap/06.sql",
   "status": "PASS",
   "rows": [

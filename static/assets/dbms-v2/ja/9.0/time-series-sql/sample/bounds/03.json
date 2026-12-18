@@ -1,7 +1,7 @@
 {
   "index": 111,
   "topic": "sample/bounds",
-  "title": "FROMの外の実測で最初の出力を補間する",
+  "title": "FROM より前の実測値で先頭を補間する",
   "file": "sample/bounds/03.sql",
   "status": "PASS",
   "rows": [

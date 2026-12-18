@@ -1,7 +1,7 @@
 {
   "index": 211,
   "topic": "provenance",
-  "title": "補間の両端点のIDと時刻を確認する",
+  "title": "補間の両端の ID と時刻を確認",
   "file": "provenance/05.sql",
   "status": "PASS",
   "rows": [

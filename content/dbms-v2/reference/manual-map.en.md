@@ -12,8 +12,8 @@ Choose the **shortcut** beside the chapter number and title you know. The baseli
 
 | Chapter | Previous title and shortcut | Related page | Baseline version |
 |---:|---|---|---|
-| 1 | [Getting Started](/dbms-v2/getting-started/) | [10-minute SQL exercise](/dbms-v2/getting-started/quick-start/) | {{< dbms_since >}} |
-| 2 | [Core Concepts](/dbms-v2/concepts/) | [Execution architecture](/dbms-v2/architecture/) | {{< dbms_since >}} |
+| 1 | [Getting started](/dbms-v2/getting-started/) | [10-minute SQL exercise](/dbms-v2/getting-started/quick-start/) | {{< dbms_since >}} |
+| 2 | [Core concepts](/dbms-v2/concepts/) | [Execution architecture](/dbms-v2/architecture/) | {{< dbms_since >}} |
 | 3 | [Installation, Deployment, and Upgrade](/dbms-v2/operations/install/) | [Migrate from 8.7 to 9.0](/dbms-v2/whats-new/upgrade/) | {{< dbms_since >}} |
 | 4 | [Table Types and Schema Design](/dbms-v2/schema-design/) | [Table selection criteria](/dbms-v2/schema-design/table-types-selection-type/) | {{< dbms_since >}} |
 | 5 | [Using TAG Tables](/dbms-v2/tables/tag/) | [First sensor reading](/dbms-v2/getting-started/first-sensor/) | {{< dbms_since >}} |

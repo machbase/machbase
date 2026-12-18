@@ -1,7 +1,7 @@
 {
   "index": 78,
   "topic": "latest",
-  "title": "Restricting the Input Region with WHERE",
+  "title": "Filter the input by region with WHERE",
   "file": "latest/04.sql",
   "status": "PASS",
   "rows": [

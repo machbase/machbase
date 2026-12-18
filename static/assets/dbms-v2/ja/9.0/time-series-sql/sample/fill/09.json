@@ -1,7 +1,7 @@
 {
   "index": 100,
   "topic": "sample/fill",
-  "title": "LINEARの最大間隔に0は指定できない",
+  "title": "LINEAR の最大間隔に 0 を指定した場合",
   "file": "sample/fill/09.sql",
   "status": "EXPECTED_ERROR",
   "error": "2370 - FILL(LINEAR MAX GAP) requires a positive fixed duration, such as 2s or 1m30s."

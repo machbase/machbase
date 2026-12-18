@@ -69,17 +69,17 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [A moving sum of the 2 preceding rows and the current one](#example-1) | Success |
-| 2 | [A cumulative sum from the start to the current row](#example-2) | Success |
+| 1 | [Sum the current row and two preceding rows](#example-1) | Success |
+| 2 | [Compute the running total through the current row](#example-2) | Success |
 | 3 | [Moving average with one row on either side](#example-3) | Success |
-| 4 | [COUNT=0 on an empty frame](#example-4) | Success |
-| 5 | [The shorthand ROWS form](#example-5) | Success |
-| 6 | [A sum from the current row to the end](#example-6) | Success |
-| 7 | [An ambiguous sort order inside the window](#example-7) | Expected error |
-| 8 | [A negative frame width](#example-8) | Expected error |
-| 9 | [Per-device frames never cross into each other](#example-9) | Success |
+| 4 | [COUNT returns zero for an empty frame](#example-4) | Success |
+| 5 | [Use the short form of ROWS](#example-5) | Success |
+| 6 | [Sum from the current row to the end](#example-6) | Success |
+| 7 | [Resolve an ambiguous order inside the window](#example-7) | Expected error |
+| 8 | [Negative frame width](#example-8) | Expected error |
+| 9 | [Keep frames within device boundaries](#example-9) | Success |
 
-## 1. A Moving Sum of the 2 Preceding Rows and the Current One {#example-1}
+## 1. Sum the current row and two preceding rows {#example-1}
 
 This is a 3-row moving sum. ID 103 gives `0 + 16 + 64 = 80` and ID 104 gives `16 + 64 + 100 = 180`. The first two rows have too few preceding rows to gather and add only the rows that exist. ID 101 has only its own value, 0, and ID 102 gives `0 + 16 = 16`. A short frame does not become NULL, so note that moving averages near the start of a span rest on few samples.
 
@@ -90,7 +90,7 @@ SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 PREC
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 ```
 
-The first 8 of **18 rows**.
+The table shows the first 8 of **18 rows**.
 
 | ID | RESULT |
 | --- | --- |
@@ -104,7 +104,7 @@ The first 8 of **18 rows**.
 | 108 | 1064 |
 
 
-## 2. A Cumulative Sum from the Start to the Current Row {#example-2}
+## 2. Compute the running total through the current row {#example-2}
 
 `UNBOUNDED PRECEDING` adds everything from the partition's first row to the current one. It diverges from example 1 at ID 105: the moving sum is `64 + 100 + 144 = 308` while the cumulative sum is `0 + 16 + 64 + 100 + 144 = 324`. Use it for values that build up from the beginning, such as a production total.
 
@@ -115,7 +115,7 @@ SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN UNBOUN
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 ```
 
-The first 8 of **18 rows**.
+The table shows the first 8 of **18 rows**.
 
 | ID | RESULT |
 | --- | --- |
@@ -245,7 +245,7 @@ SELECT ID,AVG(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PREC
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 ```
 
-The first 8 of **18 rows**.
+The table shows the first 8 of **18 rows**.
 
 | ID | RESULT |
 | --- | --- |
@@ -259,7 +259,7 @@ The first 8 of **18 rows**.
 | 108 | 461.3333333 |
 
 
-## 4. COUNT=0 on an Empty Frame {#example-4}
+## 4. COUNT returns zero for an empty frame {#example-4}
 
 `BETWEEN 2 FOLLOWING AND 2 FOLLOWING` selects just the row two positions ahead. Each of the eight rows shown has such a row, so COUNT is 1. IDs 117 and 118, omitted from the preview, have no row two positions ahead. Their frames are empty and COUNT is 0. Check the [last two rows of the full result](/assets/dbms-v2/en/9.0/time-series-sql/rows/04.json). In an empty frame, COUNT is 0 while AVG and SUM are NULL. Check both to identify empty frames.
 
@@ -270,7 +270,7 @@ SELECT ID,COUNT(*) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 FOLLOW
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 ```
 
-The first 8 of **18 rows**.
+The table shows the first 8 of **18 rows**.
 
 | ID | RESULT |
 | --- | --- |
@@ -284,7 +284,7 @@ The first 8 of **18 rows**.
 | 108 | 1 |
 
 
-## 5. The Shorthand ROWS Form {#example-5}
+## 5. Use the short form of ROWS {#example-5}
 
 `ROWS 2 PRECEDING` is shorthand for `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`. The result is exactly the same as example 1. With no upper bound written, the default runs to the current row.
 
@@ -295,7 +295,7 @@ SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS 2 PRECEDING) A
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 ```
 
-The first 8 of **18 rows**.
+The table shows the first 8 of **18 rows**.
 
 | ID | RESULT |
 | --- | --- |
@@ -309,7 +309,7 @@ The first 8 of **18 rows**.
 | 108 | 1064 |
 
 
-## 6. A Sum from the Current Row to the End {#example-6}
+## 6. Sum from the current row to the end {#example-6}
 
 `CURRENT ROW AND UNBOUNDED FOLLOWING` is a cumulative sum with the direction reversed. The value at the first row, ID 101, is the grand total of 15916, and ID 103 gives 15900, with the preceding 0 and 16 removed. Use it for values that accumulate towards the end, such as "work remaining".
 
@@ -320,7 +320,7 @@ SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN CURREN
 FROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;
 ```
 
-The first 8 of **18 rows**.
+The table shows the first 8 of **18 rows**.
 
 | ID | RESULT |
 | --- | --- |
@@ -334,7 +334,7 @@ The first 8 of **18 rows**.
 | 108 | 15012 |
 
 
-## 7. An Ambiguous Sort Order inside the Window {#example-7}
+## 7. Resolve an ambiguous order inside the window {#example-7}
 
 `TS13_TIES` has multiple rows at the same time, so `ORDER BY TIME` alone cannot determine the preceding row. The query fails. Add a secondary key **inside OVER**, as in `OVER(ORDER BY TIME, ID ...)`. Changing the final `ORDER BY` cannot fix the ambiguity.
 
@@ -344,7 +344,7 @@ The first 8 of **18 rows**.
 SELECT ID,SUM(VALUE) OVER(ORDER BY TIME ROWS 1 PRECEDING) FROM TS13_TIES;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
@@ -365,7 +365,7 @@ Function [E_TIE_CONFLICT] argument data type does not match.
 
 </details>
 
-## 8. A Negative Frame Width {#example-8}
+## 8. Negative frame width {#example-8}
 
 A frame width must be 0 or more. `-1 PRECEDING` has no definable meaning and is rejected. The width must be an integer statement constant or an integer bind; an expression that varies per row cannot be used.
 
@@ -375,14 +375,14 @@ A frame width must be 0 or more. `-1 PRECEDING` has no definable meaning and is 
 SELECT ID,SUM(VALUE) OVER(ORDER BY TIME,ID ROWS BETWEEN -1 PRECEDING AND CURRENT ROW) FROM TS13_MOTOR;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_ROWS_BOUND).
 ```
 
 
-## 9. Per-Device Frames Never Cross into Each Other {#example-9}
+## 9. Keep frames within device boundaries {#example-9}
 
 With `PARTITION BY NAME` the frame ends at each device boundary. The first row for device B has no preceding row in its partition, so only its own value counts. It cannot pick up the last reading from A. Include `PARTITION BY` to keep readings from different devices out of the same moving average.
 
@@ -393,7 +393,7 @@ SELECT NAME,ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1
 FROM TS13_FILL ORDER BY NAME,TIME,ID;
 ```
 
-The result is **5 rows**.
+The query returns **5 rows**.
 
 | NAME | ID | RESULT |
 | --- | --- | --- |

@@ -42,7 +42,7 @@ So requiring in a `WHERE` after a LEFT JOIN that a right-hand column be non-NULL
 
 **NULL keys do not match each other.** In an ordinary equality comparison `NULL = NULL` is not true, so the NULL-key rows on each side are not paired and each remains unmatched.
 
-The full definition of the writing order and argument restrictions is in [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
+For the clause order and argument restrictions, see [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
 
 Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run `setup.sql` before trying the SQL below.
 
@@ -59,15 +59,15 @@ Time-series joins can select a preceding observation, interpolate a value or mer
 | 1 | [Find every matching pair with INNER JOIN](#example-1) | Success |
 | 2 | [Limit INNER JOIN candidates in ON](#example-2) | Success |
 | 3 | [Why the ID check leaves this INNER JOIN unchanged](#example-3) | Success |
-| 4 | [108 rows from INNER JOIN on the shared data](#example-4) | Success |
+| 4 | [How INNER JOIN produces 108 rows](#example-4) | Success |
 | 5 | [Find pairs and unmatched rows with LEFT JOIN](#example-5) | Success |
 | 6 | [Limit LEFT JOIN candidates in ON](#example-6) | Success |
 | 7 | [Filter out unmatched rows after LEFT JOIN](#example-7) | Success |
-| 8 | [108 rows from LEFT JOIN on the shared data](#example-8) | Success |
+| 8 | [How LEFT JOIN produces 108 rows](#example-8) | Success |
 | 9 | [Find pairs and unmatched rows with RIGHT JOIN](#example-9) | Success |
 | 10 | [Limit RIGHT JOIN candidates in ON](#example-10) | Success |
 | 11 | [Filter out unmatched rows after RIGHT JOIN](#example-11) | Success |
-| 12 | [108 rows from RIGHT JOIN on the shared data](#example-12) | Success |
+| 12 | [How RIGHT JOIN produces 108 rows](#example-12) | Success |
 
 ## 1. Find every matching pair with INNER JOIN {#example-1}
 
@@ -81,7 +81,7 @@ Left-hand ID 2 (K=B) has no match and is excluded by INNER, and ID 3 (K=NULL) do
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
 ```
 
-The result is **2 rows**.
+The query returns **2 rows**.
 
 | LEFT_ID | RIGHT_ID |
 | --- | --- |
@@ -89,7 +89,7 @@ The result is **2 rows**.
 | 1 | 102 |
 
 
-## 2. INNER: Restricting Candidate Values in the ON {#example-2}
+## 2. Limit INNER JOIN candidates in ON {#example-2}
 
 Adding `r.V>5` to the `ON` drops ID 101, whose V is 5, from the candidates, leaving 1 row. INNER has no preserved side, so the result is the same whether the predicate sits in the `ON` or the `WHERE`. The difference appears with LEFT and RIGHT (examples 6 and 10).
 
@@ -99,7 +99,7 @@ Adding `r.V>5` to the `ON` drops ID 101, whose V is 5, from the candidates, leav
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | LEFT_ID | RIGHT_ID |
 | --- | --- |
@@ -116,7 +116,7 @@ An INNER JOIN never creates NULL-extended rows in the first place, so requiring 
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
 ```
 
-The result is **2 rows**.
+The query returns **2 rows**.
 
 | LEFT_ID | RIGHT_ID |
 | --- | --- |
@@ -124,7 +124,7 @@ The result is **2 rows**.
 | 1 | 102 |
 
 
-## 4. INNER on the Common Data: 108 Rows {#example-4}
+## 4. How INNER JOIN produces 108 rows {#example-4}
 
 Returning to the common exercise data and joining on `ON e.NAME=m.NAME` alone gives 108 rows. That is because the NAME of all 6 event rows and all 18 motor rows is the same, so every `6 × 18` combination is formed.
 
@@ -136,7 +136,7 @@ On the same data, [ASOF example 1](/dbms-v2/query/joins/asof/#example-1) returns
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e INNER JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
 ```
 
-The first 8 of **108 rows**.
+The table shows the first 8 of **108 rows**.
 
 | EVENT_ID | MOTOR_ID |
 | --- | --- |
@@ -150,7 +150,7 @@ The first 8 of **108 rows**.
 | 1 | 108 |
 
 
-## 5. LEFT: All Combinations and the Unmatched {#example-5}
+## 5. Find pairs and unmatched rows with LEFT JOIN {#example-5}
 
 Being a LEFT JOIN, unmatched left-hand rows survive too, giving 4 rows. ID 1 expands into two rows with 101 and 102, while ID 2 and ID 3 have their right-hand side filled with NULLs. Note that ID 3 (K=NULL) is not paired with the right-hand NULL key.
 
@@ -160,7 +160,7 @@ Being a LEFT JOIN, unmatched left-hand rows survive too, giving 4 rows. ID 1 exp
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
 ```
 
-The result is **4 rows**.
+The query returns **4 rows**.
 
 | LEFT_ID | RIGHT_ID |
 | --- | --- |
@@ -170,7 +170,7 @@ The result is **4 rows**.
 | 3 | NULL |
 
 
-## 6. LEFT: Restricting Candidate Values in the ON {#example-6}
+## 6. Limit LEFT JOIN candidates in ON {#example-6}
 
 Adding `r.V>5` to the `ON` drops ID 101 from the candidates, yet **3 rows remain**. ID 1 pairs only with 102, while ID 2 and ID 3 are still preserved as NULL extensions. That is because a predicate in the `ON` reduces only the candidates and never removes left-hand rows. This form means "attach a right-hand row that satisfies the predicate, and leave it empty if there is none".
 
@@ -180,7 +180,7 @@ Adding `r.V>5` to the `ON` drops ID 101 from the candidates, yet **3 rows remain
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
 ```
 
-The result is **3 rows**.
+The query returns **3 rows**.
 
 | LEFT_ID | RIGHT_ID |
 | --- | --- |
@@ -201,7 +201,7 @@ This query omits the `r.V>5` condition from [example 6](#example-6), so it inclu
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
 ```
 
-The result is **2 rows**.
+The query returns **2 rows**.
 
 | LEFT_ID | RIGHT_ID |
 | --- | --- |
@@ -209,7 +209,7 @@ The result is **2 rows**.
 | 1 | 102 |
 
 
-## 8. LEFT on the Common Data: 108 Rows {#example-8}
+## 8. How LEFT JOIN produces 108 rows {#example-8}
 
 Every event in the common data has a match, so LEFT gives the same 108 rows as INNER. With no unmatched rows, the difference between LEFT and INNER does not show. That is why checking the difference needs data with unmatched rows, such as TS13_L and TS13_R.
 
@@ -219,7 +219,7 @@ Every event in the common data has a match, so LEFT gives the same 108 rows as I
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e LEFT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
 ```
 
-The first 8 of **108 rows**.
+The table shows the first 8 of **108 rows**.
 
 | EVENT_ID | MOTOR_ID |
 | --- | --- |
@@ -233,7 +233,7 @@ The first 8 of **108 rows**.
 | 1 | 108 |
 
 
-## 9. RIGHT: All Combinations and the Unmatched {#example-9}
+## 9. Find pairs and unmatched rows with RIGHT JOIN {#example-9}
 
 A RIGHT JOIN conversely preserves unmatched right-hand rows, giving 4 rows. ID 103 with K=C and ID 104 with K=NULL remain with NULLs on the left. Comparing with the LEFT result of example 5 shows that the preserved side has swapped.
 
@@ -243,7 +243,7 @@ A RIGHT JOIN conversely preserves unmatched right-hand rows, giving 4 rows. ID 1
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;
 ```
 
-The result is **4 rows**.
+The query returns **4 rows**.
 
 | LEFT_ID | RIGHT_ID |
 | --- | --- |
@@ -253,7 +253,7 @@ The result is **4 rows**.
 | 1 | 102 |
 
 
-## 10. RIGHT: Restricting Candidate Values in the ON {#example-10}
+## 10. Limit RIGHT JOIN candidates in ON {#example-10}
 
 Even with `r.V>5` added to the `ON`, **the 4 rows remain** — only their contents change. ID 101, whose V is 5, fails the predicate and loses its match, but it is on the side RIGHT preserves, so it does not disappear and remains as a row with NULLs on the left.
 
@@ -265,7 +265,7 @@ Restricting the preserved side's own value in the `ON` does not reduce rows; it 
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;
 ```
 
-The result is **4 rows**.
+The query returns **4 rows**.
 
 | LEFT_ID | RIGHT_ID |
 | --- | --- |
@@ -285,7 +285,7 @@ Add a `WHERE` condition requiring both IDs to the RIGHT JOIN in [example 9](#exa
 SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K WHERE l.ID IS NOT NULL AND r.ID IS NOT NULL ORDER BY l.ID,r.ID;
 ```
 
-The result is **2 rows**.
+The query returns **2 rows**.
 
 | LEFT_ID | RIGHT_ID |
 | --- | --- |
@@ -293,7 +293,7 @@ The result is **2 rows**.
 | 1 | 102 |
 
 
-## 12. RIGHT on the Common Data: 108 Rows {#example-12}
+## 12. How RIGHT JOIN produces 108 rows {#example-12}
 
 On the common data RIGHT also gives 108 rows, the same as INNER and LEFT. The difference between the three appears only when there are unmatched rows.
 
@@ -305,7 +305,7 @@ In short, joining time-series data on keys alone grows the combinations as a pro
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e RIGHT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;
 ```
 
-The first 8 of **108 rows**.
+The table shows the first 8 of **108 rows**.
 
 | EVENT_ID | MOTOR_ID |
 | --- | --- |

@@ -1,7 +1,7 @@
 {
   "index": 95,
   "topic": "sample/fill",
-  "title": "Carrying a Value up to 2 Seconds from the Original Observation",
+  "title": "Carry forward a reading for up to two seconds",
   "file": "sample/fill/04.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 42,
   "topic": "joins/window",
-  "title": "観測がない窓",
+  "title": "観測のない時間窓を確認する",
   "file": "joins/window/04.sql",
   "status": "PASS",
   "rows": [

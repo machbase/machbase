@@ -1,7 +1,7 @@
 {
   "index": 104,
   "topic": "sample/linear-gap",
-  "title": "Every Inexact Bucket Exceeds the Gap",
+  "title": "When all gaps exceed the limit",
   "file": "sample/linear-gap/04.sql",
   "status": "PASS",
   "rows": [

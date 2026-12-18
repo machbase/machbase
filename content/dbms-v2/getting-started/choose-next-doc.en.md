@@ -41,7 +41,7 @@ Suppose you install two temperature sensors. One sends a reading every second, t
 | Maintain reference data and work histories | [LOOKUP](/dbms-v2/tables/lookup/) | [TRANSACTION](/dbms-v2/tables/transaction/) |
 | Query files on the server and export results | [Query files directly](/dbms-v2/files/read/) | [Write files](/dbms-v2/files/export/) |
 | Insert and query data from applications | [Choose an integration](/dbms-v2/connect/selection-integration-method/) | [SDK support matrix](/dbms-v2/connect/sdk-support-scope/) |
-| Diagnose SQL errors during development and execution | [SQL Reference](/dbms-v2/sql/) | [Error reference](/dbms-v2/reference/error-codes/) |
+| Diagnose SQL errors during development and execution | [SQL reference](/dbms-v2/sql/) | [Error reference](/dbms-v2/reference/error-codes/) |
 | Search equipment documents and build answers from evidence | [AI and vector search](/dbms-v2/ai-search/) | [Search equipment manuals](/dbms-v2/cookbook/manual-search/) |
 | Manage operations, backups, and access | [Operations and deployment](/dbms-v2/operations/) | [Backup and recovery](/dbms-v2/operations/admin/backup-restore-mount/), [Users and privileges](/dbms-v2/operations/security/) |
 | Diagnose slow ingestion, query latency, and failures | [Troubleshooting](/dbms-v2/troubleshooting/) | [Performance tuning](/dbms-v2/operations/tuning/) |

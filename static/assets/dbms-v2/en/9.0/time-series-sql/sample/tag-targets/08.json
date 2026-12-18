@@ -1,7 +1,7 @@
 {
   "index": 135,
   "topic": "sample/tag-targets",
-  "title": "Using a String as the Designated Time Axis Is Rejected",
+  "title": "A string cannot serve as the time axis",
   "file": "sample/tag-targets/08.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."

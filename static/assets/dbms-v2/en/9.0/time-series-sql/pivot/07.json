@@ -1,7 +1,7 @@
 {
   "index": 204,
   "topic": "pivot",
-  "title": "Forming Groups Only with an Explicit GROUP BY",
+  "title": "Specify the grouping keys with GROUP BY",
   "file": "pivot/07.sql",
   "status": "PASS",
   "rows": [

@@ -77,9 +77,9 @@ Times and durations are returned as exact decimal **strings** representing nanos
 
 `contributors` lists the evidence that actually contributed to the final value, which can differ from the full list of input observations.
 
-The P column in the tables below is elided because the JSON is long. Check the source IDs, times, signed deltas, and interpolation endpoints yourself through each example's **full result JSON** link.
+The tables below omit column `P` because the JSON is long. Open **Full result JSON** in each example to check the source IDs, timestamps, signed time differences, and interpolation endpoints.
 
-The full definition of the writing order and argument restrictions is in [the full BNF of WITH SOURCE and WITH PROVENANCE](/dbms-v2/sql/syntax/source-provenance-syntax/).
+For the clause order and argument restrictions, see [the full BNF of WITH SOURCE and WITH PROVENANCE](/dbms-v2/sql/syntax/source-provenance-syntax/).
 
 Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run `setup.sql` before trying the SQL below.
 
@@ -87,18 +87,18 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [The source of an earlier observation and a negative delta](#example-1) | Success |
-| 2 | [A positive delta for a later selection](#example-2) | Success |
-| 3 | [Telling a non-match from a genuine NULL](#example-3) | Success |
-| 4 | [The source with the same time excluded](#example-4) | Success |
-| 5 | [The source IDs and times of the interpolation endpoints](#example-5) | Success |
-| 6 | [Joining under the same non-UTC clock session](#example-6) | Success |
-| 7 | [Joining different clock domains is rejected](#example-7) | Expected error |
-| 8 | [A NULL explicit source ID is rejected](#example-8) | Expected error |
+| 1 | [Trace an earlier reading with a negative time difference](#example-1) | Success |
+| 2 | [Trace a later reading with a positive time difference](#example-2) | Success |
+| 3 | [Distinguish an unmatched row from a recorded NULL](#example-3) | Success |
+| 4 | [Trace a result that excludes the event timestamp](#example-4) | Success |
+| 5 | [Inspect the IDs and times of interpolation endpoints](#example-5) | Success |
+| 6 | [Join observations in the same non-UTC clock session](#example-6) | Success |
+| 7 | [Why clocks from different domains cannot be joined](#example-7) | Expected error |
+| 8 | [NULL in an explicit source identifier](#example-8) | Expected error |
 
 A window aggregate with `WITH PROVENANCE` may rescan a frame to identify contributing rows. Keep provenance settings identical when comparing processing times. [Total counts and running sums](/dbms-v2/sql/syntax/window-function-over-syntax/#window-aggregate)
 
-## 1. The Source of an Earlier Observation and a Negative Delta {#example-1}
+## 1. Trace an earlier reading with a negative time difference {#example-1}
 
 The ASOF result of 324 for the event at 21 seconds comes from a reading at 18 seconds. In the provenance JSON, `delta_ns` corresponds to `18 s − 21 s`, a **negative** difference of −3 seconds. The value 324 alone cannot tell you the reading was three seconds old.
 
@@ -111,14 +111,14 @@ ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2
 WITH PROVENANCE AS P;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | ID | VALUE | P |
 | --- | --- | --- |
 | 2 | 324 | Provenance JSON: see the full result |
 
 
-## 2. A Positive Delta for a Later Selection {#example-2}
+## 2. Trace a later reading with a positive time difference {#example-2}
 
 Querying the same 21-second event with NEAREST selects the 484 at 22 seconds, in the future. Its `delta_ns` is **positive**, +1 second. The sign alone tells you whether the past or the future was used, so check it when reusing after-the-fact analysis results for real-time decisions.
 
@@ -131,14 +131,14 @@ ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2
 WITH PROVENANCE AS P;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | ID | VALUE | P |
 | --- | --- | --- |
 | 2 | 484 | Provenance JSON: see the full result |
 
 
-## 3. Telling a Non-Match from a Genuine NULL {#example-3}
+## 3. Distinguish an unmatched row from a recorded NULL {#example-3}
 
 At 60 seconds no reading falls within the tolerance, so VALUE is NULL. The row has `sources[1].matched=false` and `columns[1].status` is `unmatched`. When a real observation has a missing value, you can trace the selected row. Both cases can look identical in an aggregate. Check the provenance as well as `value_null` before calculating a missing-data rate.
 
@@ -151,14 +151,14 @@ ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=6
 WITH PROVENANCE AS P;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | ID | VALUE | P |
 | --- | --- | --- |
 | 6 | NULL | Provenance JSON: see the full result |
 
 
-## 4. The Source with the Same Time Excluded {#example-4}
+## 4. Trace a result that excludes the event timestamp {#example-4}
 
 Querying the 10-second event with LT selected the 64 at 8 seconds. There was an observation at that same 10 seconds, but LT looks only strictly earlier. The source ID in the provenance shows which row was used, so you can work out from the result alone whether ASOF or LT was used.
 
@@ -171,14 +171,14 @@ ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=1
 WITH PROVENANCE AS P;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | ID | VALUE | P |
 | --- | --- | --- |
 | 1 | 64 | Provenance JSON: see the full result |
 
 
-## 5. The Source IDs and Times of the Interpolation Endpoints {#example-5}
+## 5. Inspect the IDs and times of interpolation endpoints {#example-5}
 
 The estimate of 444 comes from 324 at 18 seconds and 484 at 22 seconds. Its provenance has `left` and `right` endpoints in place of a single `selected` row. A NULL `selected` alone cannot distinguish this from [an unmatched row](#example-3). Check that `columns[1].status` is `linear` and that the endpoint IDs are 107 and 108. The `span_ns` is 4,000,000,000 and `position_ns` is 3,000,000,000. At three seconds into a four-second span, the calculation is `324 + (484 − 324) × 3/4 = 444`.
 
@@ -188,7 +188,7 @@ The estimate of 444 comes from 324 at 18 seconds and 484 at 22 seconds. Its prov
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2 WITH PROVENANCE AS P;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | ID | VALUE | P |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ Rows are presented in event order for illustration. `LT` and `RT` are the origin
 
 Adding `WITH PROVENANCE` distinguishes the source of the current event from the source of a carried value. With an implicit time axis, SAMPLE uses the merged event times. A derived query using `TIMESTAMP(LT)` must expose LT as DATETIME. The `LT` above is a numeric nanosecond count. [SPLICE keys and conditions](/dbms-v2/query/joins/splice/#key-cost)
 
-## 6. Joining under the Same Non-UTC Clock Session {#example-6}
+## 6. Join observations in the same non-UTC clock session {#example-6}
 
 Both sides are declared with `CLOCK_DOMAIN('simulation')` and `CLOCK_SESSION('run1')`. The inputs use the same clock, so the comparison is allowed and 324 comes out.
 
@@ -260,14 +260,14 @@ A clock declaration is **only a label and converts no times**. Writing `utc` doe
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2 WITH PROVENANCE AS P;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | ID | VALUE | P |
 | --- | --- | --- |
 | 2 | 324 | Provenance JSON: see the full result |
 
 
-## 7. Joining Different Clock Domains Is Rejected {#example-7}
+## 7. Why clocks from different domains cannot be joined {#example-7}
 
 The left side declares `simulation` and the right `utc`, two different clocks, so it is rejected. That is because comparing times on different bases makes the result meaningless. This example is rejected even though it has no `WITH PROVENANCE`. The clock comparison rule applies from the `WITH SOURCE` declaration alone, independently of provenance JSON output.
 
@@ -277,14 +277,14 @@ The left side declares `simulation` and the right `utc`, two different clocks, s
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc')) ON e.NAME=m.NAME WHERE e.ID=2;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 Syntax error: near token (E_CLOCK_DOMAIN).
 ```
 
 
-## 8. A NULL Explicit Source ID Is Rejected {#example-8}
+## 8. NULL in an explicit source identifier {#example-8}
 
 An always-NULL expression such as `ID(CAST(NULL AS LONG))` cannot be used as an ID. An ID is the key that distinguishes source rows, and NULL identifies no row at all. Designate a non-empty value that is unique per row as the ID. Do not use a value that changes on reload, such as a physical row position.
 
@@ -294,7 +294,7 @@ An always-NULL expression such as `ID(CAST(NULL AS LONG))` cannot be used as an 
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(CAST(NULL AS LONG))) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME WHERE e.ID=2 WITH PROVENANCE AS P;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_PROVENANCE_SOURCE_ID).

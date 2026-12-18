@@ -76,13 +76,13 @@ When a sensor stops responding, decide whether a line across the gap is meaningf
 | `compdev` | A finite numeric constant of 0 or more. |
 | Preserved | The DECIMAL, ARRAY, and string payload columns of a selected row are preserved as they are. |
 
-To use it together with a JOIN, GROUP BY, SAMPLE BY, or DISTINCT at the same level, build the input as a derived query first. The full definition of the writing order and argument restrictions is in [the full BNF of the SUBSAMPLE clause and the window form](/dbms-v2/sql/syntax/subsample-syntax/).
+To use it together with a JOIN, GROUP BY, SAMPLE BY, or DISTINCT at the same level, build the input as a derived query first. For the clause order and argument restrictions, see [the full BNF of the SUBSAMPLE clause and the window form](/dbms-v2/sql/syntax/subsample-syntax/).
 
-When using the clause form, the designated time column must be included directly in the SELECT list (example 5). TIME_NS in the SQL below is a column added to check the source time, unaffected by the display time zone.
+In clause form, include the designated timestamp column directly in the SELECT list (example 5). TIME_NS shows the original timestamp independently of the display time zone.
 
 ![Original signal and points selected by SDT](/assets/dbms-9.0/time-series-sql/plots/sdt.svg)
 
-The grey line is the source and the coloured points are the selected observations. The SDT figure shows a bending signal at a tolerance of 0.
+The gray line shows the original signal. The colored dots mark the selected readings. This SDT chart uses a deviation of 0 on a signal whose slope changes.
 
 Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run `setup.sql` before trying the SQL below.
 
@@ -90,14 +90,14 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [A tolerance of 0 on a bending signal](#example-1) | Success |
-| 2 | [A temperature tolerance of 0.5](#example-2) | Success |
-| 3 | [Even at a tolerance of 0, a straight line keeps only its ends](#example-3) | Success |
-| 4 | [An invalid algorithm argument](#example-4) | Expected error |
-| 5 | [The clause form without emitting the selected time](#example-5) | Expected error |
-| 6 | [The same temperature input at a tolerance of 0](#example-6) | Success |
+| 1 | [Zero deviation on a signal that changes slope](#example-1) | Success |
+| 2 | [Allow a deviation of 0.5 for temperature](#example-2) | Success |
+| 3 | [A straight line retains only its endpoints at zero deviation](#example-3) | Success |
+| 4 | [Why a negative deviation fails](#example-4) | Expected error |
+| 5 | [Missing timestamp column in SELECT](#example-5) | Expected error |
+| 6 | [Compare the same temperatures at zero deviation](#example-6) | Success |
 
-## 1. A Tolerance of 0 on a Bending Signal {#example-1}
+## 1. Zero deviation on a signal that changes slope {#example-1}
 
 The values 0, 4, 2, 7, -1, 5, 1, 3 form a zigzag signal that changes direction at every point. At a tolerance of 0 no observation can be replaced by a straight line, so all 8 rows remain. SDT reduces a highly variable signal hardly at all.
 
@@ -107,7 +107,7 @@ The values 0, 4, 2, 7, -1, 5, 1, 3 form a zigzag signal that changes direction a
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
 ```
 
-The result is **8 rows**.
+The query returns **8 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -121,7 +121,7 @@ The result is **8 rows**.
 | 7 | 2027-01-01 00:00:07 | 3 | 1798729207000000000 |
 
 
-## 2. A Temperature Tolerance of 0.5 {#example-2}
+## 2. Allow a deviation of 0.5 for temperature {#example-2}
 
 Only 3 rows remain out of the temperatures 20, 21, 22.25, 23, 24, and 30. From 20 to 24 the value rises at a nearly constant slope, so the three intermediate observations (21, 22.25, 23) can be recovered within 0.5 degrees by the line joining 0 and 4 and are discarded. The jump from 24 to 30, by contrast, cannot be explained within 0.5 degrees, so ID 5 remains. Compressing gentle rises while preserving sharp ones is exactly SDT's purpose.
 
@@ -131,7 +131,7 @@ Only 3 rows remain out of the temperatures 20, 21, 22.25, 23, 24, and 30. From 2
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5) ORDER BY TIME;
 ```
 
-The result is **3 rows**.
+The query returns **3 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -140,7 +140,7 @@ The result is **3 rows**.
 | 5 | 2027-01-01 00:00:05 | 30 | 1798729205000000000 |
 
 
-## 3. Even at a Tolerance of 0, a Straight Line Keeps Only Its Ends {#example-3}
+## 3. A straight line retains only its endpoints at zero deviation {#example-3}
 
 The values 20, 21, 22, 23, 24, 25 rise by exactly 1 each, forming a perfect straight line. Every intermediate observation lies exactly on the line joining the two ends, so even at a tolerance of 0 only the 2 end rows remain. Comparing with example 1 shows that the same tolerance of 0 gives entirely different results depending on the shape of the data.
 
@@ -150,7 +150,7 @@ The values 20, 21, 22, 23, 24, 25 rise by exactly 1 each, forming a perfect stra
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
 ```
 
-The result is **2 rows**.
+The query returns **2 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -158,7 +158,7 @@ The result is **2 rows**.
 | 5 | 2027-01-01 00:00:05 | 25 | 1798729205000000000 |
 
 
-## 4. An Invalid Algorithm Argument {#example-4}
+## 4. Why a negative deviation fails {#example-4}
 
 The tolerance must be 0 or more. A negative tolerance has no definable meaning and is rejected. Infinity and NaN cannot be used either. The per-algorithm lower bounds are a finite tolerance of 0 or more for SDT, a `target` of 2 for LTTB, MINMAX, M4, and UNIFORM, and a `stride` of 1 for CADENCE.
 
@@ -168,16 +168,16 @@ The tolerance must be 0 or more. A negative tolerance has no definable meaning a
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,-1);
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_SUBSAMPLE_COMPDEV).
 ```
 
 
-## 5. The Clause Form without Emitting the Selected Time {#example-5}
+## 5. Missing timestamp column in SELECT {#example-5}
 
-It is rejected because the time column designated with `TIMESTAMP()` is absent from the SELECT list. That is because the result would not show which times were selected. Include `TIME` in the SELECT as in example 2.
+The query fails because the time column designated with `TIMESTAMP()` is absent from the SELECT list. That is because the result would not show which times were selected. Include `TIME` in the SELECT as in example 2.
 
 [Download SQL](/assets/dbms-9.0/time-series-sql/subsample/sdt/05.sql) · [Full result JSON](/assets/dbms-v2/en/9.0/time-series-sql/subsample/sdt/05.json)
 
@@ -185,14 +185,14 @@ It is rejected because the time column designated with `TIMESTAMP()` is absent f
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5);
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).
 ```
 
 
-## 6. The Same Temperature Input at a Tolerance of 0 {#example-6}
+## 6. Compare the same temperatures at zero deviation {#example-6}
 
 Taking the same temperature input as example 2 and changing only the tolerance to 0 leaves all 6 rows. That is because 22.25 departs slightly from the line joining 20 and 23 and cannot be discarded at a tolerance of 0. The same data gives 3 rows at a tolerance of 0.5 and 6 rows at a tolerance of 0. When choosing `compdev`, compare two values like this to see the actual compression ratio.
 
@@ -202,7 +202,7 @@ Taking the same temperature input as example 2 and changing only the tolerance t
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |

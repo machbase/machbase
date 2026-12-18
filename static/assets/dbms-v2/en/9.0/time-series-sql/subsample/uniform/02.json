@@ -1,7 +1,7 @@
 {
   "index": 155,
   "topic": "subsample/uniform",
-  "title": "Including Both Ends",
+  "title": "Include both endpoints",
   "file": "subsample/uniform/02.sql",
   "status": "PASS",
   "rows": [

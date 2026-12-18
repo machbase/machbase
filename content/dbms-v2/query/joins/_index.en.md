@@ -69,14 +69,14 @@ TAG tables use BASETIME by default. For LOG tables and derived SELECTs, declare 
 
 | Purpose | Method | Result per reference event |
 |---|---|---|
-| The state known up to now | ASOF | One right-hand row, or NULL |
-| Excluding exactly the same time | LT | One right-hand row, or NULL |
+| Last reading at or before the event | ASOF | One right-hand row, or NULL |
+| Last reading strictly before the event | LT | One right-hand row, or NULL |
 | Nearest reading on either side | NEAREST | One right-hand row, or NULL |
 | Estimate between readings | INTERPOLATE | Exact reading, interpolated value, or NULL |
 | Statistics around the event | WINDOW | Aggregate over the window |
 | State at multiple offsets | HORIZON | One row per offset |
 | Every eligible combination | Ordinary JOIN | The combinations that satisfy the predicate |
-| The state whenever either side changes | SPLICE | Rows on the event axes of both sides |
+| The state whenever either side changes | SPLICE | One row for each time either side changes |
 
 ## Keys and Tolerance {#keys-and-tolerance}
 
@@ -107,4 +107,4 @@ Use `TIMESTAMP(column)` to designate the DATETIME column from READ. Put the devi
 
 ## Reference {#reference}
 
-The full definition of the writing order and argument restrictions is in [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
+For the clause order and argument restrictions, see [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).

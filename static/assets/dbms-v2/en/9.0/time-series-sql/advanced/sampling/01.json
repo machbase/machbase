@@ -1,7 +1,7 @@
 {
   "index": 171,
   "topic": "advanced/sampling",
-  "title": "A Shared Axis for the Unobserved Device Z",
+  "title": "Include device Z even when it sends no data",
   "file": "advanced/sampling/01.sql",
   "status": "PASS",
   "rows": [

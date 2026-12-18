@@ -1,7 +1,7 @@
 {
   "index": 52,
   "topic": "joins/horizon",
-  "title": "A Regular Step That Includes Both Ends",
+  "title": "Include both endpoints with a regular step",
   "file": "joins/horizon/06.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 83,
   "topic": "latest",
-  "title": "A Duplicate at the Latest Time Is an Error by Default",
+  "title": "Detect a tie at the latest time",
   "file": "latest/09.sql",
   "status": "EXPECTED_ERROR",
   "error": "2391 - E_TIE_CONFLICT: LATEST ON found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.",

@@ -1,7 +1,7 @@
 {
   "index": 194,
   "topic": "aggregates",
-  "title": "Comparing KSUM and NSUM under Large-Value Cancellation",
+  "title": "Compare KSUM and NSUM when large values cancel",
   "file": "aggregates/07.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 174,
   "topic": "advanced/sampling",
-  "title": "キー別のLINEARとFROM/TO",
+  "title": "FROM と TO の範囲でキー別に LINEAR を適用",
   "file": "advanced/sampling/04.sql",
   "status": "PASS",
   "rows": [

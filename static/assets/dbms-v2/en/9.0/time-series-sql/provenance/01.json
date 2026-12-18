@@ -1,7 +1,7 @@
 {
   "index": 207,
   "topic": "provenance",
-  "title": "The Source of an Earlier Observation and a Negative Delta",
+  "title": "Trace an earlier reading with a negative time difference",
   "file": "provenance/01.sql",
   "status": "PASS",
   "rows": [

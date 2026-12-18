@@ -35,7 +35,7 @@ ok,1
 z,3
 ```
 
-ファイルの列順は LABEL、ID、テーブルは ID、LABEL です。 `BY NAME` でヘッダーに合わせます。 自動推論では `bad` により ID が文字列になる場合があるため LONG を指定します。
+ファイルの列順は LABEL、ID、テーブルは ID、LABEL です。 `BY NAME` でヘッダーに合わせます。自動推論では `bad` により ID が文字列になる場合があるため LONG を指定します。
 
 ```sql
 CREATE TRANSACTION TABLE ZZ_SENSOR (
@@ -152,7 +152,7 @@ SELECT ID, LABEL FROM ZZ_SENSOR ORDER BY ID;
 | 3 | z |
 | 4 | abc |
 
-最後は既定のロードなので `V$INSERT_RESULT` には手順 5 の結果が残ります。 挿入件数と対象の照会で確認します。 LOG や TAG に元ファイルを再投入すると観測値が重複する場合があります。
+最後は既定のロードなので `V$INSERT_RESULT` には手順 5 の結果が残ります。挿入件数と対象の照会で確認します。LOG や TAG に元ファイルを再投入すると観測値が重複する場合があります。
 
 ## 実習を終えたら {#cleanup}
 

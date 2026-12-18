@@ -26,10 +26,22 @@
 {{ end }}
 <script defer src="{{ $labJS.RelPermalink }}"></script>
 {{ end }}
+<noscript>
+<style>
+button.menu-btn,button.theme,button[data-find],button[data-top],.drawer-link{display:none}
+@media screen and (max-width:1000px){
+  .drawer-link{display:inline-block;padding:9px}
+  #v2-nav:target{display:grid}
+}
+</style>
+</noscript>
 </head>
 <body class="dbms-v2{{ if $home }} manual-home{{ end }}" data-base="{{ $root.RelPermalink }}" data-search="{{ $root.RelPermalink }}search.json">
 <a class="skip" href="#content">{{ T "v2Skip" }}</a>
 <header class="top"><div class="top-wrap">
+<noscript><a class="drawer-link" href="#v2-nav" aria-label="{{ T "v2Open" }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+</a></noscript>
 <button class="menu-btn" aria-expanded="false" aria-controls="v2-nav" aria-label="{{ T "v2Open" }}">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 <a href="{{ $root.RelPermalink }}" class="brand" aria-label="{{ T "v2HomeLabel" }}"><img width="146" height="30" alt="Machbase" src="/images/logo_machbase.png"></a>
@@ -46,7 +58,8 @@
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg></button>
 </div></header>
 <div class="frame">
-<aside id="v2-nav"><nav id="v2-tree" aria-label="{{ T "v2Contents" }}">
+<aside id="v2-nav" tabindex="-1"><nav id="v2-tree" aria-label="{{ T "v2Contents" }}">
+<noscript><a class="drawer-link" href="#content">{{ T "v2CloseMenu" }}</a></noscript>
 <div class="nav-title"><strong>{{ T "v2Guide" }}</strong><span>{{ T "v2Badge" }}</span></div>
 <div class="mobile-products"><a href="{{ relLangURL "dbms/" }}">{{ T "v2Previous" }}</a><a href="{{ relLangURL "neo/" }}">Neo</a></div>
 {{ partialCached "v2/sidebar.html" $root .Language.Lang }}

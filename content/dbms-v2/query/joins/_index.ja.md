@@ -69,20 +69,20 @@ TAG テーブルでは既定で BASETIME を使います。LOG テーブルや�
 
 | 目的 | 方式 | 基準イベントごとの結果 |
 |---|---|---|
-| 実測の間の推定値 | ASOF | 補間値またはNULL |
-| 前後の区間統計 | LT | 補間値またはNULL |
-| 前後で最も近い実測値 | NEAREST | 補間値またはNULL |
+| イベント時刻までの最後の実測値 | ASOF | 右側の 1 行、または NULL |
+| イベントと同時刻の測定を除いた直前の値 | LT | 右側の 1 行、または NULL |
+| 前後で最も近い実測値 | NEAREST | 右側の 1 行、または NULL |
 | 実測値の間の推定値 | INTERPOLATE | 同時刻の実測値、補間値、または NULL |
 | イベント前後の区間の統計 | WINDOW | 時間窓内の集計値 |
 | 複数のオフセットでの状態 | HORIZON | オフセットごとに 1 行 |
-| 条件を満たす全組み合わせ | 通常のJOIN | 条件に合う組み合わせ |
+| 条件を満たす全組み合わせ | 通常の JOIN | 条件に合う組み合わせ |
 | どちらかが変化するたびの状態 | SPLICE | 両側の変化時刻を合わせた行 |
 
 ## キーと許容時間 {#keys-and-tolerance}
 
-ASOF、LT、NEAREST、INTERPOLATE、WINDOW、HORIZON、SPLICEのONは、両側キーの等価比較をANDでつなぎます。 入力値の条件は入力サブクエリーで絞り、最終WHEREは結果の絞り込みに使います。 NULLキーは等価一致しません。SPLICEはNULLキーやNULL時刻の元の変化行も、反対側をNULLにして保持します。
+ASOF、LT、NEAREST、INTERPOLATE、WINDOW、HORIZON、SPLICE の ON は、両側キーの等価比較を AND でつなぎます。入力値の条件は入力サブクエリで絞り、最終 WHERE は結果の絞り込みに使います。NULL キーは等価一致しません。SPLICE は NULL キーや NULL 時刻の元の変化行も、反対側を NULL にして保持します。
 
-ASOF、LT、NEARESTのTOLERANCEは観測間の許容時間差で、境界を含みます。 `5s`、`200ms`、`1ns` などの固定期間を使います。括弧内の整数式はナノ秒です。 時間軸の基本単位はナノ秒で、単位のない整数を秒として解釈しないでください。
+ASOF、LT、NEAREST の TOLERANCE は観測間の許容時間差で、境界を含みます。 `5s`、`200ms`、`1ns` などの固定期間を使います。括弧内の整数式はナノ秒です。時間軸の基本単位はナノ秒で、単位のない整数を秒として解釈しないでください。
 
 | 時間条件 | 比較対象 | 片側しかない場合 |
 |---|---|---|
@@ -95,16 +95,16 @@ INTERPOLATE JOIN で右側 TAG の時間条件が補間候補を制限する場�
 
 左の基準時刻ごとに、ASOF は直前または一致する実測、NEAREST は最も近い実測、INTERPOLATE は補間値または一致する実測を求めます。[SPLICE](/ja/dbms-v2/query/joins/splice/#single-key) は右側だけで観測があった時刻も含め、左右の実測値と元の時刻を保ちます。
 
-工場ごとに装置番号が重複する場合は工場と装置の両方をキーにします。INTERPOLATE JOIN は幅や符号が異なる整数列も直接比較できます。 [工場と装置を組み合わせて識別する](/ja/dbms-v2/query/joins/interpolate/#factory-device)
+工場ごとに機器番号が重複する場合は工場と機器の両方をキーにします。INTERPOLATE JOIN は幅や符号が異なる整数列も直接比較できます。 [工場と機器を組み合わせて識別する](/ja/dbms-v2/query/joins/interpolate/#factory-device)
 
 `ASOF`、`LT`、`NEAREST` のようにある時刻で 1 行を選ぶ処理では、候補が複数あると `ERR-02391` が発生することがあります。`TIE ERROR` で重複を検出するか、`TIE FIRST BY` または `TIE LAST BY` に NULL のない一意な順序キーを指定します。連番が重複する場合は ID を補助キーに加えてください。
 
 [WINDOW の時間窓内](/ja/dbms-v2/query/joins/window/)では同時刻の観測もすべて集計します。[SPLICE の同順位の扱い](/ja/dbms-v2/query/joins/splice/#splice-tie)は左右別々に指定します。[同順位の解消方法](/ja/dbms-v2/troubleshooting/tie-conflict/#tie-policies)
 
-## READ入力と保存テーブルを結合する {#combining-a-read-input-with-a-stored-table}
+## READ 入力と保存テーブルを結合する {#combining-a-read-input-with-a-stored-table}
 
 READ の DATETIME 列を `TIMESTAMP(列名)` で指定し、機器とセッションのキーを ON に含めます。同時刻の候補には、論理的な順序を示すキーで TIE の規則を指定します。[ファイルの観測と保存済みテーブルの結合実習](/ja/dbms-v2/files/read/analysis-load/#read-storage-join)を参照してください。
 
 ## リファレンス {#reference}
 
-句の順序と引数の制約は、[時系列JOIN、TIMESTAMP、TIEのBNF](/ja/dbms-v2/sql/syntax/time-series-join-syntax/)を参照してください。
+句の順序と引数の制約は、[時系列 JOIN、TIMESTAMP、TIE の BNF](/ja/dbms-v2/sql/syntax/time-series-join-syntax/)を参照してください。

@@ -1,7 +1,7 @@
 {
   "index": 193,
   "topic": "aggregates",
-  "title": "DECIMALペイロードの型を保つ",
+  "title": "選択した DECIMAL 値の型を保つ",
   "file": "aggregates/06.sql",
   "status": "PASS",
   "rows": [

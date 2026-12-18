@@ -1,7 +1,7 @@
 {
   "index": 45,
   "topic": "joins/window",
-  "title": "WINDOW JOINにUNBOUNDEDは指定できない",
+  "title": "WINDOW JOIN で UNBOUNDED が使えない理由",
   "file": "joins/window/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_WINDOW_UNBOUNDED)."

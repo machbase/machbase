@@ -1,7 +1,7 @@
 {
   "index": 44,
   "topic": "joins/window",
-  "title": "A 4-Second Window and COUNT(expr)",
+  "title": "Apply COUNT(expr) over four seconds",
   "file": "joins/window/06.sql",
   "status": "PASS",
   "rows": [

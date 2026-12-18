@@ -1,7 +1,7 @@
 {
   "index": 164,
   "topic": "subsample/cadence",
-  "title": "A stride of 3 with an Explicit seed of 1",
+  "title": "Shift the starting position with seed 1 and stride 3",
   "file": "subsample/cadence/06.sql",
   "status": "PASS",
   "rows": [

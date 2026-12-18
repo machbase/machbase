@@ -1,7 +1,7 @@
 {
   "index": 211,
   "topic": "provenance",
-  "title": "The Source IDs and Times of the Interpolation Endpoints",
+  "title": "Inspect the IDs and times of interpolation endpoints",
   "file": "provenance/05.sql",
   "status": "PASS",
   "rows": [

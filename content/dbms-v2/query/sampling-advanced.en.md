@@ -33,7 +33,7 @@ Specify `FROM`, `TO`, and **one** series key (example 7). An expected key cannot
 
 `OVER` requires an `ORDER BY`. `lttb`, `minmax`, `m4`, and `sdt` take an additional time argument, while `uniform` and `cadence` use the sort order of the `OVER` as it is. Only `sdt` supports `PARTITION BY`, and it does not combine with a separate ROWS or RANGE frame.
 
-The full definition of the writing order and argument restrictions is in [the full BNF of the SUBSAMPLE clause and the window form](/dbms-v2/sql/syntax/subsample-syntax/).
+For the clause order and argument restrictions, see [the full BNF of the SUBSAMPLE clause and the window form](/dbms-v2/sql/syntax/subsample-syntax/).
 
 Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run `setup.sql` before trying the SQL below.
 
@@ -41,16 +41,16 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [A shared axis for the unobserved device Z](#example-1) | Success |
-| 2 | [Representing unobserved buckets with a constant](#example-2) | Success |
-| 3 | [Even with EXPECT KEYS, NONE creates no empty rows](#example-3) | Success |
-| 4 | [Per-key LINEAR with FROM/TO](#example-4) | Success |
-| 5 | [Cross PREV with a different duration per output](#example-5) | Success |
-| 6 | [Filtering on selection with the SUBSAMPLE window form](#example-6) | Success |
-| 7 | [A missing output range for EXPECT KEYS](#example-7) | Expected error |
-| 8 | [The PREV target alias is absent](#example-8) | Expected error |
+| 1 | [Include device Z even when it sends no data](#example-1) | Success |
+| 2 | [Fill unobserved buckets with a constant](#example-2) | Success |
+| 3 | [Why NONE omits empty rows even with EXPECT KEYS](#example-3) | Success |
+| 4 | [Apply LINEAR per key between FROM and TO](#example-4) | Success |
+| 5 | [Fill from another column with separate PREV age limits](#example-5) | Success |
+| 6 | [Filter rows with a SUBSAMPLE window function](#example-6) | Success |
+| 7 | [EXPECT KEYS without an output range](#example-7) | Expected error |
+| 8 | [PREV references an unknown alias](#example-8) | Expected error |
 
-## 1. A Shared Axis for the Unobserved Device Z {#example-1}
+## 1. Include device Z even when it sends no data {#example-1}
 
 The input takes only A through `WHERE NAME='A'`, yet Z appears in the result. That is because `EXPECT KEYS('A','Z')` added Z to the output keys. A gives 6 buckets and Z gives 6, for 12 rows in all.
 
@@ -65,7 +65,7 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
  EXPECT KEYS('A','Z')) s ORDER BY NAME,B;
 ```
 
-The first 8 of **12 rows**.
+The table shows the first 8 of **12 rows**.
 
 | NAME | SECOND | V |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ The first 8 of **12 rows**.
 | Z | 1 | NULL |
 
 
-## 2. Representing Unobserved Buckets with a Constant {#example-2}
+## 2. Fill unobserved buckets with a constant {#example-2}
 
 Switching to `FILL(0)` makes every bucket of Z 0. For an aggregate that counts rows 0 is right, but for a MAX value as here it can be misread as "the measurement was 0". When filling unobserved keys with 0, confirm that 0 means the right thing for your work.
 
@@ -92,7 +92,7 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
  EXPECT KEYS('A','Z')) s ORDER BY NAME,B;
 ```
 
-The first 8 of **12 rows**.
+The table shows the first 8 of **12 rows**.
 
 | NAME | SECOND | V |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ The first 8 of **12 rows**.
 | Z | 1 | 0 |
 
 
-## 3. Even with EXPECT KEYS, NONE Creates No Empty Rows {#example-3}
+## 3. Why NONE omits empty rows even with EXPECT KEYS {#example-3}
 
 `FILL(NONE)` creates no rows for empty buckets at all. So even with Z written in `EXPECT KEYS`, Z does not appear in the result at all, and A keeps only its 3 observed rows at 0, 2, and 5 seconds. `EXPECT KEYS` has an effect only when FILL creates rows.
 
@@ -119,7 +119,7 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
  EXPECT KEYS('A','Z')) s ORDER BY NAME,B;
 ```
 
-The result is **3 rows**.
+The query returns **3 rows**.
 
 | NAME | SECOND | V |
 | --- | --- | --- |
@@ -128,7 +128,7 @@ The result is **3 rows**.
 | A | 5 | 30 |
 
 
-## 4. Per-Key LINEAR with FROM/TO {#example-4}
+## 4. Apply LINEAR per key between FROM and TO {#example-4}
 
 Taking A and B as input and adding an expected key gives 3 keys × 6 buckets = 18 rows. Interpolation is computed **separately per key**. A has an observation at 0 seconds and fills from 20 through 30, but B's first observation is at 1 second, so its 0-second bucket has no left endpoint and is NULL. Even within one query, the interpolable span differs per key.
 
@@ -141,7 +141,7 @@ FROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL
  EXPECT KEYS('A','B','Z')) s ORDER BY NAME,B;
 ```
 
-The first 8 of **18 rows**.
+The table shows the first 8 of **18 rows**.
 
 | NAME | SECOND | V |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ The first 8 of **18 rows**.
 | B | 1 | 10 |
 
 
-## 5. Cross PREV with a Different Duration per Output {#example-5}
+## 5. Fill from another column with separate PREV age limits {#example-5}
 
 Here `A` and `B` refer to two aggregate columns calculated from `TS13_MIX`. The alias `A` denotes the average and `B` the maximum. These aliases are independent of the device names used earlier. The bucket at 0 seconds contains 10 and 30, giving AVG 20 and MAX 30. The bucket at 1 second is empty. With `FILL(PREV(B) ..., PREV(A) ...)` the two columns **swap their previous values**.
 
@@ -173,7 +173,7 @@ FROM (SELECT TIME AS BUCKET,AVG(V) AS A,MAX(V) AS B FROM TS13_MIX TIMESTAMP(TIME
  FILL(PREV(B) MAX AGE 2s,PREV(A) MAX AGE 1s)) s ORDER BY BUCKET;
 ```
 
-The result is **4 rows**.
+The query returns **4 rows**.
 
 | SECOND | A | B |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ The result is **4 rows**.
 | 3 | 40 | 40 |
 
 
-## 6. Filtering on Selection with the SUBSAMPLE Window Form {#example-6}
+## 6. Filter rows with a SUBSAMPLE window function {#example-6}
 
 `lttb(TIME,V,4) OVER(ORDER BY TIME)` returns a BOOL per row saying whether it was selected, and the outer `WHERE KEEP` keeps only the selected rows. The resulting IDs 0, 3, 4, and 7 match [example 1 of the LTTB clause form](/dbms-v2/query/subsample/lttb/#example-1).
 
@@ -195,7 +195,7 @@ Querying `KEEP` without filtering shows which rows were selected across the whol
 SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FROM TS13_SUB) s WHERE KEEP ORDER BY TIME;
 ```
 
-The result is **4 rows**.
+The query returns **4 rows**.
 
 | ID | V |
 | --- | --- |
@@ -237,7 +237,7 @@ SELECT ID FROM (
 ) q WHERE KEEP ORDER BY ID;
 ```
 
-## 7. A Missing Output Range for EXPECT KEYS {#example-7}
+## 7. EXPECT KEYS without an output range {#example-7}
 
 Writing `EXPECT KEYS` without `FROM` and `TO` is rejected. A key with no observations offers no basis at all for creating buckets, so you must state which span to fill through the output range. There must also be a single series key.
 
@@ -247,14 +247,14 @@ Writing `EXPECT KEYS` without `FROM` and `TO` is rejected. A key with no observa
 SELECT NAME,TIME,MAX(VALUE) FROM TS13_FILL SAMPLE BY 1s FILL(NULL) EXPECT KEYS('A','Z');
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (EXPECT KEYS requires one key and FROM/TO).
 ```
 
 
-## 8. The PREV Target Alias Is Absent {#example-8}
+## 8. PREV references an unknown alias {#example-8}
 
 The `MISSING` alias that `PREV(MISSING)` points at is absent from the SELECT, so it is rejected. A cross PREV can reference only **a public aggregate alias** in the same SELECT. The error message names the offending alias as written, which makes a typo easy to find.
 
@@ -264,7 +264,7 @@ The `MISSING` alias that `PREV(MISSING)` points at is absent from the SELECT, so
 SELECT TIME,AVG(V) AS A FROM TS13_MIX TIMESTAMP(TIME) SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729203000000000) FILL(PREV(MISSING) MAX AGE 2s);
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2374 - Invalid FILL PREV reference (MISSING). The alias does not exist in the SELECT outputs.

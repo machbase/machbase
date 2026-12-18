@@ -1,7 +1,7 @@
 {
   "index": 104,
   "topic": "sample/linear-gap",
-  "title": "補間が必要な全区間が上限を超える",
+  "title": "補間が必要なすべての区間が上限を超える場合",
   "file": "sample/linear-gap/04.sql",
   "status": "PASS",
   "rows": [

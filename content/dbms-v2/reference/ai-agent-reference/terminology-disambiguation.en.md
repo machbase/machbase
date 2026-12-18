@@ -23,7 +23,7 @@ The calculated average of 8 is valid even if there is no reading of 8 in the sou
 
 | Term | Questions to distinguish the meanings | Details |
 |---|---|---|
-| TAG, LOG, LOOKUP, VOLATILE, TRANSACTION | Are you storing per-sensor history, event logs, editable reference values or temporary state you can regenerate? Do you need to commit several changes together? | [Core Concepts](/dbms-v2/concepts/) and [Table Type Selection](/dbms-v2/schema-design/) |
+| TAG, LOG, LOOKUP, VOLATILE, TRANSACTION | Are you storing per-sensor history, event logs, editable reference values or temporary state you can regenerate? Do you need to commit several changes together? | [Core concepts](/dbms-v2/concepts/) and [Table Type Selection](/dbms-v2/schema-design/) |
 | Append and SQL INSERT | Did you open an SDK stream for continuous ingestion or execute one SQL statement? Where do you read the row count and completion response? | [Common Integration Concepts](/dbms-v2/connect/concepts-common/) |
 | ROLLUP | Are you reading stored aggregates or calculating statistics from the raw data on every query? | [Using ROLLUP](/dbms-v2/tables/rollup/) |
 | BASETIME, BASE DISTANCE, SUMMARIZED | Are you specifying a measurement time, defining a distance axis or choosing which value to summarize? | [TAG Structure and Schema](/dbms-v2/tables/tag/table-structure-schema/) |

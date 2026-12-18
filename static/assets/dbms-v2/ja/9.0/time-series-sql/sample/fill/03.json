@@ -1,7 +1,7 @@
 {
   "index": 94,
   "topic": "sample/fill",
-  "title": "空のバケットを0で埋める",
+  "title": "空のバケットを 0 で埋める",
   "file": "sample/fill/03.sql",
   "status": "PASS",
   "rows": [

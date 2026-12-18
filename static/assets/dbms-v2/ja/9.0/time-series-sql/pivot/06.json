@@ -1,7 +1,7 @@
 {
   "index": 203,
   "topic": "pivot",
-  "title": "prepareで決まる動的IN",
+  "title": "動的 IN の列が準備時に確定することを確認",
   "file": "pivot/06.sql",
   "status": "PASS",
   "rows": [

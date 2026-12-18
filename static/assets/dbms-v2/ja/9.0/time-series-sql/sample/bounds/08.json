@@ -1,7 +1,7 @@
 {
   "index": 116,
   "topic": "sample/bounds",
-  "title": "FIRST OBSERVATIONと明示範囲は併用できない",
+  "title": "FIRST OBSERVATION と明示的な範囲の競合",
   "file": "sample/bounds/08.sql",
   "status": "EXPECTED_ERROR",
   "error": "2384 - SAMPLE BY FROM/TO requires ALIGN TO CALENDAR or the default alignment."

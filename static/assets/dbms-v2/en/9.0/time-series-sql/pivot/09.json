@@ -1,7 +1,7 @@
 {
   "index": 206,
   "topic": "pivot",
-  "title": "Several Columns from a Dynamic IN Are Rejected",
+  "title": "Dynamic IN returning more than one column",
   "file": "pivot/09.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_PIVOT_SCHEMA_ARITY)."

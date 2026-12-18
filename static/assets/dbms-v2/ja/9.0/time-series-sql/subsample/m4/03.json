@@ -1,7 +1,7 @@
 {
   "index": 151,
   "topic": "subsample/m4",
-  "title": "小さな入力をすべて保持する",
+  "title": "少ない入力をすべて残す",
   "file": "subsample/m4/03.sql",
   "status": "PASS",
   "rows": [

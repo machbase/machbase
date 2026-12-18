@@ -1,7 +1,7 @@
 {
   "index": 74,
   "topic": "joins/splice",
-  "title": "明示的な時間軸のない入力は使えない",
+  "title": "LOG 入力の時間軸が未指定の場合",
   "file": "joins/splice/08.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."

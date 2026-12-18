@@ -1,7 +1,7 @@
 {
   "index": 115,
   "topic": "sample/bounds",
-  "title": "逆順の出力範囲は指定できない",
+  "title": "FROM と TO を逆順に指定した場合",
   "file": "sample/bounds/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "2229 - Invalid argument value for function (SAMPLE FROM/TO)."

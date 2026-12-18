@@ -1,7 +1,7 @@
 {
   "index": 110,
   "topic": "sample/bounds",
-  "title": "The Output TO Is Excluded",
+  "title": "Exclude the TO boundary",
   "file": "sample/bounds/02.sql",
   "status": "PASS",
   "rows": [

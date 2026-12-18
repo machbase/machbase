@@ -1,6 +1,6 @@
 ---
 type: dbms-v2
-title: Industrial Data Cookbook
+title: Industrial data cookbook
 weight: 130
 toc: true
 description: Work through practical SQL examples, from finding maintenance evidence in a machine’s history to loading only the valid rows from a file.

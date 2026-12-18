@@ -26,7 +26,7 @@ description: グラフの点を減らすときに残す行を選びます。実�
 
 `SUBSAMPLE` は入力から一部の行を選び、時刻と値をそのまま表示します。[SAMPLE BY](/ja/dbms-v2/query/sample/) で先に平均を求めると、選択対象は **平均を含む行** です。元のピークの値と時刻が必要なら、集計前の測定から選んでください。
 
-[共通の実習準備](/ja/dbms-v2/query/#exercise-setup)のTS13_SUBは、1秒間隔の8行です。
+[共通の実習準備](/ja/dbms-v2/query/#exercise-setup)の TS13_SUB は、1 秒間隔の 8 行です。
 
 | ID / 経過秒 | V |
 | --- | --- |
@@ -65,8 +65,8 @@ LTTB、MINMAX、M4 は時刻が NULL の行や、値が NULL、NaN、無限大�
 
 ## 選択と出力の順序 {#selection-and-output-order}
 
-句形式はWHERE、GROUP/SAMPLE/FILL、ウィンドウ計算の後、最終ORDER BY/LIMITの前に適用します。 SAMPLE後の基準時刻は完成したバケットの時刻です。選択時刻列をSELECTに直接含めてください。 選択結果に別の条件を組み合わせる場合は、[ウィンドウ形式](/ja/dbms-v2/query/sampling-advanced/)を使います。
+句形式は WHERE、GROUP/SAMPLE/FILL、ウィンドウ計算の後、最終 ORDER BY/LIMIT の前に適用します。SAMPLE 後の基準時刻は完成したバケットの時刻です。選択時刻列を SELECT に直接含めてください。選択結果に別の条件を組み合わせる場合は、[ウィンドウ形式](/ja/dbms-v2/query/sampling-advanced/)を使います。
 
 ## リファレンス {#reference}
 
-構文は[SUBSAMPLE句とウィンドウ形式のBNF](/ja/dbms-v2/sql/syntax/subsample-syntax/)を参照してください。
+構文は[SUBSAMPLE 句とウィンドウ形式の BNF](/ja/dbms-v2/sql/syntax/subsample-syntax/)を参照してください。

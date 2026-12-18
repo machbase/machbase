@@ -1,7 +1,7 @@
 {
   "index": 12,
   "topic": "joins/lt",
-  "title": "An Exact Time and a 0-Second Tolerance",
+  "title": "Why zero tolerance leaves LT with no matches",
   "file": "joins/lt/02.sql",
   "status": "PASS",
   "rows": [

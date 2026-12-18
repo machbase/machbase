@@ -1,7 +1,7 @@
 {
   "index": 1,
   "topic": "joins/asof",
-  "title": "A 5-Second Tolerance on the Common Data",
+  "title": "Use a five-second tolerance",
   "file": "joins/asof/01.sql",
   "status": "PASS",
   "rows": [

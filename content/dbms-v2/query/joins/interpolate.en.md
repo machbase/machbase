@@ -22,7 +22,7 @@ Select 21 seconds on the chart and change `MAX GAP` from 3 to 4 seconds. If no r
 
 The sample signal is the number of seconds squared. Interpolation draws a **straight line** between two readings, so the estimate is 444 even though 21 squared is 441. For continuous signals such as temperature or pressure, check the [provenance](/dbms-v2/query/provenance/#example-5) to tell estimated and measured values apart. For discrete states such as open or closed, use ASOF or LT to get the previous reading.
 
-`MAX GAP` is a limit on **the whole time difference between the two measurements on either side**. It is not a radius measured outward from the reference time, so although the 21-second reference is 3 and 1 seconds from them, what is checked is the 4 seconds between the two measurements. A gap equal to the boundary is allowed (example 2).
+`MAX GAP` limits **the full time between the two readings**. At 21 seconds the last reading is 3 seconds earlier and the next is 1 second later. The join checks the 4 seconds between them. A gap equal to the limit qualifies (example 2).
 
 When a measurement exists at exactly the same time, that value is used and no second measurement is needed. With no exact match, if a measurement on one side is missing or the gap is too large, the result is NULL. It never extrapolates by extending an end value.
 
@@ -53,7 +53,7 @@ Resolve ties at the exact time if it exists. Otherwise check each endpoint separ
 
 The outputs you can reference directly from the right-hand side are limited to those listed in `COLUMNS` (example 8). That is because columns that are not interpolated are never brought along implicitly. When filtering the right input by time, [retain observations on both sides](#prefilter) of the reference interval.
 
-The full definition of the writing order and argument restrictions is in [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
+For the clause order and argument restrictions, see [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
 
 ### Choose an exercise {#choose-an-exercise}
 
@@ -175,16 +175,16 @@ Both inputs read the same table. All 3,601 requests have an exact match and `V =
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [Interpolating source observations on the common data](#example-1) | Success |
-| 2 | [A gap equal to MAX GAP is allowed](#example-2) | Success |
-| 3 | [Interpolation beyond the maximum gap is NULL](#example-3) | Success |
-| 4 | [An exact match returns without the other endpoint](#example-4) | Success |
-| 5 | [Element-wise interpolation of ARRAY and DECIMAL](#example-5) | Success |
-| 6 | [The left side is kept even with an empty right-hand input](#example-6) | Success |
-| 7 | [A MAX GAP of 0 is rejected](#example-7) | Expected error |
-| 8 | [Selecting right-hand state outside COLUMNS is rejected](#example-8) | Expected error |
+| 1 | [Interpolate between motor readings](#example-1) | Success |
+| 2 | [Allow a span equal to MAX GAP](#example-2) | Success |
+| 3 | [Return NULL when the gap is too wide](#example-3) | Success |
+| 4 | [Use an exact match without a second endpoint](#example-4) | Success |
+| 5 | [Interpolate array elements and DECIMAL values](#example-5) | Success |
+| 6 | [Keep events when the right input is empty](#example-6) | Success |
+| 7 | [Invalid zero value for MAX GAP](#example-7) | Expected error |
+| 8 | [Selecting a right-hand column missing from COLUMNS](#example-8) | Expected error |
 
-## 1. Interpolating Source Observations on the Common Data {#example-1}
+## 1. Interpolate between motor readings {#example-1}
 
 At 10 and 30 seconds the query uses the exact readings of 100 and 900. It estimates 444 at 21 seconds from 18 s (324) and 22 s (484), 1684 at 41 seconds from 38 s (1444) and 42 s (1764), and 2120 at 46 seconds from 44 s (1936) and 48 s (2304). At 60 seconds there is no later reading, so the result is NULL. Even a 120-second gap limit cannot extend the last reading at 50 seconds into the future.
 
@@ -198,7 +198,7 @@ ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 120s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | EVENT_S | INTERPOLATED_VALUE |
 | --- | --- | --- |
@@ -210,7 +210,7 @@ The result is **6 rows**.
 | 6 | 60 | NULL |
 
 
-## 2. A Gap Equal to MAX GAP Is Allowed {#example-2}
+## 2. Allow a span equal to MAX GAP {#example-2}
 
 The gaps of the three pairs used for interpolation are 18 to 22, 38 to 42, and 44 to 48 seconds, all exactly 4 seconds. `MAX GAP 4s` includes the boundary, so the result matches example 1. Use this example as the reference when checking whether a boundary value is inclusive.
 
@@ -224,7 +224,7 @@ ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | INTERPOLATED_VALUE |
 | --- | --- |
@@ -236,7 +236,7 @@ The result is **6 rows**.
 | 6 | NULL |
 
 
-## 3. Interpolation beyond the Maximum Gap Is NULL {#example-3}
+## 3. Return NULL when the gap is too wide {#example-3}
 
 Reducing it to `MAX GAP 3s` puts all three 4-second pairs beyond the limit, making 21, 41, and 46 seconds NULL. The 10 and 30 seconds, by contrast, have measurements at the same times, need no second measurement, and survive unchanged. To avoid forcing interpolation across sparsely measured spans, set `MAX GAP` to match the actual collection period.
 
@@ -250,7 +250,7 @@ ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 3s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | INTERPOLATED_VALUE |
 | --- | --- |
@@ -262,7 +262,7 @@ The result is **6 rows**.
 | 6 | NULL |
 
 
-## 4. An Exact Match Returns without the Other Endpoint {#example-4}
+## 4. Use an exact match without a second endpoint {#example-4}
 
 Even reducing `MAX GAP` to 1 nanosecond, the 10-second event still receives 100. That is because a measurement at the same time needs no interpolation, so no second measurement is sought. `MAX GAP` is a limit that applies only when interpolation is actually needed.
 
@@ -272,14 +272,14 @@ Even reducing `MAX GAP` to 1 nanosecond, the 10-second event still receives 100.
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 1ns WHERE e.ID=1;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | ID | VALUE |
 | --- | --- |
 | 1 | 100 |
 
 
-## 5. Element-Wise Interpolation of ARRAY and DECIMAL {#example-5}
+## 5. Interpolate array elements and DECIMAL values {#example-5}
 
 It interpolates not only numeric scalars but numeric ARRAYs and DECIMALs too. ID 1 is midway between 0 and 2 seconds, so V is 22, between 20 and 24, the ARRAY is `[1.0, 11.0]`, interpolating `[0,10]` and `[2,12]` element by element, and the DECIMAL is 22.5, between 20.50 and 24.50. ID 2 sits at the 3-second point between 2 and 5 seconds, so its V is 26.
 
@@ -291,7 +291,7 @@ ID 3 is at 9 seconds, past the last measurement at 5 seconds, so it has no right
 SELECT l.ID,r.V,r.AR,r.D FROM TS13_REF l TIMESTAMP(TIME) WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_RAW r TIMESTAMP(TIME) WITH SOURCE(ID(ID)) ON l.K=r.K COLUMNS(r.V,r.AR,r.D) MAX GAP 4s ORDER BY l.ID;
 ```
 
-The result is **4 rows**.
+The query returns **4 rows**.
 
 | ID | V | AR | D |
 | --- | --- | --- | --- |
@@ -301,7 +301,7 @@ The result is **4 rows**.
 | 4 | NULL | NULL | NULL |
 
 
-## 6. The Left Side Is Kept Even with an Empty Right-Hand Input {#example-6}
+## 6. Keep events when the right input is empty {#example-6}
 
 The right-hand input is filtered with `ID<0` so that not one row remains. The left-hand events are still kept, with only their values NULL. When there is no evidence to interpolate from, nothing is quietly substituted with 0 or the preceding value.
 
@@ -311,14 +311,14 @@ The right-hand input is filtered with `ID<0` so that not one row remains. The le
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN (SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE ID<0) m TIMESTAMP(TIME) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | ID | VALUE |
 | --- | --- |
 | 2 | NULL |
 
 
-## 7. A MAX GAP of 0 Is Rejected {#example-7}
+## 7. Invalid zero value for MAX GAP {#example-7}
 
 `MAX GAP` must be greater than 0. A 0 means there is no span in which interpolation is allowed and is rejected. Use a positive fixed duration such as `5m`, or give a positive integer nanosecond expression in parentheses.
 
@@ -328,14 +328,14 @@ The result is **1 rows**.
 SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 0s;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2379 - INTERPOLATE JOIN MAX GAP requires a positive fixed duration, such as 5m, or a positive integer nanosecond expression in parentheses.
 ```
 
 
-## 8. Selecting Right-Hand State outside COLUMNS Is Rejected {#example-8}
+## 8. Selecting a right-hand column missing from COLUMNS {#example-8}
 
 It is rejected because `COLUMNS(m.VALUE)` lists only VALUE while the SELECT also queries `m.ID`. That is because an interpolated value has no source row it can point to and say "it came from this row". It is computed between two measurements, so no single ID can be attached to it. When you need a column that cannot be interpolated, such as a status code, query it separately with [ASOF](/dbms-v2/query/joins/asof/) or [LT](/dbms-v2/query/joins/lt/).
 
@@ -345,7 +345,7 @@ It is rejected because `COLUMNS(m.VALUE)` lists only VALUE while the SELECT also
 SELECT e.ID,m.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2378 - Column (m.ID) is unavailable after INTERPOLATE JOIN. Use an output column from COLUMNS or a supported join key.

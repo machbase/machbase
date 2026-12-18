@@ -41,23 +41,23 @@ description: SQL 検索で文書が漏れたのか、モデルが回答で別の
 
 | 症状 | まず確認すること |
 |---|---|
-| VECTORや検索の構文そのもののエラー | 機能を含むサーバーか、Standard のTRANSACTIONか、実際の接続先 host/port か |
-| TO_VECTORに文を入れてエラー | まず外部のモデルで文を数値配列に埋め込む |
+| VECTOR や検索の構文そのもののエラー | 機能を含むサーバーか、Standard の TRANSACTION か、実際の接続先 host/port か |
+| TO_VECTOR に文を入れてエラー | まず外部のモデルで文を数値配列に埋め込む |
 | 次元数と SPACE のエラー | モデルの出力次元数と列の次元数、SPACE に指定した値、モデルの版と正規化方法の一致 |
 | NORMALIZE や COSINE でゼロベクトルのエラー | 埋め込みの生成に失敗していないか、前処理やゼロ埋めの結果、全要素が 0 になっていないか確認 |
-| INDEX_NOT_READY | BM25の状態とLAST_ERRORの確認。WAITのtimeoutはキャンセルではない |
-| AUTOがExactになる、またはPROBESの変更が効かない | 実際にB-tree Exactの経路かをEXPLAIN FULLで確認 |
-| 投入後にCPUとディスクの使用が増える | BUILD_PHASE、PENDING、学習、REBUILD、残り容量の点検 |
-| 別の事業所の文書が返る | 検索関数の内部のFILTERにtenantとACLを入れたか |
+| INDEX_NOT_READY | BM25 の状態と LAST_ERROR の確認。WAIT の timeout はキャンセルではない |
+| AUTO が Exact になる、または PROBES の変更が効かない | 実際に B-tree Exact の経路かを EXPLAIN FULL で確認 |
+| 投入後に CPU とディスクの使用が増える | BUILD_PHASE、PENDING、学習、REBUILD、残り容量の点検 |
+| 別の拠点の文書が返る | 検索関数の内部の FILTER に tenant と ACL を入れたか |
 | 結果は出るが質問に答える根拠がない | 上位 K 件が返っても回答できるとは限らない。根拠と、根拠不足のとき回答を保留する規則を確認 |
 | Vector is not a constructor、または列挙型が見つからない | SDK が読み込まれた実際のパスとローカルのパッケージを確認 |
 | 数値配列に変換した VECTOR をクライアントで受け取れない | ARRAY の宣言上限と、接続時に ARRAY 拡張が有効になったかを確認 |
-| 質問ごとにモデルの読み込みに時間がかかる | CLIの新規プロセスという性質。サービスではモデルのインスタンスを再利用 |
-| 再実行時のテーブル・PKの衝突 | 先行する演習の状態を確認。自分が作った M89_ オブジェクトのみを明示して整理 |
+| 質問ごとにモデルの読み込みに時間がかかる | CLI の新規プロセスという性質。サービスではモデルのインスタンスを再利用 |
+| 再実行時のテーブル・ PK の衝突 | 先行する実習の状態を確認。自分が作った M89_ オブジェクトのみを明示して整理 |
 
 ### 検索品質を測る二つの方法 {#two-ways-to-measure-search-quality}
 
-**ANN Recall@K** は、インデックスがExactの結果をどれだけ再現するかを見ます。**同じモデル、質問ベクトル、 フィルタ、snapshot**で、Exact Top-KとAUTOの結果を比較します。
+**ANN Recall@K** は、インデックスが Exact の結果をどれだけ再現するかを見ます。**同じモデル、質問ベクトル、フィルタ、snapshot**で、Exact Top-K と AUTO の結果を比較します。
 
 厳密検索で返った ID 集合を E、AUTO の集合を A とすると、再現率は `|A∩E|/|E|` です。
 E が空なら N/A とします。遅延時間は同じ条件で実行開始から全行の取得完了までを測定します。
@@ -100,21 +100,21 @@ DROP TABLE IF EXISTS M89_SDK;
 
 | 症状 | 確認内容 |
 |---|---|
-| WITH RECURSIVE そのものが拒否される | WITH RECURSIVEをサポートするDBMS 9.0サーバーか、実際の接続先 host/port と Standard 版か |
+| WITH RECURSIVE そのものが拒否される | WITH RECURSIVE をサポートする DBMS 9.0 サーバーか、実際の接続先 host/port と Standard 版か |
 | [ERR-02392](/ja/dbms-v2/reference/error-codes/#recursive-input) | 初期項と再帰項の参照先を確認します。通常の CTE、VIEW、サブクエリ経由の参照も対象です。TRANSACTION で設備キーを探し、探索後に TAG の測定値や LOG のアラームを結合します。 |
-| 循環で終わらない | UNIONの出力タプル全体に depth/path を入れたか、UNION ALL に深さと訪問条件があるか |
+| 循環で終わらない | UNION の出力タプル全体に depth/path を入れたか、UNION ALL に深さと訪問条件があるか |
 | 同じノードが何度も出る | 同じ 2 点を結ぶ複数のエッジ、別経路での到達、UNION ALL の重複保持のいずれかを確認 |
 | 文字列の経路が切れる、または型エラー | 初期項と再帰項の CAST と長さ、整数 ID の LONG 型を確認 |
 | 初期項が空でもエラーになる | 静的検証は省略されない。再帰項の列、参照、型を確認 |
-| Top-Kより結果の行が多い | HITと PATH/STEP/EDGE_SOURCE を区別する。原文の根拠の行を文書数として数えない |
-| 古い、または未公開の原文が検索される | DOCUMENT.state/current_version と CHUNK.document_version、すべての根拠JOINの kb_id |
+| Top-K より結果の行が多い | HIT と PATH/STEP/EDGE_SOURCE を区別する。原文の根拠の行を文書数として数えない |
+| 古い、または未公開の原文が検索される | DOCUMENT.state/current_version と CHUNK.document_version、すべての根拠 JOIN の kb_id |
 | 準備済みステートメントで EXPLAIN が失敗 | 実行計画は通常のカーソルで取得し、業務用 SELECT の準備済みステートメントと分ける |
-| FULLだけでインデックスの使用を判定できない | 通常のEXPLAINのツリー・KEY RANGEと、FULLの実行統計を併せて確認 |
+| FULL だけでインデックスの使用を判定できない | 通常の EXPLAIN のツリー・ KEY RANGE と、FULL の実行統計を併せて確認 |
 | SQL は成功したが回答の根拠がない | 検索スコアだけで判断せず、原文と、根拠不足のときに回答を控える基準を確認 |
 
 ### 意図した拒否の例題 {#examples-that-are-meant-to-fail}
 
-次の二つのクエリは**拒否されるのが正常**なので、通常の演習とは分けて実行します。一つ目は列 数が合わず、二つ目は再帰UNIONがTEXTの重複排除をサポートしないためです。
+次の二つのクエリは**拒否されるのが正常**なので、通常の実習とは分けて実行します。一つ目は列数が合わず、二つ目は再帰 UNION が TEXT の重複排除をサポートしないためです。
 
 2 つのクエリを 1 つずつ実行します。エラーで止まるツールでは次のクエリを別途送ります。2 つ目では `ERR-02010` と、未対応の再帰 CTE 形式の診断が返る場合があります。エラーを確認し、同じ接続で `SELECT 1 AS N` が 1 を返せば検索を続けられます。
 
@@ -126,7 +126,7 @@ WITH RECURSIVE R(T) AS (SELECT CAST('seed' AS TEXT) UNION SELECT T FROM R) SELEC
 
 ### 実習の後片付け {#clean-up}
 
-以下は、**この節で自分が作った `M89_G_` オブジェクトであることを確認してから**実行します。テーブルを削除すると、その テーブルのインデックスも併せて整理されます。
+以下は、**この節で自分が作った `M89_G_` オブジェクトであることを確認してから**実行します。テーブルを削除すると、そのテーブルのインデックスも併せて整理されます。
 
 準備が途中で失敗した場合は、作成を完了したテーブルの文だけを実行します。`M89_DOCS`、`M89_RAG`、Ollama の `GRRAG_` データはこの一覧に含まれません。
 

@@ -1,7 +1,7 @@
 {
   "index": 195,
   "topic": "aggregates",
-  "title": "A Corrected Sum over Ordinary Valid Observations",
+  "title": "Compare compensated sums for ordinary measurements",
   "file": "aggregates/08.sql",
   "status": "PASS",
   "rows": [

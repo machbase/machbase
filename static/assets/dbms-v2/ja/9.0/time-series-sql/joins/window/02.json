@@ -1,7 +1,7 @@
 {
   "index": 40,
   "topic": "joins/window",
-  "title": "両端が同じ時刻の窓",
+  "title": "時間窓の両端をイベント時刻にそろえる",
   "file": "joins/window/02.sql",
   "status": "PASS",
   "rows": [

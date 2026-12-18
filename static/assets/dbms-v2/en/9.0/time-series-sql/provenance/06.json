@@ -1,7 +1,7 @@
 {
   "index": 212,
   "topic": "provenance",
-  "title": "Joining under the Same Non-UTC Clock Session",
+  "title": "Join observations in the same non-UTC clock session",
   "file": "provenance/06.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 70,
   "topic": "joins/splice",
-  "title": "Checking for Events with No Right-Hand Side",
+  "title": "Check for events with no motor reading",
   "file": "joins/splice/04.sql",
   "status": "PASS",
   "rows": [],

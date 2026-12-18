@@ -1,7 +1,7 @@
 {
   "index": 50,
   "topic": "joins/horizon",
-  "title": "The State One Second Before and After",
+  "title": "Compare one second before and after the event",
   "file": "joins/horizon/04.sql",
   "status": "PASS",
   "rows": [

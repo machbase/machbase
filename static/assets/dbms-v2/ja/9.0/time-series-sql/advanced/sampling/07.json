@@ -1,7 +1,7 @@
 {
   "index": 177,
   "topic": "advanced/sampling",
-  "title": "EXPECT KEYSには出力範囲が必要",
+  "title": "EXPECT KEYS で出力範囲を省略した場合",
   "file": "advanced/sampling/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (EXPECT KEYS requires one key and FROM/TO)."

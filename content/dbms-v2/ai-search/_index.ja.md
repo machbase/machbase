@@ -53,13 +53,13 @@ nextstep: ai-search/getting-started
 
 | 節 | 学習内容 |
 |---|---|
-| [はじめに](/ja/dbms-v2/ai-search/getting-started/) | 検索の概要、サポート環境、モデルなしのSQL演習 |
+| [はじめに](/ja/dbms-v2/ai-search/getting-started/) | 検索の概要、サポート環境、モデルなしの SQL 実習 |
 | [検索方法とインデックスの選択](/ja/dbms-v2/ai-search/search-indexes/) | 検索方式、距離、インデックスと権限フィルタ |
 | [自分の文書を使った検索と RAG](/ja/dbms-v2/ai-search/document-rag/) | 実際の埋め込み、文書の取り込み、検索、RAG |
 | [概念・関係・根拠のモデル作成](/ja/dbms-v2/ai-search/knowledge-model/) | 5 つのテーブルと別名、関係、原文の根拠 |
 | [再帰 SQL による関係の探索](/ja/dbms-v2/ai-search/recursive-sql/) | 反復、重複排除、循環、深さ、経路 |
-| [関係を使った GraphRAG 検索](/ja/dbms-v2/ai-search/graph-search/) | 概念検索、関係候補、Hybrid検索と結果の解釈 |
+| [関係を使った GraphRAG 検索](/ja/dbms-v2/ai-search/graph-search/) | 概念検索、関係候補、ハイブリッド検索と結果の解釈 |
 | [Ollama による根拠付き回答の生成](/ja/dbms-v2/ai-search/ollama/) | 例題のインストール、回答生成、引用と経路の確認 |
-| [アプリケーション連携](/ja/dbms-v2/ai-search/application-integration/) | 言語別のVECTORバインディングと再帰Pythonの例 |
+| [アプリケーション連携](/ja/dbms-v2/ai-search/application-integration/) | 言語別の VECTOR バインディングと再帰 Python の例 |
 | [運用と性能管理](/ja/dbms-v2/ai-search/operations/) | トランザクション、実行計画、メモリ、バックアップとリストア |
-| [トラブルシューティングと後片付け](/ja/dbms-v2/ai-search/troubleshooting/) | エラー診断、品質評価、演習オブジェクトの整理 |
+| [トラブルシューティングと後片付け](/ja/dbms-v2/ai-search/troubleshooting/) | エラー診断、品質評価、実習オブジェクトの整理 |

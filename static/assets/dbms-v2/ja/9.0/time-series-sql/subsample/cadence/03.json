@@ -1,7 +1,7 @@
 {
   "index": 161,
   "topic": "subsample/cadence",
-  "title": "stride=1なら全行を選ぶ",
+  "title": "1 行間隔で全行を残す",
   "file": "subsample/cadence/03.sql",
   "status": "PASS",
   "rows": [

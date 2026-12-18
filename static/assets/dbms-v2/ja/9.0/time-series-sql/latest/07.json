@@ -1,7 +1,7 @@
 {
   "index": 81,
   "topic": "latest",
-  "title": "複合パーティションキーを指定する",
+  "title": "複合パーティションキーでまとめる",
   "file": "latest/07.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 204,
   "topic": "pivot",
-  "title": "明示GROUP BYだけでグループを作る",
+  "title": "GROUP BY でグループのキーを明示",
   "file": "pivot/07.sql",
   "status": "PASS",
   "rows": [

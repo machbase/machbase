@@ -29,7 +29,7 @@ ai-search|技術文書を検索する|キーワード、ベクトル、関係の
 | 1 つの結合条件で複数の先行テーブルを参照 | [複数の INNER JOIN](/ja/dbms-v2/sql/syntax/select-syntax/#multi-inner-join) | 後続の入力はまだ参照できない |
 | 日付、現地の予定、絶対時刻の区別 | [DATE](/ja/dbms-v2/sql/types/date/) · [TIME](/ja/dbms-v2/sql/types/time/) · [現地時刻](/ja/dbms-v2/sql/types/local-timestamp/) | DATETIME および従来の単独の TIMESTAMP との違い |
 | 観測の順序が決まらない場合の処理 | [ERR-02391 と TIE](/ja/dbms-v2/troubleshooting/tie-conflict/) | 同順位を区別する補助キー |
-| 階層をたどった後に TAG・LOG と結合 | [再帰 CTE](/ja/dbms-v2/sql/syntax/cte-syntax/) | 初期項と再帰項の入力制約 |
+| 階層をたどった後に TAG ・ LOG と結合 | [再帰 CTE](/ja/dbms-v2/sql/syntax/cte-syntax/) | 初期項と再帰項の入力制約 |
 | 長さの異なる波形を同じテーブルに保存 | [数値配列](/ja/dbms-v2/sql/types/array/) | 宣言した上限、実際の長さ、NULL 要素の違い |
 
 ## ファイルの照会、取込、出力 {#query-load-and-export-files}

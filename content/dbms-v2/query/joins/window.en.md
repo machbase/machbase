@@ -48,7 +48,7 @@ If several rows share the timestamp of the preceding state, select one with a un
 
 The window in this section is based on a **time range**. It is a different feature from [the ROWS window frame](/dbms-v2/query/rows/), which sets its range by row count.
 
-The full definition of the writing order and argument restrictions is in [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
+For the clause order and argument restrictions, see [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
 
 Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run `setup.sql` before trying the SQL below.
 
@@ -56,16 +56,16 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [One-minute lookback on the shared data](#example-1) | Success |
-| 2 | [An exact-time window whose ends coincide](#example-2) | Success |
-| 3 | [The lower bound of a 3-second window is inclusive](#example-3) | Success |
-| 4 | [A window with no observations](#example-4) | Success |
-| 5 | [Adding the state before the lower bound](#example-5) | Success |
-| 6 | [A 4-second window and COUNT(expr)](#example-6) | Success |
-| 7 | [An UNBOUNDED boundary is rejected in WINDOW JOIN](#example-7) | Expected error |
-| 8 | [An unaggregated right-hand raw value is rejected](#example-8) | Expected error |
+| 1 | [Average the minute leading up to each event](#example-1) | Success |
+| 2 | [Set both window bounds to the event time](#example-2) | Success |
+| 3 | [Include the lower bound of a three-second window](#example-3) | Success |
+| 4 | [Check a window with no readings](#example-4) | Success |
+| 5 | [Add the last state before the window starts](#example-5) | Success |
+| 6 | [Apply COUNT(expr) over four seconds](#example-6) | Success |
+| 7 | [Why WINDOW JOIN rejects UNBOUNDED](#example-7) | Expected error |
+| 8 | [Right-hand measurements require an aggregate](#example-8) | Expected error |
 
-## 1. One-minute lookback on the shared data {#example-1}
+## 1. Average the minute leading up to each event {#example-1}
 
 The window is a wide 60 seconds and takes in most of the observations. The window of the 21-second event holds 7 rows at 0, 4, 8, 10, 12, 16, and 18 seconds, and the average is `904 / 7 = 129.1428571`. As the events move later, the rows entering the window grow 4 → 7 → 11 → 14 → 16 → 18. When the window starts before the data does, only the observations that exist are aggregated, so check N alongside to see that averages in the early span rest on few samples.
 
@@ -79,7 +79,7 @@ RANGE BETWEEN 60s PRECEDING AND CURRENT ROW
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ The result is **6 rows**.
 | 6 | 18 | 884.2222222 |
 
 
-## 2. An Exact-Time Window Whose Ends Coincide {#example-2}
+## 2. Set both window bounds to the event time {#example-2}
 
 `0s PRECEDING` defines a window that begins and ends at the event time. Only the events at 10 and 30 seconds have a reading at that exact instant and aggregate one row each. For every other event the window is empty, so `COUNT(*)` is 0 and AVG is NULL. Together these results tell you there was no measurement at that time.
 
@@ -105,7 +105,7 @@ RANGE BETWEEN 0s PRECEDING AND CURRENT ROW
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -117,7 +117,7 @@ The result is **6 rows**.
 | 6 | 0 | NULL |
 
 
-## 3. The Lower Bound of a 3-Second Window Is Inclusive {#example-3}
+## 3. Include the lower bound of a three-second window {#example-3}
 
 The window of the 21-second event is `[18, 21]`, and since the lower bound is inclusive the 18-second observation enters as 1 row. The 10-second event gathers 2 rows at 8 and 10 seconds from `[7, 10]` for an average of 82, and the 30-second event gathers 2 rows at 28 and 30 seconds from `[27, 30]` for 842. Use the 21-second event as the reference when checking whether the lower bound is inclusive.
 
@@ -131,7 +131,7 @@ RANGE BETWEEN 3s PRECEDING AND CURRENT ROW
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -143,7 +143,7 @@ The result is **6 rows**.
 | 6 | 0 | NULL |
 
 
-## 4. A Window with No Observations {#example-4}
+## 4. Check a window with no readings {#example-4}
 
 Narrowing the window to 2 seconds makes the 21-second event's window `[19, 21]`, which drops the 18-second observation. The windows of the 21-, 41-, and 60-second events are empty, so `COUNT(*)` is 0 and the average is NULL. When the window is narrower than the collection period, empty windows like these appear often.
 
@@ -157,7 +157,7 @@ RANGE BETWEEN 2s PRECEDING AND CURRENT ROW
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -169,7 +169,7 @@ The result is **6 rows**.
 | 6 | 0 | NULL |
 
 
-## 5. Adding the State before the Lower Bound {#example-5}
+## 5. Add the last state before the window starts {#example-5}
 
 This adds `INCLUDE PREVAILING` to the two-second window from example 4. The empty window at 21 seconds gains 324 from 18 seconds, just before its lower bound. The windows at 41 and 60 seconds gain 1444 from 38 seconds and 2500 from 50 seconds. No NULLs remain. The results at 10, 30, and 46 seconds stay the same because they have readings exactly at 8, 28, and 44 seconds, their lower bounds. The extra observations come from outside the window, changing the meaning of the average.
 
@@ -183,7 +183,7 @@ INCLUDE PREVAILING
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ The result is **6 rows**.
 | 6 | 1 | 2500 |
 
 
-## 6. A 4-Second Window and COUNT(expr) {#example-6}
+## 6. Apply COUNT(expr) over four seconds {#example-6}
 
 With a 4-second window the 46-second event's window is `[42, 46]`, taking in 2 rows at 42 and 44 seconds for an average of `(1764 + 1936) / 2 = 1850`. In the 2-second window of example 4 there was only 1 row, giving 1936. Changing the window width changes both the sample count and the average, so check N alongside.
 
@@ -209,7 +209,7 @@ RANGE BETWEEN 4s PRECEDING AND CURRENT ROW
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | N | MEAN |
 | --- | --- | --- |
@@ -221,7 +221,7 @@ The result is **6 rows**.
 | 6 | 0 | NULL |
 
 
-## 7. WINDOW JOIN rejects an UNBOUNDED boundary {#example-7}
+## 7. Why WINDOW JOIN rejects UNBOUNDED {#example-7}
 
 WINDOW JOIN does not support an `UNBOUNDED` boundary. That is because a time window must be a finite range around the event time. Specify a concrete duration such as `60s PRECEDING`. When you need an aggregate that accumulates from the beginning, use [the ROWS window frame](/dbms-v2/query/rows/).
 
@@ -231,14 +231,14 @@ WINDOW JOIN does not support an `UNBOUNDED` boundary. That is because a time win
 SELECT COUNT(*) FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_WINDOW_UNBOUNDED).
 ```
 
 
-## 8. An Unaggregated Right-Hand Raw Value Is Rejected {#example-8}
+## 8. Right-hand measurements require an aggregate {#example-8}
 
 It is rejected because `m.VALUE` is queried without an aggregate. Several rows can enter the window, so there is no way to decide whose value to show. Aggregate it, as in `AVG(m.VALUE)` or `MAX(m.VALUE)`, or use [ASOF](/dbms-v2/query/joins/asof/) when you need just one row.
 
@@ -248,7 +248,7 @@ It is rejected because `m.VALUE` is queried without an aggregate. Several rows c
 SELECT e.ID,m.VALUE FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN 1s PRECEDING AND CURRENT ROW;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_WINDOW_AGGREGATE).

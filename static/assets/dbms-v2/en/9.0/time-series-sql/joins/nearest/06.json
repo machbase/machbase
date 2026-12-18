@@ -1,7 +1,7 @@
 {
   "index": 26,
   "topic": "joins/nearest",
-  "title": "The Earlier Observation Wins at Equal Distance",
+  "title": "Prefer the earlier reading at equal distances",
   "file": "joins/nearest/06.sql",
   "status": "PASS",
   "rows": [

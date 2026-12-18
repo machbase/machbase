@@ -1,7 +1,7 @@
 {
   "index": 198,
   "topic": "pivot",
-  "title": "静的な系列列と空のセル",
+  "title": "固定のピボット列と空のセルを確認",
   "file": "pivot/01.sql",
   "status": "PASS",
   "rows": [

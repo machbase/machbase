@@ -1,7 +1,7 @@
 {
   "index": 170,
   "topic": "subsample/sdt",
-  "title": "The Same Temperature Input at a Tolerance of 0",
+  "title": "Compare the same temperatures at zero deviation",
   "file": "subsample/sdt/06.sql",
   "status": "PASS",
   "rows": [

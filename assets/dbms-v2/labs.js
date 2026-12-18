@@ -42,7 +42,10 @@
   }
   function source(root,statement) {
     const details=node('details'), pre=node('pre');
-    pre.append(node('code',statement)); details.append(node('summary',L.sql),pre);
+    const block=node('div',null,{class:'hextra-code-block'});
+    pre.append(node('code',statement,{'data-lang':'sql'}));
+    block.append(pre);
+    details.append(node('summary',L.sql),block);
     root.append(details);
   }
   const A='var(--a)', B='var(--b)', C='var(--c)', D='var(--d)', FG='var(--ink)';

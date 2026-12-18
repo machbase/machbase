@@ -1,7 +1,7 @@
 {
   "index": 19,
   "topic": "joins/lt",
-  "title": "The Default TIE ERROR Diagnoses a Duplicate",
+  "title": "Detect duplicate timestamps with TIE ERROR",
   "file": "joins/lt/09.sql",
   "status": "EXPECTED_ERROR",
   "error": "2391 - E_TIE_CONFLICT: LT JOIN found multiple rows with the same key and timestamp. Specify TIE FIRST BY or TIE LAST BY with a unique ordering key.",

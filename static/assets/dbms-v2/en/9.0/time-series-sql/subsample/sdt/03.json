@@ -1,7 +1,7 @@
 {
   "index": 167,
   "topic": "subsample/sdt",
-  "title": "Even at a Tolerance of 0, a Straight Line Keeps Only Its Ends",
+  "title": "A straight line retains only its endpoints at zero deviation",
   "file": "subsample/sdt/03.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 183,
   "topic": "rows",
-  "title": "The Shorthand ROWS Form",
+  "title": "Use the short form of ROWS",
   "file": "rows/05.sql",
   "status": "PASS",
   "rows": [

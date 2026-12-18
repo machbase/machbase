@@ -1,7 +1,7 @@
 {
   "index": 94,
   "topic": "sample/fill",
-  "title": "Representing Them with the Constant 0",
+  "title": "Fill empty buckets with zero",
   "file": "sample/fill/03.sql",
   "status": "PASS",
   "rows": [

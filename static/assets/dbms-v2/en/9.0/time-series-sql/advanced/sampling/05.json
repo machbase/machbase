@@ -1,7 +1,7 @@
 {
   "index": 175,
   "topic": "advanced/sampling",
-  "title": "Cross PREV with a Different Duration per Output",
+  "title": "Fill from another column with separate PREV age limits",
   "file": "advanced/sampling/05.sql",
   "status": "PASS",
   "rows": [

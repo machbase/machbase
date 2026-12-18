@@ -1,7 +1,7 @@
 {
   "index": 171,
   "topic": "advanced/sampling",
-  "title": "観測がない装置Zを共通軸に含める",
+  "title": "未観測の機器 Z にも共通の時間軸を作る",
   "file": "advanced/sampling/01.sql",
   "status": "PASS",
   "rows": [

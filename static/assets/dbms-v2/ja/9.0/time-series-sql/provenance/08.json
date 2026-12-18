@@ -1,7 +1,7 @@
 {
   "index": 214,
   "topic": "provenance",
-  "title": "明示した元IDにNULLは使えない",
+  "title": "明示した元の ID が NULL の場合",
   "file": "provenance/08.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_PROVENANCE_SOURCE_ID)."

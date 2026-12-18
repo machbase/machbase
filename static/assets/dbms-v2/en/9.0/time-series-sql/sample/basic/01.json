@@ -1,7 +1,7 @@
 {
   "index": 84,
   "topic": "sample/basic",
-  "title": "Returning Only the Observed Buckets of the Common Data",
+  "title": "Return only buckets with readings",
   "file": "sample/basic/01.sql",
   "status": "PASS",
   "rows": [

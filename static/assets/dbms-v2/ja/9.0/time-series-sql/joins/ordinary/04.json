@@ -1,7 +1,7 @@
 {
   "index": 58,
   "topic": "joins/ordinary",
-  "title": "共通データをINNERで結合すると108行になる",
+  "title": "共通データの INNER JOIN で 108 行になる理由",
   "file": "joins/ordinary/04.sql",
   "status": "PASS",
   "rows": [

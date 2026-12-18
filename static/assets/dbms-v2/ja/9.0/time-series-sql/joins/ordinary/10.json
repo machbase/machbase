@@ -1,7 +1,7 @@
 {
   "index": 64,
   "topic": "joins/ordinary",
-  "title": "RIGHTのONで候補値を絞る",
+  "title": "RIGHT JOIN の ON で候補を絞る",
   "file": "joins/ordinary/10.sql",
   "status": "PASS",
   "rows": [

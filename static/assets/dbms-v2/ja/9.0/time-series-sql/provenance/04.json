@@ -1,7 +1,7 @@
 {
   "index": 210,
   "topic": "provenance",
-  "title": "同時刻を除いて選んだ元の観測を確認する",
+  "title": "同時刻の測定を除いた場合の出所を確認",
   "file": "provenance/04.sql",
   "status": "PASS",
   "rows": [

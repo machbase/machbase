@@ -1,7 +1,7 @@
 {
   "index": 67,
   "topic": "joins/splice",
-  "title": "全変化時点の22行を取得する",
+  "title": "全変化時点の 22 行を取得する",
   "file": "joins/splice/01.sql",
   "status": "PASS",
   "rows": [

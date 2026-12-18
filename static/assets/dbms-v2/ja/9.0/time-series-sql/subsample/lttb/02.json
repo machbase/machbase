@@ -1,7 +1,7 @@
 {
   "index": 137,
   "topic": "subsample/lttb",
-  "title": "両端の2点だけを選ぶ",
+  "title": "両端の 2 点だけを残す",
   "file": "subsample/lttb/02.sql",
   "status": "PASS",
   "rows": [

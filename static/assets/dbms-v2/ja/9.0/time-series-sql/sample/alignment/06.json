@@ -1,7 +1,7 @@
 {
   "index": 122,
   "topic": "sample/alignment",
-  "title": "系列ごとの最初の観測で2秒バケットを作る",
+  "title": "各系列の最初の測定から 2 秒ごとに区切る",
   "file": "sample/alignment/06.sql",
   "status": "PASS",
   "rows": [

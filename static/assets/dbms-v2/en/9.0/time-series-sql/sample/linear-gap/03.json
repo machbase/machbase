@@ -1,7 +1,7 @@
 {
   "index": 103,
   "topic": "sample/linear-gap",
-  "title": "A Span beyond the Gap Is NULL",
+  "title": "Return NULL for gaps above the limit",
   "file": "sample/linear-gap/03.sql",
   "status": "PASS",
   "rows": [

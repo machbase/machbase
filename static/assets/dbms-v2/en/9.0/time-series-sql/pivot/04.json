@@ -1,7 +1,7 @@
 {
   "index": 201,
   "topic": "pivot",
-  "title": "A Cell Expression over an Aggregate Result",
+  "title": "Calculate a cell from an aggregate result",
   "file": "pivot/04.sql",
   "status": "PASS",
   "rows": [

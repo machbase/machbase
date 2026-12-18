@@ -1,7 +1,7 @@
 {
   "index": 176,
   "topic": "advanced/sampling",
-  "title": "SUBSAMPLEのウィンドウ形式で選択結果を絞る",
+  "title": "SUBSAMPLE のウィンドウ関数で選択した行を絞る",
   "file": "advanced/sampling/06.sql",
   "status": "PASS",
   "rows": [

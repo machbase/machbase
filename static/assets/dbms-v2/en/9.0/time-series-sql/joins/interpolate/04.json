@@ -1,7 +1,7 @@
 {
   "index": 34,
   "topic": "joins/interpolate",
-  "title": "An Exact Match Returns without the Other Endpoint",
+  "title": "Use an exact match without a second endpoint",
   "file": "joins/interpolate/04.sql",
   "status": "PASS",
   "rows": [

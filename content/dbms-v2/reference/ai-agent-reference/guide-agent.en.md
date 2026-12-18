@@ -26,7 +26,7 @@ A question can cover several tasks. If “Historical data is missing after migra
 |---|---|---|
 | Installation and upgrades | Current and target versions, operating system and whether existing data must be retained | [Installation and upgrades](/dbms-v2/operations/install/) |
 | Table selection and design | Two example input rows, columns to update and retention period | [Schema design](/dbms-v2/schema-design/) |
-| SQL syntax and functions | Actual column names and types, and one expected result row | [SQL Reference](/dbms-v2/sql/) |
+| SQL syntax and functions | Actual column names and types, and one expected result row | [SQL reference](/dbms-v2/sql/) |
 | SDK integration | Language, runtime environment and version of the driver actually loaded | [Development and integration](/dbms-v2/connect/) |
 | Support and restrictions | Edition, table type and the command that failed | [Support Scope and Constraints](/dbms-v2/reference/support-scope-constraints/) |
 | Operations and recovery | Last known good state, backup coverage and acceptable downtime | [Operations and recovery](/dbms-v2/operations/admin/) |

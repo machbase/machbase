@@ -1,7 +1,7 @@
 {
   "index": 168,
   "topic": "subsample/sdt",
-  "title": "An Invalid Algorithm Argument",
+  "title": "Why a negative deviation fails",
   "file": "subsample/sdt/04.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_SUBSAMPLE_COMPDEV)."

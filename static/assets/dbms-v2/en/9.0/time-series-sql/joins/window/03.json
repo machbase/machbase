@@ -1,7 +1,7 @@
 {
   "index": 41,
   "topic": "joins/window",
-  "title": "The Lower Bound of a 3-Second Window Is Inclusive",
+  "title": "Include the lower bound of a three-second window",
   "file": "joins/window/03.sql",
   "status": "PASS",
   "rows": [

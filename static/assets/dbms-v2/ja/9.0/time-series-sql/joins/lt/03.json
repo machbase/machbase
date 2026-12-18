@@ -1,7 +1,7 @@
 {
   "index": 13,
   "topic": "joins/lt",
-  "title": "許容差2秒の境界を含む",
+  "title": "許容差 2 秒の境界を含める",
   "file": "joins/lt/03.sql",
   "status": "PASS",
   "rows": [

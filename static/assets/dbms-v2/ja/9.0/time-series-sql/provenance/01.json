@@ -1,7 +1,7 @@
 {
   "index": 207,
   "topic": "provenance",
-  "title": "過去の観測と負の時間差を確認する",
+  "title": "過去の観測と負の時間差を確認",
   "file": "provenance/01.sql",
   "status": "PASS",
   "rows": [

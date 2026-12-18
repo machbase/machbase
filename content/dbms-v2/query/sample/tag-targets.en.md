@@ -40,16 +40,16 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [The nearest observation at a tag set's reference time](#example-1) | Success |
-| 2 | [Choosing the earlier observation at equal distance](#example-2) | Success |
-| 3 | [Keeping the tag row when outside the tolerance](#example-3) | Success |
-| 4 | [Allowing only the exact time](#example-4) | Success |
-| 5 | [NULL when there is no exact time](#example-5) | Success |
-| 6 | [Interpolating the source at a tag set's reference time](#example-6) | Success |
-| 7 | [Not designating the DATETIME target column](#example-7) | Expected error |
-| 8 | [Using a string as the designated time axis is rejected](#example-8) | Expected error |
+| 1 | [Find the nearest reading for each tag at a given time](#example-1) | Success |
+| 2 | [Choose the earlier reading at equal distances](#example-2) | Success |
+| 3 | [Keep the tag when no reading is within tolerance](#example-3) | Success |
+| 4 | [Accept only exact timestamp matches](#example-4) | Success |
+| 5 | [Return NULL when no timestamp matches](#example-5) | Success |
+| 6 | [Interpolate each tag at the target time](#example-6) | Success |
+| 7 | [Missing TIMESTAMP declaration for the target](#example-7) | Expected error |
+| 8 | [A string cannot serve as the time axis](#example-8) | Expected error |
 
-## 1. The Nearest Observation at a Tag Set's Reference Time {#example-1}
+## 1. Find the nearest reading for each tag at a given time {#example-1}
 
 It finds the real observation nearest to the target time of 21 seconds. 18 seconds in the past is 3 seconds away and 22 seconds in the future is 1 second away, so the 484 at 22 seconds is selected. The tags were drawn from `METADATA` and placed on the left, so the result has as many rows as there are tags.
 
@@ -64,14 +64,14 @@ FROM (
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | NAME | TARGET_TIME | MOTOR_VALUE |
 | --- | --- | --- |
 | edu27_main | 2027-01-01 00:00:21 | 484 |
 
 
-## 2. Choosing the Earlier Observation at Equal Distance {#example-2}
+## 2. Choose the earlier reading at equal distances {#example-2}
 
 From the target time of 46 seconds, 44 and 48 seconds are both 2 seconds away, an equal distance. NEAREST chooses the earlier one on a tie, so the 1936 at 44 seconds comes out. Do not guess which side wins at equal distance; rely on this rule.
 
@@ -86,14 +86,14 @@ FROM (
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | NAME | TARGET_TIME | MOTOR_VALUE |
 | --- | --- | --- |
 | edu27_main | 2027-01-01 00:00:46 | 1936 |
 
 
-## 3. Keeping the Tag Row When outside the Tolerance {#example-3}
+## 3. Keep the tag when no reading is within tolerance {#example-3}
 
 From the target time of 60 seconds the nearest observation is at 50 seconds, 10 seconds away, which exceeds `TOLERANCE 5s`. The value is NULL, but **the tag row does not disappear**. The machine can stay on screen with only its value shown as "no data". Widening the tolerance would make a value from 10 seconds ago look like the current one, so leaving it NULL is often the safer choice.
 
@@ -108,14 +108,14 @@ FROM (
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | NAME | TARGET_TIME | MOTOR_VALUE |
 | --- | --- | --- |
 | edu27_main | 2027-01-01 00:01:00 | NULL |
 
 
-## 4. Allowing Only the Exact Time {#example-4}
+## 4. Accept only exact timestamp matches {#example-4}
 
 `TOLERANCE 0s` accepts readings only at the exact target time. There is a reading at 10 seconds, so the result is 100. Use this setting when an exact timestamp match is required.
 
@@ -130,14 +130,14 @@ FROM (
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | NAME | TARGET_TIME | MOTOR_VALUE |
 | --- | --- | --- |
 | edu27_main | 2027-01-01 00:00:10 | 100 |
 
 
-## 5. NULL When There Is No Exact Time {#example-5}
+## 5. Return NULL when no timestamp matches {#example-5}
 
 With the same `TOLERANCE 0s` at 21 seconds, there is no exact reading and the result is NULL. Example 1 returned 484 at the same time. Only the tolerance changed. Both examples use actual readings. The tolerance determines whether to display a reading taken at another instant.
 
@@ -152,14 +152,14 @@ FROM (
 NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | NAME | TARGET_TIME | MOTOR_VALUE |
 | --- | --- | --- |
 | edu27_main | 2027-01-01 00:00:21 | NULL |
 
 
-## 6. Interpolating the Source at a Tag Set's Reference Time {#example-6}
+## 6. Interpolate each tag at the target time {#example-6}
 
 Querying the same 21 seconds with INTERPOLATE JOIN gives 444. That is the value computed at the 21-second point on the line joining the 324 at 18 seconds and the 484 at 22 seconds. The difference is that the 484 in example 1 is a real observation while this 444 is a computed value.
 
@@ -174,14 +174,14 @@ FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_M
 INTERPOLATE JOIN TS13_MOTOR m ON t.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | NAME | INTERPOLATED_VALUE |
 | --- | --- |
 | edu27_main | 444 |
 
 
-## 7. Not Designating the DATETIME Target Column {#example-7}
+## 7. Missing TIMESTAMP declaration for the target {#example-7}
 
 Even though the derived input has a DATETIME column named `TARGET_TIME`, it is rejected because there is no `TIMESTAMP()` declaration. That is because the time axis is never inferred from a column name alone. State which column is the reference time explicitly, as in `t TIMESTAMP(TARGET_TIME)`.
 
@@ -191,14 +191,14 @@ Even though the derived input has a DATETIME column named `TARGET_TIME`, it is r
 SELECT t.NAME FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA) t NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).
 ```
 
 
-## 8. Using a String as the Designated Time Axis Is Rejected {#example-8}
+## 8. A string cannot serve as the time axis {#example-8}
 
 `'2027-01-01'` is a string and cannot be used as a time axis. That is because a string can be parsed differently depending on the session's date format and time zone settings. Build a DATETIME with `FROM_TIMESTAMP` or `TO_DATE` and expose that.
 
@@ -208,7 +208,7 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 SELECT t.NAME FROM (SELECT NAME,'2027-01-01' AS TARGET_TIME FROM TS13_MOTOR METADATA) t TIMESTAMP(TARGET_TIME) NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).

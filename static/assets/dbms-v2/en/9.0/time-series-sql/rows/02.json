@@ -1,7 +1,7 @@
 {
   "index": 180,
   "topic": "rows",
-  "title": "A Cumulative Sum from the Start to the Current Row",
+  "title": "Compute the running total through the current row",
   "file": "rows/02.sql",
   "status": "PASS",
   "rows": [

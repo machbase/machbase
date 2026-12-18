@@ -1,7 +1,7 @@
 {
   "index": 36,
   "topic": "joins/interpolate",
-  "title": "The Left Side Is Kept Even with an Empty Right-Hand Input",
+  "title": "Keep events when the right input is empty",
   "file": "joins/interpolate/06.sql",
   "status": "PASS",
   "rows": [

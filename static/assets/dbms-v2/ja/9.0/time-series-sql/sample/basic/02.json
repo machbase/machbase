@@ -1,7 +1,7 @@
 {
   "index": 85,
   "topic": "sample/basic",
-  "title": "COUNTで観測数を数える",
+  "title": "COUNT でバケット内の観測数を求める",
   "file": "sample/basic/02.sql",
   "status": "PASS",
   "rows": [

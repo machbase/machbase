@@ -1,7 +1,7 @@
 {
   "index": 175,
   "topic": "advanced/sampling",
-  "title": "相互参照するPREVに出力別の期間を指定する",
+  "title": "列ごとに異なる MAX AGE で別の列の直前値を使う",
   "file": "advanced/sampling/05.sql",
   "status": "PASS",
   "rows": [

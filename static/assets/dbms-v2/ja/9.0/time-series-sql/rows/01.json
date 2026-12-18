@@ -1,7 +1,7 @@
 {
   "index": 179,
   "topic": "rows",
-  "title": "前2行と現在行の移動合計",
+  "title": "現在行と前の 2 行の移動合計",
   "file": "rows/01.sql",
   "status": "PASS",
   "rows": [

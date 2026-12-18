@@ -1,7 +1,7 @@
 {
   "index": 173,
   "topic": "advanced/sampling",
-  "title": "Even with EXPECT KEYS, NONE Creates No Empty Rows",
+  "title": "Why NONE omits empty rows even with EXPECT KEYS",
   "file": "advanced/sampling/03.sql",
   "status": "PASS",
   "rows": [

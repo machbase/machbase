@@ -1,7 +1,7 @@
 {
   "index": 142,
   "topic": "subsample/lttb",
-  "title": "Splitting the Source Range at an Interval Boundary",
+  "title": "Split the signal at gaps longer than one second",
   "file": "subsample/lttb/07.sql",
   "status": "PASS",
   "rows": [

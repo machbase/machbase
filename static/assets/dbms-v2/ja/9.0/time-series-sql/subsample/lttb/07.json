@@ -1,7 +1,7 @@
 {
   "index": 142,
   "topic": "subsample/lttb",
-  "title": "gapの境界で元の区間を分ける",
+  "title": "1 秒を超える間隔で信号を区切る",
   "file": "subsample/lttb/07.sql",
   "status": "PASS",
   "rows": [

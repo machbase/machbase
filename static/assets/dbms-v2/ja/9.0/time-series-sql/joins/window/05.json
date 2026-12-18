@@ -1,7 +1,7 @@
 {
   "index": 43,
   "topic": "joins/window",
-  "title": "下限より前の状態を追加する",
+  "title": "開始時刻の直前の状態を加える",
   "file": "joins/window/05.sql",
   "status": "PASS",
   "rows": [

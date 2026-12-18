@@ -1,7 +1,7 @@
 {
   "index": 30,
   "topic": "joins/nearest",
-  "title": "時間軸のないLOG入力を拒否",
+  "title": "LOG 入力の時間軸が未指定の場合",
   "file": "joins/nearest/10.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."

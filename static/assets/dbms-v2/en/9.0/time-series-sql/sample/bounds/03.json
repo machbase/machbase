@@ -1,7 +1,7 @@
 {
   "index": 111,
   "topic": "sample/bounds",
-  "title": "Interpolating the First Output from Real Evidence outside FROM",
+  "title": "Use a reading before FROM to interpolate the first bucket",
   "file": "sample/bounds/03.sql",
   "status": "PASS",
   "rows": [

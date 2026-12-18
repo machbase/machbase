@@ -1,7 +1,7 @@
 {
   "index": 15,
   "topic": "joins/lt",
-  "title": "Restricting the Selected Result with the Final WHERE",
+  "title": "Filter the result with WHERE after the join",
   "file": "joins/lt/05.sql",
   "status": "PASS",
   "rows": [

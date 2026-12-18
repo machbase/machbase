@@ -63,15 +63,15 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 | No. | Purpose | Run |
 | --- | --- | --- |
 | 1 | [Select by input order and minimum or maximum key](#example-1) | Success |
-| 2 | [Tie selection with the input order reversed](#example-2) | Success |
-| 3 | [Excluding NULL values from the input explicitly](#example-3) | Success |
-| 4 | [Every value and key is NULL](#example-4) | Success |
-| 5 | [An aggregate with no input](#example-5) | Success |
-| 6 | [Preserving the DECIMAL payload type](#example-6) | Success |
-| 7 | [Comparing KSUM and NSUM under large-value cancellation](#example-7) | Success |
-| 8 | [A corrected sum over ordinary valid observations](#example-8) | Success |
-| 9 | [Use an array as a selection key](#example-9) | Expected error |
-| 10 | [Call a selection aggregate with the wrong number of arguments](#example-10) | Expected error |
+| 2 | [Reverse the input order to break a tie](#example-2) | Success |
+| 3 | [Exclude NULL values from the input](#example-3) | Success |
+| 4 | [All values and keys are NULL](#example-4) | Success |
+| 5 | [Aggregate an empty input](#example-5) | Success |
+| 6 | [Preserve the type of a selected DECIMAL value](#example-6) | Success |
+| 7 | [Compare KSUM and NSUM when large values cancel](#example-7) | Success |
+| 8 | [Compare compensated sums for ordinary measurements](#example-8) | Success |
+| 9 | [Why an array cannot be the comparison key](#example-9) | Expected error |
+| 10 | [Wrong argument count for a selection aggregate](#example-10) | Expected error |
 
 ## 1. Select by input order and minimum or maximum key {#example-1}
 
@@ -90,14 +90,14 @@ That last result matters especially. It does not move on to another row that has
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | FIRST_NOT_NULL(V) | LAST_NOT_NULL(V) | ARG_MIN(V,Q) | ARG_MAX(V,Q) |
 | --- | --- | --- | --- |
 | 20 | 40 | 20 | NULL |
 
 
-## 2. Tie Selection with the Input Order Reversed {#example-2}
+## 2. Reverse the input order to break a tie {#example-2}
 
 Reversing the input with `ORDER BY ID DESC` changes three results. `FIRST_NOT_NULL` now returns 40 and `LAST_NOT_NULL` returns 20, the reverse of example 1. Of the two rows tied for minimum Q, the one with V = 30 comes first, so `ARG_MIN(V,Q)` returns 30.
 
@@ -109,14 +109,14 @@ The data is the same yet the result differs, so always fix the input order with 
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID DESC) s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | FIRST_NOT_NULL(V) | LAST_NOT_NULL(V) | ARG_MIN(V,Q) | ARG_MAX(V,Q) |
 | --- | --- | --- | --- |
 | 40 | 20 | 30 | NULL |
 
 
-## 3. Excluding NULL Values from the Input Explicitly {#example-3}
+## 3. Exclude NULL values from the input {#example-3}
 
 Rows whose V is NULL are filtered first with `WHERE V IS NOT NULL`. `ARG_MAX(V,Q)`, which was NULL in example 1, now returns 20. That is because the row with Q=4 left the input, making 2 the largest remaining key. When you want "the largest key among rows that have a value", filter the input up front like this.
 
@@ -126,14 +126,14 @@ Rows whose V is NULL are filtered first with `WHERE V IS NOT NULL`. `ARG_MAX(V,Q
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE V IS NOT NULL ORDER BY ID) s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | FIRST_NOT_NULL(V) | LAST_NOT_NULL(V) | ARG_MIN(V,Q) | ARG_MAX(V,Q) |
 | --- | --- | --- | --- |
 | 20 | 40 | 20 | 20 |
 
 
-## 4. Every Value and Key Is NULL {#example-4}
+## 4. All values and keys are NULL {#example-4}
 
 The single row with K=2 has NULL for both V and Q, so all four results are NULL. `FIRST_NOT_NULL` is NULL because there is no non-NULL value, and `ARG_MIN` and `ARG_MAX` are NULL because there is no valid key.
 
@@ -143,14 +143,14 @@ The single row with K=2 has NULL for both V and Q, so all four results are NULL.
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE K=2 ORDER BY ID) s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | FIRST_NOT_NULL(V) | LAST_NOT_NULL(V) | ARG_MIN(V,Q) | ARG_MAX(V,Q) |
 | --- | --- | --- | --- |
 | NULL | NULL | NULL | NULL |
 
 
-## 5. An Aggregate with No Input {#example-5}
+## 5. Aggregate an empty input {#example-5}
 
 Leaving no rows at all with `ID<0` likewise gives all NULLs. The result matches example 4, so a NULL alone cannot distinguish "there was no input" from "there was input and the value was NULL". When you must tell them apart, query `COUNT(*)` alongside.
 
@@ -160,14 +160,14 @@ Leaving no rows at all with `ID<0` likewise gives all NULLs. The result matches 
 SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE ID<0 ORDER BY ID) s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | FIRST_NOT_NULL(V) | LAST_NOT_NULL(V) | ARG_MIN(V,Q) | ARG_MAX(V,Q) |
 | --- | --- | --- | --- |
 | NULL | NULL | NULL | NULL |
 
 
-## 6. Preserving the DECIMAL Payload Type {#example-6}
+## 6. Preserve the type of a selected DECIMAL value {#example-6}
 
 Running the same aggregates on the DECIMAL column P gives 20.25, 40.25, and 20.25. A selection aggregate does not convert the chosen value to DOUBLE; it **keeps the original type and precision as they are**. An ARRAY payload is likewise preserved. That means no digits are shaved off when you select a money column.
 
@@ -177,14 +177,14 @@ Running the same aggregates on the DECIMAL column P gives 20.25, 40.25, and 20.2
 SELECT FIRST_NOT_NULL(P),LAST_NOT_NULL(P),ARG_MIN(P,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | FIRST_NOT_NULL(P) | LAST_NOT_NULL(P) | ARG_MIN(P,Q) |
 | --- | --- | --- |
 | 20.25 | 40.25 | 20.25 |
 
 
-## 7. Comparing KSUM and NSUM under Large-Value Cancellation {#example-7}
+## 7. Compare KSUM and NSUM when large values cancel {#example-7}
 
 The input is `1e16`, `1`, and `-1e16`, and the mathematically exact answer is **1**. Adding 1 to 1e16 loses the 1 entirely to the representation limit of DOUBLE, and subtracting 1e16 from that state leaves 0.
 
@@ -202,14 +202,14 @@ KSUM is not always better than SUM, nor is NSUM always exact. For sums whose val
 SELECT SUM(V),KSUM(V),NSUM(V) FROM (SELECT ID,V FROM TS13_SUM ORDER BY ID) s;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | SUM(V) | KSUM(V) | NSUM(V) |
 | --- | --- | --- |
 | 0 | 0 | 1 |
 
 
-## 8. A Corrected Sum over Ordinary Valid Observations {#example-8}
+## 8. Compare compensated sums for ordinary measurements {#example-8}
 
 The V values with K=1 are NULL, 20, 30, and 40, and both KSUM and NSUM give 90. NULLs are excluded from the addition, and when the magnitudes do not differ much the two algorithms agree. That means there is no particular need for a corrected sum over ordinary measurement values.
 
@@ -219,14 +219,14 @@ The V values with K=1 are NULL, 20, 30, and 40, and both KSUM and NSUM give 90. 
 SELECT KSUM(V),NSUM(V) FROM TS13_AGG WHERE K=1;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | KSUM(V) | NSUM(V) |
 | --- | --- |
 | 90 | 90 |
 
 
-## 9. Using an ARRAY as the Selection Key Is Rejected {#example-9}
+## 9. Why an array cannot be the comparison key {#example-9}
 
 An ARRAY cannot be ordered on a single scale and so cannot serve as a comparison key. An ARRAY can be the value but not the key, so the types supported for value and for key differ.
 
@@ -236,14 +236,14 @@ An ARRAY cannot be ordered on a single scale and so cannot serve as a comparison
 SELECT ARG_MIN(V,AR) FROM TS13_RAW;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2037 - Function [ARG_MIN] argument data type does not match.
 ```
 
 
-## 10. A Selection Aggregate with the Wrong Argument Count {#example-10}
+## 10. Wrong argument count for a selection aggregate {#example-10}
 
 `ARG_MAX` takes two arguments, a value and a key. Called with one argument there is no way to know what to select by, so it is rejected. When you simply need the maximum value, use `MAX`.
 
@@ -253,7 +253,7 @@ This SQL is an example for checking the error behavior. The actual diagnostic:
 SELECT ARG_MAX(V) FROM TS13_AGG;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2036 - Function [ARG_MAX] has an invalid argument.

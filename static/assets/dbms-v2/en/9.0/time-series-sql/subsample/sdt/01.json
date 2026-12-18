@@ -1,7 +1,7 @@
 {
   "index": 165,
   "topic": "subsample/sdt",
-  "title": "A Tolerance of 0 on a Bending Signal",
+  "title": "Zero deviation on a signal that changes slope",
   "file": "subsample/sdt/01.sql",
   "status": "PASS",
   "rows": [

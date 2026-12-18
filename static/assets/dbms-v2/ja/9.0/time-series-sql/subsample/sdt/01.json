@@ -1,7 +1,7 @@
 {
   "index": 165,
   "topic": "subsample/sdt",
-  "title": "曲がりの多い信号に偏差0を指定する",
+  "title": "傾きが変わる信号で偏差を 0 にする",
   "file": "subsample/sdt/01.sql",
   "status": "PASS",
   "rows": [

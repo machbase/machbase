@@ -1,7 +1,7 @@
 {
   "index": 80,
   "topic": "latest",
-  "title": "入力がない装置を指定する",
+  "title": "入力のない機器を指定する",
   "file": "latest/06.sql",
   "status": "PASS",
   "rows": [],

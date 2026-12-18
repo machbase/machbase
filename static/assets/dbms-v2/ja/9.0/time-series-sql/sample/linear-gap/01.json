@@ -1,7 +1,7 @@
 {
   "index": 101,
   "topic": "sample/linear-gap",
-  "title": "3秒の端点間隔を許可する",
+  "title": "端点間の間隔が 3 秒までなら許可する",
   "file": "sample/linear-gap/01.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 199,
   "topic": "pivot",
-  "title": "COUNT Is 0 in an Empty Cell",
+  "title": "COUNT returns zero for an empty cell",
   "file": "pivot/02.sql",
   "status": "PASS",
   "rows": [

@@ -1,6 +1,6 @@
 ---
 type: dbms-v2
-title: Getting Started
+title: Getting started
 weight: 10
 toc: true
 original: /dbms/getting-started/

@@ -33,7 +33,7 @@ You now have enough evidence to interpret the counts. If `COUNT(*)=3` and `COUNT
 
 | Claim Type | Preferred Evidence | What to compare in your environment |
 |---|---|---|
-| SQL syntax, functions and types | [SQL Reference](/dbms-v2/sql/) | Actual column types, inputs and returned values |
+| SQL syntax, functions and types | [SQL reference](/dbms-v2/sql/) | Actual column types, inputs and returned values |
 | Edition, table and SDK support | [Support and restrictions](/dbms-v2/reference/support-scope-constraints/) and [SDK support matrix](/dbms-v2/connect/sdk-support-scope/) | Versions the server and application actually use |
 | Configuration keys and defaults | [Configuration Reference](/dbms-v2/reference/configuration/) | Configuration file in the deployed package and settings in effect |
 | System status columns | [System catalog](/dbms-v2/reference/system-catalog/) | Query time, node, session and column units |

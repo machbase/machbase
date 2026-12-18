@@ -1,7 +1,7 @@
 {
   "index": 113,
   "topic": "sample/bounds",
-  "title": "空の出力範囲",
+  "title": "空の出力範囲で 0 行を返す",
   "file": "sample/bounds/05.sql",
   "status": "PASS",
   "rows": [],

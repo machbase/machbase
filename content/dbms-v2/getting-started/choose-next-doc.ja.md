@@ -41,7 +41,7 @@ cookbook|業務の実例を試す|設備停止、欠測値、使用量計算、�
 | マスターデータと作業履歴を管理する | [LOOKUP](/ja/dbms-v2/tables/lookup/) | [TRANSACTION](/ja/dbms-v2/tables/transaction/) |
 | サーバーのファイルを照会し結果を出力する | [ファイルの直接照会](/ja/dbms-v2/files/read/) | [ファイルに保存](/ja/dbms-v2/files/export/) |
 | アプリケーションから入力・クエリを行う | [接続方式の選択](/ja/dbms-v2/connect/selection-integration-method/) | [SDK 対応表](/ja/dbms-v2/connect/sdk-support-scope/) |
-| SQL の作成時や実行時のエラーを調べる | [SQLリファレンス](/ja/dbms-v2/sql/) | [エラー番号一覧](/ja/dbms-v2/reference/error-codes/) |
+| SQL の作成時や実行時のエラーを調べる | [SQL リファレンス](/ja/dbms-v2/sql/) | [エラー番号一覧](/ja/dbms-v2/reference/error-codes/) |
 | 設備文書を検索し、根拠に基づいて回答する | [AI とベクトル検索](/ja/dbms-v2/ai-search/) | [設備資料の検索](/ja/dbms-v2/cookbook/manual-search/) |
 | 運用、バックアップ、権限を設定する | [運用とデプロイ](/ja/dbms-v2/operations/) | [バックアップと復旧](/ja/dbms-v2/operations/admin/backup-restore-mount/)、[アカウントと権限](/ja/dbms-v2/operations/security/) |
 | 入力・照会の遅延や障害を調査する | [トラブルシューティング](/ja/dbms-v2/troubleshooting/) | [性能チューニング](/ja/dbms-v2/operations/tuning/) |

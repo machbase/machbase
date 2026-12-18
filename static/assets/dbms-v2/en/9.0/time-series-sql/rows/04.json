@@ -1,7 +1,7 @@
 {
   "index": 182,
   "topic": "rows",
-  "title": "COUNT=0 on an Empty Frame",
+  "title": "COUNT returns zero for an empty frame",
   "file": "rows/04.sql",
   "status": "PASS",
   "rows": [

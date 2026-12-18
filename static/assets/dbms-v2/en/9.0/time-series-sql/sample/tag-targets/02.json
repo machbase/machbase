@@ -1,7 +1,7 @@
 {
   "index": 129,
   "topic": "sample/tag-targets",
-  "title": "Choosing the Earlier Observation at Equal Distance",
+  "title": "Choose the earlier reading at equal distances",
   "file": "sample/tag-targets/02.sql",
   "status": "PASS",
   "rows": [

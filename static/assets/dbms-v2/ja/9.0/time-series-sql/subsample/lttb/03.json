@@ -1,7 +1,7 @@
 {
   "index": 138,
   "topic": "subsample/lttb",
-  "title": "入力より大きいtargetを指定する",
+  "title": "入力行数より大きな目標を指定する",
   "file": "subsample/lttb/03.sql",
   "status": "PASS",
   "rows": [

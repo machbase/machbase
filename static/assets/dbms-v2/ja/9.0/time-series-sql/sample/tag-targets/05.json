@@ -1,7 +1,7 @@
 {
   "index": 132,
   "topic": "sample/tag-targets",
-  "title": "完全一致がなければNULLになる",
+  "title": "同時刻の測定がなければ NULL を返す",
   "file": "sample/tag-targets/05.sql",
   "status": "PASS",
   "rows": [

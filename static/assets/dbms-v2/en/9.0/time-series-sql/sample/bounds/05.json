@@ -1,7 +1,7 @@
 {
   "index": 113,
   "topic": "sample/bounds",
-  "title": "An Empty Output Range",
+  "title": "Return no rows for an empty range",
   "file": "sample/bounds/05.sql",
   "status": "PASS",
   "rows": [],

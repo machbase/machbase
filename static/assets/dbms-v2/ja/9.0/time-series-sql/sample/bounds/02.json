@@ -1,7 +1,7 @@
 {
   "index": 110,
   "topic": "sample/bounds",
-  "title": "出力のTOは含まれない",
+  "title": "出力範囲の TO を除外する",
   "file": "sample/bounds/02.sql",
   "status": "PASS",
   "rows": [

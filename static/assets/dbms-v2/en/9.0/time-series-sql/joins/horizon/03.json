@@ -1,7 +1,7 @@
 {
   "index": 49,
   "topic": "joins/horizon",
-  "title": "Event time only",
+  "title": "Look up only the event time",
   "file": "joins/horizon/03.sql",
   "status": "PASS",
   "rows": [

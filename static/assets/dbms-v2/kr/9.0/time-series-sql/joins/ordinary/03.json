@@ -1,0 +1,21 @@
+{
+  "index": 57,
+  "topic": "joins/ordinary",
+  "title": "INNER JOIN 뒤에서 두 ID의 NULL 여부 확인",
+  "file": "joins/ordinary/03.sql",
+  "status": "PASS",
+  "rows": [
+    [
+      1,
+      101
+    ],
+    [
+      1,
+      102
+    ]
+  ],
+  "columns": [
+    "LEFT_ID",
+    "RIGHT_ID"
+  ]
+}

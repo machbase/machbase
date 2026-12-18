@@ -1,7 +1,7 @@
 {
   "index": 86,
   "topic": "sample/basic",
-  "title": "Aggregation in 2-Second Buckets",
+  "title": "Group readings into two-second buckets",
   "file": "sample/basic/03.sql",
   "status": "PASS",
   "rows": [

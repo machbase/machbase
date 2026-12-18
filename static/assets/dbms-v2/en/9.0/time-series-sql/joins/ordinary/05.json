@@ -1,7 +1,7 @@
 {
   "index": 59,
   "topic": "joins/ordinary",
-  "title": "LEFT: All Combinations and the Unmatched",
+  "title": "Find pairs and unmatched rows with LEFT JOIN",
   "file": "joins/ordinary/05.sql",
   "status": "PASS",
   "rows": [

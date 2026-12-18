@@ -64,7 +64,7 @@ query/time-zones|시간대 변환|같은 사건이 서울과 뉴욕에서 언제
 
 {{< v2-path "개별 실습" "빈 실습 DB 확인" "공통 데이터 한 번 입력" "선택한 SQL과 결과 비교" "실습을 마치고 정리" >}}
 
-[전체 실습 자료](/assets/dbms-9.0/time-series-sql/samples.zip)를 내려받습니다.
+[전체 실습 자료](/assets/dbms-v2/kr/9.0/time-series-sql/samples.zip)를 내려받습니다.
 `setup.sql`은 `TS13_`로 시작하는 테이블 **20개**를 만들고 예제 데이터를 넣습니다.
 운영 데이터와 분리한 9.0 Standard 실습용 DB에서 진행하세요.
 [테이블 이름 목록](#전체-정리-sql)을 눈으로 확인하고 같은 이름의 기존 객체가 있으면 먼저 다른 DB를 선택합니다.
@@ -74,7 +74,7 @@ query/time-zones|시간대 변환|같은 사건이 서울과 뉴욕에서 언제
 | 방법 | 시작할 파일 | 끝난 뒤 |
 |---|---|---|
 | 한 문장씩 실행하며 결과 비교 | [setup.sql](/assets/dbms-9.0/time-series-sql/setup.sql) | 다른 예제를 계속 실행할 수 있음 |
-| 정상 예제 163개를 한 번에 실행 | [all-normal.sql](/assets/dbms-9.0/time-series-sql/all-normal.sql) | 준비부터 마지막 테이블 삭제까지 수행 |
+| 정상 예제 163개를 한 번에 실행 | [all-normal.sql](/assets/dbms-v2/kr/9.0/time-series-sql/all-normal.sql) | 준비부터 마지막 테이블 삭제까지 수행 |
 | Python으로 예상 결과와 대조 | 압축 파일의 `README.md`와 `verify_samples.py` | 자체 준비와 정리 절차 수행 |
 
 > 세 방법은 각각 **비어 있는 실습 DB**에서 시작합니다. 이미 `setup.sql`을 실행했다면

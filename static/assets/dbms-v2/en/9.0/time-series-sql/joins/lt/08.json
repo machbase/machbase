@@ -1,7 +1,7 @@
 {
   "index": 18,
   "topic": "joins/lt",
-  "title": "LAST Selection by Logical Order at the Same Time",
+  "title": "Use LAST to select the highest sequence number",
   "file": "joins/lt/08.sql",
   "status": "PASS",
   "rows": [

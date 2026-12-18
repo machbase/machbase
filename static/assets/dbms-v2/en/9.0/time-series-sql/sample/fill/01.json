@@ -1,7 +1,7 @@
 {
   "index": 92,
   "topic": "sample/fill",
-  "title": "Omitting the Rows for Empty Buckets",
+  "title": "Omit empty buckets",
   "file": "sample/fill/01.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 15,
   "topic": "joins/lt",
-  "title": "最終WHEREで選択結果を絞る",
+  "title": "結合後の結果を WHERE で絞る",
   "file": "joins/lt/05.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 152,
   "topic": "subsample/m4",
-  "title": "An Invalid Algorithm Argument",
+  "title": "Why the target must be at least two",
   "file": "subsample/m4/04.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_SUBSAMPLE_TARGET)."

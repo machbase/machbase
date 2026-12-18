@@ -1,7 +1,7 @@
 {
   "index": 97,
   "topic": "sample/fill",
-  "title": "バケット集計値の間を線形補間する",
+  "title": "バケットの集計値の間を線形補間する",
   "file": "sample/fill/06.sql",
   "status": "PASS",
   "rows": [

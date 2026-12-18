@@ -1,7 +1,7 @@
 {
   "index": 16,
   "topic": "joins/lt",
-  "title": "右入力を先に絞る",
+  "title": "結合前に右側の入力を絞る",
   "file": "joins/lt/06.sql",
   "status": "PASS",
   "rows": [

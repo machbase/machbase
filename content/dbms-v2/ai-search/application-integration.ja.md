@@ -30,7 +30,7 @@ description: SDK の入力型、モデルの次元数、戻り値の形式をそ
 
 ## Python で再帰クエリを実行する {#run-a-recursive-query-in-python}
 
-SQLに入れるID、KB、深さは文字列で連結せずバインドします。`prepared=True` のカーソルを 再利用すれば、同じSQLを開始点と深さだけ変えて何度でも実行できます。
+SQL に入れる ID、KB、深さは文字列で連結せずバインドします。`prepared=True` のカーソルを再利用すれば、同じ SQL を開始点と深さだけ変えて何度でも実行できます。
 
 次のコードを `89_recursive.py` として保存します。DBMS 9.0 と Python SDK をインストールし、[関係モデル](/ja/dbms-v2/ai-search/knowledge-model/)の実習で作ったテーブルを残しておく必要があります。
 
@@ -89,13 +89,13 @@ python3 89_recursive.py
 この例は `UNION ALL` を使うため、同じノード 1 に向かう 2 つの関係を両方数えます。運用時にはノードと根拠の公開状態や利用者の範囲も確認する[関係の検索](/ja/dbms-v2/ai-search/graph-search/#evidence)を参照してください。
 
 - 一つのカーソルを複数のスレッドで同時に使用しません。
-- 値はバインドできますが、テーブル名のようなSQL識別子や構文はバインドできません。アプリが 使うテーブル名と述語の方針は別に検証する必要があります。
+- 値はバインドできますが、テーブル名のような SQL 識別子や構文はバインドできません。アプリが使うテーブル名と述語の方針は別に検証する必要があります。
 
-EXPLAINはprepared modeで実行できません。計画を読むときは、業務クエリ用のprepared カーソルとは 別に通常の `conn.cursor()` を作り、`EXPLAIN ...` または `EXPLAIN FULL ...` を実行します。
+EXPLAIN は prepared mode で実行できません。計画を読むときは、業務クエリ用の prepared カーソルとは別に通常の `conn.cursor()` を作り、`EXPLAIN ...` または `EXPLAIN FULL ...` を実行します。
 
 <a id="sdk-vector-ref"></a>
 
-## 言語別のVECTOR連携 {#sdk-vector}
+## 言語別の VECTOR 連携 {#sdk-vector}
 
 言語は 1 つだけ選んでも構いません。同じ DB と所有者で、以下のテーブルを **1 回だけ** 作成してください。言語ごとに異なる主キーを使います。検索と入力の権限、テーブル作成には DDL 権限が必要です。
 
@@ -137,9 +137,9 @@ finally:
 
 プログラムが表示するのは ID 1 だけで、値は `[0.25,-1,0]` です。準備済みカーソルを閉じた後、同じ接続の Append で送った ID 11 と 12 は[確認用 SELECT](#verify-sdk) で照合します。それぞれ `[1,0,0]` と SQL NULL です。途中でエラーが発生したら、どの ID まで保存されたかを確認してから再入力してください。
 
-- bind: listやtupleをnative VECTORの対象としてそのまま渡します。名前バインドと `executemany` も 使用できます。
-- 照会: 結果はlistとして返ります。
-- JSONの経路を使う場合は、数値文字列を `TO_VECTOR(?,3)` に渡します。
+- bind: list や tuple を native VECTOR の対象としてそのまま渡します。名前バインドと `executemany` も使用できます。
+- 照会: 結果は list として返ります。
+- JSON の経路を使う場合は、数値文字列を `TO_VECTOR(?,3)` に渡します。
 
 ### JDBC {#jdbc}
 
@@ -181,11 +181,11 @@ javac -cp "$JDBC_JAR" SdkVector89.java
 java -cp ".:$JDBC_JAR" SdkVector89
 ```
 
-classpathの区切り文字は、LinuxとmacOSでは `:`、Windowsのnative Javaでは `;` です。期待される出力は `[0.25, -1.0, 0.0]` です。
+classpath の区切り文字は、Linux と macOS では `:`、Windows の native Java では `;` です。期待される出力は `[0.25, -1.0, 0.0]` です。
 
-- bind・照会: `MachVector` を使用し、内部でFLOAT32値の独立した複製を管理します。
-- metadata: 型は `Types.OTHER`、型名はVECTOR、precisionは次元です。
-- SQL NULL: `setObject(i,null)` または `setNull(i,Types.OTHER)` で入れ、読むときは `getObject` の NULLを確認します。
+- bind ・照会: `MachVector` を使用し、内部で FLOAT32 値の独立した複製を管理します。
+- metadata: 型は `Types.OTHER`、型名は VECTOR、precision は次元です。
+- SQL NULL: `setObject(i,null)` または `setNull(i,Types.OTHER)` で入れ、読むときは `getObject` の NULL を確認します。
 
 ### Node.js / TypeScript {#nodejs--typescript}
 
@@ -222,14 +222,14 @@ main().catch(error => { console.error(error); process.exitCode = 1; });
 
 - bind: `new Vector(number[] | Float32Array | Float64Array)` を使用します。
 - 照会: 結果は `Vector` で、`toArray()` は独立した `Float32Array` の複製を返します。
-- SQL NULL: VECTORの対象に `null` を渡すと、値全体がSQL NULLになります。
+- SQL NULL: VECTOR の対象に `null` を渡すと、値全体が SQL NULL になります。
 - stream APPEND: `appendOpen(table, columns)` → `stream.append(rows)` → `stream.close()` の順に呼び出し、接続は `conn.end()` で閉じます。
 
 ### .NET 統合コネクターと 4.0-full {#net-unified-connector-and-4-0-full}
 
 次の例では .NET 8 のコンソールプロジェクトでローカルの統合コネクターパッケージと `4.0-full` を選びます。DLL だけを入手した場合は[プロジェクトから直接参照](/ja/dbms-v2/connect/net-connector/#install)してください。以下の接続文字列は接続値にセミコロンが含まれないことを前提にしています。
 
-`M89_NUGET_VERSION` には、実際に受け取ったnupkgのパッケージバージョンを入れます。プロトコルバージョンである CMI 4.0.5とNuGetパッケージのバージョン文字列は、互いに異なる値です。
+`M89_NUGET_VERSION` には、実際に受け取った nupkg のパッケージバージョンを入れます。プロトコルバージョンである CMI 4.0.5 と NuGet パッケージのバージョン文字列は、互いに異なる値です。
 
 ```bash
 dotnet new console --framework net8.0 --output m89-dotnet
@@ -238,7 +238,7 @@ dotnet add m89-dotnet package UniMachNetConnector \
   --version "$M89_NUGET_VERSION" --source /path/to/local/nupkg-directory
 ```
 
-`m89-dotnet/Program.cs` を次の内容に置き換え、`dotnet run --project m89-dotnet` で実行します。 4.0やfull providerを直接参照する場合は、接続文字列からUniversal専用の `Protocol` キーを 削除します。
+`m89-dotnet/Program.cs` を次の内容に置き換え、`dotnet run --project m89-dotnet` で実行します。4.0 や full provider を直接参照する場合は、接続文字列から Universal 専用の `Protocol` キーを削除します。
 
 ```csharp
 using System;
@@ -275,7 +275,7 @@ using (var reader = cmd.ExecuteReader()) {
 - 照会: `GetFieldValue<MachVector>()` または `GetFieldValue<float[]>()` で読みます。
 - SQL NULL: `MachDBType=MachDBType.VECTOR` に `Value=DBNull.Value` を指定します。
 
-旧来の2.xと3.0のproviderにはnative VECTORのサポートはありません。
+旧来の 2.x と 3.0 の provider には native VECTOR のサポートはありません。
 
 ### Go database/sql {#go-databasesql}
 
@@ -367,6 +367,8 @@ go run -buildvcs=false .
 
 出力は `[0.25 -1 0]` です。`api.Vector` が見つからない場合は、インストールしたモジュールが VECTOR に対応しているか確認します。`driver: bad connection` の場合は、再入力の前に同じホストとポートで[基本の接続確認](/ja/dbms-v2/connect/go/#first-query)を行ってください。
 
+接続確認のコードでもドライバーのインポート先を `github.com/machbase/neo-client/v2` に変更し、VECTOR の実習と**同じバージョン**を使います。v1 で接続できても v2 で `SELECT EDITION FROM V$VERSION` が失敗する場合は、サーバーと v2 ドライバーの互換性を確認してください。
+
 Go では固定の `VECTOR(3)` 列にちょうど 3 要素を渡す必要があります。短い入力を 0 で埋める SDK とは動作が異なります。
 
 モデルを別のプロセスやサービスで実行する場合も、取得した float32 配列を `api.Vector(vector)` で渡せます。Go の DB クライアント自体には ONNX は不要です。
@@ -375,7 +377,7 @@ Go では固定の `VECTOR(3)` 列にちょうど 3 要素を渡す必要があ�
 
 ### 入力結果の照合と C 連携 {#verify-sdk}
 
-五つの言語をすべて一度ずつ実行した場合、ID1～5は `[0.25,-1,0]`、ID11は `[1,0,0]`、ID12はNULLで、合計7行です。
+五つの言語をすべて一度ずつ実行した場合、ID1～5 は `[0.25,-1,0]`、ID11 は `[1,0,0]`、ID12 は NULL で、合計 7 行です。
 
 ```sql
 SELECT ID,VECTOR_TO_JSON(V) AS VJSON FROM M89_SDK ORDER BY ID;
@@ -385,7 +387,7 @@ SELECT COUNT(*) AS NULL_ROWS FROM M89_SDK WHERE V IS NULL;
 
 上の 5 言語をすべて実行した場合は `N=7`、`NULL_ROWS=1` です。以下の C 関数も 1 回実行して再度取得すると `N=8`、`NULL_ROWS=1` になります。一部の言語だけで実行した場合は[言語別の入力 ID](#sdk-vector) と照合してください。
 
-C CLI/ODBCは `SQL_MACHBASE_VECTOR` を対象の型として使い、値は `SQL_C_CHAR` の数値JSONか `SQL_C_BINARY` のlittle-endian FLOAT32として渡します。
+C CLI/ODBC は `SQL_MACHBASE_VECTOR` を対象の型として使い、値は `SQL_C_CHAR` の数値 JSON か `SQL_C_BINARY` の little-endian FLOAT32 として渡します。
 
 次は接続済みの有効な `SQLHSTMT` で ID 80 を入力する関数です。接続、診断、ハンドルの寿命は呼び出し側の C プログラムで管理します。
 
@@ -410,7 +412,7 @@ SQLRETURN insert_vector(SQLHSTMT stmt) {
 
 V2 APPEND のペイロード長は、宣言した次元数に 4 バイトを掛けた値に合わせます。長さの指定がない旧 `SQLAppendData(void**)` には VECTOR を渡さないでください。
 
-embedded Cは `MachEngineBindParam` と `MachEngineAppendParam` の `mVector`、 および `MachBindParam`/`MachAppendData`/`MachColumnDataVector` の経路を使用します。
+embedded C は `MachEngineBindParam` と `MachEngineAppendParam` の `mVector`、および `MachBindParam`/`MachAppendData`/`MachColumnDataVector` の経路を使用します。
 
 MachEngine の公開 API は成功時に 0、失敗時に **正の値も含む 0 以外のエラーコード** を返します。`<0` だけで判定すると失敗を見落とします。
 

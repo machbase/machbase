@@ -1,7 +1,7 @@
 {
   "index": 187,
   "topic": "rows",
-  "title": "Per-Device Frames Never Cross into Each Other",
+  "title": "Keep frames within device boundaries",
   "file": "rows/09.sql",
   "status": "PASS",
   "rows": [

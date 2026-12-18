@@ -1,7 +1,7 @@
 {
   "index": 91,
   "topic": "sample/basic",
-  "title": "A Separated Number and Unit Are Rejected",
+  "title": "Write the number and unit without a space",
   "file": "sample/basic/08.sql",
   "status": "EXPECTED_ERROR",
   "error": "2380 - SAMPLE BY requires a positive interval with one unit: ns, us, ms, s, m, h, d, w, mo, or y. Examples: 1ns, 1mo."

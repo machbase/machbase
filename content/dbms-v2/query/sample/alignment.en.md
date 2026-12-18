@@ -47,7 +47,7 @@ For `TIME ZONE`, use an IANA zone name included with the product. The examples u
 
 The daily examples below display absolute timestamps in nanoseconds. Compare them to see where midnight falls for each region.
 
-The full definition of the writing order and argument restrictions is in [the full BNF of SAMPLE, FILL, ALIGN, and EXPECT KEYS](/dbms-v2/sql/syntax/sample-fill-syntax/).
+For the clause order and argument restrictions, see [the full BNF of SAMPLE, FILL, ALIGN, and EXPECT KEYS](/dbms-v2/sql/syntax/sample-fill-syntax/).
 
 Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run `setup.sql` before trying the SQL below.
 
@@ -59,13 +59,13 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 | 2 | [Midnight in Seoul](#example-2) | Success |
 | 3 | [Midnight in Bangkok](#example-3) | Success |
 | 4 | [Shift midnight by 30 minutes with OFFSET](#example-4) | Success |
-| 5 | [Shared 2-second buckets on a calendar boundary](#example-5) | Success |
-| 6 | [2-second buckets from each series' first observation](#example-6) | Success |
-| 7 | [Setting a 2-second axis with a 1-second origin via FROM](#example-7) | Success |
+| 5 | [Align two-second buckets to the same calendar boundaries](#example-5) | Success |
+| 6 | [Start two-second buckets at each series’ first reading](#example-6) | Success |
+| 7 | [Start two-second buckets at 1 second using FROM](#example-7) | Success |
 | 8 | [A 23-hour day when daylight saving starts](#example-8) | Success |
 | 9 | [A 25-hour day when daylight saving ends](#example-9) | Success |
-| 10 | [A numeric offset is not a TIME ZONE name](#example-10) | Expected error |
-| 11 | [An invalid time format for OFFSET](#example-11) | Expected error |
+| 10 | [TIME ZONE requires a region name](#example-10) | Expected error |
+| 11 | [Invalid clock time in OFFSET](#example-11) | Expected error |
 
 ## 1. Midnight UTC {#example-1}
 
@@ -80,7 +80,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 ) s ORDER BY BUCKET;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | BUCKET_NS | N |
 | --- | --- |
@@ -100,7 +100,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 ) s ORDER BY BUCKET;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | BUCKET_NS | N |
 | --- | --- |
@@ -120,7 +120,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 ) s ORDER BY BUCKET;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | BUCKET_NS | N |
 | --- | --- |
@@ -140,14 +140,14 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 ) s ORDER BY BUCKET;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | BUCKET_NS | N |
 | --- | --- |
 | 1798644600000000000 | 18 |
 
 
-## 5. Shared 2-Second Buckets on a Calendar Boundary {#example-5}
+## 5. Align two-second buckets to the same calendar boundaries {#example-5}
 
 A and B are aggregated together into 2-second buckets. With `CALENDAR` alignment the two series share **the same boundaries** (0, 2, and 4 seconds). A gives 20, 24, and 30 at 0, 2, and 4 seconds, and B gives 10 and 16 at 0 and 4 seconds. The bucket times match, so the values of the two machines can be placed in the same row and compared.
 
@@ -161,7 +161,7 @@ SAMPLE BY 2s   ALIGN TO CALENDAR TIME ZONE 'UTC'
 ) s ORDER BY NAME,B;
 ```
 
-The result is **5 rows**.
+The query returns **5 rows**.
 
 | NAME | BUCKET | V |
 | --- | --- | --- |
@@ -172,7 +172,7 @@ The result is **5 rows**.
 | B | 4 | 16 |
 
 
-## 6. 2-Second Buckets from Each Series' First Observation {#example-6}
+## 6. Start two-second buckets at each series’ first reading {#example-6}
 
 Switching to `ALIGN TO FIRST OBSERVATION` changes the result. A's first observation is at 0 seconds, so its buckets are 0, 2, and 4 seconds as in example 5, but B's first observation is at 1 second, so B's buckets become **1 and 3 seconds**.
 
@@ -188,7 +188,7 @@ SAMPLE BY 2s   ALIGN TO FIRST OBSERVATION
 ) s ORDER BY NAME,B;
 ```
 
-The result is **5 rows**.
+The query returns **5 rows**.
 
 | NAME | BUCKET | V |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ The result is **5 rows**.
 | B | 3 | 16 |
 
 
-## 7. Setting a 2-Second Axis with a 1-Second Origin via FROM {#example-7}
+## 7. Start two-second buckets at 1 second using FROM {#example-7}
 
 Setting `FROM` to 1 second makes the bucket origin 1 second, giving `[1,3)`, `[3,5)`, and `[5,7)`. The `[1,3)` bucket receives the 2-second observation and gives 24, `[3,5)` is empty and NULL, and `[5,7)` gives 30 from the 5-second observation. The 0-second observation is earlier than the origin and does not appear in the output. When you need an origin other than the calendar boundary, set the axis directly with `FROM` like this.
 
@@ -213,7 +213,7 @@ SAMPLE BY 2s FROM FROM_TIMESTAMP(1798729201000000000) TO FROM_TIMESTAMP(17987292
 ) s ORDER BY NAME,B;
 ```
 
-The result is **3 rows**.
+The query returns **3 rows**.
 
 | NAME | BUCKET | V |
 | --- | --- | --- |
@@ -236,7 +236,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 ) s ORDER BY BUCKET;
 ```
 
-The result is **3 rows**.
+The query returns **3 rows**.
 
 | BUCKET_NS | N |
 | --- | --- |
@@ -259,7 +259,7 @@ SELECT TO_TIMESTAMP(BUCKET) AS BUCKET_NS,N FROM (
 ) s ORDER BY BUCKET;
 ```
 
-The result is **3 rows**.
+The query returns **3 rows**.
 
 | BUCKET_NS | N |
 | --- | --- |
@@ -268,7 +268,7 @@ The result is **3 rows**.
 | 1730070000000000000 | 1 |
 
 
-## 10. A Numeric Offset Is Not a TIME ZONE Name {#example-10}
+## 10. TIME ZONE requires a region name {#example-10}
 
 `'+09:00'` is a numeric offset rather than a zone name and is rejected. A numeric offset carries no DST transition information and cannot determine calendar boundaries. Use an IANA zone name such as `'Asia/Seoul'`, or `'UTC'`. To shift the boundary by a constant amount, use `WITH OFFSET`.
 
@@ -282,14 +282,14 @@ SAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE '+09:00'
 ) s ORDER BY NAME,B;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2229 - Invalid argument value for function (TIME ZONE).
 ```
 
 
-## 11. An Invalid Time Format for OFFSET {#example-11}
+## 11. Invalid clock time in OFFSET {#example-11}
 
 Write a valid `HH:MI` time in `WITH OFFSET`. Hour 25 is invalid. To move the boundary 30 minutes later, use `00:30` as in [example 4](#example-4).
 
@@ -303,7 +303,7 @@ SAMPLE BY 1s   ALIGN TO CALENDAR WITH OFFSET '25:00'
 ) s ORDER BY NAME,B;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2229 - Invalid argument value for function (SAMPLE WITH OFFSET).

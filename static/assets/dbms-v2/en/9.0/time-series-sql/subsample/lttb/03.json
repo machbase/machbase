@@ -1,7 +1,7 @@
 {
   "index": 138,
   "topic": "subsample/lttb",
-  "title": "A target Larger than the Input",
+  "title": "Set a target larger than the input",
   "file": "subsample/lttb/03.sql",
   "status": "PASS",
   "rows": [

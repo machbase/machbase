@@ -1,7 +1,7 @@
 {
   "index": 24,
   "topic": "joins/nearest",
-  "title": "A Query with the Tolerance Omitted",
+  "title": "Omit the tolerance",
   "file": "joins/nearest/04.sql",
   "status": "PASS",
   "rows": [

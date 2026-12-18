@@ -1,7 +1,7 @@
 {
   "index": 112,
   "topic": "sample/bounds",
-  "title": "WHEREで除いた端点は読み直さない",
+  "title": "WHERE で補間の端点を除いた場合",
   "file": "sample/bounds/04.sql",
   "status": "PASS",
   "rows": [

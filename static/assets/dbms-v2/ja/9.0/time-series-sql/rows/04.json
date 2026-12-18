@@ -1,7 +1,7 @@
 {
   "index": 182,
   "topic": "rows",
-  "title": "空のフレームでCOUNTは0になる",
+  "title": "空のフレームで COUNT が 0 を返す",
   "file": "rows/04.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 98,
   "topic": "sample/fill",
-  "title": "A Different Policy per Aggregate Output",
+  "title": "Set a policy for each aggregate column",
   "file": "sample/fill/07.sql",
   "status": "PASS",
   "rows": [

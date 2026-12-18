@@ -1,7 +1,7 @@
 {
   "index": 133,
   "topic": "sample/tag-targets",
-  "title": "Interpolating the Source at a Tag Set's Reference Time",
+  "title": "Interpolate each tag at the target time",
   "file": "sample/tag-targets/06.sql",
   "status": "PASS",
   "rows": [

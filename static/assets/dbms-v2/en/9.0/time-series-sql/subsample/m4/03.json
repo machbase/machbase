@@ -1,7 +1,7 @@
 {
   "index": 151,
   "topic": "subsample/m4",
-  "title": "Preserving a Small Input in Full",
+  "title": "Keep a small input intact",
   "file": "subsample/m4/03.sql",
   "status": "PASS",
   "rows": [

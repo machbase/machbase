@@ -1,7 +1,7 @@
 {
   "index": 71,
   "topic": "joins/splice",
-  "title": "最初のeventより前のmotorを確認する",
+  "title": "最初のアラームより前のモーターの測定",
   "file": "joins/splice/05.sql",
   "status": "PASS",
   "rows": [

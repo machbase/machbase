@@ -1,7 +1,7 @@
 {
   "index": 66,
   "topic": "joins/ordinary",
-  "title": "共通データではRIGHTも108行になる",
+  "title": "共通データの RIGHT JOIN で 108 行になる理由",
   "file": "joins/ordinary/12.sql",
   "status": "PASS",
   "rows": [

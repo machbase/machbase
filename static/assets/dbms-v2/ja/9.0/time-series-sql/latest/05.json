@@ -1,7 +1,7 @@
 {
   "index": 79,
   "topic": "latest",
-  "title": "最新選択の前に値を絞る",
+  "title": "最新行を選ぶ前に値を絞る",
   "file": "latest/05.sql",
   "status": "PASS",
   "rows": [

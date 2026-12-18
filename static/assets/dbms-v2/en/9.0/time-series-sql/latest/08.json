@@ -1,7 +1,7 @@
 {
   "index": 82,
   "topic": "latest",
-  "title": "A Non-DATETIME LATEST Axis Is Rejected",
+  "title": "Why LATEST needs a DATETIME axis",
   "file": "latest/08.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_TS_TYPE)."

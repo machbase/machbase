@@ -1,7 +1,7 @@
 {
   "index": 130,
   "topic": "sample/tag-targets",
-  "title": "Keeping the Tag Row When outside the Tolerance",
+  "title": "Keep the tag when no reading is within tolerance",
   "file": "sample/tag-targets/03.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 109,
   "topic": "sample/bounds",
-  "title": "WHERE Alone Does Not Extend the Output Axis",
+  "title": "Why WHERE alone leaves the output range unchanged",
   "file": "sample/bounds/01.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 167,
   "topic": "subsample/sdt",
-  "title": "偏差0でも直線は両端だけになる",
+  "title": "偏差 0 でも直線なら両端だけが残る",
   "file": "subsample/sdt/03.sql",
   "status": "PASS",
   "rows": [

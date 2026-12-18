@@ -1,7 +1,7 @@
 {
   "index": 56,
   "topic": "joins/ordinary",
-  "title": "INNER: Restricting Candidate Values in the ON",
+  "title": "Limit INNER JOIN candidates in ON",
   "file": "joins/ordinary/02.sql",
   "status": "PASS",
   "rows": [

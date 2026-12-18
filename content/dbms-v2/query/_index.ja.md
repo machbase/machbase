@@ -32,11 +32,11 @@ query/time-zones|タイムゾーン変換|同じイベントがソウルとニ�
 
 | 節 | 内容 |
 |---|---|
-| [時系列JOIN](/ja/dbms-v2/query/joins/) | イベント発生時の状態、補間、時間窓、変化点 · [同じ機器の 2 つのセンサーを結合する](/ja/dbms-v2/query/joins/splice/#single-key) · [工場と設備の組み合わせで識別する](/ja/dbms-v2/query/joins/interpolate/#factory-device) |
+| [時系列 JOIN](/ja/dbms-v2/query/joins/) | イベント発生時の状態、補間、時間窓、変化点 · [同じ機器の 2 つのセンサーを結合する](/ja/dbms-v2/query/joins/splice/#single-key) · [工場と設備の組み合わせで識別する](/ja/dbms-v2/query/joins/interpolate/#factory-device) |
 | [LATEST ON](/ja/dbms-v2/query/latest/) | タグ・グループごとの最新観測 |
 | [SAMPLE BY と FILL](/ja/dbms-v2/query/sample/) | 時間集計、欠測処理、範囲、整列 |
 | [SUBSAMPLE](/ja/dbms-v2/query/subsample/) | 実測値を選び出す 6 つの方法 |
-| [サンプリングの応用](/ja/dbms-v2/query/sampling-advanced/) | 期待キー、相互参照するPREV、ウィンドウ形式 |
+| [サンプリングの応用](/ja/dbms-v2/query/sampling-advanced/) | 期待キー、相互参照する PREV、ウィンドウ形式 |
 | [ROWS ウィンドウフレーム](/ja/dbms-v2/query/rows/) | 移動集計と累積集計 · [集計範囲と表示範囲](/ja/dbms-v2/query/rows/#filter-scope) |
 | [センサー別の変化量](/ja/dbms-v2/sql/syntax/window-function-over-syntax/#window-expressions) | `LAG`, `LEAD`, `ABS` · [ウィンドウ式の実習ファイル](/assets/dbms-v2/ja/9.0/time-series-sql/window-expression/samples.zip) |
 | [行を選ぶ集計と誤差を補正する合計](/ja/dbms-v2/query/aggregates/) | 基準に合う行の選択と合計の誤差補正 |
@@ -45,18 +45,18 @@ query/time-zones|タイムゾーン変換|同じイベントがソウルとニ�
 | [日付と時刻の計算](/ja/dbms-v2/query/date-arithmetic/) | 暦上の 1 日と 24 時間の違い |
 | [タイムゾーン別のデータ分析](/ja/dbms-v2/query/time-zones/) | 地域別の集計日 |
 
-## SQL構文と関数リファレンス {#sql-syntax-and-function-reference}
+## SQL 構文と関数リファレンス {#sql-syntax-and-function-reference}
 
 | トピック | 正式な構文・関数 |
 |---|---|
 | 時系列 JOIN | [TIMESTAMP、TIE、7 種類の時系列 JOIN](/ja/dbms-v2/sql/syntax/time-series-join-syntax/) |
 | 最新観測 | [LATEST ON](/ja/dbms-v2/sql/syntax/latest-on-syntax/) |
 | 集計と欠測 | [SAMPLE, FILL, ALIGN, EXPECT KEYS](/ja/dbms-v2/sql/syntax/sample-fill-syntax/) |
-| 元の観測の選択 | [SUBSAMPLE句](/ja/dbms-v2/sql/syntax/subsample-syntax/)と[選択ウィンドウ関数](/ja/dbms-v2/sql/functions/subsample/) |
-| 移動・累積集計 | [OVERとROWSのBNF](/ja/dbms-v2/sql/syntax/window-function-over-syntax/#rows-bnf) |
+| 元の観測の選択 | [SUBSAMPLE 句](/ja/dbms-v2/sql/syntax/subsample-syntax/)と[選択ウィンドウ関数](/ja/dbms-v2/sql/functions/subsample/) |
+| 移動・累積集計 | [OVER と ROWS の BNF](/ja/dbms-v2/sql/syntax/window-function-over-syntax/#rows-bnf) |
 | 選択・補正集計 | [集計関数の各項目](/ja/dbms-v2/sql/functions/aggregation/#first_not_null) |
-| ピボット | [PIVOTのBNF](/ja/dbms-v2/sql/syntax/pivot-syntax/#pivot-bnf) |
-| 元の観測の追跡 | [WITH SOURCEとWITH PROVENANCE](/ja/dbms-v2/sql/syntax/source-provenance-syntax/) |
+| ピボット | [PIVOT の BNF](/ja/dbms-v2/sql/syntax/pivot-syntax/#pivot-bnf) |
+| 元の観測の追跡 | [WITH SOURCE と WITH PROVENANCE](/ja/dbms-v2/sql/syntax/source-provenance-syntax/) |
 
 ## 実習の準備 {#exercise-setup}
 
@@ -119,11 +119,11 @@ machsql -s 127.0.0.1 -P 5656 -u SYS -p MANAGER --timezone +0900 -f joins/asof/01
 
 ## 時刻と結果表 {#times-and-result-tables}
 
-共通の基準は**2027-01-01 00:00:00 +09:00**、絶対ナノ秒は `1798729200000000000` です。 入力はFROM_TIMESTAMPを使い、日付文字列の解釈差を避けます。 EVENT_S、MOTOR_S、Sなどは基準からの経過秒、TIME_NSは元の絶対ナノ秒です。 DATETIMEの表示形式やタイムゾーンはクライアントとセッションの設定で変わることがあります。 絶対時刻の比較にはTO_TIMESTAMP値を使います。 SAMPLEのTIME ZONEはバケット境界の設定であり、表示設定とは異なります。
+共通の基準は**2027-01-01 00:00:00 +09:00**、絶対ナノ秒は `1798729200000000000` です。入力は FROM_TIMESTAMP を使い、日付文字列の解釈差を避けます。EVENT_S、MOTOR_S、S などは基準からの経過秒、TIME_NS は元の絶対ナノ秒です。DATETIME の表示形式やタイムゾーンはクライアントとセッションの設定で変わることがあります。絶対時刻の比較には TO_TIMESTAMP 値を使います。SAMPLE の TIME ZONE はバケット境界の設定であり、表示設定とは異なります。
 
 結果が長い場合、表には先頭の数行と総行数を示します。結果全体を収めた JSON の `rows` では SQL の NULL を `null` で表します。浮動小数点数の末尾の桁は表示精度によって変わる場合があります。結合対象の行がなかったのか、行はあっても測定値がなかったのかは[元データと出所](/ja/dbms-v2/query/provenance/)で区別します。暦と夏時間の例では `TS13_CAL` に用意した 2024 年の時刻を使います。
 
-## 準備SQLの全文 {#the-full-setup-sql}
+## 準備 SQL の全文 {#the-full-setup-sql}
 
 次の内容はダウンロードした `setup.sql` と同じです。ファイルを実行済みの場合、このブロックは参照のみにしてください。
 
@@ -273,7 +273,7 @@ EXEC TABLE_FLUSH(TS13_PIVOT);
 EXEC TABLE_FLUSH(TS13_CAL);
 ```
 
-## 後片付けSQLの全文 {#the-full-cleanup-sql}
+## 後片付け SQL の全文 {#the-full-cleanup-sql}
 
 以下は `cleanup.sql` と同じ内容です。準備中に失敗した文がある場合は、実際に作成されたオブジェクトを先に確認してください。
 

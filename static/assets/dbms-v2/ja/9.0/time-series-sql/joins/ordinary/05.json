@@ -1,7 +1,7 @@
 {
   "index": 59,
   "topic": "joins/ordinary",
-  "title": "LEFTで組み合わせと未一致を確認する",
+  "title": "LEFT JOIN の組み合わせと未一致の行",
   "file": "joins/ordinary/05.sql",
   "status": "PASS",
   "rows": [

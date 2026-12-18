@@ -1,7 +1,7 @@
 {
   "index": 128,
   "topic": "sample/tag-targets",
-  "title": "タグ集合の目標時刻で最も近い観測を選ぶ",
+  "title": "指定時刻に最も近い実測値をタグごとに探す",
   "file": "sample/tag-targets/01.sql",
   "status": "PASS",
   "rows": [

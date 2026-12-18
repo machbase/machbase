@@ -1,7 +1,7 @@
 {
   "index": 62,
   "topic": "joins/ordinary",
-  "title": "LEFT on the Common Data: 108 Rows",
+  "title": "How LEFT JOIN produces 108 rows",
   "file": "joins/ordinary/08.sql",
   "status": "PASS",
   "rows": [

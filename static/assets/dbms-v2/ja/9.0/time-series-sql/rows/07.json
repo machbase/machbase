@@ -1,7 +1,7 @@
 {
   "index": 185,
   "topic": "rows",
-  "title": "ウィンドウ内の曖昧な順序は使えない",
+  "title": "ウィンドウ内の並べ替えが一意でない場合",
   "file": "rows/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "2391 - E_TIE_CONFLICT: ROWS found duplicate ORDER BY keys within a partition. Add a unique secondary key to ORDER BY inside OVER.",

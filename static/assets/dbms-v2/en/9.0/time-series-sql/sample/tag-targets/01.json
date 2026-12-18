@@ -1,7 +1,7 @@
 {
   "index": 128,
   "topic": "sample/tag-targets",
-  "title": "The Nearest Observation at a Tag Set's Reference Time",
+  "title": "Find the nearest reading for each tag at a given time",
   "file": "sample/tag-targets/01.sql",
   "status": "PASS",
   "rows": [

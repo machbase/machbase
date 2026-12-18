@@ -26,7 +26,7 @@ Before reducing the points in a motor vibration chart, decide whether you must r
 
 `SUBSAMPLE` keeps the timestamps and values of the input rows it selects. If you first average the readings with [SAMPLE BY](/dbms-v2/query/sample/), it selects **rows containing those averages**. To retain the actual peak value and its timestamp, sample the measurements before aggregation.
 
-TS13_SUB from [the common exercise setup](/dbms-v2/query/#exercise-setup) has 8 rows at 1-second intervals.
+TS13_SUB from [the shared exercise setup](/dbms-v2/query/#exercise-setup) has 8 rows at 1-second intervals.
 
 | ID / seconds elapsed | V |
 | --- | --- |
@@ -69,4 +69,4 @@ The clause form applies after WHERE, GROUP/SAMPLE/FILL, and the window computati
 
 ## Reference {#reference}
 
-The full definition of the writing order and argument restrictions is in [the full BNF of the SUBSAMPLE clause and the window form](/dbms-v2/sql/syntax/subsample-syntax/).
+For the clause order and argument restrictions, see [the full BNF of the SUBSAMPLE clause and the window form](/dbms-v2/sql/syntax/subsample-syntax/).

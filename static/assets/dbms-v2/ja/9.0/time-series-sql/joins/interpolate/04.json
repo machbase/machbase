@@ -1,7 +1,7 @@
 {
   "index": 34,
   "topic": "joins/interpolate",
-  "title": "完全一致にはもう一方の端点が不要",
+  "title": "同時刻の測定があればもう一方の端点は不要",
   "file": "joins/interpolate/04.sql",
   "status": "PASS",
   "rows": [

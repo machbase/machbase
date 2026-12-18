@@ -1,7 +1,7 @@
 {
   "index": 170,
   "topic": "subsample/sdt",
-  "title": "同じ温度入力で許容偏差を0にする",
+  "title": "同じ温度の入力で許容偏差 0 を試す",
   "file": "subsample/sdt/06.sql",
   "status": "PASS",
   "rows": [

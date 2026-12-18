@@ -1,7 +1,7 @@
 {
   "index": 71,
   "topic": "joins/splice",
-  "title": "motor Events before the First Event",
+  "title": "Readings before the first alarm",
   "file": "joins/splice/05.sql",
   "status": "PASS",
   "rows": [

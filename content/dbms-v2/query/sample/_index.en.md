@@ -50,4 +50,4 @@ The [shared setup](/dbms-v2/query/#exercise-setup) creates both tables. The char
 
 ## Reference {#reference}
 
-The full definition of the writing order and argument restrictions is in [the full BNF of SAMPLE, FILL, ALIGN, and EXPECT KEYS](/dbms-v2/sql/syntax/sample-fill-syntax/).
+For the clause order and argument restrictions, see [the full BNF of SAMPLE, FILL, ALIGN, and EXPECT KEYS](/dbms-v2/sql/syntax/sample-fill-syntax/).

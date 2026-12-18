@@ -1,7 +1,7 @@
 {
   "index": 200,
   "topic": "pivot",
-  "title": "複数集計と出力列の順序",
+  "title": "複数の集計を使ったときの列順を確認",
   "file": "pivot/03.sql",
   "status": "PASS",
   "rows": [

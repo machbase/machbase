@@ -1,7 +1,7 @@
 {
   "index": 87,
   "topic": "sample/basic",
-  "title": "Aggregating Every Observation into a 10-Second Bucket",
+  "title": "Collect all readings in one ten-second bucket",
   "file": "sample/basic/04.sql",
   "status": "PASS",
   "rows": [

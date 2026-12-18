@@ -23,7 +23,7 @@ On an equal time difference it selects **the earlier one first** (example 6). Th
 
 `TOLERANCE 5s` allows up to 5 seconds in each direction, past and future. Omitting it selects the nearest observation with no limit on the time difference. A real observation whose value happens to be NULL can be told apart from a non-match with no candidate using the provenance information of [SOURCE and PROVENANCE](/dbms-v2/query/provenance/).
 
-The full definition of the writing order and argument restrictions is in [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
+For the clause order and argument restrictions, see [the full BNF of time-series JOIN, TIMESTAMP, and TIE](/dbms-v2/sql/syntax/time-series-join-syntax/).
 
 Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run `setup.sql` before trying the SQL below.
 
@@ -33,18 +33,18 @@ If there is a reading one second before and one second after the reference time,
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [A 5-second tolerance on the common data](#example-1) | Success |
-| 2 | [An exact time and a 0-second tolerance](#example-2) | Success |
-| 3 | [The inclusive boundary of a 2-second tolerance](#example-3) | Success |
-| 4 | [A query with the tolerance omitted](#example-4) | Success |
-| 5 | [Restricting the selected result with the final WHERE](#example-5) | Success |
-| 6 | [The earlier observation wins at equal distance](#example-6) | Success |
-| 7 | [FIRST selection by logical order at the same time](#example-7) | Success |
-| 8 | [LAST selection by logical order at the same time](#example-8) | Success |
-| 9 | [The default TIE ERROR diagnoses a duplicate](#example-9) | Expected error |
-| 10 | [A LOG input with no time axis is rejected](#example-10) | Expected error |
+| 1 | [Use a five-second tolerance](#example-1) | Success |
+| 2 | [Match exact timestamps with zero tolerance](#example-2) | Success |
+| 3 | [Include the two-second boundary](#example-3) | Success |
+| 4 | [Omit the tolerance](#example-4) | Success |
+| 5 | [Filter the result with WHERE after the join](#example-5) | Success |
+| 6 | [Prefer the earlier reading at equal distances](#example-6) | Success |
+| 7 | [Use FIRST to select the lowest sequence number](#example-7) | Success |
+| 8 | [Use LAST to select the highest sequence number](#example-8) | Success |
+| 9 | [Detect duplicate timestamps with TIE ERROR](#example-9) | Expected error |
+| 10 | [Missing time axis on a LOG input](#example-10) | Expected error |
 
-## 1. A 5-Second Tolerance on the Common Data {#example-1}
+## 1. Use a five-second tolerance {#example-1}
 
 Comparing with [ASOF example 1](/dbms-v2/query/joins/asof/#example-1) shows the effect of looking into the future. The 21-second event selects the 484 at 22 seconds in the future (1 second away), closer than the 18 seconds in the past (3 seconds away), and the 41-second event likewise selects the 1764 at 42 seconds. For the 46-second event, 44 and 48 seconds are both 2 seconds away, so it picks the earlier 1936 at 44 seconds. The 60-second event's nearest observation is only the one at 50 seconds, which exceeds the tolerance, so it is NULL.
 
@@ -58,7 +58,7 @@ TOLERANCE 5s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | EVENT_S | MOTOR_ID | MOTOR_S | MOTOR_VALUE |
 | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ The result is **6 rows**.
 | 6 | 60 | NULL | NULL | NULL |
 
 
-## 2. An Exact Time and a 0-Second Tolerance {#example-2}
+## 2. Match exact timestamps with zero tolerance {#example-2}
 
 `TOLERANCE 0s` allows only an observation at exactly the same time. Only the 10- and 30-second events find an observation in the same second, and the rest are NULL. Unlike LT, NEAREST accepts the same time as a candidate, so the result does not come out entirely NULL. Compare this with [LT example 2](/dbms-v2/query/joins/lt/#example-2).
 
@@ -83,7 +83,7 @@ TOLERANCE 0s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ The result is **6 rows**.
 | 6 | NULL | NULL |
 
 
-## 3. The Inclusive Boundary of a 2-Second Tolerance {#example-3}
+## 3. Include the two-second boundary {#example-3}
 
 The tolerance boundary is inclusive. The 46-second event selects the 44-second observation, 2 seconds away. For the 21- and 41-second events the future side is 1 second away and falls within 2 seconds. Only the 60-second event, 10 seconds away, is excluded and NULL.
 
@@ -108,7 +108,7 @@ TOLERANCE 2s
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ The result is **6 rows**.
 | 6 | NULL | NULL |
 
 
-## 4. A Query with the Tolerance Omitted {#example-4}
+## 4. Omit the tolerance {#example-4}
 
 Omitting TOLERANCE removes the distance limit, so every event receives a value. The 60-second event selects the 2500 at 50 seconds, 10 seconds away. With no limit even a very distant observation fills in as the "nearest" value, so specify a tolerance in analyses where the distance itself matters.
 
@@ -133,7 +133,7 @@ FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.NAME='edu27_main' ORDER BY e.ID;
 ```
 
-The result is **6 rows**.
+The query returns **6 rows**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ The result is **6 rows**.
 | 6 | 118 | 2500 |
 
 
-## 5. Restricting the Selected Result with the Final WHERE {#example-5}
+## 5. Filter the result with WHERE after the join {#example-5}
 
 The final WHERE is applied after selection finishes. In example 4 the 100 and 484 picked by events 1 and 2 are filtered out by `m.VALUE>500`, leaving 4 rows. Another candidate satisfying the predicate is not sought in their place, so the two events do not become NULL — they disappear.
 
@@ -157,7 +157,7 @@ FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME
 WHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;
 ```
 
-The result is **4 rows**.
+The query returns **4 rows**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ The result is **4 rows**.
 | 6 | 118 | 2500 |
 
 
-## 6. The Earlier Observation Wins at Equal Distance {#example-6}
+## 6. Prefer the earlier reading at equal distances {#example-6}
 
 Query the event at 46 seconds alone to check the tie rule. The readings at 44 and 48 seconds are both 2 seconds away. The earlier one wins, giving 1936 at 44 seconds. These are different timestamps. Equal distance alone cannot trigger `TIE ERROR`.
 
@@ -177,14 +177,14 @@ Query the event at 46 seconds alone to check the tie rule. The readings at 44 an
 SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=5 ORDER BY e.ID;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | EVENT_ID | MOTOR_ID | MOTOR_VALUE |
 | --- | --- | --- |
 | 5 | 116 | 1936 |
 
 
-## 7. FIRST Selection by Logical Order at the Same Time {#example-7}
+## 7. Use FIRST to select the lowest sequence number {#example-7}
 
 At 18 seconds, `TS13_TIES` has SEQ 1 (324) and SEQ 2 (325). The subquery on the right first filters out 22 seconds by keeping times below 20 seconds. That leaves 18 seconds as the closest timestamp to the alarm at 21 seconds. Two rows share that time, so they need an ordering rule. Without the filter, 22 seconds would win and the duplicates at 18 seconds would never be compared. `TIE FIRST BY r.SEQ` picks 324, the lower sequence number's value. Choosing the nearest time and picking a row at that time are separate steps.
 
@@ -196,14 +196,14 @@ FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAM
 TOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | EVENT_ID | READING |
 | --- | --- |
 | 2 | 324 |
 
 
-## 8. LAST Selection by Logical Order at the Same Time {#example-8}
+## 8. Use LAST to select the highest sequence number {#example-8}
 
 `TIE LAST BY r.SEQ` selects the larger SEQ, 325, from the same 18-second group. The basis is the value of the designated ordering key, not the magnitude of VALUE or the INSERT order.
 
@@ -215,14 +215,14 @@ FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAM
 TOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;
 ```
 
-The result is **1 rows**.
+The query returns **1 row**.
 
 | EVENT_ID | READING |
 | --- | --- |
 | 2 | 325 |
 
 
-## 9. The Default TIE ERROR Diagnoses a Duplicate {#example-9}
+## 9. Detect duplicate timestamps with TIE ERROR {#example-9}
 
 With no TIE specified the default is `TIE ERROR`. There are two candidates at 18 seconds, so rather than picking one arbitrarily it reports an error. Specify FIRST or LAST with a unique ordering key, as in examples 7 and 8.
 
@@ -232,7 +232,7 @@ With no TIE specified the default is `TIE ERROR`. There are two candidates at 18
 SELECT r.VALUE FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
@@ -253,7 +253,7 @@ Function [E_TIE_CONFLICT] argument data type does not match.
 
 </details>
 
-## 10. A LOG Input with No Time Axis Is Rejected {#example-10}
+## 10. Missing time axis on a LOG input {#example-10}
 
 `TS13_TIES` is a LOG table and does have a column named TIME, but a name alone does not make a time axis. LOG and derived queries must declare which column is the time axis explicitly with `TIMESTAMP(TIME)`. Declaring it as in example 7 makes it run normally.
 
@@ -263,7 +263,7 @@ Function [E_TIE_CONFLICT] argument data type does not match.
 SELECT e.ID,r.VALUE FROM TS13_EVENT e NEAREST JOIN TS13_TIES r ON e.NAME=r.NAME;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).

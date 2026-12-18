@@ -1,7 +1,7 @@
 {
   "index": 50,
   "topic": "joins/horizon",
-  "title": "秒単位で前後の状態を比較する",
+  "title": "イベントの 1 秒前と 1 秒後の状態を比較する",
   "file": "joins/horizon/04.sql",
   "status": "PASS",
   "rows": [

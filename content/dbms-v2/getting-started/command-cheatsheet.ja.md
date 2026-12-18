@@ -91,7 +91,7 @@ SELECT CURRENT_DATE, LOCALTIME, CURRENT_TIMESTAMP;
 
 | 操作 | SQL の書式 |
 |---|---|
-| TAGテーブルの作成 | `CREATE TAG TABLE table_name (name VARCHAR(n) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE);` |
+| TAG テーブルの作成 | `CREATE TAG TABLE table_name (name VARCHAR(n) PRIMARY KEY, time DATETIME BASETIME, value DOUBLE);` |
 | LOG テーブルの作成 | `CREATE LOG TABLE table_name (...);` |
 | TRANSACTION テーブルの作成 | `CREATE TRANSACTION TABLE table_name (...);` |
 | データ入力 | `INSERT INTO table_name VALUES (...);` |

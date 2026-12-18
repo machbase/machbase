@@ -1,7 +1,7 @@
 {
   "index": 126,
   "topic": "sample/alignment",
-  "title": "A Numeric Offset Is Not a TIME ZONE Name",
+  "title": "TIME ZONE requires a region name",
   "file": "sample/alignment/10.sql",
   "status": "EXPECTED_ERROR",
   "error": "2229 - Invalid argument value for function (TIME ZONE)."

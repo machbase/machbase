@@ -36,16 +36,16 @@ description: 3 行に 1 行ずつ残すように、行間隔を固定します�
 
 | 項目 | 内容 |
 |---|---|
-| `stride` | 1〜2147483647の整数。 |
+| `stride` | 1〜2147483647 の整数。 |
 | `seed` | 選択位置を決める整数です。省略した場合、先頭行を残した後、位置 `stride` から選択を始めます。 |
-| 数える行 | 値によらず行を数え、NULLやNaNの値も候補に含めます。 |
-| 保持する列 | 選択した行のDECIMAL、ARRAY、文字列のペイロード列はそのまま保持します。 |
+| 数える行 | 値によらず行を数え、NULL や NaN の値も候補に含めます。 |
+| 保持する列 | 選択した行の DECIMAL、ARRAY、文字列のペイロード列はそのまま保持します。 |
 
 値の大きさを使う [LTTB](/ja/dbms-v2/query/subsample/lttb/)、[MINMAX](/ja/dbms-v2/query/subsample/minmax/)、[M4](/ja/dbms-v2/query/subsample/m4/) は、時刻が NULL の行と値が NULL、NaN、Inf の行を候補から外します。記述順序と引数の制約は [SUBSAMPLE 句とウィンドウ形式の BNF 全文](/ja/dbms-v2/sql/syntax/subsample-syntax/)を参照してください。
 
-句形式では、指定した時刻列をSELECTに直接含める必要があります（例5）。 以下のTIME_NSは、表示タイムゾーンに左右されず元の時刻を確認するための列です。
+句形式では、指定した時刻列を SELECT に直接含める必要があります（例 5）。以下の TIME_NS は、表示タイムゾーンに左右されず元の時刻を確認するための列です。
 
-![元の信号とCADENCEの選択点](/assets/dbms-v2/ja/9.0/time-series-sql/plots/cadence.svg)
+![元の信号と CADENCE の選択点](/assets/dbms-v2/ja/9.0/time-series-sql/plots/cadence.svg)
 
 灰色の線は元の信号、色付きの点は選択した観測です。
 
@@ -57,22 +57,22 @@ description: 3 行に 1 行ずつ残すように、行間隔を固定します�
 | --- | --- | --- |
 | 1 | [3 行間隔と最後の行](#example-1) | 正常終了 |
 | 2 | [明示的な seed 0 と 2 行間隔](#example-2) | 正常終了 |
-| 3 | [stride=1なら全行を選ぶ](#example-3) | 正常終了 |
-| 4 | [無効なアルゴリズム引数](#example-4) | エラーの確認 |
-| 5 | [時刻を出力しない句形式は使えない](#example-5) | エラーの確認 |
-| 6 | [stride=3とseed=1を指定する](#example-6) | 正常終了 |
+| 3 | [1 行間隔で全行を残す](#example-3) | 正常終了 |
+| 4 | [stride に 0 を指定した場合のエラー](#example-4) | エラーの確認 |
+| 5 | [SELECT から時刻列を省略した場合のエラー](#example-5) | エラーの確認 |
+| 6 | [stride 3 と seed 1 で開始位置をずらす](#example-6) | 正常終了 |
 
 ## 1. 3 行間隔と最後の行 {#example-1}
 
 先頭の ID 0 を残し、3 行間隔で ID 3、ID 6 を選びます。次の位置 9 は 0～7 の範囲外です。間隔 3 は入力の 8 行より小さいため、最後の ID 7 も追加します。そのため ID 6 と ID 7 は隣り合って出力されます。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/01.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/01.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/01.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/01.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3) ORDER BY TIME;
 ```
 
-結果は**4行**です。
+結果は **4 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -84,15 +84,15 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 
 ## 2. 明示的な seed 0 と 2 行間隔 {#example-2}
 
-seed=0は省略時と同じです。2行ごとにID 0、2、4、6を選び、最後のID 7も加わって5行になります。 strideを小さくすると結果の件数は増えます。
+seed=0 は省略時と同じです。2 行ごとに ID 0、2、4、6 を選び、最後の ID 7 も加わって 5 行になります。stride を小さくすると結果の件数は増えます。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/02.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/02.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/02.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/02.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(2,0) ORDER BY TIME;
 ```
 
-結果は**5行**です。
+結果は **5 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -103,17 +103,17 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 | 7 | 2027-01-01 00:00:07 | 3 | 1798729207000000000 |
 
 
-## 3. stride=1なら全行を選ぶ {#example-3}
+## 3. 1 行間隔で全行を残す {#example-3}
 
 `stride` が 1 なら 1 行ずつ選ぶので、入力 8 行がすべて残ります。間引きは行われず、結果の行数は減りません。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/03.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/03.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/03.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/03.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(1) ORDER BY TIME;
 ```
 
-結果は**8行**です。
+結果は **8 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -127,51 +127,51 @@ SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUB
 | 7 | 2027-01-01 00:00:07 | 3 | 1798729207000000000 |
 
 
-## 4. 無効なアルゴリズム引数 {#example-4}
+## 4. stride に 0 を指定した場合のエラー {#example-4}
 
-strideは1以上です。0では間隔がなく、エラーになります。 CADENCEのstrideは1以上、LTTB、MINMAX、M4、UNIFORMのtargetは2以上、SDTの許容偏差は有限の0以上です。
+stride は 1 以上です。0 では間隔がなく、エラーになります。CADENCE の stride は 1 以上、LTTB、MINMAX、M4、UNIFORM の target は 2 以上、SDT の許容偏差は有限の 0 以上です。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/04.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/04.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/04.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/04.json)
 
 ```sql
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(0);
 ```
 
-このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+この SQL はエラーを確認する例です。次の診断が返ります。
 
 ```text
 2010 - Syntax error: near token (E_SUBSAMPLE_TARGET).
 ```
 
 
-## 5. 時刻を出力しない句形式は使えない {#example-5}
+## 5. SELECT から時刻列を省略した場合のエラー {#example-5}
 
-TIMESTAMP()で指定した時刻列がSELECTにないためエラーになります。 結果から選択時刻を確認できないためです。例1のようにTIMEをSELECTに含めてください。
+TIMESTAMP()で指定した時刻列が SELECT にないためエラーになります。結果から選択時刻を確認できないためです。例 1 のように TIME を SELECT に含めてください。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/05.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/05.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/05.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/05.json)
 
 ```sql
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3);
 ```
 
-このSQLはエラーを確認する例です。実際の診断は次のとおりです。
+この SQL はエラーを確認する例です。次の診断が返ります。
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).
 ```
 
 
-## 6. stride=3とseed=1を指定する {#example-6}
+## 6. stride 3 と seed 1 で開始位置をずらす {#example-6}
 
 `stride=3`、`seed=1` では補正値は 1 です。ID 0 を残した後、位置 4 の 5 行目（ID 4）を選択します。次の位置 7 がすでに最後の行なので、追加の行はなく ID 0、4、7 の 3 行が返ります。例 1 と比べると `seed` による選択位置のずれを確認できます。
 
-[SQLをダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/06.sql) · [全結果JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/06.json)
+[SQL をダウンロード](/assets/dbms-9.0/time-series-sql/subsample/cadence/06.sql) · [全結果 JSON](/assets/dbms-v2/ja/9.0/time-series-sql/subsample/cadence/06.json)
 
 ```sql
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3,1) ORDER BY TIME;
 ```
 
-結果は**3行**です。
+結果は **3 行** です。
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |

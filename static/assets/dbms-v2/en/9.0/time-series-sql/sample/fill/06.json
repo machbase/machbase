@@ -1,7 +1,7 @@
 {
   "index": 97,
   "topic": "sample/fill",
-  "title": "Linear Interpolation between Bucket Aggregates",
+  "title": "Interpolate between bucket aggregates",
   "file": "sample/fill/06.sql",
   "status": "PASS",
   "rows": [

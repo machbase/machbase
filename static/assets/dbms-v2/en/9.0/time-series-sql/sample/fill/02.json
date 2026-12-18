@@ -1,7 +1,7 @@
 {
   "index": 93,
   "topic": "sample/fill",
-  "title": "Representing Empty Buckets as NULL",
+  "title": "Show NULL in empty buckets",
   "file": "sample/fill/02.sql",
   "status": "PASS",
   "rows": [

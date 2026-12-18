@@ -1,7 +1,7 @@
 {
   "index": 56,
   "topic": "joins/ordinary",
-  "title": "INNERのONで候補値を絞る",
+  "title": "INNER JOIN の ON で候補を絞る",
   "file": "joins/ordinary/02.sql",
   "status": "PASS",
   "rows": [

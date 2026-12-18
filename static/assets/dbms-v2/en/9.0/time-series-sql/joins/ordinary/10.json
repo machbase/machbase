@@ -1,7 +1,7 @@
 {
   "index": 64,
   "topic": "joins/ordinary",
-  "title": "RIGHT: Restricting Candidate Values in the ON",
+  "title": "Limit RIGHT JOIN candidates in ON",
   "file": "joins/ordinary/10.sql",
   "status": "PASS",
   "rows": [

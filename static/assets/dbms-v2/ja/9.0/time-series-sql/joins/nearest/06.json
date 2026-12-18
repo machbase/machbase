@@ -1,7 +1,7 @@
 {
   "index": 26,
   "topic": "joins/nearest",
-  "title": "同距離では過去の観測を選ぶ",
+  "title": "時間差が等しい場合に過去の観測を選ぶ",
   "file": "joins/nearest/06.sql",
   "status": "PASS",
   "rows": [

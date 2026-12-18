@@ -1,7 +1,7 @@
 {
   "index": 52,
   "topic": "joins/horizon",
-  "title": "一定間隔で両端を含める",
+  "title": "等間隔で両端を含める",
   "file": "joins/horizon/06.sql",
   "status": "PASS",
   "rows": [

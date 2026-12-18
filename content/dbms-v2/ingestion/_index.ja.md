@@ -21,7 +21,7 @@ nextstep: ingestion/insert
 | エラー行だけを修正して再処理 | [エラーの収集と再試行](/ja/dbms-v2/ingestion/retry/) | 拒否された段階、保存済みのキーと行数 |
 | シェルから大量の CSV を取り込む | [machloader](/ja/dbms-v2/reference/command-line-tools/machloader/) | ツール実行ホスト上のパスとエラーファイル |
 | 運用中の LOAD 文を継続使用 | [LOAD DATA INFILE](/ja/dbms-v2/sql/syntax/load-data-infile-syntax/) | 対応バージョンとオプション |
-| MQTT・HTTP でセンサーメッセージを送信 | [Neo と連携](/ja/dbms-v2/connect/neo-bridge/) | プロトコルと API のパス |
+| MQTT ・ HTTP でセンサーメッセージを送信 | [Neo と連携](/ja/dbms-v2/connect/neo-bridge/) | プロトコルと API のパス |
 
 一度だけ結果を確認する場合は [READ](/ja/dbms-v2/getting-started/first-file/) で直接照会できます。開発言語とサーバーのバージョンは [SDK 対応表](/ja/dbms-v2/connect/sdk-support-scope/)で照合してください。
 

@@ -1,7 +1,7 @@
 {
   "index": 53,
   "topic": "joins/horizon",
-  "title": "A Descending LIST Is Rejected",
+  "title": "Why a descending LIST fails",
   "file": "joins/horizon/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_HORIZON_ORDER)."

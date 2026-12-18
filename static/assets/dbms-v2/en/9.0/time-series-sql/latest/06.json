@@ -1,7 +1,7 @@
 {
   "index": 80,
   "topic": "latest",
-  "title": "A Device with No Input",
+  "title": "Check a device with no readings",
   "file": "latest/06.sql",
   "status": "PASS",
   "rows": [],

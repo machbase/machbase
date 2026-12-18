@@ -1,7 +1,7 @@
 {
   "index": 81,
   "topic": "latest",
-  "title": "A Composite Partition Key",
+  "title": "Group by a composite partition key",
   "file": "latest/07.sql",
   "status": "PASS",
   "rows": [

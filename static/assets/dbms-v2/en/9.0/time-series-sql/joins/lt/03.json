@@ -1,7 +1,7 @@
 {
   "index": 13,
   "topic": "joins/lt",
-  "title": "The Inclusive Boundary of a 2-Second Tolerance",
+  "title": "Include the two-second boundary",
   "file": "joins/lt/03.sql",
   "status": "PASS",
   "rows": [

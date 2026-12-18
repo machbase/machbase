@@ -1,7 +1,7 @@
 {
   "index": 112,
   "topic": "sample/bounds",
-  "title": "When WHERE Removes an Endpoint It Is Not Sought Again",
+  "title": "Why a WHERE filter can remove an endpoint",
   "file": "sample/bounds/04.sql",
   "status": "PASS",
   "rows": [

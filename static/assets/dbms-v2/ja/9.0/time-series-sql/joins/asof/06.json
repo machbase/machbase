@@ -1,7 +1,7 @@
 {
   "index": 6,
   "topic": "joins/asof",
-  "title": "右入力を先に絞る",
+  "title": "結合前に右側の入力を絞る",
   "file": "joins/asof/06.sql",
   "status": "PASS",
   "rows": [

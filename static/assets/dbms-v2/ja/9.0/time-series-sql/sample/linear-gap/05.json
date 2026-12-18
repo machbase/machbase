@@ -1,7 +1,7 @@
 {
   "index": 105,
   "topic": "sample/linear-gap",
-  "title": "両端の外へ外挿しない",
+  "title": "両端の外側には外挿しない",
   "file": "sample/linear-gap/05.sql",
   "status": "PASS",
   "rows": [

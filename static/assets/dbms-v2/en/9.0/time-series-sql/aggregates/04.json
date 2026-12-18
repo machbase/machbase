@@ -1,7 +1,7 @@
 {
   "index": 191,
   "topic": "aggregates",
-  "title": "Every Value and Key Is NULL",
+  "title": "All values and keys are NULL",
   "file": "aggregates/04.sql",
   "status": "PASS",
   "rows": [

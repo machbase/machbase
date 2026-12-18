@@ -1,7 +1,7 @@
 {
   "index": 190,
   "topic": "aggregates",
-  "title": "NULLのvalueを入力から明示的に除く",
+  "title": "入力から NULL 値を除く",
   "file": "aggregates/03.sql",
   "status": "PASS",
   "rows": [

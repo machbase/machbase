@@ -1,7 +1,7 @@
 {
   "index": 131,
   "topic": "sample/tag-targets",
-  "title": "Allowing Only the Exact Time",
+  "title": "Accept only exact timestamp matches",
   "file": "sample/tag-targets/04.sql",
   "status": "PASS",
   "rows": [

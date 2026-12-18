@@ -1,7 +1,7 @@
 {
   "index": 58,
   "topic": "joins/ordinary",
-  "title": "INNER on the Common Data: 108 Rows",
+  "title": "How INNER JOIN produces 108 rows",
   "file": "joins/ordinary/04.sql",
   "status": "PASS",
   "rows": [

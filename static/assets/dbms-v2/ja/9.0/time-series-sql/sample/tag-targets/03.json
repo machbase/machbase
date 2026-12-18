@@ -1,7 +1,7 @@
 {
   "index": 130,
   "topic": "sample/tag-targets",
-  "title": "許容差を超えてもタグ行を保持する",
+  "title": "許容差を超えてもタグの行を残す",
   "file": "sample/tag-targets/03.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 44,
   "topic": "joins/window",
-  "title": "4秒窓とCOUNT(expr)",
+  "title": "4 秒の時間窓に COUNT(expr) を適用",
   "file": "joins/window/06.sql",
   "status": "PASS",
   "rows": [

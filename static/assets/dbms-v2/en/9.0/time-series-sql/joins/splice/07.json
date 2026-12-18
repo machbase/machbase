@@ -1,7 +1,7 @@
 {
   "index": 73,
   "topic": "joins/splice",
-  "title": "A Non-Equality ON Key Is Rejected",
+  "title": "Why ON requires equal keys",
   "file": "joins/splice/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_JOIN_ON_OP)."

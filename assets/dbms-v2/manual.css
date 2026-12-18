@@ -181,6 +181,7 @@ dialog input{border:1px solid var(--line);border-radius:8px;width:100%;padding:1
 html:lang(ja){--body:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif}
 html:lang(en){--body:system-ui,-apple-system,"Segoe UI",sans-serif}
 html:lang(ja) body,html:lang(en) body{word-break:normal;letter-spacing:normal}
+html:lang(ja) #v2-tree :is(a,summary),html:lang(ja) main :is(h1,h2,h3){text-wrap:balance;line-break:strict}
 html:lang(ja) .hero h1{font-size:clamp(1.6rem,2.45vw,2.55rem);text-wrap:balance;line-break:strict}
 html:lang(en) .hero h1{font-size:clamp(1.8rem,3.05vw,3.1rem);letter-spacing:-.035em}
 html:lang(en) .nav-cards strong,html:lang(ja) .nav-cards strong{line-height:1.46}
@@ -297,7 +298,9 @@ html:lang(en) .nav-title strong{letter-spacing:0}
 .lab tr.marked td{background:var(--tint);color:var(--brand);font-weight:700}
 .lab p.lab-answer{padding:14px 19px;background:var(--tint);color:var(--ink);font-size:15px;margin:0}
 .lab details{padding:0;margin:10px 0 15px;font-size:14px;border:none}
-.lab details pre{margin-top:10px;border-radius:9px}
+.lab details .hextra-code-block{margin:10px 0 0}
+.lab details .code-tools button{min-height:32px}
+.lab[data-lab=press] td:nth-child(2),.lab[data-lab=press] td:nth-child(3){white-space:nowrap}
 .tree-paths>div{display:flex;align-items:center;gap:5px;font-size:14px;margin-bottom:8px}
 .tree-paths b{flex:1;background:var(--wash);border-radius:5px;padding:7px;text-align:center}
 .tree-paths b:last-child{color:var(--brand);background:var(--tint)}

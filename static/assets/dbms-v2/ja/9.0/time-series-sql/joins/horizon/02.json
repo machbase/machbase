@@ -1,7 +1,7 @@
 {
   "index": 48,
   "topic": "joins/horizon",
-  "title": "RANGEはTO以下の最後の値で止まる",
+  "title": "RANGE で TO を超えない最後の時点を選ぶ",
   "file": "joins/horizon/02.sql",
   "status": "PASS",
   "rows": [

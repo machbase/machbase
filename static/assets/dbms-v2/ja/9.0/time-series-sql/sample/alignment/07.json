@@ -1,7 +1,7 @@
 {
   "index": 123,
   "topic": "sample/alignment",
-  "title": "FROMで1秒を原点とする2秒軸を指定する",
+  "title": "FROM で 1 秒時点を起点に 2 秒ごとに区切る",
   "file": "sample/alignment/07.sql",
   "status": "PASS",
   "rows": [

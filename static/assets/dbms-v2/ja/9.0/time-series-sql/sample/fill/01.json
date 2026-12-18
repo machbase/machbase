@@ -1,7 +1,7 @@
 {
   "index": 92,
   "topic": "sample/fill",
-  "title": "空のバケットを省く",
+  "title": "空のバケットを省略する",
   "file": "sample/fill/01.sql",
   "status": "PASS",
   "rows": [

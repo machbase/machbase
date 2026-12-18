@@ -1,7 +1,7 @@
 {
   "index": 192,
   "topic": "aggregates",
-  "title": "An Aggregate with No Input",
+  "title": "Aggregate an empty input",
   "file": "aggregates/05.sql",
   "status": "PASS",
   "rows": [

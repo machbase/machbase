@@ -1,7 +1,7 @@
 {
   "index": 27,
   "topic": "joins/nearest",
-  "title": "同時刻の候補から論理順序でFIRSTを選ぶ",
+  "title": "同時刻の候補から FIRST で最小の連番を選ぶ",
   "file": "joins/nearest/07.sql",
   "status": "PASS",
   "rows": [

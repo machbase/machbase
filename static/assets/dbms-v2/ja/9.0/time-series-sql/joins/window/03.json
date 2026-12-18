@@ -1,7 +1,7 @@
 {
   "index": 41,
   "topic": "joins/window",
-  "title": "3秒窓の下限を含める",
+  "title": "3 秒の時間窓に下限を含める",
   "file": "joins/window/03.sql",
   "status": "PASS",
   "rows": [

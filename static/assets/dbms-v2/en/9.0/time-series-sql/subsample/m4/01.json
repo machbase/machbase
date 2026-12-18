@@ -1,7 +1,7 @@
 {
   "index": 149,
   "topic": "subsample/m4",
-  "title": "Start, End, Minimum, and Maximum",
+  "title": "Select the first, last, lowest, and highest values",
   "file": "subsample/m4/01.sql",
   "status": "PASS",
   "rows": [

@@ -1,7 +1,7 @@
 {
   "index": 213,
   "topic": "provenance",
-  "title": "異なるクロックドメインは結合できない",
+  "title": "クロックドメインが異なる場合のエラー",
   "file": "provenance/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "Syntax error: near token (E_CLOCK_DOMAIN)."

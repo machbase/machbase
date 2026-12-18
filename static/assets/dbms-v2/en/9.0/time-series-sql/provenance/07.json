@@ -1,7 +1,7 @@
 {
   "index": 213,
   "topic": "provenance",
-  "title": "Joining Different Clock Domains Is Rejected",
+  "title": "Why clocks from different domains cannot be joined",
   "file": "provenance/07.sql",
   "status": "EXPECTED_ERROR",
   "error": "Syntax error: near token (E_CLOCK_DOMAIN)."

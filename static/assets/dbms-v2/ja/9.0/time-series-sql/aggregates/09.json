@@ -1,7 +1,7 @@
 {
   "index": 196,
   "topic": "aggregates",
-  "title": "ARRAYは選択keyに使えない",
+  "title": "配列を比較キーに指定できない理由",
   "file": "aggregates/09.sql",
   "status": "EXPECTED_ERROR",
   "error": "2037 - Function [ARG_MIN] argument data type does not match."

@@ -84,13 +84,13 @@ Write it as a string of a positive integer followed by one of the single-letter 
 | Excluded | NULL times and NULL, NaN, and Inf values are excluded from the candidates. |
 | Preserved | The DECIMAL, ARRAY, and string payload columns of a selected row are preserved as they are. |
 
-[UNIFORM](/dbms-v2/query/subsample/uniform/) and [CADENCE](/dbms-v2/query/subsample/cadence/), which do not use the magnitude of the value, count rows regardless of value and therefore include NULL and NaN in the count. The full definition of the writing order and argument restrictions is in [the full BNF of the SUBSAMPLE clause and the window form](/dbms-v2/sql/syntax/subsample-syntax/).
+[UNIFORM](/dbms-v2/query/subsample/uniform/) and [CADENCE](/dbms-v2/query/subsample/cadence/), which do not use the magnitude of the value, count rows regardless of value and therefore include NULL and NaN in the count. For the clause order and argument restrictions, see [the full BNF of the SUBSAMPLE clause and the window form](/dbms-v2/sql/syntax/subsample-syntax/).
 
-When using the clause form, the designated time column must be included directly in the SELECT list (example 5). TIME_NS in the SQL below is a column added to check the source time, unaffected by the display time zone.
+In clause form, include the designated timestamp column directly in the SELECT list (example 5). TIME_NS shows the original timestamp independently of the display time zone.
 
 ![The source signal compared with the points LTTB selects](/assets/dbms-9.0/time-series-sql/plots/lttb.svg)
 
-The grey line is the source and the coloured points are the selected observations.
+The gray line shows the original signal. The colored dots mark the selected readings.
 
 Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run `setup.sql` before trying the SQL below.
 
@@ -98,16 +98,16 @@ Review the [shared setup and cleanup steps](/dbms-v2/query/#exercise-setup). Run
 
 | No. | Purpose | Run |
 | --- | --- | --- |
-| 1 | [target=4 on the common data](#example-1) | Success |
+| 1 | [Select four points from the shared data](#example-1) | Success |
 | 2 | [Keep only the two endpoints](#example-2) | Success |
-| 3 | [A target larger than the input](#example-3) | Success |
-| 4 | [An invalid algorithm argument](#example-4) | Expected error |
-| 5 | [The clause form without emitting the selected time](#example-5) | Expected error |
-| 6 | [Changing the target count and the selected positions](#example-6) | Success |
-| 7 | [Splitting the source range at an interval boundary](#example-7) | Success |
-| 8 | [A millisecond string is not allowed for gap](#example-8) | Expected error |
+| 3 | [Set a target larger than the input](#example-3) | Success |
+| 4 | [Why the target must be at least two](#example-4) | Expected error |
+| 5 | [Missing timestamp column in SELECT](#example-5) | Expected error |
+| 6 | [Compare the selected points at a lower target](#example-6) | Success |
+| 7 | [Split the signal at gaps longer than one second](#example-7) | Success |
+| 8 | [Why gap excludes milliseconds](#example-8) | Expected error |
 
-## 1. target=4 on the Common Data {#example-1}
+## 1. Select four points from the shared data {#example-1}
 
 In addition to the ends ID 0 and ID 7, the highest point ID 3 (V=7) and the lowest ID 4 (V=-1) are selected. On this data the result matches [M4 example 1](/dbms-v2/query/subsample/m4/#example-1), but the way they were chosen differs. M4 took the first, last, minimum, and maximum of the range by rule, while LTTB searched for the point with the largest triangle area. On data that changes more gently the two results diverge.
 
@@ -117,7 +117,7 @@ In addition to the ends ID 0 and ID 7, the highest point ID 3 (V=7) and the lowe
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4) ORDER BY TIME;
 ```
 
-The result is **4 rows**.
+The query returns **4 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ A `target` of 2 leaves 0 intermediate ranges (`2 - 2`), so only the two ends rem
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,2) ORDER BY TIME;
 ```
 
-The result is **2 rows**.
+The query returns **2 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ The result is **2 rows**.
 | 7 | 2027-01-01 00:00:07 | 3 | 1798729207000000000 |
 
 
-## 3. A target Larger than the Input {#example-3}
+## 3. Set a target larger than the input {#example-3}
 
 A `target` of 12 is larger than the 8 input rows, so there is nothing to thin and all 8 rows come out as they are. To reduce the row count, `target` must be set below the actual data volume.
 
@@ -155,7 +155,7 @@ A `target` of 12 is larger than the 8 input rows, so there is nothing to thin an
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,12) ORDER BY TIME;
 ```
 
-The result is **8 rows**.
+The query returns **8 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -169,7 +169,7 @@ The result is **8 rows**.
 | 7 | 2027-01-01 00:00:07 | 3 | 1798729207000000000 |
 
 
-## 4. An Invalid Algorithm Argument {#example-4}
+## 4. Why the target must be at least two {#example-4}
 
 `target` must be 2 or more. 1 is rejected because it cannot hold the two end rows. The per-algorithm lower bounds are a `target` of 2 for LTTB, MINMAX, M4, and UNIFORM, while CADENCE's `stride` is 1, and SDT's tolerance is a finite value of 0 or more.
 
@@ -179,16 +179,16 @@ The result is **8 rows**.
 SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,1);
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_SUBSAMPLE_TARGET).
 ```
 
 
-## 5. The Clause Form without Emitting the Selected Time {#example-5}
+## 5. Missing timestamp column in SELECT {#example-5}
 
-It is rejected because the time column designated with `TIMESTAMP()` is absent from the SELECT list. That is because the result would not show which times were selected. Include `TIME` in the SELECT as in example 1.
+The query fails because the time column designated with `TIMESTAMP()` is absent from the SELECT list. That is because the result would not show which times were selected. Include `TIME` in the SELECT as in example 1.
 
 [Download SQL](/assets/dbms-9.0/time-series-sql/subsample/lttb/05.sql) · [Full result JSON](/assets/dbms-v2/en/9.0/time-series-sql/subsample/lttb/05.json)
 
@@ -196,14 +196,14 @@ It is rejected because the time column designated with `TIMESTAMP()` is absent f
 SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4);
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_TS_REQUIRED).
 ```
 
 
-## 6. Changing the Target Count and the Selected Positions {#example-6}
+## 6. Compare the selected points at a lower target {#example-6}
 
 Reducing `target` to 3 leaves only 1 intermediate range (`3 - 2`), so only one point can be picked. The highest point ID 3 (V=7) is selected, and the lowest ID 4 (V=-1), which also survived in example 1, drops out. Observe which feature disappears first as you reduce `target`.
 
@@ -213,7 +213,7 @@ Reducing `target` to 3 leaves only 1 intermediate range (`3 - 2`), so only one p
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,3) ORDER BY TIME;
 ```
 
-The result is **3 rows**.
+The query returns **3 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -222,7 +222,7 @@ The result is **3 rows**.
 | 7 | 2027-01-01 00:00:07 | 3 | 1798729207000000000 |
 
 
-## 7. Splitting the Source Range at an Interval Boundary {#example-7}
+## 7. Split the signal at gaps longer than one second {#example-7}
 
 `gap` is set to 1 second on an input where the same values are re-spaced at 2-second intervals. Every neighbouring observation is 2 seconds apart, so **every point becomes a break boundary**. Both ends of each range are preserved, so the result exceeds the `target` of 4 and all 8 rows remain. Setting `gap` below the actual collection period prevents any thinning at all, as here, so specify a value comfortably larger than the normal collection period.
 
@@ -232,7 +232,7 @@ The result is **3 rows**.
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM (SELECT ID,FROM_TIMESTAMP(1798729200000000000+ID*2000000000) AS TIME,V FROM TS13_SUB) S TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'1s') ORDER BY TIME;
 ```
 
-The result is **8 rows**.
+The query returns **8 rows**.
 
 | ID | TIME | V | TIME_NS |
 | --- | --- | --- | --- |
@@ -246,7 +246,7 @@ The result is **8 rows**.
 | 7 | 2027-01-01 00:00:14 | 3 | 1798729214000000000 |
 
 
-## 8. A Millisecond String Is Not Allowed for gap {#example-8}
+## 8. Why gap excludes milliseconds {#example-8}
 
 Only `s`, `m`, `h`, and `d` can be used in `gap`, so `500ms` is rejected. The unit range differs from that of SAMPLE BY, which accepts even `1ms` and `1ns`, so do not assume the units of the two features are the same.
 
@@ -256,7 +256,7 @@ Only `s`, `m`, `h`, and `d` can be used in `gap`, so `500ms` is rejected. The un
 SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'500ms') ORDER BY TIME;
 ```
 
-This SQL is an example for checking the error behavior. The actual diagnostic:
+This statement deliberately triggers the following diagnostic.
 
 ```text
 2010 - Syntax error: near token (E_SUBSAMPLE_TARGET).

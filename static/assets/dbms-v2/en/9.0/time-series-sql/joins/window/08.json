@@ -1,7 +1,7 @@
 {
   "index": 46,
   "topic": "joins/window",
-  "title": "An Unaggregated Right-Hand Raw Value Is Rejected",
+  "title": "Right-hand measurements require an aggregate",
   "file": "joins/window/08.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_WINDOW_AGGREGATE)."

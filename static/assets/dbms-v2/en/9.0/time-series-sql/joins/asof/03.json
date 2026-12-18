@@ -1,7 +1,7 @@
 {
   "index": 3,
   "topic": "joins/asof",
-  "title": "The Inclusive Boundary of a 2-Second Tolerance",
+  "title": "Include the two-second boundary",
   "file": "joins/asof/03.sql",
   "status": "PASS",
   "rows": [

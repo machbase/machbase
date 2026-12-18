@@ -1,7 +1,7 @@
 {
   "index": 47,
   "topic": "joins/horizon",
-  "title": "共通データの前・現在・後を取得する",
+  "title": "イベントの前・発生時・後の状態を比較する",
   "file": "joins/horizon/01.sql",
   "status": "PASS",
   "rows": [

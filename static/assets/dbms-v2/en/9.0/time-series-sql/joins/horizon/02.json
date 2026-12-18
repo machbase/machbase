@@ -1,7 +1,7 @@
 {
   "index": 48,
   "topic": "joins/horizon",
-  "title": "RANGE's Last Offset at Most TO",
+  "title": "Stop at the last RANGE step within TO",
   "file": "joins/horizon/02.sql",
   "status": "PASS",
   "rows": [

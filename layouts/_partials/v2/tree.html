@@ -2,7 +2,7 @@
   {{- if not .Params.hiddenNav -}}
     {{- if .IsSection -}}
       <li><details><summary>{{ .LinkTitle }}</summary>
-      <ul><li><a href="{{ .RelPermalink }}">{{ T "v2Summary" .LinkTitle }}</a></li>{{ partial "v2/tree.html" . }}</ul>
+      <ul><li><a aria-label="{{ T "v2SummaryLabel" .LinkTitle }}" href="{{ .RelPermalink }}">{{ T "v2Summary" .LinkTitle }}</a></li>{{ partial "v2/tree.html" . }}</ul>
       </details></li>
     {{- else -}}
       <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>

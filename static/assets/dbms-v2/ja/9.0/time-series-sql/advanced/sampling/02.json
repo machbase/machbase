@@ -1,7 +1,7 @@
 {
   "index": 172,
   "topic": "advanced/sampling",
-  "title": "観測のないバケットを定数で表す",
+  "title": "未観測のバケットを定数で埋める",
   "file": "advanced/sampling/02.sql",
   "status": "PASS",
   "rows": [

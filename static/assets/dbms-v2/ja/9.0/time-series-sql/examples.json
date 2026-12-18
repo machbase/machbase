@@ -1,7 +1,7 @@
 [
   {
     "topic": "joins/asof",
-    "title": "共通データで許容差5秒",
+    "title": "許容差を 5 秒にする",
     "sql": "SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,\n m.ID AS MOTOR_ID,CAST((TO_TIMESTAMP(m.TIME)-1798729200000000000)/1000000000 AS LONG) AS MOTOR_S,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME\nTOLERANCE 5s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -54,7 +54,7 @@
   },
   {
     "topic": "joins/asof",
-    "title": "同時刻だけを許可する0秒の許容差",
+    "title": "許容差 0 秒で同時刻だけを選ぶ",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME\nTOLERANCE 0s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -95,7 +95,7 @@
   },
   {
     "topic": "joins/asof",
-    "title": "許容差2秒の境界を含む",
+    "title": "許容差 2 秒の境界を含める",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME\nTOLERANCE 2s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -177,7 +177,7 @@
   },
   {
     "topic": "joins/asof",
-    "title": "最終WHEREで選択結果を絞る",
+    "title": "結合後の結果を WHERE で絞る",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e ASOF JOIN TS13_MOTOR m ON e.NAME=m.NAME\nWHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;",
     "expected": [
       [
@@ -208,7 +208,7 @@
   },
   {
     "topic": "joins/asof",
-    "title": "右入力を先に絞る",
+    "title": "結合前に右側の入力を絞る",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e ASOF JOIN (\n SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE VALUE>500\n) m TIMESTAMP(TIME) ON e.NAME=m.NAME\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -249,7 +249,7 @@
   },
   {
     "topic": "joins/asof",
-    "title": "同時刻の候補から論理順序でFIRSTを選ぶ",
+    "title": "同時刻の候補から FIRST で最小の連番を選ぶ",
     "sql": "SELECT e.ID AS EVENT_ID,r.VALUE AS READING\nFROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME\nTOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;",
     "expected": [
       [
@@ -264,7 +264,7 @@
   },
   {
     "topic": "joins/asof",
-    "title": "同時刻の候補から論理順序でLASTを選ぶ",
+    "title": "同時刻の候補から LAST で最大の連番を選ぶ",
     "sql": "SELECT e.ID AS EVENT_ID,r.VALUE AS READING\nFROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME\nTOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;",
     "expected": [
       [
@@ -279,7 +279,7 @@
   },
   {
     "topic": "joins/asof",
-    "title": "既定のTIE ERRORで重複を検出",
+    "title": "既定の TIE ERROR で同時刻の重複を検出",
     "sql": "SELECT r.VALUE FROM TS13_EVENT e ASOF JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;",
     "expected": null,
     "reason": "対象時刻の重複は FIRST または LAST と一意な順序キーで解消します。",
@@ -291,7 +291,7 @@
   },
   {
     "topic": "joins/asof",
-    "title": "時間軸のないLOG入力を拒否",
+    "title": "LOG 入力の時間軸が未指定の場合",
     "sql": "SELECT e.ID,r.VALUE FROM TS13_EVENT e ASOF JOIN TS13_TIES r ON e.NAME=r.NAME;",
     "expected": null,
     "reason": "LOG では列名が TIME でも自動的に時間軸になりません。TIMESTAMP(TIME) を宣言します。",
@@ -301,7 +301,7 @@
   },
   {
     "topic": "joins/lt",
-    "title": "共通データで許容差5秒",
+    "title": "許容差を 5 秒にする",
     "sql": "SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,\n m.ID AS MOTOR_ID,CAST((TO_TIMESTAMP(m.TIME)-1798729200000000000)/1000000000 AS LONG) AS MOTOR_S,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e LT JOIN TS13_MOTOR m ON e.NAME=m.NAME\nTOLERANCE 5s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -354,7 +354,7 @@
   },
   {
     "topic": "joins/lt",
-    "title": "同時刻だけを許可する0秒の許容差",
+    "title": "許容差 0 秒で LT が 1 件も一致しない理由",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e LT JOIN TS13_MOTOR m ON e.NAME=m.NAME\nTOLERANCE 0s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -395,7 +395,7 @@
   },
   {
     "topic": "joins/lt",
-    "title": "許容差2秒の境界を含む",
+    "title": "許容差 2 秒の境界を含める",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e LT JOIN TS13_MOTOR m ON e.NAME=m.NAME\nTOLERANCE 2s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -477,7 +477,7 @@
   },
   {
     "topic": "joins/lt",
-    "title": "最終WHEREで選択結果を絞る",
+    "title": "結合後の結果を WHERE で絞る",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e LT JOIN TS13_MOTOR m ON e.NAME=m.NAME\nWHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;",
     "expected": [
       [
@@ -508,7 +508,7 @@
   },
   {
     "topic": "joins/lt",
-    "title": "右入力を先に絞る",
+    "title": "結合前に右側の入力を絞る",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e LT JOIN (\n SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE VALUE>500\n) m TIMESTAMP(TIME) ON e.NAME=m.NAME\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -549,7 +549,7 @@
   },
   {
     "topic": "joins/lt",
-    "title": "同時刻の候補から論理順序でFIRSTを選ぶ",
+    "title": "同時刻の候補から FIRST で最小の連番を選ぶ",
     "sql": "SELECT e.ID AS EVENT_ID,r.VALUE AS READING\nFROM TS13_EVENT e LT JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME\nTOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;",
     "expected": [
       [
@@ -564,7 +564,7 @@
   },
   {
     "topic": "joins/lt",
-    "title": "同時刻の候補から論理順序でLASTを選ぶ",
+    "title": "同時刻の候補から LAST で最大の連番を選ぶ",
     "sql": "SELECT e.ID AS EVENT_ID,r.VALUE AS READING\nFROM TS13_EVENT e LT JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME\nTOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;",
     "expected": [
       [
@@ -579,7 +579,7 @@
   },
   {
     "topic": "joins/lt",
-    "title": "既定のTIE ERRORで重複を検出",
+    "title": "既定の TIE ERROR で同時刻の重複を検出",
     "sql": "SELECT r.VALUE FROM TS13_EVENT e LT JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;",
     "expected": null,
     "reason": "対象時刻の重複は FIRST または LAST と一意な順序キーで解消します。",
@@ -591,7 +591,7 @@
   },
   {
     "topic": "joins/lt",
-    "title": "時間軸のないLOG入力を拒否",
+    "title": "LOG 入力の時間軸が未指定の場合",
     "sql": "SELECT e.ID,r.VALUE FROM TS13_EVENT e LT JOIN TS13_TIES r ON e.NAME=r.NAME;",
     "expected": null,
     "reason": "LOG では列名が TIME でも自動的に時間軸になりません。TIMESTAMP(TIME) を宣言します。",
@@ -601,7 +601,7 @@
   },
   {
     "topic": "joins/nearest",
-    "title": "共通データで許容差5秒",
+    "title": "許容差を 5 秒にする",
     "sql": "SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,\n m.ID AS MOTOR_ID,CAST((TO_TIMESTAMP(m.TIME)-1798729200000000000)/1000000000 AS LONG) AS MOTOR_S,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME\nTOLERANCE 5s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -654,7 +654,7 @@
   },
   {
     "topic": "joins/nearest",
-    "title": "同時刻だけを許可する0秒の許容差",
+    "title": "許容差 0 秒で同時刻だけを選ぶ",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME\nTOLERANCE 0s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -695,7 +695,7 @@
   },
   {
     "topic": "joins/nearest",
-    "title": "許容差2秒の境界を含む",
+    "title": "許容差 2 秒の境界を含める",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME\nTOLERANCE 2s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -777,7 +777,7 @@
   },
   {
     "topic": "joins/nearest",
-    "title": "最終WHEREで選択結果を絞る",
+    "title": "結合後の結果を WHERE で絞る",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME\nWHERE e.NAME='edu27_main' AND m.VALUE>500 ORDER BY e.ID;",
     "expected": [
       [
@@ -808,7 +808,7 @@
   },
   {
     "topic": "joins/nearest",
-    "title": "同距離では過去の観測を選ぶ",
+    "title": "時間差が等しい場合に過去の観測を選ぶ",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE FROM TS13_EVENT e NEAREST JOIN TS13_MOTOR m ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=5 ORDER BY e.ID;",
     "expected": [
       [
@@ -824,7 +824,7 @@
   },
   {
     "topic": "joins/nearest",
-    "title": "同時刻の候補から論理順序でFIRSTを選ぶ",
+    "title": "同時刻の候補から FIRST で最小の連番を選ぶ",
     "sql": "SELECT e.ID AS EVENT_ID,r.VALUE AS READING\nFROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME\nTOLERANCE 5s TIE FIRST BY r.SEQ WHERE e.ID=2;",
     "expected": [
       [
@@ -839,7 +839,7 @@
   },
   {
     "topic": "joins/nearest",
-    "title": "同時刻の候補から論理順序でLASTを選ぶ",
+    "title": "同時刻の候補から LAST で最大の連番を選ぶ",
     "sql": "SELECT e.ID AS EVENT_ID,r.VALUE AS READING\nFROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME\nTOLERANCE 5s TIE LAST BY r.SEQ WHERE e.ID=2;",
     "expected": [
       [
@@ -854,7 +854,7 @@
   },
   {
     "topic": "joins/nearest",
-    "title": "既定のTIE ERRORで重複を検出",
+    "title": "既定の TIE ERROR で同時刻の重複を検出",
     "sql": "SELECT r.VALUE FROM TS13_EVENT e NEAREST JOIN (SELECT * FROM TS13_TIES WHERE TIME<FROM_TIMESTAMP(1798729220000000000)) r TIMESTAMP(TIME) ON e.NAME=r.NAME WHERE e.ID=2;",
     "expected": null,
     "reason": "対象時刻の重複は FIRST または LAST と一意な順序キーで解消します。",
@@ -866,7 +866,7 @@
   },
   {
     "topic": "joins/nearest",
-    "title": "時間軸のないLOG入力を拒否",
+    "title": "LOG 入力の時間軸が未指定の場合",
     "sql": "SELECT e.ID,r.VALUE FROM TS13_EVENT e NEAREST JOIN TS13_TIES r ON e.NAME=r.NAME;",
     "expected": null,
     "reason": "LOG では列名が TIME でも自動的に時間軸になりません。TIMESTAMP(TIME) を宣言します。",
@@ -876,7 +876,7 @@
   },
   {
     "topic": "joins/interpolate",
-    "title": "共通データの実測値を補間する",
+    "title": "前後のモーターの実測値から補間する",
     "sql": "SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,m.VALUE AS INTERPOLATED_VALUE\nFROM TS13_EVENT e WITH SOURCE(ID(ID))\nINTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID))\nON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 120s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -917,7 +917,7 @@
   },
   {
     "topic": "joins/interpolate",
-    "title": "MAX GAPと等しい間隔を許可する",
+    "title": "MAX GAP と等しい間隔を許可する",
     "sql": "SELECT e.ID AS EVENT_ID,m.VALUE AS INTERPOLATED_VALUE\nFROM TS13_EVENT e WITH SOURCE(ID(ID))\nINTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID))\nON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -952,7 +952,7 @@
   },
   {
     "topic": "joins/interpolate",
-    "title": "最大間隔を超える補間はNULLになる",
+    "title": "上限を超える間隔では NULL を返す",
     "sql": "SELECT e.ID AS EVENT_ID,m.VALUE AS INTERPOLATED_VALUE\nFROM TS13_EVENT e WITH SOURCE(ID(ID))\nINTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID))\nON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 3s\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -987,7 +987,7 @@
   },
   {
     "topic": "joins/interpolate",
-    "title": "完全一致にはもう一方の端点が不要",
+    "title": "同時刻の測定があればもう一方の端点は不要",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 1ns WHERE e.ID=1;",
     "expected": [
       [
@@ -1002,7 +1002,7 @@
   },
   {
     "topic": "joins/interpolate",
-    "title": "ARRAYとDECIMALを補間する",
+    "title": "配列の要素と DECIMAL 値を補間する",
     "sql": "SELECT l.ID,r.V,r.AR,r.D FROM TS13_REF l TIMESTAMP(TIME) WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_RAW r TIMESTAMP(TIME) WITH SOURCE(ID(ID)) ON l.K=r.K COLUMNS(r.V,r.AR,r.D) MAX GAP 4s ORDER BY l.ID;",
     "expected": [
       [
@@ -1043,7 +1043,7 @@
   },
   {
     "topic": "joins/interpolate",
-    "title": "右入力が空でも左の行を残す",
+    "title": "右側の入力が空でも左側のイベントを残す",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN (SELECT NAME,TIME,ID,VALUE FROM TS13_MOTOR WHERE ID<0) m TIMESTAMP(TIME) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2;",
     "expected": [
       [
@@ -1058,7 +1058,7 @@
   },
   {
     "topic": "joins/interpolate",
-    "title": "0のMAX GAPは指定できない",
+    "title": "MAX GAP に 0 を指定した場合のエラー",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 0s;",
     "expected": null,
     "reason": "最大間隔には正の固定期間を指定します。",
@@ -1068,7 +1068,7 @@
   },
   {
     "topic": "joins/interpolate",
-    "title": "COLUMNSにない右入力の列は直接選択できない",
+    "title": "COLUMNS にない右側の列を取得した場合のエラー",
     "sql": "SELECT e.ID,m.ID,m.VALUE FROM TS13_EVENT e INTERPOLATE JOIN TS13_MOTOR m ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;",
     "expected": null,
     "reason": "補間しない ID や状態は暗黙には取得されません。離散的な状態は ASOF または LT で別途取得します。",
@@ -1078,7 +1078,7 @@
   },
   {
     "topic": "joins/window",
-    "title": "共通データの過去1分間を集計する",
+    "title": "イベントごとに直前 1 分間を集計する",
     "sql": "SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN\nFROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME\nRANGE BETWEEN 60s PRECEDING AND CURRENT ROW\n\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -1119,7 +1119,7 @@
   },
   {
     "topic": "joins/window",
-    "title": "両端が同じ時刻の窓",
+    "title": "時間窓の両端をイベント時刻にそろえる",
     "sql": "SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN\nFROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME\nRANGE BETWEEN 0s PRECEDING AND CURRENT ROW\n\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -1160,7 +1160,7 @@
   },
   {
     "topic": "joins/window",
-    "title": "3秒窓の下限を含める",
+    "title": "3 秒の時間窓に下限を含める",
     "sql": "SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN\nFROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME\nRANGE BETWEEN 3s PRECEDING AND CURRENT ROW\n\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -1201,7 +1201,7 @@
   },
   {
     "topic": "joins/window",
-    "title": "観測がない窓",
+    "title": "観測のない時間窓を確認する",
     "sql": "SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN\nFROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME\nRANGE BETWEEN 2s PRECEDING AND CURRENT ROW\n\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -1242,7 +1242,7 @@
   },
   {
     "topic": "joins/window",
-    "title": "下限より前の状態を追加する",
+    "title": "開始時刻の直前の状態を加える",
     "sql": "SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN\nFROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME\nRANGE BETWEEN 2s PRECEDING AND CURRENT ROW\nINCLUDE PREVAILING\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -1283,7 +1283,7 @@
   },
   {
     "topic": "joins/window",
-    "title": "4秒窓とCOUNT(expr)",
+    "title": "4 秒の時間窓に COUNT(expr) を適用",
     "sql": "SELECT e.ID AS EVENT_ID,COUNT(*) AS N,AVG(m.VALUE) AS MEAN\nFROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME\nRANGE BETWEEN 4s PRECEDING AND CURRENT ROW\n\nWHERE e.NAME='edu27_main' ORDER BY e.ID;",
     "expected": [
       [
@@ -1324,7 +1324,7 @@
   },
   {
     "topic": "joins/window",
-    "title": "WINDOW JOINにUNBOUNDEDは指定できない",
+    "title": "WINDOW JOIN で UNBOUNDED が使えない理由",
     "sql": "SELECT COUNT(*) FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW;",
     "expected": null,
     "reason": "WINDOW JOIN には有限の時刻境界を指定します。ROWS フレームは行数を基準にします。",
@@ -1334,7 +1334,7 @@
   },
   {
     "topic": "joins/window",
-    "title": "右入力の列を集計せずに選択できない",
+    "title": "右側の測定値に集計が必要な理由",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e WINDOW JOIN TS13_MOTOR m ON e.NAME=m.NAME RANGE BETWEEN 1s PRECEDING AND CURRENT ROW;",
     "expected": null,
     "reason": "時間窓には複数の行が入るため、右側の値は集計して取得します。",
@@ -1344,7 +1344,7 @@
   },
   {
     "topic": "joins/horizon",
-    "title": "共通データの前・現在・後を取得する",
+    "title": "イベントの前・発生時・後の状態を比較する",
     "sql": "SELECT e.ID AS EVENT_ID,CAST((TO_TIMESTAMP(e.TIME)-1798729200000000000)/1000000000 AS LONG) AS EVENT_S,\n h.offset AS OFFSET_NS,CAST((TO_TIMESTAMP(h.timestamp)-1798729200000000000)/1000000000 AS LONG) AS QUERY_S,\n CAST((TO_TIMESTAMP(m.TIME)-1798729200000000000)/1000000000 AS LONG) AS MOTOR_S,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME\nLIST(-1m,0,1m) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;",
     "expected": [
       [
@@ -1499,7 +1499,7 @@
   },
   {
     "topic": "joins/horizon",
-    "title": "RANGEはTO以下の最後の値で止まる",
+    "title": "RANGE で TO を超えない最後の時点を選ぶ",
     "sql": "SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME\nRANGE FROM -1s TO 4s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;",
     "expected": [
       [
@@ -1641,7 +1641,7 @@
   },
   {
     "topic": "joins/horizon",
-    "title": "秒単位で前後の状態を比較する",
+    "title": "イベントの 1 秒前と 1 秒後の状態を比較する",
     "sql": "SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME\nLIST(-1s,0,1s) AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;",
     "expected": [
       [
@@ -1783,7 +1783,7 @@
   },
   {
     "topic": "joins/horizon",
-    "title": "一定間隔で両端を含める",
+    "title": "等間隔で両端を含める",
     "sql": "SELECT e.ID AS EVENT_ID,h.offset AS OFFSET_NS,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME\nRANGE FROM -2s TO 2s STEP 2s AS h WHERE e.NAME='edu27_main' ORDER BY e.ID,h.offset;",
     "expected": [
       [
@@ -1884,7 +1884,7 @@
   },
   {
     "topic": "joins/horizon",
-    "title": "降順のLISTは指定できない",
+    "title": "LIST を降順にした場合のエラー",
     "sql": "SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1s,0) AS h;",
     "expected": null,
     "reason": "LIST には重複のない昇順で指定します。",
@@ -1894,7 +1894,7 @@
   },
   {
     "topic": "joins/horizon",
-    "title": "HORIZONに月単位は指定できない",
+    "title": "HORIZON で月単位を指定できない理由",
     "sql": "SELECT e.ID FROM TS13_EVENT e HORIZON JOIN TS13_MOTOR m ON e.NAME=m.NAME LIST(1mo) AS h;",
     "expected": null,
     "reason": "オフセットには ns、us、ms、s、m、h、d のうち 1 つの固定単位を使います。",
@@ -1923,7 +1923,7 @@
   },
   {
     "topic": "joins/ordinary",
-    "title": "INNERのONで候補値を絞る",
+    "title": "INNER JOIN の ON で候補を絞る",
     "sql": "SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;",
     "expected": [
       [
@@ -1957,7 +1957,7 @@
   },
   {
     "topic": "joins/ordinary",
-    "title": "共通データをINNERで結合すると108行になる",
+    "title": "共通データの INNER JOIN で 108 行になる理由",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e INNER JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;",
     "expected": [
       [
@@ -2400,7 +2400,7 @@
   },
   {
     "topic": "joins/ordinary",
-    "title": "LEFTで組み合わせと未一致を確認する",
+    "title": "LEFT JOIN の組み合わせと未一致の行",
     "sql": "SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;",
     "expected": [
       [
@@ -2427,7 +2427,7 @@
   },
   {
     "topic": "joins/ordinary",
-    "title": "LEFTのONで候補値を絞る",
+    "title": "LEFT JOIN の ON で候補を絞る",
     "sql": "SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l LEFT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;",
     "expected": [
       [
@@ -2469,7 +2469,7 @@
   },
   {
     "topic": "joins/ordinary",
-    "title": "共通データではLEFTも108行になる",
+    "title": "共通データの LEFT JOIN で 108 行になる理由",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e LEFT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;",
     "expected": [
       [
@@ -2912,7 +2912,7 @@
   },
   {
     "topic": "joins/ordinary",
-    "title": "RIGHTで組み合わせと未一致を確認する",
+    "title": "RIGHT JOIN の組み合わせと未一致の行",
     "sql": "SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K ORDER BY l.ID,r.ID;",
     "expected": [
       [
@@ -2939,7 +2939,7 @@
   },
   {
     "topic": "joins/ordinary",
-    "title": "RIGHTのONで候補値を絞る",
+    "title": "RIGHT JOIN の ON で候補を絞る",
     "sql": "SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l RIGHT JOIN TS13_R r ON l.K=r.K AND r.V>5 ORDER BY l.ID,r.ID;",
     "expected": [
       [
@@ -2985,7 +2985,7 @@
   },
   {
     "topic": "joins/ordinary",
-    "title": "共通データではRIGHTも108行になる",
+    "title": "共通データの RIGHT JOIN で 108 行になる理由",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID FROM TS13_EVENT e RIGHT JOIN TS13_MOTOR m ON e.NAME=m.NAME WHERE e.NAME='edu27_main' ORDER BY e.ID,m.ID;",
     "expected": [
       [
@@ -3428,7 +3428,7 @@
   },
   {
     "topic": "joins/splice",
-    "title": "全変化時点の22行を取得する",
+    "title": "全変化時点の 22 行を取得する",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME\n ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;",
     "expected": [
       [
@@ -3549,7 +3549,7 @@
   },
   {
     "topic": "joins/splice",
-    "title": "eventがある区間の19行を取得する",
+    "title": "アラームがある区間の 19 行を取得する",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME\nWHERE e.ID IS NOT NULL ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;",
     "expected": [
       [
@@ -3655,7 +3655,7 @@
   },
   {
     "topic": "joins/splice",
-    "title": "21秒のイベントが持ち越される区間を確認する",
+    "title": "21 秒のアラームが続く 4 行を確認する",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME\nWHERE e.ID=2 ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;",
     "expected": [
       [
@@ -3686,7 +3686,7 @@
   },
   {
     "topic": "joins/splice",
-    "title": "右側がない変化時点を確認する",
+    "title": "モーターの測定がないイベントを調べる",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME\nWHERE m.ID IS NULL ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;",
     "expected": [],
     "reason": "どちらかのイベント時刻ごとに相手の最新状態を引き継ぎます。イベントがある結果だけを残すと 19 行、時刻の和集合全体では 22 行になります。",
@@ -3696,7 +3696,7 @@
   },
   {
     "topic": "joins/splice",
-    "title": "最初のeventより前のmotorを確認する",
+    "title": "最初のアラームより前のモーターの測定",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME\nWHERE e.ID IS NULL ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;",
     "expected": [
       [
@@ -3722,7 +3722,7 @@
   },
   {
     "topic": "joins/splice",
-    "title": "最後のイベントと直前のmotor状態を確認する",
+    "title": "最後のアラームと直前のモーターの状態",
     "sql": "SELECT e.ID AS EVENT_ID,m.ID AS MOTOR_ID,m.VALUE AS MOTOR_VALUE\nFROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.NAME=m.NAME\nWHERE e.ID=6 ORDER BY CASE WHEN e.ID IS NULL THEN 0 ELSE e.ID END,m.ID;",
     "expected": [
       [
@@ -3738,7 +3738,7 @@
   },
   {
     "topic": "joins/splice",
-    "title": "ONキーに不等号は使えない",
+    "title": "ON のキーに等号が必要な理由",
     "sql": "SELECT e.ID FROM TS13_EVENT e SPLICE JOIN TS13_MOTOR m ON e.VALUE>m.VALUE;",
     "expected": null,
     "reason": "SPLICE は左右のキーの等価条件で結合します。",
@@ -3748,7 +3748,7 @@
   },
   {
     "topic": "joins/splice",
-    "title": "明示的な時間軸のない入力は使えない",
+    "title": "LOG 入力の時間軸が未指定の場合",
     "sql": "SELECT l.ID FROM TS13_L l SPLICE JOIN TS13_R r ON l.K=r.K;",
     "expected": null,
     "reason": "LOG の時間軸を TIMESTAMP で指定します。",
@@ -3758,7 +3758,7 @@
   },
   {
     "topic": "latest",
-    "title": "すべての装置の最新行を取得する",
+    "title": "機器ごとの最新行を取得する",
     "sql": "SELECT NAME,VALUE FROM TS13_STATUS  LATEST ON TIME PARTITION BY NAME ORDER BY NAME;",
     "expected": [
       [
@@ -3804,7 +3804,7 @@
   },
   {
     "topic": "latest",
-    "title": "特定の装置集合を取得する",
+    "title": "対象の機器を限定する",
     "sql": "SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME IN ('alpha','gamma') LATEST ON TIME PARTITION BY NAME ORDER BY NAME;",
     "expected": [
       [
@@ -3823,7 +3823,7 @@
   },
   {
     "topic": "latest",
-    "title": "WHEREで入力の地域を絞る",
+    "title": "WHERE で入力の地域を絞る",
     "sql": "SELECT NAME,VALUE FROM TS13_STATUS WHERE REGION='N' LATEST ON TIME PARTITION BY NAME ORDER BY NAME;",
     "expected": [
       [
@@ -3842,7 +3842,7 @@
   },
   {
     "topic": "latest",
-    "title": "最新選択の前に値を絞る",
+    "title": "最新行を選ぶ前に値を絞る",
     "sql": "SELECT NAME,VALUE FROM TS13_STATUS WHERE VALUE<10 LATEST ON TIME PARTITION BY NAME ORDER BY NAME;",
     "expected": [
       [
@@ -3857,7 +3857,7 @@
   },
   {
     "topic": "latest",
-    "title": "入力がない装置を指定する",
+    "title": "入力のない機器を指定する",
     "sql": "SELECT NAME,VALUE FROM TS13_STATUS WHERE NAME='missing' LATEST ON TIME PARTITION BY NAME ORDER BY NAME;",
     "expected": [],
     "reason": "WHERE の適用後、キーごとに最新の元の行を選びます。挿入順や全体の最大値では決めません。",
@@ -3867,7 +3867,7 @@
   },
   {
     "topic": "latest",
-    "title": "複合パーティションキーを指定する",
+    "title": "複合パーティションキーでまとめる",
     "sql": "SELECT K,REGION,VALUE FROM TS13_KEYS TIMESTAMP(TIME) LATEST ON TIME PARTITION BY K,REGION ORDER BY K,REGION;",
     "expected": [
       [
@@ -3893,7 +3893,7 @@
   },
   {
     "topic": "latest",
-    "title": "DATETIMEでないLATEST軸は使えない",
+    "title": "LATEST の時間軸に DATETIME が必要な理由",
     "sql": "SELECT ID FROM TS13_TIES TIMESTAMP(TIME) LATEST ON ID PARTITION BY K;",
     "expected": null,
     "reason": "LATEST の時刻は指定した DATETIME 時間軸と一致する必要があります。",
@@ -3903,7 +3903,7 @@
   },
   {
     "topic": "latest",
-    "title": "最新時刻の重複は既定でエラーになる",
+    "title": "最新時刻の重複を検出する",
     "sql": "SELECT l.ID FROM TS13_TIES l TIMESTAMP(TIME) WHERE l.TIME<FROM_TIMESTAMP(1798729220000000000) LATEST ON TIME PARTITION BY K;",
     "expected": null,
     "reason": "最新時刻が重複した場合は、NULL を含まない一意な順序キーで TIE を明示します。",
@@ -3915,7 +3915,7 @@
   },
   {
     "topic": "sample/basic",
-    "title": "共通データの観測があるバケットだけを返す",
+    "title": "観測があるバケットだけを返す",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -3941,7 +3941,7 @@
   },
   {
     "topic": "sample/basic",
-    "title": "COUNTで観測数を数える",
+    "title": "COUNT でバケット内の観測数を求める",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,COUNT(*) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -3967,7 +3967,7 @@
   },
   {
     "topic": "sample/basic",
-    "title": "2秒バケットで集計する",
+    "title": "2 秒バケットで集計する",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 2s   ALIGN TO CALENDAR TIME ZONE 'UTC'\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -3993,7 +3993,7 @@
   },
   {
     "topic": "sample/basic",
-    "title": "すべての観測を10秒バケットにまとめる",
+    "title": "全観測を 1 つの 10 秒バケットにまとめる",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 10s   ALIGN TO CALENDAR TIME ZONE 'UTC'\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4035,7 +4035,7 @@
   },
   {
     "topic": "sample/basic",
-    "title": "装置ごとにバケットを分ける",
+    "title": "機器ごとにバケットを分ける",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME IN('A','B')\nSAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE 'UTC'\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4071,7 +4071,7 @@
   },
   {
     "topic": "sample/basic",
-    "title": "間隔に0は指定できない",
+    "title": "間隔に 0 を指定した場合のエラー",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 0s\n) s ORDER BY NAME,B;",
     "expected": null,
     "reason": "正の間隔を指定します。",
@@ -4081,7 +4081,7 @@
   },
   {
     "topic": "sample/basic",
-    "title": "数値と単位を離して指定できない",
+    "title": "数値と単位の間に空白を入れた場合のエラー",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1 s\n) s ORDER BY NAME,B;",
     "expected": null,
     "reason": "数値と単位は空白なしで続けて書きます。",
@@ -4091,7 +4091,7 @@
   },
   {
     "topic": "sample/fill",
-    "title": "空のバケットを省く",
+    "title": "空のバケットを省略する",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NONE)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4117,7 +4117,7 @@
   },
   {
     "topic": "sample/fill",
-    "title": "空のバケットをNULLで表す",
+    "title": "空のバケットを NULL で表す",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NULL)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4158,7 +4158,7 @@
   },
   {
     "topic": "sample/fill",
-    "title": "空のバケットを0で埋める",
+    "title": "空のバケットを 0 で埋める",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(0)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4199,7 +4199,7 @@
   },
   {
     "topic": "sample/fill",
-    "title": "元の観測から2秒まで保持する",
+    "title": "実測値を最大 2 秒間引き継ぐ",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(PREV MAX AGE 2s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4240,7 +4240,7 @@
   },
   {
     "topic": "sample/fill",
-    "title": "埋めた値で有効期間を更新しない",
+    "title": "補完で有効期間が延長されないことを確認",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(PREV MAX AGE 1s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4281,7 +4281,7 @@
   },
   {
     "topic": "sample/fill",
-    "title": "バケット集計値の間を線形補間する",
+    "title": "バケットの集計値の間を線形補間する",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 4s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4322,7 +4322,7 @@
   },
   {
     "topic": "sample/fill",
-    "title": "集計出力ごとに方針を変える",
+    "title": "集計列ごとに補完規則を指定する",
     "sql": "SELECT CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V,N FROM (\n SELECT TIME AS B,AVG(VALUE) AS V,COUNT(*) AS N FROM TS13_FILL\n WHERE NAME='A' SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NULL,0)\n) s ORDER BY B;",
     "expected": [
       [
@@ -4363,7 +4363,7 @@
   },
   {
     "topic": "sample/fill",
-    "title": "PREVの期間は省略できない",
+    "title": "PREV の MAX AGE を省略した場合",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(PREV)\n) s ORDER BY NAME,B;",
     "expected": null,
     "reason": "PREV MAX AGE に正の固定期間を指定します。",
@@ -4373,7 +4373,7 @@
   },
   {
     "topic": "sample/fill",
-    "title": "LINEARの最大間隔に0は指定できない",
+    "title": "LINEAR の最大間隔に 0 を指定した場合",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 0s)\n) s ORDER BY NAME,B;",
     "expected": null,
     "reason": "LINEAR MAX GAP には正の値を指定します。",
@@ -4383,7 +4383,7 @@
   },
   {
     "topic": "sample/linear-gap",
-    "title": "3秒の端点間隔を許可する",
+    "title": "端点間の間隔が 3 秒までなら許可する",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 4s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4465,7 +4465,7 @@
   },
   {
     "topic": "sample/linear-gap",
-    "title": "間隔を超える区間はNULLになる",
+    "title": "許容間隔を超える区間は NULL にする",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 2s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4506,7 +4506,7 @@
   },
   {
     "topic": "sample/linear-gap",
-    "title": "補間が必要な全区間が上限を超える",
+    "title": "補間が必要なすべての区間が上限を超える場合",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 1s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4547,7 +4547,7 @@
   },
   {
     "topic": "sample/linear-gap",
-    "title": "両端の外へ外挿しない",
+    "title": "両端の外側には外挿しない",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729199000000000) TO FROM_TIMESTAMP(1798729207000000000) FILL(LINEAR MAX GAP 4s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4598,7 +4598,7 @@
   },
   {
     "topic": "sample/linear-gap",
-    "title": "実測のNULLを上書きしない",
+    "title": "実測の NULL を上書きしない",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_NULL TIMESTAMP(TIME)\nWHERE NAME='N'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 4s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4639,7 +4639,7 @@
   },
   {
     "topic": "sample/linear-gap",
-    "title": "LINEARの期間は省略できない",
+    "title": "LINEAR の MAX GAP を省略した場合",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR)\n) s ORDER BY NAME,B;",
     "expected": null,
     "reason": "無制限の既定値やセッション設定へのフォールバックはありません。",
@@ -4649,7 +4649,7 @@
   },
   {
     "topic": "sample/linear-gap",
-    "title": "固定期間に月は指定できない",
+    "title": "固定期間に月を指定できない理由",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 1mo)\n) s ORDER BY NAME,B;",
     "expected": null,
     "reason": "暦上の 1 か月と固定の時間制限を区別します。",
@@ -4659,7 +4659,7 @@
   },
   {
     "topic": "sample/bounds",
-    "title": "WHEREだけでは出力軸は広がらない",
+    "title": "WHERE だけでは出力範囲が広がらない理由",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s  FILL(NONE)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4685,7 +4685,7 @@
   },
   {
     "topic": "sample/bounds",
-    "title": "出力のTOは含まれない",
+    "title": "出力範囲の TO を除外する",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729205000000000) FILL(NULL)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4721,7 +4721,7 @@
   },
   {
     "topic": "sample/bounds",
-    "title": "FROMの外の実測で最初の出力を補間する",
+    "title": "FROM より前の実測値で先頭を補間する",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729201000000000) TO FROM_TIMESTAMP(1798729205000000000) FILL(LINEAR MAX GAP 4s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4752,7 +4752,7 @@
   },
   {
     "topic": "sample/bounds",
-    "title": "WHEREで除いた端点は読み直さない",
+    "title": "WHERE で補間の端点を除いた場合",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A' AND TIME>=FROM_TIMESTAMP(1798729202000000000)\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729201000000000) TO FROM_TIMESTAMP(1798729205000000000) FILL(LINEAR MAX GAP 4s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4783,7 +4783,7 @@
   },
   {
     "topic": "sample/bounds",
-    "title": "空の出力範囲",
+    "title": "空の出力範囲で 0 行を返す",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729202000000000) TO FROM_TIMESTAMP(1798729202000000000) FILL(NULL)\n) s ORDER BY NAME,B;",
     "expected": [],
     "reason": "WHERE は入力観測、FROM と TO は出力の時間軸を制限します。入力で除外した観測は再取得されません。",
@@ -4793,7 +4793,7 @@
   },
   {
     "topic": "sample/bounds",
-    "title": "左側にPREVの根拠がなければNULL",
+    "title": "最初の観測より前は PREV が NULL を返す",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729199000000000) TO FROM_TIMESTAMP(1798729203000000000) FILL(PREV MAX AGE 2s)\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4824,7 +4824,7 @@
   },
   {
     "topic": "sample/bounds",
-    "title": "逆順の出力範囲は指定できない",
+    "title": "FROM と TO を逆順に指定した場合",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729206000000000) TO FROM_TIMESTAMP(1798729200000000000) FILL(NULL)\n) s ORDER BY NAME,B;",
     "expected": null,
     "reason": "FROM は TO より後に指定できません。",
@@ -4834,7 +4834,7 @@
   },
   {
     "topic": "sample/bounds",
-    "title": "FIRST OBSERVATIONと明示範囲は併用できない",
+    "title": "FIRST OBSERVATION と明示的な範囲の競合",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NULL) ALIGN TO FIRST OBSERVATION\n) s ORDER BY NAME,B;",
     "expected": null,
     "reason": "FIRST OBSERVATION と明示的な出力範囲は併用できません。",
@@ -4904,7 +4904,7 @@
   },
   {
     "topic": "sample/alignment",
-    "title": "暦境界で共通の2秒バケットを作る",
+    "title": "暦に合わせて共通の 2 秒バケットを作る",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME IN('A','B')\nSAMPLE BY 2s   ALIGN TO CALENDAR TIME ZONE 'UTC'\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4940,7 +4940,7 @@
   },
   {
     "topic": "sample/alignment",
-    "title": "系列ごとの最初の観測で2秒バケットを作る",
+    "title": "各系列の最初の測定から 2 秒ごとに区切る",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME IN('A','B')\nSAMPLE BY 2s   ALIGN TO FIRST OBSERVATION\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -4976,7 +4976,7 @@
   },
   {
     "topic": "sample/alignment",
-    "title": "FROMで1秒を原点とする2秒軸を指定する",
+    "title": "FROM で 1 秒時点を起点に 2 秒ごとに区切る",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 2s FROM FROM_TIMESTAMP(1798729201000000000) TO FROM_TIMESTAMP(1798729207000000000) FILL(NULL) ALIGN TO CALENDAR TIME ZONE 'UTC'\n) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -5048,7 +5048,7 @@
   },
   {
     "topic": "sample/alignment",
-    "title": "数値オフセットをTIME ZONE名に指定できない",
+    "title": "TIME ZONE に数値オフセットを指定した場合",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s   ALIGN TO CALENDAR TIME ZONE '+09:00'\n) s ORDER BY NAME,B;",
     "expected": null,
     "reason": "サポートされている IANA 名または UTC を使います。",
@@ -5058,7 +5058,7 @@
   },
   {
     "topic": "sample/alignment",
-    "title": "OFFSETに無効な時刻形式は指定できない",
+    "title": "OFFSET に無効な時刻を指定した場合",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS BUCKET,V FROM (\nSELECT NAME,TIME AS B,AVG(VALUE) AS V FROM TS13_FILL\nWHERE NAME='A'\nSAMPLE BY 1s   ALIGN TO CALENDAR WITH OFFSET '25:00'\n) s ORDER BY NAME,B;",
     "expected": null,
     "reason": "OFFSET で有効な HH:MI の分だけ境界を移動します。",
@@ -5068,7 +5068,7 @@
   },
   {
     "topic": "sample/tag-targets",
-    "title": "タグ集合の目標時刻で最も近い観測を選ぶ",
+    "title": "指定時刻に最も近い実測値をタグごとに探す",
     "sql": "SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE\nFROM (\n SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA\n WHERE NAME='edu27_main'\n) t TIMESTAMP(TARGET_TIME)\nNEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;",
     "expected": null,
     "reason": "メタデータから得たタグごとに実際の DATETIME 対象列を作ります。プレースホルダーや単位のない許容差は使いません。",
@@ -5083,7 +5083,7 @@
   },
   {
     "topic": "sample/tag-targets",
-    "title": "同距離なら過去の観測を選ぶ",
+    "title": "時間差が等しい場合に過去の測定を選ぶ",
     "sql": "SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE\nFROM (\n SELECT NAME,FROM_TIMESTAMP(1798729246000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA\n WHERE NAME='edu27_main'\n) t TIMESTAMP(TARGET_TIME)\nNEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;",
     "expected": null,
     "reason": "メタデータから得たタグごとに実際の DATETIME 対象列を作ります。プレースホルダーや単位のない許容差は使いません。",
@@ -5098,7 +5098,7 @@
   },
   {
     "topic": "sample/tag-targets",
-    "title": "許容差を超えてもタグ行を保持する",
+    "title": "許容差を超えてもタグの行を残す",
     "sql": "SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE\nFROM (\n SELECT NAME,FROM_TIMESTAMP(1798729260000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA\n WHERE NAME='edu27_main'\n) t TIMESTAMP(TARGET_TIME)\nNEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 5s;",
     "expected": null,
     "reason": "メタデータから得たタグごとに実際の DATETIME 対象列を作ります。プレースホルダーや単位のない許容差は使いません。",
@@ -5113,7 +5113,7 @@
   },
   {
     "topic": "sample/tag-targets",
-    "title": "完全一致だけを許可する",
+    "title": "時刻が一致する測定だけを選ぶ",
     "sql": "SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE\nFROM (\n SELECT NAME,FROM_TIMESTAMP(1798729210000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA\n WHERE NAME='edu27_main'\n) t TIMESTAMP(TARGET_TIME)\nNEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;",
     "expected": null,
     "reason": "メタデータから得たタグごとに実際の DATETIME 対象列を作ります。プレースホルダーや単位のない許容差は使いません。",
@@ -5128,7 +5128,7 @@
   },
   {
     "topic": "sample/tag-targets",
-    "title": "完全一致がなければNULLになる",
+    "title": "同時刻の測定がなければ NULL を返す",
     "sql": "SELECT t.NAME,t.TARGET_TIME,m.VALUE AS MOTOR_VALUE\nFROM (\n SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA\n WHERE NAME='edu27_main'\n) t TIMESTAMP(TARGET_TIME)\nNEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME TOLERANCE 0s;",
     "expected": null,
     "reason": "メタデータから得たタグごとに実際の DATETIME 対象列を作ります。プレースホルダーや単位のない許容差は使いません。",
@@ -5143,7 +5143,7 @@
   },
   {
     "topic": "sample/tag-targets",
-    "title": "タグ集合の目標時刻で元の観測を補間する",
+    "title": "対象時刻の値をタグごとに補間する",
     "sql": "SELECT t.NAME,m.VALUE AS INTERPOLATED_VALUE\nFROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA\n WHERE NAME='edu27_main') t TIMESTAMP(TARGET_TIME)\nINTERPOLATE JOIN TS13_MOTOR m ON t.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s;",
     "expected": [
       [
@@ -5158,7 +5158,7 @@
   },
   {
     "topic": "sample/tag-targets",
-    "title": "目標のDATETIME列は明示する必要がある",
+    "title": "対象時刻の TIMESTAMP 宣言を省略した場合",
     "sql": "SELECT t.NAME FROM (SELECT NAME,FROM_TIMESTAMP(1798729221000000000) AS TARGET_TIME FROM TS13_MOTOR METADATA) t NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;",
     "expected": null,
     "reason": "メタデータから作った派生入力の名前だけでは、時間軸を推定できません。",
@@ -5168,7 +5168,7 @@
   },
   {
     "topic": "sample/tag-targets",
-    "title": "文字列を指定時間軸に使えない",
+    "title": "文字列を時間軸に指定した場合のエラー",
     "sql": "SELECT t.NAME FROM (SELECT NAME,'2027-01-01' AS TARGET_TIME FROM TS13_MOTOR METADATA) t TIMESTAMP(TARGET_TIME) NEAREST JOIN TS13_MOTOR m ON t.NAME=m.NAME;",
     "expected": null,
     "reason": "DATETIME 列を出力してください。時刻を表す文字列のままでは使えません。",
@@ -5178,7 +5178,7 @@
   },
   {
     "topic": "subsample/lttb",
-    "title": "共通データからtarget=4で選ぶ",
+    "title": "共通データから 4 点を選ぶ",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5208,7 +5208,7 @@
   },
   {
     "topic": "subsample/lttb",
-    "title": "両端の2点だけを選ぶ",
+    "title": "両端の 2 点だけを残す",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,2) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5232,7 +5232,7 @@
   },
   {
     "topic": "subsample/lttb",
-    "title": "入力より大きいtargetを指定する",
+    "title": "入力行数より大きな目標を指定する",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,12) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5274,7 +5274,7 @@
   },
   {
     "topic": "subsample/lttb",
-    "title": "無効なアルゴリズム引数",
+    "title": "目標行数が 1 ではエラーになる理由",
     "sql": "SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,1);",
     "expected": null,
     "reason": "target は 2 以上、stride は 1 以上、SDT の許容偏差は 0 以上の有限値を指定します。",
@@ -5284,7 +5284,7 @@
   },
   {
     "topic": "subsample/lttb",
-    "title": "時刻を出力しない句形式は使えない",
+    "title": "SELECT から時刻列を省略した場合のエラー",
     "sql": "SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4);",
     "expected": null,
     "reason": "句の形式では指定した時刻列を SELECT に直接含めます。",
@@ -5294,7 +5294,7 @@
   },
   {
     "topic": "subsample/lttb",
-    "title": "目標件数を変えて選択位置を比較する",
+    "title": "目標数を減らして選択位置の変化を確認",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,3) ORDER BY TIME;",
     "expected": null,
     "reason": "目標を 3 に下げると 4 秒の最低点が落ち、両端と 3 秒の最高点が残ります。",
@@ -5321,7 +5321,7 @@
   },
   {
     "topic": "subsample/lttb",
-    "title": "gapの境界で元の区間を分ける",
+    "title": "1 秒を超える間隔で信号を区切る",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM (SELECT ID,FROM_TIMESTAMP(1798729200000000000+ID*2000000000) AS TIME,V FROM TS13_SUB) S TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'1s') ORDER BY TIME;",
     "expected": null,
     "reason": "同じ値を 2 秒間隔に配置します。各間隔が gap の 1 秒を超えるため、各区間の端点が保持され目標の 4 行を超える 8 行が残ります。",
@@ -5363,7 +5363,7 @@
   },
   {
     "topic": "subsample/lttb",
-    "title": "gapにミリ秒文字列は使えない",
+    "title": "gap にミリ秒を指定できない理由",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE lttb(V,4,'500ms') ORDER BY TIME;",
     "expected": null,
     "reason": "LTTB の gap 文字列には正の整数と s、m、h、d のいずれか 1 文字を使います。SAMPLE の間隔とは使える単位が異なります。",
@@ -5403,7 +5403,7 @@
   },
   {
     "topic": "subsample/minmax",
-    "title": "全区間から最高点と最低点を選ぶ",
+    "title": "全範囲の最高点と最低点を選ぶ",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,2) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5463,7 +5463,7 @@
   },
   {
     "topic": "subsample/minmax",
-    "title": "無効なアルゴリズム引数",
+    "title": "目標行数が 1 ではエラーになる理由",
     "sql": "SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,1);",
     "expected": null,
     "reason": "target は 2 以上、stride は 1 以上、SDT の許容偏差は 0 以上の有限値を指定します。",
@@ -5473,7 +5473,7 @@
   },
   {
     "topic": "subsample/minmax",
-    "title": "時刻を出力しない句形式は使えない",
+    "title": "SELECT から時刻列を省略した場合のエラー",
     "sql": "SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE minmax(V,4);",
     "expected": null,
     "reason": "句の形式では指定した時刻列を SELECT に直接含めます。",
@@ -5483,7 +5483,7 @@
   },
   {
     "topic": "subsample/m4",
-    "title": "先頭・末尾・最小・最大を選ぶ",
+    "title": "先頭・末尾・最小値・最大値を選ぶ",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE m4(V,4) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5513,7 +5513,7 @@
   },
   {
     "topic": "subsample/m4",
-    "title": "targetは正確な返却件数ではない",
+    "title": "目標が 6 行でも 4 行になる理由",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE m4(V,6) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5543,7 +5543,7 @@
   },
   {
     "topic": "subsample/m4",
-    "title": "小さな入力をすべて保持する",
+    "title": "少ない入力をすべて残す",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE m4(V,12) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5585,7 +5585,7 @@
   },
   {
     "topic": "subsample/m4",
-    "title": "無効なアルゴリズム引数",
+    "title": "目標行数が 1 ではエラーになる理由",
     "sql": "SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE m4(V,1);",
     "expected": null,
     "reason": "target は 2 以上、stride は 1 以上、SDT の許容偏差は 0 以上の有限値を指定します。",
@@ -5595,7 +5595,7 @@
   },
   {
     "topic": "subsample/m4",
-    "title": "時刻を出力しない句形式は使えない",
+    "title": "SELECT から時刻列を省略した場合のエラー",
     "sql": "SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE m4(V,4);",
     "expected": null,
     "reason": "句の形式では指定した時刻列を SELECT に直接含めます。",
@@ -5605,7 +5605,7 @@
   },
   {
     "topic": "subsample/uniform",
-    "title": "共通データから均等な位置の4行を選ぶ",
+    "title": "共通データから均等な位置の 4 行を選ぶ",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5701,7 +5701,7 @@
   },
   {
     "topic": "subsample/uniform",
-    "title": "無効なアルゴリズム引数",
+    "title": "目標行数が 1 ではエラーになる理由",
     "sql": "SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(1);",
     "expected": null,
     "reason": "target は 2 以上、stride は 1 以上、SDT の許容偏差は 0 以上の有限値を指定します。",
@@ -5711,7 +5711,7 @@
   },
   {
     "topic": "subsample/uniform",
-    "title": "時刻を出力しない句形式は使えない",
+    "title": "SELECT から時刻列を省略した場合のエラー",
     "sql": "SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE uniform(4);",
     "expected": null,
     "reason": "句の形式では指定した時刻列を SELECT に直接含めます。",
@@ -5784,7 +5784,7 @@
   },
   {
     "topic": "subsample/cadence",
-    "title": "stride=1なら全行を選ぶ",
+    "title": "1 行間隔で全行を残す",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(1) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5826,7 +5826,7 @@
   },
   {
     "topic": "subsample/cadence",
-    "title": "無効なアルゴリズム引数",
+    "title": "stride に 0 を指定した場合のエラー",
     "sql": "SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(0);",
     "expected": null,
     "reason": "target は 2 以上、stride は 1 以上、SDT の許容偏差は 0 以上の有限値を指定します。",
@@ -5836,7 +5836,7 @@
   },
   {
     "topic": "subsample/cadence",
-    "title": "時刻を出力しない句形式は使えない",
+    "title": "SELECT から時刻列を省略した場合のエラー",
     "sql": "SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3);",
     "expected": null,
     "reason": "句の形式では指定した時刻列を SELECT に直接含めます。",
@@ -5846,7 +5846,7 @@
   },
   {
     "topic": "subsample/cadence",
-    "title": "stride=3とseed=1を指定する",
+    "title": "stride 3 と seed 1 で開始位置をずらす",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE cadence(3,1) ORDER BY TIME;",
     "expected": null,
     "reason": "同じ入力で seed に 1 を明示したときの選択位置を確認します。",
@@ -5873,7 +5873,7 @@
   },
   {
     "topic": "subsample/sdt",
-    "title": "曲がりの多い信号に偏差0を指定する",
+    "title": "傾きが変わる信号で偏差を 0 にする",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5915,7 +5915,7 @@
   },
   {
     "topic": "subsample/sdt",
-    "title": "温度の許容偏差を0.5にする",
+    "title": "温度の許容偏差を 0.5 にする",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5942,7 +5942,7 @@
   },
   {
     "topic": "subsample/sdt",
-    "title": "偏差0でも直線は両端だけになる",
+    "title": "偏差 0 でも直線なら両端だけが残る",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_LINE TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;",
     "expected": null,
     "reason": "元の行を選びます。返された ID と値を元の観測と照合します。補間値は生成しません。",
@@ -5966,7 +5966,7 @@
   },
   {
     "topic": "subsample/sdt",
-    "title": "無効なアルゴリズム引数",
+    "title": "負の許容偏差を指定した場合のエラー",
     "sql": "SELECT ID,TIME,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,-1);",
     "expected": null,
     "reason": "target は 2 以上、stride は 1 以上、SDT の許容偏差は 0 以上の有限値を指定します。",
@@ -5976,7 +5976,7 @@
   },
   {
     "topic": "subsample/sdt",
-    "title": "時刻を出力しない句形式は使えない",
+    "title": "SELECT から時刻列を省略した場合のエラー",
     "sql": "SELECT ID,V FROM TS13_SUB TIMESTAMP(TIME) SUBSAMPLE sdt(V,0.5);",
     "expected": null,
     "reason": "句の形式では指定した時刻列を SELECT に直接含めます。",
@@ -5986,7 +5986,7 @@
   },
   {
     "topic": "subsample/sdt",
-    "title": "同じ温度入力で許容偏差を0にする",
+    "title": "同じ温度の入力で許容偏差 0 を試す",
     "sql": "SELECT ID,TIME,V,TO_TIMESTAMP(TIME) AS TIME_NS FROM TS13_SDT TIMESTAMP(TIME) SUBSAMPLE sdt(V,0) ORDER BY TIME;",
     "expected": null,
     "reason": "同じ温度データで許容偏差 0 と 0.5 を比較します。偏差 0 では 6 行すべてが残ります。",
@@ -6022,7 +6022,7 @@
   },
   {
     "topic": "advanced/sampling",
-    "title": "観測がない装置Zを共通軸に含める",
+    "title": "未観測の機器 Z にも共通の時間軸を作る",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V\nFROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL\n WHERE NAME='A' SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NULL)\n EXPECT KEYS('A','Z')) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -6093,7 +6093,7 @@
   },
   {
     "topic": "advanced/sampling",
-    "title": "観測のないバケットを定数で表す",
+    "title": "未観測のバケットを定数で埋める",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V\nFROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL\n WHERE NAME='A' SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(0)\n EXPECT KEYS('A','Z')) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -6164,7 +6164,7 @@
   },
   {
     "topic": "advanced/sampling",
-    "title": "EXPECT KEYSでもNONEは空の行を作らない",
+    "title": "EXPECT KEYS を指定しても NONE で空の行が現れない理由",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V\nFROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL\n WHERE NAME='A' SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(NONE)\n EXPECT KEYS('A','Z')) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -6190,7 +6190,7 @@
   },
   {
     "topic": "advanced/sampling",
-    "title": "キー別のLINEARとFROM/TO",
+    "title": "FROM と TO の範囲でキー別に LINEAR を適用",
     "sql": "SELECT NAME,CAST((TO_TIMESTAMP(B)-1798729200000000000)/1000000000 AS LONG) AS SECOND,V\nFROM (SELECT NAME,TIME AS B,MAX(VALUE) AS V FROM TS13_FILL\n WHERE NAME IN('A','B') SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729206000000000) FILL(LINEAR MAX GAP 4s)\n EXPECT KEYS('A','B','Z')) s ORDER BY NAME,B;",
     "expected": [
       [
@@ -6291,7 +6291,7 @@
   },
   {
     "topic": "advanced/sampling",
-    "title": "相互参照するPREVに出力別の期間を指定する",
+    "title": "列ごとに異なる MAX AGE で別の列の直前値を使う",
     "sql": "SELECT CAST((TO_TIMESTAMP(BUCKET)-1798729200000000000)/1000000000 AS LONG) AS SECOND,A,B\nFROM (SELECT TIME AS BUCKET,AVG(V) AS A,MAX(V) AS B FROM TS13_MIX TIMESTAMP(TIME)\n SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729204000000000)\n FILL(PREV(B) MAX AGE 2s,PREV(A) MAX AGE 1s)) s ORDER BY BUCKET;",
     "expected": [
       [
@@ -6322,7 +6322,7 @@
   },
   {
     "topic": "advanced/sampling",
-    "title": "SUBSAMPLEのウィンドウ形式で選択結果を絞る",
+    "title": "SUBSAMPLE のウィンドウ関数で選択した行を絞る",
     "sql": "SELECT ID,V FROM (SELECT ID,TIME,V,lttb(TIME,V,4) OVER(ORDER BY TIME) AS KEEP FROM TS13_SUB) s WHERE KEEP ORDER BY TIME;",
     "expected": [
       [
@@ -6349,7 +6349,7 @@
   },
   {
     "topic": "advanced/sampling",
-    "title": "EXPECT KEYSには出力範囲が必要",
+    "title": "EXPECT KEYS で出力範囲を省略した場合",
     "sql": "SELECT NAME,TIME,MAX(VALUE) FROM TS13_FILL SAMPLE BY 1s FILL(NULL) EXPECT KEYS('A','Z');",
     "expected": null,
     "reason": "未観測の系列を作るには FROM、TO と系列キー 1 つを指定します。期待キーは観測キーを絞り込まないため、ここでは WHERE で入力を A に限定します。",
@@ -6359,7 +6359,7 @@
   },
   {
     "topic": "advanced/sampling",
-    "title": "PREVの参照先別名が必要",
+    "title": "PREV に存在しない別名を指定した場合",
     "sql": "SELECT TIME,AVG(V) AS A FROM TS13_MIX TIMESTAMP(TIME) SAMPLE BY 1s FROM FROM_TIMESTAMP(1798729200000000000) TO FROM_TIMESTAMP(1798729203000000000) FILL(PREV(MISSING) MAX AGE 2s);",
     "expected": null,
     "reason": "同じ SELECT にある集計列の別名を参照します。",
@@ -6369,7 +6369,7 @@
   },
   {
     "topic": "rows",
-    "title": "前2行と現在行の移動合計",
+    "title": "現在行と前の 2 行の移動合計",
     "sql": "SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS RESULT\nFROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;",
     "expected": [
       [
@@ -6452,7 +6452,7 @@
   },
   {
     "topic": "rows",
-    "title": "先頭から現在までの累積合計",
+    "title": "先頭から現在行までの累積合計",
     "sql": "SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RESULT\nFROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;",
     "expected": [
       [
@@ -6535,7 +6535,7 @@
   },
   {
     "topic": "rows",
-    "title": "前後1行の移動平均",
+    "title": "前後 1 行ずつを含む移動平均",
     "sql": "SELECT ID,AVG(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS RESULT\nFROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;",
     "expected": [
       [
@@ -6618,7 +6618,7 @@
   },
   {
     "topic": "rows",
-    "title": "空のフレームでCOUNTは0になる",
+    "title": "空のフレームで COUNT が 0 を返す",
     "sql": "SELECT ID,COUNT(*) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 2 FOLLOWING AND 2 FOLLOWING) AS RESULT\nFROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;",
     "expected": [
       [
@@ -6701,7 +6701,7 @@
   },
   {
     "topic": "rows",
-    "title": "ROWSの短縮形を使う",
+    "title": "ROWS の省略形を使う",
     "sql": "SELECT ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS 2 PRECEDING) AS RESULT\nFROM TS13_MOTOR WHERE NAME='edu27_main' ORDER BY ID;",
     "expected": [
       [
@@ -6867,7 +6867,7 @@
   },
   {
     "topic": "rows",
-    "title": "ウィンドウ内の曖昧な順序は使えない",
+    "title": "ウィンドウ内の並べ替えが一意でない場合",
     "sql": "SELECT ID,SUM(VALUE) OVER(ORDER BY TIME ROWS 1 PRECEDING) FROM TS13_TIES;",
     "expected": null,
     "reason": "OVER の中に補助キーを入れて同順位を解消します。外側の ORDER BY が決めるのは出力順だけです。",
@@ -6879,7 +6879,7 @@
   },
   {
     "topic": "rows",
-    "title": "フレーム幅に負数は使えない",
+    "title": "フレーム幅が負の場合",
     "sql": "SELECT ID,SUM(VALUE) OVER(ORDER BY TIME,ID ROWS BETWEEN -1 PRECEDING AND CURRENT ROW) FROM TS13_MOTOR;",
     "expected": null,
     "reason": "フレーム幅には 0 以上の整数の文定数またはサポートされているバインド値を指定します。",
@@ -6889,7 +6889,7 @@
   },
   {
     "topic": "rows",
-    "title": "装置ごとのフレームは境界を越えない",
+    "title": "機器ごとの境界でフレームを区切る",
     "sql": "SELECT NAME,ID,SUM(VALUE) OVER(PARTITION BY NAME ORDER BY TIME,ID ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS RESULT\nFROM TS13_FILL ORDER BY NAME,TIME,ID;",
     "expected": [
       [
@@ -6942,7 +6942,7 @@
   },
   {
     "topic": "aggregates",
-    "title": "入力順を逆にして同順位の選択を比較する",
+    "title": "入力順を逆にして同順位の選択を比べる",
     "sql": "SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID DESC) s;",
     "expected": [
       [
@@ -6959,7 +6959,7 @@
   },
   {
     "topic": "aggregates",
-    "title": "NULLのvalueを入力から明示的に除く",
+    "title": "入力から NULL 値を除く",
     "sql": "SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE V IS NOT NULL ORDER BY ID) s;",
     "expected": [
       [
@@ -6976,7 +6976,7 @@
   },
   {
     "topic": "aggregates",
-    "title": "valueとkeyがすべてNULLの場合",
+    "title": "すべての値とキーが NULL の場合",
     "sql": "SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE K=2 ORDER BY ID) s;",
     "expected": [
       [
@@ -6993,7 +6993,7 @@
   },
   {
     "topic": "aggregates",
-    "title": "入力がない集計",
+    "title": "入力がない場合の集計",
     "sql": "SELECT FIRST_NOT_NULL(V),LAST_NOT_NULL(V),ARG_MIN(V,Q),ARG_MAX(V,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG WHERE ID<0 ORDER BY ID) s;",
     "expected": [
       [
@@ -7010,7 +7010,7 @@
   },
   {
     "topic": "aggregates",
-    "title": "DECIMALペイロードの型を保つ",
+    "title": "選択した DECIMAL 値の型を保つ",
     "sql": "SELECT FIRST_NOT_NULL(P),LAST_NOT_NULL(P),ARG_MIN(P,Q) FROM (SELECT ID,K,V,Q,P FROM TS13_AGG  ORDER BY ID) s;",
     "expected": [
       [
@@ -7026,7 +7026,7 @@
   },
   {
     "topic": "aggregates",
-    "title": "大きな値の相殺でKSUMとNSUMを比較する",
+    "title": "大きな値が相殺するときの KSUM と NSUM の比較",
     "sql": "SELECT SUM(V),KSUM(V),NSUM(V) FROM (SELECT ID,V FROM TS13_SUM ORDER BY ID) s;",
     "expected": [
       [
@@ -7042,7 +7042,7 @@
   },
   {
     "topic": "aggregates",
-    "title": "通常の有効な観測を補正合計する",
+    "title": "通常の測定値で合計の誤差補正を比較",
     "sql": "SELECT KSUM(V),NSUM(V) FROM TS13_AGG WHERE K=1;",
     "expected": [
       [
@@ -7057,7 +7057,7 @@
   },
   {
     "topic": "aggregates",
-    "title": "ARRAYは選択keyに使えない",
+    "title": "配列を比較キーに指定できない理由",
     "sql": "SELECT ARG_MIN(V,AR) FROM TS13_RAW;",
     "expected": null,
     "reason": "値と比較キーでは使用できる型が異なります。",
@@ -7067,7 +7067,7 @@
   },
   {
     "topic": "aggregates",
-    "title": "選択集計の引数数が一致しない",
+    "title": "行を選ぶ集計の引数が足りない場合",
     "sql": "SELECT ARG_MAX(V) FROM TS13_AGG;",
     "expected": null,
     "reason": "ARG_MAX は値とキーの 2 つの引数を取ります。",
@@ -7077,7 +7077,7 @@
   },
   {
     "topic": "pivot",
-    "title": "静的な系列列と空のセル",
+    "title": "固定のピボット列と空のセルを確認",
     "sql": "SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (1 AS K1,2 AS K2,3 AS K3));",
     "expected": [
       [
@@ -7093,7 +7093,7 @@
   },
   {
     "topic": "pivot",
-    "title": "空のセルのCOUNTは0になる",
+    "title": "空のセルで COUNT は 0 を返す",
     "sql": "SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(COUNT(V) FOR K IN (1 AS K1,2 AS K2,3 AS K3));",
     "expected": [
       [
@@ -7109,7 +7109,7 @@
   },
   {
     "topic": "pivot",
-    "title": "複数集計と出力列の順序",
+    "title": "複数の集計を使ったときの列順を確認",
     "sql": "SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) AS TOTAL,COUNT(V) AS N FOR K IN (1 AS K1,2 AS K2,3 AS K3));",
     "expected": [
       [
@@ -7128,7 +7128,7 @@
   },
   {
     "topic": "pivot",
-    "title": "集計結果を使うセル式",
+    "title": "集計結果を使ってセルの値を計算",
     "sql": "SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(AVG(V)+1 AS ADJUSTED FOR K IN (1 AS K1,2 AS K2));",
     "expected": [
       [
@@ -7143,7 +7143,7 @@
   },
   {
     "topic": "pivot",
-    "title": "INの順序が出力列の順序になる",
+    "title": "IN で出力列の順序を指定する",
     "sql": "SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (2 AS K2,1 AS K1));",
     "expected": [
       [
@@ -7158,7 +7158,7 @@
   },
   {
     "topic": "pivot",
-    "title": "prepareで決まる動的IN",
+    "title": "動的 IN の列が準備時に確定することを確認",
     "sql": "SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN (SELECT DISTINCT K FROM TS13_PIVOT ORDER BY K));",
     "expected": [
       [
@@ -7173,7 +7173,7 @@
   },
   {
     "topic": "pivot",
-    "title": "明示GROUP BYだけでグループを作る",
+    "title": "GROUP BY でグループのキーを明示",
     "sql": "SELECT * FROM (SELECT ID,K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS K1,2 AS K2) GROUP BY ID) ORDER BY ID;",
     "expected": [
       [
@@ -7209,7 +7209,7 @@
   },
   {
     "topic": "pivot",
-    "title": "PIVOT値の重複は指定できない",
+    "title": "ピボットキーが重複した場合",
     "sql": "SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(1 AS A,1 AS B));",
     "expected": null,
     "reason": "同じ型で同じ値のキーを別名だけ変えて繰り返すことはできません。",
@@ -7219,7 +7219,7 @@
   },
   {
     "topic": "pivot",
-    "title": "動的INは複数列を返せない",
+    "title": "動的 IN が複数の列を返す場合",
     "sql": "SELECT * FROM (SELECT K,V FROM TS13_PIVOT) PIVOT(SUM(V) FOR K IN(SELECT K,V FROM TS13_PIVOT));",
     "expected": null,
     "reason": "結果の列構成を決めるクエリは 1 列だけを返す必要があります。",
@@ -7229,7 +7229,7 @@
   },
   {
     "topic": "provenance",
-    "title": "過去の観測と負の時間差を確認する",
+    "title": "過去の観測と負の時間差を確認",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))\nASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))\nON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2\nWITH PROVENANCE AS P;",
     "expected": null,
     "reason": "出所を有効にしても値や行数は変わりません。sources の配列添字は 0、ordinal は 1 から始まります。",
@@ -7251,7 +7251,7 @@
   },
   {
     "topic": "provenance",
-    "title": "未来の観測と正の時間差を確認する",
+    "title": "未来の観測と正の時間差を確認",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))\nNEAREST JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))\nON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2\nWITH PROVENANCE AS P;",
     "expected": null,
     "reason": "出所を有効にしても値や行数は変わりません。sources の配列添字は 0、ordinal は 1 から始まります。",
@@ -7273,7 +7273,7 @@
   },
   {
     "topic": "provenance",
-    "title": "未一致と実測NULLを区別する",
+    "title": "未一致と観測値の NULL を区別",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))\nASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))\nON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=6\nWITH PROVENANCE AS P;",
     "expected": null,
     "reason": "出所を有効にしても値や行数は変わりません。sources の配列添字は 0、ordinal は 1 から始まります。",
@@ -7293,7 +7293,7 @@
   },
   {
     "topic": "provenance",
-    "title": "同時刻を除いて選んだ元の観測を確認する",
+    "title": "同時刻の測定を除いた場合の出所を確認",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))\nLT JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc'))\nON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=1\nWITH PROVENANCE AS P;",
     "expected": null,
     "reason": "出所を有効にしても値や行数は変わりません。sources の配列添字は 0、ordinal は 1 から始まります。",
@@ -7315,7 +7315,7 @@
   },
   {
     "topic": "provenance",
-    "title": "補間の両端点のIDと時刻を確認する",
+    "title": "補間の両端の ID と時刻を確認",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID)) INTERPOLATE JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME COLUMNS(m.VALUE) MAX GAP 4s WHERE e.ID=2 WITH PROVENANCE AS P;",
     "expected": null,
     "reason": "補間値 444 の根拠は 18 秒と 22 秒の元の観測です。架空の元 ID は作成されません。",
@@ -7336,7 +7336,7 @@
   },
   {
     "topic": "provenance",
-    "title": "同じ非UTCクロックセッションを結合する",
+    "title": "同じ非 UTC クロックセッションで結合",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ON e.NAME=m.NAME TOLERANCE 5s WHERE e.ID=2 WITH PROVENANCE AS P;",
     "expected": null,
     "reason": "時計を宣言しても時刻は自動補正されません。比較可能な同じドメインとセッションを指定します。",
@@ -7358,7 +7358,7 @@
   },
   {
     "topic": "provenance",
-    "title": "異なるクロックドメインは結合できない",
+    "title": "クロックドメインが異なる場合のエラー",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(ID),CLOCK_DOMAIN('simulation'),CLOCK_SESSION('run1')) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID),CLOCK_DOMAIN('utc')) ON e.NAME=m.NAME WHERE e.ID=2;",
     "expected": null,
     "reason": "出所 JSON を出力しない場合でも、時計の比較規則は適用されます。",
@@ -7368,7 +7368,7 @@
   },
   {
     "topic": "provenance",
-    "title": "明示した元IDにNULLは使えない",
+    "title": "明示した元の ID が NULL の場合",
     "sql": "SELECT e.ID,m.VALUE FROM TS13_EVENT e WITH SOURCE(ID(CAST(NULL AS LONG))) ASOF JOIN TS13_MOTOR m WITH SOURCE(ID(ID)) ON e.NAME=m.NAME WHERE e.ID=2 WITH PROVENANCE AS P;",
     "expected": null,
     "reason": "変化しない非 NULL の ID で元の行を区別します。",

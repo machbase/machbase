@@ -1,7 +1,7 @@
 {
   "index": 158,
   "topic": "subsample/uniform",
-  "title": "時刻を出力しない句形式は使えない",
+  "title": "SELECT から時刻列を省略した場合のエラー",
   "file": "subsample/uniform/05.sql",
   "status": "EXPECTED_ERROR",
   "error": "2010 - Syntax error: near token (E_TS_REQUIRED)."

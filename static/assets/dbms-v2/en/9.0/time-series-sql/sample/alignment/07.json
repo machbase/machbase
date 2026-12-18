@@ -1,7 +1,7 @@
 {
   "index": 123,
   "topic": "sample/alignment",
-  "title": "Setting a 2-Second Axis with a 1-Second Origin via FROM",
+  "title": "Start two-second buckets at 1 second using FROM",
   "file": "sample/alignment/07.sql",
   "status": "PASS",
   "rows": [

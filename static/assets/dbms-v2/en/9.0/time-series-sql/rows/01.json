@@ -1,7 +1,7 @@
 {
   "index": 179,
   "topic": "rows",
-  "title": "A Moving Sum of the 2 Preceding Rows and the Current One",
+  "title": "Sum the current row and two preceding rows",
   "file": "rows/01.sql",
   "status": "PASS",
   "rows": [
