@@ -151,6 +151,9 @@ DROP TABLE DOC_SENSOR;
 두 번째 축의 측정값이 없는 이유를 알려면 배열 전체와 길이를 함께 봅니다.
 [입력과 반출, 조회, 정리 SQL](/assets/dbms-v2/array-fields.sql)에서 새 실습 테이블 `V2_AXES`와 출력 경로를 확인하세요.
 이 예제는 앞의 `DOC_SENSOR`와 **입력 순서와 길이가 다릅니다**.
+서버에서 쓸 수 있고 다시 읽을 수 있는 전용 디렉터리를 준비합니다.
+`axes.npy`와 `axes.npz`가 없는지 확인하고, 두 파일을 결합하는 단계까지 실행할 때는
+`more.npy`와 `more.npz`도 새 이름을 사용하세요.
 
 ```sql
 CREATE LOG TABLE V2_AXES (id INTEGER, a DOUBLE[4]);
@@ -188,6 +191,8 @@ ORDER BY id;
 
 #### 필요한 축만 결과 열로 받기
 
+아래 NPY 예제의 `x`, `y`, `w`는 각각 0, 1, 3번 원소입니다. 2번은 선택하지 않습니다.
+
 ```sql
 SELECT id, x, y, w
 FROM READ('/srv/export/axes.npy', 'format=npy',
@@ -213,12 +218,52 @@ WHERE filename IS NOT NULL;
 ```
 
 첫 번째 결과는 위 NPY 표와 같습니다. 마지막 조회의 4는 파일 이름이 있는 **행 수**입니다.
-파일은 하나입니다. 여러 파일에서 같은 이름의 열을 읽을 때 특정 파일에 그 열이 없으면
-결합한 해당 행에는 NULL이 들어갑니다. 두 파일의 공통 키와 `filename`을 함께 확인하세요.
+파일은 하나입니다.
 
-실습을 마치면 직접 만든 테이블만 삭제합니다. 다시 실습하려면 출력 파일 이름도 바꿉니다.
+#### 추가 열이 있는 두 번째 파일 결합 {#numpy-union}
+
+새 측정에는 설비 구역을 뜻하는 `k` 열을 추가했습니다. NPY끼리, NPZ끼리 같은 형식의 두 파일을
+읽습니다. 기본값 `union_by_name=true`를 사용하고 공통 열의 타입과 배열 선언이 서로 같아야 합니다.
+배열은 파일마다 `DOUBLE[4]`로 선언하지만 실제 값의 길이는 행마다 달라도 됩니다.
 
 ```sql
+CREATE LOG TABLE V2_AXES_EXTRA (id INTEGER, k INTEGER, a DOUBLE[4]);
+INSERT INTO V2_AXES_EXTRA VALUES (5, 20, [3]);
+EXEC TABLE_FLUSH(V2_AXES_EXTRA);
+
+COPY (SELECT id, k, a FROM V2_AXES_EXTRA)
+TO FILE '/srv/export/more.npy' FORMAT NPY;
+COPY (SELECT id, k, a FROM V2_AXES_EXTRA)
+TO FILE '/srv/export/more.npz' FORMAT NPZ;
+
+SELECT id, k, a
+FROM READ('/srv/export/axes.npy', '/srv/export/more.npy', 'format=npy')
+ORDER BY id;
+SELECT id, k, a
+FROM READ('/srv/export/axes.npz', '/srv/export/more.npz',
+          'format=npz', 'arrays_as_columns=true')
+ORDER BY id;
+```
+
+| ID | k | a |
+|---:|---:|---|
+| 1 | NULL | `[1, NULL, 3, 4]` |
+| 2 | NULL | NULL |
+| 3 | NULL | `[5]` |
+| 4 | NULL | `[]` |
+| 5 | 20 | `[3]` |
+
+두 쿼리의 결과는 같습니다. 처음 네 행은 원본에 `k` 열이 없어서 NULL입니다.
+5번의 `k`만 20입니다. `union_by_name=false`이면 열 수나 순서가 다른 입력이 거부될 수 있습니다.
+여러 파일을 대조할 때는 공통 키와 `filename`을 같이 확인하세요.
+
+#### 정리
+
+실습을 마치면 직접 만든 테이블만 삭제합니다. 두 번째 파일 실습을 생략했다면 첫 번째 삭제문도 건너뜁니다.
+다시 실습하려면 출력 파일 이름도 바꿉니다.
+
+```sql
+DROP TABLE V2_AXES_EXTRA;
 DROP TABLE V2_AXES;
 ```
 

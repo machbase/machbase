@@ -27,7 +27,7 @@ SQL의 `/srv/dfq`도 바꿉니다. [접속과 권한 확인](/kr/dbms-v2/files/r
 Parquet를 지원하는 패키지에서 실행합니다. `sensor.parquet`에는 별도의 CSV 헤더 행이 없습니다. 타입과 구조는 파일에 선언되어 있습니다.
 기본 센서 샘플에서 `id`는 1~5이고 `v`는 ID의 10배입니다. 따라서 ID의 합은 15, 측정값의 합은 150입니다.
 여러 파일의 선언이 일치하지 않으면 `SCHEMA_MISMATCH`가 발생합니다. 원격 파일에서는
-[`validate_columns=projected`와 읽기 범위](/kr/dbms-v2/files/read/operations/#remote-parquet-io)도 확인하세요.
+[`validate_columns=projected`와 읽기 범위](/kr/dbms-v2/files/read/operations/#parquet-column-checks)도 확인하세요.
 선택한 열만 검사했을 때는 다른 열의 무결성까지 판단할 수 없습니다.
 [원격 파일의 첫 응답](/kr/dbms-v2/files/read/remote-read/ranges/#binary)에서 작은 파일은 `206` 응답에도 전체가 포함되는 이유를 확인하세요.
 

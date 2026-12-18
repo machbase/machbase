@@ -243,6 +243,9 @@ FROM READ(
 
 ## COPY로 저장한 숫자 배열 읽기 {#read-copy-array}
 
+[숫자 배열의 일부 축을 읽는 실습](/kr/dbms-v2/files/export/types/#numpy-fields)에서 `A[1]`이 NULL인 네 행을
+배열 길이와 함께 대조하세요. [두 파일에 있는 열이 다른 경우](/kr/dbms-v2/files/export/types/#numpy-union)도 확인할 수 있습니다.
+
 이 절의 입력은 `/srv/dfq`의 기본 센서 샘플과 다릅니다. 아래 COPY 예제로 `/srv/export`에 배열 파일을 먼저 만드세요.
 [숫자 배열 저장과 복원](/kr/dbms-v2/files/export/formats/npz/#array-export)
 
@@ -516,9 +519,6 @@ float16과 float128, 의미 없는 단독 void dtype, 암호화 ZIP, 중복 논�
 <a id="dfe--copy"></a>
 
 ## 내보낸 파일 다시 읽기
-
-[숫자 배열의 일부 축을 읽는 실습](/kr/dbms-v2/files/export/types/#numpy-fields)에서 `A[1]`이 NULL인 네 행을
-배열 길이와 함께 대조하세요.
 
 [반출 실습](/kr/dbms-v2/files/export/formats/npz/)에서 `/srv/export/out.npz`를 생성한 뒤 실행합니다. 기댓값은 전체 4행, 유효값 3건, 합계 30, 평균 10입니다.
 

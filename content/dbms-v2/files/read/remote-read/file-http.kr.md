@@ -196,7 +196,8 @@ FROM READ(
 
 ### MCAP의 HTTP 전송량 확인 {#mcap-transfer}
 
-[메시지 수 실습](/kr/dbms-v2/files/read/formats/mcap/#count-messages)의 `frame.mcap`을 로컬 HTTP 서버에서 읽은 예입니다. 같은 파일에 두 일관성 옵션을 적용했을 때의 HTTP 서버 로그를 비교합니다. 이 값은 실습 환경의 전송 예시입니다.
+[메시지 수 실습](/kr/dbms-v2/files/read/formats/mcap/#count-messages)의 `frame.mcap`을 로컬 HTTP 서버에서 읽은 예입니다. 같은 파일에 두 일관성 옵션을 적용했을 때의 HTTP 서버 로그를 비교합니다. 아래 결과는 `remote_range=false`인 기본 설정의 예입니다.
+[`remote_range=true` 실습](/kr/dbms-v2/files/read/remote-read/ranges/#binary)에서는 같은 파일의 여러 범위를 요청합니다.
 
 | 일관성 | 메시지 수 | GET 요청 | 응답 본문 |
 |---|---:|---:|---:|

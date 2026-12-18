@@ -30,5 +30,24 @@ FROM READ('/srv/export/axes.npz', 'format=npz',
           'arrays_as_columns=true', 'filename=true')
 WHERE filename IS NOT NULL;
 
--- 위에서 만든 테이블만 삭제합니다. 출력 파일은 남습니다.
+-- 두 번째 파일의 추가 열 k를 비교합니다.
+CREATE LOG TABLE V2_AXES_EXTRA (id INTEGER, k INTEGER, a DOUBLE[4]);
+INSERT INTO V2_AXES_EXTRA VALUES (5, 20, [3]);
+EXEC TABLE_FLUSH(V2_AXES_EXTRA);
+
+COPY (SELECT id, k, a FROM V2_AXES_EXTRA)
+TO FILE '/srv/export/more.npy' FORMAT NPY;
+COPY (SELECT id, k, a FROM V2_AXES_EXTRA)
+TO FILE '/srv/export/more.npz' FORMAT NPZ;
+
+SELECT id, k, a
+FROM READ('/srv/export/axes.npy', '/srv/export/more.npy', 'format=npy')
+ORDER BY id;
+SELECT id, k, a
+FROM READ('/srv/export/axes.npz', '/srv/export/more.npz',
+          'format=npz', 'arrays_as_columns=true')
+ORDER BY id;
+
+-- 직접 만든 실습 테이블만 삭제합니다. 출력 파일은 남습니다.
+DROP TABLE V2_AXES_EXTRA;
 DROP TABLE V2_AXES;

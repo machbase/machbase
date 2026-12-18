@@ -269,22 +269,25 @@ HTTP(S)와 S3에서 필요한 범위를 먼저 받으려면 원격 서비스가 
 강한 ETag를 제공해야 합니다. [같은 SQL에서 범위 요청과 전체 응답 비교](/kr/dbms-v2/files/read/remote-read/ranges/)를
 통해 첫 요청과 첫 응답을 구별할 수 있습니다.
 
+아래 표의 CSV, JSONL, MCAP 조건은 단일 원격 파일의 일반 데이터 조회에 적용합니다.
+여러 파일을 읽는다면 [목록 제약](/kr/dbms-v2/files/read/multiple-files/)을 별도로 확인하세요.
+
 | 단일 파일 | 일부 범위부터 읽는 조건 |
 |---|---|
-| CSV | `auto_detect=false`이며 헤더, 구분자, 열 타입을 지정한 경우 |
+| CSV | `auto_detect=false`를 지정한 경우. 헤더, 구분자, 열 타입은 파일에 맞게 설정 |
 | JSONL | `sample_size`를 양수로 지정한 경우 |
 | MCAP | 토픽을 선택하고 `remote_range=true`를 지정한 경우 |
 | Parquet | 파일 끝의 구조 정보와 쿼리에 필요한 열의 위치를 확인할 수 있는 경우 |
 
-### Parquet의 열 검증과 읽기 범위
+### Parquet의 열 검증과 읽기 범위 {#parquet-column-checks}
 
 Parquet은 파일 끝의 메타데이터를 읽어 행 그룹과 열별 위치를 찾습니다.
 적용 가능한 시간 조건은 Parquet 통계로 row group을 선별하며, 통계가 없으면 해당 그룹을 읽어 SQL 조건을
 평가합니다. 같은 조회에서 객체 버전이 바뀌면 `SOURCE_CHANGED`를 반환합니다.
 
 기본값 `validate_columns=all`은 접근한 행의 모든 native 열을 검증합니다.
-원격 native Parquet에서 `validate_columns=projected`를 지정하면 출력·필터·조인에 필요한 열만 읽고
-검증합니다. 읽지 않은 열의 값 오류는 검사 범위에서 빠집니다.
+원격 native Parquet에서 `validate_columns=projected`를 지정하면 출력·필터·조인에 필요한 열의 값을
+검증합니다. 실제로는 인접 열이나 메타데이터를 함께 전송할 수 있습니다. 읽지 않은 열의 값 오류는 검사 범위에서 빠집니다.
 
 작은 Parquet 파일도 열과 행 그룹이 많으면 여러 번의 Range GET이 필요할 수 있습니다.
 요청마다 지연이 발생하므로 전송량이 비슷해도 조회 시간이 달라집니다. 전체 열을 연속해서
@@ -296,7 +299,6 @@ Parquet은 파일 끝의 메타데이터를 읽어 행 그룹과 열별 위치�
 S3 객체를 여럿 읽을 때는 연결과 파일 메타데이터를 재사용할 수 있지만 다시 열 때마다 접근 권한과 버전을 확인합니다.
 
 ### 전체 파일을 받을 때 {#full-download}
-
 
 `source.consistency=strong`은 고정된 내용이 필요할 때 사용하며 전체 전송과 임시 공간이 필요합니다.
 
