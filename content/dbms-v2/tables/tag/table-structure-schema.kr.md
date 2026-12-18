@@ -95,8 +95,9 @@ CREATE TAG TABLE rail_sensor (
 );
 ```
 
-`DURATION`, ROLLUP과 시간 함수는 BASETIME에만 적용됩니다. 거리 범위 조회는 일반 비교와
-`BETWEEN`을 사용하며, 실행 예제는 [조회와 분석](/kr/dbms-v2/tables/tag/query-analysis/)을 참고하십시오.
+TAG의 시간 범위는 `WHERE`에서 BASETIME 컬럼에 조건을 지정합니다. `DURATION`은 LOG의 도착 시각을
+기준으로 하므로 TAG에 사용하면 `ERR-02281`이 발생합니다. 시간 기준 ROLLUP에는 BASETIME을 사용합니다.
+거리 범위는 일반 비교나 `BETWEEN`으로 지정합니다. [조회와 분석](/kr/dbms-v2/tables/tag/query-analysis/)에서 예제를 확인하세요.
 
 <a id="tag-table-design-design-column"></a>
 
@@ -337,7 +338,7 @@ METADATA (
 
 ##### ADD COLUMN
 
-데이터가 이미 입력된 후 `ADD COLUMN`을 사용하여 추가하는 경우 기본값은 __NULL__입니다.
+데이터가 이미 입력된 후 `ADD COLUMN`을 사용하여 추가하는 경우 기본값은 **NULL**입니다.
 
 ```sql
 CREATE TAG TABLE example_alter_limits (

@@ -168,8 +168,8 @@ DOUBLE로 변환해 계산하므로 결과가 근삿값입니다. 정확성이 �
 | VOLATILE | X | JSON 컬럼을 만들 수 없음 |
 
 조회는 `->` 연산자와 `JSON_EXTRACT_*` 계열을, 갱신은 `JSON_SET` 계열을 사용합니다.
-갱신 함수는 해당 테이블 타입이 `UPDATE`를 지원할 때만 의미가 있으므로, LOG나 TAG처럼
-행 수정이 없는 테이블에서는 입력 시점에 문서를 완성합니다. 함수별 지원 범위는
+LOG는 저장된 행을 수정할 수 없습니다. TAG DATA의 `UPDATE`에서는 `SET` 오른쪽 식에 기존 컬럼을
+참조할 수 없으므로, 두 경우 모두 입력 시점에 JSON 문서를 완성합니다. 함수별 지원 범위는
 [JSON 타입의 테이블 타입별 지원 범위](/kr/dbms-v2/sql/types/table-types-type-support-scope-json/)를
 참고하십시오.
 

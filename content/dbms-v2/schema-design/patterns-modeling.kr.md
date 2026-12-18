@@ -291,7 +291,7 @@ ON DUPLICATE KEY UPDATE SET status = 'WARNING', value = 78.5, updated_at = NOW;
 ### 대시보드 조회 패턴
 
 ```sql
--- 현재 ALARM 상태인 모든 디바이스
+-- 현재 ALARM 또는 WARNING 상태인 모든 디바이스
 SELECT device_id, status, value, updated_at
 FROM device_status
 WHERE status IN ('ALARM', 'WARNING')

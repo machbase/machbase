@@ -69,7 +69,7 @@ Machbase 9.0 Standard Edition의
 | --- | --- | --- |
 | 1 | [INNER의 전체 조합과 미매칭](#example-1) | 정상 |
 | 2 | [INNER의 ON에서 후보 값 제한](#example-2) | 정상 |
-| 3 | [INNER 뒤 WHERE가 NULL 확장을 제거](#example-3) | 정상 |
+| 3 | [INNER JOIN 뒤에서 두 ID의 NULL 여부 확인](#example-3) | 정상 |
 | 4 | [INNER 공통 데이터의 108행](#example-4) | 정상 |
 | 5 | [LEFT의 전체 조합과 미매칭](#example-5) | 정상 |
 | 6 | [LEFT의 ON에서 후보 값 제한](#example-6) | 정상 |
@@ -121,7 +121,7 @@ SELECT l.ID AS LEFT_ID,r.ID AS RIGHT_ID FROM TS13_L l INNER JOIN TS13_R r ON l.K
 | 1 | 102 |
 
 
-## 3. INNER 뒤 WHERE가 NULL 확장을 제거 {#example-3}
+## 3. INNER JOIN 뒤에서 두 ID의 NULL 여부 확인 {#example-3}
 
 INNER JOIN은 애초에 NULL 확장 행을 만들지 않으므로,
 `WHERE`에서 양쪽 ID가 NULL이 아니기를 요구해도 예제 1과 결과가 같습니다.

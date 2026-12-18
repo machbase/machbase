@@ -30,7 +30,7 @@ description: DBMS에서 확인한 후보만 모델에 전달하고 답변에 포
 
 ## 예제 설치
 
-[GraphRAG 예제 패키지 다운로드](/assets/dbms-9.0/graph-rag-example.zip)
+[GraphRAG 예제 패키지 다운로드](/assets/dbms-v2/kr/9.0/graph-rag-example.zip)
 
 [접속 환경 변수](/kr/dbms-v2/ai-search/getting-started/#접속-준비)를 준비합니다.
 Python 3.10 이상과 9.0용 [Python SDK wheel](/kr/dbms-v2/connect/python/#설치)이 필요합니다.

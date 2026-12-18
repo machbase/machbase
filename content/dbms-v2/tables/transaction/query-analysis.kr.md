@@ -140,8 +140,7 @@ EXPLAIN SELECT order_id FROM ch8_query
    AND ordered >= TO_DATE('2026-01-01', 'YYYY-MM-DD');
 ```
 
-복합 인덱스의 선두 컬럼과 조건을 맞추되, 실제 사용 여부는 EXPLAIN으로 확인하세요.
-실제 실행 경로는 EXPLAIN에서 확인합니다.
+조건을 복합 인덱스의 선두 컬럼에 맞춘 뒤, `EXPLAIN`에서 실제로 그 인덱스를 사용하는지 확인하세요.
 
 ```sql
 DROP TABLE ch8_query_json;

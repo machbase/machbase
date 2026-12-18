@@ -25,7 +25,7 @@ SELECT TO_CHAR(TO_DATE('20260502','YYYYMMDD'),'YYYY-MM-DD');
 
 지정한 포맷 문자열에 따라 문자열을 datetime 타입으로 변환합니다.
 
-format_string을 생략하면 기본값은 "YYYY-MM-DD HH24: MI: SS mmm: uuu: nnn"입니다.
+`format_string`을 생략하면 기본 형식은 `YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn`입니다.
 
 ```sql
 -- default format is "YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn" if no format exists.

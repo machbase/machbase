@@ -90,7 +90,7 @@ SELECT ROWID, name, time, value
    AND time >= TO_DATE('2026-08-10 00:00:00', 'YYYY-MM-DD HH24:MI:SS');
 ```
 
-TAG ROWID에는 다음 조건을 사용할 수 없습니다.
+TAG에서 `ROWID = ?`는 사용할 수 있습니다. 아래 표에서 X로 표시한 범위 조건과 정렬 등은 지원하지 않습니다.
 
 | 사용법 | 지원 여부 |
 |--------|:---------:|

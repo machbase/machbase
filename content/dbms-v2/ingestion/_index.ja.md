@@ -1,0 +1,34 @@
+---
+type: dbms-v2
+title: データ入力
+weight: 70
+toc: true
+description: 1 行ずつの入力、連続収集、ファイル取込では、エラーを確認して再送する単位が異なります。元データの場所と失敗時の対処方法に合わせて選んでください。
+nextstep: ingestion/insert
+---
+
+{{< v2-figure "ingest" >}}
+
+## 入力方法の早見表 {#choose-a-method-at-a-glance}
+
+| やりたいこと | 推奨する方法 | 作業前に確認すること |
+|---|---|---|
+| テスト値を 1 件入力 | [INSERT](/ja/dbms-v2/ingestion/insert/) | 列の順序と型 |
+| 機器からの信号を連続収集 | [Append](/ja/dbms-v2/ingestion/append/) | 格納先テーブル、送信バッファー、エラーコールバック |
+| ファイルをテーブルにコピー | [COPY FROM FILE](/ja/dbms-v2/ingestion/copy/) | サーバーから読み取るパスと列名 |
+| ファイルやテーブルの一部だけを入力 | [INSERT SELECT](/ja/dbms-v2/ingestion/transform/) | 絞り込み条件、型変換、格納先の制約 |
+| CSV 取込前のエラー検査 | [VALIDATE](/ja/dbms-v2/ingestion/validate-load/) | 書き込まずに入力と格納先のエラーを確認 |
+| エラー行だけを修正して再処理 | [エラーの収集と再試行](/ja/dbms-v2/ingestion/retry/) | 拒否された段階、保存済みのキーと行数 |
+| シェルから大量の CSV を取り込む | [machloader](/ja/dbms-v2/reference/command-line-tools/machloader/) | ツール実行ホスト上のパスとエラーファイル |
+| 運用中の LOAD 文を継続使用 | [LOAD DATA INFILE](/ja/dbms-v2/sql/syntax/load-data-infile-syntax/) | 対応バージョンとオプション |
+| MQTT・HTTP でセンサーメッセージを送信 | [Neo と連携](/ja/dbms-v2/connect/neo-bridge/) | プロトコルと API のパス |
+
+一度だけ結果を確認する場合は [READ](/ja/dbms-v2/getting-started/first-file/) で直接照会できます。開発言語とサーバーのバージョンは [SDK 対応表](/ja/dbms-v2/connect/sdk-support-scope/)で照合してください。
+
+## 初めて使う場合 {#if-you-are-new-to-machbase}
+
+[モーターの測定 3 件](/ja/dbms-v2/getting-started/first-sensor/)で INSERT と照会を確認し、[CSV の 5 行](/ja/dbms-v2/ingestion/validate-load/)で読み取りエラーとキー競合を再現します。取込後は総行数に加え、タグ別の件数、時刻範囲、NULL の割合を元データと比べます。
+
+## 収集プログラムを作成する場合 {#if-you-are-writing-a-collector}
+
+[重複と遅延到着](/ja/dbms-v2/ingestion/quality/)の扱いを決めます。通信エラー直後は最後の要求の結果が分からない場合があり、同じバッチをそのまま再送すると測定値が重複することがあります。[再試行の基準](/ja/dbms-v2/ingestion/retry/)と[照会可能になる時点](/ja/dbms-v2/architecture/visibility/)を併せて確認してください。

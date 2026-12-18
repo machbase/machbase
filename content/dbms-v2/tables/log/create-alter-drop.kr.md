@@ -64,7 +64,8 @@ SELECT event_id, host_name, source_kind, channels
 기존 1번 행의 `host_name`은 NULL, `source_kind`는 `agent`,
 `channels`는 `[1, NULL, 3]`으로 조회됩니다.
 DEFAULT가 있는 컬럼과 없는 컬럼의 차이를 여기서 확인하세요.
-ARRAY DEFAULT는 요소 수가 선언한 길이와 같아야 합니다.
+9.0에서 ARRAY의 선언 길이는 원소 수의 상한입니다. 예를 들어 `INT32[3] DEFAULT [1, NULL]`을
+지정하면 기존 행의 기본값은 원소 두 개를 가진 `[1, NULL]`입니다.
 
 이어서 컬럼 이름을 바꾸고 문자열 길이를 늘립니다.
 

@@ -1,0 +1,26 @@
+---
+type: dbms-v2
+title: CURRENT_USER_ID
+weight: 226
+toc: true
+hiddenNav: true
+funcgroup: セッション
+description: 現在の文に適用される権限を持つ実効ユーザーの ID を取得します。
+original: /ja/dbms/reference/sql/functions/functions-full/
+---
+
+**Machbase 9.0 Standard での実行例**
+
+```sql
+SELECT CURRENT_USER_ID();
+```
+
+**この入力の結果型**  `INTEGER`
+
+結果は接続ユーザー、セッション、実行時刻に応じて変わります。
+
+関連項目 · [CURRENT_USER](/ja/dbms-v2/sql/functions/current-user/) · [SESSION_USER](/ja/dbms-v2/sql/functions/session-user/) · [SESSION_USER_ID](/ja/dbms-v2/sql/functions/session-user-id/)
+
+## 引数と制約 {#arguments-and-restrictions}
+
+[CURRENT_USER](/ja/dbms-v2/sql/functions/current-user/)で、このグループの関数の引数の範囲、戻り値、使用例を比較してください。

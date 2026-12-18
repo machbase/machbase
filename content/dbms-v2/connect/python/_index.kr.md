@@ -1107,7 +1107,22 @@ EOF 전 rowcount=-1과 EOF 후 소비 행 수를 구분합니다. fetchall은 �
 `arraysize`는 FETCH 행 수 상한입니다. 최대 1,000행이며 투영 ARRAY의 선언 payload 상한
 합계에 따라 요청을 약 8 MiB 이하로 줄입니다. 한 행의 상한이 이를 넘으면 한 행씩 받습니다.
 `fetchmany(size)`는 필요한 FETCH를 이어서 수행합니다.
-[실행 가능한 Python 예제](/assets/dbms-9.0/array-read/python-array.py)를 참고하십시오.
+
+[배열 입출력 예제](/assets/dbms-9.0/array-read/python-array.py)를 내려받은 디렉터리에서
+다음 명령을 실행합니다. 이 파일은 `M89_`로 시작하는 접속 변수를 읽으므로,
+앞에서 설정한 네 값을 이번 실행에만 전달합니다.
+
+실습용 DB에 `M89_ARRAY_PY`가 없는지 먼저 확인하세요. 프로그램이 이 LOG 테이블을 만들고
+검증 후 삭제합니다.
+
+```bash
+M89_HOST="$MACH_HOST" M89_PORT="$MACH_PORT" \
+M89_USER="$MACH_USER" M89_PASSWORD="$MACHBASE_PASSWORD" \
+python3 python-array.py
+```
+
+SQL NULL과 길이가 0, 1, 1,024, 1,025, 65,536인 배열을 확인하면
+`PASS: NULL and all five ARRAY lengths`가 표시됩니다.
 
 ## 준비문 재사용 {#bind90}
 

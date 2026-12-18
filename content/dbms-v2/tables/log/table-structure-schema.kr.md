@@ -86,7 +86,8 @@ UTF-8 표본의 바이트 수를 확인하고, 길이가 넘는 값을 실제 �
 
 위 스키마에서 `device`, `severity`는 검색 조건과 집계 기준이고,
 `message`는 원문을 읽거나 단어를 찾는 데 사용합니다.
-`ORDER BY message`나 `GROUP BY message`처럼 TEXT 자체를 대상으로 삼으면 오류가 납니다.
+Machbase 9.0 Standard에서는 `ORDER BY message`로 TEXT 전체를 정렬하고
+`GROUP BY message`로 원문이 같은 행을 묶을 수 있습니다.
 메시지를 전부 정렬하기보다 장치, 오류 코드, 발생 시각 중 실제로 필요한 기준을 정하세요.
 
 KEYWORD 인덱스는 형태소 분석기나 검색 점수 기반 검색 엔진과 같지 않습니다.

@@ -119,7 +119,7 @@ TO_CHAR(i1, 'f8')       TO_CHAR(i2, 'N9')
 
 datetime 컬럼 값을 임의의 문자열로 변환하는 함수입니다. 이를 이용해 다양한 문자열을 생성하고 조합할 수 있습니다.
 
-format_string을 생략하면 기본값은 "YYYY-MM-DD HH24: MI: SS mmm: uuu: nnn"입니다.
+`format_string`을 생략하면 기본 형식은 `YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn`입니다.
 
 |포맷 표현식|설명|
 |--|--|
