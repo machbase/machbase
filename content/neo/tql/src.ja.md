@@ -76,6 +76,20 @@ SQL の `:name` など、名前付きバインドプレースホルダーへ渡�
 - `name` *string*: SQL の `:name` プレースホルダーに対応するパラメーター名。
 - `value` *any*: バインドする値。
 
+`long(1793577127279628041)`のような文字列は、指定した型に変換されます。
+`named('epoch', 'long(1793577127279628041)')`と記述すると、整数値を正確に保持できます。
+型リテラルの形式をした文字列をそのまま渡すには、`named('label', "string('long(123)')")`を使います。
+TQLでは、オフセットを省略した`datetime(...)`をUTCとして解釈します。
+使用できる型と整数の範囲は[名前付き引数の型指定](/ja/neo/getting-started/sql-editor/#named-arg-types)を参照してください。
+
+次の例では、ナノ秒の整数値を日時に変換し、再び整数に戻します。結果は元の値 `1793577127279628041` です。
+
+```js
+SQL("SELECT TO_TIMESTAMP(FROM_TIMESTAMP(:epoch)) AS epoch_ns",
+    named('epoch', 'long(1793577127279628041)'))
+CSV()
+```
+
 **例**
 
 ```js

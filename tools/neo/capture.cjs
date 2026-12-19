@@ -11,6 +11,7 @@ const views = [
   ['home-en','/neo/',1440,1000],
   ['home-ja','/ja/neo/',1440,1000],
   ['menu-ja','/ja/neo/tql/',390,844],
+  ['named-args','/kr/neo/getting-started/sql-editor/#named-arg-types',1440,1040],
   ['query-kr','/kr/neo/api-http/query/',1440,950],
   ['query-mobile','/kr/neo/api-http/query/',390,844],
   ['search-en','/neo/',1280,900],

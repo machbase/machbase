@@ -29,7 +29,8 @@
 
 Neo의 SQL 메뉴와 첫 화면은 같은 언어의 DBMS SQL 레퍼런스를 엽니다.
 공통 문법과 테이블 기능은 `content/dbms/`에서 관리하고,
-에디터의 화면 조작은 `content/neo/getting-started/sql-editor.*.md`에서 안내합니다.
+에디터의 화면 조작과 `-- env:` 타입 바인딩 실습은 `content/neo/getting-started/sql-editor.*.md`에서 안내합니다.
+`named()`의 TQL 사용법은 `content/neo/tql/src.*.md`에서 설명하며, 타입 표는 에디터 문서로 연결합니다.
 
 - 이전 Neo SQL 주소는 해당 DBMS 문서의 `aliases`에 있습니다.
   `data/neo/<언어>/sql_redirects.json`에서 빈 키는 기본 도착점이고, 나머지 키는 이전 절 식별자입니다.
@@ -41,6 +42,7 @@ Neo의 SQL 메뉴와 첫 화면은 같은 언어의 DBMS SQL 레퍼런스를 엽
 
 Hugo Extended 0.156.0, Python 3.10 이상과 lxml을 사용합니다. 변경 전 빌드가 있으면
 `--baseline`으로 경로와 Markdown, 코드, 탭 이름, 버전 배지, DBMS 출력을 대조합니다.
+이 비교에는 의도한 본문 수정과 버전 변경도 차이로 표시됩니다.
 
 ```bash
 OUTPUT=$(mktemp -d)
@@ -66,9 +68,10 @@ node tools/neo/browser.cjs http://127.0.0.1:12345 --all --widths
 node tools/dbms/browser.cjs http://127.0.0.1:12345 --all --widths --navigation
 ```
 
-기본 검사는 주요 사용자 동작과 대표 화면을 점검합니다. `--all`은 공개된 전 페이지,
+기본 검사는 주요 사용자 동작과 대표 화면을 점검합니다. 첫 화면과 다운로드 패키지의 버전,
+이전 SQL 북마크, 새 명령줄 옵션과 Named Args의 검색 결과도 확인합니다. `--all`은 공개된 전 페이지,
 `--widths`는 320·390·768·1024·1440px를 선택합니다. 외부 사이트 요청은 차단하여
 썸네일을 불러오지 못할 때의 대체 표시도 확인합니다. 외부 동영상 재생은 별도로 확인하세요.
 
 화면을 갱신할 때만 `node tools/neo/capture.cjs http://127.0.0.1:12345`를 실행합니다.
-이 명령은 `static/images/neo/review/`의 캡처 9장을 다시 만듭니다.
+이 명령은 `static/images/neo/review/`의 캡처 10장을 다시 만듭니다.

@@ -96,6 +96,9 @@ async function actions(browser,lang) {
     await go('');
     assert(await p.locator('.hero h1').isVisible());
     assert.equal(await p.locator('.nav-cards a').count(),6);
+    const latest=(await p.locator('.hero a[href$="/releases/"] span').innerText()).trim();
+    assert.match(latest,/^v\d+\.\d+\.\d+/);
+    assert.equal((await p.locator('#neo-tree .nav-title span').innerText()).trim(),latest);
     assert.equal(await p.locator('.products a').count(),6);
     assert.equal(await p.locator('.products a[aria-current]').getAttribute('href'),prefix+'neo/');
     for (const selector of ['.shortcuts .sql-reference', '#neo-tree .sql-reference']) {
@@ -108,6 +111,8 @@ async function actions(browser,lang) {
     const search=p.locator('#find-input');
     await p.locator('#results a').first().waitFor();
     const cases=[['MQTT','api-mqtt/'],['HTTP','api-http/'],['/db/query','api-http/query/'],
+      ['Named Args','getting-started/sql-editor/'],['--config-dir','operations/server-config/'],
+      ['--http-idle-timeout','operations/command-line/'],['/web/api/files','api-http/ui-api/'],
       ['CHART()','tql/chart/'],['TQL','tql/'],['JSH','jsh/'],['SQL','getting-started/sql-editor/'],
       [{kr:'대시보드',en:'Dashboard',ja:'ダッシュボード'}[lang],'dashboard/']];
     for (const [q,expected] of cases) {
@@ -115,6 +120,12 @@ async function actions(browser,lang) {
       const paths=await p.locator('#results a').evaluateAll(ns=>ns.map(n=>n.pathname));
       assert.equal(paths[0],prefix+'neo/'+expected,lang+' '+q);
       assert(paths.every(path=>path.startsWith(prefix+'neo/')));
+    }
+    // Both query and write describe data.columns. Verify the JSON write section specifically.
+    for(const [q,anchor] of [['data.columns','api-http/write/#json'],['named.since','getting-started/sql-editor/#named-arg-types'],
+                             ['named(','tql/src/#named'],['--config-dir','operations/server-config/#config-source']]){
+      await search.fill(q);
+      assert.equal(await p.locator('#results a[href="'+prefix+'neo/'+anchor+'"]').count(),1,lang+' '+q);
     }
     assert.deepEqual(loads,[root+'search.json']);
     await search.fill('V$INSERT_ERRORS');
@@ -132,8 +143,18 @@ async function actions(browser,lang) {
     assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');
     await go('sql/');
     await p.waitForURL(origin+prefix+'dbms/sql/');
-    await go('sql/?source=bookmark#'+(lang==='en'?'use-named-args':'named-args-사용'));
-    await p.waitForURL(root+'getting-started/sql-editor/?source=bookmark#named-args');
+    // Some Japanese editions shared explicit Korean heading IDs.
+    const bookmarks=[
+      [lang==='en'?'use-named-args':'named-args-사용','named-args'],
+      [{kr:'named-args에-타입-지정하기',en:'specify-a-type-for-a-named-argument',ja:'名前付き引数の型を指定する'}[lang],'named-arg-types'],
+      [lang==='en'?'modify-data':'데이터-수정','modify-data'],
+      [lang==='en'?'sql-guide':'sql-가이드','dbms']
+    ];
+    for (const [oldId,id] of bookmarks) {
+      await go('sql/?source=bookmark#'+encodeURIComponent(oldId));
+      await p.waitForURL(root+'getting-started/sql-editor/?source=bookmark#'+id);
+      assert.equal(await p.locator('main #'+id).count(),1);
+    }
     await go('sql/remove-duplicate/');
     await p.waitForURL(origin+prefix+'dbms/tables/tag/operations-lifecycle/#'+encodeURIComponent(lang==='kr'?'자동-중복-제거':'automatic-deduplication'));
     await go('api-http/query/');
@@ -191,6 +212,8 @@ async function actions(browser,lang) {
     assert.equal(await p.locator('a.hextra-card[href]').count(),20);
     await go('releases/#latest-version-hahahugoshortcode196s0hbhb');
     await p.waitForURL(root+'releases/#latest-version');
+    const packages=await p.locator('article a[href*="/neo-server/releases/download/"]').evaluateAll(links=>links.map(a=>a.pathname));
+    assert(packages.some(path=>path.endsWith('/'+latest+'/machbase-neo-'+latest+'-linux-amd64.zip')));
     await go('releases/#whats-changed-hahahugoshortcode196s21hbhb');
     await p.waitForURL(root+'releases/#changes');
   } finally {await p.close();}
@@ -238,7 +261,7 @@ async function switching(browser) {
       await ctx.close();
       const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname).filter(p=>p.startsWith(prefix+'neo/'));
       assert.equal(urls.length,223,lang+' sitemap');
-      const routes=all?urls:urls.filter(url=>['','getting-started/sql-editor/','api-http/query/','tql/','tql/chart/','tql/group/','getting-started/installation/','api-mqtt/','timer/','dashboard/','jsh/','showcases/','operations/','releases/'].includes(url.slice((prefix+'neo/').length)));
+      const routes=all?urls:urls.filter(url=>['','getting-started/sql-editor/','api-http/query/','api-http/write/','api-http/ui-api/','operations/command-line/','operations/server-config/','tql/src/','tql/','tql/chart/','tql/group/','getting-started/installation/','api-mqtt/','timer/','dashboard/','jsh/','showcases/','operations/','releases/'].includes(url.slice((prefix+'neo/').length)));
       await Promise.all(sizes.map(width=>inspect(browser,lang,routes,width)));
       total+=routes.length*sizes.length;
       console.log(lang,routes.length,'×',sizes.length,'pages, issues so far',problems.length);

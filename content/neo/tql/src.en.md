@@ -72,6 +72,20 @@ Creates a named bind parameter for SQL queries using placeholders like `:name`.
 - `name` *string* : parameter name matching the `:name` placeholder in the SQL query.
 - `value` *any* : value to bind.
 
+A string such as `long(1793577127279628041)` is converted to the specified binding type.
+Write `named('epoch', 'long(1793577127279628041)')` to preserve the exact integer.
+To keep text that looks like a type literal, use `named('label', "string('long(123)')")`.
+A `datetime(...)` literal without a time zone offset is interpreted as UTC in TQL.
+See [Named argument types](/neo/getting-started/sql-editor/#named-arg-types) for the supported types and integer ranges.
+
+Convert the nanosecond count to a timestamp and back to an integer. The result is the original value, `1793577127279628041`.
+
+```js
+SQL("SELECT TO_TIMESTAMP(FROM_TIMESTAMP(:epoch)) AS epoch_ns",
+    named('epoch', 'long(1793577127279628041)'))
+CSV()
+```
+
 *Example)*
 
 ```js

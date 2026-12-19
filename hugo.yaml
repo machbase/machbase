@@ -50,7 +50,7 @@ ignoreFiles:
 params:
   dbmsVersion: "8.5.0–9.0.0"
   dbmsDefaultVersion: "v8.5.0"
-  latestNeoVer: v8.7.3
+  latestNeoVer: v8.7.4
   examples_url: https://github.com/machbase/neo-server/tree/main/examples
   releases_url: https://github.com/machbase/neo-server/releases
   jdbc_version: 8.0.2

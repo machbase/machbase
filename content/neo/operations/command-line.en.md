@@ -41,11 +41,30 @@ Start machbase-neo server process.
 | flag                    | default     | desc                                                                      |
 |:------------------------|:------------|:------------------------------------------------------------------------- |
 | `--http-linger`         | `-1`        | HTTP socket option, `-1` means disable SO_LINGER, `>=0` means set SO_LINGER |
+| `--http-keepalive` | `0` | TCP idle time in seconds before keepalive probes. `0` leaves the TCP default unchanged; a positive value enables keepalive and sets the idle time. Not applied on Windows or Unix sockets. {{< neo_since ver="8.0.47" />}} |
 | `--http-readbuf-size`   | `0`         | HTTP socket read buffer size. `0` means use system default.                 |
 | `--http-writebuf-size`  | `0`         | HTTP socket write buffer size. `0` means use system default.                |
 | `--http-debug`          | `false`     | Enable HTTP Ddebug log                                                      |
 | `--http-debug-latency`  | `"0"`       | Log HTTP requests that take longer than the specified duration to respond (e.g., "3s"). "0" means all request. |
 | `--http-allow-statz`    |             | Allow source IPs (comma separated) to access `/db/statz` API. default allows only `127.0.0.1`. |
+
+**HTTP connection flags**
+
+{{< neo_since ver="8.9.0" />}}
+
+| flag | default | desc |
+|:-----|:--------|:-----|
+| `--http-read-header-timeout` | `10s` | Time allowed to read HTTP request headers; `0` disables the limit. |
+| `--http-idle-timeout` | `2m` | Time to wait for the next request on an HTTP keep-alive connection; `0` disables the limit. |
+
+The two timeouts accept integer `ms`, `s`, `m`, and `h` units; unitless integers are nanoseconds. Negative or invalid values prevent startup. These defaults also apply to omitted fields in custom server configurations; custom configurations must reference the flags explicitly for command-line overrides.
+
+- `--http-read-header-timeout` limits only the time spent receiving request headers. For example, if the headers arrive within 10 seconds, a subsequent file upload or response can take longer than 10 seconds without being stopped by this setting.
+- `--http-idle-timeout` limits how long the server waits for the next request on the same HTTP connection after a response finishes. With the default, the server closes the connection if no next request arrives for 2 minutes. The client must use a new connection for a subsequent request.
+- SSE is an ongoing response, not an idle connection waiting for the next request. Once a WebSocket upgrade is complete, these two HTTP timeouts do not apply to the WebSocket either. The upgrade request headers are still subject to `--http-read-header-timeout`.
+- `--http-keepalive` controls TCP probes used to check the connection and is separate from the HTTP request-waiting timeout above.
+
+Reverse proxies may have their own time limits. Check their settings as well if long uploads or streams are required.
 
 **Log flags**
 

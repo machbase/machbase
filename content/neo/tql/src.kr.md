@@ -73,6 +73,20 @@ SQL 구문의 `:name`과 같은 네임드 바인드 플레이스홀더에 전달
 - `name` *string*: SQL 구문 내 `:name` 플레이스홀더에 대응하는 파라미터 이름입니다.
 - `value` *any*: 바인딩할 값입니다.
 
+`long(1793577127279628041)` 형식의 문자열은 명시한 타입으로 변환됩니다.
+`named('epoch', 'long(1793577127279628041)')`처럼 쓰면 정수값을 정확히 보존합니다.
+타입 리터럴 모양의 문자열을 그대로 전달하려면 `named('label', "string('long(123)')")`을 사용합니다.
+TQL에서는 오프셋이 없는 `datetime(...)`을 UTC로 해석합니다.
+지원하는 타입과 정수 범위는 [Named Args에 타입 지정하기](/kr/neo/getting-started/sql-editor/#named-arg-types)를 참고하세요.
+
+아래 예제는 나노초 정수를 시각으로 변환한 뒤 다시 정수로 읽습니다. 결과는 원래 값인 `1793577127279628041`입니다.
+
+```js
+SQL("SELECT TO_TIMESTAMP(FROM_TIMESTAMP(:epoch)) AS epoch_ns",
+    named('epoch', 'long(1793577127279628041)'))
+CSV()
+```
+
 **예시**
 
 ```js

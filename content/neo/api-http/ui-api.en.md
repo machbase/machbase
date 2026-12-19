@@ -342,6 +342,11 @@ Returns the directory entries if the path points to a directory.
 
 - If the `path` points to a file, it writes the payload content into the file.
 
+  The payload is streamed directly to the destination, truncating an existing
+  file before the upload completes. Readers can see partial content, and an
+  interrupted or failed write can leave an empty or partial file. Clients must
+  coordinate concurrent writes to the same file.
+
 - If the `path` is a directory and the request has no content, it creates an empty directory
   and returns the `Entry` of the directory.
 

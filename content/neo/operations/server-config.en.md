@@ -6,17 +6,49 @@ weight: 11
 
 ## Create a new config file
 
-Execute machbase-neo with `gen-config` and save its output as default config file
+Run `gen-config` and save the default configuration to a file.
 
 ```sh
 machbase-neo gen-config > ./machbase-neo.conf
 ```
 
-Edit generated config so that customize settings, then start machbase-neo with `--config <path>` or `-c <path>` option to direct where machbase-neo read config.
+Edit the file, then start Neo with `--config <path>` or its short form `-c <path>`.
 
 ```sh
 machbase-neo serve --config ./machbase-neo.conf
 ```
+
+### Choosing between `--config` and `--config-dir` {#config-source}
+
+Use `--config-dir <path>` to load `.conf` files in filename order. If both
+options are specified, `--config` takes precedence. Without either option,
+the embedded default configuration is used.
+For example, with `--config-dir ./conf.d`, Neo reads `10-logging.conf` before `20-server.conf`.
+
+## Configuration and startup rules
+
+| Input | How Neo handles it |
+|---|---|
+| Options after `--` | Neo stops reading flags at `--`. This also applies to `flag()` and `flagOrError()`. |
+| Repeated HCL flag | HCL `flag()` uses the first occurrence. |
+| Repeated boot option | Neo uses the last occurrence of each spelling. A long name takes precedence over its short alias. |
+| Boot option requiring a value | Missing or empty values cause errors for options such as `--config`, `--config-dir`, `--pid`, `--bootlog`, `--preset` and `--file`. |
+| Boolean boot flag | A bare flag evaluates to `true` in HCL. An invalid explicit value causes an error. |
+| A flag referenced by the configuration is present without its required value | Neo reports a configuration error. It does not use a default or consume the next option. |
+| Unknown flag with no reference in the configuration | Neo ignores it. |
+| Value starting with `-` | Supply a single `-` or a negative number directly. Use `--name=-value` for other values starting with `-`. |
+
+On Unix, `--daemon` reports success only after startup completes. Startup
+failure or a two-minute startup timeout returns an error. When `--pid` is
+specified, the PID file must not already exist. The process creates it
+exclusively and removes its own file on shutdown, including in foreground
+mode. Remove stale PID files manually only after confirming the corresponding
+process is no longer running.
+
+On Windows, `arg()` and `arglen()` see the original service process arguments,
+including `service run` for an installed service. The service is reported as
+running only after startup completes; startup and shutdown errors are recorded
+in the Windows event log.
 
 ## Database directory
 
@@ -58,6 +90,14 @@ Several functions are supported for the value of config item.
 - `tempDir()` : Get system temp dir path. {{< neo_since ver="8.0.36" />}}
 - `userDir()` : Get user's home directory, On Linux and macOS, it returns the $HOME environment variable.
 - `prefDir(subdir)` : Ger user's preference directory, On Linux and macOS, it returns the real path of $HOME/.config/{subdir}
+- `envOrError(name)`, `flagOrError(name)` : Return the environment variable or flag value, or fail if it is missing.
+- `arg(index, default)`, `argOrError(index)` : Return the argument at the zero-based index, or the default or an error if it is missing. The list includes the executable and excludes arguments beginning with `-`, but includes separate flag values.
+- `arglen()` : Return the number of original process arguments, including the executable and flags.
+- `pname()`, `version()` : Return the process name and version.
+- `execFile()`, `userConfDir()` : Return the executable path and user configuration directory.
+- `upper`, `lower`, `min`, `max`, `strlen`, `substr` : String and numeric functions.
+
+Attributes in a `define` block are available as `<block>_<attribute>`.
 
 {{< callout type="info">}}
 **Combine env() and flag()**<br/>

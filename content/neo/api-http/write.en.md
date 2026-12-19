@@ -173,6 +173,20 @@ This request message has the same structure as the SQL statement `INSERT INTO {t
 | data.columns | array of strings | List of columns               |
 | data.rows    | array of tuples  | Array of record values        |
 
+> Starting with **v8.9.0**, Neo processes JSON writes as a stream. The order of the fields matters.
+>
+> - `data` must be the last top-level field. If a body `db` is supplied, place it
+>   before `data`. If you omit `db`, Neo uses the query parameter or the default database.
+> - `data.columns` must be a non-empty array before `data.rows`, and `data.rows`
+>   must be the last field in `data`.
+>
+> Requests that omit `columns` or use a different order must be updated. An
+> invalid request returns an error, but rows already inserted or accepted for
+> append are not rolled back. Neo may write accepted append rows later.
+>
+> Resending the entire request can create duplicates. Check which rows have been written
+> and which appends are pending before retrying.
+
 **JSON**
 
 ```json
