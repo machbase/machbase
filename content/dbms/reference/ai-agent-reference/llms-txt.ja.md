@@ -1,42 +1,67 @@
 ---
-type: docs
-title: '20.8.12 llms.txt'
+type: dbms
+title: "llms.txt と個別の Markdown"
 weight: 120
 toc: true
+description: "目次から必要なページを探し、本文を Markdown 形式でモデルに渡します。"
+nextstep: reference/ai-agent-reference/llms-full-txt-chunk-index
 aliases:
   - /dbms-9.0/reference/ai-agent-reference/llms-txt/
 ---
 
 {{< dbms_since >}}
 
-`llms.txt`は、LLMが現行のMachbase DBMSマニュアルの構造と主な正式リファレンスを
-すばやく見つけるための、UTF-8プレーンテキスト形式の目次です。
+質問の対象が 1 ページ内の関数やエラーコードであれば、そのページの **Markdown を表示** で本文を渡せます。どのページを使えばよいかわからない場合は `llms.txt` から始めてください。公開 DBMS 統合版の主要項目をまとめた UTF-8 テキストの目次です。
 
-## URL
+| 作業 | 使用する資料 |
+|---|---|
+| 公開マニュアルで最初に読むトピックを探す | [言語別の llms.txt](#url) |
+| 1 つの機能の引数と例外条件を伝える | 1 ページの Markdown と対象バージョン |
+| 複数のページを検索アプリに取り込む | [全文とページ単位の索引](/ja/dbms/reference/ai-agent-reference/llms-full-txt-chunk-index/) |
+| キーワードで関連ページを探す | DBMS の検索欄または[検索データ](/ja/dbms/search.json) |
 
-| 言語 | URL |
-|------|-----|
-| 英語 | [https://docs.machbase.com/llms.txt](/llms.txt) |
-| 韓国語 | [https://docs.machbase.com/kr/llms.txt](/kr/llms.txt) |
-| 日本語 | [https://docs.machbase.com/ja/llms.txt](/ja/llms.txt) |
+## URL {#url}
 
-出力には現行の`/dbms/`ドキュメントのみを含みます。Machbase Neo、保存用のDBMS 8.5、
-ドラフト、エイリアスページは含みません。
+以下の 3 つの URL は **公開 DBMS 統合版** の目次です。
 
-## 内容
+| 言語 | 公開ファイル | アドレス |
+|---|---|---|
+| 英語 | [英語の目次](https://docs.machbase.com/llms.txt) | `https://docs.machbase.com/llms.txt` |
+| 韓国語 | [韓国語の目次](https://docs.machbase.com/kr/llms.txt) | `https://docs.machbase.com/kr/llms.txt` |
+| 日本語 | [日本語の目次](https://docs.machbase.com/ja/llms.txt) | `https://docs.machbase.com/ja/llms.txt` |
 
-- 製品とマニュアルのバージョン
-- DBMSの上位章と正規URL
-- SQL、SDK、運用、サポート範囲、エラーコードの正式な参照先
-- AI Agent Reference
-- 全文とJSONインデックスのURL
+各ファイルはその言語の公開統合版を指しています。Machbase Neo、別途保存している DBMS 8.5、下書き、旧 URL の別名は含みません。8.5 以降の機能履歴は、統合版の該当機能の本文で確認できます。
 
-## 利用方法
+## 内容 {#contents}
 
-1. `llms.txt`で質問のトピックに対応する正規セクションを探します。
-2. 個別のMarkdownが必要な場合は、`llms-chunks.json`で該当ドキュメントの`markdown_url`を使います。セクションページはURLの下の`index.md`、それ以外のページはURL末尾の`/`を`.md`に置き換えたパスで出力されます（例: `/dbms/getting-started/choose-next-doc.md`）。
-3. コーパス全体が必要な場合は[llms-full.txt](../llms-full-txt-chunk-index/)を使用します。
-4. クローラーでドキュメント単位のメタデータが必要な場合は`llms-chunks.json`を使用します。
+目次には製品名、マニュアルが対象とするバージョンの範囲、主要トピックの代表 URL があります。SQL 構文、SDK、運用、対応範囲、エラーコード、AI エージェント向けリファレンスをたどれます。全文とページ索引の URL も同じファイルの先頭で確認してください。目次だけでは SQL のオプションや特定エディションでの対応可否は判断できません。
 
-`llms.txt`は参照先を探すためのインデックスであり、製品仕様の正式な根拠ではありません。
-回答を作成するときはリンク先の現行ドキュメントを確認します。
+## 利用方法 {#usage}
+
+### この画面から 1 ページだけ共有する {#share-a-single-page-from-this-manual}
+
+1. DBMS の検索欄に `COPY` を入力し、[COPY FROM FILE と COPY TO FILE](/ja/dbms/sql/syntax/copy-syntax/) を開きます。
+2. **Markdown を表示** を選びます。[このページの Markdown](/ja/dbms/sql/syntax/copy-syntax.md) には本文とコードがあります。対話型の構文図や結果を見るときは HTML 画面も確認してください。
+3. 必要な節と表を選び、エディション、読み込むファイル、期待する結果を記載します。
+
+> Machbase 9.0 Standard で CSV ファイルをテーブルに読み込みたいです。
+> 元のヘッダーと対象列の順序が異なります。このページをもとに、列名を使って入力する方法と、
+> 実際に書き込む前に検査する方法を分けて教えてください。
+
+[列順と名前によるマッピング](/ja/dbms/sql/syntax/validate/#mapping)も参照してください。検査に合格した行数と、実際に保存された行数を区別して確認できます。
+
+### アプリで公開統合版のページを選択する {#select-a-published-page-from-an-application}
+
+1. `llms.txt` で必要な言語とトピックを確認します。
+2. 同じ言語の `llms-chunks.json` でページのタイトルと上位ページの URL を照合します。
+3. `markdown_url` から本文を読み、利用者が原文を見るリンクには `url` を使います。
+
+以下は日本語の公開統合版の URL 構造です。実際のプログラムではページごとの `markdown_url` をそのまま使えば、両方の形式に対応できます。
+
+| 種類 | 公開 HTML のパス | 公開 Markdown のパス |
+|---|---|---|
+| セクション | `/ja/dbms/getting-started/` | `/ja/dbms/getting-started/index.md` |
+| 個別ページ | `/ja/dbms/getting-started/choose-next-doc/` | `/ja/dbms/getting-started/choose-next-doc.md` |
+
+英語版には `/dbms/getting-started/choose-next-doc.md` のように言語の接頭辞がありません。
+[作業別のページ一覧](/ja/dbms/reference/ai-agent-reference/canonical-url-map/)で対応する HTML リンクも確認できます。

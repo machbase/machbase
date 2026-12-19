@@ -11,7 +11,7 @@
       "A compiled Standard/Cluster descriptor visitor is required for an Edition contract."
     ]
   },
-  "manual_reference": "content/dbms/reference/sql/functions/functions-full/_index.kr.md",
+  "manual_reference": "content/dbms/sql/functions/functions-full.kr.md",
   "counts": {
     "registered_functions": 137,
     "functions_with_korean_reference_heading": 108,

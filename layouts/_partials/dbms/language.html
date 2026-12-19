@@ -1,0 +1,17 @@
+{{- $root := .Site.GetPage "/dbms" -}}
+{{- $path := strings.TrimPrefix $root.RelPermalink .RelPermalink -}}
+{{- $anchors := index (index .Site.Data "dbms").anchors $path -}}
+<details class="language-picker" data-lang="{{ .Lang }}"{{ with $anchors }} data-anchors="{{ . | jsonify }}"{{ end }}>
+  <summary aria-label="{{ T "dbmsSwitch" }} · {{ partial "utils/hugo-compat/language-label.html" .Language }}">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
+    </svg>
+    <span>{{ partial "utils/hugo-compat/language-label.html" .Language }}</span>
+  </summary>
+  <ul aria-label="{{ T "dbmsSwitch" }}">
+  {{- $page := . -}}
+  {{- range .AllTranslations -}}
+    <li><a data-lang="{{ .Lang }}" href="{{ .RelPermalink }}" lang="{{ .Language.LanguageCode }}" hreflang="{{ .Language.LanguageCode }}"{{ if eq $page.Lang .Lang }} aria-current="true"{{ end }}>{{ partial "utils/hugo-compat/language-label.html" .Language }}</a></li>
+  {{- end }}
+  </ul>
+</details>

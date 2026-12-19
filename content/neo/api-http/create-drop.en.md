@@ -14,7 +14,7 @@ as described in [API Security](/neo/security/) and replace `<API_TOKEN>` with yo
 
 ## Create table
 
-Please refer to the docs for understanding what is the [Tag Tables](/dbms/feature-table/tag/)
+Please refer to the docs for understanding what is the [Tag Tables](/dbms/tables/tag/)
 
 **Request**
 
@@ -233,7 +233,7 @@ Console.WriteLine(await response.Content.ReadAsStringAsync());
 {{< /tabs >}}
 
 {{< callout emoji="📢" >}}
-**Note** The keyword "summarized" refers to the automatic generation of statistics on the internal tag data structure when data is written into the corresponding tag table. For more detailed information, please refer to the link below. [Tag Statistics](/dbms/feature-table/tag/manipulate/extract/#display-statistical-information-by-specific-tag-id)
+**Note** The keyword "summarized" refers to the automatic generation of statistics on the internal tag data structure when data is written into the corresponding tag table. For more detailed information, please refer to the link below. [Tag Statistics](/dbms/tables/tag/query-analysis/#per-tag-statistics-in-v-table-stat)
 {{< /callout >}}
 
 ## Drop table

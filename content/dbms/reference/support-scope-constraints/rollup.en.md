@@ -1,94 +1,84 @@
 ---
-type: docs
-title: '20.6.6 ROLLUP Support'
+type: dbms
+title: "Support by ROLLUP type"
 weight: 60
 toc: true
+description: "Compare creation, query, and rebuild support for minute averages, maximum values, ordered first and last values, and custom aggregates."
 aliases:
   - /dbms/tag-rollup-usage/support-scope-rollup/
   - /dbms-9.0/reference/support-scope-constraints/rollup/
   - /dbms-9.0/tag-rollup-usage/support-scope-rollup/
 ---
 
+First check the time axis and columns in [Source table and creation requirements](/dbms/tables/rollup/target-tag-table-design/). Then decide which values the report needs to read repeatedly.
+
+| Values needed in the report | First method to consider | Restrictions to check |
+|---|---|---|
+| Per-minute averages and maxima over one month | Basic numeric ROLLUP | Specify the actual column and interval to aggregate. |
+| Aggregate only rows that pass quality checks. | [Conditional ROLLUP](/dbms/tables/rollup/conditional-rollup/) | Use the same condition when checking the source. |
+| Readings at the start and end of each interval | [Extension ROLLUP](/dbms/tables/rollup/extension-rollup/) | For multiple readings at the same instant, compare sequence numbers and sort direction. |
+| Write a user-defined aggregate result to a separate TAG table. | Custom | Standard only. Create the target TAG table in advance. |
+| Correct past measurements later. | [What can be rebuilt](/dbms/tables/rollup/rollup-rebuild/) | Check the stored aggregate type and remaining raw data range. |
+
 {{< dbms_since >}}
 
 <a id="support-scope-rollup-rebuild-cluster"></a>
 
-## Edition and Table Scope
+## Edition and table scope {#edition-and-table-scope}
 
 | Feature | Standard | Cluster |
 |---|:---:|:---:|
 | Create, query, and control ordinary, conditional, and extended ROLLUPs on time-axis TAG tables | O | O |
-| Automatic creation with WITH ROLLUP | O | O |
+| Automatic creation using WITH ROLLUP | O | O |
 | Supported JSON path and whole-document aggregation | O | O |
 | Custom INTO...AS | O | X |
 | ROLLUP_REBUILD | Supported for limited targets and arguments | X |
 
-Time-axis ROLLUP does not apply to distance-axis TAG, LOG, TRANSACTION, VOLATILE, or LOOKUP tables.
-In Cluster Edition, check status by relevant node and hierarchy level.
+Time-axis ROLLUP does not apply to distance-axis TAG, LOG, TRANSACTION, VOLATILE, or LOOKUP tables. In Cluster Edition, check status by relevant node and hierarchy level.
 
-## Creation Types and Columns
+## Creation types and columns {#creation-types-and-columns}
 
 | Type | Requirements |
 |---|---|
-| Ordinary numeric | Supported numeric DATA column; SUMMARIZED is not required for explicit creation |
+| Ordinary numeric | You can omit SUMMARIZED when specifying a supported numeric data column directly. |
 | JSON path | JSON DATA column and a numeric path to aggregate |
 | Whole JSON document | JSON SUMMARIZED column |
-| WITH ROLLUP | Third SUMMARIZED column of a time-axis TAG table |
-| FROM hierarchy | A larger integer-multiple interval with matching extension and mode conditions |
-| Custom | One source time-axis TAG table and a precreated compatible target TAG table |
+| WITH ROLLUP | The third column of a time-based TAG table, marked SUMMARIZED |
+| Hierarchy with FROM | A larger interval that is an integer multiple of the original, with matching extension and mode settings |
+| Custom | One source TAG table with a time axis and a compatible target TAG table created in advance |
 
-## Aggregation and Selection
+## Aggregation and selection {#aggregation-and-selection}
 
-Ordinary numeric ROLLUP provides MIN/MAX/SUM/COUNT/AVG/SUMSQ; extended ROLLUP also provides
-FIRST/LAST. Users must reaggregate partial Custom results. Combine averages using sums and valid
-counts, and preserve original timestamps and secondary sort keys when combining FIRST/LAST.
-Whole-document JSON COUNT is the stored aggregate count and need not equal the original COUNT(value).
+Suppose the first interval has 2 valid readings averaging 10 and the second has 8 averaging 20. The overall average is `(2 × 10 + 8 × 20) ÷ 10 = 18`. Averaging the two interval averages gives 15. Keep the sum and valid count for each interval when combining Custom results.
 
-Candidate selection depends on predicates, columns, paths, mode, and interval. Do not infer priority
-from ordinary/extended status alone or assume a 24 HOUR ROLLUP automatically applies to daily buckets.
-Check the [query rules](../../../tag-rollup-usage/query-syntax-rollup/).
+Numeric ROLLUP provides MIN/MAX/SUM/COUNT/AVG/SUMSQ. Extended ROLLUP also provides FIRST/LAST. For Custom ROLLUP, reaggregate partial results yourself. Use sums and valid counts to combine averages. For FIRST/LAST, retain the original timestamps and any secondary sort keys. Whole-document JSON COUNT is the stored aggregate count. It can differ from COUNT(value) on the source.
 
-## REBUILD Scope Differs from Creation Scope
+Candidate selection depends on predicates, columns, paths, mode, and interval. Do not infer priority from ordinary/extended status alone or assume a 24 HOUR ROLLUP automatically applies to daily buckets. Check the [query rules](/dbms/tables/rollup/query-syntax-rollup/).
 
-REBUILD targets complete automatic SEC/MIN/HOUR hierarchies and supported Custom paths. It cannot
-rebuild every configuration that can be created, such as arbitrary manual names, partial automatic
-hierarchies, or 10 MIN Custom rollups.
-Custom time-boundary processing currently supports 1 SEC, 1 MIN, and 1 HOUR and must match SELECT buckets.
-For constant time arguments, expansion to whole buckets, state transitions, and checks after errors,
-follow the [REBUILD Reference](../../sql/syntax/rollup-rebuild-syntax/).
+## Which ROLLUPs can you REBUILD? {#which-rollups-can-you-rebuild}
 
-## Privileges
+If new data has not appeared, check [execution status and unprocessed intervals](/dbms/tables/rollup/ingestion-control-rollup/) first. After correcting previously aggregated source values, `FORCE` alone may not suffice. `ROLLUP_REBUILD` recalculates **the entire intervals** containing the start and end times. For one-minute intervals, 00:00:30 through 00:01:00 affects two minutes. If retention has already removed other source rows in those intervals, stop and check your backup.
 
-Grant the operational account database access and required creation, deletion, and query privileges.
-The following example grants create/drop privileges to an existing account; it does not
-configure every required privilege in one script.
+In Standard, rebuilding applies to complete automatic SEC/MIN/HOUR hierarchies and supported Custom configurations. Some configurations you can create are ineligible for rebuild, including arbitrary manual names, partial automatic hierarchies and 10 MIN Custom. Supported Custom time boundaries currently use 1 SEC, 1 MIN or 1 HOUR and must match the bucket in the SELECT. See the [REBUILD reference](/dbms/sql/syntax/rollup-rebuild-syntax/) for constant time arguments, expansion to whole buckets, state transitions and checks after an error.
+
+## Privileges {#privileges}
+
+Give the operational account database access and the required creation, deletion and query privileges. The following example grants only create and drop privileges to an existing account. Configure other necessary privileges separately.
 
 ```sql
 GRANT CREATE, DROP ON DATABASE MACHBASEDB TO rollup_user;
 ```
 
-Check ownership and operation scope in
-[Privilege Management](../../../security-access-control/privileges/).
+Check ownership and operation scope in [Privilege Management](/dbms/operations/security/privileges/).
 
-## Composite FIRST/LAST support
+## Composite FIRST/LAST support {#composite-first-last-support}
 
 > {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}} Composite FIRST/LAST and ordered EXTENSION ROLLUP are supported from 8.5.13 in the 8.5 series and 8.7.3 in the 8.7 series. Check the edition limits below.
 
-Composite source queries and numeric ordered EXTENSION ROLLUPs are supported in Standard
-and Cluster from 8.7.3. Custom ROLLUP creation and its worker are Standard-only; Cluster
-returns `ERR-02837`. An ordinary SELECT that reaggregates summary rows already stored in a
-TAG using composite FIRST/LAST is supported in Cluster as a distributed TAG query.
-The first key of an ordered ROLLUP definition must be BASETIME; this does not restrict the
-stored source timestamps used in ordinary TAG reaggregation.
+From the minimum versions above, Standard and Cluster support composite-key queries on raw rows and ordered EXTENSION ROLLUPs on numeric targets. Creating a Custom ROLLUP and running its worker require Standard. Cluster returns `ERR-02837`. In Cluster, a SELECT that reaggregates summary rows already stored in a regular TAG table with composite FIRST/LAST is a supported distributed TAG query. An ordered ROLLUP definition must start with BASETIME as its first key. The source candidate timestamp in a regular TAG reaggregation has no such restriction.
 
-Public ROWID secondary keys are Standard-only and explicit. They preserve the original row's
-identifier, not insertion order; existing ROWID restrictions remain. Cluster does not support them.
-DECIMAL sort keys are supported. Query keys and directions must match the stored definition.
-Deploy the same supporting build on all Cluster nodes; mixed binaries are unsupported.
+In Standard, you can explicitly specify the public ROWID as a secondary key. It preserves the original row identifier and does not indicate insertion order. Existing ROWID restrictions apply. Cluster does not support this key. DECIMAL sort keys are also supported. Match the query’s keys and directions to the stored definition. Deploy the same supported build on all Cluster nodes. Mixed builds are unsupported.
 
-Opening or MOUNTing an ordered-ROLLUP DB with an older binary lacking this feature is
-unsupported, even if metadata version checks pass. Restore a pre-feature backup to roll back;
-dropping ordered objects alone does not guarantee compatibility.
-See [migration and rollback restrictions](../../../tag-rollup-usage/extension-rollup/#ordered-rollup-compatibility).
+An older binary without ordered ROLLUP support cannot safely open or MOUNT a database containing one, even if the metadata check passes. To roll back, restore a backup from before you introduced ordered ROLLUPs. A DROP of the ordered objects alone does not guarantee backward compatibility. See [Migration and rollback restrictions](/dbms/tables/rollup/extension-rollup/#ordered-rollup-compatibility).
 
-[Complete data and ordered ROLLUP example](../../../tag-rollup-usage/extension-rollup/#composite-first-last).
+[Complete data and ordered ROLLUP example](/dbms/tables/rollup/extension-rollup/#composite-first-last).

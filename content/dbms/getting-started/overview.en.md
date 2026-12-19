@@ -1,115 +1,93 @@
 ---
-type: docs
-title: '1.1 Machbase DBMS Overview'
+type: dbms
+title: Machbase and your first data model
 weight: 10
 toc: true
+description: Store temperature readings, stop alarms, and maintenance records so you can relate them to the same motor.
+nextstep: getting-started/quick-start
 aliases:
   - /dbms-9.0/getting-started/overview/
 ---
 
-{{< dbms_since >}}
+Machbase V9 handles measurements, equipment information, work records, files, and documents at the industrial edge. The DBMS stores records and lets you analyze them with SQL. If a machine stops, how do you connect three questions? How hot was it? Which alarm went off? What was the last part replaced?
 
-Machbase DBMS is a time-series database for storing and analyzing data that accumulates over time,
-such as sensor measurements, equipment events, and application logs. You choose
-tables to match the structure of your data and how you update and query it, and manage historical
-records together with the reference data needed to interpret them.
+{{< dbms-figure "model" >}}
 
-<a id="introduction"></a>
+## What belongs in one row? {#introduction}
 
-## Introduction to Machbase DBMS
+{{< dbms_since >}} Start with the building blocks of SQL: rows, columns, and tables.
 
-### What a Database and SQL Do
+A table holds records with the same structure. In the temperature table below, **one row** represents one reading from a single sensor at a particular time. Each **column** holds one part of the record. Assume each machine has one temperature sensor.
 
-A database stores application data in a defined structure so that different tasks can reuse it.
-A database management system, or DBMS, is the software that manages requests to read and write
-that data, user permissions, and storage space.
-
-A table groups records with the same structure. A row can represent one event or measurement.
-Columns hold individual attributes, such as a timestamp, equipment name, or measured value.
-Each column has a data type, such as a number, string, or date and time. This defined structure
-is called a schema.
-
-For example, a temperature history might look like this. The times and values below are
-illustrative.
-
-| Measurement target | Measurement time | Temperature |
+| Sensor name | Measured at | Temperature (°C) |
 |---|---|---:|
-| Equipment A temperature sensor | 09:00:00 | 23.1 |
-| Equipment A temperature sensor | 09:00:01 | 23.5 |
-| Equipment B temperature sensor | 09:00:01 | 18.0 |
+| `plant1.motor7.temp` | 09:00:00 | 23.1 |
+| `plant1.motor7.temp` | 09:00:01 | 23.5 |
+| `plant1.motor8.temp` | 09:00:01 | 18.0 |
 
-SQL is the language used to work with this data. `CREATE` creates a table, `INSERT` adds rows,
-and `SELECT` reads the rows and columns you need. `WHERE` specifies selection conditions,
-`GROUP BY` defines aggregation groups, and `ORDER BY` controls result ordering.
-Although the SQL language is shared, supported changes and storage behavior depend on the
-table type.
+The first two rows come from the same motor, one second apart. The second and third come from different motors at the same time. These rows tell you two things about motor 7.
 
-### Current State and Historical Records
+- Its latest temperature was **23.5°C**.
+- Its temperature **rose by 0.4°C in one second**. If each new reading overwrites the previous one, you lose the information needed to calculate that change.
 
-“What is the current temperature of equipment A?” and “How did its temperature change over the
-past hour?” are different questions. Repeatedly overwriting one current value loses the history.
-Storing each measurement as a new row with a timestamp lets you analyze trends, maximum values,
-and when an abnormal condition occurred.
+### Choose columns and types {#choose-columns-and-types}
 
-These histories keep growing in a time-series system. In addition to ingestion speed, you must
-decide which targets and time ranges you will query and how long you need to keep raw data.
-Measurements do not necessarily arrive at regular intervals. Network delays, equipment outages,
-and retransmission can produce late or missing readings.
+Define the columns as name (`VARCHAR`), time (`DATETIME`), and temperature (`DOUBLE`). The table and column names, data types, and primary keys form the **schema**. The primary key serves a different purpose in each table type. A TAG name identifies a sensor, so you can add readings at different times for the same name. A TRANSACTION primary key identifies a single row.
 
-### Measurements, Events, and Reference Data
+The DBMS stores data, processes requests, and controls who can read or write each dataset. SQL is the language you use to make those requests.
 
-A measurement describes the value of a particular target at a particular time. An event records
-something that happened, such as an alarm, an equipment stop, or a service starting. Equipment
-names, installation locations, and units of measurement are reference data used to interpret
-those records.
+| Question | SQL to use |
+|---|---|
+| Which fields and types should I store? | Define the structure with `CREATE TABLE`. |
+| How do I add one reading? | Add a row with `INSERT`. |
+| Which columns should I read? | List the output columns in `SELECT`. |
+| How do I isolate motor 7’s records? | Filter by sensor name and time range in `WHERE`. |
+| How do I find the highest temperature for each sensor? | Use `GROUP BY` to group by sensor and `MAX` to get each maximum. |
+| How do I put the latest reading first? | Use `ORDER BY` to sort the times in descending order. |
 
-A system often needs all three. Investigating an abnormal temperature may require the temperature
-history, alarms from the same period, and the sensor's installation location. SQL joins
-(`JOIN`) connect historical records with reference data through a shared value, such as an
-equipment identifier.
+Try inserting readings in [Your first sensor readings](/dbms/getting-started/first-sensor/).
 
-<a id="problems-solved"></a>
+### Current State and Historical Records {#current-state-and-historical-records}
 
-## Problems Machbase Solves
+A status display may need only the latest value. To investigate a stop, you need readings around the alarm. Network outages can cause gaps and late arrivals. Decide whether to analyze **when the device took the reading** or **when the server received it**. See [Event time and arrival time](/dbms/tables/log/arrival-time-model/).
 
-Machbase's time-series features can be used together for the following tasks.
+### Measurements, Events, and Reference Data {#measurements-events-and-reference-data}
 
-| Task | Example | Related features |
+A motor’s model rarely changes. Keep a shared equipment identifier and use `JOIN` to retrieve the specifications and maintenance records you need, without copying them into every temperature row.
+
+| Record | What a record represents | Motor 7 example |
 |---|---|---|
-| Collect raw history | Continuously store sensor readings and equipment events | TAG and LOG tables, SQL input, and SDK Append |
-| Query a relevant range | Inspect equipment A's temperature changes over the past hour | Tag and time conditions, indexes, and execution plans |
-| Query recurring statistics | Compare minute or hourly trends over long periods | TAG ROLLUP |
-| Interpret data | Associate sensor codes with equipment names and locations | Reference data and JOIN |
-| Manage retention periods | Remove raw records past their retention period | Retention Policy on supported tables |
-| Protect data against failures | Verify backup and recovery procedures | Edition-specific backup and recovery features |
-| Combine observations with different timestamps | Compare temperature readings at 1-second intervals with vibration at 10-second intervals | Time joins, latest-value queries, and interval sampling |
-| Analyze files without loading them | Query CSV, Parquet, and HDF5 files on the server directly with SQL | DFQ (READ()) |
-| Search documents by meaning and cite evidence | Find documents related to a question and answer with citations | Vector and hybrid search, recursive SQL |
+| Measurement | A value measured by a sensor | 23.5°C at 09:00:01 |
+| Event | Something that happened | Stop alarm at 10:00:00 |
+| Reference data | Attributes of the equipment | Model M7, installed in plant 1 |
+| Work history | Work performed by maintenance staff | Bearing replaced the day before |
 
-ROLLUP computes statistics over ranges of raw data. Compression reduces the space needed to
-store data, while a Retention Policy deletes old records. These features serve different purposes;
-having aggregates does not by itself mean that it is appropriate to delete the raw data.
+If different sites reuse equipment numbers, identify a machine by both its site and its number. The [time join example](/dbms/query/joins/interpolate/#factory-device) shows what can go wrong with a single key.
 
-Performance requirements depend on data types, ingestion volume, concurrent queries, retention
-periods, and server resources. Learn the workflow with a small example, then measure throughput
-and latency using actual data and query conditions.
-[Core Concepts](../../core-concepts/) explains the roles of these features in more detail.
+## Choosing a Table for Your Data {#choosing-a-table-for-your-data}
 
-## Choosing a Table for Your Data
-
-| Table | Main use | What to check when choosing |
+| Table type | Typical use | Design question |
 |---|---|---|
-| TAG | Measurement histories organized by tag name and a time or distance axis | Whether queries focus on ranges and aggregates for specific tags. |
-| LOG | Event and log histories with multiple attributes | Whether you continuously add records and read them using time or search conditions. |
-| LOOKUP | Persistent reference data, such as equipment codes and mappings | The size and update pattern of the reference data loaded into memory. |
-| TRANSACTION | Business data requiring row-level changes and transactions | Whether you need relational DML and transactions in Standard Edition. |
-| VOLATILE | Shared state that can be recreated after a restart | Whether you can rebuild the data when it is lost at server shutdown. |
+| [TAG](/dbms/tables/tag/) | Sensor history indexed by name and time or distance | Do you often read ranges or compute statistics for a specific sensor? |
+| [LOG](/dbms/tables/log/) | Events such as alarms and service logs | Do you append multiple fields per event and filter by time or text? |
+| [LOOKUP](/dbms/tables/lookup/) | Reference data that must survive a restart, such as an equipment register | Can the data you look up by key fit in memory? |
+| [TRANSACTION](/dbms/tables/transaction/) | Business data that requires updates and transactions | On Standard Edition, do you need to commit or roll back work orders and parts updates together? |
+| [VOLATILE](/dbms/tables/volatile/) | Current state you can reconstruct | Can you rebuild it from another source if the rows disappear on restart? |
 
-In Machbase DBMS 8.7.0, explicitly use `CREATE LOG TABLE` to create a LOG table. A bare
-`CREATE TABLE` creates a TRANSACTION table, which is supported in Standard Edition.
+{{< dbms_version_status "changed" "v8.7.0" >}}
+If `CREATE TABLE` omits the table type, 8.5 creates LOG tables and 8.7.0 and later create TRANSACTION tables. In 9.0, use `CREATE LOG TABLE` to explicitly create a log. See [DDL by table type](/dbms/sql/syntax/ddl-syntax/#table-types) and the [table selection guide](/dbms/schema-design/table-types-selection-type/).
 
-An industry label alone does not determine the table type. For the final choice, including
-update, join, and retention requirements, see
-[Table Type Selection](/dbms/data-modeling-table-design/table-types-selection-type/).
+## Put stored data to work {#problems-solved}
 
-Next, store one event and read it back in [10-Minute Quick Start](../quick-start/).
+| Task | Where to look |
+|---|---|
+| Continuously collect sensor data and alarms | [Choose an ingestion method](/dbms/ingestion/) |
+| Compare vibration and temperature readings collected at different rates | [Time-Series JOIN](/dbms/query/joins/) |
+| Rerun minute and hourly reports | [TAG and ROLLUP](/dbms/tables/rollup/) |
+| Inspect CSV, Parquet, and HDF5 before moving the source files | [Query files directly](/dbms/files/read/) |
+| Find similar repairs and supporting documents | [Vector search, keyword search, and GraphRAG](/dbms/ai-search/) |
+| Set retention periods and prepare for outages | [Retention policies](/dbms/operations/admin/policy-data-retention/) and [backup and recovery](/dbms/operations/admin/backup-restore-mount/) |
+
+ROLLUP computes interval statistics from raw readings. Compression reduces storage, and retention policies remove old data. Keep the raw readings if you may need to check individual times or values later, even when you have aggregates.
+
+Review [Core concepts](/dbms/concepts/) before choosing indexes and retention periods for your ingestion rate, query ranges, and server resources. Begin the exercises with the [10-minute quick start](/dbms/getting-started/quick-start/).

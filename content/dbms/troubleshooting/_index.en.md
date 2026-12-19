@@ -1,47 +1,53 @@
 ---
-type: docs
-title: '19. Troubleshooting'
-weight: 190
+type: dbms
+title: "Troubleshooting"
+weight: 150
 toc: true
+description: "If you cannot connect or the data looks wrong, start at the first failed step and verify recovery under the same conditions."
 aliases:
   - /dbms-9.0/troubleshooting/
 ---
 
 {{< dbms_since >}}
 
-This chapter addresses operational problems in Machbase through symptom identification,
-diagnosis, resolution, and prevention.
+[Find an error number](/dbms/reference/error-codes/) · [Frequently asked questions](/dbms/troubleshooting/faq/) · [Diagnostic commands](/dbms/troubleshooting/troubleshooting/#diagnosis-commands)
 
-{{< callout type="info" >}}
-Before classifying a problem, check server status with `machadmin -e`. Record recent errors
-from `$MACHBASE_HOME/trc/machbase.trc` and the client's `ERR-XXXXX` code.
-{{< /callout >}}
+<a id="which-task-is-blocked-ref"></a>
 
-## Chapter contents
+## Which task is blocked? {#which-task-is-blocked}
 
-| Order | Section | Content |
-|-----:|------|------|
-| 19.1 | [Troubleshooting Approach](./troubleshooting/) | Symptom collection, diagnostic commands, log and error code analysis |
-| 19.2 | [Server and Connection Problems](./server-connection/) | Server startup, remote access, authentication errors |
-| 19.3 | [Ingestion and Loading Problems](./item/) | Append and CSV import errors |
-| 19.4 | [Query and Performance Problems](./performance/) | Slow queries, empty results, memory, transaction conflicts |
-| 19.5 | [Backup and Recovery Problems](./recovery-backup/) | BACKUP, RESTORE, MOUNT, and UMOUNT errors |
-| 19.6 | [Cluster Problems](./cluster/) | Node state and Cluster Edition errors |
-| 19.7 | [ROLLUP Problems](./rollup/) | Aggregation lag, result differences, and rebuild decisions |
-| 19.8 | [Resolve ties in time-series SQL](./tie-conflict/) | `ERR-02391`, `TIE`, `ROWS`, SQLSTATE `21000` |
+{{< dbms-cards >}}
+troubleshooting/server-connection|Startup, connection or authentication failure|Compare local and remote connections, then check the account and authentication method.
+troubleshooting/express-3038|Error 3038 blocks SELECT|Use Express logs when even SYS cannot query.
+troubleshooting/item|Rows are missing after ingestion|Find and retry rejected source rows in APPEND, machloader or COPY.
+troubleshooting/performance|Slow queries, empty results or low memory|Check the time range, execution plan, transaction contention and resources.
+troubleshooting/rollup|ROLLUP results differ from the source|Distinguish delays processing new input from corrections to historical data.
+troubleshooting/tie-conflict|Time-series SQL tie error 2391|Decide which of two candidates at the same time to select.
+troubleshooting/recovery-backup|Backup, restore or mount failure|Identify the failed step, preserve the source and verify again.
+troubleshooting/cluster|Unhealthy Cluster node|Find the first affected node and determine when service can resume.
+{{< /dbms-cards >}}
 
-[ERR-02392 · Recursive CTE input restrictions](../reference/error-codes/#recursive-input)
+## When only certain SQL statements fail {#when-only-certain-sql-statements-fail}
 
-For TAG and LOOKUP UPDATE/DELETE predicate errors, see the constraints and troubleshooting
-page in the relevant table chapter.
+| Symptom | Where to check first |
+|---|---|
+| SQL request, binding, date or pagination error | [Diagnosis by error number](/dbms/troubleshooting/troubleshooting/#diagnose-sql-execution) |
+| Rows remain after `ROLLBACK`. | [Commit immediately before DDL](/dbms/tables/transaction/transaction/#ddl90) |
+| UPDATE or DELETE fails on TAG or LOOKUP. | [TAG update conditions](/dbms/tables/tag/constraints-errors-troubleshooting/) · [LOOKUP conditions](/dbms/tables/lookup/constraints-errors-troubleshooting/) |
+| Recursive traversal fails with `ERR-02392`. | [Input restrictions for the anchor and recursive terms](/dbms/reference/error-codes/#recursive-input) |
 
-After resolving a problem, record the cause, corrective action, verification queries, and
-prevention measures in the operations log.
+<a id="dfe--copy"></a>
 
-## DFE · COPY
+### File transfer error {#file-transfer-error}
 
 {{< dbms_since "v9.0.0" >}}
 
-If COPY reports COMPLETION_UNKNOWN, check the object before retrying.
+If a [file export](/dbms/sql/syntax/copy-syntax/#copy-to) returns `COMPLETION_UNKNOWN`, verify that the remote object exists and check its contents first. Resending the request before verification could conflict with the existing upload. See [Remote export errors and recovery](/dbms/files/export/troubleshooting/).
 
-[13.12 Troubleshooting and limits](/dbms/dfe/troubleshooting/) · [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/)
+## When the cause is unclear {#when-the-cause-is-unclear}
+
+{{< dbms-path "Diagnostic steps" "Record symptoms and times" "Find the first failed step" "Address one cause" "Retest under the same conditions" >}}
+
+Before restarting a production server, record **when the first failure occurred, its time zone, the last success time and the full error code**. Check whether several devices stopped together or whether the problem affects only one collector or tag.
+
+On the server host, check the response to `machadmin -e`. The default log is `$MACHBASE_HOME/trc/machbase.trc`. Verify the log path for this installation, then follow the [step-by-step diagnosis](/dbms/troubleshooting/troubleshooting/) to compare records before and after the incident. After taking action, retest with the original account and inputs. Record the evidence of recovery and the measures to prevent recurrence.

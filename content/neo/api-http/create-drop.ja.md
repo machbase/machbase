@@ -15,7 +15,7 @@ HTTPの`query` APIは、`SELECT`文だけでなくDDLも実行できるため、
 
 ## テーブルの作成 {#create-table}
 
-詳細は、[タグテーブル](/dbms/tag-table-usage/)を参照してください。
+詳細は、[タグテーブル](/ja/dbms/tables/tag/)を参照してください。
 
 **リクエスト**
 
@@ -234,7 +234,7 @@ Console.WriteLine(await response.Content.ReadAsStringAsync());
 {{< /tabs >}}
 
 {{< callout emoji="📢" >}}
-**注意** `summarized`キーワードは、対象のタグテーブルへのデータ取り込み時に、内部のタグデータ構造の統計を自動生成することを表します。詳細は、[タグ統計](/dbms/tag-table-usage/query-analysis/)を参照してください。
+**注意** `summarized`キーワードは、対象のタグテーブルへのデータ取り込み時に、内部のタグデータ構造の統計を自動生成することを表します。詳細は、[タグ統計](/ja/dbms/tables/tag/query-analysis/#per-tag-statistics-in-v-table-stat)を参照してください。
 {{< /callout >}}
 
 ## テーブルの削除 {#drop-table}

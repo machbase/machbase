@@ -6,10 +6,10 @@
   <link rel="canonical" href="{{ .Permalink }}">
   {{ if eq .Page.Section "dbms" }}
   <script>
-    const target = document.querySelector('link[rel="canonical"]').href;
+    const target = new URL(document.querySelector('link[rel="canonical"]').href).pathname;
     location.replace(target + location.search + location.hash);
   </script>
-  <noscript><meta http-equiv="refresh" content="0; url={{ .Permalink }}"></noscript>
+  <noscript><meta http-equiv="refresh" content="0; url={{ .Page.RelPermalink }}"></noscript>
   {{ else }}
   <meta http-equiv="refresh" content="0; url={{ .Permalink }}">
   {{ end }}

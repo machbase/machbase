@@ -1,11 +1,11 @@
 {{- $key := .Get "name" -}}
-{{- $entry := index (index (index site.Data "dbms-v2") site.Language.Lang).grammar $key -}}
+{{- $entry := index (index (index site.Data "dbms") site.Language.Lang).grammar $key -}}
 {{- if not $entry }}{{ errorf "%s: SQL diagram %s missing" .Position $key }}{{ end -}}
 <figure class="syntax-figure" id="rail-{{ $key }}">
-  <figcaption><strong>{{ $entry.title }}</strong> <span>{{ T "v2Caption" }}</span>
-    <button type="button" data-expand-rail aria-pressed="false">{{ T "v2Larger" }}</button>
+  <figcaption><strong>{{ $entry.title }}</strong> <span>{{ T "dbmsCaption" }}</span>
+    <button type="button" data-expand-rail aria-pressed="false">{{ T "dbmsLarger" }}</button>
   </figcaption>
-  <div class="syntax-viewport" role="group" aria-label="{{ $entry.title }} {{ T "v2Caption" }}" tabindex="0">
+  <div class="syntax-viewport" role="group" aria-label="{{ $entry.title }} {{ T "dbmsCaption" }}" tabindex="0">
     {{- with $entry.narrow -}}
       <div class="rail-compact">{{ . | safeHTML }}</div>
       <div class="rail-wide">{{ $entry.svg | safeHTML }}</div>
@@ -13,10 +13,10 @@
       {{ $entry.svg | safeHTML }}
     {{- end -}}
   </div>
-  <div class="rail-hint" hidden>{{ T "v2Scroll" }}</div>
+  <div class="rail-hint" hidden>{{ T "dbmsScroll" }}</div>
   <p>{{ $entry.note }}</p>
-  <details><summary>{{ T "v2Notation" }}</summary>
+  <details><summary>{{ T "dbmsNotation" }}</summary>
     <pre><code>{{ $entry.text }}</code></pre>
-    <a href="{{ relLangURL "dbms-v2/" }}sql/grammar/">{{ T "v2ReadDiagram" }}</a>
+    <a href="{{ relLangURL "dbms/" }}sql/grammar/">{{ T "dbmsReadDiagram" }}</a>
   </details>
 </figure>

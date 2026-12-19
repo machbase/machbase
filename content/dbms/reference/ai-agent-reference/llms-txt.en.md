@@ -1,42 +1,67 @@
 ---
-type: docs
-title: '20.8.12 llms.txt'
+type: dbms
+title: "llms.txt and individual Markdown pages"
 weight: 120
 toc: true
+description: "Find a topic in the table of contents and provide the relevant page to a model as Markdown."
+nextstep: reference/ai-agent-reference/llms-full-txt-chunk-index
 aliases:
   - /dbms-9.0/reference/ai-agent-reference/llms-txt/
 ---
 
 {{< dbms_since >}}
 
-`llms.txt` is a UTF-8 plain-text contents map that helps LLMs quickly find the structure and
-main canonical pages of the current Machbase DBMS manual.
+If your question is about a function or an error code on a single page, use **View Markdown** to share that page’s text. If you have not found the relevant page yet, start with `llms.txt`. This UTF-8 text file lists the main topics in the published unified DBMS manual.
 
-## URL
+| Task | Resource |
+|---|---|
+| Find a starting topic in the public manual | [llms.txt by language](#url) |
+| Share the arguments and exceptions for one feature | A single page’s Markdown and the applicable version |
+| Import multiple pages into a search application | [Full text and the page index](/dbms/reference/ai-agent-reference/llms-full-txt-chunk-index/) |
+| Find a page by keyword | Search the DBMS manual or read its [search index](/dbms/search.json) |
 
-| Language | URL |
-|------|-----|
-| English | [https://docs.machbase.com/llms.txt](/llms.txt) |
-| Korean | [https://docs.machbase.com/kr/llms.txt](/kr/llms.txt) |
-| Japanese | [https://docs.machbase.com/ja/llms.txt](/ja/llms.txt) |
+## URL {#url}
 
-The output includes only current `/dbms/` documentation. Machbase Neo, archived DBMS 8.5,
-drafts, and alias pages are excluded.
+These three URLs provide the table of contents for the **published unified DBMS manual**.
 
-## Contents
+| Language | Published file | Address |
+|---|---|---|
+| English | [English contents](https://docs.machbase.com/llms.txt) | `https://docs.machbase.com/llms.txt` |
+| Korean | [Korean contents](https://docs.machbase.com/kr/llms.txt) | `https://docs.machbase.com/kr/llms.txt` |
+| Japanese | [Japanese contents](https://docs.machbase.com/ja/llms.txt) | `https://docs.machbase.com/ja/llms.txt` |
 
-- Product and manual version
-- Top-level DBMS chapters and canonical URLs
-- Canonical SQL, SDK, operations, support scope, and error code references
-- AI Agent Reference
-- Full-text and JSON index URLs
+Each file points to the published unified manual in its language. It excludes Machbase Neo, the separately archived DBMS 8.5 manual, drafts and aliases for previous URLs. For feature history from 8.5 onward, see the relevant feature pages in the unified manual.
 
-## Usage
+## Contents {#contents}
 
-1. Find the question's canonical section in `llms.txt`.
-2. For individual Markdown, use the document's `markdown_url` in `llms-chunks.json`. A section page publishes `index.md` under its URL; any other page publishes the URL with its trailing `/` replaced by `.md` (for example `/dbms/getting-started/choose-next-doc.md`).
-3. For the complete corpus, use [llms-full.txt](../llms-full-txt-chunk-index/).
-4. Use `llms-chunks.json` when a crawler needs document-level metadata.
+The table of contents gives the product, versions covered by the manual and primary URLs for topics such as SQL syntax, SDKs, operations, support, error codes and AI agent reference material. The start of the file also lists URLs for the full text and the page index. Open the relevant page for details of SQL options or support in a particular edition.
 
-`llms.txt` is a navigation index, not the canonical source of product facts. Check the linked current
-documentation before composing a response.
+## Usage {#usage}
+
+### Share a single page from this manual {#share-a-single-page-from-this-manual}
+
+1. Enter `COPY` in the DBMS search box and open [COPY FROM FILE and COPY TO FILE](/dbms/sql/syntax/copy-syntax/).
+2. Select **View Markdown**. The [Markdown for this page](/dbms/sql/syntax/copy-syntax.md) includes the text and code. Use the HTML page as well for interactive syntax diagrams and results.
+3. Choose the sections and tables you need. State your edition, the file to read and your expected result.
+
+> I want to load a CSV file into a table in Machbase 9.0 Standard.
+> The source header and target columns are in different orders. Using this page, explain how to map the input by column name
+> and, separately, how to validate the data before writing any rows.
+
+See also [Mapping by column order and name](/dbms/sql/syntax/validate/#mapping). Check the number of rows that passed validation separately from the number actually stored.
+
+### Select a published page from an application {#select-a-published-page-from-an-application}
+
+1. Find the language and topic you need in `llms.txt`.
+2. In `llms-chunks.json` for that language, compare the page title and parent URL.
+3. Use `markdown_url` to read the text and `url` for the link users follow to the source.
+
+The example shows the URL structure of the English published unified manual. Your program can handle both forms by using each page’s `markdown_url` directly.
+
+| Kind | Published HTML path | Published Markdown path |
+|---|---|---|
+| Section | `/dbms/getting-started/` | `/dbms/getting-started/index.md` |
+| Individual page | `/dbms/getting-started/choose-next-doc/` | `/dbms/getting-started/choose-next-doc.md` |
+
+English page URLs have no language prefix, as in `/dbms/getting-started/choose-next-doc.md`.
+See [page URLs by task](/dbms/reference/ai-agent-reference/canonical-url-map/) for the corresponding HTML links.

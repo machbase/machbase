@@ -1,18 +1,23 @@
 ---
-type: docs
-title: 'SQLSTATE 전체 분류표'
+type: dbms
+title: SQLSTATE 분류표
 weight: 181
 toc: true
+description: 드라이버가 돌려준 상태 코드 하나에 여러 서버 오류가 대응할 수 있습니다. 같은 행의 오류 번호도 확인하세요.
 ---
+
+{{< dbms-lookup "SQLSTATE 또는 오류 번호" "예) 21000, 42P01, ERR-02392" >}}
+
+숫자 5자리 앞에 `ERR-`가 없으면 SQLSTATE로도 검사합니다. 서버 번호를 찾을 때는 `ERR-`를 붙이세요.
 
 {{< dbms_since "v9.0.0" >}}
 
 오류 번호나 기호를 검색하세요. — 표시는 지정된 세부 분류가 없음을 뜻합니다. 드라이버에서 기본값 HY000을 받을 수 있습니다. 2031은 잠금 경합과 직렬화 실패를 모두
 가리킬 수 있으므로 번호만으로 재시도하지 마세요.
 
-[CSV](/dbms/machbase-sqlstate.csv) · [오류 진단](../error-codes/#sqlstate)
+[CSV](/dbms/machbase-sqlstate.csv) · [오류 진단](/kr/dbms/reference/error-codes/#sqlstate)
 
-SQLSTATE `21000`은 `ERR-02131`과 `ERR-02391`이 공유합니다. [동률 충돌](../error-codes/#tie-conflict)은 번호 2391로
+SQLSTATE `21000`은 `ERR-02131`과 `ERR-02391`이 공유합니다. [동률 충돌](/kr/dbms/reference/error-codes/#tie-conflict)은 번호 2391로
 구분합니다.
 
 ## 0–999
@@ -316,6 +321,7 @@ SQLSTATE `21000`은 `ERR-02131`과 `ERR-02391`이 공유합니다. [동률 충�
 | `ERR-01651` | `ERR_SM_BACKUP_PARENT_NOT_FOUND` | — |
 | `ERR-01652` | `ERR_SM_BACKUP_PARENT_INVALID` | — |
 | `ERR-01653` | `ERR_SM_BACKUP_PARENT_READ` | — |
+| [`ERR-01654`](/kr/dbms/reference/error-codes/#storage-help) | `ERR_SM_INC_BACKUP_AFTER_TIME_RANGE` | — |
 | `ERR-01701` | `ERR_SM_TBS_REFERENCED_BY_OBJECTS` | — |
 | `ERR-01702` | `ERR_SM_TBS_NOT_EXIST` | — |
 | `ERR-01703` | `ERR_SM_TBS_CANNOT_DROP_SYSTEM_TBS` | — |
@@ -748,6 +754,7 @@ SQLSTATE `21000`은 `ERR-02131`과 `ERR-02391`이 공유합니다. [동률 충�
 | `ERR-02390` | `ERR_QP_TABLE_CLEANUP_PENDING` | — |
 | `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` |
 | `ERR-02392` | `ERR_QP_RECURSIVE_CTE_INPUT` | `0A000` |
+| `ERR-02393` | `ERR_QP_JOIN_ON_FUTURE_TABLE` | — |
 | `ERR-02600` | `ERR_QP_WRONG_SEQUENCE_TABLE_TYPE` | — |
 | `ERR-02601` | `ERR_QP_INVALID_FUNCTION_IN_SEQUENCE_COLUMN` | — |
 | `ERR-02602` | `ERR_QP_INVALID_NEXTVAL_FUNCTION_QUERY` | — |

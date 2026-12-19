@@ -1,24 +1,50 @@
 ---
-type: docs
-title: '20.8.10 operations-checklist'
+type: dbms
+title: "Checklist before operational changes"
 weight: 100
 toc: true
+description: "Keep read-only diagnosis, changes to the system, and checks after execution separate."
+nextstep: reference/ai-agent-reference/error-resolution-map
 aliases:
   - /dbms-9.0/reference/ai-agent-reference/operations-checklist/
 ---
 
 {{< dbms_since >}}
 
-Base operational responses on the procedures in
-[Operations, Configuration, and Recovery](/dbms/operations-configuration-recovery/)
-and apply the following safety sequence.
+> The server started after I restored a backup. Which values should I check before reconnecting the application to confirm that the restore succeeded?
 
-1. Identify symptoms, occurrence time, complete errors, and target databases/nodes/tables.
-2. Inspect current state read-only with `machadmin -e`, relevant `V$` views, and logs.
-3. Distinguish normal operation from failure and provide evidence that a change is needed.
-4. Specify change targets, impact, downtime, rollback, and success criteria.
-5. Check the user's authorization scope, execute one step at a time, and verify results.
+Verify the server’s running state and the restored data separately. In the [restore exercise](/dbms/cookbook/check-restore/), the expected row count and sum for the same sensor table depend on the type of backup.
 
-Do not automatically suggest server restarts, session termination, data deletion, configuration
-changes, backup restoration, or cluster node changes as diagnostic commands. Verify commands and SQL
-in the relevant [operations chapter](/dbms/operations-configuration-recovery/).
+## Start with read-only checks {#start-with-read-only-checks}
+
+1. Record when the symptom began, the full error and the services, hosts and nodes affected.
+2. Follow [Installation checks](/dbms/operations/install/validation-checklist/) to compare the `machadmin -e` output for the installation home, the SQL connection address and the actual database.
+3. Check the [system catalog](/dbms/reference/system-catalog/) and server log for current status. If queries are blocked, start with records available without SQL, as in [Express storage diagnostics](/dbms/troubleshooting/express-3038/).
+4. Record any differences between expected and observed state. Decide whether anything still needs to change.
+
+## Example of checking a restore {#example-of-checking-a-restore}
+
+In the preceding exercise, complete the restore in a **separate installation home** and connect to the restored server’s port. If you stay connected to the original service port, you will read the original data again.
+
+| Backup used | Installation | Expected result in the exercise |
+|---|---|---|
+| Time-range image for January only | `sensor_tag` | 2 rows, measurement sum of 21 |
+| Full backup and subsequent incremental image | `sensor_tag` | 4 rows, measurement sum of 46 |
+| Same full and incremental restore | `ZZ_J` | 3 rows in total, `COUNT(j)` returns 2. Only the SQL NULL for ID 1 is excluded from the count. |
+
+The time-range image may lack `ZZ_J`, which was created later. If the results differ, first compare the **backup point in time and path**, command exit status, connected server and table owner. Use [read-only MOUNT](/dbms/reference/system-catalog/vstorage-mount/) to inspect the image. To check whether you can recover the service, complete the [restore procedure in a separate environment](/dbms/operations/admin/backup-restore-mount/#backup-practice).
+
+## When a change is necessary {#when-a-change-is-necessary}
+
+If the user requested diagnosis only, report the current state and what still needs checking. Before proceeding with changes, assess the impact so that you can answer the following questions.
+
+| Task | Check before execution | Verify after execution |
+|---|---|---|
+| [Server restart](/dbms/operations/admin/) | Installation home, outage window and how collectors reconnect | Did the application reconnect to the same database, and are new rows visible? |
+| End a session | Target session, active requests and uncommitted changes | Did only the intended operation end? Which changes in progress took effect? |
+| [Retention period changes and deletion](/dbms/operations/admin/policy-data-retention/) | Oldest required raw data, deletion cutoff and recovery copy | Remaining data range and the next scheduled retention run |
+| [Configuration change](/dbms/reference/configuration/) | Previous value, when the change takes effect and how to revert | Effective value on the running server and any change in symptoms |
+| Restore a backup | Target installation home, full and incremental backup chain, and acceptable downtime | Row counts and sums for representative tables and query results from the application |
+| [Cluster node changes](/dbms/operations/admin/cluster/) | Node roles, replication status in the same group and the affected scope | Overall state reported by the Coordinator and results of a real query through the Broker |
+
+Confirm that the target matches the requested and approved scope, then proceed one step at a time. For operations such as deleting raw data, reverting a setting cannot bring the rows back. Verify the recovery copy and its coverage first. Follow the [operating procedures](/dbms/operations/admin/) for individual commands.

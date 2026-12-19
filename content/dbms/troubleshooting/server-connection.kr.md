@@ -1,15 +1,24 @@
 ---
-type: docs
-title: '19.2 서버와 연결 문제'
-weight: 170
+type: dbms
+title: 서버 기동과 연결 실패
+weight: 20
 toc: true
+description: "서버 시작, 연결 수립, 사용자 인증 중 어느 단계가 실패했는지 먼저 확인합니다."
 aliases:
   - /dbms-9.0/troubleshooting/server-connection/
 ---
 
 {{< dbms_since >}}
 
-연결 문제는 서버 시작, TCP 연결, 사용자 인증 순서로 분리해 확인합니다.
+| 관찰한 현상 | 확인할 위치 |
+|---|---|
+| 서버 호스트에서도 응답이 없음 | [기동 상태와 서버 로그](#start-server) |
+| 로컬 접속은 성공하고 원격에서만 거절되거나 시간 초과 | [접속 주소, 포트와 수신 설정](#connection) |
+| 서버가 사용자 또는 인증 관련 오류를 반환 | [인증 모드와 계정 상태](#failure-authentication) |
+| 로그인 성공 후 조회만 거절 | [객체 권한](/kr/dbms/operations/security/privileges/), [Express 오류 3038](/kr/dbms/troubleshooting/express-3038/) |
+
+아래 명령의 5656은 예시 포트입니다. 같은 호스트에서 DB를 여러 개 운영한다면 서비스가 쓰는
+`MACHBASE_HOME`과 실제 `PORT_NO`를 먼저 확인합니다.
 
 <a id="start-server"></a>
 
@@ -20,12 +29,13 @@ machadmin -e
 tail -100 "$MACHBASE_HOME/trc/machbase.trc"
 ```
 
-다음을 차례로 확인합니다.
+서버가 이미 실행 중이면 중복 기동하지 말고 [연결 시험](#connection)으로 이동합니다.
+기동하지 못했다면 로그에서 처음 실패한 시각과 앞선 경고를 찾아 다음과 대조합니다.
 
 1. 설정한 포트를 다른 프로세스가 사용 중인지
 2. Machbase 서버 OS 계정이 설치, 데이터, 로그 경로를 읽고 쓸 수 있는지
 3. 파일 시스템의 공간과 inode가 충분한지
-4. 라이선스가 설치되어 있고 유효한지 (`machadmin -f`)
+4. `machadmin -f`에서 확인한 라이선스와 [적용 에디션](/kr/dbms/operations/license/)이 예상과 일치하는지
 5. 이전 프로세스와 lock 파일이 남은 원인이 무엇인지
 
 원인을 확인하지 않은 강제 종료나 lock 파일 삭제는 피하십시오. 정상 종료가 불가능하면 로그와
@@ -35,14 +45,16 @@ tail -100 "$MACHBASE_HOME/trc/machbase.trc"
 
 ## 연결할 수 없을 때
 
-서버 호스트에서는 먼저 로컬 연결을 시험합니다.
+서버 호스트에서 먼저 로컬 연결을 시험합니다. 서버가 특정 인터페이스만 사용하도록 설정되어 있다면
+`127.0.0.1` 대신 해당 수신 주소를 씁니다. 계정과 인증 방식은 실제 사용 중인 값으로 바꿉니다.
 
 ```bash
 machadmin -e
 machsql -s 127.0.0.1 -P 5656 -u app_user
 ```
 
-로컬은 성공하고 원격만 실패하면 다음을 확인합니다.
+비밀번호 인증에서 `-p`를 생략한 경우 machsql이 비밀번호 입력을 요청합니다.
+같은 대상 인스턴스로 연결되는지 확인한 뒤 원격 환경에서만 실패한다면 다음을 확인합니다.
 
 - 클라이언트가 사용하는 주소와 포트
 - `GRANT_REMOTE_ACCESS`, `BIND_IP_ADDRESS`의 현재 값
@@ -59,8 +71,10 @@ SELECT ID, USER_NAME, CLOSED
  ORDER BY ID;
 ```
 
-리스너 관련 설정은 서버 시작 시 적용되므로 설정 파일을 바꾼 뒤 유지보수 재시작과 원격 및 로컬
-접속 검증을 함께 수행합니다. 방화벽 명령은 배포 운영체제의 공식 문서을 따릅니다.
+`V$PROPERTY`의 수신 주소가 클라이언트가 접속하는 인터페이스에 해당하는지 확인합니다.
+`V$SESSION`에서는 닫히지 않은 세션과 연결 풀 크기를 대조합니다. 리스너 설정을 바꿨다면
+유지보수 시간에 재시작한 후 로컬 관리 연결과 허용한 원격 앱을 모두 시험합니다.
+[접속 제어](/kr/dbms/operations/security/access-control/)의 설정 범위를 확인한 뒤 방화벽 정책과 함께 검토하세요.
 
 <a id="failure-authentication"></a>
 
@@ -94,5 +108,12 @@ machsql -s 127.0.0.1 -P 5656 -u app_user \
 
 개인키 파일이 존재하고 클라이언트 프로세스가 읽을 수 있는지, 서버의 공개키와 짝이 맞는지,
 키가 활성과 유효 상태인지 확인합니다. 계정 잠금 해제나 `CREATE AUTH KEY` 같은 현행 문법에 없는
-구문을 사용하지 마십시오. 등록과 교체는 [AUTH KEY 인증](/dbms/security-access-control/authentication-auth-key/)을
+구문을 사용하지 마십시오. 등록과 교체는 [AUTH KEY 인증](/kr/dbms/operations/security/authentication-auth-key/)을
 따릅니다.
+
+## 접속이 복구된 뒤
+
+오류가 났던 애플리케이션의 주소와 인증 방식으로 **새 연결**을 열어 대상 데이터베이스와
+업무 조회 결과를 확인합니다. 별도 관리자 연결의 성공만으로 애플리케이션 복구를 판단하지 않습니다.
+간헐적으로 실패하면 [연결 수와 실행 중인 문장](/kr/dbms/operations/admin/diagnosis-observability/#execution-session)을
+장애 직전 상태와 대조합니다.

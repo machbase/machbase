@@ -1,0 +1,89 @@
+{{- /* Provide usable Markdown for offline reading, without publishing Hugo directives. */ -}}
+{{- $body := partial "llms/localized-markdown.html" . -}}
+{{- $html := (.OutputFormats.Get "html").RelPermalink -}}
+{{- $data := index site.Data "dbms" -}}
+{{- $local := index $data .Language.Lang -}}
+{{- $root := relLangURL "dbms/" -}}
+{{- range findRE "\u007b\u007b< dbms-function-part \"[a-z0-9-]+\" >}}" $body -}}
+  {{- $token := . -}}
+  {{- $id := index (split $token "\"") 1 -}}
+  {{- with site.GetPage (printf "/dbms/sql/functions/%s" $id) -}}
+    {{- $doc := partial "llms/localized-markdown.html" . -}}
+    {{- $section := index (split $doc "{{< dbms-cut >}}") 1 -}}
+    {{- $body = replace $body $token (printf "[%s](%s)%s" (T "dbmsFunctionPage" .Title) (.OutputFormats.Get "html").RelPermalink $section) -}}
+  {{- end -}}
+{{- end -}}
+{{- $body = replace $body "{{< dbms-cut >}}" "" -}}
+{{- $body = replace $body "{{< jdbc_version >}}" site.Params.jdbc_version -}}
+{{- range findRE "(?s)\\{\\{< dbms-cards >\\}\\}.*?\\{\\{< /dbms-cards >\\}\\}" $body -}}
+  {{- $panel := . -}}
+  {{- $cards := slice -}}
+  {{- range split $panel "\n" -}}
+    {{- $args := split . "|" -}}
+    {{- if eq (len $args) 3 -}}
+      {{- $cards = $cards | append (printf "- [%s](%s%s/) · %s" (index $args 1) $root (index $args 0) (index $args 2)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $body = replace $body $panel (delimit $cards "\n") -}}
+{{- end -}}
+{{- range findRE "(?:\\{\\{< (?:dbms-[a-z-]+|sql_syntax).*? >\\}\\})" $body -}}
+  {{- $token := . -}}
+  {{- $kind := index (split $token " ") 1 -}}
+  {{- $parts := split $token "\"" -}}
+  {{- $key := "" -}}
+  {{- if gt (len $parts) 1 }}{{ $key = index $parts 1 }}{{ end -}}
+  {{- $value := "" -}}
+  {{- if eq $kind "sql_syntax" -}}
+    {{- with index $local.grammar $key -}}
+      {{- $value = printf "**%s · %s**\n\n%s\n\n~~~bnf\n%s\n~~~" .title (T "dbmsCaption") .note .text -}}
+    {{- end -}}
+  {{- else if eq $kind "dbms-lab" -}}
+    {{- $value = printf "[%s · %s](%s)" (T "dbmsLab") (index $parts 3) $html -}}
+  {{- else if eq $kind "dbms-path" -}}
+    {{- $steps := slice -}}
+    {{- range $i, $part := $parts -}}
+      {{- if and (ge $i 3) (eq (mod $i 2) 1) }}{{ $steps = $steps | append $part }}{{ end -}}
+    {{- end -}}
+    {{- $value = printf "**%s**\n\n%s" $key (delimit $steps " → ") -}}
+  {{- else if eq $kind "dbms-figure" -}}
+    {{- $f := index $local.figures $key -}}
+    {{- $rows := slice (printf "**%s**\n" $f.title) -}}
+    {{- range $i, $items := slice $f.left (slice $f.core) $f.right -}}
+      {{- $group := slice -}}
+      {{- range $items }}{{ $group = $group | append (delimit . " · ") }}{{ end -}}
+      {{- $rows = $rows | append (printf "- **%s**  %s" (index $f.labels $i) (delimit $group ", ")) -}}
+    {{- end -}}
+    {{- $value = printf "%s\n\n%s" (delimit $rows "\n") $f.note -}}
+  {{- else if in (slice "dbms-photo" "dbms-start") $kind -}}
+    {{- $caption := "" -}}
+    {{- if eq $kind "dbms-start" -}}
+      {{- $key = "assembly" -}}
+      {{- $value = printf "%s\n\n[%s](%sgetting-started/quick-start/) · [%s](%swhats-new/)\n\n" (T "dbmsIntro") (T "dbmsStart") $root (T "dbmsWhatsNew") $root -}}
+    {{- else -}}
+      {{- $caption = printf "%s\n\n" (index $parts 3) -}}
+    {{- end -}}
+    {{- with index $data.photos $key -}}
+      {{- $value = printf "%s![%s](/images/dbms/%s.jpg)\n\n%s[%s · %s](%s) · [%s](%s)" $value (index .alt $.Language.Lang) $key $caption (T "dbmsPhoto") .author .source .license .url -}}
+    {{- end -}}
+  {{- else if eq $kind "dbms-map" -}}
+    {{- $links := slice -}}
+    {{- range (site.GetPage "/dbms").Sections.ByWeight -}}
+      {{- $links = $links | append (printf "\n- [%s](%s)" .Title (.OutputFormats.Get "html").RelPermalink) -}}
+      {{- range .Pages.ByWeight -}}
+        {{- $links = $links | append (printf "  - [%s](%s)" .Title (.OutputFormats.Get "html").RelPermalink) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $value = delimit $links "\n" -}}
+  {{- else if eq $kind "dbms-lookup" -}}
+    {{- $value = printf "[%s](%s)" $key $html -}}
+  {{- else if eq $kind "dbms-finder" -}}
+    {{- $value = printf "[%s](%s)" (T "dbmsFinder") $html -}}
+  {{- else -}}
+    {{- errorf "DBMS Markdown missing shortcode %s at %s" $token $html -}}
+  {{- end -}}
+  {{- $body = replace $body $token $value -}}
+{{- end -}}
+{{- $body = replaceRE "\\{\\{< callout.*? >\\}\\}" (printf "**%s**\n" (T "dbmsCaution")) $body -}}
+{{- $body = replace $body "{{< /callout >}}" "" -}}
+{{- $body = replaceRE "\n{4,}" "\n\n" $body -}}
+{{- return (printf "# %s\n\n%s\n" .Title (strings.TrimSpace $body)) -}}

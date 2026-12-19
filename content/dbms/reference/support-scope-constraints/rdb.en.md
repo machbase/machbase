@@ -1,24 +1,27 @@
 ---
-type: docs
-title: '20.6.3 TRANSACTION Feature Support'
+type: dbms
+title: "TRANSACTION table feature support"
 weight: 30
 toc: true
+description: "Check where your client starts and ends transactions before committing a set of changes together."
 aliases:
   - /dbms-9.0/reference/support-scope-constraints/rdb/
 ---
 
 {{< dbms_since "v8.7.0" >}}
 
-Machbase TRANSACTION tables store general relational data that requires transactions. Access them
-through Machbase SQL and supported drivers such as JDBC/ODBC.
+To complete a work order and reduce parts inventory in one transaction, both targets must be **TRANSACTION tables in Standard Edition**. On the same connection, run `BEGIN`, make both changes and check both results before issuing `COMMIT` or `ROLLBACK`. You can use SQL and supported JDBC or ODBC drivers.
 
-> **Note**: TRANSACTION tables are supported **only in Standard Edition**. They cannot be created or used in Cluster Edition.
+| Task | What to look up in the table | Effect |
+|---|---|---|
+| Roll back changes to both inventory and the work order. | Explicit transactions | Undo both table changes in the same transaction. |
+| Retry only the work order update. | [Savepoints](/dbms/tables/transaction/transaction/#transaction-savepoints) | In 9.0, undo only the changes after the savepoint. |
+| Delete all rows and keep the option to undo. | Difference between DELETE and TRUNCATE | In 9.0, use DELETE in an explicit transaction. |
+| Generate work order numbers automatically. | [AUTO_INCREMENT](/dbms/sql/syntax/auto-increment-syntax/) | Omit the single LONG or INT64 primary key to generate a new number. |
 
-Unqualified `CREATE TABLE`, `CREATE TRANSACTION TABLE`, and `CREATE TXN TABLE` all create
-TRANSACTION tables. Cluster Edition therefore rejects all three forms. Use
-`CREATE LOG TABLE` to create LOG tables in Cluster Edition.
+In 8.5, `CREATE TABLE` without a table type created a LOG table. From 8.7, `CREATE TABLE`, `CREATE TRANSACTION TABLE` and `CREATE TXN TABLE` all create TRANSACTION tables. Cluster rejects all three forms. To create LOG, explicitly specify `CREATE LOG TABLE`.
 
-## SQL Feature Support
+## SQL feature support {#sql-feature-support}
 
 | Feature | Support | Notes |
 |------|:---------:|------|
@@ -27,11 +30,11 @@ TRANSACTION tables. Cluster Edition therefore rejects all three forms. Use
 | INSERT | O | |
 | UPDATE | O | |
 | DELETE | O | |
-| INSERT ... ON DUPLICATE KEY UPDATE | O | Update an existing row on a PRIMARY KEY or UNIQUE INDEX conflict |
+| INSERT ... ON DUPLICATE KEY UPDATE | O | Update an existing row on a PRIMARY KEY or UNIQUE INDEX conflict. |
 | **Transactions** | | |
-| Transaction (COMMIT/ROLLBACK) | O | plain `BEGIN`, `COMMIT`, `ROLLBACK` |
-| ROLLBACK of TRANSACTION TRUNCATE | 8.7 O / 9.0 X | {{< dbms_version_status "changed" "v9.0.0" >}} 8.7 —  Treated as deletion of all rows within an explicit transaction · [9.0](../../../rdb-table-usage/transaction/#ddl90) |
-| SQL savepoints | O | SAVEPOINT, ROLLBACK TO, and RELEASE inside an explicit BEGIN |
+| Transaction (COMMIT/ROLLBACK) | O | `BEGIN`, `COMMIT` and `ROLLBACK` on the same connection |
+| ROLLBACK of TRANSACTION TRUNCATE | 8.7 O / 9.0 X | {{< dbms_version_status "changed" "v9.0.0" >}} 8.7 — Treated as deletion of all rows within an explicit transaction · [9.0](/dbms/tables/transaction/transaction/#ddl90) |
+| SQL savepoints | O | {{< dbms_since "v9.0.0" >}} SAVEPOINT, ROLLBACK TO and RELEASE within an explicit BEGIN |
 | **Queries** | | |
 | Prepared Statement | O | |
 | Parameter binding | O | |
@@ -39,9 +42,9 @@ TRANSACTION tables. Cluster Edition therefore rejects all three forms. Use
 | Subquery | O | |
 | VIEW | O | |
 | **Objects** | | |
-| SEQUENCE | O | `CREATE SEQUENCE` |
+| SEQUENCE | X | Standalone `CREATE SEQUENCE` syntax is unavailable. See the separate SEQUENCE column property on LOOKUP tables. |
 | PRIMARY KEY / UNIQUE INDEX | O | Single and composite keys. Up to 16 primary-key columns |
-| Secondary INDEX | O | Single-/multiple-column BTREE indexes |
+| Secondary INDEX | O | Single-column and composite BTREE indexes |
 | JSON path INDEX | O | `json_column->'$.path'` |
 | AUTO_INCREMENT | O | Column-level PRIMARY KEY on a `LONG`/`INT64` column |
 | ALTER ADD/DROP COLUMN | O | Parentheses required around column definitions |
@@ -51,26 +54,26 @@ TRANSACTION tables. Cluster Edition therefore rejects all three forms. Use
 | Stored Procedure | X | Not supported |
 | Foreign Key | X | Not supported |
 
-For `AUTO_INCREMENT`, see [AUTO_INCREMENT](/dbms/reference/sql/syntax/auto-increment-syntax/); for
-upsert, see
-[INSERT ON DUPLICATE KEY UPDATE](/dbms/rdb-table-usage/insert-on-duplicate-key-update/).
-Append paths differ by client. Use the
-[SDK Append matrix](/dbms/development-tools-integration/sdk-support-scope/#append-table-type-matrix)
-as the canonical reference.
+On LOOKUP tables, declare a [SEQUENCE column](/dbms/tables/lookup/sequence-column/) with `PROPERTY(SEQUENCE=...)` to issue numbers with `NEXTVAL`. Both the declaration and insertion syntax differ from [AUTO_INCREMENT](/dbms/sql/syntax/auto-increment-syntax/) on TRANSACTION tables.
 
+To update values when a key already exists, see [INSERT ON DUPLICATE KEY UPDATE](/dbms/tables/transaction/insert-on-duplicate-key-update/). Check `INSERT` and SDK Append support separately in the [Append support matrix by language](/dbms/connect/sdk-support-scope/#append-table-type-matrix).
 
-## Transaction and Concurrent Access Boundaries
+## Transaction and concurrent access boundaries {#transaction-and-concurrent-access-boundaries}
 
-An explicit `BEGIN` fixes a `REPEATABLE READ` snapshot on first data access. TRANSACTION tables in the transaction share that snapshot, and you can see your own changes. Rolling back to a savepoint keeps the snapshot.
+{{< dbms_since "v9.0.0" >}}
 
-Changes to multiple TRANSACTION tables on one connection commit or roll back as one transaction. If the commit response is lost, check the outcome by business key on a new connection before retrying.
+Suppose you update a work order, add a column and finally call `ROLLBACK`. If adding the column commits preceding changes first, the work order update remains. Even an error in the DDL can leave earlier changes committed. See [Compare state at each step](/dbms/architecture/visibility/) and [Checks by failure stage](/dbms/tables/transaction/transaction/#ddl-outcome).
+
+After an explicit `BEGIN`, the first access to TRANSACTION data fixes the read point for `REPEATABLE READ`. TRANSACTION tables in that transaction share this point, and the transaction can also see its own changes. Rolling back to a savepoint leaves the read point unchanged.
+
+Commit or roll back changes to multiple TRANSACTION tables as one transaction on the same connection. If you did not receive the commit response, check the outcome by business key on a new connection before retrying.
 
 Mixed reads with LOG, TAG, LOOKUP, and VOLATILE are supported. Writes to those table types cannot participate in a TRANSACTION transaction.
 
-[Savepoints and transactions](../../../rdb-table-usage/transaction/#transaction-savepoints) · [Lock waits and retries](../../../rdb-table-usage/locking-conflict-timeout/)
+[Savepoints and transactions](/dbms/tables/transaction/transaction/#transaction-savepoints) · [Lock waits and retries](/dbms/tables/transaction/locking-conflict-timeout/)
 
-## Related Documentation
+## Related documentation {#related-documentation}
 
-- [Using TRANSACTION Tables](../../../rdb-table-usage/)
-- [TRANSACTION DDL and DML](../../sql/syntax/)
-- [SDK Feature Support](../../../development-tools-integration/sdk-support-scope/)
+- [TRANSACTION Table Usage](/dbms/tables/transaction/)
+- [TRANSACTION DDL and DML](/dbms/sql/syntax/)
+- [SDK Feature Support](/dbms/connect/sdk-support-scope/)

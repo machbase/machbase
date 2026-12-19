@@ -1,0 +1,497 @@
+﻿領域,例,ページ,条件または実習ファイル,判定,確認結果
+はじめに,最初のログ,/ja/dbms/getting-started/quick-start/,LOG 1 件,確認済み,event_id 1、サービスを開始しました
+はじめに,センサーの記録,/ja/dbms/getting-started/first-sensor/,TAG への入力と検索,確認済み,時刻順に温度 31、35、34 の 3 行
+はじめに,モーター別の変化量,/ja/dbms/getting-started/first-query/,モーター B を 1 回だけ追加,確認済み,A の最新値 34、差 −1。B の最新値 28、差 +6。
+はじめに,Python の集計,/ja/dbms/getting-started/first-python/,5 件を 2 グループに集計,確認済み,A は 3 件で 31～35、B は 2 件で 22～28
+はじめに,CSV の絞り込み,/ja/dbms/getting-started/first-file/,v >= 30,確認済み,ID 3、4、5
+はじめに,受信時刻とアラーム,/ja/dbms/getting-started/press-incident/,停止当日 10 時までに受信,確認済み,温度 72°C、Y 軸 1.8
+はじめに,遅延して届いた測定,/ja/dbms/getting-started/press-incident/,停止 2 秒後と 3 秒後,確認済み,72 → 79°C、Y 軸 2.9
+はじめに,作業記録と点検文書,/ja/dbms/getting-started/press-incident/,LOOKUP、LOG、TRANSACTION、ベクトル検索,確認済み,作業 21、MX7 の文書 301、302
+はじめに,レポート用 CSV,/ja/dbms/getting-started/press-incident/,停止前の観測を COPY と READ で確認,確認済み,701、PRESS-07、79、2.9
+時系列 SQL,許容差を 5 秒にする,/ja/dbms/query/joins/asof/#example-1,joins/asof/01.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,許容差 0 秒で同時刻だけを選ぶ,/ja/dbms/query/joins/asof/#example-2,joins/asof/02.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,許容差 2 秒の境界を含める,/ja/dbms/query/joins/asof/#example-3,joins/asof/03.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,許容差を省略する,/ja/dbms/query/joins/asof/#example-4,joins/asof/04.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,結合後の結果を WHERE で絞る,/ja/dbms/query/joins/asof/#example-5,joins/asof/05.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,結合前に右側の入力を絞る,/ja/dbms/query/joins/asof/#example-6,joins/asof/06.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,同時刻の候補から FIRST で最小の連番を選ぶ,/ja/dbms/query/joins/asof/#example-7,joins/asof/07.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,同時刻の候補から LAST で最大の連番を選ぶ,/ja/dbms/query/joins/asof/#example-8,joins/asof/08.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,既定の TIE ERROR で同時刻の重複を検出,/ja/dbms/query/joins/asof/#example-9,joins/asof/09.sql,想定エラーを確認,ERR-02391
+時系列 SQL,LOG 入力の時間軸が未指定の場合,/ja/dbms/query/joins/asof/#example-10,joins/asof/10.sql,想定エラーを確認,ERR-02010
+時系列 SQL,許容差を 5 秒にする,/ja/dbms/query/joins/lt/#example-1,joins/lt/01.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,許容差 0 秒で LT が 1 件も一致しない理由,/ja/dbms/query/joins/lt/#example-2,joins/lt/02.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,許容差 2 秒の境界を含める,/ja/dbms/query/joins/lt/#example-3,joins/lt/03.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,許容差を省略する,/ja/dbms/query/joins/lt/#example-4,joins/lt/04.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,結合後の結果を WHERE で絞る,/ja/dbms/query/joins/lt/#example-5,joins/lt/05.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,結合前に右側の入力を絞る,/ja/dbms/query/joins/lt/#example-6,joins/lt/06.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,同時刻の候補から FIRST で最小の連番を選ぶ,/ja/dbms/query/joins/lt/#example-7,joins/lt/07.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,同時刻の候補から LAST で最大の連番を選ぶ,/ja/dbms/query/joins/lt/#example-8,joins/lt/08.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,既定の TIE ERROR で同時刻の重複を検出,/ja/dbms/query/joins/lt/#example-9,joins/lt/09.sql,想定エラーを確認,ERR-02391
+時系列 SQL,LOG 入力の時間軸が未指定の場合,/ja/dbms/query/joins/lt/#example-10,joins/lt/10.sql,想定エラーを確認,ERR-02010
+時系列 SQL,許容差を 5 秒にする,/ja/dbms/query/joins/nearest/#example-1,joins/nearest/01.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,許容差 0 秒で同時刻だけを選ぶ,/ja/dbms/query/joins/nearest/#example-2,joins/nearest/02.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,許容差 2 秒の境界を含める,/ja/dbms/query/joins/nearest/#example-3,joins/nearest/03.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,許容差を省略する,/ja/dbms/query/joins/nearest/#example-4,joins/nearest/04.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,結合後の結果を WHERE で絞る,/ja/dbms/query/joins/nearest/#example-5,joins/nearest/05.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,時間差が等しい場合に過去の観測を選ぶ,/ja/dbms/query/joins/nearest/#example-6,joins/nearest/06.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,同時刻の候補から FIRST で最小の連番を選ぶ,/ja/dbms/query/joins/nearest/#example-7,joins/nearest/07.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,同時刻の候補から LAST で最大の連番を選ぶ,/ja/dbms/query/joins/nearest/#example-8,joins/nearest/08.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,既定の TIE ERROR で同時刻の重複を検出,/ja/dbms/query/joins/nearest/#example-9,joins/nearest/09.sql,想定エラーを確認,ERR-02391
+時系列 SQL,LOG 入力の時間軸が未指定の場合,/ja/dbms/query/joins/nearest/#example-10,joins/nearest/10.sql,想定エラーを確認,ERR-02010
+時系列 SQL,前後のモーターの実測値から補間する,/ja/dbms/query/joins/interpolate/#example-1,joins/interpolate/01.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,MAX GAP と等しい間隔を許可する,/ja/dbms/query/joins/interpolate/#example-2,joins/interpolate/02.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,上限を超える間隔では NULL を返す,/ja/dbms/query/joins/interpolate/#example-3,joins/interpolate/03.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,同時刻の測定があればもう一方の端点は不要,/ja/dbms/query/joins/interpolate/#example-4,joins/interpolate/04.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,配列の要素と DECIMAL 値を補間する,/ja/dbms/query/joins/interpolate/#example-5,joins/interpolate/05.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,右側の入力が空でも左側のイベントを残す,/ja/dbms/query/joins/interpolate/#example-6,joins/interpolate/06.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,MAX GAP に 0 を指定した場合のエラー,/ja/dbms/query/joins/interpolate/#example-7,joins/interpolate/07.sql,想定エラーを確認,ERR-02379
+時系列 SQL,COLUMNS にない右側の列を取得した場合のエラー,/ja/dbms/query/joins/interpolate/#example-8,joins/interpolate/08.sql,想定エラーを確認,ERR-02378
+時系列 SQL,イベントごとに直前 1 分間を集計する,/ja/dbms/query/joins/window/#example-1,joins/window/01.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,時間窓の両端をイベント時刻にそろえる,/ja/dbms/query/joins/window/#example-2,joins/window/02.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,3 秒の時間窓に下限を含める,/ja/dbms/query/joins/window/#example-3,joins/window/03.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,観測のない時間窓を確認する,/ja/dbms/query/joins/window/#example-4,joins/window/04.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,開始時刻の直前の状態を加える,/ja/dbms/query/joins/window/#example-5,joins/window/05.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,4 秒の時間窓に COUNT(expr) を適用,/ja/dbms/query/joins/window/#example-6,joins/window/06.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,WINDOW JOIN で UNBOUNDED が使えない理由,/ja/dbms/query/joins/window/#example-7,joins/window/07.sql,想定エラーを確認,ERR-02010
+時系列 SQL,右側の測定値に集計が必要な理由,/ja/dbms/query/joins/window/#example-8,joins/window/08.sql,想定エラーを確認,ERR-02010
+時系列 SQL,イベントの前・発生時・後の状態を比較する,/ja/dbms/query/joins/horizon/#example-1,joins/horizon/01.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,RANGE で TO を超えない最後の時点を選ぶ,/ja/dbms/query/joins/horizon/#example-2,joins/horizon/02.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,イベント時刻の 1 点だけを指定,/ja/dbms/query/joins/horizon/#example-3,joins/horizon/03.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,イベントの 1 秒前と 1 秒後の状態を比較する,/ja/dbms/query/joins/horizon/#example-4,joins/horizon/04.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,FROM と TO が同じ 1 点を指定,/ja/dbms/query/joins/horizon/#example-5,joins/horizon/05.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,等間隔で両端を含める,/ja/dbms/query/joins/horizon/#example-6,joins/horizon/06.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,LIST を降順にした場合のエラー,/ja/dbms/query/joins/horizon/#example-7,joins/horizon/07.sql,想定エラーを確認,ERR-02010
+時系列 SQL,HORIZON で月単位を指定できない理由,/ja/dbms/query/joins/horizon/#example-8,joins/horizon/08.sql,想定エラーを確認,ERR-02382
+時系列 SQL,INNER JOIN の組み合わせと未一致の行,/ja/dbms/query/joins/ordinary/#example-1,joins/ordinary/01.sql,確認済み,2 行 · 結果を照合
+時系列 SQL,INNER JOIN の ON で候補を絞る,/ja/dbms/query/joins/ordinary/#example-2,joins/ordinary/02.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,この INNER JOIN で ID の NULL チェックが結果を変えない理由,/ja/dbms/query/joins/ordinary/#example-3,joins/ordinary/03.sql,確認済み,2 行 · 結果を照合
+時系列 SQL,共通データの INNER JOIN で 108 行になる理由,/ja/dbms/query/joins/ordinary/#example-4,joins/ordinary/04.sql,確認済み,108 行 · 結果を照合
+時系列 SQL,LEFT JOIN の組み合わせと未一致の行,/ja/dbms/query/joins/ordinary/#example-5,joins/ordinary/05.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,LEFT JOIN の ON で候補を絞る,/ja/dbms/query/joins/ordinary/#example-6,joins/ordinary/06.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,LEFT JOIN の後の WHERE で未一致の行を除く,/ja/dbms/query/joins/ordinary/#example-7,joins/ordinary/07.sql,確認済み,2 行 · 結果を照合
+時系列 SQL,共通データの LEFT JOIN で 108 行になる理由,/ja/dbms/query/joins/ordinary/#example-8,joins/ordinary/08.sql,確認済み,108 行 · 結果を照合
+時系列 SQL,RIGHT JOIN の組み合わせと未一致の行,/ja/dbms/query/joins/ordinary/#example-9,joins/ordinary/09.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,RIGHT JOIN の ON で候補を絞る,/ja/dbms/query/joins/ordinary/#example-10,joins/ordinary/10.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,RIGHT JOIN の後の WHERE で未一致の行を除く,/ja/dbms/query/joins/ordinary/#example-11,joins/ordinary/11.sql,確認済み,2 行 · 結果を照合
+時系列 SQL,共通データの RIGHT JOIN で 108 行になる理由,/ja/dbms/query/joins/ordinary/#example-12,joins/ordinary/12.sql,確認済み,108 行 · 結果を照合
+時系列 SQL,全変化時点の 22 行を取得する,/ja/dbms/query/joins/splice/#example-1,joins/splice/01.sql,確認済み,22 行 · 結果を照合
+時系列 SQL,アラームがある区間の 19 行を取得する,/ja/dbms/query/joins/splice/#example-2,joins/splice/02.sql,確認済み,19 行 · 結果を照合
+時系列 SQL,21 秒のアラームが続く 4 行を確認する,/ja/dbms/query/joins/splice/#example-3,joins/splice/03.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,モーターの測定がないイベントを調べる,/ja/dbms/query/joins/splice/#example-4,joins/splice/04.sql,確認済み,0 行 · 結果を照合
+時系列 SQL,最初のアラームより前のモーターの測定,/ja/dbms/query/joins/splice/#example-5,joins/splice/05.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,最後のアラームと直前のモーターの状態,/ja/dbms/query/joins/splice/#example-6,joins/splice/06.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,ON のキーに等号が必要な理由,/ja/dbms/query/joins/splice/#example-7,joins/splice/07.sql,想定エラーを確認,ERR-02010
+時系列 SQL,LOG 入力の時間軸が未指定の場合,/ja/dbms/query/joins/splice/#example-8,joins/splice/08.sql,想定エラーを確認,ERR-02010
+時系列 SQL,機器ごとの最新行を取得する,/ja/dbms/query/latest/#example-1,latest/01.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,指定範囲内の最新行を取得する,/ja/dbms/query/latest/#example-2,latest/02.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,対象の機器を限定する,/ja/dbms/query/latest/#example-3,latest/03.sql,確認済み,2 行 · 結果を照合
+時系列 SQL,WHERE で入力の地域を絞る,/ja/dbms/query/latest/#example-4,latest/04.sql,確認済み,2 行 · 結果を照合
+時系列 SQL,最新行を選ぶ前に値を絞る,/ja/dbms/query/latest/#example-5,latest/05.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,入力のない機器を指定する,/ja/dbms/query/latest/#example-6,latest/06.sql,確認済み,0 行 · 結果を照合
+時系列 SQL,複合パーティションキーでまとめる,/ja/dbms/query/latest/#example-7,latest/07.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,LATEST の時間軸に DATETIME が必要な理由,/ja/dbms/query/latest/#example-8,latest/08.sql,想定エラーを確認,ERR-02010
+時系列 SQL,最新時刻の重複を検出する,/ja/dbms/query/latest/#example-9,latest/09.sql,想定エラーを確認,ERR-02391
+時系列 SQL,観測があるバケットだけを返す,/ja/dbms/query/sample/basic/#example-1,sample/basic/01.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,COUNT でバケット内の観測数を求める,/ja/dbms/query/sample/basic/#example-2,sample/basic/02.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,2 秒バケットで集計する,/ja/dbms/query/sample/basic/#example-3,sample/basic/03.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,全観測を 1 つの 10 秒バケットにまとめる,/ja/dbms/query/sample/basic/#example-4,sample/basic/04.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,バケットごとの合計を求める,/ja/dbms/query/sample/basic/#example-5,sample/basic/05.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,機器ごとにバケットを分ける,/ja/dbms/query/sample/basic/#example-6,sample/basic/06.sql,確認済み,5 行 · 結果を照合
+時系列 SQL,間隔に 0 を指定した場合のエラー,/ja/dbms/query/sample/basic/#example-7,sample/basic/07.sql,想定エラーを確認,ERR-02380
+時系列 SQL,数値と単位の間に空白を入れた場合のエラー,/ja/dbms/query/sample/basic/#example-8,sample/basic/08.sql,想定エラーを確認,ERR-02380
+時系列 SQL,空のバケットを省略する,/ja/dbms/query/sample/fill/#example-1,sample/fill/01.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,空のバケットを NULL で表す,/ja/dbms/query/sample/fill/#example-2,sample/fill/02.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,空のバケットを 0 で埋める,/ja/dbms/query/sample/fill/#example-3,sample/fill/03.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,実測値を最大 2 秒間引き継ぐ,/ja/dbms/query/sample/fill/#example-4,sample/fill/04.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,補完で有効期間が延長されないことを確認,/ja/dbms/query/sample/fill/#example-5,sample/fill/05.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,バケットの集計値の間を線形補間する,/ja/dbms/query/sample/fill/#example-6,sample/fill/06.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,集計列ごとに補完規則を指定する,/ja/dbms/query/sample/fill/#example-7,sample/fill/07.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,PREV の MAX AGE を省略した場合,/ja/dbms/query/sample/fill/#example-8,sample/fill/08.sql,想定エラーを確認,ERR-02369
+時系列 SQL,LINEAR の最大間隔に 0 を指定した場合,/ja/dbms/query/sample/fill/#example-9,sample/fill/09.sql,想定エラーを確認,ERR-02370
+時系列 SQL,端点間の間隔が 3 秒までなら許可する,/ja/dbms/query/sample/linear-gap/#example-1,sample/linear-gap/01.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,最大間隔の境界を含める,/ja/dbms/query/sample/linear-gap/#example-2,sample/linear-gap/02.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,許容間隔を超える区間は NULL にする,/ja/dbms/query/sample/linear-gap/#example-3,sample/linear-gap/03.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,補間が必要なすべての区間が上限を超える場合,/ja/dbms/query/sample/linear-gap/#example-4,sample/linear-gap/04.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,両端の外側には外挿しない,/ja/dbms/query/sample/linear-gap/#example-5,sample/linear-gap/05.sql,確認済み,8 行 · 結果を照合
+時系列 SQL,実測の NULL を上書きしない,/ja/dbms/query/sample/linear-gap/#example-6,sample/linear-gap/06.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,LINEAR の MAX GAP を省略した場合,/ja/dbms/query/sample/linear-gap/#example-7,sample/linear-gap/07.sql,想定エラーを確認,ERR-02369
+時系列 SQL,固定期間に月を指定できない理由,/ja/dbms/query/sample/linear-gap/#example-8,sample/linear-gap/08.sql,想定エラーを確認,ERR-02370
+時系列 SQL,WHERE だけでは出力範囲が広がらない理由,/ja/dbms/query/sample/bounds/#example-1,sample/bounds/01.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,出力範囲の TO を除外する,/ja/dbms/query/sample/bounds/#example-2,sample/bounds/02.sql,確認済み,5 行 · 結果を照合
+時系列 SQL,FROM より前の実測値で先頭を補間する,/ja/dbms/query/sample/bounds/#example-3,sample/bounds/03.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,WHERE で補間の端点を除いた場合,/ja/dbms/query/sample/bounds/#example-4,sample/bounds/04.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,空の出力範囲で 0 行を返す,/ja/dbms/query/sample/bounds/#example-5,sample/bounds/05.sql,確認済み,0 行 · 結果を照合
+時系列 SQL,最初の観測より前は PREV が NULL を返す,/ja/dbms/query/sample/bounds/#example-6,sample/bounds/06.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,FROM と TO を逆順に指定した場合,/ja/dbms/query/sample/bounds/#example-7,sample/bounds/07.sql,想定エラーを確認,ERR-02229
+時系列 SQL,FIRST OBSERVATION と明示的な範囲の競合,/ja/dbms/query/sample/bounds/#example-8,sample/bounds/08.sql,想定エラーを確認,ERR-02384
+時系列 SQL,UTC の午前 0 時,/ja/dbms/query/sample/alignment/#example-1,sample/alignment/01.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,ソウルの午前 0 時,/ja/dbms/query/sample/alignment/#example-2,sample/alignment/02.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,バンコクの午前 0 時,/ja/dbms/query/sample/alignment/#example-3,sample/alignment/03.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,OFFSET で午前 0 時の境界を 30 分移動,/ja/dbms/query/sample/alignment/#example-4,sample/alignment/04.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,暦に合わせて共通の 2 秒バケットを作る,/ja/dbms/query/sample/alignment/#example-5,sample/alignment/05.sql,確認済み,5 行 · 結果を照合
+時系列 SQL,各系列の最初の測定から 2 秒ごとに区切る,/ja/dbms/query/sample/alignment/#example-6,sample/alignment/06.sql,確認済み,5 行 · 結果を照合
+時系列 SQL,FROM で 1 秒時点を起点に 2 秒ごとに区切る,/ja/dbms/query/sample/alignment/#example-7,sample/alignment/07.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,夏時間の開始による 23 時間の日,/ja/dbms/query/sample/alignment/#example-8,sample/alignment/08.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,夏時間の終了による 25 時間の日,/ja/dbms/query/sample/alignment/#example-9,sample/alignment/09.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,TIME ZONE に数値オフセットを指定した場合,/ja/dbms/query/sample/alignment/#example-10,sample/alignment/10.sql,想定エラーを確認,ERR-02229
+時系列 SQL,OFFSET に無効な時刻を指定した場合,/ja/dbms/query/sample/alignment/#example-11,sample/alignment/11.sql,想定エラーを確認,ERR-02229
+時系列 SQL,指定時刻に最も近い実測値をタグごとに探す,/ja/dbms/query/sample/tag-targets/#example-1,sample/tag-targets/01.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,時間差が等しい場合に過去の測定を選ぶ,/ja/dbms/query/sample/tag-targets/#example-2,sample/tag-targets/02.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,許容差を超えてもタグの行を残す,/ja/dbms/query/sample/tag-targets/#example-3,sample/tag-targets/03.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,時刻が一致する測定だけを選ぶ,/ja/dbms/query/sample/tag-targets/#example-4,sample/tag-targets/04.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,同時刻の測定がなければ NULL を返す,/ja/dbms/query/sample/tag-targets/#example-5,sample/tag-targets/05.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,対象時刻の値をタグごとに補間する,/ja/dbms/query/sample/tag-targets/#example-6,sample/tag-targets/06.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,対象時刻の TIMESTAMP 宣言を省略した場合,/ja/dbms/query/sample/tag-targets/#example-7,sample/tag-targets/07.sql,想定エラーを確認,ERR-02010
+時系列 SQL,文字列を時間軸に指定した場合のエラー,/ja/dbms/query/sample/tag-targets/#example-8,sample/tag-targets/08.sql,想定エラーを確認,ERR-02010
+時系列 SQL,共通データから 4 点を選ぶ,/ja/dbms/query/subsample/lttb/#example-1,subsample/lttb/01.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,両端の 2 点だけを残す,/ja/dbms/query/subsample/lttb/#example-2,subsample/lttb/02.sql,確認済み,2 行 · 結果を照合
+時系列 SQL,入力行数より大きな目標を指定する,/ja/dbms/query/subsample/lttb/#example-3,subsample/lttb/03.sql,確認済み,8 行 · 結果を照合
+時系列 SQL,目標行数が 1 ではエラーになる理由,/ja/dbms/query/subsample/lttb/#example-4,subsample/lttb/04.sql,想定エラーを確認,ERR-02010
+時系列 SQL,SELECT から時刻列を省略した場合のエラー,/ja/dbms/query/subsample/lttb/#example-5,subsample/lttb/05.sql,想定エラーを確認,ERR-02010
+時系列 SQL,目標数を減らして選択位置の変化を確認,/ja/dbms/query/subsample/lttb/#example-6,subsample/lttb/06.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,1 秒を超える間隔で信号を区切る,/ja/dbms/query/subsample/lttb/#example-7,subsample/lttb/07.sql,確認済み,8 行 · 結果を照合
+時系列 SQL,gap にミリ秒を指定できない理由,/ja/dbms/query/subsample/lttb/#example-8,subsample/lttb/08.sql,想定エラーを確認,ERR-02010
+時系列 SQL,2 区間の最小値と最大値,/ja/dbms/query/subsample/minmax/#example-1,subsample/minmax/01.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,全範囲の最高点と最低点を選ぶ,/ja/dbms/query/subsample/minmax/#example-2,subsample/minmax/02.sql,確認済み,2 行 · 結果を照合
+時系列 SQL,3 区間に分けて選ぶ,/ja/dbms/query/subsample/minmax/#example-3,subsample/minmax/03.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,目標行数が 1 ではエラーになる理由,/ja/dbms/query/subsample/minmax/#example-4,subsample/minmax/04.sql,想定エラーを確認,ERR-02010
+時系列 SQL,SELECT から時刻列を省略した場合のエラー,/ja/dbms/query/subsample/minmax/#example-5,subsample/minmax/05.sql,想定エラーを確認,ERR-02010
+時系列 SQL,先頭・末尾・最小値・最大値を選ぶ,/ja/dbms/query/subsample/m4/#example-1,subsample/m4/01.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,目標が 6 行でも 4 行になる理由,/ja/dbms/query/subsample/m4/#example-2,subsample/m4/02.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,少ない入力をすべて残す,/ja/dbms/query/subsample/m4/#example-3,subsample/m4/03.sql,確認済み,8 行 · 結果を照合
+時系列 SQL,目標行数が 1 ではエラーになる理由,/ja/dbms/query/subsample/m4/#example-4,subsample/m4/04.sql,想定エラーを確認,ERR-02010
+時系列 SQL,SELECT から時刻列を省略した場合のエラー,/ja/dbms/query/subsample/m4/#example-5,subsample/m4/05.sql,想定エラーを確認,ERR-02010
+時系列 SQL,共通データから均等な位置の 4 行を選ぶ,/ja/dbms/query/subsample/uniform/#example-1,subsample/uniform/01.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,両端を含める,/ja/dbms/query/subsample/uniform/#example-2,subsample/uniform/02.sql,確認済み,2 行 · 結果を照合
+時系列 SQL,入力が目標数より少ない場合,/ja/dbms/query/subsample/uniform/#example-3,subsample/uniform/03.sql,確認済み,8 行 · 結果を照合
+時系列 SQL,目標行数が 1 ではエラーになる理由,/ja/dbms/query/subsample/uniform/#example-4,subsample/uniform/04.sql,想定エラーを確認,ERR-02010
+時系列 SQL,SELECT から時刻列を省略した場合のエラー,/ja/dbms/query/subsample/uniform/#example-5,subsample/uniform/05.sql,想定エラーを確認,ERR-02010
+時系列 SQL,3 行間隔と最後の行,/ja/dbms/query/subsample/cadence/#example-1,subsample/cadence/01.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,明示的な seed 0 と 2 行間隔,/ja/dbms/query/subsample/cadence/#example-2,subsample/cadence/02.sql,確認済み,5 行 · 結果を照合
+時系列 SQL,1 行間隔で全行を残す,/ja/dbms/query/subsample/cadence/#example-3,subsample/cadence/03.sql,確認済み,8 行 · 結果を照合
+時系列 SQL,stride に 0 を指定した場合のエラー,/ja/dbms/query/subsample/cadence/#example-4,subsample/cadence/04.sql,想定エラーを確認,ERR-02010
+時系列 SQL,SELECT から時刻列を省略した場合のエラー,/ja/dbms/query/subsample/cadence/#example-5,subsample/cadence/05.sql,想定エラーを確認,ERR-02010
+時系列 SQL,stride 3 と seed 1 で開始位置をずらす,/ja/dbms/query/subsample/cadence/#example-6,subsample/cadence/06.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,傾きが変わる信号で偏差を 0 にする,/ja/dbms/query/subsample/sdt/#example-1,subsample/sdt/01.sql,確認済み,8 行 · 結果を照合
+時系列 SQL,温度の許容偏差を 0.5 にする,/ja/dbms/query/subsample/sdt/#example-2,subsample/sdt/02.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,偏差 0 でも直線なら両端だけが残る,/ja/dbms/query/subsample/sdt/#example-3,subsample/sdt/03.sql,確認済み,2 行 · 結果を照合
+時系列 SQL,負の許容偏差を指定した場合のエラー,/ja/dbms/query/subsample/sdt/#example-4,subsample/sdt/04.sql,想定エラーを確認,ERR-02010
+時系列 SQL,SELECT から時刻列を省略した場合のエラー,/ja/dbms/query/subsample/sdt/#example-5,subsample/sdt/05.sql,想定エラーを確認,ERR-02010
+時系列 SQL,同じ温度の入力で許容偏差 0 を試す,/ja/dbms/query/subsample/sdt/#example-6,subsample/sdt/06.sql,確認済み,6 行 · 結果を照合
+時系列 SQL,未観測の機器 Z にも共通の時間軸を作る,/ja/dbms/query/sampling-advanced/#example-1,advanced/sampling/01.sql,確認済み,12 行 · 結果を照合
+時系列 SQL,未観測のバケットを定数で埋める,/ja/dbms/query/sampling-advanced/#example-2,advanced/sampling/02.sql,確認済み,12 行 · 結果を照合
+時系列 SQL,EXPECT KEYS を指定しても NONE で空の行が現れない理由,/ja/dbms/query/sampling-advanced/#example-3,advanced/sampling/03.sql,確認済み,3 行 · 結果を照合
+時系列 SQL,FROM と TO の範囲でキー別に LINEAR を適用,/ja/dbms/query/sampling-advanced/#example-4,advanced/sampling/04.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,列ごとに異なる MAX AGE で別の列の直前値を使う,/ja/dbms/query/sampling-advanced/#example-5,advanced/sampling/05.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,SUBSAMPLE のウィンドウ関数で選択した行を絞る,/ja/dbms/query/sampling-advanced/#example-6,advanced/sampling/06.sql,確認済み,4 行 · 結果を照合
+時系列 SQL,EXPECT KEYS で出力範囲を省略した場合,/ja/dbms/query/sampling-advanced/#example-7,advanced/sampling/07.sql,想定エラーを確認,ERR-02010
+時系列 SQL,PREV に存在しない別名を指定した場合,/ja/dbms/query/sampling-advanced/#example-8,advanced/sampling/08.sql,想定エラーを確認,ERR-02374
+時系列 SQL,現在行と前の 2 行の移動合計,/ja/dbms/query/rows/#example-1,rows/01.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,先頭から現在行までの累積合計,/ja/dbms/query/rows/#example-2,rows/02.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,前後 1 行ずつを含む移動平均,/ja/dbms/query/rows/#example-3,rows/03.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,空のフレームで COUNT が 0 を返す,/ja/dbms/query/rows/#example-4,rows/04.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,ROWS の省略形を使う,/ja/dbms/query/rows/#example-5,rows/05.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,現在行から末尾まで合計する,/ja/dbms/query/rows/#example-6,rows/06.sql,確認済み,18 行 · 結果を照合
+時系列 SQL,ウィンドウ内の並べ替えが一意でない場合,/ja/dbms/query/rows/#example-7,rows/07.sql,想定エラーを確認,ERR-02391
+時系列 SQL,フレーム幅が負の場合,/ja/dbms/query/rows/#example-8,rows/08.sql,想定エラーを確認,ERR-02010
+時系列 SQL,機器ごとの境界でフレームを区切る,/ja/dbms/query/rows/#example-9,rows/09.sql,確認済み,5 行 · 結果を照合
+時系列 SQL,入力順とキーの最小値・最大値で選ぶ,/ja/dbms/query/aggregates/#example-1,aggregates/01.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,入力順を逆にして同順位の選択を比べる,/ja/dbms/query/aggregates/#example-2,aggregates/02.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,入力から NULL 値を除く,/ja/dbms/query/aggregates/#example-3,aggregates/03.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,すべての値とキーが NULL の場合,/ja/dbms/query/aggregates/#example-4,aggregates/04.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,入力がない場合の集計,/ja/dbms/query/aggregates/#example-5,aggregates/05.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,選択した DECIMAL 値の型を保つ,/ja/dbms/query/aggregates/#example-6,aggregates/06.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,大きな値が相殺するときの KSUM と NSUM の比較,/ja/dbms/query/aggregates/#example-7,aggregates/07.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,通常の測定値で合計の誤差補正を比較,/ja/dbms/query/aggregates/#example-8,aggregates/08.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,配列を比較キーに指定できない理由,/ja/dbms/query/aggregates/#example-9,aggregates/09.sql,想定エラーを確認,ERR-02037
+時系列 SQL,行を選ぶ集計の引数が足りない場合,/ja/dbms/query/aggregates/#example-10,aggregates/10.sql,想定エラーを確認,ERR-02036
+時系列 SQL,固定のピボット列と空のセルを確認,/ja/dbms/query/pivot/#example-1,pivot/01.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,空のセルで COUNT は 0 を返す,/ja/dbms/query/pivot/#example-2,pivot/02.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,複数の集計を使ったときの列順を確認,/ja/dbms/query/pivot/#example-3,pivot/03.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,集計結果を使ってセルの値を計算,/ja/dbms/query/pivot/#example-4,pivot/04.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,IN で出力列の順序を指定する,/ja/dbms/query/pivot/#example-5,pivot/05.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,動的 IN の列が準備時に確定することを確認,/ja/dbms/query/pivot/#example-6,pivot/06.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,GROUP BY でグループのキーを明示,/ja/dbms/query/pivot/#example-7,pivot/07.sql,確認済み,5 行 · 結果を照合
+時系列 SQL,ピボットキーが重複した場合,/ja/dbms/query/pivot/#example-8,pivot/08.sql,想定エラーを確認,ERR-02385
+時系列 SQL,動的 IN が複数の列を返す場合,/ja/dbms/query/pivot/#example-9,pivot/09.sql,想定エラーを確認,ERR-02010
+時系列 SQL,過去の観測と負の時間差を確認,/ja/dbms/query/provenance/#example-1,provenance/01.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,未来の観測と正の時間差を確認,/ja/dbms/query/provenance/#example-2,provenance/02.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,未一致と観測値の NULL を区別,/ja/dbms/query/provenance/#example-3,provenance/03.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,同時刻の測定を除いた場合の出所を確認,/ja/dbms/query/provenance/#example-4,provenance/04.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,補間の両端の ID と時刻を確認,/ja/dbms/query/provenance/#example-5,provenance/05.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,同じ非 UTC クロックセッションで結合,/ja/dbms/query/provenance/#example-6,provenance/06.sql,確認済み,1 行 · 結果を照合
+時系列 SQL,クロックドメインが異なる場合のエラー,/ja/dbms/query/provenance/#example-7,provenance/07.sql,想定エラーを確認,ERR-02010
+時系列 SQL,明示した元の ID が NULL の場合,/ja/dbms/query/provenance/#example-8,provenance/08.sql,想定エラーを確認,ERR-02010
+準備済みステートメント,実行 1,/ja/dbms/query/joins/asof/,tolerance · 0 ns,確認済み,6 行
+準備済みステートメント,実行 2,/ja/dbms/query/joins/asof/,tolerance · 5000000000 ns,確認済み,6 行
+準備済みステートメント,実行 3,/ja/dbms/query/joins/asof/,tolerance · 0 ns,確認済み,6 行
+準備済みステートメント,実行 4,/ja/dbms/query/sample/bounds/,sample_bounds,確認済み,6 行
+準備済みステートメント,実行 5,/ja/dbms/query/sample/bounds/,sample_bounds,確認済み,0 行
+準備済みステートメント,実行 6,/ja/dbms/query/sample/bounds/,sample_bounds,確認済み,6 行
+準備済みステートメント,実行 7,/ja/dbms/query/rows/,rows_frame · 幅 0,確認済み,18 行
+準備済みステートメント,実行 8,/ja/dbms/query/rows/,rows_frame · 幅 1,確認済み,18 行
+準備済みステートメント,実行 9,/ja/dbms/query/rows/,rows_frame · 幅 0,確認済み,18 行
+準備済みステートメント,実行 10,/ja/dbms/query/pivot/,pivot_initial,確認済み,"列 1, 2"
+準備済みステートメント,実行 11,/ja/dbms/query/pivot/,pivot_same_prepare,確認済み,"列 1, 2"
+準備済みステートメント,実行 12,/ja/dbms/query/pivot/,pivot_reprepare,確認済み,"列 1, 2, 3"
+ファイル検索,CSV 01,/ja/dbms/files/read/formats/csv/#example-1,csv/01.sql,確認済み,1 行
+ファイル検索,CSV 02,/ja/dbms/files/read/formats/csv/#example-2,csv/02.sql,確認済み,3 行
+ファイル検索,CSV 03,/ja/dbms/files/read/formats/csv/#example-3,csv/03.sql,確認済み,3 行
+ファイル検索,CSV 04,/ja/dbms/files/read/formats/csv/#example-4,csv/04.sql,確認済み,3 行
+ファイル検索,CSV 05,/ja/dbms/files/read/formats/csv/#example-5,csv/05.sql,確認済み,3 行
+ファイル検索,CSV 06,/ja/dbms/files/read/formats/csv/#example-6,csv/06.sql,確認済み,1 行
+ファイル検索,CSV 07,/ja/dbms/files/read/formats/csv/#example-7,csv/07.sql,確認済み,1 行
+ファイル検索,CSV 08,/ja/dbms/files/read/formats/csv/#example-8,csv/08.sql,確認済み,3 行
+ファイル検索,CSV 09,/ja/dbms/files/read/formats/csv/#example-9,csv/09.sql,確認済み,1 行
+ファイル検索,CSV 10,/ja/dbms/files/read/formats/csv/#example-10,csv/10.sql,確認済み,3 行
+ファイル検索,CSV 11,/ja/dbms/files/read/formats/csv/#example-11,csv/11.sql,確認済み,1 行
+ファイル検索,CSV 12,/ja/dbms/files/read/formats/csv/#unsupported-option,csv/12.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,CSV 13,/ja/dbms/files/read/formats/csv/#format-or-selection-error,csv/13.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,HDF5 01,/ja/dbms/files/read/formats/hdf5/#example-1,hdf5/01.sql,確認済み,1 行
+ファイル検索,HDF5 02,/ja/dbms/files/read/formats/hdf5/#example-2,hdf5/02.sql,確認済み,1 行
+ファイル検索,HDF5 03,/ja/dbms/files/read/formats/hdf5/#example-3,hdf5/03.sql,確認済み,3 行
+ファイル検索,HDF5 04,/ja/dbms/files/read/formats/hdf5/#example-4,hdf5/04.sql,確認済み,3 行
+ファイル検索,HDF5 05,/ja/dbms/files/read/formats/hdf5/#example-5,hdf5/05.sql,確認済み,6 行
+ファイル検索,HDF5 06,/ja/dbms/files/read/formats/hdf5/#example-6,hdf5/06.sql,確認済み,2 行
+ファイル検索,HDF5 07,/ja/dbms/files/read/formats/hdf5/#example-7,hdf5/07.sql,確認済み,1 行
+ファイル検索,HDF5 08,/ja/dbms/files/read/formats/hdf5/#unsupported-option,hdf5/08.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,HDF5 09,/ja/dbms/files/read/formats/hdf5/#format-or-selection-error,hdf5/09.sql,想定エラーを確認,CORRUPT_DATA
+ファイル検索,JSON 01,/ja/dbms/files/read/formats/json/#example-1,json/01.sql,確認済み,1 行
+ファイル検索,JSON 02,/ja/dbms/files/read/formats/json/#example-2,json/02.sql,確認済み,1 行
+ファイル検索,JSON 03,/ja/dbms/files/read/formats/json/#example-3,json/03.sql,確認済み,3 行
+ファイル検索,JSON 04,/ja/dbms/files/read/formats/json/#example-4,json/04.sql,確認済み,3 行
+ファイル検索,JSON 05,/ja/dbms/files/read/formats/json/#example-5,json/05.sql,確認済み,2 行
+ファイル検索,JSON 06,/ja/dbms/files/read/formats/json/#example-6,json/06.sql,確認済み,1 行
+ファイル検索,JSON 07,/ja/dbms/files/read/formats/json/#example-7,json/07.sql,確認済み,1 行
+ファイル検索,JSON 08,/ja/dbms/files/read/formats/json/#example-8,json/08.sql,確認済み,3 行
+ファイル検索,JSON 09,/ja/dbms/files/read/formats/json/#unsupported-option,json/09.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,JSON 10,/ja/dbms/files/read/formats/json/#format-or-selection-error,json/10.sql,想定エラーを確認,CORRUPT_DATA
+ファイル検索,JSONL 01,/ja/dbms/files/read/formats/jsonl/#example-1,jsonl/01.sql,確認済み,1 行
+ファイル検索,JSONL 02,/ja/dbms/files/read/formats/jsonl/#example-2,jsonl/02.sql,確認済み,1 行
+ファイル検索,JSONL 03,/ja/dbms/files/read/formats/jsonl/#example-3,jsonl/03.sql,確認済み,3 行
+ファイル検索,JSONL 04,/ja/dbms/files/read/formats/jsonl/#example-4,jsonl/04.sql,確認済み,3 行
+ファイル検索,JSONL 05,/ja/dbms/files/read/formats/jsonl/#example-5,jsonl/05.sql,確認済み,2 行
+ファイル検索,JSONL 06,/ja/dbms/files/read/formats/jsonl/#example-6,jsonl/06.sql,確認済み,1 行
+ファイル検索,JSONL 07,/ja/dbms/files/read/formats/jsonl/#example-7,jsonl/07.sql,確認済み,1 行
+ファイル検索,JSONL 08,/ja/dbms/files/read/formats/jsonl/#example-8,jsonl/08.sql,確認済み,3 行
+ファイル検索,JSONL 09,/ja/dbms/files/read/formats/jsonl/#unsupported-option,jsonl/09.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,JSONL 10,/ja/dbms/files/read/formats/jsonl/#format-or-selection-error,jsonl/10.sql,想定エラーを確認,CORRUPT_DATA
+ファイル検索,LEROBOT 01,/ja/dbms/files/read/formats/lerobot/#example-1,lerobot/01.sql,確認済み,1 行
+ファイル検索,LEROBOT 02,/ja/dbms/files/read/formats/lerobot/#example-2,lerobot/02.sql,確認済み,3 行
+ファイル検索,LEROBOT 03,/ja/dbms/files/read/formats/lerobot/#example-3,lerobot/03.sql,確認済み,2 行
+ファイル検索,LEROBOT 04,/ja/dbms/files/read/formats/lerobot/#example-4,lerobot/04.sql,確認済み,2 行
+ファイル検索,LEROBOT 05,/ja/dbms/files/read/formats/lerobot/#example-5,lerobot/05.sql,確認済み,2 行
+ファイル検索,LEROBOT 06,/ja/dbms/files/read/formats/lerobot/#example-6,lerobot/06.sql,確認済み,9 行
+ファイル検索,LEROBOT 07,/ja/dbms/files/read/formats/lerobot/#example-7,lerobot/07.sql,確認済み,1 行
+ファイル検索,LEROBOT 08,/ja/dbms/files/read/formats/lerobot/#example-8,lerobot/08.sql,確認済み,1 行
+ファイル検索,LEROBOT 09,/ja/dbms/files/read/formats/lerobot/#example-9,lerobot/09.sql,確認済み,2 行
+ファイル検索,LEROBOT 10,/ja/dbms/files/read/formats/lerobot/#unsupported-option,lerobot/10.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,LEROBOT 11,/ja/dbms/files/read/formats/lerobot/#format-or-selection-error,lerobot/11.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,MCAP 01,/ja/dbms/files/read/formats/mcap/#example-1,mcap/01.sql,確認済み,1 行
+ファイル検索,MCAP 02,/ja/dbms/files/read/formats/mcap/#example-2,mcap/02.sql,確認済み,3 行
+ファイル検索,MCAP 03,/ja/dbms/files/read/formats/mcap/#example-3,mcap/03.sql,確認済み,3 行
+ファイル検索,MCAP 04,/ja/dbms/files/read/formats/mcap/#example-4,mcap/04.sql,確認済み,1 行
+ファイル検索,MCAP 05,/ja/dbms/files/read/formats/mcap/#example-5,mcap/05.sql,確認済み,1 行
+ファイル検索,MCAP 06,/ja/dbms/files/read/formats/mcap/#example-6,mcap/06.sql,確認済み,2 行
+ファイル検索,MCAP 07,/ja/dbms/files/read/formats/mcap/#example-7,mcap/07.sql,確認済み,2 行
+ファイル検索,MCAP 08,/ja/dbms/files/read/formats/mcap/#unsupported-option,mcap/08.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,MCAP 09,/ja/dbms/files/read/formats/mcap/#format-or-selection-error,mcap/09.sql,想定エラーを確認,CORRUPT_DATA
+ファイル検索,NPY 01,/ja/dbms/files/read/formats/npy/#example-1,npy/01.sql,確認済み,1 行
+ファイル検索,NPY 02,/ja/dbms/files/read/formats/npy/#example-2,npy/02.sql,確認済み,3 行
+ファイル検索,NPY 03,/ja/dbms/files/read/formats/npy/#example-3,npy/03.sql,確認済み,3 行
+ファイル検索,NPY 04,/ja/dbms/files/read/formats/npy/#example-4,npy/04.sql,確認済み,1 行
+ファイル検索,NPY 05,/ja/dbms/files/read/formats/npy/#example-5,npy/05.sql,確認済み,1 行
+ファイル検索,NPY 06,/ja/dbms/files/read/formats/npy/#example-6,npy/06.sql,確認済み,3 行
+ファイル検索,NPY 07,/ja/dbms/files/read/formats/npy/#example-7,npy/07.sql,確認済み,1 行
+ファイル検索,NPY 08,/ja/dbms/files/read/formats/npy/#unsupported-option,npy/08.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,NPY 09,/ja/dbms/files/read/formats/npy/#format-or-selection-error,npy/09.sql,想定エラーを確認,CORRUPT_DATA
+ファイル検索,NPZ 01,/ja/dbms/files/read/formats/npz/#example-1,npz/01.sql,確認済み,1 行
+ファイル検索,NPZ 02,/ja/dbms/files/read/formats/npz/#example-2,npz/02.sql,確認済み,3 行
+ファイル検索,NPZ 03,/ja/dbms/files/read/formats/npz/#example-3,npz/03.sql,確認済み,3 行
+ファイル検索,NPZ 04,/ja/dbms/files/read/formats/npz/#example-4,npz/04.sql,確認済み,2 行
+ファイル検索,NPZ 05,/ja/dbms/files/read/formats/npz/#example-5,npz/05.sql,確認済み,1 行
+ファイル検索,NPZ 06,/ja/dbms/files/read/formats/npz/#example-6,npz/06.sql,確認済み,3 行
+ファイル検索,NPZ 07,/ja/dbms/files/read/formats/npz/#example-7,npz/07.sql,確認済み,1 行
+ファイル検索,NPZ 08,/ja/dbms/files/read/formats/npz/#unsupported-option,npz/08.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,NPZ 09,/ja/dbms/files/read/formats/npz/#format-or-selection-error,npz/09.sql,想定エラーを確認,CORRUPT_DATA
+ファイル検索,PARQUET 01,/ja/dbms/files/read/formats/parquet/#example-1,parquet/01.sql,確認済み,1 行
+ファイル検索,PARQUET 02,/ja/dbms/files/read/formats/parquet/#example-2,parquet/02.sql,確認済み,3 行
+ファイル検索,PARQUET 03,/ja/dbms/files/read/formats/parquet/#example-3,parquet/03.sql,確認済み,3 行
+ファイル検索,PARQUET 04,/ja/dbms/files/read/formats/parquet/#example-4,parquet/04.sql,確認済み,1 行
+ファイル検索,PARQUET 05,/ja/dbms/files/read/formats/parquet/#example-5,parquet/05.sql,確認済み,1 行
+ファイル検索,PARQUET 06,/ja/dbms/files/read/formats/parquet/#example-6,parquet/06.sql,確認済み,6 行
+ファイル検索,PARQUET 07,/ja/dbms/files/read/formats/parquet/#example-7,parquet/07.sql,確認済み,2 行
+ファイル検索,PARQUET 08,/ja/dbms/files/read/formats/parquet/#unsupported-option,parquet/08.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,PARQUET 09,/ja/dbms/files/read/formats/parquet/#format-or-selection-error,parquet/09.sql,想定エラーを確認,CORRUPT_DATA
+ファイル検索,TSV 01,/ja/dbms/files/read/formats/tsv/#example-1,tsv/01.sql,確認済み,1 行
+ファイル検索,TSV 02,/ja/dbms/files/read/formats/tsv/#example-2,tsv/02.sql,確認済み,3 行
+ファイル検索,TSV 03,/ja/dbms/files/read/formats/tsv/#example-3,tsv/03.sql,確認済み,3 行
+ファイル検索,TSV 04,/ja/dbms/files/read/formats/tsv/#example-4,tsv/04.sql,確認済み,3 行
+ファイル検索,TSV 05,/ja/dbms/files/read/formats/tsv/#example-5,tsv/05.sql,確認済み,3 行
+ファイル検索,TSV 06,/ja/dbms/files/read/formats/tsv/#example-6,tsv/06.sql,確認済み,1 行
+ファイル検索,TSV 07,/ja/dbms/files/read/formats/tsv/#example-7,tsv/07.sql,確認済み,1 行
+ファイル検索,TSV 08,/ja/dbms/files/read/formats/tsv/#example-8,tsv/08.sql,確認済み,3 行
+ファイル検索,TSV 09,/ja/dbms/files/read/formats/tsv/#example-9,tsv/09.sql,確認済み,1 行
+ファイル検索,TSV 10,/ja/dbms/files/read/formats/tsv/#example-10,tsv/10.sql,確認済み,3 行
+ファイル検索,TSV 11,/ja/dbms/files/read/formats/tsv/#example-11,tsv/11.sql,確認済み,1 行
+ファイル検索,TSV 12,/ja/dbms/files/read/formats/tsv/#unsupported-option,tsv/12.sql,想定エラーを確認,INVALID_OPTION
+ファイル検索,TSV 13,/ja/dbms/files/read/formats/tsv/#format-or-selection-error,tsv/13.sql,想定エラーを確認,INVALID_OPTION
+関数の最初の例,ABS,/ja/dbms/sql/functions/abs/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,ADD_TIME,/ja/dbms/sql/functions/add-time/,日付と時刻 · 9.0 Standard,確認済み,DATETIME · 1 行
+関数の最初の例,APPROX_MEDIAN,/ja/dbms/sql/functions/approx-median/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,APPROX_P05,/ja/dbms/sql/functions/approx-p05/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,APPROX_P10,/ja/dbms/sql/functions/approx-p10/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,APPROX_P90,/ja/dbms/sql/functions/approx-p90/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,APPROX_P95,/ja/dbms/sql/functions/approx-p95/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,APPROX_PERCENTILE,/ja/dbms/sql/functions/approx-percentile/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,AREA,/ja/dbms/sql/functions/area/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,ARG_MAX,/ja/dbms/sql/functions/arg-max/,集約関数 · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,ARG_MIN,/ja/dbms/sql/functions/arg-min/,集約関数 · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,ARRAY_AT,/ja/dbms/sql/functions/array-at/,配列 · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,ARRAY_LENGTH,/ja/dbms/sql/functions/array-length/,配列 · 9.0 Standard,確認済み,LONG · 1 行
+関数の最初の例,ARRAY_SLICE,/ja/dbms/sql/functions/array-slice/,配列 · 9.0 Standard,確認済み,LONG · 1 行
+関数の最初の例,ARRAY_SPARSE,/ja/dbms/sql/functions/array-sparse/,配列 · 9.0 Standard,確認済み,LONG · 1 行
+関数の最初の例,ARRAY_VALID_MASK,/ja/dbms/sql/functions/array-valid-mask/,配列 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,AVG,/ja/dbms/sql/functions/avg/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,BITAND,/ja/dbms/sql/functions/bitand/,数学 · 9.0 Standard,確認済み,LONG · 1 行
+関数の最初の例,BITOR,/ja/dbms/sql/functions/bitor/,数学 · 9.0 Standard,確認済み,LONG · 1 行
+関数の最初の例,BLOB_TO_TEXT,/ja/dbms/sql/functions/blob-to-text/,変換 · 9.0 Standard,確認済み,TEXT · 1 行
+関数の最初の例,CAST,/ja/dbms/sql/functions/cast/,変換 · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,CEIL,/ja/dbms/sql/functions/ceil/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,COS,/ja/dbms/sql/functions/cos/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,COUNT,/ja/dbms/sql/functions/count/,集約関数 · 9.0 Standard,確認済み,"LONG, LONG · 1 行"
+関数の最初の例,CUME_DIST,/ja/dbms/sql/functions/cume-dist/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,CURRENT_USER,/ja/dbms/sql/functions/current-user/,セッション · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,CURRENT_USER_ID,/ja/dbms/sql/functions/current-user-id/,セッション · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,DATE_BIN,/ja/dbms/sql/functions/date-bin/,日付と時刻 · 9.0 Standard,確認済み,DATETIME · 1 行
+関数の最初の例,DATE_TRUNC,/ja/dbms/sql/functions/date-trunc/,日付と時刻 · 9.0 Standard,確認済み,DATETIME · 1 行
+関数の最初の例,DAY,/ja/dbms/sql/functions/day/,日付と時刻 · 9.0 Standard,確認済み,SHORT · 1 行
+関数の最初の例,DAYOFWEEK,/ja/dbms/sql/functions/dayofweek/,日付と時刻 · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,DECODE,/ja/dbms/sql/functions/decode/,条件とNULL · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,DENSE_RANK,/ja/dbms/sql/functions/dense-rank/,順位と連続区間 · 9.0 Standard,確認済み,"INTEGER, LONG · 5 行"
+関数の最初の例,EXP,/ja/dbms/sql/functions/exp/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,EXTRACT_BIT,/ja/dbms/sql/functions/extract-bit/,変換 · 9.0 Standard,確認済み,"SHORT, SHORT · 1 行"
+関数の最初の例,EXTRACT_LE_BIT,/ja/dbms/sql/functions/extract-le-bit/,変換 · 9.0 Standard,確認済み,SHORT · 1 行
+関数の最初の例,EXTRACT_LE_LONG,/ja/dbms/sql/functions/extract-le-long/,変換 · 9.0 Standard,確認済み,LONG · 1 行
+関数の最初の例,EXTRACT_LE_ULONG,/ja/dbms/sql/functions/extract-le-ulong/,変換 · 9.0 Standard,確認済み,ULONG · 1 行
+関数の最初の例,EXTRACT_LONG,/ja/dbms/sql/functions/extract-long/,変換 · 9.0 Standard,確認済み,LONG · 1 行
+関数の最初の例,EXTRACT_ULONG,/ja/dbms/sql/functions/extract-ulong/,変換 · 9.0 Standard,確認済み,ULONG · 1 行
+関数の最初の例,FIRST,/ja/dbms/sql/functions/first/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,FIRST_NOT_NULL,/ja/dbms/sql/functions/first-not-null/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,FIRST_VALUE,/ja/dbms/sql/functions/first-value/,順位と連続区間 · 9.0 Standard,確認済み,"INTEGER, DOUBLE · 5 行"
+関数の最初の例,FLOOR,/ja/dbms/sql/functions/floor/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,FROM_TIMESTAMP,/ja/dbms/sql/functions/from-timestamp/,日付と時刻 · 9.0 Standard,確認済み,LONG · 1 行
+関数の最初の例,FROM_UNIXTIME,/ja/dbms/sql/functions/from-unixtime/,日付と時刻 · 9.0 Standard,確認済み,LONG · 1 行
+関数の最初の例,GREATEST,/ja/dbms/sql/functions/greatest/,条件とNULL · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,GROUP_CONCAT,/ja/dbms/sql/functions/group-concat/,集約関数 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,INSTR,/ja/dbms/sql/functions/instr/,文字列 · 9.0 Standard,確認済み,UINTEGER · 1 行
+関数の最初の例,ISINF,/ja/dbms/sql/functions/isinf/,条件とNULL · 9.0 Standard,確認済み,SHORT · 1 行
+関数の最初の例,ISNAN,/ja/dbms/sql/functions/isnan/,条件とNULL · 9.0 Standard,確認済み,SHORT · 1 行
+関数の最初の例,JSON_REMOVE,/ja/dbms/sql/functions/json-remove/,JSON · 9.0 Standard,確認済み,JSON · 1 行
+関数の最初の例,JSON_SET,/ja/dbms/sql/functions/json-set/,JSON · 9.0 Standard,確認済み,JSON · 1 行
+関数の最初の例,JSON_SET_JSON,/ja/dbms/sql/functions/json-set-json/,JSON · 9.0 Standard,確認済み,JSON · 1 行
+関数の最初の例,KSUM,/ja/dbms/sql/functions/ksum/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,LAG,/ja/dbms/sql/functions/lag/,順位と連続区間 · 9.0 Standard,確認済み,"INTEGER, DOUBLE · 5 行"
+関数の最初の例,LAST,/ja/dbms/sql/functions/last/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,LAST_NOT_NULL,/ja/dbms/sql/functions/last-not-null/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,LAST_VALUE,/ja/dbms/sql/functions/last-value/,順位と連続区間 · 9.0 Standard,確認済み,"INTEGER, DOUBLE · 5 行"
+関数の最初の例,LEAD,/ja/dbms/sql/functions/lead/,順位と連続区間 · 9.0 Standard,確認済み,"INTEGER, DOUBLE · 5 行"
+関数の最初の例,LEAST,/ja/dbms/sql/functions/least/,条件とNULL · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,LENGTH,/ja/dbms/sql/functions/length/,文字列 · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,LN,/ja/dbms/sql/functions/ln/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,LOG,/ja/dbms/sql/functions/log/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,LOWER,/ja/dbms/sql/functions/lower/,文字列 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,LPAD,/ja/dbms/sql/functions/lpad/,文字列 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,LTRIM,/ja/dbms/sql/functions/ltrim/,文字列 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,MAX,/ja/dbms/sql/functions/max/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,MEDIAN,/ja/dbms/sql/functions/median/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,MIN,/ja/dbms/sql/functions/min/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,MOD,/ja/dbms/sql/functions/mod/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,MODE,/ja/dbms/sql/functions/mode/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,MONTH,/ja/dbms/sql/functions/month/,日付と時刻 · 9.0 Standard,確認済み,SHORT · 1 行
+関数の最初の例,NEXTVAL,/ja/dbms/sql/functions/nextval/,セッション · 9.0 Standard,確認済み,"1, pump"
+関数の最初の例,NOW,/ja/dbms/sql/functions/now/,日付と時刻 · 9.0 Standard,確認済み,"DATETIME, DATETIME · 1 行"
+関数の最初の例,NSUM,/ja/dbms/sql/functions/nsum/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,NTILE,/ja/dbms/sql/functions/ntile/,順位と連続区間 · 9.0 Standard,確認済み,"INTEGER, INTEGER · 5 行"
+関数の最初の例,NVL,/ja/dbms/sql/functions/nvl/,条件とNULL · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,P05,/ja/dbms/sql/functions/p05/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,P10,/ja/dbms/sql/functions/p10/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,P90,/ja/dbms/sql/functions/p90/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,P95,/ja/dbms/sql/functions/p95/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,PERCENTILE_CONT,/ja/dbms/sql/functions/percentile-cont/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,PERCENTILE_DISC,/ja/dbms/sql/functions/percentile-disc/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,PI,/ja/dbms/sql/functions/pi/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,POW,/ja/dbms/sql/functions/pow/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,POWER,/ja/dbms/sql/functions/power/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,QUANTILE,/ja/dbms/sql/functions/quantile/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,RAND,/ja/dbms/sql/functions/rand/,数学 · 9.0 Standard,確認済み,BOOLEAN · 1 行
+関数の最初の例,RANK,/ja/dbms/sql/functions/rank/,順位と連続区間 · 9.0 Standard,確認済み,"INTEGER, LONG · 5 行"
+関数の最初の例,REGEXP_INSTR,/ja/dbms/sql/functions/regexp-instr/,正規表現 · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,REGEXP_LIKE,/ja/dbms/sql/functions/regexp-like/,正規表現 · 9.0 Standard,確認済み,BOOLEAN · 1 行
+関数の最初の例,REGEXP_REPLACE,/ja/dbms/sql/functions/regexp-replace/,正規表現 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,REGEXP_SUBSTR,/ja/dbms/sql/functions/regexp-substr/,正規表現 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,ROUND,/ja/dbms/sql/functions/round/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,ROWNUM,/ja/dbms/sql/functions/rownum/,順位と連続区間 · 9.0 Standard,確認済み,"ULONG, INTEGER · 5 行"
+関数の最初の例,ROW_NUMBER,/ja/dbms/sql/functions/row-number/,順位と連続区間 · 9.0 Standard,確認済み,"INTEGER, LONG · 5 行"
+関数の最初の例,RPAD,/ja/dbms/sql/functions/rpad/,文字列 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,RTRIM,/ja/dbms/sql/functions/rtrim/,文字列 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,SERIESNUM,/ja/dbms/sql/functions/seriesnum/,順位と連続区間 · 9.0 Standard,確認済み,ID 2 と 3 は同じ区間 1
+関数の最初の例,SESSION_USER,/ja/dbms/sql/functions/session-user/,セッション · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,SESSION_USER_ID,/ja/dbms/sql/functions/session-user-id/,セッション · 9.0 Standard,確認済み,INTEGER · 1 行
+関数の最初の例,SIN,/ja/dbms/sql/functions/sin/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,SLOPE,/ja/dbms/sql/functions/slope/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,SQRT,/ja/dbms/sql/functions/sqrt/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,STDDEV,/ja/dbms/sql/functions/stddev/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,STDDEV_POP,/ja/dbms/sql/functions/stddev-pop/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,SUBSTR,/ja/dbms/sql/functions/substr/,文字列 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,SUBSTRING_INDEX,/ja/dbms/sql/functions/substring-index/,文字列 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,SUM,/ja/dbms/sql/functions/sum/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,SUMSQ,/ja/dbms/sql/functions/sumsq/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,SYSDATE,/ja/dbms/sql/functions/sysdate/,日付と時刻 · 9.0 Standard,確認済み,DATETIME · 1 行
+関数の最初の例,TAN,/ja/dbms/sql/functions/tan/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,TEXT_TO_BLOB,/ja/dbms/sql/functions/text-to-blob/,変換 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,TOP_K,/ja/dbms/sql/functions/top-k/,集約関数 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,TO_CHAR,/ja/dbms/sql/functions/to-char/,変換 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,TO_DATE,/ja/dbms/sql/functions/to-date/,日付と時刻 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,TO_DATE_SAFE,/ja/dbms/sql/functions/to-date-safe/,日付と時刻 · 9.0 Standard,確認済み,DATETIME · 1 行
+関数の最初の例,TO_HEX,/ja/dbms/sql/functions/to-hex/,変換 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,TO_INET_STR,/ja/dbms/sql/functions/to-inet-str/,変換 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,TO_IPV4,/ja/dbms/sql/functions/to-ipv4/,変換 · 9.0 Standard,確認済み,IPV4 · 1 行
+関数の最初の例,TO_IPV4_SAFE,/ja/dbms/sql/functions/to-ipv4-safe/,変換 · 9.0 Standard,確認済み,BOOLEAN · 1 行
+関数の最初の例,TO_IPV6,/ja/dbms/sql/functions/to-ipv6/,変換 · 9.0 Standard,確認済み,IPV6 · 1 行
+関数の最初の例,TO_IPV6_SAFE,/ja/dbms/sql/functions/to-ipv6-safe/,変換 · 9.0 Standard,確認済み,BOOLEAN · 1 行
+関数の最初の例,TO_NUMBER,/ja/dbms/sql/functions/to-number/,変換 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,TO_NUMBER_SAFE,/ja/dbms/sql/functions/to-number-safe/,変換 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,TO_TIMESTAMP,/ja/dbms/sql/functions/to-timestamp/,日付と時刻 · 9.0 Standard,確認済み,LONG · 1 行
+関数の最初の例,TRUNC,/ja/dbms/sql/functions/trunc/,数学 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,TS_CHANGE_COUNT,/ja/dbms/sql/functions/ts-change-count/,集約関数 · 9.0 Standard,確認済み,同じ値が連続する 3 区間
+関数の最初の例,UNIX_TIMESTAMP,/ja/dbms/sql/functions/unix-timestamp/,日付と時刻 · 9.0 Standard,確認済み,UINTEGER · 1 行
+関数の最初の例,UPPER,/ja/dbms/sql/functions/upper/,文字列 · 9.0 Standard,確認済み,VARCHAR · 1 行
+関数の最初の例,VARIANCE,/ja/dbms/sql/functions/variance/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,VAR_POP,/ja/dbms/sql/functions/var-pop/,集約関数 · 9.0 Standard,確認済み,DOUBLE · 1 行
+関数の最初の例,YEAR,/ja/dbms/sql/functions/year/,日付と時刻 · 9.0 Standard,確認済み,SHORT · 1 行
+活用事例,HDF5 に保存した振動波形の要素数を照合する,/ja/dbms/cookbook/array-export/,cookbook/array-export.sql,確認済み,HDF5 から復元した長さは 3、0、NULL、2
+活用事例,2 点移動平均で温度の変化を滑らかに表示する,/ja/dbms/cookbook/averages/,cookbook/averages.sql,確認済み,M1 の移動平均は 25、26、31.5
+活用事例,停止アラーム直前のモーターの状態を調べる,/ja/dbms/cookbook/before-stop/,cookbook/before-stop.sql,確認済み,18 秒の ID 107、測定値 324
+活用事例,建物の電力量の二重計上を防ぐ,/ja/dbms/cookbook/building/,cookbook/building.sql,確認済み,重複を除くと計量器 2 件、合計 11
+活用事例,復元後のセンサー履歴と JSON 列の SQL NULL を確認する,/ja/dbms/cookbook/check-restore/,cookbook/check-restore.sql,確認済み,全体・増分復元は 4 件、合計 46。JSON 3 件のうち SQL NULL を除くと 2 件。期間復元は 2 件、合計 21。
+活用事例,波形の 8 点をグラフ用の 4 点に減らす,/ja/dbms/cookbook/downsample/,cookbook/downsample.sql,確認済み,ID 0、3、4、7
+活用事例,繰り返し照会する電力統計を ROLLUP で管理する,/ja/dbms/cookbook/energy-rollup/,cookbook/energy-rollup.sql,確認済み,2 区間とも 2 件、平均 13
+活用事例,1 分平均電力から累積使用量を求める,/ja/dbms/cookbook/energy-total/,cookbook/energy-total.sql,確認済み,最後の積算値は約 0.8667 kWh
+活用事例,ベアリングから関連ポンプと点検の根拠をたどる,/ja/dbms/cookbook/graph/,cookbook/graph.sql,確認済み,ノード ID 1、2、3
+活用事例,アラーム前後の一定間隔で状態を比較する,/ja/dbms/cookbook/horizon/,cookbook/horizon.sql,確認済み,直前・現在・以後の 3 時点で NULL、324、2500
+活用事例,「ポンプ」と症状の意味を組み合わせて検索する,/ja/dbms/cookbook/hybrid-search/,cookbook/hybrid-search.sql,確認済み,段落 ID 2、1、6
+活用事例,欠けたモーター測定値を補間する,/ja/dbms/cookbook/interpolation/,cookbook/interpolation.sql,確認済み,21 秒の補間値 444
+活用事例,モーターごとに最新の温度を 1 件取得する,/ja/dbms/cookbook/latest/,cookbook/latest.sql,確認済み,M1 の最新値 36、M2 は 85
+活用事例,整備の質問に近い段落を検索する,/ja/dbms/cookbook/manual-search/,cookbook/manual-search.sql,確認済み,段落 ID 1、2、3
+活用事例,ロボットカメラの記録の先頭バイトを確認する,/ja/dbms/cookbook/mcap-image/,cookbook/mcap-image.sql,確認済み,最初のフィールドは 4 バイト、FFD8FFE0
+活用事例,最も近い時刻のセンサー値を選ぶ,/ja/dbms/cookbook/nearest/,cookbook/nearest.sql,確認済み,22 秒の ID 108、測定値 484
+活用事例,CSV の空文字列と未収集のデータを区別する,/ja/dbms/cookbook/null-count/,cookbook/null-count.sql,確認済み,既定の件数は 3/3、NULL 変換後は 3/1
+活用事例,電力のピーク時刻を調べる,/ja/dbms/cookbook/power-peak/,cookbook/power-peak.sql,確認済み,10 時 01 分の 16 kW
+活用事例,リモートの Parquet 2 ファイルを一度に集計する,/ja/dbms/cookbook/remote-files/,cookbook/remote-files.sql,確認済み,"24,000 行、合計 287,988,000"
+活用事例,変化の大きいセンサーを抽出する,/ja/dbms/cookbook/spike/,cookbook/spike.sql,確認済み,境界値 5 と 9 の両方を取得
+活用事例,異なる時系列の状態変化をまとめる,/ja/dbms/cookbook/splice/,cookbook/splice.sql,確認済み,イベント 2 とつながる測定 ID 107～110
+活用事例,Express の警告と SELECT 制限を区別する,/ja/dbms/cookbook/storage-limit/,cookbook/storage-limit.sql,確認済み,49.10 と 65.10 GiB で検索可能。80 GiB を超えると 3038。使用量を下げると再開。
+活用事例,生産ラインの温度変化を求める,/ja/dbms/cookbook/temperature-delta/,cookbook/temperature-delta.sql,確認済み,変化量は M1 が NULL、2、9、M2 が NULL、5
+活用事例,CSV で修正が必要な行を見つける,/ja/dbms/cookbook/validate-csv/,cookbook/validate-csv.sql,確認済み,対象 4 行、読み取りエラー 1 件、対象側エラー 2 件、有効 2 行
+活用事例,設備アラーム直前 1 分間の平均を求める,/ja/dbms/cookbook/window/,cookbook/window.sql,確認済み,7 件、平均は約 129.143

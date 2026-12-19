@@ -5,7 +5,7 @@
     "revision": "4ab04c7ae964934b111dca8a9150c6f5e8c09600",
     "message_catalog": "pm/src/msg/machbaseErrNLogMsg.msg"
   },
-  "manual_reference": "content/dbms/reference/error-codes/_index.kr.md",
+  "manual_reference": "content/dbms/reference/error-codes.kr.md",
   "counts": {
     "error_codes": 1086,
     "error_codes_listed_in_korean_reference": 1086

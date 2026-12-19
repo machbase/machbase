@@ -1,29 +1,50 @@
 ---
-type: docs
-title: '20.3.6 전체 가상 테이블 레퍼런스'
+type: dbms
+title: V$ 가상 테이블 컬럼 사전
 weight: 90
 toc: true
-tocSort: true
+description: 뷰 이름이나 컬럼을 검색해 적용 범위, 단위와 판정 기준을 확인합니다. 설치본의 Edition에 따라 목록이 달라집니다.
+nextstep: reference/system-catalog/search-indexes
 aliases:
   - /dbms-9.0/reference/system-catalog/virtual-table-full/
 ---
 
+{{< dbms-lookup "가상 테이블 빠른 검색" "예) V$LICENSE_INFO, READ_REJECTED, V$ROLLUP" >}}
+
 {{< dbms_since >}}
 
-Virtual Table은 Machbase 서버의 운영 정보를 테이블 형태로 제공하는 읽기 전용 가상 테이블이며, 이름이 `V$`로 시작합니다. 서버 상태를 조회하거나 다른 테이블과 JOIN하여 운영 데이터를 분석하는 데 활용합니다. INSERT, UPDATE, DELETE는 지원하지 않습니다.
+어떤 수치가 변했는지 확인하려면 이름과 시각, 단위를 한 묶음으로 읽으세요.
+위 검색창에서 `QUERY_TIMEOUT`처럼 컬럼 이름으로 찾거나 아래에서 작업을 고릅니다.
+`V$`는 읽기 전용입니다. 서버 버전과 Edition에 따라 제공하는 뷰가 다릅니다.
+
+| 필요한 정보 | 첫 확인 | 함께 대조할 값 |
+|---|---|---|
+| 실행 중인 쿼리 | [V$SESSION](#vsession) | [V$STMT](#vstmt)의 `SESS_ID`와 세션 `ID` |
+| 설정이 다른 이유 | [V$PROPERTY](#vproperty) | 내장 기본값 `DEFLT`와 현재 `VALUE`, 연결별 설정 |
+| 입력에서 빠진 행 | [V$INSERT_RESULT](#vinsert-result) | [오류 상세](#vinsert-errors)와 [원인별 합계](#vinsert-error-summary) |
+| 디스크의 실제 사용률 | [V$STORAGE_USAGE](#vstorage_usage) | [테이블별 공간](#vstorage_tables), [라이선스 상태](#vlicense_info) |
+| 과거 값이 삭제됐는지 | [V$RETENTION_JOB](#vretention_job) | [정책 정의](/kr/dbms/reference/system-catalog/meta/#mretention)와 삭제 기준 시각 |
+| 시간별 평균이 안 맞음 | [V$ROLLUP](#vrollup) | [원본·집계 대조](/kr/dbms/tables/rollup/rollup-rebuild/)와 작업별 활성 상태 |
+| 정비 문서가 검색에서 빠짐 | [검색 인덱스](#search-status) | 공개한 세대·미반영 행·IVF 풀 한도 |
+| 연결한 백업이 맞는지 | [V$STORAGE_MOUNT_DATABASES](#vstorage_mount_databases) | [V$DATABASES](#vdatabases)의 `KIND`와 별칭 |
+
+실제 설치본에 있는 이름은 [V$TABLES와 V$COLUMNS](/kr/dbms/reference/system-catalog/)에서 찾습니다.
+사용자 TAG마다 생성되는 `V$<TABLE>_STAT`은 [시간축·거리축 통계 구조](/kr/dbms/tables/tag/query-analysis/#tag-stat-axis-schema)를 확인하세요.
 
 ## 목차
+
+<details><summary>뷰 이름별 전체 목차 펼치기</summary>
 
 * [V$INSERT_RESULT](#vinsert-result)
 * [V$INSERT_ERRORS](#vinsert-errors)
 * [V$INSERT_ERROR_SUMMARY](#vinsert-error-summary)
-* [Session/System](#sessionsystem)
+* [세션과 시스템](#sessionsystem)
   * [V$PROPERTY](#vproperty)
   * [V$SESSION](#vsession)
   * [V$SESMEM](#vsesmem)
   * [V$SESSTAT](#vsesstat)
   * [V$SESTIME](#vsestime)
-* [V$SYSMEM](#vsysmem)
+  * [V$SYSMEM](#vsysmem)
   * [V$SYSSTAT](#vsysstat)
   * [V$SYSTIME](#vsystime)
   * [V$STMT](#vstmt)
@@ -32,10 +53,14 @@ Virtual Table은 Machbase 서버의 운영 정보를 테이블 형태로 제공�
   * [V$DATABASE_OPERATIONS](#vdatabase_operations)
   * [V$NEO\_SESSION](#vneo_session)
   * [V$NEO\_STMT](#vneo_stmt)
-* [PVO Statement Cache](#pvo-statement-cache)
+* [검색 인덱스와 IVF 메모리](#search-status)
+  * [V$TEXT_INDEXES](#vtext_indexes)
+  * [V$VECTOR_INDEXES](#vvector_indexes)
+  * [V$VECTOR_IVF_MEMORY](#vvector_ivf_memory)
+* [PVO 문장 캐시](#pvo-statement-cache)
   * [V$PVO\_CACHE\_STAT](#vpvo_cache_stat)
   * [V$PVO\_CACHE\_LIST](#vpvo_cache_list)
-* [Storage](#storage)
+* [저장소와 캐시](#storage)
   * [V$STORAGE](#vstorage)
   * [V$STORAGE\_MOUNT\_DATABASES](#vstorage_mount_databases)
   * [V$CACHE](#vcache)
@@ -47,35 +72,35 @@ Virtual Table은 Machbase 서버의 운영 정보를 테이블 형태로 제공�
   * [V$STORAGE\_DC\_PAGECACHE\_LRU\_LST](#vstorage_dc_pagecache_lru_lst)
   * [V$STORAGE\_USAGE](#vstorage_usage)
   * [V$STORAGE\_TABLES](#vstorage_tables)
-* [Log Table](#log-table)
+* [LOG 테이블과 디스크 컬럼](#log-table)
   * [V$STORAGE\_DC\_TABLES](#vstorage_dc_tables)
   * [V$STORAGE\_DC\_TABLES\_STAT](#vstorage_dc_tables_stat)
   * [V$STORAGE\_DC\_TABLE\_COLUMNS](#vstorage_dc_table_columns)
   * [V$STORAGE\_DC\_TABLE\_COLUMN\_PARTS](#vstorage_dc_table_column_parts)
   * [V$STORAGE\_DC\_TABLE\_INDEXES](#vstorage_dc_table_indexes)
-* [LSM(Log Structured Merge) Index](#lsmlog-structured-merge-index)
+* [LSM 인덱스](#lsmlog-structured-merge-index)
   * [V$STORAGE\_DC\_LSMINDEX\_LEVEL\_PARTS](#vstorage_dc_lsmindex_level_parts)
   * [V$STORAGE\_DC\_LSMINDEX\_LEVEL\_PARTS\_CACHE](#vstorage_dc_lsmindex_level_parts_cache)
   * [V$STORAGE\_DC\_LSMINDEX\_LEVELS](#vstorage_dc_lsmindex_levels)
   * [V$STORAGE\_DC\_LSMINDEX\_FILES](#vstorage_dc_lsmindex_files)
   * [V$STORAGE\_DC\_LSMINDEX\_AGER\_JOBS](#vstorage_dc_lsmindex_ager_jobs)
-* [Volatile Table](#volatile-table)
+* [VOLATILE과 LOOKUP 공유 공간](#volatile-table)
   * [V$STORAGE\_DC\_VOLATILE\_TABLE](#vstorage_dc_volatile_table)
-* [Tag Table](#tag-table)
+* [TAG 테이블과 캐시](#tag-table)
   * [V$STORAGE\_TAG\_TABLES](#vstorage_tag_tables)
   * [V$STORAGE\_TAG\_CACHE](#vstorage_tag_cache)
   * [V$STORAGE\_TAG\_CACHE\_BASE](#vstorage_tag_cache_base)
   * [V$STORAGE\_TAG\_CACHE\_OBJECTS](#vstorage_tag_cache_objects)
   * [V$STORAGE\_TAG\_TABLE\_FILES](#vstorage_tag_table_files)
   * [V$STORAGE\_TAG\_INDEX](#vstorage_tag_index)
-* [Tag Rollup](#tag-rollup)
+* [TAG 구간 집계](#tag-rollup)
   * [V$ROLLUP](#vrollup)
-* [License](#license)
+* [라이선스](#license)
   * [V$LICENSE\_INFO](#vlicense_info)
-* [Mutex](#mutex)
+* [뮤텍스 대기](#mutex)
   * [V$MUTEX](#vmutex)
   * [V$MUTEX\_WAIT\_STAT](#vmutex_wait_stat)
-* [Cluster](#cluster)
+* [Cluster 상태와 복제](#cluster)
   * [V$NODE\_STATUS](#vnode_status)
   * [V$DDL\_INFO](#vddl_info)
   * [V$REPLICATION](#vreplication)
@@ -87,21 +112,34 @@ Virtual Table은 Machbase 서버의 운영 정보를 테이블 형태로 제공�
   * [V$REPL\_READER\_META](#vrepl_reader_meta)
   * [V$REPL\_WRITER](#vrepl_writer)
   * [V$REPL\_WRITER\_META](#vrepl_writer_meta)
-* [Others](#others)
+* [뷰 목록·보존·인증](#others)
   * [V$TABLES](#vtables)
   * [V$COLUMNS](#vcolumns)
   * [V$RETENTION\_JOB](#vretention_job)
   * [V$USER\_AUTH\_KEYS](#vuser_auth_keys)
 
+</details>
+
 ## 적재 진단 {#insert-errors}
 
-검증 결과와 실제 반영 여부는 [상태별 조치](../../sql/syntax/validate/#apply)에서 확인합니다.
+검증 결과와 실제 반영 여부는 [상태별 조치](/kr/dbms/sql/syntax/validate/#apply)에서 확인합니다.
 
 {{< dbms_since "v9.0.0" >}}
 
 같은 물리 연결에서 마지막 `VALIDATE` 또는 `ON ERROR IGNORE`의 결과를 조회합니다.
 검증 결과 한 행을 닫은 뒤에도 조회할 수 있습니다.
 원본 위치, 열, 값, 중복 상대 등 특정할 수 없거나 해당하지 않는 정보는 NULL일 수 있습니다.
+
+| 상황 | 어떻게 읽을까요? |
+|---|---|
+| 방금 파일을 검사함 | `EXECUTION_MODE=VALIDATE`와 `APPLY_STATUS=NOT_APPLIED`이면 실제로 저장하지 않았습니다. `STATUS=VALID`는 통과, `INVALID`는 거부된 행이 있다는 뜻입니다. |
+| 정상 행만 저장함 | `PARTIAL_SUCCESS`와 `COMMITTED`가 함께 나오면 성공한 행은 확정됐습니다. [거부된 행만 다시 준비](/kr/dbms/ingestion/retry/)하세요. |
+| 조회 결과가 0행이거나 이전 대상 이름이 보임 | 현재 물리 연결에서 실행했는지, 직전 작업이 진단을 남기는 적재 방식인지 확인합니다. 기본 적재 뒤에는 이전 진단이 남을 수 있습니다. |
+| Appender에서 오류를 받음 | SQL 적재 전용 뷰에 자동 기록되지 않습니다. [Append의 성공·실패 건수와 오류 콜백](/kr/dbms/ingestion/append/)을 확인하세요. |
+
+`INSERT_ERROR_PREVIEW`는 잘못된 입력의 일부를 표시할지 결정하는 옵션입니다.
+진단 건수를 수집하는 조건과 구분하세요. 연결을 재사용하기 전에는 필요한 정보를 보관한 뒤
+[세션의 진단 결과 초기화](/kr/dbms/sql/syntax/system-session-alter-syntax/#insert-preview)를 확인하세요.
 
 ```sql
 SELECT EXECUTION_ID, EXECUTION_MODE, OPERATION, TARGET_TABLE, TABLE_TYPE,
@@ -124,6 +162,11 @@ ORDER BY ERROR_NO LIMIT 20;
 검증이 완료되면 `SELECT_ROWS = VALID_ROWS + TARGET_REJECTED`입니다.
 전체 거부 건수는 `REJECTED_ROWS = READ_REJECTED + TARGET_REJECTED`입니다.
 읽기 단계의 거부 행은 SELECT 출력에 포함되지 않습니다.
+
+[센서 CSV 다섯 행 실습](/kr/dbms/ingestion/validate-load/#locate)의 읽기 거부 건수는 1건입니다.
+남은 4건 중 LABEL 길이 초과와 키 중복 2건이 거부돼 정상 2건, 전체 거부 3건입니다.
+원본의 시작 줄은 `START_LINE`으로 찾습니다. `SELECT_ROW`가 NULL이어도 읽기 단계에서
+거부된 원본의 시작 줄은 남을 수 있습니다.
 
 ### V$INSERT_RESULT {#vinsert-result}
 
@@ -189,13 +232,14 @@ ORDER BY ERROR_NO LIMIT 20;
 1,024개 그룹을 넘는 새 그룹은 OTHER로 합칩니다.
 전체 건수는 `V$INSERT_RESULT.REJECTED_ROWS`로 확인합니다.
 
-[STATUS / APPLY_STATUS](../../sql/syntax/validate/#apply) · [ALTER SESSION](../../sql/syntax/system-session-alter-syntax/#insert-preview) · [REASON](../../../dfq/troubleshooting/#load-errors)
+[STATUS / APPLY_STATUS](/kr/dbms/sql/syntax/validate/#apply) · [ALTER SESSION](/kr/dbms/sql/syntax/system-session-alter-syntax/#insert-preview) · [REASON](/kr/dbms/files/read/troubleshooting/#load-errors)
 
-## Session/System
+## 세션과 시스템 {#sessionsystem}
 ### V$PROPERTY
 ---
 
-서버에 설정된 프로퍼티 정보를 표시합니다.
+[설정 이름과 실제값](/kr/dbms/reference/configuration/)을 확인합니다. 설정 타입이 BOOLEAN이면 현재값이 `TRUE`·`FALSE`로 보이고
+`MIN`·`MAX`가 NULL일 수 있습니다. 이 열들만으로 [온라인 변경 허용 여부](/kr/dbms/reference/configuration/configuration/#dynamic-keys)를 판정할 수는 없습니다.
 
 | 컬럼 이름 | 설명           |
 | ----- | ------------ |
@@ -209,7 +253,9 @@ ORDER BY ERROR_NO LIMIT 20;
 ### V$SESSION
 ---
 
-MACHBASE 서버에 접속된 세션 정보를 표시합니다.
+접속한 연결별로 한 행씩 확인합니다. `CLOSED=0`이면 연결이 열려 있습니다.
+이 연결에서 문장을 실행하는 중인지는 [V$STMT](#vstmt)의 `SESS_ID`로 대조하세요.
+[서버 설정과 연결별 값 비교](/kr/dbms/reference/system-catalog/virtual/#vsession)에서 시간 제한을 확인합니다.
 
 | 컬럼 이름                              | 설명                                                                                                                               |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -223,20 +269,22 @@ MACHBASE 서버에 접속된 세션 정보를 표시합니다.
 | CURRENT_DB_ID                     | 세션의 현재 논리 데이터베이스 식별자                                                                                                  |
 | CURRENT_DB_NAME                   | 세션의 현재 데이터베이스 이름                                                                                                          |
 | USER_IP                            | 사용자 IP                                                                                                                           |
-| `SQL_LOGGING` | 세션별 SQL 트레이스 로그 비트마스크. 초기값은 서버 설정값(기본값 `11`)을 상속합니다. [SET SQL_LOGGING](../../sql/syntax/system-session-alter-syntax/#set-sql_logging)을 참고하세요. |
+| `SQL_LOGGING` | 세션별 SQL 트레이스 로그 비트마스크. 초기값은 서버 설정값(기본값 `11`)을 상속합니다. [SET SQL_LOGGING](/kr/dbms/sql/syntax/system-session-alter-syntax/#set-sql_logging)을 참고하세요. |
 | SHOW_HIDDEN_COLS                   | SELECT 시, 숨겨진 컬럼을 나타낼 것인지 여부                                                                                                     |
-| FEEDBACK_APPEND_ERROR              | APPEND 시 에러를 찾으면 곧바로 실패할 것인지 여부                                                                                                  |
+| FEEDBACK_APPEND_ERROR | Append 입력 오류를 클라이언트로 전달하는 설정 |
 | DEFAULT_DATE_FORMAT                | Datetime 입력 시 기본 입력 포맷                                                                                                           |
 | AUTH_USER_NAME                     | 인증에 사용한 사용자 이름                                                                                                                |
 | TIMEZONE                           | 세션에 적용된 타임존 이름                                                                                                                |
-| TIMEZONE_OFFSET                    | 세션 타임존의 UTC 기준 오프셋                                                                                                            |
+| TIMEZONE_OFFSET | 현재 시간대의 UTC 시차(초). 예를 들어 `+0900`은 32400 |
 | STANDARD_CONFORMING_STRINGS | {{< dbms_since "v9.0.0" >}} 문자열 백슬래시 보존 |
 | DETAILED_ERRORS | {{< dbms_since "v9.0.0" >}} 상세 오류 위치 제공 |
 | MAX_QPX_MEM                        | 쿼리 수행 시 가용할 최대 메모리 크기                                                                                                            |
-| IDLE_TIMEOUT                       | 세션 연결 후 해당 시간 동안 Client 가 아무일도 하지 않을 시 세션 종료                                                                                     |
-| QUERY_TIMEOUT                      | 쿼리 수행 시 응답 대기 시간                                                                                                                 |
+| IDLE_TIMEOUT | 유휴 연결 시간 제한(초). 0은 비활성화 |
+| QUERY_TIMEOUT | 쿼리 실행과 응답 대기 제한(초). 0은 비활성화 |
 | DDL_LOCK_TIMEOUT (Standard Only)   | 충돌한 DDL 잠금을 기다릴 시간(초). `0`이면 즉시 오류를 반환합니다. |
 | TRANSACTION_BUSY_TIMEOUT_MS | {{< dbms_version_status "unsupported" "v9.0.0" >}} 8.7 쓰기 잠금 대기 시간(밀리초). |
+
+[8.7과 9.0의 쓰기 잠금과 재시도](/kr/dbms/tables/transaction/locking-conflict-timeout/)에서 이전 밀리초 설정과 현재 초 단위 제한을 구분하세요.
 
 ### V$SESMEM
 ---
@@ -317,7 +365,9 @@ MACHBASE 서버에 접속된 세션 정보를 표시합니다.
 ### V$STMT
 ---
 
-사용자가 현재 실행중인 쿼리문에 대한 정보를 표시합니다.
+연결별 문장 상태를 표시합니다. `Execute in progress`, `Fetch in progress`, `Append in progress`는
+서로 다른 작업입니다. 결과 수신을 준비한 `Fetch prepared` 상태도 볼 수 있습니다.
+[세션과 문장 연결](/kr/dbms/reference/system-catalog/virtual/#vstmt)에서는 원문을 출력하지 않고 상태만 확인합니다.
 
 | 컬럼 이름       | 설명                            |
 | ----------- | ----------------------------- |
@@ -349,6 +399,10 @@ MACHBASE 의 버전에 대한 정보를 표시합니다.
 | FILE_CM_MINOR_VERSION     | File Client (Communication Level) 마이너 버전 |
 | FILE_CREATE_TIME          | 파일 생성 시각                                 |
 | EDITION                   | MACHBASE 유형                              |
+| TX_SAVEPOINTS | {{< dbms_since "v9.0.0" >}} 저장점 지원 여부. Standard는 1, Cluster는 0 |
+
+[버전 정보 확인](/kr/dbms/reference/system-catalog/virtual/#vversion)에서 바이너리와 설치 Edition을 확인합니다.
+`TX_SAVEPOINTS`는 지원 여부를 가리키므로 현재 저장점 수로 해석하지 마세요.
 
 ### V$DATABASES
 ---
@@ -423,8 +477,65 @@ Neo 프로토콜 클라이언트의 statement 상태를 표시합니다.
 | APPEND_SUCCESS_CNT | append 성공 건수 |
 | APPEND_FAILURE_CNT | append 실패 건수 |
 
-## PVO Statement Cache
+## 검색 인덱스와 IVF 메모리 {#search-status}
+
+{{< dbms_since "v9.0.0" >}}
+
+Standard Edition의 [검색 인덱스별 컬럼과 상태 해석](/kr/dbms/reference/system-catalog/search-indexes/)을 확인하세요.
+일반 B-tree와 KEYWORD 인덱스는 해당 검색 뷰에 포함되지 않습니다.
+검색 인덱스의 준비 상태와 현재 쿼리에서 선택한 접근 경로도 구분합니다.
+
+### V$TEXT_INDEXES
+
+BM25 인덱스를 생성한 직후에는 현재 공개한 세대와 구축할 세대가 다를 수 있습니다.
+
+| 컬럼 | 확인할 항목 |
+|---|---|
+| DATABASE_ID, DATABASE_NAME, USER_ID | DB와 소유자 |
+| TABLE_ID, TABLE_NAME, COLUMN_NAME, INDEX_ID, INDEX_NAME | 원본 테이블·열과 검색 인덱스 |
+| STATE, ANALYZER | 현재 상태와 분석기 |
+| ACTIVE_GENERATION, BUILD_GENERATION | 검색에 공개한 세대와 구축 중인 세대 |
+| ERROR_CODE, LAST_ERROR | 최근 오류 번호와 메시지 |
+
+[텍스트 인덱스 확인](/kr/dbms/reference/system-catalog/search-indexes/#vtext_indexes)
+
+### V$VECTOR_INDEXES
+
+`COMMITTED_SEQ`와 `INDEXED_SEQ`가 얼마나 다른지 확인한 뒤 아직 반영되지 않은 실제 벡터 행 수를 비교하세요.
+
+| 컬럼 | 확인할 항목 |
+|---|---|
+| DATABASE_ID, DATABASE_NAME, USER_ID | DB와 소유자 |
+| TABLE_ID, TABLE_NAME, COLUMN_NAME, INDEX_ID, INDEX_NAME | 원본 테이블·열과 인덱스 |
+| INDEX_TYPE, METRIC, DIMENSIONS, PRECISION | HNSW·IVF 구분, 거리 방식과 벡터 정의 |
+| STATE, ACTIVE_GENERATION, BUILD_GENERATION | 상태, 사용 가능한 세대와 구축 중인 세대 |
+| COMMITTED_SEQ, INDEXED_SEQ | 커밋한 변경 순번과 인덱스에 반영된 순번 |
+| PENDING_VECTOR_ROWS, PENDING_VECTOR_BYTES | 미반영 벡터의 행 수와 원본 바이트 수 |
+| SEGMENT_COUNT, REGISTERED_FILE_BYTES, DISK_BYTES | 세그먼트 수, 등록된 파일과 소유 파일의 논리 크기 |
+| MEMORY_BYTES, PEAK_BYTES | 현재 메모리와 인덱스별 최고 동시 사용량 |
+| LIST_COUNT, PROBE_COUNT, BUILD_PHASE, PROCESSED_ROWS | IVF 목록과 탐색 수, 현재 구축 단계와 처리 행 수 |
+| ERROR_CODE, LAST_ERROR | 실패 번호와 메시지 |
+
+[READY인데도 새 문서가 보이지 않을 때](/kr/dbms/reference/system-catalog/search-indexes/#vvector_indexes)
+
+### V$VECTOR_IVF_MEMORY
+
+서버 전체 IVF 자원을 확인합니다. 전체 한도인 TOTAL과 세부 풀 값을 중복해서 더하지 마세요.
+
+| 컬럼 | 확인할 항목 |
+|---|---|
+| POOL, LIMIT_BYTES | TOTAL·BUILD·CACHE·SEARCH별 한도 |
+| MEMORY_BYTES, PEAK_BYTES | 현재 메모리와 최고 사용량 |
+| OWNER_COUNT, ACTIVE_COUNT | 메모리 소유 객체 수와 풀별 활성 수 |
+| RESERVED_BYTES, RETIRED_BYTES | 예약량과 종료 뒤 남은 양 |
+
+[풀별 메모리 진단](/kr/dbms/reference/system-catalog/search-indexes/#ivf-memory) · [서버의 IVF 예산](/kr/dbms/reference/configuration/configuration/#vector_ivf_memory_limit)
+
+## PVO 문장 캐시 {#pvo-statement-cache}
 Standard 에디션에서만 제공되는 글로벌 PVO Statement Cache 상태를 조회합니다.
+
+[PVO 설정과 상태 확인](/kr/dbms/reference/configuration/pvo-cache/#캐시-상태-확인)에서 전역 합계와 문장별 핸들을 대조하세요.
+조회 결과 행은 이 캐시에 보관하지 않습니다.
 
 ### V$PVO_CACHE_STAT
 ---
@@ -468,11 +579,13 @@ PVO Statement Cache에 저장된 SQL별 상세 정보를 보여줍니다.
 | HIT_COUNT | 캐시 히트 횟수 |
 | BUILD_IN_PROGRESS | 빌드 진행 중 여부 |
 
-## Storage
+## 저장소와 캐시 {#storage}
 ### V$STORAGE
 ---
 
-저장 시스템의 내부 정보를 표시합니다.
+테이블·인덱스·DW 파일과 TAG 파티션 파일의 크기를 요약합니다.
+[파일시스템 사용률](#vstorage_usage), [테이블별 크기](#vstorage_tables)와 구분하세요.
+이 네 항목의 합계로 [Express의 DBS 전체 사용량](/kr/dbms/troubleshooting/express-3038/)을 판정할 수 없습니다.
 
 | 컬럼 이름                     | 설명                                   |
 | ------------------------- | ------------------------------------ |
@@ -484,19 +597,20 @@ PVO Statement Cache에 저장된 SQL별 상세 정보를 보여줍니다.
 ### V$STORAGE_MOUNT_DATABASES
 ---
 
-마운트 기능을 이용하여 마운트한 백업 데이터베이스의 정보를 표시합니다.
+연결한 백업 이미지의 정보입니다. [마운트 별칭과 백업 기간 확인](/kr/dbms/reference/system-catalog/vstorage-mount/)에서
+`MOUNTDB`를 선택하고 원본 DB가 아닌 연결한 백업의 값을 조회하는 방법을 확인하세요.
 
 | 컬럼 이름             | 설명                     |
 | ----------------- | ---------------------- |
 | NAME              | 마운트된 데이터베이스의 이름        |
 | PATH              | 백업 파일의 위치              |
 | BACKUP_TBSID      | 백업 데이터베이스의 테이블스페이스 식별자 |
-| BACKUP_SCN        | 백업 데이터베이스의 식별자         |
+| BACKUP_SCN | 백업 시점의 SCN. 논리 DB 식별자와 구분 |
 | MOUNTDB           | MOUNT할 때 지정한 데이터베이스 별칭 |
-| DB_BEGIN_TIME     | 백업 데이터베이스의 최초입력 시간     |
-| DB_END_TIME       | 백업 데이터베이스의 최종 입력 시간    |
-| BACKUP_BEGIN_TIME | 백업 실행시 시작 시간           |
-| BACKUP_END_TIME   | 백업 실행시 종료 시간           |
+| DB_BEGIN_TIME | 백업 데이터의 시작 시각 |
+| DB_END_TIME | 백업 데이터의 종료 시각 |
+| BACKUP_BEGIN_TIME | 백업 작업 시작 시각 |
+| BACKUP_END_TIME | 백업 작업 종료 시각 |
 | FLAG              | 프로퍼티 플래그               |
 
 ### V$CACHE
@@ -598,14 +712,15 @@ Storage Manager 에서 읽은 결과를 캐싱한, 캐시 객체에 대한 종�
 ### V$STORAGE_USAGE
 ---
 
-저장 시스템에서 사용 중인 스토리지의 사용량을 표시합니다.
+`DBS_PATH`가 있는 파일시스템의 사용량을 표시합니다. [사용률과 설정값 비교](/kr/dbms/reference/system-catalog/virtual/#vstorage_usage)에서
+`DISK_USED_RATIO_CAP`의 적용 여부를 확인하세요.
 
 | 컬럼 이름       | 설명                                                     |
 | ----------- | ------------------------------------------------------ |
-| TOTAL_SPACE | $MACHBASE_HOME/dbs 디렉터리가 위치한 스토리지의 총 용량                |
-| USED_SPACE  | $MACHBASE_HOME/dbs 디렉터리가 위치한 스토리지의 사용량                 |
+| TOTAL_SPACE | 데이터 디렉터리가 위치한 파일시스템의 전체 용량(MiB) |
+| USED_SPACE | 해당 파일시스템에서 사용 중인 용량(MiB) |
 | USED_RATIO  | 사용량 비율(%)                                              |
-| RATIO_CAP   | 스토리지 사용량 한계. USED_RATIO이 이 한계에 도달하면 데이터 입력/인덱스 구축이 멈춤. |
+| RATIO_CAP | 사용률 제한에 도달하면 입력·인덱스 구축이 중지될 수 있음. 설정값 0은 제한 비활성화이며 여기서는 100으로 표시 |
 
 ### V$STORAGE_TABLES
 ---
@@ -614,12 +729,13 @@ Storage Manager 에서 읽은 결과를 캐싱한, 캐시 객체에 대한 종�
 
 | 컬럼 이름         | 설명                                                                                                                                                                                                         |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ID            | 테이블의 ID                                                                                                                                                                                                    |
+| ID | 테이블 식별자 |
+| TABLESPACE_ID | 물리 테이블스페이스 식별자. 다른 저장 공간과 구분할 때 ID와 함께 사용 |
 | TYPE          | 테이블 형태<br>Persistent: LOG 테이블과 TAG 테이블<br>Volatile: 휘발성(Volatile) 테이블<br>Key-Value: TAG 테이블의 부속 테이블                                                                                                        |
 | STATUS        | 현재 상태<br>Creating...: CREATE TABLE로 테이블 생성 진행중<br>Normal: 정상<br>Predrop: DROP TABLE 명령 접수 상태<br>Dropping...: DROP TABLE 명령 수행 상태<br>Dropped: DROP TABLE 명령 완료 상태<br>Mounted: 백업된 데이터베이스를 mount 명령으로 불러온 상태 |
 | STORAGE_USAGE | 해당 테이블이 스토리지에서 점유한 용량                                                                                                                                                                                      |
 
-## Log Table
+## LOG 테이블과 디스크 컬럼 {#log-table}
 ### V$STORAGE_DC_TABLES
 ---
 
@@ -734,7 +850,7 @@ Log Table 에 생성된 인덱스 정보를 표시합니다.
 | DISK_FILE_SIZE       | 해당 인덱스에 대한 인덱스 파티션 파일의 전체 크기 |
 | LAST_CHECKPOINT_TIME | 마지막으로 Checkpoint 를 지난 시점     |
 
-## LSM(Log Structured Merge) Index
+## LSM 인덱스 {#lsmlog-structured-merge-index}
 ### V$STORAGE_DC_LSMINDEX_LEVEL_PARTS
 ---
 
@@ -742,7 +858,7 @@ LSM Index 파티션에 대한 정보를 표시합니다.
 
 | 컬럼 이름                      | 설명                                      |
 | -------------------------- | --------------------------------------- |
-| TABLE ID                   | 인덱스가 생성된 테이블의 식별자                       |
+| TABLE_ID | 인덱스가 생성된 테이블의 식별자 |
 | TABLESPACE_ID              | 테이블스페이스 식별자                             |
 | INDEX_ID                   | 인덱스 식별자                                 |
 | LEVEL                      | 인데스 파티션의 LSM 레벨                         |
@@ -833,18 +949,19 @@ LSM Index 의 삭제를 담당하는 Ager 의 작업 상태를 표시합니다.
 | END_RID   | 파티션의 마지막 RID+1     |
 | STATE     | Index Ager 의 작업 상태 |
 
-## Volatile Table
+## VOLATILE과 LOOKUP 공유 공간 {#volatile-table}
 ### V$STORAGE_DC_VOLATILE_TABLE
 ---
 
-Volatile Table 에 대한 정보를 표시합니다.
+VOLATILE과 LOOKUP은 메모리 한도를 공유합니다. 한 테이블의 행 수만으로 여유 메모리를 계산하기 어렵습니다.
+[메모리 한도 확인](/kr/dbms/tables/lookup/constraints-errors-troubleshooting/#error-lookup-memory-limit)에서 두 타입과 인덱스 사용량을 함께 확인하세요.
 
 | 컬럼 이름        | 설명                          |
 | ------------ | --------------------------- |
-| MAX_MEM_SIZE | Volatile Tablespace 의 최대 크기 |
-| CUR_MEM_SIZE | Volatile Tablespace 의 현재 크기 |
+| MAX_MEM_SIZE | 메모리 테이블스페이스의 한도(바이트) |
+| CUR_MEM_SIZE | 메모리 테이블스페이스가 현재 사용하는 크기(바이트) |
 
-## Tag Table
+## TAG 테이블과 캐시 {#tag-table}
 ### V$STORAGE_TAG_TABLES
 ---
 
@@ -904,7 +1021,8 @@ Tagdata Table의 파티션 테이블에서 사용하는 각각의 캐시 블럭�
 
 | 컬럼 이름      | 설명                                                                                                                   |
 | ---------- | -------------------------------------------------------------------------------------------------------------------- |
-| CATEGORY   | 캐쉬되고 있는 객체 분류                                                                                                        |
+| POOL_ID | 이 객체가 속한 TAG 캐시 풀 식별자 |
+| CATEGORY | 저장된 객체의 분류 |
 | LATEST_HIT | 마지막 접근 시각                                                                                                            |
 | STATUS     | 캐시 상태<br>None: 메모리 할당을 마친 상태<br>Resides: 캐시에 보존된 상태<br>Loading: 스토리지에서 테이블 데이터를 불러 오는 중<br>ERROR!: 데이터를 불러오는 중 오류 발생 |
 | WAIT_COUNT | Loading 상태에서 해당 캐시를 읽지 못해 대기한 회수                                                                                     |
@@ -929,7 +1047,8 @@ Tagdata Table 의 파티션 테이블의 파일 정보를 표시합니다.
 | TABLE_ID  | 테이블 식별자                                                                                                                            |
 | FILE_ID   | 파일 식별자                                                                                                                             |
 | STATE     | 인덱싱 상태<br>COMPLETE: 데이터 저장, 인덱싱 완료<br>INDEXING: 인덱스 구축 중.<br>FILLED: 데이터가 꽉 찬 상태, 인덱싱 대기 중<br>PARTIAL: 아직 데이터가 꽉 차지 않았음. 인덱싱 대기 중. |
-| REF_COUNT | 현재 파일을 참조 중인 세션 수                                                                                                                  |
+| REF_COUNT | 현재 파일의 참조 수 |
+| LOCK_COUNT | 이 파일의 잠금 수. TRANSACTION의 행 잠금 정보와 구분 |
 | ROW_COUNT | 삭제됐던 레코드를 포함하여 파일에 저장된 레코드 개수                                                                                                      |
 | DEL_COUNT | 파일에서 삭제된 레코드 개수                                                                                                                    |
 | MIN_DATE  | 해당 파일에 기록된 데이터의 최소 일자                                                                                                              |
@@ -949,11 +1068,12 @@ Tagdata Table 에 생성된 인덱스 정보를 표시합니다.
 | MEMORY_INDEX_END_RID | 마지막으로 memory에 반영된 인덱스의 EndRID                                                                         |
 | TABLE_END_RID        | 테이블에 마지막으로 반영된 데이터의 EndRID                                                                            |
 
-## Tag Rollup
+## TAG 구간 집계 {#tag-rollup}
 ### V$ROLLUP
 ---
 
-Tagdata 테이블의 Rollup 정보를 표시합니다.
+[집계가 늦을 때](/kr/dbms/reference/system-catalog/vrollup/)에서 같은 작업 이름에 서로 다른 소스가 표시되는 경우를 확인하세요.
+한 계층의 활성 여부와 모든 원본이 집계에 반영됐는지를 구분합니다.
 
 | 컬럼 이름          | 설명                                                      |
 | -------------- | ------------------------------------------------------- |
@@ -963,9 +1083,9 @@ Tagdata 테이블의 Rollup 정보를 표시합니다.
 | ID             | Rollup 작업 ID                                            |
 | ROLLUP_NAME    | Rollup 이름                                               |
 | ROLLUP_TABLE   | Rollup 테이블 이름                                         |
-| SOURCE_TABLE   | 집계 대상 테이블 이름(TAG/ROLLUP)                                |
+| SOURCE_TABLE | 이 작업이 직접 읽는 소스. 원본 TAG 파티션 또는 하위 집계 등 |
 | COLUMN_NAME    | 집계 대상 값 컬럼                                               |
-| ROOT_TABLE     | 최상위 소스 태그 테이블 이름                                        |
+| ROOT_TABLE | 계층의 시작점인 원본 TAG 테이블 이름 |
 | USER_ID        | 소유자 User ID                                             |
 | OWNER_NAME     | 소유자 이름                                                |
 | INTERVAL_TIME  | 데이터 집계 간격(밀리초)                                         |
@@ -973,17 +1093,18 @@ Tagdata 테이블의 Rollup 정보를 표시합니다.
 | LAST_WAKEUP_TIME| 최근 wakeup 시각                                            |
 | NEXT_WAKEUP_TIME| 다음 wakeup 예정 시각                                         |
 | ENABLED        | Rollup 활성화 여부(1/0)                                      |
-| END_RID        | 이 Rollup이 처리한 Source Table의 마지막 RID                      |
+| END_RID | 이 소스의 마지막 처리 위치. 실제 지연 시간과 구분 |
 | LAST_ELAPSED_MSEC | 직전 Rollup 실행에 걸린 시간(밀리초)                               |
-| EXT_TYPE       | 확장(EXTENSION) 여부 플래그                                     |
-| PREDICATE      | 조건 롤업의 필터 식(NULL이면 조건 없음)                              |
+| EXT_TYPE | 0은 일반, 1은 EXTENSION, 2는 Custom |
+| PREDICATE | 조건 ROLLUP의 필터 또는 Custom의 SELECT 본문 |
 | RUN_STATE      | 스레드 상태: I=INIT, S=SLEEPING, R=RUNNING                      |
 
-## License
+## 라이선스 {#license}
 ### V$LICENSE_INFO
 ---
 
-라이선스 정보를 표시합니다.
+라이선스 정보를 표시합니다. 9.0 Standard의 Express는 [마지막 성공 점검의 사용량과 한도](/kr/dbms/operations/license/)를 확인할 수 있습니다.
+DBS 초과로 새 SELECT가 차단된 경우에는 SYS도 이 뷰를 조회할 수 없습니다. [오류 3038의 로그 확인](/kr/dbms/troubleshooting/express-3038/)을 참고하세요.
 
 | 컬럼 이름            | 설명                     |
 | ---------------- | ---------------------- |
@@ -1000,11 +1121,12 @@ Tagdata 테이블의 Rollup 정보를 표시합니다.
 `V$LICENSE_STATUS`는 Standard 8.5.4 서버에서 노출되지 않습니다. Standard 에디션에서
 조회 가능한 라이선스 필드는 `V$LICENSE_INFO`를 사용하십시오.
 
-## Mutex
+## 뮤텍스 대기 {#mutex}
 ### V$MUTEX
 ---
 
-현재 뮤텍스 상태를 보여줍니다.
+서버 내부의 뮤텍스 상태입니다. 특정 재고 행을 누가 잠갔는지 보여 주는 목록이 아닙니다.
+행이나 고유 키의 쓰기 충돌은 [잠금 대기와 재시도](/kr/dbms/tables/transaction/locking-conflict-timeout/)에서 확인하세요.
 
 `WAIT_MSEC`, `WAIT_AVG_MSEC`, `HELD_MSEC`, `HELD_AVG_MSEC`는 밀리초 단위의 `DOUBLE` 값입니다.
 
@@ -1039,9 +1161,9 @@ Tagdata 테이블의 Rollup 정보를 표시합니다.
 | DEPTH     | 호출 깊이               | TRACE_MUTEX_WAIT_STACK=1일 때에만 수집 |
 | SYMBOL    | 뮤텍스 획득을 호출한 함수의 심볼  | TRACE_MUTEX_WAIT_STACK=1일 때에만 수집 |
 
-## Cluster
+## Cluster 상태와 복제 {#cluster}
 
-다음 가상 테이블은 클러스터 에디션용이며 Standard 서버에서는 노출되지 않습니다.
+다음 가상 테이블은 [Cluster 노드](/kr/dbms/reference/configuration/configuration-2/)용입니다. Standard 서버에는 표시되지 않습니다.
 실행 중인 에디션에서 조회 가능한지 `V$TABLES`로 확인한 뒤 사용하십시오.
 
 ### V$NODE_STATUS
@@ -1203,7 +1325,7 @@ Replication 작동 시, Writer 의 메타데이터를 표시합니다.
 | BEGIN_RID  | 대상 레코드의 시작 RID                     |
 | END_RID    | 대상 레코드의 끝 RID                      |
 
-## Others
+## 뷰 목록·보존·인증 {#others}
 ### V$TABLES
 ---
 
@@ -1248,7 +1370,9 @@ Virtual Table 의 컬럼 정보를 표시합니다.
 ### V$RETENTION_JOB
 ---
 
-Retention이 적용된 TAG, KV, LOG 테이블별 작업과 실행 상태를 표시합니다.
+보관 정책이 연결된 TAG, KV, LOG 테이블별 작업 상태입니다.
+[M$RETENTION](/kr/dbms/reference/system-catalog/meta/#mretention)에는 정책을 등록했는데 이 목록에서 대상이 빠져 있다면
+데이터베이스, 소유자와 테이블에 정책이 연결됐는지 확인하세요.
 
 | 컬럼 이름 | 타입 | 설명 |
 |---|---|---|
@@ -1276,12 +1400,13 @@ SELECT DATABASE_NAME, TABLE_NAME, POLICY_NAME, STATE,
 START AT 작업이 성공하면 최초 기준을 유지한 다음 미래 슬롯으로 NEXT_RUN_TIME이 이동합니다.
 오류 재시도 중인 회차를 성공으로 간주해 전진시키지 않습니다. Cluster에서는 실제 실행 broker의
 예정 시각과 상태를 확인합니다.
-[보존 정책 운영](/kr/dbms/operations-configuration-recovery/policy-data-retention/#retention-schedule)을 참고하십시오.
+[보존 정책 운영](/kr/dbms/operations/admin/policy-data-retention/#retention-schedule)을 참고하십시오.
 
 ### V$USER_AUTH_KEYS
 ---
 
-Challenge 인증에 등록된 공개 키 정보를 표시합니다.
+등록된 공개 키의 적용 상태를 표시합니다. 진단할 때는 활성 여부와 유효 기간부터 확인하고,
+공유 자료에서 계정 정보와 키 본문, 추가 정보는 제외하세요.
 
 | 컬럼 이름 | 설명 |
 | -- | -- |

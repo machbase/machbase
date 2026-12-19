@@ -429,4 +429,4 @@ func main() {
 - 다단계 rollup 테이블 활용
 - 데이터를 stock_tick raw 테이블에만 적재하면 자동으로 rollup 테이블로 누적
 
-Go API 상세 내용은 [MachGo SDK](/neo/tutorials/cli-go/) 및 [Go SDK](/dbms/development-tools-integration/go/) 문서를 참고하세요.
+Go API 상세 내용은 [MachGo SDK](/neo/tutorials/cli-go/) 및 [Go SDK](/kr/dbms/connect/go/) 문서를 참고하세요.

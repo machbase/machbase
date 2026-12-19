@@ -1,15 +1,31 @@
 ---
-type: docs
-title: '20.3.5 검색 인덱스 상태와 IVF 메모리'
+type: dbms
+title: V$TEXT_INDEXES와 벡터 인덱스 상태
 weight: 80
 toc: true
+description: BM25·벡터 검색에서 새로 넣은 문서가 보이지 않을 때 공개 세대, 미반영 행과 IVF 메모리를 읽습니다.
+nextstep: ai-search/operations
 aliases:
   - /dbms-9.0/reference/system-catalog/search-indexes/
 ---
 
+정비 문서를 추가했는데 검색에서 보이지 않으면 검색 방식을 먼저 구분하세요.
+일반 SQL 인덱스와 검색 인덱스는 서로 다른 목록에서 확인합니다.
+
 {{< dbms_since "v9.0.0" >}}
 
-Standard Edition의 검색 인덱스와 IVF 자원을 조회하는 읽기 전용 뷰입니다.
+아래 진단 뷰는 **Standard Edition**에서 사용합니다. 필요한 검색 기능과 권한이 있는지 먼저 확인하세요.
+
+| 확인하려는 문제 | 사용할 뷰 | 먼저 읽을 값 |
+|---|---|---|
+| BM25로 새 문단이 검색되지 않음 | [V$TEXT_INDEXES](#vtext_indexes) | `STATE`와 검색에 공개한 `ACTIVE_GENERATION` |
+| 벡터를 입력했지만 후보에서 빠짐 | [V$VECTOR_INDEXES](#vvector_indexes) | `INDEX_TYPE`, `PENDING_VECTOR_ROWS`와 오류 |
+| IVF 작업이 기다리거나 메모리가 부족함 | [V$VECTOR_IVF_MEMORY](#ivf-memory) | 풀별 `LIMIT_BYTES`, `RESERVED_BYTES`, `RETIRED_BYTES` |
+| 기본 키나 UNIQUE 인덱스가 없음 | [M$SYS_INDEXES](/kr/dbms/reference/system-catalog/meta/#msys_indexes) | 키 종류와 [열 순서](/kr/dbms/reference/system-catalog/meta/#msys_index_columns) |
+
+먼저 DB, 소유자, 대상 테이블과 인덱스 이름을 대조하세요.
+준비된 인덱스가 있어도 조건과 검색 모드에 따라 전체 후보를 정확하게 비교하는 경로를 선택할 수 있습니다.
+[실행 계획과 실제 검색](/kr/dbms/ai-search/operations/)에서 확인합니다.
 
 ## V$TEXT_INDEXES
 
@@ -31,6 +47,14 @@ BM25 인덱스의 상태를 반환합니다. 일반 B-tree는 포함하지 않�
 SELECT TABLE_NAME,INDEX_NAME,STATE,ANALYZER,ACTIVE_GENERATION,
  BUILD_GENERATION,ERROR_CODE,LAST_ERROR FROM V$TEXT_INDEXES;
 ```
+
+| 상태 | 다음 확인 |
+|---|---|
+| 0행 | 검색 인덱스 생성 여부, 현재 DB, 테이블 조회 권한을 확인합니다. 일반 KEYWORD 인덱스나 B-tree는 여기서 보이지 않습니다. |
+| `BUILDING` | `ACTIVE_GENERATION`이 0이면 아직 공개된 세대가 없습니다. |
+| `REBUILDING` | 현재 사용 가능한 세대와 새로 만드는 세대를 구분하세요. |
+| `FAILED` | `ERROR_CODE`와 `LAST_ERROR`를 기록하고 [검색 문제 해결](/kr/dbms/ai-search/troubleshooting/)에서 원인을 확인하세요. |
+| `READY` | 실제 검색식과 분석기, 접근 가능한 문서 범위도 함께 점검합니다. |
 
 ## V$VECTOR_INDEXES
 
@@ -77,6 +101,16 @@ FROM V$VECTOR_INDEXES;
 
 ### 상태 해석
 
+다음은 [정비 문서 검색 실습](/kr/dbms/cookbook/hybrid-search/)의 벡터 인덱스에서 볼 수 있는 한 예입니다.
+
+| INDEX_TYPE | STATE | BUILD_PHASE | PROCESSED_ROWS | COMMITTED_SEQ | INDEXED_SEQ | PENDING_VECTOR_ROWS |
+|---|---|---|---:|---:|---:|---:|
+| IVF | READY | IDLE | 0 | 5 | 5 | 0 |
+
+현재 구축 작업이 없어 `PROCESSED_ROWS`가 0입니다. 저장된 문서가 0건이라는 뜻은 아닙니다.
+변경 순번은 일치하고 미반영 벡터 행은 0입니다. 벡터가 NULL인 문서는 미반영 행으로 세지 않으므로
+[텍스트 경로로 발견되는 문서](/kr/dbms/cookbook/hybrid-search/)가 벡터 결과에는 없을 수 있습니다.
+
 - READY라도 이후 변경으로 미반영 행이 생길 수 있습니다. 순번 차이는 미반영 행 수가 아닙니다.
 - IVF BUILD_PHASE는 WAITING/PREPARE/SAMPLE/TRAIN/CREATE/WRITE/SEAL/VERIFY/PUBLISH,
   구축이 없으면 IDLE, 실패하면 FAILED, MOUNT에서는 DISABLED입니다.
@@ -112,6 +146,13 @@ SELECT POOL,LIMIT_BYTES,MEMORY_BYTES,PEAK_BYTES,OWNER_COUNT,ACTIVE_COUNT,
  RESERVED_BYTES,RETIRED_BYTES FROM V$VECTOR_IVF_MEMORY;
 ```
 
+기본 한도에서 `TOTAL`은 1 GiB, `BUILD`는 512 MiB, `CACHE`와 `SEARCH`는 각각 256 MiB입니다.
+`TOTAL`은 전체를 나타냅니다. 여기에 하위 세 풀을 다시 더하면 한도를 두 번 셉니다.
+
+- 새 검색이 대기하면 `SEARCH`의 `ACTIVE_COUNT`와 `RESERVED_BYTES`를 먼저 확인하세요.
+- 작업이 끝났는데도 공간이 부족하면 `RETIRED_BYTES`를 대조하고 결과 커서와 트랜잭션의 종료 여부를 확인하세요.
+- 다음 작업의 메모리 여유는 최고 사용량 `PEAK_BYTES`만으로 판정할 수 없습니다.
+
 OWNER_COUNT는 SEARCH 동시 접수 한도 8을 넘을 수 있습니다. 종료된 작업의 할당이 남기
 때문입니다. 예약량과 실제 사용량을 같은 값으로 해석하지 않습니다.
 인덱스별 계측에 귀속하지 않는 공용 비용이 있어 인덱스별 합과 전역 합도 다를 수 있습니다.
@@ -123,5 +164,5 @@ OWNER_COUNT는 SEARCH 동시 접수 한도 8을 넘을 수 있습니다. 종료�
 읽습니다. 여러 파일의 단일 시점 snapshot을 보장하지 않으며 DROP과 배타 DDL 중인 항목은
 조회에서 제외될 수 있습니다. 진단 조회가 인덱스 설정을 변경하지는 않습니다.
 
-- [IVF 메모리 설정](../../configuration/configuration/#vector_ivf_memory_limit)
-- [검색 인덱스 생성과 변경](../../sql/syntax/index-syntax/#transaction-검색-인덱스)
+- [IVF 메모리 설정](/kr/dbms/reference/configuration/configuration/#vector_ivf_memory_limit)
+- [검색 인덱스 생성과 변경](/kr/dbms/sql/syntax/index-syntax/#transaction-검색-인덱스)

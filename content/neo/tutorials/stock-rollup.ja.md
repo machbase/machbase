@@ -429,4 +429,4 @@ func main() {
 - 多段階のロールアップテーブルを使用
 - stock_tickの生データテーブルに取り込むだけで、ロールアップテーブルに自動蓄積
 
-Go APIの詳細は、[MachGo SDK](/neo/tutorials/cli-go/)と[Go SDK](/dbms/development-tools-integration/go/)を参照してください。
+Go APIの詳細は、[MachGo SDK](/neo/tutorials/cli-go/)と[Go SDK](/ja/dbms/connect/go/)を参照してください。

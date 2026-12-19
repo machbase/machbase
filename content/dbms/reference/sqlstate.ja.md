@@ -1,20 +1,24 @@
 ---
-type: docs
-title: 'SQLSTATE 一覧'
+type: dbms
+title: "SQLSTATE 一覧"
 weight: 181
 toc: true
+description: "ドライバーが返す一つの状態コードに複数のサーバーエラーが対応する場合があります。同じ行のエラー番号も確認してください。"
 ---
+
+{{< dbms-lookup "SQLSTATE またはエラー番号" "例）21000、42P01、ERR-02392" >}}
+
+5 桁の数字に `ERR-` が付いていない場合は、SQLSTATE としても検索します。サーバーのエラー番号を探すには `ERR-` を付けてください。
 
 {{< dbms_since "v9.0.0" >}}
 
 番号または記号で検索します。— は個別分類がなく、ドライバーが HY000 を返す場合があります。2031 はロック競合と直列化失敗の両方を示すため原因を確認してから再試行します。
 
-[CSV](/dbms/machbase-sqlstate.csv) · [診断](../error-codes/#sqlstate)
+[CSV](/dbms/machbase-sqlstate.csv) · [診断](/ja/dbms/reference/error-codes/#sqlstate)
 
-`ERR-02131` と `ERR-02391` は SQLSTATE `21000` を共有します。[同順位エラー](../error-codes/#tie-conflict)は番号 2391
-で判別します。
+SQLSTATE `21000` は `ERR-02131` と `ERR-02391` が共有します。[同順位の競合](/ja/dbms/reference/error-codes/#tie-conflict)はエラー番号 2391 で判別します。
 
-## 0–999
+## 0–999 {#0999}
 
 | ERR | 記号 | SQLSTATE |
 |---|---|---|
@@ -176,7 +180,7 @@ toc: true
 | `ERR-00702` | `ERR_PM_GEOHASH_INVALID_LENGTH` | — |
 | `ERR-00703` | `ERR_PM_GEOHASH_INVALID_DIRECTION` | — |
 
-## 1000–1999
+## 1000–1999 {#10001999}
 
 | ERR | 記号 | SQLSTATE |
 |---|---|---|
@@ -315,6 +319,7 @@ toc: true
 | `ERR-01651` | `ERR_SM_BACKUP_PARENT_NOT_FOUND` | — |
 | `ERR-01652` | `ERR_SM_BACKUP_PARENT_INVALID` | — |
 | `ERR-01653` | `ERR_SM_BACKUP_PARENT_READ` | — |
+| [`ERR-01654`](/ja/dbms/reference/error-codes/#storage-help) | `ERR_SM_INC_BACKUP_AFTER_TIME_RANGE` | — |
 | `ERR-01701` | `ERR_SM_TBS_REFERENCED_BY_OBJECTS` | — |
 | `ERR-01702` | `ERR_SM_TBS_NOT_EXIST` | — |
 | `ERR-01703` | `ERR_SM_TBS_CANNOT_DROP_SYSTEM_TBS` | — |
@@ -377,7 +382,7 @@ toc: true
 | `ERR-01951` | `ERR_SM_FUNCTION_CALL` | — |
 | `ERR-01952` | `ERR_SM_TABLE_RESOURCE_BUSY` | — |
 
-## 2000–2999
+## 2000–2999 {#20002999}
 
 | ERR | 記号 | SQLSTATE |
 |---|---|---|
@@ -747,6 +752,7 @@ toc: true
 | `ERR-02390` | `ERR_QP_TABLE_CLEANUP_PENDING` | — |
 | `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` |
 | `ERR-02392` | `ERR_QP_RECURSIVE_CTE_INPUT` | `0A000` |
+| `ERR-02393` | `ERR_QP_JOIN_ON_FUTURE_TABLE` | — |
 | `ERR-02600` | `ERR_QP_WRONG_SEQUENCE_TABLE_TYPE` | — |
 | `ERR-02601` | `ERR_QP_INVALID_FUNCTION_IN_SEQUENCE_COLUMN` | — |
 | `ERR-02602` | `ERR_QP_INVALID_NEXTVAL_FUNCTION_QUERY` | — |
@@ -848,7 +854,7 @@ toc: true
 | `ERR-02860` | `ERR_QP_DDL_RESUME` | `08006` |
 | `ERR-02861` | `ERR_QP_VIEW_COLUMN_CHANGED` | — |
 
-## 3000–3999
+## 3000–3999 {#30003999}
 
 | ERR | 記号 | SQLSTATE |
 |---|---|---|
@@ -920,7 +926,7 @@ toc: true
 | `ERR-03216` | `ERR_MM_SERVER_CONNECT` | — |
 | `ERR-03217` | `ERR_MM_CM_PORT_IN_USE` | — |
 
-## 4000–4999
+## 4000–4999 {#40004999}
 
 | ERR | 記号 | SQLSTATE |
 |---|---|---|
@@ -948,7 +954,7 @@ toc: true
 | `ERR-04021` | `CMI_OS_NOT_SUPPORT_FUNCTION` | — |
 | `ERR-04999` | `ERR_QP_ROLLUP_NOT_SUPPORTED_ON_DISTANCE_AXIS` | — |
 
-## 6000–6999
+## 6000–6999 {#60006999}
 
 | ERR | 記号 | SQLSTATE |
 |---|---|---|
@@ -988,7 +994,7 @@ toc: true
 | `ERR-06033` | `ERR_LM_ABORT_CONN_FREED` | — |
 | `ERR-06034` | `ERR_LM_ABORT_SEND_RETRY_COUNT_EXHAUSETED` | — |
 
-## 7000–7999
+## 7000–7999 {#70007999}
 
 | ERR | 記号 | SQLSTATE |
 |---|---|---|
@@ -1045,7 +1051,7 @@ toc: true
 | `ERR-07050` | `ERR_XM_IN_SUBQUERY_NOT_SUPPORTED` | `0A000` |
 | `ERR-07051` | `ERR_XM_DML_SUBQUERY_DIST_TABLE_NOT_SUPPORTED` | `0A000` |
 
-## 8000–8999
+## 8000–8999 {#80008999}
 
 | ERR | 記号 | SQLSTATE |
 |---|---|---|
@@ -1159,7 +1165,7 @@ toc: true
 | `ERR-08107` | `ERR_CC_MESSAGE_EXPIRED` | — |
 | `ERR-08108` | `ERR_CC_SNAPSHOT_FAIL` | — |
 
-## 9000–9999
+## 9000–9999 {#90009999}
 
 | ERR | 記号 | SQLSTATE |
 |---|---|---|

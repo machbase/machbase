@@ -1,40 +1,40 @@
 ---
-type: docs
-title: '20.7 エラーコード辞典'
+type: dbms
+title: "エラー番号と対処方法"
 weight: 180
 toc: true
+description: "エラー番号、メッセージに表示されたオブジェクト、実行した SQL を照合します。実行に失敗した場合は保存済みのデータを先に確認します。"
 aliases:
   - /dbms-9.0/reference/error-codes/
 ---
 
+{{< dbms-lookup "エラー番号、記号、メッセージを探す" "例）3038、ERR-02391、INVALID_OPTION" >}}
+
+[症状から探す](/ja/dbms/troubleshooting/faq/) · [ファイルのロードエラー](/ja/dbms/files/read/troubleshooting/#load-errors) · [SQLSTATE](/ja/dbms/reference/sqlstate/)
+
 {{< dbms_since >}}
 
-Machbaseのエラーは、machsql、ドライバーの例外メッセージ、サーバーのトレースログに表示されます。
-このページでは代表的なエラー、すべてのエラーメッセージ、そして`READ()`が使用する別のエラー
-コード体系を示します。旧バージョンのメッセージにはサポートが終了したバージョンを表示します。
+Machbase のエラーは、machsql、ドライバーの例外メッセージ、サーバーのトレースログに表示されます。このページでは代表的なエラー、すべてのエラーメッセージ、そして `READ()` が使用する別のエラーコード体系を示します。旧バージョンのメッセージにはサポートが終了したバージョンを表示します。
 
-エラーメッセージは、実行経路に応じて`ERR-02010: ...`形式の文字列、またはドライバー固有の例外として
-返されます。メッセージの文言は製品の改善に伴って変わる場合があるため、アプリケーションでは
-メッセージ文字列ではなくエラーコードを基準に処理します。
+エラーメッセージは、実行経路に応じて `ERR-02010: ...` 形式の文字列、またはドライバー固有の例外として返されます。メッセージの文言は製品の改善に伴って変わる場合があるため、アプリケーションではメッセージ文字列ではなくエラーコードを基準に処理します。
 
 ## SQLSTATE とエラー位置 {#sqlstate}
 
 {{< dbms_since "v9.0.0" >}}
 
-Machbase 番号と5文字の SQLSTATE を確認します。詳細表示が無効でも分類を取得できます。[全分類表 CSV](/dbms/machbase-sqlstate.csv)
-の空欄は未分類で、既定値は `HY000` です。
+ドライバーで Machbase のエラー番号と 5 文字の SQLSTATE を一緒に確認してください。詳細モードが無効でも分類コードは返ります。[分類表全体のダウンロード](/dbms/machbase-sqlstate.csv)で空欄のものは未分類であり、既定の戻り値は `HY000` です。
 
 | エラー | SQLSTATE | 意味 |
 |---|---|---|
 | 2010, 2850 | `42601` | 構文または複数の文 |
 | 2025 | `42P01` | テーブルなし |
 | 2056 | `42703` | 列なし |
-| 2131, 2391 | `21000` | 単一行サブクエリーの複数行または時系列の同順位 |
-| 2851 | `42P18` | 型未確定 |
-| 2857–2859 | `25001` | コミット前の DDL 拒否 |
+| 2131, 2391 | `21000` | 単一行サブクエリの複数行または時系列の同順位 |
+| 2851 | `42P18` | バインドパラメーターの型が未確定 |
+| 2857–2859 | `25001` | DDL の実行前に拒否 |
 | 3027 | `57014` | 実行取り消し |
 
-位置を確認するため2文目は意図的に失敗します。同じ接続で最後の文を実行して既定値に戻します。
+エラー位置を確認するため、次の 2 番目の文は意図的に失敗します。同じ接続で最後の文を実行し、既定値に戻してください。
 
 ```sql
 ALTER SESSION SET DETAILED_ERRORS = ON;
@@ -42,22 +42,21 @@ SELECT wrong_column;
 ALTER SESSION SET DETAILED_ERRORS = OFF;
 ```
 
-`SQLSTATE=42703 POSITION=8` は8文字目から不明な列名が始まることを示します。空白と改行も数えます。`COLUMN` は入力値または SET の代入順、`PARAMETER` はバインド順です。すべて1から始まり、不明な項目は省略します。
+`SQLSTATE=42703 POSITION=8` は不正な列名が 8 文字目から始まることを示します。空白と改行も数えます。`COLUMN` は入力値または SET の代入の順番、`PARAMETER` はバインドの順番です。どれも 1 から数え、位置がわからないフィールドは省略されます。
 
-### DDL の追加診断
+### DDL の追加診断 {#additional-ddl-diagnostics}
 
-| 項目 | 確認内容 |
+| フィールド | 確認内容 |
 |---|---|
 | `IMPLICIT_COMMIT=completed` | 先行変更が確定 |
 | `DDL_COMPLETED` | DDL 自体の完了 |
-| `TRANSACTION_RESUMED` | 後続 SQL のトランザクション再開 |
+| `TRANSACTION_RESUMED` | 後続の SQL 用にトランザクションが復元されたか |
 
-[失敗後の再試行](../../rdb-table-usage/transaction/#ddl-outcome) · [SQLSTATE 一覧](../sqlstate/)
+[失敗後の再試行](/ja/dbms/tables/transaction/transaction/#ddl-outcome) · [SQLSTATE 一覧](/ja/dbms/reference/sqlstate/)
 
-### 位置と入力番号の区別
+### 位置と入力番号の区別 {#distinguish-positions-and-input-numbers}
 
-韓国語の文字や絵文字も1文字と数え、末尾の次は文字数に1を加えます。2233の本文は内部列番号の場合があります。入力順には COLUMN を使います。2つの引数の間に定数がある場合、最後の入力エラーは
-COLUMN=3、PARAMETER=2 です。式やリモートのエラーでは省略されることがあります。
+ハングルも絵文字もそれぞれ 1 文字と数え、原文の末尾の次の位置は文字数に 1 を加えた値です。エラー 2233 の本文にある column 番号は内部インデックスの場合があります。入力順には COLUMN を使います。たとえば 3 つの値のうち中央だけが定数で最後のバインドが不正な場合、COLUMN=3、PARAMETER=2 です。計算式やリモートエラーでは該当フィールドが省略されることがあります。
 
 | SDK | SQLSTATE | POSITION / COLUMN / PARAMETER | 未提供 |
 |---|---|---|---|
@@ -67,6 +66,30 @@ COLUMN=3、PARAMETER=2 です。式やリモートのエラーでは省略され
 | JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
 | Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
+
+## ERR-02393 · 後続テーブルの先行参照 {#join-future}
+
+{{< dbms_since "v9.0.0" >}}
+
+`JOIN ON cannot reference a table that appears later in FROM.` は、現在の `ON` でまだ結合していない入力を使ったことを示します。[自己結合の実習](/ja/dbms/sql/syntax/select-syntax/#multi-inner-join)で作成した `P169U_H` を削除する前に、以下の 2 文を別々に実行してください。A、B、C は同じテーブルを指していても別々の入力です。
+
+```sql
+-- エラー例。最初の ON でまだ登場していない C を使用
+SELECT A.ID FROM P169U_H A
+JOIN P169U_H B ON A.ID = B.ID AND C.ID = B.ID
+JOIN P169U_H C ON A.ID = C.ID;
+```
+
+C を含む条件を C の `ON` に移すと、各段階で使用できる入力だけを参照します。
+
+```sql
+SELECT A.ID FROM P169U_H A
+JOIN P169U_H B ON A.ID = B.ID
+JOIN P169U_H C ON A.ID = C.ID AND C.ID = B.ID
+ORDER BY A.ID;
+```
+
+ID が 1、2、3 の 3 行を用意した場合は、各行が 1 回ずつ返ります。`ON 1 = 1` のように 2 つの入力を結び付ける条件がない場合は [`ERR-02101`](/ja/dbms/sql/syntax/select-syntax/#inner-join-errors) を確認してください。
 
 ## ERR-02392 · 再帰 CTE の入力制限 {#recursive-input}
 
@@ -82,7 +105,7 @@ Recursive CTE '%s' requires TRANSACTION tables in its %s. Use %s '%s' after the 
 
 実行前に `EXPLAIN` でも確認できます。
 
-[建物別のセンサー集計実習](../../tag-table-usage/patterns-scenarios/#building-sensors)
+[建物別のセンサー集計実習](/ja/dbms/tables/tag/patterns-scenarios/#building-sensors)
 
 ## ERR-02391 · 時系列の同順位 {#tie-conflict}
 
@@ -92,10 +115,9 @@ Recursive CTE '%s' requires TRANSACTION tables in its %s. Use %s '%s' after the 
 |---|---|---|---|
 | `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` | `E_TIE_CONFLICT: %s. %s` |
 
-Machbase 9.0 Standard Edition
-は代表の観測または行順を一意に決められない場合に原因と対処を示します。[演算別の対処](../../troubleshooting/tie-conflict/#tie-policies)で順序キーを確認します。
+Machbase 9.0 Standard Edition は代表の観測または行順を一意に決められない場合に原因と対処を示します。[演算別の対処](/ja/dbms/troubleshooting/tie-conflict/#tie-policies)で順序キーを確認します。
 
-**エラー番号 2391** で判別します。単一行サブクエリーが複数行を返す `ERR-02131` も SQLSTATE `21000` です。旧サーバーにも対応する場合だけ 2010 または 2037 とメッセージの `E_TIE_CONFLICT` を併せて確認します。構文や引数型のエラー番号は従来どおりです。
+**エラー番号 2391** で判別します。単一行サブクエリが複数行を返す `ERR-02131` も SQLSTATE `21000` です。旧サーバーにも対応する場合だけ 2010 または 2037 とメッセージの `E_TIE_CONFLICT` を併せて確認します。構文や引数型のエラー番号は従来どおりです。
 
 | 環境 | エラー番号 | SQLSTATE |
 |---|---|---|
@@ -107,15 +129,14 @@ Machbase 9.0 Standard Edition
 | .NET | `MachErrorCode` | `SqlState` |
 | Node.js | `errno` | `sqlState` |
 
-実行時と結果取得時の両方でエラーを処理し、次の要求前に診断を読みます。詳細診断が OFF のとき新しい番号を `21000` に分類するには更新済み SDK
-が必要です。[旧診断からの移行](../../troubleshooting/tie-conflict/#compatibility)
+実行時と結果取得時の両方でエラーを処理し、次の要求前に診断を読みます。詳細診断が OFF のとき新しい番号を `21000` に分類するには更新済み SDK が必要です。[旧診断からの移行](/ja/dbms/troubleshooting/tie-conflict/#compatibility)
 
-## SQLパーサーと関数のエラー
+## SQL パーサーと関数のエラー {#sql-parser-and-function-errors}
 
 | コード | メッセージ | 主な原因 |
 |------|--------|-----------|
-| `ERR-02009` | `Insufficient parser memory.` | SQLパーサーのメモリ不足 |
-| `ERR-02010` | `Syntax error: near token (%s).` | SQL構文エラー |
+| `ERR-02009` | `Insufficient parser memory.` | SQL パーサーのメモリ不足 |
+| `ERR-02010` | `Syntax error: near token (%s).` | SQL 構文エラー |
 | `ERR-02011` | `Unrecognized token (%s).` | 認識できないトークンを使用 |
 | `ERR-02034` | `Invalid format of time expression.` | 時刻式の形式エラー |
 | `ERR-02035` | `Function [%s] does not exist.` | 存在しない関数の呼び出し |
@@ -123,11 +144,9 @@ Machbase 9.0 Standard Edition
 | `ERR-02037` | `Function [%s] argument data type does not match.` | 関数の引数の型が不一致 |
 | `ERR-02040` | `Invalid time range.` | 許容されない時間範囲 |
 
-旧バージョンで `value - LAG(...) OVER (...)` が `ERR-02351`
-になる場合は[サブクエリーの例](../sql/syntax/window-function-over-syntax/#window-compatible)を使います。Machbase 9.0
-Standard Edition でもウィンドウの入れ子や WHERE での直接呼び出しには制約があります。通常の集約関数にウィンドウ結果を渡すと `ERR-02239` になります。
+旧バージョンで `value - LAG(...) OVER (...)` が `ERR-02351` になる場合は[サブクエリの例](/ja/dbms/sql/syntax/window-function-over-syntax/#window-compatible)を使います。Machbase 9.0 Standard Edition でもウィンドウの入れ子や WHERE での直接呼び出しには制約があります。通常の集約関数にウィンドウ結果を渡すと `ERR-02239` になります。
 
-## テーブル、列、入力データのエラー
+## テーブル、列、入力データのエラー {#table-column-and-input-data-errors}
 
 | コード | メッセージ | 主な原因 |
 |------|--------|-----------|
@@ -135,79 +154,145 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | `ERR-02015` | `Invalid column type: (%s).` | 非対応の列型を指定 |
 | `ERR-02024` | `Table %s already exists.` | 同名のテーブルがすでに存在 |
 | `ERR-02025` | `Table %s does not exist.` | 対象テーブルが存在しない |
-| `ERR-02026` | `The number of insert values and that of columns are mismatched.` | INSERTの列数と値の数が不一致 |
+| `ERR-02026` | `The number of insert values and that of columns are mismatched.` | INSERT の列数と値の数が不一致 |
 | `ERR-02030` | `Column name (%s) does not exist.` | 存在しない列を指定 |
 
-## ROLLUPのエラー
+## ROLLUP のエラー {#rollup-errors}
 
 | コード | メッセージ | 主な原因 |
 |------|--------|-----------|
-| `ERR-02685` | `There are no applicable ROLLUP tables.` | 照会に使用できるROLLUPがない。ソート付きROLLUPしかない場合の単一キーFIRST/LAST照会を含む |
-| `ERR-02686` | `The names of column(%s) associated with ROLLUP cannot be changed.` | ROLLUPが参照する列（ソートキー列を含む）の名前変更 |
-| `ERR-02813` | `Invalid ROLLUP expression. (Token = %s, Unit = %ld)` | 無効なROLLUP定義・照会。ソート付きROLLUPのToken: `ROLLUP ordering mismatch`（ヒントで指定したROLLUPのソート定義が照会と異なる）、`EXTENSION ORDER BY`（非対応のソートキー、または定義長の超過）、`ordering query exceeds supported size`（キーが多く内部生成SQLの長さを超過） |
-| `ERR-02837` | `Custom rollup is not supported in cluster edition.` | Cluster EditionでのCustom ROLLUP作成 |
+| `ERR-02685` | `There are no applicable ROLLUP tables.` | 照会に使用できる ROLLUP がない。ソート付き ROLLUP しかない場合の単一キー FIRST/LAST 照会を含む |
+| `ERR-02686` | `The names of column(%s) associated with ROLLUP cannot be changed.` | ROLLUP が参照する列（ソートキー列を含む）の名前変更 |
+| `ERR-02813` | `Invalid ROLLUP expression. (Token = %s, Unit = %ld)` | 無効な ROLLUP 定義または検索です。ソート付き ROLLUP で `ROLLUP ordering mismatch` はヒントで指定した ROLLUP のソート定義とクエリの不一致、`EXTENSION ORDER BY` は非対応のソートキーまたは定義長の超過、`ordering query exceeds supported size` はキーが多すぎて内部生成 SQL の長さが上限を超えたことを示します。 |
+| `ERR-02837` | `Custom rollup is not supported in cluster edition.` | Cluster Edition での Custom ROLLUP 作成 |
 
-ソート付きROLLUPのエラーの詳細な条件は[複合キーFIRST/LASTとソート付きROLLUP](/dbms/tag-rollup-usage/extension-rollup/#composite-first-last)を参照してください。
+ソート付き ROLLUP のエラーの詳細な条件は[複合キー FIRST/LAST とソート付き ROLLUP](/ja/dbms/tables/rollup/extension-rollup/#composite-first-last)を参照してください。
 
-## システムリソースのエラー
+## バックアップとライセンスのエラー {#storage-help}
+
+| エラー | 確認する条件 | 次の対処 |
+|---|---|---|
+| `ERR-01654` · `ERR_SM_INC_BACKUP_AFTER_TIME_RANGE` | TAG を含む期間バックアップを親として増分バックアップを試行 | [全体バックアップと増分チェーン](/ja/dbms/operations/admin/backup-restore-mount/)で、FROM と TO を指定しない新しい全体バックアップから準備 |
+| `ERR-03038` · `ERR_MM_LICENSE_VIOLATION` | エラー本文に DBS storage が含まれる場合 | [直近のストレージ点検を確認](/ja/dbms/troubleshooting/express-3038/)。ほかの違反理由についてはライセンス条件を確認 |
+
+## システムリソースのエラー {#system-resource-errors}
 
 | コード | メッセージ | 主な原因 |
 |------|--------|-----------|
 | `ERR-01007` | `There is no available disk space for writing <%lld>bytes to the file<%s>, errno = %d.` | データファイルを書き込むディスク領域の不足 |
-| `ERR-01346` | `Current Allocate Memory / PROCESS_MAX_SIZE (%llu/%llu), increase PROCESS_MAX_SIZE property and restart.` | `PROCESS_MAX_SIZE`の上限超過 |
+| `ERR-01346` | `Current Allocate Memory / PROCESS_MAX_SIZE (%llu/%llu), increase PROCESS_MAX_SIZE property and restart.` | `PROCESS_MAX_SIZE` の上限超過 |
 
 <a id="read-error-codes"></a>
 
-## READ エラーコード
+## READ エラーコード {#read-error-codes-2}
 
 {{< dbms_since "v9.0.0" >}}
 
-`READ()`でファイルを照会するときに発生するエラーは、`ERR-xxxxx`ではなく以下の文字列識別子を
-使用します。そのため下の全一覧を検索しても見つかりません。症状ごとの確認手順は
-[DFQのトラブルシューティングとサポート範囲](/dbms/dfq/troubleshooting/)にあります。
+`READ()` でファイルを照会するときに発生するエラーは、`ERR-xxxxx` ではなく以下の文字列識別子を使用します。そのため下の全一覧を検索しても見つかりません。症状ごとの確認手順は [DFQ のトラブルシューティングとサポート範囲](/ja/dbms/files/read/troubleshooting/)にあります。
 
 | 区分 | コード | 意味 |
 |---|---|---|
 | 入力とオプション | `INVALID_OPTION` | オプション名、値、個数、許可モードが合わない |
 | 入力とオプション | `OPTION_CONFLICT` | 同じ設定の重複指定、または排他的なオプションの同時指定 |
-| 入力とオプション | `UNKNOWN_TARGET` | `target`の値がreaderの対象一覧にない |
-| 入力とオプション | `ROW_NOT_FOUND` | `row`で指定した親行が存在しない |
+| 入力とオプション | `UNKNOWN_TARGET` | `target` の値がリーダーの対象一覧にない |
+| 入力とオプション | `ROW_NOT_FOUND` | `row` で指定した親行が存在しない |
 | 入力とオプション | `FIELD_NOT_FOUND` | 選択したフィールドが元のスキーマに宣言されていない |
-| 入力とオプション | `MISSING_VALUE` | 指定した経路の値が元データにない |
+| 入力とオプション | `MISSING_VALUE` | 元データの指定パスに値がない |
 | 元データへのアクセス | `ACCESS_DENIED` | 許可されたディレクトリの外、またはリンクを経由する経路 |
-| 元データへのアクセス | `IO_ERROR` | ファイルのオープン、読み取り、作業完了でのI/O失敗 |
-| 元データへのアクセス | `CORRUPT_DATA` | framing、圧縮、CRCなど元データの構造が破損 |
-| 元データへのアクセス | `UNSUPPORTED_FORMAT` | readerが対応しない形式または論理型 |
-| 元データへのアクセス | `UNSUPPORTED_ENCODING` | 非対応の文字エンコーディング（例: UTF-32 BOM） |
+| 元データへのアクセス | `IO_ERROR` | ファイルのオープン、読み取り、作業完了での I/O 失敗 |
+| 元データへのアクセス | `CORRUPT_DATA` | フレーミング、圧縮、CRC など元データの構造が破損 |
+| 元データへのアクセス | `UNSUPPORTED_FORMAT` | リーダーが対応していない形式または論理型 |
+| 元データへのアクセス | `UNSUPPORTED_ENCODING` | UTF-32 BOM など、非対応の文字エンコーディング |
 | スキーマ | `SCHEMA_UNAVAILABLE` | スキーマを確定できない（空の入力、標本不足、対象未選択） |
-| スキーマ | `SCHEMA_CHANGED` | prepare時点と実行時点で構造が異なる。再prepareが必要 |
+| スキーマ | `SCHEMA_CHANGED` | 準備時と実行時で構造が異なるため、ステートメントの再準備が必要 |
 | スキーマ | `SCHEMA_MISMATCH` | 複数の元データの列や型を結合できない |
-| スキーマ | `MAPPING_CHANGED` | `expected_mapping`が実際に適用された設定と異なる |
-| 値の表現 | `NATIVE_VALUE_UNREPRESENTABLE` | native SQL型で表現できない値。`columns=envelope`などで照会する |
+| スキーマ | `MAPPING_CHANGED` | `expected_mapping` が実際に適用された設定と異なる |
+| 値の表現 | `NATIVE_VALUE_UNREPRESENTABLE` | ネイティブ SQL 型で表現できない値。`columns=envelope` などを使って照会 |
 | 一貫性と上限 | `SOURCE_CHANGED` | 照会中に元データが変更された |
 | 一貫性と上限 | `SNAPSHOT_UNAVAILABLE` | 再照会に必要な読み取りコンテキストが無効になった |
 | 一貫性と上限 | `LIMIT_EXCEEDED` | レコード、列、値サイズ、作業予算の上限超過 |
 | 一貫性と上限 | `CANCELED` | クエリのキャンセルにより照会やファイル説明が中断された |
 
-これらはメッセージ文字列ではなく識別子です。アプリケーションで分岐する場合は、後に続く詳細
-メッセージではなくこの識別子を基準にします。
+これらはメッセージ文字列ではなく識別子です。アプリケーションで分岐する場合は、後に続く詳細メッセージではなくこの識別子を基準にします。
 
-## 全一覧の使用方法
+## 全一覧の使用方法 {#using-the-complete-catalog}
 
-以下の全一覧には、製品のエラーカタログの英語メッセージを表示します。`KEY`はソースコード内で
-エラーを区別する識別子です。`%s`、`%d`、`%llu`などのプレースホルダーは、エラー発生時に
-オブジェクト名や数値などの実際の値に置き換わります。メッセージを照合するときはこの違いを考慮し、
-可能な場合は`ERR-xxxxx`コードで検索してください。
+以下の全一覧には、製品のエラーカタログの英語メッセージを表示します。`KEY` はソースコード内でエラーを区別する識別子です。`%s`、`%d`、`%llu` などのプレースホルダーは、エラー発生時にオブジェクト名や数値などの実際の値に置き換わります。メッセージを照合するときはこの違いを考慮し、可能な場合は `ERR-xxxxx` コードで検索してください。
 
-一覧はこのページ内で1,000番単位の範囲に分かれています。ブラウザーの検索機能でエラーコード、
-エラー識別子、メッセージの一部を検索できます。メッセージだけで原因や再試行の可否を判断できない場合は、
-[トラブルシューティング](/dbms/troubleshooting/)と該当機能のドキュメントの制約も確認してください。
+一覧はこのページ内で 1,000 番単位の範囲に分かれています。ブラウザーの検索機能でエラーコード、エラー識別子、メッセージの一部を検索できます。メッセージだけで原因や再試行の可否を判断できない場合は、 [トラブルシューティング](/ja/dbms/troubleshooting/)と該当機能のドキュメントの制約も確認してください。
 
-## 8.5のHTTPとSTREAMのエラー {#legacy-errors-85}
+## 9.0 のエラーメッセージを照合する {#current-errors}
 
-{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5のログを読むときに使います。後のバージョンでは同じ番号を別の機能に使うことがあるため、シンボルも照合してください。
+{{< dbms_since "v9.0.0" >}}
 
-| コード | シンボル | 原文メッセージ |
+[9.0 の全エラーメッセージ CSV](/assets/dbms/machbase-errors.csv) では、エラー番号、記号、メッセージ、SQLSTATE を一緒に確認できます。SQLSTATE が空欄の行は個別に分類されていないため、ドライバーの既定値が表示されることがあります。
+
+以下の表は、[従来の全一覧](#full-error-catalog)にない項目と、メッセージの表現が変わった項目です。同じ番号が両方の表にある場合、9.0 サーバーが出力したメッセージはこの表と照合してください。
+
+<!-- dbms-current-errors -->
+
+| エラー番号 | 記号 | メッセージ原文 |
+|---|---|---|
+| <code>ERR-00401</code> | <code>ERR_VERSION_MISMATCH</code> | <code>Version mismatched. In Executable DB(%d.%d) META(%d.%d) CM(%d.%d) But, In File DB(%d.%d) META(%d.%d) CM(%d.%d) </code> |
+| <code>ERR-01425</code> | <code>ERR_SM_KEYVALUE_INDEX_MEMORY_LIMIT</code> | <code>Completion memory reservation unavailable (Current Memory Usage / Threshold Size (%llu/%llu)).</code> |
+| <code>ERR-01426</code> | <code>ERR_SM_KEYVALUE_NOT_READY_TO_BUILD_INDEX</code> | <code>Memory usage exceeds threshold and data file is not full (Current Count / Target Count (%llu/%llu) in File).</code> |
+| <code>ERR-01506</code> | <code>ERR_SM_CPFILE_INVALIDE_FILE_HEAD_CRC</code> | <code>The checksum&lt;write:%#X, read:%#X&gt; of the head of the column partition file&lt;%s&gt; is invalid. </code> |
+| <code>ERR-01649</code> | <code>ERR_SM_BACKUP_TARGET_NOT_FOUND</code> | <code>Backup target metadata for the LOG table&lt;%llu&gt; does not exist.</code> |
+| <code>ERR-01650</code> | <code>ERR_SM_BACKUP_LOG_CHAIN_INCOMPATIBLE</code> | <code>The incremental backup chain for the LOG table&lt;%llu&gt; does not contain the logical begin RID.</code> |
+| <code>ERR-01651</code> | <code>ERR_SM_BACKUP_PARENT_NOT_FOUND</code> | <code>The parent backup&lt;%s&gt; of the backup&lt;%s&gt; cannot be opened, errno = %d.</code> |
+| <code>ERR-01652</code> | <code>ERR_SM_BACKUP_PARENT_INVALID</code> | <code>The backup&lt;%s&gt; is not the parent recorded in the backup&lt;%s&gt;.</code> |
+| <code>ERR-01653</code> | <code>ERR_SM_BACKUP_PARENT_READ</code> | <code>The parent backup&lt;%s&gt; of the backup&lt;%s&gt; cannot be read. %s</code> |
+| <code>ERR-01654</code> | <code>ERR_SM_INC_BACKUP_AFTER_TIME_RANGE</code> | <code>An incremental backup of the TAG table&lt;%llu&gt; cannot follow a time range (FROM .. TO) backup. Create a full backup without FROM .. TO first.</code> |
+| <code>ERR-02363</code> | <code>ERR_QP_JOIN_OPERAND_CROSSES_SIDES</code> | <code>Each equality operand must reference tables from only one JOIN side in Cluster Edition.</code> |
+| <code>ERR-02364</code> | <code>ERR_QP_TRANSACTION_DEADLOCK</code> | <code>Deadlock detected. The TRANSACTION was rolled back.</code> |
+| <code>ERR-02365</code> | <code>ERR_QP_TRANSACTION_ABORTED</code> | <code>The TRANSACTION is aborted. Issue ROLLBACK before executing another statement.</code> |
+| <code>ERR-02366</code> | <code>ERR_QP_TRANSACTION_CLEANUP_FAILED</code> | <code>TRANSACTION resource is unavailable while cleanup or schema recovery is incomplete.</code> |
+| <code>ERR-02367</code> | <code>ERR_QP_TRANSACTION_CURSOR_ABORTED</code> | <code>The cursor was invalidated by a TRANSACTION rollback.</code> |
+| <code>ERR-02368</code> | <code>ERR_QP_SAVEPOINT_REQUIRES_TRANSACTION</code> | <code>SAVEPOINT requires an explicit TRANSACTION.</code> |
+| <code>ERR-02369</code> | <code>ERR_QP_FILL_DURATION_REQUIRED</code> | <code>Specify a duration in the FILL policy, for example FILL(%s 2s).</code> |
+| <code>ERR-02370</code> | <code>ERR_QP_FILL_DURATION_INVALID</code> | <code>FILL(%s) requires a positive fixed duration, such as 2s or 1m30s.</code> |
+| <code>ERR-02371</code> | <code>ERR_QP_FILL_MODIFIER</code> | <code>Invalid FILL modifier (%.*s %.*s) for policy (%.*s). Use MAX AGE with PREV or PREV(alias), or MAX GAP with LINEAR.</code> |
+| <code>ERR-02372</code> | <code>ERR_QP_FILL_NONE_COMBINATION</code> | <code>FILL(NONE) must be specified alone.</code> |
+| <code>ERR-02373</code> | <code>ERR_QP_FILL_POLICY_COUNT</code> | <code>FILL has %d policies for %d aggregate outputs. Specify one policy or one per aggregate output.</code> |
+| <code>ERR-02374</code> | <code>ERR_QP_FILL_PREV_REFERENCE</code> | <code>Invalid FILL PREV reference (%.*s). %s</code> |
+| <code>ERR-02375</code> | <code>ERR_QP_FILL_PREV_TYPE</code> | <code>Invalid FILL PREV reference (%.*s) with type %s for output type %s. %s</code> |
+| <code>ERR-02376</code> | <code>ERR_QP_FILL_LINEAR_KEY_COUNT</code> | <code>LINEAR FILL has %d series keys. It supports at most one series key, including GROUP BY keys.</code> |
+| <code>ERR-02377</code> | <code>ERR_QP_INTERPOLATE_OPTIONS</code> | <code>Invalid INTERPOLATE JOIN options. %s</code> |
+| <code>ERR-02378</code> | <code>ERR_QP_INTERPOLATE_RESULT_COLUMN</code> | <code>Column (%s%s%.*s) is unavailable after INTERPOLATE JOIN. Use an output column from COLUMNS or a supported join key.</code> |
+| <code>ERR-02379</code> | <code>ERR_QP_INTERPOLATE_GAP</code> | <code>INTERPOLATE JOIN MAX GAP requires a positive fixed duration, such as 5m, or a positive integer nanosecond expression in parentheses.</code> |
+| <code>ERR-02380</code> | <code>ERR_QP_SAMPLE_INTERVAL</code> | <code>SAMPLE BY requires a positive interval with one unit: ns, us, ms, s, m, h, d, w, mo, or y. Examples: 1ns, 1mo.</code> |
+| <code>ERR-02381</code> | <code>ERR_QP_TIME_JOIN_TOLERANCE</code> | <code>TOLERANCE requires a nonnegative fixed duration, such as 0ns or 5m, or a nonnegative integer nanosecond expression in parentheses that does not reference input rows.</code> |
+| <code>ERR-02382</code> | <code>ERR_QP_HORIZON_OFFSET</code> | <code>Invalid HORIZON offset. %s</code> |
+| <code>ERR-02383</code> | <code>ERR_QP_WINDOW_INTERVAL_UNIT</code> | <code>WINDOW JOIN RANGE requires a single time unit: ns, us, ms, s, m, h, or d.</code> |
+| <code>ERR-02384</code> | <code>ERR_QP_SAMPLE_RANGE_ALIGNMENT</code> | <code>SAMPLE BY FROM/TO requires ALIGN TO CALENDAR or the default alignment.</code> |
+| <code>ERR-02385</code> | <code>ERR_QP_PIVOT_DUPLICATE_VALUE</code> | <code>PIVOT IN values must be distinct.</code> |
+| <code>ERR-02386</code> | <code>ERR_QP_RECURSIVE_CTE_AGGREGATE_OR_WINDOW</code> | <code>Aggregate and window functions are not supported in the recursive term of a CTE.</code> |
+| <code>ERR-02387</code> | <code>ERR_QP_LOG_WRITE_REQUIRES_AUTOCOMMIT</code> | <code>LOG writes require auto-commit.</code> |
+| <code>ERR-02388</code> | <code>ERR_QP_NONTRANSACTIONAL_WRITE_IN_TRANSACTION</code> | <code>Writes to this table type are not supported in a transaction.</code> |
+| <code>ERR-02389</code> | <code>ERR_QP_SAVEPOINT_NOT_FOUND</code> | <code>Savepoint '%s' does not exist.</code> |
+| <code>ERR-02390</code> | <code>ERR_QP_TABLE_CLEANUP_PENDING</code> | <code>Table name %s is waiting for cleanup of an incomplete CREATE or DROP. Restart the server to use this name.</code> |
+| <code>ERR-02391</code> | <code>ERR_QP_TIE_CONFLICT</code> | <code>E_TIE_CONFLICT: %s. %s</code> |
+| <code>ERR-02392</code> | <code>ERR_QP_RECURSIVE_CTE_INPUT</code> | <code>Recursive CTE '%s' requires TRANSACTION tables in its %s. Use %s '%s' after the recursive CTE.</code> |
+| <code>ERR-02393</code> | <code>ERR_QP_JOIN_ON_FUTURE_TABLE</code> | <code>JOIN ON cannot reference a table that appears later in FROM.</code> |
+| <code>ERR-02693</code> | <code>ERR_QP_INDEX_WAIT_TIMEOUT</code> | <code>Index (%s) build wait timed out. The build was not canceled.</code> |
+| <code>ERR-02694</code> | <code>ERR_QP_INDEX_BUILD_FAILED</code> | <code>Index (%s) build failed (%d): %s</code> |
+| <code>ERR-02695</code> | <code>ERR_QP_SEARCH_ARGUMENT</code> | <code>Invalid search argument: %s</code> |
+| <code>ERR-02696</code> | <code>ERR_QP_SEARCH_INDEX_NOT_READY</code> | <code>INDEX_NOT_READY: no usable BM25 generation for the requested text column.</code> |
+| <code>ERR-02698</code> | <code>ERR_QP_DROP_CASCADE_COMMIT_UNKNOWN</code> | <code>DROP CASCADE metadata commit state is uncertain; server restart is required. (%s)</code> |
+| <code>ERR-02699</code> | <code>ERR_QP_DROP_CASCADE_PENDING</code> | <code>DROP CASCADE is committed; cleanup requires server restart. (%s)</code> |
+| <code>ERR-02813</code> | <code>ERR_QP_INVALID_ROLLUP_EXPR</code> | <code>Invalid ROLLUP expression. (Token = %s, Unit = %lld)</code> |
+| <code>ERR-03216</code> | <code>ERR_MM_SERVER_CONNECT</code> | <code>Cannot connect to Machbase server at %s:%d (rc=%d).</code> |
+| <code>ERR-03217</code> | <code>ERR_MM_CM_PORT_IN_USE</code> | <code>Communication module error (rc=%d): &#91;%s&#93; Port (%d) is already in use.</code> |
+| <code>ERR-07050</code> | <code>ERR_XM_IN_SUBQUERY_NOT_SUPPORTED</code> | <code>In a distributed query, an IN subquery is supported only as a top-level AND condition of the WHERE clause.</code> |
+| <code>ERR-07051</code> | <code>ERR_XM_DML_SUBQUERY_DIST_TABLE_NOT_SUPPORTED</code> | <code>In a cluster, a subquery of UPDATE or DELETE on a LOOKUP table or TAG metadata cannot read a distributed table such as a LOG or TAG table.</code> |
+
+<!-- /dbms-current-errors -->
+
+## 8.5 の HTTP と STREAM のエラー {#legacy-errors-85}
+
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 のログを解釈するときに使います。以降のバージョンで同じ番号を別の機能に使う場合があるため、記号も照合してください。
+
+| コード | 記号 | 原文メッセージ |
 | --- | --- | --- |
 | <code>ERR-02800</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_TOO_LONG</code> | <code>The stream query is too long. (max=2048)</code> |
 | <code>ERR-02801</code> {{< dbms_version_status "unsupported" "v8.7.0" >}} | <code>ERR_QP_CQL_TYPE_ERROR</code> | <code>The stream query is not applicable.</code> |
@@ -257,11 +342,11 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 
 <a id="full-error-catalog"></a>
 
-## 全エラーメッセージ
+## 全エラーメッセージ {#complete-error-messages}
 
-以下の1,086件は8.7のエラーカタログを保持したものです。9.0サーバーの診断時はコード横のサポート状況を確認してください。
+8.7 のエラーカタログと、その後のドキュメントで追加した項目を両方保持しています。9.0 サーバーでは各コードの横にある対応状況と [9.0 のメッセージ対応表](#current-errors)を確認してください。
 
-### `ERR-00000`–`ERR-00999` (157)
+### `ERR-00000`–`ERR-00999` (157) {#err-00000err-00999-157}
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -423,7 +508,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-00702</code> | <code>ERR_PM_GEOHASH_INVALID_LENGTH</code> | <code>Geohash invalid length</code> |
 | <code>ERR-00703</code> | <code>ERR_PM_GEOHASH_INVALID_DIRECTION</code> | <code>Geohash invalid direction</code> |
 
-### `ERR-01000`–`ERR-01999` (191)
+### `ERR-01000`–`ERR-01999` (191) {#err-01000err-01999-191}
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -619,7 +704,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-01951</code> | <code>ERR_SM_FUNCTION_CALL</code> | <code>Failed to call function &lt;%s&gt;, errno=%d</code> |
 | <code>ERR-01952</code> | <code>ERR_SM_TABLE_RESOURCE_BUSY</code> | <code>Table (0x%llx) resource busy (%s).</code> |
 
-### `ERR-02000`–`ERR-02999` (442)
+### `ERR-02000`–`ERR-02999` (456) {#err-02000err-02999-456}
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -637,7 +722,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-02011</code> | <code>ERR_QP_TOKEN_ERROR</code> | <code>Unrecognized token (%s).</code> |
 | <code>ERR-02012</code> | <code>ERR_QP_SINGLE_ROW_ERROR</code> | <code>Single row error. Single-row subquery returns more than one row. (NOT USED)</code> |
 | <code>ERR-02013</code> | <code>ERR_QP_NEED_GROUPBY_ERROR</code> | <code>A GROUP BY clause is required before HAVING.</code> |
-| <code>ERR-02014</code> [JOIN エラーの対処](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_COLUMN_NAME_DUPLICATED</code> | <code>Column name is duplicated: (%s).</code> |
+| <code>ERR-02014</code> [JOIN エラーの対処](/ja/dbms/sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_COLUMN_NAME_DUPLICATED</code> | <code>Column name is duplicated: (%s).</code> |
 | <code>ERR-02015</code> | <code>ERR_QP_COLUMN_TYPE_INVALID</code> | <code>Invalid column type: (%s).</code> |
 | <code>ERR-02016</code> | <code>ERR_QP_NO_TABLE_PROPETY_FOUND</code> | <code>Table property (%s) does not exist.</code> |
 | <code>ERR-02017</code> | <code>ERR_QP_NO_TABLE_PROPETY_CONVERT</code> | <code>Error in converting table property. Cannot convert string (%s) to integer.</code> |
@@ -724,7 +809,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-02098</code> | <code>ERR_QP_NOT_EQUJOIN</code> | <code>Error in joining tables. Only equi-join is allowed.</code> |
 | <code>ERR-02099</code> | <code>ERR_QP_JOIN_OR</code> | <code>Error in joining tables. The OR condition for a join predicate is not allowed.</code> |
 | <code>ERR-02100</code> | <code>ERR_QP_JOIN_FUNCTION_EXPR</code> | <code>Error in joining tables. The join predicate cannot use functions.</code> |
-| <code>ERR-02101</code> [JOIN エラーの対処](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_JOIN_PERMUTATION</code> | <code>Error in joining tables. Cannot join without join predicate.</code> |
+| <code>ERR-02101</code> [JOIN エラーの対処](/ja/dbms/sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_JOIN_PERMUTATION</code> | <code>Error in joining tables. Cannot join without join predicate.</code> |
 | <code>ERR-02102</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_NOT_EXIST</code> | <code>Collector (%s.%s) does not exist.</code> |
 | <code>ERR-02103</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_ALREADY_EXISTS</code> | <code>The collector (%s.%s) already exists.</code> |
 | <code>ERR-02104</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_NO_TEMPLATE_EXISTS</code> | <code>The template file (%s) does not exist.</code> |
@@ -859,10 +944,10 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-02233</code> | <code>ERR_QP_INSERT_VALUE_LOCATION</code> | <code>Error occurred at column (%u): (%s)</code> |
 | <code>ERR-02234</code> | <code>ERR_QP_SET_OP_COUNT</code> | <code>Set operator column counts do not match (%d and %d).</code> |
 | <code>ERR-02235</code> | <code>ERR_QP_SERIES_BY</code> | <code>SERIES BY clause is not allowed here.</code> |
-| <code>ERR-02236</code> [JOIN エラーの対処](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_TOO_MANY_TABLES_IN_JOIN</code> | <code>For a table list in FROM clause, The number of tables should be less than 32.</code> |
+| <code>ERR-02236</code> [JOIN エラーの対処](/ja/dbms/sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_TOO_MANY_TABLES_IN_JOIN</code> | <code>For a table list in FROM clause, The number of tables should be less than 32.</code> |
 | <code>ERR-02237</code> | <code>ERR_QP_INDEX_NOT_CREATED_ON_TABLE</code> | <code>The index &lt;%s&gt; is not an index for the table &lt;%s&gt;.</code> |
 | <code>ERR-02238</code> | <code>ERR_QP_NO_JOIN_TYPE</code> | <code>This type of join is not allowed.</code> |
-| <code>ERR-02239</code> [ウィンドウ関数を使用できる位置](../sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_INVALID_USE_AGGR_FUNC</code> | <code>Invalid use of aggregation function.</code> |
+| <code>ERR-02239</code> [ウィンドウ関数を使用できる位置](/ja/dbms/sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_INVALID_USE_AGGR_FUNC</code> | <code>Invalid use of aggregation function.</code> |
 | <code>ERR-02240</code> | <code>ERR_QP_INVALID_COLUMN_TYPE_FOR_FETCH</code> | <code>Cannot fetch column with type (%s).</code> |
 | <code>ERR-02241</code> | <code>ERR_QP_UNSUPPORTED_JOIN_TABLES</code> | <code>Join between LOG table and fixed table is not supported in Cluster Edition.</code> |
 | <code>ERR-02242</code> | <code>ERR_QP_EQUIJOIN_WITH_LOGTABLE_JOIN</code> | <code>Only equality predicates are supported when joining LOG tables in Cluster Edition.</code> |
@@ -973,7 +1058,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-02348</code> | <code>ERR_QP_ALTER_SET_PROP_NOT_SUPPORT_ON_CLUSTER</code> | <code>Alter table set %s not support on cluster.</code> |
 | <code>ERR-02349</code> | <code>ERR_QP_BIND_VARIABLE_NOT_SUPPORTED_NEW_TAG</code> | <code>Bind variable is not supported for new tag.</code> |
 | <code>ERR-02350</code> | <code>ERR_QP_WINDOW_FUNCTION_OVER_EXISTS</code> | <code>The function (%s) requires OVER clause.</code> |
-| <code>ERR-02351</code> [ウィンドウ関数を使用できる位置](../sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_NO_WINDOW_CONTEXT</code> | <code>Window function is allowed only in SELECT list.</code> |
+| <code>ERR-02351</code> [ウィンドウ関数を使用できる位置](/ja/dbms/sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_NO_WINDOW_CONTEXT</code> | <code>Window function is allowed only in SELECT list.</code> |
 | <code>ERR-02352</code> | <code>ERR_QP_FUNCTION_OVER</code> | <code>OVER clause is not applicable on (%s).</code> |
 | <code>ERR-02353</code> | <code>ERR_QP_OVER_INVALID_TYPE</code> | <code>Invalid data type (%s) in OVER clause.</code> |
 | <code>ERR-02354</code> | <code>ERR_QP_OVER_CONSTANT</code> | <code>Constant is not allowed in OVER clause.</code> |
@@ -1080,7 +1165,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-02860</code> | <code>ERR_QP_DDL_RESUME</code> | <code>Failed to resume the transaction after DDL. Reconnect.</code> |
 | <code>ERR-02861</code> | <code>ERR_QP_VIEW_COLUMN_CHANGED</code> | <code>View column (%s.%s) no longer matches its source. Recreate the view.</code> |
 
-### `ERR-03000`–`ERR-03999` (65)
+### `ERR-03000`–`ERR-03999` (65) {#err-03000err-03999-65}
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -1150,7 +1235,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-03214</code> | <code>ERR_MM_DBS_OPEN_FAIL</code> | <code>Failed to open dbs(%s) directory.</code> |
 | <code>ERR-03215</code> | <code>ERR_MM_ALTER_SESSION</code> | <code>ALTER SESSION statement is not supported.</code> |
 
-### `ERR-04000`–`ERR-04999` (23)
+### `ERR-04000`–`ERR-04999` (23) {#err-04000err-04999-23}
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -1178,7 +1263,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-04021</code> | <code>CMI_OS_NOT_SUPPORT_FUNCTION</code> | <code>Function&#91;%s&#93; is not supported in this OS&#91;%s&#93;</code> |
 | <code>ERR-04999</code> | <code>ERR_QP_ROLLUP_NOT_SUPPORTED_ON_DISTANCE_AXIS</code> | <code>ROLLUP is not supported on DISTANCE axis TAG table.</code> |
 
-### `ERR-05000`–`ERR-05999` (3)
+### `ERR-05000`–`ERR-05999` (3) {#err-05000err-05999-3}
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -1186,7 +1271,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-05001</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>AD_COLLECTOR_ERR_ALREADY_RUNNING</code> | <code>Collector(%s) is already running.</code> |
 | <code>ERR-05002</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>AD_MANAGER_GENERATE_ERROR</code> | <code>msg does not used</code> |
 
-### `ERR-06000`–`ERR-06999` (35)
+### `ERR-06000`–`ERR-06999` (35) {#err-06000err-06999-35}
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -1226,7 +1311,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-06033</code> | <code>ERR_LM_ABORT_CONN_FREED</code> | <code>connection object for (%s) has been freed. please retry.</code> |
 | <code>ERR-06034</code> | <code>ERR_LM_ABORT_SEND_RETRY_COUNT_EXHAUSETED</code> | <code>The number of send repetitions has been exhausted.</code> |
 
-### `ERR-07000`–`ERR-07999` (50)
+### `ERR-07000`–`ERR-07999` (50) {#err-07000err-07999-50}
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -1281,7 +1366,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-07048</code> | <code>ERR_XM_QUEUE_TIMEOUT</code> | <code>Queue timeout.</code> |
 | <code>ERR-07049</code> | <code>ERR_XM_VERSION_UNMATCHED</code> | <code>XM version does not match. (%d - %d)</code> |
 
-### `ERR-08000`–`ERR-08999` (109)
+### `ERR-08000`–`ERR-08999` (109) {#err-08000err-08999-109}
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -1395,7 +1480,7 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 | <code>ERR-08107</code> | <code>ERR_CC_MESSAGE_EXPIRED</code> | <code>Expired message (%llu) received.</code> |
 | <code>ERR-08108</code> | <code>ERR_CC_SNAPSHOT_FAIL</code> | <code>Snapshot failed: %s</code> |
 
-### `ERR-09000`–`ERR-09999` (11)
+### `ERR-09000`–`ERR-09999` (11) {#err-09000err-09999-11}
 
 | コード | シンボル | メッセージ原文 |
 |------|------|------|
@@ -1413,9 +1498,9 @@ Standard Edition でもウィンドウの入れ子や WHERE での直接呼び�
 
 <!-- END GENERATED NFX ERROR CATALOG -->
 
-## エラーコードの確認方法
+## エラーコードの確認方法 {#checking-error-codes}
 
-- machsqlまたはドライバーが返すエラー文字列を確認します。
-- サーバーログは`$MACHBASE_HOME/trc/`内のトレースログを確認します。
+- machsql またはドライバーが返すエラー文字列を確認します。
+- サーバーログは `$MACHBASE_HOME/trc/` 内のトレースログを確認します。
 
-エラー発生後に原因を特定できない場合は、[サーバーログの分析](/dbms/operations-configuration-recovery/diagnosis-observability/#log-diagnosis-logs-log-server-logs)と[障害の兆候の確認](/dbms/operations-configuration-recovery/diagnosis-observability/#monitoring-capacity-failure)を参照してください。
+エラー発生後に原因を特定できない場合は、[サーバーログの分析](/ja/dbms/operations/admin/diagnosis-observability/#log-diagnosis-logs-log-server-logs)と[障害の兆候の確認](/ja/dbms/operations/admin/diagnosis-observability/#monitoring-capacity-failure)を参照してください。

@@ -1,52 +1,54 @@
 ---
-type: docs
-title: '1.4 次に読む文書の選択'
-weight: 40
+type: dbms
+title: 作業別の学習ガイド
+weight: 95
 toc: true
+description: センサー収集、CSV の検査、アプリ開発、障害対応など、担当する作業に合ったページから読み始めてください。
 aliases:
   - /dbms-9.0/getting-started/choose-next-doc/
 ---
 
 {{< dbms_since >}}
 
-クイックスタートでは、1行を保存して検索しました。実際のシステムでは、データの形式に加えて、
-変更方法、時刻の基準、クエリパターン、保持期間も決定します。
+## すぐに試せる実習 {#hands-on-exercises}
 
-## 設計前に確認すること
+{{< dbms-cards >}}
+getting-started/first-sensor|温度センサーから始める|タグ名と測定時刻で最初のデータを保存します。
+getting-started/first-file|テーブルを作る前に CSV を開く|サーバー上のファイルの列と値を SQL で確認します。
+ingestion/validate-load|ファイル内のエラー行を探す|検証結果から不正な値と重複キーを調べ、必要な行だけを再処理します。
+getting-started/first-query|最新の測定値と変化量を求める|同じセンサーの測定履歴を比較します。
+getting-started/first-python|Python から照会する|プログラムで接続し、照会結果を処理します。
+cookbook|業務の実例を試す|設備停止、欠測値、使用量計算、文書検索の例から選びます。
+{{< /dbms-cards >}}
 
-- 同じ対象の値を時系列に蓄積しますか。それとも現在の状態を上書きしますか。
-- 計測・発生時刻とサーバー受信時刻のどちらをクエリの基準にしますか。
-- 特定タグの範囲検索、複数列の検索、キー検索、結合のうち、よく実行する処理は何ですか。
-- 遅延到着、重複、誤った値をどう処理しますか。
-- 元データと集計をそれぞれどれだけ保持しますか。再起動後も残す必要があるデータは何ですか。
-- 計測周期が異なる値を同じ行で比較したり、チャートへ送る行数を減らしたりする必要がありますか？
-- DBへロードせず、サーバーのファイルを照会する必要がありますか？
-- 文や文書を意味で検索し、根拠を示す必要がありますか？
-- 必要な機能はどの Edition で利用できますか。
+## 設計前に確認すること {#questions-to-answer-before-designing}
 
-## 次に読む文書
+温度センサーを 2 台設置したとします。片方は毎秒、もう片方は 10 秒ごとに温度を送信します。どのように記録を比較するかは、知りたいことによって変わります。
 
-| 作業 | 次の文書 |
-|---|---|
-| 時系列履歴、保存、クエリの原理を理解する | [基本概念](../../core-concepts/) |
-| テーブルタイプと変更ポリシーを決める | [テーブルタイプの選択とスキーマ設計](../../data-modeling-table-design/) |
-| センサー・計測履歴を保存する | [TAG テーブルの利用](../../tag-table-usage/) |
-| イベントとログを収集・検索する | [LOG テーブルの利用](../../log-table-usage/) |
-| 長期間のタグ統計を取得する | [TAG テーブルの ROLLUP](../../tag-rollup-usage/) |
-| 参照データと業務データを管理する | [LOOKUP](../../lookup-table-usage/)、[TRANSACTION](../../rdb-table-usage/) |
-| 再生成できる状態を管理する | [VOLATILE テーブルの利用](../../volatile-table-usage/) |
-| 時刻の異なる観測の結合、サンプリング、最新値の照会 | [時系列分析SQL](../../time-series-sql/) |
-| 読み込まずにサーバーのファイルをSQLで照会する | [DFQ（DIRECT FILE QUERY）](../../dfq/) |
-| 文書を意味で検索し、根拠のある回答を得る | [AIベクトル検索とGraphRAG](../../ai-search-graphrag/) |
-| アプリケーションから入力・クエリを行う | [開発とアプリケーション連携](../../development-tools-integration/) |
-| クエリと収集の性能を改善する | [性能チューニング](../../performance-tuning/) |
-| SQL 構文と型を確認する | [SQL リファレンス](../../reference/sql/) |
-| 運用・バックアップ・権限を設定する | [運用・設定・復旧](../../operations-configuration-recovery/)、[アカウントと権限](../../security-access-control/) |
-| エラーの原因を確認する | [トラブルシューティング](../../troubleshooting/) |
+| 必要な情報 | 先に決めること | 次に読むページ |
+|---|---|---|
+| 現在と 1 時間前の温度 | 同じ対象の履歴を蓄積するか、最新の状態だけを残すか | [テーブルの選択](/ja/dbms/schema-design/)、[TAG](/ja/dbms/tables/tag/)、[VOLATILE](/ja/dbms/tables/volatile/) |
+| 設備が停止したときの直前の温度 | 発生時刻と受信時刻のどちらで結合するか | [LOG](/ja/dbms/tables/log/)、[停止直前の状態](/ja/dbms/cookbook/before-stop/) |
+| 2 台のセンサーの温度差 | 同じ時刻の値がないとき、直前の値、最も近い値、補間値のどれを許容するか | [時系列 JOIN の選択](/ja/dbms/query/joins/) |
+| 1 か月分の記録を 1 枚のグラフに表示 | 区間ごとの統計を計算するか、元の観測点から一部を選ぶか | [SAMPLE BY](/ja/dbms/query/sample/), [SUBSAMPLE](/ja/dbms/query/subsample/) |
+| 遅延到着と重複入力 | 訂正可能な範囲と重複を判定するキー | [変更ポリシー](/ja/dbms/schema-design/alter-data-mutation-policy/)、[入力方法](/ja/dbms/ingestion/) |
+| 設備別の月次集計と事故の再現 | 元データと集計データをそれぞれいつまで保持するか | [ROLLUP](/ja/dbms/tables/rollup/)、[保存ポリシー](/ja/dbms/operations/admin/policy-data-retention/) |
 
-時系列分析SQL、DFQ、AIベクトル検索はStandard Editionの機能です。Cluster Editionを
-検討する場合は、[Edition の概念](../../core-concepts/concepts-edition/)で機能差を先に
-確認してください。
+## 次に読む文書 {#next-paths}
 
-まず代表的なデータとよく使うクエリを決め、小規模に実行します。入力速度、クエリの遅延、
-保存領域を測定してから、収集方式、インデックス、集計、保持ポリシーを調整します。
+| 作業 | 最初に読むページ | 併せて確認すること |
+|---|---|---|
+| 保存と照会の仕組みを理解する | [基本概念](/ja/dbms/concepts/) | [ストレージと SQL 実行の仕組み](/ja/dbms/architecture/storage/) |
+| マスターデータと作業履歴を管理する | [LOOKUP](/ja/dbms/tables/lookup/) | [TRANSACTION](/ja/dbms/tables/transaction/) |
+| サーバーのファイルを照会し結果を出力する | [ファイルの直接照会](/ja/dbms/files/read/) | [ファイルに保存](/ja/dbms/files/export/) |
+| アプリケーションから入力・クエリを行う | [接続方式の選択](/ja/dbms/connect/selection-integration-method/) | [SDK 対応表](/ja/dbms/connect/sdk-support-scope/) |
+| SQL の作成時や実行時のエラーを調べる | [SQL リファレンス](/ja/dbms/sql/) | [エラー番号一覧](/ja/dbms/reference/error-codes/) |
+| 設備文書を検索し、根拠に基づいて回答する | [AI とベクトル検索](/ja/dbms/ai-search/) | [設備資料の検索](/ja/dbms/cookbook/manual-search/) |
+| 運用、バックアップ、権限を設定する | [運用とデプロイ](/ja/dbms/operations/) | [バックアップと復旧](/ja/dbms/operations/admin/backup-restore-mount/)、[アカウントと権限](/ja/dbms/operations/security/) |
+| 入力・照会の遅延や障害を調査する | [トラブルシューティング](/ja/dbms/troubleshooting/) | [性能チューニング](/ja/dbms/operations/tuning/) |
+
+## 実環境に適用する前に {#before-using-your-own-data}
+
+1. 使用中のバージョンとエディションを確認します。Machbase 9.0 の時系列拡張 SQL、DFQ、AI ベクトル検索の実習は Standard Edition を使います。Cluster Edition は[エディション別対応表](/ja/dbms/reference/support-scope-constraints/edition/)で対象範囲を確認してください。
+2. 少量の代表データを入力し、頻繁に使うクエリの結果を確認します。再起動後も必要な履歴と、再作成できる状態を分けて考えます。
+3. 実際の入力速度、照会の遅延、保存容量を測定し、収集方法、インデックス、集計、保存ポリシーを調整します。

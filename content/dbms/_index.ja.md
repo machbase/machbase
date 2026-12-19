@@ -1,59 +1,54 @@
 ---
-type: docs
-title: 'Machbase DBMS 統合マニュアル'
+type: dbms
+title: Machbase V9 · エッジで稼働する産業用データプラットフォーム
 weight: 30
-toc: true
+toc: false
+outputs:
+- html
+- rss
+- markdown
+- dbmssearch
+description: Machbase V9 は、センサーの履歴、停止アラーム、作業記録、保守文書を設備の近くでまとめて分析できる産業用データプラットフォームです。
 aliases:
   - /dbms-9.0/
 ---
 
-このマニュアルでは、Machbase DBMS 8.5、8.7、9.0のインストール、テーブルの利用方法、
-アプリケーション開発、運用、セキュリティ、SQL構文を説明します。
+{{< dbms-start >}}
 
-初めて利用する場合は、1章の SQL 演習を実行し、2章でデータモデルとストレージ・運用の原理を学びます。
-システムを設計する場合は、4章のテーブル選択基準を確認してから、必要なテーブルの章に進んでください。
-利用中の機能の正確な構文やサポート範囲は20章で確認できます。
+## 現場の作業から始める {#start-with-a-task-on-the-factory-floor}
 
-## バージョンタグを確認する
+{{< dbms-cards >}}
+getting-started|インストールと接続|環境に合った方法でインストールし、最初の 1 行を取得します。
+schema-design|データに合うテーブルを選ぶ|センサーの履歴、アラーム、部品表、作業指示に合う構造を設計します。
+ingestion|データを取り込む|連続して届く測定値の記録と、ファイルの一括取込を試します。
+files|SQL でファイルを読む|CSV、Parquet、MCAP を直接照会し、別の形式で保存します。
+query|時刻の異なるデータを結び付ける|イベント直前の値、最も近い実測値、補間値を比較します。
+ai-search|保守文書と設備の関係を調べる|キーワード検索、ベクトル検索、再帰 SQL で根拠をたどります。
+{{< /dbms-cards >}}
 
-既定の基準は8.5.0です。章とページの先頭に主な内容の基準バージョンを表示します。個別の機能や演習に必要なバージョンは、該当箇所のタグを確認してください。
+## モーターが停止したとき、何を確認しますか？ {#what-happened-when-the-motor-stopped}
 
-8.5.0のタグには8.5より前から利用できた機能も含まれます。それ以降のタグは機能の最低対応バージョンを示します。
+午前 10 時、生産ラインでモーターの停止アラームが鳴りました。設備担当者が必要とするのは、停止直前の温度、振動波形、直近の整備内容、その機種の点検手順です。現場のエッジサーバーに記録を集めておくと、設備のそばでこれらの情報をまとめて確認できます。
 
-| タグ | このマニュアルの範囲で最初に対応したバージョン | 例 |
-|---|---|---|
-| {{< dbms_since "v8.5.0" >}} | 8.5.0以前 | [TAGテーブル](./tag-table-usage/overview-use-criteria/)、[LOGテーブル](./log-table-usage/overview-use-criteria/) |
-| {{< dbms_since "v8.7.0" >}} | 8.7.0 | [数値ARRAY](./reference/sql/types/array/)、[LOOKUP・VOLATILEのAUTO_INCREMENT](./reference/sql/syntax/auto-increment-syntax/) |
-| {{< dbms_since "v9.0.0" >}} | 9.0.0 | [ウィンドウ関数の TEXT キー](./reference/sql/syntax/window-function-over-syntax/#text-partition)、[MCAP から JPEG と PNG を取り出す](./dfq/formats/mcap/#mcap-images)、[数値配列の保存と復元](./dfe/types/#numeric-arrays)、[READ による複数ファイルの照会](./dfq/multiple-files/#input-methods)、[S3 Parquet プレフィックス](./dfq/remote-read/s3/#s3-parquet-prefix)、[ベクトル検索](./ai-search-graphrag/), [データ型](./reference/sql/types/)、[タイムゾーン](./time-series-sql/time-zones/)、[DDL とトランザクション](./rdb-table-usage/transaction/#ddl90)、[9.0 への移行](./reference/support-scope-constraints/compatibility-version/#upgrade90) |
+{{< dbms-path "停止原因を調べる手順" "[アラーム時刻](/ja/dbms/tables/log/)" "[直前の温度](/ja/dbms/cookbook/before-stop/)" "[振動波形](/ja/dbms/cookbook/array-export/)" "[整備履歴](/ja/dbms/tables/transaction/)" "[点検手順書](/ja/dbms/cookbook/manual-search/)" >}}
 
-非対応の表示は、その項目が初めて使えなくなったバージョンを示します。旧環境の運用には該当バージョンの説明と例を参照してください。
+[PRESS-07 の停止原因を調べる](/ja/dbms/getting-started/press-incident/) · [エッジで処理する理由](/ja/dbms/getting-started/edge-platform/) · [産業データの活用例 25 選](/ja/dbms/cookbook/)
 
-- {{< dbms_version_status "unsupported" "v8.7.0" >}} [DB HTTP/REST, WebAdmin, STREAM, Result Cache, MachCLI](./reference/support-scope-constraints/compatibility-version/#removed-features-870)
-- {{< dbms_version_status "unsupported" "v9.0.0" >}} [Collectorと旧ストレージの設定](./reference/support-scope-constraints/compatibility-version/#removed-features-900)
+## 運用とトラブルシューティング {#operations-and-troubleshooting}
 
-実行前に最小パッチバージョンとエディションを確認してください。[バージョンと互換性](./reference/support-scope-constraints/compatibility-version/)と[8.5のアーカイブ](../dbms-8.5/)も参照してください。
+{{< dbms-cards >}}
+operations|サービスを運用する|導入前の確認、監視、バックアップと復元、権限管理を行います。
+troubleshooting|症状から原因を探す|接続失敗、行の欠落、時刻のずれ、エラー番号から原因を調べます。
+reference|システムリファレンス|設定名、仮想テーブル、管理ツール、機能の対応範囲を確認します。
+{{< /dbms-cards >}}
 
-## マニュアルの構成
+## 以前のバージョンをお使いの方へ {#using-an-earlier-release}
 
-| 章 | タイトル | 内容 | 基準バージョン |
-|----|------|------|---|
-| 1 | [はじめに](./getting-started/) | 概要、接続確認、クイックスタート、基本コマンド | {{< dbms_since >}} |
-| 2 | [基本概念](./core-concepts/) | テーブルタイプ、時間モデル、データ量の削減、Retention Policy、Edition | {{< dbms_since >}} |
-| 3 | [インストール・デプロイ・アップグレード](./installation-deployment-upgrade/) | 事前準備、Standard Edition、Cluster Edition、アップグレード | {{< dbms_since >}} |
-| 4 | [テーブルタイプの選択とスキーマ設計](./data-modeling-table-design/) | タイプの選択、スキーマ、変更ポリシー、モデリングパターン | {{< dbms_since >}} |
-| 5 | [TAG テーブルの利用](./tag-table-usage/) | TAG 構造、メタデータ、入力、クエリ、補正、運用 | {{< dbms_since >}} |
-| 6 | [TAG テーブルの ROLLUP](./tag-rollup-usage/) | ROLLUP の設計、作成、クエリ、再構築、運用、性能チューニング | {{< dbms_since >}} |
-| 7 | [LOG テーブルの利用](./log-table-usage/) | LOG 構造、入力、テキスト検索 | {{< dbms_since >}} |
-| 8 | [TRANSACTION テーブルの利用](./rdb-table-usage/) | TRANSACTION スキーマ、DML、トランザクション、JOIN、バックアップ・リストア | {{< dbms_since "v8.7.0" >}} |
-| 9 | [LOOKUP テーブルの利用](./lookup-table-usage/) | 参照データ、PRIMARY KEY、JSON、一般的な述語を使う DML、JOIN | {{< dbms_since >}} |
-| 10 | [VOLATILE テーブルの利用](./volatile-table-usage/) | インメモリテーブル、UPSERT、状態キャッシュ、再起動とデータ消失 | {{< dbms_since >}} |
-| 11 | [AIベクトル検索とGraphRAG](./ai-search-graphrag/) | ベクトル・Hybrid検索、再帰SQL、根拠に基づく回答 | {{< dbms_since "v9.0.0" >}} |
-| 12 | [DFQ(DIRECT FILE QUERY)](./dfq/) | ローカル・リモートファイルの直接照会、形式別オプション、元データの抽出 | {{< dbms_since "v9.0.0" >}} |
-| 13 | [DFE(DIRECT FILE EXPORT)](./dfe/) | COPYでクエリ結果をローカルファイル、S3、HTTPSに保存 | {{< dbms_since "v9.0.0" >}} |
-| 14 | [時系列分析SQL](./time-series-sql/) | 時間JOIN、最新値、サンプリング、ウィンドウ集計、出所の追跡 | {{< dbms_since "v9.0.0" >}} |
-| 15 | [開発とアプリケーション連携](./development-tools-integration/) | 連携方式、共通概念、言語別SDK/API | {{< dbms_since >}} |
-| 16 | [性能チューニング](./performance-tuning/) | クエリー、取り込み、キャッシュの調整 | {{< dbms_since >}} |
-| 17 | [運用・設定・復旧](./operations-configuration-recovery/) | サーバー管理、バックアップ、Cluster運用 | {{< dbms_since >}} |
-| 18 | [アカウント・権限・アクセス制御](./security-access-control/) | アカウント、権限、AUTH KEY、アクセス制御 | {{< dbms_since >}} |
-| 19 | [トラブルシューティング](./troubleshooting/) | エラーの診断と解決 | {{< dbms_since >}} |
-| 20 | [リファレンス](./reference/) | SQL構文、関数、設定、システムカタログ | {{< dbms_since >}} |
+このマニュアルでは **8.5、8.7、9.0** の機能と使用例を扱います。バージョン表示は各機能のサポート開始時点を示します。8.5 より前から利用できる機能には、対象範囲の先頭である 8.5.0 を表示します。エディション別の対応状況も確認してください。
+
+| 使用中の機能 | 対応バージョンと移行方法 |
+|---|---|
+| DB HTTP/REST, WebAdmin, STREAM, Result Cache, MachCLI | {{< dbms_version_status "unsupported" "v8.7.0" >}} [機能別の移行方法](/ja/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-870) |
+| Collector と従来のストレージ設定 | {{< dbms_version_status "unsupported" "v9.0.0" >}} [収集プログラムと設定の移行](/ja/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-900) |
+
+[バージョン表示の見方](/ja/dbms/release-notes/) · [移行前の確認](/ja/dbms/whats-new/upgrade/) · [エディション比較](/ja/dbms/reference/support-scope-constraints/edition/) · [マニュアル全体の目次](/ja/dbms/reference/manual-map/)

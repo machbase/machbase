@@ -183,8 +183,8 @@ This section is for the database server consists of multiple parts those will be
 
 #### Machbase
 
-Machbase core properties are here,
-please refer [Property section of Machbase Manual](/dbms/config-monitor/property/) for details. And full manual for [Machbase is here](/dbms)
+See the [configuration property reference](/dbms/reference/configuration/configuration/)
+for the Machbase core settings, or open the [DBMS manual](/dbms/).
 
 
 #### Shell

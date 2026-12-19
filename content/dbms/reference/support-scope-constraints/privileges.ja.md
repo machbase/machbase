@@ -1,63 +1,85 @@
 ---
-type: docs
-title: '20.6.7 権限別機能サポート表'
+type: dbms
+title: "作業別の権限一覧"
 weight: 70
 toc: true
+description: "接続、スキーマ変更、入力、検索に必要な権限を、それぞれ必要な対象にだけ付与します。"
 aliases:
   - /dbms-9.0/reference/support-scope-constraints/privileges/
 ---
 
+たとえば工場 A のファイルを開けてもロードが拒否される場合は、ファイルを読み取るアカウントと対象テーブルの所有者を個別に確認してください。`VALIDATE` で検査するだけでも実際のロードに必要な権限が確認されます。[ローカルファイルのロード権限](/ja/dbms/files/read/operations/#load-access) · [アカウントと権限](/ja/dbms/operations/security/)
+
 {{< dbms_since >}}
 
-Machbaseの権限は、適用範囲に応じて**データベース権限**と**テーブル権限**に分かれます。
+## 権限エラーの確認順序 {#how-to-investigate-a-privilege-error}
 
-## データベース権限
+1. アプリがどのサーバーのどの DB に **どのユーザー** で接続したかを確認します。8.7 以降の Standard では[現在の DB の照会](/ja/dbms/sql/syntax/database-syntax/#checking-the-current-database)を利用できます。
+2. データベースに接続できても、別のユーザーのテーブルを照会したり変更したりする権限は別です。`factory_a.sys.sensor_log` は `factory_a` DB で `SYS` が所有する `sensor_log` を指します。
+3. [テーブルごとの対応表](/ja/dbms/reference/support-scope-constraints/table-types-type/)で操作自体がサポート対象か確認します。LOG に対する通常の `UPDATE` は、権限を追加しても実行できません。
+4. ファイルを扱う作業では、以下の[読み取りと書き込みの方向](#file-actions)を区別します。
 
-データベース権限は、指定したアクティブデータベースの範囲に適用します。`MOUNT`は
-`MACHBASEDB`に付与します。マウント済みデータベースへのアクセスには、`USAGE`と
-テーブルの`SELECT`権限を個別に付与します。
+## データベース権限 {#database-privileges}
 
-| 権限 | 許可する操作 | デフォルトで保有 |
+アクティブなデータベースには直接接続するか `USE` で切り替えられます。バックアップを接続する `MOUNT` 権限は `MACHBASEDB` に対して付与します。すでにマウント済みのバックアップを読むユーザーには、その DB の `USAGE` と対象テーブルの `SELECT` を付与します。[マウント済みのバックアップ](/ja/dbms/reference/support-scope-constraints/backup-mount/#image-type)は読み取り専用であり、`USE` による切り替えや書き込みはできません。
+
+| 権限 | 許可する操作 | 既定付与 |
 |------|-------------|:--------:|
-| `CONNECT` | アクティブデータベースへの接続、`USE`、オブジェクトの探索 | O（MACHBASEDB互換） |
-| `CREATE` | テーブル、ビュー、インデックス、ロールアップ、テーブルスペース、保持ポリシーの作成 | O |
-| `DROP` | テーブル、ビュー、インデックス、ロールアップ、テーブルスペース、保持ポリシーの削除 | O |
-| `ALTER` | テーブル構造の変更、`ALTER SYSTEM`の実行 | X |
-| `BACKUP` | `BACKUP DATABASE`の実行 | X |
-| `MOUNT` | `MOUNT DATABASE` / `UMOUNT DATABASE`の実行 | X |
-| `USAGE` | マウント済みデータベースの探索 | X |
-| `DDL` | CREATE + DROPの組み合わせ（複合権限） | — |
-| `ALL` | CONNECT、CREATE、DROP、ALTER、BACKUPを一括付与 | — |
+| `CONNECT` | アクティブ DB への接続、`USE`、オブジェクトの参照 | O（MACHBASEDB 互換） |
+| `CREATE` | テーブル、ビュー、インデックス、ROLLUP、テーブルスペース、保持ポリシーの作成 | O |
+| `DROP` | テーブル、ビュー、インデックス、ROLLUP、テーブルスペース、保持ポリシーの削除 | O |
+| `ALTER` | テーブル構造の変更、`ALTER SYSTEM` の実行 | X |
+| `BACKUP` | `BACKUP DATABASE` の実行 | X |
+| `MOUNT` | `MOUNT DATABASE` / `UMOUNT DATABASE` の実行 | X |
+| `USAGE` | マウントした DB の参照 | X |
+| `DDL` | CREATE + DROP の組み合わせ（複合権限） | — |
+| `ALL` | CONNECT、CREATE、DROP、ALTER、BACKUP を一括付与 | — |
 
-> 「デフォルトで保有 O」は、`CREATE USER`で作成したユーザーの`MACHBASEDB`に対する互換性維持用のデフォルト権限です。
+> 既定付与欄の O は、`CREATE USER` で作成したユーザーが `MACHBASEDB` に対して既定で持つ互換用権限を示します。
 > 他の論理データベースの権限は個別に付与します。
 
-## テーブル権限
+`DDL` は `CREATE` と `DROP` をまとめた権限です。列の追加には別途 `ALTER` が必要です。データベースの `ALL` にも、ほかのユーザーのテーブルで行を読み書きする DML 権限、`MOUNT`、`USAGE`、ファイルへのアクセス権限は含まれません。
 
-テーブル権限は、特定テーブルに対するDML操作を制御します。
+## テーブル権限 {#table-privileges}
+
+テーブル権限は、特定テーブルに対する DML 操作を制御します。
 
 | 権限 | 許可する操作 |
 |------|-------------|
-| `SELECT` | 特定テーブルのSELECTによる参照 |
-| `INSERT` | 特定テーブルへのINSERT |
-| `DELETE` | 特定テーブルのDELETE |
-| `UPDATE` | 特定テーブルのUPDATE |
-| ALL | SELECT、INSERT、DELETE、UPDATEの組み合わせ |
+| `SELECT` | 特定テーブルの SELECT による参照 |
+| `INSERT` | 特定テーブルへの INSERT |
+| `DELETE` | 特定テーブルの DELETE |
+| `UPDATE` | 特定テーブルの UPDATE |
+| `ALL` | `SELECT`、`INSERT`、`DELETE`、`UPDATE` の組み合わせ |
 
-## DFQのREAD権限
+## DFQ の READ 権限 {#dfq-read-privileges}
 
 {{< dbms_since "v9.0.0" >}}
 
 | 権限 | 許可する操作 |
 |---|---|
-| READ ON DIRECTORY | 指定サーバーディレクトリーと配下のローカルファイル読込 |
-| READ ON ENDPOINT | 実接続先と認証元の組み合わせに対応するリモート読込 |
+| `READ ON DIRECTORY` | 指定されたサーバーのディレクトリと配下のローカルファイルの読み取り |
+| `READ ON ENDPOINT` | 実際の接続先と認証元の組み合わせが一致するリモートファイルの読み取り |
 
-Standard Editionで、現在のDBと利用者ごとに付与します。
-VIEWでも実行者のREAD権限を検査します。
-[DFQファイル読込の権限](../../../security-access-control/privileges/#dfq-파일-읽기)で付与・回収・検証を確認してください。
+Standard Edition で、現在の DB と利用者ごとに付与します。 VIEW でも実行者の READ 権限を検査します。 [DFQ ファイル読込の権限](/ja/dbms/operations/security/privileges/#dfq-file-reads)で付与・回収・検証を確認してください。
 
-## GRANT / REVOKE構文
+### ファイル操作ごとの権限 {#file-actions}
+
+9.0 Standard では `READ` は入力元、`COPY` 権限は出力先が対象です。`COPY ... FROM FILE` に必要なファイル権限も、コマンド名にかかわらず `READ` です。
+
+| 作業 | 入力元で確認すること | 出力先で確認すること |
+|---|---|---|
+| ファイルを読み取って照会だけを実行 | 入力元の `READ` | 結果をクライアントへ返す |
+| `VALIDATE COPY` または `COPY ... FROM FILE` | 入力元の `READ` | 対象テーブルの `INSERT` |
+| `VALIDATE INSERT` または `INSERT ... SELECT` | 入力元テーブルの `SELECT` またはファイルの `READ` | 対象テーブルの `INSERT` |
+| 検索結果を `COPY ... TO FILE` で保存 | 入力元テーブルの `SELECT` | 出力先の `COPY` |
+| ファイルを別の形式に変換 | 入力元の `READ` | 出力先の `COPY` |
+
+ローカルパスでは DB サーバープロセスにも適切な読み取り・書き込み権限が必要です。リモートの場合は、実際の接続先のスキーム、ホスト、ポート、認証方式を照合します。[ディレクトリとエンドポイントの出力権限](/ja/dbms/sql/syntax/user-auth-syntax/#grant-copy--revoke-copy)と[ロード検証の実習](/ja/dbms/ingestion/validate-load/)を確認してください。
+
+## GRANT / REVOKE 構文 {#grant-revoke-syntax}
+
+以下のコマンドはアカウントごとに異なる目的で使う例です。既存の DB、ユーザー、テーブルが必要です。`GRANT CONNECT ON DATABASE factory_a` は権限を付与するだけで、実行したセッションの DB は切り替えません。`sys.sensor_data` は **現在の DB** にあるテーブルです。正しい DB で必要な文だけを実行してください。
 
 ```sql
 -- データベース権限を付与
@@ -70,12 +92,17 @@ GRANT ALL ON DATABASE factory_a TO admin_user;
 GRANT SELECT ON sys.sensor_data TO reader_user;
 GRANT INSERT ON sys.sensor_data TO writer_user;
 
+```
+
+次の文は権限を取り消す場合だけ使います。DB、対象テーブル、ユーザーが正しいことを先に確認してください。
+
+```sql
 -- 権限を取り消す
 REVOKE SELECT ON sys.sensor_data FROM reader_user;
 REVOKE BACKUP ON DATABASE factory_a FROM backup_user;
 ```
 
-## 権限が必要な主な操作
+## 権限が必要な主な操作 {#privileges-for-common-operations}
 
 | 操作 | 必要な権限の種類 | 必要な権限 |
 |------|-------------|---------|
@@ -84,14 +111,14 @@ REVOKE BACKUP ON DATABASE factory_a FROM backup_user;
 | `ALTER TABLE` | データベース | ALTER |
 | `BACKUP DATABASE` | データベース | BACKUP |
 | `MOUNT DATABASE` | データベース | MOUNT |
-| テーブルのSELECT | テーブル | SELECT |
-| テーブルのINSERT | テーブル | INSERT |
-| テーブルのUPDATE | テーブル | UPDATE |
-| テーブルのDELETE | テーブル | DELETE |
-| ローカルファイルのREAD | サーバーディレクトリー | READ ON DIRECTORYとサーバーOSの読込権限 |
-| リモートファイルのREAD | リモート接続先 | READ ON ENDPOINTと対応する認証元 |
+| テーブルの SELECT | テーブル | SELECT |
+| テーブルの INSERT | テーブル | INSERT |
+| テーブルの UPDATE | テーブル | UPDATE |
+| テーブルの DELETE | テーブル | DELETE |
+| ローカルファイルの READ | サーバーのディレクトリ | READ ON DIRECTORY とサーバー OS の読込権限 |
+| リモートファイルの READ | リモートのエンドポイント | READ ON ENDPOINT と対応する認証元 |
 
-## 権限の状態確認
+## 権限の状態確認 {#checking-privileges}
 
 ```sql
 SELECT NAME, USER_ID FROM M$SYS_USERS ORDER BY USER_ID;
@@ -103,9 +130,8 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
  ORDER BY DB_NAME, OWNER_NAME, TABLE_NAME;
 ```
 
-SYSは全権限の記録、通常ユーザーは自身の記録を参照します。
-DFQのファイル権限は[対象アカウントでREADを実行](../../../security-access-control/privileges/#dfq-privilege-verification)して確認してください。
+上の 2 番目の照会は `APP_USER` が対象です。例の `reader_user` を調べる場合は条件を `READER_USER` に変更してください。`DB_NAME`、`OWNER_NAME`、`TABLE_NAME` で対象を照合します。SYS は全権限の記録を、一般ユーザーは自分の記録を照会します。ファイルの読み取り権限は[対象アカウントで READ を実行](/ja/dbms/operations/security/privileges/#verifying-dfq-privileges)して確認します。
 
-## 詳細リファレンス
+## 詳細リファレンス {#detailed-reference}
 
-権限モデル全体の説明と例は、[権限管理](/dbms/security-access-control/privileges/)を参照してください。
+権限モデル全体の説明と例は、[権限管理](/ja/dbms/operations/security/privileges/)を参照してください。

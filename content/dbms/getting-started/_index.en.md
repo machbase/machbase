@@ -1,47 +1,42 @@
 ---
-type: docs
-title: '1. Getting Started'
+type: dbms
+title: Getting started
 weight: 10
 toc: true
+description: Choose an exercise based on your environment and goal. If a server is already running, go straight to your first SQL query.
+nextstep: getting-started/edge-platform
 aliases:
   - /dbms-9.0/getting-started/
 ---
 
-{{< dbms_since >}}
+{{< dbms_since >}} Start by connecting and inserting a row. Check the version and edition listed for each exercise.
 
-This chapter is a starting point for readers new to databases and for developers coming from
-another DBMS. It introduces how Machbase DBMS 8.7.0 stores data, then walks through the basic SQL
-workflow by inserting and querying one event.
+## Check your environment {#check-your-environment}
 
-You can read the overview before installing a database. To run the example, you need a running
-DBMS server and its SQL client, `machsql`. The prerequisites in
-[10-Minute Quick Start](./quick-start/) explain how to prepare the server and connection.
+| Your situation | Where to start | What to check |
+|---|---|---|
+| Evaluating Machbase | [Industrial data at the edge](/dbms/getting-started/edge-platform/) | Decide which data to keep on site and what to send to a central system. |
+| Linux with no server installed | [Install and start on Linux](/dbms/operations/install/standard-edition/#linux) | Check the server status with `machadmin -e`. |
+| Windows | [Install on Windows](/dbms/operations/install/standard-edition/#windows) | Check the service status and connection port. |
+| Server already running | [10-minute SQL tutorial](/dbms/getting-started/quick-start/) | Record a service start and compare the event time with the arrival time. |
+| Using the Neo web interface | [SQL editor](/neo/sql/) | Connect to the practice database and view the results in a table. |
 
-## What You Will Learn
+## From first insert to analysis {#from-first-insert-to-analysis}
 
-1. Understand the roles of tables, rows, columns, and SQL.
-2. Distinguish historical records from current state.
-3. Identify Machbase table types for measurements, events, and reference data.
-4. Connect to the server, create a LOG table, and insert and query data.
-5. Compare event time with server arrival time and choose your next learning path.
+Follow the sensor exercises in order. **Insert three readings for motor A → add two for motor B → aggregate in Python.** All three steps use the same table. To combine several types of plant data in one exercise, [investigate the PRESS-07 stop](/dbms/getting-started/press-incident/).
 
-## Reading Order
+{{< dbms-cards >}}
+getting-started/overview|Tables and SQL|Use a motor to explore rows, columns, primary keys, and measurement times.
+getting-started/first-sensor|Your first sensor readings|Store three temperatures with a tag name and time.
+getting-started/first-query|Analyze two motors|Add motor B and compare the latest temperatures and changes for both motors.
+getting-started/first-python|Your first Python program|Summarize the five readings by sensor.
+getting-started/first-file|Your first CSV file|Query a separate input file before you load its contents.
+getting-started/command-cheatsheet|Command cheat sheet|Distinguish shell commands, machsql commands, and SQL.
+{{< /dbms-cards >}}
 
-| Section | What you can do afterward |
-|---|---|
-| [Machbase DBMS Overview](./overview/) | Explain the purpose of a time-series database and the roles of its table types. |
-| [10-Minute Quick Start](./quick-start/) | Connect, insert and query data, and clean up the practice table. |
-| [Basic Command Cheatsheet](./command-cheatsheet/) | Distinguish shell commands from SQL and find common commands. |
-| [Choose the Next Document](./choose-next-doc/) | Find the documents relevant to your data, development tasks, and operations. |
+## Apply this to your data {#apply-this-to-your-data}
 
-The example uses a small SQL `INSERT` so you can inspect the result directly. For continuous,
-high-volume ingestion and error handling, continue with
-[Data Input and Export](/dbms/development-tools-integration/data-input-load-export/).
+Inserting individual rows helps you understand the table structure. Next, [choose an ingestion method](/dbms/ingestion/) and [design your schema](/dbms/schema-design/) for real data.
 
-## DFE · COPY
-
-{{< dbms_since "v9.0.0" >}}
-
-Use COPY to save a SELECT result as one local file, S3 object or HTTPS upload.
-
-[13.1 Getting started](/dbms/dfe/getting-started/) · [COPY TO FILE](/dbms/reference/sql/syntax/copy-syntax/)
+{{< dbms_since "v9.0.0" >}} To share query results in Standard Edition, follow [Export your first file](/dbms/files/export/getting-started/).
+Use `COPY` to save the result of one statement to a local file, an S3 object, or an HTTPS destination. Check [destination options and syntax](/dbms/sql/syntax/copy-syntax/). Continue with [saving results to a file](/dbms/files/export/getting-started/) or [choose a task](/dbms/getting-started/choose-next-doc/).

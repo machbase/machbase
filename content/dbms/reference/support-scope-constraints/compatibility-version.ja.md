@@ -1,15 +1,30 @@
 ---
-type: docs
-title: '20.6.10 バージョンと互換性'
+type: dbms
+title: "バージョン別の動作変更とサポート終了履歴"
 weight: 100
 toc: true
+description: "使用中の機能名から移行方法を探し、サポート終了と動作変更を区別します。"
 aliases:
   - /dbms-9.0/reference/support-scope-constraints/compatibility-version/
 ---
 
+移行を計画するときは、**従来のサーバーでしかできない作業** を最初に洗い出してください。たとえば、8.5 の STREAM 定義を残したり、8.7 の物理 DB からデータをエクスポートしたりするには、従来の環境が必要です。元のインストールホーム、設定、復元可能なバックアップを維持したまま、[現行サーバーのビルド、エディション、ファイル形式](/ja/dbms/operations/install/validation-checklist/#version)を記録します。
+
+| インストール済みのバージョン | 最初に確認すること |
+|---|---|
+| 8.5 | [8.7 以降サポートされない項目](#removed-features-870)を確認。9.0 へ直接移行する場合は [9.0 のサポート終了項目](#removed-features-900)も確認 |
+| 8.7 | [SQL と SDK の動作変更](#upgrade90)と[ストレージ形式](#dbms-90-array-meta) |
+| 9.0 | [再設定が必要な項目とサポートが終了した機能](#removed-features-900) |
+
+> **8.5・8.7 から 9.0 へ移行する場合**、物理 DB ファイルとバックアップイメージの META が異なります。
+> 以前のバックアップを 9.0 で直接マウントしたり復元したりしないでください。
+> [旧サーバーでエクスポート → 別 DB にロード → 結果を照合](/ja/dbms/operations/install/upgrade/#storage-format-migration)の順に進めます。
+
+[インストールとデータ移行の手順](/ja/dbms/operations/install/upgrade/)で移行前後の確認作業を調べます。
+
 {{< dbms_since >}}
 
-8.5または8.7から移行する前に互換性を確認してください。非対応の表示は、その機能をサポートしなくなった最初のバージョンを示します。
+8.5 または 8.7 から移行する前に互換性を確認してください。非対応の表示は、その機能をサポートしなくなった最初のバージョンを示します。
 
 ## 9.0 への SQL とアプリケーションの移行 {#upgrade90}
 
@@ -19,79 +34,74 @@ aliases:
 
 | 項目 | 以前の動作または依存関係 | 9.0 での確認 |
 |---|---|---|
-| [DDL](../../../rdb-table-usage/transaction/#ddl90) | トランザクション中は拒否 | 先行変更が確定するため処理を分離 |
-| [SQL](../../sql/syntax/#one-statement) | 複数の文を一括送信 | 2850 を避けるため1文ずつ送信 |
-| [DATETIME](../../sql/functions/datetime/#iso90) | `.1` が1ミリ秒 | 自動認識は100ミリ秒のため書式を指定 |
+| [DDL](/ja/dbms/tables/transaction/transaction/#ddl90) | 8.7 では明示的トランザクション内の DDL に制限あり | 実行前に先行の変更がコミットされる場合がある。DML と分け、失敗した段階を確認 |
+| [TRUNCATE](/ja/dbms/tables/transaction/transaction/#truncate-and-rollback) | 8.7 の TRANSACTION では全行削除を取り消せた | 9.0 では確定する。取り消す可能性があれば明示的トランザクション内で DELETE を使用 |
+| [SQL](/ja/dbms/sql/syntax/#one-statement) | 1 回の要求で複数の文を送信 | 2850 を避けるため文ごとに分割 |
+| [DATETIME](/ja/dbms/sql/functions/datetime/#iso90) | `.1` が 1 ミリ秒 | 自動認識は 100 ミリ秒のため書式を指定 |
 | ISO | 現地時刻末尾の文字 Z | UTC を示すため現地時刻では削除 |
-| [READ](../../../dfq/read-options/#file90) | INTEGER, DATETIME, LONG | BOOLEAN、DATE、TIME の対応を確認 |
-| [SQLSTATE](../../error-codes/#sqlstate) | 42000、23000 のみ比較 | 詳細コードまたは先頭2文字で分類 |
+| [READ](/ja/dbms/files/read/read-options/#file90) | INTEGER, DATETIME, LONG | BOOLEAN、DATE、TIME の対応を確認 |
+| [SQLSTATE](/ja/dbms/reference/error-codes/#sqlstate) | 42000 と 23000 だけを比較 | 詳細コードまたは先頭 2 文字で分類 |
+| [複数の INNER JOIN](/ja/dbms/sql/syntax/select-syntax/#inner-join-errors) | 結合条件のエラーを 1 つの番号で処理 | 後続テーブルを先に参照した場合は [ERR-02393](/ja/dbms/reference/error-codes/#join-future) を確認。必要な入力が欠けている ERR-02101 と区別 |
 
-9.0 のサーバーと SDK で Native 4.0.5 を使います。8.7 の 4.0.4 接続では新しい日時型を ISO 文字列で交換します。既存の列名は `"TRUE"`、`"FALSE"`
-のように引用します。Broker と Warehouse の版を揃え、新しい型を保存した DB を旧版で開かないでください。
+新しい型を使うには、[サーバーと SDK の両方で Native 4.0.5 に対応していること](/ja/dbms/reference/support-scope-constraints/compatibility-xma-protocol/)を確認してください。8.7 の 4.0.4 接続では、新しい日付・時刻型を ISO 文字列で受け渡します。TRUE、FALSE を列名として使用していた場合は `"TRUE"` のように引用します。Cluster では Broker と Warehouse のバージョンをそろえ、新しい型を格納した DB を旧バージョンで開かないでください。
 
-## 8.7.0の後方互換性
+## 8.7.0 の後方互換性 {#backward-compatibility-in-8-7-0}
 
 {{< dbms_since "v8.7.0" >}}
 
-### クライアントドライバーの互換性
+### クライアントドライバーの互換性 {#client-driver-compatibility}
 
-| サーバーバージョン | 8.5クライアントドライバー | 8.7.0クライアントドライバー |
+| サーバーバージョン | 8.5 クライアントドライバー | 8.7.0 クライアントドライバー |
 |-----------|:---------------------:|:---------------------:|
-| 8.7.0サーバー | 限定的な互換性 | 完全互換 |
-| 8.5サーバー | 完全互換 | 後方互換 |
+| 8.7.0 サーバー | 制限付き互換 | 完全互換 |
+| 8.5 サーバー | 完全互換 | 下位互換 |
 
-- 8.7.0サーバーに8.5クライアントドライバーを使用すると、一部の新機能が動作しない場合があります。
-- 旧バージョンのサーバーまたはドライバーの組み合わせでは、Nullableメタデータが従来の値や判定不能の値で返される場合があります。この値に依存するアプリケーションでは、サーバーとSDKの両方を8.7.0へアップグレードしてください。
-- CASTのすべての変換先の型と長さ・精度オプションを使用するSQLは、8.7.0サーバーでサポートします。同じ要素数の数値ARRAY全体を`CAST(array_expression AS TYPE[N])`で変換する構文も、このバージョンから使用できます。Cluster Editionでは全ノードをCASTとARRAYに対応した同じバージョンにそろえてください。詳細な構文と変換規則は[CAST関数](/dbms/reference/sql/functions/functions-full/#cast)を参照してください。
-- 8.7.0サーバーは`CREATE INDEX IF NOT EXISTS`をサポートします。同じデータベースと所有者に同名のインデックスがある場合、既存の定義を維持して成功するため、繰り返しデプロイした後に実際のインデックスの対応関係を確認してください。旧サーバーではこの構文は使用できません。詳細は[INDEX構文](/dbms/reference/sql/syntax/index-syntax/#create-index-if-not-exists)を参照してください。
-- 8.7.0 Standard Editionサーバーでは、TAGデータUPDATEのNAMEとBASETIMEの条件値に位置指定または名前付きバインドパラメーターを使用できます。旧サーバーでは同じプリペアドUPDATEが`ERR-02190`で拒否される場合があります。条件の形式とSDK APIは[TAGデータUPDATEのバインド](/dbms/reference/sql/syntax/dml-syntax/tag-data-update-syntax/#tag-data-update-predicate-bind)を参照してください。
-- 8.7.0サーバーのBASE DISTANCE TAG統計ビューは、軸列を`*_DISTANCE`という名前と元の`DOUBLE`、`LONG`、`ULONG`型で提供します。従来の`*_TIME`名はエイリアスとして提供せず、既存テーブルもサーバー再起動後に新しいスキーマを使用します。BASE TIME TAGの`*_TIME DATETIME`スキーマは維持します。アプリケーションのSQLと結果マッピングは[TAG別統計ビュー](/dbms/tag-table-usage/query-analysis/#tag-stat-axis-schema)の変換表に従って変更してください。
-- 8.7.0 Standard EditionではSELECT/JOIN計画の改善により、テーブルのスキャン順序とソートしていない結果の返却順序が旧バージョンと異なる場合があります。結果の順序が必要な場合は`ORDER BY`を使用し、アップグレード後は[SELECT/JOINオプティマイザー](/dbms/performance-tuning/performance-query-tuning/#select-join-optimizer)の手順に従って結果と実行計画を併せて確認してください。
-- 8.7.0 JDBCドライバーは、複数ホストURLで接続段階のI/Oエラーが発生すると次のホストへの接続を試みます。旧ドライバーが最初のホストの一部のソケットエラーで接続を終了する環境では、8.7.0 JDBCドライバーに置き換え、[複数ホストへの接続](/dbms/development-tools-integration/jdbc/#jdbc-multi-host)のURLとタイムアウト設定を確認してください。
-- Machbase DBMS 8.7.0は、固定長の数値ARRAYと選択列Appendをサポートします。9.0 の可変長と大きな ARRAY にはサーバーと SDK の両方で Native 4.0.5 以上が必要です。ARRAYを使用するアプリケーションはDBMS 8.7.0サーバーと対応機能を含むSDKビルドを併用し、Cluster Editionでは全ノードを一緒にアップグレードしてください。SQLとAPIの詳細は[数値ARRAY型](/dbms/reference/sql/types/array/)と[Sparse ARRAYと選択列Append API](/dbms/development-tools-integration/data-input-load-export/array-append/)を参照してください。
-- ARRAY列は、Standard EditionのLOG、VOLATILE、LOOKUP、TRANSACTION、TAG METADATAとCluster EditionのLOGテーブルで`ADD COLUMN`と`DROP COLUMN`をサポートします。既存行へのDEFAULT適用のテーブル別の違いは[DDL構文](/dbms/reference/sql/syntax/ddl-syntax/#add-column)を確認してください。
-- ARRAYの公開の位置指定は0始まりです。初期の1始まりのARRAY SQL、疎なオブジェクト、添字付きAppendターゲットを使用するコードでは、各位置を1減らしてください。保存済みARRAYデータと密なARRAYの要素順序は変わらないため、データ移行は不要です。
-- サーバーとSDKのバージョンの組み合わせによる機能差は、[サーバーとSDKの互換性](../compatibility-xma-protocol/)を参照してください。
+- 8.7.0 サーバーに 8.5 クライアントドライバーを使用すると、一部の新機能が動作しない場合があります。
+- 旧バージョンのサーバーまたはドライバーの組み合わせでは、Nullable メタデータが従来の値や判定不能の値で返される場合があります。この値に依存するアプリケーションでは、サーバーと SDK の両方を 8.7.0 へアップグレードしてください。
+- 8.7.0 で追加された CAST の対象型と長さ・精度のオプションは、8.7.0 サーバーで使います。このバージョンから、要素数を変えずに数値 ARRAY 全体を `CAST(array_expression AS TYPE[N])` で変換する構文も使えます。Cluster Edition では、すべてのノードを CAST と ARRAY に対応する同一バージョンで構成します。構文と変換規則の詳細は [CAST 関数](/ja/dbms/sql/functions/functions-full/#cast)を参照してください。
+- 8.7.0 サーバーは `CREATE INDEX IF NOT EXISTS` に対応しています。同じ DB、同じ所有者のインデックス名が一致すると、既存の定義を維持します。再デプロイ後は実際の列とインデックスの種類を再確認してください。旧サーバーではこの構文は使えません。動作の詳細は [INDEX 構文](/ja/dbms/sql/syntax/index-syntax/#create-index-if-not-exists)を参照してください。
+- 8.7.0 Standard Edition サーバーでは、TAG データ UPDATE の NAME と BASETIME の条件値に位置指定または名前付きバインドパラメーターを使用できます。旧サーバーでは同じプリペアド UPDATE が `ERR-02190` で拒否される場合があります。条件の形式と SDK API は[TAG データ UPDATE のバインド](/ja/dbms/sql/syntax/dml-syntax/tag-data-update-syntax/#tag-data-update-predicate-bind)を参照してください。
+- 8.7.0 サーバーの BASE DISTANCE TAG 統計ビューは、軸列を `*_DISTANCE` という名前と元の `DOUBLE`、`LONG`、`ULONG` 型で提供します。従来の `*_TIME` 名はエイリアスとして提供せず、既存テーブルもサーバー再起動後に新しいスキーマを使用します。BASE TIME TAG の `*_TIME DATETIME` スキーマは維持します。アプリケーションの SQL と結果マッピングは[TAG 別統計ビュー](/ja/dbms/tables/tag/query-analysis/#tag-stat-axis-schema)の変換表に従って変更してください。
+- 8.7.0 Standard Edition では SELECT/JOIN 計画の改善により、テーブルのスキャン順序とソートしていない結果の返却順序が旧バージョンと異なる場合があります。結果の順序が必要な場合は `ORDER BY` を使用し、アップグレード後は[SELECT/JOIN オプティマイザー](/ja/dbms/operations/tuning/performance-query-tuning/#select-join-optimizer)の手順に従って結果と実行計画を併せて確認してください。
+- 8.7.0 JDBC ドライバーは、複数ホスト URL で接続段階の I/O エラーが発生すると次のホストへの接続を試みます。旧ドライバーが最初のホストの一部のソケットエラーで接続を終了する環境では、8.7.0 JDBC ドライバーに置き換え、[複数ホストへの接続](/ja/dbms/connect/jdbc/#jdbc-multi-host)の URL とタイムアウト設定を確認してください。
+- 8.7 で数値 ARRAY と選択列 Append が導入されました。9.0 の可変長・大規模 ARRAY には Native 4.0.5 以降に対応したサーバーと SDK を使用します。Cluster Edition では全ノードを一緒にアップグレードします。SQL と API の詳細は[数値 ARRAY 型](/ja/dbms/sql/types/array/)と [Sparse ARRAY と選択列 Append API](/ja/dbms/connect/data-input-load-export/array-append/) を参照してください。
+- ARRAY 列は、Standard Edition の LOG、VOLATILE、LOOKUP、TRANSACTION、TAG METADATA と Cluster Edition の LOG テーブルで `ADD COLUMN` と `DROP COLUMN` をサポートします。既存行への DEFAULT 適用のテーブル別の違いは[DDL 構文](/ja/dbms/sql/syntax/ddl-syntax/#add-column)を確認してください。
+- 配列の要素位置は 0 から始まります。先頭位置を 1 としていた SQL、疎なオブジェクト、要素ごとの Append の対象だけ、位置を 1 ずつ減らします。要素の順序を変えて保存し直す必要はありません。この規則と [META が異なる環境へのデータ移行](#dbms-90-array-meta)は別の話です。
+- サーバーと SDK のバージョンの組み合わせによる機能差は、[サーバーと SDK の互換性](/ja/dbms/reference/support-scope-constraints/compatibility-xma-protocol/)を参照してください。
 
 <a id="removed-features-870"></a>
 
-### 8.7.0で削除された機能
+### 8.7.0 で削除された機能 {#features-removed-in-8-7-0}
 
-{{< dbms_since "v8.5.0" >}} 8.5の設定と運用SQLについては、[8.5設定リファレンス](../../../../dbms-8.5/configuration/property/)と[8.5システム・セッションコマンド](../../../../dbms-8.5/sql-reference/sys-session-manage/)を参照してください。
+{{< dbms_since "v8.5.0" >}} 8.5 で使用していた設定と運用 SQL は[設定リファレンス](/ja/dbms-8.5/configuration/property/)と[システム・セッションコマンド](/ja/dbms-8.5/sql-reference/sys-session-manage/)で確認してください。
 
-Machbase 8.7.0では、次の機能とインターフェースを提供しません。削除された設定、SQL、C APIには
-互換レイヤーがないため、アップグレード前に設定ファイル、運用SQL、アプリケーションを変更してください。
+Machbase 8.7.0 では、次の機能とインターフェースを提供しません。削除された設定、SQL、C API には互換レイヤーがないため、アップグレード前に設定ファイル、運用 SQL、アプリケーションを変更してください。
 
-| 8.5の機能またはインターフェース | 8.7.0の状態 | ユーザーへの影響 | 移行方法 |
+| 8.5 の機能またはインターフェース | 8.7.0 の状態 | ユーザーへの影響 | 移行方法 |
 |--------------------------|------------|-------------|-----------|
-| DB HTTP/REST（`/machbase`、`/machiot`、ポート5657） | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 従来のHTTPクエリとAppendリクエストは使用不可 | SQLCLI、ODBC、JDBC、Python、Go、Node.js、.NET SDKを使用 |
-| WebAdmin/MWA、静的ClusterAdmin UI | {{< dbms_version_status "unsupported" "v8.7.0" >}} | Web UIと関連する起動スクリプトは使用不可 | サーバー・クラスターのコマンドラインツールを使用 |
-| STREAM SQLとカタログ | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 登録済みSTREAMの実行と状態参照は不可 | Fluentdまたはアプリケーションのジョブで処理 |
+| DB HTTP/REST（`/machbase`、`/machiot`、ポート 5657） | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 従来の HTTP クエリと Append リクエストは使用不可 | SQLCLI、ODBC、JDBC、Python、Go、Node.js、.NET SDK を使用 |
+| WebAdmin/MWA、静的 ClusterAdmin UI | {{< dbms_version_status "unsupported" "v8.7.0" >}} | Web UI と関連する起動スクリプトは使用不可 | サーバー・クラスタのコマンドラインツールを使用 |
+| STREAM SQL とカタログ | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 登録済み STREAM の実行と状態参照は不可 | Fluentd またはアプリケーションのジョブで処理 |
 | Result Cache | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 結果キャッシュの設定、状態参照、フラッシュコマンドは使用不可 | インデックス・ROLLUP・クエリ最適化、またはアプリケーションキャッシュを使用 |
-| `machcli.h`と`MachCLI*()` | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 従来のC/C++ソースとバイナリはそのまま使用不可 | Machbase SQLCLIまたはODBCへ移行 |
+| `machcli.h` と `MachCLI*()` | {{< dbms_version_status "unsupported" "v8.7.0" >}} | 従来の C/C++ソースとバイナリはそのまま使用不可 | Machbase SQLCLI または ODBC へ移行 |
 
-#### 8.5 インターフェースの使用手順
+#### 8.5 インターフェースの使用手順 {#using-the-8-5-interfaces}
 
-v8.5 のアーカイブには、[HTTP でのデータ照会](../../../../dbms-8.5/table-types/tag-tables/querying-data/)、
-[HTTP でのデータ追加](../../../../dbms-8.5/table-types/tag-tables/inserting-data/)、
-[STREAM クエリの作成と削除](../../../../dbms-8.5/advanced-features/create-delete/)の手順があります。
-8.5 システムの Result Cache を調べるときは、[設定項目](../../../../dbms-8.5/configuration/property/#rs_cache_enable)と
-[カタログビュー](../../../../dbms-8.5/configuration/virtual-table/#vrs_cache_list)を参照してください。
+v8.5 のアーカイブには、[HTTP でのデータ照会](/ja/dbms-8.5/table-types/tag-tables/querying-data/)、 [HTTP でのデータ追加](/ja/dbms-8.5/table-types/tag-tables/inserting-data/)、 [STREAM クエリの作成と削除](/ja/dbms-8.5/advanced-features/create-delete/)の手順があります。 8.5 システムの Result Cache を調べるときは、[設定項目](/ja/dbms-8.5/configuration/property/#rs_cache_enable)と [カタログビュー](/ja/dbms-8.5/configuration/virtual-table/#vrs_cache_list)を参照してください。
 
 次の機能は名前が似ていますが、引き続きサポートします。
 
 | 維持する機能 | 説明 |
 |-----------|------|
-| Machbase SQLCLI | `<machbase_sqlcli.h>`の`SQL*` API。ODBCとは別のAPI群です。 |
-| ODBC、JDBC、言語別SDK | Python、Go、Node.js、.NETを含む対応ドライバーは引き続き使用できます。 |
-| MachEngine API | 従来の`Mach*` APIを引き続き使用できます。 |
-| PVO Cache | 実行計画オブジェクトを再利用するキャッシュで、削除されたResult Cacheとは異なります。 |
-| Coordinator管理REST | データSQL RESTとは別の管理用APIです。Coordinatorの`/admin/`パスは引き続き使用できます。 |
+| Machbase SQLCLI | `<machbase_sqlcli.h>` の `SQL*` API。ODBC とは別の API 群 |
+| ODBC、JDBC、言語別 SDK | Python、Go、Node.js、.NET を含む対応ドライバーは引き続き使用できます。 |
+| MachEngine API | 従来の `Mach*` API を引き続き使用できます。 |
+| PVO Cache | 実行計画オブジェクトを再利用するキャッシュで、削除された Result Cache とは異なります。 |
+| Coordinator 管理 REST | データ SQL REST とは別の管理用 API です。Coordinator の `/admin/` パスは引き続き使用できます。 |
 
-#### アップグレード前の設定ファイルの整理
+#### アップグレード前の設定ファイルの整理 {#clean-up-configuration-before-upgrading}
 
-次のプロパティが8.7.0の`machbase.conf`に残っていると、不明なプロパティとして扱われ、
-サーバーが起動しません。バイナリを置き換える前にすべて削除してください。
+次のプロパティが 8.7.0 の `machbase.conf` に残っていると、不明なプロパティとして扱われ、サーバーは起動しません。旧サーバー用の元の設定ファイルは保存し、以下のキーは **新しいインストール先に適用するコピーだけから** 削除してください。
 
 ```text
 HTTP_AUTH
@@ -108,11 +118,9 @@ STREAM_THREAD_COUNT
 STREAM_WAIT_MS
 ```
 
-従来のSTREAM定義が必要な場合は、8.5サーバーを停止する前に`V$STREAMS`と関連SQLを別途記録します。
-8.7.0では`SYS_STREAM_STMTS`、`V$STREAMS`、`V$HTTP_STATUS`、`V$RS_CACHE_LIST`、
-`V$RS_CACHE_STAT`は登録されません。
+従来の STREAM 定義が必要な場合は、8.5 サーバーを停止する前に `V$STREAMS` と関連 SQL を別途記録します。 8.7.0 では `SYS_STREAM_STMTS`、`V$STREAMS`、`V$HTTP_STATUS`、`V$RS_CACHE_LIST`、 `V$RS_CACHE_STAT` は登録されません。
 
-アップグレード後、次の各クエリの結果が`0`であることを確認します。
+アップグレード後、次の各クエリの結果が `0` であることを確認します。
 
 ```sql
 SELECT COUNT(*) AS removed_property_count
@@ -133,138 +141,133 @@ WHERE NAME IN (
 );
 ```
 
-### DDLの同時実行の互換性
+### DDL の同時実行の互換性 {#ddl-concurrency-compatibility}
 
-Machbase 8.7.0では、EditionによってDDLの同時実行ポリシーが異なります。
+Machbase 8.7.0 では、Edition によって DDL の同時実行ポリシーが異なります。
 
-| Edition | 8.7.0の動作 | `DDL_LOCK_TIMEOUT` |
+| Edition | 8.7.0 の動作 | `DDL_LOCK_TIMEOUT` |
 |---------|------------|--------------------|
-| Standard | 独立した異なるオブジェクトのDDLを同時に実行可能 | 提供。デフォルト値は`0`（NOWAIT） |
-| Cluster | 従来のカタログ範囲のDDLポリシーを維持 | 提供しない |
+| Standard | 独立した異なるオブジェクトの DDL を同時に実行可能 | 提供。既定値は `0`（NOWAIT） |
+| Cluster | 従来のカタログ範囲の DDL ポリシーを維持 | 提供しない |
 
-Standard Editionで同じオブジェクトや直接関連するオブジェクトのDDLが競合すると、デフォルトでは
-`ERR-02031: Resource busy (<object>)`が即座に返されます。旧バージョンの待機動作を前提とする
-デプロイスクリプトには、アップグレード後に次のいずれかを明示的に適用します。
+Standard Edition で同じオブジェクトや直接関連するオブジェクトの DDL が競合すると、デフォルトでは `ERR-02031: Resource busy (<object>)` が即座に返されます。旧バージョンの待機動作を前提とするデプロイスクリプトには、アップグレード後に次のいずれかを明示的に適用します。
 
-- デプロイ用セッションで`ALTER SESSION SET DDL_LOCK_TIMEOUT = seconds`を使用して待機時間に上限を設定します。
-- `ERR-02031`に限り、回数を制限した再試行と待機間隔を適用します。
+- デプロイ用セッションで `ALTER SESSION SET DDL_LOCK_TIMEOUT = seconds` を使用して待機時間に上限を設定します。
+- `ERR-02031` に限り、回数を制限した再試行と待機間隔を適用します。
 - 再試行前にオブジェクトの状態を確認し、`already exists`、権限エラー、構文エラーは再試行しません。
 
-競合関係と設定方法の詳細は、[DDLの同時実行とロック](/dbms/reference/sql/syntax/ddl-syntax/#ddl-concurrency)を参照してください。
+競合関係と設定方法の詳細は、[DDL の同時実行とロック](/ja/dbms/sql/syntax/ddl-syntax/#ddl-concurrency)を参照してください。
 
-### バックアップファイルの互換性
+### バックアップファイルの互換性 {#backup-file-compatibility}
 
-| バックアップのバージョン | 8.7.0での復元 | 備考 |
+以下は **復元先が 8.7.0 の場合** の表です。9.0 への移行には[物理互換性表](#dbms-90-array-meta)を使います。インスタンス全体を復元するオフライン復元と、バックアップを読み取り専用で開く `MOUNT` ではバージョンの確認方法が異なります。片方の対応状況だけを見て別の手順に進まないでください。
+
+| バックアップのバージョン | 8.7.0 での復元 | 備考 |
 |--------------|:-----------:|------|
-| 8.5バックアップ | O | `MOUNT`または`machadmin -r`を使用 |
-| 8.7.0バックアップ | O | |
-| 8.4以前のバックアップ | △ | バージョンによって異なるためテストが必要 |
-| ソート付きROLLUPを含む8.5.13以降・8.7.3以降のバックアップ | X | 8.7.3以降で復元（[ソート付きROLLUPの互換性](#ordered-rollup-compatibility-873)） |
+| 8.5 バックアップ | O | 対象パッチでのオフライン `machadmin -r` の復元条件を確認。META のメジャーバージョンが異なる場合は 8.7.0 での直接 `MOUNT` は不可。ソート付き ROLLUP には下記の例外を適用 |
+| 8.7.0 バックアップ | O | |
+| 8.4 以前のバックアップ | △ | バージョンによって異なるためテストが必要 |
+| ソート付き ROLLUP がある 8.5.13 以降の 8.5 系または 8.7.3 以降の 8.7 系のバックアップ | X | 8.7.3 以降で復元（[ソート付き ROLLUP の互換性](#ordered-rollup-compatibility-873)） |
+
 
 <a id="ordered-rollup-compatibility-873"></a>
 
-## 8.7.3のソート付きROLLUPの互換性
+## 8.7.3 のソート付き ROLLUP の互換性 {#ordered-rollup-compatibility-in-8-7-3}
 
 {{< dbms_since "v8.5.13" >}} {{< dbms_since "v8.7.3" >}}
 
-- 複合キーFIRST/LASTとソート付きEXTENSION ROLLUP（`EXTENSION ORDER BY`）は8.7.3から対応します。
-  8.5では8.5.13から対応します。
-- ソート付きROLLUPを含むDBやそのバックアップを8.7.2以前で開く、MOUNTする、または復元する運用は非対応です。
-  同じメタバージョンの旧バイナリは検査を通過し、ソート付きオブジェクトを既存EXTとして解釈する可能性があります。
-  戻す場合はソート付きROLLUP導入前のバックアップを復元します。
-- 8.5.13でソート付きROLLUPを作成したDBは、8.7.3以降にアップグレードします。
-- Cluster Editionでは、すべてのbroker・warehouseを同じ対応ビルドで構成します。
+- 複合キー FIRST/LAST とソート付き EXTENSION ROLLUP（`EXTENSION ORDER BY`）は 8.7.3 から対応します。 8.5 では 8.5.13 から対応します。
+- ソート付き ROLLUP を含む DB やそのバックアップを 8.7.2 以前で開く、MOUNT する、または復元する運用は非対応です。同じメタバージョンの旧バイナリは検査を通過し、ソート付きオブジェクトを既存 EXT として解釈する可能性があります。戻す場合はソート付き ROLLUP 導入前のバックアップを復元します。
+- 8.5.13 でソート付き ROLLUP を作成した DB は、8.7.3 以降にアップグレードします。
+- Cluster Edition では、すべての broker・warehouse を同じ対応ビルドで構成します。
 
-詳細は[旧バイナリとロールバック](/dbms/tag-rollup-usage/extension-rollup/#ordered-rollup-compatibility)を参照してください。
+詳細は[旧バイナリとロールバック](/ja/dbms/tables/rollup/extension-rollup/#ordered-rollup-compatibility)を参照してください。
 
-## 正式なアップグレード手順
+<a id="checks-before-replacing-an-installation-ref"></a>
 
-実行順序、対応プラットフォーム、事前確認は[アップグレード](../../../installation-deployment-upgrade/upgrade/)を参照してください。
-このページではSQL・サーバー・クライアントの互換性に関する事実のみを管理します。
+## インストール先を切り替える前の確認 {#checks-before-replacing-an-installation}
 
-## 9.0のCASTと文字コード変換
+[アップグレード手順](/ja/dbms/operations/install/upgrade/)で実行順序と対応プラットフォームを確認してください。META が同じでも、ソート付き ROLLUP を解釈できないパッチがあります。元データを保持し、実際に使うパッチとエディションで復旧テストを行います。
+
+## 9.0 の CAST と文字コード変換 {#9-0-cast-and-character-set-conversion}
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
-| 項目 | 9.0の動作と移行時の確認 |
+| 項目 | 9.0 の動作と移行時の確認 |
 |---|---|
-| 有効UTF-8のVARCHAR/CHAR CAST | バイト長内の完全な文字境界まで保持。1文字も入らなければ実際の空結果 |
-| BLOB/BINARYから文字CAST | HEXでなくUTF-8デコード。不正UTF-8とU+0000はエラー |
-| 文字からBLOB/BINARY CAST | HEX入力の解釈は維持。文字のエンコードにはTEXT_TO_BLOB |
-| CHAR | VARCHARの別名、空白パディングなし |
-| CAST TEXT/CLOB/BLOB/JSON | 従来の32,767バイト出力上限 |
-| BLOB_TO_TEXT / TEXT_TO_BLOB | charset必須。出力基準で最大64 MiB |
-| 数値とDATETIME | epochナノ秒と-1のNULL予約値を維持 |
+| 有効な UTF-8 の VARCHAR・CHAR への CAST | バイト数の上限内で完全な文字の境界まで保持。1 文字も入らなければ実際の空値を返す |
+| BLOB/BINARY から文字 CAST | HEX でなく UTF-8 デコード。不正 UTF-8 と U+0000 はエラー |
+| 文字から BLOB/BINARY CAST | HEX 入力の解釈は従来どおり。通常の文字のエンコードには TEXT_TO_BLOB を使用 |
+| CHAR | VARCHAR の別名、空白パディングなし |
+| CAST TEXT/CLOB/BLOB/JSON | 従来の 32,767 バイト出力上限 |
+| BLOB_TO_TEXT / TEXT_TO_BLOB | charset 必須。出力基準で最大 64 MiB |
+| 数値と DATETIME | epoch ナノ秒と-1 の NULL 予約値を維持 |
 
-以前のHEX CASTを比較・保存していたアプリはSQLを修正してください。
-非UTF-8入力にはBLOB_TO_TEXTで文字コードを明示します。小さい値のHEX文字列にはTO_HEXを使います。
-全バイナリはドライバーのbinary/stream APIで受け取ります。
-実際の空bindと結果にはprotocol 4.0.5対応のサーバー・ドライバーを使います。
-SQLの空リテラルや従来の空文字bindのNULL規則を一括変更する機能ではありません。
-Clusterは対応する同じ版のノードで構成します。
-[CAST](../../sql/functions/functions-full/#cast)と[文字コード関数](../../sql/functions/functions-full/#blob_to_text)を参照してください。
+以前の CAST の HEX 結果を比較・保存していたアプリケーションではクエリを修正します。UTF-8 以外の元データは BLOB_TO_TEXT で文字セットを指定し、小さな値の HEX 文字列が必要な場合は TO_HEX を明示します。バイナリ全体を受信するときはドライバーのバイナリ API またはストリーム API を使います。
+
+実際の空値をバインドしたり結果として受信したりするには、プロトコル 4.0.5 対応のサーバーとドライバーを使います。SQL の空リテラルや従来の空文字列バインドの NULL としての扱いを一律に変更する機能ではありません。Cluster の各ノードは対象の関数に対応した同一バージョンにそろえます。
+
+[CAST](/ja/dbms/sql/functions/functions-full/#cast) と[エンコーディング関数](/ja/dbms/sql/functions/functions-full/#blob_to_text)を参照してください。
 
 <a id="retention-start-at-compatibility"></a>
 
-## 9.0のRetention初回実行時刻
+## 9.0 の保持処理の初回実行時刻 {#initial-retention-schedule-in-9-0}
 
 {{< dbms_since "v9.0.0" >}}
 
-テーブル別のADD RETENTIONへSTART ATを指定し、基準と次回予定を永続化します。
-予定を保存するメタデータの更新が必要で、更新後のDBを未対応の旧エンジンでは実行できません。
-事前に元のバックアップ、対応する移行・復元経路を確認してください。
-既存ジョブはSTART_TIME/NEXT_RUN_TIMEがNULLの従来方式を維持し、任意の開始時刻を付けません。
-新規でもSTART AT省略時は従来の初回待機、繰り返し、再試行です。
+DBMS 9.0 ではテーブルごとの ADD RETENTION に START AT を指定し、初回の基準時刻と次の予定時刻を永続化します。予定情報を保存するためにメタデータのアップグレードが必要です。対応しない旧エンジンでは更新後の DB を起動できません。事前に元データのバックアップと、対応するアップグレード・復元経路を確認します。
 
-Clusterは構文・メタ・予定伝播に対応する同じ版で構成します。
-物理復元は予定を保ち、過ぎた回を1回実行して元の周期へ戻ります。
-MOUNT時のメタ互換検査とworker非実行、従来の論理RESTORE制約も維持します。
-[構文](../../sql/syntax/retention-syntax/#retention-start-at-syntax)と
-[保持ポリシー運用](../../../operations-configuration-recovery/policy-data-retention/#retention-start-at)を参照してください。
+既存ジョブは START_TIME と NEXT_RUN_TIME がともに NULL の従来方式を維持します。既存ジョブに任意の開始時刻を割り当てることはありません。新しい割り当てでも START AT を省略した場合、初回の待機、繰り返し、エラー時の再試行は従来どおりです。
 
-不完全な予定メタや基準と予定の不一致はロードエラーとし、従来方式へ黙って切り替えません。
-原因を解消し、対応する同じエンジンで再試行します。
-内部メタ列を直接変更したり、旧版エンジンで開いて復旧したりしないでください。
+Cluster は新しい構文、メタデータ、予定の伝播に対応した同一バージョンのノードで構成します。物理復元では保存済みの予定を維持します。過ぎた回があれば 1 回実行して元の周期に戻ります。MOUNT 時のメタデータ互換性チェック、保持処理の停止、従来の論理 RESTORE 制限は引き続き適用されます。
 
-## DBMS 9.0の物理データとARRAY互換性 {#dbms-90-array-meta}
+[入力構文](/ja/dbms/sql/syntax/retention-syntax/#retention-start-at-syntax)と[データ保持ポリシーの運用](/ja/dbms/operations/admin/policy-data-retention/#retention-start-at)を参照してください。
+
+予定のメタデータが不完全な場合や基準時刻と予定時刻に矛盾がある場合は、ロードエラーとして拒否され、従来の方式には自動で戻りません。アップグレードエラーの原因を解消したら、サポートされる同じエンジンで再試行します。内部メタデータの列を直接追加・変更したり、旧エンジンで開いて復旧したりしないでください。
+
+## DBMS 9.0 の物理データと ARRAY の互換性 {#dbms-90-array-meta}
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
 | 系列 | プロトコル | Standard META | Cluster META |
-|---|---|---|---|
-| 8.5 / 8.5-cl | 4.0.2 | 14.0 | 14.0 |
+|---|---:|---:|---:|
+| 8.5 / 8.5-cl | 4.0.2 | パッチにより 12.0、13.0、14.0 | パッチにより 13.0、14.0 |
 | 8.7 | 4.0.4 | 17.0 | 17.0 |
 | 9.0 | 4.0.5 | 19.0 | 18.0 |
 
-起動、バックアップMOUNT、物理RESTOREにはMETAのmajor/minor両方の一致が必要です。
-8.7の物理データ・バックアップは9.0で不一致として拒否します。
-論理エクスポートと再ロードを計画し、専用環境で検証してください。同じMETAの小さいdense ARRAYは読めます。
-9.0では既存TYPE[N]列にも0〜N要素を保存できます。
-正確にN要素が必要なアプリは保存前に長さを検査してください。
-ARRAY_LENGTHのINTEGER固定の結果バインドやスキーマ検査はLONGへ変更します。
+8.5 系では、同じプロトコルでもパッチによって META が異なります。以下は代表的な配布版の META です。実際のインストール環境では `V$VERSION` の `BINARY_META_MAJOR_VERSION`・`BINARY_META_MINOR_VERSION` と `FILE_META_MAJOR_VERSION`・`FILE_META_MINOR_VERSION` を照合してください。
 
-ストレージ形式が変わる場合は、META番号とは別に[論理エクスポートと再ロードの手順](../../../installation-deployment-upgrade/upgrade/#storage-format-migration)に従ってください。
+| 配布版 | META |
+|---|---|
+| 8.5.0~8.5.2 | 12.0 |
+| 8.5.3~8.5.9 | 13.0 |
+| 8.5.10~8.5.14 | 14.0 |
+| 8.5.0-cl~8.5.2-cl | 13.0 |
+| 8.5.3-cl~8.5.4-cl | 14.0 |
 
-## 9.0.0以降でサポートされない機能 {#removed-features-900}
+9.0 での DB 起動、バックアップの MOUNT、物理復元にはサーバーとデータの META のメジャー・マイナーバージョンが両方一致する必要があります。8.7 の `17.0` は 9.0 Standard の `19.0`、Cluster の `18.0` のどちらとも異なります。8.5 や 8.7 の物理ファイルをそのまま 9.0 に接続すると、バージョン不一致で拒否されます。移行計画に論理エクスポートと再ロードを含め、専用の環境で確認してください。META が同じ既存の小さな dense ARRAY 値は読み取れます。
 
-8.5から直接移行する場合は[8.7.0以降の非対応項目](#removed-features-870)も確認してください。
+9.0 では既存の `TYPE[N]` 列にも 0～N 個の要素を格納できます。厳密に N 個必要なアプリケーションは保存前に長さを確認します。`ARRAY_LENGTH()` の型を INTEGER に固定している結果バインドやスキーマチェックは LONG に変更します。
+
+ストレージ形式が変わる場合は、META 番号とは別に[論理エクスポートと再ロードの手順](/ja/dbms/operations/install/upgrade/#storage-format-migration)に従ってください。
+
+## 9.0.0 以降でサポートされない機能 {#removed-features-900}
+
+8.5 から直接移行する場合は [8.7.0 以降サポートされない項目](#removed-features-870)も確認してください。従来のファイルは別に保管し、9.0 で使う `machbase.conf` を点検します。下記のメタデータ・SQLite 設定 4 件と TRANSACTION 設定 3 件は 9.0 では認識されないため、起動前に削除してください。`COLLECTOR_TIMEOUT_SEC` は互換性のために受け付けますが、値は使用しません。
 
 | 旧インターフェース | サポート状況 | 移行方法 |
 | --- | --- | --- |
 | Collector (`machcollector`, `machcollectord`, `machcollectoradmin`, `machregex`) | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 旧サーバーで収集元、解析規則、宛先を記録し、アプリケーションまたは対応ローダーに移行します。 |
-| `SYS_COLLECTORS`, `SYS_COLLECTORMANAGERS` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 切り替え前に定義を保存し、このカタログを参照する監視SQLを修正します。 |
-| `META_SYNCHRONOUS`, `META_JOURNAL_MODE`, `SQLITE_TRACE_FAILURE`, `SQLITE_LONG_TERM_INTERVAL` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 新しい設定ファイルから旧メタデータとSQLiteの設定を取り除きます。 |
-| `TRANSACTION_BUSY_TIMEOUT_MS`, `TRANSACTION_SYNCHRONOUS`, `TRANSACTION_JOURNAL_MODE` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 8.7の設定を取り除き、TRANSACTION_BUSY_TIMEOUT_MSを使うALTER SESSIONとV$SESSION照会を修正します。 |
+| `SYS_COLLECTORS`, `SYS_COLLECTORMANAGERS` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 切り替え前に定義をエクスポートし、この 2 つのカタログを照会する監視 SQL を修正します。 |
+| `META_SYNCHRONOUS`, `META_JOURNAL_MODE`, `SQLITE_TRACE_FAILURE`, `SQLITE_LONG_TERM_INTERVAL` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 新しい設定ファイルから旧メタデータと SQLite の設定を取り除きます。 |
+| `TRANSACTION_BUSY_TIMEOUT_MS`, `TRANSACTION_SYNCHRONOUS`, `TRANSACTION_JOURNAL_MODE` | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 8.7 の設定を取り除き、TRANSACTION_BUSY_TIMEOUT_MS を使う ALTER SESSION と V$SESSION 照会を修正します。 |
 
-{{< dbms_version_status "unsupported" "v9.0.0" >}} 8.5と8.7の`COLLECTOR_TIMEOUT_SEC`はCollectorのタイムアウト（既定30秒）を設定しました。9.0でも設定ファイルの互換性のためキーを受け付け、`V$PROPERTY`に表示しますが、値は使用しません。
+{{< dbms_version_status "unsupported" "v9.0.0" >}} 8.5 と 8.7 で `COLLECTOR_TIMEOUT_SEC` は Collector のタイムアウト（既定 30 秒）を設定しました。9.0 でも設定ファイルの互換性のためキーを受け付け、`V$PROPERTY` に表示しますが、値は使用しません。
 
-9.0の`QUERY_TIMEOUT`はDMLのロック待ちを含むクエリ実行時間を制限します。Standard EditionのDDL待機には`DDL_LOCK_TIMEOUT`を使います。どちらも秒単位なので、旧設定のミリ秒値をそのまま転記しないでください。
+9.0 の `QUERY_TIMEOUT` は DML のロック待ちを含むクエリ実行時間を制限します。Standard Edition の DDL 待機には `DDL_LOCK_TIMEOUT` を使います。どちらも秒単位なので、旧設定のミリ秒値をそのまま転記しないでください。
 
-[9.0.0以降でサポートされないプロパティ](../../configuration/configuration/#removed-properties-900) · [9.0.0のカタログ変更](../../system-catalog/virtual/#removed-catalogs-900)
+[9.0.0 以降でサポートされないプロパティ](/ja/dbms/reference/configuration/configuration/#removed-properties-900) · [9.0.0 のカタログ変更](/ja/dbms/reference/system-catalog/virtual/#removed-catalogs-900)
 
 ## 9.0 Standard のロード互換性 {#load-compatibility}
 
-既存の位置順 INSERT SELECT と COPY TO FILE は引き続き利用できます。
-[VALIDATE](../../sql/syntax/validate/)、BY NAME、ON ERROR IGNORE は任意です。
-長さ 0 の値は[新しい TRANSACTION テーブル](../../../rdb-table-usage/table-structure-schema/#empty-values)で保持します。
-アップグレードで既存の保存形式は変わりません。
+9.0 Standard では既存の位置順の `INSERT ... SELECT` を使えます。検索結果のエクスポートには [COPY TO FILE](/ja/dbms/files/export/) を使います。旧サーバーからのエクスポートには、そのバージョンのツールを使ってください。[VALIDATE](/ja/dbms/sql/syntax/validate/)、BY NAME、ON ERROR IGNORE は任意です。長さ 0 の値は[新しい TRANSACTION テーブル](/ja/dbms/tables/transaction/table-structure-schema/#empty-values)で保持します。アップグレードだけでは既存の格納形式は変わりません。

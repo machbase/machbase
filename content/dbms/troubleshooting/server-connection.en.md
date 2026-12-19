@@ -1,48 +1,55 @@
 ---
-type: docs
-title: '19.2 Server and Connection Problems'
-weight: 170
+type: dbms
+title: "Server startup and connection failures"
+weight: 20
 toc: true
+description: "Identify whether startup, connection establishment, or user authentication failed."
 aliases:
   - /dbms-9.0/troubleshooting/server-connection/
 ---
 
 {{< dbms_since >}}
 
-Isolate connection problems in this order: server startup, TCP connection, then user authentication.
+| Symptom | Where to check |
+|---|---|
+| No response even on the server host | [Startup status and server logs](#start-server) |
+| Local connections work but remote connections are refused or time out. | [Connection address, port and listener settings](#connection) |
+| The server returns a user or authentication error. | [Authentication mode and account status](#failure-authentication) |
+| Login succeeds, but queries are denied. | [Object privileges](/dbms/operations/security/privileges/), [Express error 3038](/dbms/troubleshooting/express-3038/) |
+
+Port 5656 in the commands below is an example. If several databases run on the same host, first check the `MACHBASE_HOME` used by the service and the actual `PORT_NO`.
 
 <a id="start-server"></a>
 
-## The server does not start
+## The server does not start {#the-server-does-not-start}
 
 ```bash
 machadmin -e
 tail -100 "$MACHBASE_HOME/trc/machbase.trc"
 ```
 
-Check these items in order:
+If the server is already running, go to [Connection test](#connection) without starting a second copy. If startup failed, find the first failure and preceding warnings in the log and compare them with the following checks.
 
 1. Whether another process uses the configured port.
 2. Whether the Machbase server's OS account can read and write installation, data, and log paths.
 3. Whether the file system has sufficient space and inodes.
-4. Whether a valid license is installed (`machadmin -f`).
+4. Whether the license reported by `machadmin -f` and the [active edition](/dbms/operations/license/) are what you expect
 5. Why an earlier process or lock file remains.
 
-Avoid forced termination or lock-file deletion without understanding the cause. If normal
-shutdown is impossible, preserve logs and process state, then follow an approved recovery procedure.
+Avoid forced termination or lock-file deletion without understanding the cause. If normal shutdown is impossible, preserve logs and process state, then follow an approved recovery procedure.
 
 <a id="connection"></a>
 
-## A connection cannot be established
+## A connection cannot be established {#a-connection-cannot-be-established}
 
-First test a local connection on the server host.
+First test a local connection on the server host. If the server listens on a specific interface, use that address in place of `127.0.0.1`. Substitute the account and authentication method you actually use.
 
 ```bash
 machadmin -e
 machsql -s 127.0.0.1 -P 5656 -u app_user
 ```
 
-If local access succeeds but remote access fails, check:
+For password authentication, machsql prompts you for the password if you omit `-p`. Confirm you are connecting to the same instance. If only remote access fails, check the following.
 
 - The address and port used by the client
 - Current `GRANT_REMOTE_ACCESS` and `BIND_IP_ADDRESS` values
@@ -59,16 +66,13 @@ SELECT ID, USER_NAME, CLOSED
  ORDER BY ID;
 ```
 
-Listener settings apply at server startup. After changing the configuration file, perform
-a maintenance restart and verify both local and remote access. Follow the deployed OS's
-official documentation for firewall commands.
+Check that the listener address in `V$PROPERTY` matches the interface used by the client. Compare open sessions in `V$SESSION` with the connection pool size. If you change listener settings, restart during a maintenance window and test both local administration and authorized remote applications. Review [access control](/dbms/operations/security/access-control/) settings alongside firewall policy.
 
 <a id="failure-authentication"></a>
 
-## Authentication fails
+## Authentication fails {#authentication-fails}
 
-First check the authentication mode selected for the connection. `AUTH_MODE` is a client
-connection option, not a server `V$PROPERTY` setting.
+First check the authentication mode selected for the connection. `AUTH_MODE` is a client connection option, not a server `V$PROPERTY` setting.
 
 For password authentication, check the username, password policy, and expiration date.
 
@@ -93,8 +97,8 @@ machsql -s 127.0.0.1 -P 5656 -u app_user \
   -K /secure/path/app_user.key
 ```
 
-Verify that the private-key file exists, is readable by the client process, matches the
-server's public key, and is active and valid. Do not use unsupported syntax such as account
-unlocking or `CREATE AUTH KEY`. Follow
-[AUTH KEY Authentication](/dbms/security-access-control/authentication-auth-key/) for registration
-and rotation.
+Verify that the private-key file exists, is readable by the client process, matches the server's public key, and is active and valid. Do not use unsupported syntax such as account unlocking or `CREATE AUTH KEY`. Follow [AUTH KEY Authentication](/dbms/operations/security/authentication-auth-key/) for registration and rotation.
+
+## After connectivity returns {#after-connectivity-returns}
+
+Open a **new connection** with the same address and authentication method as the failing application. Verify the target database and the results of the application query. A successful administrator connection alone cannot confirm recovery. For intermittent failures, compare [connection counts and running statements](/dbms/operations/admin/diagnosis-observability/#execution-session) with the state just before the incident.

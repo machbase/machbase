@@ -20,7 +20,5 @@ language: {{ .Site.Language.Lang }}
 kind: {{ .Kind }}
 ---
 
-# {{ .Title }}
-
-{{ partial "llms/localized-markdown.html" . }}
+{{ partialCached "dbms/markdown.html" . .Language.Lang .Path }}
 {{- end }}

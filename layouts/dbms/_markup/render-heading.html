@@ -1,0 +1,16 @@
+{{- /* Keep bookmarks from earlier editions on the corresponding translated heading. */ -}}
+<h{{ .Level }}{{ with .Attributes.class }} class="{{ . }}"{{ end }}>
+  {{- .Text | safeHTML -}}
+  {{- if gt .Level 1 -}}
+    <span id="{{ .Anchor }}"></span>
+    {{- $key := strings.TrimPrefix "/dbms/" (printf "%s/" .Page.Path) -}}
+    {{- $fragments := (index .Page.Site.Data.dbms .Page.Lang).fragments -}}
+    {{- with index $fragments $key -}}
+      {{- range index . $.Anchor -}}
+        <span id="{{ . }}" data-page-anchor="{{ $.Anchor }}"></span>
+      {{- end -}}
+    {{- end -}}
+    <a href="#{{ .Anchor | safeURL }}" class="subheading-anchor" aria-label="{{ T "permalinkLabel" }}"></a>
+  {{- end -}}
+</h{{ .Level }}>
+{{- /* Keep the next block on its own line. */ -}}

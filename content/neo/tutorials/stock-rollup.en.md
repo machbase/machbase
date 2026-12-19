@@ -431,4 +431,4 @@ After running the insert program, check the following in order:
 - Use multi-stage rollup tables
 - Insert data only into the `stock_tick` raw table, and rollup tables are accumulated automatically
 
-For more Go API details, see [MachGo SDK](/neo/tutorials/cli-go/) and [Go SDK](/dbms/development-tools-integration/go/).
+For more Go API details, see [MachGo SDK](/neo/tutorials/cli-go/) and [Go SDK](/dbms/connect/go/).

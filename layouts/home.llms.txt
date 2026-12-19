@@ -13,11 +13,8 @@
 
 {{- with $dbms }}
 {{- range .Pages.ByWeight }}
-{{- if not (strings.Contains .RelPermalink "/dbms/8-5-manual/") }}
 - [{{ .LinkTitle }}]({{ .Permalink }}){{ with .Description }}: {{ . | plainify }}{{ end }}
 {{- end }}
-{{- end }}
-
 {{- end }}
 
 ## {{ i18n "llmsReferences" }}

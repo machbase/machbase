@@ -1,6 +1,8 @@
 ---
-type: docs
-title: '20.4.9 machdeployeradmin'
+type: dbms
+title: "machdeployeradmin"
+description: "Check Deployer status and metadata on a host running Cluster nodes."
+nextstep: reference/command-line-tools/machcoordinatoradmin
 weight: 90
 toc: true
 aliases:
@@ -9,15 +11,27 @@ aliases:
 
 {{< dbms_since >}}
 
-`machdeployeradmin` directly manages Deployer nodes in Machbase Cluster Edition. A Deployer
-distributes packages and performs installation on each node as instructed by the Coordinator.
+This tool manages **the Deployer process on the local host** in Cluster Edition. Use the [Coordinator management tool](/dbms/reference/command-line-tools/machcoordinatoradmin/) for general cluster control. Check local status first after installation or when the Coordinator cannot reach the Deployer.
 
-Use `machcoordinatoradmin` to control Deployers under normal conditions. Use `machdeployeradmin`
-directly when control through `machcoordinatoradmin` is unavailable.
+## Which host should I use? {#which-host-should-i-use}
 
-Included only in the Cluster Edition package.
+For example, if only the Deployer on a Broker host is unresponsive, perform these checks on that host.
 
-## Options
+1. Find the Deployer’s installation path and port for that host in the deployment records.
+2. Open the Deployer management shell as the OS user who started the server.
+3. Replace the installation home below with the actual path, then query the process status.
+
+```bash
+export MACHBASE_DEPLOYER_HOME=/home/machbase/deployer
+export MACHBASE_HOME="$MACHBASE_DEPLOYER_HOME"
+export PATH="$MACHBASE_HOME/bin:$PATH"
+export LD_LIBRARY_PATH="$MACHBASE_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+machdeployeradmin -e
+```
+
+A PID means the process is running. If the Coordinator reports a different state, compare addresses, link ports, deployment records and the logs in `trc`. See [Cluster diagnostics](/dbms/troubleshooting/cluster/).
+
+## Options {#options}
 
 ```bash
 machdeployeradmin -h
@@ -33,27 +47,35 @@ machdeployeradmin -h
 | `-e`, `--check` | Check whether the Deployer process is running |
 | `-i`, `--silent` | Run without a banner |
 
-## Process Management
+## Process management {#process-management}
 
-### Start
+Each command below performs a different operation. Once you know the current state, select one.
+
+### Start {#start}
+
+Start a Deployer that has already been initialized and is currently stopped.
 
 ```bash
 machdeployeradmin -u
 ```
 
-### Graceful Shutdown
+### Graceful shutdown {#graceful-shutdown}
+
+If package deployment or a node change is in progress, check that it has finished first.
 
 ```bash
 machdeployeradmin -s
 ```
 
-### Forced Stop
+### Forced stop {#forced-stop}
+
+Use only when a graceful shutdown is impossible. Verify the target process and the impact on deployments in progress first.
 
 ```bash
 machdeployeradmin -k
 ```
 
-### Check Status
+### Check job status {#check-job-status}
 
 ```bash
 machdeployeradmin -e
@@ -65,21 +87,17 @@ Displays the PID if the process is running.
 Machbase Deployer is running with pid(29373)!
 ```
 
-## Metadata Management
+## Metadata management {#metadata-management}
 
-Create new Deployer metadata.
+Create metadata only when manually installing a new Deployer in its own home.
 
 ```bash
 machdeployeradmin -c
 ```
 
-Delete Deployer metadata.
+**`machdeployeradmin -d` deletes Deployer metadata.** Temporary communication or connection errors alone do not warrant reinitialization. Verify the installation home to retire and your recovery options before proceeding.
 
-```bash
-machdeployeradmin -d
-```
-
-## Deployer Responsibilities
+## Deployer responsibilities {#deployer-responsibilities}
 
 The Deployer performs the following tasks under Coordinator instructions.
 
@@ -88,27 +106,18 @@ The Deployer performs the following tasks under Coordinator instructions.
 - Forward node startup/shutdown instructions
 - Support node upgrades
 
-## Examples
+## Examples {#examples}
 
-```bash
-# Initialize the Deployer
-machdeployeradmin -c
-machdeployeradmin -u
+| Task | Order |
+|---|---|
+| New Deployer installation | Verify the dedicated home → confirm `-c` succeeded → `-u` → `-e` → register and check status at the Coordinator |
+| Restart a stopped Deployer | Confirm the stopped state with `-e` → `-u` → `-e` → compare status at the Coordinator |
+| Graceful shutdown | Check for ongoing tasks → `-s` → verify final state with `-e` |
 
-# Check status
-machdeployeradmin -e
+Compare where to run Coordinator and Deployer commands in [Manual installation and registration](/dbms/operations/install/cluster-edition/#manual-machcoordinatoradmin-coordinator-deployer).
 
-# Shut down gracefully
-machdeployeradmin -s
+## Notes {#notes}
 
-# Force a stop if a problem occurs
-machdeployeradmin -k
-```
+Use `machcoordinatoradmin` for most cluster configuration and node management tasks. Use `machdeployeradmin` for direct intervention when communication with the Coordinator is unavailable or the Deployer itself has a problem.
 
-## Notes
-
-Use `machcoordinatoradmin` for most cluster configuration and node management tasks. Use
-`machdeployeradmin` for direct intervention when communication with the Coordinator is unavailable
-or the Deployer itself has a problem.
-
-For cluster management details, see [machcoordinatoradmin](../machcoordinatoradmin/).
+For cluster management details, see [machcoordinatoradmin](/dbms/reference/command-line-tools/machcoordinatoradmin/).

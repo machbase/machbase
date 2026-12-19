@@ -1,60 +1,54 @@
 ---
-type: docs
-title: 'Machbase DBMS Unified Manual'
+type: dbms
+title: Machbase V9 · An industrial data platform at the edge
 weight: 30
-toc: true
+toc: false
+outputs:
+- html
+- rss
+- markdown
+- dbmssearch
+description: Machbase V9 brings sensor histories, stop alarms, work records, and maintenance documents together for analysis right next to your equipment.
 aliases:
   - /dbms-9.0/
 ---
 
-This manual covers installation, table usage, application development, operations, security, and
-SQL for Machbase DBMS 8.5, 8.7, and 9.0.
+{{< dbms-start >}}
 
-If you are new to Machbase, work through the SQL exercises in Chapter 1, then learn data models
-and storage and operational principles in Chapter 2. For system design, review table selection
-in Chapter 4 before moving to the relevant table chapter. For exact syntax or feature support,
-use Chapter 20.
+## Start with a task on the factory floor {#start-with-a-task-on-the-factory-floor}
 
-## Read the Version Badges
+{{< dbms-cards >}}
+getting-started|Install and connect|Choose an installation method, connect, and read your first row.
+schema-design|Choose a table type|Model sensor readings, alarms, parts lists, and work orders.
+ingestion|Ingest data|Record continuous measurements or load a batch from a file.
+files|Read files with SQL|Query CSV, Parquet, and MCAP directly and export to other formats.
+query|Match events to readings|Compare the last reading before an event, the nearest reading, and an interpolated value.
+ai-search|Find maintenance records|Trace equipment relationships with recursive SQL, keyword search, and vector search.
+{{< /dbms-cards >}}
 
-The default baseline is 8.5.0. A chapter or page badge identifies the baseline for its main topic. A badge alongside a specific feature or exercise gives its version requirement.
+## What happened when the motor stopped? {#what-happened-when-the-motor-stopped}
 
-The 8.5.0 tag includes features already available before 8.5. Later tags give the minimum supported version for that feature.
+At 10 a.m., an alarm reports a motor stop on the production line. The maintenance engineer needs the last temperature reading, the vibration waveform, the most recent repair, and the inspection procedure for that model. An edge server on the shop floor lets the engineer review these records together, close to the equipment.
 
-| Badge | First supported version in this manual | Examples |
-|---|---|---|
-| {{< dbms_since "v8.5.0" >}} | 8.5.0 or earlier | [TAG tables](./tag-table-usage/overview-use-criteria/), [LOG tables](./log-table-usage/overview-use-criteria/) |
-| {{< dbms_since "v8.7.0" >}} | 8.7.0 | [Numeric ARRAYs](./reference/sql/types/array/), [AUTO_INCREMENT for LOOKUP and VOLATILE](./reference/sql/syntax/auto-increment-syntax/) |
-| {{< dbms_since "v9.0.0" >}} | 9.0.0 | [TEXT window partition keys](./reference/sql/syntax/window-function-over-syntax/#text-partition), [Extract JPEG and PNG images from MCAP](./dfq/formats/mcap/#mcap-images), [Export and restore numeric arrays](./dfe/types/#numeric-arrays), [Multi-file READ](./dfq/multiple-files/#input-methods), [S3 Parquet prefixes](./dfq/remote-read/s3/#s3-parquet-prefix), [Vector Search](./ai-search-graphrag/), [Data types](./reference/sql/types/), [Time zones](./time-series-sql/time-zones/), [DDL in transactions](./rdb-table-usage/transaction/#ddl90), [9.0 migration](./reference/support-scope-constraints/compatibility-version/#upgrade90) |
+{{< dbms-path "Investigate the stop" "[Alarm time](/dbms/tables/log/)" "[Last temperature](/dbms/cookbook/before-stop/)" "[Vibration waveform](/dbms/cookbook/array-export/)" "[Work history](/dbms/tables/transaction/)" "[Inspection guide](/dbms/cookbook/manual-search/)" >}}
 
-An unsupported badge gives the first version that no longer provides an item. Earlier instructions remain available for installations that still use it.
+[Investigate the PRESS-07 stop](/dbms/getting-started/press-incident/) · [Why process data at the edge?](/dbms/getting-started/edge-platform/) · [25 industrial data recipes](/dbms/cookbook/)
 
-- {{< dbms_version_status "unsupported" "v8.7.0" >}} [DB HTTP/REST, WebAdmin, STREAM, Result Cache, MachCLI](./reference/support-scope-constraints/compatibility-version/#removed-features-870)
-- {{< dbms_version_status "unsupported" "v9.0.0" >}} [Collector and legacy storage settings](./reference/support-scope-constraints/compatibility-version/#removed-features-900)
+## Operations and troubleshooting {#operations-and-troubleshooting}
 
-Check the minimum patch version and edition before running examples. See [Version and Compatibility](./reference/support-scope-constraints/compatibility-version/) and the [8.5 archive](../dbms-8.5/).
+{{< dbms-cards >}}
+operations|Run the service|Check your deployment, monitor the server, manage access, and restore backups.
+troubleshooting|Diagnose a problem|Investigate connection failures, missing rows, timing differences, and error codes.
+reference|System reference|Look up settings, virtual tables, tools, and feature availability.
+{{< /dbms-cards >}}
 
-## Manual Structure
+## Using an earlier release? {#using-an-earlier-release}
 
-| Chapter | Title | Scope | Baseline |
-|----|------|------|---|
-| 1 | [Getting Started](./getting-started/) | Overview, connection checks, quick start, basic commands | {{< dbms_since >}} |
-| 2 | [Core Concepts](./core-concepts/) | Table types, time model, data reduction, retention policies, editions | {{< dbms_since >}} |
-| 3 | [Installation, Deployment, and Upgrade](./installation-deployment-upgrade/) | Preparation, Standard Edition, Cluster Edition, upgrade | {{< dbms_since >}} |
-| 4 | [Table Type Selection and Schema Design](./data-modeling-table-design/) | Type decisions, schema, mutation policy, and patterns | {{< dbms_since >}} |
-| 5 | [TAG Table Usage](./tag-table-usage/) | TAG structure, metadata, input, query, correction, operations | {{< dbms_since >}} |
-| 6 | [ROLLUP for TAG Tables](./tag-rollup-usage/) | ROLLUP design, creation, query, rebuild, operations, performance tuning | {{< dbms_since >}} |
-| 7 | [LOG Table Usage](./log-table-usage/) | LOG structure, input, and text search | {{< dbms_since >}} |
-| 8 | [TRANSACTION Table Usage](./rdb-table-usage/) | TRANSACTION schema, DML, transactions, JOIN, backup and recovery | {{< dbms_since "v8.7.0" >}} |
-| 9 | [LOOKUP Table Usage](./lookup-table-usage/) | Reference data, primary keys, JSON, predicate DML, and joins | {{< dbms_since >}} |
-| 10 | [VOLATILE Table Usage](./volatile-table-usage/) | Memory tables, UPSERT, state cache, restart and data loss | {{< dbms_since >}} |
-| 11 | [AI Vector Search and GraphRAG](./ai-search-graphrag/) | Vector and hybrid search, recursive SQL, evidence-based answers | {{< dbms_since "v9.0.0" >}} |
-| 12 | [DFQ (DIRECT FILE QUERY)](./dfq/) | Direct queries of local and remote files, format options, raw extraction | {{< dbms_since "v9.0.0" >}} |
-| 13 | [DFE(DIRECT FILE EXPORT)](./dfe/) | Export query results to local files, S3 or HTTPS with COPY | {{< dbms_since "v9.0.0" >}} |
-| 14 | [Time-Series Analysis SQL](./time-series-sql/) | Time joins, latest values, sampling, window aggregates, provenance | {{< dbms_since "v9.0.0" >}} |
-| 15 | [Development and Application Integration](./development-tools-integration/) | Integration methods, common concepts, language-specific SDKs/APIs | {{< dbms_since >}} |
-| 16 | [Performance Tuning](./performance-tuning/) | Query, ingestion, and cache tuning | {{< dbms_since >}} |
-| 17 | [Operations, Configuration, and Recovery](./operations-configuration-recovery/) | Server management, backup, Cluster operations | {{< dbms_since >}} |
-| 18 | [Accounts, Privileges, and Access Control](./security-access-control/) | Accounts, privileges, AUTH KEY, access control | {{< dbms_since >}} |
-| 19 | [Troubleshooting](./troubleshooting/) | Diagnostics and resolution | {{< dbms_since >}} |
-| 20 | [Reference](./reference/) | SQL syntax, functions, configuration, system catalogs | {{< dbms_since >}} |
+This guide covers **8.5, 8.7, and 9.0**. A version badge marks the first release that supports a feature. Features available before 8.5 carry the 8.5.0 badge, the earliest version covered here. Check availability for your edition as well.
+
+| Feature in use | Support and migration |
+|---|---|
+| DB HTTP/REST, WebAdmin, STREAM, Result Cache, MachCLI | {{< dbms_version_status "unsupported" "v8.7.0" >}} [Migration options by feature](/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-870) |
+| Collector and legacy storage settings | {{< dbms_version_status "unsupported" "v9.0.0" >}} [Migrate data collection and settings](/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-900) |
+
+[Version badges](/dbms/release-notes/) · [Upgrade checklist](/dbms/whats-new/upgrade/) · [Compare editions](/dbms/reference/support-scope-constraints/edition/) · [Manual map](/dbms/reference/manual-map/)

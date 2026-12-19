@@ -430,4 +430,4 @@ func main() {
 
 この例は、接続設定からデータ操作までの一連の手順と、Machbaseを使用するGo開発者向けの推奨パッケージ`machgo`の使用方法を示します。
 
-関連情報：[Goネイティブクライアントリファレンス](/dbms/development-tools-integration/go/)
+関連情報：[Goネイティブクライアントリファレンス](/ja/dbms/connect/go/)

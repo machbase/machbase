@@ -1,50 +1,82 @@
 ---
-type: docs
-title: '1.2 10-Minute Quick Start'
+type: dbms
+title: 10-minute quick start
 weight: 20
 toc: true
+description: Connect to a running server, record a service start, and distinguish the time of the event from the time the record arrived.
+nextstep: getting-started/first-sensor
 aliases:
   - /dbms-9.0/getting-started/quick-start/
 ---
 
 {{< dbms_since >}}
 
-Connect to a running server, store one service-start event, and read it back. This example uses
-a LOG table for append-oriented event data and explains the SQL results and the two time columns.
-The estimated time does not include installing the server.
+If the server is ready, begin with a **read-only check**. With write access, insert a row into a practice LOG table and look for `service started` in the output. Allow extra time for installation.
 
-## Prerequisites
+{{< dbms-path "Steps" "Connect" "Check the version" "Create a table" "Insert one row" "Compare timestamps" >}}
 
-- Machbase DBMS is running on `127.0.0.1:5656`.
-- The `machsql` command is available.
-- You can connect with a practice account that can create, insert into, query, and drop tables.
-- The commands below use the initial practice account `SYS` and password `MANAGER`. If the
-  password has been changed, substitute its current value.
-- You can save a SQL file under `/tmp`, and the practice table name `DBMS_GS_QUICK` is available.
+## Choose where to begin {#choose-where-to-begin}
 
-Use a practice environment where this name does not conflict with a business table.
-The final `DROP TABLE` deletes the practice table and the data inserted into it.
+| Where you are now | Start here |
+|---|---|
+| No server yet | [Install on Linux](/dbms/operations/install/standard-edition/#linux), [install on Windows](/dbms/operations/install/standard-edition/#windows), or [choose a deployment method](/dbms/operations/install/) |
+| Server available and terminal open | [Step 1. Connect](#connect) |
+| Already at the `Mach>` prompt | [Step 2. Check the version](#read-only) |
+| Using the SQL editor in Neo | [Check the connection target](/neo/sql/), then go to [step 2](#read-only). Use `SHOW`, `DESC`, and `EXIT` only in machsql. |
 
-If the server is not ready yet, start with
-[Installation, Deployment, and Upgrade](/dbms/installation-deployment-upgrade/) and
-[Linux Standard Edition Installation](/dbms/installation-deployment-upgrade/standard-edition/#linux).
+The example uses a local server at `127.0.0.1:5656`. For a remote machine, specify its address and SQL port. For Cluster Edition, connect to the **Broker**.
 
-## Representative Sample
+### 1. Connect from a terminal {#connect}
 
-This sample records one service-start event in a LOG table. Explicitly create it with
-`CREATE LOG TABLE`; the `_arrival_time` column is added automatically.
-
-Save the SQL file and run it with the following commands.
+Run the command in a Linux terminal or a Windows Command Prompt. Use uppercase `-P` for the port number.
 
 ```bash
-cat > /tmp/dbms_gs_quick.sql <<'SQL'
+machsql -s 127.0.0.1 -P 5656 -u SYS
+```
+
+At the prompt, enter the practice account’s password. A new installation starts with administrator `SYS` and password `MANAGER`. If you have another account, change `-u SYS` accordingly. In production use the account issued to you and keep passwords out of command history.
+
+```text
+Machbase User Password:
+...
+Mach>
+```
+
+**`Mach>` means the client is waiting for input.** Enter only the SQL that follows it. Type the semicolon (`;`) at the end of each statement and press Enter.
+
+### 2. Check the server without changing data {#read-only}
+
+```sql
+SELECT BINARY_SIGNATURE, EDITION FROM V$VERSION;
+```
+
+A row showing the server build and edition confirms that SQL requests and responses work. Stop if this is not your practice server. With a read-only account, finish here and see the [command cheat sheet](/dbms/getting-started/command-cheatsheet/).
+
+Depending on the package, `BINARY_SIGNATURE` may show a build ID. The DB and META storage format numbers are separate from the product release number. See [Check the installation against the running server](/dbms/operations/install/validation-checklist/#version).
+
+## Store and read one event {#store-and-read-one-event}
+
+Use a **practice database and account** with permission to create and drop tables and to insert and read rows. Either run steps 3–5 one statement at a time or [run the SQL file](#script). In `machsql`, use `SHOW TABLES;` to check that `DBMS_GS_QUICK` does not exist. If the name is in use, choose another and change it throughout the exercise.
+
+### 3. Create a LOG table for events {#3-create-a-log-table-for-events}
+
+```sql
 CREATE LOG TABLE DBMS_GS_QUICK (
   EVENT_ID INTEGER,
   EVENT_TIME DATETIME,
   LEVEL VARCHAR(10),
   MESSAGE VARCHAR(40)
 );
+```
 
+Continue only if creation succeeds. Use `DESC DBMS_GS_QUICK;` in `machsql` to inspect the four columns and types you declared. Step 5 reads the `_arrival_time` column that Machbase adds to the LOG table automatically.
+
+{{< dbms_version_status "changed" "v8.7.0" >}}
+If you omit the table type, 8.5 creates a LOG table and 8.7.0 and later create a TRANSACTION table. Use [CREATE LOG TABLE](/dbms/sql/syntax/ddl-syntax/#table-types) to specify the type explicitly when storing logs.
+
+### 4. Insert the service start event {#4-insert-the-service-start-event}
+
+```sql
 INSERT INTO DBMS_GS_QUICK (EVENT_ID, EVENT_TIME, LEVEL, MESSAGE)
 VALUES (
   1,
@@ -52,43 +84,56 @@ VALUES (
   'INFO',
   'service started'
 );
+```
 
+`TO_DATE` converts the example date and time into a `DATETIME` value. Check that the client reports one row inserted. Repeating a successful insert adds a second copy of the event.
+
+### 5. Compare the two timestamps {#5-compare-the-two-timestamps}
+
+```sql
 SELECT _arrival_time, EVENT_ID, EVENT_TIME, LEVEL, MESSAGE
 FROM DBMS_GS_QUICK
 ORDER BY EVENT_ID;
-
-DROP TABLE DBMS_GS_QUICK;
-SQL
-
-machsql -s 127.0.0.1 -P 5656 -u SYS -p MANAGER -f /tmp/dbms_gs_quick.sql
 ```
 
-### Check the Results
+A fresh table returns one row like the one below. Fractional seconds are omitted here.
 
-Check each SQL step for errors. The SELECT result should contain one row with `EVENT_ID`
-equal to `1`, `LEVEL` equal to `INFO`, and `MESSAGE` equal to `service started`.
-`EVENT_TIME` is the event timestamp supplied by the application. In this example,
-`_arrival_time` is the server arrival timestamp recorded automatically by the DBMS.
-Its value therefore changes each time you run the example and need not equal `EVENT_TIME`.
+| _arrival_time | EVENT_ID | EVENT_TIME | LEVEL | MESSAGE |
+|---|---:|---|---|---|
+| Time the server received the insert | 1 | 2026-07-02 09:00:00 | INFO | service started |
 
-`CREATE LOG TABLE` defines the structure, and `INSERT` adds one row. `SELECT` specifies the
-columns to read, while `ORDER BY EVENT_ID` specifies result ordering. If the final
-`DROP TABLE` succeeds, the practice table is removed. To inspect the data further, omit the
-final DROP statement before running the script, then remove only that practice table when
-you finish.
+`EVENT_TIME` is the **event time** recorded by the device or application. In this example, the DBMS records the **arrival time** in `_arrival_time` automatically. If you collect yesterday’s alarm today, the event date is yesterday and the arrival date is today. [Choose the timestamp](/dbms/tables/log/arrival-time-model/) that answers your question.
 
-If a rerun fails because `DBMS_GS_QUICK` already exists, a previous run may not have reached
-the `DROP TABLE` step. Inspect it with `DESC DBMS_GS_QUICK;`. Only if it is the table from
-your previous practice run should you execute `DROP TABLE DBMS_GS_QUICK;` and retry.
-For a connection error, first check the server address, port, running state, and account details.
+### 6. Remove the practice table and disconnect {#cleanup}
 
-## What This Sample Checks
+After you finish querying, run the following command only on **the table you just created**. If you changed the name, also use that name in `DROP TABLE`. This deletes the stored rows as well.
 
-| Item | What it verifies |
+```sql
+DROP TABLE DBMS_GS_QUICK;
+```
+
+In `machsql`, enter `EXIT;` to disconnect. Leave the DBMS running if you plan to continue with other exercises.
+
+## Run the SQL file {#script}
+
+[Download the first LOG exercise](/assets/dbms/en/start/first-log.sql)
+
+This file contains just the three statements from steps 3–5. **Check that `DBMS_GS_QUICK` is absent from the target database and run the file once.** If a table already uses that name, do not run the file. On Linux, save the file as `/tmp/dbms_gs_quick.sql`, for example. On Windows, specify the actual path after `-f`.
+
+```bash
+machsql -s 127.0.0.1 -P 5656 -u SYS -f /tmp/dbms_gs_quick.sql
+```
+
+`-f` reads a SQL file on the client computer. Check the results, then clean up the practice table separately in [step 6](#cleanup). If you have already completed the interactive exercise, skip this file.
+
+## Troubleshooting {#troubleshooting}
+
+| Symptom | Next action |
 |---|---|
-| Server connection | `machsql` connects to `127.0.0.1:5656`. |
-| Table creation | `CREATE LOG TABLE` explicitly creates a LOG table. |
-| Data input | `INSERT` and `TO_DATE` store event data. |
-| Data query | `SELECT` and `ORDER BY` verify the inserted row. |
-| Automatic column | The server automatically records the LOG table's `_arrival_time`. |
-| Cleanup | `DROP TABLE` removes the practice table. |
+| `machsql` not found | Check the installation directory and `PATH` on the client computer. On Linux, try `"$MACHBASE_HOME/bin/machsql"`. |
+| Connection or authentication failed | Check [server status, port, and account](/dbms/troubleshooting/server-connection/) in that order. |
+| Table already exists | Do not run the next INSERT. Check `DESC DBMS_GS_QUICK;` and remove only your own practice table, or choose a new name and start again. |
+| The same row appears more than once | Check whether you repeated the INSERT. A LOG table adds a record for each insert. |
+| No results appear | Check that you connected to the same server and database and that the INSERT succeeded. See [Diagnose ingestion issues](/dbms/troubleshooting/item/). |
+
+Continue with [storing sensor data](/dbms/getting-started/first-sensor/) or [querying CSV](/dbms/getting-started/first-file/).

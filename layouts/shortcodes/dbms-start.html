@@ -1,0 +1,22 @@
+{{- $img := (index site.Data "dbms").photos.assembly -}}
+<div class="hero">
+  <div class="hero-story">
+    <p class="overline">MACHBASE V9</p>
+    <h1>{{ T "dbmsHeadline1" }}<br>{{ T "dbmsHeadline2" }}</h1>
+    <p>{{ T "dbmsIntro" }}</p>
+    <div class="actions"><a href="{{ relLangURL "dbms/" }}getting-started/quick-start/">{{ T "dbmsStart" }} →</a><a href="{{ relLangURL "dbms/" }}whats-new/">{{ T "dbmsWhatsNew" }}</a></div>
+  </div>
+  <figure><img alt="{{ index $img.alt site.Language.Lang }}" src="/images/dbms/assembly.jpg" fetchpriority="high">
+  <figcaption><a href="{{ $img.source }}">{{ T "dbmsPhoto" }} · {{ $img.author }}</a> / <a href="{{ $img.url }}">{{ $img.license }}</a></figcaption></figure>
+</div>
+<button class="hero-search" type="button" data-find>
+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+ <span>{{ T "dbmsHeroSearch" }}</span><kbd>Ctrl K</kbd>
+</button>
+<div class="shortcuts"><strong>{{ T "dbmsShortcut" }}</strong>
+  <a href="{{ relLangURL "dbms/" }}operations/install/">{{ T "dbmsInstall" }}</a>
+  <a href="{{ relLangURL "dbms/" }}sql/">{{ T "dbmsSql" }}</a>
+  <a href="{{ relLangURL "dbms/" }}connect/python/">Python</a>
+  <a href="{{ relLangURL "dbms/" }}ingestion/validate-load/">{{ T "dbmsValidate" }}</a>
+  <a href="{{ relLangURL "dbms/" }}troubleshooting/express-3038/">{{ T "dbmsError3038" }}</a>
+</div>

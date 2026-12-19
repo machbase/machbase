@@ -1,9 +1,0 @@
-<div class="nav-cards">
-{{- range split (trim .Inner "\n ") "\n" -}}
-  {{- if . }}
-    {{- $entry := split . "|" -}}
-    {{- if ne (len $entry) 3 }}{{ errorf "%s: expected route|name|summary" $.Position }}{{ end -}}
-    <a href="{{ relLangURL "dbms-v2/" }}{{ index $entry 0 }}/"><strong>{{ index $entry 1 }}<span aria-hidden="true">↗</span></strong><span>{{ index $entry 2 }}</span></a>
-  {{ end -}}
-{{- end }}
-</div>

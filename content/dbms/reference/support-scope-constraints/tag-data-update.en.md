@@ -1,33 +1,39 @@
 ---
-type: docs
-title: '20.6.4 TAG Data UPDATE Support'
+type: dbms
+title: "Requirements for correcting TAG measurements"
 weight: 40
 toc: true
+description: "Check the target rows and the affected aggregation intervals before correcting a value at a specific time."
 aliases:
   - /dbms-9.0/reference/support-scope-constraints/tag-data-update/
 ---
 
+In the [TAG correction exercise](/dbms/tables/tag/tag-data-update-correction/), compare the original data before and after the change. To correct device attributes in metadata, follow the [TAG metadata](/dbms/tables/tag/tag-metadata/) procedure.
+
 {{< dbms_since "v8.7.0" >}}
 
-Modify the actual time-series data in TAG tables with `UPDATE table_name SET ... WHERE ...`.
-This page lists allowed WHERE predicates and SET targets for TAG data UPDATE.
-Use the separate `UPDATE ... METADATA` syntax to modify metadata.
+For example, to correct thermometer `TEMP-01`’s 12:30 reading from 99.0 to 25.0, first verify that it is a time-based TAG table and the column holds measurement data.
 
-{{< dbms_since "v8.7.0" >}} Available since Machbase 8.7.0
+| What to change | Method |
+|---|---|
+| A reading at a particular instant | Include both a tag and a time condition in `UPDATE table_name SET ... WHERE ...`. |
+| Thermometer installation location | Update tag attributes with `UPDATE ... METADATA`. |
+| Recorded tag name or measurement time | Unavailable as a SET target for measurement UPDATE. See [Preserve and correct the original data](/dbms/tables/tag/tag-data-update-correction/#design-correction-tag). |
+| A minute average already computed | After correcting the source, check [whether you can rebuild the ROLLUP](/dbms/reference/support-scope-constraints/rollup/). |
 
-TAG data UPDATE is supported only on logical TAG tables in Standard Edition. Cluster Edition and
-direct UPDATE on internal raw component tables are not supported.
+{{< dbms_since "v8.7.0" >}} Applies to user-created time-based TAG tables in Standard Edition.
+Cluster Edition does not support TAG data UPDATE. Direct UPDATE on internal TAG storage tables is also unsupported.
 
-## WHERE Predicate Support
+## WHERE predicate support {#where-predicate-support}
 
-TAG data UPDATE requires one tag selection predicate and one or more BASETIME axis predicates.
+An O below means **you can use that predicate as part of a combination**. `name = 'tag-01'` alone lacks the time condition. `time = t1` alone lacks the tag condition. Both fail. Combine one tag selection and at least one BASETIME condition with `AND`.
 
 | WHERE Predicate | Support | Notes |
 |-----------|:---:|------|
 | `name = 'tag-01'` | O | Select one tag |
 | `name = ?`, `name = :tag_name` | O | Select one tag with a positional/named bind |
-| `? = name`, `:tag_name = name` | O | Reversed equality is supported; column-on-left form is recommended |
-| `name IN ('tag-01', 'tag-02')` | O | Literal/bind lists supported; subquery `IN` is not supported |
+| `? = name`, `:tag_name = name` | O | Reversed equality is also supported. Prefer placing the column on the left. |
+| `name IN ('tag-01', 'tag-02')` | O | Literal and bind value lists are supported. Subquery `IN` is unsupported. |
 | `name LIKE 'tag-%'` | O | Expand to tags matching the pattern |
 | `time = t1` | O | BASETIME equality predicate |
 | `time = ?`, `time = :base_time` | O | Specify base time with a positional/named bind |
@@ -37,18 +43,18 @@ TAG data UPDATE requires one tag selection predicate and one or more BASETIME ax
 | `time >= ? AND time < ?` | O | Bind markers supported for range bounds |
 | One-sided time predicate | O | For example, `time >= t1` |
 | Data column predicate | O | For example, `value > 100`, combined with tag/time predicates |
-| UPDATE without predicates | X | Updating all TAG data is not allowed |
+| UPDATE without predicates | X | An UPDATE on all TAG data is unsupported. |
 | Time predicate without tag selection | X | Target tags must be specified |
 | Tag predicate without a time predicate | X | A BASETIME range must be specified |
 | `OR` predicate | X | Not allowed in TAG data UPDATE predicates |
-| Subquery/aggregate expression | X | Cannot determine UPDATE targets |
+| Subquery/aggregate expression | X | Cannot be used to select rows for UPDATE. |
 | Tag/axis columns wrapped in functions or expressions | X | Tag selectors and BASETIME predicates must reference columns directly |
 
-Bind parameters replace values only. They do not change the required tag and BASETIME predicates,
-allowed predicate structure, or SET targets. Reexecuting a prepared statement selects targets
-using the latest bind values. If no rows match, it succeeds with `0` affected rows.
+In `name = 'TEMP-01' AND time >= t1 AND time < t2`, for example, replace `t1` and `t2` with actual start and end times. This avoids overlapping the next interval at the boundary. Multiple rows at the same instant can all qualify, so check the matching count and values before making changes.
 
-## SET Target Support
+Parameters replace only the predicate values. Running the same prepared statement again selects rows using the newly bound values. No match returns an affected row count of 0 without an error.
+
+## SET target support {#set-target-support}
 
 | SET Target | Support | Notes |
 |---------|:---:|------|
@@ -60,16 +66,19 @@ using the latest bind values. If no rows match, it succeeds with `0` affected ro
 | Metadata column | X | Use `UPDATE table_name METADATA SET ...` |
 | Hidden/system column | X | Internal columns cannot be UPDATE targets |
 
-SET expressions may use constants, bind variables, arithmetic, functions, `CASE`, and string
-concatenation without existing row column references, and NULL if column constraints allow it.
-SET right-hand expressions cannot reference existing row columns, subqueries, or aggregates.
+SET expressions may use constants, bind variables, arithmetic, functions, `CASE`, and string concatenation without existing row column references, and NULL if column constraints allow it. SET right-hand expressions cannot reference existing row columns, subqueries, or aggregates.
 
 
-## Canonical References
+`SET value = 25.0` is valid. The server rejects `SET value = value + 1` because it reads a value from the existing row. If you need the current value to calculate a correction, check the target rows and values first and supply the calculated result.
 
-For execution syntax and parameter metadata, see
-[TAG Data UPDATE](../../sql/syntax/dml-syntax/tag-data-update-syntax/#tag-data-update-predicate-bind).
-For marker APIs by SDK, see
-[Named Bind Parameters](../../sql/syntax/named-bind-parameter-syntax/).
-For diagnosis, see
-[TAG Constraints and Troubleshooting](../../../tag-table-usage/constraints-errors-troubleshooting/).
+## Verify the change {#verify-the-change}
+
+1. Follow [Check and correct readings](/dbms/tables/tag/tag-data-update-correction/) to query the original rows with the same conditions. If the count is 0 immediately after insertion, repeat the query before resubmitting data or widening the target.
+2. If you need to preserve the original reading, keep the corrected value and correction flag in separate columns. Distinguish NULL for an invalid measurement from a valid reading of 0.
+3. Reread the modified interval and compare it with the stored aggregates. If an update across several tags fails, identify what changed and what remains before retrying.
+
+<a id="related-syntax-and-diagnostics-ref"></a>
+
+## Related syntax and diagnostics {#related-syntax-and-diagnostics}
+
+See [TAG data UPDATE](/dbms/sql/syntax/dml-syntax/tag-data-update-syntax/#tag-data-update-predicate-bind) for syntax and parameters, [Named Bind Parameter](/dbms/sql/syntax/named-bind-parameter-syntax/) for binding by name and position in each SDK, and [TAG restrictions and troubleshooting](/dbms/tables/tag/constraints-errors-troubleshooting/) for diagnostics.

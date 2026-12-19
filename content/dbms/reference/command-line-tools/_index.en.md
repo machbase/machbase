@@ -1,6 +1,7 @@
 ---
-type: docs
-title: '20.4 Command-Line Tool Reference'
+type: dbms
+title: "Command-line tools"
+description: "Find terminal commands for SQL connections, file loading, server administration, and cluster operations."
 weight: 40
 toc: true
 aliases:
@@ -9,60 +10,73 @@ aliases:
 
 {{< dbms_since >}}
 
-Machbase provides command-line tools for server administration, data import/export, and query
-execution. This section is a quick reference to their options and usage.
+Run command-line tools in an **operating system terminal**. If you see `Mach>`, you are in the SQL client. Leave it with `EXIT;` or open another terminal to run the command.
 
-## Tools
+## Choose a tool for the task {#choose-a-tool-for-the-task}
+
+| Question | Tool and first check | Where to run it |
+|---|---|---|
+| Is the server running? | [machadmin](/dbms/reference/command-line-tools/machadmin/) · `machadmin -e` | Server with the target installation home selected |
+| Which server and database am I connected to? | [machsql](/dbms/reference/command-line-tools/machsql/) · Verify the connection details, then run `SELECT * FROM V$VERSION;`. | Client |
+| How do I transfer a CSV file on this computer? | [csvimport / csvexport](/dbms/reference/command-line-tools/csvimport-csvexport/) · Check for a header. | Client that reads or writes the file |
+| How do I preserve data types and date formats? | [machloader](/dbms/reference/command-line-tools/machloader/) · Check the format file. | Client that reads or writes the file |
+| How do I register sensor names and units in advance? | [tagmetaimport](/dbms/reference/command-line-tools/tagmetaimport/) · Check metadata column order. | Client with the CSV file |
+| How do I check the status of cluster nodes? | [machclusterctl](/dbms/reference/command-line-tools/machclusterctl/) · `machclusterctl status` | Primary Coordinator management shell |
+
+{{< dbms_since "v9.0.0" >}}
+In Standard, use [VALIDATE COPY](/dbms/ingestion/validate-load/) to validate a file the database server can access directly before writing any rows. SQL resolves file paths and read permissions on the server. `machloader` reads the file on the client.
+
+## Tools {#tools}
 
 | Tool | Edition | Description |
 |------|--------|------|
-| [machadmin](./machadmin/) | Standard / Cluster | Server startup/shutdown, database creation/deletion, and license management |
-| [machsql](./machsql/) | Standard / Cluster | Interactive SQL terminal |
-| [machloader](./machloader/) | Standard / Cluster | Import/export of CSV and other text files |
-| [csvimport / csvexport](./csvimport-csvexport/) | Standard / Cluster | Simple CSV import/export wrappers |
-| [tagmetaimport](./tagmetaimport/) | Standard / Cluster | Bulk TAG table metadata import |
-| [machclusterctl](./machclusterctl/) | Cluster | Cluster-wide startup, shutdown, and management |
-| [machcoordinatoradmin](./machcoordinatoradmin/) | Cluster | Coordinator node management and cluster configuration |
-| [machdeployeradmin](./machdeployeradmin/) | Cluster | Deployer node management |
+| [machadmin](/dbms/reference/command-line-tools/machadmin/) | Standard / Cluster | Server startup/shutdown, database creation/deletion, and license management |
+| [machsql](/dbms/reference/command-line-tools/machsql/) | Standard / Cluster | Interactive SQL terminal |
+| [machloader](/dbms/reference/command-line-tools/machloader/) | Standard / Cluster | Import/export of CSV and other text files |
+| [csvimport / csvexport](/dbms/reference/command-line-tools/csvimport-csvexport/) | Standard / Cluster | Simple CSV import/export wrappers |
+| [tagmetaimport](/dbms/reference/command-line-tools/tagmetaimport/) | Standard / Cluster | Bulk TAG table metadata import |
+| [machclusterctl](/dbms/reference/command-line-tools/machclusterctl/) | Cluster | Cluster-wide startup, shutdown, and management |
+| [machcoordinatoradmin](/dbms/reference/command-line-tools/machcoordinatoradmin/) | Cluster | Coordinator node management and cluster configuration |
+| [machdeployeradmin](/dbms/reference/command-line-tools/machdeployeradmin/) | Cluster | Deployer node management |
 
-## Common Connection Options
+## Distinguish machsql connection options from management commands {#distinguish-machsql-connection-options-from-management-commands}
 
-The following connection options apply to `machsql`. Option names and defaults vary by tool; check
-the tool's option dictionary or `--help` output before using another tool. In particular, distinguish
-`machadmin` server administration options from SQL client connection options.
+The table lists connection options for `machsql`. Other tools can use different options and defaults, so check the relevant option reference or `--help` output. For example, **`machsql -s` sets the server address**, and **`machadmin -s` stops the server**. Similarly, `machsql -f` runs a SQL file, and `machadmin -f` shows license information.
 
 | Option | Default | Description |
 |------|--------|------|
 | `-s`, `--server` | 127.0.0.1 | Server IP address |
 | `-P`, `--port` | 5656 | Server port |
 | `-u`, `--user` | SYS | Username |
-| `-p`, `--password` | MANAGER | User password |
+| `-p`, `--password` | MANAGER in the initial account example | User password. Omit it to enter the password interactively. |
 
-## Tool Location
+## Tool location {#tool-location}
 
-Tools included in the installation package are in `$MACHBASE_HOME/bin/`.
-Availability depends on the installed edition and package.
+Tools included in the installation package are in `$MACHBASE_HOME/bin/`. Availability depends on the installed edition and package.
 
 ```bash
-ls $MACHBASE_HOME/bin/
+ls "$MACHBASE_HOME/bin/"
 # machadmin  machsql  machloader  csvimport  csvexport  tagmetaimport  ...
 ```
 
 If `$MACHBASE_HOME/bin` is in PATH, run each tool by name.
 
 ```bash
-export PATH=$MACHBASE_HOME/bin:$PATH
-machadmin -e
+export PATH="$MACHBASE_HOME/bin:$PATH"
+command -v machsql
+command -v machadmin
 ```
 
-## WebAdmin / MWA
+If both paths point to the intended installation home, continue to [Connect and run your first query](/dbms/getting-started/quick-start/).
 
-{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 provided WebAdmin and the static ClusterAdmin UI. Replace startup scripts and use the server or cluster command-line tools.
+## WebAdmin / MWA {#webadmin--mwa}
 
-[Migration from 8.5](../../reference/support-scope-constraints/compatibility-version/#removed-features-870)
+{{< dbms_version_status "unsupported" "v8.7.0" >}} Migrate procedures and startup scripts that used WebAdmin or the static ClusterAdmin UI in 8.5 to the server and cluster command-line tools.
 
-## Collector
+[Migration from 8.5](/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-870)
 
-{{< dbms_version_status "unsupported" "v9.0.0" >}} The 8.5 and 8.7 Collector package included `machcollector`, `machcollectord`, `machcollectoradmin` and the `machregex` utility. Record source paths, parsing rules and destinations before upgrading.
+## Collector {#collector}
 
-[Support ending in 9.0.0](../support-scope-constraints/compatibility-version/#removed-features-900)
+{{< dbms_version_status "unsupported" "v9.0.0" >}} Collector tools in 8.5 and 8.7 included `machcollector`, `machcollectord`, `machcollectoradmin` and the regular expression utility `machregex`. Record the collection paths, parsing rules and targets before upgrading.
+
+[Support ending in 9.0.0](/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-900)

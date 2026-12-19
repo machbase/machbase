@@ -1,21 +1,24 @@
 ---
-type: docs
-title: 'SQLSTATE mapping'
+type: dbms
+title: "SQLSTATE reference"
 weight: 181
 toc: true
+description: "A driver status code can correspond to several server errors. Check the error number in the same row."
 ---
+
+{{< dbms-lookup "SQLSTATE or error number" "Try 21000, 42P01 or ERR-02392" >}}
+
+The search also treats five digits without `ERR-` as a possible SQLSTATE. Prefix the number with `ERR-` to look up a server error.
 
 {{< dbms_since "v9.0.0" >}}
 
-Search by number or symbol. A dash means no specific mapping. The driver may return HY000. Error
-2031 can indicate lock contention or serialization failure. Check the cause before retrying.
+Search by number or symbol. A dash means no specific mapping. The driver may return HY000. Error 2031 can indicate lock contention or serialization failure. Check the cause before retrying.
 
-[CSV](/dbms/machbase-sqlstate.csv) · [Diagnostics](../error-codes/#sqlstate)
+[CSV](/dbms/machbase-sqlstate.csv) · [Diagnostics](/dbms/reference/error-codes/#sqlstate)
 
-Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
-[time-series ties](../error-codes/#tie-conflict) by number 2391.
+Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify [tie conflicts](/dbms/reference/error-codes/#tie-conflict) by error number 2391.
 
-## 0–999
+## 0–999 {#0999}
 
 | ERR | Symbol | SQLSTATE |
 |---|---|---|
@@ -177,7 +180,7 @@ Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
 | `ERR-00702` | `ERR_PM_GEOHASH_INVALID_LENGTH` | — |
 | `ERR-00703` | `ERR_PM_GEOHASH_INVALID_DIRECTION` | — |
 
-## 1000–1999
+## 1000–1999 {#10001999}
 
 | ERR | Symbol | SQLSTATE |
 |---|---|---|
@@ -316,6 +319,7 @@ Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
 | `ERR-01651` | `ERR_SM_BACKUP_PARENT_NOT_FOUND` | — |
 | `ERR-01652` | `ERR_SM_BACKUP_PARENT_INVALID` | — |
 | `ERR-01653` | `ERR_SM_BACKUP_PARENT_READ` | — |
+| [`ERR-01654`](/dbms/reference/error-codes/#storage-help) | `ERR_SM_INC_BACKUP_AFTER_TIME_RANGE` | — |
 | `ERR-01701` | `ERR_SM_TBS_REFERENCED_BY_OBJECTS` | — |
 | `ERR-01702` | `ERR_SM_TBS_NOT_EXIST` | — |
 | `ERR-01703` | `ERR_SM_TBS_CANNOT_DROP_SYSTEM_TBS` | — |
@@ -378,7 +382,7 @@ Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
 | `ERR-01951` | `ERR_SM_FUNCTION_CALL` | — |
 | `ERR-01952` | `ERR_SM_TABLE_RESOURCE_BUSY` | — |
 
-## 2000–2999
+## 2000–2999 {#20002999}
 
 | ERR | Symbol | SQLSTATE |
 |---|---|---|
@@ -748,6 +752,7 @@ Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
 | `ERR-02390` | `ERR_QP_TABLE_CLEANUP_PENDING` | — |
 | `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` |
 | `ERR-02392` | `ERR_QP_RECURSIVE_CTE_INPUT` | `0A000` |
+| `ERR-02393` | `ERR_QP_JOIN_ON_FUTURE_TABLE` | — |
 | `ERR-02600` | `ERR_QP_WRONG_SEQUENCE_TABLE_TYPE` | — |
 | `ERR-02601` | `ERR_QP_INVALID_FUNCTION_IN_SEQUENCE_COLUMN` | — |
 | `ERR-02602` | `ERR_QP_INVALID_NEXTVAL_FUNCTION_QUERY` | — |
@@ -849,7 +854,7 @@ Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
 | `ERR-02860` | `ERR_QP_DDL_RESUME` | `08006` |
 | `ERR-02861` | `ERR_QP_VIEW_COLUMN_CHANGED` | — |
 
-## 3000–3999
+## 3000–3999 {#30003999}
 
 | ERR | Symbol | SQLSTATE |
 |---|---|---|
@@ -921,7 +926,7 @@ Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
 | `ERR-03216` | `ERR_MM_SERVER_CONNECT` | — |
 | `ERR-03217` | `ERR_MM_CM_PORT_IN_USE` | — |
 
-## 4000–4999
+## 4000–4999 {#40004999}
 
 | ERR | Symbol | SQLSTATE |
 |---|---|---|
@@ -949,7 +954,7 @@ Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
 | `ERR-04021` | `CMI_OS_NOT_SUPPORT_FUNCTION` | — |
 | `ERR-04999` | `ERR_QP_ROLLUP_NOT_SUPPORTED_ON_DISTANCE_AXIS` | — |
 
-## 6000–6999
+## 6000–6999 {#60006999}
 
 | ERR | Symbol | SQLSTATE |
 |---|---|---|
@@ -989,7 +994,7 @@ Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
 | `ERR-06033` | `ERR_LM_ABORT_CONN_FREED` | — |
 | `ERR-06034` | `ERR_LM_ABORT_SEND_RETRY_COUNT_EXHAUSETED` | — |
 
-## 7000–7999
+## 7000–7999 {#70007999}
 
 | ERR | Symbol | SQLSTATE |
 |---|---|---|
@@ -1046,7 +1051,7 @@ Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
 | `ERR-07050` | `ERR_XM_IN_SUBQUERY_NOT_SUPPORTED` | `0A000` |
 | `ERR-07051` | `ERR_XM_DML_SUBQUERY_DIST_TABLE_NOT_SUPPORTED` | `0A000` |
 
-## 8000–8999
+## 8000–8999 {#80008999}
 
 | ERR | Symbol | SQLSTATE |
 |---|---|---|
@@ -1160,7 +1165,7 @@ Both `ERR-02131` and `ERR-02391` use SQLSTATE `21000`. Identify
 | `ERR-08107` | `ERR_CC_MESSAGE_EXPIRED` | — |
 | `ERR-08108` | `ERR_CC_SNAPSHOT_FAIL` | — |
 
-## 9000–9999
+## 9000–9999 {#90009999}
 
 | ERR | Symbol | SQLSTATE |
 |---|---|---|

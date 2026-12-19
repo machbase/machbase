@@ -1,42 +1,42 @@
 ---
-type: docs
-title: '20. リファレンス'
-weight: 200
+type: dbms
+title: "システムリファレンス"
+weight: 160
 toc: true
+description: "運用中に見つけた名前や番号から、設定値、カタログ、コマンドラインオプション、エラーへの対処を調べます。"
 aliases:
   - /dbms-9.0/reference/
 ---
 
-{{< dbms_since >}}
+{{< dbms_since >}} 設定、コマンド、カタログには 8.5 以降の履歴を掲載しています。各項目の初回対応バージョンとサポート終了の表示を確認してください。
 
-構文、関数、設定、システムカタログの正確な定義を確認するための総合リファレンスです。
-SDK/APIドキュメントは第15章「開発とアプリケーション連携」を、概念や使用例は各機能の章を参照してください。
+{{< dbms-cards >}}
+reference/configuration|設定キーを探す|既定値、範囲、変更後の再起動の要否
+reference/system-catalog|V$ と M$SYS|確認できる状態、列、ビューごとの参照範囲
+reference/command-line-tools|コマンドラインツール|サーバーの制御、ファイルの入力、SQL の実行、クラスタの管理
+reference/error-codes|エラー番号|原因別の診断とバージョン別のメッセージ
+reference/sqlstate|SQLSTATE|SDK が返したエラー状態を照合
+reference/support-scope-constraints|エディションとバージョン|テーブル別の対応状況、動作の変更、移行方法
+{{< /dbms-cards >}}
 
-## 構成
+## 名前だけがわかっている場合 {#if-you-only-know-the-name}
 
-| セクション | 説明 |
-|------|------|
-| [SQLリファレンス](./sql/) | SQL構文辞典、関数辞典、データ型、ヒント、相対時間式 |
-| [設定リファレンス](./configuration/) | machbase.confのプロパティ、動的に変更できるプロパティ一覧 |
-| [コマンドラインツール](./command-line-tools/) | machsql、machadmin、machloaderなどのCLIツールのオプション |
-| [開発ツール連携](../development-tools-integration/) | Go、Python、Java、CのクライアントSDK/API（第15章） |
-| [システムカタログ](./system-catalog/) | V$、M$SYSビュー一覧と列の説明 |
-| [エラーコード](./error-codes/) | エラー番号、メッセージ、原因、対処方法 |
-| [サポート範囲と制約](./support-scope-constraints/) | テーブルタイプ別の機能サポート可否と既知の制約 |
-| [AI Agent Reference](./ai-agent-reference/) | AI・RAG向けの案内、正式な参照先のマップ、LLM出力 |
+| 手がかり | 確認項目 |
+|---|---|
+| `PORT_NO` などの設定キー | [設定一覧](/ja/dbms/reference/configuration/configuration/) → [動的変更](/ja/dbms/operations/admin/alter-system/) |
+| `V$INSERT_ERRORS` などのビュー | [仮想テーブルの詳細](/ja/dbms/reference/system-catalog/virtual-table-full/#insert-errors) |
+| `M$SYS_COLUMNS` などのスキーマ情報 | [メタテーブル](/ja/dbms/reference/system-catalog/meta/) |
+| `machadmin` | [オプションと実行場所](/ja/dbms/reference/command-line-tools/machadmin/) |
+| `ERR-` で始まる番号 | [症状別の解決方法](/ja/dbms/troubleshooting/faq/) → [エラー一覧](/ja/dbms/reference/error-codes/) |
+| `SELECT`、`COPY` などの SQL キーワード | [構文図](/ja/dbms/sql/grammar/)と [SQL 構文索引](/ja/dbms/sql/syntax/) |
+| 関数名 | [関数名と用途](/ja/dbms/sql/functions/) → [入力データ](/ja/dbms/sql/functions/sample-data/) |
+| SDK メソッド | [言語別の連携](/ja/dbms/connect/) |
 
-## 活用方法
+<a id="sqlstate"></a>
 
-- **構文の確認** → [SQL構文辞典](./sql/syntax/)
-- **関数の引数と戻り値** → [SQL関数辞典](./sql/functions/)
-- **データ型の範囲とデフォルト値** → [データ型辞典](./sql/types/)
-- **設定値の意味と許容範囲** → [設定リファレンス](./configuration/)
-- **エラー原因の特定** → [エラーコード](./error-codes/)
+{{< dbms_since "v9.0.0" >}} 同じ SQLSTATE でもサーバーのエラー番号が異なる場合があります。
+たとえば `21000` は単一行サブクエリのエラーでも時系列の同順位でも使われます。[エラーの発生箇所と詳細コード](/ja/dbms/reference/error-codes/#sqlstate)も確認してください。
 
-> 動作の仕組み、選択基準、運用ガイドは、該当機能の章を参照してください。
+## 自動化とドキュメント検索 {#automation-and-documentation-search}
 
-## SQLSTATE
-
-{{< dbms_since "v9.0.0" >}}
-
-[SQLSTATE 一覧](./sqlstate/)で番号または記号を検索します。[エラー位置の確認](./error-codes/#sqlstate)
+機械可読ファイルとバージョンの判定基準は [AI エージェント向けリファレンス](/ja/dbms/reference/ai-agent-reference/)を参照してください。[マニュアル全体のマップ](/ja/dbms/reference/manual-map/)ではトピック別の目次を展開できます。

@@ -14,7 +14,7 @@
     ],
     "scope": "static fixed tables registered during normal service startup"
   },
-  "manual_reference": "content/dbms/reference/system-catalog/virtual-table-full/_index.kr.md",
+  "manual_reference": "content/dbms/reference/system-catalog/virtual-table-full.kr.md",
   "counts": {
     "registered_tables_union": 77,
     "registered_tables_standard": 65,

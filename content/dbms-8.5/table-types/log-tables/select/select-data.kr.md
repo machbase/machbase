@@ -10,7 +10,7 @@ ANSI 표준 SQL로 데이터를 검색할 수 있습니다.
 
 즉, 마지막에 입력된 데이터가 먼저 출력됩니다.
 
-자세한 내용은 SQL Reference의 [SELECT](/dbms/reference/sql/syntax/select-syntax/) 섹션을 참조하세요.
+자세한 내용은 SQL Reference의 [SELECT](/kr/dbms/sql/syntax/select-syntax/) 섹션을 참조하세요.
 
 
 ## 기본 검색

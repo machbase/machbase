@@ -183,8 +183,8 @@ module "machbase.com/neo-logging" {
 
 #### Machbase
 
-Machbase のコア設定は [設定プロパティリファレンス](/dbms/reference/configuration/configuration/) を参照してください。
-[DBMS マニュアル全体](/dbms) も参照できます。
+Machbase のコア設定は [設定プロパティリファレンス](/ja/dbms/reference/configuration/configuration/) を参照してください。
+[DBMS マニュアル全体](/ja/dbms/) も参照できます。
 
 
 #### Shell

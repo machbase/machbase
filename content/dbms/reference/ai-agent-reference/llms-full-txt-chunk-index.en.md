@@ -1,55 +1,111 @@
 ---
-type: docs
-title: '20.8.13 Full Text and RAG Document Index'
+type: dbms
+title: "Full text and per-page index"
 weight: 130
 toc: true
+description: "Retrieve the text of the published unified manual together with the URL of each page."
+nextstep: reference/ai-agent-reference/evidence-map
 aliases:
   - /dbms-9.0/reference/ai-agent-reference/llms-full-txt-chunk-index/
 ---
 
 {{< dbms_since >}}
 
-The current DBMS manual provides full Markdown text and a page-level JSON index.
+If your application searches the documentation to generate answers, store **the searchable text** together with **the source to show the user**. Use `llms-full.txt` to download everything at once, or use `markdown_url` in `llms-chunks.json` to fetch individual pages.
 
-## Full Text
+{{< dbms-path "From documentation to answer" "Check language and versions" "Choose pages" "Store text and source" "Check the evidence" >}}
 
-| Language | URL |
-|------|-----|
-| English | [llms-full.txt](/llms-full.txt) |
-| Korean | [llms-full.txt](/kr/llms-full.txt) |
-| Japanese | [llms-full.txt](/ja/llms-full.txt) |
+After importing the documents, you can compare them with [entries in the search index](#search-index).
 
-Full text concatenates published DBMS pages in navigation weight order. Each page boundary includes
-the title, language, and canonical URL. The body preserves source Markdown.
+## Full text {#full-text}
 
-## JSON Index
+| Language | Complete Markdown for the published unified manual |
+|---|---|
+| English | [llms-full.txt](https://docs.machbase.com/llms-full.txt) |
+| Korean | [llms-full.txt](https://docs.machbase.com/kr/llms-full.txt) |
+| Japanese | [llms-full.txt](https://docs.machbase.com/ja/llms-full.txt) |
 
-| Language | URL |
-|------|-----|
-| English | [llms-chunks.json](/llms-chunks.json) |
-| Korean | [llms-chunks.json](/kr/llms-chunks.json) |
-| Japanese | [llms-chunks.json](/ja/llms-chunks.json) |
+A single file contains the public DBMS pages in navigation order. Each page starts with a marker such as `<!-- document: /dbms/.../ -->` followed by the title, language, HTML URL and page kind. The page’s Markdown body follows the metadata.
 
-Schema version 1 has the following top-level fields.
+Use the marker and the metadata that follows to identify page boundaries. Horizontal rules (`---`) and heading markers (`#`) also occur in the body. Splitting on those alone can separate the preparation steps from the expected results of a procedure.
 
-| Field | Description |
-|------|------|
-| `schema_version` | JSON contract version; currently `1` |
+## JSON index {#json-index}
+
+| Language | Page index for the published unified manual |
+|---|---|
+| English | [llms-chunks.json](https://docs.machbase.com/llms-chunks.json) |
+| Korean | [llms-chunks.json](https://docs.machbase.com/kr/llms-chunks.json) |
+| Japanese | [llms-chunks.json](https://docs.machbase.com/ja/llms-chunks.json) |
+
+This file contains a JSON object. Check the top-level fields for schema version 1 first.
+
+| Field | What to check when importing |
+|---|---|
+| `schema_version` | JSON schema version, currently `1` |
 | `product` | `Machbase DBMS` |
-| `manual_version` | Product version covered by the manual |
+| `manual_version` | Product versions covered by the unified manual. Check the page body for the first version that supports a feature. |
 | `language` | `en`, `kr`, or `ja` |
-| `document_count` | Size of the `documents` array |
-| `documents` | Document metadata array |
+| `document_count` | Compare with the actual length of the `documents` array. |
+| `documents` | List of metadata records for published pages |
 
-Each document provides `id`, `title`, `url`, `markdown_url`, `kind`, `parent_url`, `weight`, and
-`last_modified`. JSON does not duplicate the body. Fetch each page's Markdown from `markdown_url`
-or use `llms-full.txt` as the corpus.
+Each document record contains the following fields. The JSON file does not duplicate the page body.
 
-## Chunk Boundaries
+| Document field | Use |
+|---|---|
+| `id` | Associate text and search results with the same page |
+| `title`, `parent_url` | Distinguish similar titles by parent topic |
+| `kind` | Distinguish a section (`section`) from an individual page (`page`) |
+| `url` | URL users open in a browser to check a citation |
+| `markdown_url` | URL the application uses to download one page’s content |
+| `weight` | Navigation order in the manual, independent of search relevance |
+| `last_modified` | Hint for finding changed pages. An empty string is valid. |
 
-The current index treats one published page as one document chunk. SQL syntax, SDK tasks, and
-operating procedures remain on separate pages where possible, so URLs and titles can serve as
-stable chunk identifiers. Preserve the page `id` when subdividing large dictionary pages.
+### Find the COPY page {#find-the-copy-page}
 
-Nondeterministic values such as build time are omitted. Neo, DBMS 8.5, drafts, and alias pages
-are excluded from both the index and full text.
+Save the English public index above as `llms-chunks.json`. The following Python example selects the COPY page from the local file and prints both URLs. You can run it without a network or database connection.
+
+```python
+import json
+from pathlib import Path
+
+index = json.loads(Path("llms-chunks.json").read_text(encoding="utf-8"))
+if index["schema_version"] != 1 or index["language"] != "en":
+    raise ValueError("Check the index format for the English unified manual.")
+if len(index["documents"]) != index["document_count"]:
+    raise ValueError("The document count does not match the index.")
+
+key = "/dbms/sql/syntax/copy-syntax"
+doc = next((d for d in index["documents"] if d["id"] == key), None)
+if doc is None:
+    raise LookupError("Check the document ID and parent topic.")
+print(doc["markdown_url"])
+print(doc["url"])
+```
+
+```text
+https://docs.machbase.com/dbms/sql/syntax/copy-syntax.md
+https://docs.machbase.com/dbms/sql/syntax/copy-syntax/
+```
+
+Store the body fetched from the first URL and the second URL in one record. You can then link the answer to its source.
+
+## Chunk boundaries {#chunk-boundaries}
+
+Each entry in `llms-chunks.json` represents one public page. If you split a long page such as a function reference into smaller parts for search, keep the page `id` and add a section heading and chunk number to each part. For example, `COPY` import and export share a page but operate on different targets. Keep option tables, version details and exceptions with their section.
+
+The published index and full text omit the site generation time. They also exclude Neo, the separately archived DBMS 8.5 manual, drafts and aliases for earlier URLs.
+
+## Check the search index {#search-index}
+
+The DBMS search box reads an **array** from [search.json](/dbms/search.json).
+The Python example above reads an object with a `documents` array from `llms-chunks.json`.
+Match the relative `url` in the search data to the path of the absolute `url` in the [page index](#json-index).
+
+| Information you need | Search fields |
+|---|---|
+| Result title and position in the manual | `title`, `path` |
+| Summary or text excerpt containing a search term | `summary`, `text` |
+| Path to the HTML page | `url` |
+
+Search results contain only excerpts. Open the page from the [manual map](/dbms/reference/manual-map/) or the search results.
+Choose **View Markdown** to check the complete SQL. Include the selected settings when you cite the result of an interactive exercise.

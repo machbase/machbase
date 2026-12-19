@@ -1,29 +1,28 @@
 ---
-type: docs
-title: '20.7 Error Code Dictionary'
+type: dbms
+title: "Error codes and resolutions"
 weight: 180
 toc: true
+description: "Check the error number, the object in the message, and the SQL you ran. After a failure, check the stored data first."
 aliases:
   - /dbms-9.0/reference/error-codes/
 ---
 
+{{< dbms-lookup "Find an error number, symbol or message" "Try 3038, ERR-02391 or INVALID_OPTION" >}}
+
+[Find by symptom](/dbms/troubleshooting/faq/) · [File load errors](/dbms/files/read/troubleshooting/#load-errors) · [SQLSTATE](/dbms/reference/sqlstate/)
+
 {{< dbms_since >}}
 
-Machbase errors appear in machsql, driver exceptions, and server trace logs. This page provides
-common errors, the complete error message catalog, and the separate error-code space that
-`READ()` uses. Historical messages carry the first unsupported version.
+Machbase errors appear in machsql, driver exceptions, and server trace logs. This page provides common errors, the complete error message catalog, and the separate error-code space that `READ()` uses. Historical messages carry the first unsupported version.
 
-Depending on the execution path, errors appear as strings such as `ERR-02010: ...` or as driver-specific
-exceptions. Message wording may change as the product evolves. Applications should handle
-errors by code rather than message text.
+Depending on the execution path, errors appear as strings such as `ERR-02010: ...` or as driver-specific exceptions. Message wording may change as the product evolves. Applications should handle errors by code rather than message text.
 
 ## SQLSTATE and error positions {#sqlstate}
 
 {{< dbms_since "v9.0.0" >}}
 
-Check both the Machbase number and the five-character SQLSTATE. Classification works with detailed
-errors disabled. In the [full CSV mapping](/dbms/machbase-sqlstate.csv), empty fields indicate
-unclassified errors with fallback `HY000`.
+Check both the Machbase error number and the five-character SQLSTATE in your driver. Classification is available even with detailed mode off. In the [full classification download](/dbms/machbase-sqlstate.csv), blank cells indicate unclassified errors. The default return value is `HY000`.
 
 | Error | SQLSTATE | Meaning |
 |---|---|---|
@@ -31,12 +30,11 @@ unclassified errors with fallback `HY000`.
 | 2025 | `42P01` | Unknown table |
 | 2056 | `42703` | Unknown column |
 | 2131, 2391 | `21000` | Multiple rows in a single-row subquery or a time-series tie |
-| 2851 | `42P18` | Indeterminate parameter |
-| 2857–2859 | `25001` | DDL rejected before commit |
+| 2851 | `42P18` | Bind parameter type could not be inferred. |
+| 2857–2859 | `25001` | DDL rejected before execution |
 | 3027 | `57014` | Cancellation |
 
-The second statement deliberately fails to expose the position. Restore the default with the last
-statement on the same connection.
+The second statement below fails intentionally to demonstrate the error position. Run the final statement on the same connection to restore the default.
 
 ```sql
 ALTER SESSION SET DETAILED_ERRORS = ON;
@@ -44,24 +42,21 @@ SELECT wrong_column;
 ALTER SESSION SET DETAILED_ERRORS = OFF;
 ```
 
-`SQLSTATE=42703 POSITION=8` locates the unknown column at character eight. Spaces and line breaks count. `COLUMN` identifies the input or SET assignment, `PARAMETER` the bind position. All start at one. Unavailable fields are omitted.
+`SQLSTATE=42703 POSITION=8` means the invalid column name starts at character eight. Spaces and line breaks count. `COLUMN` is the position of the input value or SET assignment. `PARAMETER` is the bind position. Numbering starts at 1 for all fields. Fields with unknown positions are omitted.
 
-### Additional DDL diagnostics
+### Additional DDL diagnostics {#additional-ddl-diagnostics}
 
-| Field | Check |
+| Field | What to check |
 |---|---|
 | `IMPLICIT_COMMIT=completed` | Earlier work committed |
 | `DDL_COMPLETED` | Whether the DDL completed |
-| `TRANSACTION_RESUMED` | Whether the transaction resumed |
+| `TRANSACTION_RESUMED` | Whether the transaction was restored for subsequent SQL |
 
-[Retry after errors](../../rdb-table-usage/transaction/#ddl-outcome) · [Full SQLSTATE table](../sqlstate/)
+[Retry after errors](/dbms/tables/transaction/transaction/#ddl-outcome) · [Full SQLSTATE table](/dbms/reference/sqlstate/)
 
-### Distinguish positions and input numbers
+### Distinguish positions and input numbers {#distinguish-positions-and-input-numbers}
 
-Each Korean character or emoji counts once. End of input is length plus one. Error 2233 may include
-an internal column index in the message. Use COLUMN for input order. With a constant between two
-parameters, a bad final input gives COLUMN=3 and PARAMETER=2. Expressions and remote errors can omit
-these fields.
+A Korean character and an emoji each count as one character. The position just past the end of the SQL is its character count plus 1. The column number in the text of error 2233 may be an internal index. Use COLUMN for input order. For example, with three values, if only the middle one is a constant and the last bind is invalid, COLUMN=3 and PARAMETER=2. Expressions and remote errors may omit these fields.
 
 | SDK | SQLSTATE | POSITION / COLUMN / PARAMETER | Absent |
 |---|---|---|---|
@@ -71,6 +66,30 @@ these fields.
 | JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
 | Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
+
+## ERR-02393 · Reference to a table that appears later {#join-future}
+
+{{< dbms_since "v9.0.0" >}}
+
+`JOIN ON cannot reference a table that appears later in FROM.` means that the current `ON` refers to an input that has not yet joined. Run the next two statements separately before cleaning up `P169U_H` from the [self-join exercise](/dbms/sql/syntax/select-syntax/#multi-inner-join). A, B and C are separate inputs even when they refer to the same table.
+
+```sql
+-- Intentional error. The first ON uses C before it appears.
+SELECT A.ID FROM P169U_H A
+JOIN P169U_H B ON A.ID = B.ID AND C.ID = B.ID
+JOIN P169U_H C ON A.ID = C.ID;
+```
+
+Move the condition involving C to C’s `ON` so that each step refers only to available inputs.
+
+```sql
+SELECT A.ID FROM P169U_H A
+JOIN P169U_H B ON A.ID = B.ID
+JOIN P169U_H C ON A.ID = C.ID AND C.ID = B.ID
+ORDER BY A.ID;
+```
+
+With three rows whose IDs are 1, 2 and 3, the query returns each row once. If the join condition fails to link two inputs, as in `ON 1 = 1`, see [`ERR-02101`](/dbms/sql/syntax/select-syntax/#inner-join-errors).
 
 ## ERR-02392 · Recursive CTE input restrictions {#recursive-input}
 
@@ -82,29 +101,25 @@ these fields.
 Recursive CTE '%s' requires TRANSACTION tables in its %s. Use %s '%s' after the recursive CTE.
 ```
 
-Check the tables read by the anchor and recursive term, including references through CTEs, views and subqueries. Find asset keys in TRANSACTION first, then join TAG readings or LOG alarms after traversal.
+Check the tables read by the anchor and recursive terms, including references through ordinary CTEs, VIEWs and subqueries. Identify the equipment keys in TRANSACTION first, then join TAG readings or LOG alarms after traversal.
 
 You can also detect this error with `EXPLAIN` before execution.
 
-[Building sensor tutorial](../../tag-table-usage/patterns-scenarios/#building-sensors)
+[Building sensor tutorial](/dbms/tables/tag/patterns-scenarios/#building-sensors)
 
 ## ERR-02391 · Time-series tie {#tie-conflict}
 
 {{< dbms_since "v9.0.0" >}}
 
-| Code | Symbol | SQLSTATE | Message template |
+| Code | Symbol | SQLSTATE | Original message |
 |---|---|---|---|
 | `ERR-02391` | `ERR_QP_TIE_CONFLICT` | `21000` | `E_TIE_CONFLICT: %s. %s` |
 
-Machbase 9.0 Standard Edition reports the cause and remedy when it cannot select a representative
-observation or determine row order. See
-[how to resolve ties by operation](../../troubleshooting/tie-conflict/#tie-policies).
+Machbase 9.0 Standard Edition reports the cause and remedy when it cannot select a representative observation or determine row order. See [how to resolve ties by operation](/dbms/troubleshooting/tie-conflict/#tie-policies).
 
-Branch on **error number 2391**. A single-row subquery returning multiple rows (`ERR-02131`) also
-uses SQLSTATE `21000`. Only for earlier servers, check for 2010 or 2037 together with
-`E_TIE_CONFLICT` in the message. Actual syntax and argument type errors retain their codes.
+Branch on **error number 2391**. A single-row subquery returning multiple rows (`ERR-02131`) also uses SQLSTATE `21000`. Only for earlier servers, check for 2010 or 2037 together with `E_TIE_CONFLICT` in the message. Actual syntax and argument type errors retain their codes.
 
-| Client | Error number | SQLSTATE |
+| Environment | Error numbers | SQLSTATE |
 |---|---|---|
 | machsql | `ERR-02391` | `DETAILED_ERRORS = ON` |
 | SQLCLI | `SQLGetDiagRec` · `NativeError` | `SQLGetDiagRec` · `SQLState` |
@@ -114,11 +129,9 @@ uses SQLSTATE `21000`. Only for earlier servers, check for 2010 or 2037 together
 | .NET | `MachErrorCode` | `SqlState` |
 | Node.js | `errno` | `sqlState` |
 
-Handle both execution and fetch errors and read diagnostics before the next request. With detailed
-errors OFF, an updated SDK is required to map the new code to `21000`.
-[Earlier diagnostics and migration](../../troubleshooting/tie-conflict/#compatibility)
+Handle both execution and fetch errors and read diagnostics before the next request. With detailed errors OFF, an updated SDK is required to map the new code to `21000`. [Earlier diagnostics and migration](/dbms/troubleshooting/tie-conflict/#compatibility)
 
-## SQL Parser and Function Errors
+## SQL parser and function errors {#sql-parser-and-function-errors}
 
 | Code | Message | Common Cause |
 |------|--------|-----------|
@@ -131,12 +144,9 @@ errors OFF, an updated SDK is required to map the new code to `21000`.
 | `ERR-02037` | `Function [%s] argument data type does not match.` | Function argument type mismatch |
 | `ERR-02040` | `Invalid time range.` | Time range is not allowed |
 
-If an earlier version rejects `value - LAG(...) OVER (...)` with `ERR-02351`, use the
-[subquery example](../sql/syntax/window-function-over-syntax/#window-compatible). Machbase 9.0
-Standard Edition still restricts nested windows and direct calls in WHERE. Passing a window result
-to an ordinary aggregate raises `ERR-02239`.
+If an earlier version rejects `value - LAG(...) OVER (...)` with `ERR-02351`, use the [subquery example](/dbms/sql/syntax/window-function-over-syntax/#window-compatible). Machbase 9.0 Standard Edition still restricts nested windows and direct calls in WHERE. Passing a window result to an ordinary aggregate raises `ERR-02239`.
 
-## Table, Column, and Input Data Errors
+## Table, column, and input data errors {#table-column-and-input-data-errors}
 
 | Code | Message | Common Cause |
 |------|--------|-----------|
@@ -147,19 +157,25 @@ to an ordinary aggregate raises `ERR-02239`.
 | `ERR-02026` | `The number of insert values and that of columns are mismatched.` | INSERT column and value counts differ |
 | `ERR-02030` | `Column name (%s) does not exist.` | Nonexistent column |
 
-## ROLLUP Errors
+## ROLLUP errors {#rollup-errors}
 
 | Code | Message | Common Cause |
 |------|--------|-----------|
 | `ERR-02685` | `There are no applicable ROLLUP tables.` | No ROLLUP can serve the query, including a single-key FIRST/LAST query when only ordered ROLLUPs exist |
 | `ERR-02686` | `The names of column(%s) associated with ROLLUP cannot be changed.` | Renaming a column referenced by a ROLLUP, including sort-key columns |
-| `ERR-02813` | `Invalid ROLLUP expression. (Token = %s, Unit = %ld)` | Invalid ROLLUP definition or query. Ordered ROLLUP tokens: `ROLLUP ordering mismatch` (the hinted ROLLUP's sort definition differs from the query), `EXTENSION ORDER BY` (unsupported sort key or definition too long), `ordering query exceeds supported size` (too many keys for the internal generated SQL) |
+| `ERR-02813` | `Invalid ROLLUP expression. (Token = %s, Unit = %ld)` | Invalid ROLLUP definition or query. For ordered ROLLUPs, `ROLLUP ordering mismatch` means that the sort definition of the ROLLUP specified by a hint differs from the query. `EXTENSION ORDER BY` indicates an unsupported sort key or an overly long definition. `ordering query exceeds supported size` means that too many keys made the generated SQL exceed its length limit. |
 | `ERR-02837` | `Custom rollup is not supported in cluster edition.` | Creating a Custom ROLLUP in Cluster Edition |
 
-See [composite FIRST/LAST and ordered ROLLUP](/dbms/tag-rollup-usage/extension-rollup/#composite-first-last)
-for the detailed conditions of ordered ROLLUP errors.
+See [composite FIRST/LAST and ordered ROLLUP](/dbms/tables/rollup/extension-rollup/#composite-first-last) for the detailed conditions of ordered ROLLUP errors.
 
-## System Resource Errors
+## Backup and license errors {#storage-help}
+
+| Error | Condition to check | Next action |
+|---|---|---|
+| `ERR-01654` · `ERR_SM_INC_BACKUP_AFTER_TIME_RANGE` | An incremental backup used a time-range backup containing TAG data as its parent. | Start a [full and incremental backup chain](/dbms/operations/admin/backup-restore-mount/) with a new full backup without FROM or TO. |
+| `ERR-03038` · `ERR_MM_LICENSE_VIOLATION` | Error text includes DBS storage. | [Review the latest successful storage check](/dbms/troubleshooting/express-3038/). For other violations, check the license conditions. |
+
+## System resource errors {#system-resource-errors}
 
 | Code | Message | Common Cause |
 |------|--------|-----------|
@@ -168,55 +184,113 @@ for the detailed conditions of ordered ROLLUP errors.
 
 <a id="read-error-codes"></a>
 
-## READ Error Codes
+## READ error codes {#read-error-codes-2}
 
 {{< dbms_since "v9.0.0" >}}
 
-Errors raised while querying files with `READ()` use the string identifiers below rather than
-`ERR-xxxxx`, which is why searching the complete catalog does not find them. The checking procedures
-per symptom are in [DFQ troubleshooting and support scope](/dbms/dfq/troubleshooting/).
+Errors raised while querying files with `READ()` use the string identifiers below rather than `ERR-xxxxx`, which is why searching the complete catalog does not find them. The checking procedures per symptom are in [DFQ troubleshooting and support scope](/dbms/files/read/troubleshooting/).
 
-| Group | Code | Meaning |
+| Item | Code | Meaning |
 |---|---|---|
 | Input and options | `INVALID_OPTION` | Option name, value, count, or allowed mode does not match |
 | Input and options | `OPTION_CONFLICT` | The same setting was given twice, or mutually exclusive options were combined |
-| Input and options | `UNKNOWN_TARGET` | The `target` value is not in the reader's inventory |
+| Input and options | `UNKNOWN_TARGET` | The `target` value is absent from the reader’s list of targets. |
 | Input and options | `ROW_NOT_FOUND` | The parent row named by `row` does not exist |
 | Input and options | `FIELD_NOT_FOUND` | The selected field is not declared by the source schema |
-| Input and options | `MISSING_VALUE` | The value at the given path is absent from the source |
+| Input and options | `MISSING_VALUE` | The source has no value at the specified path. |
 | Source access | `ACCESS_DENIED` | Path leaves the granted directory or passes through a link |
 | Source access | `IO_ERROR` | I/O failure while opening, reading, or completing work |
-| Source access | `CORRUPT_DATA` | Source framing, compression, or CRC is damaged |
-| Source access | `UNSUPPORTED_FORMAT` | Format or logical type the reader does not support |
-| Source access | `UNSUPPORTED_ENCODING` | Unsupported character encoding, for example a UTF-32 BOM |
-| Schema | `SCHEMA_UNAVAILABLE` | Schema cannot be determined: empty input, insufficient sample, or no target selected |
-| Schema | `SCHEMA_CHANGED` | Structure differs between prepare and execution. Prepare again |
+| Source access | `CORRUPT_DATA` | Damaged source structure, such as invalid framing, compression or CRC |
+| Source access | `UNSUPPORTED_FORMAT` | Format or logical type unsupported by the reader |
+| Source access | `UNSUPPORTED_ENCODING` | Unsupported character encoding, such as UTF-32 with a BOM |
+| Schema | `SCHEMA_UNAVAILABLE` | Cannot determine the schema because the input is empty, the sample is insufficient or no target is selected. |
+| Schema | `SCHEMA_CHANGED` | The schema changed between preparation and execution. Prepare the statement again. |
 | Schema | `SCHEMA_MISMATCH` | Columns or types from several sources cannot be combined |
 | Schema | `MAPPING_CHANGED` | `expected_mapping` does not match the effective settings |
-| Value representation | `NATIVE_VALUE_UNREPRESENTABLE` | Value cannot be represented in the native SQL type. Read it with `columns=envelope` or similar |
+| Value representation | `NATIVE_VALUE_UNREPRESENTABLE` | Value outside the native SQL type’s range. Read it with `columns=envelope` or an equivalent option. |
 | Consistency and limits | `SOURCE_CHANGED` | The source changed during the query |
 | Consistency and limits | `SNAPSHOT_UNAVAILABLE` | The read context needed to re-read is no longer valid |
 | Consistency and limits | `LIMIT_EXCEEDED` | Record, column, value size, or work budget limit exceeded |
 | Consistency and limits | `CANCELED` | The query or file description was canceled |
 
-These are identifiers, not message strings. Branch on the identifier rather than on the detail
-message that follows it.
+These are identifiers, not message strings. Branch on the identifier rather than on the detail message that follows it.
 
-## Using the Complete Catalog
+## Using the complete catalog {#using-the-complete-catalog}
 
-The catalog below lists the product's original English error messages. `KEY` identifies each error
-in the source code. Placeholders such as `%s`, `%d`, and `%llu` are replaced with actual
-object names or numeric values when an error occurs. Account for placeholder differences
-when comparing messages, and search by `ERR-xxxxx` code whenever possible.
+The catalog below lists the product's original English error messages. `KEY` identifies each error in the source code. Placeholders such as `%s`, `%d`, and `%llu` are replaced with actual object names or numeric values when an error occurs. Account for placeholder differences when comparing messages, and search by `ERR-xxxxx` code whenever possible.
 
-The catalog is divided into ranges of 1,000 on this page. Use browser search to find an error code,
-symbol, or part of a message. If the message does not establish the cause or whether retrying is
-appropriate, also check [Troubleshooting](/dbms/troubleshooting/) and the constraints documented
-for the feature.
+The catalog is divided into ranges of 1,000 on this page. Use browser search to find an error code, symbol, or part of a message. If the message does not establish the cause or whether retrying is appropriate, also check [Troubleshooting](/dbms/troubleshooting/) and the constraints documented for the feature.
+
+## Compare 9.0 error messages {#current-errors}
+
+{{< dbms_since "v9.0.0" >}}
+
+The [complete 9.0 error message CSV](/assets/dbms/machbase-errors.csv) lists error numbers, symbols, messages and SQLSTATE values. A blank SQLSTATE indicates no specific classification. The driver may display its default value for these rows.
+
+The table below lists entries missing from the [earlier full catalog](#full-error-catalog) and messages whose wording has changed. If a number appears in both tables, use this one to compare the message returned by a 9.0 server.
+
+<!-- dbms-current-errors -->
+
+| Error number | Symbol | Original message |
+|---|---|---|
+| <code>ERR-00401</code> | <code>ERR_VERSION_MISMATCH</code> | <code>Version mismatched. In Executable DB(%d.%d) META(%d.%d) CM(%d.%d) But, In File DB(%d.%d) META(%d.%d) CM(%d.%d) </code> |
+| <code>ERR-01425</code> | <code>ERR_SM_KEYVALUE_INDEX_MEMORY_LIMIT</code> | <code>Completion memory reservation unavailable (Current Memory Usage / Threshold Size (%llu/%llu)).</code> |
+| <code>ERR-01426</code> | <code>ERR_SM_KEYVALUE_NOT_READY_TO_BUILD_INDEX</code> | <code>Memory usage exceeds threshold and data file is not full (Current Count / Target Count (%llu/%llu) in File).</code> |
+| <code>ERR-01506</code> | <code>ERR_SM_CPFILE_INVALIDE_FILE_HEAD_CRC</code> | <code>The checksum&lt;write:%#X, read:%#X&gt; of the head of the column partition file&lt;%s&gt; is invalid. </code> |
+| <code>ERR-01649</code> | <code>ERR_SM_BACKUP_TARGET_NOT_FOUND</code> | <code>Backup target metadata for the LOG table&lt;%llu&gt; does not exist.</code> |
+| <code>ERR-01650</code> | <code>ERR_SM_BACKUP_LOG_CHAIN_INCOMPATIBLE</code> | <code>The incremental backup chain for the LOG table&lt;%llu&gt; does not contain the logical begin RID.</code> |
+| <code>ERR-01651</code> | <code>ERR_SM_BACKUP_PARENT_NOT_FOUND</code> | <code>The parent backup&lt;%s&gt; of the backup&lt;%s&gt; cannot be opened, errno = %d.</code> |
+| <code>ERR-01652</code> | <code>ERR_SM_BACKUP_PARENT_INVALID</code> | <code>The backup&lt;%s&gt; is not the parent recorded in the backup&lt;%s&gt;.</code> |
+| <code>ERR-01653</code> | <code>ERR_SM_BACKUP_PARENT_READ</code> | <code>The parent backup&lt;%s&gt; of the backup&lt;%s&gt; cannot be read. %s</code> |
+| <code>ERR-01654</code> | <code>ERR_SM_INC_BACKUP_AFTER_TIME_RANGE</code> | <code>An incremental backup of the TAG table&lt;%llu&gt; cannot follow a time range (FROM .. TO) backup. Create a full backup without FROM .. TO first.</code> |
+| <code>ERR-02363</code> | <code>ERR_QP_JOIN_OPERAND_CROSSES_SIDES</code> | <code>Each equality operand must reference tables from only one JOIN side in Cluster Edition.</code> |
+| <code>ERR-02364</code> | <code>ERR_QP_TRANSACTION_DEADLOCK</code> | <code>Deadlock detected. The TRANSACTION was rolled back.</code> |
+| <code>ERR-02365</code> | <code>ERR_QP_TRANSACTION_ABORTED</code> | <code>The TRANSACTION is aborted. Issue ROLLBACK before executing another statement.</code> |
+| <code>ERR-02366</code> | <code>ERR_QP_TRANSACTION_CLEANUP_FAILED</code> | <code>TRANSACTION resource is unavailable while cleanup or schema recovery is incomplete.</code> |
+| <code>ERR-02367</code> | <code>ERR_QP_TRANSACTION_CURSOR_ABORTED</code> | <code>The cursor was invalidated by a TRANSACTION rollback.</code> |
+| <code>ERR-02368</code> | <code>ERR_QP_SAVEPOINT_REQUIRES_TRANSACTION</code> | <code>SAVEPOINT requires an explicit TRANSACTION.</code> |
+| <code>ERR-02369</code> | <code>ERR_QP_FILL_DURATION_REQUIRED</code> | <code>Specify a duration in the FILL policy, for example FILL(%s 2s).</code> |
+| <code>ERR-02370</code> | <code>ERR_QP_FILL_DURATION_INVALID</code> | <code>FILL(%s) requires a positive fixed duration, such as 2s or 1m30s.</code> |
+| <code>ERR-02371</code> | <code>ERR_QP_FILL_MODIFIER</code> | <code>Invalid FILL modifier (%.*s %.*s) for policy (%.*s). Use MAX AGE with PREV or PREV(alias), or MAX GAP with LINEAR.</code> |
+| <code>ERR-02372</code> | <code>ERR_QP_FILL_NONE_COMBINATION</code> | <code>FILL(NONE) must be specified alone.</code> |
+| <code>ERR-02373</code> | <code>ERR_QP_FILL_POLICY_COUNT</code> | <code>FILL has %d policies for %d aggregate outputs. Specify one policy or one per aggregate output.</code> |
+| <code>ERR-02374</code> | <code>ERR_QP_FILL_PREV_REFERENCE</code> | <code>Invalid FILL PREV reference (%.*s). %s</code> |
+| <code>ERR-02375</code> | <code>ERR_QP_FILL_PREV_TYPE</code> | <code>Invalid FILL PREV reference (%.*s) with type %s for output type %s. %s</code> |
+| <code>ERR-02376</code> | <code>ERR_QP_FILL_LINEAR_KEY_COUNT</code> | <code>LINEAR FILL has %d series keys. It supports at most one series key, including GROUP BY keys.</code> |
+| <code>ERR-02377</code> | <code>ERR_QP_INTERPOLATE_OPTIONS</code> | <code>Invalid INTERPOLATE JOIN options. %s</code> |
+| <code>ERR-02378</code> | <code>ERR_QP_INTERPOLATE_RESULT_COLUMN</code> | <code>Column (%s%s%.*s) is unavailable after INTERPOLATE JOIN. Use an output column from COLUMNS or a supported join key.</code> |
+| <code>ERR-02379</code> | <code>ERR_QP_INTERPOLATE_GAP</code> | <code>INTERPOLATE JOIN MAX GAP requires a positive fixed duration, such as 5m, or a positive integer nanosecond expression in parentheses.</code> |
+| <code>ERR-02380</code> | <code>ERR_QP_SAMPLE_INTERVAL</code> | <code>SAMPLE BY requires a positive interval with one unit: ns, us, ms, s, m, h, d, w, mo, or y. Examples: 1ns, 1mo.</code> |
+| <code>ERR-02381</code> | <code>ERR_QP_TIME_JOIN_TOLERANCE</code> | <code>TOLERANCE requires a nonnegative fixed duration, such as 0ns or 5m, or a nonnegative integer nanosecond expression in parentheses that does not reference input rows.</code> |
+| <code>ERR-02382</code> | <code>ERR_QP_HORIZON_OFFSET</code> | <code>Invalid HORIZON offset. %s</code> |
+| <code>ERR-02383</code> | <code>ERR_QP_WINDOW_INTERVAL_UNIT</code> | <code>WINDOW JOIN RANGE requires a single time unit: ns, us, ms, s, m, h, or d.</code> |
+| <code>ERR-02384</code> | <code>ERR_QP_SAMPLE_RANGE_ALIGNMENT</code> | <code>SAMPLE BY FROM/TO requires ALIGN TO CALENDAR or the default alignment.</code> |
+| <code>ERR-02385</code> | <code>ERR_QP_PIVOT_DUPLICATE_VALUE</code> | <code>PIVOT IN values must be distinct.</code> |
+| <code>ERR-02386</code> | <code>ERR_QP_RECURSIVE_CTE_AGGREGATE_OR_WINDOW</code> | <code>Aggregate and window functions are not supported in the recursive term of a CTE.</code> |
+| <code>ERR-02387</code> | <code>ERR_QP_LOG_WRITE_REQUIRES_AUTOCOMMIT</code> | <code>LOG writes require auto-commit.</code> |
+| <code>ERR-02388</code> | <code>ERR_QP_NONTRANSACTIONAL_WRITE_IN_TRANSACTION</code> | <code>Writes to this table type are not supported in a transaction.</code> |
+| <code>ERR-02389</code> | <code>ERR_QP_SAVEPOINT_NOT_FOUND</code> | <code>Savepoint '%s' does not exist.</code> |
+| <code>ERR-02390</code> | <code>ERR_QP_TABLE_CLEANUP_PENDING</code> | <code>Table name %s is waiting for cleanup of an incomplete CREATE or DROP. Restart the server to use this name.</code> |
+| <code>ERR-02391</code> | <code>ERR_QP_TIE_CONFLICT</code> | <code>E_TIE_CONFLICT: %s. %s</code> |
+| <code>ERR-02392</code> | <code>ERR_QP_RECURSIVE_CTE_INPUT</code> | <code>Recursive CTE '%s' requires TRANSACTION tables in its %s. Use %s '%s' after the recursive CTE.</code> |
+| <code>ERR-02393</code> | <code>ERR_QP_JOIN_ON_FUTURE_TABLE</code> | <code>JOIN ON cannot reference a table that appears later in FROM.</code> |
+| <code>ERR-02693</code> | <code>ERR_QP_INDEX_WAIT_TIMEOUT</code> | <code>Index (%s) build wait timed out. The build was not canceled.</code> |
+| <code>ERR-02694</code> | <code>ERR_QP_INDEX_BUILD_FAILED</code> | <code>Index (%s) build failed (%d): %s</code> |
+| <code>ERR-02695</code> | <code>ERR_QP_SEARCH_ARGUMENT</code> | <code>Invalid search argument: %s</code> |
+| <code>ERR-02696</code> | <code>ERR_QP_SEARCH_INDEX_NOT_READY</code> | <code>INDEX_NOT_READY: no usable BM25 generation for the requested text column.</code> |
+| <code>ERR-02698</code> | <code>ERR_QP_DROP_CASCADE_COMMIT_UNKNOWN</code> | <code>DROP CASCADE metadata commit state is uncertain; server restart is required. (%s)</code> |
+| <code>ERR-02699</code> | <code>ERR_QP_DROP_CASCADE_PENDING</code> | <code>DROP CASCADE is committed; cleanup requires server restart. (%s)</code> |
+| <code>ERR-02813</code> | <code>ERR_QP_INVALID_ROLLUP_EXPR</code> | <code>Invalid ROLLUP expression. (Token = %s, Unit = %lld)</code> |
+| <code>ERR-03216</code> | <code>ERR_MM_SERVER_CONNECT</code> | <code>Cannot connect to Machbase server at %s:%d (rc=%d).</code> |
+| <code>ERR-03217</code> | <code>ERR_MM_CM_PORT_IN_USE</code> | <code>Communication module error (rc=%d): &#91;%s&#93; Port (%d) is already in use.</code> |
+| <code>ERR-07050</code> | <code>ERR_XM_IN_SUBQUERY_NOT_SUPPORTED</code> | <code>In a distributed query, an IN subquery is supported only as a top-level AND condition of the WHERE clause.</code> |
+| <code>ERR-07051</code> | <code>ERR_XM_DML_SUBQUERY_DIST_TABLE_NOT_SUPPORTED</code> | <code>In a cluster, a subquery of UPDATE or DELETE on a LOOKUP table or TAG metadata cannot read a distributed table such as a LOG or TAG table.</code> |
+
+<!-- /dbms-current-errors -->
 
 ## 8.5 HTTP and STREAM errors {#legacy-errors-85}
 
-{{< dbms_version_status "unsupported" "v8.7.0" >}} Use these codes to interpret 8.5 logs. Check the symbol as well as the number, since other features may reuse a number.
+{{< dbms_version_status "unsupported" "v8.7.0" >}} Use these entries to interpret 8.5 logs. Check the symbol as well, because later versions may reuse the number for a different feature.
 
 | Code | Symbol | Original message |
 | --- | --- | --- |
@@ -268,13 +342,13 @@ for the feature.
 
 <a id="full-error-catalog"></a>
 
-## Complete Error Messages
+## Complete error messages {#complete-error-messages}
 
-The 1,086 entries below preserve the 8.7 catalog. Check the status beside the code before applying it to a 9.0 server.
+This list preserves the 8.7 error catalog and entries added in later documentation. For a 9.0 server, check the support status beside each code and the [9.0 message comparison](#current-errors).
 
-### `ERR-00000`–`ERR-00999` (157)
+### `ERR-00000`–`ERR-00999` (157) {#err-00000err-00999-157}
 
-| Code | Symbol | Original Message |
+| Code | Symbol | Original message |
 |------|------|------|
 | <code>ERR-00001</code> | <code>ERR_FILE_CREATE</code> | <code>Failed to create file&lt;%s&gt;, errno = %d.</code> |
 | <code>ERR-00002</code> | <code>ERR_FILE_TRUNCATE</code> | <code>Failed to truncate file&lt;%s&gt;, errno = %d.</code> |
@@ -434,9 +508,9 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-00702</code> | <code>ERR_PM_GEOHASH_INVALID_LENGTH</code> | <code>Geohash invalid length</code> |
 | <code>ERR-00703</code> | <code>ERR_PM_GEOHASH_INVALID_DIRECTION</code> | <code>Geohash invalid direction</code> |
 
-### `ERR-01000`–`ERR-01999` (191)
+### `ERR-01000`–`ERR-01999` (191) {#err-01000err-01999-191}
 
-| Code | Symbol | Original Message |
+| Code | Symbol | Original message |
 |------|------|------|
 | <code>ERR-01000</code> | <code>ERR_SM_INVALID_DISK_FILE</code> | <code>File&lt;%s&gt; is invalid.</code> |
 | <code>ERR-01001</code> | <code>ERR_SM_INVALID_OBJ_STORAGE_ID</code> | <code>Invalid object storage id, errno = %d.</code> |
@@ -630,9 +704,9 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-01951</code> | <code>ERR_SM_FUNCTION_CALL</code> | <code>Failed to call function &lt;%s&gt;, errno=%d</code> |
 | <code>ERR-01952</code> | <code>ERR_SM_TABLE_RESOURCE_BUSY</code> | <code>Table (0x%llx) resource busy (%s).</code> |
 
-### `ERR-02000`–`ERR-02999` (442)
+### `ERR-02000`–`ERR-02999` (456) {#err-02000err-02999-456}
 
-| Code | Symbol | Original Message |
+| Code | Symbol | Original message |
 |------|------|------|
 | <code>ERR-02000</code> | <code>QPE_TEST</code> | <code>Memory allocation error, Error code = %d</code> |
 | <code>ERR-02001</code> | <code>ERR_QP_OPEN_META</code> | <code>Error in opening meta.</code> |
@@ -648,7 +722,7 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02011</code> | <code>ERR_QP_TOKEN_ERROR</code> | <code>Unrecognized token (%s).</code> |
 | <code>ERR-02012</code> | <code>ERR_QP_SINGLE_ROW_ERROR</code> | <code>Single row error. Single-row subquery returns more than one row. (NOT USED)</code> |
 | <code>ERR-02013</code> | <code>ERR_QP_NEED_GROUPBY_ERROR</code> | <code>A GROUP BY clause is required before HAVING.</code> |
-| <code>ERR-02014</code> [Troubleshoot JOIN errors](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_COLUMN_NAME_DUPLICATED</code> | <code>Column name is duplicated: (%s).</code> |
+| <code>ERR-02014</code> [Troubleshoot JOIN errors](/dbms/sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_COLUMN_NAME_DUPLICATED</code> | <code>Column name is duplicated: (%s).</code> |
 | <code>ERR-02015</code> | <code>ERR_QP_COLUMN_TYPE_INVALID</code> | <code>Invalid column type: (%s).</code> |
 | <code>ERR-02016</code> | <code>ERR_QP_NO_TABLE_PROPETY_FOUND</code> | <code>Table property (%s) does not exist.</code> |
 | <code>ERR-02017</code> | <code>ERR_QP_NO_TABLE_PROPETY_CONVERT</code> | <code>Error in converting table property. Cannot convert string (%s) to integer.</code> |
@@ -735,7 +809,7 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02098</code> | <code>ERR_QP_NOT_EQUJOIN</code> | <code>Error in joining tables. Only equi-join is allowed.</code> |
 | <code>ERR-02099</code> | <code>ERR_QP_JOIN_OR</code> | <code>Error in joining tables. The OR condition for a join predicate is not allowed.</code> |
 | <code>ERR-02100</code> | <code>ERR_QP_JOIN_FUNCTION_EXPR</code> | <code>Error in joining tables. The join predicate cannot use functions.</code> |
-| <code>ERR-02101</code> [Troubleshoot JOIN errors](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_JOIN_PERMUTATION</code> | <code>Error in joining tables. Cannot join without join predicate.</code> |
+| <code>ERR-02101</code> [Troubleshoot JOIN errors](/dbms/sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_JOIN_PERMUTATION</code> | <code>Error in joining tables. Cannot join without join predicate.</code> |
 | <code>ERR-02102</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_NOT_EXIST</code> | <code>Collector (%s.%s) does not exist.</code> |
 | <code>ERR-02103</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_ALREADY_EXISTS</code> | <code>The collector (%s.%s) already exists.</code> |
 | <code>ERR-02104</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>ERR_QP_COLLECTOR_NO_TEMPLATE_EXISTS</code> | <code>The template file (%s) does not exist.</code> |
@@ -870,10 +944,10 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02233</code> | <code>ERR_QP_INSERT_VALUE_LOCATION</code> | <code>Error occurred at column (%u): (%s)</code> |
 | <code>ERR-02234</code> | <code>ERR_QP_SET_OP_COUNT</code> | <code>Set operator column counts do not match (%d and %d).</code> |
 | <code>ERR-02235</code> | <code>ERR_QP_SERIES_BY</code> | <code>SERIES BY clause is not allowed here.</code> |
-| <code>ERR-02236</code> [Troubleshoot JOIN errors](../sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_TOO_MANY_TABLES_IN_JOIN</code> | <code>For a table list in FROM clause, The number of tables should be less than 32.</code> |
+| <code>ERR-02236</code> [Troubleshoot JOIN errors](/dbms/sql/syntax/select-syntax/#inner-join-errors) | <code>ERR_QP_TOO_MANY_TABLES_IN_JOIN</code> | <code>For a table list in FROM clause, The number of tables should be less than 32.</code> |
 | <code>ERR-02237</code> | <code>ERR_QP_INDEX_NOT_CREATED_ON_TABLE</code> | <code>The index &lt;%s&gt; is not an index for the table &lt;%s&gt;.</code> |
 | <code>ERR-02238</code> | <code>ERR_QP_NO_JOIN_TYPE</code> | <code>This type of join is not allowed.</code> |
-| <code>ERR-02239</code> [Where window functions can appear](../sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_INVALID_USE_AGGR_FUNC</code> | <code>Invalid use of aggregation function.</code> |
+| <code>ERR-02239</code> [Where window functions can appear](/dbms/sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_INVALID_USE_AGGR_FUNC</code> | <code>Invalid use of aggregation function.</code> |
 | <code>ERR-02240</code> | <code>ERR_QP_INVALID_COLUMN_TYPE_FOR_FETCH</code> | <code>Cannot fetch column with type (%s).</code> |
 | <code>ERR-02241</code> | <code>ERR_QP_UNSUPPORTED_JOIN_TABLES</code> | <code>Join between LOG table and fixed table is not supported in Cluster Edition.</code> |
 | <code>ERR-02242</code> | <code>ERR_QP_EQUIJOIN_WITH_LOGTABLE_JOIN</code> | <code>Only equality predicates are supported when joining LOG tables in Cluster Edition.</code> |
@@ -984,7 +1058,7 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02348</code> | <code>ERR_QP_ALTER_SET_PROP_NOT_SUPPORT_ON_CLUSTER</code> | <code>Alter table set %s not support on cluster.</code> |
 | <code>ERR-02349</code> | <code>ERR_QP_BIND_VARIABLE_NOT_SUPPORTED_NEW_TAG</code> | <code>Bind variable is not supported for new tag.</code> |
 | <code>ERR-02350</code> | <code>ERR_QP_WINDOW_FUNCTION_OVER_EXISTS</code> | <code>The function (%s) requires OVER clause.</code> |
-| <code>ERR-02351</code> [Where window functions can appear](../sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_NO_WINDOW_CONTEXT</code> | <code>Window function is allowed only in SELECT list.</code> |
+| <code>ERR-02351</code> [Where window functions can appear](/dbms/sql/syntax/window-function-over-syntax/#window-expression-scope) | <code>ERR_QP_NO_WINDOW_CONTEXT</code> | <code>Window function is allowed only in SELECT list.</code> |
 | <code>ERR-02352</code> | <code>ERR_QP_FUNCTION_OVER</code> | <code>OVER clause is not applicable on (%s).</code> |
 | <code>ERR-02353</code> | <code>ERR_QP_OVER_INVALID_TYPE</code> | <code>Invalid data type (%s) in OVER clause.</code> |
 | <code>ERR-02354</code> | <code>ERR_QP_OVER_CONSTANT</code> | <code>Constant is not allowed in OVER clause.</code> |
@@ -1091,9 +1165,9 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-02860</code> | <code>ERR_QP_DDL_RESUME</code> | <code>Failed to resume the transaction after DDL. Reconnect.</code> |
 | <code>ERR-02861</code> | <code>ERR_QP_VIEW_COLUMN_CHANGED</code> | <code>View column (%s.%s) no longer matches its source. Recreate the view.</code> |
 
-### `ERR-03000`–`ERR-03999` (65)
+### `ERR-03000`–`ERR-03999` (65) {#err-03000err-03999-65}
 
-| Code | Symbol | Original Message |
+| Code | Symbol | Original message |
 |------|------|------|
 | <code>ERR-03000</code> | <code>MMP_STMT_OVERFLOWS</code> | <code>Statement ID overflow (Limit = %u, Curr = %u).</code> |
 | <code>ERR-03001</code> | <code>MMP_STMT_QUERY_ZERO</code> | <code>Statement query length is zero.</code> |
@@ -1161,9 +1235,9 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-03214</code> | <code>ERR_MM_DBS_OPEN_FAIL</code> | <code>Failed to open dbs(%s) directory.</code> |
 | <code>ERR-03215</code> | <code>ERR_MM_ALTER_SESSION</code> | <code>ALTER SESSION statement is not supported.</code> |
 
-### `ERR-04000`–`ERR-04999` (23)
+### `ERR-04000`–`ERR-04999` (23) {#err-04000err-04999-23}
 
-| Code | Symbol | Original Message |
+| Code | Symbol | Original message |
 |------|------|------|
 | <code>ERR-04000</code> | <code>CMI_PROTOCOL_MSG_ERROR_IN_CONNECTION</code> | <code>Protocol message error in connection.</code> |
 | <code>ERR-04001</code> | <code>CMI_PROTOCOL_LENGTH_ERROR_IN_CONNECTION</code> | <code>Protocol length error in connection (%llu but %llu).</code> |
@@ -1189,17 +1263,17 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-04021</code> | <code>CMI_OS_NOT_SUPPORT_FUNCTION</code> | <code>Function&#91;%s&#93; is not supported in this OS&#91;%s&#93;</code> |
 | <code>ERR-04999</code> | <code>ERR_QP_ROLLUP_NOT_SUPPORTED_ON_DISTANCE_AXIS</code> | <code>ROLLUP is not supported on DISTANCE axis TAG table.</code> |
 
-### `ERR-05000`–`ERR-05999` (3)
+### `ERR-05000`–`ERR-05999` (3) {#err-05000err-05999-3}
 
-| Code | Symbol | Original Message |
+| Code | Symbol | Original message |
 |------|------|------|
 | <code>ERR-05000</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>AD_COLLECTOR_ERR_NO_RUNNING_EXISTS</code> | <code>No such running collector(%s) exists.</code> |
 | <code>ERR-05001</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>AD_COLLECTOR_ERR_ALREADY_RUNNING</code> | <code>Collector(%s) is already running.</code> |
 | <code>ERR-05002</code> {{< dbms_version_status "unsupported" "v9.0.0" >}} | <code>AD_MANAGER_GENERATE_ERROR</code> | <code>msg does not used</code> |
 
-### `ERR-06000`–`ERR-06999` (35)
+### `ERR-06000`–`ERR-06999` (35) {#err-06000err-06999-35}
 
-| Code | Symbol | Original Message |
+| Code | Symbol | Original message |
 |------|------|------|
 | <code>ERR-06000</code> | <code>ERR_LM_FUNCTION_EXECUTION</code> | <code>Function execution failed: &quot;%s&quot;.</code> |
 | <code>ERR-06001</code> | <code>ERR_LM_RESPONSE_FAILED</code> | <code>Response failed: %s</code> |
@@ -1237,9 +1311,9 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-06033</code> | <code>ERR_LM_ABORT_CONN_FREED</code> | <code>connection object for (%s) has been freed. please retry.</code> |
 | <code>ERR-06034</code> | <code>ERR_LM_ABORT_SEND_RETRY_COUNT_EXHAUSETED</code> | <code>The number of send repetitions has been exhausted.</code> |
 
-### `ERR-07000`–`ERR-07999` (50)
+### `ERR-07000`–`ERR-07999` (50) {#err-07000err-07999-50}
 
-| Code | Symbol | Original Message |
+| Code | Symbol | Original message |
 |------|------|------|
 | <code>ERR-07000</code> | <code>ERR_XM_CREATE_HASH</code> | <code>Error in creating hashtable for global metadata.</code> |
 | <code>ERR-07001</code> | <code>ERR_XM_OPEN_META</code> | <code>Error in opening meta. Cannot open meta database.</code> |
@@ -1292,9 +1366,9 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-07048</code> | <code>ERR_XM_QUEUE_TIMEOUT</code> | <code>Queue timeout.</code> |
 | <code>ERR-07049</code> | <code>ERR_XM_VERSION_UNMATCHED</code> | <code>XM version does not match. (%d - %d)</code> |
 
-### `ERR-08000`–`ERR-08999` (109)
+### `ERR-08000`–`ERR-08999` (109) {#err-08000err-08999-109}
 
-| Code | Symbol | Original Message |
+| Code | Symbol | Original message |
 |------|------|------|
 | <code>ERR-08000</code> | <code>ERR_CC_FUNCTION_EXECUTION</code> | <code>Function execution failed: &quot;%s&quot;.</code> |
 | <code>ERR-08001</code> | <code>ERR_CC_BUFFER_OVERRUN</code> | <code>Buffer overrun.</code> |
@@ -1406,9 +1480,9 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 | <code>ERR-08107</code> | <code>ERR_CC_MESSAGE_EXPIRED</code> | <code>Expired message (%llu) received.</code> |
 | <code>ERR-08108</code> | <code>ERR_CC_SNAPSHOT_FAIL</code> | <code>Snapshot failed: %s</code> |
 
-### `ERR-09000`–`ERR-09999` (11)
+### `ERR-09000`–`ERR-09999` (11) {#err-09000err-09999-11}
 
-| Code | Symbol | Original Message |
+| Code | Symbol | Original message |
 |------|------|------|
 | <code>ERR-09000</code> | <code>ERR_RP_BUFFER_POOL_ITEM_ALLOC_FAIL</code> | <code>Failed to allocate buffer pool item.</code> |
 | <code>ERR-09001</code> | <code>ERR_RP_TARGET_FILE_OPEN_FAIL</code> | <code>Failed to open replication target file &lt;Table %llu, FileID %llu, PartID %llu - Level %d Type %d&gt;</code> |
@@ -1424,10 +1498,9 @@ The 1,086 entries below preserve the 8.7 catalog. Check the status beside the co
 
 <!-- END GENERATED NFX ERROR CATALOG -->
 
-## Checking Error Codes
+## Checking error codes {#checking-error-codes}
 
 - Check the error string returned by machsql or the driver.
 - Check server trace logs under `$MACHBASE_HOME/trc/`.
 
-If the cause remains unclear, see
-[Server Log Analysis](/dbms/operations-configuration-recovery/diagnosis-observability/#log-diagnosis-logs-log-server-logs) and [Checking Failure Indicators](/dbms/operations-configuration-recovery/diagnosis-observability/#monitoring-capacity-failure).
+If the cause remains unclear, see [Server Log Analysis](/dbms/operations/admin/diagnosis-observability/#log-diagnosis-logs-log-server-logs) and [Checking Failure Indicators](/dbms/operations/admin/diagnosis-observability/#monitoring-capacity-failure).

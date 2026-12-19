@@ -1,41 +1,74 @@
 ---
-type: docs
-title: '20.8.8 sql-generation-rules'
+type: dbms
+title: "Compose and verify SQL"
 weight: 80
 toc: true
+description: "Check the supported syntax, input constraints, and expected row count before writing the statement."
+nextstep: reference/ai-agent-reference/sdk-api-selection-rules
 aliases:
   - /dbms-9.0/reference/ai-agent-reference/sql-generation-rules/
 ---
 
 {{< dbms_since >}}
 
-Apply the following verification sequence when generating SQL. The
-[SQL Reference](/dbms/reference/sql/) defines the actual syntax.
+Give the AI agent both the input file and the table definition so it can check **whether the SQL runs** and **whether the values land in the correct columns** separately.
 
-## Before Generation
+> I store temperature and humidity in Machbase 9.0 Standard.
+> The table lists temperature before humidity. The CSV lists humidity 65 followed by temperature 23.
+> Both columns are DOUBLE. Which SQL can I use to check the data without writing it, and how do I map the columns correctly?
 
-1. Check the server version and edition.
-2. Check the target database, owner, table type, and `DESC` output.
-3. Verify the statement form in the [SQL Syntax Dictionary](/dbms/reference/sql/syntax/).
-4. Verify arguments and return types in the [Function Dictionary](/dbms/reference/sql/functions/).
-5. Check edition and table constraints in [Support Scope](/dbms/reference/support-scope-constraints/).
+The two numbers share a type, so conversion can succeed even if you swap them. Check the validation success message and the actual values, **temperature 23 and humidity 65**. Reproduce this situation in the [name mapping exercise](/dbms/sql/syntax/validate/#mapping).
 
-## Generation Rules
+## Before generating SQL {#before-generating-sql}
 
-- Do not assume keywords, functions, hints, or transaction behavior from other DBMSs apply.
-- Do not replace identifiers with parameter markers.
-- For time/distance ranges, DELETE, and UPDATE, provide a query to inspect expected target rows first.
-- Specify `ORDER BY` when result order matters.
-- Include result checks and cleanup in modification examples.
+| Information to verify | How it affects the answer |
+|---|---|
+| Server version and edition | Distinguish [available features](/dbms/reference/support-scope-constraints/) from behavior in earlier versions. |
+| Database, owner and table type | Verify the target to avoid running the statement against another object with the same name. |
+| Column definitions and one or two input rows | Compare column names, types and defaults using `DESC` in `machsql` or metadata from the SDK. |
+| Tool and request format | Distinguish `machsql` built-in commands, SQL statements and driver code for binding parameters. |
+| Expected result | Define the expected row count and representative values. Distinguish NULL from zero. |
 
-If an error occurs, use the complete error and schema with the
-[Troubleshooting](/dbms/troubleshooting/) procedure rather than arbitrarily changing syntax.
+Check clause order in the [syntax diagrams](/dbms/sql/grammar/), then check restrictions on combinations in the [syntax reference](/dbms/sql/syntax/). For functions, check the [arguments and return types](/dbms/sql/functions/) as well.
 
-## 9.0 SQL checks
+## SQL generation rules {#sql-generation-rules}
+
+- Check SQL keywords, functions, hints and transaction behavior in the [Machbase SQL reference](/dbms/sql/).
+- You can bind values. For identifiers such as table and column names, use names verified against the schema.
+- Decide whether time and distance ranges include their endpoints. Before `DELETE` or `UPDATE`, use SELECT with the same conditions to verify the affected rows and count.
+- Specify `ORDER BY` when the display order matters. Include a key that distinguishes tied rows if their relative order is significant.
+- In exercises, separate creation, verification and cleanup. If a name matches a production object, recheck the target.
+
+### When file columns change {#when-file-columns-change}
 
 {{< dbms_since "v9.0.0" >}}
 
-Send one statement per request. Explain the prior commit when combining DDL and DML. Use DATETIME
-for TAG BASETIME and type NULL parameters explicitly.
+Once you have `ZZ_MAP` and the corrected CSV from the [mapping example](/dbms/sql/syntax/validate/#mapping), validate the file with **one of these two methods**. The database server must be able to read the file.
 
-[Compatibility](../../support-scope-constraints/compatibility-version/#upgrade90)
+If the **input order is fixed as LABEL, ID**, list the target columns in that order.
+
+```sql
+VALIDATE COPY ZZ_MAP(LABEL, ID)
+FROM FILE '/srv/dfq/sensors-fixed.csv' FORMAT CSV
+WITH ('header=true');
+```
+
+To **match header names**, omit the list and use `BY NAME`.
+
+```sql
+VALIDATE COPY ZZ_MAP
+FROM FILE '/srv/dfq/sensors-fixed.csv' FORMAT CSV
+WITH ('header=true') BY NAME;
+```
+
+Each validation passes two rows and inserts zero. You cannot combine an explicit list of target columns with `BY NAME` in the same statement. Check the [actual input values](/dbms/files/read/) to confirm that the headers mean what your application expects.
+
+## 9.0 SQL checks {#9-0-sql-checks}
+
+{{< dbms_since "v9.0.0" >}}
+
+1. Send one statement per SQL request from a driver. If a file contains several statements, `machsql` sends each one as a separate request.
+2. If DDL follows DML, check the [result of the commit before DDL](/dbms/tables/transaction/transaction/#ddl-outcome). A later statement can fail after the earlier write has committed.
+3. Use `DATETIME` for `BASETIME` in a TAG table. If the context does not determine the type of a bound NULL, specify it explicitly.
+
+If an error occurs, compare the original SQL, table definition and full error text with [Troubleshooting](/dbms/troubleshooting/) and [9.0 compatibility](/dbms/reference/support-scope-constraints/compatibility-version/#upgrade90).

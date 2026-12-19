@@ -1,0 +1,115 @@
+{
+  "": {
+    "기존-환경을-운영-중이라면": ["버전-태그-확인하기"],
+    "현장에서-시작하는-첫-실습": ["매뉴얼-구성"]
+  },
+  "ai-search/": {
+    "구성": ["읽는-순서"]
+  },
+  "concepts/": {
+    "모터의-기록-한-줄에서-시작하기": ["이-장의-구성"]
+  },
+  "concepts/concepts-edition/": {
+    "standard-edition과-cluster-edition-차이": ["differences-standard-edition-cluster"]
+  },
+  "concepts/features-concepts/": {
+    "rollup-통계의-역할": ["role-statistics-rollup"]
+  },
+  "connect/concepts-common/": {
+    "append-batch": ["append-api와-batch"]
+  },
+  "connect/go/": {
+    "appender": ["고성능-대량-입력-appender"]
+  },
+  "connect/jdbc/migration-troubleshooting/": {
+    "closed": ["close한-pool-객체-재사용"],
+    "driver": ["no-suitable-driver"],
+    "network": ["network-timeout-또는-연결-오류"],
+    "unsupported": ["sqlstate-0a000"]
+  },
+  "connect/jdbc/transaction-pooling/": {
+    "ddl": ["ddl과-선행-커밋"]
+  },
+  "connect/net-connector/": {
+    "dbproviderfactory-활용": ["예시-dbproviderfactory-활용"],
+    "machdataadapter로-sql-insert": ["예시-machdataadapter로-sql-insert"],
+    "이전-통합-커넥터-8055의-nuget-설치-예": ["nuget로-설치-통합-커넥터-8055"]
+  },
+  "connect/node-js-typescript/": {
+    "append-log": ["로그-테이블-배치-append"],
+    "append-tag": ["tag-테이블-스트리밍-append"],
+    "prepare-reuse": ["prepared-statement-재사용"],
+    "transaction": ["트랜잭션"]
+  },
+  "connect/python/": {
+    "append": ["23-append-타입-생략과-trailing-null-padding-권장"]
+  },
+  "files/read/formats/hdf5/": {
+    "4-행렬-데이터셋의-첫-세-행-조회": ["4-행렬-dataset의-첫-행-조회"]
+  },
+  "files/read/formats/npy/": {
+    "3-필요한-레코드-필드만-선택": ["3-구조화-필드를-선택해-투영"],
+    "큰-값-참조-원본-바이트": ["큰-값-참조-원-byte"]
+  },
+  "files/read/formats/npz/": {
+    "3-필요한-레코드-필드만-선택": ["3-구조화-필드를-선택해-투영"],
+    "큰-값-참조-원본-바이트": ["큰-값-참조-원-byte"]
+  },
+  "files/read/formats/parquet/": {
+    "3-출처-파일과-sql-숫자-타입-확인": ["3-파일-출처와-숫자-carrier-지정"],
+    "5-중첩-객체의-구조-보존": ["5-부모-null과-중첩-구조-보존"]
+  },
+  "getting-started/": {
+    "내-데이터로-넘어가기": ["dfe--copy"],
+    "먼저-환경을-확인하세요": ["이-장에서-배울-것"],
+    "첫-입력부터-분석까지": ["읽는-순서"]
+  },
+  "getting-started/overview/": {
+    "introduction": ["machbase-dbms-소개"],
+    "problems-solved": ["machbase가-해결하는-문제"]
+  },
+  "operations/install/cluster-edition/": {
+    "register-package": ["coordinator에-패키지-등록"]
+  },
+  "operations/install/pre-install-preparation/": {
+    "방법-1-서버를-시작하기-전-파일-복사": ["방법-1-파일-복사-서버-시작-전"],
+    "방법-3-실행-중인-서버에서-sql-사용": ["방법-3-sql-쿼리-서버-실행-중"]
+  },
+  "operations/install/standard-edition/": {
+    "4-설치-홈-확인-후-db-생성": ["4-데이터베이스-생성"],
+    "컨테이너-만들기": ["컨테이너-실행"]
+  },
+  "operations/install/upgrade/": {
+    "upgrade-90-check": ["90-이전-점검"]
+  },
+  "operations/install/validation-checklist/": {
+    "2-수신-포트-확인": ["2-포트-리스닝-확인"],
+    "6-한-행-입력-후-조회하기": ["6-기본-쿼리-테스트"],
+    "7-노드별-목표-상태-확인": ["7-클러스터-노드-상태-확인"],
+    "cluster": ["cluster-edition-추가-체크리스트"],
+    "connect": ["3-machsql-접속-테스트"],
+    "standard": ["standard-edition-체크리스트"],
+    "upgrade": ["90-이전-점검"],
+    "version": ["4-버전-확인"],
+    "문제-발생-시": ["완료-기준과-문제-발생-시"]
+  },
+  "operations/tuning/performance-query-tuning/": {
+    "윈도-함수와-pivot": ["윈도우-함수와-pivot"]
+  },
+  "reference/": {
+    "이름만-알고-있다면": ["구성", "활용-방법"]
+  },
+  "reference/command-line-tools/machsql/": {
+    "key-auth": ["공개키-인증-machbase-85-이상"]
+  },
+  "reference/error-codes/": {
+    "err-02000err-02999-456": ["err-02000err-02999-442"]
+  },
+  "sql/": {
+    "sql을-실행하기-전에": ["sql-특징"],
+    "바로-찾기": ["하위-섹션"]
+  },
+  "sql/syntax/window-function-over-syntax/": {
+    "지원-윈도-함수": ["지원-윈도우-함수"]
+  }
+}

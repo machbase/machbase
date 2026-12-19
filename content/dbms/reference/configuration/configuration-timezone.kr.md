@@ -1,15 +1,37 @@
 ---
-type: docs
-title: '20.2.4 Timezone 설정 사전'
+type: dbms
+title: 시간대 이름과 시각 해석
 weight: 50
 toc: true
+description: 세션의 시간대와 시차를 읽고 뉴욕의 하루, 24시간, UTC 날짜가 달라지는 경우를 확인합니다.
+nextstep: query/time-zones
 aliases:
   - /dbms-9.0/reference/configuration/configuration-timezone/
 ---
 
+동일한 장치 경보가 서울에서는 1월 1일, 뉴욕에서는 전날 기록으로 보일 수 있습니다.
+입력 문자열에 이미 `Z`나 UTC 시차가 있는지 먼저 확인하고 조회한 연결의 시간대를 확인하세요.
+[같은 순간을 다른 지역에서 표시](/kr/dbms/query/time-zones/)하는 실습에서도 날짜가 달라지는 예를 볼 수 있습니다.
+
 {{< dbms_since "v8.5.0" >}}
 
-Machbase는 클라이언트 접속 옵션으로 타임존을 지정할 수 있습니다. datetime 값은 내부적으로 나노초 값으로 처리되며, 타임존 옵션은 문자열 입출력 변환에 영향을 줍니다.
+`DATETIME`은 나노초 단위의 시점을 저장합니다. 시간대는 시차가 없는 입력을 해석하거나 같은 시점을
+문자열로 표시할 때 사용합니다.
+
+### 연결이 사용하는 시간대 {#session-zone}
+
+9.0 서버에서 다음 읽기 전용 SQL을 실행하고 장치가 사용하는 연결의 ID와 데이터베이스 이름을 대조하세요.
+
+```sql
+SELECT id, current_db_name, timezone, timezone_offset
+FROM v$session
+WHERE closed = 0 ORDER BY id;
+```
+
+예를 들어 `TIMEZONE`이 `+0900`이고 `TIMEZONE_OFFSET`이 32400이면 UTC보다 9시간 앞섭니다.
+`TIMEZONE_OFFSET`의 단위는 초입니다. 지역 이름을 사용하는 연결에서는 조회 시점과 과거 측정일의
+시차가 다를 수 있으므로 여기 나온 숫자를 과거 값에 일괄 더하지 마세요.
+`V$PROPERTY`에서 `TIMEZONE`을 찾아 0행이 나와도 연결의 시간대는 위 조회에서 확인할 수 있습니다.
 
 ## 지역별 시간대 설정 {#zone90}
 
@@ -18,20 +40,31 @@ Machbase는 클라이언트 접속 옵션으로 타임존을 지정할 수 있�
 Standard와 Cluster에서 접속할 때 또는 접속 후에 UTC, 고정 시차, IANA 지역 이름을 사용할 수 있습니다. `machsql`과 `machloader`의
 `-z`에 `Asia/Seoul` 등을 지정합니다. 지역 이름에는 계절별 시차가 적용됩니다.
 
+아래 시간대 변경 실습은 별도 연결에서 실행하세요. 실행 전의 시간대를 기록한 뒤 작업이 끝나면
+이전 시간대로 되돌리거나 실습 연결을 닫습니다. 특히 연결 풀에 변경한 설정을 남기지 마세요.
+
 ```sql
 ALTER SESSION SET TIMEZONE = 'America/New_York';
 SELECT TO_DATE('2024-03-09 12:00:00') + INTERVAL '1 day' AS tomorrow,
        TO_DATE('2024-03-09 12:00:00') + INTERVAL '24 hours' AS elapsed;
 ```
 
-현재 연결의 표시와 시차 없는 입력에만 영향을 줍니다. 저장된 순간은 바뀌지 않고 트랜잭션도 커밋되지 않습니다. 잘못된 지역은 3044 오류를 반환하고 이전 설정을 유지합니다.
-[계산 결과](../../../time-series-sql/date-arithmetic/)
+| 식 | 뉴욕에서 표시하는 결과 | 이유 |
+|---|---|---|
+| `1 day` | 2024년 3월 10일 12시 | 달력상 다음 날 같은 시각 |
+| `24 hours` | 2024년 3월 10일 13시 | 중간에 시계가 한 시간 앞으로 이동한 뒤 24시간 경과 |
+
+시간대를 바꿔도 저장된 순간은 그대로이며 트랜잭션이 커밋되지 않습니다.
+잘못된 지역 이름은 `ERR-03044`로 거부되고 이전 설정이 유지됩니다.
+[달력 단위와 경과 시간](/kr/dbms/query/date-arithmetic/)에서 가을의 사례도 확인하세요.
 
 ## 지원 타임존 표현 형식
 
 | 형식 | 예시 | 설명 |
 |------|------|------|
-| UTC 오프셋 | `+0900`, `-0530` | UTC 기준 시/분 오프셋 |
+| UTC 오프셋 | `+0900`, `-0530` | UTC 기준 시·분 오프셋. 계절에 따라 변하지 않음 |
+| UTC 기준 표시 | `UTC`, `GMT`, `Z` | 9.0의 시간대 이름. 시차 없음 |
+| 지역 이름 | `Asia/Seoul`, `America/New_York` | 9.0에서 날짜별 지역 규칙 적용 |
 
 8.5와 8.7에서는 고정 시차를 지정합니다.
 
@@ -56,12 +89,15 @@ machloader -o -d data.csv -t table_name -z +0900
 
 ### JDBC
 
-JDBC에서 타임존을 지정해야 하는 경우 드라이버 문서의 연결 옵션을 확인합니다.
-이 페이지에서는 `machsql`/`machloader`의 `+-HHMM` 오프셋 형식을 기준으로 설명합니다.
+9.0을 지원하는 JDBC 드라이버는 연결 옵션에 `TIMEZONE=Asia/Seoul`처럼 지역을 지정할 수 있습니다.
+연결한 뒤 [V$SESSION](#session-zone)에서 적용한 지역을 확인하세요. 구형 클라이언트의 제한은
+[연결과 실행 시점](#연결과-실행-시점)에서 확인합니다.
 
 ## 타임존 우선순위
 
-클라이언트에서 `-z +0900`처럼 타임존을 명시하면 해당 세션의 입출력 변환에 적용됩니다.
+1. 입력에 `Z`나 시차를 명시하면 그 시차로 시점을 해석합니다.
+2. 시차가 없는 입력은 현재 연결의 시간대를 사용합니다. 접속할 때는 `-z +0900`처럼 지정하고 이후에는 `ALTER SESSION`으로 바꿀 수 있습니다.
+3. 연결 요청에 시간대 정보가 없다면 서버 기본 시차를 사용합니다. 도구가 자체 시간대를 보내는지 확인하세요.
 
 ## 타임존 변환 예시
 
@@ -73,8 +109,7 @@ machsql -s 127.0.0.1 -u SYS -p MANAGER -z +0900
 
 ## 연결과 실행 시점
 
-접속 요청이 시간대를 생략하면 서버 기본 시차를 사용합니다. 일부 도구는 접속 시 자체 시차를 보냅니다. UTC, GMT, Z와 고정 시차는 계절별 변화가 없습니다.
-`TIMEZONE_OFFSET`은 조회 시점의 초 단위 시차이므로 과거 시각에 직접 더하지 마세요.
+같은 시점을 뉴욕과 UTC로 표시합니다. 아래의 `NS`는 첫 조회가 반환하는 나노초 값으로, 두 번째 조회에 그대로 사용합니다.
 
 ```sql
 ALTER SESSION SET TIMEZONE = 'America/New_York';
@@ -83,7 +118,8 @@ ALTER SESSION SET TIMEZONE = 'UTC';
 SELECT TO_CHAR(FROM_TIMESTAMP(1721059200000000000), 'YYYY-MM-DD HH24:MI:SS') AS T;
 ```
 
-뉴욕의 여름 정오는 UTC 16시입니다. 준비문은 변경 후 다음 실행부터 새 설정을 사용합니다. 열린 커서의 남은 행은 커서를 열 때의 지역으로 읽습니다. 결과 구조가 달라지면
+첫 결과 `NS`는 1721059200000000000입니다. 두 번째 결과는 `2024-07-15 16:00:00`입니다.
+준비문은 변경 후 다음 실행부터 새 설정을 사용합니다. 열린 커서의 남은 행은 커서를 열 때의 지역으로 읽습니다. 결과 구조가 달라지면
 다시 준비하세요.
 
 ```sql
@@ -100,12 +136,14 @@ SELECT CAST(TO_DATE('2024-01-01T02:00:00Z') AS DATE) AS local_day;
 | Native, JDBC, .NET 40 | `TIMEZONE=America/New_York` |
 | Python | `connect(timezone='Asia/Seoul', …)` |
 | Node.js | `createConnection({timezone: 'Asia/Seoul', …})` |
-| [Embedded](../../../development-tools-integration/concepts-common/embedded/) | `MachConnectWithTimezone` |
+| [Embedded](/kr/dbms/connect/concepts-common/embedded/) | `MachConnectWithTimezone` |
 
 Python의 시간대 없는 datetime과 .NET의 Unspecified 입력은 DATETIME 변환 시 세션 지역을 사용합니다. 순간을 직접 지정하려면 UTC 또는 시차를
 명시합니다. Node.js DATETIME 결과는 UTC 나노초입니다.
 
 ### 설치된 지역 목록 확인
+
+다음은 GNU find를 사용할 수 있는 Linux 예제입니다. 서버를 기동한 설치 홈을 기준으로 확인합니다.
 
 ```bash
 cat "$MACHBASE_HOME/share/zoneinfo/tzdata.version"
