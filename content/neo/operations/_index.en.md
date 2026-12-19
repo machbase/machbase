@@ -6,6 +6,11 @@ linkTitle: "Operations"
 toc: true
 ---
 
+If collection appears to stop, inspect the latest row and timestamp units.
+Compare counts with a known sample to separate ingestion problems from display settings.
+
+{{< sector-links "verify" >}}
+
 ## When readings stop {#triage}
 
 Check server health separately from sensor activity. Query the [pump table](/neo/storage/) to compare first and last measurement times by tag.

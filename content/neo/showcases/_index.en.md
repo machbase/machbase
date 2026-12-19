@@ -2,8 +2,9 @@
 title: Showcases
 weight: 1100
 toc: false
+description: "Explore market data, server monitoring, energy, trips, equipment and robot motion."
 ---
 
-Explore Neo in action, from equipment diagnostics to robot motion. For hands-on examples, try the [industry cookbook](/neo/cookbook/).
+To try the examples, choose a [dataset in the cookbook](/neo/cookbook/).
 
 {{< neo-showcases >}}

@@ -1,9 +1,16 @@
 ---
-title: "펌프 진동으로 첫 대시보드 만들기"
+title: "내 데이터에 맞는 첫 대시보드 만들기"
 linkTitle: "첫 대시보드"
 weight: 17
 toc: true
 ---
+
+분야를 고르면 예제 데이터와 완성된 대시보드를 함께 받을 수 있습니다. `preview.dsh`는 테이블 없이 열 수 있고,
+`dashboard.dsh`는 같은 데이터를 저장한 후 사용합니다. 분야마다 사용할 시각 범위와 패널 SQL이 다릅니다.
+
+{{< sector-cards >}}
+
+## 패널 구성 따라 하기 · 펌프 진동 {#pump}
 
 **목표**는 1초 간격의 진동 속도 8건을 그려 가장 큰 값과 시각을 찾는 것입니다.
 [설치](/kr/neo/getting-started/installation/)한 서버를 [시작](/kr/neo/getting-started/start-stop/)하고

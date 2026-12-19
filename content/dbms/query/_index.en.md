@@ -30,6 +30,11 @@ Start by **selecting 21 seconds on the chart**. Then choose the setup below for 
 | Compare alarms with measurements, find gaps, and select points to plot | The `TS13_` tables from [Set up the shared exercises](#exercise-setup) |
 | Join on plant and equipment IDs and compare tie rules and window expressions | If an example has its own setup file, use the tables in that file |
 
+For quotes at execution time, server load before errors and force at a joint position, choose the time
+direction and tolerance first. Follow the SQL and results below.
+
+{{< sector-links "analyze" >}}
+
 ## Contents {#contents}
 
 | Section | Content |

@@ -84,6 +84,10 @@ def check_sql_links(root, lang, problems):
 FIELD_PAGES = frozenset(Path(__file__).with_name('field-pages.txt').read_text().splitlines())
 
 
+DATASETS = frozenset('cookbook/' + s['id'] for s in json.loads(
+    (Path(__file__).resolve().parents[2] / 'data/sectors.json').read_text()))
+
+
 def check(root, baseline=None):
     problems, docs, anchors, links = [], {}, {}, set()
     counts = Counter()
@@ -91,6 +95,8 @@ def check(root, baseline=None):
         base = root / prefix.strip('/') / 'neo'
         url_base = prefix + 'neo/'
         upgrade = baseline and not (baseline / url_base.strip('/') / 'introduction/index.html').is_file()
+        expanded = baseline and not any(
+            (baseline / url_base.strip('/') / slug / 'index.html').is_file() for slug in DATASETS)
         old_sql = check_sql_links(root, lang, problems)
         editor = url_base + 'getting-started/sql-editor/'
         sql = prefix + 'dbms/sql/'
@@ -165,6 +171,8 @@ def check(root, baseline=None):
             if baseline:
                 old = baseline / path.relative_to(root)
                 if not old.exists():
+                    if expanded and part.rstrip('/') in DATASETS:
+                        continue
                     if upgrade and part.rstrip('/') in FIELD_PAGES:
                         continue
                     if url == editor and (baseline / url_base.strip('/') / 'sql/index.md').exists():
@@ -187,8 +195,8 @@ def check(root, baseline=None):
                     if [n.text_content() for n in body.xpath(selector)] != labels:
                         problems.append((url, 'tabs or version labels changed'))
         counts['pages'] += len(paths)
-        required = {url_base + route + '/' for route in FIELD_PAGES}
-        if len(paths) != 238 or editor not in paths or paths & old_sql or required - paths:
+        required = {url_base + route + '/' for route in FIELD_PAGES | DATASETS}
+        if len(paths) != 244 or editor not in paths or paths & old_sql or required - paths:
             problems.append((lang, 'page count', len(paths)))
         home = html.fromstring((base / 'index.html').read_text())
         in_tree = home.xpath('//*[@id="neo-tree"]//a[starts-with(@href, $prefix)]/@href', prefix=url_base)
@@ -206,6 +214,13 @@ def check(root, baseline=None):
             target = card.get('href')
             if f']({target})' not in article_md:
                 problems.append((target, 'missing from showcase Markdown'))
+            fields = card.get('data-sectors', '').split()
+            expected = [url_base + 'cookbook/' + (field + '/' if field != 'general' else '') for field in fields]
+            related = html.fromstring((root / target.lstrip('/') / 'index.html').read_text())
+            article_text = (root / (target.strip('/') + '.md')).read_text()
+            if (not fields or related.xpath('//aside[@class="showcase-related"]//a/@href') != expected
+                    or not all(f']({link})' in article_text for link in expected)):
+                problems.append((target, 'related cookbook exercises'))
             art = card.xpath('.//use/@href')
             if len(art) != 1 or not art[0].endswith('#' + target.rstrip('/').split('/')[-1]):
                 problems.append((target, 'wrong showcase illustration'))
@@ -247,6 +262,15 @@ def check(root, baseline=None):
                                 'neo/operations/command-line.md', 'dbms/index.md', 'dbms/getting-started/index.md',
                                 'dbms/getting-started/edge-platform.md', 'dbms/operations/index.md',
                                 'dbms/reference/manual-map.md', 'dbms/release-notes/index.md', 'dbms/sql/index.md'))
+            if expanded:
+                changed.update('neo/' + slug + '.md' for slug in (
+                    'index', 'introduction', 'getting-started/index', 'getting-started/first-dashboard',
+                    'ingestion', 'processing', 'storage', 'analysis', 'visualization', 'applications',
+                    'automation', 'reference', 'operations/index', 'cookbook/index', 'showcases/index'))
+                changed.update('dbms/' + slug + '.md' for slug in (
+                    'index', 'getting-started/index', 'getting-started/edge-platform', 'schema-design/index',
+                    'ingestion/index', 'files/index', 'query/index', 'operations/index', 'ai-search/index',
+                    'sql/index', 'cookbook/index', 'reference/manual-map', 'release-notes/documentation'))
             for product in ('neo', 'dbms', 'dbms-8.5', 'apps'):
                 folder = Path(prefix.lstrip('/')) / product
                 def pages(site):
@@ -260,6 +284,8 @@ def check(root, baseline=None):
                     expected |= {folder / (slug + ('/index.md' if slug == 'cookbook' else '.md')) for slug in FIELD_PAGES}
                 if upgrade and product == 'dbms':
                     expected.add(folder / 'getting-started/pump.md')
+                if expanded and product in ('neo', 'dbms'):
+                    expected.update(folder / (slug + '.md') for slug in DATASETS)
                 if expected != current:
                     problems.append((lang, product, 'Markdown paths', len(prev ^ current)))
                 for f in prev & current:
@@ -271,14 +297,22 @@ def check(root, baseline=None):
                         previous = re.sub(r'\{\{< neo_since ver="([\d.]+)" /?>\}\}', r'**v\1**', previous)
                         previous = previous.replace('{{< neo_latestver >}}', 'v8.7.4').replace(
                             '{{< neo_releases_url >}}', 'https://github.com/machbase/neo-server/releases')
+                    if expanded and product == 'neo' and f.parent == folder / 'showcases' and f.stem != 'index':
+                        if not (root / f).read_text().startswith(previous.rstrip() + '\n'):
+                            problems.append((str(f), 'showcase content changed before related links'))
+                        continue
                     if previous != (root / f).read_text():
                         problems.append((str(f), 'Markdown differs'))
             # tools/dbms/check.py validates updated LLM bodies against the new Markdown files.
-            if upgrade:
+            if upgrade or expanded:
                 index = json.loads((root / prefix.lstrip('/') / 'llms-chunks.json').read_text())
                 if not any(item['url'].endswith('/dbms/getting-started/pump/') for item in index['documents']):
                     problems.append((lang, 'DBMS pump exercise missing from LLM index'))
-            for name in (() if upgrade else ('llms.txt',) if migrating else ('llms.txt', 'llms-full.txt', 'llms-chunks.json')):
+                if expanded:
+                    entries = {urlsplit(item['url']).path for item in index['documents']}
+                    if not {prefix + 'dbms/' + slug + '/' for slug in DATASETS} <= entries:
+                        problems.append((lang, 'DBMS datasets missing from LLM index'))
+            for name in (() if upgrade or expanded else ('llms.txt',) if migrating else ('llms.txt', 'llms-full.txt', 'llms-chunks.json')):
                 f = Path(prefix.lstrip('/')) / name
                 if (baseline / f).read_bytes() != (root / f).read_bytes():
                     problems.append((str(f), 'DBMS LLM output changed'))

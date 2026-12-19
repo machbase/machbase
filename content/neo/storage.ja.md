@@ -1,9 +1,15 @@
 ---
-title: "ポンプの測定値を保存して検索する"
+title: "リアルタイムデータの保存と SQL 照会"
 linkTitle: "保存と SQL"
 weight: 50
 toc: true
 ---
+
+銘柄、サーバー、車両など、時間とともに値が変わる対象を識別子で区別します。各演習には表作成と検証の SQL があります。
+
+{{< sector-links "load" >}}
+
+## 操作例 · ポンプ振動 {#pump}
 
 [最初のダッシュボード](/ja/neo/getting-started/first-dashboard/)の固定値を内蔵 DBMS に保存します。
 `PUMP_07` は測定対象、`TIME` は測定時刻、`VALUE` は振動速度（mm/s）です。

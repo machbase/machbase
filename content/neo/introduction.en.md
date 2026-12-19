@@ -1,26 +1,32 @@
 ---
-title: "An industrial data platform at the edge"
+title: "Work with real-time data in Machbase Neo"
 linkTitle: "About Neo"
 weight: 1
 toc: true
+description: "Collect and analyze market data, server logs, sensor readings and trips. Choose a sample, build a dashboard and connect an app."
 ---
 
-When did the vibration rise before the pump stopped? With measurement times and readings stored close to the pump,
-two shifts can inspect the same interval. Machbase Neo is an **industrial data platform at the edge**.
-One server collects, stores, processes and visualizes equipment data.
+**Machbase Neo is a real-time data platform for collecting, storing, analyzing and visualizing data on one server.**
+Which quote arrived just before a trade? What was CPU use when an API timed out?
+For both questions, keep a timestamp and an identifier for each observation.
 
-## Follow a reading {#path}
+On an edge device you can collect and inspect data close to its source.
+On an enterprise server you can bring together
+events from multiple services and share dashboards and APIs. Align clocks and units before comparing
+different sources.
 
-| Stage | Task for one pump | What to check |
-|---|---|---|
-| [Connect](/neo/ingestion/) | Receive MQTT messages from a sensor or HTTP requests from a gateway. | Tag, measurement time and units |
-| [Process](/neo/processing/) | Select rows in TQL or express a rule in JSH. | Two matching rows |
-| [Store and query](/neo/storage/) | Keep the source readings in a TAG table and query the embedded DBMS. | Eight rows, mean 3.25 mm/s |
-| [Analyze](/neo/analysis/) | Find the spike and inspect frequencies in a separately sampled waveform. | Peak and measurement time |
-| [Use the result](/neo/visualization/) | Share a dashboard or feed an [application](/neo/applications/). | Both shifts see the same interval |
+## Follow the data {#path}
 
-You can normalize units before storage or store the original readings and apply several rules later.
-The exercises keep the originals, so changing a threshold does not require another capture.
+1. [Collect and connect](/neo/ingestion/). Send market files over HTTP, receive meter readings over
+   MQTT or connect a database or broker with a bridge.
+2. [Store and query](/neo/storage/). Record the identifier, time and value.
+   Use sequence numbers for simultaneous trades and status codes for service errors.
+3. [Process with TQL and JSH](/neo/processing/). Keep original rows so you can try new thresholds
+   without collecting again.
+4. [Analyze intervals](/neo/analysis/) to locate spikes or gaps, then share a
+   [dashboard](/neo/visualization/) or provide an [app endpoint](/neo/applications/).
+5. [Automate checks](/neo/automation/) and [monitor operations](/neo/operations/) for collection
+   delays and storage use.
 
 ## Choose a tool {#tools}
 
@@ -32,6 +38,9 @@ The exercises keep the originals, so changing a threshold does not require anoth
 
 ## Choose a starting point {#start}
 
-Start with [installation and a first dashboard](/neo/getting-started/), go to [analysis](/neo/analysis/) for existing data,
-or open the [industry cookbook](/neo/cookbook/) for a specific problem. Neo includes its database engine.
-The [DBMS technical guide](/dbms/) covers standalone installation, modeling, SQL syntax, operations and recovery.
+Explore a sample below before installing. To run it, follow
+[installation and first dashboard](/neo/getting-started/).
+Neo includes the database engine. See the [DBMS guide](/dbms/) for standalone deployment, modeling,
+SQL and recovery.
+
+{{< sector-cards >}}

@@ -38,7 +38,7 @@ topics:
   cookbook: 실습|일반 예제|cookbook|쿡북|활용 사례
   sql/grammar: 구문도|문법도|BNF|EBNF|다이어그램
   whats-new/upgrade: 호환성|업그레이드|마이그레이션
-  getting-started/edge-platform: 에지|엣지|산업용 데이터 플랫폼|산업 데이터
+  getting-started/edge-platform: 에지|엣지|산업용 데이터 플랫폼|산업 데이터|실시간 데이터베이스|고성능 실시간 데이터베이스|에지 서버
   reference/sqlstate: SQLSTATE
   reference/error-codes#recursive-input: 2392|ERR-02392|재귀 오류
   sql/syntax/window-function-over-syntax#window-expressions: 이전값|직전값|변화량|lag|lead
@@ -62,3 +62,9 @@ topics:
   ai-search/document-rag: RAG|BGE-M3|문서 검색|문서 임베딩
   ai-search/ollama: Ollama|정답 생성|답변 생성
   query/select: 기본 조회|조회 기초
+  cookbook/manufacturing: 제조|설비 진단|제조 설비|manufacturing|equipment|製造|設備診断
+  cookbook/finance: 금융|증권|주가|주식|분봉|OHLC|시세|호가|체결|캔들|틱|금융 시세|tick|finance|financial markets|market data|candlestick|tick data|stock|quotes|trades|OHLCV|VWAP|金融|株価|分足|約定|気配値|ティック
+  cookbook/it: IT|서버 장애|서버 메트릭|오류율|IT 인프라|CPU|server monitoring|서버 모니터링|error rate|latency|server metrics|IT infrastructure|サーバー障害|応答時間|IT インフラ
+  cookbook/energy: 에너지|전력|전력 사용량|energy|kWh|meter|エネルギー|電力
+  cookbook/mobility: 자동차|물류|급제동|이동 경로|차량|GPS|mobility|logistics|vehicle|自動車|物流|急ブレーキ
+  cookbook/robotics: 로봇|로봇 관절|토크|로보틱스|Physical AI|robotics|robot joints|torque|ロボット|関節|トルク

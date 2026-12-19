@@ -1,9 +1,15 @@
 ---
-title: "ポンプの振動データで最初のダッシュボードを作る"
+title: "データに合わせて最初のダッシュボードを作る"
 linkTitle: "最初のダッシュボード"
 weight: 17
 toc: true
 ---
+
+分野を選ぶとサンプルと完成済みダッシュボードを取得できます。`preview.dsh` は表を作らずに開けます。`dashboard.dsh` は保存後に使います。時間範囲とパネル SQL は分野ごとに異なります。
+
+{{< sector-cards >}}
+
+## パネルの作成手順 · ポンプ振動 {#pump}
 
 1 秒間隔の振動速度 8 件を表示し、最大値とその時刻を探します。
 [インストール](/ja/neo/getting-started/installation/)して[サーバーを起動](/ja/neo/getting-started/start-stop/)し、

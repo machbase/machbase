@@ -8,6 +8,8 @@ assert(['localhost','127.0.0.1','[::1]'].includes(host.hostname), 'Use the local
 const dir = path.resolve(__dirname, '../../static/images/dbms/review');
 const views = [
   ['home', '', 1440, 1000],
+  ['sectors', '', 1440, 920, '.sector-cards'],
+  ['ohlc', 'cookbook/finance/', 1440, 1080, '#analyze'],
   ['syntax', 'sql/grammar/', 1440, 1000, '.syntax-figure'],
   ['press-mobile', 'getting-started/press-incident/', 390, 844, '[data-lab=press]'],
   ['join-dark', 'query/joins/interpolate/', 1440, 970, '[data-lab=join]', 'dark'],
@@ -42,7 +44,9 @@ async function capture(browser, [name, route, width, height, target, colorScheme
     await page.locator(target + ' select').selectOption('10:00:03');
     assert((await page.locator('.lab-answer').innerText()).includes('79°C'));
   }
-  if (target) await page.locator(target).first().evaluate(e => e.scrollIntoView({block:'start'}));
+  if (name==='sectors' || name==='ohlc') {
+    await page.locator(target).evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-(e.id?90:215),behavior:'instant'}));
+  } else if (target) await page.locator(target).first().evaluate(e => e.scrollIntoView({block:'start'}));
   await page.evaluate(() => Promise.all([...document.images].filter(i=>i.loading!=='lazy').map(i=>i.decode())));
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
   await page.screenshot({path:path.join(dir,name+'.png'),animations:'disabled'});
@@ -54,7 +58,10 @@ async function capture(browser, [name, route, width, height, target, colorScheme
   await fs.mkdir(dir,{recursive:true});
   const browser=await chromium.launch();
   try {
-    for (const view of views) await capture(browser,view);
+    const names = process.argv.slice(3);
+    for (const view of views) {
+      if (!names.length || names.includes(view[0])) await capture(browser,view);
+    }
   } finally {
     await browser.close();
   }

@@ -18,6 +18,10 @@ Neo の Web 画面で SQL を実行し、結果をグラフや CSV で確認す�
 [ポンプ振動の SQL](/ja/dbms/getting-started/pump/) で実測値と集計値を比較できます。
 [TQL 処理](/ja/neo/processing/)と [JSH モジュール](/ja/neo/jsh/modules/)は Neo の活用ガイドを参照します。
 
+分足には ROW_NUMBER、停車時間には LEAD、メーターのリセット検出には LAG を使います。各クエリから必要な構文を確認します。
+
+{{< sector-links "analyze" >}}
+
 ## クイックリンク {#quick-links}
 
 {{< dbms-cards >}}

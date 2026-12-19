@@ -1,7 +1,7 @@
 # Machbase DBMS 통합 매뉴얼 검수 안내
 
-각 언어의 **DBMS(통합)** 메뉴에서 산업용 데이터베이스 설계, SQL, 파일 처리, 운영과 개발 자료를 찾을 수 있습니다.
-한국어·영어·일본어 각각 550쪽입니다. DBMS 8.5의 별도 보존판은 제품 메뉴에서 계속 열 수 있습니다.
+각 언어의 **DBMS(통합)** 메뉴에서 고성능 실시간 데이터베이스 설계, SQL, 파일 처리, 운영과 개발 자료를 찾을 수 있습니다.
+한국어·영어·일본어 각각 556쪽입니다. DBMS 8.5의 별도 보존판은 제품 메뉴에서 계속 열 수 있습니다.
 
 [펌프 진동 SQL](http://localhost:12345/kr/dbms/getting-started/pump/)은 독립 DBMS에서 실행할 수 있습니다.
 [Neo 활용 가이드](../neo/README.md)에서 같은 시각과 측정값을 사용합니다.
@@ -51,11 +51,20 @@ CSV에 있는 경로를 열려면 앞에 `http://localhost:12345`를 붙이세�
 | 설정 이름으로 검색 | [영어 설정 문서](http://localhost:12345/dbms/reference/configuration/configuration/?find=READ_REMOTE_MAX_SPOOL_BYTES) | 표의 항목으로 이동합니다. 언어를 바꿔도 같은 속성을 찾을 수 있습니다. |
 | 준비 파일과 실습 본문 대조 | [English](http://localhost:12345/dbms/query/#exercise-setup) · [日本語](http://localhost:12345/ja/dbms/query/#exercise-setup) | 해당 언어의 ZIP을 받습니다. 실행 순서와 `NN.sql`, `NN.json`을 같은 번호의 본문 예제와 대조합니다. |
 
+## 분야별 실습 비교
+
+[분야별 SQL Cookbook](http://localhost:12345/kr/dbms/cookbook/)의 여섯 실습은
+[Neo의 같은 데이터](../neo/README.md#datasets)로 이어집니다. 기존 SQL 실습 25개도 같은 주소에 있습니다.
+
+- [분야 선택](../../static/images/dbms/review/sectors.png)에서 기능 이름을 몰라도 데이터로 실습을 찾을 수 있습니다.
+- [분봉 SQL과 결과표](../../static/images/dbms/review/ohlc.png)에서 시가와 종가를 정하는 순번, 거래량과 VWAP을 대조합니다.
+- [검증 기록](verification.md#realtime)에 독립 서버와 내장 엔진의 실행 범위를 구분했습니다.
+
 ## 먼저 확인할 여섯 장면
 
 | 독자의 질문 | 확인할 경로 | 기대하는 결과 |
 |---|---|---|
-| 설비 데이터로 어떤 일을 할 수 있나? | [에지 산업용 데이터 플랫폼](http://localhost:12345/kr/dbms/getting-started/edge-platform/) → [PRESS-07 정지 조사](http://localhost:12345/kr/dbms/getting-started/press-incident/) | 측정과 수신의 차이로 72°C와 79°C를 설명하고 작업 21과 모델 MX7의 문서 연결 |
+| 설비 데이터로 어떤 일을 할 수 있나? | [에지부터 기업 서버까지 배치 설계](http://localhost:12345/kr/dbms/getting-started/edge-platform/) → [PRESS-07 정지 조사](http://localhost:12345/kr/dbms/getting-started/press-incident/) | 측정과 수신의 차이로 72°C와 79°C를 설명하고 작업 21과 모델 MX7의 문서 연결 |
 | 처음 접속해 값을 확인하려면? | [처음 시작하기](http://localhost:12345/kr/dbms/getting-started/) → 첫 센서 → 두 모터 → Python | 한 번 입력한 다섯 행을 같은 계정으로 조회하고 두 모터의 건수·최저·최고 비교 |
 | 적재 전에 거부 행을 알 수 있나? | [오류 행 찾기](http://localhost:12345/kr/dbms/cookbook/validate-csv/) → [정상 행부터 반영](http://localhost:12345/kr/dbms/ingestion/validate-load/#load) | 같은 세션에서 읽기 오류 1건과 대상 오류 2건을 구분. 중복을 빼고 ID 1~4 확인 |
 | 21초의 경보에서 어떤 값을 표시하나? | [보간과 시각 조인](http://localhost:12345/kr/dbms/query/joins/interpolate/) | ASOF 324, NEAREST 484, 보간 444. 허용 간격을 3초로 낮추면 NULL |
@@ -89,8 +98,9 @@ CSV에 있는 경로를 열려면 앞에 `http://localhost:12345`를 붙이세�
 [모바일 정지 경보](../../static/images/dbms/review/press-mobile.png) ·
 [어두운 모드의 시간 조인](../../static/images/dbms/review/join-dark.png)
 
-![에지에서 시작하는 산업용 데이터 플랫폼 첫 화면](../../static/images/dbms/review/home.png)
+![고성능 실시간 데이터베이스 기술 가이드 첫 화면](../../static/images/dbms/review/home.png)
 
-화면에 사용한 로봇 사진은 [Mixabest의 KUKA Industrial Robots IR](https://commons.wikimedia.org/wiki/File:KUKA_Industrial_Robots_IR.jpg)입니다.
+첫 화면에는 [실시간 데이터 흐름 그림](../../static/images/manual/dbms-realtime.svg)을 사용합니다.
+[제조·설비 실습](http://localhost:12345/kr/dbms/cookbook/manufacturing/)에 사용한 로봇 사진은 [Mixabest의 KUKA Industrial Robots IR](https://commons.wikimedia.org/wiki/File:KUKA_Industrial_Robots_IR.jpg)입니다.
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 조건과
 [전체 사진의 저자·출처](../../data/dbms/photos.yaml)를 함께 확인할 수 있습니다.

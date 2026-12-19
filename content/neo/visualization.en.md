@@ -1,9 +1,16 @@
 ---
-title: "Share stored readings on a dashboard"
+title: "Share a dashboard of stored data"
 linkTitle: "Visualize data"
 weight: 70
 toc: true
 ---
+
+Match the panel range to the sample time zone. Each pack has a fixed preview and a dashboard that
+reads stored data.
+
+{{< sector-links "dashboard" >}}
+
+## Worked example · Pump vibration {#pump}
 
 The [first dashboard](/neo/getting-started/first-dashboard/) uses fixed SQL values. Add a panel that reads the
 [stored data](/neo/storage/) and compare the two charts.

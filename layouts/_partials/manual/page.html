@@ -29,6 +29,12 @@
 {{- with .Description }}<meta name="description" content="{{ . }}">{{ end }}
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{- if or $home (in .RawContent "{{< sector-") .Params.domain }}
+{{ with resources.Get "manual/sectors.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+{{- end }}
+{{- if .Params.domain }}
+{{ with resources.Get "manual/sectors.js" | fingerprint }}<script defer src="{{ .RelPermalink }}"></script>{{ end }}
+{{- end }}
 {{- if in .RawContent "{{< pump-signal >}}" }}
 {{ with resources.Get "manual/pump.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
 {{ with resources.Get "manual/pump.js" | fingerprint }}<script defer src="{{ .RelPermalink }}"></script>{{ end }}
@@ -58,6 +64,7 @@
 {{- end }}
 <noscript>
 <style>
+@media screen {.prose table:not(.lntable){display:block;overflow-x:auto;max-width:100%}}
 .pump .pump-options,.pump p{display:none}.pump .pump-trace,.pump-axis button{cursor:default}
 button.menu-btn,button.theme,button[data-find],button[data-top],.drawer-link{display:none}
 @media screen and (max-width:1000px){

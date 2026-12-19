@@ -2,18 +2,26 @@
 layout: neo-manual
 cascade:
   layout: neo-manual
-title: "Machbase Neo 9.0 · Field guide to the industrial data platform at the edge"
+title: "Machbase Neo 9.0 · Real-Time Data Platform Guide"
 weight: 10
 toc: false
+description: "Collect and analyze market data, server logs, sensor readings and trips. Choose a sample, build a dashboard and connect an app."
 ---
 
-Machbase Neo is an industrial data platform that runs at the edge, from a Raspberry Pi to a server.
-It stores readings in the C-based Machbase DBMS. Use the web UI to run queries, build dashboards,
-and turn robot and equipment history into maintenance records or datasets for training and inference in physical AI.
+## How Neo and the DBMS work together {#about}
 
-{{< label color="green" >}}Practice files{{< /label >}}
+Machbase Neo is a **real-time data platform** for edge devices and enterprise servers.
+Store original events in the built-in Machbase DBMS, then process data in the web UI and deliver it
+through dashboards and APIs.
+Use the same tools to collect sensor signals on a Raspberry Pi or investigate trades and service logs
+on a server.
+
+[Choose a sample](/neo/cookbook/) · [All six sample packs](/assets/examples/all.zip) ·
+[Analyze the same data in SQL](/dbms/cookbook/)
+
+{{< label color="green" >}}Pump fundamentals{{< /label >}}
 {{< button color="green" href="/assets/industrial/pump-preview.dsh" >}}Pump dashboard (.dsh){{< /button >}}
-{{< button color="green" href="/assets/industrial/field-guide.zip" >}}All examples (.zip){{< /button >}}
+{{< button color="green" href="/assets/industrial/field-guide.zip" >}}Pump files (.zip){{< /button >}}
 
 [Standalone DBMS guide](/dbms/) · [Run SQL on the same data](/dbms/getting-started/pump/)
 

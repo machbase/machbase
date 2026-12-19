@@ -2,19 +2,23 @@
 layout: neo-manual
 cascade:
   layout: neo-manual
-title: "Machbase Neo 9.0 · エッジ産業用データプラットフォーム活用ガイド"
+title: "Machbase Neo 9.0 · リアルタイムデータプラットフォーム活用ガイド"
 weight: 10
 toc: false
+description: "市場データ、サーバーログ、センサー値、移動経路を収集・分析します。サンプルを選び、ダッシュボードを作成してアプリと連携します。"
 ---
 
-Machbase Neo は設備のそばでデータを収集、分析するエッジ産業用データプラットフォームです。
-Raspberry Pi からサーバーまで、現場の規模に合わせて設置できます。
-C 言語で実装した Machbase DBMS に測定値を保存し、Web UI で検索や可視化を行います。
-ロボットの動作履歴を保守やフィジカル AI の学習・推論用データに活用できます。
+## Neo と DBMS の役割 {#about}
 
-{{< label color="green" >}}共通演習ファイル{{< /label >}}
+Machbase Neo はエッジ機器から企業サーバーまで導入できる**リアルタイムデータプラットフォーム**です。
+内蔵の Machbase DBMS に原本を保存し、Web UI でデータを処理してダッシュボードや API で提供します。
+Raspberry Pi でセンサー信号を集める場合も、サーバーで約定履歴やサービスログを調べる場合も同じツールを使えます。
+
+[分野別演習](/ja/neo/cookbook/) · [6 分野のサンプル一式](/assets/examples/all.zip) · [同じデータを SQL で分析](/ja/dbms/cookbook/)
+
+{{< label color="green" >}}基礎演習 · ポンプ{{< /label >}}
 {{< button color="green" href="/assets/industrial/pump-preview.dsh" >}}ポンプのダッシュボード (.dsh){{< /button >}}
-{{< button color="green" href="/assets/industrial/field-guide.zip" >}}全サンプル (.zip){{< /button >}}
+{{< button color="green" href="/assets/industrial/field-guide.zip" >}}ポンプの例 (.zip){{< /button >}}
 
 [単体 DBMS 技術ガイド](/ja/dbms/) · [同じデータで SQL を実行](/ja/dbms/getting-started/pump/)
 

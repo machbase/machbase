@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>From time series, events and files to storage, SQL and analytics</title>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#79cbe5" opacity=".16"/></pattern>
+    <linearGradient id="store"><stop stop-color="#176c77"/><stop offset=".5" stop-color="#114e5d"/><stop offset="1" stop-color="#0c3245"/></linearGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#grid)"/>
+  <g stroke="#8ad6fa" stroke-width="2" fill="#10364a">
+    <rect x="17" y="31" width="90" height="49" rx="7"/><rect x="17" y="110" width="90" height="49" rx="7"/><rect x="17" y="189" width="90" height="49" rx="7"/>
+    <rect x="364" y="31" width="99" height="49" rx="7"/><rect x="364" y="110" width="99" height="49" rx="7"/><rect x="364" y="189" width="99" height="49" rx="7"/>
+  </g>
+  <g stroke="#a1d6f6" stroke-width="2">
+    <path d="M30 58h10l6-12 8 24 8-30 10 27 6-9h14M34 123h9m9 0h36M34 134h9m9 0h23M34 146h9m9 0h30M48 200h19l10 10v18H48zm19 1v9h9m-20 9h13"/>
+    <path d="M107 55h26l32 46m-58 33h56m-56 79h26l32-45M308 101l32-46h24m-56 79h56m-56 34 32 45h24" stroke-dasharray="4 6"/>
+    <path d="M154 97l11 4-1-12m-11 38 10 7-10 7m11 39 1-12-11 3m199-124 10 8-10 7m0 65 10 7-10 7m0 65 10 7-10 7"/>
+  </g>
+  <g stroke="#66e3cc" stroke-width="2" fill="url(#store)">
+    <path d="M174 174v26a62 19 0 0 0 124 0v-26z"/><ellipse cx="236" cy="174" rx="62" ry="19"/>
+    <path d="M174 120v26a62 19 0 0 0 124 0v-26z"/><ellipse cx="236" cy="120" rx="62" ry="19"/>
+    <path d="M174 66v26a62 19 0 0 0 124 0V66z"/><ellipse cx="236" cy="66" rx="62" ry="19"/>
+    <ellipse cx="236" cy="66" rx="43" ry="10" opacity=".6"/>
+    <path d="M384 68V44h60v24zM384 52h60m-60 8h60m-39-16v24m19-24v24"/>
+    <path d="M377 224l16-17 15 6 10-15 11 7 18-8" stroke-width="3" fill="none"/>
+  </g>
+  <path d="M191 96h1m11 3h1m-13 51h1m11 3h1m-13 51h1m11 3h1" stroke-width="5" stroke="#ffcc87"/>
+  <text x="413" y="141" font-family="monospace" font-size="21" font-weight="bold" text-anchor="middle" fill="#ffd08c">SQL</text>
+</svg>

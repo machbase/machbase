@@ -1,0 +1,10 @@
+SQL("SELECT LAT, LON FROM RT_TRIP WHERE NAME='VAN_01' ORDER BY TIME")
+SCRIPT({
+    var path = [];
+    function finalize() {
+        $.yield({ type: "polyline", coordinates: path });
+    }
+},{
+    path.push([$.values[0], $.values[1]]);
+})
+GEOMAP()

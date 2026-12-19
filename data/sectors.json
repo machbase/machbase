@@ -1,0 +1,255 @@
+[
+  {
+    "id": "manufacturing",
+    "table": "RT_PUMP",
+    "label": {
+      "kr": "제조·설비",
+      "en": "Manufacturing",
+      "ja": "製造・設備"
+    },
+    "task": {
+      "kr": "정지 직전의 진동과 전류를 확인합니다.",
+      "en": "Find the last reading before a pump stops.",
+      "ja": "ポンプ停止直前の振動と電流を調べます。"
+    },
+    "sample": "PUMP_07",
+    "signal": {
+      "kr": "진동 속도",
+      "en": "Vibration",
+      "ja": "振動速度"
+    },
+    "unit": "mm/s",
+    "start": 1767225600000,
+    "fields": [
+      "AMPS",
+      "TEMP_C"
+    ],
+    "rows": [
+      [0, 2.1, 2.0, 46],
+      [1000, 2.4, 2.2, 46.1],
+      [2000, 2.3, 2.1, 46.2],
+      [3000, 7.8, 4.6, 47],
+      [4000, 4.1, 3.8, 47.2],
+      [5000, 2.5, 2.5, 47.3],
+      [6000, 2.2, 2.2, 47.2],
+      [7000, 2.6, 2.3, 47.1]
+    ],
+    "metric": "MAX(VALUE)",
+    "expect": 7.8,
+    "threshold": 4,
+    "showcase": "bearing_vib"
+  },
+  {
+    "id": "finance",
+    "table": "RT_TRADE",
+    "label": {
+      "kr": "금융·시장 데이터",
+      "en": "Financial markets",
+      "ja": "金融・市場データ"
+    },
+    "task": {
+      "kr": "체결과 직전 호가를 맞추고 분봉과 VWAP을 계산합니다.",
+      "en": "Match trades to quotes and calculate bars and VWAP.",
+      "ja": "約定と直前の気配値を照合し、分足と VWAP を求めます。"
+    },
+    "sample": "DEMO_A",
+    "signal": {
+      "kr": "체결가",
+      "en": "Trade price",
+      "ja": "約定価格"
+    },
+    "unit": "USD",
+    "start": 1767225600000,
+    "fields": [
+      "QTY",
+      "SEQ"
+    ],
+    "rows": [
+      [5000, 100, 2, 1],
+      [18000, 104, 1, 2],
+      [18000, 98, 1, 3],
+      [50000, 102, 2, 4],
+      [62000, 103, 1, 5],
+      [77000, 108, 2, 6],
+      [92000, 101, 2, 7],
+      [112000, 104, 1, 8],
+      [121000, 104, 2, 9],
+      [139000, 99, 2, 10],
+      [153000, 100, 1, 11],
+      [175000, 103, 1, 12]
+    ],
+    "metric": "CASE WHEN SUM(QTY) > 0 THEN SUM(VALUE * QTY) / SUM(QTY) END",
+    "expect": 102.222222,
+    "threshold": 105,
+    "showcase": "binance"
+  },
+  {
+    "id": "it",
+    "table": "RT_HOST",
+    "label": {
+      "kr": "IT·인프라",
+      "en": "IT infrastructure",
+      "ja": "IT・インフラ"
+    },
+    "task": {
+      "kr": "응답 지연과 오류 직전의 서버 부하를 비교합니다.",
+      "en": "Compare request latency with server load before an error.",
+      "ja": "応答遅延とエラー直前の負荷を比較します。"
+    },
+    "sample": "API_01",
+    "signal": {
+      "kr": "CPU 사용률",
+      "en": "CPU use",
+      "ja": "CPU 使用率"
+    },
+    "unit": "%",
+    "start": 1767225600000,
+    "fields": [
+      "MEM_PCT",
+      "DISK_PCT",
+      "RX_MB",
+      "LATENCY_MS",
+      "HTTP_CODE"
+    ],
+    "rows": [
+      [0, 33, 50, 65, 3, 40, 200],
+      [1000, 38, 52, 65, 4, 45, 200],
+      [2000, 58, 57, 65, 6, 67, 200],
+      [3000, 91, 70, 67, 22, 360, 503],
+      [4000, 96, 72, 67, 24, 610, 504],
+      [5000, 70, 65, 67, 12, 115, 200],
+      [6000, 40, 55, 68, 6, 58, 200],
+      [7000, 35, 54, 68, 5, 48, 200]
+    ],
+    "metric": "100.0 * SUM(CASE WHEN HTTP_CODE >= 500 THEN 1 ELSE 0 END) / COUNT(*)",
+    "expect": 25,
+    "threshold": 85,
+    "showcase": "monitoring_statz"
+  },
+  {
+    "id": "energy",
+    "table": "RT_POWER",
+    "label": {
+      "kr": "에너지",
+      "en": "Energy",
+      "ja": "エネルギー"
+    },
+    "task": {
+      "kr": "전력량을 계산하고 누락 구간과 계량기 초기화를 구분합니다.",
+      "en": "Calculate energy use and distinguish gaps from meter resets.",
+      "ja": "電力量を求め、欠測とメーターのリセットを区別します。"
+    },
+    "sample": "METER_01",
+    "signal": {
+      "kr": "1분 평균 전력",
+      "en": "Mean power per minute",
+      "ja": "1 分平均電力"
+    },
+    "unit": "kW",
+    "start": 1767229020000,
+    "fields": [
+      "VOLTS",
+      "AMPS",
+      "TOTAL_KWH"
+    ],
+    "rows": [
+      [0, 3, 230, 13.1, 40.05],
+      [60000, 6, 230, 26.1, 40.15],
+      [120000, 9, 230, 39.2, 40.3],
+      [240000, 0, 230, 0, 40.38],
+      [300000, 12, 230, 52.2, 0.2],
+      [360000, 6, 230, 26.1, 0.3]
+    ],
+    "metric": "SUM(VALUE) / 60.0",
+    "expect": 0.6,
+    "threshold": 9,
+    "showcase": "ess_analysis"
+  },
+  {
+    "id": "mobility",
+    "table": "RT_TRIP",
+    "label": {
+      "kr": "자동차·물류",
+      "en": "Mobility & logistics",
+      "ja": "自動車・物流"
+    },
+    "task": {
+      "kr": "GPS 경로에서 정차와 급제동이 발생한 지점을 찾습니다.",
+      "en": "Locate stops and hard braking along a GPS track.",
+      "ja": "GPS 経路から停車と急ブレーキの地点を探します。"
+    },
+    "sample": "VAN_01",
+    "signal": {
+      "kr": "속도",
+      "en": "Speed",
+      "ja": "速度"
+    },
+    "unit": "km/h",
+    "start": 1767225600000,
+    "fields": [
+      "LAT",
+      "LON",
+      "ACCEL",
+      "YAW_RATE",
+      "ODO_M"
+    ],
+    "rows": [
+      [0, 0, 37.5, 127.01, 0, 0, 0],
+      [10000, 36, 37.5, 127.01, 3.1, 0, 0],
+      [20000, 54, 37.5, 127.01113, 1.3, 0, 100],
+      [30000, 54, 37.50135, 127.01113, 0, 29, 250],
+      [40000, 18, 37.5027, 127.01113, -3.5, 0, 400],
+      [50000, 0, 37.50315, 127.01113, -1.5, 0, 450],
+      [60000, 0, 37.50315, 127.01113, 0, 0, 450],
+      [70000, 36, 37.50315, 127.01113, 3.2, -32, 450],
+      [80000, 0, 37.50315, 127.01226, -3.6, 0, 550]
+    ],
+    "metric": "MAX(ODO_M) - MIN(ODO_M)",
+    "expect": 550,
+    "threshold": 50,
+    "showcase": "driver_behavior"
+  },
+  {
+    "id": "robotics",
+    "table": "RT_ARM",
+    "label": {
+      "kr": "로봇·Physical AI",
+      "en": "Robotics & physical AI",
+      "ja": "ロボット・フィジカル AI"
+    },
+    "task": {
+      "kr": "관절 신호를 정렬하고 두 작업 주기의 차이를 재생합니다.",
+      "en": "Align joint signals and replay two robot cycles.",
+      "ja": "関節信号をそろえ、2 周期の動きを再生します。"
+    },
+    "sample": "ARM_01",
+    "signal": {
+      "kr": "관절 J1 각도",
+      "en": "Joint J1 angle",
+      "ja": "関節 J1 角度"
+    },
+    "unit": "°",
+    "start": 1767225600000,
+    "fields": [
+      "J2",
+      "SPEED_DPS",
+      "TORQUE_NM",
+      "CYCLE_ID",
+      "STEP_ID"
+    ],
+    "rows": [
+      [0, 0, 10, 0, 1, 1, 0],
+      [1000, 30, 25, 30, 2, 1, 1],
+      [2000, 60, 50, 30, 3, 1, 2],
+      [3000, 20, 30, -40, 2, 1, 3],
+      [4000, 0, 10, -20, 1, 2, 0],
+      [5000, 30, 25, 30, 2, 2, 1],
+      [6000, 85, 65, 55, 6, 2, 2],
+      [7000, 20, 30, -65, 2, 2, 3]
+    ],
+    "metric": "MAX(TORQUE_NM)",
+    "expect": 6,
+    "threshold": 70,
+    "showcase": "robot_arm_digital_twin"
+  }
+]

@@ -7,13 +7,8 @@
 .neo .page-end a:last-child{text-align:right;margin-left:auto}
 .neo .page-end a:first-child{text-align:left;margin-left:0}
 .neo .page-end{align-items:flex-start;flex-wrap:nowrap;gap:24px}
-.neo .hero figure img{object-position:50% 49%}
 .neo .hero-story{padding-right:0}
 .neo .hero-story h1{text-wrap:balance}
-.neo .hero figure{margin:0}
-.neo .hero figcaption{left:12px;right:14px;text-align:right;line-height:1.5;text-shadow:0 1px 3px #011822}
-.neo .hero figcaption a{white-space:nowrap}
-.neo .hero figcaption a:hover{color:white}
 .neo .hero .overline{letter-spacing:.12em}
 .neo .prose .btn,.neo .label{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:6px;margin-right:5px;font-size:14px;font-weight:600}
 .neo .prose .btn{border:1px solid var(--line);color:var(--brand);text-decoration:none;margin-block:4px}
@@ -93,7 +88,6 @@
 
 @media(max-width:820px){
  .neo .hero-story{padding-right:22px}
- .neo .hero figure img{object-position:center 42%}
  .neo .prose .hextra-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
  .neo .prose :is(td,th) .hextra-code-block{max-width:62vw}
  .neo .hextra-code-block .highlight{max-height:30rem}
@@ -107,7 +101,6 @@
  .neo .prose .lntd:first-child pre{padding-left:9px;padding-right:9px}
  .neo #finder{padding:16px}
  .neo .hero-story .actions span{font-size:12px}
- .neo .hero figcaption{font-size:10px;left:8px;right:8px}
  .neo #image-view img{max-width:86vw}
 }
 @media print{

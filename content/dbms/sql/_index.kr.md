@@ -18,6 +18,10 @@ Neo 웹 화면에서 SQL을 실행하고 조회 결과를 차트나 CSV로 확�
 [펌프 진동 SQL](/kr/dbms/getting-started/pump/)로 원본과 집계를 비교할 수 있습니다.
 Neo의 [TQL 처리](/kr/neo/processing/)와 [JSH 모듈](/kr/neo/jsh/modules/)은 플랫폼 활용 가이드에서 설명합니다.
 
+분봉에는 ROW_NUMBER, 정차 시간에는 LEAD, 계량기 초기화 탐지에는 LAG를 사용합니다. 분야별 쿼리를 먼저 읽고 필요한 구문을 찾아보세요.
+
+{{< sector-links "analyze" >}}
+
 ## 바로 찾기
 
 {{< dbms-cards >}}

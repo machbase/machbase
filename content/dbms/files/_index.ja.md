@@ -17,6 +17,10 @@ description: テーブルを作成する前にファイルの中身を確認し�
 | 選んだ行だけを保存 | [INSERT SELECT](/ja/dbms/sql/syntax/dml-syntax/#insert-select) | [条件と別名を使用](/ja/dbms/ingestion/transform/) |
 | 結果を別のアプリケーションに渡す | [COPY TO FILE](/ja/dbms/sql/syntax/copy-syntax/#copy-to) | [分析用のファイルを作成](/ja/dbms/files/export/getting-started/) |
 
+[サンプル一式](/assets/examples/all.zip)の `sample.csv` には列名があり、`mqtt.csv` にはありません。時刻の単位も異なります。読み込み前に列と単位を確認します。
+
+{{< sector-links "sample" >}}
+
 ## ファイルの場所と形式 {#file-locations-and-formats}
 
 {{< dbms-cards >}}

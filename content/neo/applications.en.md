@@ -1,9 +1,16 @@
 ---
-title: "Serve a pump summary as JSON"
+title: "Serve query results to an app as JSON"
 linkTitle: "Build applications"
 weight: 80
 toc: true
 ---
+
+If the app needs VWAP or an error rate, compute the metric on the server and return it as JSON.
+Read the response with the Python client in each sample pack.
+
+{{< sector-links "api" >}}
+
+## Worked example · Pump vibration {#pump}
 
 Aggregate on the server when a display needs only a count and a peak. Prepare the [practice table](/neo/storage/) and an [API token](/neo/security/).
 

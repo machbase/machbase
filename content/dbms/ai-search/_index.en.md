@@ -14,6 +14,11 @@ aliases:
 
 A vibration alarm goes off on pump P-101. The operator needs maintenance records containing the equipment ID and relevant passages from the component manual. Machbase 9.0 Standard uses SQL to search text, vectors, and relationships stored in TRANSACTION tables. Your application can show the matching passages with their source locations or pass authorized passages to a language model to generate an answer.
 
+For an outage, use SQL to narrow down [the load and error](/dbms/cookbook/it/), then search operating
+notes for the message.
+For [robot joints](/dbms/cookbook/robotics/), calculate numeric differences by step first.
+Use vectors to retrieve related instructions.
+
 ## What question do you want to answer? {#what-question-do-you-want-to-answer}
 
 {{< dbms-lab "retrieval" "Choose a search method for your question" >}}

@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "Machbase DBMS 9.0 · Industrial database technical guide"
+title: "Machbase DBMS 9.0 · High-Performance Real-Time Database Technical Guide"
 weight: 30
 toc: false
 outputs:
@@ -8,25 +8,35 @@ outputs:
 - rss
 - markdown
 - dbmssearch
-description: "Choose tables for sensor readings and work orders, then query them with SQL. Install, operate and recover a standalone server."
+description: "Learn the SQL for time series, events, transactions, files and vectors. Design, install, operate and recover a standalone server."
 aliases:
   - /dbms-9.0/
 ---
 
 {{< dbms-start >}}
 
-## Start with a task on the factory floor {#start-with-a-task-on-the-factory-floor}
+## Start with a task {#start-with-a-task-on-the-factory-floor}
 
 {{< dbms-cards >}}
 getting-started|Install and query|Set up a standalone server, connect and read a row.
-schema-design|Model your data|Choose tables for readings, alerts, parts and work orders.
+schema-design|Model your data|Choose keys and timestamps for trades, logs and meter readings.
 sql|SQL reference|Find types, syntax diagrams and examples for each function.
 ingestion|Ingest and verify|Choose between INSERT, Append and bulk file loading.
 query|Analyze time series|Compare the previous, nearest and interpolated values.
 operations|Operate and recover|Configure, monitor, back up and restore a server.
 {{< /dbms-cards >}}
 
-Use Machbase as a standalone industrial database for sensor history, events, work orders and service documents.
+## SQL exercises by use case {#sectors}
+
+Machbase DBMS is a **high-performance real-time database** for storing events over time and querying
+them alongside other tables and files.
+Choose a question below. Each exercise includes the SQL to create tables, load data, analyze it and
+verify the result.
+
+{{< sector-cards >}}
+
+[All exercise files](/assets/examples/all.zip) · [Use the same data in Neo dashboards](/neo/cookbook/)
+
 Choose an [installation](/dbms/operations/install/) and [run your first SQL](/dbms/getting-started/quick-start/).
 The [eight pump readings](/dbms/getting-started/pump/) work with the DBMS alone.
 To plot the same data, follow the [Neo dashboard guide](/neo/getting-started/first-dashboard/).
@@ -39,7 +49,8 @@ At 10 a.m., an alarm reports a motor stop on the production line. The maintenanc
 
 {{< dbms-path "Investigate the stop" "[Alarm time](/dbms/tables/log/)" "[Last temperature](/dbms/cookbook/before-stop/)" "[Vibration waveform](/dbms/cookbook/array-export/)" "[Work history](/dbms/tables/transaction/)" "[Inspection guide](/dbms/cookbook/manual-search/)" >}}
 
-[Investigate the PRESS-07 stop](/dbms/getting-started/press-incident/) · [Why process data at the edge?](/dbms/getting-started/edge-platform/) · [25 industrial data recipes](/dbms/cookbook/)
+[Investigate the PRESS-07 stop](/dbms/getting-started/press-incident/) ·
+[Why process data at the edge?](/dbms/getting-started/edge-platform/) · [31 SQL recipes](/dbms/cookbook/)
 
 ## Operations and troubleshooting {#operations-and-troubleshooting}
 

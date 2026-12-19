@@ -1,9 +1,15 @@
 ---
-title: "ポンプの集計結果を JSON で配信する"
+title: "照会結果を JSON でアプリに提供する"
 linkTitle: "アプリ開発"
 weight: 80
 toc: true
 ---
+
+アプリで VWAP やエラー率だけを使う場合はサーバーで集計し JSON で返します。分野別の Python 例で応答を読み取れます。
+
+{{< sector-links "api" >}}
+
+## 操作例 · ポンプ振動 {#pump}
 
 設備画面に件数と最大値だけを表示する場合はサーバーで集計します。[演習用テーブル](/ja/neo/storage/)と [API トークン](/ja/neo/security/)を準備します。
 

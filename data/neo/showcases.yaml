@@ -1,101 +1,121 @@
 # Display order. The page supplies the title and language-specific destination.
 - id: bearing_vib
   group: equipment
+  sectors: [manufacturing]
   kr: 베어링 수명시험 데이터에서 결함 주파수를 찾고 설비 상태를 판정합니다.
   en: Find fault frequencies in bearing life tests and assess equipment health.
   ja: 軸受の寿命試験データから故障周波数を探し、設備の状態を判定します。
-- id: robot_arm_digital_twin
-  group: robotics
-  kr: DROID 데이터로 로봇 팔의 움직임과 센서 신호를 함께 재생합니다.
-  en: Replay robotic arm motion alongside sensor signals from the DROID dataset.
-  ja: DROID のデータでロボットアームの動きとセンサー信号を一緒に再生します。
+- id: binance
+  group: analytics
+  sectors: [finance]
+  kr: 코인 50개의 체결과 호가를 저장하고 원본과 롤업 조회 결과를 비교합니다.
+  en: Compare raw and rolled-up queries on trade and quote data for 50 cryptocurrencies.
+  ja: 暗号資産 50 銘柄の約定と気配値を保存し、元データとロールアップを比較します。
 - id: monitoring_statz
   group: operations
+  sectors: [it]
   kr: CPU, 메모리, 연결 수 등 15개 운영 지표를 대시보드와 SQL로 확인합니다.
   en: Inspect 15 Neo metrics, including CPU, memory and connections, in a dashboard and SQL.
   ja: CPU、メモリー、接続数など 15 の運用指標をダッシュボードと SQL で確認します。
+- id: ess_analysis
+  group: equipment
+  sectors: [energy, manufacturing]
+  kr: 수처리 펌프의 ESS 측정값에서 임계치와 상승률로 이상 징후를 찾습니다.
+  en: Check thresholds and rates of change in a water pump’s backup battery system.
+  ja: 浄水ポンプの蓄電システムで、しきい値と上昇率から異常の兆候を探します。
+- id: driver_behavior
+  group: analytics
+  sectors: [mobility]
+  kr: 차량의 6축 IMU 신호에서 급가속, 급제동, 급회전 구간을 검출합니다.
+  en: Detect hard acceleration, braking and sharp turns in six-axis vehicle IMU data.
+  ja: 車両の 6 軸 IMU データから急加速、急ブレーキ、急旋回を検出します。
+- id: robot_arm_digital_twin
+  group: robotics
+  sectors: [robotics]
+  kr: DROID 데이터로 로봇 팔의 움직임과 센서 신호를 함께 재생합니다.
+  en: Replay robotic arm motion alongside sensor signals from the DROID dataset.
+  ja: DROID のデータでロボットアームの動きとセンサー信号を一緒に再生します。
 - id: train_apu
   group: equipment
+  sectors: [mobility, manufacturing]
   kr: MetroPT-3 센서 기록으로 철도 압축 공기 장치의 고장 구간을 짚어봅니다.
   en: Trace faults in a railway air production unit using MetroPT-3 sensor readings.
   ja: MetroPT-3 のセンサー履歴から鉄道用空気圧縮装置の故障区間を調べます。
 - id: lidar_digital_twin
   group: robotics
+  sectors: [robotics, mobility]
   kr: LiDAR 거리와 포인트 데이터를 시간순으로 저장하고 공간 변화를 살펴봅니다.
   en: Store LiDAR points and distances over time to visualize changes in a space.
   ja: LiDAR の点群と距離を時系列で保存し、空間の変化を可視化します。
 - id: opcua_demo
   group: operations
+  sectors: [manufacturing]
   kr: Kepware 서버에 연결해 인증서를 설정하고 수집할 OPC UA 태그를 고릅니다.
   en: Connect to Kepware, configure certificates and select OPC UA tags to collect.
   ja: Kepware に接続し、証明書を設定して収集対象の OPC UA タグを選びます。
-- id: ess_analysis
-  group: equipment
-  kr: 수처리 펌프의 ESS 측정값에서 임계치와 상승률로 이상 징후를 찾습니다.
-  en: Check thresholds and rates of change in a water pump’s backup battery system.
-  ja: 浄水ポンプの蓄電システムで、しきい値と上昇率から異常の兆候を探します。
 - id: taz_fft_demo
   group: equipment
+  sectors: [manufacturing]
   kr: Tag Analyzer에서 진동 구간을 선택하고 FFT로 주파수 성분을 비교합니다.
   en: Select an interval in Tag Analyzer and compare frequency components with FFT.
   ja: Tag Analyzer で振動の区間を選択し、FFT で周波数成分を比較します。
 - id: asset_hierachy
   group: operations
+  sectors: [manufacturing]
   kr: OPC UA 태그를 설비 계층으로 정리하고 원하는 장비의 신호를 찾습니다.
   en: Organize OPC UA tags by asset hierarchy and locate a machine’s signals.
   ja: OPC UA タグを設備の階層ごとに整理し、目的の装置の信号を探します。
 - id: humanoid_digital_twin
   group: robotics
+  sectors: [robotics]
   kr: 관절과 자세 데이터를 실시간으로 수집해 휴머노이드의 동작 이상을 확인합니다.
   en: Monitor live joint and pose data to spot unusual humanoid movement.
   ja: 関節と姿勢のデータをリアルタイムで収集し、ヒューマノイドの動作異常を調べます。
 - id: sql_cte
   group: analytics
+  sectors: [general]
   kr: SQL 에디터에서 다중 데이터베이스, CTE, ARRAY와 BINARY 리터럴을 실행합니다.
   en: Try multiple databases, CTEs, arrays and binary literals in the SQL editor.
   ja: SQL エディターで複数のデータベース、CTE、配列、バイナリリテラルを試します。
 - id: data_viewer
   group: operations
+  sectors: [manufacturing]
   kr: Data Viewer에서 찾은 구간을 Tag Analyzer로 보내 상세히 분석합니다.
   en: Send an interval from Data Viewer to Tag Analyzer for a closer look.
   ja: Data Viewer で見つけた区間を Tag Analyzer に送って詳しく分析します。
 - id: opcua_client_demo
   group: operations
+  sectors: [manufacturing]
   kr: 수집 중인 OPC UA 태그에 계산식을 적용해 파생 태그로 저장합니다.
   en: Calculate derived tags as OPC UA readings arrive and store the results.
   ja: 収集中の OPC UA タグに計算式を適用し、派生タグとして保存します。
 - id: vibration_analysis
   group: equipment
+  sectors: [manufacturing]
   kr: 설비 진동 데이터로 진단 결과와 권고 사항을 담은 AI 리포트를 만듭니다.
   en: Generate an AI report with vibration charts, diagnostic findings and recommendations.
   ja: 設備の振動データから診断結果と推奨事項を含む AI レポートを作成します。
 - id: robot_motion
   group: robotics
+  sectors: [robotics]
   kr: Robot Motion Lab에서 공개 데이터셋의 로봇 동작을 3D로 재현합니다.
   en: Recreate motion from a public dataset in 3D with Robot Motion Lab.
   ja: Robot Motion Lab で公開データセットの動きを 3D で再現します。
 - id: monitoring_prom
   group: operations
+  sectors: [it]
   kr: Prometheus로 Neo 메트릭을 수집하고 Grafana에서 시간별 변화를 추적합니다.
   en: Collect Neo metrics with Prometheus and follow trends in Grafana.
   ja: Prometheus で Neo のメトリクスを収集し、Grafana で推移を追います。
-- id: driver_behavior
-  group: analytics
-  kr: 차량의 6축 IMU 신호에서 급가속, 급제동, 급회전 구간을 검출합니다.
-  en: Detect hard acceleration, braking and sharp turns in six-axis vehicle IMU data.
-  ja: 車両の 6 軸 IMU データから急加速、急ブレーキ、急旋回を検出します。
 - id: garmin_watch
   group: analytics
+  sectors: [general]
   kr: 가민 워치로 기록한 러너의 1년치 건강 데이터 약 140만 건을 분석합니다.
   en: Explore a year of health data from a runner’s Garmin watch, about 1.4 million readings.
   ja: Garmin ウォッチに記録したランナーの 1 年分、約 140 万件の健康データを分析します。
-- id: binance
-  group: analytics
-  kr: 코인 50개의 체결과 호가를 저장하고 원본과 롤업 조회 결과를 비교합니다.
-  en: Compare raw and rolled-up queries on trade and quote data for 50 cryptocurrencies.
-  ja: 暗号資産 50 銘柄の約定と気配値を保存し、元データとロールアップを比較します。
 - id: finace_analysis
   group: analytics
+  sectors: [finance]
   kr: 은 시세와 거래량, 변동성, 기술 지표를 분석해 AI 리포트를 생성합니다.
   en: Turn silver prices, trading volume, volatility and technical indicators into an AI report.
   ja: 銀価格、取引量、変動性、テクニカル指標を分析して AI レポートを作成します。

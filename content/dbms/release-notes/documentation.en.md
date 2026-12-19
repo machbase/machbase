@@ -15,7 +15,7 @@ description: Review new exercises and corrections to the documentation. For prod
 | SQL | [Syntax diagrams](/dbms/sql/grammar/) and [individual function examples](/dbms/sql/functions/) |
 | Analysis | [Compare time joins](/dbms/query/joins/) and [six ways to choose samples](/dbms/query/subsample/). |
 | Operations | [Express warnings and query limits](/dbms/operations/license/) and [error 3038](/dbms/troubleshooting/express-3038/) |
-| Use cases by industry | [Factory, energy, robotics, and AI exercises](/dbms/cookbook/) |
+| Use cases by industry | [Manufacturing, finance, IT, energy, mobility and robotics](/dbms/cookbook/) |
 
 ## Corrections to watch for {#corrections-to-watch-for}
 

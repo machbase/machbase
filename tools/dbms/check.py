@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LANGS = {'kr': '/kr/', 'en': '/', 'ja': '/ja/'}
 SITES = {key: base + 'dbms/' for key, base in LANGS.items()}
 MATERIAL = ROOT / 'static/assets/dbms'
+CASES = {s['id'] for s in json.loads((ROOT / 'data/sectors.json').read_text())}
 HANGUL = re.compile('[가-힣ㄱ-ㅎㅏ-ㅣ]')
 # These lessons exercise the Korean tokenizer, character lengths or encoding.
 LANGUAGE_EXAMPLES = {
@@ -145,11 +146,27 @@ def audit_page(root, f, prefix, lang, url, errors):
     if rel.startswith('cookbook/') and not f.name.startswith('_index'):
         name = 'cookbook/' + rel.rstrip('/').split('/')[-1] + '.sql'
         blocks = re.findall(r'(?ms)^\x60{3}sql\n(.*?)^\x60{3}', raw)
-        example = localized_file(lang, name)
-        if not example.exists() or not blocks or example.read_text().strip() != blocks[0].strip():
-            errors.append((url, 'SQL download does not match first example'))
-        if '/' + example.relative_to(ROOT / 'static').as_posix() not in raw:
-            errors.append((url, 'missing link to SQL download'))
+        slug = Path(name).stem
+        if slug in CASES:
+            folder = ROOT / 'static/assets/examples' / slug
+            files = ['schema.sql', 'verify.sql', 'analysis.sql', 'detail.sql']
+            if slug == 'energy':
+                files.append('rollup.sql')
+            if len(blocks) != len(files):
+                errors.append((url, 'expected schema, verification and analysis SQL'))
+            for filename, block in zip(files, blocks):
+                example = folder / filename
+                source = example.read_text().strip() if example.is_file() else ''
+                if filename == 'schema.sql':
+                    source = source.partition(';')[0] + ';'
+                if block.strip() != source or '/assets/examples/' + slug + '/' + filename not in raw:
+                    errors.append((url, 'SQL download or excerpt differs', filename))
+        else:
+            example = localized_file(lang, name)
+            if not example.exists() or not blocks or example.read_text().strip() != blocks[0].strip():
+                errors.append((url, 'SQL download does not match first example'))
+            if '/' + example.relative_to(ROOT / 'static').as_posix() not in raw:
+                errors.append((url, 'missing link to SQL download'))
     if rel.startswith('ai-search/'):
         scripts = set(re.findall(r'\]\((/assets/[^()\s]*?/89_[A-Za-z_]+\.(?:sql|py))\)', raw))
         for link in sorted(scripts):
@@ -293,7 +310,7 @@ def check(root, preview=False):
         counts[lang] = dict(aliases=sum(dest in paths for dest in aliases.values()), old_sections=old_sections,
                             pages=len(paths), markdown=md, cookbook=guides, start_assets=len(materials),
                             rails=len(rails), labs=len(labs), lab_placements=actions)
-        if (len(labs), len(rails), guides) != (14, 65, 25):
+        if (len(labs), len(rails), guides) != (14, 65, 31):
             errors.append((lang, 'unexpected lab / grammar / recipe coverage'))
     for old, dest in aliases.items():
         file = root / old.lstrip('/') / 'index.html'

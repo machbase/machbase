@@ -9,6 +9,10 @@ nextstep: ingestion/insert
 
 {{< dbms-figure "ingest" >}}
 
+以下の準備 SQL はテーブルを作り、サンプルを投入します。CSV のミリ秒と SQL に記載したナノ秒を区別します。
+
+{{< sector-links "load" >}}
+
 ## 入力方法の早見表 {#choose-a-method-at-a-glance}
 
 | やりたいこと | 推奨する方法 | 作業前に確認すること |

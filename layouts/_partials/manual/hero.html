@@ -1,0 +1,22 @@
+{{- $neo := eq .Section "neo" -}}
+{{- $product := .Section -}}
+<div class="hero rt-hero">
+  <div class="hero-story">
+    <p class="overline">MACHBASE {{ upper $product }} {{ site.Params.manualVersion }}</p>
+    <h1>{{ T (print $product "Headline1") }}<br>{{ T (print $product "Headline2") }}</h1>
+    <p>{{ T (print $product "Intro") }}</p>
+    <div class="actions">
+      {{- if $neo }}
+        <a href="#sectors">{{ T "neoStart" }} ↓</a>
+        <a href="{{ relLangURL "neo/getting-started/" }}">{{ T "sectorInstall" }}</a>
+      {{- else }}
+        <a href="{{ relLangURL "dbms/getting-started/quick-start/" }}">{{ T "dbmsStart" }} →</a>
+        <a href="{{ relLangURL "dbms/whats-new/" }}">{{ T "dbmsWhatsNew" }}</a>
+      {{- end }}
+    </div>
+  </div>
+  <div class="rt-picture">
+    <img src="/images/manual/{{ $product }}-realtime.svg" width="480" height="270" alt="" fetchpriority="high">
+    <span lang="en">From Edge to Enterprise.</span>
+  </div>
+</div>

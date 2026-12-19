@@ -1,13 +1,23 @@
 ---
 type: dbms
-title: Industrial data cookbook
+title: "SQL cookbook by use case"
 weight: 130
 toc: true
-description: Work through practical SQL examples, from finding maintenance evidence in a machine’s history to loading only the valid rows from a file.
+description: "Analyze trades, quotes, outages, energy, travel distances, joint angles and equipment history in SQL."
 ---
 
 {{< dbms_since "v9.0.0" >}} These exercises use Standard Edition. Each recipe links to the setup files and SQL.
 Start in a practice database with no conflicting table names. Run each shared setup script just once.
+
+## Run SQL on a complete dataset {#sectors}
+
+Explore a sample in your browser, then load it into a standalone DBMS with the setup SQL.
+If you loaded the same tables in Neo, go straight to the analysis.
+The six exercises are followed by 25 focused recipes.
+
+[All exercise files](/assets/examples/all.zip) · [Use the same data in Neo dashboards](/neo/cookbook/)
+
+{{< sector-cards >}}
 
 ## Diagnose equipment on a production line {#diagnose-equipment-on-a-production-line}
 

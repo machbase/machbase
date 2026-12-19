@@ -15,11 +15,17 @@ aliases:
 
 | 現在の状況 | 開始するページ | 確認すること |
 |---|---|---|
-| 導入を検討中 | [エッジで稼働する産業用データプラットフォーム](/ja/dbms/getting-started/edge-platform/) | 現場に残すデータと中央に送るデータを区別できます。 |
+| 導入を検討中 | [エッジから企業サーバーまでの配置設計](/ja/dbms/getting-started/edge-platform/) | 現場に残すデータと中央に送るデータを区別できます。 |
 | Linux でこれから導入する | [Linux でのインストールと起動](/ja/dbms/operations/install/standard-edition/#linux) | `machadmin -e` でサーバーの状態を確認します。 |
 | Windows を使用中 | [Windows へのインストール](/ja/dbms/operations/install/standard-edition/#windows) | サービスの状態と接続ポートを確認します。 |
 | 起動済みのサーバーがある | [10 分で試す SQL](/ja/dbms/getting-started/quick-start/) | サービス開始イベントを記録し、発生時刻と到着時刻を比較します。 |
 | Neo の Web 画面を使用中 | [SQL エディター](/ja/neo/getting-started/sql-editor/) | 実習用 DB に接続し、照会結果を表で確認します。 |
+
+## 分野別サンプルで始める {#sectors}
+
+単位と時刻を確認し、準備 SQL を一度実行します。導入前でも各演習の表やグラフを確認できます。
+
+{{< sector-links "sample" >}}
 
 ## 最初の入力から分析まで {#from-first-insert-to-analysis}
 

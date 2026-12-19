@@ -15,7 +15,7 @@
 - 왼쪽 13개 장은 `data/neo/navigation.yaml`에 정의합니다. `guide`는 장의 첫 문서이고
   `sections`에는 기존 경로를 기준으로 상세 문서를 나열합니다. 명시한 문서는 다른 장에 중복 표시하지 않습니다.
   `layouts/_partials/neo/outline.html`에서 목차, 현재 위치, 이전·다음 문서에 같은 순서를 제공합니다.
-  `field-pages.txt`에는 이번 개편으로 추가된 15개 주소를 기록했습니다.
+  `field-pages.txt`에는 기존 작업별 가이드 15개 주소를 기록했습니다.
   `sidebar.exclude`가 있는 차트 문서는 차트 갤러리를 통해 열고, 현재 문서만 목차에 추가합니다.
 - 첫 화면과 버튼 표시는 `i18n/`에서, 검색어와 바로 가기는 `data/neo/`에서 관리합니다.
   두 제품의 공통 기준 버전은 `hugo.yaml`의 `manualVersion`에서 가져옵니다.
@@ -46,9 +46,29 @@ Neo의 SQL 메뉴와 첫 화면은 같은 언어의 DBMS SQL 레퍼런스를 엽
 
 세 언어의 목록은 `data/neo/showcases.yaml`의 순서와 분야, 짧은 설명을 사용합니다.
 `id`는 상세 문서 경로와 `assets/neo/gallery.svg`의 그림 ID에 맞춥니다.
-제목과 동영상은 해당 언어의 상세 문서에서 관리합니다. 필터 이름은 `i18n/`에서 번역합니다.
+제목과 동영상은 해당 언어의 상세 문서에서 관리합니다. 여섯 분야명은 `data/sectors.json`에서 번역합니다.
+`sectors`에 여러 값을 지정할 수 있습니다. `general`은 공통 사례입니다. 이전 필터 URL을 위해 `group` 값을 보존합니다.
+`layouts/_partials/neo/related.html`은 상세 화면과 Markdown에 같은 실습 링크를 제공합니다.
 
-## 공통 실습 자료
+## 여섯 분야의 공통 실습
+
+- `data/sectors.json`에 분야명, 단위, 시간 원점과 밀리초 단위 편차, 관측값, 조건 및 검산값을 둡니다.
+  첫 두 열은 시각 편차와 `VALUE`입니다. 이후 열은 `fields` 순서이며 같은 시각의 체결도 입력 순서를 유지합니다.
+- `layouts/shortcodes/sector-cards.html`과 `sector-links.html`은 현재 제품과 언어에 맞는 주소를 만듭니다.
+  `sector-lab.html`은 표본 표를 HTML로 제공하고 `assets/manual/sectors.js`가 그래프와 조작을 추가합니다.
+  `layouts/_partials/llms/localized-markdown.html`에서 Markdown용 표와 링크를 만듭니다.
+- `content/neo/cookbook/`과 `content/dbms/cookbook/`에 같은 파일 이름과 `domain`을 사용합니다.
+  세 언어에서 공통 절 ID를 유지합니다. SQL 해설과 결과는 DBMS, 수집과 대시보드·TQL·앱 사용법은 Neo에 둡니다.
+- `python3 tools/neo/build_examples.py --write`는 `static/assets/examples/` 아래의 6개 폴더와 ZIP 7개를 갱신합니다.
+  `--write` 없이 실행하면 생성 결과, 각 언어의 다운로드 링크와 본문 코드를 대조합니다.
+  SQL 검산값과 두 대시보드의 일치는 별도 실습 서버에서도 확인합니다.
+- `sample.csv`와 `sample.json`은 유닉스 밀리초입니다. 헤더가 없는 `mqtt.csv`와 SQL의 `FROM_TIMESTAMP`에는 나노초를 사용합니다.
+  독립 서버에서는 `setup.sql`, HTTP·MQTT 입력에서는 `schema.sql`과 입력 경로 하나를 사용합니다.
+  예제마다 다른 새 실습 환경을 사용하거나 직접 만든 실습 테이블을 확인하세요.
+
+[결과와 재현 순서](../../review/neo/README.md#datasets)에서 각 분야의 입력 건수와 지표를 확인합니다.
+
+## 기존 펌프 실습 자료
 
 - 원본 8건은 `static/assets/industrial/pump.csv`에 있습니다. 시각의 단위는 밀리초입니다.
   `pump.sql`은 나노초로 변환해 입력하고 `pump-preview.sql`은 패널용 밀리초를 사용합니다.
@@ -69,6 +89,7 @@ OUTPUT=$(mktemp -d)
 hugo --gc --minify --printUnusedTemplates --printI18nWarnings --destination "$OUTPUT"
 python3 tools/neo/check.py "$OUTPUT"
 python3 tools/neo/check_examples.py
+python3 tools/neo/build_examples.py
 python3 tools/dbms/check.py "$OUTPUT"
 ```
 
@@ -86,6 +107,7 @@ Playwright와 Chromium이 설치된 환경에서 진행합니다. 한국어·일
 
 ```bash
 node tools/neo/browser.cjs http://127.0.0.1:12345 --all --widths
+node tools/neo/sectors.cjs http://127.0.0.1:12345
 node tools/dbms/browser.cjs http://127.0.0.1:12345 --all --widths --navigation
 ```
 
@@ -93,6 +115,9 @@ node tools/dbms/browser.cjs http://127.0.0.1:12345 --all --widths --navigation
 이전 SQL 북마크, 새 명령줄 옵션과 Named Args의 검색 결과도 확인합니다. `--all`은 공개된 전 페이지,
 `--widths`는 320·390·768·1024·1440px를 선택합니다. 외부 사이트 요청은 차단하여
 쇼케이스 20개와 분야별 필터를 확인합니다. 외부 동영상 재생은 별도로 확인하세요.
+
+`sectors.cjs`는 세 언어와 두 매뉴얼의 표본 36쪽을 자바스크립트 없이 열고,
+320px와 1,440px에서 그래프 조작과 예상값을 대조합니다. ZIP 7개는 저장소 원본과 바이트 단위로 비교합니다.
 
 화면을 갱신할 때만 `node tools/neo/capture.cjs http://127.0.0.1:12345`를 실행합니다.
 이 명령은 `static/images/neo/review/`의 캡처 14장을 다시 만듭니다.

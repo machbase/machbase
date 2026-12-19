@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "Machbase DBMS 9.0 · 산업용 데이터베이스 기술 가이드"
+title: "Machbase DBMS 9.0 · 고성능 실시간 데이터베이스 기술 가이드"
 weight: 30
 toc: false
 outputs:
@@ -8,25 +8,33 @@ outputs:
 - rss
 - markdown
 - dbmssearch
-description: "설비 이력과 작업 기록을 저장할 테이블을 고르고, SQL로 조회하세요. 독립 서버의 설치부터 백업과 복구까지 안내합니다."
+description: "시계열, 이벤트, 트랜잭션, 파일과 벡터를 다루는 SQL과 독립 서버의 설계, 설치, 운영, 백업과 복구를 설명합니다."
 aliases:
   - /dbms-9.0/
 ---
 
 {{< dbms-start >}}
 
-## 현장에서 시작하는 첫 실습
+## 작업별 기술 가이드 {#현장에서-시작하는-첫-실습}
 
 {{< dbms-cards >}}
 getting-started|설치와 첫 쿼리|독립 서버를 설치하고 접속해 첫 행을 확인합니다.
-schema-design|데이터 모델링|센서, 경보, 부품과 작업 지시에 맞는 테이블을 고릅니다.
+schema-design|데이터 모델링|체결, 서버 로그, 계량값에 맞는 키와 시간축을 정합니다.
 sql|SQL 문법과 함수|데이터 타입, SQL 구문도와 함수별 예제를 찾습니다.
 ingestion|입력과 검증|INSERT, Append, 파일 적재 중 입력 방식을 선택합니다.
 query|시계열 분석|이벤트 직전 상태, 최근접 실측과 보간값을 비교합니다.
 operations|운영과 복구|구성, 상태 점검, 백업과 복구 절차를 확인합니다.
 {{< /dbms-cards >}}
 
-센서 이력과 이벤트, 작업 지시, 정비 문서를 함께 다루는 산업용 데이터베이스입니다.
+## 분야별 SQL 실습 {#sectors}
+
+Machbase DBMS는 시간에 따라 쌓이는 기록을 저장하고 다른 테이블과 파일을 함께 조회하는 **고성능 실시간 데이터베이스**입니다.
+아래에서 분석할 질문을 골라 보세요. 각 실습에 테이블 생성, 입력, 분석과 검산에 필요한 SQL이 들어 있습니다.
+
+{{< sector-cards >}}
+
+[실습 자료 전체 ZIP](/assets/examples/all.zip) · [Neo에서 같은 데이터로 대시보드 만들기](/kr/neo/cookbook/)
+
 독립 설치 환경에서는 [설치 방식](/kr/dbms/operations/install/)과 [첫 SQL](/kr/dbms/getting-started/quick-start/)부터 진행하세요.
 [펌프 진동 8건](/kr/dbms/getting-started/pump/)은 DBMS만으로 실습할 수 있습니다.
 같은 데이터를 대시보드로 보려면 [Neo 활용 가이드](/kr/neo/getting-started/first-dashboard/)를 여세요.
@@ -41,7 +49,8 @@ operations|운영과 복구|구성, 상태 점검, 백업과 복구 절차를 �
 
 {{< dbms-path "원인 조사 과정" "[경보 시각](/kr/dbms/tables/log/)" "[직전 온도](/kr/dbms/cookbook/before-stop/)" "[진동 파형](/kr/dbms/cookbook/array-export/)" "[정비 작업](/kr/dbms/tables/transaction/)" "[점검 문서](/kr/dbms/cookbook/manual-search/)" >}}
 
-[PRESS-07 정지 조사 실습](/kr/dbms/getting-started/press-incident/) · [에지에서 처리하는 이유](/kr/dbms/getting-started/edge-platform/) · [25가지 산업 데이터 실습](/kr/dbms/cookbook/)
+[PRESS-07 정지 조사 실습](/kr/dbms/getting-started/press-incident/) ·
+[에지에서 처리하는 이유](/kr/dbms/getting-started/edge-platform/) · [SQL 실습 31개](/kr/dbms/cookbook/)
 
 ## 운영과 문제 해결
 

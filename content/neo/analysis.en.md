@@ -1,9 +1,16 @@
 ---
-title: "Inspect a spike and its frequency content"
+title: "Analyze time intervals and signals"
 linkTitle: "Analyze signals"
 weight: 60
 toc: true
 ---
+
+A candle, the last load before an error and a missed meter reading each need different time
+boundaries. Start with the question and choose the interval to match.
+
+{{< sector-links "analyze" >}}
+
+## Worked example · Pump vibration {#pump}
 
 Use the one-second velocity trend to find **when** vibration increased. Use a more densely sampled waveform to find **which frequencies** it contains.
 

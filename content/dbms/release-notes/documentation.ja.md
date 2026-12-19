@@ -15,7 +15,7 @@ description: 追加された実習と説明の訂正をまとめます。製品�
 | SQL | [構文図](/ja/dbms/sql/grammar/)と[関数ごとの使用例](/ja/dbms/sql/functions/) |
 | 分析 | [時間軸での結合比較](/ja/dbms/query/joins/)と [6 種類の標本選択方法](/ja/dbms/query/subsample/) |
 | 運用 | [Express の警告と照会制限](/ja/dbms/operations/license/)、[エラー 3038](/ja/dbms/troubleshooting/express-3038/) |
-| 分野別の活用例 | [スマートファクトリー、エネルギー、ロボット、AI の実習](/ja/dbms/cookbook/) |
+| 分野別の活用例 | [製造、金融、IT、エネルギー、自動車・物流、ロボットの演習](/ja/dbms/cookbook/) |
 
 ## 使用時に注意する修正点 {#corrections-to-watch-for}
 

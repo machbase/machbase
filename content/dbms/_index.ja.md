@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "Machbase DBMS 9.0 · 産業用データベース技術ガイド"
+title: "Machbase DBMS 9.0 · 高性能リアルタイムデータベース技術ガイド"
 weight: 30
 toc: false
 outputs:
@@ -8,25 +8,33 @@ outputs:
 - rss
 - markdown
 - dbmssearch
-description: "設備の測定履歴と作業記録に合うテーブルを選び、SQL で検索します。単体サーバーの導入から運用、バックアップ、復旧までを扱います。"
+description: "時系列、イベント、トランザクション、ファイル、ベクトルを扱う SQL と、単体サーバーの設計、導入、運用、バックアップ、復旧を説明します。"
 aliases:
   - /dbms-9.0/
 ---
 
 {{< dbms-start >}}
 
-## 現場の作業から始める {#start-with-a-task-on-the-factory-floor}
+## 作業から探す {#start-with-a-task-on-the-factory-floor}
 
 {{< dbms-cards >}}
 getting-started|導入と最初のクエリ|単体サーバーに接続して最初の行を確認します。
-schema-design|データモデリング|測定値、警報、部品、作業指示に適したテーブルを選びます。
+schema-design|データモデリング|約定、サーバーログ、計測値に合うキーと時間軸を決めます。
 sql|SQL 文法と関数|データ型、構文図、関数の使用例を探します。
 ingestion|入力と検証|INSERT、Append、ファイル一括入力を使い分けます。
 query|時系列分析|イベント直前の値、最近傍の実測値、補間値を比較します。
 operations|運用と復旧|構成、監視、バックアップ、復旧の手順を確認します。
 {{< /dbms-cards >}}
 
-センサー履歴、イベント、作業指示、保守文書を扱う産業用データベースです。
+## 分野別 SQL 演習 {#sectors}
+
+Machbase DBMS は時刻とともに蓄積する記録を保存し、ほかの表やファイルと合わせて照会できる**高性能リアルタイムデータベース**です。
+調べたい課題を選びます。各演習に表の作成、投入、分析、検証に使う SQL が含まれています。
+
+{{< sector-cards >}}
+
+[演習ファイル一式 ZIP](/assets/examples/all.zip) · [同じデータで Neo のダッシュボードを作成](/ja/neo/cookbook/)
+
 単体で導入する場合は[インストール](/ja/dbms/operations/install/)と[最初の SQL](/ja/dbms/getting-started/quick-start/)から始めます。
 [ポンプ振動 8 件の演習](/ja/dbms/getting-started/pump/)は DBMS 単体で実行できます。
 同じデータを可視化するには [Neo の活用ガイド](/ja/neo/getting-started/first-dashboard/)を開きます。
@@ -39,7 +47,8 @@ operations|運用と復旧|構成、監視、バックアップ、復旧の手�
 
 {{< dbms-path "停止原因を調べる手順" "[アラーム時刻](/ja/dbms/tables/log/)" "[直前の温度](/ja/dbms/cookbook/before-stop/)" "[振動波形](/ja/dbms/cookbook/array-export/)" "[整備履歴](/ja/dbms/tables/transaction/)" "[点検手順書](/ja/dbms/cookbook/manual-search/)" >}}
 
-[PRESS-07 の停止原因を調べる](/ja/dbms/getting-started/press-incident/) · [エッジで処理する理由](/ja/dbms/getting-started/edge-platform/) · [産業データの活用例 25 選](/ja/dbms/cookbook/)
+[PRESS-07 の停止原因を調べる](/ja/dbms/getting-started/press-incident/) ·
+[エッジで処理する理由](/ja/dbms/getting-started/edge-platform/) · [SQL 演習 31 件](/ja/dbms/cookbook/)
 
 ## 運用とトラブルシューティング {#operations-and-troubleshooting}
 

@@ -54,16 +54,11 @@
       {{- $rows = $rows | append (printf "- **%s**  %s" (index $f.labels $i) (delimit $group ", ")) -}}
     {{- end -}}
     {{- $value = printf "%s\n\n%s" (delimit $rows "\n") $f.note -}}
-  {{- else if in (slice "dbms-photo" "dbms-start") $kind -}}
-    {{- $caption := "" -}}
-    {{- if eq $kind "dbms-start" -}}
-      {{- $key = "assembly" -}}
-      {{- $value = printf "%s\n\n[%s](%sgetting-started/quick-start/) · [%s](%swhats-new/)\n\n" (T "dbmsIntro") (T "dbmsStart") $root (T "dbmsWhatsNew") $root -}}
-    {{- else -}}
-      {{- $caption = printf "%s\n\n" (index $parts 3) -}}
-    {{- end -}}
+  {{- else if eq $kind "dbms-start" -}}
+    {{- $value = printf "%s\n\nFrom Edge to Enterprise.\n\n[%s](%sgetting-started/quick-start/) · [%s](%swhats-new/)" (T "dbmsIntro") (T "dbmsStart") $root (T "dbmsWhatsNew") $root -}}
+  {{- else if eq $kind "dbms-photo" -}}
     {{- with index $data.photos $key -}}
-      {{- $value = printf "%s![%s](/images/dbms/%s.jpg)\n\n%s[%s · %s](%s) · [%s](%s)" $value (index .alt $.Language.Lang) $key $caption (T "dbmsPhoto") .author .source .license .url -}}
+      {{- $value = printf "![%s](/images/dbms/%s.jpg)\n\n%s\n\n[%s · %s](%s) · [%s](%s)" (index .alt $.Language.Lang) $key (index $parts 3) (T "dbmsPhoto") .author .source .license .url -}}
     {{- end -}}
   {{- else if eq $kind "dbms-map" -}}
     {{- $links := slice -}}

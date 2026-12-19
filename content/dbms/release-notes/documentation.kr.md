@@ -15,7 +15,7 @@ description: 문서에 추가된 실습과 수정한 설명을 정리합니다. 
 | SQL | [문법 그림](/kr/dbms/sql/grammar/)과 [함수별 독립 예제](/kr/dbms/sql/functions/) |
 | 분석 | [시간축에서 JOIN 비교](/kr/dbms/query/joins/)와 [여섯 가지 원본 선택 방식](/kr/dbms/query/subsample/) |
 | 운영 | [Express의 경고와 조회 제한 판정](/kr/dbms/operations/license/)과 [오류 3038](/kr/dbms/troubleshooting/express-3038/) |
-| 분야별 활용 | [스마트팩토리, 에너지, 로봇과 AI 실습](/kr/dbms/cookbook/) |
+| 분야별 활용 | [제조, 금융, IT, 에너지, 자동차·물류, 로봇 실습](/kr/dbms/cookbook/) |
 
 ## 사용 중 주의할 정정 사항
 

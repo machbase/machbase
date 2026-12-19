@@ -3,7 +3,7 @@
 .neo-gallery main {max-width:1260px}
 .neo-gallery .prose > p:first-child {color:var(--dim);margin:.65em 0 1.35em}
 .showcase-filters:not([hidden]) {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
-.showcase-filters button {
+.showcase-filters button:not([hidden]) {
   display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;
   border:1px solid var(--line);border-radius:22px;font-size:14px;font-weight:550;color:var(--text)
 }
@@ -41,10 +41,10 @@
 @media (max-width:600px) {
   .showcase-grid {gap:16px}
   .showcase-filters:not([hidden]) {gap:6px}
-  .showcase-filters button {font-size:13px;min-height:40px;padding:5px 11px;gap:5px}
+  .showcase-filters button:not([hidden]) {font-size:13px;min-height:40px;padding:5px 11px;gap:5px}
   .showcase-info {padding:15px 16px 18px}
 }
-@media (pointer:coarse) {.showcase-filters button {min-height:44px}}
+@media (pointer:coarse) {.showcase-filters button:not([hidden]) {min-height:44px}}
 @media print {
   .showcase-filters:not([hidden]) {display:none}
   .showcase-grid {grid-template-columns:repeat(2,minmax(0,1fr))}

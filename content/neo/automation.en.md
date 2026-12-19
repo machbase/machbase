@@ -1,9 +1,16 @@
 ---
-title: "Record pump summaries with a timer"
+title: "Schedule and record periodic checks"
 linkTitle: "Automation"
 weight: 90
 toc: true
 ---
+
+Choose a metric such as VWAP, energy use or peak torque. Run the check once and verify the recorded
+result before setting a schedule.
+
+{{< sector-links "timer" >}}
+
+## Worked example · Pump vibration {#pump}
 
 Record each **check time and result** without changing the [source readings](/neo/storage/). This exercise uses a separate LOG table.
 

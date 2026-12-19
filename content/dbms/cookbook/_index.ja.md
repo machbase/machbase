@@ -1,13 +1,22 @@
 ---
 type: dbms
-title: 産業データ活用レシピ
+title: "分野別 SQL Cookbook"
 weight: 130
 toc: true
-description: 設備の履歴から整備の根拠を探す作業や、エラーを含むファイルから正常な行だけを保存する作業を、SQL と結果で試します。
+description: "分足と気配値、障害直前の負荷、電力量、走行距離、関節角、設備履歴を SQL で分析します。"
 ---
 
 {{< dbms_since "v9.0.0" >}} 実習は Standard Edition を前提としています。各ページから準備用の資料と実行用 SQL をダウンロードできます。
 同名のテーブルがない実習用 DB を使い、共通の準備 SQL は一度だけ実行します。
+
+## 同じデータを SQL で分析する {#sectors}
+
+ブラウザーでサンプルを確認し、準備 SQL で単体 DBMS に投入します。
+Neo で同じ表に投入済みの場合は分析から始めます。6 つの分野別演習のあとに個別の SQL を学ぶ 25 の例があります。
+
+[演習ファイル一式 ZIP](/assets/examples/all.zip) · [同じデータで Neo のダッシュボードを作成](/ja/neo/cookbook/)
+
+{{< sector-cards >}}
 
 ## 生産ラインの設備診断 {#diagnose-equipment-on-a-production-line}
 

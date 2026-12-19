@@ -1,22 +1,34 @@
 ---
 type: dbms
 toc: true
-title: An industrial data platform at the edge
+title: "Plan a deployment from edge to enterprise"
 weight: 1
-description: Use a motor stop to connect sensor measurements, business records, files, and maintenance documents.
+description: "Choose where to store data and what to transmit based on its origin and who will query it."
 nextstep: getting-started/overview
 ---
 
 {{< dbms_since "v9.0.0" >}}
 
-A plant produces more than readings. It also has an equipment register, work orders, emergency stop logs, and camera files. **Machbase V9** is an industrial data platform that stores data close to the machines or reads it directly from the source files. Use a common equipment ID and timestamps to analyze these records together.
+**Machbase DBMS is a high-performance real-time database for edge devices and enterprise servers.**
+Before choosing a location, identify the origin of the data, how soon each reader needs it and where
+to keep records during a failure.
+
+- **Local queries** — Store vehicle positions or machine signals near the source so they remain
+  available during a network outage.
+- **Compare sources** — Align identifiers and timestamps to query trades with quotes or service logs
+  with server metrics on an enterprise server.
+- **Split responsibilities** — Keep original readings at each site and send selected intervals or
+  aggregates to a central server. Design transfer, retries and deduplication in the collection application.
+
+The manufacturing example below relates motor and robot readings, work orders, stop events and
+maintenance documents by equipment ID and time.
 
 {{< dbms-photo "foundry" "A robotic arm in a foundry. In the example below, temperatures, work steps, and stop alarms are recorded at different intervals." >}}
 
 **Choose a deployment.** For independent storage, SQL, retention and recovery, follow
 [DBMS installation](/dbms/operations/install/) and [model the pump data](/dbms/getting-started/pump/).
 To collect MQTT messages and view them in a browser on one device, start with the
-[Neo field guide](/neo/introduction/). Neo includes its database engine.
+[Neo guide](/neo/introduction/). Neo includes its database engine.
 
 ## Why process data at the edge? {#why-process-data-at-the-edge}
 

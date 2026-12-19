@@ -1,0 +1,29 @@
+{{- $id := .Page.Params.domain -}}
+{{- $d := index (where site.Data.sectors "id" $id) 0 -}}
+{{- $texts := dict -}}
+{{- range slice "Torque" "Velocity" "Motion" "Counter" "Power" "Price" "Cycle" "Raw" "Average" "Previous" "Threshold" "Window" "Samples" "Minutes" "Seconds" "Bars" "Volume" "Energy" "Gaps" "Latency" "Errors" "Distance" "Angle" "Play" "Pause" -}}
+  {{- $texts = merge $texts (dict . (T (print "sector" .))) -}}
+{{- end -}}
+<figure class="sector-lab" data-sector-view="{{ $id }}" data-input="{{ $d | jsonify }}" data-labels="{{ $texts | jsonify }}">
+  <figcaption><strong>{{ $d.sample }} · {{ if eq $id "robotics" }}{{ T "sectorJoints" }}{{ else }}{{ index $d.signal .Page.Lang }}{{ end }}</strong><small>{{ T "sectorPreviewNote" }}</small></figcaption>
+  <div data-plot-ui hidden>
+    <div class="sector-tools"></div>
+    <div class="sector-plot"></div>
+    <div class="sector-cursor">
+      <label><span>{{ T "sectorPoint" }}</span><output aria-hidden="true"></output>
+        <input type="range" aria-label="{{ T "sectorPoint" }}" min="0" max="{{ sub (len $d.rows) 1 }}" step="1">
+      </label>
+    </div>
+    <dl class="sector-results" aria-live="polite"></dl>
+  </div>
+  <details open><summary>{{ T "sectorCompare" }} · {{ len $d.rows }}</summary>
+    <table>
+      <thead><tr><th>{{ T "sectorTime" }}</th><th>{{ index $d.signal .Page.Lang }} ({{ $d.unit }})</th>
+      {{ range $d.fields }}<th>{{ . }}</th>{{ end }}</tr></thead>
+      <tbody>{{ range $d.rows }}
+        <tr><td>{{ partial "manual/sample-time.html" (add (int $d.start) (int (index . 0))) }}</td>
+        {{ range after 1 . }}<td>{{ . }}</td>{{ end }}</tr>
+      {{ end }}</tbody>
+    </table>
+  </details>
+</figure>

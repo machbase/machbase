@@ -2,8 +2,9 @@
 title: 쇼케이스
 weight: 1100
 toc: false
+description: "시장 데이터, 서버 상태, 전력, 이동 경로, 설비와 로봇 동작을 다루는 사례를 모았습니다."
 ---
 
-설비 진단부터 로봇 동작 분석까지, Neo를 적용한 사례를 살펴보세요. 직접 실습하려면 [산업별 Cookbook](/kr/neo/cookbook/)을 여세요.
+직접 실행하려면 [분야별 실습](/kr/neo/cookbook/)에서 예제를 받으세요.
 
 {{< neo-showcases >}}

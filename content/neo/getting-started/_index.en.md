@@ -9,9 +9,13 @@ toc: true
 
 1. Unpack the [installer](/neo/getting-started/installation/) or use [Docker](/neo/getting-started/installation-docker/).
 2. [Start the server](/neo/getting-started/start-stop/) and open SQL in the [web UI](/neo/getting-started/webui/).
-3. Follow [Build your first dashboard](/neo/getting-started/first-dashboard/). Load eight readings and find the 7.8 mm/s peak.
+3. Choose a sample below and unpack its ZIP. In a new tab select **Open a file** and open
+   `preview.dsh` to view the chart before creating a table.
 
-Start at step 2 if Neo is installed. You can explore the interactive graph in step 3 without installing anything.
+You can explore the interactive samples in your browser before installing.
+For step-by-step panel setup, follow [Your first dashboard](/neo/getting-started/first-dashboard/).
+
+{{< sector-cards >}}
 
 ## Platforms {#platforms}
 

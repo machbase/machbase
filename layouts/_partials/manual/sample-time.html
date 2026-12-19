@@ -1,0 +1,3 @@
+{{- /* Unix milliseconds to a UTC clock time. All cases start after the epoch. */ -}}
+{{- $s := mod (div (int .) 1000) 86400 -}}
+{{- return printf "%02d:%02d:%02d" (div $s 3600) (mod (div $s 60) 60) (mod $s 60) -}}

@@ -17,7 +17,7 @@ tutorials: tutorials|튜토리얼|チュートリアル
 bridges: 브리지|bridge|bridges|ブリッジ
 showcases: 쇼케이스|showcases|ショーケース
 tag-analyzer: Tag Analyzer|태그 분석|タグ分析
-introduction: Neo 소개|about Neo|Neo の概要
+introduction: 실시간 데이터 플랫폼|real-time data platform|real time data platform|リアルタイムデータプラットフォーム|Neo 소개|about Neo|Neo の概要
 getting-started/first-dashboard: 첫 대시보드|first dashboard|最初のダッシュボード|pump-preview.dsh
 ingestion: 수집과 연결|데이터 수집|data collection|データ収集
 processing: 데이터 처리|data processing|データ処理
@@ -27,9 +27,16 @@ visualization: 시각화|visualization|可視化
 applications: 앱 개발|app development|アプリ開発
 automation: 자동화|automation|自動化
 operations: 운영과 관리|operations|運用管理
-cookbook: 산업별 실습|cookbook|산업별 cookbook|産業別 Cookbook
+cookbook: 분야별 실습|cookbook|분야별 cookbook|分野別 Cookbook|산업별 실습|산업별 cookbook|産業別 Cookbook
 cookbook/pump: PUMP_07|펌프 진동|pump vibration|ポンプ振動
 cookbook/power: 전력량|energy usage|電力量
 cookbook/motor: 모터 전류|motor current|モーター電流
 cookbook/stops: 정지 이력|stop history|停止履歴
 reference: 레퍼런스|reference|リファレンス
+
+cookbook/manufacturing: 제조|설비 진단|제조 설비|manufacturing|equipment|製造|設備診断
+cookbook/finance: 금융|증권|주가|주식|분봉|OHLC|시세|호가|체결|캔들|틱|금융 시세|tick|finance|financial markets|market data|candlestick|tick data|stock|quotes|trades|OHLCV|VWAP|金融|株価|分足|約定|気配値|ティック
+cookbook/it: IT|서버 장애|서버 메트릭|오류율|IT 인프라|CPU|server monitoring|서버 모니터링|error rate|latency|server metrics|IT infrastructure|サーバー障害|応答時間|IT インフラ
+cookbook/energy: 에너지|전력|전력 사용량|energy|kWh|meter|エネルギー|電力
+cookbook/mobility: 자동차|물류|급제동|이동 경로|차량|GPS|mobility|logistics|vehicle|自動車|物流|急ブレーキ
+cookbook/robotics: 로봇|로봇 관절|토크|로보틱스|Physical AI|robotics|robot joints|torque|ロボット|関節|トルク

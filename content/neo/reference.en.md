@@ -5,6 +5,11 @@ weight: 120
 toc: true
 ---
 
+Choose a sample to start from data. If you know a function or API name, jump to its reference in the
+table below.
+
+{{< sector-links "sample" >}}
+
 Look up TQL functions, JSH modules, APIs and settings. For the guided path, start with [About Neo](/neo/introduction/).
 
 |Task|Documentation|

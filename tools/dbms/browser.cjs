@@ -27,6 +27,8 @@ async function page(browser,width,mode){
   return p;
 }
 const tests=[
+ ['VWAP','cookbook/finance/'],['CPU','cookbook/it/'],['manufacturing','cookbook/manufacturing/'],
+ ['kWh','cookbook/energy/'],['GPS','cookbook/mobility/'],['torque','cookbook/robotics/'],
  [{kr:'보간',en:'interpolation',ja:'補間'},'query/joins/interpolate/'], [{kr:'최신값',en:'latest value',ja:'最新値'},'query/latest/'], [{kr:'CSV 적재',en:'import CSV',ja:'CSV 取り込み'},'sql/syntax/copy-syntax/'],
  [{kr:'불량 데이터',en:'bad data',ja:'不良データ'},'ingestion/validate-load/'], [{kr:'오류 데이터',en:'insert errors',ja:'挿入エラー'},'reference/system-catalog/virtual-table-full/'],
  [{kr:'용량 초과',en:'storage limit',ja:'容量超過'},'troubleshooting/express-3038/'],['3038','troubleshooting/express-3038/'],

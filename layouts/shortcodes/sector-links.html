@@ -1,0 +1,7 @@
+{{- $target := .Get 0 -}}
+{{- $scope := .Page.Section -}}
+<nav class="sector-links" aria-label="{{ T "sectorTrack" }}">
+  {{- range site.Data.sectors -}}
+    <a href="{{ relLangURL (printf "%s/cookbook/%s/" $scope .id) }}#{{ $target }}">{{ index .label $.Page.Lang }}</a>
+  {{- end -}}
+</nav>

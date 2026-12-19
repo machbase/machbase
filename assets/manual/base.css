@@ -138,11 +138,6 @@ main{min-width:0;width:100%;max-width:1000px;margin:0 auto;padding:32px clamp(28
 .hero .overline{font-size:13px;letter-spacing:.15em;font-weight:700;color:#69e2c7;margin:0 0 12px}
 .hero h1{font-size:clamp(2rem,3.1vw,3.15rem);letter-spacing:-.05em;color:white;margin:0 0 18px}
 .hero-story>p:not(.overline){color:#d3e3eb;font-size:16px;line-height:1.78;max-width:32em}
-.hero figure{position:relative;min-height:260px}
-.hero figure:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b2738,transparent 40%),linear-gradient(0deg,#061526a6,transparent 26%);pointer-events:none}
-.hero figure img{position:absolute;width:100%;height:100%;object-fit:cover}
-.hero figcaption{position:absolute;bottom:10px;right:15px;z-index:1;color:white;font-size:11px}
-.hero figcaption a{color:white}
 .actions{margin-top:28px}
 .prose .actions a{font-size:15px;color:white;font-weight:650;padding:10px 17px;text-decoration:none;border:1px solid #96acb6;border-radius:7px}
 .prose .actions a:first-child{background:#78ebd5;border-color:#78ebd5;color:#102737}
@@ -225,8 +220,6 @@ html:lang(en) .nav-title strong{letter-spacing:0}
  .search-button{min-width:auto}
  .search-button kbd{display:none}
  .hero{display:block}
- .hero figure{min-height:195px}
- .hero figure:after{background:linear-gradient(180deg,#0b2738,transparent 30%),linear-gradient(0deg,#071622ba,transparent 35%)}
  .hero-story{padding-bottom:10px}
  h2{font-size:1.35rem}
  main{padding:21px 20px}
@@ -243,7 +236,6 @@ html:lang(en) .nav-title strong{letter-spacing:0}
  .hero h1{font-size:clamp(1.55rem,6.6vw,2rem)}
  main{padding:18px 15px}
  .hero-story{padding:22px 18px 6px}
- .hero figure{min-height:147px}
  .hero-story>p:not(.overline){font-size:15px}
  .actions{margin-top:14px;gap:7px}
  .prose .actions a{font-size:14px;padding:8px 10px}

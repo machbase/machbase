@@ -1,9 +1,16 @@
 ---
-title: "Store and query pump readings"
+title: "Store and query real-time data"
 linkTitle: "Storage and SQL"
 weight: 50
 toc: true
 ---
+
+Identify each symbol, server or vehicle so readings from different sources stay separate.
+Each exercise includes SQL to create tables and verify the result.
+
+{{< sector-links "load" >}}
+
+## Worked example · Pump vibration {#pump}
 
 Store the fixed values from the [first dashboard](/neo/getting-started/first-dashboard/) in the embedded DBMS.
 `PUMP_07` identifies the pump, `TIME` is the measurement time and `VALUE` is vibration velocity in mm/s.

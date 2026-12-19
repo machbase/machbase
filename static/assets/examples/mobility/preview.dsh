@@ -1,0 +1,205 @@
+{
+  "id": "mobility-preview",
+  "type": "dsh",
+  "name": "preview.dsh",
+  "path": "",
+  "code": "",
+  "panels": [],
+  "range_bgn": "",
+  "range_end": "",
+  "sheet": [],
+  "savedCode": false,
+  "shell": {
+    "icon": "dashboard",
+    "theme": "",
+    "id": "DSH"
+  },
+  "dashboard": {
+    "variables": [],
+    "timeRange": {
+      "start": 1767225600000,
+      "end": 1767225681000,
+      "refresh": "Off"
+    },
+    "distanceRange": {
+      "start": "",
+      "end": ""
+    },
+    "title": "Mobility & logistics / preview",
+    "panels": [
+      {
+        "id": "822422c0-0a3a-57ea-9be8-6935c225cb46",
+        "title": "VAN_01 · Speed (km/h)",
+        "titleColor": "",
+        "type": "Line",
+        "theme": "dark",
+        "timeRange": {
+          "start": "",
+          "end": "",
+          "refresh": "Off"
+        },
+        "isAxisInterval": false,
+        "axisInterval": {
+          "IntervalType": "",
+          "IntervalValue": ""
+        },
+        "blockList": [
+          {
+            "id": "3d23c9f2-496f-5c2b-8493-b7a5f0e455c8",
+            "color": "#367FEB",
+            "type": "tag",
+            "filter": [
+              {
+                "id": "7036fdf7-6c22-5a20-a97a-25851be9d3e3",
+                "column": "NAME",
+                "operator": "=",
+                "value": "",
+                "useFilter": false,
+                "useTyping": false,
+                "typingValue": ""
+              }
+            ],
+            "values": [
+              {
+                "id": "b3f69dfd-0c9f-5a38-90b6-e0fde6ee0a9f",
+                "alias": "",
+                "value": "VALUE",
+                "jsonKey": "",
+                "aggregator": "avg"
+              }
+            ],
+            "useRollup": false,
+            "name": "NAME",
+            "time": "TIME",
+            "useCustom": false,
+            "aggregator": "avg",
+            "diff": "none",
+            "tag": "",
+            "value": "VALUE",
+            "jsonKey": "",
+            "alias": "",
+            "math": "",
+            "isValidMath": true,
+            "duration": {
+              "from": "",
+              "to": ""
+            },
+            "customFullTyping": {
+              "use": true,
+              "text": "SELECT TS_MS, READING FROM (\nSELECT 1767225600000 AS TS_MS, 0 AS READING, 0 AS ORD_NO\nUNION ALL SELECT 1767225610000 AS TS_MS, 36 AS READING, 1 AS ORD_NO\nUNION ALL SELECT 1767225620000 AS TS_MS, 54 AS READING, 2 AS ORD_NO\nUNION ALL SELECT 1767225630000 AS TS_MS, 54 AS READING, 3 AS ORD_NO\nUNION ALL SELECT 1767225640000 AS TS_MS, 18 AS READING, 4 AS ORD_NO\nUNION ALL SELECT 1767225650000 AS TS_MS, 0 AS READING, 5 AS ORD_NO\nUNION ALL SELECT 1767225660000 AS TS_MS, 0 AS READING, 6 AS ORD_NO\nUNION ALL SELECT 1767225670000 AS TS_MS, 36 AS READING, 7 AS ORD_NO\nUNION ALL SELECT 1767225680000 AS TS_MS, 0 AS READING, 8 AS ORD_NO\n) ORDER BY ORD_NO;\n",
+              "dirty": false
+            },
+            "isVisible": true,
+            "userName": "",
+            "table": "",
+            "timeType": 6,
+            "timeBaseTime": true,
+            "tableInfo": []
+          }
+        ],
+        "useCustomTime": false,
+        "commonOptions": {
+          "isLegend": true,
+          "legendTop": "bottom",
+          "legendLeft": "center",
+          "legendOrient": "horizontal",
+          "isTooltip": true,
+          "tooltipTrigger": "axis",
+          "tooltipBgColor": "#FFFFFF",
+          "tooltipTxtColor": "#333",
+          "tooltipUnit": "",
+          "tooltipDecimals": 3,
+          "isDataZoom": false,
+          "title": "VAN_01 · Speed (km/h)",
+          "isInsideTitle": true,
+          "gridLeft": 35,
+          "gridRight": 35,
+          "gridTop": 50,
+          "gridBottom": 50
+        },
+        "xAxisOptions": [
+          {
+            "type": "time",
+            "axisTick": {
+              "alignWithLabel": true
+            },
+            "axisLabel": {
+              "hideOverlap": true
+            },
+            "useBlockList": [
+              0
+            ],
+            "scale": true,
+            "useMinMax": false,
+            "label": {
+              "name": "value",
+              "key": "value",
+              "title": "",
+              "unit": "",
+              "squared": 0
+            },
+            "axisLine": {
+              "onZero": false
+            }
+          }
+        ],
+        "yAxisOptions": [
+          {
+            "type": "value",
+            "position": "left",
+            "offset": "",
+            "alignTicks": true,
+            "scale": true,
+            "useMinMax": false,
+            "label": {
+              "name": "value",
+              "key": "value",
+              "title": "",
+              "unit": "",
+              "squared": 0
+            },
+            "axisLine": {
+              "onZero": false
+            },
+            "thresholds": []
+          }
+        ],
+        "chartOptions": {
+          "areaStyle": false,
+          "smooth": false,
+          "isStep": false,
+          "isStack": false,
+          "connectNulls": true,
+          "isSymbol": true,
+          "symbol": "circle",
+          "symbolSize": 7,
+          "isSampling": false,
+          "fillOpacity": 0.3,
+          "markLine": {
+            "symbol": [
+              "none",
+              "none"
+            ],
+            "label": {
+              "show": false
+            },
+            "data": []
+          },
+          "visualMap": {
+            "type": "piecewise",
+            "show": false,
+            "dimension": 0,
+            "seriesIndex": 0,
+            "pieces": []
+          },
+          "tagLimit": 12
+        },
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 8,
+        "version": "1.0.1"
+      }
+    ]
+  }
+}

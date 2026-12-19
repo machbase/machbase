@@ -18,6 +18,11 @@ On a standalone DBMS, [connect with machsql](/dbms/getting-started/quick-start/#
 [compare pump readings and aggregates](/dbms/getting-started/pump/).
 The Neo guide covers [TQL processing](/neo/processing/) and [JSH modules](/neo/jsh/modules/).
 
+See ROW_NUMBER in minute bars, LEAD in stop durations and LAG in meter resets.
+Start from a complete query, then look up its syntax.
+
+{{< sector-links "analyze" >}}
+
 ## Quick links {#quick-links}
 
 {{< dbms-cards >}}

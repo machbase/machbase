@@ -1,9 +1,15 @@
 ---
-title: "Find readings to inspect with TQL and JSH"
+title: "Filter data with TQL and JSH"
 linkTitle: "Process data"
 weight: 40
 toc: true
 ---
+
+Filter trade prices, CPU use or joint angles. Compare TQL on stored readings with JSH on a small array.
+
+{{< sector-links "process" >}}
+
+## Worked example · Pump vibration {#pump}
 
 Select readings **at or above 4 mm/s**. This is a practice threshold. Use the applicable equipment specification at your site.
 

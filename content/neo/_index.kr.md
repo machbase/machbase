@@ -2,19 +2,23 @@
 layout: neo-manual
 cascade:
   layout: neo-manual
-title: "Machbase Neo 9.0 · 에지 산업용 데이터 플랫폼 활용 가이드"
+title: "Machbase Neo 9.0 · 실시간 데이터 플랫폼 활용 가이드"
 weight: 10
 toc: false
+description: "금융 시세, 서버 로그, 센서와 이동 경로를 수집하고 분석합니다. 표본을 선택해 첫 대시보드를 만들고 앱과 연결하세요."
 ---
 
-Machbase Neo는 장비 가까이에서 데이터를 수집하고 분석하는 에지 산업용 데이터 플랫폼입니다.
-C로 구현한 Machbase DBMS에 측정값을 저장하고, 웹 UI에서 쿼리와 대시보드를 만듭니다.
-Raspberry Pi부터 서버까지 현장 규모에 맞춰 설치하세요. 로봇의 동작 기록을 정비에 쓰거나
-Physical AI의 학습·추론을 위한 데이터로 가공할 수 있습니다.
+## Neo와 DBMS의 역할 {#about}
 
-{{< label color="green" >}}공통 실습 자료{{< /label >}}
+Machbase Neo는 데이터가 발생하는 에지 장치부터 기업 서버까지 설치할 수 있는 **실시간 데이터 플랫폼**입니다.
+내장 Machbase DBMS에 원본을 저장하고, 웹 UI에서 데이터를 처리해 대시보드와 API로 제공합니다.
+Raspberry Pi에서 센서 신호를 수집하거나 서버에서 체결 이력과 서비스 로그를 비교하는 작업을 같은 도구로 시작할 수 있습니다.
+
+[분야별 실습](/kr/neo/cookbook/) · [여섯 분야 예제 받기](/assets/examples/all.zip) · [같은 데이터로 SQL 분석](/kr/dbms/cookbook/)
+
+{{< label color="green" >}}기초 실습 · 펌프{{< /label >}}
 {{< button color="green" href="/assets/industrial/pump-preview.dsh" >}}펌프 대시보드 (.dsh){{< /button >}}
-{{< button color="green" href="/assets/industrial/field-guide.zip" >}}전체 예제 (.zip){{< /button >}}
+{{< button color="green" href="/assets/industrial/field-guide.zip" >}}펌프 예제 모음 (.zip){{< /button >}}
 
 [독립 DBMS 기술 가이드](/kr/dbms/) · [같은 자료로 SQL 실행](/kr/dbms/getting-started/pump/)
 

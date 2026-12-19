@@ -15,11 +15,18 @@ aliases:
 
 | Your situation | Where to start | What to check |
 |---|---|---|
-| Evaluating Machbase | [Industrial data at the edge](/dbms/getting-started/edge-platform/) | Decide which data to keep on site and what to send to a central system. |
+| Evaluating Machbase | [Plan a deployment from edge to enterprise](/dbms/getting-started/edge-platform/) | Decide which data to keep on site and what to send to a central system. |
 | Linux with no server installed | [Install and start on Linux](/dbms/operations/install/standard-edition/#linux) | Check the server status with `machadmin -e`. |
 | Windows | [Install on Windows](/dbms/operations/install/standard-edition/#windows) | Check the service status and connection port. |
 | Server already running | [10-minute SQL tutorial](/dbms/getting-started/quick-start/) | Record a service start and compare the event time with the arrival time. |
 | Using the Neo web interface | [SQL editor](/neo/getting-started/sql-editor/) | Connect to the practice database and view the results in a table. |
+
+## Start from a dataset {#sectors}
+
+Check units and timestamps, then run the setup SQL once. You can explore each table and chart before
+installing.
+
+{{< sector-links "sample" >}}
 
 ## From first insert to analysis {#from-first-insert-to-analysis}
 

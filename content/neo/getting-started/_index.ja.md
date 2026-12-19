@@ -9,9 +9,12 @@ linkTitle: "はじめに"
 
 1. [配布ファイル](/ja/neo/getting-started/installation/)を展開するか [Docker](/ja/neo/getting-started/installation-docker/)を使います。
 2. [サーバーを起動](/ja/neo/getting-started/start-stop/)して、[Web UI](/ja/neo/getting-started/webui/) で SQL を開きます。
-3. [最初のダッシュボード](/ja/neo/getting-started/first-dashboard/)で 8 件を入力し、最大値 7.8 mm/s を探します。
+3. 下から分野を選び ZIP を展開します。新しいタブの **Open a file** から `preview.dsh` を開きます。表を作成する前にグラフを確認できます。
 
-導入済みの場合は手順 2 から進みます。手順 3 のグラフはインストールせずに操作できます。
+インストール前でも各分野のサンプルをブラウザーで操作できます。
+パネルを自分で構成するには[最初のダッシュボード](/ja/neo/getting-started/first-dashboard/)を参照してください。
+
+{{< sector-cards >}}
 
 ## 動作環境 {#platforms}
 

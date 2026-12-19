@@ -1,0 +1,205 @@
+{
+  "id": "manufacturing-dashboard",
+  "type": "dsh",
+  "name": "dashboard.dsh",
+  "path": "",
+  "code": "",
+  "panels": [],
+  "range_bgn": "",
+  "range_end": "",
+  "sheet": [],
+  "savedCode": false,
+  "shell": {
+    "icon": "dashboard",
+    "theme": "",
+    "id": "DSH"
+  },
+  "dashboard": {
+    "variables": [],
+    "timeRange": {
+      "start": 1767225600000,
+      "end": 1767225608000,
+      "refresh": "Off"
+    },
+    "distanceRange": {
+      "start": "",
+      "end": ""
+    },
+    "title": "Manufacturing / dashboard",
+    "panels": [
+      {
+        "id": "09403169-177f-5fb8-b4d2-eaeb74b3135d",
+        "title": "PUMP_07 · Vibration (mm/s)",
+        "titleColor": "",
+        "type": "Line",
+        "theme": "dark",
+        "timeRange": {
+          "start": "",
+          "end": "",
+          "refresh": "Off"
+        },
+        "isAxisInterval": false,
+        "axisInterval": {
+          "IntervalType": "",
+          "IntervalValue": ""
+        },
+        "blockList": [
+          {
+            "id": "471f0c02-2b2d-567c-b6e7-af88dd6ef169",
+            "color": "#367FEB",
+            "type": "tag",
+            "filter": [
+              {
+                "id": "8465e28c-30bb-5ed1-9a02-acb3be837e65",
+                "column": "NAME",
+                "operator": "=",
+                "value": "",
+                "useFilter": false,
+                "useTyping": false,
+                "typingValue": ""
+              }
+            ],
+            "values": [
+              {
+                "id": "b6f23d89-bf54-5fc9-b047-7a20cafdab25",
+                "alias": "",
+                "value": "VALUE",
+                "jsonKey": "",
+                "aggregator": "avg"
+              }
+            ],
+            "useRollup": false,
+            "name": "NAME",
+            "time": "TIME",
+            "useCustom": false,
+            "aggregator": "avg",
+            "diff": "none",
+            "tag": "",
+            "value": "VALUE",
+            "jsonKey": "",
+            "alias": "",
+            "math": "",
+            "isValidMath": true,
+            "duration": {
+              "from": "",
+              "to": ""
+            },
+            "customFullTyping": {
+              "use": true,
+              "text": "SELECT TO_TIMESTAMP(TIME) / 1000000 AS TS_MS, VALUE AS READING\nFROM RT_PUMP WHERE NAME = 'PUMP_07' ORDER BY TIME;\n",
+              "dirty": false
+            },
+            "isVisible": true,
+            "userName": "",
+            "table": "",
+            "timeType": 6,
+            "timeBaseTime": true,
+            "tableInfo": []
+          }
+        ],
+        "useCustomTime": false,
+        "commonOptions": {
+          "isLegend": true,
+          "legendTop": "bottom",
+          "legendLeft": "center",
+          "legendOrient": "horizontal",
+          "isTooltip": true,
+          "tooltipTrigger": "axis",
+          "tooltipBgColor": "#FFFFFF",
+          "tooltipTxtColor": "#333",
+          "tooltipUnit": "",
+          "tooltipDecimals": 3,
+          "isDataZoom": false,
+          "title": "PUMP_07 · Vibration (mm/s)",
+          "isInsideTitle": true,
+          "gridLeft": 35,
+          "gridRight": 35,
+          "gridTop": 50,
+          "gridBottom": 50
+        },
+        "xAxisOptions": [
+          {
+            "type": "time",
+            "axisTick": {
+              "alignWithLabel": true
+            },
+            "axisLabel": {
+              "hideOverlap": true
+            },
+            "useBlockList": [
+              0
+            ],
+            "scale": true,
+            "useMinMax": false,
+            "label": {
+              "name": "value",
+              "key": "value",
+              "title": "",
+              "unit": "",
+              "squared": 0
+            },
+            "axisLine": {
+              "onZero": false
+            }
+          }
+        ],
+        "yAxisOptions": [
+          {
+            "type": "value",
+            "position": "left",
+            "offset": "",
+            "alignTicks": true,
+            "scale": true,
+            "useMinMax": false,
+            "label": {
+              "name": "value",
+              "key": "value",
+              "title": "",
+              "unit": "",
+              "squared": 0
+            },
+            "axisLine": {
+              "onZero": false
+            },
+            "thresholds": []
+          }
+        ],
+        "chartOptions": {
+          "areaStyle": false,
+          "smooth": false,
+          "isStep": false,
+          "isStack": false,
+          "connectNulls": true,
+          "isSymbol": true,
+          "symbol": "circle",
+          "symbolSize": 7,
+          "isSampling": false,
+          "fillOpacity": 0.3,
+          "markLine": {
+            "symbol": [
+              "none",
+              "none"
+            ],
+            "label": {
+              "show": false
+            },
+            "data": []
+          },
+          "visualMap": {
+            "type": "piecewise",
+            "show": false,
+            "dimension": 0,
+            "seriesIndex": 0,
+            "pieces": []
+          },
+          "tagLimit": 12
+        },
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 8,
+        "version": "1.0.1"
+      }
+    ]
+  }
+}

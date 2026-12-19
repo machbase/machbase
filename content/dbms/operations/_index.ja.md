@@ -13,6 +13,10 @@ description: "サービス開始前の準備、日常の運用、障害対応に
 [バックアップと復旧](/ja/dbms/operations/admin/backup-restore-mount/)後は[復元データの値](/ja/dbms/cookbook/check-restore/)を照合します。
 収集や TQL ファイルについては [Neo の運用](/ja/neo/operations/)を参照してください。
 
+投入経路の変更や復旧訓練の後は同じデータの件数と集計値を比較します。0 kW の記録は 1 件で、欠測した分は件数に入りません。
+
+{{< sector-links "verify" >}}
+
 ## 運用段階ごとの手順 {#where-to-start-at-each-stage}
 
 {{< dbms-cards >}}

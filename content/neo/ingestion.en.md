@@ -1,9 +1,15 @@
 ---
-title: "Choose how readings reach Neo"
+title: "Collect data over HTTP, MQTT or a bridge"
 linkTitle: "Collect and connect"
 weight: 30
 toc: true
 ---
+
+Check column order and timestamp units first. Choose a dataset to load using HTTP CSV, HTTP JSON or MQTT.
+
+{{< sector-links "load" >}}
+
+## Worked example · Pump vibration {#pump}
 
 Load a file and a live message into the same table. For a web-only exercise, use the setup SQL in [Storage and SQL](/neo/storage/) instead.
 

@@ -35,6 +35,32 @@
   {{- end -}}
   {{- $content = delimit $lines "\n" -}}
 {{- end -}}
+{{- if or (in $content "{{< sector-") (eq .Path "/neo") -}}
+  {{- $links := slice -}}
+  {{- $targets := findRE `\{\{< sector-links "[a-z]+" >\}\}` $content -}}
+  {{- $anchor := "" -}}
+  {{- if $targets }}{{ $anchor = printf "#%s" (index (split (index $targets 0) "\"") 1) }}{{ end -}}
+  {{- range site.Data.sectors -}}
+    {{- $url := relLangURL (printf "%s/cookbook/%s/" $.Section .id) -}}
+    {{- $links = $links | append (printf "- [%s](%s%s) · %s" (index .label $.Lang) $url $anchor (index .task $.Lang)) -}}
+  {{- end -}}
+  {{- if eq .Path "/neo" -}}
+    {{- $content = printf "%s\n\n%s\n\n%s" (T "neoIntro") (delimit $links "\n") $content -}}
+  {{- end -}}
+  {{- $content = replace $content "{{< sector-cards >}}" (delimit $links "\n") -}}
+  {{- range $targets }}{{ $content = replace $content . (delimit $links "\n") }}{{ end -}}
+  {{- if in $content "{{< sector-lab >}}" -}}
+    {{- $d := index (where site.Data.sectors "id" .Params.domain) 0 -}}
+    {{- $header := slice (T "sectorTime") (printf "%s (%s)" (index $d.signal $.Lang) $d.unit) -}}
+    {{- range $d.fields }}{{ $header = $header | append . }}{{ end -}}
+    {{- $lines := slice (printf "| %s |" (delimit $header " | ")) (printf "|%s" (strings.Repeat (len $header) "---|")) -}}
+    {{- range $d.rows -}}
+      {{- $utc := partial "manual/sample-time.html" (add (int $d.start) (int (index . 0))) -}}
+      {{- $lines = $lines | append (printf "| %s | %s |" $utc (delimit (after 1 .) " | ")) -}}
+    {{- end -}}
+    {{- $content = replace $content "{{< sector-lab >}}" (delimit $lines "\n") -}}
+  {{- end -}}
+{{- end -}}
 {{- if in $content "{{< pump-signal >}}" -}}
   {{- $rows := slice (printf "| %s | %s (mm/s) |" (T "pumpTime") (T "pumpPoint")) "|---|---|" -}}
   {{- range $i,$v := partialCached "manual/pump-values.html" . -}}
@@ -58,5 +84,10 @@
     {{- $lines = $lines | append (printf "- [%s](%s) · %s" $page.Title ($page.OutputFormats.Get "html").RelPermalink (index . $.Lang)) -}}
   {{- end -}}
   {{- $content = replace $content "{{< neo-showcases >}}" (delimit $lines "\n") -}}
+{{- end -}}
+{{- if hasPrefix .Path "/neo/showcases/" -}}
+  {{- with partial "neo/related.html" . -}}
+    {{- $content = printf "%s\n\n%s\n" $content . -}}
+  {{- end -}}
 {{- end -}}
 {{- return $content -}}

@@ -1,0 +1,205 @@
+{
+  "id": "it-dashboard",
+  "type": "dsh",
+  "name": "dashboard.dsh",
+  "path": "",
+  "code": "",
+  "panels": [],
+  "range_bgn": "",
+  "range_end": "",
+  "sheet": [],
+  "savedCode": false,
+  "shell": {
+    "icon": "dashboard",
+    "theme": "",
+    "id": "DSH"
+  },
+  "dashboard": {
+    "variables": [],
+    "timeRange": {
+      "start": 1767225600000,
+      "end": 1767225608000,
+      "refresh": "Off"
+    },
+    "distanceRange": {
+      "start": "",
+      "end": ""
+    },
+    "title": "IT infrastructure / dashboard",
+    "panels": [
+      {
+        "id": "39ff2c74-0ac4-57d2-a807-fdef495df7bf",
+        "title": "API_01 · CPU use (%)",
+        "titleColor": "",
+        "type": "Line",
+        "theme": "dark",
+        "timeRange": {
+          "start": "",
+          "end": "",
+          "refresh": "Off"
+        },
+        "isAxisInterval": false,
+        "axisInterval": {
+          "IntervalType": "",
+          "IntervalValue": ""
+        },
+        "blockList": [
+          {
+            "id": "f5f8ed0b-76c8-5e61-94b1-cdbce416ed1e",
+            "color": "#367FEB",
+            "type": "tag",
+            "filter": [
+              {
+                "id": "969dfbc6-d679-57d5-804b-8827165584ce",
+                "column": "NAME",
+                "operator": "=",
+                "value": "",
+                "useFilter": false,
+                "useTyping": false,
+                "typingValue": ""
+              }
+            ],
+            "values": [
+              {
+                "id": "b1b636a5-9279-50c1-9b70-814cd57e678e",
+                "alias": "",
+                "value": "VALUE",
+                "jsonKey": "",
+                "aggregator": "avg"
+              }
+            ],
+            "useRollup": false,
+            "name": "NAME",
+            "time": "TIME",
+            "useCustom": false,
+            "aggregator": "avg",
+            "diff": "none",
+            "tag": "",
+            "value": "VALUE",
+            "jsonKey": "",
+            "alias": "",
+            "math": "",
+            "isValidMath": true,
+            "duration": {
+              "from": "",
+              "to": ""
+            },
+            "customFullTyping": {
+              "use": true,
+              "text": "SELECT TO_TIMESTAMP(TIME) / 1000000 AS TS_MS, VALUE AS READING\nFROM RT_HOST WHERE NAME = 'API_01' ORDER BY TIME;\n",
+              "dirty": false
+            },
+            "isVisible": true,
+            "userName": "",
+            "table": "",
+            "timeType": 6,
+            "timeBaseTime": true,
+            "tableInfo": []
+          }
+        ],
+        "useCustomTime": false,
+        "commonOptions": {
+          "isLegend": true,
+          "legendTop": "bottom",
+          "legendLeft": "center",
+          "legendOrient": "horizontal",
+          "isTooltip": true,
+          "tooltipTrigger": "axis",
+          "tooltipBgColor": "#FFFFFF",
+          "tooltipTxtColor": "#333",
+          "tooltipUnit": "",
+          "tooltipDecimals": 3,
+          "isDataZoom": false,
+          "title": "API_01 · CPU use (%)",
+          "isInsideTitle": true,
+          "gridLeft": 35,
+          "gridRight": 35,
+          "gridTop": 50,
+          "gridBottom": 50
+        },
+        "xAxisOptions": [
+          {
+            "type": "time",
+            "axisTick": {
+              "alignWithLabel": true
+            },
+            "axisLabel": {
+              "hideOverlap": true
+            },
+            "useBlockList": [
+              0
+            ],
+            "scale": true,
+            "useMinMax": false,
+            "label": {
+              "name": "value",
+              "key": "value",
+              "title": "",
+              "unit": "",
+              "squared": 0
+            },
+            "axisLine": {
+              "onZero": false
+            }
+          }
+        ],
+        "yAxisOptions": [
+          {
+            "type": "value",
+            "position": "left",
+            "offset": "",
+            "alignTicks": true,
+            "scale": true,
+            "useMinMax": false,
+            "label": {
+              "name": "value",
+              "key": "value",
+              "title": "",
+              "unit": "",
+              "squared": 0
+            },
+            "axisLine": {
+              "onZero": false
+            },
+            "thresholds": []
+          }
+        ],
+        "chartOptions": {
+          "areaStyle": false,
+          "smooth": false,
+          "isStep": false,
+          "isStack": false,
+          "connectNulls": true,
+          "isSymbol": true,
+          "symbol": "circle",
+          "symbolSize": 7,
+          "isSampling": false,
+          "fillOpacity": 0.3,
+          "markLine": {
+            "symbol": [
+              "none",
+              "none"
+            ],
+            "label": {
+              "show": false
+            },
+            "data": []
+          },
+          "visualMap": {
+            "type": "piecewise",
+            "show": false,
+            "dimension": 0,
+            "seriesIndex": 0,
+            "pieces": []
+          },
+          "tagLimit": 12
+        },
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 8,
+        "version": "1.0.1"
+      }
+    ]
+  }
+}

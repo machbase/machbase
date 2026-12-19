@@ -13,6 +13,10 @@ description: 서비스를 올리기 전, 운영 중, 장애가 났을 때 필요
 [백업·복원](/kr/dbms/operations/admin/backup-restore-mount/) 후에는 [복원본의 값](/kr/dbms/cookbook/check-restore/)까지 대조하세요.
 Neo에서 실행 중인 수집기와 TQL 파일은 [Neo 운영 점검](/kr/neo/operations/)에서 따로 확인합니다.
 
+입력 경로를 바꾸거나 복구 절차를 연습한 후에는 같은 데이터의 건수와 집계값을 비교하세요. 예를 들어 0 kW라는 기록도 한 건이며 누락된 분은 건수에 포함되지 않습니다.
+
+{{< sector-links "verify" >}}
+
 ## 운영 단계별 출발점
 
 {{< dbms-cards >}}

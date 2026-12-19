@@ -1,9 +1,15 @@
 ---
-title: "저장된 관측을 대시보드로 공유하기"
+title: "저장된 데이터를 대시보드로 공유하기"
 linkTitle: "시각화"
 weight: 70
 toc: true
 ---
+
+표본의 시간대와 패널의 시간 범위를 맞추세요. 분야별 파일에는 고정값을 그리는 미리보기와 테이블을 읽는 대시보드가 들어 있습니다.
+
+{{< sector-links "dashboard" >}}
+
+## 따라 하기 · 펌프 진동 {#pump}
 
 [첫 대시보드](/kr/neo/getting-started/first-dashboard/)는 예제 SQL의 고정값을 사용합니다.
 이제 [저장해 둔 데이터](/kr/neo/storage/)를 읽는 패널을 만들고 두 차트를 비교합니다.

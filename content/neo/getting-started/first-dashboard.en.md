@@ -1,9 +1,17 @@
 ---
-title: "Build a dashboard with eight pump readings"
+title: "Build your first dashboard"
 linkTitle: "First dashboard"
 weight: 17
 toc: true
 ---
+
+Choose a dataset to get the sample data and a finished dashboard.
+Open `preview.dsh` without a table, then use `dashboard.dsh` after loading the sample.
+Each exercise includes its own time range and panel SQL.
+
+{{< sector-cards >}}
+
+## Set up a panel step by step · Pump vibration {#pump}
 
 Plot eight readings at one-second intervals and find the largest vibration velocity and its time.
 [Install Neo](/neo/getting-started/installation/), [start the server](/neo/getting-started/start-stop/) and

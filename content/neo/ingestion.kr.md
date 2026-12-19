@@ -1,9 +1,15 @@
 ---
-title: "설비 데이터를 받는 세 가지 방법"
+title: "HTTP·MQTT·Bridge로 데이터 받기"
 linkTitle: "수집과 연결"
 weight: 30
 toc: true
 ---
+
+파일의 열 순서와 시각 단위를 먼저 확인하세요. 아래에서 분야를 고르면 같은 표본을 HTTP CSV, HTTP JSON 또는 MQTT 중 한 가지 방법으로 입력할 수 있습니다.
+
+{{< sector-links "load" >}}
+
+## 따라 하기 · 펌프 진동 {#pump}
 
 파일로 받은 측정값과 계속 들어오는 메시지를 같은 테이블에 저장해 봅니다.
 터미널 없이 웹 UI로 실습하려면 [저장과 SQL](/kr/neo/storage/)의 준비 SQL로 바로 가세요.

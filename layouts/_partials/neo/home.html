@@ -1,26 +1,14 @@
 {{- $root := .RelPermalink -}}
-{{- $image := site.Data.dbms.photos.foundry -}}
-<div class="hero">
-  <div class="hero-story">
-    <p class="overline">MACHBASE NEO {{ site.Params.manualVersion }}</p>
-    <h1>{{ T "neoHeadline1" }}<br>{{ T "neoHeadline2" }}</h1>
-    <p>{{ T "neoIntro" }}</p>
-    <div class="actions">
-      <a href="{{ $root }}getting-started/first-dashboard/">{{ T "neoStart" }} →</a>
-      <a href="{{ $root }}releases/">{{ T "neoDownload" }}</a>
-    </div>
-  </div>
-  <figure>
-    <img src="/images/dbms/foundry.jpg" alt="{{ index $image.alt .Language.Lang }}" fetchpriority="high">
-    <figcaption><a href="{{ $image.source }}">{{ T "dbmsPhoto" }} · {{ $image.author }}</a> / <a href="{{ $image.url }}">{{ $image.license }}</a></figcaption>
-  </figure>
-</div>
+{{ partial "manual/hero.html" . }}
 <button class="hero-search" type="button" data-find>
   <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
   <span>{{ T "neoSearchHint" }}</span><kbd>Ctrl K</kbd>
 </button>
+<h2 id="sectors" class="sector-title">{{ T "sectorHeading" }}</h2>
+{{ partial "manual/sector-cards.html" . }}
 <div class="shortcuts">
-  <strong>{{ T "neoQuick" }}</strong>
+  <a href="{{ $root }}releases/">{{ T "neoDownload" }}</a>
+  <a href="/assets/examples/all.zip" download>{{ T "sectorFiles" }} (.zip)</a>
   <a href="{{ $root }}getting-started/webui/">{{ T "neoWeb" }}</a>
   {{ partial "neo/sql-link.html" . }}
   <a href="{{ $root }}security/">{{ T "neoSecurity" }}</a>

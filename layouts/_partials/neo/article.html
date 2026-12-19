@@ -15,6 +15,11 @@
   {{- end -}}
 {{- end -}}
 {{- $body | safeHTML -}}
+{{- if hasPrefix .Path "/neo/showcases/" -}}
+  {{- with partial "neo/related.html" . }}
+    <aside class="showcase-related">{{ $.RenderString (dict "display" "block") . }}</aside>
+  {{- end -}}
+{{- end -}}
 {{- if and (not (strings.TrimSpace .RawContent)) .Pages -}}
   <ul class="guide-list">{{ range .Pages.ByWeight }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>
 {{- end -}}

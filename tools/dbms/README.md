@@ -5,6 +5,11 @@ Neo와 공통으로 사용하는 화면은 `layouts/_partials/manual/`과 `asset
 DBMS 전용 템플릿, 실습과 검색은 `layouts/dbms/`, `layouts/_partials/dbms/`, `assets/dbms/`를 사용합니다.
 [검수 안내](../../review/dbms/README.md)에서 언어별 미리보기와 전환 결과를 확인하세요.
 
+[분야별 공통 실습 유지보수](../neo/README.md#여섯-분야의-공통-실습)에서 입력 자료와 ZIP 생성 절차를 확인합니다.
+독립 DBMS에서는 분야별 `setup.sql`을 한 번 실행하고 `verify.sql`, `analysis.sql`, `detail.sql` 순서로 결과를 비교합니다.
+전력 예제의 `rollup.sql`은 선택 실습이며 `RT_POWER_MIN`을 생성합니다.
+기존 `static/assets/dbms/` 및 `static/assets/industrial/`과 공통 분야별 파일 `static/assets/examples/`을 별도로 관리합니다.
+
 ## 1. 문서 수정
 
 - 색인은 `_index.kr.md`, 페이지는 `주제.kr.md` 또는 해당 번들의 `index.kr.md`로 작성합니다.

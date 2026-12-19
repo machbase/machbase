@@ -28,6 +28,11 @@ schema-design/patterns-modeling|What does a model look like?|Apply SQL to meteri
 For an introduction to table roles, see [Data model concepts](/dbms/concepts/concepts/).
 To check an existing schema by symptom, see [Design pitfalls](/dbms/schema-design/table-types-patterns-type-anti/).
 
+Trades can share a timestamp and need a sequence number. Repeated motions need cycle and step IDs.
+Compare keys and time columns in the sample schemas.
+
+{{< sector-links "load" >}}
+
 ## Start with the data {#start-with-the-data}
 
 Before naming the table, write down what one row means. A reading from one sensor, a change in

@@ -17,6 +17,11 @@ description: Inspect a file before creating a table, convert selected rows, or s
 | Store only selected rows | [INSERT SELECT](/dbms/sql/syntax/dml-syntax/#insert-select) | [Use filters and aliases](/dbms/ingestion/transform/) |
 | Send results to another application | [COPY TO FILE](/dbms/sql/syntax/copy-syntax/#copy-to) | [Create a file for analysis](/dbms/files/export/getting-started/) |
 
+In the [sample packs](/assets/examples/all.zip), `sample.csv` has a header and `mqtt.csv` does not.
+Their timestamp units also differ. Inspect the columns and units before reading the files.
+
+{{< sector-links "sample" >}}
+
 ## File locations and formats {#file-locations-and-formats}
 
 {{< dbms-cards >}}

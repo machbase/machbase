@@ -1,0 +1,18 @@
+{{- $links := slice -}}
+{{- range where site.Data.neo.showcases "id" (path.Base .Path) -}}
+  {{- range .sectors -}}
+    {{- $id := . -}}
+    {{- if eq $id "general" -}}
+      {{- $links = $links | append (printf "[%s](%s)" (T "neoCookbook") (relLangURL "neo/cookbook/")) -}}
+    {{- else -}}
+      {{- $sector := index (where site.Data.sectors "id" $id) 0 -}}
+      {{- $url := relLangURL (printf "neo/cookbook/%s/" $id) -}}
+      {{- $links = $links | append (printf "[%s](%s)" (index $sector.label $.Lang) $url) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $related := "" -}}
+{{- if $links -}}
+  {{- $related = printf "**%s** · %s" (T "gallery_related") (delimit $links " · ") -}}
+{{- end -}}
+{{- return $related -}}

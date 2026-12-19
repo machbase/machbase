@@ -9,7 +9,7 @@ import re
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
-from check import LANGS, SITES
+from check import LANGS, SITES, CASES
 
 
 def warnings(file):
@@ -66,7 +66,7 @@ def destinations(site, lang, pages):
 
 def compare(original, current):
     for lang, section in SITES.items():
-        # Permit only the two documented changes to Neo paths outside the DBMS.
+        # Permit only the documented changes to Neo paths outside the DBMS.
         def other_products(site):
             sitemap = site / lang / 'sitemap.xml'
             urls = {urlsplit(el.text).path for el in ET.parse(sitemap).iter() if el.tag.endswith('}loc')}
@@ -79,11 +79,14 @@ def compare(original, current):
             'storage-size/', 'backup-mount/')}
         additions = Path(__file__).resolve().parents[1] / 'neo/field-pages.txt'
         new_guides = {neo + route + '/' for route in additions.read_text().splitlines()}
+        datasets = {neo + 'cookbook/' + slug + '/' for slug in CASES}
         for prior, present in zip(other_products(original), other_products(current)):
             if former <= prior and not former & present:
                 prior = (prior - former) | {neo + 'getting-started/sql-editor/'}
             if not prior.intersection(new_guides) and present.intersection(new_guides):
                 prior |= new_guides
+            if not prior.intersection(datasets) and datasets <= present:
+                prior |= datasets
             if prior != present:
                 raise SystemExit(f'{lang}: non-DBMS search or sitemap paths changed')
         before, after = (document_paths(site, lang) for site in (original, current))

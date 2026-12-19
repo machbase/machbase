@@ -28,6 +28,10 @@ schema-design/patterns-modeling|실제 모델은 어떤 모습일까요?|전력 
 테이블 역할을 먼저 살펴보려면 [데이터 모델 개념](/kr/dbms/concepts/concepts/)을 참고하세요.
 이미 만든 스키마는 [잘못된 설계 사례](/kr/dbms/schema-design/table-types-patterns-type-anti/)에서 증상별로 점검합니다.
 
+종목별 체결에는 같은 시각의 순서를 정하는 순번이, 로봇의 반복 동작에는 주기와 단계가 필요합니다. 표본을 골라 키와 시간을 어떻게 정했는지 확인하세요.
+
+{{< sector-links "load" >}}
+
 ## 설계의 출발점
 
 테이블 이름보다 먼저 한 행의 의미를 문장으로 적습니다. 예를 들어 “센서 하나의 측정값

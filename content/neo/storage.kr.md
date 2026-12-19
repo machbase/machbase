@@ -1,9 +1,15 @@
 ---
-title: "펌프 측정값 저장과 조회"
+title: "실시간 데이터 저장과 SQL 조회"
 linkTitle: "저장과 SQL"
 weight: 50
 toc: true
 ---
+
+종목, 서버, 차량처럼 시간에 따라 값이 바뀌는 대상을 식별자로 구분하세요. 각 실습에는 테이블을 만드는 SQL과 결과를 검산하는 쿼리가 있습니다.
+
+{{< sector-links "load" >}}
+
+## 따라 하기 · 펌프 진동 {#pump}
 
 [첫 대시보드](/kr/neo/getting-started/first-dashboard/)의 고정값을 내장 DBMS에 저장합니다.
 태그 `PUMP_07`은 측정 대상, `TIME`은 측정 시각, `VALUE`는 진동 속도(mm/s)입니다.

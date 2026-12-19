@@ -9,9 +9,12 @@ toc: true
 
 1. [설치 파일](/kr/neo/getting-started/installation/)을 풀거나 [Docker](/kr/neo/getting-started/installation-docker/)를 사용합니다.
 2. [서버를 시작](/kr/neo/getting-started/start-stop/)하고 [웹 UI](/kr/neo/getting-started/webui/)에서 SQL 탭을 엽니다.
-3. [첫 대시보드](/kr/neo/getting-started/first-dashboard/)에서 펌프 진동 8건을 입력하고 최고점 7.8 mm/s를 찾습니다.
+3. 아래에서 분야를 고르고 ZIP을 풉니다. 새 탭의 **Open a file**에서 `preview.dsh`를 여세요. 테이블을 만들기 전에 그래프를 확인할 수 있습니다.
 
-이미 서버가 있다면 2단계에서 시작하세요. 설치 권한이 없어도 첫 대시보드의 실습 그래프를 조작할 수 있습니다.
+설치 전에는 각 분야의 실습 그래프를 브라우저에서 조작할 수 있습니다.
+직접 대시보드를 구성하려면 [첫 대시보드](/kr/neo/getting-started/first-dashboard/)에서 패널 만드는 방법을 확인하세요.
+
+{{< sector-cards >}}
 
 ## 설치 환경 {#platforms}
 

@@ -1,9 +1,15 @@
 ---
-title: "設備データを収集する 3 つの方法"
+title: "HTTP・MQTT・Bridge でデータを受け取る"
 linkTitle: "収集と接続"
 weight: 30
 toc: true
 ---
+
+列順と時刻の単位を最初に確認します。分野を選び、同じデータを HTTP CSV、HTTP JSON、MQTT のいずれかで投入できます。
+
+{{< sector-links "load" >}}
+
+## 操作例 · ポンプ振動 {#pump}
 
 ファイルと装置からのメッセージを同じテーブルに入れます。Web UI だけで試す場合は[保存と SQL](/ja/neo/storage/)の準備用 SQL を使います。
 

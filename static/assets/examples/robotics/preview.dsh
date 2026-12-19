@@ -1,0 +1,205 @@
+{
+  "id": "robotics-preview",
+  "type": "dsh",
+  "name": "preview.dsh",
+  "path": "",
+  "code": "",
+  "panels": [],
+  "range_bgn": "",
+  "range_end": "",
+  "sheet": [],
+  "savedCode": false,
+  "shell": {
+    "icon": "dashboard",
+    "theme": "",
+    "id": "DSH"
+  },
+  "dashboard": {
+    "variables": [],
+    "timeRange": {
+      "start": 1767225600000,
+      "end": 1767225608000,
+      "refresh": "Off"
+    },
+    "distanceRange": {
+      "start": "",
+      "end": ""
+    },
+    "title": "Robotics & physical AI / preview",
+    "panels": [
+      {
+        "id": "3523fbff-6bb3-5b48-a6f6-776d671e74f6",
+        "title": "ARM_01 · Joint J1 angle (°)",
+        "titleColor": "",
+        "type": "Line",
+        "theme": "dark",
+        "timeRange": {
+          "start": "",
+          "end": "",
+          "refresh": "Off"
+        },
+        "isAxisInterval": false,
+        "axisInterval": {
+          "IntervalType": "",
+          "IntervalValue": ""
+        },
+        "blockList": [
+          {
+            "id": "a076e178-aea6-5b33-9f97-090c6194a600",
+            "color": "#367FEB",
+            "type": "tag",
+            "filter": [
+              {
+                "id": "d96a0b5a-d081-569d-9f51-b643bd43d459",
+                "column": "NAME",
+                "operator": "=",
+                "value": "",
+                "useFilter": false,
+                "useTyping": false,
+                "typingValue": ""
+              }
+            ],
+            "values": [
+              {
+                "id": "83031a68-350d-5ac2-aab1-b300c7eb6449",
+                "alias": "",
+                "value": "VALUE",
+                "jsonKey": "",
+                "aggregator": "avg"
+              }
+            ],
+            "useRollup": false,
+            "name": "NAME",
+            "time": "TIME",
+            "useCustom": false,
+            "aggregator": "avg",
+            "diff": "none",
+            "tag": "",
+            "value": "VALUE",
+            "jsonKey": "",
+            "alias": "",
+            "math": "",
+            "isValidMath": true,
+            "duration": {
+              "from": "",
+              "to": ""
+            },
+            "customFullTyping": {
+              "use": true,
+              "text": "SELECT TS_MS, READING FROM (\nSELECT 1767225600000 AS TS_MS, 0 AS READING, 0 AS ORD_NO\nUNION ALL SELECT 1767225601000 AS TS_MS, 30 AS READING, 1 AS ORD_NO\nUNION ALL SELECT 1767225602000 AS TS_MS, 60 AS READING, 2 AS ORD_NO\nUNION ALL SELECT 1767225603000 AS TS_MS, 20 AS READING, 3 AS ORD_NO\nUNION ALL SELECT 1767225604000 AS TS_MS, 0 AS READING, 4 AS ORD_NO\nUNION ALL SELECT 1767225605000 AS TS_MS, 30 AS READING, 5 AS ORD_NO\nUNION ALL SELECT 1767225606000 AS TS_MS, 85 AS READING, 6 AS ORD_NO\nUNION ALL SELECT 1767225607000 AS TS_MS, 20 AS READING, 7 AS ORD_NO\n) ORDER BY ORD_NO;\n",
+              "dirty": false
+            },
+            "isVisible": true,
+            "userName": "",
+            "table": "",
+            "timeType": 6,
+            "timeBaseTime": true,
+            "tableInfo": []
+          }
+        ],
+        "useCustomTime": false,
+        "commonOptions": {
+          "isLegend": true,
+          "legendTop": "bottom",
+          "legendLeft": "center",
+          "legendOrient": "horizontal",
+          "isTooltip": true,
+          "tooltipTrigger": "axis",
+          "tooltipBgColor": "#FFFFFF",
+          "tooltipTxtColor": "#333",
+          "tooltipUnit": "",
+          "tooltipDecimals": 3,
+          "isDataZoom": false,
+          "title": "ARM_01 · Joint J1 angle (°)",
+          "isInsideTitle": true,
+          "gridLeft": 35,
+          "gridRight": 35,
+          "gridTop": 50,
+          "gridBottom": 50
+        },
+        "xAxisOptions": [
+          {
+            "type": "time",
+            "axisTick": {
+              "alignWithLabel": true
+            },
+            "axisLabel": {
+              "hideOverlap": true
+            },
+            "useBlockList": [
+              0
+            ],
+            "scale": true,
+            "useMinMax": false,
+            "label": {
+              "name": "value",
+              "key": "value",
+              "title": "",
+              "unit": "",
+              "squared": 0
+            },
+            "axisLine": {
+              "onZero": false
+            }
+          }
+        ],
+        "yAxisOptions": [
+          {
+            "type": "value",
+            "position": "left",
+            "offset": "",
+            "alignTicks": true,
+            "scale": true,
+            "useMinMax": false,
+            "label": {
+              "name": "value",
+              "key": "value",
+              "title": "",
+              "unit": "",
+              "squared": 0
+            },
+            "axisLine": {
+              "onZero": false
+            },
+            "thresholds": []
+          }
+        ],
+        "chartOptions": {
+          "areaStyle": false,
+          "smooth": false,
+          "isStep": false,
+          "isStack": false,
+          "connectNulls": true,
+          "isSymbol": true,
+          "symbol": "circle",
+          "symbolSize": 7,
+          "isSampling": false,
+          "fillOpacity": 0.3,
+          "markLine": {
+            "symbol": [
+              "none",
+              "none"
+            ],
+            "label": {
+              "show": false
+            },
+            "data": []
+          },
+          "visualMap": {
+            "type": "piecewise",
+            "show": false,
+            "dimension": 0,
+            "seriesIndex": 0,
+            "pieces": []
+          },
+          "tagLimit": 12
+        },
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "h": 8,
+        "version": "1.0.1"
+      }
+    ]
+  }
+}

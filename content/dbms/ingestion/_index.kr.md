@@ -9,6 +9,10 @@ nextstep: ingestion/insert
 
 {{< dbms-figure "ingest" >}}
 
+아래 준비 SQL에는 테이블과 입력할 행이 함께 있습니다. 외부에서 데이터를 보낼 때는 분야별 CSV의 밀리초와 SQL의 나노초를 구분하세요.
+
+{{< sector-links "load" >}}
+
 ## 한눈에 고르기
 
 | 지금 하려는 일 | 권장 경로 | 작업 전 확인 |

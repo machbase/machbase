@@ -5,6 +5,10 @@ weight: 120
 toc: true
 ---
 
+データから探す場合は分野を選びます。関数名や API 名が分かる場合は下の表から仕様を参照できます。
+
+{{< sector-links "sample" >}}
+
 TQL 関数、JSH モジュール、API、設定を探します。順に学ぶ場合は [Neo の概要](/ja/neo/introduction/)から始めます。
 
 |目的|参照先|

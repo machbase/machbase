@@ -13,6 +13,11 @@ and record [storage paths and settings](/dbms/operations/admin/configuration/).
 After [backup and recovery](/dbms/operations/admin/backup-restore-mount/), [check the restored values](/dbms/cookbook/check-restore/).
 Use [Neo operations](/neo/operations/) for collectors and TQL files running in Neo.
 
+After changing an input path or rehearsing recovery, compare counts and aggregates for the same data.
+A recorded 0 kW counts as a row. A missing minute contributes no row.
+
+{{< sector-links "verify" >}}
+
 ## Where to start at each stage {#where-to-start-at-each-stage}
 
 {{< dbms-cards >}}

@@ -15,11 +15,17 @@ aliases:
 
 | 현재 상태 | 시작할 곳 | 완료 기준 |
 |---|---|---|
-| 아직 제품을 검토 중 | [에지 산업용 데이터 플랫폼](/kr/dbms/getting-started/edge-platform/) | 어떤 데이터를 현장에 두고 무엇을 중앙에 보낼지 설명할 수 있습니다. |
+| 아직 제품을 검토 중 | [에지부터 기업 서버까지 배치 설계](/kr/dbms/getting-started/edge-platform/) | 어떤 데이터를 현장에 두고 무엇을 중앙에 보낼지 설명할 수 있습니다. |
 | 서버가 없는 Linux 사용자 | [Linux 설치 및 실행](/kr/dbms/operations/install/standard-edition/#linux) | `machadmin -e`로 서버 상태를 확인합니다. |
 | Windows 사용자 | [Windows 설치](/kr/dbms/operations/install/standard-edition/#windows) | 서비스 상태와 접속 포트를 확인합니다. |
 | 서버가 실행 중 | [10분 SQL 실습](/kr/dbms/getting-started/quick-start/) | 서비스 시작 이벤트를 넣고 발생 시각과 수신 시각을 비교합니다. |
 | Neo 웹 화면을 사용 중 | [SQL 에디터](/kr/neo/getting-started/sql-editor/) | 실습 DB에 연결해 조회 결과를 표로 확인합니다. |
+
+## 분야별 표본으로 시작하기 {#sectors}
+
+표본의 단위와 시각을 먼저 확인하고 준비 SQL을 한 번 실행하세요. 설치 전에도 각 실습의 표와 그래프를 살펴볼 수 있습니다.
+
+{{< sector-links "sample" >}}
 
 ## 첫 입력부터 분석까지
 

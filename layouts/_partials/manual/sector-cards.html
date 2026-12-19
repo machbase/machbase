@@ -1,0 +1,16 @@
+{{- $scope := .Section -}}
+{{- $art := resources.Get "neo/gallery.svg" | fingerprint -}}
+{{- $symbol := dict "manufacturing" "bearing_vib" "finance" "binance" "it" "monitoring_statz" "energy" "ess_analysis" "mobility" "driver_behavior" "robotics" "robot_arm_digital_twin" -}}
+<div class="sector-cards">
+  {{- range site.Data.sectors -}}
+    {{- $slug := printf "%s/cookbook/%s/" $scope .id -}}
+    <a class="sector-tile" data-domain="{{ .id }}" href="{{ relLangURL $slug }}">
+      <span class="sector-art"><svg viewBox="0 0 320 128" aria-hidden="true" focusable="false"><use href="{{ $art.RelPermalink }}#{{ index $symbol .id }}"/></svg></span>
+      <span class="sector-blurb">
+        <strong>{{ index .label $.Lang }}</strong>
+        <span>{{ index .task $.Lang }}</span>
+        <small>{{ if eq $scope "neo" }}{{ T "sectorPreview" }}{{ else }}{{ T "sectorSql" }}{{ end }} →</small>
+      </span>
+    </a>
+  {{- end -}}
+</div>

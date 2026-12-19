@@ -105,8 +105,8 @@ async function actions(browser,lang) {
     assert.match(version,/^\d+\.\d+$/);
     assert((await p.locator('.hero .overline').innerText()).endsWith(version));
     assert.equal(await p.locator('#neo-tree .neo-chapters>.top-item').count(),13);
-    assert.equal(await p.locator('.hero .actions a').first().getAttribute('href'),prefix+'neo/getting-started/first-dashboard/');
-    assert.equal(await p.locator('.hero .actions a').last().getAttribute('href'),prefix+'neo/releases/');
+    assert.equal(await p.locator('.hero .actions a').first().getAttribute('href'),'#sectors');
+    assert.equal(await p.locator('.hero .actions a').last().getAttribute('href'),prefix+'neo/getting-started/');
     assert.equal(await p.locator('.products a').count(),6);
     assert.equal(await p.locator('.products a[aria-current]').getAttribute('href'),prefix+'neo/');
     for (const selector of ['.shortcuts .sql-reference', '#neo-tree .sql-reference']) {
@@ -123,7 +123,9 @@ async function actions(browser,lang) {
     const search=p.locator('#find-input');
     await p.locator('#results a').first().waitFor();
     const cases=[['PUMP_07','cookbook/pump/'],['pump-preview.dsh','getting-started/first-dashboard/'],
-      ['cookbook','cookbook/'],['MQTT','api-mqtt/'],['HTTP','api-http/'],['/db/query','api-http/query/'],
+      ['cookbook','cookbook/'],['VWAP','cookbook/finance/'],['CPU','cookbook/it/'],
+      ['manufacturing','cookbook/manufacturing/'],['kWh','cookbook/energy/'],
+      ['GPS','cookbook/mobility/'],['torque','cookbook/robotics/'],['MQTT','api-mqtt/'],['HTTP','api-http/'],['/db/query','api-http/query/'],
       ['Named Args','getting-started/sql-editor/'],['--config-dir','operations/server-config/'],
       ['--http-idle-timeout','operations/command-line/'],['/web/api/files','api-http/ui-api/'],
       ['CHART()','tql/chart/'],['TQL','tql/'],['JSH','jsh/'],['SQL','getting-started/sql-editor/'],
@@ -223,15 +225,21 @@ async function actions(browser,lang) {
     const urls=await cards.evaluateAll(nodes=>nodes.map(a=>a.pathname));
     assert.equal(new Set(urls).size,20);
     assert(urls.every(url=>url.startsWith(prefix+'neo/showcases/')));
-    const filters=p.locator('.showcase-filters button');
-    assert.equal(await filters.count(),5);
+    const filters=p.locator('.showcase-filters button:visible');
+    assert.equal(await filters.count(),8);
     for(const button of await filters.all()){
       await button.click();
       const topic=await button.getAttribute('data-topic');
       const count=Number(await button.locator('span').innerText());
-      const visible=await p.locator('.showcase-card:visible').evaluateAll(ns=>ns.map(n=>n.dataset.group));
+      const visible=await p.locator('.showcase-card:visible').evaluateAll(ns=>ns.map(n=>n.dataset.sectors.split(" ")));
       assert.equal(visible.length,count);
-      assert(visible.every(value=>topic==='all'||value===topic));
+      assert(visible.every(value=>topic==='all'||value.includes(topic)));
+    }
+    for(const legacy of ['equipment','operations','analytics']) {
+      await go('showcases/?topic='+legacy);
+      assert.equal(await p.locator('.showcase-card:visible').count(),
+        await p.locator('.showcase-card[data-group="'+legacy+'"]').count());
+      assert.equal(await p.locator('.showcase-card:visible:not([data-group="'+legacy+'"])').count(),0);
     }
     await p.reload();
     assert.equal(await p.locator('.showcase-filters [aria-pressed=true]').getAttribute('data-topic'),'analytics');
@@ -326,8 +334,8 @@ async function switching(browser) {
       const xml=await (await ctx.request.get(origin+'/'+lang+'/sitemap.xml')).text();
       await ctx.close();
       const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname).filter(p=>p.startsWith(prefix+'neo/'));
-      assert.equal(urls.length,238,lang+' sitemap');
-      const routes=all?urls:urls.filter(url=>['','introduction/','getting-started/first-dashboard/','ingestion/','processing/','storage/','analysis/','visualization/','applications/','automation/','cookbook/','cookbook/pump/','cookbook/motor/','cookbook/stops/','cookbook/power/','reference/','getting-started/sql-editor/','api-http/query/','api-http/write/','api-http/ui-api/','operations/command-line/','operations/server-config/','tql/src/','tql/','tql/chart/','tql/group/','getting-started/installation/','api-mqtt/','timer/','dashboard/','jsh/','showcases/','operations/','releases/'].includes(url.slice((prefix+'neo/').length)));
+      assert.equal(urls.length,244,lang+' sitemap');
+      const routes=all?urls:urls.filter(url=>url.startsWith(prefix+'neo/cookbook/')||['','introduction/','getting-started/first-dashboard/','ingestion/','processing/','storage/','analysis/','visualization/','applications/','automation/','cookbook/','cookbook/pump/','cookbook/motor/','cookbook/stops/','cookbook/power/','reference/','getting-started/sql-editor/','api-http/query/','api-http/write/','api-http/ui-api/','operations/command-line/','operations/server-config/','tql/src/','tql/','tql/chart/','tql/group/','getting-started/installation/','api-mqtt/','timer/','dashboard/','jsh/','showcases/','operations/','releases/'].includes(url.slice((prefix+'neo/').length)));
       await Promise.all(sizes.map(width=>inspect(browser,lang,routes,width)));
       total+=routes.length*sizes.length;
       console.log(lang,routes.length,'×',sizes.length,'pages, issues so far',problems.length);

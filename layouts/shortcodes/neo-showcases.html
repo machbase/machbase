@@ -1,24 +1,37 @@
 {{- $cases := site.Data.neo.showcases -}}
 {{- $art := resources.Get "neo/gallery.svg" | fingerprint -}}
-{{- $groups := slice "equipment" "robotics" "operations" "analytics" -}}
+{{- $topics := site.Data.sectors | append (dict "id" "general") -}}
+{{- $names := dict "general" (T "gallery_general") -}}
+{{- range site.Data.sectors -}}
+  {{- $names = merge $names (dict .id (index .label $.Page.Lang)) -}}
+{{- end -}}
 <div class="showcase-filters" role="group" aria-label="{{ T "gallery_topics" }}" hidden>
   <button type="button" data-topic="all" aria-pressed="true">{{ T "gallery_all" }} <span>{{ len $cases }}</span></button>
-  {{- range $groups }}
-    <button type="button" data-topic="{{ . }}" aria-pressed="false">{{ T (print "gallery_" .) }} <span>{{ len (where $cases "group" .) }}</span></button>
+  {{- range $topics }}
+    <button type="button" data-topic="{{ .id }}" aria-pressed="false">{{ index $names .id }} <span>{{ len (where $cases "sectors" "intersect" (slice .id)) }}</span></button>
+  {{- end }}
+  {{- /* Keep shared URLs with the four original groups usable. Robotics has the same membership. */ -}}
+  {{- range slice "equipment" "operations" "analytics" }}
+    <button type="button" data-topic="{{ . }}" data-legacy hidden aria-pressed="false">{{ T (print "gallery_" .) }} <span>{{ len (where $cases "group" .) }}</span></button>
   {{- end }}
 </div>
 <div class="showcase-grid">
   {{- range $cases }}
     {{- $item := site.GetPage (printf "/neo/showcases/%s" .id) -}}
-    {{- if not (and $item (in $groups .group) (index . $.Page.Lang)) -}}
+    {{- if not (and $item .sectors (index . $.Page.Lang)) -}}
       {{- errorf "Invalid showcase %s in %s" .id $.Page.Lang -}}
     {{- end }}
-    <a class="showcase-card" href="{{ $item.RelPermalink }}" data-group="{{ .group }}">
+    {{- $labels := slice -}}
+    {{- range .sectors -}}
+      {{- if not (isset $names .) }}{{ errorf "Unknown showcase sector %s" . }}{{ end -}}
+      {{- $labels = $labels | append (index $names .) -}}
+    {{- end -}}
+    <a class="showcase-card" href="{{ $item.RelPermalink }}" data-group="{{ .group }}" data-sectors="{{ delimit .sectors " " }}">
       <span class="showcase-art" aria-hidden="true">
         <svg viewBox="0 0 320 128" focusable="false"><use href="{{ $art.RelPermalink }}#{{ .id }}"/></svg>
       </span>
       <span class="showcase-info">
-        <span class="showcase-group">{{ T (print "gallery_" .group) }}</span>
+        <span class="showcase-group">{{ delimit $labels " · " }}</span>
         <strong>{{ $item.Title }}</strong>
         <span class="showcase-description">{{ index . $.Page.Lang }}</span>
       </span>

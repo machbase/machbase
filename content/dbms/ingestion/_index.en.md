@@ -9,6 +9,11 @@ nextstep: ingestion/insert
 
 {{< dbms-figure "ingest" >}}
 
+Each setup script creates tables and inserts sample rows. Distinguish the milliseconds in these CSV
+files from the nanoseconds used by the SQL scripts.
+
+{{< sector-links "load" >}}
+
 ## Choose a method at a glance {#choose-a-method-at-a-glance}
 
 | Task | Recommended method | Check before you start |

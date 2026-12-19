@@ -20,7 +20,18 @@
 - guide: operations
   sections: [operations/address-ports, security, operations/server-config, operations/metrics, operations/service-linux, operations/service-windows, shell]
 - guide: cookbook
-  sections: [cookbook/pump, cookbook/power, cookbook/motor, cookbook/stops, showcases]
+  sections:
+    - cookbook/manufacturing
+    - cookbook/finance
+    - cookbook/it
+    - cookbook/energy
+    - cookbook/mobility
+    - cookbook/robotics
+    - cookbook/pump
+    - cookbook/power
+    - cookbook/motor
+    - cookbook/stops
+    - showcases
 - guide: reference
   sections: [tql/src, tql/map, tql/sink, tql/utilities, jsh/modules, jsh/commands, options, operations/command-line]
 - guide: releases

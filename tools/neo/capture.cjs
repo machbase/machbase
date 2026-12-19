@@ -7,9 +7,14 @@ const origin = new URL(process.argv[2] || 'http://localhost:12345').origin;
 assert(['127.0.0.1','localhost'].includes(new URL(origin).hostname));
 const output = path.resolve(__dirname, '../../static/images/neo/review');
 const views = [
-  ['home-kr','/kr/neo/',1440,1000],
-  ['home-en','/neo/',1440,1000],
-  ['home-ja','/ja/neo/',1440,1000],
+  ['home-kr','/kr/neo/',1440,1160],
+  ['home-en','/neo/',1440,1160],
+  ['home-ja','/ja/neo/',1440,1160],
+  ...require('../../data/sectors.json').map(({id}) =>
+    ['sample-'+id,'/kr/neo/cookbook/'+id+'/',1440,930]),
+  ['sample-finance-en','/neo/cookbook/finance/',1440,940],
+  ['sample-robotics-ja','/ja/neo/cookbook/robotics/',1440,940],
+  ['sample-energy-mobile-dark','/kr/neo/cookbook/energy/',390,880],
   ['menu-ja','/ja/neo/tql/',390,844],
   ['pump-start','/kr/neo/getting-started/first-dashboard/',1440,1024],
   ['pump-mobile','/kr/neo/cookbook/pump/',390,844],
@@ -27,7 +32,15 @@ async function capture(browser,[name,route,width,height]) {
   const page=await browser.newPage({viewport:{width,height},colorScheme:name.includes('dark')?'dark':'light'});
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   await page.goto(origin+route);
-  if (name==='pump-mobile') {
+  if (name.startsWith('sample-')) {
+    const lab=page.locator('figure[data-ready=true]');
+    await lab.waitFor();
+    if (name.includes('energy')) await lab.locator('select').selectOption('7');
+    if (name.includes('mobility')) await lab.locator('.sector-cursor input').fill('4');
+    await lab.evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-85,behavior:'instant'}));
+  } else if (name==='pump-start') {
+    await page.locator('article #pump').evaluate(n=>n.parentElement.scrollIntoView());
+  } else if (name==='pump-mobile') {
     await page.locator('figure[data-pump]').evaluate(e=>e.scrollIntoView({block:'start'}));
   } else if (name==='menu-ja') {
     await page.locator('.menu-btn').click();
@@ -58,6 +71,11 @@ async function capture(browser,[name,route,width,height]) {
 (async()=>{
   await fs.mkdir(output,{recursive:true});
   const browser=await chromium.launch();
-  try {for (const view of views) await capture(browser,view);}
+  const names = process.argv.slice(3);
+  try {
+    for (const view of views) {
+      if (!names.length || names.includes(view[0])) await capture(browser,view);
+    }
+  }
   finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
