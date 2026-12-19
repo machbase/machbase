@@ -51,4 +51,12 @@
   {{- $content = replace $content "{{< neo_releases_url >}}" site.Params.releases_url -}}
   {{- $content = replaceRE `\{\{< neo_since ver="([0-9.]+)" /?>\}\}` "**v$1**" $content -}}
 {{- end -}}
+{{- if eq .Path "/neo/showcases" -}}
+  {{- $lines := slice -}}
+  {{- range site.Data.neo.showcases -}}
+    {{- $page := site.GetPage (printf "/neo/showcases/%s" .id) -}}
+    {{- $lines = $lines | append (printf "- [%s](%s) · %s" $page.Title ($page.OutputFormats.Get "html").RelPermalink (index . $.Lang)) -}}
+  {{- end -}}
+  {{- $content = replace $content "{{< neo-showcases >}}" (delimit $lines "\n") -}}
+{{- end -}}
 {{- return $content -}}

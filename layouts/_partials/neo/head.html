@@ -1,5 +1,9 @@
 {{- partial "opengraph.html" . -}}
 {{- partial "components/analytics/analytics.html" . -}}
+{{- if eq .Path "/neo/showcases" }}
+  {{ with resources.Get "neo/gallery.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+  {{ with resources.Get "neo/gallery.js" | fingerprint }}<script defer src="{{ .RelPermalink }}"></script>{{ end }}
+{{- end }}
 <noscript>
   <style>
     .neo [role="tablist"],.neo [data-copy-page]{display:none}

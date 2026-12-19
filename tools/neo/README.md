@@ -42,6 +42,12 @@ Neo의 SQL 메뉴와 첫 화면은 같은 언어의 DBMS SQL 레퍼런스를 엽
 - `layouts/alias.html`은 기존 HTML 주소의 쿼리 문자열을 유지합니다. JavaScript를 사용할 수 없을 때는
   해당 주제의 DBMS 페이지를 엽니다. 이전 Markdown 본문은 따로 발행하지 않습니다.
 
+## 쇼케이스
+
+세 언어의 목록은 `data/neo/showcases.yaml`의 순서와 분야, 짧은 설명을 사용합니다.
+`id`는 상세 문서 경로와 `assets/neo/gallery.svg`의 그림 ID에 맞춥니다.
+제목과 동영상은 해당 언어의 상세 문서에서 관리합니다. 필터 이름은 `i18n/`에서 번역합니다.
+
 ## 공통 실습 자료
 
 - 원본 8건은 `static/assets/industrial/pump.csv`에 있습니다. 시각의 단위는 밀리초입니다.
@@ -86,7 +92,7 @@ node tools/dbms/browser.cjs http://127.0.0.1:12345 --all --widths --navigation
 기본 검사는 주요 사용자 동작과 대표 화면을 점검합니다. 두 매뉴얼의 버전 표시, 펌프 그래프, 다운로드 패키지,
 이전 SQL 북마크, 새 명령줄 옵션과 Named Args의 검색 결과도 확인합니다. `--all`은 공개된 전 페이지,
 `--widths`는 320·390·768·1024·1440px를 선택합니다. 외부 사이트 요청은 차단하여
-썸네일을 불러오지 못할 때의 대체 표시도 확인합니다. 외부 동영상 재생은 별도로 확인하세요.
+쇼케이스 20개와 분야별 필터를 확인합니다. 외부 동영상 재생은 별도로 확인하세요.
 
 화면을 갱신할 때만 `node tools/neo/capture.cjs http://127.0.0.1:12345`를 실행합니다.
-이 명령은 `static/images/neo/review/`의 캡처 12장을 다시 만듭니다.
+이 명령은 `static/images/neo/review/`의 캡처 14장을 다시 만듭니다.

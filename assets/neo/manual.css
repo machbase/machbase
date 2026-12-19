@@ -64,15 +64,9 @@
  background:var(--paper);border-radius:12px;text-decoration:none;transition:border-color .12s ease}
 .neo .prose a.hextra-card:hover{border-color:var(--accent);background:var(--wash)}
 .neo .hextra-card img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#fff}
-.neo .hextra-card img[src*="youtube"]{aspect-ratio:16/9;object-fit:cover}
-.neo .video-placeholder{position:relative;aspect-ratio:16/9;display:grid;place-items:center;background:
- radial-gradient(ellipse at top right,#126760,transparent 72%),#10283b}
-.neo .video-placeholder::before{content:"";width:44px;height:44px;border:2px solid #78ebd5;border-radius:50%}
-.neo .video-placeholder::after{content:"";position:absolute;border:9px solid transparent;
- border-left:14px solid #78ebd5;transform:translateX(7px)}
 .neo .hextra-card>div{padding:16px}
 .neo .hextra-card-icon{font-weight:650;color:var(--ink);line-height:1.5}
-.neo .hextra-card-icon svg{color:var(--brand);flex-shrink:0}
+.neo .hextra-card-icon svg{width:18px;height:18px;flex:0 0 18px;color:var(--brand)}
 .neo .hextra-card-subtitle{font-size:14px;color:var(--dim);display:block;margin-top:7px}
 .neo .prose :is(figure,iframe){max-width:100%}
 .neo .prose :not(.hero)>figure{margin:23px auto}

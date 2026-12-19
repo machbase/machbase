@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Illustrations use the card's currentColor. All artwork is decorative. -->
+  <symbol id="bearing_vib" viewBox="0 0 320 128">
+    <path opacity=".35" d="M0 67h320M92 5v118M24 25h34M115 108h68"/>
+    <g transform="translate(92 64)">
+      <circle r="49" stroke-dasharray="2 6" opacity=".6"/>
+      <circle r="42" stroke-width="5"/><circle r="21" stroke-width="5"/>
+      <circle r="14" fill="currentColor" fill-opacity=".1"/>
+      <g fill="currentColor" stroke="none">
+        <circle cx="-32" r="6.5"/><circle cx="32" r="6.5"/>
+        <circle cy="-32" r="6.5"/><circle cy="32" r="6.5"/>
+        <circle cx="23" cy="23" r="6.5"/><circle cx="-23" cy="-23" r="6.5"/>
+        <circle cx="-23" cy="23" r="6.5"/><circle cx="23" cy="-23" r="6.5" fill="#ffcc77"/>
+      </g>
+    </g>
+    <path d="M142 67h15l4-10 4 17 4-7h10l4-26 6 49 4-23h9l6-42 6 74 5-32h10l4-14 6 29 4-15h12l5-7 4 12 4-5h22" stroke-width="2.5"/>
+    <path d="M185 109h80m-80-4v8m80-8v8" opacity=".4"/>
+  </symbol>
+  <symbol id="robot_arm_digital_twin" viewBox="0 0 320 128">
+    <g opacity=".35" stroke-width="1.3">
+      <path d="M7 123l98-34h126l94 33M49 123l87-34m-27 34 44-34m84 34-40-34m96 34-81-34M74 100h189M40 111h254"/>
+      <path d="M37 60C46-1 236-14 287 90" stroke-dasharray="4 5"/>
+    </g>
+    <path d="M82 109h76l-8-12H90zM102 97V84h35v13M106 75L129 30l15 8-15 46zM150 23l64 19-5 16-64-17zM224 60l16 22-10 6-19-24z" fill="currentColor" fill-opacity=".25"/>
+    <g fill="#1c3157" stroke-width="3"><circle cx="118" cy="80" r="15"/><circle cx="141" cy="32" r="13"/><circle cx="215" cy="52" r="13"/></g>
+    <path d="M118 80h.1M141 32h.1M215 52h.1" stroke-width="9"/>
+    <path d="M233 87l-4 10 6 6m5-20 11 2 4 8" stroke-width="3"/>
+    <path d="M245 99l7-4 7 4v8l-7 4-7-4z" fill="#ffd18a" stroke="none"/>
+  </symbol>
+  <symbol id="monitoring_statz" viewBox="0 0 320 128">
+    <rect x="54" y="13" width="212" height="102" rx="8" fill="currentColor" fill-opacity=".07"/>
+    <path d="M54 33h212M123 33v82M123 77h143M208 77v38" opacity=".5"/>
+    <path d="M67 23h.1m8 0h.1m8 0h.1" stroke-width="4"/>
+    <circle cx="89" cy="68" r="19" stroke-opacity=".22" stroke-width="7"/>
+    <path d="M70 68a19 19 0 1 1 31 15" stroke-width="7"/>
+    <path d="M89 68l9-10m-24 40h29M134 60l9-3 6 4 11-14 11 16 11-10 8 5 14-14 10 15 9-7 8 4 9-8 13 4"/>
+    <path stroke-width="5" d="M138 103V95m10 8V89m10 14V93m10 10V85m10 18V90m10 13V98m10 5V92"/>
+    <path d="M221 89h29m-29 8h19" stroke="#ffd27b" stroke-width="4"/>
+  </symbol>
+  <symbol id="train_apu" viewBox="0 0 320 128">
+    <path d="M12 102h292M0 112h320M16 78h50M37 68h39M112 18h162" opacity=".4"/>
+    <path d="M69 91C78 72 124 32 154 32h107v59z" fill="currentColor" fill-opacity=".16"/>
+    <path d="M96 66h44l17-24h-25M69 83h192M145 32l19-14 18 14m36 59V43h22v48"/>
+    <path d="M166 49h17v12h-17zm26 0h17v12h-17z" fill="currentColor" stroke="none"/>
+    <path d="M112 93a9 9 0 0 0 18 0m87 0a9 9 0 0 0 18 0" stroke-width="4"/>
+    <path d="M74 85l17-5" stroke="#ffcd76" stroke-width="4"/>
+  </symbol>
+  <symbol id="lidar_digital_twin" viewBox="0 0 320 128">
+    <g transform="translate(155 69) scale(1 .42)" stroke-width="2.5">
+      <circle r="31"/><circle r="63" opacity=".64"/><circle r="98" opacity=".5"/><circle r="128" stroke-dasharray="1 6" opacity=".8"/>
+      <path d="M0 0l117-54a128 128 0 0 0-110-74z" fill="currentColor" fill-opacity=".16"/>
+      <path d="M-139 0h278M0-149v290" opacity=".4"/>
+    </g>
+    <path d="M65 49l29-12 28 11v32L94 92 65 80zm29-12v55M65 49l29 12 28-13M205 49l30-12 23 10v25l-30 12-23-9zm0 0 23 10 30-12m-30 12v25" stroke-dasharray="1 5" stroke-width="3.2"/>
+    <circle cx="155" cy="69" r="5" fill="currentColor"/><circle cx="235" cy="54" r="4" fill="#ffd68e" stroke="none"/>
+  </symbol>
+  <symbol id="opcua_demo" viewBox="0 0 320 128">
+    <path d="M107 38h43v54h45M107 90h28V38h60M150 65h45" stroke-dasharray="4 5" opacity=".75"/>
+    <g fill="currentColor" fill-opacity=".12">
+      <rect x="48" y="26" width="60" height="24" rx="5"/><rect x="48" y="52" width="60" height="24" rx="5"/><rect x="48" y="78" width="60" height="24" rx="5"/>
+      <rect x="195" y="21" width="73" height="85" rx="6"/>
+    </g>
+    <path d="M59 38h17M59 64h17M59 90h17M207 36h29m-29 55h44"/>
+    <path d="M94 38h.1M94 64h.1M94 90h.1" stroke-width="6"/>
+    <path d="M206 65h8l6-11 8 25 9-34 9 20h10" stroke="#ffd27b"/>
+  </symbol>
+  <symbol id="ess_analysis" viewBox="0 0 320 128">
+    <path d="M15 90h55M250 90h55M37 107h245M0 36h37l10 21 12-42 8 21h29m135 0h68" opacity=".4"/>
+    <rect x="95" y="29" width="126" height="73" rx="10" fill="currentColor" fill-opacity=".08"/>
+    <path d="M222 52h9v28h-9"/>
+    <path d="M110 42h18v47h-18zm26 0h18v47h-18zm26 0h18v47h-18z" fill="currentColor" stroke="none"/>
+    <path d="M188 42h18v47h-18z" stroke-dasharray="3 4"/>
+    <path d="M65 74l13-20-4 14h10L70 88l4-14z" stroke="#ffcf78" fill="#ffcf78"/>
+  </symbol>
+  <symbol id="taz_fft_demo" viewBox="0 0 320 128">
+    <path d="M23 63h114m45 35h115" opacity=".5"/>
+    <path d="M23 63q6-21 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0" opacity=".45"/>
+    <path d="M23 63c12-95 26 95 38 0s26 95 38 0 26 95 38 0"/>
+    <path d="M147 62h22m-8-8 8 8-8 8" stroke="#ffcf78"/>
+    <path d="M188 95v-6m9 6V76m9 19V49m9 46V25m9 70V66m9 29V84m9 11V73m9 22V56m9 39V44m9 51V71m9 24V86m9 9V82" stroke-width="5"/>
+  </symbol>
+  <symbol id="asset_hierachy" viewBox="0 0 320 128">
+    <path d="M160 35v12H88v14m72-14h72v14M88 79v12H54v12m34-12h34v12m110-24v12h-34v12m34-12h34v12" opacity=".7"/>
+    <g fill="currentColor" fill-opacity=".18">
+      <rect x="133" y="13" width="54" height="22" rx="5"/><rect x="67" y="60" width="42" height="19" rx="4"/><rect x="211" y="60" width="42" height="19" rx="4"/>
+      <circle cx="54" cy="108" r="7"/><circle cx="122" cy="108" r="7"/><circle cx="198" cy="108" r="7"/><circle cx="266" cy="108" r="7"/>
+    </g>
+    <path d="M150 24h20M81 69h14m30-8h38m-38 9h23m-23 9h31" opacity=".65"/>
+    <path d="M160 35v12h72v13m0 19v12h34v9" stroke="#ffd27b"/><circle cx="266" cy="108" r="4" fill="#ffd27b" stroke="none"/>
+  </symbol>
+  <symbol id="humanoid_digital_twin" viewBox="0 0 320 128">
+    <path d="M81 39V17h23M216 17h23v22M81 89v22h23M216 111h23V89M160 8v112M64 64h192" opacity=".4"/>
+    <path d="M151 12h18v16l-9 5-9-5zM144 39l16-4 16 4-4 26-12 7-12-7z" fill="currentColor" fill-opacity=".2"/>
+    <path d="M143 41l-16 17-22-11M177 41l17 17 19-21M152 70l-7 21-11 22h-10m44-43 16 17 5 26h10" stroke-width="5"/>
+    <path d="M127 58h.1M194 58h.1M145 91h.1M184 87h.1" stroke-width="10" stroke="#ffcf90"/>
+    <path d="M156 21h8M153 45h14m-14 6h14m-49 19q-32-16-6-46m96 46q28-10 8-52" stroke-dasharray="2 4"/>
+  </symbol>
+  <symbol id="sql_cte" viewBox="0 0 320 128">
+    <rect x="53" y="17" width="214" height="94" rx="7" fill="currentColor" fill-opacity=".06"/>
+    <path d="M53 36h214M162 36v75M176 53h74v42h-74zM176 67h74m-74 14h74M202 53v42m23-42v42" opacity=".6"/>
+    <path d="M67 26h.1m8 0h.1m8 0h.1M69 53h22m7 0h30m-48 14h23m8 0h29M69 81h26m7 0h15M69 95h40" stroke-width="4"/>
+    <path d="M71 67h.1M119 95h12M183 60h11m15 0h9m13 0h12" stroke-width="4" stroke="#ffda83"/>
+  </symbol>
+  <symbol id="data_viewer" viewBox="0 0 320 128">
+    <rect x="100" y="19" width="59" height="86" fill="currentColor" fill-opacity=".16" stroke-dasharray="3 3"/>
+    <path d="M28 62h258M28 103h258M28 19v84" opacity=".4"/>
+    <path d="M28 75l16-5 12 6 12-17 14 9 13-4 12 10 8-28 7 20 7-36 14 56 7-24 17 16 17-10 24 5 13-6 21 7 18-4 24 6"/>
+    <circle cx="206" cy="53" r="27" fill="#12384e" stroke-width="3"/>
+    <path d="M227 72l23 22" stroke-width="8"/>
+    <path d="M185 53h8l6-12 7 27 9-34 3 19h9" stroke="#ffda83"/>
+  </symbol>
+  <symbol id="opcua_client_demo" viewBox="0 0 320 128">
+    <g fill="currentColor" fill-opacity=".12">
+      <rect x="28" y="23" width="70" height="34" rx="4"/><rect x="28" y="73" width="70" height="34" rx="4"/>
+      <circle cx="157" cy="65" r="22"/><rect x="216" y="38" width="76" height="55" rx="5"/>
+    </g>
+    <path d="M39 40h11l6-8 9 14 9-9 11 2M39 93l15-8 8 9 11 3 12-10M98 40h14l22 18m-36 32h14l22-18m45-7h37m-8-7 8 7-8 7M148 65h18m-9-9v18"/>
+    <path d="M227 78l11-11 7 5 10-20 11 13 14-15" stroke="#ffd280" stroke-width="3"/>
+  </symbol>
+  <symbol id="vibration_analysis" viewBox="0 0 320 128">
+    <path d="M106 9h83l25 24v86H106zM189 9v24h25" fill="currentColor" fill-opacity=".08"/>
+    <path d="M121 26h42m-42 10h21m-21 54h46m-46 11h25" stroke-width="4"/>
+    <path d="M23 62h47l6-9 8 22 9-27 10 23 7-9h22l7-8 8 13 7-22 8 30 10-31 8 20 8-7 9 5h33l8-13 8 23 7-10h41" stroke-width="2.5"/>
+    <circle cx="191" cy="95" r="13" stroke="#ffcf78"/><path d="M185 95l4 4 8-9" stroke="#ffcf78"/>
+  </symbol>
+  <symbol id="robot_motion" viewBox="0 0 320 128">
+    <g opacity=".48" stroke-dasharray="4 6"><path d="M28 99C48 24 117 7 177 26S273 62 300 95M30 111h260"/><ellipse cx="158" cy="104" rx="89" ry="12"/></g>
+    <path d="M117 105l34-26 15-37 24 23 21-10M147 79l39 4 14 23M166 42l-26-1-22 19" stroke-width="5"/>
+    <circle cx="173" cy="27" r="10" fill="currentColor"/>
+    <path d="M117 105h.1M151 79h.1M166 42h.1M186 83h.1M200 106h.1M118 60h.1M211 55h.1" stroke="#ffd689" stroke-width="9"/>
+    <path opacity=".5" d="M75 66h28M52 81h57M77 95h13"/>
+  </symbol>
+  <symbol id="monitoring_prom" viewBox="0 0 320 128">
+    <path d="M36 92a65 65 0 1 1 130 0" stroke-width="10" opacity=".23"/>
+    <path d="M36 92a65 65 0 0 1 104-52" stroke-width="10"/>
+    <path d="M101 92l35-46" stroke="#ffcf78" stroke-width="4"/><circle cx="101" cy="92" r="8" fill="currentColor"/>
+    <path d="M189 28h94m-94 33h94m-94 33h94" stroke-width="8" opacity=".2"/>
+    <path d="M189 28h61m-61 33h82m-82 33h35" stroke-width="8"/>
+    <path d="M101 43v-6M66 57l-5-5m80 5 5-5"/>
+  </symbol>
+  <symbol id="driver_behavior" viewBox="0 0 320 128">
+    <path d="M25 91h266M49 102h224M53 76l6-14 33-9 29-25h65l44 27 33 6 9 17v4h-16m-36 0H111m-39 0H54z" fill="currentColor" fill-opacity=".1"/>
+    <path d="M108 54l18-18h54l30 18zM156 38v16M57 69h20m168 0h22m-116-7h12"/>
+    <circle cx="91" cy="80" r="16" stroke-width="4"/><circle cx="238" cy="80" r="16" stroke-width="4"/>
+    <path d="M91 80h.1M238 80h.1" stroke-width="8"/>
+    <path d="M24 41h54M30 28h35m158 1h62m-10-10 10 10-10 10" stroke="#ffda83"/>
+  </symbol>
+  <symbol id="garmin_watch" viewBox="0 0 320 128">
+    <path d="M137 30l6-22h34l6 22m-46 68 6 22h34l6-22" fill="currentColor" fill-opacity=".25"/>
+    <circle cx="160" cy="64" r="41" stroke-width="4"/>
+    <circle cx="160" cy="64" r="33" stroke-dasharray="2 7" opacity=".6"/>
+    <path d="M203 58v12" stroke-width="5"/>
+    <path d="M18 64h51l7-13 9 26 8-13h47l7-7 8 14 9-27 8 37 9-17h37l9-15 9 29 9-14h54" stroke-width="2.7" stroke="#ffca85"/>
+  </symbol>
+  <symbol id="binance" viewBox="0 0 320 128">
+    <path d="M36 32h248M36 64h248M36 96h248" opacity=".35" stroke-dasharray="3 5"/>
+    <path d="M53 95V61m24 43V79m24 3V32m24 43V52m24 40V46m24 16V22m24 42V33m24 42V45m24 14V16m24 39V28"/>
+    <path d="M53 86V72m48-3V45m48 34V60m24-10V31m72 17V25" stroke-width="11" stroke-linecap="butt"/>
+    <path d="M77 98V85m48-15V56m72-2V41m24 25V52m48-5V34" stroke="#ffcc82" stroke-width="11" stroke-linecap="butt"/>
+    <path d="M32 95Q109 14 152 82T283 25" opacity=".55"/>
+  </symbol>
+  <symbol id="finace_analysis" viewBox="0 0 320 128">
+    <path d="M45 19v88h230M45 79h230M45 49h230" opacity=".42"/>
+    <path d="M61 101V90m27 11V78m27 23V70m27 31V85m27 16V59m27 42V48m27 53V65m27 36V41" stroke-width="13" stroke-linecap="butt" opacity=".53"/>
+    <path d="M61 75l27-22 27 3 27 12 27-26 27-12 27 15 37-26m-14 1 14-1-4 14" stroke-width="3" stroke="#ffda83"/>
+  </symbol>
+</svg>

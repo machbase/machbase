@@ -195,6 +195,23 @@ def check(root, baseline=None):
         hidden = {p for p in paths if p.startswith(url_base + 'tql/chart/') and p != url_base + 'tql/chart/'}
         if len(set(in_tree)) != len(in_tree) or (paths - set(in_tree)) - hidden or set(in_tree) - paths:
             problems.append((lang, 'missing or duplicate entries in navigation', sorted(paths - set(in_tree) - hidden)))
+        # Each case must have a localized page, a local illustration and a Markdown link.
+        gallery = base / 'showcases'
+        cards = html.fromstring((gallery / 'index.html').read_text()).xpath('//a[@class="showcase-card"]')
+        targets = {path for path in paths if path.startswith(url_base + 'showcases/') and path != url_base + 'showcases/'}
+        if len(cards) != len(targets) or {card.get('href') for card in cards} != targets:
+            problems.append((lang, 'missing or duplicated showcase'))
+        article_md = (gallery / 'index.md').read_text()
+        for card in cards:
+            target = card.get('href')
+            if f']({target})' not in article_md:
+                problems.append((target, 'missing from showcase Markdown'))
+            art = card.xpath('.//use/@href')
+            if len(art) != 1 or not art[0].endswith('#' + target.rstrip('/').split('/')[-1]):
+                problems.append((target, 'wrong showcase illustration'))
+            elif not (root / urlsplit(art[0]).path.lstrip('/')).is_file():
+                problems.append((target, 'missing illustration file'))
+        counts['showcases'] += len(cards)
         sitemap = ET.parse(root / lang / 'sitemap.xml')
         urls = {urlsplit(e.text).path for e in sitemap.iter() if e.tag.endswith('}loc')}
         if paths != {p for p in urls if p.startswith(url_base)}:

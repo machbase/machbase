@@ -18,6 +18,8 @@ const views = [
   ['query-mobile','/kr/neo/api-http/query/',390,844],
   ['search-en','/neo/',1280,900],
   ['tql-dark','/kr/neo/tql/',1440,960],
+  ['showcases','/kr/neo/showcases/',1440,1060],
+  ['showcases-mobile','/kr/neo/showcases/',390,844],
   ['charts','/kr/neo/tql/chart/',1440,960]
 ];
 

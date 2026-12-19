@@ -65,6 +65,9 @@ async function inspect(browser,lang,urls,width) {
           if(innerWidth>1000 && document.querySelector('.language-picker').getBoundingClientRect().bottom<innerHeight-3)
             issues.push('language selector');
         }
+        for(const title of list('.showcase-card strong')){
+          if(title.clientWidth<160 || title.scrollWidth>title.clientWidth+1) issues.push('showcase title clipped');
+        }
         for(const el of list('main,.hero,.prose .hextra-code-block,.table-wrap,.hextra-tabs-panel,.prose img,.prose iframe, .nav-cards a')){
           const r=el.getBoundingClientRect();
           if(!r.width)continue;
@@ -216,10 +219,28 @@ async function actions(browser,lang) {
     await go('tql/chart/line/basic_line/');
     assert.equal(await p.locator('#neo-tree a[aria-current=page]').getAttribute('href'),prefix+'neo/tql/chart/line/basic_line/');
     await go('showcases/');
-    const posters=await p.locator('article a.hextra-card img');
-    await posters.evaluateAll(list=>list.forEach(img=>img.loading='eager'));
-    await p.waitForFunction(()=>document.querySelectorAll('.video-placeholder').length===20);
-    assert.equal(await p.locator('a.hextra-card[href]').count(),20);
+    const cards=p.locator('article .showcase-card');
+    const urls=await cards.evaluateAll(nodes=>nodes.map(a=>a.pathname));
+    assert.equal(new Set(urls).size,20);
+    assert(urls.every(url=>url.startsWith(prefix+'neo/showcases/')));
+    const filters=p.locator('.showcase-filters button');
+    assert.equal(await filters.count(),5);
+    for(const button of await filters.all()){
+      await button.click();
+      const topic=await button.getAttribute('data-topic');
+      const count=Number(await button.locator('span').innerText());
+      const visible=await p.locator('.showcase-card:visible').evaluateAll(ns=>ns.map(n=>n.dataset.group));
+      assert.equal(visible.length,count);
+      assert(visible.every(value=>topic==='all'||value===topic));
+    }
+    await p.reload();
+    assert.equal(await p.locator('.showcase-filters [aria-pressed=true]').getAttribute('data-topic'),'analytics');
+    assert(await p.locator('.language-picker a[data-lang]').evaluateAll(links=>
+      links.every(link=>new URL(link.href).searchParams.get('topic')==='analytics')));
+    await filters.first().click();
+    assert.equal(await p.locator('.showcase-card:visible').count(),20);
+    await cards.first().click();
+    await p.waitForURL(origin+urls[0]);
     await go('releases/#latest-version-hahahugoshortcode196s0hbhb');
     await p.waitForURL(root+'releases/#latest-version');
     const packages=await p.locator('article a[href*="/neo-server/releases/download/"]').evaluateAll(links=>links.map(a=>a.pathname));
@@ -286,6 +307,9 @@ async function switching(browser) {
     await p.locator('.language-picker a[data-lang=kr]').click();
     await p.waitForURL(origin+'/kr/neo/');
     assert.equal(await p.locator('[role=tabpanel]:visible').count(),3);
+    await p.goto(origin+'/kr/neo/showcases/');
+    assert.equal(await p.locator('.showcase-card:visible').count(),20);
+    assert(!await p.locator('.showcase-filters').isVisible());
   }finally{await p.close();}
   console.log('Language switch at section links, mobile drawer and basic navigation without scripts passed');
 }

@@ -14,6 +14,7 @@
   </footer>
 {{- end }}
 <footer class="manual-links">
+  {{ if eq .Path "/neo/showcases" }}<button type="button" data-top>{{ T "dbmsToTop" }} ↑</button>{{ end }}
   {{- with .GitInfo }}<span>{{ T "lastUpdated" }} {{ .AuthorDate.Format "2006-01-02" }}</span>{{ end }}
   {{- with .OutputFormats.Get "markdown" }}
     <button type="button" data-copy-page>{{ T "neoCopyPage" }}</button>

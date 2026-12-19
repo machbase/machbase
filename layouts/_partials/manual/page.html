@@ -1,6 +1,7 @@
 {{- $product := .Section -}}
 {{- $neo := eq $product "neo" -}}
 {{- $root := .Site.GetPage (printf "/%s" $product) -}}
+{{- $gallery := eq .Path "/neo/showcases" -}}
 {{- $home := eq .RelPermalink $root.RelPermalink -}}
 {{- $toc := and (not $home) (ne .Params.toc false) (gt (len .Fragments.Identifiers) 0) -}}
 {{- $lang := .Language.Lang -}}
@@ -66,7 +67,7 @@ button.menu-btn,button.theme,button[data-find],button[data-top],.drawer-link{dis
 </style>
 </noscript>
 </head>
-<body class="{{ $product }}{{ if $home }} manual-home{{ end }}" data-base="{{ $root.RelPermalink }}" data-search="{{ $search }}"{{ if $neo }} data-all-search="{{ relURL (printf "%s.search-data.json" $lang) }}"{{ end }} data-detail-parent="{{ if $neo }}tql/chart/{{ else }}sql/functions/{{ end }}">
+<body class="{{ $product }}{{ if $home }} manual-home{{ end }}{{ if $gallery }} neo-gallery{{ end }}" data-base="{{ $root.RelPermalink }}" data-search="{{ $search }}"{{ if $neo }} data-all-search="{{ relURL (printf "%s.search-data.json" $lang) }}"{{ end }} data-detail-parent="{{ if $neo }}tql/chart/{{ else }}sql/functions/{{ end }}">
 <a class="skip" href="#content">{{ T "dbmsSkip" }}</a>
 <header class="top"><div class="top-wrap">
 <noscript><a class="drawer-link" href="#{{ $product }}-nav" aria-label="{{ T "dbmsOpen" }}">
@@ -135,7 +136,7 @@ button.menu-btn,button.theme,button[data-find],button[data-top],.drawer-link{dis
 </footer>
 {{ end }}
 </main>
-{{ if not $home }}
+{{ if not (or $home $gallery) }}
 <aside class="on-page"><div class="toc-inner">
 {{ if $toc }}<strong>{{ T "dbmsOnPage" }}</strong>{{ .TableOfContents }}{{ end }}
 <div class="more">{{ if $neo }}<button type="button" data-copy-page>{{ T "neoCopyPage" }}</button>{{ end }}<button data-top>{{ T "dbmsToTop" }} ↑</button>

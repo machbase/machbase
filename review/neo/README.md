@@ -37,6 +37,7 @@
 | 동작 | 확인할 내용 | 화면 |
 |---|---|---|
 | 시작하기와 다운로드 | 산업용 로봇 사진, 공통 기준 버전, 설치와 연결, 처리와 시각화로 연결되는 작업 카드 여섯 개 | [한국어](../../static/images/neo/review/home-kr.png) · [영어](../../static/images/neo/review/home-en.png) · [일본어](../../static/images/neo/review/home-ja.png) |
+| [쇼케이스](http://localhost:12345/kr/neo/showcases/) | 20개 사례의 그림과 제목, 분야별 필터와 상세 문서 이동 | [목록](../../static/images/neo/review/showcases.png) · [모바일](../../static/images/neo/review/showcases-mobile.png) |
 | [SQL 에디터](http://localhost:12345/kr/neo/getting-started/sql-editor/#named-arg-types) | Named Args의 타입과 별칭, 시간대, 부호 없는 정수의 허용 범위 | [타입 지정 화면](../../static/images/neo/review/named-args.png) |
 | [HTTP 쿼리](http://localhost:12345/kr/neo/api-http/query/) | Python 탭 선택 후 다른 언어별 예제 그룹의 선택 상태, 코드 복사, 표의 가로 스크롤 | [데스크톱](../../static/images/neo/review/query-kr.png) · [모바일](../../static/images/neo/review/query-mobile.png) |
 | [TQL](http://localhost:12345/kr/neo/tql/) | 왼쪽 아래의 언어 선택기와 현재 페이지, 밝은 모드와 어두운 모드 전환 | [일본어 메뉴](../../static/images/neo/review/menu-ja.png) · [다크 모드](../../static/images/neo/review/tql-dark.png) |
@@ -80,8 +81,8 @@
   같은 문서의 절을 다른 두 언어로 바꾸는 연결은 10,212건입니다.
 - 기존에 누락된 타이머 아이콘 4개와 액체 차트 GIF 2개를 저장소 이력에서 복원했습니다.
   세 언어에서 해당 파일을 참조하는 곳은 총 21곳입니다.
-- 쇼케이스는 기존 YouTube 링크를 유지합니다. 외부 썸네일을 가져올 수 없을 때에도 카드 제목과
-  영상 링크를 사용할 수 있습니다. 자동 검사는 외부 동영상의 실제 재생까지 보장하지 않습니다.
+- 쇼케이스 목록은 로컬 그림을 사용합니다. 상세 문서의 기존 YouTube 링크를 유지합니다.
+  외부 동영상의 실제 재생은 자동 검사 범위에서 제외합니다.
 - 첫 화면 사진은 [KUKA Roboter GmbH, Bachmann의 주조 공정 로봇](https://commons.wikimedia.org/wiki/File:Automation_of_foundry_with_robot.jpg)입니다.
   저자와 사용 조건은 [사진 정보](../../data/dbms/photos.yaml)에서 확인할 수 있습니다.
 

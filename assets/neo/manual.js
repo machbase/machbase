@@ -147,18 +147,6 @@
     }
   }
 
-  // A publisher may remove a thumbnail while the linked showcase is still useful.
-  for (const poster of $$('.hextra-card img[src*="img.youtube.com/"]')) {
-    const fallback = () => {
-      const preview = elem('span','');
-      preview.className = 'video-placeholder';
-      preview.setAttribute('aria-hidden','true');
-      poster.replaceWith(preview);
-    };
-    if (poster.complete && !poster.naturalWidth) fallback();
-    else poster.addEventListener('error',fallback,{once:true});
-  }
-
   const zoom = $('#image-view');
   const large = $('img',zoom);
   for (const image of $$('.prose img')) {
