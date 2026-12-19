@@ -1,0 +1,19 @@
+{{- /* Keep the authored Markdown intact, including the raw HTTP transcripts. */ -}}
+{{- $body := .Content -}}
+{{- if eq .Path "/neo/releases" -}}
+  {{- /* Without a fixed id, Hugo puts a generated shortcode number in these URLs. */ -}}
+  {{- $body = replaceRE `(id="|href="#)[^"]*-hahahugoshortcode[0-9]+s0hbhb"` `${1}latest-version"` $body -}}
+  {{- $body = replaceRE `(id="|href="#)[^"]*-hahahugoshortcode[0-9]+s[0-9]+hbhb"` `${1}changes"` $body -}}
+{{- end -}}
+{{- if in $body "<code>\x60\x60\x60http" -}}
+  {{- $body = replaceRE "(?s)<code>\x60{3}http\\n(.*?)\\n\x60{3}\\s*</code>" `<code class="language-http" data-lang="http">${1}</code>` $body -}}
+{{- end -}}
+{{- /* Give each panel a readable caption when JavaScript is disabled. */ -}}
+{{- if in $body "hextra-tabs-panel" -}}
+  {{- range findRESubmatch `(?s)<button [^>]*id="(tabs-tab-[^"]+)" role="tab"[^>]*>(.*?)</button>` $body -}}
+    {{- $attr := printf `aria-labelledby="%s"` (index . 1) -}}
+    {{- $name := index . 2 | plainify | htmlUnescape | htmlEscape -}}
+    {{- $body = replace $body $attr (printf `%s data-tab-title="%s"` $attr $name) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $body -}}

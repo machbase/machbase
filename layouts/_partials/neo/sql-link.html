@@ -1,0 +1,5 @@
+{{- with .Site.GetPage "/dbms/sql" -}}
+  <a class="sql-reference" href="{{ .RelPermalink }}" title="{{ .Title }} · {{ T "dbms" }}">SQL <small>{{ T "dbms" }} <span aria-hidden="true">↗</span></small></a>
+{{- else -}}
+  {{- errorf "Missing DBMS SQL reference for %s" .Lang -}}
+{{- end -}}

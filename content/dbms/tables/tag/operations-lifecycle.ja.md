@@ -6,6 +6,7 @@ toc: true
 description: 観測行とタグ登録情報を区別して削除し、再送した測定値が残る条件を確認します。
 nextstep: tables/tag/tag-data-update-correction
 aliases:
+  - /neo/sql/remove-duplicate/
   - /dbms/tag-table-usage/operations-lifecycle/
   - /dbms-9.0/tag-table-usage/operations-lifecycle/
 ---

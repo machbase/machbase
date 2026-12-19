@@ -1,0 +1,73 @@
+/* The same menu links appear in both manual layouts and Hextra's navbar. */
+.products, .hextra-nav-container > nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 23px);
+  height: 100%;
+  white-space: nowrap;
+}
+.products { margin-left: 12px; }
+.product-link {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 100%;
+  padding-top: 3px;
+  border-bottom: 3px solid transparent;
+  color: var(--dim, #53687b);
+  font: 600 14px/1.5 var(--body, system-ui, sans-serif);
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.product-link:hover, .product-link[aria-current] {
+  color: var(--brand, #006c63);
+  text-decoration: none;
+}
+.product-link[aria-current] { border-color: currentColor; }
+.product-link:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.mobile-products { display: none; }
+@media (max-width: 1210px) {
+  .top-wrap { padding: 0 16px; gap: 14px; }
+  .products { gap: 14px; margin-left: 0; }
+  .search-button { min-width: auto; }
+  .search-button kbd { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  .product-link { font-size: 13px; }
+  .search-button span { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1000px) {
+  .top-wrap { padding: 0 10px; gap: 10px; }
+  .products { gap: 10px; }
+  .brand img { width: 104px; }
+}
+@media (max-width: 767px) {
+  .products, .hextra-nav-container > nav > .product-link { display: none; }
+  .manual-nav { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .manual-tree { padding-top: 15px; }
+  .mobile-products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+    flex-shrink: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line, #dce4e8);
+  }
+  .mobile-products .product-link {
+    height: auto;
+    font-size: 13px;
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 9px;
+    white-space: normal;
+  }
+  .mobile-products .product-link[aria-current] { background: var(--tint, #e2f6ef); }
+}
+@media (max-width: 375px) {
+  .mobile-products { padding-inline: 10px; }
+  .mobile-products .product-link { font-size: 12px; padding-inline: 5px; }
+}
+@media (min-width: 520px) and (max-width: 767px) and (max-height: 450px) {
+  .mobile-products { padding-block: 6px; }
+  .mobile-products .product-link { padding-block: 4px; }
+}

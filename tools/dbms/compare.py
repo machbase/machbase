@@ -73,8 +73,15 @@ def compare(original, current):
             search = json.loads((site / f'{lang}.search-data.json').read_text())
             return tuple({p for p in collection if not p.startswith(section)} for collection in (urls, search))
 
-        if other_products(original) != other_products(current):
-            raise SystemExit(f'{lang}: non-DBMS search or sitemap paths changed')
+        neo = LANGS[lang] + 'neo/'
+        former = {neo + 'sql/' + topic for topic in (
+            '', 'tag-table/', 'tag-stat/', 'rollup/', 'outlier-remove/', 'remove-duplicate/',
+            'storage-size/', 'backup-mount/')}
+        for prior, present in zip(other_products(original), other_products(current)):
+            if former <= prior and not former & present:
+                prior = (prior - former) | {neo + 'getting-started/sql-editor/'}
+            if prior != present:
+                raise SystemExit(f'{lang}: non-DBMS search or sitemap paths changed')
         before, after = (document_paths(site, lang) for site in (original, current))
         previous = destinations(original, lang, before)
         redirects = destinations(current, lang, after)

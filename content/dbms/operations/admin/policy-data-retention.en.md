@@ -5,6 +5,7 @@ weight: 60
 toc: true
 description: "Choose the time basis for deletion and check when the next job runs after initial setup, a delay, or a restart."
 aliases:
+  - /neo/sql/storage-size/
   - /dbms/operations-configuration-recovery/policy-data-retention/
   - /dbms-9.0/operations-configuration-recovery/policy-data-retention/
 ---

@@ -23,7 +23,7 @@ CREATE ROLLUP _tag_rollup_sec FROM tag INTERVAL 1 SEC;
 CREATE ROLLUP _tag_rollup_min FROM _tag_rollup_sec INTERVAL 1 MIN;
 CREATE ROLLUP _tag_rollup_hour FROM _tag_rollup_min INTERVAL 1 HOUR;
 ```
-TAG テーブルの詳細は [TAG テーブル](/neo/sql/tag-table/) を参照してください。
+設定方法は [TAG テーブル](/ja/dbms/tables/tag/)と [ROLLUP による集計](/ja/dbms/tables/rollup/)を参照してください。
 
 ## ダッシュボード
 ### 画面構成

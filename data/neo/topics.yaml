@@ -1,0 +1,19 @@
+getting-started/installation: 설치|install|installation|インストール
+getting-started/webui: webui|웹 UI|웹 콘솔|Web コンソール
+getting-started/start-stop: 서버 시작|서버 종료|서버 기동|start|stop|start server|サーバー起動
+releases: 다운로드|download|releases|ダウンロード
+api-http: http|http api|rest|rest api
+api-http/query: /db/query|HTTP 쿼리|HTTP query|HTTP クエリ
+api-http/write: /db/write|HTTP 입력|HTTP write|HTTP 書き込み
+api-mqtt: mqtt|mqtt api
+security: api 보안|인증|api security|api token|API セキュリティ|認証
+dashboard: 대시보드|dashboard|dashboards|ダッシュボード
+getting-started/sql-editor: SQL|SQL editor|SQL 에디터|SQL 편집기|SQL エディター|Named Args
+tql: tql
+jsh: jsh
+tql/chart: chart|chart()|차트|チャート
+tql/geomap: geomap|지도|地図
+tutorials: tutorials|튜토리얼|チュートリアル
+bridges: 브리지|bridge|bridges|ブリッジ
+showcases: 쇼케이스|showcases|ショーケース
+tag-analyzer: Tag Analyzer|태그 분석|タグ分析

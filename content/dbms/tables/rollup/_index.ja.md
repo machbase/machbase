@@ -6,6 +6,7 @@ toc: true
 description: 時間軸 TAG の集計間隔と実行周期を設定し、センサー別の統計、品質条件、補正後の再集計を確認します。
 nextstep: tables/rollup/overview-use-criteria
 aliases:
+  - /neo/sql/rollup/
   - /dbms/tag-rollup-usage/
   - /dbms-9.0/tag-rollup-usage/
 ---

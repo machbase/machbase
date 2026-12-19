@@ -23,7 +23,7 @@ aliases:
 | 아직 서버가 없음 | [Linux 설치](/kr/dbms/operations/install/standard-edition/#linux), [Windows 설치](/kr/dbms/operations/install/standard-edition/#windows) 또는 [설치 방식 선택](/kr/dbms/operations/install/) |
 | 서버가 있고 터미널을 사용 중 | 아래의 [1. 접속](#connect) |
 | 이미 `Mach>`가 표시됨 | [2. 버전 확인](#read-only) |
-| Neo에서 SQL 편집기를 사용 중 | [연결 대상 확인](/kr/neo/sql/) 후 [2. 버전 확인](#read-only). `SHOW`, `DESC`, `EXIT`는 machsql에서만 따라 합니다. |
+| Neo에서 SQL 편집기를 사용 중 | [연결 대상 확인](/kr/neo/getting-started/sql-editor/) 후 [2. 버전 확인](#read-only). `SHOW`, `DESC`, `EXIT`는 machsql에서만 따라 합니다. |
 
 예시는 같은 컴퓨터에서 실행 중인 서버 `127.0.0.1:5656`을 사용합니다. 서버가 다른 장비에 있으면
 그 장비의 주소와 SQL 포트를 지정하세요. Cluster에서는 **Broker**에 연결합니다.

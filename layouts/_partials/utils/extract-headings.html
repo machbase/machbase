@@ -13,14 +13,26 @@ The scratchpad must be initialized with empty slices before calling this functio
 */ -}}
 
 {{- range $heading := index .target.Headings -}}
+  {{- $id := $heading.ID -}}
+  {{- $text := $heading.Title -}}
+  {{- /* Hugo indexes shortcodes before expanding the version in Neo release headings. */ -}}
+  {{- if in $text "HAHAHUGOSHORTCODE" -}}
+    {{- $name := replaceRE `-hahahugoshortcode[0-9]+s[0-9]+hbhb$` "" $id -}}
+    {{- $release := dict "latest-version" "latest-version" "최신-버전" "latest-version"
+                        "changes" "changes" "whats-changed" "changes" "변경-사항" "changes" -}}
+    {{- with index $release $name -}}
+      {{- $id = . -}}
+      {{- $text = replaceRE `HAHAHUGOSHORTCODE[0-9]+s[0-9]+HBHB` site.Params.latestNeoVer $text -}}
+    {{- end -}}
+  {{- end -}}
   {{- if and (eq $heading.Level 0) (not $heading.Title) -}}
     {{- $.scratch.Add "keys" (slice $heading.Title) -}}
   {{- else -}}
-    {{- $key := (printf "%s#%s" $heading.ID ($heading.Title | plainify | htmlUnescape)) -}}
+    {{- $key := (printf "%s#%s" $id ($text | plainify | htmlUnescape)) -}}
     {{- $.scratch.Add "keys" (slice $key) -}}
   {{- end -}}
 
-  {{- $title := (printf "<h%d>%s" $heading.Level $heading.Title) | htmlUnescape -}}
+  {{- $title := (printf "<h%d>%s" $heading.Level $text) | htmlUnescape -}}
   {{- $.scratch.Add "titles" (slice $title) -}}
 
   {{- partial "utils/extract-headings.html" (dict

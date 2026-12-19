@@ -22,7 +22,7 @@ CREATE ROLLUP _tag_rollup_sec FROM tag INTERVAL 1 SEC;
 CREATE ROLLUP _tag_rollup_min FROM _tag_rollup_sec INTERVAL 1 MIN;
 CREATE ROLLUP _tag_rollup_hour FROM _tag_rollup_min INTERVAL 1 HOUR;
 ```
-※ For more details about Tag Tables, refer to the Machbase manual (Feature and Tables > Tag Table).  
+See [TAG tables](/dbms/tables/tag/) and [ROLLUP aggregation](/dbms/tables/rollup/) for setup instructions.
 
 ## Dashboard
 ### Screen Layout

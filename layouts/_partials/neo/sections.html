@@ -1,0 +1,6 @@
+{{- /* Use rendered headings in reading order. This includes titles inside steps and tabs. */ -}}
+{{- $ids := slice -}}
+{{- range findRESubmatch `<span[^>]* id="([^"]+)"[^>]*></span>\s*<a [^>]*class="subheading-anchor"` (partialCached "neo/content.html" . .Lang .Path) -}}
+  {{- $ids = $ids | append (index . 1 | htmlUnescape) -}}
+{{- end -}}
+{{- return $ids -}}

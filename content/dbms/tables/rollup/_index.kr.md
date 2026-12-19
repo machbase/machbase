@@ -6,6 +6,7 @@ toc: true
 description: 시간축 TAG의 집계 간격과 실행 주기를 정하고 센서별 통계, 품질 조건, 보정 후 재구성을 확인합니다.
 nextstep: tables/rollup/overview-use-criteria
 aliases:
+  - /neo/sql/rollup/
   - /dbms/tag-rollup-usage/
   - /dbms-9.0/tag-rollup-usage/
 ---

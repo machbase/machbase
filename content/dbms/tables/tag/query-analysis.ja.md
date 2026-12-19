@@ -6,6 +6,7 @@ toc: true
 description: 期間の境界と小数を含む距離の境界を指定し、BASETIME と BASEDISTANCE の STAT 列を確認します。
 nextstep: tables/tag/index-performance
 aliases:
+  - /neo/sql/tag-stat/
   - /dbms/tag-table-usage/query-analysis/
   - /dbms-9.0/tag-table-usage/query-analysis/
 ---

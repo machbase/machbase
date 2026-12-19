@@ -19,7 +19,7 @@ aliases:
 | Linux でこれから導入する | [Linux でのインストールと起動](/ja/dbms/operations/install/standard-edition/#linux) | `machadmin -e` でサーバーの状態を確認します。 |
 | Windows を使用中 | [Windows へのインストール](/ja/dbms/operations/install/standard-edition/#windows) | サービスの状態と接続ポートを確認します。 |
 | 起動済みのサーバーがある | [10 分で試す SQL](/ja/dbms/getting-started/quick-start/) | サービス開始イベントを記録し、発生時刻と到着時刻を比較します。 |
-| Neo の Web 画面を使用中 | [SQL エディター](/ja/neo/sql/) | 実習用 DB に接続し、照会結果を表で確認します。 |
+| Neo の Web 画面を使用中 | [SQL エディター](/ja/neo/getting-started/sql-editor/) | 実習用 DB に接続し、照会結果を表で確認します。 |
 
 ## 最初の入力から分析まで {#from-first-insert-to-analysis}
 

@@ -12,6 +12,8 @@ Open your web browser and navigate to [http://127.0.0.1:5654/](http://127.0.0.1:
 
 {{< figure src="/images/web-login.png" width="600" >}}
 
+After signing in, open the [SQL editor](/neo/getting-started/sql-editor/) to run a query and inspect the results.
+
 ## Change password
 
 For security reasons, it is recommended to change the default password before enabling remote access.

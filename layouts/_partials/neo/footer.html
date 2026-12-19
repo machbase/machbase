@@ -1,0 +1,14 @@
+{{- if or .NextInSection .PrevInSection }}
+  <footer class="page-end">
+    {{- with .NextInSection }}<a href="{{ .RelPermalink }}"><small>{{ T "neoPrevious" }}</small>← {{ .LinkTitle }}</a>{{ end -}}
+    {{- with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>{{ T "neoNext" }}</small>{{ .LinkTitle }} →</a>{{ end -}}
+  </footer>
+{{- end }}
+<footer class="manual-links">
+  {{- with .GitInfo }}<span>{{ T "lastUpdated" }} {{ .AuthorDate.Format "2006-01-02" }}</span>{{ end }}
+  {{- with .OutputFormats.Get "markdown" }}
+    <button type="button" data-copy-page>{{ T "neoCopyPage" }}</button>
+    <a href="{{ .RelPermalink }}">{{ T "dbmsMD" }}</a>
+  {{- end }}
+  <a href="{{ relLangURL "neo/releases/" }}">{{ T "neoReleases" }}</a>
+</footer>

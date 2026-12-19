@@ -5,11 +5,14 @@ weight: 120
 toc: true
 description: 문법이 필요하면 키워드로, 계산 방법이 필요하면 함수로 찾습니다. 사용 중인 테이블의 지원 범위도 함께 확인하세요.
 aliases:
+  - /neo/sql/
   - /dbms/reference/sql/
   - /dbms-9.0/reference/sql/
 ---
 
 {{< dbms_since >}} 기본 SQL과 버전별 확장 문법을 함께 다룹니다. 문장을 실행하기 전에 해당 절에 표시된 지원 버전을 확인하세요.
+
+Neo 웹 화면에서 SQL을 실행하고 조회 결과를 차트나 CSV로 확인하려면 [Neo SQL 에디터](/kr/neo/getting-started/sql-editor/)를 참고하세요.
 
 ## 바로 찾기
 

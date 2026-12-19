@@ -22,14 +22,17 @@
 {{- end -}}
 
 <aside class="hextra-sidebar-container hx:flex hx:flex-col hx:print:hidden hx:md:top-16 hx:md:shrink-0 hx:md:w-64 hx:md:self-start hx:max-md:[transform:translate3d(0,-100%,0)] {{ $sidebarClass }}">
-  {{- if (site.Params.search.enable | default true) -}}
-    <div class="hx:px-4 hx:pt-4 hx:md:hidden">
-      {{ partial "search.html" (dict "location" "sidebar") }}
-    </div>
-  {{- end -}}
+  <nav class="mobile-products" aria-label="{{ T "dbmsProducts" }}">
+    {{ partial "manual/products.html" $context }}
+  </nav>
   <div class="hextra-scrollbar hx:overflow-y-auto hx:overflow-x-hidden hx:p-4 hx:grow hx:md:h-[calc(100vh-var(--navbar-height)-var(--menu-height))]">
-    <ul class="machbase-mobile-menu hx:flex hx:flex-col hx:gap-1 hx:md:hidden">
-      {{ template "sidebar-main" (dict "context" $currentSite.Home "pageURL" $pageURL "page" $context "toc" true) -}}
+    {{- if (site.Params.search.enable | default true) -}}
+      <div class="hx:md:hidden hx:pb-4">{{ partial "search.html" (dict "location" "sidebar") }}</div>
+    {{- end -}}
+    <ul class="hx:flex hx:flex-col hx:gap-1 hx:md:hidden">
+      {{ if $navRoot }}
+        {{ template "sidebar-main" (dict "context" $navRoot "page" $context "toc" true) }}
+      {{ end }}
       {{ template "sidebar-footer" }}
     </ul>
     {{- if $disableSidebar -}}
@@ -73,34 +76,11 @@
   {{- $pageURL := .page.RelPermalink -}}
   {{- $level := .level -}}
   {{- $toc := .toc | default false -}}
-  {{- $useMainMenu := and (eq $level 0) $toc -}}
-  {{- $menuNamesByPath := dict -}}
-
   {{- $items := where (union .context.RegularPages .context.Sections) "Params.sidebar.exclude" "!=" true -}}
-  {{- if $useMainMenu -}}
-    {{- $items = slice -}}
-    {{- range $menuItem := $page.Site.Menus.main -}}
-      {{- with $menuItem.Page -}}
-        {{- $menuPage := . -}}
-        {{- if ne $menuPage.Lang $page.Lang -}}
-          {{- range $menuPage.Translations -}}
-            {{- if eq .Lang $page.Lang -}}
-              {{- $menuPage = . -}}
-            {{- end -}}
-          {{- end -}}
-        {{- end -}}
-        {{- if ne $menuPage.Params.sidebar.exclude true -}}
-          {{- $items = $items | append $menuPage -}}
-          {{- $menuNamesByPath = merge $menuNamesByPath (dict $menuPage.Path (or (T $menuItem.Identifier) $menuItem.Name)) -}}
-        {{- end -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
 
   {{- if gt (len $items) 0 -}}
     {{- if eq $level 0 -}}
-      {{- $topLevelItems := cond $useMainMenu $items $items.ByWeight -}}
-      {{- range $topLevelItems }}
+      {{- range $items.ByWeight }}
         {{- if .Params.sidebar.separator -}}
           <li class="[word-break:break-word] hx:mt-5 hx:mb-2 hx:px-2 hx:py-1.5 hx:text-sm hx:font-semibold hx:text-gray-900 hx:first:mt-0 hx:dark:text-gray-100">
             <span class="hx:cursor-default">{{ partial "utils/title" . }}</span>
@@ -110,11 +90,6 @@
           {{- $shouldOpen := or (.Params.sidebar.open) (.IsAncestor $page) $active | default true }}
           <li class="{{ if $shouldOpen }}open{{ end }}">
             {{- $linkTitle := partial "utils/title" . -}}
-            {{- if $useMainMenu -}}
-              {{- with index $menuNamesByPath .Path -}}
-                {{- $linkTitle = . -}}
-              {{- end -}}
-            {{- end -}}
             {{- $link := .RelPermalink -}}
             {{- with .Params.sidebar.link -}}
               {{- $link = . -}}
@@ -126,10 +101,7 @@
             {{- if and $toc $active (ne .Params.toc false) -}}
               {{- template "sidebar-toc" dict "page" . -}}
             {{- end -}}
-            {{- /* The DBMS manual has its own sidebar. Link to its home from the product menu. */ -}}
-            {{- if ne .Section "dbms" -}}
-              {{- template "sidebar-tree" dict "context" . "page" $page "pageURL" $pageURL "level" (add $level 1) "toc" $toc -}}
-            {{- end -}}
+            {{- template "sidebar-tree" dict "context" . "page" $page "pageURL" $pageURL "level" (add $level 1) "toc" $toc -}}
           </li>
         {{- end -}}
       {{- end -}}
@@ -212,7 +184,7 @@
   {{- $external := strings.HasPrefix .link "http" -}}
   {{- $open := .open | default true -}}
   {{- $hasChildren := false -}}
-  {{- with .context }}{{ if and (ne .Section "dbms") (or .RegularPages .Sections) }}{{ $hasChildren = true }}{{ end }}{{ end -}}
+  {{- with .context }}{{ if or .RegularPages .Sections }}{{ $hasChildren = true }}{{ end }}{{ end -}}
   <div class="hextra-sidebar-item hx:group hx:relative hx:flex hx:items-center" data-active="{{ if .active }}true{{ else }}false{{ end }}">
     <a
       class="hx:flex hx:items-center hx:justify-between hx:gap-2 hx:grow hx:cursor-pointer hx:rounded-sm hx:px-2 hx:py-1.5 hx:text-sm hx:transition-colors [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]

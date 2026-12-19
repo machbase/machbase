@@ -1,0 +1,74 @@
+# Machbase Neo 매뉴얼 화면과 검증
+
+세 언어의 문서는 `content/neo/`에서 편집합니다. 각 언어의 첫 페이지가 `neo-manual` 레이아웃을
+하위 페이지에 적용합니다. 섹션 주소와 개별 Markdown 주소는 Hugo가 기존 규칙대로 생성합니다.
+[검토용 화면과 결과](../../review/neo/README.md)를 함께 확인할 수 있습니다.
+
+## 화면을 수정할 때
+
+- Neo와 DBMS가 공유하는 상단 바, 목차, 언어 선택기, 검색 창과 코드 복사는
+  `layouts/_partials/manual/`, `assets/manual/`에서 관리합니다.
+  첫 화면과 검색 순위는 제품별 템플릿과 스크립트가 담당합니다.
+- 상단과 모바일 제품 메뉴는 모든 매뉴얼이 `hugo.yaml`의 항목을 순서대로 사용합니다.
+  표시 이름과 활성 탭은 `layouts/_partials/navbar-link.html`에서 결정합니다.
+  쇼케이스 상세 문서에서는 쇼케이스만 강조합니다. Apps 문서는 기존 URL과 전체 검색에서 찾을 수 있습니다.
+- 왼쪽 여섯 그룹의 순서는 `data/neo/navigation.yaml`에 있습니다.
+  새 최상위 섹션을 추가하면 그룹에도 등록하세요.
+  `sidebar.exclude`가 있는 차트 문서는 차트 갤러리를 통해 열고, 현재 문서만 목차에 추가합니다.
+- 첫 화면과 버튼 표시는 `i18n/`에서, 검색어와 바로 가기는 `data/neo/`에서 관리합니다.
+  제품 버전은 사이트의 `latestNeoVer` 설정을 사용합니다.
+- 제목의 표시 순서가 같을 때 번역 페이지의 절 주소를 자동으로 연결합니다.
+  세 언어의 절 순서를 맞추고 기존에 공개한 제목 식별자를 보존하세요.
+  `releases`의 최신 버전과 변경 사항은 각각 `#latest-version`, `#changes`로 이동합니다.
+- 탭은 Hextra의 키보드 이동과 탭 그룹 동기화를 사용합니다. 예제의 코드와 실행 결과는 원문에서
+  수정합니다. 화면에서 보이는 HTTP 구분 기호와 줄 번호는 코드 복사 대상에서 제외합니다.
+- Neo 검색은 해당 언어의 `neo/search.json`을 먼저 읽습니다. 전체 매뉴얼을 선택하면
+  기존 사이트 색인을 추가로 읽고 Neo 밖의 결과를 합칩니다.
+
+## SQL 문서와 링크
+
+Neo의 SQL 메뉴와 첫 화면은 같은 언어의 DBMS SQL 레퍼런스를 엽니다.
+공통 문법과 테이블 기능은 `content/dbms/`에서 관리하고,
+에디터의 화면 조작은 `content/neo/getting-started/sql-editor.*.md`에서 안내합니다.
+
+- 이전 Neo SQL 주소는 해당 DBMS 문서의 `aliases`에 있습니다.
+  `data/neo/<언어>/sql_redirects.json`에서 빈 키는 기본 도착점이고, 나머지 키는 이전 절 식별자입니다.
+  도착 경로는 언어 접두사와 절 식별자를 포함합니다. 기존 절 이름이 없으면 해당 주제의 기본 위치로 이동합니다.
+- `layouts/alias.html`은 기존 HTML 주소의 쿼리 문자열을 유지합니다. JavaScript를 사용할 수 없을 때는
+  해당 주제의 DBMS 페이지를 엽니다. 이전 Markdown 본문은 따로 발행하지 않습니다.
+
+## 빌드와 정적 검사
+
+Hugo Extended 0.156.0, Python 3.10 이상과 lxml을 사용합니다. 변경 전 빌드가 있으면
+`--baseline`으로 경로와 Markdown, 코드, 탭 이름, 버전 배지, DBMS 출력을 대조합니다.
+
+```bash
+OUTPUT=$(mktemp -d)
+hugo --gc --minify --printUnusedTemplates --printI18nWarnings --destination "$OUTPUT"
+python3 tools/neo/check.py "$OUTPUT"
+python3 tools/dbms/check.py "$OUTPUT"
+```
+
+이전 빌드를 `BEFORE`에 지정한 경우 다음 명령을 추가합니다.
+
+```bash
+python3 tools/neo/check.py "$OUTPUT" --baseline "$BEFORE"
+python3 tools/dbms/compare.py "$BEFORE" "$OUTPUT"
+```
+
+## 브라우저 검사
+
+Playwright와 Chromium이 설치된 환경에서 진행합니다. 한국어·일본어 글꼴이 필요합니다.
+첫 터미널에서 `hugo server --bind 127.0.0.1 --port 12345`를 실행하고 두 번째 터미널에서 검사합니다.
+
+```bash
+node tools/neo/browser.cjs http://127.0.0.1:12345 --all --widths
+node tools/dbms/browser.cjs http://127.0.0.1:12345 --all --widths --navigation
+```
+
+기본 검사는 주요 사용자 동작과 대표 화면을 점검합니다. `--all`은 공개된 전 페이지,
+`--widths`는 320·390·768·1024·1440px를 선택합니다. 외부 사이트 요청은 차단하여
+썸네일을 불러오지 못할 때의 대체 표시도 확인합니다. 외부 동영상 재생은 별도로 확인하세요.
+
+화면을 갱신할 때만 `node tools/neo/capture.cjs http://127.0.0.1:12345`를 실행합니다.
+이 명령은 `static/images/neo/review/`의 캡처 9장을 다시 만듭니다.

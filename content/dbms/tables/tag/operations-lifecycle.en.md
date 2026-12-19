@@ -6,6 +6,7 @@ toc: true
 description: Delete observation rows separately from tag registrations and check which retransmitted readings are retained.
 nextstep: tables/tag/tag-data-update-correction
 aliases:
+  - /neo/sql/remove-duplicate/
   - /dbms/tag-table-usage/operations-lifecycle/
   - /dbms-9.0/tag-table-usage/operations-lifecycle/
 ---

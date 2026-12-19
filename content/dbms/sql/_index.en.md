@@ -5,11 +5,14 @@ weight: 120
 toc: true
 description: Look up syntax by keyword or find a function for a calculation. Check support for the type of table you use.
 aliases:
+  - /neo/sql/
   - /dbms/reference/sql/
   - /dbms-9.0/reference/sql/
 ---
 
 {{< dbms_since >}} This reference covers core SQL and extensions by release. Check the version shown for each feature before running a statement.
+
+To run SQL in the Neo web interface, plot the results or download a CSV, see the [Neo SQL editor](/neo/getting-started/sql-editor/).
 
 ## Quick links {#quick-links}
 

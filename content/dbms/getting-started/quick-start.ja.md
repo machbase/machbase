@@ -22,7 +22,7 @@ aliases:
 | サーバーがない | [Linux にインストール](/ja/dbms/operations/install/standard-edition/#linux)、[Windows にインストール](/ja/dbms/operations/install/standard-edition/#windows)、または[導入方法を選択](/ja/dbms/operations/install/) |
 | サーバーがあり、端末を使用中 | [手順 1. 接続](#connect) |
 | `Mach>` が表示されている | [手順 2. バージョン確認](#read-only) |
-| Neo の SQL エディターを使用中 | [接続先を確認](/ja/neo/sql/)してから[手順 2](#read-only)に進みます。`SHOW`、`DESC`、`EXIT` は machsql だけで実行してください。 |
+| Neo の SQL エディターを使用中 | [接続先を確認](/ja/neo/getting-started/sql-editor/)してから[手順 2](#read-only)に進みます。`SHOW`、`DESC`、`EXIT` は machsql だけで実行してください。 |
 
 この例は同じマシン上の `127.0.0.1:5656` に接続します。別のマシンを使う場合はそのアドレスと SQL ポートを指定してください。Cluster Edition では **Broker** に接続します。
 

@@ -1,0 +1,10 @@
+{{- $lang := .Language.Lang -}}
+{{- if or .Params.lab .Params.labs (in .RawContent "dbms-lab") }}
+{{- $labText := index (index (index .Site.Data "dbms") $lang) "labs" -}}
+{{- $terms := resources.FromString (printf "dbms/terms.%s.js" $lang) (printf "const labStrings = %s;\n" ($labText | jsonify)) -}}
+{{- $labJS := slice $terms (resources.Get "dbms/labs.js") | resources.Concat (printf "dbms/labs.%s.js" $lang) | fingerprint }}
+{{ if findRE `dbms-lab "(join|samples|rows|buckets)"` .RawContent }}
+<script type="application/json" id="lab-series">{{ (index site.Data "dbms").series | jsonify | safeJS }}</script>
+{{ end }}
+<script defer src="{{ $labJS.RelPermalink }}"></script>
+{{ end }}

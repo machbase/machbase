@@ -1,0 +1,18 @@
+open: 목차 열기
+close: 목차 닫기
+copied: 복사 완료
+select: 직접 선택해 복사
+sqlSyntax: SQL 형식
+transcript: 실행 기록
+onlySql: SQL만 복사
+fullLog: 기록 복사
+copy: 복사
+frequent: 자주 찾는 문서
+searchCount: 관련 문서 {0}개
+loading: 문서를 불러오는 중…
+loadError: 검색 목록을 열 수 없습니다. 잠시 후 다시 시도하세요.
+none: 검색 결과가 없습니다. 다른 단어나 API 이름을 입력해 보세요.
+copyError: 본문을 불러오지 못했습니다. Markdown 보기를 사용하세요.
+expand: 이미지 확대
+neo: Machbase Neo
+dbms: DBMS(통합)

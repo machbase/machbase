@@ -19,7 +19,7 @@ aliases:
 | Linux with no server installed | [Install and start on Linux](/dbms/operations/install/standard-edition/#linux) | Check the server status with `machadmin -e`. |
 | Windows | [Install on Windows](/dbms/operations/install/standard-edition/#windows) | Check the service status and connection port. |
 | Server already running | [10-minute SQL tutorial](/dbms/getting-started/quick-start/) | Record a service start and compare the event time with the arrival time. |
-| Using the Neo web interface | [SQL editor](/neo/sql/) | Connect to the practice database and view the results in a table. |
+| Using the Neo web interface | [SQL editor](/neo/getting-started/sql-editor/) | Connect to the practice database and view the results in a table. |
 
 ## From first insert to analysis {#from-first-insert-to-analysis}
 

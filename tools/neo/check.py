@@ -1,0 +1,247 @@
+"""Check Neo's three public manuals. Requires lxml and a clean Hugo build."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+from urllib.parse import unquote, urljoin, urlsplit
+import xml.etree.ElementTree as ET
+
+from lxml import html
+
+LANGS = {'en': '/', 'kr': '/kr/', 'ja': '/ja/'}
+RELEASE_ANCHOR = re.compile(r'^.*-hahahugoshortcode\d+s(\d+)hbhb$')
+
+
+def article(doc):
+    return doc.xpath('//main/article[@class="prose"] | //main/div[@class="content"]')[0]
+
+
+def heading_ids(body):
+    return body.xpath('.//*[self::h2 or self::h3 or self::h4 or self::h5 or self::h6]/span[@id]/@id')
+
+
+def normalize_id(name):
+    m = RELEASE_ANCHOR.match(name)
+    if not m:
+        return name
+    return 'latest-version' if m[1] == '0' else 'changes'
+
+
+def code_samples(body):
+    # In line-numbered samples the first cell contains only line numbers.
+    samples = []
+    for code in body.xpath('.//pre/code[not(ancestor::td[@class="lntd"][following-sibling::td])]'):
+        text = code.text_content()
+        wrapped = re.fullmatch(r'\x60{3}http\n(.*?)\n\x60{3}\s*', text, re.S)
+        samples.append(wrapped[1] if wrapped else text)
+    return samples
+
+
+def menu(doc, prefix, url):
+    expected = [prefix + path + '/' for path in ('neo', 'dbms', 'dbms-8.5', 'neo/showcases')]
+    for cls in ('products', 'mobile-products'):
+        links = doc.xpath(f'//*[@class="{cls}"]/a/@href')
+        if (links[1:-1] != expected or len(links) != 6 or urlsplit(links[0]).hostname != 'machbase.com'
+                or links[-1] != 'https://github.com/machbase/neo-server'):
+            return False
+        current = expected[-1] if url.startswith(expected[-1]) else expected[0]
+        if doc.xpath(f'//*[@class="{cls}"]/a[@aria-current="true"]/@href') != [current]:
+            return False
+    return True
+
+
+def check_sql_links(root, lang, problems):
+    """The former Neo SQL pages are aliases. Every destination must be a real page."""
+    folder = Path(__file__).resolve().parents[2] / 'data/neo' / lang
+    routes = json.loads((folder / 'sql_redirects.json').read_text())
+    prefix = LANGS[lang]
+    targets = {}
+    for old, entries in routes.items():
+        old_file = root / prefix.strip('/') / old.lstrip('/') / 'index.html'
+        default = urlsplit(entries['']).path
+        if not old_file.is_file():
+            problems.append((old, 'missing SQL redirect', lang))
+            continue
+        alias = html.fromstring(old_file.read_text())
+        link = alias.xpath('//link[@rel="canonical"]/@href')
+        if alias.xpath('//main') or len(link) != 1 or urlsplit(link[0]).path != default:
+            problems.append((old, 'SQL redirect target', default))
+        for destination in set(entries.values()):
+            ref = urlsplit(destination)
+            if not ref.path.startswith((prefix + 'dbms/', prefix + 'neo/')):
+                problems.append((old, 'wrong target language', destination))
+                continue
+            if ref.path not in targets:
+                page = root / ref.path.lstrip('/') / 'index.html'
+                targets[ref.path] = html.fromstring(page.read_text()).xpath('//main') if page.exists() else []
+            main = targets[ref.path]
+            if not main or (ref.fragment and not main[0].xpath('.//*[@id=$id]', id=unquote(ref.fragment))):
+                problems.append((old, 'missing target or section', destination))
+    return {prefix + old.lstrip('/') for old in routes}
+
+
+def check(root, baseline=None):
+    problems, docs, anchors, links = [], {}, {}, set()
+    counts = Counter()
+    for lang, prefix in LANGS.items():
+        base = root / prefix.strip('/') / 'neo'
+        url_base = prefix + 'neo/'
+        old_sql = check_sql_links(root, lang, problems)
+        editor = url_base + 'getting-started/sql-editor/'
+        sql = prefix + 'dbms/sql/'
+        paths = set()
+        for path in sorted(base.rglob('index.html')):
+            url = '/' + path.parent.relative_to(root).as_posix() + '/'
+            doc = html.fromstring(path.read_text(encoding='utf-8'))
+            if not doc.xpath('//main'):
+                continue
+            paths.add(url)
+            part = url.removeprefix(url_base)
+            body = article(doc)
+            ids = doc.xpath('//*[@id]/@id')
+            docs[url] = set(ids)
+            if len(ids) != len(docs[url]):
+                problems.append((url, 'duplicate IDs', [k for k, n in Counter(ids).items() if n > 1][:4]))
+            if not menu(doc, prefix, url) or len(doc.xpath('//main//h1')) != 1:
+                problems.append((url, 'navigation or page title'))
+            head = doc.xpath('//link[@rel="canonical"]/@href')
+            if len(head) != 1 or urlsplit(head[0]).path != url:
+                problems.append((url, 'canonical URL'))
+            if len(doc.xpath('//*[@id="neo-tree"]/h2')) != 6 or len(doc.xpath('//*[@id="neo-tree"]/ul/li')) != 19:
+                problems.append((url, 'navigation groups'))
+            for parent in ('//*[@id="neo-tree"]', '//div[@class="shortcuts"]') if url == url_base else ('//*[@id="neo-tree"]',):
+                if doc.xpath(parent + '//a[@class="sql-reference"]/@href') != [sql]:
+                    problems.append((url, 'SQL reference link'))
+            picker = doc.xpath('//details[@class="language-picker"]//a[@data-lang]')
+            if {n.get('data-lang'): n.get('href') for n in picker} != {
+                    k: v + 'neo/' + part for k, v in LANGS.items()}:
+                problems.append((url, 'language links'))
+            anchors[url] = (heading_ids(body), {
+                n.get('href'): json.loads(n.get('data-anchors', '{}')) for n in picker
+            })
+            if doc.xpath('//meta[@name="robots" and contains(@content, "noindex")]'):
+                problems.append((url, 'unexpected exclusion'))
+            for node in doc.xpath('//a[@href] | //img[@src] | //script[@src] | //link[@href]'):
+                dest = node.get('href') or node.get('src')
+                if not dest:
+                    continue
+                address = urlsplit(urljoin(url, dest))
+                if address.scheme not in ('', 'http', 'https') or address.hostname not in (None, 'docs.machbase.com', 'localhost'):
+                    continue
+                target = unquote(address.path)
+                file = root / target.lstrip('/')
+                if file.is_dir():
+                    target = target.rstrip('/') + '/'
+                    file = file / 'index.html'
+                if target in old_sql:
+                    problems.append((url, 'link still uses old SQL path', target))
+                if not file.is_file():
+                    problems.append((url, 'file', dest))
+                if node.tag == 'a' and not node.get('hreflang') and '/neo/' in target and not target.startswith(url_base):
+                    problems.append((url, 'wrong language', target))
+                if address.fragment:
+                    links.add((url, target, unquote(address.fragment)))
+            markdown = doc.xpath('//link[@type="text/markdown"]/@href')
+            if len(markdown) != 1 or not (root / urlsplit(markdown[0]).path.lstrip('/')).is_file():
+                problems.append((url, 'Markdown link'))
+            tabs = body.xpath('.//*[@role="tab"]')
+            for tab in tabs:
+                panel = doc.get_element_by_id(tab.get('aria-controls'), None)
+                if panel is None or panel.get('aria-labelledby') != tab.get('id'):
+                    problems.append((url, 'tab control'))
+            counts['tab groups'] += len(body.xpath('.//*[@role="tablist"]'))
+            counts['examples'] += len(code_samples(body))
+            counts['tabs'] += len(tabs)
+            counts['math'] += len(body.xpath('.//math'))
+            counts['diagrams'] += len(body.xpath('.//pre[contains(@class,"mermaid")]'))
+            counts['article images'] += len(body.xpath('.//img'))
+            if baseline:
+                old = baseline / path.relative_to(root)
+                if not old.exists():
+                    if url == editor and (baseline / url_base.strip('/') / 'sql/index.md').exists():
+                        continue
+                    problems.append((url, 'new page'))
+                    continue
+                prev = article(html.fromstring(old.read_text(encoding='utf-8')))
+                if set(map(normalize_id, prev.xpath('.//*[@id]/@id'))) - docs[url]:
+                    problems.append((url, 'missing legacy anchor'))
+                if code_samples(prev) != code_samples(body):
+                    problems.append((url, 'code sample changed'))
+                for selector in ['.//*[@role="tab"]', './/span[@class="badge-since"]']:
+                    if [n.text_content() for n in body.xpath(selector)] != [n.text_content() for n in prev.xpath(selector)]:
+                        problems.append((url, 'tabs or version labels changed'))
+        counts['pages'] += len(paths)
+        if len(paths) != 223 or editor not in paths or paths & old_sql:
+            problems.append((lang, 'page count', len(paths)))
+        sitemap = ET.parse(root / lang / 'sitemap.xml')
+        urls = {urlsplit(e.text).path for e in sitemap.iter() if e.tag.endswith('}loc')}
+        if paths != {p for p in urls if p.startswith(url_base)}:
+            problems.append((lang, 'sitemap'))
+        local = json.loads((base / 'search.json').read_text())
+        if set(local) != paths:
+            problems.append((lang, 'Neo search coverage'))
+        search = json.loads((root / (lang + '.search-data.json')).read_text())
+        if old_sql & search.keys() or editor not in search:
+            problems.append((lang, 'stale SQL entries in site search'))
+        for name, index in [('Neo', local), ('site', search)]:
+            release = index[url_base + 'releases/']['data']
+            if ('hahahugoshortcode' in json.dumps(release).lower() or
+                    not {'latest-version', 'changes'} <= {k.split('#', 1)[0] for k in release}):
+                problems.append((lang, name, 'release title or anchor not expanded'))
+        # Hextra omits the empty section that lists the remaining chart examples.
+        if (paths - search.keys()) != {url_base + 'tql/chart/others/'}:
+            problems.append((lang, 'search coverage', sorted(paths - search.keys())[:6]))
+        if baseline:
+            # Permit only the documented moves and the pages whose editor links changed.
+            migrating = (baseline / url_base.strip('/') / 'sql/index.md').exists()
+            changed = {
+                'neo/getting-started/webui.md', 'neo/tag-analyzer/index.md', 'neo/tutorials/webapp-http.md',
+                'dbms/getting-started/index.md', 'dbms/getting-started/quick-start.md',
+                'dbms/getting-started/command-cheatsheet.md', 'dbms/connect/neo-bridge.md', 'dbms/sql/index.md'
+            } if migrating else set()
+            for product in ('neo', 'dbms', 'dbms-8.5', 'apps'):
+                folder = Path(prefix.lstrip('/')) / product
+                def pages(site):
+                    return {p.relative_to(site) for p in (site / folder).rglob('*.md')}
+                prev, current = pages(baseline), pages(root)
+                expected = prev.copy()
+                if migrating and product == 'neo':
+                    expected -= {folder / ('sql/' + (u.rstrip('/').split('/')[-1] if u != url_base + 'sql/' else 'index') + '.md') for u in old_sql}
+                    expected.add(folder / 'getting-started/sql-editor.md')
+                if expected != current:
+                    problems.append((lang, product, 'Markdown paths', len(prev ^ current)))
+                for f in prev & current:
+                    if f.relative_to(prefix.strip('/') or '.').as_posix() in changed:
+                        continue
+                    if (baseline / f).read_bytes() != (root / f).read_bytes():
+                        problems.append((str(f), 'Markdown differs'))
+            # tools/dbms/check.py validates updated LLM bodies against the new Markdown files.
+            for name in (('llms.txt',) if migrating else ('llms.txt', 'llms-full.txt', 'llms-chunks.json')):
+                f = Path(prefix.lstrip('/')) / name
+                if (baseline / f).read_bytes() != (root / f).read_bytes():
+                    problems.append((str(f), 'DBMS LLM output changed'))
+    for origin, dest, fragment in sorted(links):
+        if dest in docs and fragment not in docs[dest]:
+            problems.append((origin, 'missing fragment', dest, fragment))
+    for url, (ids, options) in anchors.items():
+        for dest, mapping in options.items():
+            if dest == url:
+                continue
+            if dest not in anchors or [mapping.get(k, k) for k in ids] != anchors[dest][0]:
+                problems.append((url, 'translated heading', dest))
+            counts['section switches'] += len(ids)
+    print(dict(counts))
+    if problems:
+        for problem in problems[:25]:
+            print(*problem)
+        raise SystemExit(f'{len(problems)} problems')
+    print('Neo links, metadata, tabs and language switches OK')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--baseline', type=Path, help='previous clean output to compare')
+    args = parser.parse_args()
+    check(args.output, args.baseline)

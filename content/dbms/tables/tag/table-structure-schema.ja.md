@@ -6,6 +6,7 @@ toc: true
 description: タグ名の識別範囲と軸を決め、代表値、LSL・USL、BINARY、メタデータを配置します。
 nextstep: tables/tag/create-alter-drop
 aliases:
+  - /neo/sql/outlier-remove/
   - /dbms/tag-table-usage/table-structure-schema/
   - /dbms/tag-table-usage/time-distance-axis/
   - /dbms-9.0/tag-table-usage/table-structure-schema/

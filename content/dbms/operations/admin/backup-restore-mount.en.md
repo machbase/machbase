@@ -5,6 +5,7 @@ weight: 80
 toc: true
 description: "Choose the recovery point and the data you need. Mounting a backup for read-only access and restoring service have different prerequisites."
 aliases:
+  - /neo/sql/backup-mount/
   - /dbms/operations-configuration-recovery/backup-restore-mount/
   - /dbms-9.0/operations-configuration-recovery/backup-restore-mount/
 ---

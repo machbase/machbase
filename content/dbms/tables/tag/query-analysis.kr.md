@@ -6,6 +6,7 @@ toc: true
 description: 기간 경계와 거리의 소수 경계를 지정하고 BASETIME과 BASEDISTANCE의 STAT 컬럼을 확인합니다.
 nextstep: tables/tag/index-performance
 aliases:
+  - /neo/sql/tag-stat/
   - /dbms/tag-table-usage/query-analysis/
   - /dbms-9.0/tag-table-usage/query-analysis/
 ---

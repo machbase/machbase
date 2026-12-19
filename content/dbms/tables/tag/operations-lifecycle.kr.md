@@ -6,6 +6,7 @@ toc: true
 description: 관측 행과 태그 등록 정보를 구분해 삭제하고 재전송된 측정값이 남는 조건을 확인합니다.
 nextstep: tables/tag/tag-data-update-correction
 aliases:
+  - /neo/sql/remove-duplicate/
   - /dbms/tag-table-usage/operations-lifecycle/
   - /dbms-9.0/tag-table-usage/operations-lifecycle/
 ---

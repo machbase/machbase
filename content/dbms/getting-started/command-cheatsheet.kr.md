@@ -17,7 +17,7 @@ aliases:
 |---|---|---|
 | `$`, `C:\>`, `PS>` 등 | 운영체제 터미널 | `machsql`로 DB 접속. 서버 호스트에서는 `machadmin`으로 상태 확인 |
 | `Mach>` | machsql | `SHOW TABLES;`, `DESC` 같은 내장 명령과 SQL 실행 |
-| [Neo SQL 에디터](/kr/neo/sql/) 또는 SDK | SQL 실행 화면이나 프로그램 | 연결된 DB의 SQL 실행. 운영체제 명령은 터미널에서 실행 |
+| [Neo SQL 에디터](/kr/neo/getting-started/sql-editor/) 또는 SDK | SQL 실행 화면이나 프로그램 | 연결된 DB의 SQL 실행. 운영체제 명령은 터미널에서 실행 |
 
 아래 코드는 프롬프트를 제외한 입력 내용입니다.
 SQL을 보낼 때는 문장마다 세미콜론으로 끝냅니다.

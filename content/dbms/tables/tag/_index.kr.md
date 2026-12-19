@@ -6,6 +6,7 @@ toc: true
 description: 이름과 시간 또는 거리로 계측 이력을 쌓고 현재 속성, 중복 처리, 집계와 값 보정을 관리합니다.
 nextstep: tables/tag/overview-use-criteria
 aliases:
+  - /neo/sql/tag-table/
   - /dbms/tag-table-usage/
   - /dbms-9.0/tag-table-usage/
 ---

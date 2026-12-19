@@ -1,0 +1,18 @@
+open: Open navigation
+close: Close navigation
+copied: Copied
+select: Select and copy manually
+sqlSyntax: SQL syntax
+transcript: Session transcript
+onlySql: Copy SQL only
+fullLog: Copy transcript
+copy: Copy
+frequent: Popular topics
+searchCount: 'Matching pages: {0}'
+loading: Loading documentation…
+loadError: Could not load the search index. Please try again.
+none: No results. Try a different keyword or API name.
+copyError: Could not load the text. Choose View Markdown.
+expand: Enlarge image
+neo: Machbase Neo
+dbms: DBMS(Unified)

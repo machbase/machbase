@@ -17,7 +17,7 @@ aliases:
 |---|---|---|
 | `$`、`C:\>`、`PS>` など | OS の端末 | `machsql` で DB に接続。サーバー上では `machadmin` で状態を確認 |
 | `Mach>` | machsql | SQL と `SHOW TABLES;`、`DESC` などの組み込みコマンドを実行 |
-| [Neo SQL エディター](/ja/neo/sql/) または SDK | SQL 実行画面またはプログラム | 接続先 DB で SQL を実行。OS コマンドは端末で実行 |
+| [Neo SQL エディター](/ja/neo/getting-started/sql-editor/) または SDK | SQL 実行画面またはプログラム | 接続先 DB で SQL を実行。OS コマンドは端末で実行 |
 
 以下はプロンプトを除いた入力内容です。対話形式のクライアントでは各 SQL 文の末尾にセミコロンを付けます。
 {{< dbms_version_status "changed" "v9.0.0" >}}

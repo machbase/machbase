@@ -1,0 +1,18 @@
+open: 目次を開く
+close: 目次を閉じる
+copied: コピーしました
+select: 選択してコピーしてください
+sqlSyntax: SQL 書式
+transcript: 実行記録
+onlySql: SQL のみコピー
+fullLog: 記録をコピー
+copy: コピー
+frequent: よく参照されるトピック
+searchCount: 該当するページ {0} 件
+loading: 文書を読み込んでいます…
+loadError: 検索データを読み込めません。しばらくしてから再試行してください。
+none: 一致するページがありません。別のキーワードや API 名をお試しください。
+copyError: 本文を読み込めません。Markdown を表示してください。
+expand: 画像を拡大
+neo: Machbase Neo
+dbms: DBMS(統合)

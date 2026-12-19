@@ -25,7 +25,7 @@ CREATE TAG TABLE IF NOT EXISTS EXAMPLE  (
 
 {{< figure src="/neo/tutorials/img/simple-webapp-1.jpg" width="600px" >}}
 
-파일을 수정해 저장한 뒤 편집기 왼쪽 위의 <img src="/neo/sql/img/sql_run_icon.png" style="display:inline-block;height:1.75em;width:auto;vertical-align:middle;margin:0 3px"> 아이콘을 클릭하면 브라우저에서 바로 열 수 있습니다.
+파일을 수정해 저장한 뒤 편집기 왼쪽 위의 <img src="/images/neo/sql-editor/sql_run_icon.png" style="display:inline-block;height:1.75em;width:auto;vertical-align:middle;margin:0 3px"> 아이콘을 클릭하면 브라우저에서 바로 열 수 있습니다.
 
 ## 데이터 쓰기
 

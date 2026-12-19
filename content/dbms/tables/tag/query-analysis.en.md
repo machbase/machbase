@@ -6,6 +6,7 @@ toc: true
 description: Set time boundaries and fractional distance limits and examine STAT columns for BASETIME and BASEDISTANCE.
 nextstep: tables/tag/index-performance
 aliases:
+  - /neo/sql/tag-stat/
   - /dbms/tag-table-usage/query-analysis/
   - /dbms-9.0/tag-table-usage/query-analysis/
 ---

@@ -5,9 +5,27 @@
   <title>{{ .Permalink }}</title>
   <link rel="canonical" href="{{ .Permalink }}">
   {{ if eq .Page.Section "dbms" }}
+  {{- $legacy := dict -}}
+  {{- range .Page.Params.aliases -}}
+    {{- if strings.HasPrefix . "/neo/sql/" -}}
+      {{- $legacy = index (index $.Page.Site.Data.neo $.Page.Lang).sql_redirects . -}}
+    {{- end -}}
+  {{- end }}
   <script>
-    const target = new URL(document.querySelector('link[rel="canonical"]').href).pathname;
-    location.replace(target + location.search + location.hash);
+    const target = new URL(document.querySelector('link[rel="canonical"]').href);
+    target.hash = location.hash;
+    {{- with $legacy }}
+    // Bookmarks in the former Neo guide may refer to sections in separate manuals.
+    if (/\/neo\/sql(?:\/|$)/.test(location.pathname)) {
+      const links = {{ . }};
+      let key = '';
+      try { key = decodeURIComponent(location.hash.slice(1)); } catch {}
+      const next = new URL(Object.prototype.hasOwnProperty.call(links, key) ? links[key] : links[''], location.origin);
+      target.pathname = next.pathname;
+      target.hash = next.hash;
+    }
+    {{- end }}
+    location.replace(target.pathname + location.search + target.hash);
   </script>
   <noscript><meta http-equiv="refresh" content="0; url={{ .Page.RelPermalink }}"></noscript>
   {{ else }}

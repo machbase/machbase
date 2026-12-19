@@ -1,4 +1,7 @@
 ---
+layout: neo-manual
+cascade:
+  layout: neo-manual
 title: machbase-neo
 weight: 10
 toc: true

@@ -5,11 +5,14 @@ weight: 120
 toc: true
 description: キーワードから構文を、計算したい内容から関数を探します。使っているテーブルの対応範囲も確認してください。
 aliases:
+  - /neo/sql/
   - /dbms/reference/sql/
   - /dbms-9.0/reference/sql/
 ---
 
 {{< dbms_since >}} 基本の SQL とバージョンごとの拡張構文を扱います。文を実行する前に、各節で対応バージョンを確認してください。
+
+Neo の Web 画面で SQL を実行し、結果をグラフや CSV で確認するには、[Neo SQL エディター](/ja/neo/getting-started/sql-editor/)を参照してください。
 
 ## クイックリンク {#quick-links}
 

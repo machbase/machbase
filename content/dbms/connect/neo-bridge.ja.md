@@ -12,7 +12,7 @@ description: Web エディターで実行した SQL とアプリが書き込ん�
 
 | Neo での作業 | DBMS 側で確認する項目 |
 |---|---|
-| [SQL エディター](/ja/neo/sql/) | [SELECT](/ja/dbms/query/select/)のタイムゾーンとフィルター、[分析 SQL](/ja/dbms/query/)の対応エディション |
+| [SQL エディター](/ja/neo/getting-started/sql-editor/) | [SELECT](/ja/dbms/query/select/)のタイムゾーンとフィルター、[分析 SQL](/ja/dbms/query/)の対応エディション |
 | [MQTT](/ja/neo/api-mqtt/) | [TAG](/ja/dbms/tables/tag/)の名前・測定時刻、[LOG](/ja/dbms/tables/log/)の受信時刻 |
 | [HTTP API](/ja/neo/api-http/) | [NULL とデータ型](/ja/dbms/sql/types/)、時刻値とエラー応答 |
 | [ダッシュボード](/ja/neo/dashboard/) | [SAMPLE BY](/ja/dbms/query/sample/)で区間集計、[SUBSAMPLE](/ja/dbms/query/subsample/)で表示点を選択 |

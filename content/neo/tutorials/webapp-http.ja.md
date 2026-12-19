@@ -26,7 +26,7 @@ CREATE TAG TABLE IF NOT EXISTS EXAMPLE  (
 
 {{< figure src="/neo/tutorials/img/simple-webapp-1.jpg" width="600px" >}}
 
-ファイルを編集して保存し、エディター左上の<img src="/neo/sql/img/sql_run_icon.png" style="display:inline-block;height:1.75em;width:auto;vertical-align:middle;margin:0 3px">アイコンをクリックすると、ブラウザーで開けます。
+ファイルを編集して保存し、エディター左上の<img src="/images/neo/sql-editor/sql_run_icon.png" style="display:inline-block;height:1.75em;width:auto;vertical-align:middle;margin:0 3px">アイコンをクリックすると、ブラウザーで開けます。
 
 ## データの書き込み {#데이터-쓰기}
 

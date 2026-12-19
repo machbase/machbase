@@ -12,7 +12,7 @@ description: 웹 에디터에서 실행한 SQL과 프로그램이 저장한 데�
 
 | Neo 작업 | DBMS 측에서 맞출 항목 |
 |---|---|
-| [SQL 에디터](/kr/neo/sql/) | [SELECT](/kr/dbms/query/select/)의 시간대와 필터, [분석 SQL](/kr/dbms/query/)의 에디션 |
+| [SQL 에디터](/kr/neo/getting-started/sql-editor/) | [SELECT](/kr/dbms/query/select/)의 시간대와 필터, [분석 SQL](/kr/dbms/query/)의 에디션 |
 | [MQTT](/kr/neo/api-mqtt/) | [TAG](/kr/dbms/tables/tag/)의 이름과 측정 시각, [LOG](/kr/dbms/tables/log/)의 수신 시각 |
 | [HTTP API](/kr/neo/api-http/) | [NULL과 데이터 타입](/kr/dbms/sql/types/), 시간값과 오류 응답 |
 | [대시보드](/kr/neo/dashboard/) | [SAMPLE BY](/kr/dbms/query/sample/)로 구간 통계, [SUBSAMPLE](/kr/dbms/query/subsample/)로 표시점 선택 |

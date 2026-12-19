@@ -17,7 +17,7 @@ aliases:
 |---|---|---|
 | Prompts such as `$`, `C:\>`, or `PS>` | Operating system terminal | Connect with `machsql`. On the server host, check status with `machadmin`. |
 | `Mach>` | machsql | Run SQL and built-in commands such as `SHOW TABLES;` and `DESC`. |
-| [Neo SQL editor](/neo/sql/) or an SDK | SQL editor or application | Run SQL on the connected database. Run operating system commands in a terminal. |
+| [Neo SQL editor](/neo/getting-started/sql-editor/) or an SDK | SQL editor or application | Run SQL on the connected database. Run operating system commands in a terminal. |
 
 The examples omit the prompt. In the interactive client, finish each SQL statement with a semicolon.
 {{< dbms_version_status "changed" "v9.0.0" >}}

@@ -1,0 +1,24 @@
+{{- $body := (partialCached "neo/content.html" . .Lang .Path) -}}
+{{- if eq .Path "/neo" -}}
+  {{ partial "neo/home.html" . }}
+  {{- /* Keep the original feature overview and platform-specific downloads in the source. */ -}}
+  {{- $intro := index (split $body "<h3") 0 -}}
+  <details class="product-overview"><summary>{{ T "neoOverview" }}</summary>{{ $intro | safeHTML }}</details>
+  {{- $body = strings.TrimPrefix $intro $body -}}
+{{- end -}}
+{{- if .Params.math -}}
+  {{- /* Render math in prose only. TQL also uses dollar signs inside code. */ -}}
+  {{- range findRE `<p>[^<]*\$[^<]*</p>` $body -}}
+    {{- $paragraph := . -}}
+    {{- range findRESubmatch `\$([^$\n]+)\$` $paragraph -}}
+      {{- $expression := strings.TrimSpace (htmlUnescape (index . 1)) -}}
+      {{- $render := transform.ToMath $expression (dict "output" "mathml") -}}
+      {{- $paragraph = replace $paragraph (index . 0) $render -}}
+    {{- end -}}
+    {{- $body = replace $body . $paragraph -}}
+  {{- end -}}
+{{- end -}}
+{{- $body | safeHTML -}}
+{{- if and (not (strings.TrimSpace .RawContent)) .Pages -}}
+  <ul class="guide-list">{{ range .Pages.ByWeight }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>
+{{- end -}}

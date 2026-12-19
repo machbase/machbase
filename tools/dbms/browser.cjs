@@ -52,28 +52,55 @@ const tests=[
  ...['csv','tsv','jsonl','parquet','hdf5','npy','npz','mcap','lerobot'].map(name=>[name.toUpperCase(),'files/read/formats/'+name+'/'])
 ];
 async function navigation(browser){
-  for (const width of [1440,390]) {
+  const site=language.route;
+  const home={kr:'https://machbase.com/', en:'https://machbase.com/en', ja:'https://machbase.com/ja'};
+  const showcases={kr:'쇼케이스',en:'Showcases',ja:'ショーケース'};
+  const labels=['Home','MACHBASE NEO',language.menu,'DBMS(V8.5)',showcases[lang],'GitHub'];
+  const expected=[home[lang],site+'neo/',path,site+'dbms-8.5/',site+'neo/showcases/','https://github.com/machbase/neo-server'];
+  for (const width of [1440,768,390,320]) {
     const p=await page(browser,width,'light');
-    for (const section of ['neo/', 'dbms-8.5/']) {
-      const other=language.route+section;
-      await p.goto(root+other,{waitUntil:'load'});
+    async function openMenu(current) {
       assert.equal(await p.locator('a[href*="/dbms-v2/"]').count(),0);
-      if(width<768)await p.locator('.hextra-hamburger-menu').first().click();
-      const menu=width<768?'.hextra-sidebar-container':'header, nav';
-      const link=p.locator(menu).locator('a[href="'+path+'"]:visible').filter({hasText:language.menu}).first();
-      await link.click();
-      await p.waitForURL(root+path);
-      assert(await p.locator('.hero h1').isVisible());
-      assert.equal((await p.locator('.products a[aria-current=true]').innerText()).trim(),language.menu);
-      assert.equal(await p.locator('.products a[href="'+path+'"]').count(),1);
-      if(width<768)await p.locator('.menu-btn').click();
-      await p.locator((width<768?'.mobile-products':'.products')+' a[href="'+other+'"]').click();
-      await p.waitForURL(root+other);
-      assert.equal(await p.locator('body.dbms').count(),0);
+      assert.equal(await p.locator('body.dbms').count(),current===path?1:0);
+      if (current===path) assert(await p.locator('.hero h1').isVisible());
+      if(width<768) await p.locator('.menu-btn, .hextra-hamburger-menu').click();
+      const links=p.locator(width<768?'.mobile-products a':'.products a, .hextra-nav-container nav > a.product-link');
+      await links.first().waitFor({state:'visible'});
+      // The archive drawer slides into the viewport after becoming visible.
+      if (width<768) await p.waitForFunction(()=>{
+        const panel=document.querySelector('.mobile-products')?.getBoundingClientRect();
+        return panel && panel.top>=60 && panel.bottom<=innerHeight;
+      });
+      const items=await links.evaluateAll(a=>a.map(el=>{
+        const rect=el.getBoundingClientRect();
+        const text=document.createRange();
+        text.selectNodeContents(el);
+        return {lines:text.getClientRects().length,label:el.innerText.trim(),href:el.getAttribute('href'),active:el.getAttribute('aria-current')==='true',
+          external:el.target==='_blank',visible:rect.width>0 && rect.left>=0 && rect.right<=innerWidth+1 && rect.top>=0 && rect.bottom<=innerHeight};
+      }));
+      assert.deepEqual(items.map(a=>a.label),labels);
+      assert.deepEqual(items.map(a=>a.href),expected);
+      assert.deepEqual(items.filter(a=>a.active).map(a=>a.href),current?[current]:[]);
+      assert.deepEqual(items.filter(a=>a.external).map(a=>a.href),[expected[0],expected[5]]);
+      assert(items.every(a=>a.visible && a.lines===1),JSON.stringify({width,url:p.url(),items}));
+      return links;
     }
-    await p.close();
+    try {
+      // Apps remains addressable without adding a seventh product link.
+      await p.goto(root+site+'apps/');
+      let current=null;
+      for (const next of [1,2,3,4,2,1,3,2]) {
+        const links=await openMenu(current);
+        await links.nth(next).click();
+        current=expected[next];
+        await p.waitForURL(root+current);
+      }
+      await openMenu(path);
+      await p.goto(root+site+'neo/showcases/bearing_vib/');
+      await openMenu(expected[4]);
+    } finally { await p.close(); }
   }
-  console.log(lang,'Neo and archived 8.5 ↔ DBMS, desktop and mobile');
+  console.log(lang,'shared menu, destination, active section and external links on desktop, tablet and mobile');
 }
 
 async function bookmarks(browser){

@@ -25,7 +25,7 @@ Click the <img src="/neo/tutorials/img/new_file_icon.png" style="display:inline-
 
 {{< figure src="/neo/tutorials/img/simple-webapp-1.jpg" width="600px" >}}
 
-Edit and save the html file, then click the <img src="/neo/sql/img/sql_run_icon.png" style="display:inline-block;height:1.75em;width:auto;vertical-align:middle;margin:0 3px"> icon at the top left of the editor to open it in the web browser.
+Edit and save the html file, then click the <img src="/images/neo/sql-editor/sql_run_icon.png" style="display:inline-block;height:1.75em;width:auto;vertical-align:middle;margin:0 3px"> icon at the top left of the editor to open it in the web browser.
 
 ## Write data
 

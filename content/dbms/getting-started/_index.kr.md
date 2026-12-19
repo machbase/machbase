@@ -19,7 +19,7 @@ aliases:
 | 서버가 없는 Linux 사용자 | [Linux 설치 및 실행](/kr/dbms/operations/install/standard-edition/#linux) | `machadmin -e`로 서버 상태를 확인합니다. |
 | Windows 사용자 | [Windows 설치](/kr/dbms/operations/install/standard-edition/#windows) | 서비스 상태와 접속 포트를 확인합니다. |
 | 서버가 실행 중 | [10분 SQL 실습](/kr/dbms/getting-started/quick-start/) | 서비스 시작 이벤트를 넣고 발생 시각과 수신 시각을 비교합니다. |
-| Neo 웹 화면을 사용 중 | [SQL 에디터](/kr/neo/sql/) | 실습 DB에 연결해 조회 결과를 표로 확인합니다. |
+| Neo 웹 화면을 사용 중 | [SQL 에디터](/kr/neo/getting-started/sql-editor/) | 실습 DB에 연결해 조회 결과를 표로 확인합니다. |
 
 ## 첫 입력부터 분석까지
 

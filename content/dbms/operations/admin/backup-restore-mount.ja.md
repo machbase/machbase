@@ -5,6 +5,7 @@ weight: 80
 toc: true
 description: "復旧時点と必要なデータの範囲を決めます。同じバックアップでも、読み取り専用のマウントとサービス復旧では前提条件が異なります。"
 aliases:
+  - /neo/sql/backup-mount/
   - /dbms/operations-configuration-recovery/backup-restore-mount/
   - /dbms-9.0/operations-configuration-recovery/backup-restore-mount/
 ---

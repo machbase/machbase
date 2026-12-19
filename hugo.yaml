@@ -99,29 +99,21 @@ menu:
       pageRef: /dbms
       weight: 30
     - identifier: dbms-v85
-      name: DBMS(old v8.5)
+      name: DBMS(V8.5)
       pageRef: /dbms-8.5
       weight: 34
-    - identifier: apps
-      name: Apps
-      pageRef: /apps
-      weight: 38
     - identifier: showcases
       name: Showcases
       pageRef: /neo/showcases
-      weight: 39
-      params:
-        type: link
-        icon: play
-    - name: Search
       weight: 40
+    - identifier: github
+      name: GitHub
+      url: "https://github.com/machbase/neo-server"
+      weight: 50
+    - name: Search
+      weight: 60
       params:
         type: search
-    - name: Github
-      url: "https://github.com/machbase/neo-server"
-      params:
-        icon: github
-      weight: 50
 
 outputFormats:
   dbmssearch:

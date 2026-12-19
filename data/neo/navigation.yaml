@@ -1,0 +1,12 @@
+- label: neoStartGroup
+  sections: [getting-started, whats-new, releases]
+- label: neoIngestGroup
+  sections: [api-http, api-mqtt, security, options, bridges, import-export]
+- label: neoQueryGroup
+  sections: [sql, tql, jsh, timer]
+- label: neoVisualGroup
+  sections: [dashboard, tag-analyzer]
+- label: neoManageGroup
+  sections: [shell, operations]
+- label: neoLearnGroup
+  sections: [tutorials, showcases]

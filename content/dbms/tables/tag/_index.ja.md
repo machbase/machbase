@@ -6,6 +6,7 @@ toc: true
 description: 名前と時刻または距離で測定履歴を記録し、現在の属性、重複、集計、値の補正を管理します。
 nextstep: tables/tag/overview-use-criteria
 aliases:
+  - /neo/sql/tag-table/
   - /dbms/tag-table-usage/
   - /dbms-9.0/tag-table-usage/
 ---

@@ -5,6 +5,7 @@ weight: 60
 toc: true
 description: "削除の基準となる時刻を決め、初回実行、遅延、再起動の後にいつ削除が実行されるかを確認します。"
 aliases:
+  - /neo/sql/storage-size/
   - /dbms/operations-configuration-recovery/policy-data-retention/
   - /dbms-9.0/operations-configuration-recovery/policy-data-retention/
 ---

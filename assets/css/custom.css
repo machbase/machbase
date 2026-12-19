@@ -195,104 +195,49 @@ body:has(.hextra-sidebar-active-item[href$="/neo/whats-new/"]) article h2 {
   overflow-wrap: break-word;
 }
 
-/* Match the localized Showcases URL in the navbar and top-level mobile menu. */
-.hextra-nav-container a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]),
-.machbase-mobile-menu > li > .hextra-sidebar-item > a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]) {
-  gap: 6px;
-  border-radius: 999px;
-  background-color: #343ed8;
-  color: #fff;
-  font-weight: 600;
-  box-shadow: 0 2px 6px rgb(52 62 216 / 20%);
-  transition: background-color 150ms, color 150ms, box-shadow 150ms;
+/* Keep the product links aligned with the common header on the archive and Apps. */
+.hextra-nav-container, .hextra-sidebar-container .mobile-products {
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-
-.hextra-nav-container a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]) {
-  margin-inline: 2px 6px;
-  padding: 7px 12px;
+html:lang(kr) :is(.hextra-nav-container,.mobile-products),
+html:lang(ko) :is(.hextra-nav-container,.mobile-products) {
+  --body: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
 }
-
-.hextra-nav-container a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]):hover,
-.machbase-mobile-menu > li > .hextra-sidebar-item > a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]):hover {
-  background-color: #2732b5;
-  color: #fff;
-  box-shadow: 0 3px 8px rgb(52 62 216 / 30%);
+html:lang(ja) :is(.hextra-nav-container,.mobile-products) {
+  --body: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif;
 }
-
-.hextra-nav-container a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]):focus-visible,
-.machbase-mobile-menu > li > .hextra-sidebar-item > a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]):focus-visible {
-  outline: 2px solid #343ed8;
-  outline-offset: 3px;
+.dark :is(.hextra-nav-container,.mobile-products) {
+  --dim: #a7bacd;
+  --brand: #61e0c2;
+  --tint: #153c3a;
+  --line: #334958;
 }
-
-.dark .hextra-nav-container a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]),
-.dark .machbase-mobile-menu > li > .hextra-sidebar-item > a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]) {
-  background-color: #a5b4fc;
-  color: #172554;
+.hextra-nav-container > nav.hextra-max-navbar-width {
+  max-width: 1560px;
+  height: 64px;
+  padding: 0 30px;
+  justify-content: flex-start;
 }
-
-.dark .hextra-nav-container a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]):hover,
-.dark .machbase-mobile-menu > li > .hextra-sidebar-item > a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]):hover {
-  background-color: #c7d2fe;
-  color: #172554;
+.hextra-nav-container > nav > a:first-child { margin-inline-end: calc(32px - clamp(12px, 1.5vw, 23px)); }
+.hextra-nav-container > nav > a:first-child img { width: 136px; max-height: 35px; margin: 0; }
+.hextra-nav-container .hextra-search-wrapper { margin-left: auto; width: 215px; }
+@media(max-width:1210px) {
+  .hextra-nav-container > nav.hextra-max-navbar-width { padding: 0 16px; gap: 14px; }
+  .hextra-nav-container > nav > a:first-child { margin-inline-end: 0; }
+  .hextra-nav-container .hextra-search-wrapper { width: 170px; }
 }
-
-.dark .hextra-nav-container a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]):focus-visible,
-.dark .machbase-mobile-menu > li > .hextra-sidebar-item > a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]):focus-visible {
-  outline-color: #a5b4fc;
+@media(max-width:1000px) {
+  .hextra-nav-container > nav.hextra-max-navbar-width { padding: 0 10px; gap: 10px; }
+  /* Match the space occupied by the manuals’ menu button, gap and logo. */
+  .hextra-nav-container > nav > a:first-child { width: 150px; flex-shrink: 0; }
+  .hextra-nav-container .hextra-search-wrapper { min-width: 0; width: 142px; }
+  .hextra-nav-container .hextra-search-wrapper kbd { display: none; }
 }
-
-.machbase-mobile-menu > li > .hextra-sidebar-item > a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]) {
-  margin-block: 4px;
-  padding-block: 9px;
-  padding-inline-start: 12px;
-}
-
-.machbase-mobile-menu > li > .hextra-sidebar-item > a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]) + button {
-  color: #fff;
-}
-
-.dark .machbase-mobile-menu > li > .hextra-sidebar-item > a:is([href$="/neo/showcases"], [href$="/neo/showcases/"]) + button {
-  color: #172554;
-}
-
-/* Keep the logo, search, and menu readable on tablet screens. */
-@media (min-width: 48rem) and (max-width: 70rem) {
-  :root {
-    --navbar-height: 104px;
-  }
-
-  .hextra-nav-container nav {
-    height: var(--navbar-height);
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    align-content: center;
-    row-gap: 4px;
-  }
-
-  .hextra-nav-container nav > a:first-child {
-    flex: 1 0 calc(100% - 216px);
-    margin-inline-end: 0;
-  }
-
-  .hextra-nav-container nav > a:not(:first-child) {
-    order: 3;
-  }
-
-  .hextra-nav-container .hextra-search-wrapper {
-    order: 1;
-    flex: 0 0 160px;
-  }
-
-  .hextra-nav-container nav > a[href^="https://github.com/machbase/neo-server"] {
-    order: 2;
-  }
-
-  .hextra-sidebar-container {
-    position: sticky;
-    top: var(--navbar-height);
-    bottom: auto;
-    width: 16rem;
-    padding-top: 0;
-  }
+@media(max-width:767px) {
+  aside.hextra-sidebar-container { padding-top: var(--navbar-height); }
+  .hextra-nav-container > nav > a:first-child { width: auto; }
+  .hextra-nav-container > nav.hextra-max-navbar-width { padding: 0 11px; gap: 6px; }
+  .hextra-nav-container .hextra-hamburger-menu { order: -1; margin-right: 0; }
+  .hextra-nav-container > nav > a:first-child img { width: 120px; }
+  .hextra-nav-container .hextra-search-wrapper { min-width: 0; width: min(36vw, 190px); }
 }

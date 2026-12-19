@@ -1,0 +1,4 @@
+{{- /* Hextra pages share the Neo and DBMS product navigation. */ -}}
+{{- with resources.Get "manual/navigation.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end -}}

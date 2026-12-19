@@ -274,7 +274,7 @@ def check(root, preview=False):
             paths.add(url)
             md += has_md
             old_sections += len(doc.old_sections)
-            for previous in re.findall(r'^  - (/(?:dbms|dbms-9\.0)/\S*)$', header, re.M):
+            for previous in re.findall(r'^  - (/(?:dbms|dbms-9\.0|neo/sql)/\S*)$', header, re.M):
                 alias = LANGS[lang] + previous.lstrip('/')
                 if alias in aliases:
                     errors.append((alias, 'duplicate alias'))

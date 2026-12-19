@@ -6,6 +6,7 @@ toc: true
 description: Define tag identities and an axis, then choose a representative value, LSL and USL limits, BINARY fields, and metadata.
 nextstep: tables/tag/create-alter-drop
 aliases:
+  - /neo/sql/outlier-remove/
   - /dbms/tag-table-usage/table-structure-schema/
   - /dbms/tag-table-usage/time-distance-axis/
   - /dbms-9.0/tag-table-usage/table-structure-schema/

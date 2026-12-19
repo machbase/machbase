@@ -1,0 +1,39 @@
+{{- $root := .RelPermalink -}}
+{{- $image := site.Data.dbms.photos.foundry -}}
+<div class="hero">
+  <div class="hero-story">
+    <p class="overline">MACHBASE NEO</p>
+    <h1>{{ T "neoHeadline1" }}<br>{{ T "neoHeadline2" }}</h1>
+    <p>{{ T "neoIntro" }}</p>
+    <div class="actions">
+      <a href="{{ $root }}getting-started/">{{ T "neoStart" }} →</a>
+      <a href="{{ $root }}releases/">{{ T "neoDownload" }} <span>{{ site.Params.latestNeoVer }}</span></a>
+    </div>
+  </div>
+  <figure>
+    <img src="/images/dbms/foundry.jpg" alt="{{ index $image.alt .Language.Lang }}" fetchpriority="high">
+    <figcaption><a href="{{ $image.source }}">{{ T "dbmsPhoto" }} · {{ $image.author }}</a> / <a href="{{ $image.url }}">{{ $image.license }}</a></figcaption>
+  </figure>
+</div>
+<button class="hero-search" type="button" data-find>
+  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+  <span>{{ T "neoSearchHint" }}</span><kbd>Ctrl K</kbd>
+</button>
+<div class="shortcuts">
+  <strong>{{ T "neoQuick" }}</strong>
+  <a href="{{ $root }}getting-started/webui/">{{ T "neoWeb" }}</a>
+  {{ partial "neo/sql-link.html" . }}
+  <a href="{{ $root }}security/">{{ T "neoSecurity" }}</a>
+  <a href="{{ $root }}tutorials/">{{ T "neoTutorials" }}</a>
+  <a href="{{ $root }}showcases/">{{ T "showcases" }}</a>
+</div>
+<h2>{{ T "neoTasks" }}</h2>
+<div class="nav-cards">
+  {{- range slice (slice "getting-started/installation" "Install") (slice "api-http" "HTTP") (slice "api-mqtt" "MQTT") (slice "tql" "TQL") (slice "dashboard" "Dashboard") (slice "jsh" "JSH") -}}
+    {{- $label := print "neo" (index . 1) -}}
+    <a href="{{ $root }}{{ index . 0 }}/">
+      <strong>{{ T $label }}<span aria-hidden="true">↗</span></strong>
+      <span>{{ T (print $label "Text") }}</span>
+    </a>
+  {{- end -}}
+</div>

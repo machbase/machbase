@@ -6,6 +6,7 @@ toc: true
 description: Set the storage interval and execution frequency for a time-based TAG, then check sensor statistics, filters, and rebuilding after corrections.
 nextstep: tables/rollup/overview-use-criteria
 aliases:
+  - /neo/sql/rollup/
   - /dbms/tag-rollup-usage/
   - /dbms-9.0/tag-rollup-usage/
 ---

@@ -6,6 +6,7 @@ toc: true
 description: Record observations by name and time or distance. Manage current metadata, duplicates, aggregates, and corrections.
 nextstep: tables/tag/overview-use-criteria
 aliases:
+  - /neo/sql/tag-table/
   - /dbms/tag-table-usage/
   - /dbms-9.0/tag-table-usage/
 ---

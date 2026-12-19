@@ -12,6 +12,8 @@ weight: 15
 
 {{< figure src="/images/web-login.png" width="600" >}}
 
+로그인한 뒤에는 [SQL 에디터](/kr/neo/getting-started/sql-editor/)에서 쿼리를 실행하고 결과를 확인할 수 있습니다.
+
 ## 비밀번호 변경
 
 보안을 위해 원격 접속을 활성화하기 전에 기본 비밀번호를 변경하시기를 권장드립니다.

@@ -1,8 +1,8 @@
 # DBMS 통합 매뉴얼 유지보수와 검증
 
 문서는 `content/dbms/` 아래의 `*.kr.md`, `*.en.md`, `*.ja.md`에서 편집합니다.
-통합 매뉴얼은 `layouts/dbms/`와 `layouts/_partials/dbms/`를 사용합니다.
-스타일과 브라우저 코드는 `assets/dbms/`에서 관리합니다.
+Neo와 공통으로 사용하는 화면은 `layouts/_partials/manual/`과 `assets/manual/`에서 관리합니다.
+DBMS 전용 템플릿, 실습과 검색은 `layouts/dbms/`, `layouts/_partials/dbms/`, `assets/dbms/`를 사용합니다.
 [검수 안내](../../review/dbms/README.md)에서 언어별 미리보기와 전환 결과를 확인하세요.
 
 ## 1. 문서 수정
@@ -14,6 +14,7 @@
 - 기존 문서를 이동하면 세 언어의 `aliases`에 언어 접두사 없이 이전 주소를 남깁니다.
   예를 들어 `/dbms/reference/sql/syntax/copy-syntax/`를 넣으면 Hugo가 언어별 주소를 만듭니다.
   이미 쓰던 별칭도 새 문서로 옮겨 한 번에 연결합니다.
+  이전 Neo SQL 문서의 별칭은 [Neo SQL 링크 관리](../neo/README.md#sql-문서와-링크)도 참고하세요.
 - 이전 절의 주소를 유지하려면 `data/dbms/<언어>/fragments.json`에 문서 경로, 현재 제목의 식별자,
   예전 식별자 목록을 기록합니다. `layouts/dbms/_markup/render-heading.html`이 같은 제목에 이전 위치를 추가합니다.
   전체 함수 사전이 가져오는 소제목은 개별 함수 문서의 경로에 등록합니다.
@@ -37,7 +38,7 @@ python3 tools/dbms/inventory.py
 
 ### 같은 절에서 언어 바꾸기
 
-첫 화면과 각 문서의 언어 선택은 `layouts/_partials/dbms/language.html`에서 Hugo의 번역 목록을 읽습니다.
+첫 화면과 각 문서의 언어 선택은 `layouts/_partials/manual/language.html`에서 Hugo의 번역 목록을 읽습니다.
 같은 번들에 언어별 파일을 두고, 모든 언어에서 같은 경로 이름을 사용합니다.
 상위·하위 메뉴와 실습 레이블은 `i18n/{kr,en,ja}.yaml`과 `data/dbms/{kr,en,ja}/`에서 편집합니다.
 
@@ -46,7 +47,7 @@ python3 tools/dbms/inventory.py
   한국어 식별자에서 공통 식별자로 가는 대응을 추가합니다. 경로의 마지막 `/`도 포함합니다.
 - 영문판과 일문판은 같은 식별자를 씁니다. 한국어로 돌아올 때는 대응표를 역으로 읽습니다.
   같은 절 이름을 두 번 쓰거나, 다른 절과 식별자가 겹치지 않는지 확인합니다.
-- `manual.js`는 언어를 전환할 때 목차 위치, 오류 번호·속성 이름 등의 `find` 값,
+- `assets/manual/ui.js`는 언어를 전환할 때 목차 위치, 오류 번호·속성 이름 등의 `find` 값,
   변경한 실습의 선택값을 보존합니다. `labs.js`는 번역된 화면 표시와 선택 순번을 분리합니다.
   언어별 선택지 순서가 다르면 동일한 실습 조건을 복원할 수 없습니다.
 - 번역한 사람 이름, 작업 기록, 검색어, 로그처럼 조회 결과에 영향을 주는 데이터는
@@ -172,8 +173,8 @@ export NODE_PATH="$BROWSER/node_modules"
 node tools/dbms/browser.cjs http://127.0.0.1:12345 --all --widths --navigation
 ```
 
-`--widths`는 320, 768, 1024px 검사를 추가합니다. `--navigation`은 Neo와 별도 DBMS 8.5에서
-통합 매뉴얼을 열고 제품 메뉴로 돌아오는 동작을 점검합니다.
+`--widths`는 320, 768, 1024px 검사를 추가합니다. `--navigation`은 Neo, 통합 매뉴얼,
+DBMS(V8.5), 쇼케이스를 오가며 상단 메뉴 6개와 순서, 현재 위치, 외부 링크를 검사합니다.
 키보드와 터치 화면의 언어 선택, 실습값 복원, SQL 복사와 49개 검색어의 경로도 확인합니다.
 JavaScript를 끈 상태에서도 모바일 세로·가로와 데스크톱에서 같은 문서로 언어를 전환합니다.
 두 옵션 모두 전체 빌드나 전체 Hugo 미리보기에서 사용합니다.

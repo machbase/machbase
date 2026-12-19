@@ -1,0 +1,5 @@
+{{- range .Site.Menus.main.ByWeight -}}
+  {{- if ne .Params.type "search" -}}
+    {{- partial "navbar-link.html" (dict "currentPage" $ "item" .) -}}
+  {{- end -}}
+{{- end -}}

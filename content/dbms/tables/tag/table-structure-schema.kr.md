@@ -6,6 +6,7 @@ toc: true
 description: 태그 이름의 범위와 축을 정하고 대표값, LSL·USL, BINARY, 메타데이터를 배치합니다.
 nextstep: tables/tag/create-alter-drop
 aliases:
+  - /neo/sql/outlier-remove/
   - /dbms/tag-table-usage/table-structure-schema/
   - /dbms/tag-table-usage/time-distance-axis/
   - /dbms-9.0/tag-table-usage/table-structure-schema/

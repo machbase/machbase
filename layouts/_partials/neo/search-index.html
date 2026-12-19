@@ -1,0 +1,17 @@
+{{- /* Use the same fragments as site search, but ship only Neo until the scope changes. */ -}}
+{{- $pages := dict -}}
+{{- $root := .Site.GetPage "/neo" -}}
+{{- range where .Site.Pages "Section" "neo" -}}
+  {{- if and (in (slice "section" "page") .Kind) (not .Params.excludeSearch) -}}
+    {{- $text := partial "utils/fragments" (dict "context" . "type" "content") -}}
+    {{- if not .Content -}}
+      {{- $titles := slice -}}
+      {{- range .Pages.ByWeight }}{{ $titles = $titles | append .LinkTitle }}{{ end -}}
+      {{- $text = dict "" (delimit $titles " · ") -}}
+    {{- end -}}
+    {{- $pages = merge $pages (dict .RelPermalink (dict "title" .LinkTitle "data" $text)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $path := (print $root.RelPermalink "search.json") | strings.TrimPrefix "/" -}}
+{{- $index := resources.FromString $path ($pages | jsonify) -}}
+{{- return $index.RelPermalink -}}

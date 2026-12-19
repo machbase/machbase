@@ -22,7 +22,7 @@ If the server is ready, begin with a **read-only check**. With write access, ins
 | No server yet | [Install on Linux](/dbms/operations/install/standard-edition/#linux), [install on Windows](/dbms/operations/install/standard-edition/#windows), or [choose a deployment method](/dbms/operations/install/) |
 | Server available and terminal open | [Step 1. Connect](#connect) |
 | Already at the `Mach>` prompt | [Step 2. Check the version](#read-only) |
-| Using the SQL editor in Neo | [Check the connection target](/neo/sql/), then go to [step 2](#read-only). Use `SHOW`, `DESC`, and `EXIT` only in machsql. |
+| Using the SQL editor in Neo | [Check the connection target](/neo/getting-started/sql-editor/), then go to [step 2](#read-only). Use `SHOW`, `DESC`, and `EXIT` only in machsql. |
 
 The example uses a local server at `127.0.0.1:5656`. For a remote machine, specify its address and SQL port. For Cluster Edition, connect to the **Broker**.
 

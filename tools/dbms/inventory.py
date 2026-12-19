@@ -32,7 +32,7 @@ def records(lang):
             raise ValueError(f'{path}: duplicate page at {url}')
         pages[url] = (fm, Counter(TAGS.findall(body)))
         for alias in fm.get('aliases', []):
-            if not alias.startswith(('/dbms/', '/dbms-9.0/')):
+            if not alias.startswith(('/dbms/', '/dbms-9.0/', '/neo/sql/')):
                 raise ValueError(f'{path}: invalid alias {alias}')
             previous = LANGS[lang] + alias.lstrip('/')
             if previous in aliases:

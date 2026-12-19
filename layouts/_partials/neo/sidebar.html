@@ -1,0 +1,18 @@
+<a class="manual-index" href="{{ .RelPermalink }}">{{ T "dbmsHome" }}</a>
+{{- $root := . -}}
+{{- range site.Data.neo.navigation -}}
+  <h2>{{ T .label }}</h2>
+  <ul>
+  {{- range .sections -}}
+    {{- if eq . "sql" -}}
+      <li class="top-item">{{ partial "neo/sql-link.html" $root }}</li>
+    {{- else -}}
+      {{- with $root.GetPage . -}}
+        {{- partial "neo/item.html" (dict "page" . "top" true) -}}
+      {{- else -}}
+        {{- errorf "Unknown Neo sidebar section %s" . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  </ul>
+{{- end -}}

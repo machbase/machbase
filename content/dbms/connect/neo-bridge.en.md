@@ -12,7 +12,7 @@ description: Check whether the web editor query and the application that writes 
 
 | Task in Neo | DBMS settings to check |
 |---|---|
-| [SQL editor](/neo/sql/) | Time zone and filters in [SELECT](/dbms/query/select/), and edition requirements for [analytical SQL](/dbms/query/) |
+| [SQL editor](/neo/getting-started/sql-editor/) | Time zone and filters in [SELECT](/dbms/query/select/), and edition requirements for [analytical SQL](/dbms/query/) |
 | [MQTT](/neo/api-mqtt/) | Name and measurement time for [TAG](/dbms/tables/tag/), arrival time for [LOG](/dbms/tables/log/) |
 | [HTTP API](/neo/api-http/) | [NULL and data types](/dbms/sql/types/), time values, and error responses |
 | [Dashboards](/neo/dashboard/) | [SAMPLE BY](/dbms/query/sample/) for interval statistics, [SUBSAMPLE](/dbms/query/subsample/) to select display points |

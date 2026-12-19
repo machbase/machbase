@@ -5,6 +5,7 @@ weight: 80
 toc: true
 description: 같은 백업이라도 읽기 전용 마운트와 서비스 복원의 전제 조건이 다릅니다. 복구할 시점과 데이터 범위를 먼저 정하세요.
 aliases:
+  - /neo/sql/backup-mount/
   - /dbms/operations-configuration-recovery/backup-restore-mount/
   - /dbms-9.0/operations-configuration-recovery/backup-restore-mount/
 ---

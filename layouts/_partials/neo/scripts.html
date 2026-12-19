@@ -1,0 +1,11 @@
+{{- /* Load only the Hextra features Neo uses. The manual manages navigation and search. */ -}}
+{{- if in .Content "hextra-tabs-toggle" }}
+  {{ with resources.Get "js/core/tabs.js" | minify | fingerprint }}
+    <script defer src="{{ .RelPermalink }}"></script>
+  {{ end }}
+{{- end -}}
+{{- if .Store.Get "hasMermaid" }}{{ partial "scripts/mermaid.html" . }}{{ end -}}
+<dialog id="image-view" aria-label="{{ T "neoZoom" }}">
+  <form method="dialog"><button aria-label="{{ T "dbmsClose" }}">{{ T "dbmsClose" }} <kbd>Esc</kbd></button></form>
+  <img alt="">
+</dialog>

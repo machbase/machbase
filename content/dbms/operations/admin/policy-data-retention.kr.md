@@ -5,6 +5,7 @@ weight: 60
 toc: true
 description: "어떤 시각을 기준으로 데이터를 지우는지 정하고, 최초 실행·지연·재기동 뒤의 다음 삭제 시각을 확인합니다."
 aliases:
+  - /neo/sql/storage-size/
   - /dbms/operations-configuration-recovery/policy-data-retention/
   - /dbms-9.0/operations-configuration-recovery/policy-data-retention/
 ---
