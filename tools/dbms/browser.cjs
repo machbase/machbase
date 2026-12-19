@@ -364,6 +364,9 @@ async function inspect(browser,urls,width,mode){
      for(const el of q('.prose img'))if(el.complete&&el.naturalWidth===0)a.push(['image',el.src]);
      if(document.querySelectorAll('h1').length!==1)a.push('heading');
      if(q('#dbms-nav [aria-current=page]').length!==1)a.push('active menu entry');
+     const numbers=q('#dbms-tree .chapter-number');
+     if(numbers.length!==17 || numbers.some((el,i)=>el.textContent!==String(i+1).padStart(2,'0')))
+       a.push('chapter numbering across sidebar groups');
      for (const diagram of q('article svg[role=img]')) {
        if(!diagram.getBoundingClientRect().width) continue;
        const vb=diagram.viewBox.baseVal;

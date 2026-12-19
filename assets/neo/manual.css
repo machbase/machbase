@@ -121,12 +121,6 @@
  .neo .hextra-code-block .highlight{overflow:visible;max-height:none}
 }
 
-/* The chapter numbers follow the field workflow, independently of the URL hierarchy. */
-.neo-chapters>.top-item {margin:3px 0}
-.neo-chapters>.top-item>details>summary,.neo-chapters>.top-item>a {display:flex;align-items:baseline;gap:9px;line-height:1.5;padding-block:9px}
-.neo .neo-chapters>.top-item>details>summary:after {top:15px}
-.neo .chapter-number {font-size:12px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
-.neo-chapters>.top-item>details[open]>summary {color:var(--brand)}
 .neo .field-route {display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;margin:16px 0 24px;font-weight:550;font-size:14px}
 .neo .prose .field-route a {text-decoration:none}
 .neo .prose .field-route a:hover {text-decoration:underline}
