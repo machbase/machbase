@@ -4,6 +4,8 @@ weight: 1100
 toc: true
 ---
 
+직접 실행할 짧은 예제는 [산업별 Cookbook](/kr/neo/cookbook/)에서, 설비와 로봇에 적용한 화면은 아래 사례에서 확인하세요.
+
 ---------
 
 {{< cards >}}

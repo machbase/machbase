@@ -1,0 +1,15 @@
+introduction
+getting-started/first-dashboard
+ingestion
+processing
+storage
+analysis
+visualization
+applications
+automation
+cookbook
+cookbook/pump
+cookbook/power
+cookbook/motor
+cookbook/stops
+reference

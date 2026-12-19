@@ -1,7 +1,16 @@
-{{- if or .NextInSection .PrevInSection }}
+{{- $nav := partialCached "neo/outline.html" . .Lang -}}
+{{- $previous := .NextInSection -}}
+{{- $next := .PrevInSection -}}
+{{- with index $nav.assigned .Path -}}
+  {{- $previous = false -}}
+  {{- $next = false -}}
+  {{- if gt .position 0 }}{{ $previous = index $nav.order (sub .position 1) }}{{ end -}}
+  {{- if lt (add .position 1) (len $nav.order) }}{{ $next = index $nav.order (add .position 1) }}{{ end -}}
+{{- end -}}
+{{- if or $previous $next }}
   <footer class="page-end">
-    {{- with .NextInSection }}<a href="{{ .RelPermalink }}"><small>{{ T "neoPrevious" }}</small>← {{ .LinkTitle }}</a>{{ end -}}
-    {{- with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>{{ T "neoNext" }}</small>{{ .LinkTitle }} →</a>{{ end -}}
+    {{- with $previous }}<a href="{{ .RelPermalink }}"><small>{{ T "neoPrevious" }}</small>← {{ .LinkTitle }}</a>{{ end -}}
+    {{- with $next }}<a href="{{ .RelPermalink }}"><small>{{ T "neoNext" }}</small>{{ .LinkTitle }} →</a>{{ end -}}
   </footer>
 {{- end }}
 <footer class="manual-links">

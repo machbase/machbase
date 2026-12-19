@@ -2,6 +2,7 @@
 title: Web UI
 type: docs
 weight: 15
+toc: true
 ---
 
 ## Login
@@ -52,3 +53,14 @@ Or we can execute command in neo-shell interactive mode.
 Execute `machbase-neo shell` then it will show prompt `machbase-neo >>`.
 In interactive mode with machbase-neo prompt, no more shell escaping is required.
 {{< /callout >}}
+
+## Choose a tool in a new tab {#new-tab}
+
+After signing in, select **+** to open a tab. Choose a tool under **Create New**. Earlier screens show the same tools as large icons.
+
+![Dashboard, SQL and TQL cards on the new tab](/images/neo/create-new.png)
+
+- [Dashboard](/neo/getting-started/first-dashboard/) combines charts on one screen.
+- [SQL](/neo/getting-started/sql-editor/) queries tables. [TQL](/neo/processing/) reads, transforms and emits data.
+- [Tag Analyzer](/neo/analysis/) compares time intervals. Worksheet keeps notes and executable cells together.
+- Where **Server Pulse** is available, use **Open as dashboard** to inspect [server metrics](/neo/operations/metrics/).

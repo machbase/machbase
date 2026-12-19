@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: Machbase V9 · エッジで稼働する産業用データプラットフォーム
+title: "Machbase DBMS 9.0 · 産業用データベース技術ガイド"
 weight: 30
 toc: false
 outputs:
@@ -8,7 +8,7 @@ outputs:
 - rss
 - markdown
 - dbmssearch
-description: Machbase V9 は、センサーの履歴、停止アラーム、作業記録、保守文書を設備の近くでまとめて分析できる産業用データプラットフォームです。
+description: "設備の測定履歴と作業記録に合うテーブルを選び、SQL で検索します。単体サーバーの導入から運用、バックアップ、復旧までを扱います。"
 aliases:
   - /dbms-9.0/
 ---
@@ -18,13 +18,20 @@ aliases:
 ## 現場の作業から始める {#start-with-a-task-on-the-factory-floor}
 
 {{< dbms-cards >}}
-getting-started|インストールと接続|環境に合った方法でインストールし、最初の 1 行を取得します。
-schema-design|データに合うテーブルを選ぶ|センサーの履歴、アラーム、部品表、作業指示に合う構造を設計します。
-ingestion|データを取り込む|連続して届く測定値の記録と、ファイルの一括取込を試します。
-files|SQL でファイルを読む|CSV、Parquet、MCAP を直接照会し、別の形式で保存します。
-query|時刻の異なるデータを結び付ける|イベント直前の値、最も近い実測値、補間値を比較します。
-ai-search|保守文書と設備の関係を調べる|キーワード検索、ベクトル検索、再帰 SQL で根拠をたどります。
+getting-started|導入と最初のクエリ|単体サーバーに接続して最初の行を確認します。
+schema-design|データモデリング|測定値、警報、部品、作業指示に適したテーブルを選びます。
+sql|SQL 文法と関数|データ型、構文図、関数の使用例を探します。
+ingestion|入力と検証|INSERT、Append、ファイル一括入力を使い分けます。
+query|時系列分析|イベント直前の値、最近傍の実測値、補間値を比較します。
+operations|運用と復旧|構成、監視、バックアップ、復旧の手順を確認します。
 {{< /dbms-cards >}}
+
+センサー履歴、イベント、作業指示、保守文書を扱う産業用データベースです。
+単体で導入する場合は[インストール](/ja/dbms/operations/install/)と[最初の SQL](/ja/dbms/getting-started/quick-start/)から始めます。
+[ポンプ振動 8 件の演習](/ja/dbms/getting-started/pump/)は DBMS 単体で実行できます。
+同じデータを可視化するには [Neo の活用ガイド](/ja/neo/getting-started/first-dashboard/)を開きます。
+
+[SQL でファイルを読む](/ja/dbms/files/) · [保守文書と設備の関係を検索する](/ja/dbms/ai-search/) · [バックアップと復旧](/ja/dbms/operations/admin/backup-restore-mount/)
 
 ## モーターが停止したとき、何を確認しますか？ {#what-happened-when-the-motor-stopped}
 

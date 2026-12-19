@@ -1,0 +1,6 @@
+{{- $values := slice -}}
+{{- $csv := trim (os.ReadFile "static/assets/industrial/pump.csv") " \n\r" -}}
+{{- range after 1 (split $csv "\n") -}}
+  {{- $values = $values | append (float (index (split . ",") 2)) -}}
+{{- end -}}
+{{- return $values -}}

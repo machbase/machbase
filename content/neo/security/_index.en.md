@@ -2,7 +2,10 @@
 title: API Security
 type: docs
 weight: 60
+toc: true
 ---
+
+Use a test API token issued here for `NEO_TOKEN` in [ingestion](/neo/ingestion/) and the [application example](/neo/applications/). Keep it out of sample files and shared dashboards.
 
 The tokens are used for HTTP API and MQTT client authentication.
 The generated keys (X.509) are used for MQTT TLS connections.
@@ -292,4 +295,3 @@ mosquitto_pub -h 127.0.0.1 -p 5653 \
 - `--key` client's key file that was generated as `*_key.pem`
 - `--cafile` set server's certificate since the client's certificate is singed by server. see below to know how to get this file.
 - `--insecure` additionally required because server's certificate is self-signed one.
-

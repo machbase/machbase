@@ -40,3 +40,10 @@ getting-started/command-cheatsheet|コマンド早見表|シェルコマンド�
 
 {{< dbms_since "v9.0.0" >}} Standard Edition で照会結果を共有するには、[ファイル出力の基本](/ja/dbms/files/export/getting-started/)を参照してください。
 `COPY` を使って 1 文の結果をローカルファイル、S3 オブジェクト、HTTPS のアップロード先のいずれかに保存できます。[出力先と SQL 構文](/ja/dbms/sql/syntax/copy-syntax/)を確認し、[結果をファイルに保存する](/ja/dbms/files/export/getting-started/)か[作業別のガイド](/ja/dbms/getting-started/choose-next-doc/)に進みます。
+
+## 単体サーバーの学習経路 {#standalone}
+
+[導入確認](/ja/dbms/operations/install/validation-checklist/) → [設計](/ja/dbms/schema-design/) → [SQL](/ja/dbms/sql/) → [入力検証](/ja/dbms/ingestion/validate-load/) → [運用](/ja/dbms/operations/admin/) → [復元確認](/ja/dbms/cookbook/check-restore/)
+
+[ポンプ振動 8 件](/ja/dbms/getting-started/pump/)で設計と検索を試せます。
+[Neo の最初のダッシュボード](/ja/neo/getting-started/first-dashboard/)で同じ標本を可視化できます。

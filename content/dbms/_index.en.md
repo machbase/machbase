@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: Machbase V9 · An industrial data platform at the edge
+title: "Machbase DBMS 9.0 · Industrial database technical guide"
 weight: 30
 toc: false
 outputs:
@@ -8,7 +8,7 @@ outputs:
 - rss
 - markdown
 - dbmssearch
-description: Machbase V9 brings sensor histories, stop alarms, work records, and maintenance documents together for analysis right next to your equipment.
+description: "Choose tables for sensor readings and work orders, then query them with SQL. Install, operate and recover a standalone server."
 aliases:
   - /dbms-9.0/
 ---
@@ -18,13 +18,20 @@ aliases:
 ## Start with a task on the factory floor {#start-with-a-task-on-the-factory-floor}
 
 {{< dbms-cards >}}
-getting-started|Install and connect|Choose an installation method, connect, and read your first row.
-schema-design|Choose a table type|Model sensor readings, alarms, parts lists, and work orders.
-ingestion|Ingest data|Record continuous measurements or load a batch from a file.
-files|Read files with SQL|Query CSV, Parquet, and MCAP directly and export to other formats.
-query|Match events to readings|Compare the last reading before an event, the nearest reading, and an interpolated value.
-ai-search|Find maintenance records|Trace equipment relationships with recursive SQL, keyword search, and vector search.
+getting-started|Install and query|Set up a standalone server, connect and read a row.
+schema-design|Model your data|Choose tables for readings, alerts, parts and work orders.
+sql|SQL reference|Find types, syntax diagrams and examples for each function.
+ingestion|Ingest and verify|Choose between INSERT, Append and bulk file loading.
+query|Analyze time series|Compare the previous, nearest and interpolated values.
+operations|Operate and recover|Configure, monitor, back up and restore a server.
 {{< /dbms-cards >}}
+
+Use Machbase as a standalone industrial database for sensor history, events, work orders and service documents.
+Choose an [installation](/dbms/operations/install/) and [run your first SQL](/dbms/getting-started/quick-start/).
+The [eight pump readings](/dbms/getting-started/pump/) work with the DBMS alone.
+To plot the same data, follow the [Neo dashboard guide](/neo/getting-started/first-dashboard/).
+
+[Read files with SQL](/dbms/files/) · [Search maintenance records and asset relationships](/dbms/ai-search/) · [Backup and recovery](/dbms/operations/admin/backup-restore-mount/)
 
 ## What happened when the motor stopped? {#what-happened-when-the-motor-stopped}
 

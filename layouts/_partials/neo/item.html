@@ -1,14 +1,17 @@
-{{- $top := .top -}}
+{{- $assigned := .assigned -}}
 {{- with .page -}}
-  {{- $pages := where .Pages.ByWeight "Params.sidebar.exclude" "ne" true -}}
-  <li{{ if $top }} class="top-item"{{ end }}>
+  {{- $pages := slice -}}
+  {{- range where .Pages.ByWeight "Params.sidebar.exclude" "ne" true -}}
+    {{- if not (isset $assigned .Path) }}{{ $pages = $pages | append . }}{{ end -}}
+  {{- end -}}
+  <li>
     {{- if $pages -}}
       <details>
         <summary>{{ .LinkTitle }}</summary>
         <ul>
           <li><a href="{{ .RelPermalink }}" aria-label="{{ T "dbmsSummaryLabel" .LinkTitle }}">{{ T "dbmsSummary" .LinkTitle }}</a></li>
           {{- range $pages -}}
-            {{- partial "neo/item.html" (dict "page" . "top" false) -}}
+            {{- partial "neo/item.html" (dict "page" . "assigned" $assigned) -}}
           {{- end -}}
         </ul>
       </details>

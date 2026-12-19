@@ -50,7 +50,7 @@ Start machbase-neo server process.
 
 **HTTP connection flags**
 
-{{< neo_since ver="8.9.0" />}}
+{{< neo_since ver="9.0.0" />}}
 
 | flag | default | desc |
 |:-----|:--------|:-----|

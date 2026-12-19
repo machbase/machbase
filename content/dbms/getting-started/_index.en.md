@@ -40,3 +40,10 @@ Inserting individual rows helps you understand the table structure. Next, [choos
 
 {{< dbms_since "v9.0.0" >}} To share query results in Standard Edition, follow [Export your first file](/dbms/files/export/getting-started/).
 Use `COPY` to save the result of one statement to a local file, an S3 object, or an HTTPS destination. Check [destination options and syntax](/dbms/sql/syntax/copy-syntax/). Continue with [saving results to a file](/dbms/files/export/getting-started/) or [choose a task](/dbms/getting-started/choose-next-doc/).
+
+## A standalone server workflow {#standalone}
+
+[Verify the installation](/dbms/operations/install/validation-checklist/) → [model data](/dbms/schema-design/) → [SQL](/dbms/sql/) → [validate loading](/dbms/ingestion/validate-load/) → [operate](/dbms/operations/admin/) → [check a restore](/dbms/cookbook/check-restore/)
+
+Practice modeling and querying with [eight pump readings](/dbms/getting-started/pump/).
+The [first Neo dashboard](/neo/getting-started/first-dashboard/) plots the same sample.

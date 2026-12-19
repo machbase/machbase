@@ -5,6 +5,8 @@ type: docs
 weight: 21
 ---
 
+[サーバー起動](/ja/neo/getting-started/start-stop/)後、Shell で SQL と管理コマンドを実行します。複数の文を繰り返す場合は [SQL ファイルの実行](/ja/neo/shell/shell-run/)を使います。
+
 ## Web経由のリモート接続 {#웹을-통한-원격-접속}
 
 1. 新しいタブの画面で<img src="/neo/shell/img/shell_icon.png" style="display:inline-block;height:1.75em;width:auto;vertical-align:middle;margin:0 3px">`SHELL` を選択します。

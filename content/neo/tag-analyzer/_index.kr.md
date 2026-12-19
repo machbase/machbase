@@ -2,7 +2,10 @@
 title: Tag Analyzer
 type: docs
 weight: 26
+toc: true
 ---
+
+[급등 구간 분석](/kr/neo/analysis/)에서 같은 펌프의 3초 구간과 전체 평균을 비교합니다. 주기 성분을 확인할 때는 표본 주기를 아는 원파형을 사용하세요.
 
 ## 개요
 Tag Analyzer는 태그 테이블의 롤업 기능을 활용해 데이터를 차트 형태로 조회하고 분석할 수 있는 기능을 제공합니다.  

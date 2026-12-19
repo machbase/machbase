@@ -2,32 +2,21 @@
 layout: neo-manual
 cascade:
   layout: neo-manual
-title: machbase-neo
+title: "Machbase Neo 9.0 · 에지 산업용 데이터 플랫폼 활용 가이드"
 weight: 10
-toc: true
+toc: false
 ---
 
-✓ 고성능 시계열 데이터베이스를 기반으로 한 Physical AI 시대의 데이터 플랫폼입니다.<br/>
-✓ 엣지 디바이스(Raspberry Pi)부터 하이엔드 서버까지 확장할 수 있습니다.<br/>
-✓ 물리 세계의 데이터를 수집, 변환, 시각화합니다.<br/>
-✓ 대시보드로 현장 데이터를 실시간 모니터링할 수 있습니다.<br/>
-✓ 즉시 다운로드하여 실행할 수 있어 설치가 간편합니다.<br/>
-✓ 테이블과 컬럼을 사용하는 익숙한 SQL로 쉽게 학습하실 수 있습니다.<br/>
-✓ **HTTP**, **MQTT**, SQL을 통해 손쉽게 데이터를 적재하고 조회하실 수 있습니다.<br/>
-✓ SQLite, PostgreSQL, MySQL, MSSQL, MQTT 브로커, NATS와 연동할 수 있습니다.<br/>
+Machbase Neo는 장비 가까이에서 데이터를 수집하고 분석하는 에지 산업용 데이터 플랫폼입니다.
+C로 구현한 Machbase DBMS에 측정값을 저장하고, 웹 UI에서 쿼리와 대시보드를 만듭니다.
+Raspberry Pi부터 서버까지 현장 규모에 맞춰 설치하세요. 로봇의 동작 기록을 정비에 쓰거나
+Physical AI의 학습·추론을 위한 데이터로 가공할 수 있습니다.
 
-{{< button color="purple" href="./getting-started/">}} 시작하기 {{< /button >}}
-{{< button color="green" href="./releases/">}} 다운로드 {{< /button >}}
-{{< label color="green" >}} 최신 버전 <i>{{< neo_latestver >}}</i> {{< /label>}}
+{{< label color="green" >}}공통 실습 자료{{< /label >}}
+{{< button color="green" href="/assets/industrial/pump-preview.dsh" >}}펌프 대시보드 (.dsh){{< /button >}}
+{{< button color="green" href="/assets/industrial/field-guide.zip" >}}전체 예제 (.zip){{< /button >}}
 
-`machbase-neo`는 C 언어로 구현된 고성능 Machbase 시계열 데이터베이스 엔진을
-기반으로, Physical AI 시대에 필요한 데이터 플랫폼입니다.
-로봇, 자율 시스템, 스마트 팩토리, 엣지 디바이스 등 물리 세계에서 발생하는
-시계열 데이터를 수집, 저장, 변환, 시각화하고, 애플리케이션과 AI 모델이
-학습·추론에 바로 활용할 수 있는 형태로 제공합니다.
-MQTT 기반 실시간 수집, HTTP SQL 조회, TQL 변환, 대시보드, 외부 시스템 브리지를
-하나로 묶어 현장의 데이터를 AI-ready 데이터셋과 서비스로 연결합니다.
-엣지 디바이스부터 고성능 서버까지 폭넓은 환경에 설치하여 사용할 수 있을 만큼 유연합니다.
+[독립 DBMS 기술 가이드](/kr/dbms/) · [같은 자료로 SQL 실행](/kr/dbms/getting-started/pump/)
 
 ### 다운로드
 

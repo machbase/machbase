@@ -2,7 +2,10 @@
 title: 가져오기 & 내보내기
 type: docs
 weight: 600
+toc: true
 ---
+
+한 번에 받은 파일은 이 문서의 Shell 명령으로 가져올 수 있습니다. [펌프 CSV](/kr/neo/ingestion/#http)는 HTTP로 직접 입력합니다. 두 방법 모두 입력 전 시간 단위와 머리행 유무를 확인하세요.
 
 ## CSV 가져오기
 

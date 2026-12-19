@@ -52,3 +52,14 @@ neo-shellの対話モードを使用することもできます。
 `machbase-neo shell`を実行すると、`machbase-neo >>`プロンプトが表示されます。
 この対話モードでは、追加のシェルエスケープは不要です。
 {{< /callout >}}
+
+## 新しいタブでツールを選ぶ {#new-tab}
+
+ログイン後に **+** でタブを開き、**Create New** から選びます。以前の UI では大きなアイコンで表示されます。
+
+![新しいタブで Dashboard、SQL、TQL を選択](/images/neo/create-new.png)
+
+- [Dashboard](/ja/neo/getting-started/first-dashboard/) に複数のグラフを配置します。
+- [SQL](/ja/neo/getting-started/sql-editor/) はテーブルを検索し、[TQL](/ja/neo/processing/) はデータを読み取って加工、出力します。
+- [Tag Analyzer](/ja/neo/analysis/) で区間を比較します。Worksheet では説明と実行コードをまとめます。
+- **Server Pulse** がある場合は **Open as dashboard** で[サーバーメトリクス](/ja/neo/operations/metrics/)を確認できます。

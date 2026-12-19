@@ -15,6 +15,11 @@ nextstep: getting-started/overview
 
 {{< dbms-photo "foundry" "주조 공정의 로봇 팔에서 생기는 온도 기록, 작업 단계, 정지 경보는 수집 주기가 서로 다릅니다. 아래는 이를 설명하기 위한 예시입니다." >}}
 
+**배치 방식 선택**. 독립 서버에서 저장 구조, SQL, 보존과 복구를 관리하려면
+[DBMS 설치](/kr/dbms/operations/install/)와 [펌프 데이터 모델링](/kr/dbms/getting-started/pump/)을 따르세요.
+한 장비에서 MQTT 메시지를 받고 웹 화면으로 결과를 확인하려면 내장 엔진을 사용하는
+[Neo 활용 가이드](/kr/neo/introduction/)로 시작할 수 있습니다.
+
 ## 왜 에지에서 처리할까요?
 
 생산 셀의 한 센서는 초당 여러 건을 기록하고 카메라는 그보다 큰 이미지를 남깁니다.

@@ -2,7 +2,10 @@
 title: HTTP API
 type: docs
 weight: 40
+toc: true
 ---
+
+Start with [CSV ingestion](/neo/ingestion/#http) to load a gateway file or [a TQL endpoint](/neo/applications/) to serve an aggregate.
 
 The machbase-neo provides two main functions via HTTP API.
 One is `query` that can execute any type of SQL statements, the other is `write` that is equivalent `INSERT INTO...` SQL statement.

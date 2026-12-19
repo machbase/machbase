@@ -81,12 +81,16 @@ def check_sql_links(root, lang, problems):
     return {prefix + old.lstrip('/') for old in routes}
 
 
+FIELD_PAGES = frozenset(Path(__file__).with_name('field-pages.txt').read_text().splitlines())
+
+
 def check(root, baseline=None):
     problems, docs, anchors, links = [], {}, {}, set()
     counts = Counter()
     for lang, prefix in LANGS.items():
         base = root / prefix.strip('/') / 'neo'
         url_base = prefix + 'neo/'
+        upgrade = baseline and not (baseline / url_base.strip('/') / 'introduction/index.html').is_file()
         old_sql = check_sql_links(root, lang, problems)
         editor = url_base + 'getting-started/sql-editor/'
         sql = prefix + 'dbms/sql/'
@@ -108,7 +112,9 @@ def check(root, baseline=None):
             head = doc.xpath('//link[@rel="canonical"]/@href')
             if len(head) != 1 or urlsplit(head[0]).path != url:
                 problems.append((url, 'canonical URL'))
-            if len(doc.xpath('//*[@id="neo-tree"]/h2')) != 6 or len(doc.xpath('//*[@id="neo-tree"]/ul/li')) != 19:
+            chapters = doc.xpath('//*[@id="neo-tree"]/ul[@class="neo-chapters"]/li')
+            numbers = doc.xpath('//*[@id="neo-tree"]//span[@class="chapter-number"]/text()')
+            if len(chapters) != 13 or numbers != [f'{i:02d}' for i in range(1, 14)]:
                 problems.append((url, 'navigation groups'))
             for parent in ('//*[@id="neo-tree"]', '//div[@class="shortcuts"]') if url == url_base else ('//*[@id="neo-tree"]',):
                 if doc.xpath(parent + '//a[@class="sql-reference"]/@href') != [sql]:
@@ -159,6 +165,8 @@ def check(root, baseline=None):
             if baseline:
                 old = baseline / path.relative_to(root)
                 if not old.exists():
+                    if upgrade and part.rstrip('/') in FIELD_PAGES:
+                        continue
                     if url == editor and (baseline / url_base.strip('/') / 'sql/index.md').exists():
                         continue
                     problems.append((url, 'new page'))
@@ -166,14 +174,27 @@ def check(root, baseline=None):
                 prev = article(html.fromstring(old.read_text(encoding='utf-8')))
                 if set(map(normalize_id, prev.xpath('.//*[@id]/@id'))) - docs[url]:
                     problems.append((url, 'missing legacy anchor'))
-                if code_samples(prev) != code_samples(body):
+                samples = code_samples(body)
+                if upgrade and part == 'operations/':
+                    # The new diagnostic SELECT precedes the original chapter.
+                    samples = samples[1:]
+                if code_samples(prev) != samples:
                     problems.append((url, 'code sample changed'))
                 for selector in ['.//*[@role="tab"]', './/span[@class="badge-since"]']:
-                    if [n.text_content() for n in body.xpath(selector)] != [n.text_content() for n in prev.xpath(selector)]:
+                    labels = [n.text_content() for n in prev.xpath(selector)]
+                    if upgrade and part == 'operations/command-line/':
+                        labels = [s.replace('v8.9.0', 'v9.0.0') for s in labels]
+                    if [n.text_content() for n in body.xpath(selector)] != labels:
                         problems.append((url, 'tabs or version labels changed'))
         counts['pages'] += len(paths)
-        if len(paths) != 223 or editor not in paths or paths & old_sql:
+        required = {url_base + route + '/' for route in FIELD_PAGES}
+        if len(paths) != 238 or editor not in paths or paths & old_sql or required - paths:
             problems.append((lang, 'page count', len(paths)))
+        home = html.fromstring((base / 'index.html').read_text())
+        in_tree = home.xpath('//*[@id="neo-tree"]//a[starts-with(@href, $prefix)]/@href', prefix=url_base)
+        hidden = {p for p in paths if p.startswith(url_base + 'tql/chart/') and p != url_base + 'tql/chart/'}
+        if len(set(in_tree)) != len(in_tree) or (paths - set(in_tree)) - hidden or set(in_tree) - paths:
+            problems.append((lang, 'missing or duplicate entries in navigation', sorted(paths - set(in_tree) - hidden)))
         sitemap = ET.parse(root / lang / 'sitemap.xml')
         urls = {urlsplit(e.text).path for e in sitemap.iter() if e.tag.endswith('}loc')}
         if paths != {p for p in urls if p.startswith(url_base)}:
@@ -200,6 +221,15 @@ def check(root, baseline=None):
                 'dbms/getting-started/index.md', 'dbms/getting-started/quick-start.md',
                 'dbms/getting-started/command-cheatsheet.md', 'dbms/connect/neo-bridge.md', 'dbms/sql/index.md'
             } if migrating else set()
+            if upgrade:
+                changed.update('neo/' + slug + '/index.md' for slug in (
+                    'getting-started', 'api-http', 'api-mqtt', 'bridges', 'dashboard', 'import-export',
+                    'jsh', 'operations', 'options', 'releases', 'security', 'shell', 'showcases',
+                    'tag-analyzer', 'timer', 'tql', 'tutorials', 'whats-new'))
+                changed.update(('neo/index.md', 'neo/getting-started/webui.md', 'neo/api-http/write.md',
+                                'neo/operations/command-line.md', 'dbms/index.md', 'dbms/getting-started/index.md',
+                                'dbms/getting-started/edge-platform.md', 'dbms/operations/index.md',
+                                'dbms/reference/manual-map.md', 'dbms/release-notes/index.md', 'dbms/sql/index.md'))
             for product in ('neo', 'dbms', 'dbms-8.5', 'apps'):
                 folder = Path(prefix.lstrip('/')) / product
                 def pages(site):
@@ -209,15 +239,29 @@ def check(root, baseline=None):
                 if migrating and product == 'neo':
                     expected -= {folder / ('sql/' + (u.rstrip('/').split('/')[-1] if u != url_base + 'sql/' else 'index') + '.md') for u in old_sql}
                     expected.add(folder / 'getting-started/sql-editor.md')
+                if upgrade and product == 'neo':
+                    expected |= {folder / (slug + ('/index.md' if slug == 'cookbook' else '.md')) for slug in FIELD_PAGES}
+                if upgrade and product == 'dbms':
+                    expected.add(folder / 'getting-started/pump.md')
                 if expected != current:
                     problems.append((lang, product, 'Markdown paths', len(prev ^ current)))
                 for f in prev & current:
                     if f.relative_to(prefix.strip('/') or '.').as_posix() in changed:
                         continue
-                    if (baseline / f).read_bytes() != (root / f).read_bytes():
+                    previous = (baseline / f).read_text()
+                    if upgrade and product == 'neo':
+                        # Markdown downloads now resolve package URLs and minimum version labels.
+                        previous = re.sub(r'\{\{< neo_since ver="([\d.]+)" /?>\}\}', r'**v\1**', previous)
+                        previous = previous.replace('{{< neo_latestver >}}', 'v8.7.4').replace(
+                            '{{< neo_releases_url >}}', 'https://github.com/machbase/neo-server/releases')
+                    if previous != (root / f).read_text():
                         problems.append((str(f), 'Markdown differs'))
             # tools/dbms/check.py validates updated LLM bodies against the new Markdown files.
-            for name in (('llms.txt',) if migrating else ('llms.txt', 'llms-full.txt', 'llms-chunks.json')):
+            if upgrade:
+                index = json.loads((root / prefix.lstrip('/') / 'llms-chunks.json').read_text())
+                if not any(item['url'].endswith('/dbms/getting-started/pump/') for item in index['documents']):
+                    problems.append((lang, 'DBMS pump exercise missing from LLM index'))
+            for name in (() if upgrade else ('llms.txt',) if migrating else ('llms.txt', 'llms-full.txt', 'llms-chunks.json')):
                 f = Path(prefix.lstrip('/')) / name
                 if (baseline / f).read_bytes() != (root / f).read_bytes():
                     problems.append((str(f), 'DBMS LLM output changed'))

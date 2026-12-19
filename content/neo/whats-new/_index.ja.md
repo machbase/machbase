@@ -5,6 +5,14 @@ weight: 5
 toc: false
 ---
 
+## Machbase 9.0 で確認する項目 {#release-90}
+
+- [Neo の収集](/ja/neo/ingestion/)では [JSON の項目順序と部分的な入力](/ja/neo/api-http/write/#json)を確認します。
+- [HTTP オプション](/ja/neo/operations/command-line/)ではヘッダー受信とアイドル状態のタイムアウトを区別します。
+- ストレージと SQL の変更は [DBMS 9.0](/ja/dbms/whats-new/) にあります。
+
+[ダウンロードと履歴](/ja/neo/releases/) · [v8.7.4 リリース情報](https://github.com/machbase/neo-server/releases/tag/v8.7.4)
+
 Machbase Neo の最新ニュースとリリースの主な変更点を、新しい順に紹介します。
 
 ## 2026-10-29 — Machbase Neo v8.7.3 リリース

@@ -2,7 +2,10 @@
 title: API 보안
 type: docs
 weight: 60
+toc: true
 ---
+
+[수집 실습](/kr/neo/ingestion/)과 [앱 예제](/kr/neo/applications/)의 `NEO_TOKEN`에는 아래에서 발급한 실습용 API 토큰을 사용합니다. 예제 파일이나 공유 대시보드에 토큰을 저장하지 마세요.
 
 토큰은 HTTP API와 MQTT 클라이언트 인증에 사용됩니다.
 생성된 키(X.509)는 MQTT TLS 연결에 사용됩니다.

@@ -6,6 +6,8 @@ weight: 75
 tags: JavaScript
 ---
 
+小さな配列で処理を試す場合は[オフラインの JSH](/ja/neo/processing/#jsh)、常駐プログラムは[サービス管理](/ja/neo/jsh/services/)を参照します。
+
 {{< neo_since ver="8.5.0" />}}
 
 JSHを使用すると、Machbase Neoを利用するJavaScriptアプリケーションを作成できます。

@@ -2,8 +2,10 @@
 title: MQTT API
 type: docs
 weight: 30
+toc: true
 ---
 
+장비가 Neo로 직접 전송하면 [한 건 발행하기](/kr/neo/ingestion/#mqtt)를, 기존 브로커를 계속 사용하면 [MQTT 브리지](/kr/neo/bridges/mqtt/)를 선택하세요.
 
 Machbase Neo는 MQTT 프로토콜을 통해 데이터를 적재하고 조회할 수 있습니다.
 

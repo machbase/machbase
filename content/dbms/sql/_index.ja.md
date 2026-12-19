@@ -14,6 +14,10 @@ aliases:
 
 Neo の Web 画面で SQL を実行し、結果をグラフや CSV で確認するには、[Neo SQL エディター](/ja/neo/getting-started/sql-editor/)を参照してください。
 
+単体 DBMS では [machsql で接続](/ja/dbms/getting-started/quick-start/#connect)し、
+[ポンプ振動の SQL](/ja/dbms/getting-started/pump/) で実測値と集計値を比較できます。
+[TQL 処理](/ja/neo/processing/)と [JSH モジュール](/ja/neo/jsh/modules/)は Neo の活用ガイドを参照します。
+
 ## クイックリンク {#quick-links}
 
 {{< dbms-cards >}}

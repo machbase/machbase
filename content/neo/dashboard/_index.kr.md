@@ -2,7 +2,10 @@
 title: 대시보드
 type: docs
 weight: 25
+toc: true
 ---
+
+[완성된 펌프 대시보드 열기](/kr/neo/getting-started/first-dashboard/)로 화면을 먼저 확인하세요. 직접 수집한 값으로 전환하려면 [TAG 시리즈 설정](/kr/neo/visualization/)을 사용합니다.
 
 ## 개요
 대시보드는 Machbase에 저장된 데이터를 차트 형태로 시각화하여 보여 줍니다.  

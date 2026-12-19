@@ -45,3 +45,10 @@ getting-started/command-cheatsheet|명령 치트시트|셸 명령, machsql 명�
 `COPY`를 사용합니다. 한 문장의 결과를 로컬 파일, S3 객체 또는 HTTPS 업로드 중 한 곳에 저장할 수 있습니다.
 [출력 대상과 SQL 문법](/kr/dbms/sql/syntax/copy-syntax/)도 확인하세요.
 [결과를 파일로 저장](/kr/dbms/files/export/getting-started/)하거나 [업무별 경로](/kr/dbms/getting-started/choose-next-doc/)로 이어갈 수 있습니다.
+
+## 독립 서버에서 실습 경로 고르기 {#standalone}
+
+[설치 확인](/kr/dbms/operations/install/validation-checklist/) → [모델 선택](/kr/dbms/schema-design/) → [SQL](/kr/dbms/sql/) → [입력 검증](/kr/dbms/ingestion/validate-load/) → [운영](/kr/dbms/operations/admin/) → [복원 확인](/kr/dbms/cookbook/check-restore/)
+
+[펌프 진동 8건](/kr/dbms/getting-started/pump/)으로 설계와 조회를 한 번에 연습할 수 있습니다.
+[Neo 첫 대시보드](/kr/neo/getting-started/first-dashboard/)에서는 같은 자료를 그래프로 확인합니다.

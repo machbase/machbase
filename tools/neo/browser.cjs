@@ -95,22 +95,32 @@ async function actions(browser,lang) {
   try {
     await go('');
     assert(await p.locator('.hero h1').isVisible());
-    assert.equal(await p.locator('.nav-cards a').count(),6);
-    const latest=(await p.locator('.hero a[href$="/releases/"] span').innerText()).trim();
-    assert.match(latest,/^v\d+\.\d+\.\d+/);
-    assert.equal((await p.locator('#neo-tree .nav-title span').innerText()).trim(),latest);
+    assert.deepEqual(await p.locator('.nav-cards a').evaluateAll(a=>a.map(el=>el.pathname)),
+      ['getting-started','ingestion','processing','analysis','visualization','applications'].map(path=>prefix+'neo/'+path+'/'));
+    assert.equal(await p.locator('.shortcuts a[href$="/getting-started/webui/"]').count(),1);
+    const version=(await p.locator('#neo-tree .nav-title span').innerText()).trim();
+    assert.match(version,/^\d+\.\d+$/);
+    assert((await p.locator('.hero .overline').innerText()).endsWith(version));
+    assert.equal(await p.locator('#neo-tree .neo-chapters>.top-item').count(),13);
+    assert.equal(await p.locator('.hero .actions a').first().getAttribute('href'),prefix+'neo/getting-started/first-dashboard/');
+    assert.equal(await p.locator('.hero .actions a').last().getAttribute('href'),prefix+'neo/releases/');
     assert.equal(await p.locator('.products a').count(),6);
     assert.equal(await p.locator('.products a[aria-current]').getAttribute('href'),prefix+'neo/');
     for (const selector of ['.shortcuts .sql-reference', '#neo-tree .sql-reference']) {
       assert.equal(await p.locator(selector).getAttribute('href'),prefix+'dbms/sql/');
+      if(selector.startsWith('#neo-tree')) {
+        await p.locator('.neo-chapters > li:nth-child(5) > details > summary').click();
+      }
       await p.locator(selector).click();
       await p.waitForURL(origin+prefix+'dbms/sql/');
+      assert.equal((await p.locator('#dbms-tree .nav-title span').innerText()).trim(),version);
       await go('');
     }
     await p.keyboard.press('Control+k');
     const search=p.locator('#find-input');
     await p.locator('#results a').first().waitFor();
-    const cases=[['MQTT','api-mqtt/'],['HTTP','api-http/'],['/db/query','api-http/query/'],
+    const cases=[['PUMP_07','cookbook/pump/'],['pump-preview.dsh','getting-started/first-dashboard/'],
+      ['cookbook','cookbook/'],['MQTT','api-mqtt/'],['HTTP','api-http/'],['/db/query','api-http/query/'],
       ['Named Args','getting-started/sql-editor/'],['--config-dir','operations/server-config/'],
       ['--http-idle-timeout','operations/command-line/'],['/web/api/files','api-http/ui-api/'],
       ['CHART()','tql/chart/'],['TQL','tql/'],['JSH','jsh/'],['SQL','getting-started/sql-editor/'],
@@ -213,11 +223,43 @@ async function actions(browser,lang) {
     await go('releases/#latest-version-hahahugoshortcode196s0hbhb');
     await p.waitForURL(root+'releases/#latest-version');
     const packages=await p.locator('article a[href*="/neo-server/releases/download/"]').evaluateAll(links=>links.map(a=>a.pathname));
+    const latest=(await p.locator('article #latest-version').locator('..').innerText()).match(/v\d+\.\d+\.\d+/)[0];
     assert(packages.some(path=>path.endsWith('/'+latest+'/machbase-neo-'+latest+'-linux-amd64.zip')));
     await go('releases/#whats-changed-hahahugoshortcode196s21hbhb');
     await p.waitForURL(root+'releases/#changes');
   } finally {await p.close();}
   console.log(lang,'search scopes, tabs, copy, math, diagrams, images and release links passed');
+}
+
+async function pump(browser,lang) {
+  const prefix=locales[lang][1];
+  for(const width of [320,1440]) {
+    const p=await open(browser,lang,width);
+    try {
+      for(const slug of ['neo/getting-started/first-dashboard/','neo/cookbook/pump/','dbms/getting-started/pump/']) {
+        await p.goto(origin+prefix+slug);
+        const graph=p.locator('figure[data-pump][data-ready=true]');
+        await graph.waitFor();
+        const values=await graph.locator('[data-speed]').evaluateAll(a=>a.map(e=>Number(e.dataset.speed)));
+        assert.deepEqual(values,[2.1,2.4,2.3,7.8,4.1,2.5,2.2,2.6]);
+        const check=async(which,value)=>assert.equal(await graph.locator('[data-'+which+']').textContent(),value);
+        await check('delta','+5.5');
+        await check('mean','3.65');
+        await graph.locator('[data-seconds="8"]').click();
+        await check('mean','3.25');
+        await graph.locator('[data-speed="4.1"]').click();
+        await check('delta','-3.7');
+        await graph.locator('[data-seconds="4"]').click();
+        await check('mean','2.85');
+        await check('max','4.1');
+        await graph.locator('[data-speed]').first().click();
+        await check('delta','—');
+        assert(await graph.evaluate(e=>e.scrollWidth<=e.clientWidth+1 &&
+          [...e.querySelectorAll('.pump-trace span')].every(n=>n.offsetHeight<32)));
+      }
+    } finally {await p.close();}
+  }
+  console.log(lang,'pump samples, intervals, deltas and peaks in Neo and DBMS');
 }
 
 async function switching(browser) {
@@ -254,14 +296,14 @@ async function switching(browser) {
     if(!process.argv.includes('--layout-only')) await switching(browser);
     let total=0;
     for(const [lang,[,prefix]] of Object.entries(locales)){
-      if(!process.argv.includes('--layout-only')) await actions(browser,lang);
+      if(!process.argv.includes('--layout-only')) { await actions(browser,lang); await pump(browser,lang); }
       // The sitemap includes sections with no prose.
       const ctx=await browser.newContext();
       const xml=await (await ctx.request.get(origin+'/'+lang+'/sitemap.xml')).text();
       await ctx.close();
       const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname).filter(p=>p.startsWith(prefix+'neo/'));
-      assert.equal(urls.length,223,lang+' sitemap');
-      const routes=all?urls:urls.filter(url=>['','getting-started/sql-editor/','api-http/query/','api-http/write/','api-http/ui-api/','operations/command-line/','operations/server-config/','tql/src/','tql/','tql/chart/','tql/group/','getting-started/installation/','api-mqtt/','timer/','dashboard/','jsh/','showcases/','operations/','releases/'].includes(url.slice((prefix+'neo/').length)));
+      assert.equal(urls.length,238,lang+' sitemap');
+      const routes=all?urls:urls.filter(url=>['','introduction/','getting-started/first-dashboard/','ingestion/','processing/','storage/','analysis/','visualization/','applications/','automation/','cookbook/','cookbook/pump/','cookbook/motor/','cookbook/stops/','cookbook/power/','reference/','getting-started/sql-editor/','api-http/query/','api-http/write/','api-http/ui-api/','operations/command-line/','operations/server-config/','tql/src/','tql/','tql/chart/','tql/group/','getting-started/installation/','api-mqtt/','timer/','dashboard/','jsh/','showcases/','operations/','releases/'].includes(url.slice((prefix+'neo/').length)));
       await Promise.all(sizes.map(width=>inspect(browser,lang,routes,width)));
       total+=routes.length*sizes.length;
       console.log(lang,routes.length,'×',sizes.length,'pages, issues so far',problems.length);

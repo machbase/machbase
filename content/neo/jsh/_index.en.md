@@ -3,7 +3,10 @@ title: JSH
 type: docs
 weight: 75
 tags: JavaScript
+toc: true
 ---
+
+Start with [an offline JSH rule](/neo/processing/#jsh) to test a small array. For long-running programs, see [service management](/neo/jsh/services/).
 
 {{< neo_since ver="8.5.0" />}}
 

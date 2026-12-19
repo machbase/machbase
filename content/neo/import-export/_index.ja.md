@@ -5,6 +5,8 @@ weight: 600
 toc: true
 ---
 
+一括入力にはこのページの Shell コマンドを使います。[ポンプ CSV](/ja/neo/ingestion/#http) は HTTP を利用します。いずれも時刻の単位とヘッダーの有無を確認します。
+
 ## CSV のインポート
 
 ```sh

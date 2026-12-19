@@ -1,0 +1,36 @@
+.prose .pump { margin:1.4em 0; border:1px solid var(--line);border-radius:14px;padding:18px; background:var(--paper);font-variant-numeric:tabular-nums }
+.prose .pump figcaption,.pump .pump-label,.pump p {font-size:14px;color:var(--dim)}
+.prose .pump figcaption {text-align:left;margin:0}
+.pump figcaption strong {font-size:17px}
+.pump-trace { height:180px;position:relative;margin:24px 0 8px;cursor:pointer }
+.pump-trace svg {width:100%;height:100%;stroke-width:1.2;stroke:var(--line);fill:none}
+.pump-trace [data-band] {fill:var(--tint);stroke:none}
+.pump-trace polyline {stroke:var(--brand);stroke-width:2.4}
+.pump-trace [data-cursor] {stroke:var(--dim);stroke-dasharray:3 5}
+.pump-trace [data-average] {stroke:var(--c);stroke-width:2;stroke-dasharray:8 4}
+.pump-trace span {white-space:nowrap;position:absolute;font-size:13px;font-weight:650;transform:translate(-50%,-50%);padding:1px 4px;background:var(--paper);color:var(--ink);border:1px solid var(--brand);border-radius:6px;line-height:1.48}
+.pump-axis {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
+.pump .pump-label {text-align:center;padding-top:5px}
+.pump-options {display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:14px;margin:12px 0}
+.pump-options strong {margin-right:auto}
+.pump-options button {padding:3px 10px}
+.pump button {min-height:38px;background:var(--wash);border-radius:7px;color:var(--ink)}
+.pump button:hover {box-shadow:inset 0 0 0 1.5px var(--brand)}
+.pump button[aria-pressed="true"] {background:var(--brand);color:var(--paper);font-weight:700}
+.pump dl {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 8px}
+.pump dl div {padding:10px;background:var(--wash);border-radius:8px}
+.pump dl dt {font-size:13px;color:var(--dim)}
+.pump dl dd {margin:0;font-size:21px;font-weight:700;color:var(--ink)}
+.pump dl [data-mean] {color:var(--c)}
+.prose .pump p {margin:.6em 0 0}
+@media(max-width:670px) {
+  .prose .pump {padding:10px}
+  .pump dl {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pump-options strong {width:100%}
+  .pump-options button {flex:1;padding:0 2px}
+  .pump button {min-height:44px}
+  .pump-trace span {padding:1px 2px;font-size:12px}
+}
+@media print {
+  .pump button {color:inherit!important;border:0}
+}

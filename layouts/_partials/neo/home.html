@@ -2,12 +2,12 @@
 {{- $image := site.Data.dbms.photos.foundry -}}
 <div class="hero">
   <div class="hero-story">
-    <p class="overline">MACHBASE NEO</p>
+    <p class="overline">MACHBASE NEO {{ site.Params.manualVersion }}</p>
     <h1>{{ T "neoHeadline1" }}<br>{{ T "neoHeadline2" }}</h1>
     <p>{{ T "neoIntro" }}</p>
     <div class="actions">
-      <a href="{{ $root }}getting-started/">{{ T "neoStart" }} →</a>
-      <a href="{{ $root }}releases/">{{ T "neoDownload" }} <span>{{ site.Params.latestNeoVer }}</span></a>
+      <a href="{{ $root }}getting-started/first-dashboard/">{{ T "neoStart" }} →</a>
+      <a href="{{ $root }}releases/">{{ T "neoDownload" }}</a>
     </div>
   </div>
   <figure>
@@ -24,16 +24,23 @@
   <a href="{{ $root }}getting-started/webui/">{{ T "neoWeb" }}</a>
   {{ partial "neo/sql-link.html" . }}
   <a href="{{ $root }}security/">{{ T "neoSecurity" }}</a>
-  <a href="{{ $root }}tutorials/">{{ T "neoTutorials" }}</a>
+  <a href="{{ $root }}cookbook/">{{ T "neoCookbook" }}</a>
+  <a href="{{ $root }}reference/">{{ T "neoReference" }}</a>
   <a href="{{ $root }}showcases/">{{ T "showcases" }}</a>
 </div>
 <h2>{{ T "neoTasks" }}</h2>
 <div class="nav-cards">
-  {{- range slice (slice "getting-started/installation" "Install") (slice "api-http" "HTTP") (slice "api-mqtt" "MQTT") (slice "tql" "TQL") (slice "dashboard" "Dashboard") (slice "jsh" "JSH") -}}
+  {{- range slice (slice "getting-started" "Install") (slice "ingestion" "Ingest") (slice "processing" "Process") (slice "analysis" "Analysis") (slice "visualization" "Dashboard") (slice "applications" "Apps") -}}
     {{- $label := print "neo" (index . 1) -}}
     <a href="{{ $root }}{{ index . 0 }}/">
       <strong>{{ T $label }}<span aria-hidden="true">↗</span></strong>
       <span>{{ T (print $label "Text") }}</span>
     </a>
   {{- end -}}
+</div>
+<div class="field-route">
+  <a href="{{ $root }}introduction/">{{ T "neoOverview" }} →</a>
+  <a href="{{ $root }}storage/">{{ T "neoStorage" }} →</a>
+  <a href="{{ $root }}automation/">{{ T "neoAutomation" }} →</a>
+  <a href="{{ $root }}operations/">{{ T "neoOps" }} →</a>
 </div>

@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: Machbase V9 · 에지 산업용 데이터 플랫폼
+title: "Machbase DBMS 9.0 · 산업용 데이터베이스 기술 가이드"
 weight: 30
 toc: false
 outputs:
@@ -8,7 +8,7 @@ outputs:
 - rss
 - markdown
 - dbmssearch
-description: Machbase V9은 설비 곁에서 센서 이력, 정지 경보, 작업 기록과 정비 문서를 함께 분석하는 산업용 데이터 플랫폼입니다.
+description: "설비 이력과 작업 기록을 저장할 테이블을 고르고, SQL로 조회하세요. 독립 서버의 설치부터 백업과 복구까지 안내합니다."
 aliases:
   - /dbms-9.0/
 ---
@@ -18,13 +18,20 @@ aliases:
 ## 현장에서 시작하는 첫 실습
 
 {{< dbms-cards >}}
-getting-started|처음 설치하고 연결하기|설치 환경에 맞는 경로 선택부터 첫 행 조회까지
-schema-design|데이터에 맞는 테이블 고르기|센서 이력, 경보, 부품 명세, 작업 지시의 설계 기준
-ingestion|데이터 넣기|초당 들어오는 관측과 한 번에 받은 파일의 적재 방법
-files|파일을 SQL로 읽기|CSV, Parquet, MCAP을 직접 확인하고 다른 형식으로 저장
-query|서로 다른 시각의 데이터 결합|이벤트 직전 상태, 가장 가까운 실측, 결측값 보간 비교
-ai-search|정비 문서와 설비 관계 검색|키워드·벡터 검색과 재귀 SQL로 근거 찾기
+getting-started|설치와 첫 쿼리|독립 서버를 설치하고 접속해 첫 행을 확인합니다.
+schema-design|데이터 모델링|센서, 경보, 부품과 작업 지시에 맞는 테이블을 고릅니다.
+sql|SQL 문법과 함수|데이터 타입, SQL 구문도와 함수별 예제를 찾습니다.
+ingestion|입력과 검증|INSERT, Append, 파일 적재 중 입력 방식을 선택합니다.
+query|시계열 분석|이벤트 직전 상태, 최근접 실측과 보간값을 비교합니다.
+operations|운영과 복구|구성, 상태 점검, 백업과 복구 절차를 확인합니다.
 {{< /dbms-cards >}}
+
+센서 이력과 이벤트, 작업 지시, 정비 문서를 함께 다루는 산업용 데이터베이스입니다.
+독립 설치 환경에서는 [설치 방식](/kr/dbms/operations/install/)과 [첫 SQL](/kr/dbms/getting-started/quick-start/)부터 진행하세요.
+[펌프 진동 8건](/kr/dbms/getting-started/pump/)은 DBMS만으로 실습할 수 있습니다.
+같은 데이터를 대시보드로 보려면 [Neo 활용 가이드](/kr/neo/getting-started/first-dashboard/)를 여세요.
+
+[파일을 SQL로 읽기](/kr/dbms/files/) · [정비 문서와 설비 관계 검색](/kr/dbms/ai-search/) · [백업과 복구](/kr/dbms/operations/admin/backup-restore-mount/)
 
 ## 모터가 멈춘 순간, 무엇을 확인할까요?
 

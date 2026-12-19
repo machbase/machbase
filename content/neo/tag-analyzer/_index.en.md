@@ -2,7 +2,10 @@
 title: Tag Analyzer
 type: docs
 weight: 26
+toc: true
 ---
+
+Use [interval analysis](/neo/analysis/) to compare three points with the mean of all pump readings. Use a waveform with a known sampling interval for frequency analysis.
 
 ## Overview
 Tag Analyzer provides a feature to view and analyze data as charts using the rollup functionality of the Tag Table.  

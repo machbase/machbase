@@ -1,12 +1,21 @@
 ---
-title: リリース
+title: "リリースとダウンロード"
 type: docs
 weight: 10
 toc: false
+linkTitle: "リリース"
 ---
 
+## Machbase 9.0 リリース情報 {#release-90}
 
-### 最新バージョン {{< neo_latestver >}} {#latest-version}
+Neo と DBMS はリリース番号を共通化しています。**9.0** の [JSON 書き込み順序](/ja/neo/api-http/write/#json)と
+[HTTP 接続タイムアウト](/ja/neo/operations/command-line/)を確認してください。
+[DBMS のリリース情報](/ja/dbms/release-notes/)では SQL、ストレージ、サポート終了と移行手順を確認できます。
+
+以下のリンクは公開済みパッケージを指します。`machbase-neo version` で導入済みのバージョンを確認し、
+旧版を使う場合は 9.0 の機能が利用できるか確認してください。
+
+### 公開パッケージ {{< neo_latestver >}} {#latest-version}
 
 使用中のプラットフォームに対応する最新パッケージを選択してください。
 

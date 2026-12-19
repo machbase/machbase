@@ -1,0 +1,28 @@
+{{- /* One reading order for the sidebar, breadcrumbs and chapter links.
+     The section URLs remain stable when a topic moves to another chapter. */ -}}
+{{- $chapters := slice -}}
+{{- $assigned := dict -}}
+{{- $order := slice -}}
+{{- range $i, $chapter := site.Data.neo.navigation -}}
+  {{- $guide := site.GetPage (printf "/neo/%s" $chapter.guide) -}}
+  {{- if not $guide }}{{ errorf "Missing Neo guide %s" $chapter.guide }}{{ end -}}
+  {{- $topics := slice -}}
+  {{- range $path := $chapter.sections -}}
+    {{- if eq $path "sql" -}}
+      {{- $topics = $topics | append (site.GetPage "/dbms/sql") -}}
+    {{- else -}}
+      {{- $topic := site.GetPage (printf "/neo/%s" $path) -}}
+      {{- if not $topic }}{{ errorf "Missing Neo topic %s" $path }}{{ end -}}
+      {{- $topics = $topics | append $topic -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $chapters = $chapters | append (dict "guide" $guide "topics" $topics "number" (printf "%02d" (add 1 $i))) -}}
+  {{- range (slice $guide | append $topics) -}}
+    {{- if eq .Section "neo" -}}
+      {{- if isset $assigned .Path }}{{ errorf "Duplicate Neo navigation entry %s" .Path }}{{ end -}}
+      {{- $assigned = merge $assigned (dict .Path (dict "guide" $guide "position" (len $order))) -}}
+      {{- $order = $order | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "chapters" $chapters "assigned" $assigned "order" $order) -}}

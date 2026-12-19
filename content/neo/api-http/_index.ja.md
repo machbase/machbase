@@ -5,6 +5,8 @@ type: docs
 weight: 40
 ---
 
+ゲートウェイのファイルは [CSV 入力](/ja/neo/ingestion/#http)、集計結果の配信は [TQL 応答](/ja/neo/applications/)から始めます。
+
 machbase-neoは、HTTP APIで2つの主要機能を提供します。
 あらゆる種類のSQL文を実行できる`query`と、SQLの`INSERT INTO ...`と同じ機能を提供する`write`です。
 

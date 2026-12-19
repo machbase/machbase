@@ -22,7 +22,7 @@ The scratchpad must be initialized with empty slices before calling this functio
                         "changes" "changes" "whats-changed" "changes" "변경-사항" "changes" -}}
     {{- with index $release $name -}}
       {{- $id = . -}}
-      {{- $text = replaceRE `HAHAHUGOSHORTCODE[0-9]+s[0-9]+HBHB` site.Params.latestNeoVer $text -}}
+      {{- $text = replaceRE `HAHAHUGOSHORTCODE[0-9]+s[0-9]+HBHB` site.Params.neoPackageTag $text -}}
     {{- end -}}
   {{- end -}}
   {{- if and (eq $heading.Level 0) (not $heading.Title) -}}

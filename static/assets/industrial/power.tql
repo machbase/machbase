@@ -1,0 +1,4 @@
+FAKE(csv('00:00,3\n00:01,6\n00:02,9'))
+MAPVALUE(1, parseFloat(value(1)) / 60)
+GROUP(sum(value(1)))
+CSV()

@@ -14,6 +14,10 @@ aliases:
 
 To run SQL in the Neo web interface, plot the results or download a CSV, see the [Neo SQL editor](/neo/getting-started/sql-editor/).
 
+On a standalone DBMS, [connect with machsql](/dbms/getting-started/quick-start/#connect) and
+[compare pump readings and aggregates](/dbms/getting-started/pump/).
+The Neo guide covers [TQL processing](/neo/processing/) and [JSH modules](/neo/jsh/modules/).
+
 ## Quick links {#quick-links}
 
 {{< dbms-cards >}}

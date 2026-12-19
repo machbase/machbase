@@ -29,3 +29,10 @@ A badge applies to the explanation closest to it. One page may include examples 
 | {{< dbms_version_status "unsupported" "v9.0.0" >}} | First release without support | [Collector and legacy settings](/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-900) |
 
 To identify the exact server release and edition, follow [Verify the installation](/dbms/operations/install/validation-checklist/).
+
+## One release number for Neo and DBMS {#neo}
+
+Machbase 9.0 uses the same release number for Neo and DBMS.
+This guide covers SQL, storage, operations and recovery on a standalone DBMS.
+See [Neo releases](/neo/releases/#release-90) for HTTP and MQTT ingestion, TQL and the web UI.
+Available features depend on the product configuration and edition.

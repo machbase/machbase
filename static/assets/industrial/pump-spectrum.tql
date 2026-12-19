@@ -1,0 +1,5 @@
+FAKE(oscillator(freq(16, 1.0), freq(32, 0.5), range('now', '2s', '5ms')))
+MAPKEY('PUMP_07')
+GROUPBYKEY()
+FFT(minHz(1), maxHz(50))
+CHART_LINE(size("640px", "320px"), xAxis(0, "Hz"), yAxis(1, "Amplitude"))

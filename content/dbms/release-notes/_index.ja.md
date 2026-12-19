@@ -29,3 +29,10 @@ description: 9.0 で使える機能、移行時に変わる動作、マニュア
 | {{< dbms_version_status "unsupported" "v9.0.0" >}} | 最初に非対応となるバージョン | [Collector と従来の設定](/ja/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-900) |
 
 サーバーの正確なバージョンとエディションは[インストールの確認](/ja/dbms/operations/install/validation-checklist/)で調べます。
+
+## Neo と DBMS の共通リリース {#neo}
+
+Machbase 9.0 では Neo と DBMS に同じリリース番号を使います。
+このガイドでは単体 DBMS の SQL、保存、運用、復旧を扱います。
+HTTP・MQTT 収集、TQL、Web UI については [Neo リリース](/ja/neo/releases/#release-90)を参照してください。
+同じバージョンでも製品構成やエディションにより使える機能は異なります。

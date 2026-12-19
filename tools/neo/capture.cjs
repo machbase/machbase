@@ -11,6 +11,8 @@ const views = [
   ['home-en','/neo/',1440,1000],
   ['home-ja','/ja/neo/',1440,1000],
   ['menu-ja','/ja/neo/tql/',390,844],
+  ['pump-start','/kr/neo/getting-started/first-dashboard/',1440,1024],
+  ['pump-mobile','/kr/neo/cookbook/pump/',390,844],
   ['named-args','/kr/neo/getting-started/sql-editor/#named-arg-types',1440,1040],
   ['query-kr','/kr/neo/api-http/query/',1440,950],
   ['query-mobile','/kr/neo/api-http/query/',390,844],
@@ -23,7 +25,9 @@ async function capture(browser,[name,route,width,height]) {
   const page=await browser.newPage({viewport:{width,height},colorScheme:name.includes('dark')?'dark':'light'});
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   await page.goto(origin+route);
-  if (name==='menu-ja') {
+  if (name==='pump-mobile') {
+    await page.locator('figure[data-pump]').evaluate(e=>e.scrollIntoView({block:'start'}));
+  } else if (name==='menu-ja') {
     await page.locator('.menu-btn').click();
     await page.locator('.language-picker summary').click();
   } else if (name==='query-kr' || name==='query-mobile') {

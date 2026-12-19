@@ -3,7 +3,10 @@ title: JSH
 type: docs
 weight: 75
 tags: JavaScript
+toc: true
 ---
+
+가공 규칙을 작은 배열로 시험하려면 [서버 연결 없이 JSH 실행](/kr/neo/processing/#jsh)부터 따라 하세요. 계속 동작해야 하는 프로그램은 [서비스 관리](/kr/neo/jsh/services/)에서 등록합니다.
 
 {{< neo_since ver="8.5.0" />}}
 

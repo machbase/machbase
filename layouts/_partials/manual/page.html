@@ -28,6 +28,10 @@
 {{- with .Description }}<meta name="description" content="{{ . }}">{{ end }}
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{- if in .RawContent "{{< pump-signal >}}" }}
+{{ with resources.Get "manual/pump.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+{{ with resources.Get "manual/pump.js" | fingerprint }}<script defer src="{{ .RelPermalink }}"></script>{{ end }}
+{{- end }}
 <script>
   // Use Hextra's preference on all manuals, including the 8.5 archive.
   (() => {
@@ -53,6 +57,7 @@
 {{- end }}
 <noscript>
 <style>
+.pump .pump-options,.pump p{display:none}.pump .pump-trace,.pump-axis button{cursor:default}
 button.menu-btn,button.theme,button[data-find],button[data-top],.drawer-link{display:none}
 @media screen and (max-width:1000px){
   .drawer-link{display:inline-block;padding:9px}
@@ -86,7 +91,7 @@ button.menu-btn,button.theme,button[data-find],button[data-top],.drawer-link{dis
 </nav>
 <nav id="{{ $product }}-tree" class="manual-tree" aria-label="{{ T "dbmsContents" }}">
 <noscript><a class="drawer-link" href="#content">{{ T "dbmsCloseMenu" }}</a></noscript>
-<div class="nav-title"><strong>{{ T (print $product "Guide") }}</strong><span>{{ if $neo }}{{ site.Params.latestNeoVer }}{{ else }}{{ T "dbmsBadge" }}{{ end }}</span></div>
+<div class="nav-title"><strong>{{ T (print $product "Guide") }}</strong><span>{{ site.Params.manualVersion }}</span></div>
 {{ partialCached (print $product "/sidebar.html") $root .Language.Lang $product }}
 </nav>
 {{ partial "manual/language.html" . }}
@@ -95,8 +100,12 @@ button.menu-btn,button.theme,button[data-find],button[data-top],.drawer-link{dis
 <main id="content" tabindex="-1">
 {{- if not $home -}}
 <div class="crumbs"><nav aria-label="{{ T "dbmsLocation" }}">
+{{- if $neo -}}
+  {{ partial "neo/crumbs.html" . }}
+{{- else -}}
 {{- range .Ancestors.Reverse -}}
-  {{- if not .IsHome }}<a href="{{ .RelPermalink }}">{{ if eq .RelPermalink $root.RelPermalink }}{{ if $neo }}Neo{{ else }}DBMS{{ end }}{{ else }}{{ .LinkTitle }}{{ end }}</a><span>/</span>{{ end }}
+  {{- if not .IsHome }}<a href="{{ .RelPermalink }}">{{ if eq .RelPermalink $root.RelPermalink }}DBMS{{ else }}{{ .LinkTitle }}{{ end }}</a><span>/</span>{{ end }}
+{{- end -}}
 {{- end -}}
 <span aria-current="page">{{ .LinkTitle }}</span>
 </nav>

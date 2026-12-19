@@ -2,6 +2,7 @@
 title: 웹 UI
 type: docs
 weight: 15
+toc: true
 ---
 
 ## 로그인
@@ -51,3 +52,15 @@ machbase-neo shell "ALTER USER SYS IDENTIFIED BY new_password"
 `machbase-neo shell`을 실행하면 `machbase-neo >>` 프롬프트가 표시되며,
 이 대화형 모드에서는 추가로 셸 이스케이프를 할 필요가 없습니다.
 {{< /callout >}}
+
+## 새 탭에서 작업 고르기 {#new-tab}
+
+로그인 후 **+**로 새 탭을 엽니다. **Create New**에서 결과를 볼 도구를 선택하세요.
+이전 UI에서는 같은 도구가 큰 아이콘으로 표시됩니다.
+
+![새 탭에서 대시보드, SQL 또는 TQL 시작하기](/images/neo/create-new.png)
+
+- [Dashboard](/kr/neo/getting-started/first-dashboard/)는 여러 차트를 한 화면에 배치합니다.
+- [SQL](/kr/neo/getting-started/sql-editor/)은 테이블을 조회합니다. [TQL](/kr/neo/processing/)은 데이터를 읽어 가공하고 출력합니다.
+- [Tag Analyzer](/kr/neo/analysis/)는 특정 시간 구간을 비교합니다. Worksheet에서는 설명과 실행 코드를 함께 기록합니다.
+- **Server Pulse**가 보이는 버전에서는 **Open as dashboard**로 [서버 메트릭](/kr/neo/operations/metrics/)을 확인할 수 있습니다.

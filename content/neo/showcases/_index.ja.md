@@ -4,6 +4,8 @@ weight: 1100
 toc: true
 ---
 
+手元で実行する短い例は[産業別 Cookbook](/ja/neo/cookbook/)、設備やロボットへの応用は次の事例を参照してください。
+
 ---------
 
 {{< cards >}}

@@ -66,7 +66,7 @@ def destinations(site, lang, pages):
 
 def compare(original, current):
     for lang, section in SITES.items():
-        # The release adds new DBMS pages. Unrelated products keep their URL sets.
+        # Permit only the two documented changes to Neo paths outside the DBMS.
         def other_products(site):
             sitemap = site / lang / 'sitemap.xml'
             urls = {urlsplit(el.text).path for el in ET.parse(sitemap).iter() if el.tag.endswith('}loc')}
@@ -77,9 +77,13 @@ def compare(original, current):
         former = {neo + 'sql/' + topic for topic in (
             '', 'tag-table/', 'tag-stat/', 'rollup/', 'outlier-remove/', 'remove-duplicate/',
             'storage-size/', 'backup-mount/')}
+        additions = Path(__file__).resolve().parents[1] / 'neo/field-pages.txt'
+        new_guides = {neo + route + '/' for route in additions.read_text().splitlines()}
         for prior, present in zip(other_products(original), other_products(current)):
             if former <= prior and not former & present:
                 prior = (prior - former) | {neo + 'getting-started/sql-editor/'}
+            if not prior.intersection(new_guides) and present.intersection(new_guides):
+                prior |= new_guides
             if prior != present:
                 raise SystemExit(f'{lang}: non-DBMS search or sitemap paths changed')
         before, after = (document_paths(site, lang) for site in (original, current))

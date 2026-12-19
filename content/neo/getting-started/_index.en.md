@@ -1,7 +1,19 @@
 ---
-title: Getting started
+title: "From installation to your first dashboard"
 weight: 20
+linkTitle: "Get started"
+toc: true
 ---
+
+## Your first dashboard {#first-board}
+
+1. Unpack the [installer](/neo/getting-started/installation/) or use [Docker](/neo/getting-started/installation-docker/).
+2. [Start the server](/neo/getting-started/start-stop/) and open SQL in the [web UI](/neo/getting-started/webui/).
+3. Follow [Build your first dashboard](/neo/getting-started/first-dashboard/). Load eight readings and find the 7.8 mm/s peak.
+
+Start at step 2 if Neo is installed. You can explore the interactive graph in step 3 without installing anything.
+
+## Platforms {#platforms}
 
 Machbase Neo is developed and tested on the following environment, it can run on any other linux distribution that are compatible with those environments.
 

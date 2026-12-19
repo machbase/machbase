@@ -2,7 +2,10 @@
 title: HTTP API
 type: docs
 weight: 40
+toc: true
 ---
+
+게이트웨이의 파일을 적재할 때는 [CSV 입력 실습](/kr/neo/ingestion/#http), 집계 결과를 외부에 제공할 때는 [TQL 응답 예제](/kr/neo/applications/)부터 시작하세요.
 
 machbase-neo는 HTTP API를 통해 두 가지 주요 기능을 제공합니다.
 하나는 모든 종류의 SQL 구문을 실행할 수 있는 `query`, 다른 하나는 `INSERT INTO ...` SQL과 동일한 기능을 제공하는 `write`입니다.

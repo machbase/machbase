@@ -5,6 +5,14 @@ weight: 5
 toc: false
 ---
 
+## What to check in Machbase 9.0 {#release-90}
+
+- For [Neo ingestion](/neo/ingestion/), check [JSON field order and partial writes](/neo/api-http/write/#json).
+- [HTTP options](/neo/operations/command-line/) separate the request header deadline from the idle timeout.
+- See [DBMS 9.0](/dbms/whats-new/) for storage and SQL changes.
+
+[Downloads and package history](/neo/releases/) · [v8.7.4 release notes](https://github.com/machbase/neo-server/releases/tag/v8.7.4)
+
 Read the latest Machbase Neo news and release highlights, with the newest entries first.
 
 ## 2026-10-29 — Machbase Neo v8.7.3 release

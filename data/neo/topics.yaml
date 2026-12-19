@@ -17,3 +17,19 @@ tutorials: tutorials|튜토리얼|チュートリアル
 bridges: 브리지|bridge|bridges|ブリッジ
 showcases: 쇼케이스|showcases|ショーケース
 tag-analyzer: Tag Analyzer|태그 분석|タグ分析
+introduction: Neo 소개|about Neo|Neo の概要
+getting-started/first-dashboard: 첫 대시보드|first dashboard|最初のダッシュボード|pump-preview.dsh
+ingestion: 수집과 연결|데이터 수집|data collection|データ収集
+processing: 데이터 처리|data processing|データ処理
+storage: 저장과 SQL|storage and SQL|保存と SQL
+analysis: 데이터 분석|signal analysis|信号分析
+visualization: 시각화|visualization|可視化
+applications: 앱 개발|app development|アプリ開発
+automation: 자동화|automation|自動化
+operations: 운영과 관리|operations|運用管理
+cookbook: 산업별 실습|cookbook|산업별 cookbook|産業別 Cookbook
+cookbook/pump: PUMP_07|펌프 진동|pump vibration|ポンプ振動
+cookbook/power: 전력량|energy usage|電力量
+cookbook/motor: 모터 전류|motor current|モーター電流
+cookbook/stops: 정지 이력|stop history|停止履歴
+reference: 레퍼런스|reference|リファレンス

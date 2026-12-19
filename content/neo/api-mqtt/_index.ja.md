@@ -5,6 +5,7 @@ type: docs
 weight: 30
 ---
 
+Neo に直接送る場合は[測定値の送信](/ja/neo/ingestion/#mqtt)、既存のブローカーを使う場合は [MQTT ブリッジ](/ja/neo/bridges/mqtt/)を選びます。
 
 Machbase Neoは、MQTTプロトコルでデータを取り込み、検索できます。
 

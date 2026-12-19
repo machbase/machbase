@@ -1,0 +1,23 @@
+{{- $outline := partialCached "neo/outline.html" . .Lang -}}
+{{- $parents := slice -}}
+{{- $guide := . -}}
+{{- with index $outline.assigned .Path -}}
+  {{- $guide = .guide -}}
+{{- else -}}
+  {{- range .Ancestors -}}
+    {{- $parents = $parents | append .Path -}}
+    {{- with index $outline.assigned .Path -}}
+      {{- $guide = .guide -}}
+      {{- break -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ relLangURL "neo/" }}">Neo</a><span>/</span>
+{{- if ne $guide.Path .Path -}}
+  <a href="{{ $guide.RelPermalink }}">{{ $guide.LinkTitle }}</a><span>/</span>
+{{- end -}}
+{{- range .Ancestors.Reverse -}}
+  {{- if and (in $parents .Path) (ne .Path $guide.Path) -}}
+    <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a><span>/</span>
+  {{- end -}}
+{{- end -}}

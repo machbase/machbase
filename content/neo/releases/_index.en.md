@@ -1,12 +1,21 @@
 ---
-title: Releases
+title: "Releases and downloads"
 type: docs
 weight: 10
 toc: false
+linkTitle: "Releases"
 ---
 
+## Machbase 9.0 release notes {#release-90}
 
-### Latest version {{< neo_latestver >}}
+Neo and DBMS share a release number. In **9.0**, review the [JSON write order](/neo/api-http/write/#json) and
+[HTTP connection timeouts](/neo/operations/command-line/).
+The [DBMS release notes](/dbms/release-notes/) cover SQL, storage, retired features and migrations.
+
+The links below identify the available packages. Run `machbase-neo version` to check your installation.
+Do not assume an earlier package supports 9.0 features.
+
+### Published packages {{< neo_latestver >}} {#latest-version}
 
 Choose the latest version for your platform.
 

@@ -8,7 +8,6 @@
 .neo .page-end a:first-child{text-align:left;margin-left:0}
 .neo .page-end{align-items:flex-start;flex-wrap:nowrap;gap:24px}
 .neo .hero figure img{object-position:50% 49%}
-.neo .hero-story .actions span{font-weight:500;margin-left:5px;opacity:.88}
 .neo .hero-story{padding-right:0}
 .neo .hero-story h1{text-wrap:balance}
 .neo .hero figure{margin:0}
@@ -16,11 +15,9 @@
 .neo .hero figcaption a{white-space:nowrap}
 .neo .hero figcaption a:hover{color:white}
 .neo .hero .overline{letter-spacing:.12em}
-.neo .product-overview{background:var(--wash);padding:14px 20px}
-.neo .product-overview summary{color:var(--brand)}
-.neo .product-overview .btn,.neo .label{display:inline-flex;align-items:center;gap:6px;
- padding:5px 12px;border-radius:6px;margin-right:5px;font-size:14px;font-weight:600}
-.neo .product-overview a.btn{background:var(--brand);color:var(--paper);text-decoration:none}
+.neo .prose .btn,.neo .label{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:6px;margin-right:5px;font-size:14px;font-weight:600}
+.neo .prose .btn{border:1px solid var(--line);color:var(--brand);text-decoration:none;margin-block:4px}
+.neo .prose .btn:hover{border-color:var(--brand);background:var(--tint)}
 .neo .label,.neo .badge-new{background:var(--tint);color:var(--brand)}
 .neo .badge-new{padding:3px 6px;border-radius:5px;font-size:12px;font-weight:650}
 .neo .badge-since i{font-style:normal}
@@ -123,3 +120,13 @@
  .neo .prose [role=tabpanel][aria-hidden]{display:block}
  .neo .hextra-code-block .highlight{overflow:visible;max-height:none}
 }
+
+/* The chapter numbers follow the field workflow, independently of the URL hierarchy. */
+.neo-chapters>.top-item {margin:3px 0}
+.neo-chapters>.top-item>details>summary,.neo-chapters>.top-item>a {display:flex;align-items:baseline;gap:9px;line-height:1.5;padding-block:9px}
+.neo .neo-chapters>.top-item>details>summary:after {top:15px}
+.neo .chapter-number {font-size:12px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+.neo-chapters>.top-item>details[open]>summary {color:var(--brand)}
+.neo .field-route {display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;margin:16px 0 24px;font-weight:550;font-size:14px}
+.neo .prose .field-route a {text-decoration:none}
+.neo .prose .field-route a:hover {text-decoration:underline}

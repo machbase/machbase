@@ -8,6 +8,11 @@ description: "サービス開始前の準備、日常の運用、障害対応に
 
 {{< dbms-photo "server" "複数のサーバーを管理するときは、ホスト名と実際のデータパスを一緒に記録し、バックアップ元と復元先を区別します。" >}}
 
+単体サーバーでは[起動と接続](/ja/dbms/operations/admin/server-database/)を確認し、
+[保存先と設定](/ja/dbms/operations/admin/configuration/)を記録します。
+[バックアップと復旧](/ja/dbms/operations/admin/backup-restore-mount/)後は[復元データの値](/ja/dbms/cookbook/check-restore/)を照合します。
+収集や TQL ファイルについては [Neo の運用](/ja/neo/operations/)を参照してください。
+
 ## 運用段階ごとの手順 {#where-to-start-at-each-stage}
 
 {{< dbms-cards >}}

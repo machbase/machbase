@@ -2,34 +2,20 @@
 layout: neo-manual
 cascade:
   layout: neo-manual
-title: machbase-neo
+title: "Machbase Neo 9.0 · Field guide to the industrial data platform at the edge"
 weight: 10
-toc: true
+toc: false
 ---
 
-✓ Data platform for the Physical AI era, powered by a high-performance time-series database<br/>
-✓ Scalable from edge devices (Raspberry Pi) to high-end servers<br/>
-✓ Ingest, transform, and visualize data from the physical world<br/>
-✓ Real-time monitoring of field data with dashboards<br/>
-✓ Easy to install - instant download and run<br/>
-✓ Easy to learn - familiar SQL with Tables and Columns<br/>
-✓ Easy to write and query via **HTTP**, **MQTT**, and SQL<br/>
-✓ Bridge to SQLite, PostgreSQL, MySQL, MSSQL, MQTT Broker, NATS<br/>
+Machbase Neo is an industrial data platform that runs at the edge, from a Raspberry Pi to a server.
+It stores readings in the C-based Machbase DBMS. Use the web UI to run queries, build dashboards,
+and turn robot and equipment history into maintenance records or datasets for training and inference in physical AI.
 
-{{< button color="purple" href="./getting-started/">}} Get Started {{< /button >}}
-{{< button color="green" href="./releases/">}} Download  {{< /button >}}
-{{< label color="green" >}} LATEST <i>{{< neo_latestver >}}</i> {{< /label>}}
+{{< label color="green" >}}Practice files{{< /label >}}
+{{< button color="green" href="/assets/industrial/pump-preview.dsh" >}}Pump dashboard (.dsh){{< /button >}}
+{{< button color="green" href="/assets/industrial/field-guide.zip" >}}All examples (.zip){{< /button >}}
 
-`machbase-neo` is a data platform for the Physical AI era, built on the high-performance
-Machbase time-series database engine implemented in C.
-It collects, stores, transforms, and visualizes time-series data generated in the physical
-world—by robots, autonomous systems, smart factories, and edge devices—and serves it in a
-form that applications and AI models can use directly for training and inference.
-By combining real-time MQTT ingestion, HTTP-based SQL access, TQL transformation,
-dashboards, and bridges to external systems, `machbase-neo` turns field data into
-AI-ready datasets and services.
-Its lightweight architecture runs across a wide range of environments, from edge devices
-to high-end servers.
+[Standalone DBMS guide](/dbms/) · [Run SQL on the same data](/dbms/getting-started/pump/)
 
 ### Download 
 
@@ -105,4 +91,3 @@ We welcome and encourage community contributions to documents and examples for o
 
 
 [^1]: [TPCx-IoT Performance Results](https://www.tpc.org/tpcx-iot/results/tpcxiot_perf_results5.asp?version=2)
-

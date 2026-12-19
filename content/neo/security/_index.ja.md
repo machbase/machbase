@@ -5,6 +5,8 @@ type: docs
 weight: 60
 ---
 
+[収集演習](/ja/neo/ingestion/)と[アプリの例](/ja/neo/applications/)の `NEO_TOKEN` にはここで発行する演習用 API トークンを使います。例のファイルや共有ダッシュボードに保存しないでください。
+
 トークンは、HTTP APIとMQTTクライアントの認証に使用します。
 生成したキー（X.509）は、MQTTのTLS接続に使用します。
 

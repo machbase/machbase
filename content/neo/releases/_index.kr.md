@@ -1,12 +1,21 @@
 ---
-title: 릴리스
+title: "릴리스와 다운로드"
 type: docs
 weight: 10
 toc: false
+linkTitle: "릴리스"
 ---
 
+## Machbase 9.0 릴리스 안내 {#release-90}
 
-### 최신 버전 {{< neo_latestver >}}
+Neo와 DBMS는 같은 릴리스 번호를 사용합니다. **9.0**에 추가된 Neo의 [JSON 입력 순서](/kr/neo/api-http/write/#json)와
+[HTTP 연결 시간 제한](/kr/neo/operations/command-line/)을 확인하세요.
+[DBMS 변경 이력](/kr/dbms/release-notes/)에서는 SQL과 저장 엔진의 변경, 지원 종료와 이전 절차를 확인할 수 있습니다.
+
+아래 링크는 현재 내려받을 수 있는 패키지를 가리킵니다. `machbase-neo version`으로 설치 버전을 확인하세요.
+이전 패키지에서는 9.0 기능을 사용할 수 있다고 가정하지 마세요.
+
+### 공개 설치 파일 {{< neo_latestver >}} {#latest-version}
 
 사용 중인 플랫폼에 맞는 최신 패키지를 선택해 주십시오.
 

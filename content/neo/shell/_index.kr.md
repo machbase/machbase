@@ -2,7 +2,10 @@
 title: 셸
 type: docs
 weight: 21
+toc: true
 ---
+
+[서버 시작과 종료](/kr/neo/getting-started/start-stop/) 후에는 Shell에서 SQL과 관리 명령을 실행할 수 있습니다. 여러 문장을 반복할 때는 [SQL 파일 실행](/kr/neo/shell/shell-run/)을 보세요.
 
 ## 웹을 통한 원격 접속
 

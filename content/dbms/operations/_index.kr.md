@@ -8,6 +8,11 @@ description: 서비스를 올리기 전, 운영 중, 장애가 났을 때 필요
 
 {{< dbms-photo "server" "여러 서버를 관리할 때는 호스트 이름과 실제 데이터 경로를 함께 기록해야 백업 대상과 복원 대상을 구분할 수 있습니다." >}}
 
+독립 서버에서는 [기동과 접속 상태](/kr/dbms/operations/admin/server-database/)를 확인하고
+[저장 경로와 설정](/kr/dbms/operations/admin/configuration/)을 기록합니다.
+[백업·복원](/kr/dbms/operations/admin/backup-restore-mount/) 후에는 [복원본의 값](/kr/dbms/cookbook/check-restore/)까지 대조하세요.
+Neo에서 실행 중인 수집기와 TQL 파일은 [Neo 운영 점검](/kr/neo/operations/)에서 따로 확인합니다.
+
 ## 운영 단계별 출발점
 
 {{< dbms-cards >}}

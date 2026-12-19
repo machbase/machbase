@@ -2,7 +2,10 @@
 title: Import & Export
 type: docs
 weight: 600
+toc: true
 ---
+
+Use the Shell commands below for batch files. [The pump CSV](/neo/ingestion/#http) uses HTTP. Check the time unit and whether the file has a header before either import.
 
 ## Import csv
 

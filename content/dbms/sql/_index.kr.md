@@ -14,6 +14,10 @@ aliases:
 
 Neo 웹 화면에서 SQL을 실행하고 조회 결과를 차트나 CSV로 확인하려면 [Neo SQL 에디터](/kr/neo/getting-started/sql-editor/)를 참고하세요.
 
+독립 DBMS에서는 [machsql 연결](/kr/dbms/getting-started/quick-start/#connect) 후
+[펌프 진동 SQL](/kr/dbms/getting-started/pump/)로 원본과 집계를 비교할 수 있습니다.
+Neo의 [TQL 처리](/kr/neo/processing/)와 [JSH 모듈](/kr/neo/jsh/modules/)은 플랫폼 활용 가이드에서 설명합니다.
+
 ## 바로 찾기
 
 {{< dbms-cards >}}

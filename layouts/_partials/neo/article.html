@@ -1,10 +1,6 @@
 {{- $body := (partialCached "neo/content.html" . .Lang .Path) -}}
 {{- if eq .Path "/neo" -}}
   {{ partial "neo/home.html" . }}
-  {{- /* Keep the original feature overview and platform-specific downloads in the source. */ -}}
-  {{- $intro := index (split $body "<h3") 0 -}}
-  <details class="product-overview"><summary>{{ T "neoOverview" }}</summary>{{ $intro | safeHTML }}</details>
-  {{- $body = strings.TrimPrefix $intro $body -}}
 {{- end -}}
 {{- if .Params.math -}}
   {{- /* Render math in prose only. TQL also uses dollar signs inside code. */ -}}

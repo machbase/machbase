@@ -2,7 +2,10 @@
 title: Timer
 type: docs
 weight: 80
+toc: true
 ---
+
+Run the TQL once and check its output and stored row before registering a timer. Practice starting and stopping with the [pump summary](/neo/automation/).
 
 A timer defines a task that should be executed at a given time or repeatedly at a given interval.
 

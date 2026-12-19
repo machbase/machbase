@@ -1,8 +1,19 @@
 ---
 toc: true
-title: はじめに
+title: "導入から最初のダッシュボードまで"
 weight: 20
+linkTitle: "はじめに"
 ---
+
+## 最初のダッシュボードまで {#first-board}
+
+1. [配布ファイル](/ja/neo/getting-started/installation/)を展開するか [Docker](/ja/neo/getting-started/installation-docker/)を使います。
+2. [サーバーを起動](/ja/neo/getting-started/start-stop/)して、[Web UI](/ja/neo/getting-started/webui/) で SQL を開きます。
+3. [最初のダッシュボード](/ja/neo/getting-started/first-dashboard/)で 8 件を入力し、最大値 7.8 mm/s を探します。
+
+導入済みの場合は手順 2 から進みます。手順 3 のグラフはインストールせずに操作できます。
+
+## 動作環境 {#platforms}
 
 Machbase Neoは以下の環境で開発・検証しています。互換性のある他のLinuxディストリビューションでも実行できます。
 

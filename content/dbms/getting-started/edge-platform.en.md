@@ -13,6 +13,11 @@ A plant produces more than readings. It also has an equipment register, work ord
 
 {{< dbms-photo "foundry" "A robotic arm in a foundry. In the example below, temperatures, work steps, and stop alarms are recorded at different intervals." >}}
 
+**Choose a deployment.** For independent storage, SQL, retention and recovery, follow
+[DBMS installation](/dbms/operations/install/) and [model the pump data](/dbms/getting-started/pump/).
+To collect MQTT messages and view them in a browser on one device, start with the
+[Neo field guide](/neo/introduction/). Neo includes its database engine.
+
 ## Why process data at the edge? {#why-process-data-at-the-edge}
 
 A single sensor in a production cell may take several readings per second. A camera records much larger images. If operators must first send every file and reading to a central system, network delays can slow their response. Running the DBMS and applications at the edge lets the plant collect and query data independently of the central network. Plan how much data the collection application must retain during an outage and how it will resend it.

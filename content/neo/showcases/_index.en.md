@@ -4,6 +4,8 @@ weight: 1100
 toc: true
 ---
 
+Start with a runnable [industry recipe](/neo/cookbook/) or browse the equipment and robotics demonstrations below.
+
 ---------
 
 {{< cards >}}

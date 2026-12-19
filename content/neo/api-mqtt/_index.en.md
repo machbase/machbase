@@ -2,8 +2,10 @@
 title: MQTT API
 type: docs
 weight: 30
+toc: true
 ---
 
+[Publish one reading](/neo/ingestion/#mqtt) directly to Neo or use an [MQTT bridge](/neo/bridges/mqtt/) to keep your existing broker.
 
 Machbase Neo supports writing and query data via MQTT protocols. 
 

@@ -2,7 +2,10 @@
 title: Dashboard
 type: docs
 weight: 25
+toc: true
 ---
+
+[Open a finished pump dashboard](/neo/getting-started/first-dashboard/) to see the result first. Switch to your own readings with [TAG series settings](/neo/visualization/).
 
 ## Overview
 The dashboard visualizes data stored in Machbase as charts.  

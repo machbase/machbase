@@ -2,7 +2,10 @@
 title: TQL
 type: docs
 weight: 70
+toc: true
 ---
+
+Start with [two vibration readings](/neo/processing/#tql) to see how input, filtering and output fit together. Look up individual functions in the [reference](/neo/reference/).
 
 Reading and transforming data sent by sensors into the format you want,
 or delivering values stored in the database to other systems in the format they require, calls for a dedicated tool.

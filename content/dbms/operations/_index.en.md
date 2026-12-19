@@ -8,6 +8,11 @@ description: "Find procedures for preparing a deployment, running a production s
 
 {{< dbms-photo "server" "When you manage several servers, record each host name and its actual data path to distinguish backup sources from restore targets." >}}
 
+On a standalone server, [verify startup and connections](/dbms/operations/admin/server-database/)
+and record [storage paths and settings](/dbms/operations/admin/configuration/).
+After [backup and recovery](/dbms/operations/admin/backup-restore-mount/), [check the restored values](/dbms/cookbook/check-restore/).
+Use [Neo operations](/neo/operations/) for collectors and TQL files running in Neo.
+
 ## Where to start at each stage {#where-to-start-at-each-stage}
 
 {{< dbms-cards >}}

@@ -1,12 +1,27 @@
-- label: neoStartGroup
-  sections: [getting-started, whats-new, releases]
-- label: neoIngestGroup
-  sections: [api-http, api-mqtt, security, options, bridges, import-export]
-- label: neoQueryGroup
-  sections: [sql, tql, jsh, timer]
-- label: neoVisualGroup
-  sections: [dashboard, tag-analyzer]
-- label: neoManageGroup
-  sections: [shell, operations]
-- label: neoLearnGroup
-  sections: [tutorials, showcases]
+# Each guide leads one chapter. Paths are relative to /neo/ in every language.
+# A page assigned explicitly here is omitted from its original sidebar subtree.
+- guide: introduction
+- guide: getting-started
+  sections: [getting-started/installation, getting-started/installation-docker, getting-started/start-stop, getting-started/webui, getting-started/first-dashboard, getting-started/deploy]
+- guide: ingestion
+  sections: [api-mqtt, api-http, bridges, import-export]
+- guide: processing
+  sections: [tql, jsh]
+- guide: storage
+  sections: [getting-started/sql-editor, sql]
+- guide: analysis
+  sections: [tag-analyzer, tql/fft, tql/filters]
+- guide: visualization
+  sections: [dashboard]
+- guide: applications
+  sections: [jsh/services, jsh/proxy, tutorials]
+- guide: automation
+  sections: [timer]
+- guide: operations
+  sections: [operations/address-ports, security, operations/server-config, operations/metrics, operations/service-linux, operations/service-windows, shell]
+- guide: cookbook
+  sections: [cookbook/pump, cookbook/power, cookbook/motor, cookbook/stops, showcases]
+- guide: reference
+  sections: [tql/src, tql/map, tql/sink, tql/utilities, jsh/modules, jsh/commands, options, operations/command-line]
+- guide: releases
+  sections: [whats-new]

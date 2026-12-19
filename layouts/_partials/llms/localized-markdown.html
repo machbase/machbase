@@ -35,4 +35,20 @@
   {{- end -}}
   {{- $content = delimit $lines "\n" -}}
 {{- end -}}
+{{- if in $content "{{< pump-signal >}}" -}}
+  {{- $rows := slice (printf "| %s | %s (mm/s) |" (T "pumpTime") (T "pumpPoint")) "|---|---|" -}}
+  {{- range $i,$v := partialCached "manual/pump-values.html" . -}}
+    {{- $rows = $rows | append (printf "| %d | %.1f |" $i $v) -}}
+  {{- end -}}
+  {{- $content = replace $content "{{< pump-signal >}}" (delimit $rows "\n") -}}
+{{- end -}}
+{{- if eq .Path "/neo" -}}
+  {{- $content = replaceRE `\{\{< label [^>]*>\}\}([^\n]+?)\{\{< /label >\}\}` "**$1**" $content -}}
+  {{- $content = replaceRE `\{\{< button [^>]*href="([^"]+)" >\}\}([^\n]+?)\{\{< /button >\}\}` "[$2]($1)" $content -}}
+{{- end -}}
+{{- if eq .Section "neo" -}}
+  {{- $content = replace $content "{{< neo_latestver >}}" site.Params.neoPackageTag -}}
+  {{- $content = replace $content "{{< neo_releases_url >}}" site.Params.releases_url -}}
+  {{- $content = replaceRE `\{\{< neo_since ver="([0-9.]+)" /?>\}\}` "**v$1**" $content -}}
+{{- end -}}
 {{- return $content -}}

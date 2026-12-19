@@ -1,0 +1,39 @@
+{{- $values := partialCached "manual/pump-values.html" . -}}
+{{- $points := slice -}}
+{{- range $i, $v := $values -}}
+  {{- $points = $points | append (printf "%d,%.2f" (add 50 (mul $i 100)) (sub 170.0 (mul 20.0 $v))) -}}
+{{- end -}}
+<figure class="pump" data-pump aria-label="{{ T "pumpAria" }}">
+  <figcaption><strong>{{ T "pumpTitle" }}</strong> · mm/s</figcaption>
+  <div class="pump-trace">
+    <svg viewBox="0 0 800 180" preserveAspectRatio="none" aria-hidden="true">
+      <rect data-band x="0" y="0" width="400" height="180"/>
+      <path d="M0 10H800 M0 50H800 M0 90H800 M0 130H800 M0 170H800"/>
+      <polyline points="{{ delimit $points " " }}"/>
+      <line data-average x1="0" y1="97" x2="400" y2="97"/>
+      <line data-cursor x1="350" y1="0" x2="350" y2="180"/>
+    </svg>
+    {{- range $i,$v := $values }}
+      <span aria-hidden="true" style="left:{{ div (add 50 (mul $i 100)) 8.0 }}%;top:{{ div (sub 170.0 (mul 20.0 $v)) 1.8 }}%">{{ $v }}</span>
+    {{- end }}
+  </div>
+  <div class="pump-axis" aria-label="{{ T "pumpTime" }}" role="group">
+    {{- range $i,$v := $values -}}
+      <button type="button" data-speed="{{ $v }}" aria-label="{{ $i }} {{ T "pumpSeconds" }}, {{ $v }} mm/s" aria-pressed="{{ eq $i 3 }}">{{ $i }}</button>
+    {{- end -}}
+  </div>
+  <div class="pump-label">{{ T "pumpTime" }}</div>
+  <div class="pump-options" role="group" aria-label="{{ T "pumpWindow" }}">
+    <strong>{{ T "pumpWindow" }}</strong>
+    {{- range slice 1 2 4 8 }}
+    <button type="button" data-seconds="{{ . }}" aria-pressed="{{ eq . 4 }}">{{ . }} {{ T "pumpSeconds" }}</button>
+    {{- end }}
+  </div>
+  <dl aria-live="polite">
+    <div><dt>{{ T "pumpPoint" }}</dt><dd data-reading>7.8</dd></div>
+    <div><dt>{{ T "pumpDiff" }}</dt><dd data-delta>+5.5</dd></div>
+    <div><dt>{{ T "pumpMean" }}</dt><dd data-mean>3.65</dd></div>
+    <div><dt>{{ T "pumpPeak" }}</dt><dd data-max>7.8</dd></div>
+  </dl>
+  <p>{{ T "pumpInstruction" }}</p>
+</figure>

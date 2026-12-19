@@ -2,7 +2,10 @@
 title: SHELL
 type: docs
 weight: 21
+toc: true
 ---
+
+After [starting the server](/neo/getting-started/start-stop/), run SQL and management commands in Shell. [Run a SQL file](/neo/shell/shell-run/) to repeat a sequence.
 
 ## Remote Access via Web
 
@@ -174,4 +177,3 @@ $ ssh -p 5652 sys@127.0.0.1 'select * from example order by time desc limit 5'â†
 While public key authentication is more secure than password authentication,
 it is important to keep your private key safe. Anyone who gains access to 
 your private key can log in to any system that has your public key.
-

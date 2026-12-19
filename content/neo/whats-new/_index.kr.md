@@ -5,6 +5,14 @@ weight: 5
 toc: false
 ---
 
+## Machbase 9.0에서 확인할 항목 {#release-90}
+
+- [Neo 수집 경로](/kr/neo/ingestion/)에서 사용할 [JSON 필드 순서와 부분 입력](/kr/neo/api-http/write/#json)을 확인하세요.
+- [HTTP 연결 옵션](/kr/neo/operations/command-line/)에서는 헤더 수신과 유휴 연결의 제한 시간을 구분합니다.
+- 저장 엔진과 SQL의 변경은 [DBMS 9.0](/kr/dbms/whats-new/)에서 확인합니다.
+
+[다운로드와 패키지별 변경 이력](/kr/neo/releases/) · [v8.7.4 릴리스 기록](https://github.com/machbase/neo-server/releases/tag/v8.7.4)
+
 Machbase Neo의 최신 소식과 주요 릴리스 변경 사항을 최신순으로 소개합니다.
 
 ## 2026-10-29 — Machbase Neo v8.7.3 릴리스

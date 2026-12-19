@@ -2,32 +2,21 @@
 layout: neo-manual
 cascade:
   layout: neo-manual
-title: machbase-neo
+title: "Machbase Neo 9.0 · エッジ産業用データプラットフォーム活用ガイド"
 weight: 10
-toc: true
+toc: false
 ---
 
-✓ 高性能な時系列データベースを基盤とする、Physical AI時代のデータプラットフォームです。<br/>
-✓ エッジデバイス（Raspberry Pi）からハイエンドサーバーまで拡張できます。<br/>
-✓ 物理世界のデータを収集、変換、可視化します。<br/>
-✓ ダッシュボードで現場のデータをリアルタイムに監視できます。<br/>
-✓ ダウンロード後すぐに実行でき、簡単にインストールできます。<br/>
-✓ テーブルと列を扱う使い慣れたSQLで、容易に学習できます。<br/>
-✓ **HTTP**、**MQTT**、SQLで容易にデータを取り込み、検索できます。<br/>
-✓ SQLite、PostgreSQL、MySQL、MSSQL、MQTTブローカー、NATSと連携できます。<br/>
+Machbase Neo は設備のそばでデータを収集、分析するエッジ産業用データプラットフォームです。
+Raspberry Pi からサーバーまで、現場の規模に合わせて設置できます。
+C 言語で実装した Machbase DBMS に測定値を保存し、Web UI で検索や可視化を行います。
+ロボットの動作履歴を保守やフィジカル AI の学習・推論用データに活用できます。
 
-{{< button color="purple" href="./getting-started/">}} はじめに {{< /button >}}
-{{< button color="green" href="./releases/">}} ダウンロード {{< /button >}}
-{{< label color="green" >}} 最新バージョン <i>{{< neo_latestver >}}</i> {{< /label>}}
+{{< label color="green" >}}共通演習ファイル{{< /label >}}
+{{< button color="green" href="/assets/industrial/pump-preview.dsh" >}}ポンプのダッシュボード (.dsh){{< /button >}}
+{{< button color="green" href="/assets/industrial/field-guide.zip" >}}全サンプル (.zip){{< /button >}}
 
-`machbase-neo`は、C言語で実装した高性能なMachbase時系列データベースエンジンを
-基盤とする、Physical AI時代に必要なデータプラットフォームです。
-ロボット、自律システム、スマートファクトリー、エッジデバイスなど、物理世界で発生する
-時系列データを収集、保存、変換、可視化し、アプリケーションやAIモデルが
-学習・推論にすぐに利用できる形式で提供します。
-MQTTによるリアルタイム収集、HTTP経由のSQL検索、TQLによる変換、ダッシュボード、外部システムへのブリッジを
-統合し、現場のデータをAIで利用できるデータセットやサービスにつなげます。
-エッジデバイスから高性能サーバーまで、幅広い環境にインストールして利用できます。
+[単体 DBMS 技術ガイド](/ja/dbms/) · [同じデータで SQL を実行](/ja/dbms/getting-started/pump/)
 
 ### ダウンロード {#다운로드}
 

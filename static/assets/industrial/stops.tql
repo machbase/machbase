@@ -1,0 +1,3 @@
+FAKE(csv('08:00,RUN\n08:02,STOP\n08:05,RUN'))
+FILTER(value(1) == 'STOP')
+CSV()
