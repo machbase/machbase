@@ -1,17 +1,31 @@
 ---
 type: dbms
-title: Query and export files
+title: Share, query and export files
 weight: 80
 toc: true
-description: Inspect a file before creating a table, convert selected rows, or send query results to another application.
+description: Share a file location with STAGE, query it with READ and save the results with COPY.
+nextstep: files/stage
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard
 
-{{< dbms-figure "file" >}}
+A new CSV arrives on the database server each day. An administrator shares the input directory for reading. An analyst can then query the measurements and save daily averages in a separate directory.
+
+{{< dbms-cards columns="3" >}}
+files/stage|① Share · STAGE|Name a location and grant read or write access
+files/read|② Query · READ|Analyze files with SQL before creating a table
+files/export|③ Export · COPY TO FILE|Write selected columns or aggregates to a new file
+{{< /dbms-cards >}}
+
+{{< dbms-figure "stage" >}}
+
+[Follow the sensor CSV tutorial](/dbms/files/stage/quick-start/) from sharing to Parquet export. If you already have access to a server path or URI, you can use it directly without creating a stage.
+
+## Choose a SQL statement {#file-tasks}
 
 | Purpose | SQL | Exercise |
 |---|---|---|
+| Find a shared file | [LIST STAGE](/dbms/sql/syntax/stage-syntax/#list) | [Page through files](/dbms/files/stage/listing/) |
 | Inspect file types and columns | [READ](/dbms/sql/syntax/read-syntax/) | [First CSV query](/dbms/getting-started/first-file/) |
 | Load directly into a table | [COPY FROM FILE](/dbms/sql/syntax/copy-syntax/#copy-from) | [Match by column name](/dbms/ingestion/copy/) |
 | Store only selected rows | [INSERT SELECT](/dbms/sql/syntax/dml-syntax/#insert-select) | [Use filters and aliases](/dbms/ingestion/transform/) |

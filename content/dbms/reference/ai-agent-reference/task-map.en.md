@@ -35,6 +35,7 @@ Choose the result you need from the table. Start with the first page in the midd
 | Performance diagnosis | [Baseline measurements](/dbms/operations/tuning/performance-approach/) → [Tuning by symptom](/dbms/operations/tuning/) | Did you compare results before and after the change with the same input, time range and result count? |
 | Failure diagnosis | [Troubleshooting](/dbms/troubleshooting/) → [Error Codes](/dbms/reference/error-codes/) | Did you record the cause, action, recovery status and how to prevent recurrence? |
 | Backup and recovery | [Backup scope and mounting](/dbms/operations/admin/backup-restore-mount/) → [Verify a restore](/dbms/cookbook/check-restore/) | Have you only queried the image, or have you also verified a restore in a separate environment? |
+| Share files by name | [Stage tutorial](/dbms/files/stage/quick-start/) → [Effective privileges](/dbms/reference/system-catalog/meta/#stages) | Did you check the owner and current database and query as the intended user? |
 | Export results with COPY | [File export](/dbms/files/export/) → [COPY TO FILE](/dbms/sql/syntax/copy-syntax/) | Did you reopen the new file and compare row counts and representative values against the original query? |
 
 For writes, deletions or restarts, identify the target and scope of impact, then use the [operations checklist](/dbms/reference/ai-agent-reference/operations-checklist/).

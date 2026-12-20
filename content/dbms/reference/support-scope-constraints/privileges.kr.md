@@ -71,6 +71,8 @@ aliases:
 |---|---|
 | `READ ON DIRECTORY` | 해당 서버 디렉터리와 하위 디렉터리의 로컬 파일 읽기 |
 | `READ ON ENDPOINT` | 실제 접속 주소와 인증 출처 조합에 해당하는 원격 파일 읽기 |
+| `READ ON STAGE` | 등록된 위치의 파일 목록·구조·내용 확인 |
+| `WRITE ON STAGE` | READ WRITE 모드에서 새 파일 생성. 읽기 권한은 별도 |
 
 Standard Edition에서 현재 데이터베이스와 사용자별로 권한을 부여합니다. VIEW에서
 읽을 때도 실행 사용자의 READ 권한을 적용합니다. 권한 부여, 회수와 검증 절차는
@@ -78,16 +80,15 @@ Standard Edition에서 현재 데이터베이스와 사용자별로 권한을 �
 
 ### 파일 작업별 권한 {#file-actions}
 
-9.0 Standard에서 `READ`는 입력, `COPY` 권한은 출력 위치를 대상으로 합니다.
-`COPY ... FROM FILE`에 필요한 파일 권한도 명령 이름과 관계없이 `READ`입니다.
+9.0 Standard에서 입력 파일의 권한은 `READ`입니다. 출력은 직접 경로·URI에 `COPY`, [STAGE](/kr/dbms/files/stage/privileges/#actions)에 `WRITE`를 부여합니다. 두 권한은 서로 독립적입니다.
 
 | 할 일 | 입력에서 확인 | 출력에서 확인 |
 |---|---|---|
 | 파일을 읽어 조회만 수행 | 입력 위치의 `READ` | 결과를 클라이언트에 반환 |
 | `VALIDATE COPY` 또는 `COPY ... FROM FILE` | 입력 위치의 `READ` | 대상 테이블 `INSERT` |
 | `VALIDATE INSERT` 또는 `INSERT ... SELECT` | 원본 테이블 `SELECT` 또는 파일 `READ` | 대상 테이블 `INSERT` |
-| 조회 결과를 `COPY ... TO FILE`로 저장 | 원본 테이블 `SELECT` | 출력 위치의 `COPY` |
-| 파일을 읽어 다른 파일로 변환 | 원본 위치의 `READ` | 출력 위치의 `COPY` |
+| 조회 결과를 `COPY ... TO FILE`로 저장 | 원본 테이블 `SELECT` | 직접 경로 `COPY` 또는 STAGE `WRITE` |
+| 파일을 읽어 다른 파일로 변환 | 원본 위치의 `READ` | 직접 경로 `COPY` 또는 STAGE `WRITE` |
 
 로컬 경로는 DB 서버 프로세스에서도 읽고 쓸 수 있어야 합니다.
 원격 주소는 실제 접속 주소의 스킴·호스트·포트와 인증 방식을 대조하세요.

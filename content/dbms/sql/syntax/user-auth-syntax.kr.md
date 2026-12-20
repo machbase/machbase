@@ -17,6 +17,7 @@ aliases:
 | 작업 | 확인할 항목 |
 |---|---|
 | 새 계정으로 로그인 | [계정과 비밀번호 정책](#create-user), [AUTH KEY](#auth-key) |
+| 위치를 이름으로 공유 | [GRANT READ, WRITE ON STAGE](/kr/dbms/sql/syntax/stage-syntax/#grant) · [파일 권한 비교](/kr/dbms/files/stage/privileges/#actions) |
 | 다른 공장의 DB에 값 기록 | 활성 DB의 `CONNECT`와 대상 테이블의 [INSERT](#grant-revoke) |
 | 서버의 파일을 읽어 적재 | [디렉터리 READ](#서버-디렉터리-read-권한)와 테이블 `INSERT` |
 | HTTP·S3 원본 조회 | [원격 주소와 인증 방식별 READ](#read-on-endpoint) |
@@ -378,7 +379,7 @@ VIEW를 조회할 때는 실행 사용자의 권한을 검사합니다. 권한�
 
 {{< dbms_since "v9.0.0" >}}
 
-현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다. 준비된 문장도 실행마다 권한을 다시 확인합니다.
+직접 경로에는 SYS가 현재 DB의 사용자에게 COPY를 부여합니다. STAGE 출력에는 [WRITE ON STAGE](/kr/dbms/sql/syntax/stage-syntax/#grant)를 사용합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다. 준비된 문장도 실행마다 권한을 다시 확인합니다.
 
 ```bnf
 <grant> ::= "GRANT" "COPY" "ON" <scope> "TO" <user>

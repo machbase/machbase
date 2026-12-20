@@ -39,8 +39,11 @@ only when you intend to replace an existing version in object storage.
 | Destination | CREATE (default) | REPLACE |
 | --- | --- | --- |
 | Path or file URI | Create a new file | Syntax error |
-| S3 | Conditional creation | Create or replace |
+| S3 URI | Conditional creation | Create or replace |
 | HTTPS PUT | `If-None-Match: *` | Unconditional PUT |
+| [Stage](/dbms/files/stage/quick-start/#export) | New files only | Unsupported |
+
+For `TO FILE '@SYS.REPORTS/avg.parquet'`, you need `WRITE` on a writable stage. An S3 stage uses its registered profile. You cannot override it with `WITH`. The following profile option applies to direct S3 URIs.
 
 WITH accepts a single S3 option, such as `WITH ('target.s3.profile=archive-writer')`. Use aliases
 to disambiguate duplicate names and CAST unsupported types. Column order follows the SELECT list.

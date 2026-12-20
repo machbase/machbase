@@ -130,6 +130,7 @@ ORDER BY "ROW";
 | 症状・エラー | 確認と対処 |
 |---|---|
 | ACCESS_DENIED | 実行ユーザーと、カタログに登録されたディレクトリまたはリモート接続先の権限を確認 |
+| STAGE · ACCESS_DENIED / STAGE_CHANGED | [所有者と実効権限](/ja/dbms/files/stage/operations/#errors)を確認します。同名で再登録した場合は SQL を再準備します。 |
 | IO_ERROR | サーバー OS 権限、サーバーパス、通常ファイルかどうか |
 | UNSUPPORTED_FORMAT | 実際の形式とリーダーの対応状況を確認し、format を明示して診断 |
 | UNSUPPORTED_ENCODING | 元のエンコーディングを確認。UTF-32 BOM などは非対応のため変換してからロード |

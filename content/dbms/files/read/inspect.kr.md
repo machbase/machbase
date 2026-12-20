@@ -26,6 +26,8 @@ aliases:
 
 ## DESC와 도움말
 
+공유 뷰에서 DESCRIBE가 반환한 예제 SQL을 실행할 때는 `@SYS.PLC_DATA/…`의 소유자까지 유지하세요. [STAGE 경로 해석](/kr/dbms/files/stage/#path)에서 같은 이름이 다른 파일을 가리킬 수 있는 이유를 확인합니다.
+
 ```sql
 DESC '/srv/dfq/sensor.csv';
 DESC '/srv/dfq/arrays.npz';

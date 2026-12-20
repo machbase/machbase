@@ -23,12 +23,15 @@ READ('sources=file1,file2' [, 'option=value' ...])
 
 ## File arguments and options {#source-list}
 
+For an existing local relative path that starts with `@`, add `./` as in `./@name/file.csv` to distinguish it from a stage reference.
+
 Choose only one input method. Place positional arguments before all `name=value` options. For a
 single path containing an equals sign, use `source=`. For multiple addresses, pass signed URL query
 strings unchanged.
 
 | Syntax | Behavior |
 |---|---|
+| `READ('@SYS.PLC_DATA/part-01.csv')` | Read from a [stage](/dbms/files/stage/#path). For paths with `=`, use `source=@SYS.PLC_DATA/day=01/a.csv`. |
 | `READ('A')`, `READ('source=A')` | Single input |
 | `READ('A','B','format=csv')`, `READ('sources=A,B','format=csv')` | Apply shared options to two files |
 | `READ('A,B')`, `READ('source=A,B')` | One path containing a comma |

@@ -12,6 +12,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+If you have a shared name such as `@SYS.PLC_DATA`, try [reading from a stage](/dbms/files/stage/quick-start/#read). This exercise uses a direct server path.
+
 This example uses two places to run commands. Even when they are on the same computer, keep track
 of the **file path on the database server** and **where you run the client**.
 

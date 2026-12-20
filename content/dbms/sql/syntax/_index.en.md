@@ -16,6 +16,7 @@ aliases:
 | Task | Common statements |
 |---|---|
 | Create and alter objects | [CREATE TABLE](/dbms/sql/syntax/ddl-syntax/#rail-create-table) · [INDEX](/dbms/sql/syntax/index-syntax/) · [VIEW](/dbms/sql/syntax/view-syntax/) |
+| Share file locations | [STAGE](/dbms/sql/syntax/stage-syntax/) · [READ](/dbms/sql/syntax/read-syntax/) · [COPY](/dbms/sql/syntax/copy-syntax/) |
 | Insert, update, or delete rows | [DML](/dbms/sql/syntax/dml-syntax/) · [VALIDATE](/dbms/sql/syntax/validate/) · [COPY](/dbms/sql/syntax/copy-syntax/) |
 | Query and aggregate data | [SELECT](/dbms/sql/syntax/select-syntax/) · [WITH](/dbms/sql/syntax/cte-syntax/) · [OVER](/dbms/sql/syntax/window-function-over-syntax/) |
 | Time-series processing | [JOIN](/dbms/sql/syntax/time-series-join-syntax/) · [SAMPLE BY](/dbms/sql/syntax/sample-fill-syntax/) · [LATEST ON](/dbms/sql/syntax/latest-on-syntax/) |
@@ -55,6 +56,7 @@ time with JDBC addBatch() and run executeBatch().
 | Statement | Category | Description |
 |------|------|------|
 | [CREATE TABLE](/dbms/sql/syntax/ddl-syntax/#create-table) | DDL | Create LOG/TAG/LOOKUP/VOLATILE/TRANSACTION tables |
+| [STAGE](/dbms/sql/syntax/stage-syntax/) | DDL · Privileges | Register and share file locations |
 | [DROP TABLE](/dbms/sql/syntax/ddl-syntax/#drop-table) | DDL | Drop tables |
 | [ALTER TABLE](/dbms/sql/syntax/ddl-syntax/#alter-table) | DDL | Add, drop, modify, or rename table columns |
 | [TRUNCATE TABLE](/dbms/sql/syntax/ddl-syntax/#truncate-table) | DDL | Delete all table data |
@@ -126,6 +128,12 @@ This dictionary uses the following Backus–Naur Form (BNF) conventions.
 - [The VECTOR type](/dbms/sql/types/vector/)
 - [Vector, text, and Hybrid search](/dbms/sql/syntax/search-syntax/)
 - [Recursive CTE](/dbms/sql/syntax/cte-syntax/#recursive-cte)
+
+## Share file locations with STAGE {#stage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[STAGE commands and diagrams](/dbms/sql/syntax/stage-syntax/) · [Open a shared file](/dbms/files/stage/#shared) · [List and combine files](/dbms/files/stage/listing/)
 
 ## Direct file query with DFQ {#direct-file-query-with-dfq}
 

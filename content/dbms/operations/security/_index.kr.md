@@ -41,7 +41,8 @@ operations/security/checklist-configuration|배포·정기 감사|실제 계정�
 | 생산 현황판에서 센서 이력 조회 | 대상 DB의 `CONNECT`와 해당 테이블의 `SELECT` |
 | 수집 앱으로 행 입력 | 해당 테이블에 필요한 `INSERT`와 입력 경로의 타입 지원 |
 | CSV 검증과 적재 | [서버의 파일 읽기와 대상 INSERT 권한](/kr/dbms/operations/security/privileges/#load-permissions) |
-| 보고서 파일 내보내기 | [조회 대상의 SELECT와 출력 위치의 COPY 권한](/kr/dbms/operations/security/privileges/#grant-copy--revoke-copy) |
+| 공유한 위치에서 파일 읽기와 쓰기 | [소유자와 READ·WRITE 권한](/kr/dbms/operations/security/privileges/#stage-access) |
+| 직접 경로로 보고서 내보내기 | [조회 대상의 SELECT와 출력 위치의 COPY 권한](/kr/dbms/operations/security/privileges/#grant-copy--revoke-copy) |
 | 읽기 전용 백업 검증 | [마운트 관리와 백업 조회 권한](/kr/dbms/operations/security/privileges/#database-privileges-mount) |
 
 계정과 접속 범위를 바꾼 뒤에는 운영 앱과 같은 권한의 계정으로 필요한 작업이 성공하고

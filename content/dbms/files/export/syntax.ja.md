@@ -35,8 +35,11 @@ SELECT を括弧で囲み、サーバーパスまたは URI を 1 つだけ単�
 | 宛先 | CREATE（既定） | REPLACE |
 | --- | --- | --- |
 | パスまたは file URI | 新規ファイルを作成 | 構文エラー |
-| S3 | 条件付き作成 | 作成または置換 |
+| S3 URI | 条件付き作成 | 作成または置換 |
 | HTTPS PUT | `If-None-Match: *` | 無条件 PUT |
+| [ステージ](/ja/dbms/files/stage/quick-start/#export) | 新規作成のみ | 使用不可 |
+
+`TO FILE '@SYS.REPORTS/avg.parquet'` には、書き込み可能なステージへの `WRITE` 権限が必要です。S3 ステージは登録したプロファイルを使用し、`WITH` では変更できません。次のオプションは S3 URI を直接指定した場合のものです。
 
 WITH は S3 専用で、`WITH ('target.s3.profile=archive-writer')` のようにオプションを 1 つ指定します。
 重複する列名は別名で区別し、未対応の型は CAST で変換します。列順は SELECT リストに従います。行順を固定する場合は ORDER BY に同順位を区別するキーも含めます。

@@ -16,6 +16,7 @@ aliases:
 
 {{< dbms-cards >}}
 reference/system-catalog/meta|테이블과 키가 맞는지 확인|대상 DB, 소유자, 컬럼 순서와 자동 번호 확인
+files/stage/operations|STAGE 상태 확인|활성 여부, 실제 읽기·쓰기 권한과 출력 충돌 확인
 reference/system-catalog/virtual|현재 실행 상태 확인|연결, 실행 중인 문장, 적용 설정과 저장소 비교
 reference/system-catalog/vrollup|집계가 늦은 이유 확인|집계 원본과 실제 작업, 보정과 입력 지연 구분
 reference/system-catalog/search-indexes|검색 결과가 적은 이유 확인|BM25·벡터 검색 상태, 미반영 행과 메모리 예약

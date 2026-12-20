@@ -50,6 +50,7 @@ topics:
   operations/install: インストール|サーバーのインストール|セットアップ
   query/time-zones: タイムゾーン|時間帯|時差|timezone
   ingestion: データ入力|データ取込|データの書き込み|データ取り込み
+  files/stage: ファイル共有|共有フォルダー|ステージ|stage|@SYS
   files/read: ファイル読み取り|ファイル照会|ファイルを読む|dfq|read
   files/export: エクスポート|ファイル出力|ファイルへの保存|dfe|copy to file
   schema-design: テーブル選択|テーブル設計|スキーマ|設計

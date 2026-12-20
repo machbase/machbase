@@ -25,6 +25,8 @@ DB サーバーの `/srv/dfq` に[基本の実習ファイル](/assets/dbms/ja/9
 
 ## DESC とヘルプ {#desc-and-help}
 
+共有ビューで DESCRIBE が返した SQL を実行するときは `@SYS.PLC_DATA/…` の所有者も残します。[ステージのパス解決](/ja/dbms/files/stage/#path)で所有者と名前の関係を確認できます。
+
 ```sql
 DESC '/srv/dfq/sensor.csv';
 DESC '/srv/dfq/arrays.npz';

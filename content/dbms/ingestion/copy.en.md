@@ -19,6 +19,19 @@ description: Use COPY FROM FILE to bring columns from a server-side file into a 
 
 If a file is on your development machine, make sure it also exists at the specified path on the server. Machbase checks [directory and remote access permissions](/dbms/files/read/operations/) separately from SQL table privileges.
 
+## Load from a shared location {#stage-input}
+
+For a shared file, specify the [stage and relative path](/dbms/files/stage/#path). This example uses the [PLC_HISTORY practice table](/dbms/files/stage/quick-start/#load). Skip it if you already loaded the three rows.
+
+```sql
+COPY PLC_HISTORY FROM FILE '@SYS.PLC_DATA/part-01.csv'
+FORMAT CSV WITH ('header=true', 'auto_detect=false',
+                 'type.NAME=VARCHAR', 'type.TIME=DATETIME',
+                 'type.VALUE=DOUBLE') BY NAME;
+```
+
+The destination LOG, TAG, VOLATILE, LOOKUP or TRANSACTION table determines column types and constraints. [Review a TRANSACTION load before committing](/dbms/files/stage/quick-start/#transaction)
+
 ## Map columns by header {#map-columns-by-header}
 
 A file starts with `humidity,temperature`, but the table has temperature first. Loading by position could store 65% humidity as 65°C. Both fields are numeric, so the mistake may not trigger an error.

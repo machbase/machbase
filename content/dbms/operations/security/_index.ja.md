@@ -39,7 +39,8 @@ operations/security/checklist-configuration|デプロイ時の監査と定期監
 | 生産状況の画面でセンサー履歴を表示 | 対象 DB の `CONNECT` と対象テーブルの `SELECT` |
 | 収集アプリで行を入力 | 対象テーブルの `INSERT` と入力方法の型対応 |
 | CSV の検証と取り込み | [サーバーのファイル読み取りと対象テーブルへの INSERT 権限](/ja/dbms/operations/security/privileges/#load-permissions) |
-| レポートファイルを出力 | [元データの SELECT と出力先の COPY 権限](/ja/dbms/operations/security/privileges/#grant-copy--revoke-copy) |
+| 共有先のファイルを読み書きする | [ステージの所有者と READ・WRITE](/ja/dbms/operations/security/privileges/#stage-access) |
+| 直接パスにレポートを出力 | [元データの SELECT と出力先の COPY 権限](/ja/dbms/operations/security/privileges/#grant-copy--revoke-copy) |
 | 読み取り専用のバックアップを検証 | [マウント管理とバックアップの検索権限](/ja/dbms/operations/security/privileges/#database-privileges-mount) |
 
 アカウントや接続範囲を変更した後は、別の検証環境で、運用アプリと同じ権限を持つアカウントを使います。必要な操作が成功し、許可していない操作が拒否されることを確認します。[サーバーの起動・接続の失敗](/ja/dbms/troubleshooting/server-connection/)に沿って段階ごとに点検してください。

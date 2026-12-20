@@ -50,6 +50,19 @@ ingest:
     - [INSERT, Add individual rows]
     - [COPY FROM, Load files]
   note: Check the data with VALIDATE before a basic load. Use INSERT SELECT to calculate or filter input columns.
+stage:
+  title: From shared measurements to a report
+  labels: [① Share a location, ② Query with SQL, ③ Use the results]
+  left:
+    - [Local disk or NAS, List · read · create]
+    - [S3, Profile · conditional create]
+    - [HTTP · FTP · TFTP, Named files · read only]
+  core: ['@SYS.PLC_DATA', READ the file part-01.csv, Average by sensor]
+  right:
+    - [View averages, M1 · 22.0 / M2 · 25.0]
+    - [Load 3 source rows, COPY FROM FILE]
+    - [Export 2 report rows, COPY TO FILE]
+  note: PLC_DATA is read-only. Save the report in a separate writable stage, REPORTS. Loading the source into a table is optional.
 file:
   title: Query, load, and export data
   labels: [Data source, Query and transform, Destination]

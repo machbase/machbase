@@ -19,6 +19,7 @@ nextstep: ingestion/insert
 |---|---|---|
 | テスト値を 1 件入力 | [INSERT](/ja/dbms/ingestion/insert/) | 列の順序と型 |
 | 機器からの信号を連続収集 | [Append](/ja/dbms/ingestion/append/) | 格納先テーブル、送信バッファー、エラーコールバック |
+| 共有ファイルを取り込む | [ステージからの入力](/ja/dbms/files/stage/quick-start/#load) | ステージの READ とテーブルの INSERT |
 | ファイルをテーブルにコピー | [COPY FROM FILE](/ja/dbms/ingestion/copy/) | サーバーから読み取るパスと列名 |
 | ファイルやテーブルの一部だけを入力 | [INSERT SELECT](/ja/dbms/ingestion/transform/) | 絞り込み条件、型変換、格納先の制約 |
 | CSV 取込前のエラー検査 | [VALIDATE](/ja/dbms/ingestion/validate-load/) | 書き込まずに入力と格納先のエラーを確認 |

@@ -30,6 +30,7 @@ Linux、macOS、Windows の Standard Edition で利用できます。Parquet 出
 | INVALID_OPTION | 句の順序、モード、型、精度、別名、S3 オプションを確認します。 |
 | ACCESS_DENIED | 入出力権限、接続先、認証情報の取得元、ファイル権限を確認します。 |
 | DESTINATION_EXISTS | ローカルファイルが存在する場合や最後の条件付き作成で競合した場合は新しい名前を使います。 |
+| STAGE · MODE REPLACE | ステージでは上書きできません。[新しい名前と WRITE を確認](/ja/dbms/files/stage/operations/#errors)します。 |
 | LIMIT_EXCEEDED | クエリの範囲を絞るか、一時領域の上限と S3 のパート数を確認します。 |
 | IO_ERROR | ディスク、エンコーディング、TLS、アップロードの応答を確認します。通常の HTTP 409、REPLACE の 409・412、S3 の途中段階での失敗はアップロードエラーです。 |
 | COMPLETION_UNKNOWN | 保存済みの可能性があります。再試行前にオブジェクトの存在、内容、バージョンを確認します。 |

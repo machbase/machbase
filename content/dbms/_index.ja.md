@@ -39,7 +39,7 @@ Machbase DBMS は時刻とともに蓄積する記録を保存し、ほかの表
 [ポンプ振動 8 件の演習](/ja/dbms/getting-started/pump/)は DBMS 単体で実行できます。
 同じデータを可視化するには [Neo の活用ガイド](/ja/neo/getting-started/first-dashboard/)を開きます。
 
-[SQL でファイルを読む](/ja/dbms/files/) · [保守文書と設備の関係を検索する](/ja/dbms/ai-search/) · [バックアップと復旧](/ja/dbms/operations/admin/backup-restore-mount/)
+[ファイルの共有・照会・出力](/ja/dbms/files/) · [保守文書と設備の関係を検索する](/ja/dbms/ai-search/) · [バックアップと復旧](/ja/dbms/operations/admin/backup-restore-mount/)
 
 ## モーターが停止したとき、何を確認しますか？ {#what-happened-when-the-motor-stopped}
 

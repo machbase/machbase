@@ -47,6 +47,7 @@ aliases:
 | RESTORE DATABASE | O | X | 8.7 以降、対応する単一論理 DB イメージの復元 |
 | **9.0 分析と検索** | | | |
 | 時系列分析 SQL（時間 JOIN、LATEST ON、SAMPLE BY、SUBSAMPLE、WITH SOURCE） | O | X | Cluster Edition では非対応 |
+| [STAGE・ファイルの場所を共有](/ja/dbms/files/stage/) | O | X | 論理 DB と所有者ごとに登録。操作は保存先に依存 |
 | DFQ ファイル直接照会（`READ()`） | O | X | DB サーバーからアクセスできる入力が必要 |
 | `VALIDATE` と `COPY ... FROM FILE` | O | X | 入力元の読み取り権限と対象テーブルの挿入権限を確認 |
 | `COPY (SELECT ...) TO FILE` | O | X | 入力クエリと出力先の権限を確認 |

@@ -284,6 +284,14 @@ LOG、TAG、TRANSACTION、LOOKUP、VOLATILE ではバックアップとマウン
 
 <a id="retention-backup-schedule"></a>
 
+## 外部ファイルを使用する DB の復元 {#restore-stages}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+1. バックアップとは別に外部ファイルとサーバープロファイルを保管します。復元先の同じパスが別の保存先を指していないか確認します。
+2. 別の論理 DB に復元するとステージは既定で無効です。場所、プロファイル、アカウントを確認した場合だけ SYS が [INCLUDING STAGES](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#restore) を指定します。マウント中のバックアップからはステージのファイルにアクセスできません。
+3. 復元した DB を選び、[ENABLED と権限](/ja/dbms/files/stage/operations/#restore)を確認します。実際の利用者で 1 件読み取り、意図した元データと照合します。
+
 ## 保持処理の予定をバックアップ・復元する {#back-up-and-restore-the-retention-schedule}
 
 {{< dbms_since "v9.0.0" >}}

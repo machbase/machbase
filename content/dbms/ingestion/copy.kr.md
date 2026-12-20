@@ -20,6 +20,19 @@ description: 서버에 있는 파일에서 필요한 열을 그대로 가져올 
 파일이 개발자 PC에만 있다면 서버의 같은 경로에 파일이 있는지 확인하세요.
 [디렉터리와 원격 접근 권한](/kr/dbms/files/read/operations/)은 SQL 테이블 권한과 별도로 검사합니다.
 
+## 공유 파일에서 적재하기 {#stage-input}
+
+관리자가 공유한 파일은 [STAGE 이름과 상대 경로](/kr/dbms/files/stage/#path)로 지정합니다. 다음 예제는 [실습용 PLC_HISTORY](/kr/dbms/files/stage/quick-start/#load)가 준비됐을 때 사용합니다. 앞에서 3행을 적재했다면 반복하지 마세요.
+
+```sql
+COPY PLC_HISTORY FROM FILE '@SYS.PLC_DATA/part-01.csv'
+FORMAT CSV WITH ('header=true', 'auto_detect=false',
+                 'type.NAME=VARCHAR', 'type.TIME=DATETIME',
+                 'type.VALUE=DOUBLE') BY NAME;
+```
+
+테이블 종류에 따라 LOG·TAG·VOLATILE·LOOKUP·TRANSACTION의 열 타입과 제약이 적용됩니다. [TRANSACTION에서 적재를 검토한 후 확정하기](/kr/dbms/files/stage/quick-start/#transaction)
+
 ## 헤더로 열 매핑
 
 파일의 첫 줄이 `humidity,temperature`인데 테이블의 순서가 온도, 습도이면

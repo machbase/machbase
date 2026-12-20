@@ -163,8 +163,13 @@ BACKUP TABLE sensor_log INTO DISK = '/backup/sensor_log_20240101';
 restore_database_stmt ::=
     'RESTORE DATABASE' database_name 'FROM DISK' '=' 'backup_path'
     [ 'REMAP OWNER' old_owner 'TO' new_owner ] ...
+    [ 'INCLUDING STAGES' ]
     [ 'REPLACE' ]
 ```
+
+{{< dbms_since "v9.0.0" >}} **INCLUDING STAGES**
+
+다른 논리 DB로 복원할 때 STAGE는 기본적으로 비활성입니다. SYS가 외부 경로, 프로필과 계정을 확인한 후에만 `INCLUDING STAGES`를 지정하세요. `REMAP OWNER`가 있으면 모든 매핑 뒤에, `REPLACE`가 있으면 그 앞에 둡니다. [활성 상태 확인](/kr/dbms/files/stage/operations/#restore)
 
 ```sql
 RESTORE DATABASE factory_a_copy

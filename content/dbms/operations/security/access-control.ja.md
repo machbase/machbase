@@ -15,6 +15,7 @@ aliases:
 |---|---|---|
 | クライアント → DB サーバー | 現場ダッシュボードと収集アプリの接続 | `BIND_IP_ADDRESS`、`GRANT_REMOTE_ACCESS`、ネットワークの許可範囲 |
 | DB サーバー → 外部ファイル | リモートの Parquet を検索 | [READ ON ENDPOINT](/ja/dbms/operations/security/privileges/#dfq-file-reads) |
+| DB 利用者 → ステージ | 共有先で読み取り・新規作成 | [READ · WRITE ON STAGE](/ja/dbms/files/stage/privileges/) |
 | DB サーバー → 出力先ストレージ | HTTPS で結果を送信 | [COPY ON ENDPOINT](/ja/dbms/operations/security/privileges/#grant-copy--revoke-copy) |
 
 サーバーに接続できる管理経路で現在の値を確認します。

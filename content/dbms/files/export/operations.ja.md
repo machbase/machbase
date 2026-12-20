@@ -16,12 +16,15 @@ aliases:
 
 | 操作 | 入力元に必要な権限 | 出力先に必要な権限 |
 |---|---|---|
+| [ステージに出力](/ja/dbms/files/stage/quick-start/#export) | テーブルの SELECT または入力ステージの READ | 出力ステージの READ WRITE モードと WRITE 権限 |
 | テーブルやビューの結果を出力 | SELECT | 出力先 DIRECTORY または ENDPOINT の COPY |
-| ファイルを別の形式に変換 | [入力元の READ](/ja/dbms/files/read/operations/) | 出力先の COPY |
+| ファイル形式を変換 | [入力元の READ](/ja/dbms/files/read/operations/) | 直接指定の COPY またはステージの WRITE |
 | 保存済みファイルを再度読み込む | 保存したファイルの READ | なし |
 | `COPY FROM FILE` でテーブルに取り込む | ファイルの READ | [対象テーブルの INSERT](/ja/dbms/files/read/operations/#load-access) |
 
 ローカルファイルにはサーバー実行アカウントの OS 権限、リモートオブジェクトにはストレージ側の権限も必要です。
+
+ステージの WRITE と直接パスの COPY は独立しています。どちらにも保存先での書き込み許可が必要です。
 
 DIRECTORY は絶対パスのディレクトリと配下に適用されます。ENDPOINT は HTTPS スキーム、ホスト、実効ポート、認証情報の取得元を照合します。
 既定ポートは 443 です。パス、クエリ、ホストパターンは指定できません。オブジェクトキーの制限はストレージ側で設定します。

@@ -12,6 +12,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+To share a base URL, register a [remote stage](/dbms/files/stage/storage/). HTTP(S), FTP(S) and TFTP require explicit paths. S3 also supports listing.
+
 Suppose a sensor writes a file in the same format each day and last month’s files have moved to
 remote storage. In `READ`, the path or URI specifies the **file location**, and options such as `format`
 determine **how to interpret it**. After moving a CSV to HTTPS, you can query the same columns

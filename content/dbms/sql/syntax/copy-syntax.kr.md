@@ -23,6 +23,8 @@ aliases:
 
 {{< sql_syntax name="copy-from-file" >}}
 
+[STAGE 입력](/kr/dbms/files/stage/quick-start/#load)은 `FROM FILE '@SYS.PLC_DATA/part-01.csv'`처럼 지정합니다. 같은 STAGE의 여러 파일을 지정할 수 있습니다. 원본에는 READ, 대상 테이블에는 INSERT가 필요합니다.
+
 [파일 적재 실습](/kr/dbms/ingestion/validate-load/) · [권한 설정](/kr/dbms/files/read/operations/#load-access)
 
 Standard Edition에서 DB 서버가 읽을 수 있는 파일과 이미 만든 대상 테이블이 필요합니다.
@@ -98,15 +100,18 @@ SELECT를 괄호로 감싸고 서버 경로나 URI 하나를 작은따옴표로 
 | 대상 | CREATE (기본값) | REPLACE |
 | --- | --- | --- |
 | 경로 또는 file URI | 새 파일 생성 | 문법 오류 |
-| S3 | 조건부 생성 | 생성 또는 교체 |
+| S3 URI | 조건부 생성 | 생성 또는 교체 |
 | HTTPS PUT | `If-None-Match: *` | 조건 없는 PUT |
+| [STAGE](/kr/dbms/files/stage/quick-start/#export) | 새 파일만 생성 | 사용 불가 |
+
+`TO FILE '@SYS.REPORTS/avg.parquet'`에는 쓰기 가능한 STAGE의 `WRITE` 권한이 필요합니다. S3 STAGE에서는 등록된 프로필을 사용하므로 `WITH`로 교체할 수 없습니다. 다음 프로필 옵션은 S3 URI를 직접 쓸 때 적용합니다.
 
 WITH에는 S3에서만 `WITH ('target.s3.profile=archive-writer')`처럼 옵션 하나를 지정합니다. 이름이 겹치는 컬럼은 별칭으로 구분하고 미지원
 타입은 CAST로 변환합니다. 컬럼 순서는 SELECT 목록을 따릅니다. 일정한 행 순서가 필요하면 동률을 구분하는 키까지 ORDER BY에 지정합니다.
 
 ### 권한
 
-현재 데이터베이스에서 SYS가 기존 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다.
+경로나 URI를 직접 지정할 때는 SYS가 현재 DB의 사용자에게 대상 COPY 권한을 부여합니다. 테이블·뷰에는 조회 권한이 필요합니다. READ 입력에는 별도 READ 권한이 필요합니다.
 준비된 문장도 실행마다 권한을 다시 확인합니다.
 
 ```bnf

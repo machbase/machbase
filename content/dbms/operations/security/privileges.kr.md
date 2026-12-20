@@ -32,8 +32,8 @@ Standard Edition에서 `COPY`가 거부되면 파일에서 데이터를 읽는�
 | `SELECT ... FROM READ(...)` | 입력 위치의 `READ` | 로컬 파일 읽기 또는 원격 주소와 인증 경로 |
 | `VALIDATE COPY`, `COPY ... FROM FILE` | 입력 위치의 `READ`와 대상 테이블의 `INSERT` | DB 서버가 실제로 읽는 파일과 옵션 |
 | `VALIDATE INSERT`, `INSERT ... SELECT` | 원본 조회 권한과 대상 `INSERT`. 입력에 `READ`를 쓰면 파일 읽기 권한도 필요 | 실제 실행 계정과 현재 DB |
-| `COPY (SELECT ...) TO FILE` | 원본 조회 권한과 출력 위치의 `COPY` | 서버의 출력 디렉터리 또는 원격 대상의 쓰기 권한 |
-| 파일을 읽어 다른 파일로 변환 | 입력 `READ`와 출력 `COPY` | 각각의 디렉터리 또는 원격 주소·인증 방식 |
+| `COPY (SELECT ...) TO FILE` | 원본 조회 권한과 직접 경로의 `COPY` 또는 STAGE의 `WRITE` | 서버와 실제 저장소의 쓰기 권한 |
+| 파일을 다른 형식으로 변환 | 입력 `READ`와 대상에 맞는 `COPY` 또는 `WRITE` | 저장소별 인증 방식, STAGE 모드 |
 
 예를 들어 `/srv/dfq`의 CSV를 `SYS.ZZ_MAP`에 넣기 전에 검사한다면,
 실행 계정에 [원본 디렉터리 READ와 대상 INSERT](/kr/dbms/files/read/operations/#load-access)를 부여합니다.
@@ -59,11 +59,12 @@ Standard Edition에서 `COPY`가 거부되면 파일에서 데이터를 읽는�
 | 테이블 | `ALL` | 네 가지 테이블 DML 권한 |
 | 서버 디렉터리 | [`READ ON DIRECTORY`](#dfq-파일-읽기) | DFQ로 해당 디렉터리와 하위 디렉터리의 로컬 파일 읽기 |
 | 원격 엔드포인트 | [`READ ON ENDPOINT`](#dfq-파일-읽기) | 허용된 접속 주소와 인증 출처로 DFQ 원격 파일 읽기 |
+| STAGE | [`READ` · `WRITE`](#stage-access) | 이름으로 등록한 위치에서 파일 읽기·목록 조회 또는 새 파일 생성 |
 
 데이터베이스의 `ALL`은 테이블 DML이나 `MOUNT`를 포함하지 않습니다. 테이블의 `ALL`도 데이터베이스
 관리 권한을 포함하지 않습니다. 권한이 있어도 해당 테이블 타입이 지원하지 않는 DML은 실행할
 수 없습니다. 예를 들어 LOG 테이블은 `UPDATE`를 지원하지 않습니다. DFQ의 `READ` 권한은
-`ALL`에 포함되지 않으며 디렉터리나 엔드포인트별로 부여합니다.
+`ALL`에 포함되지 않으며 디렉터리, 엔드포인트 또는 STAGE별로 부여합니다.
 
 <a id="grant-revoke"></a>
 
@@ -261,6 +262,19 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 - 사용자를 삭제하기 전 소유 객체와 실행 중인 세션을 확인합니다.
 - 숫자 `PRIV`를 해석해야 하는 감사 도구는 사용 중인 버전의 권한 정의와 함께 검증합니다.
 - DFQ 권한은 [실행 계정으로 읽기 결과](#dfq-권한-확인)를 확인합니다.
+
+## STAGE로 경로 공유 {#stage-access}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+매일 바뀌는 파일을 팀에 공개하려면 SYS가 [기준 위치를 한 번 등록](/kr/dbms/files/stage/manage/)합니다. 조회 담당자에게는 입력 STAGE의 READ만, 보고서 작성자에게는 별도 출력 STAGE의 WRITE를 부여합니다. 작성자가 보고서를 다시 읽으려면 출력에도 READ가 필요합니다.
+
+```sql
+GRANT READ ON STAGE SYS.PLC_DATA TO ANALYST;
+GRANT READ, WRITE ON STAGE SYS.REPORTS TO ANALYST;
+```
+
+파일을 여는 SQL이 `@SYS.PLC_DATA/…`인지 직접 경로인지 먼저 구분하세요. 권한을 회수할 때도 [명시적 부여 내역](/kr/dbms/reference/system-catalog/meta/#stage-grants)과 아래의 DIRECTORY·ENDPOINT 권한을 따로 점검합니다. [일시 중지와 회수의 차이](/kr/dbms/files/stage/privileges/#pause)
 
 ## DFQ 파일 읽기
 

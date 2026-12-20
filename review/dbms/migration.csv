@@ -1,5 +1,5 @@
 ﻿기존 통합본 제목,기존 경로,현행 통합본 제목,대표 경로,함께 연결한 문서 수,기존 최소 버전 표시 수,기존 동작 변경 표시 수,기존 지원 종료 표시 수,관련 문서
-Machbase DBMS 통합 매뉴얼,/kr/dbms/,Machbase V9 · 에지 산업용 데이터 플랫폼,/kr/dbms/,2,23,0,2,/kr/dbms/reference/manual-map/ /kr/dbms/release-notes/
+Machbase DBMS 통합 매뉴얼,/kr/dbms/,Machbase DBMS 9.0 · 고성능 실시간 데이터베이스 기술 가이드,/kr/dbms/,2,23,0,2,/kr/dbms/reference/manual-map/ /kr/dbms/release-notes/
 11. AI 벡터 검색과 GraphRAG,/kr/dbms/ai-search-graphrag/,AI 및 벡터 검색,/kr/dbms/ai-search/,0,1,0,0,
 11.8 애플리케이션 연동,/kr/dbms/ai-search-graphrag/application-integration/,벡터 검색과 재귀 SQL을 앱에 연결하기,/kr/dbms/ai-search/application-integration/,0,1,0,0,
 11.3 내 문서로 검색과 RAG 만들기,/kr/dbms/ai-search-graphrag/document-rag/,직접 준비한 정비 문서로 RAG 구성,/kr/dbms/ai-search/document-rag/,0,1,0,0,
@@ -41,7 +41,7 @@ Machbase DBMS 통합 매뉴얼,/kr/dbms/,Machbase V9 · 에지 산업용 데이�
 15.6 Python,/kr/dbms/development-tools-integration/python/,Python DB-API와 machbase 호환 API,/kr/dbms/connect/python/,0,9,0,0,
 15.3 SDK 기능 지원 범위,/kr/dbms/development-tools-integration/sdk-support-scope/,SDK 기능 지원 범위,/kr/dbms/connect/sdk-support-scope/,0,4,0,0,
 15.1 연동 방식 선택,/kr/dbms/development-tools-integration/selection-integration-method/,연동 방식 선택,/kr/dbms/connect/selection-integration-method/,0,1,0,0,
-13. DFE(DIRECT FILE EXPORT),/kr/dbms/dfe/,파일 반출 · COPY TO FILE,/kr/dbms/files/export/,0,1,0,0,
+13. DFE(DIRECT FILE EXPORT),/kr/dbms/dfe/,화일 반출 · COPY TO FILE,/kr/dbms/files/export/,0,1,0,0,
 13.10 애플리케이션에서 COPY 실행하기,/kr/dbms/dfe/clients/,Python의 COPY TO FILE 결과 확인,/kr/dbms/files/export/clients/,0,1,0,0,
 13.8 DFQ와 DFE를 이용한 파일 변환,/kr/dbms/dfe/conversion/,READ와 COPY로 파일 형식 변환,/kr/dbms/files/export/conversion/,0,2,0,0,
 13.4 출력 포맷별 상세 사용법,/kr/dbms/dfe/formats/,출력 파일 형식과 검증,/kr/dbms/files/export/formats/,0,1,0,0,
@@ -62,7 +62,7 @@ Machbase DBMS 통합 매뉴얼,/kr/dbms/,Machbase V9 · 에지 산업용 데이�
 13.9 테이블 데이터 추출과 분석 결과 저장,/kr/dbms/dfe/table-export/,기기별 집계와 원본 데이터 반출,/kr/dbms/files/export/table-export/,0,1,0,0,
 13.12 문제 해결과 지원 범위,/kr/dbms/dfe/troubleshooting/,파일 저장 실패와 결과 대조,/kr/dbms/files/export/troubleshooting/,0,1,0,0,
 13.5 데이터 타입과 NULL 처리,/kr/dbms/dfe/types/,파일의 타입·NULL·배열 보존,/kr/dbms/files/export/types/,0,2,0,0,
-12. DFQ(DIRECT FILE QUERY),/kr/dbms/dfq/,파일 직접 조회 · READ,/kr/dbms/files/read/,0,1,0,0,
+12. DFQ(DIRECT FILE QUERY),/kr/dbms/dfq/,화일 직접 조회 · READ,/kr/dbms/files/read/,0,1,0,0,
 12.8 분석과 테이블 적재,/kr/dbms/dfq/analysis-load/,파일 분석과 테이블 적재,/kr/dbms/files/read/analysis-load/,0,1,0,0,
 12.9 애플리케이션에서 결과 받기,/kr/dbms/dfq/clients/,READ 결과 수신과 적재 진단,/kr/dbms/files/read/clients/,0,2,0,0,
 12.5 구조화된 값과 원문 추출,/kr/dbms/dfq/extract/,중첩 필드와 원본 바이트 추출,/kr/dbms/files/read/extract/,0,1,0,0,
@@ -264,7 +264,7 @@ SQLSTATE 전체 분류표,/kr/dbms/reference/sqlstate/,SQLSTATE 분류표,/kr/db
 20.6.2 테이블 타입별 기능 지원표,/kr/dbms/reference/support-scope-constraints/table-types-type/,테이블별 SQL 기능 비교,/kr/dbms/reference/support-scope-constraints/table-types-type/,0,2,0,0,
 20.6.4 TAG data UPDATE 지원표,/kr/dbms/reference/support-scope-constraints/tag-data-update/,TAG 측정값 정정 조건,/kr/dbms/reference/support-scope-constraints/tag-data-update/,0,2,0,0,
 20.3 시스템 카탈로그 레퍼런스,/kr/dbms/reference/system-catalog/,시스템 카탈로그에서 상태 확인하기,/kr/dbms/reference/system-catalog/,0,2,0,0,
-20.3.1 메타 테이블 사전,/kr/dbms/reference/system-catalog/meta/,M$SYS · 테이블과 인덱스의 정의,/kr/dbms/reference/system-catalog/meta/,0,8,0,0,
+20.3.1 메타 테이블 사전,/kr/dbms/reference/system-catalog/meta/,"M$SYS · 테이블, 인덱스와 STAGE 정의",/kr/dbms/reference/system-catalog/meta/,0,8,0,0,
 20.3.5 검색 인덱스 상태와 IVF 메모리,/kr/dbms/reference/system-catalog/search-indexes/,V$TEXT_INDEXES와 벡터 인덱스 상태,/kr/dbms/reference/system-catalog/search-indexes/,0,1,0,0,
 20.3.6 전체 가상 테이블 레퍼런스,/kr/dbms/reference/system-catalog/virtual-table-full/,V$ 가상 테이블 컬럼 사전,/kr/dbms/reference/system-catalog/virtual-table-full/,0,4,0,1,
 20.3.2 가상 테이블 사전,/kr/dbms/reference/system-catalog/virtual/,V$ · 상태별 뷰 선택,/kr/dbms/reference/system-catalog/virtual/,0,1,0,7,

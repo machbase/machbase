@@ -39,6 +39,7 @@ reference/sqlstate|SQLSTATE|Look up the five-character status code returned by t
 | What you need to do | Syntax to start with | Related topics |
 |---|---|---|
 | Design a new table | [CREATE TABLE](/dbms/sql/syntax/ddl-syntax/#rail-create-table) | [Choose a table](/dbms/tables/) · [Data types](/dbms/sql/types/) |
+| Share a location by name | [STAGE](/dbms/sql/syntax/stage-syntax/) | [Access privileges](/dbms/files/stage/privileges/) |
 | Validate and load a file | [VALIDATE](/dbms/sql/syntax/validate/) · [COPY FROM FILE](/dbms/sql/syntax/copy-syntax/#copy-from) | [Rejected rows](/dbms/files/read/troubleshooting/#load-errors) |
 | Align sensor readings in time | [Time-Series JOIN](/dbms/sql/syntax/time-series-join-syntax/) | [Compare seven methods](/dbms/query/joins/) |
 | Traverse a hierarchy | [WITH RECURSIVE](/dbms/sql/syntax/cte-syntax/) | [Usage by building](/dbms/cookbook/building/) |

@@ -1,0 +1,16 @@
+SHOW STAGES;
+DESC STAGE SYS.PLC_DATA;
+LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 100;
+
+SELECT COLUMN_NAME, SQL_TYPE
+FROM READ('@SYS.PLC_DATA/part-01.csv',
+          'header=true', 'mode=inspect', 'view=columns')
+ORDER BY COLUMN_ORDINAL;
+
+SELECT * FROM READ('@SYS.PLC_DATA/part-01.csv', 'header=true') LIMIT 10;
+
+SELECT NAME, COUNT(*) AS N, AVG(VALUE) AS AVG_VALUE
+FROM READ('@SYS.PLC_DATA/part-01.csv',
+          'header=true', 'type.VALUE=DOUBLE')
+GROUP BY NAME
+ORDER BY NAME;

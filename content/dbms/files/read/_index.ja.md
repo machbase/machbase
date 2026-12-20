@@ -44,6 +44,7 @@ files/read/troubleshooting|欠落した行を探す|入力元のエラーとテ�
 
 | 参照先 | 内容 |
 |---|---|
+| [ステージでファイルを探す](/ja/dbms/files/stage/#shared) | 共有名、相対パス、アクセス権 |
 | [はじめに](/ja/dbms/files/read/getting-started/) | サーバーの実習ファイル、接続、権限、最初の SELECT |
 | [ファイル構造と列の確認](/ja/dbms/files/read/inspect/) | DESC, SOURCE MAP, schema, inspect |
 | [READ の共通の使い方](/ja/dbms/files/read/read-options/) | 入力構文、共通オプション、返却モード、型 |

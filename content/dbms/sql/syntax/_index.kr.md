@@ -16,6 +16,7 @@ aliases:
 | 작업 | 자주 쓰는 구문 |
 |---|---|
 | 개체 생성·변경 | [CREATE TABLE](/kr/dbms/sql/syntax/ddl-syntax/#rail-create-table) · [INDEX](/kr/dbms/sql/syntax/index-syntax/) · [VIEW](/kr/dbms/sql/syntax/view-syntax/) |
+| 파일 위치 공유 | [STAGE](/kr/dbms/sql/syntax/stage-syntax/) · [READ](/kr/dbms/sql/syntax/read-syntax/) · [COPY](/kr/dbms/sql/syntax/copy-syntax/) |
 | 입력·수정·삭제 | [DML](/kr/dbms/sql/syntax/dml-syntax/) · [VALIDATE](/kr/dbms/sql/syntax/validate/) · [COPY](/kr/dbms/sql/syntax/copy-syntax/) |
 | 조회·집계 | [SELECT](/kr/dbms/sql/syntax/select-syntax/) · [WITH](/kr/dbms/sql/syntax/cte-syntax/) · [OVER](/kr/dbms/sql/syntax/window-function-over-syntax/) |
 | 시계열 처리 | [JOIN](/kr/dbms/sql/syntax/time-series-join-syntax/) · [SAMPLE BY](/kr/dbms/sql/syntax/sample-fill-syntax/) · [LATEST ON](/kr/dbms/sql/syntax/latest-on-syntax/) |
@@ -53,6 +54,7 @@ SELECT E'a\n;b' /* ; */;
 | 구문 | 분류 | 설명 |
 |------|------|------|
 | [CREATE TABLE](/kr/dbms/sql/syntax/ddl-syntax/#create-table) | DDL | 로그/TAG/LOOKUP/VOLATILE/TRANSACTION 테이블 생성 |
+| [STAGE](/kr/dbms/sql/syntax/stage-syntax/) | DDL · 권한 | 파일 위치 등록과 공유 |
 | [DROP TABLE](/kr/dbms/sql/syntax/ddl-syntax/#drop-table) | DDL | 테이블 삭제 |
 | [ALTER TABLE](/kr/dbms/sql/syntax/ddl-syntax/#alter-table) | DDL | 테이블 스키마 변경 (컬럼 추가/삭제/수정/이름 변경) |
 | [TRUNCATE TABLE](/kr/dbms/sql/syntax/ddl-syntax/#truncate-table) | DDL | 테이블 데이터 전체 삭제 |
@@ -124,6 +126,12 @@ SELECT E'a\n;b' /* ; */;
 - [VECTOR 타입](/kr/dbms/sql/types/vector/)
 - [벡터, 텍스트, Hybrid 검색](/kr/dbms/sql/syntax/search-syntax/)
 - [재귀 CTE](/kr/dbms/sql/syntax/cte-syntax/#재귀-cte)
+
+## 파일 위치 공유 · STAGE {#stage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[STAGE 명령과 구문도](/kr/dbms/sql/syntax/stage-syntax/) · [공유받은 파일 열기](/kr/dbms/files/stage/#shared) · [목록과 다중 파일](/kr/dbms/files/stage/listing/)
 
 ## DFQ 파일 직접 조회
 

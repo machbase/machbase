@@ -20,6 +20,7 @@ aliases:
 troubleshooting/server-connection|Startup, connection or authentication failure|Compare local and remote connections, then check the account and authentication method.
 troubleshooting/express-3038|Error 3038 blocks SELECT|Use Express logs when even SYS cannot query.
 troubleshooting/item|Rows are missing after ingestion|Find and retry rejected source rows in APPEND, machloader or COPY.
+files/stage/operations|Cannot open or save a staged file|Check the location, caller privileges, name conflicts and restore state
 troubleshooting/performance|Slow queries, empty results or low memory|Check the time range, execution plan, transaction contention and resources.
 troubleshooting/rollup|ROLLUP results differ from the source|Distinguish delays processing new input from corrections to historical data.
 troubleshooting/tie-conflict|Time-series SQL tie error 2391|Decide which of two candidates at the same time to select.

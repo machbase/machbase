@@ -103,6 +103,12 @@ If the source is missing or compatibility is unclear, leave the image untouched.
 
 <a id="failure-mount"></a>
 
+## A restored stage cannot be opened {#stage-disabled}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+If `M$SYS_STAGES.ENABLED` is 0, access to external files is disabled in the new database. Reinstalling a profile or using `SET READ WRITE` cannot enable it. [Check the location and accounts](/dbms/operations/admin/backup-restore-mount/#restore-stages), then register a new stage or restore with `INCLUDING STAGES`. Mounted backups do not allow stage file access.
+
 ## Mounting fails {#mounting-fails}
 
 Check the [support matrix](/dbms/reference/support-scope-constraints/backup-mount/) and compare the mount list, alias, backup path and the server process’s read access. Mounting is a read-only check. Test a separate restore even when mounting succeeds.

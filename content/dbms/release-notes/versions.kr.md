@@ -11,6 +11,7 @@ description: 운영 중인 계열부터 읽고, 기능별로 최소 패치 버�
 {{< dbms_since "v9.0.0" >}}
 
 - [시계열 분석](/kr/dbms/query/), [파일 조회와 저장](/kr/dbms/files/), [벡터 및 지식 검색](/kr/dbms/ai-search/)을 작업별로 확인합니다.
+- Standard Edition에 [STAGE](/kr/dbms/files/stage/)가 추가됐습니다. 이름으로 파일 위치를 공유하고 [READ·WRITE 권한](/kr/dbms/files/stage/privileges/)을 관리합니다. 논리 복원 시 [INCLUDING STAGES](/kr/dbms/files/stage/operations/#restore)로 활성 여부를 선택합니다.
 - [SQL 실행 단위](/kr/dbms/sql/syntax/#one-statement), [오류 분류](/kr/dbms/reference/sqlstate/), [날짜·시간 타입](/kr/dbms/sql/types/)과 [읽기 및 쓰기 경계](/kr/dbms/architecture/visibility/)를 다시 시험합니다.
 - [9.0 적용 점검표](/kr/dbms/whats-new/upgrade/)에 따라 앱과 데이터를 따로 이관합니다.
 

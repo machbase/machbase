@@ -23,11 +23,14 @@ READ('sources=파일1,파일2' [, '옵션=값' ...])
 
 ## 파일 인자와 옵션 구분 {#source-list}
 
+`@`로 시작하는 기존 로컬 상대 경로는 `./@name/file.csv`처럼 `./`를 앞에 붙여 STAGE 경로와 구분합니다.
+
 입력 방식을 하나만 선택합니다. 위치 인자는 모든 `name=value` 옵션보다 먼저 씁니다. 단일 경로에 등호가 있으면 `source=`로 지정합니다. 여러 주소를 쓸 때는
 서명 URL의 쿼리 문자열을 그대로 전달합니다.
 
 | 문법 | 처리 |
 |---|---|
+| `READ('@SYS.PLC_DATA/part-01.csv')` | [STAGE](/kr/dbms/files/stage/#path)에서 읽기. 경로에 `=`가 있으면 `source=@SYS.PLC_DATA/day=01/a.csv`로 지정 |
 | `READ('A')`, `READ('source=A')` | 단일 입력 |
 | `READ('A','B','format=csv')`, `READ('sources=A,B','format=csv')` | 두 파일에 공통 옵션 적용 |
 | `READ('A,B')`, `READ('source=A,B')` | 쉼표를 포함한 경로 하나 |

@@ -10,6 +10,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+공유 파일도 같은 연결에서 `VALIDATE COPY` 실행 직후 `V$INSERT_RESULT`와 `V$INSERT_ERRORS`를 확인합니다. [STAGE 입력 3행 검증과 적재](/kr/dbms/files/stage/quick-start/#load)에서 유효 행과 실제 삽입 행의 차이를 비교하세요.
+
 먼저 아래 그림에서 검증과 적재를 차례로 선택해 보세요. 같은 파일을 읽어도 실제로 쓴 행 수가 다릅니다.
 
 {{< dbms-lab "validate" "오류 단계별 행 수 비교" >}}

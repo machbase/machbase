@@ -15,6 +15,7 @@ aliases:
 |---|---|---|
 | 클라이언트 → DB 서버 | 현장 대시보드와 수집기 접속 | `BIND_IP_ADDRESS`, `GRANT_REMOTE_ACCESS`, 네트워크 허용 범위 |
 | DB 서버 → 외부 파일 | 원격 Parquet 조회 | [READ ON ENDPOINT](/kr/dbms/operations/security/privileges/#dfq-파일-읽기) |
+| DB 사용자 → STAGE | 공유 위치에서 읽기·쓰기 | [READ · WRITE ON STAGE](/kr/dbms/files/stage/privileges/) |
 | DB 서버 → 결과 저장소 | HTTPS로 결과 전송 | [COPY ON ENDPOINT](/kr/dbms/operations/security/privileges/#grant-copy--revoke-copy) |
 
 서버에 연결할 수 있는 관리 경로에서 현재 값을 확인합니다.

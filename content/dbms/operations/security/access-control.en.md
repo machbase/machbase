@@ -15,6 +15,7 @@ aliases:
 |---|---|---|
 | Client → database server | On-site dashboard and collector connections | `BIND_IP_ADDRESS`, `GRANT_REMOTE_ACCESS`, and permitted networks |
 | Database server → external file | Query remote Parquet files | [READ ON ENDPOINT](/dbms/operations/security/privileges/#dfq-file-reads) |
+| DB user → stage | Read or create files at a shared location | [READ · WRITE ON STAGE](/dbms/files/stage/privileges/) |
 | Database server → output storage | Send results over HTTPS | [COPY ON ENDPOINT](/dbms/operations/security/privileges/#grant-copy--revoke-copy) |
 
 Check the current values through an administrative connection that can reach the server.

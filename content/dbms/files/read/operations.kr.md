@@ -18,11 +18,12 @@ DB 서버가 읽을 수 있는 경로여도 현재 사용자의 DB 권한에 따
 | 사용자의 작업 | DB에서 확인할 권한 | 서버 측 확인 |
 |---|---|---|
 | 로컬 파일이나 `file://` 조회 | [READ ON DIRECTORY](#디렉터리-권한) | 실행 계정의 파일 읽기 권한 |
+| `@소유자.이름/경로` 조회 | [READ ON STAGE](/kr/dbms/files/stage/privileges/#actions) | 소유자, 활성 상태와 실제 파일 접근 |
 | HTTP·FTP·S3 조회 | [READ ON ENDPOINT](#endpoint-read-permissions) | 접속 주소와 [인증 설정](#remote-read-auth) |
 | VIEW 안의 READ | VIEW를 조회하는 계정의 SELECT 및 원본 READ | 실행 시점의 원본 존재와 접근 가능 여부 |
 | 여러 URI를 함께 조회 | [모든 접속 주소](#list-privileges) | 각 파일의 권한과 유효 기간 |
 | 파일 적재 가능 여부만 검사 | [READ와 대상 INSERT](#load-access) | 테이블 소유자, 이름, 읽기 위치 |
-| 조회 결과를 파일에 기록 | [대상 COPY](/kr/dbms/files/export/operations/)와 원본 읽기 | 쓰기 경로, 여유 공간, 원격 서비스 정책 |
+| 파일에 결과 쓰기 | 원본 조회와 [직접 경로 COPY 또는 STAGE WRITE](/kr/dbms/files/export/operations/) | 저장소 쓰기 권한과 남은 공간 |
 
 `LIMIT`으로 반환 행 수를 줄여도 원본 확인에 필요한 전송량이나 임시 공간이 비례해 줄지 않습니다.
 원격 파일은 [다운로드와 임시 공간](#remote-read-spool), 대형 카메라 데이터는 [바이너리 크기](#binary-size)도 확인하세요.
@@ -364,7 +365,7 @@ LIMIT 5;
 
 ## 파일 반출 권한과 임시 공간
 
-`READ`의 파일 읽기 권한과 출력 대상의 `COPY` 권한은 별개입니다. 테이블이나 뷰를 내보내려면 SELECT 권한도 필요합니다. 준비문도 실행마다 다시 검사합니다.
+입력의 `READ`와 출력의 권한은 각각 확인합니다. 출력 경로를 직접 쓰면 `COPY`, STAGE 이름으로 쓰면 `WRITE`가 필요합니다. 테이블이나 뷰를 내보내려면 SELECT 권한도 필요합니다. 준비문도 실행마다 다시 검사합니다.
 
 파일을 변환할 때는 [입력 임시 공간](#remote-read-spool)에 NPY·NPZ·HDF5 작업 파일과 HTTPS 출력이 함께 포함될 수 있습니다. [반출 권한과 임시 공간](/kr/dbms/files/export/operations/)을 확인하세요.
 

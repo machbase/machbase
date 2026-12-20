@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: M$SYS · 테이블과 인덱스의 정의
+title: "M$SYS · 테이블, 인덱스와 STAGE 정의"
 weight: 10
 toc: true
 description: DB와 소유자를 확인한 뒤 실제 입력 열, 복합 키 순서, TAG의 속성과 보존 정책을 조회합니다.
@@ -160,6 +160,8 @@ ORDER BY x.table_id, x.column_id;
 | `M$SYS_TABLESPACES` | 테이블스페이스 목록 |
 | `M$SYS_TABLESPACE_DISKS` | 테이블스페이스가 사용하는 디스크 경로 |
 | `M$SYS_USERS` | 등록된 사용자 목록 |
+| [M$SYS_STAGES](#stages) | STAGE 정의와 실효 권한 |
+| [M$SYS_STAGE_GRANTS](#stage-grants) | STAGE별 권한 부여 내역 |
 | `M$SYS_VIEWS` | 뷰 정의 SQL 텍스트 |
 | `M$SYS_USER_ACCESS` | 데이터베이스와 테이블별 사용자 권한. DFQ 읽기 권한 확인은 [DFQ 권한 확인](/kr/dbms/operations/security/privileges/#dfq-권한-확인) 참고 |
 | `M$RETENTION` | Retention Policy 정보 |
@@ -320,6 +322,62 @@ ORDER BY c.id;
 특정 사용자가 테이블을 읽는 권한과 서버 측 파일을 읽는 권한은 별도입니다.
 파일 경로와 원격 주소 권한은 [DFQ 권한 확인](/kr/dbms/operations/security/privileges/#dfq-권한-확인)을 참고하세요.
 조회 결과를 전달할 때는 계정 이름과 뷰 정의에 들어 있는 업무 정보를 가리세요.
+
+## M$SYS_STAGES {#stages}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+현재 논리 DB에서 실행 계정에 보이는 [STAGE](/kr/dbms/files/stage/)의 정의와 실효 권한입니다. `CAN_READ`와 `CAN_WRITE`의 1은 DB에서 허용, 0은 차단을 뜻합니다. 저장소가 실제로 요청을 받아들일 수 있는지도 별도로 확인하세요.
+
+| 컬럼명 | 타입 | 설명 |
+|---|---|---|
+| `STAGE_ID` | LONG | 등록 식별자. 같은 이름으로 다시 등록하면 변경 |
+| `DATABASE_ID` | LONG | 논리 DB 식별자 |
+| `OWNER_NAME` | VARCHAR | STAGE 소유자 |
+| `NAME` | VARCHAR | STAGE 이름 |
+| `PROVIDER` | VARCHAR | 저장소 종류. 예를 들어 LOCAL 또는 S3 |
+| `ACCESS_MODE` | VARCHAR | READ ONLY 또는 READ WRITE |
+| `LOCATION` | VARCHAR | 등록한 기준 위치. SYS와 소유자만 확인 가능 |
+| `PROFILE` | VARCHAR | S3 프로필 이름. SYS와 소유자만 확인 가능 |
+| `CAN_READ` | INTEGER | 현재 실행 계정의 읽기 가능 여부 |
+| `CAN_WRITE` | INTEGER | 현재 실행 계정의 쓰기 가능 여부 |
+| `COMMENT` | VARCHAR | 등록할 때 입력한 설명 |
+| `CREATED_TIME` | DATETIME | 생성 시각 |
+| `MODIFIED_TIME` | DATETIME | 마지막 변경 시각 |
+| `ENABLED` | INTEGER | 활성 상태. 0이면 SYS도 파일 접근 불가 |
+
+```sql
+SELECT OWNER_NAME, NAME, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
+FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
+```
+
+## M$SYS_STAGE_GRANTS {#stage-grants}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+명시적으로 부여한 권한마다 한 행을 반환합니다. SYS와 소유자는 해당 STAGE의 모든 부여 내역을, 다른 사용자는 자신이 받은 권한만 봅니다. 소유자 자격으로 사용하는 권한은 별도 행이 없습니다.
+
+| 컬럼명 | 타입 | 설명 |
+|---|---|---|
+| `STAGE_ID` | LONG | 권한을 부여한 STAGE의 식별자 |
+| `DATABASE_ID` | LONG | 논리 DB 식별자 |
+| `OWNER_NAME` | VARCHAR | STAGE 소유자 |
+| `STAGE_NAME` | VARCHAR | STAGE 이름 |
+| `GRANTOR_NAME` | VARCHAR | 권한을 부여한 계정 |
+| `GRANTEE_NAME` | VARCHAR | 권한을 받은 계정 |
+| `PRIVILEGE` | VARCHAR | 명시적으로 부여한 READ 또는 WRITE |
+| `GRANTED_TIME` | DATETIME | 권한 부여 시각 |
+
+```sql
+SELECT S.OWNER_NAME, S.NAME, S.ENABLED, S.ACCESS_MODE,
+       G.GRANTEE_NAME, G.PRIVILEGE
+FROM M$SYS_STAGES S JOIN M$SYS_STAGE_GRANTS G
+  ON S.DATABASE_ID = G.DATABASE_ID AND S.STAGE_ID = G.STAGE_ID
+WHERE S.OWNER_NAME = 'SYS' AND S.NAME = 'REPORTS'
+ORDER BY G.GRANTEE_NAME, G.PRIVILEGE;
+```
+
+[첫 실습](/kr/dbms/files/stage/quick-start/) 직후에는 ANALYST의 READ와 WRITE가 각각 한 행입니다. 모드를 READ ONLY로 바꿔도 WRITE 기록은 남습니다. `CAN_WRITE`는 이 조회를 실행하는 계정 기준이므로 ANALYST의 실효 권한은 ANALYST로 접속해서 확인하세요.
 
 ## M$RETENTION
 

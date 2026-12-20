@@ -15,6 +15,7 @@ Your collector is connected, yet the dashboard shows no values. Start with `M$` 
 
 {{< dbms-cards >}}
 reference/system-catalog/meta|Check tables and keys|Verify the database, owner, column order and automatic numbering.
+files/stage/operations|Check stage access|Inspect enabled status, read and write access and output conflicts
 reference/system-catalog/virtual|Check current activity|Compare connections, active statements, effective settings and storage.
 reference/system-catalog/vrollup|Investigate delayed aggregation|Compare sources and actual jobs, then distinguish corrections from late input.
 reference/system-catalog/search-indexes|Investigate fewer search results than expected|Check BM25 and vector search status, pending rows and memory reservations.

@@ -19,6 +19,8 @@ First identify the **input to validate** on Standard Edition. Both forms return 
 
 {{< sql_syntax name="validate-copy" >}}
 
+`VALIDATE COPY` checks READ on the [shared file](/dbms/files/stage/quick-start/#load) and INSERT on the target. It adds no rows. The actual COPY checks the input and privileges again.
+
 {{< sql_syntax name="validate-select" >}}
 
 ```text

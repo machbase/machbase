@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: 파일 반출 · COPY TO FILE
+title: 화일 반출 · COPY TO FILE
 weight: 20
 toc: true
 description: 조회한 데이터를 파일로 만들고 다른 프로그램에서 다시 열어 행 수와 값이 일치하는지 확인합니다.
@@ -11,6 +11,8 @@ aliases:
 ---
 
 {{< dbms_since "v9.0.0" >}}
+
+결과를 공유 폴더에 저장하려면 [STAGE로 반출하고 다시 읽기](/kr/dbms/files/stage/quick-start/#export)를 참고하세요. 쓰기는 `WRITE`, 결과 확인은 `READ` 권한이 필요합니다.
 
 Machbase 9.0 Standard Edition의 DFE(Direct File Export)는 한 번의 SELECT 결과를 파일 또는 객체 하나로 저장합니다.
 분석가가 테이블에 직접 접속할 수 없다면 관리자가 필요한 센서와 기간만 골라 내보낼 수 있습니다.

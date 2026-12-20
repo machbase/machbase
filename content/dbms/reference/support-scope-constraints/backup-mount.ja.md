@@ -32,6 +32,10 @@ aliases:
 
 ### イメージごとの利用方法 {#image-type}
 
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[ステージ](/ja/dbms/files/stage/operations/#restore)の外部ファイルとプロファイルのキーはバックアップ対象外です。別の論理 DB への復元で `INCLUDING STAGES` を省略すると無効になります。マウント中はステージのファイルを開けません。
+
 以下は Standard での利用方法です。Cluster でバックアップを作成できても、そのイメージに以下の Standard 専用のマウント・復元コマンドを適用できるとは限りません。
 
 | 手元のバックアップ | 利用できる手順 | 注意点 |

@@ -17,11 +17,12 @@ DB サーバーが読み取れるパスでも、現在のユーザーの DB 権�
 | ユーザーの操作 | DB で確認する権限 | サーバー側の確認 |
 |---|---|---|
 | ローカルファイルまたは `file://` の読み込み | [READ ON DIRECTORY](#directory-privileges) | サーバー実行アカウントのファイル読み取り権限 |
+| `@所有者.名前/パス` の照会 | [READ ON STAGE](/ja/dbms/files/stage/privileges/#actions) | 所有者、有効状態、ファイルへのアクセス |
 | HTTP、FTP、S3 での読み込み | [READ ON ENDPOINT](#endpoint-read-permissions) | 接続先アドレスと[認証設定](#remote-read-auth) |
 | VIEW 内の READ | VIEW を照会するユーザーの SELECT 権限と元データの READ 権限 | 実行時に元データが存在し、アクセス可能か |
 | 複数の URI の一括読み込み | [すべての接続先](#list-privileges) | 各ファイルの権限と有効期限 |
 | 格納の可否だけを検査 | [READ と格納先の INSERT](#load-access) | テーブルの所有者、名前、読み込み場所 |
-| クエリ結果をファイルに保存 | [出力先の COPY](/ja/dbms/files/export/operations/) と元データの読み取り | 書き込みパス、空き容量、リモートサービスのポリシー |
+| 結果をファイルに出力 | 元データの照会と[直接指定の COPY またはステージの WRITE](/ja/dbms/files/export/operations/) | 保存先の書き込み権限と空き容量 |
 
 `LIMIT` で戻り行数を減らしても、元データの確認に必要な転送量や一時領域がそれに比例して減るわけではありません。リモートファイルなら[ダウンロードと一時領域](#remote-read-spool)、大きなカメラデータなら[バイナリのサイズ](#binary-size)も確認してください。
 
@@ -315,7 +316,7 @@ LIMIT 5;
 
 ## ファイルの出力権限と一時領域 {#export-privileges-and-temporary-space}
 
-`READ` でのファイル読み取り権限と出力先に対する `COPY` の権限は別です。テーブルやビューをエクスポートするには SELECT 権限も必要です。準備済みの文でも実行のたびに権限を確認します。
+入力の `READ` と出力の権限を別々に確認します。出力先を直接指定する場合は `COPY`、ステージ名を使う場合は `WRITE` が必要です。テーブルやビューをエクスポートするには SELECT 権限も必要です。準備済みの文でも実行のたびに権限を確認します。
 
 ファイル変換時は[入力用の一時領域](#remote-read-spool)に NPY、NPZ、HDF5 の作業ファイルと HTTPS 出力が一緒に含まれることがあります。
 [エクスポート権限と一時領域](/ja/dbms/files/export/operations/)を確認してください。

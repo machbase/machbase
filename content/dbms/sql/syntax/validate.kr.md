@@ -20,6 +20,8 @@ Standard Edition에서 검사할 **입력 형태**를 먼저 정합니다. 두 �
 
 {{< sql_syntax name="validate-copy" >}}
 
+`VALIDATE COPY`에서도 [공유 파일](/kr/dbms/files/stage/quick-start/#load)의 READ와 대상 테이블의 INSERT 권한을 확인합니다. 검증은 행을 삽입하지 않으며 실제 COPY는 원본과 권한을 다시 확인합니다.
+
 {{< sql_syntax name="validate-select" >}}
 
 ```text

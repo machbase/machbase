@@ -32,6 +32,10 @@ To look up one record from last month, keep the production database in place and
 
 ### How to use each backup image {#image-type}
 
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+Backups exclude external [stage](/dbms/files/stage/operations/#restore) files and profile keys. A restore into another logical DB without `INCLUDING STAGES` leaves stages disabled. Mounted backups cannot open stage files.
+
 The following options apply to Standard. Cluster backup support by itself does not make the Standard-only mount and restore commands below valid for the same image.
 
 | Backup you have | Available procedure | Precautions |

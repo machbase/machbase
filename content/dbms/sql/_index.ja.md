@@ -38,6 +38,7 @@ reference/sqlstate|SQLSTATE|ドライバーが返した 5 文字の状態コー�
 | 作業 | 最初に見る構文 | 併せて確認する項目 |
 |---|---|---|
 | 新しいテーブルの設計 | [CREATE TABLE](/ja/dbms/sql/syntax/ddl-syntax/#rail-create-table) | [テーブルの選択](/ja/dbms/tables/)・[データ型](/ja/dbms/sql/types/) |
+| 場所に名前を付けて共有 | [STAGE](/ja/dbms/sql/syntax/stage-syntax/) | [共有の権限](/ja/dbms/files/stage/privileges/) |
 | ファイルの検証と取り込み | [VALIDATE](/ja/dbms/sql/syntax/validate/) · [COPY FROM FILE](/ja/dbms/sql/syntax/copy-syntax/#copy-from) | [拒否された行](/ja/dbms/files/read/troubleshooting/#load-errors) |
 | センサーの測定間隔をそろえる | [時系列 JOIN](/ja/dbms/sql/syntax/time-series-join-syntax/) | [7 つの方式を比較](/ja/dbms/query/joins/) |
 | 階層をたどる | [WITH RECURSIVE](/ja/dbms/sql/syntax/cte-syntax/) | [建物別の使用量](/ja/dbms/cookbook/building/) |

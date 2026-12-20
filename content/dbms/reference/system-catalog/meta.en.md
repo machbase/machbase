@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "M$SYS table and index definitions"
+title: "M$SYS · Tables, indexes and stages"
 weight: 10
 toc: true
 description: "Check the database and owner, then look up input columns, composite key order, TAG attributes, and retention policies."
@@ -139,6 +139,8 @@ ORDER BY x.table_id, x.column_id;
 | `M$SYS_TABLESPACES` | Tablespaces |
 | `M$SYS_TABLESPACE_DISKS` | Disk paths used by tablespaces |
 | `M$SYS_USERS` | Registered users |
+| [M$SYS_STAGES](#stages) | Stage definitions and effective rights |
+| [M$SYS_STAGE_GRANTS](#stage-grants) | Explicit grants per stage |
 | `M$SYS_VIEWS` | SQL text defining views |
 | `M$SYS_USER_ACCESS` | User privileges per database and table. For checking DFQ read privileges see [verifying DFQ privileges](/dbms/operations/security/privileges/#verifying-dfq-privileges) |
 | `M$RETENTION` | Retention policy information |
@@ -292,6 +294,62 @@ Lists registered users.
 | `M$SYS_USER_ACCESS` | Use `DATABASE_ID` and `DB_NAME` together with `USER_NAME`, `OWNER_NAME` and `TABLE_NAME` to distinguish the grantee from the object owner. `PRIV` shows privilege information. |
 
 A user’s table read privileges and server file read privileges are separate. For file paths and remote addresses, see [Check DFQ privileges](/dbms/operations/security/privileges/#verifying-dfq-privileges). Mask account names and business information in view definitions before sharing results.
+
+## M$SYS_STAGES {#stages}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+Lists the [stages](/dbms/files/stage/) visible to the caller in this logical database. For `CAN_READ` and `CAN_WRITE`, 1 means the database permits the operation and 0 means it blocks it. Check access at the storage provider separately.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `STAGE_ID` | LONG | Definition ID. Changes on re-registration |
+| `DATABASE_ID` | LONG | Logical database ID |
+| `OWNER_NAME` | VARCHAR | Stage owner |
+| `NAME` | VARCHAR | Stage name |
+| `PROVIDER` | VARCHAR | Storage provider, such as LOCAL or S3 |
+| `ACCESS_MODE` | VARCHAR | READ ONLY or READ WRITE |
+| `LOCATION` | VARCHAR | Registered root, visible to SYS and the owner |
+| `PROFILE` | VARCHAR | S3 profile name, visible to SYS and the owner |
+| `CAN_READ` | INTEGER | Effective read access for the caller |
+| `CAN_WRITE` | INTEGER | Effective write access for the caller |
+| `COMMENT` | VARCHAR | Comment supplied at creation |
+| `CREATED_TIME` | DATETIME | Creation time |
+| `MODIFIED_TIME` | DATETIME | Last modification time |
+| `ENABLED` | INTEGER | Enabled flag. At 0 even SYS cannot access files |
+
+```sql
+SELECT OWNER_NAME, NAME, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
+FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
+```
+
+## M$SYS_STAGE_GRANTS {#stage-grants}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+Each explicit grant occupies one row. SYS and the owner see all grants on the stage. Other users see only their own grants. Privileges derived from ownership have no separate rows.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `STAGE_ID` | LONG | ID of the stage covered by this grant |
+| `DATABASE_ID` | LONG | Logical database ID |
+| `OWNER_NAME` | VARCHAR | Stage owner |
+| `STAGE_NAME` | VARCHAR | Stage name |
+| `GRANTOR_NAME` | VARCHAR | Account that issued the grant |
+| `GRANTEE_NAME` | VARCHAR | Account that received the grant |
+| `PRIVILEGE` | VARCHAR | Explicit READ or WRITE grant |
+| `GRANTED_TIME` | DATETIME | Grant time |
+
+```sql
+SELECT S.OWNER_NAME, S.NAME, S.ENABLED, S.ACCESS_MODE,
+       G.GRANTEE_NAME, G.PRIVILEGE
+FROM M$SYS_STAGES S JOIN M$SYS_STAGE_GRANTS G
+  ON S.DATABASE_ID = G.DATABASE_ID AND S.STAGE_ID = G.STAGE_ID
+WHERE S.OWNER_NAME = 'SYS' AND S.NAME = 'REPORTS'
+ORDER BY G.GRANTEE_NAME, G.PRIVILEGE;
+```
+
+After the [first exercise](/dbms/files/stage/quick-start/), ANALYST has separate READ and WRITE rows. Switching to READ ONLY retains the WRITE row. `CAN_WRITE` describes the caller, so connect as ANALYST to check that user’s effective rights.
 
 ## M$RETENTION {#mretention}
 

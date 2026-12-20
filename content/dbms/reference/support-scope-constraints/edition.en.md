@@ -47,6 +47,7 @@ Before choosing an edition, list **the SQL and recovery procedures your service 
 | RESTORE DATABASE | O | X | Restore a supported single logical database image from 8.7 onward. |
 | **9.0 Analysis and Search** | | | |
 | Time-series analysis SQL (time JOIN, LATEST ON, SAMPLE BY, SUBSAMPLE, WITH SOURCE) | O | X | Not supported in Cluster Edition |
+| [STAGE · Shared file locations](/dbms/files/stage/) | O | X | Names are scoped by database and owner. Operations depend on storage. |
 | DFQ direct file query (`READ()`) | O | X | Requires input accessible to the database server. |
 | `VALIDATE` and `COPY ... FROM FILE` | O | X | Verify permission to read the source and insert into the target table. |
 | `COPY (SELECT ...) TO FILE` | O | X | Check the privileges for the input query and output location. |

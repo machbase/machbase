@@ -29,8 +29,8 @@ Standard Edition で `COPY` が拒否されたら、ファイルからの入力�
 | `SELECT ... FROM READ(...)` | 入力元の `READ` | ローカルファイルの読み取り、またはリモートアドレスと認証方法 |
 | `VALIDATE COPY`, `COPY ... FROM FILE` | 入力元の `READ` と対象テーブルの `INSERT` | DB サーバーが実際に読み取るファイルとオプション |
 | `VALIDATE INSERT`, `INSERT ... SELECT` | 元データの検索権限と対象の `INSERT`。入力に `READ` を使う場合はファイル読み取り権限も必要 | 実行ユーザーと現在の DB |
-| `COPY (SELECT ...) TO FILE` | 元データの検索権限と出力先の `COPY` | サーバーの出力ディレクトリまたはリモートの出力先への書き込み権限 |
-| ファイルを別の形式に変換 | 入力の `READ` と出力の `COPY` | それぞれのディレクトリ、またはリモートアドレスと認証方式 |
+| `COPY (SELECT ...) TO FILE` | 入力元の照会権限と、直接指定の `COPY` またはステージの `WRITE` | サーバーと保存先の書き込み権限 |
+| ファイル形式の変換 | 入力の `READ` と、出力に応じた `COPY` または `WRITE` | 保存先の認証方式とステージのモード |
 
 例えば `/srv/dfq` の CSV を `SYS.ZZ_MAP` へ取り込む前に検証する場合、実行ユーザーに[元ディレクトリの READ と対象の INSERT](/ja/dbms/files/read/operations/#load-access) を付与します。検証自体ではデータを保存しませんが、実際の入力権限が必要です。`COPY ON DIRECTORY` だけでは入力できません。[取り込み検証の実習](/ja/dbms/ingestion/validate-load/)と[出力権限](/ja/dbms/files/export/operations/)に例があります。
 
@@ -51,8 +51,9 @@ Standard Edition で `COPY` が拒否されたら、ファイルからの入力�
 | テーブル | `ALL` | テーブルの 4 種類の DML 権限 |
 | サーバーのディレクトリ | [`READ ON DIRECTORY`](#dfq-file-reads) | DFQ でそのディレクトリと下位ディレクトリのローカルファイルを読む |
 | リモートのエンドポイント | [`READ ON ENDPOINT`](#dfq-file-reads) | 許可された接続アドレスと認証の出所で DFQ のリモートファイルを読む |
+| ステージ | [`READ`・`WRITE`](#stage-access) | 登録された場所での一覧取得、読み取り、新規作成 |
 
-データベースの `ALL` にはテーブル DML や `MOUNT` は含まれません。テーブルの `ALL` にも DB 管理権限は含まれません。権限を付与してもテーブル種別が未対応の DML は実行できません。例として LOG は `UPDATE` に対応しません。DFQ の `READ` は `ALL` に含まれず、ディレクトリまたはエンドポイントごとに付与します。
+データベースの `ALL` にはテーブル DML や `MOUNT` は含まれません。テーブルの `ALL` にも DB 管理権限は含まれません。権限を付与してもテーブル種別が未対応の DML は実行できません。例として LOG は `UPDATE` に対応しません。DFQ の `READ` は `ALL` に含まれず、ディレクトリ、エンドポイント、ステージごとに付与します。
 
 <a id="grant-revoke"></a>
 
@@ -230,6 +231,19 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 - ユーザー削除前に所有オブジェクトと実行中のセッションを確認します。
 - `PRIV` を数値から解釈する監査ツールは、稼働バージョンの権限定義と併せて検証します。
 - DFQ の権限は[実行アカウントでの読み取り結果](#verifying-dfq-privileges)を確認します。
+
+## ステージで保存先を共有する {#stage-access}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+日ごとに増えるファイルを共有する場合、SYS が[基準の場所を一度登録](/ja/dbms/files/stage/manage/)します。閲覧者には入力ステージの READ、レポート作成者には別の出力ステージの WRITE を付与します。作成者が出力を確認するには READ も必要です。
+
+```sql
+GRANT READ ON STAGE SYS.PLC_DATA TO ANALYST;
+GRANT READ, WRITE ON STAGE SYS.REPORTS TO ANALYST;
+```
+
+SQL が `@SYS.PLC_DATA/…` と直接パスのどちらを使うか確認します。取り消し時は[明示的な付与記録](/ja/dbms/reference/system-catalog/meta/#stage-grants)と次の DIRECTORY・ENDPOINT 権限を個別に確認してください。[一時停止と権限取り消しの違い](/ja/dbms/files/stage/privileges/#pause)
 
 ## DFQ ファイルの読み取り {#dfq-file-reads}
 

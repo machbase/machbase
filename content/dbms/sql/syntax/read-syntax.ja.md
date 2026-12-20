@@ -20,6 +20,7 @@ Standard Edition の READ は行と列を返します。SELECT の `FROM` の後
 | 入力 | 指定方法 | 使用例 |
 |---|---|---|
 | ファイル 1 つ | 位置引数または `source=` | [センサー CSV](/ja/dbms/files/read/getting-started/) |
+| 共有ファイル | `'@SYS.PLC_DATA/part-01.csv'` | [ステージの相対パス](/ja/dbms/files/stage/#path) |
 | 複数のファイル | 個別の位置引数または `sources=` リスト | [複数の入力](/ja/dbms/files/read/multiple-files/) |
 | URL・オブジェクトストレージ | サーバーがアクセスできる URI | [リモートファイル](/ja/dbms/files/read/remote-read/) |
 | テーブルのセル | 結果列が 1 つの内部 SELECT を記述した文字列 | [SQL 結果の入力](/ja/dbms/files/read/sql-source/) |

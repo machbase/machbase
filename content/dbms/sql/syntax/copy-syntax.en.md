@@ -23,6 +23,8 @@ aliases:
 
 {{< sql_syntax name="copy-from-file" >}}
 
+For [stage input](/dbms/files/stage/quick-start/#load), write `FROM FILE '@SYS.PLC_DATA/part-01.csv'`. You can list several files in one stage. You need READ on the source and INSERT on the target table.
+
 [Load tutorial](/dbms/ingestion/validate-load/) · [Permissions](/dbms/files/read/operations/#load-access)
 
 Standard Edition requires a file the database server can read and an existing target table. Put single quotes around file paths. If the source and target columns are in different orders, choose **either a target column list or BY NAME**. Put an explicit column list after the table name, or `BY NAME` after the file options.
@@ -89,8 +91,11 @@ means omission.
 | Destination | CREATE (default) | REPLACE |
 | --- | --- | --- |
 | Path or file URI | New file | Syntax error |
-| S3 | Conditional create | Create or replace |
+| S3 URI | Conditional create | Create or replace |
 | HTTPS PUT | `If-None-Match: *` | Unconditional PUT |
+| [Stage](/dbms/files/stage/quick-start/#export) | New files only | Unsupported |
+
+For `TO FILE '@SYS.REPORTS/avg.parquet'`, you need `WRITE` on a writable stage. An S3 stage uses its registered profile. You cannot override it with `WITH`. The following profile option applies to direct S3 URIs.
 
 Only S3 accepts WITH, with one option such as `WITH ('target.s3.profile=archive-writer')`. Give
 duplicate columns unique aliases. Use CAST for unsupported types. The SELECT list sets column
@@ -98,7 +103,7 @@ order. Use ORDER BY with a unique tie breaker for reproducible row order.
 
 ### Privileges {#privileges}
 
-In the current database, SYS grants COPY on the destination to an existing user. Table and view
+For a direct path or URI, SYS grants COPY on the destination to a user in the current database. Table and view
 inputs require query privileges. READ sources need their own READ grant. Each execution checks the
 grant again, even for prepared statements.
 

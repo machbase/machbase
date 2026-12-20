@@ -25,9 +25,12 @@ aliases:
 
 ## 入力方式の選択 {#input-methods}
 
+1 つのリストのステージ参照はすべて同じステージに限定します。直接パスとは混在できません。異なる場所を比較するには [READ を個別に指定して JOIN](/ja/dbms/files/stage/listing/#join) します。
+
 | パスまたは URI | 単一ファイル | 複数の位置引数 | `sources=` | ファイルの探索 |
 |---|:---:|:---:|:---:|---|
 | 通常の絶対・相対パス | O | O | O | glob |
+| [同じステージ](/ja/dbms/files/stage/listing/#combine) | O | O | O | ローカル glob、S3 Parquet プレフィックス |
 | [`file://`](/ja/dbms/files/read/remote-read/file-http/#multi-file-uri) | O | O | O | — |
 | [`http://`, `https://`](/ja/dbms/files/read/remote-read/file-http/#multi-http) | O | O | O | — |
 | [`ftp://`, `ftps://`, `tftp://`](/ja/dbms/files/read/remote-read/ftp-tftp/#multi-ftp) | O | O | O | — |

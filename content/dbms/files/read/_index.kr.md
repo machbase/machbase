@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: 파일 직접 조회 · READ
+title: 화일 직접 조회 · READ
 weight: 10
 toc: true
 description: DB에 적재하기 전에 파일을 열어 열 이름·타입·값을 확인하고 필요한 데이터만 선택합니다.
@@ -46,6 +46,7 @@ files/read/troubleshooting|누락된 행 찾기|원본 오류와 테이블 제�
 
 | 찾아보기 | 다루는 내용 |
 |---|---|
+| [STAGE에서 파일 찾기](/kr/dbms/files/stage/#shared) | 공유받은 이름, 상대 경로와 접근 권한 |
 | [시작하기](/kr/dbms/files/read/getting-started/) | 서버 실습 파일, 접속, 권한과 첫 SELECT |
 | [파일 구조와 컬럼 확인하기](/kr/dbms/files/read/inspect/) | DESC, SOURCE MAP, schema, inspect |
 | [READ 공통 사용법](/kr/dbms/files/read/read-options/) | 입력 구문, 공통 옵션, 반환 모드, 타입 |

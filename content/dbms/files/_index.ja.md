@@ -1,17 +1,31 @@
 ---
 type: dbms
-title: ファイルの検索と出力
+title: ファイルの共有・照会・出力
 weight: 80
 toc: true
-description: テーブルを作成する前にファイルの中身を確認し、必要な行だけを変換して保存したり、クエリ結果をほかのアプリケーションに渡したりします。
+description: STAGE でファイルの場所を共有し、READ で分析して COPY で結果を保存します。
+nextstep: files/stage
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard
 
-{{< dbms-figure "file" >}}
+DB サーバーに毎日 CSV が届くとします。管理者が入力フォルダーを読み取り専用で共有すると、分析担当者はその日の測定値を照会し、センサーごとの平均を別のフォルダーに保存できます。
+
+{{< dbms-cards columns="3" >}}
+files/stage|① 共有 · STAGE|場所に名前を付け、利用者ごとに読み書きを許可
+files/read|② 照会 · READ|テーブルを作る前に元のファイルを SQL で分析
+files/export|③ 出力 · COPY TO FILE|必要な列や集計結果を新しいファイルに保存
+{{< /dbms-cards >}}
+
+{{< dbms-figure "stage" >}}
+
+[センサー CSV の実習](/ja/dbms/files/stage/quick-start/)で、共有から Parquet 出力までを試せます。サーバーのパスや URI に直接アクセスする権限があれば、ステージの登録は省略できます。
+
+## 目的に合う SQL {#file-tasks}
 
 | 用途 | SQL | 実習 |
 |---|---|---|
+| 共有されたファイルを探す | [LIST STAGE](/ja/dbms/sql/syntax/stage-syntax/#list) | [一覧とページ送り](/ja/dbms/files/stage/listing/) |
 | ファイルの型と列を確認 | [READ](/ja/dbms/sql/syntax/read-syntax/) | [初めての CSV クエリ](/ja/dbms/getting-started/first-file/) |
 | テーブルに直接取り込む | [COPY FROM FILE](/ja/dbms/sql/syntax/copy-syntax/#copy-from) | [列名で対応付ける](/ja/dbms/ingestion/copy/) |
 | 選んだ行だけを保存 | [INSERT SELECT](/ja/dbms/sql/syntax/dml-syntax/#insert-select) | [条件と別名を使用](/ja/dbms/ingestion/transform/) |

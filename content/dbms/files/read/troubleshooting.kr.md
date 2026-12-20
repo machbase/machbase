@@ -136,6 +136,7 @@ ORDER BY "ROW";
 | 증상과 오류 | 확인과 해결 |
 |---|---|
 | ACCESS_DENIED | 실행 사용자와 catalog의 디렉터리 또는 원격 endpoint 권한 확인 |
+| STAGE · ACCESS_DENIED / STAGE_CHANGED | [소유자와 실효 권한](/kr/dbms/files/stage/operations/#errors)을 확인합니다. 같은 이름으로 재등록한 경우 SQL을 새로 준비합니다. |
 | IO_ERROR | 서버 OS 권한, 서버 경로, 일반 파일 여부 확인 |
 | UNSUPPORTED_FORMAT | 실제 형식과 reader 지원 확인. format을 명시해 진단 |
 | UNSUPPORTED_ENCODING | 원본 인코딩 확인. UTF-32 BOM 등은 지원하지 않으므로 변환해 적재 |

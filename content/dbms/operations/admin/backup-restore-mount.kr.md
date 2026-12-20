@@ -336,6 +336,14 @@ VOLATILE은 재시작 후 테이블 정의가 남지만 행은 유지되지 않�
 
 <a id="retention-backup-schedule"></a>
 
+## 외부 파일을 쓰는 DB 복원 {#restore-stages}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+1. 백업과 별도로 외부 파일과 서버 프로필을 보존합니다. 복원 서버에서 같은 경로가 다른 저장소를 가리키지 않는지 확인합니다.
+2. 다른 논리 DB로 복원하면 STAGE는 기본적으로 비활성입니다. 위치·프로필·계정이 맞을 때만 SYS가 [INCLUDING STAGES](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#restore)를 지정합니다. 마운트한 백업에서는 STAGE 파일에 접근할 수 없습니다.
+3. 복원한 DB를 선택해 [ENABLED와 권한](/kr/dbms/files/stage/operations/#restore)을 확인합니다. 실제 사용자로 파일을 한 건 조회해 예상한 원본인지 대조합니다.
+
 ## Retention 일정의 백업과 복원
 
 {{< dbms_since "v9.0.0" >}}

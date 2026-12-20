@@ -20,6 +20,7 @@ aliases:
 troubleshooting/server-connection|起動・接続・認証の失敗|ローカルとリモートの接続結果、アカウント、認証方式を確認
 troubleshooting/express-3038|エラー 3038 で SELECT が遮断される|Express で SYS でも照会できない場合にログで判断
 troubleshooting/item|入力完了後に行が見つからない|APPEND、machloader、COPY で拒否された元の行を特定して再処理
+files/stage/operations|ステージで読み書きできない|共有先、利用者の権限、名前の競合、復元状態を確認
 troubleshooting/performance|検索の遅延、空の結果、メモリ不足|時刻範囲、実行計画、トランザクション競合、リソースを確認
 troubleshooting/rollup|元データと ROLLUP 結果が異なる|新しい入力の処理遅延と過去データの補正を区別
 troubleshooting/tie-conflict|時系列 SQL の同順位エラー 2391|同じ時刻の候補 2 行から選ぶ行を決める

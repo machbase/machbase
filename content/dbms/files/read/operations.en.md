@@ -18,11 +18,12 @@ Check permissions for the input location and the operation you intend to perform
 | Task | Database privileges to check | Server checks |
 |---|---|---|
 | Read a local file or `file://` URI | [READ ON DIRECTORY](#directory-privileges) | File read access for the server account |
+| Read `@owner.name/path` | [READ ON STAGE](/dbms/files/stage/privileges/#actions) | Owner, enabled state and file access |
 | Read over HTTP, FTP or S3 | [READ ON ENDPOINT](#endpoint-read-permissions) | Address and [authentication settings](#remote-read-auth) |
 | READ inside a VIEW | SELECT on the view and READ on the source for the user querying the view | Source exists and is accessible at execution time |
 | Read several URIs together | [Every endpoint](#list-privileges) | Permissions and expiration for each file |
 | Check loadability without loading | [READ and destination INSERT](#load-access) | Table owner, name and input location |
-| Save query results to a file | [COPY on the destination](/dbms/files/export/operations/) and source read access | Output path, free space and remote service policy |
+| Write results to a file | Read access to inputs and [direct COPY or stage WRITE](/dbms/files/export/operations/) | Storage permissions and free space |
 
 Using `LIMIT` to return fewer rows may have little effect on the transfer volume or temporary space
 needed to inspect the source. For remote files, check [downloads and temporary space](#remote-read-spool).
@@ -374,7 +375,7 @@ Transfer volume depends on file layout, column selection, and predicates.
 
 ## Export privileges and temporary space {#export-privileges-and-temporary-space}
 
-File read access for `READ` is separate from `COPY` privileges on an output destination. Exporting
+Check input and output separately. Reading requires `READ`. Writing requires `COPY` on a direct destination or `WRITE` on a stage. Exporting
 a table or view also requires SELECT access. Permissions are checked on every execution, including
 prepared statements.
 

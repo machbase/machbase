@@ -20,6 +20,7 @@ files from the nanoseconds used by the SQL scripts.
 |---|---|---|
 | Insert one test value | [INSERT](/dbms/ingestion/insert/) | Column order and types |
 | Collect a continuous stream of device readings | [Append](/dbms/ingestion/append/) | Target table, send buffer, and error callback |
+| Load a shared file | [Input from a stage](/dbms/files/stage/quick-start/#load) | READ on the stage and INSERT on the table |
 | Copy a file into a table | [COPY FROM FILE](/dbms/ingestion/copy/) | Server-side path and column names |
 | Insert a subset of a file or table | [INSERT SELECT](/dbms/ingestion/transform/) | Filters, type conversions, and target constraints |
 | Check a CSV file for errors before loading | [VALIDATE](/dbms/ingestion/validate-load/) | Check input and target errors without writing to the table. |

@@ -16,7 +16,7 @@ whats-new/upgrade|8.7 から 9.0 へ移行する|ファイルの互換性、ア�
 ingestion/validate-load|エラー行を探して再処理する|ファイルを検査し、正常行を取り込んでからエラー行を修正します。
 cookbook/building|設備階層とセンサーを結び付ける|二重計上を防ぎながら建物ごとの使用量を求めます。
 query/joins|時刻の異なる記録を比較する|直前の状態、補間値、変化の時点、区間統計を区別します。
-files|産業用ファイルを分析する|リモートファイルを照会し、配列や画像データを受け渡します。
+files|ファイルの共有・照会・出力|STAGE で場所を共有し、リモートファイルや配列・画像を SQL で処理
 ai-search|技術文書を検索する|キーワード、ベクトル、関係の探索で保守作業の根拠を探します。
 {{< /dbms-cards >}}
 
@@ -34,6 +34,7 @@ ai-search|技術文書を検索する|キーワード、ベクトル、関係の
 
 ## ファイルの照会、取込、出力 {#query-load-and-export-files}
 
+- **保存先の共有** [ステージ](/ja/dbms/files/stage/)を登録し、利用者ごとに読み書きを許可します。`@SYS.PLC_DATA/part-01.csv` のように所有者と名前でファイルを指定します。
 - **ファイル照会**　[READ](/ja/dbms/files/read/) で取込前にファイルの構造を確認します。同じ方式の[複数の URI](/ja/dbms/files/read/multiple-files/) をまとめて読み取れます。
 - **元のバイト列**　[MCAP の画像](/ja/dbms/cookbook/mcap-image/)を文字列に変換せずに読み取ります。
 - **データの取込**　[COPY FROM FILE](/ja/dbms/ingestion/copy/) と [INSERT SELECT](/ja/dbms/ingestion/transform/) の入力を `VALIDATE` で検査します。

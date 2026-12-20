@@ -15,6 +15,7 @@ aliases:
 
 {{< dbms-cards >}}
 reference/system-catalog/meta|テーブルとキーの確認|対象 DB、所有者、列順、自動採番を確認
+files/stage/operations|ステージの状態を確認|有効状態、実効権限、出力の競合を確認
 reference/system-catalog/virtual|現在の実行状態の確認|接続、実行中の文、適用設定、ストレージを比較
 reference/system-catalog/vrollup|集計が遅れる原因の確認|集計元と実際のジョブを確認し、補正と入力遅延を区別
 reference/system-catalog/search-indexes|検索結果が少ない理由の確認|BM25・ベクトル検索の状態、未反映行、メモリ予約

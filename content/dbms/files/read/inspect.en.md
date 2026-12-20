@@ -26,6 +26,8 @@ the [basic samples](/assets/dbms/en/9.0/dfq/samples.zip) under `/srv/dfq` on the
 
 ## DESC and help {#desc-and-help}
 
+When running SQL returned by DESCRIBE on a shared view, keep the owner in `@SYS.PLC_DATA/…`. See how the owner affects [stage path resolution](/dbms/files/stage/#path).
+
 ```sql
 DESC '/srv/dfq/sensor.csv';
 DESC '/srv/dfq/arrays.npz';

@@ -32,6 +32,7 @@ libcurl이 포함된 빌드가 필요합니다.
 | INVALID_OPTION | 절 순서, 모드, 타입, 정밀도, 별칭, S3 옵션을 확인합니다. |
 | ACCESS_DENIED | 입출력 권한, 접속 주소, 인증 출처, 파일 권한을 확인합니다. |
 | DESTINATION_EXISTS | 로컬 파일이 있거나 최종 조건부 생성이 충돌하면 새 이름을 사용합니다. |
+| STAGE · MODE REPLACE | STAGE는 기존 파일을 교체할 수 없습니다. [새 이름을 선택하고 WRITE 확인](/kr/dbms/files/stage/operations/#errors) |
 | LIMIT_EXCEEDED | 조회 범위를 줄이거나 임시 공간 한도와 S3 파트 수를 확인합니다. |
 | IO_ERROR | 디스크, 인코딩, TLS, 업로드 응답을 확인합니다. 일반 HTTP 409, REPLACE의 409·412, S3 중간 단계 오류는 업로드 오류입니다. |
 | COMPLETION_UNKNOWN | 저장이 성공했을 수 있습니다. 재시도 전에 객체 존재 여부, 내용과 버전을 확인합니다. |

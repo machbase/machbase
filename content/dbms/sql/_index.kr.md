@@ -38,6 +38,7 @@ reference/sqlstate|SQLSTATE|드라이버에서 받은 5자리 상태 코드 대�
 | 해야 할 일 | 시작할 구문 | 함께 확인할 내용 |
 |---|---|---|
 | 새 테이블 설계 | [CREATE TABLE](/kr/dbms/sql/syntax/ddl-syntax/#rail-create-table) | [테이블 선택](/kr/dbms/tables/) · [데이터 타입](/kr/dbms/sql/types/) |
+| 위치를 이름으로 공유 | [STAGE](/kr/dbms/sql/syntax/stage-syntax/) | [공유 권한](/kr/dbms/files/stage/privileges/) |
 | 파일 검사와 적재 | [VALIDATE](/kr/dbms/sql/syntax/validate/) · [COPY FROM FILE](/kr/dbms/sql/syntax/copy-syntax/#copy-from) | [거부된 행](/kr/dbms/files/read/troubleshooting/#load-errors) |
 | 센서 간격 맞추기 | [시계열 JOIN](/kr/dbms/sql/syntax/time-series-join-syntax/) | [일곱 방식 비교](/kr/dbms/query/joins/) |
 | 계층 탐색 | [WITH RECURSIVE](/kr/dbms/sql/syntax/cte-syntax/) | [건물별 사용량](/kr/dbms/cookbook/building/) |

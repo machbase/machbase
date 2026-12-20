@@ -20,6 +20,7 @@ In Standard Edition, READ returns rows and columns. Use it like a table after `F
 | Input | How to specify it | Examples |
 |---|---|---|
 | One file | Positional argument or `source=` | [Sensor CSV](/dbms/files/read/getting-started/) |
+| Shared file | `'@SYS.PLC_DATA/part-01.csv'` | [Stage paths](/dbms/files/stage/#path) |
 | Multiple files | Separate positional arguments or a `sources=` list | [Multiple inputs](/dbms/files/read/multiple-files/) |
 | URL or object storage | A URI accessible from the server | [Remote files](/dbms/files/read/remote-read/) |
 | A table cell | String containing an inner SELECT that returns one column | [SQL results as input](/dbms/files/read/sql-source/) |

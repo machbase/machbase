@@ -65,12 +65,14 @@ python3 tools/dbms/inventory.py
 |---|---|
 | `dbms-photo` | `static/images/dbms/`의 원본 파일과 `data/dbms/photos.yaml`의 출처·저자·라이선스·대체 텍스트 |
 | `dbms-figure`, `dbms-path` | `data/dbms/<언어>/figures.yaml`의 개념도 또는 설명할 절차. 모바일에서 읽을 텍스트도 제공 |
+| `dbms-stage-path` | 소유자, STAGE 이름, 상대 경로를 인자 순서대로 표시. 언어별 용어는 `i18n/`에서 관리 |
 | `dbms-lab` | `assets/dbms/labs.js`의 표시 조건과 결과. 브라우저는 내장 데이터로 동작 |
 | `sql_syntax` | `data/dbms/<언어>/grammar.json`에 들어가는 문법도, 텍스트 문법, 예외 설명 |
 | 실습 자료 | 통합 매뉴얼 파일은 `static/assets/dbms/`, 공통 9.0 실습은 `static/assets/dbms-9.0/`에 유지 |
 
 `grammar.py`는 DBMS 소스의 `qp/src/qpp/parse.ly`, `parse1.ly`, `qppLexer.re`와
-힌트용 파서·렉서에서 규칙과 키워드를 확인합니다. 실제로 설명할 경로와 사용자용 이름은 스크립트와
+힌트용 파서·렉서에서 규칙과 키워드를 확인합니다. STAGE의 문맥별 옵션은 같은 디렉터리의
+`qppStage.c`에서도 확인합니다. 실제로 설명할 경로와 사용자용 이름은 스크립트와
 `grammar_labels.json`에 명시합니다. 하나의 문법 표현에서 기본 그림, 좁은 화면용 그림과 텍스트를 만들고 토큰 순서를 대조합니다.
 `grammar.lock.json`은 입력 해시와 규칙 목록입니다. 파서가 허용해도 자료형·권한·에디션에 따라
 실행이 거절될 수 있으므로 사용자 예제도 별도로 확인합니다.
@@ -152,6 +154,18 @@ python3 tools/dbms/time_series.py --results "$VERIFY"
   실습 서비스는 마친 뒤 종료하세요. `COPY` 출력은 각 실행마다 새 파일명을 지정합니다.
 - [예제 검증표](../../review/dbms/examples.csv)는 해당 검수 시점의 결과 기록입니다.
   새 서버에서 행 수, 예상 오류, 결과 타입이 바뀌었다면 원인을 확인하고 설명과 표를 함께 갱신합니다.
+
+### STAGE 실습
+
+격리한 9.0 Standard 실습 DB에 SYS와 테이블을 생성할 수 있는 ANALYST 계정을 준비합니다.
+세 언어가 공유하는 [실습 자료](../../static/assets/dbms/stage/)의 CSV는 LF 줄바꿈을 유지합니다.
+경로를 바꾸면 `01-register.sql`의 두 LOCATION만 실제 디렉터리로 바꿉니다.
+
+1. SYS로 등록하고 ANALYST로 `02-read.sql`을 실행합니다. M1 2건·22.0, M2 1건·25.0을 확인합니다.
+2. `03-validate.sql`에서 VALID·NOT_APPLIED, 유효 3행·삽입 0행을 확인한 후 `04-load.sql`을 한 번 실행합니다.
+3. `05-export.sql`로 저장한 두 행을 다시 읽습니다. 같은 파일명으로 반출하면 기존 파일이 보존되어야 합니다.
+4. [목록과 JOIN](../../content/dbms/files/stage/listing.kr.md), [실효 권한](../../content/dbms/files/stage/privileges.kr.md),
+   [복원 상태](../../content/dbms/files/stage/operations.kr.md)를 확인합니다. 다른 실습과 경로·사용자·DB를 공유하지 않습니다.
 
 ## 4. Hugo와 브라우저 검사
 

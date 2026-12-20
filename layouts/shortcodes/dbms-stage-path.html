@@ -1,0 +1,11 @@
+{{- $owner := .Get 0 -}}
+{{- $stage := .Get 1 -}}
+{{- $path := .Get 2 -}}
+<figure class="stage-path">
+  <figcaption><code>@<span>{{ $owner }}</span>.<span>{{ $stage }}</span>/<span>{{ $path }}</span></code></figcaption>
+  <dl>
+    {{- range $index, $label := slice "dbmsStageOwner" "dbmsStageName" "dbmsStageFile" -}}
+      <div><dt>{{ T $label }}</dt><dd>{{ index (slice $owner $stage $path) $index }}</dd></div>
+    {{- end -}}
+  </dl>
+</figure>

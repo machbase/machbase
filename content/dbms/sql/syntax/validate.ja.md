@@ -19,6 +19,8 @@ Standard Edition で検証する**入力形式**を先に決めます。どち�
 
 {{< sql_syntax name="validate-copy" >}}
 
+`VALIDATE COPY` でも[共有ファイル](/ja/dbms/files/stage/quick-start/#load)の READ と取り込み先の INSERT 権限が必要です。検証では行を追加せず、実際の COPY で入力と権限を再確認します。
+
 {{< sql_syntax name="validate-select" >}}
 
 ```text

@@ -1,3 +1,21 @@
+.nav-cards.nav-cards-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.prose .stage-path{margin:18px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stage-path figcaption{padding:20px 6px;text-align:center;background:var(--wash)}
+.prose .stage-path code{padding:0;background:transparent;border:0;font:600 clamp(11px,3.45vw,18px)/1.6 var(--mono);color:var(--ink)}
+.stage-path span,.stage-path dt{color:var(--a)}
+.stage-path span:nth-child(2),.stage-path dl div:nth-child(2) dt{color:var(--b)}
+.stage-path span:nth-child(3),.stage-path dl div:nth-child(3) dt{color:var(--d)}
+.stage-path dl{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-around;margin:0;padding:16px}
+.stage-path dt{font-size:14px;font-weight:700}
+.stage-path dd{margin:4px 0 0;font:14px/1.5 var(--mono)}
+@media(max-width:540px){
+ .stage-path dl{display:grid;gap:8px;justify-content:stretch}
+ .stage-path dl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+ .stage-path dd{font-size:12px}
+}
+@media(max-width:820px){
+ .nav-cards.nav-cards-three{grid-template-columns:1fr}
+}
 .dbms-figure{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:24px 0}
 .dbms-figure figcaption{padding:17px 20px 0;color:var(--ink);font-weight:700}
 .dbms-figure svg{width:100%;height:auto}

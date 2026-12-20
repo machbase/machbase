@@ -35,6 +35,7 @@ aliases:
 | 性能診断 | [基準値の測定](/ja/dbms/operations/tuning/performance-approach/) → [症状別のチューニング](/ja/dbms/operations/tuning/) | 入力、期間、結果の件数をそろえて変更前後を比較しましたか。 |
 | 障害診断 | [トラブルシューティング](/ja/dbms/troubleshooting/) → [エラーコード](/ja/dbms/reference/error-codes/) | 原因、対処、正常化したかどうか、再発防止策を記録しましたか。 |
 | バックアップと復旧 | [バックアップ範囲とマウント](/ja/dbms/operations/admin/backup-restore-mount/) → [復元の確認](/ja/dbms/cookbook/check-restore/) | バックアップイメージの照会と、別環境での復元の検証のどこまでが完了しましたか。 |
+| 名前でファイルを共有 | [ステージ実習](/ja/dbms/files/stage/quick-start/) → [実効権限](/ja/dbms/reference/system-catalog/meta/#stages) | 所有者と現在の DB を確認し、実際の利用者で照会したか |
 | COPY で結果をエクスポート | [ファイルへのエクスポート](/ja/dbms/files/export/) → [COPY TO FILE](/ja/dbms/sql/syntax/copy-syntax/) | 新しいファイルを開き直し、保存した行数と代表値を元の検索結果と照合しましたか。 |
 
 書き込み、削除、再起動が含まれる場合は、対象と影響範囲を決めてから[運用チェックリスト](/ja/dbms/reference/ai-agent-reference/operations-checklist/)を確認します。

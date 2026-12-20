@@ -15,7 +15,7 @@
 {{- end -}}
 {{- $body = replace $body "{{< dbms-cut >}}" "" -}}
 {{- $body = replace $body "{{< jdbc_version >}}" site.Params.jdbc_version -}}
-{{- range findRE "(?s)\\{\\{< dbms-cards >\\}\\}.*?\\{\\{< /dbms-cards >\\}\\}" $body -}}
+{{- range findRE "(?s)\\{\\{< dbms-cards(?: columns=\"3\")? >\\}\\}.*?\\{\\{< /dbms-cards >\\}\\}" $body -}}
   {{- $panel := . -}}
   {{- $cards := slice -}}
   {{- range split $panel "\n" -}}
@@ -39,6 +39,10 @@
     {{- end -}}
   {{- else if eq $kind "dbms-lab" -}}
     {{- $value = printf "[%s · %s](%s)" (T "dbmsLab") (index $parts 3) $html -}}
+  {{- else if eq $kind "dbms-stage-path" -}}
+    {{- $name := index $parts 3 -}}
+    {{- $path := index $parts 5 -}}
+    {{- $value = printf "`@%s.%s/%s`\n\n- %s · `%s`\n- %s · `%s`\n- %s · `%s`" $key $name $path (T "dbmsStageOwner") $key (T "dbmsStageName") $name (T "dbmsStageFile") $path -}}
   {{- else if eq $kind "dbms-path" -}}
     {{- $steps := slice -}}
     {{- range $i, $part := $parts -}}

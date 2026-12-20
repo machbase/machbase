@@ -140,6 +140,7 @@ the expected source types first.
 | Symptom or error | What to check and how to resolve |
 |---|---|
 | ACCESS_DENIED | Check the executing user and the directory or remote endpoint grants in the catalog. |
+| STAGE · ACCESS_DENIED / STAGE_CHANGED | Check the [owner and effective grants](/dbms/files/stage/operations/#errors). Prepare the statement again if the name was reused. |
 | IO_ERROR | Check the server OS permissions, the server path, and whether it is a regular file |
 | UNSUPPORTED_FORMAT | Verify the actual format and reader support. Specify format explicitly to diagnose the issue. |
 | UNSUPPORTED_ENCODING | Check the source encoding. Convert unsupported inputs, such as those with a UTF-32 BOM, before loading. |

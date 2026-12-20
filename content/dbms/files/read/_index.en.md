@@ -44,6 +44,7 @@ For options that work across files, see [multiple and compressed files](/dbms/fi
 
 | Guide | Topics |
 |---|---|
+| [Find a staged file](/dbms/files/stage/#shared) | Shared names, relative paths and access rights |
 | [Getting started](/dbms/files/read/getting-started/) | Server exercise files, connection, privileges, and a first SELECT |
 | [File structure and columns](/dbms/files/read/inspect/) | DESC, SOURCE MAP, schema, inspect |
 | [Common READ options](/dbms/files/read/read-options/) | Input syntax, common options, return modes, types |

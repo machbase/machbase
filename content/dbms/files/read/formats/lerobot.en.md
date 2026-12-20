@@ -150,6 +150,8 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=tasks',
 
 ### 5. List media assets {#5-list-media-assets}
 
+When reusing media references from a shared [stage](/dbms/files/stage/#path) view, keep the owner qualifier in `locator.source`, `query_args` and `example_sql`. The caller also needs READ on the source stage.
+
 A media reference alone does not guarantee that the content can be decoded.
 
 ```sql

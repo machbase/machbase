@@ -22,11 +22,14 @@ READ('sources=ファイル1,ファイル2' [, 'オプション=値' ...])
 
 ## ファイル引数とオプション {#source-list}
 
+従来のローカル相対パスが `@` で始まる場合は `./@name/file.csv` のように `./` を付けてステージ参照と区別します。
+
 入力方式は 1 つだけ選びます。位置引数はすべての `name=value` オプションより前に書きます。単一のパスに等号が含まれる場合は `source=` を使います。
 複数のアドレスを指定する場合は、署名付き URL のクエリ文字列をそのまま渡します。
 
 | 構文 | 処理 |
 |---|---|
+| `READ('@SYS.PLC_DATA/part-01.csv')` | [ステージ](/ja/dbms/files/stage/#path)から読み取り。`=` を含む場合は `source=@SYS.PLC_DATA/day=01/a.csv` と指定 |
 | `READ('A')`, `READ('source=A')` | 単一入力 |
 | `READ('A','B','format=csv')`, `READ('sources=A,B','format=csv')` | 2 ファイルに共通オプションを適用 |
 | `READ('A,B')`, `READ('source=A,B')` | カンマを含む 1 つのパス |

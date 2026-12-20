@@ -29,8 +29,8 @@ If Standard Edition rejects `COPY`, identify whether the operation reads from a 
 | `SELECT ... FROM READ(...)` | `READ` on the input location | Local file access or remote address and authentication method |
 | `VALIDATE COPY`, `COPY ... FROM FILE` | `READ` on the input location and `INSERT` on the target table | Actual file and options the database server reads |
 | `VALIDATE INSERT`, `INSERT ... SELECT` | Query privileges on the source and `INSERT` on the target. File access is also required for `READ` input. | Actual account and current database |
-| `COPY (SELECT ...) TO FILE` | Query privileges on the source and `COPY` on the output location | Permission to write to the server directory or remote destination |
-| Convert one file into another | `READ` for input and `COPY` for output | Each directory or remote address and authentication method |
+| `COPY (SELECT ...) TO FILE` | Read access to inputs plus direct `COPY` or stage `WRITE` | Write access for the server and storage |
+| Convert between file formats | Input `READ` and the appropriate `COPY` or `WRITE` grant | Storage authentication and stage mode |
 
 For example, to check a CSV in `/srv/dfq` before loading it into `SYS.ZZ_MAP`, grant the account [READ on the source directory and INSERT on the target](/dbms/files/read/operations/#load-access). Validation writes no data but requires the same right to insert. `COPY ON DIRECTORY` alone cannot authorize this input. See the [load validation exercise](/dbms/ingestion/validate-load/) and [export privileges](/dbms/files/export/operations/) for examples.
 
@@ -51,8 +51,9 @@ For example, to check a CSV in `/srv/dfq` before loading it into `SYS.ZZ_MAP`, g
 | Table | `ALL` | Four table DML privileges |
 | Server directory | [`READ ON DIRECTORY`](#dfq-file-reads) | Reading local files in that directory and its subdirectories with DFQ |
 | Remote endpoint | [`READ ON ENDPOINT`](#dfq-file-reads) | Reading remote DFQ files via a permitted connection address and authentication source |
+| Stage | [`READ` · `WRITE`](#stage-access) | List or read files, or create a file in a named location |
 
-Database `ALL` excludes table DML and `MOUNT`. Table `ALL` excludes database administration. A grant cannot enable DML that the table type does not support. For example, LOG tables do not support `UPDATE`. DFQ `READ` is outside `ALL` and is granted by directory or endpoint.
+Database `ALL` excludes table DML and `MOUNT`. Table `ALL` excludes database administration. A grant cannot enable DML that the table type does not support. For example, LOG tables do not support `UPDATE`. DFQ `READ` is outside `ALL`. Grant it separately on each directory, endpoint or stage.
 
 <a id="grant-revoke"></a>
 
@@ -230,6 +231,19 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 - Before dropping a user, check owned objects and active sessions.
 - Validate audit tools that decode numeric `PRIV` values against the privilege definitions for the deployed version.
 - For DFQ privileges, check [the read result under the executing account](#verifying-dfq-privileges).
+
+## Share a location through a stage {#stage-access}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+To share daily files, have SYS [register the root once](/dbms/files/stage/manage/). Grant readers READ on the input stage and report writers WRITE on a separate output stage. Writers also need READ on the output to check their reports.
+
+```sql
+GRANT READ ON STAGE SYS.PLC_DATA TO ANALYST;
+GRANT READ, WRITE ON STAGE SYS.REPORTS TO ANALYST;
+```
+
+Check whether the SQL uses `@SYS.PLC_DATA/…` or a direct path. When revoking access, check [explicit stage grants](/dbms/reference/system-catalog/meta/#stage-grants) and the DIRECTORY and ENDPOINT grants below separately. [Pause writes or revoke a grant](/dbms/files/stage/privileges/#pause)
 
 ## DFQ file reads {#dfq-file-reads}
 

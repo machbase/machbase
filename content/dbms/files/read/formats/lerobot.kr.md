@@ -147,6 +147,8 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=tasks',
 
 ### 5. 미디어 자산 목록 확인
 
+공유 뷰의 [STAGE](/kr/dbms/files/stage/#path)에서 받은 미디어 참조를 재사용할 때는 `locator.source`, `query_args`, `example_sql`의 소유자 이름을 유지합니다. 다시 조회하는 계정에도 원본 STAGE의 READ 권한이 필요합니다.
+
 미디어 참조의 존재와 실제 디코딩은 별개입니다.
 
 ```sql

@@ -146,6 +146,8 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=tasks',
 
 ### 5. メディアアセット一覧を確認する {#5-list-media-assets}
 
+共有ビューから [ステージ](/ja/dbms/files/stage/#path)のメディア参照を再利用するときは、`locator.source`、`query_args`、`example_sql` の所有者を残します。再照会する利用者にも元のステージへの READ が必要です。
+
 メディア参照があることと、実際にデコードできることは別です。
 
 ```sql

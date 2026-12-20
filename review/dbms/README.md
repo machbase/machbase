@@ -1,7 +1,7 @@
 # Machbase DBMS 통합 매뉴얼 검수 안내
 
 각 언어의 **DBMS(통합)** 메뉴에서 고성능 실시간 데이터베이스 설계, SQL, 파일 처리, 운영과 개발 자료를 찾을 수 있습니다.
-한국어·영어·일본어 각각 556쪽입니다. DBMS 8.5의 별도 보존판은 제품 메뉴에서 계속 열 수 있습니다.
+한국어·영어·일본어 각각 564쪽입니다. DBMS 8.5의 별도 보존판은 제품 메뉴에서 계속 열 수 있습니다.
 
 [펌프 진동 SQL](http://localhost:12345/kr/dbms/getting-started/pump/)은 독립 DBMS에서 실행할 수 있습니다.
 [Neo 활용 가이드](../neo/README.md)에서 같은 시각과 측정값을 사용합니다.
@@ -28,6 +28,19 @@ JavaScript를 끄면 언어 선택으로 같은 문서를 열 수 있습니다. 
 [경로 대응표](migration.csv)에는 이전 제목과 경로, 현재 제목과 대표 경로, 관련 문서, 종전의 버전 표시 수가 있습니다.
 [실습 결과표](examples.csv)에서는 문서 위치와 입력 자료, 확인한 값과 예상 오류를 찾을 수 있습니다.
 CSV에 있는 경로를 열려면 앞에 `http://localhost:12345`를 붙이세요.
+
+## 08장 화일 공유/조회/반출
+
+[한국어](http://localhost:12345/kr/dbms/files/) · [English](http://localhost:12345/dbms/files/) · [日本語](http://localhost:12345/ja/dbms/files/)
+
+- [첫 번째 STAGE 실습](http://localhost:12345/kr/dbms/files/stage/quick-start/)에서 SYS가 등록한 위치를 ANALYST로 읽고, 집계한 값 두 개를 반출합니다.
+- [목록과 다중 파일](http://localhost:12345/kr/dbms/files/stage/listing/#join)에서 보고서와 새 측정값의 차이 3.0과 2.0을 대조합니다.
+- [명령별 구문도](http://localhost:12345/kr/dbms/sql/syntax/stage-syntax/)와 [실효 권한·부여 내역](http://localhost:12345/kr/dbms/reference/system-catalog/meta/#stages)을 확인합니다.
+- [실습 검증 결과와 범위](verification.md#stage)
+
+[08장 첫 화면](../../static/images/dbms/review/stage.png) ·
+[영어판 CREATE STAGE 문법도](../../static/images/dbms/review/stage-syntax-en.png) ·
+[일본어판 모바일 경로 설명](../../static/images/dbms/review/stage-mobile-ja.png)
 
 ## 이전 링크와 새 주소 확인
 

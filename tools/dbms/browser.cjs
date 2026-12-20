@@ -27,6 +27,12 @@ async function page(browser,width,mode){
   return p;
 }
 const tests=[
+ ['STAGE','files/stage/'], ['CREATE STAGE','sql/syntax/stage-syntax/','#create'],
+ ['LIST STAGE','sql/syntax/stage-syntax/','#list'],
+ ['INCLUDING STAGES','sql/syntax/backup-restore-mount-syntax/','#restore'],
+ [{kr:'화일 공유',en:'file sharing',ja:'ファイル共有'},'files/stage/'],
+ ['M$SYS_STAGES','reference/system-catalog/meta/','#stages'],
+ ['M$SYS_STAGE_GRANTS','reference/system-catalog/meta/','#stage-grants'],
  ['VWAP','cookbook/finance/'],['CPU','cookbook/it/'],['manufacturing','cookbook/manufacturing/'],
  ['kWh','cookbook/energy/'],['GPS','cookbook/mobility/'],['torque','cookbook/robotics/'],
  [{kr:'보간',en:'interpolation',ja:'補間'},'query/joins/interpolate/'], [{kr:'최신값',en:'latest value',ja:'最新値'},'query/latest/'], [{kr:'CSV 적재',en:'import CSV',ja:'CSV 取り込み'},'sql/syntax/copy-syntax/'],
@@ -208,9 +214,14 @@ async function actions(browser){
  await go('');
  await p.keyboard.press('Control+k');
  await p.waitForSelector('#results a');
- for(const [name,slug] of tests){
+ for(const [name,slug,hash] of tests){
     const term=typeof name==='string'?name:name[lang];
     await p.fill('#find-input',term);
+    if(hash){
+      const first=await p.locator('#results a').first().evaluate(a=>a.pathname+a.hash);
+      check(first===path+slug+hash,['search section',lang,term,first]);
+      continue;
+    }
     const results=await p.locator('#results a').evaluateAll(aa=>aa.slice(0,3).map(a=>a.pathname));
     const prioritised=slug.startsWith('files/read/formats/') || ['AUTO_INCREMENT','SELECT','CREATE TABLE','UPDATE','GraphRAG','ASOF JOIN'].includes(term);
     check(prioritised?results[0]===path+slug:results.includes(path+slug),['search',lang,term,results]);
@@ -341,7 +352,7 @@ async function inspect(browser,urls,width,mode){
      if (!picker || picker.querySelectorAll('a[hreflang]').length!==3) a.push('language menu');
      if (innerWidth>1000 && picker.getBoundingClientRect().bottom<innerHeight-3) a.push('language menu bottom');
      const q=sel=>Array.from(document.querySelectorAll(sel));
-     for(const e of q('.lab,.syntax-figure,article img:not([loading=lazy]),main,header,.search-button,.nav-cards,.hero,.lab-view,.hero-story')){
+     for(const e of q('.lab,.syntax-figure,.stage-path,article img:not([loading=lazy]),main,header,.search-button,.nav-cards,.hero,.lab-view,.hero-story')){
        const rect=e.getBoundingClientRect();
        if(rect.width&&rect.right>innerWidth+3)a.push([e.className,rect.right]);
      }
@@ -369,6 +380,20 @@ async function inspect(browser,urls,width,mode){
      const numbers=q('#dbms-tree .chapter-number');
      if(numbers.length!==17 || numbers.some((el,i)=>el.textContent!==String(i+1).padStart(2,'0')))
        a.push('chapter numbering across sidebar groups');
+     if(location.pathname.endsWith('/dbms/files/')){
+       const expected=['stage','read','export'].map(part=>location.pathname+part+'/');
+       const cards=q('article .nav-cards-three > a');
+       const menu=q('#dbms-tree .top-item')[7];
+       const links=Array.from(menu.querySelectorAll('a')).filter(el=>expected.includes(el.pathname));
+       for(const group of [cards,links]){
+         if(group.length!==3 || group.some((el,i)=>el.pathname!==expected[i]))a.push('file workflow order');
+       }
+       const lines=new Set(cards.map(el=>el.offsetTop)).size;
+       if(lines!==(innerWidth>820?1:3))a.push('file workflow layout');
+     }
+     for(const path of q('.stage-path figcaption')){
+       if(path.scrollWidth>path.clientWidth+1)a.push('stage path overflow');
+     }
      for (const diagram of q('article svg[role=img]')) {
        if(!diagram.getBoundingClientRect().width) continue;
        const vb=diagram.viewBox.baseVal;
@@ -403,7 +428,8 @@ async function inspect(browser,urls,width,mode){
      const p=await page(browser,1400,'light');
      const ix=await (await p.request.get(root+path+'search.json')).json();
      await p.close();
-     const urls=ix.map(row=>row.url).filter(u=>all || /\/(dbms|sql|grammar|copy-syntax|before-stop|edge-platform|interpolate|rollup|python|spike|validate-load|express-3038|first-file|tag|getting-started|array|boolean|manual-map|hybrid-search|functions-full|ranges|press-incident|error-codes|license|subsample|graph-search)\/$/.test(u));
+     const urls=ix.map(row=>row.url).filter(u=>all || u.startsWith(path+'files/stage/') ||
+       /\/(dbms|sql|grammar|files|stage-syntax|copy-syntax|before-stop|edge-platform|interpolate|rollup|python|spike|validate-load|express-3038|first-file|tag|getting-started|array|boolean|manual-map|hybrid-search|functions-full|ranges|press-incident|error-codes|license|subsample|graph-search)\/$/.test(u));
      const jobs=[];
      for(const [width,mode] of screens){
        const num=all && !varied ? 3 : 1;

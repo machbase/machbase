@@ -22,6 +22,7 @@ Standard Edition에서 READ는 행과 열을 반환합니다. SELECT의 `FROM` �
 | 입력 | 지정 방식 | 예제 |
 |---|---|---|
 | 파일 한 개 | 위치 인자 또는 `source=` | [센서 CSV](/kr/dbms/files/read/getting-started/) |
+| 공유 파일 | `'@SYS.PLC_DATA/part-01.csv'` | [STAGE 상대 경로](/kr/dbms/files/stage/#path) |
 | 여러 파일 | 개별 위치 인자 또는 `sources=` 목록 | [다중 입력](/kr/dbms/files/read/multiple-files/) |
 | URL·객체 저장소 | 서버에서 접근할 수 있는 URI | [원격 파일](/kr/dbms/files/read/remote-read/) |
 | 테이블의 셀 | 결과 컬럼이 한 개인 내부 SELECT 문자열 | [SQL 결과 입력](/kr/dbms/files/read/sql-source/) |

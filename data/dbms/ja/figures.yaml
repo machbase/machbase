@@ -50,6 +50,19 @@ ingest:
     - [INSERT, 個別行の挿入]
     - [COPY FROM, ファイル取込]
   note: そのまま取り込む前に VALIDATE で検査できます。入力列の計算や絞り込みには INSERT SELECT を使います。
+stage:
+  title: センサーのファイル共有からレポート出力まで
+  labels: [① 場所を共有, ② SQL で照会, ③ 結果を利用]
+  left:
+    - [サーバー・NAS, 一覧・読み取り・新規作成]
+    - [S3, プロファイル・条件付き作成]
+    - [HTTP・FTP・TFTP, 指定ファイルの読み取りのみ]
+  core: ['@SYS.PLC_DATA', READ で part-01.csv を照会, センサー別に平均を計算]
+  right:
+    - [平均を確認, M1 · 22.0 / M2 · 25.0]
+    - [元データ 3 行を取込, COPY FROM FILE]
+    - [集計結果 2 行を出力, COPY TO FILE]
+  note: 入力用の PLC_DATA は読み取り専用です。集計結果は書き込み可能な別のステージ REPORTS に保存します。元データのテーブルへの取り込みは任意です。
 file:
   title: 照会・取込・出力の流れ
   labels: [データソース, 検索と変換, 出力先]

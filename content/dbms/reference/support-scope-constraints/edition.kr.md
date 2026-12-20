@@ -52,6 +52,7 @@ aliases:
 | RESTORE DATABASE | O | X | 8.7부터 지원되는 단일 논리 DB 이미지 복원 |
 | **9.0 분석 및 검색** | | | |
 | 시계열 분석 SQL (시간 JOIN, LATEST ON, SAMPLE BY, SUBSAMPLE, WITH SOURCE) | O | X | Cluster Edition 미지원 |
+| [STAGE · 파일 위치 공유](/kr/dbms/files/stage/) | O | X | 현재 논리 DB에서 소유자별로 등록. 저장소별 작업 범위 확인 |
 | DFQ 파일 직접 조회 (`READ()`) | O | X | DB 서버가 접근할 수 있는 입력 필요 |
 | `VALIDATE`와 `COPY ... FROM FILE` | O | X | 원본 읽기와 대상 테이블의 입력 권한 확인 |
 | `COPY (SELECT ...) TO FILE` | O | X | 입력 조회와 출력 장소의 권한 확인 |

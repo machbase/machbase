@@ -103,6 +103,12 @@ JDBC で SQL NULL をバインドした以前のバックアップでは、元�
 
 <a id="failure-mount"></a>
 
+## 復元後にステージを開けない場合 {#stage-disabled}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+`M$SYS_STAGES.ENABLED` が 0 なら新しい DB で外部ファイルへのアクセスが無効です。プロファイルの再配置や `SET READ WRITE` では有効にできません。[保存先とアカウントを確認](/ja/dbms/operations/admin/backup-restore-mount/#restore-stages)し、ステージを新規登録するか `INCLUDING STAGES` で復元します。マウント中はステージのファイルを開けません。
+
 ## マウントが失敗する場合 {#mounting-fails}
 
 [対応表](/ja/dbms/reference/support-scope-constraints/backup-mount/)を確認し、マウント一覧、別名、バックアップパス、サーバープロセスの読み取り権限を照合します。マウントは読み取り専用の検証です。マウントに成功しても別途復元テストが必要です。

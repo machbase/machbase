@@ -16,6 +16,7 @@ If a sensor collector can connect but cannot store readings, check privileges on
 | Task | Item to check |
 |---|---|
 | Log in with a new account | [Accounts and password policies](#create-user), [AUTH KEY](#auth-key) |
+| Share a location by name | [GRANT READ, WRITE ON STAGE](/dbms/sql/syntax/stage-syntax/#grant) · [File privileges](/dbms/files/stage/privileges/#actions) |
 | Write readings to another factory's database | `CONNECT` on the active database and [INSERT](#grant-revoke) on the target table |
 | Load a file on the server | [Directory READ](#server-directory-read-privilege) and table `INSERT` |
 | Query HTTP or S3 sources | [READ by endpoint and authentication method](#read-on-endpoint) |
@@ -364,7 +365,7 @@ See [the examples per authentication source and the view execution privileges](/
 
 {{< dbms_since "v9.0.0" >}}
 
-In the current database, SYS grants COPY on the destination to an existing user. Table and view inputs require query privileges. READ sources need their own READ grant. Each execution checks the grant again, even for prepared statements.
+For direct paths, SYS grants COPY to a user in the current database. For a stage destination, use [WRITE ON STAGE](/dbms/sql/syntax/stage-syntax/#grant). Table and view inputs require query privileges. READ sources need their own READ grant. Each execution checks the grant again, even for prepared statements.
 
 ```bnf
 <grant> ::= "GRANT" "COPY" "ON" <scope> "TO" <user>

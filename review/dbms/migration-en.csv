@@ -1,5 +1,5 @@
 ﻿Original title,Original URL,New title,Primary URL,Related pages,Version notices,Behavior changes,End of support notices,Related URLs
-Machbase DBMS Unified Manual,/dbms/,Machbase V9 · An industrial data platform at the edge,/dbms/,2,23,0,2,/dbms/reference/manual-map/ /dbms/release-notes/
+Machbase DBMS Unified Manual,/dbms/,Machbase DBMS 9.0 · High-Performance Real-Time Database Technical Guide,/dbms/,2,23,0,2,/dbms/reference/manual-map/ /dbms/release-notes/
 11. AI Vector Search and GraphRAG,/dbms/ai-search-graphrag/,AI and vector search,/dbms/ai-search/,0,1,0,0,
 11.8 Application Integration,/dbms/ai-search-graphrag/application-integration/,Use vector search and recursive SQL in an application,/dbms/ai-search/application-integration/,0,1,0,0,
 11.3 Building Search and RAG over Your Own Documents,/dbms/ai-search-graphrag/document-rag/,Build RAG with your own maintenance documents,/dbms/ai-search/document-rag/,0,1,0,0,
@@ -264,7 +264,7 @@ SQLSTATE mapping,/dbms/reference/sqlstate/,SQLSTATE reference,/dbms/reference/sq
 20.6.2 Feature Support by Table Type,/dbms/reference/support-scope-constraints/table-types-type/,SQL support by table type,/dbms/reference/support-scope-constraints/table-types-type/,0,2,0,0,
 20.6.4 TAG Data UPDATE Support,/dbms/reference/support-scope-constraints/tag-data-update/,Requirements for correcting TAG measurements,/dbms/reference/support-scope-constraints/tag-data-update/,0,2,0,0,
 20.3 System Catalog Reference,/dbms/reference/system-catalog/,Check status in the system catalog,/dbms/reference/system-catalog/,0,2,0,0,
-20.3.1 Metadata Table Dictionary,/dbms/reference/system-catalog/meta/,M$SYS table and index definitions,/dbms/reference/system-catalog/meta/,0,8,0,0,
+20.3.1 Metadata Table Dictionary,/dbms/reference/system-catalog/meta/,"M$SYS · Tables, indexes and stages",/dbms/reference/system-catalog/meta/,0,8,0,0,
 20.3.5 Search Index State and IVF Memory,/dbms/reference/system-catalog/search-indexes/,V$TEXT_INDEXES and vector index status,/dbms/reference/system-catalog/search-indexes/,0,1,0,0,
 20.3.6 Complete Virtual Table Reference,/dbms/reference/system-catalog/virtual-table-full/,V$ virtual table columns,/dbms/reference/system-catalog/virtual-table-full/,0,4,0,1,
 20.3.2 Virtual Table Dictionary,/dbms/reference/system-catalog/virtual/,Choose a V$ view by task,/dbms/reference/system-catalog/virtual/,0,1,0,7,

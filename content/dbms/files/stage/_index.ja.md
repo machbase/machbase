@@ -1,0 +1,58 @@
+---
+type: dbms
+title: "ファイルの共有 · STAGE"
+weight: 5
+toc: true
+description: "サーバー上の場所に名前を付けて共有します。管理者がアクセス範囲を決め、利用者は名前と相対パスでファイルを指定します。"
+nextstep: files/stage/quick-start
+---
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+装置が毎日 CSV を作成します。分析担当者がファイルの到着のたびに管理者に保存先を確認せずに済む方法はあるでしょうか。
+
+**ステージ**（STAGE）は、ファイルの場所とアクセス権を管理する DB オブジェクトです。
+管理者はサーバーのディレクトリやリモートの保存先に名前を付け、ファイルを読み取ったり新しく作成したりできる利用者を指定します。
+
+## 共有されたファイルを開く {#shared}
+
+読み取り権限を付与されたら、`SHOW STAGES` で所有者と名前を確認します。次は SYS が共有した PLC_DATA の例です。登録から試す場合は[初めてのステージ実習](/ja/dbms/files/stage/quick-start/)に進みます。
+
+```sql
+SHOW STAGES;
+LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 10;
+SELECT * FROM READ('@SYS.PLC_DATA/part-01.csv', 'header=true') LIMIT 5;
+```
+
+`LIST STAGE` の `RELATIVE_PATH` を `@SYS.PLC_DATA/` の後ろに付けます。HTTP(S)・FTP(S)・TFTP では管理者に相対パスを確認し、ファイルを直接照会します。
+
+## パスの読み方 {#path}
+
+{{< dbms-stage-path "SYS" "PLC_DATA" "2026/12/part-01.csv" >}}
+
+先頭の `@` はステージ名を使う指定です。基準の場所が `/data/factory/plc` なら、サーバーは `/data/factory/plc/2026/12/part-01.csv` を開きます。ファイル名の大文字と小文字はそのまま指定します。
+
+ANALYST が `@PLC_DATA/…` と書くと **ANALYST 所有**のステージを探します。SYS が所有する場合は `@SYS.PLC_DATA/…` と明記してください。
+
+## ファイルとテーブルに残るデータ {#lifecycle}
+
+| 操作 | 保存される内容 |
+|---|---|
+| `CREATE STAGE` | 場所と設定を登録します。ファイルの転送や行の追加は行いません。 |
+| `READ()` | 照会結果を返します。翌日の新しいファイルも同じステージから読めます。 |
+| `COPY … FROM FILE` | 行をテーブルに保存します。その後のファイル変更は既存の行に自動反映されません。 |
+| `COPY … TO FILE` | 照会結果を新しいファイルに保存します。 |
+| `DROP STAGE` | 登録と付与済みの権限を削除します。元のファイル、出力ファイル、取り込み済みの行は残ります。 |
+
+## 目的別のガイド {#guides}
+
+{{< dbms-cards >}}
+files/stage/quick-start|初めてのステージ実習|測定値 3 行を分析し、平均 2 行を出力
+files/stage/manage|作成と管理|所有者の指定、名前の変更、登録解除
+files/stage/storage|保存先への接続|ローカル、NAS、S3、リモートサーバーの比較
+files/stage/listing|一覧と複数ファイル|ページ送り、複数入力、ステージ間の結合
+files/stage/privileges|アクセス権|実効権限の確認と書き込みの一時停止
+files/stage/operations|運用とトラブル対処|再試行の判断と復元後の確認
+{{< /dbms-cards >}}
+
+[STAGE の SQL 構文と構文図](/ja/dbms/sql/syntax/stage-syntax/)

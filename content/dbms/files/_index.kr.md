@@ -1,17 +1,31 @@
 ---
 type: dbms
-title: 파일 조회와 반출
+title: 화일 공유/조회/반출
 weight: 80
 toc: true
-description: 테이블을 만들기 전 원본을 읽거나, 필요한 행만 변환해 저장하거나, 조회 결과를 다른 프로그램에 전달합니다.
+description: STAGE로 파일 위치를 공유하고 READ로 분석한 뒤 COPY로 결과를 저장합니다.
+nextstep: files/stage
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard
 
-{{< dbms-figure "file" >}}
+DB 서버에 매일 새 CSV가 들어옵니다. 관리자는 입력 폴더를 읽기 전용으로 공유하고, 분석가는 그날의 측정값을 바로 조회해 보고서 폴더에 센서별 평균을 저장할 수 있습니다.
+
+{{< dbms-cards columns="3" >}}
+files/stage|① 공유 · STAGE|파일 위치에 이름을 붙이고 계정별로 읽기와 쓰기 허용
+files/read|② 조회 · READ|테이블을 만들기 전에 원본 파일을 SQL로 분석
+files/export|③ 반출 · COPY TO FILE|필요한 열과 집계 결과를 새 파일로 저장
+{{< /dbms-cards >}}
+
+{{< dbms-figure "stage" >}}
+
+[센서 CSV 실습](/kr/dbms/files/stage/quick-start/)에서 공유부터 Parquet 반출까지 진행해 보세요. 서버 경로나 URI에 직접 접근할 권한이 있으면 STAGE 등록을 생략할 수 있습니다.
+
+## 작업에 맞는 SQL {#file-tasks}
 
 | 용도 | SQL | 실습 |
 |---|---|---|
+| 공유받은 위치에서 파일 찾기 | [LIST STAGE](/kr/dbms/sql/syntax/stage-syntax/#list) | [목록과 다음 페이지](/kr/dbms/files/stage/listing/) |
 | 파일의 타입과 컬럼 확인 | [READ](/kr/dbms/sql/syntax/read-syntax/) | [CSV 첫 조회](/kr/dbms/getting-started/first-file/) |
 | 테이블에 직접 저장 | [COPY FROM FILE](/kr/dbms/sql/syntax/copy-syntax/#copy-from) | [열 이름으로 매핑](/kr/dbms/ingestion/copy/) |
 | 특정 행만 저장 | [INSERT SELECT](/kr/dbms/sql/syntax/dml-syntax/#insert-select) | [조건과 별칭 사용](/kr/dbms/ingestion/transform/) |

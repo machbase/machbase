@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "M$SYS のテーブル定義とインデックス定義"
+title: "M$SYS · テーブル、索引、ステージの定義"
 weight: 10
 toc: true
 description: "DB と所有者を確認してから、入力先の列、複合キーの順序、TAG の属性と保持ポリシーを調べます。"
@@ -139,6 +139,8 @@ ORDER BY x.table_id, x.column_id;
 | `M$SYS_TABLESPACES` | テーブルスペース一覧 |
 | `M$SYS_TABLESPACE_DISKS` | テーブルスペースが使用するディスクパス |
 | `M$SYS_USERS` | 登録済みユーザー一覧 |
+| [M$SYS_STAGES](#stages) | ステージ定義と実効権限 |
+| [M$SYS_STAGE_GRANTS](#stage-grants) | ステージ別の権限付与記録 |
 | `M$SYS_VIEWS` | ビューを定義する SQL テキスト |
 | `M$SYS_USER_ACCESS` | データベースとテーブル別のユーザー権限。DFQ の読み取り権限の確認は[DFQ 権限の確認](/ja/dbms/operations/security/privileges/#verifying-dfq-privileges)を参照 |
 | `M$RETENTION` | 保持ポリシー情報 |
@@ -292,6 +294,62 @@ ORDER BY c.id;
 | `M$SYS_USER_ACCESS` | `DATABASE_ID`・`DB_NAME` と `USER_NAME`・`OWNER_NAME`・`TABLE_NAME` で権限を付与されたアカウントと所有者を区別。`PRIV` は権限情報 |
 
 特定ユーザーがテーブルを読む権限と、サーバー上のファイルを読む権限は別です。ファイルパスやリモートアドレスの権限は [DFQ 権限の確認](/ja/dbms/operations/security/privileges/#verifying-dfq-privileges)を参照してください。照会結果を共有するときは、アカウント名とビュー定義内の業務情報を隠してください。
+
+## M$SYS_STAGES {#stages}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+現在の論理 DB で実行者に表示される[ステージ](/ja/dbms/files/stage/)の定義と実効権限です。`CAN_READ` と `CAN_WRITE` は 1 が DB での許可、0 が拒否を表します。保存先側の権限も別途確認します。
+
+| 列名 | 型 | 説明 |
+|---|---|---|
+| `STAGE_ID` | LONG | 登録 ID。再登録すると変わる |
+| `DATABASE_ID` | LONG | 論理 DB の ID |
+| `OWNER_NAME` | VARCHAR | ステージ所有者 |
+| `NAME` | VARCHAR | ステージ名 |
+| `PROVIDER` | VARCHAR | 保存先の種類。LOCAL や S3 など |
+| `ACCESS_MODE` | VARCHAR | READ ONLY または READ WRITE |
+| `LOCATION` | VARCHAR | 登録先。SYS と所有者だけに表示 |
+| `PROFILE` | VARCHAR | S3 プロファイル名。SYS と所有者だけに表示 |
+| `CAN_READ` | INTEGER | 実行者の実効読み取り権限 |
+| `CAN_WRITE` | INTEGER | 実行者の実効書き込み権限 |
+| `COMMENT` | VARCHAR | 登録時のコメント |
+| `CREATED_TIME` | DATETIME | 作成日時 |
+| `MODIFIED_TIME` | DATETIME | 最終変更日時 |
+| `ENABLED` | INTEGER | 有効状態。0 なら SYS もファイルにアクセス不可 |
+
+```sql
+SELECT OWNER_NAME, NAME, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
+FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
+```
+
+## M$SYS_STAGE_GRANTS {#stage-grants}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+明示的に付与した権限ごとに 1 行を返します。SYS と所有者にはそのステージの全付与記録が表示されます。それ以外の利用者には自分が受けた権限だけが表示されます。所有権に由来する権限は記録に含まれません。
+
+| 列名 | 型 | 説明 |
+|---|---|---|
+| `STAGE_ID` | LONG | 権限の対象となるステージの ID |
+| `DATABASE_ID` | LONG | 論理 DB の ID |
+| `OWNER_NAME` | VARCHAR | ステージ所有者 |
+| `STAGE_NAME` | VARCHAR | ステージ名 |
+| `GRANTOR_NAME` | VARCHAR | 権限を付与したアカウント |
+| `GRANTEE_NAME` | VARCHAR | 権限を付与されたアカウント |
+| `PRIVILEGE` | VARCHAR | 明示的に付与された READ または WRITE |
+| `GRANTED_TIME` | DATETIME | 付与日時 |
+
+```sql
+SELECT S.OWNER_NAME, S.NAME, S.ENABLED, S.ACCESS_MODE,
+       G.GRANTEE_NAME, G.PRIVILEGE
+FROM M$SYS_STAGES S JOIN M$SYS_STAGE_GRANTS G
+  ON S.DATABASE_ID = G.DATABASE_ID AND S.STAGE_ID = G.STAGE_ID
+WHERE S.OWNER_NAME = 'SYS' AND S.NAME = 'REPORTS'
+ORDER BY G.GRANTEE_NAME, G.PRIVILEGE;
+```
+
+[最初の実習](/ja/dbms/files/stage/quick-start/)の直後には ANALYST の READ と WRITE が 1 行ずつあります。READ ONLY に切り替えても WRITE の行は残ります。`CAN_WRITE` は実行者を対象とするため、ANALYST の実効権限は ANALYST で接続して確認します。
 
 ## M$RETENTION {#mretention}
 

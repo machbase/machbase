@@ -16,6 +16,7 @@ aliases:
 | 操作 | 確認項目 |
 |---|---|
 | 新しいアカウントでログイン | [アカウントとパスワードポリシー](#create-user)、[AUTH KEY](#auth-key) |
+| 名前で保存先を共有 | [GRANT READ, WRITE ON STAGE](/ja/dbms/sql/syntax/stage-syntax/#grant)・[ファイル権限の比較](/ja/dbms/files/stage/privileges/#actions) |
 | 別の工場の DB に値を書き込む | アクティブな DB の `CONNECT` と対象テーブルの[INSERT](#grant-revoke) |
 | サーバー上のファイルを読み込んで取り込む | [ディレクトリの READ](#server-directory-read-privilege)とテーブルの `INSERT` |
 | HTTP・S3 のデータを検索 | [接続先と認証方式ごとの READ](#read-on-endpoint) |
@@ -347,7 +348,7 @@ VIEW の検索時は実行ユーザーの権限を確認します。権限は現
 
 {{< dbms_since "v9.0.0" >}}
 
-現在のデータベースで SYS が既存ユーザーに宛先の COPY 権限を付与します。テーブルやビューには照会権限、READ 入力には別途 READ 権限が必要です。準備済みの文も実行のたびに権限を確認します。
+パスを直接指定する場合は SYS が現在の DB の利用者に COPY を付与します。ステージ出力には [WRITE ON STAGE](/ja/dbms/sql/syntax/stage-syntax/#grant) を使います。テーブルやビューには照会権限、READ 入力には別途 READ 権限が必要です。準備済みの文も実行のたびに権限を確認します。
 
 ```bnf
 <grant> ::= "GRANT" "COPY" "ON" <scope> "TO" <user>

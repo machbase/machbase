@@ -10,6 +10,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+For shared files, check `V$INSERT_RESULT` and `V$INSERT_ERRORS` on the same connection immediately after `VALIDATE COPY`. Compare valid and inserted rows in the [three-row stage exercise](/dbms/files/stage/quick-start/#load).
+
 Select validation and then loading in the example below. The same input file produces different write counts.
 
 {{< dbms-lab "validate" "Compare row counts at each error stage" >}}

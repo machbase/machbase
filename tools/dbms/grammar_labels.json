@@ -658,5 +658,65 @@
   "자기 참조가 있는 정의의 초기항과 재귀항은 Standard의 TRANSACTION 입력만 허용합니다.": {
     "en": "In a recursive definition, both the anchor and recursive terms accept only TRANSACTION inputs in Standard Edition.",
     "ja": "自己参照する定義の初期項と再帰項に使えるのは、Standard Edition の TRANSACTION 入力だけです。"
+  },
+  "소유자": {
+    "en": "owner",
+    "ja": "所有者"
+  },
+  "STAGE 이름": {
+    "en": "stage name",
+    "ja": "ステージ名"
+  },
+  "기준 위치": {
+    "en": "root location",
+    "ja": "基準パス"
+  },
+  "프로필 이름": {
+    "en": "profile name",
+    "ja": "プロファイル名"
+  },
+  "설명": {
+    "en": "description",
+    "ja": "説明"
+  },
+  "접두어": {
+    "en": "prefix",
+    "ja": "接頭辞"
+  },
+  "마지막 경로": {
+    "en": "last path",
+    "ja": "最後のパス"
+  },
+  "9.0부터 REMAP OWNER 뒤에 INCLUDING STAGES를 지정할 수 있습니다. REPLACE는 맨 끝에 둡니다.": {
+    "en": "In 9.0 and later, you can use INCLUDING STAGES after any REMAP OWNER clauses. Put REPLACE last.",
+    "ja": "9.0 以降では、REMAP OWNER の後に INCLUDING STAGES を指定できます。REPLACE は最後に置きます。"
+  },
+  "SYS가 등록합니다. 위치, 프로필, 설명은 작은따옴표로 묶습니다. 기본 모드는 READ ONLY입니다.": {
+    "en": "Only SYS can register a stage. Use single quotes for the location, profile and comment. READ ONLY is the default.",
+    "ja": "登録できるのは SYS だけです。場所、プロファイル、コメントは一重引用符で囲みます。既定は READ ONLY です。"
+  },
+  "모드는 SYS만 변경할 수 있습니다. 이름은 SYS 또는 소유자가 변경합니다.": {
+    "en": "Only SYS can change the mode. SYS or the owner can rename the stage.",
+    "ja": "モードを変更できるのは SYS だけです。名前は SYS または所有者が変更できます。"
+  },
+  "등록과 부여된 권한을 제거합니다. 원본과 출력 파일은 남습니다.": {
+    "en": "Removes the stage definition and grants. Source and output files remain in storage.",
+    "ja": "登録と付与済みの権限を削除します。入力ファイルと出力ファイルは残ります。"
+  },
+  "현재 DB에서 이 계정에 보이는 STAGE를 확인합니다.": {
+    "en": "Lists the stages visible to this account in the current database.",
+    "ja": "現在のデータベースでこのアカウントに表示されるステージを一覧にします。"
+  },
+  "위치와 프로필은 SYS와 소유자에게만 표시됩니다.": {
+    "en": "Only SYS and the owner can see the location and profile.",
+    "ja": "場所とプロファイルが表示されるのは SYS と所有者だけです。"
+  },
+  "PREFIX와 AFTER는 작은따옴표로 묶습니다. LIMIT은 1~10,000이며 기본값은 1,000입니다.": {
+    "en": "Use single quotes for PREFIX and AFTER. LIMIT accepts 1 to 10,000 and defaults to 1,000.",
+    "ja": "PREFIX と AFTER の値は一重引用符で囲みます。LIMIT は 1～10,000 で、既定値は 1,000 です。"
+  },
+  "두 권한을 함께 지정할 때는 쉼표로 구분하고 같은 권한을 반복하지 않습니다.": {
+    "en": "Separate two privileges with a comma. Specify each privilege only once.",
+    "ja": "2 つの権限はカンマで区切り、それぞれ 1 回だけ指定します。"
   }
 }

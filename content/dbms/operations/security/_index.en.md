@@ -39,7 +39,8 @@ If the equipment dashboard signs in but cannot read a table, check the target da
 | Display sensor history on a production dashboard | `CONNECT` on the target database and `SELECT` on the table |
 | Insert rows from an ingestion app | `INSERT` on the table and input type support in the selected API |
 | Validate and load a CSV file | [Server file access and INSERT on the target](/dbms/operations/security/privileges/#load-permissions) |
-| Export a report file | [SELECT on source data and COPY on the output location](/dbms/operations/security/privileges/#grant-copy--revoke-copy) |
+| Read or write at a shared location | [Stage ownership, READ and WRITE](/dbms/operations/security/privileges/#stage-access) |
+| Export to a direct path | [SELECT on source data and COPY on the output location](/dbms/operations/security/privileges/#grant-copy--revoke-copy) |
 | Inspect a read-only backup | [Mount administration and backup query privileges](/dbms/operations/security/privileges/#database-privileges-mount) |
 
 After changing accounts or access scope, use a separate test environment and an account with the application’s actual privileges. Verify that required tasks succeed and unauthorized ones are denied. Use the steps in [server startup and connection failures](/dbms/troubleshooting/server-connection/).

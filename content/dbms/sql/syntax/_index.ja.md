@@ -16,6 +16,7 @@ aliases:
 | 操作 | よく使う構文 |
 |---|---|
 | オブジェクトの作成・変更 | [CREATE TABLE](/ja/dbms/sql/syntax/ddl-syntax/#rail-create-table) · [INDEX](/ja/dbms/sql/syntax/index-syntax/) · [VIEW](/ja/dbms/sql/syntax/view-syntax/) |
+| ファイルの場所を共有 | [STAGE](/ja/dbms/sql/syntax/stage-syntax/)・[READ](/ja/dbms/sql/syntax/read-syntax/)・[COPY](/ja/dbms/sql/syntax/copy-syntax/) |
 | 行の挿入・更新・削除 | [DML](/ja/dbms/sql/syntax/dml-syntax/) · [VALIDATE](/ja/dbms/sql/syntax/validate/) · [COPY](/ja/dbms/sql/syntax/copy-syntax/) |
 | 検索と集計 | [SELECT](/ja/dbms/sql/syntax/select-syntax/) · [WITH](/ja/dbms/sql/syntax/cte-syntax/) · [OVER](/ja/dbms/sql/syntax/window-function-over-syntax/) |
 | 時系列処理 | [JOIN](/ja/dbms/sql/syntax/time-series-join-syntax/) · [SAMPLE BY](/ja/dbms/sql/syntax/sample-fill-syntax/) · [LATEST ON](/ja/dbms/sql/syntax/latest-on-syntax/) |
@@ -51,6 +52,7 @@ SELECT E'a\n;b' /* ; */;
 | 構文 | 分類 | 説明 |
 |------|------|------|
 | [CREATE TABLE](/ja/dbms/sql/syntax/ddl-syntax/#create-table) | DDL | LOG/TAG/LOOKUP/VOLATILE/TRANSACTION テーブルの作成 |
+| [STAGE](/ja/dbms/sql/syntax/stage-syntax/) | DDL・権限 | ファイルの場所の登録と共有 |
 | [DROP TABLE](/ja/dbms/sql/syntax/ddl-syntax/#drop-table) | DDL | テーブルの削除 |
 | [ALTER TABLE](/ja/dbms/sql/syntax/ddl-syntax/#alter-table) | DDL | テーブルスキーマの変更（列の追加・削除・変更・名前変更） |
 | [TRUNCATE TABLE](/ja/dbms/sql/syntax/ddl-syntax/#truncate-table) | DDL | テーブルの全データを削除 |
@@ -122,6 +124,12 @@ SELECT E'a\n;b' /* ; */;
 - [VECTOR 型](/ja/dbms/sql/types/vector/)
 - [ベクトル、テキスト、Hybrid 検索](/ja/dbms/sql/syntax/search-syntax/)
 - [再帰 CTE](/ja/dbms/sql/syntax/cte-syntax/#recursive-cte)
+
+## ファイルの場所を共有する STAGE {#stage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[STAGE の構文と構文図](/ja/dbms/sql/syntax/stage-syntax/)・[共有ファイルを開く](/ja/dbms/files/stage/#shared)・[一覧と複数ファイル](/ja/dbms/files/stage/listing/)
 
 ## DFQ によるファイルの直接照会 {#direct-file-query-with-dfq}
 

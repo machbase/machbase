@@ -1,4 +1,4 @@
-<div class="nav-cards">
+<div class="nav-cards{{ if eq (.Get "columns") "3" }} nav-cards-three{{ end }}">
 {{- range split (trim .Inner "\n ") "\n" -}}
   {{- if . }}
     {{- $entry := split . "|" -}}

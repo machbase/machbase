@@ -69,6 +69,8 @@ For exact `-F` syntax and loader options, use the [machloader Command and Option
 
 ## When COPY or INSERT SELECT loads only some rows {#check-insert}
 
+If `FROM FILE '@SYS.PLC_DATA/…'` fails before the file opens, check the [stage status and READ grant](/dbms/files/stage/operations/) and INSERT on the target table. If the file opened, inspect the following results in the same session.
+
 {{< dbms_since "v9.0.0" >}}
 
 In Standard Edition, keep **the physical connection you used for validation or loading**. If you return it to the pool or run another `VALIDATE` or `ON ERROR IGNORE` operation first, earlier error details may become unavailable.

@@ -18,13 +18,16 @@ Prepared statements recheck privileges on every execution.
 
 | Operation | Source privileges | Destination privileges |
 |---|---|---|
+| [Export to a stage](/dbms/files/stage/quick-start/#export) | Table SELECT or source stage READ | READ WRITE mode and WRITE on the destination stage |
 | Export query results from a table or view | SELECT | COPY on the target DIRECTORY or ENDPOINT |
-| Convert a file to another format | [READ on the source](/dbms/files/read/operations/) | COPY on the destination |
+| Convert between file formats | [Source READ](/dbms/files/read/operations/) | COPY on a direct destination or WRITE on a stage |
 | Read an exported file again | READ on the file just saved | None |
 | Load a table with `COPY FROM FILE` | READ on the file | [INSERT on the target table](/dbms/files/read/operations/#load-access) |
 
 Local files also require operating system permissions for the server account. Remote objects require
 permissions from the storage service.
+
+WRITE on a stage and COPY on a direct path are independent. Both require write access in the underlying storage.
 
 DIRECTORY covers the absolute directory and its descendants. ENDPOINT matches the HTTPS scheme,
 host, effective port and credential source. The default port is 443. Omit paths, queries and host

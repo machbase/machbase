@@ -12,6 +12,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+{{< dbms-figure "file" >}}
+
 Inspect the readings first. Save them only after checking the keys, timestamps, and counts. In
 particular, **all history for the same device** and **the latest reading as of a given time** require
 different queries.

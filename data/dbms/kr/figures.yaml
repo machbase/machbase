@@ -50,6 +50,19 @@ ingest:
     - [INSERT, 개별 행 입력]
     - [COPY FROM, 파일 적재]
   note: 단순 적재 전에 VALIDATE로 검사할 수 있습니다. 입력 열을 계산하거나 필터링하려면 INSERT SELECT를 사용합니다.
+stage:
+  title: 센서 파일 공유부터 보고서 반출까지
+  labels: [① 위치 공유, ② SQL 조회, ③ 결과 활용]
+  left:
+    - [서버 디렉터리 · NAS, 목록 · 읽기 · 신규 쓰기]
+    - [S3, 프로필 · 조건부 생성]
+    - [HTTP · FTP · TFTP, 지정한 파일 읽기 전용]
+  core: ['@SYS.PLC_DATA', READ로 part-01.csv 조회, 센서별 평균 계산]
+  right:
+    - [결과 확인, M1 · 22.0 / M2 · 25.0]
+    - [원본 3행 적재, COPY FROM FILE]
+    - [보고서 2행 반출, COPY TO FILE]
+  note: 입력용 PLC_DATA는 읽기 전용입니다. 집계 결과는 쓰기가 허용된 별도 STAGE인 REPORTS에 저장합니다. 원본을 테이블에 적재하는 단계는 선택 사항입니다.
 file:
   title: 조회·적재·반출의 방향
   labels: [데이터 원본, 검색과 변환, 출력 목적지]

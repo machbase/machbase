@@ -23,6 +23,8 @@ aliases:
 
 {{< sql_syntax name="copy-from-file" >}}
 
+[ステージからの入力](/ja/dbms/files/stage/quick-start/#load)は `FROM FILE '@SYS.PLC_DATA/part-01.csv'` と指定します。同じステージ内なら複数のファイルを指定できます。入力元の READ と対象テーブルの INSERT が必要です。
+
 [ロード実習](/ja/dbms/ingestion/validate-load/) · [権限](/ja/dbms/files/read/operations/#load-access)
 
 Standard Edition では DB サーバーから読み取れるファイルと作成済みの対象テーブルが必要です。ファイルパスを一重引用符で囲みます。入力元と対象の列順が異なる場合は、**対象列リストと BY NAME のどちらか一方**を選択します。明示的な対象列リストはテーブル名の後に、`BY NAME` はファイルオプションの後に指定します。
@@ -85,14 +87,17 @@ SELECT を括弧で囲み、サーバー上のパスまたは URI を 1 つ、�
 | 宛先 | CREATE（既定） | REPLACE |
 | --- | --- | --- |
 | パスまたは file URI | 新規作成 | 構文エラー |
-| S3 | 条件付き作成 | 作成または置換 |
+| S3 URI | 条件付き作成 | 作成または置換 |
 | HTTPS PUT | `If-None-Match: *` | 無条件 PUT |
+| [ステージ](/ja/dbms/files/stage/quick-start/#export) | 新規作成のみ | 使用不可 |
+
+`TO FILE '@SYS.REPORTS/avg.parquet'` には、書き込み可能なステージへの `WRITE` 権限が必要です。S3 ステージは登録したプロファイルを使用し、`WITH` では変更できません。次のオプションは S3 URI を直接指定した場合のものです。
 
 WITH は S3 の場合だけ、`WITH ('target.s3.profile=archive-writer')` のようにオプションを 1 つ指定します。同名の列は別名で区別し、未対応の型は CAST で変換します。列順は SELECT リストに従います。行の順序を固定するには、ORDER BY に同順位を区別するキーまで指定します。
 
 ### 権限 {#privileges}
 
-現在のデータベースで SYS が既存ユーザーに宛先の COPY 権限を付与します。テーブルやビューには照会権限、READ 入力には別途 READ 権限が必要です。準備済みの文も実行のたびに権限を確認します。
+パスや URI を直接指定するときは、SYS が現在の DB の利用者に宛先の COPY 権限を付与します。テーブルやビューには照会権限、READ 入力には別途 READ 権限が必要です。準備済みの文も実行のたびに権限を確認します。
 
 ```bnf
 <grant> ::= "GRANT" "COPY" "ON" <scope> "TO" <user>

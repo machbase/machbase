@@ -18,12 +18,15 @@ aliases:
 
 | 실행할 작업 | 원본에 필요한 권한 | 출력에 필요한 권한 |
 |---|---|---|
+| [STAGE에 반출](/kr/dbms/files/stage/quick-start/#export) | 테이블 SELECT 또는 입력 STAGE의 READ | 출력 STAGE의 READ WRITE 모드와 WRITE 권한 |
 | 테이블·뷰 결과 반출 | SELECT | 대상 DIRECTORY 또는 ENDPOINT의 COPY |
-| 파일을 읽어 다른 파일로 변환 | [원본 READ](/kr/dbms/files/read/operations/) | 대상 COPY |
+| 파일 형식 변환 | [원본 READ](/kr/dbms/files/read/operations/) | 직접 경로 COPY 또는 STAGE WRITE |
 | 저장한 파일을 다시 조회 | 방금 저장한 파일의 READ | 없음 |
 | `COPY FROM FILE`로 테이블 적재 | 파일 READ | [대상 테이블 INSERT](/kr/dbms/files/read/operations/#load-access) |
 
 로컬 파일에는 서버 실행 계정의 OS 권한, 원격 객체에는 저장소가 요구하는 권한도 필요합니다.
+
+STAGE에 부여한 WRITE와 직접 경로에 부여한 COPY는 서로 독립적입니다. 저장소에서 쓰기를 허용해야 하는 조건은 같습니다.
 
 DIRECTORY는 절대경로로 지정한 디렉터리와 그 하위에 적용됩니다. ENDPOINT는 HTTPS 스킴, 호스트, 유효 포트, 자격증명 출처를 비교합니다. 기본 포트는
 443입니다. 경로, 쿼리, 호스트 패턴은 지정할 수 없습니다. 객체 키 제한은 스토리지에서 설정합니다.

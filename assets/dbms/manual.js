@@ -10,6 +10,10 @@
     insert: 'dml-syntax#insert-into', insertinto: 'dml-syntax#insert-into',
     insertselect: 'dml-syntax#insert-select', update: 'dml-syntax#update', delete: 'dml-syntax#delete',
     copy: 'copy-syntax', copyto: 'copy-syntax#copy-to', dml: 'dml-syntax', ddl: 'ddl-syntax',
+    createstage: 'stage-syntax#create', alterstage: 'stage-syntax#alter', dropstage: 'stage-syntax#drop',
+    showstages: 'stage-syntax#show', descstage: 'stage-syntax#desc', liststage: 'stage-syntax#list',
+    grantonstage: 'stage-syntax#grant', revokeonstage: 'stage-syntax#revoke',
+    includingstages: 'backup-restore-mount-syntax#restore',
     createtable: 'ddl-syntax#create-table', altertable: 'ddl-syntax#alter-table',
     droptable: 'ddl-syntax#drop-table', createindex: 'ddl-syntax#create-index',
     dropindex: 'ddl-syntax#drop-index', truncatetable: 'ddl-syntax#truncate-table',
@@ -17,6 +21,9 @@
     cte: 'cte-syntax', seriesby: 'series-syntax', over: 'window-function-over-syntax'
   };
   for (const [key, route] of Object.entries(syntax)) direct.set(key, 'sql/syntax/'+route);
+  direct.set('msysstages', 'reference/system-catalog/meta#stages');
+  direct.set('msysstagegrants', 'reference/system-catalog/meta#stage-grants');
+  direct.set('stagechanged', 'files/stage/operations#errors');
   for (const key of ['asof','lt','nearest','window','horizon','splice','interpolate']) {
     direct.set(key+'join', 'query/joins/'+key);
     if (!direct.has(key)) direct.set(key, 'query/joins/'+key);

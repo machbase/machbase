@@ -33,6 +33,7 @@ Parquet, HDF5 for HDF5 output and libcurl for remote destinations.
 | INVALID_OPTION | Check clause order, mode, type, precision, aliases and S3 options. |
 | ACCESS_DENIED | Check source and destination grants, endpoint, credential source and filesystem access. |
 | DESTINATION_EXISTS | Choose a new name if the local file already exists or the final conditional create conflicts. |
+| STAGE · MODE REPLACE | Stage output cannot overwrite a file. [Choose a new name and check WRITE](/dbms/files/stage/operations/#errors). |
 | LIMIT_EXCEEDED | Narrow the query or check the temporary space limit and S3 part count. |
 | IO_ERROR | Check disk, encoding, TLS and upload response. Generic HTTP 409, REPLACE 409/412 and intermediate S3 failures are upload errors. |
 | COMPLETION_UNKNOWN | Check object existence, contents and version before retrying. The write may have succeeded. |

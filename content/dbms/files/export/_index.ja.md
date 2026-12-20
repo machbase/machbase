@@ -12,6 +12,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+共有フォルダーに保存する場合は[ステージへの出力と再照会](/ja/dbms/files/stage/quick-start/#export)を参照してください。作成には `WRITE`、結果の確認には `READ` が必要です。
+
 Machbase 9.0 Standard Edition の DFE（Direct File Export）は 1 回の SELECT の結果を 1 つのファイルまたはオブジェクトに保存します。
 分析者がテーブルに直接アクセスできない場合は、管理者が必要なセンサーと期間だけを選んで出力できます。
 

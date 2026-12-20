@@ -60,20 +60,22 @@ Table privileges control DML on a specific table.
 |---|---|
 | `READ ON DIRECTORY` | Read local files in the specified server directory and its subdirectories. |
 | `READ ON ENDPOINT` | Read remote files when both the connection address and authentication source match. |
+| `READ ON STAGE` | List files and read schemas and data in a stage |
+| `WRITE ON STAGE` | Create files in READ WRITE mode. Reading needs a separate grant. |
 
 In Standard Edition, privileges are granted per current database and per user. Reading through a view applies the executing user's READ privileges as well. For the granting, revoking, and verification procedures, see [DFQ file reads](/dbms/operations/security/privileges/#dfq-file-reads).
 
 ### Privileges for file operations {#file-actions}
 
-In 9.0 Standard, `READ` covers the input and the `COPY` privilege covers the output location. Although the command is called `COPY ... FROM FILE`, the file privilege it requires is `READ`.
+In 9.0 Standard, input files require `READ`. For output, grant `COPY` on the direct location or `WRITE` on the [stage](/dbms/files/stage/privileges/#actions). These grants are independent.
 
 | Task | Check on input | Check on output |
 |---|---|---|
 | Read a file for a query only | `READ` on the input location | Return results to the client. |
 | `VALIDATE COPY` or `COPY ... FROM FILE` | `READ` on the input location | `INSERT` on the target table |
 | `VALIDATE INSERT` or `INSERT ... SELECT` | `SELECT` on the source table or `READ` on the file | `INSERT` on the target table |
-| Save query results with `COPY ... TO FILE`. | `SELECT` on the source table | `COPY` on the output location |
-| Convert one file into another | `READ` on the source location | `COPY` on the output location |
+| Save query results with `COPY ... TO FILE`. | `SELECT` on the source table | Direct `COPY` or stage `WRITE` |
+| Convert one file into another | `READ` on the source location | Direct `COPY` or stage `WRITE` |
 
 For local files, the database server process also needs the appropriate read or write permissions. For remote addresses, check the actual scheme, host, port and authentication method. See [Directory and endpoint output privileges](/dbms/sql/syntax/user-auth-syntax/#grant-copy--revoke-copy) and the [load validation exercise](/dbms/ingestion/validate-load/).
 

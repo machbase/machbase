@@ -1,0 +1,8 @@
+COPY (
+    SELECT NAME, AVG(VALUE) AS AVG_VALUE
+    FROM READ('@SYS.PLC_DATA/part-01.csv',
+              'header=true', 'type.VALUE=DOUBLE')
+    GROUP BY NAME
+) TO FILE '@SYS.REPORTS/avg.parquet' FORMAT PARQUET;
+
+SELECT * FROM READ('@SYS.REPORTS/avg.parquet') ORDER BY NAME;

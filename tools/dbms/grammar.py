@@ -33,6 +33,7 @@ LINKS = {
     '권한':'operations/security/privileges/', '파일 경로':'files/read/multiple-files/',
     '집계 주기':'tables/rollup/','출력 경로':'files/export/', '정렬 기준':'sql/syntax/select-syntax/',
     '표본 함수':'query/subsample/', '페이지 범위':'sql/syntax/select-syntax/',
+    'STAGE 이름':'files/stage/', '기준 위치':'files/stage/storage/',
 }
 LEX = {'UMOUNT':'UMOUNT','LP':'(', 'RP':')','EQ':'=','COMMA':',','T_LPAREN':'(','T_RPAREN':')','T_COMMA':',',
        'T_HINT_BEGIN':'/*+','T_HINT_END':'*/','T_READ_INFER':'READ_INFER',
@@ -122,7 +123,7 @@ def build(engine, lang='kr'):
         return labels[label][lang]
 
     qpp = Path(engine)/'qp/src/qpp'
-    files = ['parse.ly','parse1.ly','qppHintParse.ly','qppLexer.re','qppHintLexer.re']
+    files = ['parse.ly','parse1.ly','qppHintParse.ly','qppLexer.re','qppHintLexer.re','qppStage.c']
     sql,alt,hints = (productions(qpp/f) for f in files[:3])
     lex = {**lexer(qpp/files[3]), **lexer(qpp/files[4])}
     # Contextual IDs (FILE, FORMAT, NAME, RECURSIVE…) are verified using
@@ -255,7 +256,66 @@ def build(engine, lang='kr'):
     show('backup','BACKUP DATABASE','cmd','BACKUP DATABASE backup_time_range INTO DISK EQ STRING','FROM과 TO가 있으면 기간 백업입니다. TAG 기간 백업을 증분 체인의 시작으로 쓰지 마세요.',STRING='<백업 경로>')
     show('incremental','BACKUP DATABASE AFTER','cmd','BACKUP DATABASE AFTER STRING INTO DISK EQ STRING','이전 전체 또는 증분 백업과 새 출력 경로를 구분합니다.',STRING='<백업 경로>')
     show('mount','MOUNT DATABASE','cmd','MOUNT DATABASE STRING TO nm','별칭으로 읽기 전용 조회를 수행합니다.',STRING='<백업 경로>',nm='<별칭>')
-    show('restore','RESTORE DATABASE','cmd','RESTORE DATABASE .*','논리 DB 복원 구문입니다. 인스턴스의 오프라인 복원은 machadmin을 사용합니다.',nm='<DB 이름>',STRING='<백업 경로>')
+    # The two parsers share these rules. The lexer combines SHOW STAGES
+    # and LIST STAGE, and qppStage.c checks contextual ID arguments.
+    def stage_rule(lhs, rhs):
+        row = production(lhs, rhs)
+        if row not in alt[lhs]:
+            raise ValueError(f'parse1.ly does not support {lhs} ::= {rhs}')
+        return row
+
+    stage_words = set(re.findall(r'qppStageWord\(\w+,\s*"([A-Z]+)"\)', (qpp/'qppStage.c').read_text()))
+    required = set('LOCATION PROFILE READ ONLY WRITE COMMENT PREFIX AFTER LIMIT INCLUDING STAGES'.split())
+    if not required <= stage_words:
+        raise ValueError(f'Review contextual STAGE keywords: {required - stage_words}')
+    tokens = (qpp/'qppLexer.re').read_text()
+    for token in ('SHOW_STAGES', 'LIST_STAGE'):
+        if f'TK_{token}' not in tokens:
+            raise ValueError(f'Review STAGE token {token}')
+    stage_rule('restore_options','restore_replace_opt')
+    stage_rule('restore_options','ID ID restore_replace_opt')
+    stage_rule('restore_replace_opt','REPLACE')
+    show('restore','RESTORE DATABASE','cmd','RESTORE DATABASE .* restore_options',
+         '9.0부터 REMAP OWNER 뒤에 INCLUDING STAGES를 지정할 수 있습니다. REPLACE는 맨 끝에 둡니다.',
+         nm='<DB 이름>',STRING='<백업 경로>',restore_options='[INCLUDING STAGES] [REPLACE]')
+    obj = '[<소유자> .] <STAGE 이름>'
+    mode = 'READ { ONLY | WRITE }'
+    create = stage_rule('stage_create','CREATE STAGE if_not_exists_opt index_obj ID STRING')
+    stage_rule('stage_create','stage_create ID STRING')
+    stage_rule('stage_create','stage_create ID ID')
+    stage_rule('cmd','stage_create')
+    add('create-stage','CREATE STAGE',
+        render(create, index_obj=obj, ID='LOCATION', STRING='<기준 위치>') +
+        f' [PROFILE <프로필 이름>] [{mode}] [COMMENT <설명>]',
+        'SYS가 등록합니다. 위치, 프로필, 설명은 작은따옴표로 묶습니다. 기본 모드는 READ ONLY입니다.')
+    rename = stage_rule('cmd','ALTER STAGE index_obj RENAME TO nm')
+    stage_rule('cmd','ALTER STAGE index_obj SET ID ID')
+    add('alter-stage','ALTER STAGE',render(rename[:3],index_obj=obj) +
+        ' { SET ' + mode + ' | ' + render(rename[3:],nm='<새 이름>') + ' }',
+        '모드는 SYS만 변경할 수 있습니다. 이름은 SYS 또는 소유자가 변경합니다.')
+    drop = stage_rule('cmd','DROP STAGE if_exists_opt index_obj')
+    add('drop-stage','DROP STAGE',render(drop,index_obj=obj),
+        '등록과 부여된 권한을 제거합니다. 원본과 출력 파일은 남습니다.')
+    stage_rule('cmd','SHOW_STAGES')
+    add('show-stages','SHOW STAGES','SHOW STAGES','현재 DB에서 이 계정에 보이는 STAGE를 확인합니다.')
+    desc = stage_rule('cmd','DESC STAGE index_obj')
+    add('desc-stage','DESC STAGE',render(desc,index_obj=obj),
+        '위치와 프로필은 SYS와 소유자에게만 표시됩니다.')
+    stage_rule('stage_list','LIST_STAGE index_obj')
+    stage_rule('stage_list','stage_list ID STRING')
+    stage_rule('cmd','stage_list')
+    stage_rule('cmd','stage_list LIMIT INTEGER')
+    add('list-stage','LIST STAGE','LIST STAGE ' + obj +
+        ' [PREFIX <접두어>] [AFTER <마지막 경로>] [LIMIT <정수>]',
+        'PREFIX와 AFTER는 작은따옴표로 묶습니다. LIMIT은 1~10,000이며 기본값은 1,000입니다.')
+    for action, direction in [('GRANT','TO'), ('REVOKE','FROM')]:
+        tail = f'ON STAGE index_obj {direction} nm'
+        rule = stage_rule('cmd', f'{action} ID {tail}')
+        stage_rule('cmd', f'{action} ID COMMA ID {tail}')
+        add(action.lower()+'-stage',action+' ON STAGE',
+            action+' { READ [ , WRITE ] | WRITE [ , READ ] } ' +
+            render(rule[2:],index_obj=obj,nm='<사용자>'),
+            '두 권한을 함께 지정할 때는 쉼표로 구분하고 같은 권한을 반복하지 않습니다.')
     show('grant','GRANT','cmd','GRANT priv_list ON table_obj TO username','테이블 권한을 부여하는 형태입니다.')
     show('revoke','REVOKE','cmd','REVOKE priv_list ON grant_target FROM username','필요한 권한과 영향을 확인한 후 회수하세요.')
     show('database','CREATE DATABASE','cmd','CREATE DATABASE .*','Standard의 논리 DB에 사용할 이름을 정합니다.',nm='<DB 이름>')

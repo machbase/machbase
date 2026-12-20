@@ -35,6 +35,10 @@ aliases:
 
 ### 이미지별 사용 경로 {#image-type}
 
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[STAGE](/kr/dbms/files/stage/operations/#restore)의 외부 파일과 프로필 키는 백업 범위 밖입니다. 다른 논리 DB로 복원할 때 `INCLUDING STAGES`를 생략하면 비활성입니다. 마운트한 백업에서는 STAGE를 통해 파일을 열 수 없습니다.
+
 다음 표는 Standard의 사용 경로입니다. Cluster에서 백업이 가능해도
 같은 이미지에 아래의 Standard 전용 마운트와 복원 명령을 적용할 수 있다는 뜻은 아닙니다.
 

@@ -1,5 +1,5 @@
 ﻿元のタイトル,元のパス,現在のタイトル,主なパス,関連文書数,最低バージョンの表示数,動作変更の表示数,サポート終了の表示数,関連文書
-Machbase DBMS 統合マニュアル,/ja/dbms/,Machbase V9 · エッジで稼働する産業用データプラットフォーム,/ja/dbms/,2,23,0,2,/ja/dbms/reference/manual-map/ /ja/dbms/release-notes/
+Machbase DBMS 統合マニュアル,/ja/dbms/,Machbase DBMS 9.0 · 高性能リアルタイムデータベース技術ガイド,/ja/dbms/,2,23,0,2,/ja/dbms/reference/manual-map/ /ja/dbms/release-notes/
 11. AIベクトル検索とGraphRAG,/ja/dbms/ai-search-graphrag/,AI とベクトル検索,/ja/dbms/ai-search/,0,1,0,0,
 11.8 アプリケーション連携,/ja/dbms/ai-search-graphrag/application-integration/,アプリケーションでのベクトル検索と再帰 SQL,/ja/dbms/ai-search/application-integration/,0,1,0,0,
 11.3 自分の文書で検索とRAGを作る,/ja/dbms/ai-search-graphrag/document-rag/,自分の保全文書で RAG を構築する,/ja/dbms/ai-search/document-rag/,0,1,0,0,
@@ -264,7 +264,7 @@ SQLSTATE 一覧,/ja/dbms/reference/sqlstate/,SQLSTATE 一覧,/ja/dbms/reference/
 20.6.2 テーブルタイプ別機能サポート表,/ja/dbms/reference/support-scope-constraints/table-types-type/,テーブル別の SQL 機能比較,/ja/dbms/reference/support-scope-constraints/table-types-type/,0,2,0,0,
 20.6.4 TAGデータUPDATEサポート表,/ja/dbms/reference/support-scope-constraints/tag-data-update/,TAG 測定値の訂正条件,/ja/dbms/reference/support-scope-constraints/tag-data-update/,0,2,0,0,
 20.3 システムカタログリファレンス,/ja/dbms/reference/system-catalog/,システムカタログでの状態確認,/ja/dbms/reference/system-catalog/,0,2,0,0,
-20.3.1 メタデータテーブル辞典,/ja/dbms/reference/system-catalog/meta/,M$SYS のテーブル定義とインデックス定義,/ja/dbms/reference/system-catalog/meta/,0,8,0,0,
+20.3.1 メタデータテーブル辞典,/ja/dbms/reference/system-catalog/meta/,M$SYS · テーブル、索引、ステージの定義,/ja/dbms/reference/system-catalog/meta/,0,8,0,0,
 20.3.5 検索インデックスの状態とIVFメモリ,/ja/dbms/reference/system-catalog/search-indexes/,V$TEXT_INDEXES とベクトルインデックスの状態,/ja/dbms/reference/system-catalog/search-indexes/,0,1,0,0,
 20.3.6 仮想テーブルの完全リファレンス,/ja/dbms/reference/system-catalog/virtual-table-full/,V$ 仮想テーブルの列一覧,/ja/dbms/reference/system-catalog/virtual-table-full/,0,4,0,1,
 20.3.2 仮想テーブル辞典,/ja/dbms/reference/system-catalog/virtual/,目的別に選ぶ V$ ビュー,/ja/dbms/reference/system-catalog/virtual/,0,1,0,7,

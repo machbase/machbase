@@ -16,7 +16,7 @@ whats-new/upgrade|8.7에서 9.0으로 이전|파일 호환성, 애플리케이�
 ingestion/validate-load|오류 행을 찾아 재처리|파일 검사부터 선별 적재, 오류 행 수정까지
 cookbook/building|설비 계층과 센서 결합|건물별 사용량을 계산하고 중복 집계 방지
 query/joins|시각이 다른 기록 비교|직전 상태, 보간값, 변화 시점과 구간 통계 구분
-files|산업 파일 분석|원격 파일 조회와 배열·이미지 데이터 교환
+files|화일 공유/조회/반출|STAGE로 위치를 공유하고 원격 파일과 배열·이미지 데이터를 SQL로 처리
 ai-search|기술 문서 검색|키워드, 벡터, 관계 탐색으로 정비 근거 확인
 {{< /dbms-cards >}}
 
@@ -34,6 +34,7 @@ ai-search|기술 문서 검색|키워드, 벡터, 관계 탐색으로 정비 근
 
 ## 조회·적재·반출
 
+- **위치 공유** [STAGE](/kr/dbms/files/stage/)에 저장소를 등록하고 사용자별로 읽기와 쓰기를 허용합니다. `@SYS.PLC_DATA/part-01.csv`처럼 소유자와 이름으로 원본을 지정합니다.
 - **파일 조회** [READ](/kr/dbms/files/read/)로 테이블에 넣기 전 파일의 구조를 확인합니다. 같은 방식의 [여러 URI](/kr/dbms/files/read/multiple-files/)를 함께 읽을 수 있습니다.
 - **원본 바이트** [MCAP 이미지](/kr/dbms/cookbook/mcap-image/)를 문자열 변환 없이 읽습니다.
 - **적재** [COPY FROM FILE](/kr/dbms/ingestion/copy/)과 [INSERT SELECT](/kr/dbms/ingestion/transform/)의 입력을 `VALIDATE`로 검사합니다.

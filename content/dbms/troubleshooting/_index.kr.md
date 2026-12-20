@@ -20,6 +20,7 @@ aliases:
 troubleshooting/server-connection|서버 기동·연결·인증 실패|로컬 접속과 원격 접속의 차이, 계정과 인증 방식 확인
 troubleshooting/express-3038|오류 3038로 SELECT 차단|Express에서 SYS로도 조회할 수 없을 때 로그로 판정
 troubleshooting/item|입력은 끝났는데 행이 누락됨|APPEND, machloader, COPY에서 거부된 원본을 찾고 재처리
+files/stage/operations|STAGE 파일을 열거나 저장할 수 없음|공유 위치, 계정별 권한, 파일 충돌과 복원 상태 확인
 troubleshooting/performance|조회 지연·빈 결과·메모리 부족|시간 범위, 실행 계획, 트랜잭션 경합과 자원 확인
 troubleshooting/rollup|원본과 ROLLUP 결과 불일치|새 입력의 처리 지연과 과거 데이터 보정 구분
 troubleshooting/tie-conflict|시계열 SQL 동률 오류 2391|같은 시각의 두 후보에서 선택할 행을 정하는 방법
