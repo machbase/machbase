@@ -25,7 +25,6 @@ Machbase DBMS 통합 매뉴얼,/kr/dbms/,Machbase DBMS 9.0 · 고성능 실시�
 15. 개발 및 애플리케이션 연동,/kr/dbms/development-tools-integration/,개발 및 연동,/kr/dbms/connect/,0,2,0,1,
 15.4 Machbase SQLCLI와 ODBC,/kr/dbms/development-tools-integration/cli-odbc/,Machbase SQLCLI와 ODBC,/kr/dbms/connect/cli-odbc/,0,7,0,1,
 15.2 공통 연동 개념,/kr/dbms/development-tools-integration/concepts-common/,연결·바인딩·트랜잭션의 기본 원칙,/kr/dbms/connect/concepts-common/,0,5,0,0,
-15.2.1 Embedded API 사용법,/kr/dbms/development-tools-integration/concepts-common/embedded/,Embedded API로 시간 값 바인딩과 조회,/kr/dbms/connect/concepts-common/embedded/,0,1,0,0,
 15.10 데이터 입력과 반출,/kr/dbms/development-tools-integration/data-input-load-export/,앱에서 데이터 입력과 파일 반출,/kr/dbms/connect/data-input-load-export/,0,4,0,0,
 15.10.1 Sparse ARRAY와 선택 컬럼 Append API,/kr/dbms/development-tools-integration/data-input-load-export/array-append/,희소 ARRAY와 선택 컬럼 Append,/kr/dbms/connect/data-input-load-export/array-append/,0,2,0,0,
 15.9 Go,/kr/dbms/development-tools-integration/go/,Go의 database/sql 드라이버,/kr/dbms/connect/go/,0,5,0,0,

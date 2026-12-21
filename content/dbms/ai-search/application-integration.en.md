@@ -414,10 +414,6 @@ SQLRETURN insert_vector(SQLHSTMT stmt) {
 
 For V2 APPEND the payload length must equal the declared dimension multiplied by 4 bytes. Never pass a VECTOR to the older `SQLAppendData(void**)` interface, which has no length argument.
 
-Embedded C uses `mVector` of `MachEngineBindParam` and `MachEngineAppendParam`, together with the `MachBindParam`, `MachAppendData`, and `MachColumnDataVector` paths.
-
-In the MachEngine public API, 0 means success. Failures return a **nonzero error code that can be positive**. Checking only for `<0` misses those failures.
-
 ## SDK-specific behavior {#sdk-specific-behavior}
 
 Rules for NULL elements, SQL NULL, array copying, and metadata vary by SDK.

@@ -140,7 +140,6 @@ v8.5 보관본에서 [HTTP로 데이터 조회](/kr/dbms-8.5/table-types/tag-tab
 |-----------|------|
 | Machbase SQLCLI | `<machbase_sqlcli.h>`의 `SQL*` API. ODBC와는 별도의 API 집합입니다. |
 | ODBC, JDBC 및 언어별 SDK | Python, Go, Node.js, .NET을 포함한 지원 드라이버를 계속 사용할 수 있습니다. |
-| MachEngine API | 기존 `Mach*` API를 계속 사용할 수 있습니다. |
 | PVO Cache | 실행 계획 객체를 재사용하는 캐시이며 제거된 Result Cache와 다른 기능입니다. |
 | Coordinator 관리 REST | 데이터 SQL REST가 아닌 관리용 API입니다. Coordinator의 `/admin/` 경로를 계속 사용할 수 있습니다. |
 

@@ -195,8 +195,6 @@ UNKNOWN は実行時の値で決まります。結果型が変わる場合があ
 Native 4.0.5
 以降で取り消しキーを受け取った接続は再ログインせず次の文を実行できます。配列実行では処理済みの行が残るため再試行前に各行を確認します。完了を待ち設定を復元してから接続をプールに返します。
 
-[Embedded API で型とエラーを確認する](/ja/dbms/connect/concepts-common/embedded/)
-
 ### 段階別の取り消し確認 {#check-cancellation-by-stage}
 
 準備、実行、配列実行、FETCH 中に取り消せます。遅れて到着した要求は次の文に影響しません。文指定は対象文だけ、接続指定は現在の要求を対象にします。SQLCLI は HY008 を返します。JDBC
@@ -233,7 +231,6 @@ INSERT と UPDATE は入力先の列型を確認します。前回実行の型�
 | SDK | Prepare | Execute |
 |---|---|---|
 | SQLCLI | SQLDescribeParam, SQL_UNKNOWN_TYPE | SQLDescribeCol |
-| Embedded | MachParamInfo, MACH_DATA_TYPE_UNKNOWN | MachColumnType |
 | JDBC | getParameterMetaData(), UNKNOWN, Types.OTHER | ResultSet.getMetaData() |
 | Python | describe_parameters(sql) | cur.column_metadata |
 | Node.js | stmt.getParameters(), spinerType | stmt.getColumns() |

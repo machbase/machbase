@@ -71,7 +71,7 @@ The links below go directly to **connection tests** for each language.
 
 | Environment | Reference |
 |---|---|
-| Native C/C++ or ODBC | [SQLCLI](/dbms/connect/cli-odbc/#first-query), [Embedded](/dbms/connect/concepts-common/embedded/) |
+| Native C/C++ or ODBC | [SQLCLI](/dbms/connect/cli-odbc/#first-query) |
 | Java/Spring | [JDBC](/dbms/connect/jdbc/#first-query), [connection pooling](/dbms/connect/jdbc/transaction-pooling/) |
 | Python | [Python DB-API](/dbms/connect/python/#first-query) |
 | Node.js and TypeScript | [TypeScript client](/dbms/connect/node-js-typescript/#first-query) |
@@ -100,7 +100,7 @@ The links below go directly to **connection tests** for each language.
 |---|---|
 | `VALIDATE COPY`, `VALIDATE INSERT ... SELECT` | Read the single summary row and close the result. The number of rows written is 0. |
 | `COPY FROM FILE`, `INSERT ... SELECT` | Check the affected row count. After a load with `ON ERROR IGNORE`, read the diagnostic views before returning the connection. |
-| `COPY TO FILE` | Read the affected row count. The Embedded API reports 0 result columns, so skip fetch. Verify the export with a separate `SELECT ... FROM READ(...)`. |
+| `COPY TO FILE` | Read the affected row count. Verify the export with a separate `SELECT ... FROM READ(...)`. |
 
 [Ingestion and export APIs](/dbms/connect/data-input-load-export/) · [Read validation results](/dbms/files/read/clients/#validate-client) · [Run COPY TO FILE](/dbms/files/export/clients/)
 

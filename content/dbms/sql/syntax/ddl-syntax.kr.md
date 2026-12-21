@@ -587,7 +587,7 @@ ROLLUP·RETENTION DDL에는 선행 커밋이 적용됩니다. DELETE로 지운 T
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
-`SQLPrepare`와 `MachPrepare`는 커밋하지 않습니다. 객체와 권한 검사는 실행까지 미뤄질 수 있습니다. 트랜잭션 밖에서 준비해도 실행할 때 BEGIN이 열려 있으면 `SQLExecute`, `MachExecute`와 직접 실행에 선행 커밋이 적용됩니다.
+`SQLPrepare`는 커밋하지 않습니다. 객체와 권한 검사는 실행까지 미뤄질 수 있습니다. 트랜잭션 밖에서 준비해도 실행할 때 BEGIN이 열려 있으면 `SQLExecute`와 직접 실행에 선행 커밋이 적용됩니다.
 
 ALTER SESSION, ALTER SYSTEM, EXPLAIN, 백업·복원, MOUNT·UMOUNT, 인덱스 완료 대기, 트랜잭션 제어문에는 이 규칙을 적용하지 않습니다. 각
 명령의 실행 조건과 에디션별 제약은 유지됩니다.

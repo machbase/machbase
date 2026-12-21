@@ -136,7 +136,6 @@ SELECT CAST(TO_DATE('2024-01-01T02:00:00Z') AS DATE) AS local_day;
 | Native, JDBC, .NET 40 | `TIMEZONE=America/New_York` |
 | Python | `connect(timezone='Asia/Seoul', …)` |
 | Node.js | `createConnection({timezone: 'Asia/Seoul', …})` |
-| [Embedded](/kr/dbms/connect/concepts-common/embedded/) | `MachConnectWithTimezone` |
 
 Python의 시간대 없는 datetime과 .NET의 Unspecified 입력은 DATETIME 변환 시 세션 지역을 사용합니다. 순간을 직접 지정하려면 UTC 또는 시차를
 명시합니다. Node.js DATETIME 결과는 UTC 나노초입니다.

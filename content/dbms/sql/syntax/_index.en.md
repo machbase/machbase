@@ -28,7 +28,7 @@ aliases:
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
-Send one statement per direct, prepared or Embedded request. A second statement causes `ERR-02850`
+Send one statement per direct or prepared request. A second statement causes `ERR-02850`
 (`42601`) before either runs. Semicolons inside strings and comments and empty separators do not
 count as statements.
 

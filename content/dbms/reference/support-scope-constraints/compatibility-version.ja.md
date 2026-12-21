@@ -95,7 +95,6 @@ v8.5 のアーカイブには、[HTTP でのデータ照会](/ja/dbms-8.5/table-
 |-----------|------|
 | Machbase SQLCLI | `<machbase_sqlcli.h>` の `SQL*` API。ODBC とは別の API 群 |
 | ODBC、JDBC、言語別 SDK | Python、Go、Node.js、.NET を含む対応ドライバーは引き続き使用できます。 |
-| MachEngine API | 従来の `Mach*` API を引き続き使用できます。 |
 | PVO Cache | 実行計画オブジェクトを再利用するキャッシュで、削除された Result Cache とは異なります。 |
 | Coordinator 管理 REST | データ SQL REST とは別の管理用 API です。Coordinator の `/admin/` パスは引き続き使用できます。 |
 

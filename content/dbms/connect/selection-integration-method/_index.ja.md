@@ -25,7 +25,6 @@ aliases:
 | 1 つの処理内の複数の変更をまとめて確定または取り消し | [TRANSACTION テーブルのトランザクション](/ja/dbms/tables/transaction/transaction/) | 同じ物理接続で開始・終了することを確認 |
 | アプリ側の CSV を一括入力 | [machloader](/ja/dbms/reference/command-line-tools/machloader/) | クライアントの入力ファイル、ログ、失敗行を照合 |
 | DB サーバーが読み取るファイルを事前に検証 | [VALIDATE COPY](/ja/dbms/ingestion/validate-load/) | 検証後の保存件数 0 と正常・拒否件数を確認 |
-| アプリ内でエンジンを使用 | [Embedded API](/ja/dbms/connect/concepts-common/embedded/) | エンジンの初期化、ハンドルの解放、データパスの有効期間を管理 |
 
 例えば生産ラインの入力プログラムとグラフアプリを一緒に作る場合は、入力用に Append 専用接続、グラフ用に読み取り専用接続を割り当てます。収集と長時間のレポート検索を同じ接続で交互に実行しないでください。
 

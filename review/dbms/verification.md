@@ -4,6 +4,22 @@
 공식 DBMS 경로로 옮겼습니다. 전환 직전 커밋은 `61cb9940`입니다.
 [세 언어 미리보기와 경로 대응표](README.md)에서 확인할 수 있습니다.
 
+<a id="removed-embedded"></a>
+
+## 2026년 12월 21일 · 내장 엔진 문서 공개 종료
+
+DBMS 통합 사용자 매뉴얼에서 기존 15.2.1 Embedded API 문서와 전용 예제를 제거했습니다.
+제품 API의 지원 상태에는 변화가 없습니다. 이전 문서 원문은 Git 이력 `ea1aa430`에 남아 있습니다.
+
+- 영어는 아래 경로를 그대로 사용하고 한국어는 `/kr`, 일본어는 `/ja`를 앞에 붙입니다.
+  두 경로 모두 다른 페이지로 연결하지 않고 HTTP 404를 반환해야 합니다.
+  - `/dbms/connect/concepts-common/embedded/`
+  - `/dbms/development-tools-integration/concepts-common/embedded/`
+- 각 언어의 현재 문서는 563쪽, 별칭은 742개입니다. 이전 문서 354개 중 공개를 유지하는
+  353개는 기존 경로 64개와 이동 경로 289개로 구성됩니다.
+- C/C++ SQLCLI·ODBC, 일반 SDK, Neo 연동 안내와 MachCLI의 이전 버전 이력은 유지합니다.
+  아래 기록의 페이지 수와 검증 범위는 각 검수 시점의 값입니다.
+
 <a id="stage"></a>
 
 ## 2026년 12월 20일 · STAGE

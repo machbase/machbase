@@ -143,7 +143,7 @@ python3 verify_binary.py --images images
 
 ## ファイルに保存した行数を確認する {#verify-the-number-of-rows-saved}
 
-`COPY TO FILE` を通常の文として実行し、影響行数を確認します。組み込み API の結果列数は 0 なので、`COPY TO FILE` に fetch を実行するとエラーになります。
+`COPY TO FILE` を通常の文として実行し、影響行数を確認します。
 内容の確認には別途 SELECT と READ を使います。
 
 [アプリケーションから COPY を実行する](/ja/dbms/files/export/clients/)

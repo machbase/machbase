@@ -25,7 +25,6 @@ aliases:
 | Commit or roll back several changes within one operation | [Transactions on TRANSACTION tables](/dbms/tables/transaction/transaction/) | Confirm that the transaction starts and ends on the same physical connection |
 | Bulk load a CSV file on the application host | [machloader](/dbms/reference/command-line-tools/machloader/) | Compare the client input file with logs and rejected rows |
 | Validate a file the database server reads | [VALIDATE COPY](/dbms/ingestion/validate-load/) | Check valid and rejected counts and confirm that validation inserted 0 rows |
-| Run the engine inside an application | [Embedded API](/dbms/connect/concepts-common/embedded/) | Manage engine initialization, handle cleanup, and the lifetime of data paths |
 
 For example, if you build both a production line collector and a charting application, give the collector a dedicated Append connection and the charting app a read-only connection. Keep ingestion and long-running report queries on separate connections.
 

@@ -163,7 +163,7 @@ With an updated SDK, branch on error number 2391. SQLSTATE 21000 also covers sin
 
 Check diagnostics during both execution and fetching. A tie can surface at either stage.
 
-Run `ALTER SESSION SET DETAILED_ERRORS = ON;` and repeat the failing statement. `[MACHDIAG1 SQLSTATE=21000 ...]` includes `POSITION` only if the location in the original SQL is known. Updated SDKs return the same SQLSTATE even with detailed errors OFF. Before the next request, read the diagnostics with `SQLGetDiagRec` in SQLCLI, `getSQLState()` in JDBC, `sqlstate` in Python or `MachErrorSQLState()` in Embedded.
+Run `ALTER SESSION SET DETAILED_ERRORS = ON;` and repeat the failing statement. `[MACHDIAG1 SQLSTATE=21000 ...]` includes `POSITION` only if the location in the original SQL is known. Updated SDKs return the same SQLSTATE even with detailed errors OFF. Before the next request, read the diagnostics with `SQLGetDiagRec` in SQLCLI, `getSQLState()` in JDBC or `sqlstate` in Python.
 
 If an index read fetches a row in advance, the error may arrive only when the client requests that row. If the first row is valid and the second has a tie, `LIMIT 1` can succeed on this path. To validate the full result, read through the last row and check for errors.
 

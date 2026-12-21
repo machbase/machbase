@@ -213,12 +213,6 @@
   "타임존과-시간값": "time-zones-and-time-values",
   "트랜잭션": "transaction-2"
  },
- "connect/concepts-common/embedded/": {
-  "실행-환경-준비": "prepare-the-runtime-environment",
-  "연결과-자원-정리": "connect-and-release-resources",
-  "오류-진단": "diagnostics",
-  "입력-타입과-나노초-확인": "check-the-parameter-type-and-nanoseconds"
- },
  "connect/data-input-load-export/": {
   "batch-처리": "batch-processing",
   "csv-파일-준비": "prepare-csv-files",

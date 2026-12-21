@@ -28,7 +28,7 @@ aliases:
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
-직접 실행, 준비문, Embedded 모두 요청 한 번에 한 문장씩 전송합니다. 두 번째 문장이 있으면 첫 문장도 실행하지 않고 `ERR-02850` (`42601`)을
+직접 실행과 준비문 모두 요청 한 번에 한 문장씩 전송합니다. 두 번째 문장이 있으면 첫 문장도 실행하지 않고 `ERR-02850` (`42601`)을
 반환합니다. 문자열과 주석 안의 세미콜론과 빈 구분자는 문장으로 세지 않습니다.
 
 [문자열 리터럴](/kr/dbms/sql/syntax/string-literals/) · [INTERVAL](/kr/dbms/sql/syntax/interval/) · [버전별

@@ -181,7 +181,7 @@ SELECT ID, SUM(VALUE) OVER (
 
 `ALTER SESSION SET DETAILED_ERRORS = ON;`을 실행한 뒤 실패한 문장을 다시 실행하면 `[MACHDIAG1 SQLSTATE=21000 ...]`에
 원문 위치를 확인할 수 있는 경우에만 `POSITION`이 표시됩니다. OFF에서도 갱신된 SDK는 같은 SQLSTATE를 반환합니다. 다음 요청 전에 SQLCLI의
-`SQLGetDiagRec`, JDBC의 `getSQLState()`, Python의 `sqlstate`, Embedded의 `MachErrorSQLState()`로 읽습니다.
+`SQLGetDiagRec`, JDBC의 `getSQLState()`, Python의 `sqlstate`로 읽습니다.
 
 인덱스에서 미리 읽은 행의 오류는 그 행을 요청할 때 전달될 수 있습니다. 첫 행이 정상이고 둘째 행이 동률이면 이 경로에서 `LIMIT 1`은 성공할 수 있습니다. 전체 결과를
 검사하려면 마지막 행까지 읽고 오류를 확인하세요.

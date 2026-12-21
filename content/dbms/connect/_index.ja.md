@@ -71,7 +71,7 @@ export MACHBASE_PASSWORD
 
 | 環境 | 参照先 |
 |---|---|
-| C/C++ ネイティブまたは ODBC | [SQLCLI](/ja/dbms/connect/cli-odbc/#first-query), [Embedded](/ja/dbms/connect/concepts-common/embedded/) |
+| C/C++ ネイティブまたは ODBC | [SQLCLI](/ja/dbms/connect/cli-odbc/#first-query) |
 | Java・Spring | [JDBC](/ja/dbms/connect/jdbc/#first-query)、[接続プール](/ja/dbms/connect/jdbc/transaction-pooling/) |
 | Python | [Python DB-API](/ja/dbms/connect/python/#first-query) |
 | Node.js と TypeScript | [TypeScript クライアント](/ja/dbms/connect/node-js-typescript/#first-query) |
@@ -100,7 +100,7 @@ export MACHBASE_PASSWORD
 |---|---|
 | `VALIDATE COPY`, `VALIDATE INSERT ... SELECT` | 要約結果を 1 行読み取り、結果を閉じます。保存された行は 0 件です。|
 | `COPY FROM FILE`, `INSERT ... SELECT` | 処理された行数を確認します。`ON ERROR IGNORE` で取り込んだ場合は接続を返す前に診断ビューを確認します。|
-| `COPY TO FILE` | 処理された行数を読み取ります。Embedded API では結果列が 0 個なので fetch を呼び出しません。出力内容は別の `SELECT ... FROM READ(...)` で確認します。|
+| `COPY TO FILE` | 処理された行数を読み取ります。出力内容は別の `SELECT ... FROM READ(...)` で確認します。 |
 
 [入力と出力の API](/ja/dbms/connect/data-input-load-export/)・[検証結果の読み取り](/ja/dbms/files/read/clients/#validate-client)・[COPY TO FILE の実行](/ja/dbms/files/export/clients/)
 

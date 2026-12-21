@@ -95,7 +95,6 @@ The following similarly named features remain supported.
 |-----------|------|
 | Machbase SQLCLI | The `SQL*` API in `<machbase_sqlcli.h>`. This API set is separate from ODBC. |
 | ODBC, JDBC, and language SDKs | Supported drivers, including Python, Go, Node.js, and .NET, remain available. |
-| MachEngine API | Existing `Mach*` APIs remain available. |
 | PVO Cache | Caches reusable execution plans. The retired Result Cache served a different purpose. |
 | Coordinator administration REST | Administration API, separate from data SQL REST. The Coordinator `/admin/` path remains available. |
 

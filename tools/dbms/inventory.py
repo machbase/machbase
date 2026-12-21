@@ -11,7 +11,7 @@ import re
 
 import yaml
 
-from check import ROOT, LANGS, SITES, public_name
+from check import ROOT, LANGS, SITES, REMOVED_ROUTES, public_name
 
 DIRECTORY = ROOT / 'review/dbms'
 CONTENT = ROOT / 'content/dbms'
@@ -53,8 +53,12 @@ def verify(lang, write):
     with path.open(encoding='utf-8-sig', newline='') as f:
         header, *rows = csv.reader(f)
     old_paths = {row[1] for row in rows}
-    if len(rows) != 354 or len(old_paths) != len(rows):
-        raise ValueError(f'{path}: expected one record per former page')
+    if len(rows) != 353 or len(old_paths) != len(rows):
+        raise ValueError(f'{path}: expected 353 retained former pages')
+    for route in REMOVED_ROUTES:
+        url = SITES[lang] + route
+        if url in old_paths or url in pages or url in aliases:
+            raise ValueError(f'{path}: removed manual route must return 404: {url}')
     canonical = set()
     for row in rows:
         original = row[1]

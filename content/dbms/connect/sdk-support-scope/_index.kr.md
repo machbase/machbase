@@ -237,4 +237,3 @@ DBMS 릴리스, SDK 패키지와 Native 프로토콜은 별개입니다. 새 API
 | Python | `machbaseAPI.LocalTimestamp.parse(text)`, `nanosecond`, `isoformat_ns()` |
 | Node.js | `localTimestamp` (ISO) |
 | .NET | `DateTimeKind.Unspecified`, `GetString(i)` |
-| Embedded | `MachEngineLocalTimestamp` |

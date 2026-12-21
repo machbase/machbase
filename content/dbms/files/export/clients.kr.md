@@ -20,8 +20,7 @@ aliases:
 | `SELECT … FROM READ(…)` | 파일을 다시 읽은 결과 행 |
 | `VALIDATE COPY … FROM FILE` | [검증 결과 한 행과 진단 뷰](/kr/dbms/files/read/clients/#validate-client) |
 
-`COPY TO FILE`은 일반 문장으로 실행합니다. 임베디드 API의 결과 컬럼 수는 0이므로
-`fetch`를 호출하면 오류가 발생합니다. 내용은 별도의 SELECT로 조회하세요.
+`COPY TO FILE`은 일반 문장으로 실행합니다. 내용은 별도의 SELECT로 조회하세요.
 
 machsql에는 `N row(s) saved.`가 표시됩니다. 0행이면 `No row saved.`가 표시되며 빈 결과 파일도 생성됩니다.
 

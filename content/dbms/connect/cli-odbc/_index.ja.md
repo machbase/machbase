@@ -355,7 +355,7 @@ unixODBC で標準の文字列バインドを使う場合は `CAST(TO_VECTOR(?,6
 
 ## MachCLI {#machcli}
 
-{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 のアプリでは `machcli.h` をインクルードし、`MachCLI*()` を呼び出していました。該当する呼び出しを Machbase SQLCLI（`machbase_sqlcli.h`）または ODBC に移行し、アプリを再ビルドしてください。MachEngine の `Mach*()` API は引き続き使用できます。
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 のアプリでは `machcli.h` をインクルードし、`MachCLI*()` を呼び出していました。該当する呼び出しを Machbase SQLCLI（`machbase_sqlcli.h`）または ODBC に移行し、アプリを再ビルドしてください。
 
 [8.5 からの移行](/ja/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-870)
 

@@ -124,7 +124,7 @@ patterns. Enforce object key restrictions at the storage service.
 
 machsql prints `N row(s) saved.`. If there are no rows, it prints `No row saved.` and still creates an empty result file.
 
-Run `COPY TO FILE` as an ordinary statement and check the saved row count. The Embedded API reports 0 result columns, so a fetch call raises an error. Read the output file with READ in a separate SELECT. In contrast, `VALIDATE COPY` returns one summary row.
+Run `COPY TO FILE` as an ordinary statement and check the saved row count. Read the output file with READ in a separate SELECT. In contrast, `VALIDATE COPY` returns one summary row.
 
 ### Examples {#examples}
 

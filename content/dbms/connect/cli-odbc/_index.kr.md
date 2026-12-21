@@ -412,7 +412,7 @@ unixODBC에서 표준 문자 bind를 쓰면 `CAST(TO_VECTOR(?,65536) AS FLOAT[65
 
 ## MachCLI
 
-{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 애플리케이션은 `machcli.h`를 포함하고 `MachCLI*()`를 호출했습니다. 해당 호출을 Machbase SQLCLI(`machbase_sqlcli.h`) 또는 ODBC로 이관한 뒤 다시 빌드하세요. MachEngine의 `Mach*()` API는 계속 지원합니다.
+{{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 애플리케이션은 `machcli.h`를 포함하고 `MachCLI*()`를 호출했습니다. 해당 호출을 Machbase SQLCLI(`machbase_sqlcli.h`) 또는 ODBC로 이관한 뒤 다시 빌드하세요.
 
 [8.5에서 이전하기](/kr/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-870)
 

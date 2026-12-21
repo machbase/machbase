@@ -540,7 +540,7 @@ CREATE、ALTER、DROP、TRUNCATE に加えて、索引、ビュー、アカウ�
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
-`SQLPrepare` と `MachPrepare` はコミットしません。オブジェクトと権限の検査は実行時まで保留される場合があります。準備時にトランザクション外でも BEGIN 内での `SQLExecute`、`MachExecute`、直接実行には先行コミットが適用されます。
+`SQLPrepare` はコミットしません。オブジェクトと権限の検査は実行時まで保留される場合があります。準備時にトランザクション外でも BEGIN 内での `SQLExecute` や直接実行には先行コミットが適用されます。
 
 ALTER SESSION、ALTER
 SYSTEM、EXPLAIN、バックアップ、復元、MOUNT、UMOUNT、索引完了待ちとトランザクション制御はこの規則の対象外です。各コマンドの実行条件とエディション制限に従います。

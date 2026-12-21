@@ -20,7 +20,7 @@ aliases:
 | `SELECT … FROM READ(…)` | 保存したファイルを読み直した結果行 |
 | `VALIDATE COPY … FROM FILE` | [検証結果 1 行と診断ビュー](/ja/dbms/files/read/clients/#validate-client) |
 
-`COPY TO FILE` は通常の文として実行します。組み込み API の結果列数は 0 なので、`fetch` を呼ぶとエラーになります。内容は別の SELECT で確認します。
+`COPY TO FILE` は通常の文として実行します。内容は別の SELECT で確認します。
 
 machsql には `N row(s) saved.` と表示されます。0 行のときは `No row saved.` と表示され、空の結果ファイルも作成されます。
 

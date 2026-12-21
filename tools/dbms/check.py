@@ -18,6 +18,7 @@ from urllib.parse import urlsplit, urljoin, unquote
 ROOT = Path(__file__).resolve().parents[2]
 LANGS = {'kr': '/kr/', 'en': '/', 'ja': '/ja/'}
 SITES = {key: base + 'dbms/' for key, base in LANGS.items()}
+REMOVED_ROUTES = ('connect/concepts-common/embedded/', 'development-tools-integration/concepts-common/embedded/')
 MATERIAL = ROOT / 'static/assets/dbms'
 CASES = {s['id'] for s in json.loads((ROOT / 'data/sectors.json').read_text())}
 HANGUL = re.compile('[가-힣ㄱ-ㅎㅏ-ㅣ]')
@@ -225,6 +226,10 @@ def review_links():
 def public_outputs(root, lang, prefix, paths, errors):
     """Only canonical pages belong in search, sitemaps and the three LLM outputs."""
     folder = root / LANGS[lang].strip('/')
+    for route in REMOVED_ROUTES:
+        path = folder / 'dbms' / route
+        if path.exists() or path.with_suffix('.md').exists() or path.with_suffix('.html').exists():
+            errors.append((lang, 'removed manual route still published', route))
     sitemap = root / lang / 'sitemap.xml'
     search = root / (lang + '.search-data.json')
     feed = folder / 'dbms/index.xml'
@@ -233,7 +238,10 @@ def public_outputs(root, lang, prefix, paths, errors):
         if not file.is_file():
             errors.append((lang, 'missing public output', str(file)))
             return
-        if '/dbms-v2/' in file.read_text():
+        body = file.read_text()
+        if any(route in body for route in REMOVED_ROUTES):
+            errors.append((lang, 'removed manual route in index', str(file)))
+        if '/dbms-v2/' in body:
             errors.append((lang, 'preview address in public output', str(file)))
     if urlsplit(ET.parse(feed).findtext('channel/link', '')).path != prefix:
         errors.append((lang, 'RSS channel points to another manual'))

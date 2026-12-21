@@ -392,7 +392,7 @@ SQLGetData(SQL_C_CHAR).
 
 ## MachCLI {#machcli}
 
-{{< dbms_version_status "unsupported" "v8.7.0" >}} Applications for 8.5 included `machcli.h` and called `MachCLI*()`. Migrate those calls to Machbase SQLCLI (`machbase_sqlcli.h`) or ODBC and rebuild the application. The MachEngine `Mach*()` API remains supported.
+{{< dbms_version_status "unsupported" "v8.7.0" >}} Applications for 8.5 included `machcli.h` and called `MachCLI*()`. Migrate those calls to Machbase SQLCLI (`machbase_sqlcli.h`) or ODBC and rebuild the application.
 
 [Migration from 8.5](/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-870)
 

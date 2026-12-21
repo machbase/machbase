@@ -20,8 +20,7 @@ A file export and an input validation both use `COPY`, but they return different
 | `SELECT … FROM READ(…)` | Rows returned by reading the file back |
 | `VALIDATE COPY … FROM FILE` | [Validation result row and diagnostic views](/dbms/files/read/clients/#validate-client) |
 
-Execute `COPY TO FILE` as a regular statement. The embedded API returns zero result columns, so
-calling `fetch` raises an error. Use a separate SELECT to inspect the contents.
+Execute `COPY TO FILE` as a regular statement. Use a separate SELECT to inspect the contents.
 
 machsql displays `N row(s) saved.`. With 0 rows it shows `No row saved.` and still creates the output file.
 

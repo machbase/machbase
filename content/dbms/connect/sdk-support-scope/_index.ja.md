@@ -216,4 +216,3 @@ APPEND には双方で 4.0.5 以上が必要です。
 | Python | `machbaseAPI.LocalTimestamp.parse(text)`, `nanosecond`, `isoformat_ns()` |
 | Node.js | `localTimestamp` (ISO) |
 | .NET | `DateTimeKind.Unspecified`, `GetString(i)` |
-| Embedded | `MachEngineLocalTimestamp` |

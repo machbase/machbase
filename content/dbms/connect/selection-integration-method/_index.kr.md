@@ -25,7 +25,6 @@ aliases:
 | 한 작업의 여러 변경을 확정 또는 취소 | [TRANSACTION 트랜잭션](/kr/dbms/tables/transaction/transaction/) | 같은 물리 연결에서 시작과 종료 확인 |
 | 앱이 보유한 CSV 일괄 입력 | [machloader](/kr/dbms/reference/command-line-tools/machloader/) | 클라이언트 입력 파일, 로그와 실패 행 대조 |
 | DB 서버가 읽는 파일 사전 검사 | [VALIDATE COPY](/kr/dbms/ingestion/validate-load/) | 검증 후 저장 0건과 정상·거부 건수 확인 |
-| 엔진을 애플리케이션 안에서 사용 | [Embedded API](/kr/dbms/connect/concepts-common/embedded/) | 엔진 초기화, 핸들 해제와 데이터 경로 수명 관리 |
 
 예를 들어 생산 라인의 입력기와 그래프 앱을 함께 만든다면 입력기에는 Append 전용 연결,
 그래프 앱에는 읽기 전용 연결을 배정합니다. 하나의 연결에서 수집과 오래 걸리는 보고서 조회를 번갈아 실행하지 마세요.

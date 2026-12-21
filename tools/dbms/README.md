@@ -26,7 +26,8 @@ DBMS 전용 템플릿, 실습과 검색은 `layouts/dbms/`, `layouts/_partials/d
 - 8.5부터의 설명과 사용 예를 남기고 최초 지원 시점은 `dbms_since`로 표시합니다.
   지원 종료와 동작 변경은 저장소의 `dbms_version_status` 규칙을 따릅니다.
   버전 표시가 다른 문서를 합칠 때는 적용하는 단락 옆으로 옮깁니다.
-- `review/dbms/migration*.csv`는 이전 354개 문서의 경로, 제목, 버전 안내 수를 보존합니다.
+- `review/dbms/migration*.csv`는 이전 354개 문서 중 공개를 유지하는 353개의 경로, 제목, 버전 안내 수를 보존합니다.
+  내장 엔진 문서의 두 주소는 별칭으로 등록하지 않습니다. [제거 기록](../../review/dbms/verification.md#removed-embedded)을 참고하세요.
   제목이나 경로가 바뀐 경우 첫 명령으로 대응표의 현재 제목과 경로를 갱신하고 변경 사항을 검토합니다.
   `inventory.py`는 Python 3.10 이상과 PyYAML이 필요합니다. 검사만 하려면 두 번째 명령을 실행합니다.
 

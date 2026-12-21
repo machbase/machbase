@@ -115,7 +115,7 @@ ENDPOINT は HTTPS スキーム、ホスト、実効ポート、認証情報の�
 
 machsql には `N row(s) saved.` と表示されます。0 行なら `No row saved.` と表示され、結果が空でも出力ファイルが作成されます。
 
-`COPY TO FILE` は通常の文として実行し、保存行数を確認します。Embedded API の結果列は 0 個なので、fetch を呼び出すとエラーになります。出力ファイルの内容は別の SELECT で READ を使って確認します。要約を 1 行返す `VALIDATE COPY` とは区別してください。
+`COPY TO FILE` は通常の文として実行し、保存行数を確認します。出力ファイルの内容は別の SELECT で READ を使って確認します。要約を 1 行返す `VALIDATE COPY` とは区別してください。
 
 ### 使用例 {#examples}
 

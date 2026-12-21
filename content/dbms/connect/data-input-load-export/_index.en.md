@@ -319,7 +319,6 @@ conn.append("MB90_ISO_READINGS", [
 | SDK | DATETIME |
 |---|---|
 | SQLCLI / ODBC | `SQL_APPEND_DATETIME_STRING`, `mDateStr`, `mFormatStr = "YYYY-MM-DD HH24:MI:SS"` |
-| Embedded | `MACH_ENGINE_APPEND_DATETIME_STRING`, `YYYY-MM-DD HH24:MI:SS` |
 | JDBC | APPEND, String |
 | Node.js | `appendOpen`, `appendBatch`, `{ name: 'TM', type: 'datetime' }` |
 | .NET | `AppendData`, String |

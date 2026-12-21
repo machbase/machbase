@@ -78,7 +78,7 @@ export MACHBASE_PASSWORD
 
 | 환경 | 확인할 문서 |
 |---|---|
-| C/C++ 네이티브 또는 ODBC | [SQLCLI](/kr/dbms/connect/cli-odbc/#first-query), [Embedded](/kr/dbms/connect/concepts-common/embedded/) |
+| C/C++ 네이티브 또는 ODBC | [SQLCLI](/kr/dbms/connect/cli-odbc/#first-query) |
 | Java와 Spring | [JDBC](/kr/dbms/connect/jdbc/#first-query), [커넥션 풀](/kr/dbms/connect/jdbc/transaction-pooling/) |
 | Python | [Python DB-API](/kr/dbms/connect/python/#first-query) |
 | Node.js와 TypeScript | [TypeScript 클라이언트](/kr/dbms/connect/node-js-typescript/#first-query) |
@@ -107,7 +107,7 @@ export MACHBASE_PASSWORD
 |---|---|
 | `VALIDATE COPY`, `VALIDATE INSERT ... SELECT` | 요약 결과 한 행을 읽고 닫습니다. 저장된 행은 0건입니다. |
 | `COPY FROM FILE`, `INSERT ... SELECT` | 영향 행 수를 확인합니다. `ON ERROR IGNORE`로 적재했다면 연결을 반환하기 전에 진단 뷰를 확인합니다. |
-| `COPY TO FILE` | 영향 행 수를 읽습니다. 임베디드 API의 결과 컬럼 수는 0이므로 fetch를 호출하지 않습니다. 반출 결과는 별도의 `SELECT ... FROM READ(...)`로 확인합니다. |
+| `COPY TO FILE` | 영향 행 수를 읽습니다. 반출 결과는 별도의 `SELECT ... FROM READ(...)`로 확인합니다. |
 
 [입력·반출 API](/kr/dbms/connect/data-input-load-export/) · [검증 결과 읽기](/kr/dbms/files/read/clients/#validate-client) · [COPY TO FILE 실행](/kr/dbms/files/export/clients/)
 

@@ -163,7 +163,7 @@ SELECT ID, SUM(VALUE) OVER (
 
 エラーは実行時にも結果の取得時にも発生する可能性があります。両方の段階で診断を確認してください。
 
-`ALTER SESSION SET DETAILED_ERRORS = ON;` を実行して失敗した文を再実行すると、原文位置を特定できた場合だけ `[MACHDIAG1 SQLSTATE=21000 ...]` に `POSITION` が表示されます。詳細診断が OFF でも、更新した SDK は同じ SQLSTATE を返します。次の要求の前に SQLCLI の `SQLGetDiagRec`、JDBC の `getSQLState()`、Python の `sqlstate`、Embedded の `MachErrorSQLState()` で診断を読み取ります。
+`ALTER SESSION SET DETAILED_ERRORS = ON;` を実行して失敗した文を再実行すると、原文位置を特定できた場合だけ `[MACHDIAG1 SQLSTATE=21000 ...]` に `POSITION` が表示されます。詳細診断が OFF でも、更新した SDK は同じ SQLSTATE を返します。次の要求の前に SQLCLI の `SQLGetDiagRec`、JDBC の `getSQLState()`、Python の `sqlstate` で診断を読み取ります。
 
 インデックスから先読みした行のエラーは、その行を要求したときに届く場合があります。1 行目が正常で 2 行目が同順位なら、この経路で `LIMIT 1` は成功する場合があります。結果全体を検査するには、最後の行まで読み取ってエラーを確認してください。
 

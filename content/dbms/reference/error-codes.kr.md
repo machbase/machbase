@@ -71,7 +71,6 @@ COLUMN을 사용합니다. 예를 들어 세 값 중 가운데만 상수이고 �
 | Node.js | sqlState | position, columnNumber, parameterNumber | undefined |
 | .NET | SqlState | Position, ColumnNumber, ParameterNumber | null |
 | JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
-| Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
 
 ## ERR-02393 · 뒤쪽 테이블을 먼저 참조 {#join-future}
@@ -138,7 +137,6 @@ Machbase 9.0 Standard Edition은 대표 관측이나 행 순서를 하나로 정
 | SQLCLI | `SQLGetDiagRec` · `NativeError` | `SQLGetDiagRec` · `SQLState` |
 | JDBC | `getErrorCode()` | `getSQLState()` |
 | Python | `errno` | `sqlstate` |
-| Embedded | `MachErrorCode(stmt)` | `MachErrorSQLState(stmt)` |
 | .NET | `MachErrorCode` | `SqlState` |
 | Node.js | `errno` | `sqlState` |
 

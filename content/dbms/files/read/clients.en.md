@@ -163,8 +163,7 @@ and how the driver decodes the actual result.
 
 ## Verify the number of rows saved {#verify-the-number-of-rows-saved}
 
-Execute `COPY TO FILE` as a regular statement and check the affected row count. The embedded API
-reports 0 result columns, so calling fetch on `COPY TO FILE` raises an error. Inspect the data
+Execute `COPY TO FILE` as a regular statement and check the affected row count. Inspect the data
 separately with SELECT and READ.
 
 [Run COPY from an application](/dbms/files/export/clients/)

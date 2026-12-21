@@ -226,8 +226,6 @@ UNKNOWN은 실행할 때 값으로 결정합니다. 같은 준비문도 실행�
 Native 4.0.5 이상에서 취소 키를 받은 연결은 재로그인 없이 다음 문장을 실행할 수 있습니다. 배열 실행은 처리된 행이 남을 수 있으므로 재시도 전에 행별 결과를
 확인하세요. 연결 풀에는 실행 종료를 확인하고 세션 설정을 복원한 뒤 반환합니다.
 
-[Embedded API에서 타입과 오류 확인](/kr/dbms/connect/concepts-common/embedded/)
-
 ### 실행 단계별 취소 확인
 
 준비, 실행, 배열 실행, FETCH 중에 취소할 수 있습니다. 늦게 도착한 요청은 다음 문장에 적용되지 않습니다. 문장을 지정해 취소하면 다른 문장은 계속 실행됩니다. 연결
@@ -265,7 +263,6 @@ VARCHAR(255)로 표시되거나 준비에 실패할 수 있으므로 각 피연�
 | SDK | Prepare | Execute |
 |---|---|---|
 | SQLCLI | SQLDescribeParam, SQL_UNKNOWN_TYPE | SQLDescribeCol |
-| Embedded | MachParamInfo, MACH_DATA_TYPE_UNKNOWN | MachColumnType |
 | JDBC | getParameterMetaData(), UNKNOWN, Types.OTHER | ResultSet.getMetaData() |
 | Python | describe_parameters(sql) | cur.column_metadata |
 | Node.js | stmt.getParameters(), spinerType | stmt.getColumns() |

@@ -213,8 +213,6 @@ Native 4.0.5 or later connections with a cancellation key can run the next state
 in again. Check individual rows before retrying an array operation as some may persist. Wait for
 completion and restore session settings before returning a pooled connection.
 
-[Check types and errors in the Embedded API](/dbms/connect/concepts-common/embedded/)
-
 ### Check cancellation by stage {#check-cancellation-by-stage}
 
 You can cancel during preparation, execution, array execution, or FETCH. A late request does not cancel the next statement. Canceling a specific statement leaves other statements running. Connection-level cancellation targets the current request. A canceled SQLCLI call returns HY008. In JDBC, call setQueryTimeout(5) before execution to set a five-second limit.
@@ -251,7 +249,6 @@ inputs. Cast each operand explicitly.
 | SDK | Prepare | Execute |
 |---|---|---|
 | SQLCLI | SQLDescribeParam, SQL_UNKNOWN_TYPE | SQLDescribeCol |
-| Embedded | MachParamInfo, MACH_DATA_TYPE_UNKNOWN | MachColumnType |
 | JDBC | getParameterMetaData(), UNKNOWN, Types.OTHER | ResultSet.getMetaData() |
 | Python | describe_parameters(sql) | cur.column_metadata |
 | Node.js | stmt.getParameters(), spinerType | stmt.getColumns() |

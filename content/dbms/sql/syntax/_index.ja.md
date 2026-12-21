@@ -28,7 +28,7 @@ aliases:
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
-直接実行、プリペアドステートメント、Embedded のいずれでも 1 回の要求に 1 文ずつ送信します。2 文目がある場合は最初の文も実行せず、`ERR-02850`（`42601`）を返します。文字列やコメント内のセミコロン、空の区切りは文として数えません。
+直接実行とプリペアドステートメントのどちらでも 1 回の要求に 1 文ずつ送信します。2 文目がある場合は最初の文も実行せず、`ERR-02850`（`42601`）を返します。文字列やコメント内のセミコロン、空の区切りは文として数えません。
 
 [文字列リテラル](/ja/dbms/sql/syntax/string-literals/) · [INTERVAL](/ja/dbms/sql/syntax/interval/) ·
 [バージョン別の変更](/ja/dbms/reference/support-scope-constraints/compatibility-version/#upgrade90)

@@ -223,4 +223,3 @@ preserved. Old SHORT binds accept only 0 and 1 for BOOLEAN. Direct APPEND of the
 | Python | `machbaseAPI.LocalTimestamp.parse(text)`, `nanosecond`, `isoformat_ns()` |
 | Node.js | `localTimestamp` (ISO) |
 | .NET | `DateTimeKind.Unspecified`, `GetString(i)` |
-| Embedded | `MachEngineLocalTimestamp` |

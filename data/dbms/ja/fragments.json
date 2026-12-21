@@ -154,10 +154,6 @@
     "time-zones-and-time-values": ["タイムゾーンと時間値"],
     "transaction-2": ["トランザクション"]
   },
-  "connect/concepts-common/embedded/": {
-    "check-the-parameter-type-and-nanoseconds": ["入力型とナノ秒の確認"],
-    "diagnostics": ["エラー診断"]
-  },
   "connect/data-input-load-export/": {
     "batch-processing": ["バッチ処理"],
     "choose-an-export-method": ["エクスポート方式の選択"],

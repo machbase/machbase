@@ -131,7 +131,6 @@ DIRECTORY는 절대경로로 지정한 디렉터리와 그 하위에 적용됩�
 machsql에는 `N row(s) saved.`가 표시됩니다. 0행이면 `No row saved.`가 표시되며 빈 결과 파일도 생성됩니다.
 
 `COPY TO FILE`은 일반 문장으로 실행하고 저장한 행 수를 확인합니다.
-임베디드 API의 결과 컬럼 수는 0이므로 fetch를 호출하면 오류가 발생합니다.
 출력 파일의 내용을 보려면 별도의 SELECT에서 READ를 사용합니다.
 이 규칙은 요약 한 행을 반환하는 `VALIDATE COPY`와 구분하세요.
 

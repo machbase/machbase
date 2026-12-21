@@ -122,7 +122,6 @@ That instant falls on 2023-12-31 in New York and 2024-01-01 in UTC. Changing zon
 | Native, JDBC, .NET 40 | `TIMEZONE=America/New_York` |
 | Python | `connect(timezone='Asia/Seoul', …)` |
 | Node.js | `createConnection({timezone: 'Asia/Seoul', …})` |
-| [Embedded](/dbms/connect/concepts-common/embedded/) | `MachConnectWithTimezone` |
 
 Naive Python datetime and .NET Unspecified inputs use the session zone for DATETIME conversion. Specify UTC or an offset to identify an instant. Node.js returns DATETIME in UTC nanoseconds.
 

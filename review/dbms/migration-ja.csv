@@ -25,7 +25,6 @@ Machbase DBMS 統合マニュアル,/ja/dbms/,Machbase DBMS 9.0 · 高性能リ�
 15. 開発とアプリケーション連携,/ja/dbms/development-tools-integration/,アプリケーション開発と連携,/ja/dbms/connect/,0,2,0,1,
 15.4 Machbase SQLCLIとODBC,/ja/dbms/development-tools-integration/cli-odbc/,Machbase SQLCLI と ODBC,/ja/dbms/connect/cli-odbc/,0,7,0,1,
 15.2 共通の連携概念,/ja/dbms/development-tools-integration/concepts-common/,接続・バインド・トランザクションの基本,/ja/dbms/connect/concepts-common/,0,5,0,0,
-15.2.1 Embedded API の使い方,/ja/dbms/development-tools-integration/concepts-common/embedded/,Embedded API で時刻をバインドして読み取る,/ja/dbms/connect/concepts-common/embedded/,0,1,0,0,
 15.10 データの入力とエクスポート,/ja/dbms/development-tools-integration/data-input-load-export/,アプリからのデータ取り込みとファイル出力,/ja/dbms/connect/data-input-load-export/,0,4,0,0,
 15.10.1 Sparse ARRAYと選択列Append API,/ja/dbms/development-tools-integration/data-input-load-export/array-append/,スパース ARRAY と Append の列指定,/ja/dbms/connect/data-input-load-export/array-append/,0,2,0,0,
 15.9 Go,/ja/dbms/development-tools-integration/go/,Go の database/sql ドライバー,/ja/dbms/connect/go/,0,5,0,0,

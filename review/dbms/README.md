@@ -1,7 +1,7 @@
 # Machbase DBMS 통합 매뉴얼 검수 안내
 
 각 언어의 **DBMS(통합)** 메뉴에서 고성능 실시간 데이터베이스 설계, SQL, 파일 처리, 운영과 개발 자료를 찾을 수 있습니다.
-한국어·영어·일본어 각각 564쪽입니다. DBMS 8.5의 별도 보존판은 제품 메뉴에서 계속 열 수 있습니다.
+한국어·영어·일본어 각각 563쪽입니다. DBMS 8.5의 별도 보존판은 제품 메뉴에서 계속 열 수 있습니다.
 
 [펌프 진동 SQL](http://localhost:12345/kr/dbms/getting-started/pump/)은 독립 DBMS에서 실행할 수 있습니다.
 [Neo 활용 가이드](../neo/README.md)에서 같은 시각과 측정값을 사용합니다.
@@ -16,9 +16,9 @@ hugo server --bind 127.0.0.1 --port 12345
 
 | 언어 | 통합 매뉴얼 | 이전 경로와 현재 문서 | 실습 결과표 |
 |---|---|---|---|
-| 한국어 | [DBMS(통합)](http://localhost:12345/kr/dbms/) | [354개 경로](migration.csv) | [496건](examples.csv) |
-| English | [DBMS(Unified)](http://localhost:12345/dbms/) | [354 URLs](migration-en.csv) | [496 checks](examples-en.csv) |
-| 日本語 | [DBMS(統合)](http://localhost:12345/ja/dbms/) | [旧 URL 354 件](migration-ja.csv) | [確認結果 496 件](examples-ja.csv) |
+| 한국어 | [DBMS(통합)](http://localhost:12345/kr/dbms/) | [353개 경로](migration.csv) | [496건](examples.csv) |
+| English | [DBMS(Unified)](http://localhost:12345/dbms/) | [353 URLs](migration-en.csv) | [496 checks](examples-en.csv) |
+| 日本語 | [DBMS(統合)](http://localhost:12345/ja/dbms/) | [旧 URL 353 件](migration-ja.csv) | [確認結果 496 件](examples-ja.csv) |
 
 **언어 선택은 왼쪽 메뉴 맨 아래**에 있습니다. 작은 화면에서는 왼쪽 위의 메뉴 버튼으로 엽니다.
 다른 언어를 고르면 같은 문서가 열립니다. 절 링크로 이동한 뒤 언어를 바꾸면 대응하는 절로 이동합니다.
@@ -44,12 +44,14 @@ CSV에 있는 경로를 열려면 앞에 `http://localhost:12345`를 붙이세�
 
 ## 이전 링크와 새 주소 확인
 
+- [내장 엔진 전용 문서와 이전 주소](verification.md#removed-embedded)는 세 언어 모두 404를 반환합니다.
+
 - [이전 COPY 주소](http://localhost:12345/kr/dbms/reference/sql/syntax/copy-syntax/#copy-from)를 열면
   [현재 COPY FROM FILE 절](http://localhost:12345/kr/dbms/sql/syntax/copy-syntax/#copy-from)로 연결됩니다.
 - [이전 에디션 비교 주소](http://localhost:12345/kr/dbms-9.0/core-concepts/concepts-edition/#differences-standard-edition-cluster)를
   열고 영어로 바꾸면 Standard와 Cluster 비교 절을 읽을 수 있습니다.
 - 문서를 수집하는 프로그램은 해당 언어의 [문서 색인](http://localhost:12345/kr/llms-chunks.json)을 새로 받아
-  `url`과 `markdown_url`을 함께 갱신하세요. 이전 HTML 주소와 별칭은 새 페이지로 연결됩니다.
+  `url`과 `markdown_url`을 함께 갱신하세요. 대응표에 남은 HTML 주소와 별칭은 새 페이지로 연결됩니다.
   이전 Markdown 파일과 검토용 경로는 유지하지 않습니다.
 
 [검증 환경과 결과](verification.md) · [유지보수와 검사 방법](../../tools/dbms/README.md)

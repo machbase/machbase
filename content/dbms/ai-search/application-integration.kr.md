@@ -462,12 +462,6 @@ SQLRETURN insert_vector(SQLHSTMT stmt) {
 V2 APPEND는 payload 길이를 선언 차원 × 4바이트에 맞춰야 합니다. 길이를 받지 않는 구형
 `SQLAppendData(void**)`에는 VECTOR를 넘기지 않습니다.
 
-embedded C는 `MachEngineBindParam`과 `MachEngineAppendParam`의 `mVector`,
-그리고 `MachBindParam`/`MachAppendData`/`MachColumnDataVector` 경로를 사용합니다.
-
-MachEngine public API는 성공이 0이고 실패는 **양수일 수도 있는 nonzero error code**입니다.
-반환값을 `<0`으로만 검사하면 실패를 놓칩니다.
-
 ## SDK별 상세 계약
 
 NULL 요소와 SQL NULL, 배열 복사와 메타데이터 처리 규칙은 SDK마다 다릅니다.

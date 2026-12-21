@@ -550,7 +550,7 @@ column. Local timestamps do not accept constant defaults.
 
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
-`SQLPrepare` and `MachPrepare` do not commit. Object and permission checks may be deferred. A statement prepared outside a transaction still commits prior work when `SQLExecute`, `MachExecute` or direct execution runs covered DDL inside BEGIN.
+`SQLPrepare` does not commit. Object and permission checks may be deferred. A statement prepared outside a transaction still commits prior work when `SQLExecute` or direct execution runs covered DDL inside BEGIN.
 
 ALTER SESSION, ALTER SYSTEM, EXPLAIN, backup, restore, MOUNT, UMOUNT, index completion waits and
 transaction control retain their own execution and edition rules outside this commit policy.

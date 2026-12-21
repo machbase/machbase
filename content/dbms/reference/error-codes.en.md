@@ -64,7 +64,6 @@ A Korean character and an emoji each count as one character. The position just p
 | Node.js | sqlState | position, columnNumber, parameterNumber | undefined |
 | .NET | SqlState | Position, ColumnNumber, ParameterNumber | null |
 | JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
-| Embedded | MachErrorSQLState | MachErrorPosition, MachErrorColumn, MachErrorParameter | 0 |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
 
 ## ERR-02393 · Reference to a table that appears later {#join-future}
@@ -125,7 +124,6 @@ Branch on **error number 2391**. A single-row subquery returning multiple rows (
 | SQLCLI | `SQLGetDiagRec` · `NativeError` | `SQLGetDiagRec` · `SQLState` |
 | JDBC | `getErrorCode()` | `getSQLState()` |
 | Python | `errno` | `sqlstate` |
-| Embedded | `MachErrorCode(stmt)` | `MachErrorSQLState(stmt)` |
 | .NET | `MachErrorCode` | `SqlState` |
 | Node.js | `errno` | `sqlState` |
 

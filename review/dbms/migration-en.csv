@@ -25,7 +25,6 @@ Machbase DBMS Unified Manual,/dbms/,Machbase DBMS 9.0 · High-Performance Real-T
 15. Development and Application Integration,/dbms/development-tools-integration/,Application development and integration,/dbms/connect/,0,2,0,1,
 15.4 Machbase SQLCLI and ODBC,/dbms/development-tools-integration/cli-odbc/,Machbase SQLCLI and ODBC,/dbms/connect/cli-odbc/,0,7,0,1,
 15.2 Common Integration Concepts,/dbms/development-tools-integration/concepts-common/,"Connections, binding, and transactions",/dbms/connect/concepts-common/,0,5,0,0,
-15.2.1 Embedded API,/dbms/development-tools-integration/concepts-common/embedded/,Bind and read time values with the Embedded API,/dbms/connect/concepts-common/embedded/,0,1,0,0,
 15.10 Data Ingestion and Export,/dbms/development-tools-integration/data-input-load-export/,Ingest data and export files from an application,/dbms/connect/data-input-load-export/,0,4,0,0,
 15.10.1 Sparse ARRAY and Selected-Column Append API,/dbms/development-tools-integration/data-input-load-export/array-append/,Sparse arrays and column selection in Append,/dbms/connect/data-input-load-export/array-append/,0,2,0,0,
 15.9 Go,/dbms/development-tools-integration/go/,Go database/sql driver,/dbms/connect/go/,0,5,0,0,

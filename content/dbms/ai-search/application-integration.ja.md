@@ -414,10 +414,6 @@ SQLRETURN insert_vector(SQLHSTMT stmt) {
 
 V2 APPEND のペイロード長は、宣言した次元数に 4 バイトを掛けた値に合わせます。長さの指定がない旧 `SQLAppendData(void**)` には VECTOR を渡さないでください。
 
-embedded C は `MachEngineBindParam` と `MachEngineAppendParam` の `mVector`、および `MachBindParam`/`MachAppendData`/`MachColumnDataVector` の経路を使用します。
-
-MachEngine の公開 API は成功時に 0、失敗時に **正の値も含む 0 以外のエラーコード** を返します。`<0` だけで判定すると失敗を見落とします。
-
 ## SDK ごとの仕様 {#sdk-specific-behavior}
 
 NULL 要素、SQL NULL、配列のコピーとメタデータの扱いは SDK によって異なります。
