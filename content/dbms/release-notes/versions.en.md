@@ -12,6 +12,7 @@ description: Start with the release series you run. Check the minimum patch leve
 
 - Explore [time series analysis](/dbms/query/), [file queries and exports](/dbms/files/), and [vector and knowledge search](/dbms/ai-search/) by task.
 - Standard Edition adds [stages](/dbms/files/stage/) for named file locations and [READ and WRITE privileges](/dbms/files/stage/privileges/). Use [INCLUDING STAGES](/dbms/files/stage/operations/#restore) to enable stages on logical restore.
+- [Browse stage files](/dbms/files/stage/listing/) with SELECT, match file names and sum file sizes.
 - Retest [SQL request boundaries](/dbms/sql/syntax/#one-statement), [error classification](/dbms/reference/sqlstate/), [date and time types](/dbms/sql/types/), and [read and write boundaries](/dbms/architecture/visibility/).
 - Migrate applications and data separately using the [9.0 upgrade checklist](/dbms/whats-new/upgrade/).
 

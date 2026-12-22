@@ -23,6 +23,11 @@ READ('sources=file1,file2' [, 'option=value' ...])
 
 ## File arguments and options {#source-list}
 
+For a [stage listing](/dbms/files/stage/listing/#recursive), pass one root or directory ending in
+`/`. Use `stage.recursive=true` to descend into subdirectories and `stage.pattern=*.csv` to filter
+file names. With neither option, immediate files and directories are listed. Check
+[option restrictions](/dbms/sql/syntax/stage-syntax/#directory-options).
+
 For an existing local relative path that starts with `@`, add `./` as in `./@name/file.csv` to distinguish it from a stage reference.
 
 Choose only one input method. Place positional arguments before all `name=value` options. For a

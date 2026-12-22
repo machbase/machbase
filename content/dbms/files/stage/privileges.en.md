@@ -28,7 +28,7 @@ The **mode** applies to everyone. Even SYS and the owner cannot write to a stage
 
 | Operation | Stage privilege | Also required |
 |---|---|---|
-| `LIST STAGE` | READ | Storage must allow listing |
+| `LIST STAGE` · [SELECT](/dbms/files/stage/listing/#browse) | READ | Storage must allow listing |
 | `READ()` and schema inspection | READ | Source must be readable |
 | `VALIDATE COPY`, `COPY … FROM FILE` | READ | INSERT on the target table |
 | `COPY … TO FILE` | WRITE | READ WRITE mode, access to the query inputs and storage write access |

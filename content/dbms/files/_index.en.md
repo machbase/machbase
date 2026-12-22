@@ -26,6 +26,7 @@ files/export|③ Export · COPY TO FILE|Write selected columns or aggregates to 
 | Purpose | SQL | Exercise |
 |---|---|---|
 | Find a shared file | [LIST STAGE](/dbms/sql/syntax/stage-syntax/#list) | [Page through files](/dbms/files/stage/listing/) |
+| Browse folders and filter names | [SELECT · READ](/dbms/sql/syntax/stage-syntax/#directory-select) | [Working with file listings](/dbms/files/stage/listing/#explorer) |
 | Inspect file types and columns | [READ](/dbms/sql/syntax/read-syntax/) | [First CSV query](/dbms/getting-started/first-file/) |
 | Load directly into a table | [COPY FROM FILE](/dbms/sql/syntax/copy-syntax/#copy-from) | [Match by column name](/dbms/ingestion/copy/) |
 | Store only selected rows | [INSERT SELECT](/dbms/sql/syntax/dml-syntax/#insert-select) | [Use filters and aliases](/dbms/ingestion/transform/) |

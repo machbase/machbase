@@ -29,6 +29,8 @@ async function page(browser,width,mode){
 const tests=[
  ['STAGE','files/stage/'], ['CREATE STAGE','sql/syntax/stage-syntax/','#create'],
  ['LIST STAGE','sql/syntax/stage-syntax/','#list'],
+ ['stage.recursive','files/stage/listing/','#recursive'],
+ ['stage.pattern','files/stage/listing/','#recursive'],
  ['INCLUDING STAGES','sql/syntax/backup-restore-mount-syntax/','#restore'],
  [{kr:'화일 공유',en:'file sharing',ja:'ファイル共有'},'files/stage/'],
  ['M$SYS_STAGES','reference/system-catalog/meta/','#stages'],
@@ -208,6 +210,28 @@ async function switchLanguages(browser){
   console.log('Language menu, keyboard, anchors and lab choices on desktop and mobile');
 }
 
+async function stageBrowser(p) {
+ await p.goto(root+path+'files/stage/listing/#explorer',{waitUntil:'load'});
+ const lab=p.locator('[data-lab="stage"]');
+ const paths=()=>lab.locator('.stage-list tbody td:first-child').allTextContents();
+ const field=lab.locator('.lab-inputs select');
+ assert.deepEqual(await paths(),['empty/','logs/','logs-old.csv','ready.flag']);
+ await lab.getByRole('button',{name:'empty/',exact:true}).click();
+ assert.deepEqual(await paths(),[]);
+ await lab.locator('.stage-toolbar').first().locator('button').click();
+ await lab.getByRole('button',{name:'logs/',exact:true}).click();
+ assert.deepEqual(await paths(),['logs/shift-b/','logs/part-01.csv','logs/part-02.csv']);
+ await field.nth(1).selectOption({index:1});
+ await field.nth(2).selectOption('*.csv');
+ await field.nth(4).selectOption('2');
+ await lab.locator('.stage-toolbar').last().locator('button').last().click();
+ assert.deepEqual(await paths(),['logs/shift-b/part-01.csv','logs/shift-b/part-02.csv']);
+ await lab.getByRole('button',{name:'logs/shift-b/part-02.csv',exact:true}).click();
+ assert.deepEqual(await lab.locator('.table-wrap tbody td:last-child').allTextContents(),['25.0','27.0']);
+ const sql=await lab.locator('details pre code').allTextContents();
+ assert.match(sql[0],/stage.recursive=true[\s\S]*stage.pattern=\*\.csv[\s\S]*LIMIT 2 OFFSET 2/);
+ assert.match(sql[1],/@SYS\.LIST_LAB\/logs\/shift-b\/part-02\.csv/);
+}
 async function actions(browser){
  const p=await page(browser,1420,'light');
  const go=async s=>p.goto(root+path+s,{waitUntil:'load'});
@@ -324,6 +348,7 @@ async function actions(browser){
    }
  }
  await p.setViewportSize({width:375,height:812});
+ await stageBrowser(p);
  await go('sql/grammar/');
  const manualRail=p.locator('.syntax-figure').first();
  check(await manualRail.locator('.rail-compact').isVisible(),'mobile SQL diagram');

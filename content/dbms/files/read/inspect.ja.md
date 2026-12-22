@@ -25,6 +25,8 @@ DB サーバーの `/srv/dfq` に[基本の実習ファイル](/assets/dbms/ja/9
 
 ## DESC とヘルプ {#desc-and-help}
 
+`DESC STAGE SYS.PLC_DATA` は登録と権限、`DESC '@SYS.PLC_DATA/'` は[一覧の 5 列](/ja/dbms/files/stage/listing/#describe)、`DESC '@SYS.PLC_DATA/part-01.csv'` は CSV 内の列を示します。ファイル内の照会対象には `mode=list` を使います。
+
 共有ビューで DESCRIBE が返した SQL を実行するときは `@SYS.PLC_DATA/…` の所有者も残します。[ステージのパス解決](/ja/dbms/files/stage/#path)で所有者と名前の関係を確認できます。
 
 ```sql

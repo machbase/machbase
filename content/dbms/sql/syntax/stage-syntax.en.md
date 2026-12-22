@@ -21,6 +21,7 @@ quoted string with `@` and a relative path, such as `'@SYS.PLC_DATA/part-01.csv'
 | Manage a stage | [ALTER RENAME](#alter) · [DROP](#drop) · [GRANT](#grant) · [REVOKE](#revoke) | SYS or the owner |
 | Inspect definitions | [SHOW](#show) · [DESC](#desc) | Limited to stages visible to the account |
 | List files | [LIST](#list) | READ required |
+| Browse and aggregate | [SELECT · DESC](#directory-select) · [READ options](#directory-options) | READ required |
 
 Run examples individually. REPORTS and ANALYST refer to the output stage and user in the tutorial.
 `REVOKE`, `ALTER` and `DROP` change existing settings.
@@ -170,6 +171,8 @@ access and whether the destination already exists too.
 
 {{< sql_syntax name="list-stage" >}}
 
+[Browse and filter with SELECT](#directory-select) · [Compare methods](/dbms/files/stage/listing/#choose)
+
 List **relative paths and file metadata** in one stage without reading file contents. `SHOW STAGES`
 lists locations, `DESC STAGE` describes a location, and `LIST STAGE` lists its files.
 
@@ -253,6 +256,64 @@ LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 100;
 Returns up to 100 relative paths in order, starting with the given `PREFIX` and strictly after the
 `AFTER` path. See [supported storage](/dbms/files/stage/storage/) and
 [pagination](/dbms/files/stage/listing/#pages).
+
+## Query a listing with SELECT and DESC {#directory-select}
+
+[Listing tutorial](/dbms/files/stage/listing/#browse) ·
+[File browser](/dbms/files/stage/listing/#explorer) ·
+[Sorting and aggregation](/dbms/files/stage/listing/#queries)
+
+`LIST STAGE` returns descendant files in path order. To include directories or sort by size or time,
+use the following forms with regular SELECT clauses such as WHERE, GROUP BY, JOIN, ORDER BY, LIMIT
+and OFFSET.
+
+```text
+DESC '@[owner.]name[/]';
+DESC '@[owner.]name/directory/';
+SELECT columns FROM '@[owner.]name/directory/';
+SELECT columns FROM READ('@[owner.]name/directory/'
+    [, 'stage.recursive=true'] [, 'stage.pattern=pattern']);
+```
+
+```sql
+DESC '@SYS.LIST_LAB/logs/';
+SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES
+FROM '@SYS.LIST_LAB/logs/'
+WHERE ENTRY_TYPE = 'FILE'
+ORDER BY SIZE_BYTES DESC, RELATIVE_PATH;
+```
+
+The root accepts `'@SYS.LIST_LAB'` and `'@SYS.LIST_LAB/'`. End a subdirectory with `/`. A file
+argument to `DESC` describes the file’s columns. Use `READ()` if the quoted name also identifies a
+table or view.
+
+[Five columns and NULLs](/dbms/files/stage/listing/#describe) ·
+[SQL pagination](/dbms/files/stage/listing/#offset) ·
+[Listings and contents](/dbms/files/stage/listing/#contents)
+
+### Directory options for READ {#directory-options}
+
+| Option | Default | Accepted values and behavior |
+|---|---|---|
+| `stage.recursive` | `false` | Lowercase `true` for all depths or `false` for one level |
+| `stage.pattern` | No filter | A nonempty [file name pattern](/dbms/files/stage/listing/#patterns). Returns matching files only. |
+
+```sql
+SELECT RELATIVE_PATH FROM READ('@SYS.LIST_LAB/logs/',
+    'stage.recursive=true', 'stage.pattern=*.csv')
+ORDER BY RELATIVE_PATH;
+```
+
+| Invalid input | Correction |
+|---|---|---|
+| `stage.recursive=1`, `stage.recursive=yes` | Use only `true` or `false` |
+| `stage.pattern=` | Omit the option or use `stage.pattern=*` for files only |
+| `stage.pattern=logs/*.csv` | Put `logs/` in the first argument and use `*.csv` for the pattern |
+| Repeated option, multiple paths or a file | Use one stage root or directory and one string per option, once only |
+| Mixed with `format`, `header`, `mode` or `source.mode` | List entries first and read a selected file in a separate statement |
+
+The 10,000-row LIST cap does not apply to SELECT. The listing is held in memory during execution.
+Check [scope and permissions](/dbms/files/stage/listing/#listing-errors) for large locations.
 
 ## GRANT ON STAGE {#grant}
 

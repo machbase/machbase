@@ -1,8 +1,13 @@
 {{- $kind := .Get 0 -}}
 {{- $cap := .Get 1 -}}
-{{- if not (in (slice "join" "samples" "rows" "buckets" "license" "timezone" "validate" "txn" "nulls" "hierarchy" "press" "ranges" "tie" "retrieval") $kind) }}{{ errorf "Unexpected lab %q at %s" $kind .Position }}{{ end }}
+{{- if not (in (slice "join" "samples" "rows" "buckets" "license" "timezone" "validate" "txn" "nulls" "hierarchy" "press" "ranges" "tie" "retrieval" "stage") $kind) }}{{ errorf "Unexpected lab %q at %s" $kind .Position }}{{ end }}
 <section class="lab" data-lab="{{ $kind }}" data-preset="{{ .Get 2 | default "" }}" aria-label="{{ $cap }}">
   <div class="lab-head"><strong>{{ $cap }}</strong><span>{{ T "dbmsDemo" }}</span></div>
+  {{- if eq $kind "stage" }}
+    {{- $a := replace (readFile "static/assets/dbms/stage/part-01.csv") "\r\n" "\n" -}}
+    {{- $b := replace (readFile "static/assets/dbms/stage/part-02.csv") "\r\n" "\n" -}}
+    <script type="application/json" class="stage-samples">{{ dict "a" $a "b" $b | jsonify | safeJS }}</script>
+  {{- end }}
   <div class="lab-inputs"></div>
   <div class="lab-view"></div>
   <p class="lab-answer" aria-live="polite"></p>

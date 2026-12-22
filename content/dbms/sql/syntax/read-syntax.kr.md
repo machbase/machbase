@@ -23,6 +23,7 @@ Standard Edition에서 READ는 행과 열을 반환합니다. SELECT의 `FROM` �
 |---|---|---|
 | 파일 한 개 | 위치 인자 또는 `source=` | [센서 CSV](/kr/dbms/files/read/getting-started/) |
 | 공유 파일 | `'@SYS.PLC_DATA/part-01.csv'` | [STAGE 상대 경로](/kr/dbms/files/stage/#path) |
+| STAGE 폴더 목록 | `READ('@SYS.LIST_LAB/logs/', 'stage.pattern=*.csv')` | [재귀 탐색과 옵션](/kr/dbms/sql/syntax/stage-syntax/#directory-options) |
 | 여러 파일 | 개별 위치 인자 또는 `sources=` 목록 | [다중 입력](/kr/dbms/files/read/multiple-files/) |
 | URL·객체 저장소 | 서버에서 접근할 수 있는 URI | [원격 파일](/kr/dbms/files/read/remote-read/) |
 | 테이블의 셀 | 결과 컬럼이 한 개인 내부 SELECT 문자열 | [SQL 결과 입력](/kr/dbms/files/read/sql-source/) |
@@ -52,7 +53,8 @@ FROM READ('/srv/dfq/sensor.csv', 'format=csv', 'header=true',
 일반 경로 또는 같은 스킴의 URI를 위치 인자로 나열하거나 `sources=`로 지정합니다. file, HTTP, HTTPS, FTP, FTPS, TFTP, S3 각각을
 지원합니다. 같은 경로의 반복과 서로 다른 스킴의 혼합은 거절됩니다. 명시한 목록에는 동일한 리더로 읽을 수 있는 호환 파일을 사용합니다.
 
-일반 경로만 glob을 지원합니다. `source.mode=prefix`는 `/`로 끝나는 단일 S3 URI와 `format=parquet`에만 적용합니다. [목록 문법](/kr/dbms/files/read/read-options/#source-list) · [포맷별 제약](/kr/dbms/files/read/multiple-files/#format-rules) · [S3 Parquet](/kr/dbms/files/read/remote-read/s3/#s3-parquet-multiple)
+로컬 파일 경로와 로컬 STAGE에서 glob으로 데이터를 읽습니다. `source.mode=prefix`로 데이터를 읽을 때는 `/`로 끝나는 단일 S3 URI 또는 S3
+STAGE 경로와 `format=parquet`를 사용하세요. [목록 문법](/kr/dbms/files/read/read-options/#source-list) · [포맷별 제약](/kr/dbms/files/read/multiple-files/#format-rules) · [S3 Parquet](/kr/dbms/files/read/remote-read/s3/#s3-parquet-multiple)
 
 ## 필드의 바이트를 BINARY로 읽기 {#binary-fields}
 

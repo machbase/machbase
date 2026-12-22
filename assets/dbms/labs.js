@@ -365,7 +365,111 @@
     };
   }
 
-  const renderers={press,ranges,join,samples:sampled,rows:frame,buckets,license,timezone:zone,validate,txn:tx,nulls,hierarchy:tree,tie,retrieval:searchFlow};
+  // Paths and CSV payloads mirror list-lab.zip. Inputs are fixed choices, never server paths.
+  function stage({root,add}) {
+    const samples=JSON.parse(root.closest('.lab').querySelector('.stage-samples').textContent);
+    const folders=['','empty/','logs/','logs/shift-b/'];
+    const files={'logs-old.csv':samples.a,'ready.flag':''};
+    for(const dir of folders.slice(2)){
+      files[dir+'part-01.csv']=samples.a;
+      files[dir+'part-02.csv']=samples.b;
+    }
+    const entries=[...folders.slice(1),...Object.keys(files)].map(path=>{
+      const dir=path.endsWith('/');
+      return {path,dir,size:dir?null:new TextEncoder().encode(files[path]).length};
+    });
+    const folder=add(L.stageFolder,folders.map(v=>v||'/'),'/');
+    const recursive=add(L.stageDepth,[L.stageHere,L.stageBelow],L.stageHere);
+    const pattern=add(L.stagePattern,[L.stageAll,'*','*.csv','part-0?.csv','part-01.csv','*.flag'],L.stageAll);
+    const sort=add(L.stageSort,[L.stageDirs,L.stageName,L.stageSize],L.stageDirs);
+    const limit=add('LIMIT',[2,4,10],4);
+    const page=add(L.stagePage,[1,2,3,4,5],1);
+    const reset=()=>{
+      page.value='1';
+    };
+    for(const field of [folder,recursive,pattern,sort,limit]) field.addEventListener('input',reset);
+    const selected=add(L.stagePreview,['',...Object.keys(files)],'');
+    selected.parentElement.hidden=true;
+    const trigger=(field,value)=>{
+      field.value=value;
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    const button=(title,action,disabled=false)=>{
+      const el=node('button',title,{type:'button'});
+      el.disabled=disabled;
+      el.addEventListener('click',action);
+      return el;
+    };
+    const base='@SYS.LIST_LAB/';
+    const compare=(a,b)=>a.path<b.path?-1:a.path>b.path?1:0;
+    return ()=>{
+      const dir=folders[folder.selectedIndex], deep=recursive.selectedIndex===1;
+      const filter=pattern.selectedIndex?pattern.value:'';
+      // The sample names are ASCII. Only the offered patterns are converted.
+      const glob=new RegExp('^'+filter.replaceAll('.','\\.').replaceAll('*','.*').replaceAll('?','.')+'$');
+      const matches=entries.filter(e=>{
+        if(!e.path.startsWith(dir)||e.path===dir)return false;
+        const relative=e.path.slice(dir.length);
+        if(!deep && relative.replace(/\/$/,'').includes('/'))return false;
+        return !filter || (!e.dir && glob.test(relative.split('/').at(-1)));
+      });
+      const order=sort.selectedIndex;
+      matches.sort((a,b)=>{
+        if(order===0 && a.dir!==b.dir)return a.dir?-1:1;
+        if(order===2 && a.size!==b.size)return (b.size??-1)-(a.size??-1);
+        return compare(a,b);
+      });
+      const pages=Math.max(1,Math.ceil(matches.length/+limit.value));
+      for(const opt of page.options)opt.disabled=+opt.value>pages;
+      if(+page.value>pages)page.value=1;
+      const current=+page.value, offset=(current-1)*+limit.value;
+      const rows=matches.slice(offset,offset + +limit.value);
+      if(!rows.some(e=>e.path===selected.value))selected.value='';
+      const nav=node('div',null,{class:'stage-toolbar'});
+      const parent=dir.slice(0,-1).split('/').slice(0,-1).join('/');
+      nav.append(button('↑ '+L.stageUp,()=>trigger(folder,parent?parent+'/':'/'),!dir),
+                 node('code',base+dir));
+      root.append(nav);
+      const table=node('table',null,{class:'stage-list'});
+      const head=table.createTHead().insertRow(),body=table.createTBody();
+      for(const label of ['RELATIVE_PATH','ENTRY_TYPE','SIZE_BYTES'])head.append(node('th',label,{scope:'col'}));
+      for(const e of rows){
+        const row=body.insertRow(), cell=row.insertCell();
+        if(e.dir)cell.append(button(e.path,()=>trigger(folder,e.path)));
+        else if(e.size){
+          const show=button(e.path,()=>trigger(selected,selected.value===e.path?'':e.path));
+          show.setAttribute('aria-expanded',String(e.path===selected.value));
+          if(e.path===selected.value)row.className='marked';
+          cell.append(show);
+        }else cell.textContent=e.path;
+        row.insertCell().textContent=e.dir?'DIRECTORY':'FILE';
+        row.insertCell().textContent=e.size??'NULL';
+      }
+      if(rows.length)root.append(table);
+      else root.append(node('p',L.stageEmpty));
+      const pager=node('div',null,{class:'stage-toolbar'});
+      pager.append(button('‹ '+L.stagePrev,()=>trigger(page,current-1),current===1),
+                   node('span',current+' / '+pages),
+                   button(L.stageNext+' ›',()=>trigger(page,current+1),current===pages));
+      root.append(pager);
+      const options=[deep?'stage.recursive=true':'', filter?'stage.pattern='+filter:''].filter(Boolean);
+      let from="'"+base+dir+"'";
+      if(options.length)from="READ("+from+",\n    '"+options.join("',\n    '")+"')";
+      const by=['ENTRY_TYPE, RELATIVE_PATH','RELATIVE_PATH','SIZE_BYTES DESC NULLS LAST, RELATIVE_PATH'][order];
+      source(root,'SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES\nFROM '+from+'\nORDER BY '+by+'\nLIMIT '+limit.value+' OFFSET '+offset+';');
+      if(selected.value){
+        const lines=files[selected.value].trim().split(/\r?\n/).map(row=>row.split(','));
+        root.append(node('strong',L.stagePreview+' · '+selected.value));
+        grid(root,lines[0],lines.slice(1));
+        source(root,"SELECT * FROM READ('"+base+selected.value+"', 'header=true') LIMIT 10;");
+        root.lastChild.open=true;
+      }
+      const dirs=matches.filter(e=>e.dir).length;
+      return say('stageCount',matches.length,dirs,matches.length-dirs,matches.reduce((n,e)=>n+(e.size??0),0));
+    };
+  }
+
+  const renderers={stage,press,ranges,join,samples:sampled,rows:frame,buckets,license,timezone:zone,validate,txn:tx,nulls,hierarchy:tree,tie,retrieval:searchFlow};
   const restored = new URLSearchParams(location.search).getAll('lab');
   document.querySelectorAll('.lab[data-lab]').forEach((lab,index)=>{
     const preset = lab.dataset.preset.toUpperCase();
@@ -400,7 +504,7 @@
         heading.textContent = current;
         lab.setAttribute('aria-label', current);
       }
-      if(expanded&&root.querySelector('details'))root.querySelector('details').open=true;
+      if((expanded ?? lab.dataset.lab==='stage')&&root.querySelector('details'))root.querySelector('details').open=true;
       width=root.clientWidth;
     }
     // Keep the exercise controls when switching languages. Option labels are localized.

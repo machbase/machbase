@@ -25,6 +25,8 @@ aliases:
 
 ## 入力方式の選択 {#input-methods}
 
+`READ('@SYS.LIST_LAB/logs/', 'stage.pattern=*.csv')` は[ファイル一覧](/ja/dbms/files/stage/listing/#contents)を返します。ローカルのデータ行をまとめる場合は `READ('@SYS.LIST_LAB/logs/*.csv', 'header=true')` のようにパスに glob を指定します。
+
 1 つのリストのステージ参照はすべて同じステージに限定します。直接パスとは混在できません。異なる場所を比較するには [READ を個別に指定して JOIN](/ja/dbms/files/stage/listing/#join) します。
 
 | パスまたは URI | 単一ファイル | 複数の位置引数 | `sources=` | ファイルの探索 |

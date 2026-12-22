@@ -23,11 +23,15 @@ set up a location from scratch, start with [your first stage](/dbms/files/stage/
 ```sql
 SHOW STAGES;
 LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 10;
+SELECT * FROM '@SYS.PLC_DATA/' ORDER BY ENTRY_TYPE, RELATIVE_PATH;
 SELECT * FROM READ('@SYS.PLC_DATA/part-01.csv', 'header=true') LIMIT 5;
 ```
 
-Append the `RELATIVE_PATH` from `LIST STAGE` to `@SYS.PLC_DATA/`. For HTTP(S), FTP(S) and TFTP, get
+Append the `RELATIVE_PATH` from `LIST STAGE` or `SELECT` to `@SYS.PLC_DATA/`. For HTTP(S), FTP(S) and TFTP, get
 the relative path from the administrator and query that file directly.
+
+Use `LIST STAGE` to find files or `SELECT` to browse folders. Try the
+[interactive file browser](/dbms/files/stage/listing/#explorer).
 
 ## Read a stage path {#path}
 
@@ -55,7 +59,7 @@ For ANALYST, `@PLC_DATA/…` refers to **ANALYST’s own** stage. To use the one
 files/stage/quick-start|Your first stage|Query three measurements and export two averages
 files/stage/manage|Manage stages|Choose an owner, rename or drop a stage
 files/stage/storage|Connect storage|Compare local paths, NAS, S3 and remote servers
-files/stage/listing|LIST STAGE · Find files|Try PREFIX, AFTER and LIMIT with JDBC pagination
+files/stage/listing|Working with file listings|Compare LIST STAGE and SELECT, browse folders and match names
 files/stage/privileges|Access control|Check effective rights and pause writes
 files/stage/operations|Operations|Decide when to retry and check a restored stage
 {{< /dbms-cards >}}

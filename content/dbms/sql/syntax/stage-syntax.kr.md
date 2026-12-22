@@ -20,6 +20,7 @@ nextstep: sql/syntax/read-syntax
 | 소유한 객체 관리 | [ALTER RENAME](#alter) · [DROP](#drop) · [GRANT](#grant) · [REVOKE](#revoke) | SYS 또는 소유자 |
 | 등록 정보 확인 | [SHOW](#show) · [DESC](#desc) | 해당 계정의 공개 범위 |
 | 파일 목록 조회 | [LIST](#list) | READ 권한 필요 |
+| 디렉터리 탐색과 SQL 집계 | [SELECT · DESC](#directory-select) · [READ 옵션](#directory-options) | READ 권한 필요 |
 
 이 페이지의 예제는 명령별로 선택해서 실행하세요. `REPORTS`와 `ANALYST`는 실습에서 준비한 출력용 STAGE와 사용자입니다. `REVOKE`, `ALTER`,
 `DROP`은 기존 설정을 바꿉니다.
@@ -164,6 +165,8 @@ SYS가 보는 `LOCATION`은 `/data/factory/plc`입니다. ANALYST처럼 권한�
 
 {{< sql_syntax name="list-stage" >}}
 
+[폴더 탐색·파일명 검색은 SELECT](#directory-select) · [두 방식 비교](/kr/dbms/files/stage/listing/#choose)
+
 하나의 STAGE에서 **파일의 상대 경로와 속성**을 조회합니다. 파일 본문은 읽지 않습니다. `SHOW STAGES`는 등록된 위치를, `DESC STAGE`는 한 위치의
 설정을, `LIST STAGE`는 그 안의 파일을 보여 줍니다.
 
@@ -244,6 +247,61 @@ LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 100;
 
 `PREFIX`로 시작하는 상대 경로 중 `AFTER`보다 뒤에 오는 파일을 경로 순으로 최대 100개 반환합니다.
 [저장소 지원 범위](/kr/dbms/files/stage/storage/)와 [페이지 이동 예제](/kr/dbms/files/stage/listing/#pages)를 확인하세요.
+
+## SELECT와 DESC로 목록 조회 {#directory-select}
+
+[화일 목록 처리 실습](/kr/dbms/files/stage/listing/#browse) ·
+[폴더 탐색기](/kr/dbms/files/stage/listing/#explorer) · [정렬과 집계](/kr/dbms/files/stage/listing/#queries)
+
+`LIST STAGE`는 하위의 파일을 경로순으로 나열합니다. 폴더도 표시하거나 크기·시각으로 정렬하려면 다음 구문을 사용합니다. 기존 `SELECT`의 WHERE, GROUP
+BY, JOIN, ORDER BY, LIMIT, OFFSET을 적용할 수 있습니다.
+
+```text
+DESC '@[owner.]name[/]';
+DESC '@[owner.]name/directory/';
+SELECT columns FROM '@[owner.]name/directory/';
+SELECT columns FROM READ('@[owner.]name/directory/'
+    [, 'stage.recursive=true'] [, 'stage.pattern=pattern']);
+```
+
+```sql
+DESC '@SYS.LIST_LAB/logs/';
+SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES
+FROM '@SYS.LIST_LAB/logs/'
+WHERE ENTRY_TYPE = 'FILE'
+ORDER BY SIZE_BYTES DESC, RELATIVE_PATH;
+```
+
+루트는 `'@SYS.LIST_LAB'`과 `'@SYS.LIST_LAB/'`이 같습니다. 하위 폴더는 반드시 `/`로 끝냅니다. 파일을 지정한 `DESC`는 파일의 열을 설명합니다.
+따옴표로 감싼 이름과 테이블·뷰가 충돌하면 `READ()`로 STAGE를 명시하세요.
+
+[목록 5개 컬럼과 NULL](/kr/dbms/files/stage/listing/#describe) ·
+[SQL 페이지 이동](/kr/dbms/files/stage/listing/#offset) ·
+[목록과 데이터의 차이](/kr/dbms/files/stage/listing/#contents)
+
+### READ 목록 옵션 {#directory-options}
+
+| 옵션 | 기본값 | 허용값과 동작 |
+|---|---|---|
+| `stage.recursive` | `false` | 소문자 `true`로 하위 전체 탐색, `false`로 한 단계만 탐색 |
+| `stage.pattern` | 필터 없음 | 빈 문자열이 아닌 [파일명 패턴](/kr/dbms/files/stage/listing/#patterns). 일치한 파일만 반환 |
+
+```sql
+SELECT RELATIVE_PATH FROM READ('@SYS.LIST_LAB/logs/',
+    'stage.recursive=true', 'stage.pattern=*.csv')
+ORDER BY RELATIVE_PATH;
+```
+
+| 잘못된 지정 | 수정 방법 |
+|---|---|---|
+| `stage.recursive=1`, `stage.recursive=yes` | `true` 또는 `false`만 지정 |
+| `stage.pattern=` | 옵션 생략 또는 `stage.pattern=*`로 파일만 조회 |
+| `stage.pattern=logs/*.csv` | 첫 인자에 `logs/`를 붙이고 패턴은 `*.csv`로 지정 |
+| 옵션 중복·여러 경로·단일 파일 | STAGE 루트나 디렉터리 한 곳에 각 옵션을 한 번씩 별도 문자열로 지정 |
+| `format`, `header`, `mode`, `source.mode`와 혼용 | 목록을 조회한 후 선택한 파일을 별도 SQL로 읽기 |
+
+SELECT 목록은 LIST의 10,000건 상한이 적용되지 않습니다. 실행 중 목록을 메모리에 보관하므로 큰 저장소에서는
+[탐색 범위와 접근 권한](/kr/dbms/files/stage/listing/#listing-errors)을 먼저 확인하세요.
 
 ## GRANT ON STAGE {#grant}
 

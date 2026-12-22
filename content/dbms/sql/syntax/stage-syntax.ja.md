@@ -19,6 +19,7 @@ nextstep: sql/syntax/read-syntax
 | オブジェクト管理 | [ALTER RENAME](#alter)・[DROP](#drop)・[GRANT](#grant)・[REVOKE](#revoke) | SYS または所有者 |
 | 登録情報の確認 | [SHOW](#show)・[DESC](#desc) | 利用者に表示される範囲 |
 | ファイル一覧 | [LIST](#list) | READ が必要 |
+| フォルダー探索と集計 | [SELECT・DESC](#directory-select)・[READ オプション](#directory-options) | READ が必要 |
 
 このページの例は文ごとに選んで実行してください。REPORTS と ANALYST は実習の出力用ステージとユーザーです。`REVOKE`、`ALTER`、`DROP` は既存の設定を変更します。
 
@@ -155,6 +156,8 @@ SYS の `LOCATION` には `/data/factory/plc` が表示されます。ANALYST �
 
 {{< sql_syntax name="list-stage" >}}
 
+[SELECT で探索・絞り込み](#directory-select)・[方式の比較](/ja/dbms/files/stage/listing/#choose)
+
 1 つのステージにある**ファイルの相対パスと属性**を取得します。内容は読み込みません。登録先の一覧には `SHOW STAGES`、1 件の設定には `DESC STAGE`、その中のファイル一覧には `LIST STAGE` を使います。
 
 ```text
@@ -229,6 +232,55 @@ LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 100;
 ```
 
 `PREFIX` で始まり `AFTER` の指定より後にある相対パスを順に最大 100 件返します。[対応する保存先](/ja/dbms/files/stage/storage/)と[ページ送り](/ja/dbms/files/stage/listing/#pages)を確認してください。
+
+## SELECT と DESC による一覧の照会 {#directory-select}
+
+[ファイル一覧の実習](/ja/dbms/files/stage/listing/#browse)・[ファイルブラウザー](/ja/dbms/files/stage/listing/#explorer)・[並べ替えと集計](/ja/dbms/files/stage/listing/#queries)
+
+`LIST STAGE` は配下のファイルをパス順で返します。フォルダーを表示したりサイズや時刻で並べたりする場合は、次の形式に通常の SELECT の WHERE、GROUP BY、JOIN、ORDER BY、LIMIT、OFFSET を組み合わせます。
+
+```text
+DESC '@[owner.]name[/]';
+DESC '@[owner.]name/directory/';
+SELECT columns FROM '@[owner.]name/directory/';
+SELECT columns FROM READ('@[owner.]name/directory/'
+    [, 'stage.recursive=true'] [, 'stage.pattern=pattern']);
+```
+
+```sql
+DESC '@SYS.LIST_LAB/logs/';
+SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES
+FROM '@SYS.LIST_LAB/logs/'
+WHERE ENTRY_TYPE = 'FILE'
+ORDER BY SIZE_BYTES DESC, RELATIVE_PATH;
+```
+
+ルートの `'@SYS.LIST_LAB'` と `'@SYS.LIST_LAB/'` は同じです。下位フォルダーの末尾は `/` にします。ファイルを指定した `DESC` はその列を示します。引用した名前がテーブルやビューと重なる場合は `READ()` を使います。
+
+[5 列と NULL](/ja/dbms/files/stage/listing/#describe)・[ページ送り](/ja/dbms/files/stage/listing/#offset)・[一覧とデータ](/ja/dbms/files/stage/listing/#contents)
+
+### READ の一覧オプション {#directory-options}
+
+| オプション | 既定値 | 値と動作 |
+|---|---|---|
+| `stage.recursive` | `false` | 小文字の `true` は全階層、`false` は直下のみ |
+| `stage.pattern` | 絞り込みなし | 空でない[ファイル名パターン](/ja/dbms/files/stage/listing/#patterns)。一致するファイルだけを返す |
+
+```sql
+SELECT RELATIVE_PATH FROM READ('@SYS.LIST_LAB/logs/',
+    'stage.recursive=true', 'stage.pattern=*.csv')
+ORDER BY RELATIVE_PATH;
+```
+
+| 誤った指定 | 修正方法 |
+|---|---|---|
+| `stage.recursive=1`、`stage.recursive=yes` | `true` または `false` のみ指定 |
+| `stage.pattern=` | 省略するか、ファイル限定なら `stage.pattern=*` |
+| `stage.pattern=logs/*.csv` | `logs/` は第 1 引数に入れ、パターンは `*.csv` |
+| 重複、複数パス、単一ファイル | 1 つのルートまたはフォルダーに、各オプションを別の文字列で 1 回ずつ指定 |
+| `format`、`header`、`mode`、`source.mode` との混在 | 一覧の取得後に別の SQL でファイルを読む |
+
+SELECT に LIST の 10,000 件の上限は適用されません。実行中は一覧をメモリーに保持するため、大きな保存先では[範囲と権限](/ja/dbms/files/stage/listing/#listing-errors)を確認します。
 
 ## GRANT ON STAGE {#grant}
 

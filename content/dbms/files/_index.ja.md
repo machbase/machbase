@@ -26,6 +26,7 @@ files/export|③ 出力 · COPY TO FILE|必要な列や集計結果を新しい�
 | 用途 | SQL | 実習 |
 |---|---|---|
 | 共有されたファイルを探す | [LIST STAGE](/ja/dbms/sql/syntax/stage-syntax/#list) | [一覧とページ送り](/ja/dbms/files/stage/listing/) |
+| フォルダー探索とファイル名検索 | [SELECT・READ](/ja/dbms/sql/syntax/stage-syntax/#directory-select) | [ファイル一覧の操作](/ja/dbms/files/stage/listing/#explorer) |
 | ファイルの型と列を確認 | [READ](/ja/dbms/sql/syntax/read-syntax/) | [初めての CSV クエリ](/ja/dbms/getting-started/first-file/) |
 | テーブルに直接取り込む | [COPY FROM FILE](/ja/dbms/sql/syntax/copy-syntax/#copy-from) | [列名で対応付ける](/ja/dbms/ingestion/copy/) |
 | 選んだ行だけを保存 | [INSERT SELECT](/ja/dbms/sql/syntax/dml-syntax/#insert-select) | [条件と別名を使用](/ja/dbms/ingestion/transform/) |

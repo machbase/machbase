@@ -26,6 +26,7 @@ files/export|③ 반출 · COPY TO FILE|필요한 열과 집계 결과를 새 �
 | 용도 | SQL | 실습 |
 |---|---|---|
 | 공유받은 위치에서 파일 찾기 | [LIST STAGE](/kr/dbms/sql/syntax/stage-syntax/#list) | [목록과 다음 페이지](/kr/dbms/files/stage/listing/) |
+| 폴더 탐색과 파일명 검색 | [SELECT · READ](/kr/dbms/sql/syntax/stage-syntax/#directory-select) | [화일 목록 처리](/kr/dbms/files/stage/listing/#explorer) |
 | 파일의 타입과 컬럼 확인 | [READ](/kr/dbms/sql/syntax/read-syntax/) | [CSV 첫 조회](/kr/dbms/getting-started/first-file/) |
 | 테이블에 직접 저장 | [COPY FROM FILE](/kr/dbms/sql/syntax/copy-syntax/#copy-from) | [열 이름으로 매핑](/kr/dbms/ingestion/copy/) |
 | 특정 행만 저장 | [INSERT SELECT](/kr/dbms/sql/syntax/dml-syntax/#insert-select) | [조건과 별칭 사용](/kr/dbms/ingestion/transform/) |

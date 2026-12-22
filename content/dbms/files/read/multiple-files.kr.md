@@ -26,6 +26,10 @@ aliases:
 
 ## 입력 방식 선택 {#input-methods}
 
+`READ('@SYS.LIST_LAB/logs/', 'stage.pattern=*.csv')`는
+[파일 목록](/kr/dbms/files/stage/listing/#contents)을 반환합니다. 로컬 파일의 행을 합치려면
+`READ('@SYS.LIST_LAB/logs/*.csv', 'header=true')`처럼 경로에 glob을 씁니다.
+
 한 입력 목록의 모든 STAGE 경로는 같은 등록을 가리켜야 합니다. 직접 경로와 섞을 수 없습니다. 서로 다른 위치를 비교하려면 [각각 READ로 읽어 JOIN](/kr/dbms/files/stage/listing/#join)하세요.
 
 | 경로 또는 URI | 단일 파일 | 위치 인자 여러 개 | `sources=` | 파일 탐색 |

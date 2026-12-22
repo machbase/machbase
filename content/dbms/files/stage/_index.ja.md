@@ -21,10 +21,13 @@ nextstep: files/stage/quick-start
 ```sql
 SHOW STAGES;
 LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 10;
+SELECT * FROM '@SYS.PLC_DATA/' ORDER BY ENTRY_TYPE, RELATIVE_PATH;
 SELECT * FROM READ('@SYS.PLC_DATA/part-01.csv', 'header=true') LIMIT 5;
 ```
 
-`LIST STAGE` の `RELATIVE_PATH` を `@SYS.PLC_DATA/` の後ろに付けます。HTTP(S)・FTP(S)・TFTP では管理者に相対パスを確認し、ファイルを直接照会します。
+`LIST STAGE` または `SELECT` の `RELATIVE_PATH` を `@SYS.PLC_DATA/` の後ろに付けます。HTTP(S)・FTP(S)・TFTP では管理者に相対パスを確認し、ファイルを直接照会します。
+
+`LIST STAGE` でファイルを探すか、`SELECT` でフォルダーを選択できます。[ファイル一覧の操作](/ja/dbms/files/stage/listing/#explorer)で試せます。
 
 ## パスの読み方 {#path}
 
@@ -50,7 +53,7 @@ ANALYST が `@PLC_DATA/…` と書くと **ANALYST 所有**のステージを探
 files/stage/quick-start|初めてのステージ実習|測定値 3 行を分析し、平均 2 行を出力
 files/stage/manage|作成と管理|所有者の指定、名前の変更、登録解除
 files/stage/storage|保存先への接続|ローカル、NAS、S3、リモートサーバーの比較
-files/stage/listing|LIST STAGE・ファイルを探す|PREFIX、AFTER、LIMIT と JDBC のページ送り
+files/stage/listing|ファイル一覧の操作|LIST STAGE と SELECT の比較、フォルダー探索とパターン検索
 files/stage/privileges|アクセス権|実効権限の確認と書き込みの一時停止
 files/stage/operations|運用とトラブル対処|再試行の判断と復元後の確認
 {{< /dbms-cards >}}

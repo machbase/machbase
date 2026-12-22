@@ -21,6 +21,7 @@ In Standard Edition, READ returns rows and columns. Use it like a table after `F
 |---|---|---|
 | One file | Positional argument or `source=` | [Sensor CSV](/dbms/files/read/getting-started/) |
 | Shared file | `'@SYS.PLC_DATA/part-01.csv'` | [Stage paths](/dbms/files/stage/#path) |
+| Stage directory | `READ('@SYS.LIST_LAB/logs/', 'stage.pattern=*.csv')` | [Recursive search and options](/dbms/sql/syntax/stage-syntax/#directory-options) |
 | Multiple files | Separate positional arguments or a `sources=` list | [Multiple inputs](/dbms/files/read/multiple-files/) |
 | URL or object storage | A URI accessible from the server | [Remote files](/dbms/files/read/remote-read/) |
 | A table cell | String containing an inner SELECT that returns one column | [SQL results as input](/dbms/files/read/sql-source/) |
@@ -50,7 +51,8 @@ Use positional paths or `sources=` to list ordinary paths or URIs of one scheme.
 are file, HTTP, HTTPS, FTP, FTPS, TFTP and S3. Duplicate paths and mixed schemes are rejected. Use
 compatible files supported by the same reader.
 
-Globs apply only to ordinary paths. Use `source.mode=prefix` only with one S3 URI ending in `/` and `format=parquet`. [List syntax](/dbms/files/read/read-options/#source-list) · [Format rules](/dbms/files/read/multiple-files/#format-rules) · [S3 Parquet](/dbms/files/read/remote-read/s3/#s3-parquet-multiple)
+Use globs to read data from local paths and local stages. For `source.mode=prefix`, use one S3 URI
+or S3 stage path ending in `/` and `format=parquet`. [List syntax](/dbms/files/read/read-options/#source-list) · [Format rules](/dbms/files/read/multiple-files/#format-rules) · [S3 Parquet](/dbms/files/read/remote-read/s3/#s3-parquet-multiple)
 
 ## Read field bytes as BINARY {#binary-fields}
 

@@ -27,6 +27,9 @@ WHERE OWNER_NAME = 'SYS' AND NAME = 'PLC_DATA';
 
 ## 다시 실행하기 전 확인 {#errors}
 
+폴더 안의 파일 수가 예상보다 적으면 [목록 접근 범위](/kr/dbms/files/stage/listing/#listing-errors)를 확인하세요. 로컬 SELECT에서는
+접근이 거부된 하위 항목이 집계에서도 빠집니다. `DESC '@SYS.PLC_DATA/'`만 성공했다면 SELECT로 실제 접근도 확인합니다.
+
 | 오류 또는 증상 | 확인과 복구 |
 |---|---|
 | `ACCESS_DENIED` | 작업에 맞는 모드와 권한, 실제 저장소 접근, 등록 범위 밖 경로와 링크를 확인합니다. |

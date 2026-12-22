@@ -12,6 +12,9 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+A stage path ending in `/` defaults to a [directory listing](/dbms/files/stage/listing/#contents).
+To read the dataset, specify `READ('@SYS.MYSTAGE/robot/', 'format=lerobot')`.
+
 In a training dataset, one task can span several episodes, each with multiple steps. Distinguish
 the total step count from a step’s position within an episode. Give `READ` one [prepared dataset root](#prepare-the-exercise)
 instead of an individual Parquet file.

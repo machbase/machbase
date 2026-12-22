@@ -12,6 +12,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+末尾が `/` のステージパスは既定で[フォルダー一覧](/ja/dbms/files/stage/listing/#contents)を返します。データセットを読むには `READ('@SYS.MYSTAGE/robot/', 'format=lerobot')` と指定します。
+
 学習データセットの 1 つのタスクが複数のエピソードにまたがり、各エピソードには複数のステップがあります。全体のステップ数とエピソード内での順番を区別してください。`READ` には個々の Parquet ファイルではなく、[準備したデータセットのルート](#prepare-the-exercise)を 1 つ指定します。
 
 | 確認したい内容 | 選択対象 | 例 |

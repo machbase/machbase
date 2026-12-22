@@ -28,6 +28,10 @@ WHERE OWNER_NAME = 'SYS' AND NAME = 'PLC_DATA';
 
 ## Before you retry {#errors}
 
+If the count looks low, check [listing permissions](/dbms/files/stage/listing/#listing-errors).
+Inaccessible local entries are omitted from SELECT aggregates too. If `DESC '@SYS.PLC_DATA/'`
+succeeds, still run SELECT to check actual access.
+
 | Error or symptom | What to check or change |
 |---|---|
 | `ACCESS_DENIED` | Check mode, grants and storage permissions. Check for links or paths outside the registered root. |

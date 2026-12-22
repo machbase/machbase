@@ -26,6 +26,10 @@ aliases:
 
 ## DESC와 도움말
 
+`DESC STAGE SYS.PLC_DATA`는 등록과 권한, `DESC '@SYS.PLC_DATA/'`는
+[목록의 5개 컬럼](/kr/dbms/files/stage/listing/#describe), `DESC '@SYS.PLC_DATA/part-01.csv'`는 파일 안의 컬럼을
+설명합니다. `mode=list`는 파일 내부의 조회 대상을 찾을 때 씁니다.
+
 공유 뷰에서 DESCRIBE가 반환한 예제 SQL을 실행할 때는 `@SYS.PLC_DATA/…`의 소유자까지 유지하세요. [STAGE 경로 해석](/kr/dbms/files/stage/#path)에서 같은 이름이 다른 파일을 가리킬 수 있는 이유를 확인합니다.
 
 ```sql

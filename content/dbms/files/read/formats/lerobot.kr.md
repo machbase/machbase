@@ -12,6 +12,9 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+STAGE의 `/`로 끝나는 경로는 기본적으로 [폴더 목록](/kr/dbms/files/stage/listing/#contents)을 반환합니다. LeRobot 데이터를 읽으려면
+`READ('@SYS.MYSTAGE/robot/', 'format=lerobot')`처럼 형식을 지정하세요.
+
 학습 데이터셋의 한 작업이 여러 에피소드에 걸쳐 수행되고 각 에피소드에는 여러 단계가 있습니다.
 전체 단계 수와 특정 에피소드 안의 순번을 구분하세요. `READ`에는 낱개 Parquet 파일 대신
 [준비한 데이터셋 루트](#실습-준비) 하나를 지정합니다.

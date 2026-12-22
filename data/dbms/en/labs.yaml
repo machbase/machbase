@@ -187,3 +187,20 @@ alarmChoice: Reading {0} is the last one before the stop. The temperature was {1
 early: B was measured one second before the alarm but has not arrived yet.
 later: C arrived before B but was measured after the alarm, so it is excluded.
 latest: The late arrival of B changes which reading was last before the alarm.
+stageFolder: "Folder"
+stageDepth: "Depth"
+stageHere: "One level"
+stageBelow: "Recursive"
+stagePattern: "File pattern"
+stageAll: "Folders and files"
+stageSort: "Sort by"
+stageName: "Path"
+stageSize: "Largest first"
+stageDirs: "Folders first"
+stagePage: "Page"
+stagePreview: "Preview"
+stageUp: "Up"
+stageNext: "Next"
+stagePrev: "Previous"
+stageEmpty: "No entries. Check the folder, pattern and depth."
+stageCount: "{0} entries · {1} directories · {2} files · {3} bytes in total"

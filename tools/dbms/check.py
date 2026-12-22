@@ -13,6 +13,7 @@ import re
 import json
 import sys
 import xml.etree.ElementTree as ET
+from zipfile import ZipFile
 from urllib.parse import urlsplit, urljoin, unquote
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -144,6 +145,13 @@ def audit_page(root, f, prefix, lang, url, errors):
         step = re.search(r'^nextstep:\s*([^\s]+)', header, re.M)
         if not step or not (root / prefix.strip('/') / step[1].strip('/') / 'index.html').is_file():
             errors.append((url, 'next step'))
+    if rel == 'files/stage/listing/':
+        # Only the SELECT walkthrough belongs in the new download. LIST has its own file.
+        examples = raw.partition('{#browse}')[2].partition('{#open-file}')[0]
+        blocks = re.findall(r'(?ms)^`{3}sql\n(.*?)^`{3}', examples)
+        sql = (MATERIAL / 'stage/select-stage.sql').read_text()
+        if not blocks or '\n'.join(blocks).strip() != sql.strip():
+            errors.append((url, 'stage SELECT download differs from the examples'))
     if rel.startswith('cookbook/') and not f.name.startswith('_index'):
         name = 'cookbook/' + rel.rstrip('/').split('/')[-1] + '.sql'
         blocks = re.findall(r'(?ms)^\x60{3}sql\n(.*?)^\x60{3}', raw)
@@ -281,6 +289,17 @@ def public_outputs(root, lang, prefix, paths, errors):
 
 def check(root, preview=False):
     errors, warnings = [], []
+    # The interactive browser uses these two small CSVs to reproduce the ZIP in memory.
+    stage = MATERIAL / 'stage'
+    first, second = [(stage / name).read_bytes().replace(b'\r\n', b'\n')
+                     for name in ('part-01.csv', 'part-02.csv')]
+    entries = {'empty/': b'', 'ready.flag': b'', 'logs-old.csv': first}
+    for folder in ('logs/', 'logs/shift-b/'):
+        entries[folder + 'part-01.csv'] = first
+        entries[folder + 'part-02.csv'] = second
+    with ZipFile(stage / 'list-lab.zip') as lab:
+        if sorted(lab.namelist()) != sorted(entries) or any(lab.read(k) != v for k, v in entries.items()):
+            errors.append(('list-lab.zip', 'stage browser data differs from the archive'))
     audit, counts = {}, {}
     target = ROOT / 'content/dbms'
     aliases = {}
@@ -318,7 +337,7 @@ def check(root, preview=False):
         counts[lang] = dict(aliases=sum(dest in paths for dest in aliases.values()), old_sections=old_sections,
                             pages=len(paths), markdown=md, cookbook=guides, start_assets=len(materials),
                             rails=len(rails), labs=len(labs), lab_placements=actions)
-        if (len(labs), len(rails), guides) != (14, 73, 31):
+        if (len(labs), len(rails), guides) != (15, 73, 31):
             errors.append((lang, 'unexpected lab / grammar / recipe coverage'))
     for old, dest in aliases.items():
         file = root / old.lstrip('/') / 'index.html'

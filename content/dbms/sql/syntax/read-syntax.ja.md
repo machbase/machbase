@@ -21,6 +21,7 @@ Standard Edition の READ は行と列を返します。SELECT の `FROM` の後
 |---|---|---|
 | ファイル 1 つ | 位置引数または `source=` | [センサー CSV](/ja/dbms/files/read/getting-started/) |
 | 共有ファイル | `'@SYS.PLC_DATA/part-01.csv'` | [ステージの相対パス](/ja/dbms/files/stage/#path) |
+| ステージの一覧 | `READ('@SYS.LIST_LAB/logs/', 'stage.pattern=*.csv')` | [再帰検索とオプション](/ja/dbms/sql/syntax/stage-syntax/#directory-options) |
 | 複数のファイル | 個別の位置引数または `sources=` リスト | [複数の入力](/ja/dbms/files/read/multiple-files/) |
 | URL・オブジェクトストレージ | サーバーがアクセスできる URI | [リモートファイル](/ja/dbms/files/read/remote-read/) |
 | テーブルのセル | 結果列が 1 つの内部 SELECT を記述した文字列 | [SQL 結果の入力](/ja/dbms/files/read/sql-source/) |
@@ -45,7 +46,7 @@ READ の引数はすべて SQL 文字列リテラルです。位置引数のフ�
 通常パスまたは同じスキームの URI を位置引数か `sources=` で列挙します。file、HTTP、HTTPS、FTP、FTPS、TFTP、S3
 に対応します。重複パスや異なるスキームの混在はエラーです。同じリーダーで読める互換ファイルを指定します。
 
-glob は通常パス専用です。`source.mode=prefix` は末尾が `/` の単一 S3 URI と `format=parquet` で使います。[一覧の構文](/ja/dbms/files/read/read-options/#source-list) · [形式別制限](/ja/dbms/files/read/multiple-files/#format-rules) · [S3 Parquet](/ja/dbms/files/read/remote-read/s3/#s3-parquet-multiple)
+ローカルパスとローカルステージでは glob でデータを読み取れます。`source.mode=prefix` には末尾が `/` の単一の S3 URI または S3 ステージパスと `format=parquet` を指定します。 [一覧の構文](/ja/dbms/files/read/read-options/#source-list) · [形式別制限](/ja/dbms/files/read/multiple-files/#format-rules) · [S3 Parquet](/ja/dbms/files/read/remote-read/s3/#s3-parquet-multiple)
 
 ## フィールドのバイトを BINARY で読む {#binary-fields}
 

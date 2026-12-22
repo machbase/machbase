@@ -186,3 +186,20 @@ alarmChoice: 停止直前の測定は {0} です。温度は {1}°C、Y 軸の�
 early: B はアラームの 1 秒前に測定されましたが、まだ受信していません。
 later: C は B より先に届きましたが、停止後に測定されたため除外します。
 latest: 遅れて届いた B を加えると、停止直前の測定値が変わります。
+stageFolder: "フォルダー"
+stageDepth: "検索範囲"
+stageHere: "直下のみ"
+stageBelow: "下位も含む"
+stagePattern: "ファイル名"
+stageAll: "フォルダーとファイル"
+stageSort: "並べ替え"
+stageName: "パス順"
+stageSize: "サイズ降順"
+stageDirs: "フォルダー優先"
+stagePage: "ページ"
+stagePreview: "プレビュー"
+stageUp: "上へ"
+stageNext: "次"
+stagePrev: "前"
+stageEmpty: "該当項目がありません。フォルダー、パターン、範囲を確認してください。"
+stageCount: "全 {0} 件・フォルダー {1} 件・ファイル {2} 件・合計 {3} バイト"

@@ -27,7 +27,7 @@ nextstep: files/stage/operations
 
 | 작업 | STAGE 권한 | 추가 조건 |
 |---|---|---|
-| `LIST STAGE` | READ | 저장소에서 목록 조회 허용 |
+| `LIST STAGE` · [SELECT](/kr/dbms/files/stage/listing/#browse) | READ | 저장소에서 목록 조회 허용 |
 | `READ()`, 스키마 확인 | READ | 원본 읽기 가능 |
 | `VALIDATE COPY`, `COPY … FROM FILE` | READ | 대상 테이블의 INSERT |
 | `COPY … TO FILE` | WRITE | READ WRITE 모드, 입력 조회 권한과 저장소 쓰기 권한 |

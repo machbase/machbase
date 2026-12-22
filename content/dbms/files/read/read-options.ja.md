@@ -22,6 +22,8 @@ READ('sources=ファイル1,ファイル2' [, 'オプション=値' ...])
 
 ## ファイル引数とオプション {#source-list}
 
+[ステージの一覧](/ja/dbms/files/stage/listing/#recursive)にはルートまたは末尾が `/` のディレクトリを 1 つ指定します。`stage.recursive=true` で下位も検索し、`stage.pattern=*.csv` でファイル名を絞ります。両方を省略すると直下のファイルとフォルダーが表示されます。[オプションの制約](/ja/dbms/sql/syntax/stage-syntax/#directory-options)を確認してください。
+
 従来のローカル相対パスが `@` で始まる場合は `./@name/file.csv` のように `./` を付けてステージ参照と区別します。
 
 入力方式は 1 つだけ選びます。位置引数はすべての `name=value` オプションより前に書きます。単一のパスに等号が含まれる場合は `source=` を使います。

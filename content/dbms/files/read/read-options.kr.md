@@ -23,6 +23,10 @@ READ('sources=파일1,파일2' [, '옵션=값' ...])
 
 ## 파일 인자와 옵션 구분 {#source-list}
 
+[STAGE 목록](/kr/dbms/files/stage/listing/#recursive)은 루트나 `/`로 끝나는 디렉터리 하나를 지정합니다.
+`stage.recursive=true`로 하위 폴더까지 찾고 `stage.pattern=*.csv`로 파일명만 검사합니다. 두 옵션 모두 생략하면 직계 파일과 폴더가 표시됩니다.
+[옵션 제약](/kr/dbms/sql/syntax/stage-syntax/#directory-options)을 확인하세요.
+
 `@`로 시작하는 기존 로컬 상대 경로는 `./@name/file.csv`처럼 `./`를 앞에 붙여 STAGE 경로와 구분합니다.
 
 입력 방식을 하나만 선택합니다. 위치 인자는 모든 `name=value` 옵션보다 먼저 씁니다. 단일 경로에 등호가 있으면 `source=`로 지정합니다. 여러 주소를 쓸 때는

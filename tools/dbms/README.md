@@ -168,6 +168,12 @@ python3 tools/dbms/time_series.py --results "$VERIFY"
 4. [목록과 JOIN](../../content/dbms/files/stage/listing.kr.md), [실효 권한](../../content/dbms/files/stage/privileges.kr.md),
    [복원 상태](../../content/dbms/files/stage/operations.kr.md)를 확인합니다. 다른 실습과 경로·사용자·DB를 공유하지 않습니다.
 
+목록 실습의 `list-lab.zip`은 PLC_DATA와 분리한 빈 폴더에 풀어 SYS.LIST_LAB으로 등록합니다.
+`list-files.sql`은 LIST 실습, `select-stage.sql`은 SELECT·DESC 실습입니다. JDBC 예제는
+`ListStage.java`와 `BrowseStage.java`입니다. 파일을 교체하면 브라우저의 `stage` 실습과
+목록 예제의 경로·크기·데이터도 함께 확인하세요. `check.py`가 ZIP과 원본 CSV, SELECT SQL과
+본문 예제를 대조합니다.
+
 ## 4. Hugo와 브라우저 검사
 
 Hugo Extended 0.156.0에서 전체 사이트를 빈 디렉터리에 생성합니다.

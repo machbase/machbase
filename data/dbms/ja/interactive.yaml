@@ -52,6 +52,7 @@ topics:
   ingestion: データ入力|データ取込|データの書き込み|データ取り込み
   files/stage: ファイル共有|共有フォルダー|ステージ|stage|@SYS
   files/stage/listing: ファイル一覧|ステージのファイル一覧|LIST STAGE の例
+  files/stage/listing#recursive: stage.recursive|stage.pattern|ステージの再帰検索|ファイル名パターン
   files/read: ファイル読み取り|ファイル照会|ファイルを読む|dfq|read
   files/export: エクスポート|ファイル出力|ファイルへの保存|dfe|copy to file
   schema-design: テーブル選択|テーブル設計|スキーマ|設計

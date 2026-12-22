@@ -4,6 +4,25 @@
 공식 DBMS 경로로 옮겼습니다. 전환 직전 커밋은 `61cb9940`입니다.
 [세 언어 미리보기와 경로 대응표](README.md)에서 확인할 수 있습니다.
 
+<a id="stage-listing"></a>
+
+## 2026년 12월 22일 · 화일 목록 처리
+
+[사용자 매뉴얼 원안](https://github.com/machbase/dbms-nfx/issues/4801#issuecomment-7944267848)과
+[병합된 엔진](https://github.com/machbase/dbms-nfx/commit/80b9a36bbd454192e1a986bfc58500385f9a46b7)을 대조했습니다.
+Linux Standard debug를 별도로 빌드해 임시 홈과 루프백 포트에서 실행했습니다.
+
+| 확인 대상 | 결과 |
+|---|---|
+| [실습 자료](../../static/assets/dbms/stage/) | LIST는 모든 깊이의 파일 6개, 루트 SELECT는 폴더 2개와 파일 2개, 재귀 SELECT는 폴더 3개와 파일 6개를 반환했습니다. |
+| 폴더와 데이터 | 재귀 CSV 목록은 5개·517바이트입니다. logs 바로 아래의 CSV 목록은 2행, 두 CSV에서 읽은 데이터는 5행입니다. |
+| 탐색기 | 세 언어의 모든 선택 조합에서 생성된 SQL과 표시값이 일치했습니다. 중복을 제외한 SQL 495개를 SQLCLI에서 실행해 경로·종류·크기·순서 차이가 0건임을 확인했습니다. |
+| CLI와 JDBC | `select-stage.sql`의 21개 문장을 실행했습니다. `machsql -f`에서 기존 LIST는 성공 메시지만, SELECT는 목록 행을 출력했습니다. 두 JDBC 예제를 실행해 페이지 이동, 빈 폴더, 상위 이동과 CSV 미리보기를 확인했습니다. |
+| 경계 조건 | SELECT는 10,001개를 모두 집계했고 LIST는 기본 1,000개, 최대 10,000개를 반환했습니다. 접근 불가 하위 항목은 SELECT에서 제외됐고 해당 경로 직접 조회와 기존 LIST는 거부됐습니다. |
+| 원격 저장소 | 로컬 모의 S3에서 디렉터리, 재귀 TXT 65건, Parquet 목록과 데이터 조회를 대조했습니다. 모의 HTTP에서 목록은 거부됐고 지정한 CSV 100행은 조회됐습니다. |
+
+실제 AWS 계정, NAS 장비와 Windows 서버는 이번 실행 범위에 포함하지 않았습니다.
+
 <a id="removed-embedded"></a>
 
 ## 2026년 12월 21일 · 내장 엔진 문서 공개 종료

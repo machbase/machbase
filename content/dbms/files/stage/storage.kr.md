@@ -12,7 +12,7 @@ nextstep: files/stage/listing
 파일을 여는 주체는 **DB 서버**입니다. 로컬 폴더는 서버에서 보이는 경로를 사용하고, 원격 저장소는 서버에서 연결할 수 있는 기준 주소를 등록합니다. 아래 SQL은 SYS로
 실행합니다. 위치와 프로필 이름은 실제 환경에 맞게 바꾸세요.
 
-| STAGE의 위치 | 파일 조회 | LIST | 신규 출력 |
+| STAGE의 위치 | 파일 조회 | 목록 조회 | 신규 출력 |
 |---|:---:|:---:|:---:|
 | 서버 디렉터리 · `file://` | 가능 | 가능 | 가능 |
 | 서버에 마운트한 NAS | 가능 | 가능 | 가능 |
@@ -47,7 +47,21 @@ SELECT * FROM READ('@SYS.LAKE/2026/12/20.parquet',
                    'format=parquet') LIMIT 10;
 ```
 
-위 쿼리는 객체 하나를 엽니다. 아래 두 문장은 각각 경로 목록과 해당 범위의 Parquet 행 수를 반환합니다. 객체 하나를 조회할 수 있어도 목록 권한이 없으면 두 문장 모두 실패할 수 있습니다.
+객체 하나를 읽을 수 있어도 목록 권한이 없으면 디렉터리를 조회하거나 prefix 전체를 읽을 수 없습니다.
+
+S3와 MinIO에서 **디렉터리 목록**은 등록된 기준 경로 아래의 한 단계입니다. `2026/12/`가 있으면 다음과 같이 조회합니다.
+`stage.recursive=true`로 하위 파일도 검색할 수 있습니다. 목록에 표시된 객체를 열려면 별도의 읽기 권한이 필요할 수 있습니다.
+
+```sql
+SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.LAKE/2026/12/'
+ORDER BY ENTRY_TYPE, RELATIVE_PATH;
+
+SELECT COUNT(*) AS FILE_COUNT
+FROM READ('@SYS.LAKE/2026/12/', 'stage.recursive=true', 'stage.pattern=*.parquet');
+```
+
+위의 `FILE_COUNT`는 객체 수입니다. 아래 `source.mode=prefix`의 `COUNT(*)`는
+[Parquet 데이터 행 수](/kr/dbms/files/read/remote-read/s3/#s3-parquet-prefix)입니다.
 
 ```sql
 LIST STAGE SYS.LAKE PREFIX '2026/12/' LIMIT 20;

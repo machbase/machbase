@@ -54,10 +54,15 @@ Keep the input read-only. Grant both privileges on REPORTS so the analyst can re
 SHOW STAGES;
 DESC STAGE SYS.PLC_DATA;
 LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 100;
+SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.PLC_DATA/' ORDER BY RELATIVE_PATH;
 ```
 
-Check these columns in `SHOW STAGES`. A grantee cannot see `LOCATION` or `PROFILE` in `DESC`. Look
-for `part-01.csv` in the `RELATIVE_PATH` column of `LIST`.
+`LIST STAGE` considers matching files at all depths. The final `SELECT` shows one level including
+directories. The `ENTRY_TYPE` of `part-01.csv` is `FILE`.
+[Compare listings](/dbms/files/stage/listing/#browse)
+
+Check these columns in `SHOW STAGES`. A grantee cannot see `LOCATION` or `PROFILE` in `DESC`. If `machsql -f`
+omits the LIST output, look for `part-01.csv` under `RELATIVE_PATH` in the final SELECT.
 
 | OWNER_NAME | NAME | ACCESS_MODE | CAN_READ | CAN_WRITE |
 |---|---|---|---:|---:|

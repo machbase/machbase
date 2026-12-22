@@ -186,3 +186,20 @@ alarmChoice: 정지 직전의 측정은 {0}입니다. 온도 {1}°C, 진동 Y축
 early: B는 1초 전에 측정했지만 아직 수신하지 못했습니다.
 later: C를 먼저 받았지만 경보 후의 측정이므로 제외합니다.
 latest: 늦게 도착한 B를 추가하면 경보 전 마지막 측정이 바뀝니다.
+stageFolder: "폴더"
+stageDepth: "탐색 범위"
+stageHere: "바로 아래"
+stageBelow: "하위 폴더 포함"
+stagePattern: "파일명 패턴"
+stageAll: "폴더와 파일"
+stageSort: "정렬"
+stageName: "경로순"
+stageSize: "큰 파일부터"
+stageDirs: "폴더 먼저"
+stagePage: "페이지"
+stagePreview: "내용 미리보기"
+stageUp: "상위 폴더"
+stageNext: "다음"
+stagePrev: "이전"
+stageEmpty: "일치하는 항목이 없습니다. 파일명 패턴과 탐색 범위를 확인하세요."
+stageCount: "전체 {0}개 · 폴더 {1}개 · 파일 {2}개 · 파일 합계 {3}바이트"

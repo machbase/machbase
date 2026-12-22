@@ -26,6 +26,11 @@ the [basic samples](/assets/dbms/en/9.0/dfq/samples.zip) under `/srv/dfq` on the
 
 ## DESC and help {#desc-and-help}
 
+`DESC STAGE SYS.PLC_DATA` describes the registration and privileges. `DESC '@SYS.PLC_DATA/'`
+describes the [five listing columns](/dbms/files/stage/listing/#describe).
+`DESC '@SYS.PLC_DATA/part-01.csv'` describes the CSV columns. Use `mode=list` to discover targets
+inside a file.
+
 When running SQL returned by DESCRIBE on a shared view, keep the owner in `@SYS.PLC_DATA/…`. See how the owner affects [stage path resolution](/dbms/files/stage/#path).
 
 ```sql

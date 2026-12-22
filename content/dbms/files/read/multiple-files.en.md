@@ -28,6 +28,10 @@ to the total each time.
 
 ## Choose an input method {#input-methods}
 
+`READ('@SYS.LIST_LAB/logs/', 'stage.pattern=*.csv')` returns a
+[file listing](/dbms/files/stage/listing/#contents). To combine local data rows, put the glob in the
+path as in `READ('@SYS.LIST_LAB/logs/*.csv', 'header=true')`.
+
 All stage paths in one input list must reference the same stage. Do not mix them with direct paths. To compare stages, [join separate READ sources](/dbms/files/stage/listing/#join).
 
 | Path or URI | Single file | Multiple positional arguments | `sources=` | Discovery |

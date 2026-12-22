@@ -11,7 +11,7 @@ nextstep: files/stage/listing
 
 ファイルを開くのは **DB サーバー**です。サーバーから見えるパス、または接続可能な基準 URL を登録します。以下は SYS で実行し、場所とプロファイル名は環境に合わせて変更してください。
 
-| 保存先 | 照会 | LIST | 新規作成 |
+| 保存先 | 照会 | 一覧取得 | 新規作成 |
 |---|:---:|:---:|:---:|
 | サーバーディレクトリ・`file://` | 可 | 可 | 可 |
 | サーバーにマウントした NAS | 可 | 可 | 可 |
@@ -45,7 +45,19 @@ SELECT * FROM READ('@SYS.LAKE/2026/12/20.parquet',
                    'format=parquet') LIMIT 10;
 ```
 
-上の照会は 1 つのオブジェクトを開きます。次の 2 文ではキーの一覧と、プレフィックス配下の Parquet の合計行数を取得します。単一のオブジェクトが読めても一覧権限がないと両方とも失敗することがあります。
+単一のオブジェクトを読めても、一覧権限がなければフォルダーの照会やプレフィックス全体の読み取りはできません。
+
+S3 と MinIO では指定プレフィックスの直下 1 階層を取得します。`2026/12/` があれば次の例を使えます。`stage.recursive=true` で下位も検索できます。一覧にあるオブジェクトの読み取りには別途権限が必要な場合があります。
+
+```sql
+SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.LAKE/2026/12/'
+ORDER BY ENTRY_TYPE, RELATIVE_PATH;
+
+SELECT COUNT(*) AS FILE_COUNT
+FROM READ('@SYS.LAKE/2026/12/', 'stage.recursive=true', 'stage.pattern=*.parquet');
+```
+
+上の `FILE_COUNT` はオブジェクト数です。次の `source.mode=prefix` の `COUNT(*)` は [Parquet のデータ行数](/ja/dbms/files/read/remote-read/s3/#s3-parquet-prefix)です。
 
 ```sql
 LIST STAGE SYS.LAKE PREFIX '2026/12/' LIMIT 20;

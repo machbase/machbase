@@ -55,6 +55,24 @@
 .lab details .hextra-code-block{margin:10px 0 0}
 .lab details .code-tools button{min-height:32px}
 .lab[data-lab=press] td:nth-child(2),.lab[data-lab=press] td:nth-child(3){white-space:nowrap}
+.lab[data-lab=stage] .lab-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lab[data-lab=stage] label{min-width:0}
+.stage-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:6px 0 12px}
+.stage-toolbar button{padding:4px 12px;border:1px solid var(--line);border-radius:7px;color:var(--brand);font-weight:650;background:var(--wash)}
+.stage-toolbar button:disabled{opacity:.45;cursor:default}
+.stage-toolbar button:enabled:hover,.stage-list button:hover{background:var(--tint)}
+.stage-toolbar span{font-size:14px;font-variant-numeric:tabular-nums}
+.lab .stage-list{width:100%;table-layout:fixed;margin:8px 0 14px}
+.stage-list :is(th,td):first-child{width:50%}
+.stage-list :is(th,td):last-child{text-align:right;font-variant-numeric:tabular-nums}
+.stage-list button{text-align:left;overflow-wrap:anywhere;color:var(--link);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.stage-list button:not([aria-expanded]){font-weight:700;color:var(--brand)}
+@media(max-width:680px){
+ .lab[data-lab=stage] .lab-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lab .stage-list{font-size:12px}
+ .lab .stage-list :is(th,td){padding:7px 4px}
+ .stage-list :is(th,td):first-child{width:44%}
+}
 .tree-paths>div{display:flex;align-items:center;gap:5px;font-size:14px;margin-bottom:8px}
 .tree-paths b{flex:1;background:var(--wash);border-radius:5px;padding:7px;text-align:center}
 .tree-paths b:last-child{color:var(--brand);background:var(--tint)}

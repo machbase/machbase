@@ -22,10 +22,14 @@ nextstep: files/stage/quick-start
 ```sql
 SHOW STAGES;
 LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 10;
+SELECT * FROM '@SYS.PLC_DATA/' ORDER BY ENTRY_TYPE, RELATIVE_PATH;
 SELECT * FROM READ('@SYS.PLC_DATA/part-01.csv', 'header=true') LIMIT 5;
 ```
 
-`LIST STAGE`에서 확인한 `RELATIVE_PATH`를 `@SYS.PLC_DATA/` 뒤에 붙입니다. HTTP(S)·FTP(S)·TFTP에서는 관리자에게 상대 경로를 받아 바로 조회합니다.
+`LIST STAGE` 또는 `SELECT`에서 확인한 `RELATIVE_PATH`를 `@SYS.PLC_DATA/` 뒤에 붙입니다. HTTP(S)·FTP(S)·TFTP에서는 관리자에게 상대 경로를 받아 바로 조회합니다.
+
+`LIST STAGE`에서 파일만 찾거나 `SELECT`에서 폴더를 선택할 수 있습니다.
+[화일 목록 처리](/kr/dbms/files/stage/listing/#explorer)에서 직접 비교해 보세요.
 
 ## 경로 읽는 법 {#path}
 
@@ -52,7 +56,7 @@ ANALYST가 `@PLC_DATA/…`를 쓰면 **ANALYST 소유**의 PLC_DATA를 찾습니
 files/stage/quick-start|첫 번째 STAGE 실습|센서 3행을 분석하고 평균 2행을 반출
 files/stage/manage|생성과 관리|소유자 지정, 이름 변경, 등록 해제
 files/stage/storage|저장소별 연결|로컬, NAS, S3와 원격 서버 비교
-files/stage/listing|LIST STAGE · 파일 찾기|PREFIX, AFTER, LIMIT과 JDBC 페이지 조회 실습
+files/stage/listing|화일 목록 처리|LIST STAGE와 SELECT 비교, 폴더 탐색과 패턴 검색
 files/stage/privileges|접근 권한|실효 권한 확인과 쓰기 일시 중지
 files/stage/operations|운영과 문제 해결|재시도 판단과 복원 후 점검
 {{< /dbms-cards >}}

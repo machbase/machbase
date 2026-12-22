@@ -52,6 +52,7 @@ topics:
   ingestion: 입력|데이터 입력|쓰기
   files/stage: 화일 공유|파일 공유|스테이지|공유 폴더|stage|@SYS
   files/stage/listing: 파일 목록|화일 목록|스테이지 목록 조회|stage 파일 목록|LIST STAGE 예제
+  files/stage/listing#recursive: stage.recursive|stage.pattern|스테이지 재귀 탐색|화일명 패턴
   files/read: 직접 조회|파일 조회|dfq|read
   files/export: 반출|파일 저장|dfe|copy to file
   schema-design: 테이블 선택|설계|스키마

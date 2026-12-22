@@ -27,6 +27,8 @@ WHERE OWNER_NAME = 'SYS' AND NAME = 'PLC_DATA';
 
 ## 再実行する前に {#errors}
 
+件数が少ない場合は[一覧の権限](/ja/dbms/files/stage/listing/#listing-errors)を確認します。ローカルでアクセスできない下位項目は SELECT の集計からも除外されます。`DESC '@SYS.PLC_DATA/'` が成功しても SELECT で実際のアクセスを確認します。
+
 | エラーまたは症状 | 確認と対処 |
 |---|---|
 | `ACCESS_DENIED` | モード、権限、保存先へのアクセス、登録範囲外のパスやリンクを確認します。 |

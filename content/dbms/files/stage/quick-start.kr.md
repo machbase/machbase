@@ -51,10 +51,13 @@ GRANT READ, WRITE ON STAGE REPORTS TO ANALYST;
 SHOW STAGES;
 DESC STAGE SYS.PLC_DATA;
 LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 100;
+SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.PLC_DATA/' ORDER BY RELATIVE_PATH;
 ```
 
-`SHOW STAGES`에서 다음 열을 비교합니다. `DESC`의 `LOCATION`과 `PROFILE`은 권한만 받은 사용자에게 표시되지 않습니다. `LIST`의
-`RELATIVE_PATH`에는 `part-01.csv`가 있어야 합니다.
+`LIST STAGE`는 접두어가 맞는 하위 파일 전체를 대상으로 합니다. 마지막 `SELECT`는 폴더를 포함한 첫 단계만 보여 줍니다. `part-01.csv`의
+`ENTRY_TYPE`은 `FILE`입니다. [폴더별 비교](/kr/dbms/files/stage/listing/#browse)
+
+`SHOW STAGES`에서 다음 열을 비교합니다. `DESC`의 `LOCATION`과 `PROFILE`은 권한만 받은 사용자에게 표시되지 않습니다. `machsql -f`에서 `LIST` 결과가 표시되지 않으면 마지막 `SELECT`의 `RELATIVE_PATH`에서 `part-01.csv`를 확인하세요.
 
 | OWNER_NAME | NAME | ACCESS_MODE | CAN_READ | CAN_WRITE |
 |---|---|---|---:|---:|

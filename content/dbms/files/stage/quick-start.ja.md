@@ -50,9 +50,12 @@ GRANT READ, WRITE ON STAGE REPORTS TO ANALYST;
 SHOW STAGES;
 DESC STAGE SYS.PLC_DATA;
 LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 100;
+SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.PLC_DATA/' ORDER BY RELATIVE_PATH;
 ```
 
-`SHOW STAGES` の次の列を確認します。権限の付与だけを受けたユーザーには `DESC` の `LOCATION` と `PROFILE` の値は表示されません。`LIST` の `RELATIVE_PATH` で `part-01.csv` を探します。
+`LIST STAGE` は全階層で接頭辞が一致するファイルを探します。最後の `SELECT` はフォルダーを含め直下だけを表示します。`part-01.csv` の `ENTRY_TYPE` は `FILE` です。[一覧の比較](/ja/dbms/files/stage/listing/#browse)
+
+`SHOW STAGES` の次の列を確認します。権限の付与だけを受けたユーザーには `DESC` の `LOCATION` と `PROFILE` の値は表示されません。`machsql -f` で LIST の結果が表示されない場合は最後の SELECT の `RELATIVE_PATH` で `part-01.csv` を確認します。
 
 | OWNER_NAME | NAME | ACCESS_MODE | CAN_READ | CAN_WRITE |
 |---|---|---|---:|---:|

@@ -35,6 +35,7 @@ ai-search|Search technical documents|Find maintenance evidence with keywords, ve
 ## Query, load, and export files {#query-load-and-export-files}
 
 - **Share file locations.** Register a [stage](/dbms/files/stage/) and grant users read or write access. Refer to files by owner and name, as in `@SYS.PLC_DATA/part-01.csv`.
+- [Browse stage files](/dbms/files/stage/listing/) with SELECT, match file names and sum file sizes.
 - **Query files.** Inspect the structure with [READ](/dbms/files/read/) before loading. You can read [multiple URIs](/dbms/files/read/multiple-files/) that use the same scheme together.
 - **Read raw bytes.** Retrieve [MCAP images](/dbms/cookbook/mcap-image/) without converting them to strings.
 - **Load data.** Check inputs to [COPY FROM FILE](/dbms/ingestion/copy/) and [INSERT SELECT](/dbms/ingestion/transform/) with `VALIDATE`.

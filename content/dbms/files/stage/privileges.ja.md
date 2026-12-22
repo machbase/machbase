@@ -26,7 +26,7 @@ nextstep: files/stage/operations
 
 | 操作 | ステージ権限 | 追加条件 |
 |---|---|---|
-| `LIST STAGE` | READ | 保存先が一覧取得を許可 |
+| `LIST STAGE` · [SELECT](/ja/dbms/files/stage/listing/#browse) | READ | 保存先が一覧取得を許可 |
 | `READ()`、スキーマ確認 | READ | 元データを読み取れること |
 | `VALIDATE COPY`、`COPY … FROM FILE` | READ | 取り込み先の INSERT |
 | `COPY … TO FILE` | WRITE | READ WRITE モード、入力の照会権限、保存先の書き込み権限 |

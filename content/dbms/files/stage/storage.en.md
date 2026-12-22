@@ -12,7 +12,7 @@ nextstep: files/stage/listing
 The **database server** opens the file. Use a directory visible to the server or a base URL it can
 reach. Run the examples as SYS and substitute your locations and profile names.
 
-| Location | Read | LIST | Create file |
+| Location | Read | Listing | Create file |
 |---|:---:|:---:|:---:|
 | Server directory or `file://` | Yes | Yes | Yes |
 | NAS mounted on the server | Yes | Yes | Yes |
@@ -49,9 +49,22 @@ SELECT * FROM READ('@SYS.LAKE/2026/12/20.parquet',
                    'format=parquet') LIMIT 10;
 ```
 
-The query above opens one object. The next statements list keys and count rows across Parquet
-objects under the prefix. Both can fail without list permission even if reading a single object
-works.
+Permission to read one object may not include the list access needed to browse a folder or scan a prefix.
+
+For S3 and MinIO, a directory listing covers one level under the selected prefix. If `2026/12/`
+exists, use the queries below. Add `stage.recursive=true` to search deeper. Opening a listed object
+can require separate read access.
+
+```sql
+SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.LAKE/2026/12/'
+ORDER BY ENTRY_TYPE, RELATIVE_PATH;
+
+SELECT COUNT(*) AS FILE_COUNT
+FROM READ('@SYS.LAKE/2026/12/', 'stage.recursive=true', 'stage.pattern=*.parquet');
+```
+
+`FILE_COUNT` above counts objects. The following `COUNT(*)` with `source.mode=prefix` counts
+[Parquet data rows](/dbms/files/read/remote-read/s3/#s3-parquet-prefix).
 
 ```sql
 LIST STAGE SYS.LAKE PREFIX '2026/12/' LIMIT 20;
