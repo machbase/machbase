@@ -50,7 +50,7 @@ ANALYST が `@PLC_DATA/…` と書くと **ANALYST 所有**のステージを探
 files/stage/quick-start|初めてのステージ実習|測定値 3 行を分析し、平均 2 行を出力
 files/stage/manage|作成と管理|所有者の指定、名前の変更、登録解除
 files/stage/storage|保存先への接続|ローカル、NAS、S3、リモートサーバーの比較
-files/stage/listing|一覧と複数ファイル|ページ送り、複数入力、ステージ間の結合
+files/stage/listing|LIST STAGE・ファイルを探す|PREFIX、AFTER、LIMIT と JDBC のページ送り
 files/stage/privileges|アクセス権|実効権限の確認と書き込みの一時停止
 files/stage/operations|運用とトラブル対処|再試行の判断と復元後の確認
 {{< /dbms-cards >}}

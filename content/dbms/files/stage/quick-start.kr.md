@@ -210,7 +210,7 @@ SELECT NAME, TO_TIMESTAMP(TIME) AS NS, VALUE FROM PLC_TX ORDER BY TIME;
 
 ## 7. 실습 정리 {#cleanup}
 
-[여러 파일 실습](/kr/dbms/files/stage/listing/)을 계속하려면 등록을 유지하세요. 모든 실습이 끝나면 SYS가 **이번에 만든 STAGE만** 해제합니다.
+[여러 파일 실습](/kr/dbms/files/stage/listing/#pages)을 계속하려면 등록을 유지하세요. 모든 실습이 끝나면 SYS가 **이번에 만든 STAGE만** 해제합니다.
 
 ```sql
 DROP STAGE IF EXISTS REPORTS;

@@ -52,7 +52,7 @@ ANALYST가 `@PLC_DATA/…`를 쓰면 **ANALYST 소유**의 PLC_DATA를 찾습니
 files/stage/quick-start|첫 번째 STAGE 실습|센서 3행을 분석하고 평균 2행을 반출
 files/stage/manage|생성과 관리|소유자 지정, 이름 변경, 등록 해제
 files/stage/storage|저장소별 연결|로컬, NAS, S3와 원격 서버 비교
-files/stage/listing|목록과 다중 파일|다음 페이지, 여러 파일 합치기와 JOIN
+files/stage/listing|LIST STAGE · 파일 찾기|PREFIX, AFTER, LIMIT과 JDBC 페이지 조회 실습
 files/stage/privileges|접근 권한|실효 권한 확인과 쓰기 일시 중지
 files/stage/operations|운영과 문제 해결|재시도 판단과 복원 후 점검
 {{< /dbms-cards >}}

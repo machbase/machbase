@@ -218,7 +218,7 @@ data.
 
 ## 7. Clean up {#cleanup}
 
-Keep both stages for the [multiple-file exercise](/dbms/files/stage/listing/). When you finish, have
+Keep both stages for the [multiple-file exercise](/dbms/files/stage/listing/#pages). When you finish, have
 SYS drop **only the stages created for this exercise**.
 
 ```sql

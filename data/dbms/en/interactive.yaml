@@ -51,6 +51,7 @@ topics:
   query/time-zones: time zone|time difference|time offset
   ingestion: data ingestion|ingest|write data|insert data
   files/stage: file sharing|shared files|stage|shared folder|@SYS
+  files/stage/listing: list files|stage files|list stage example|file listing
   files/read: read a file|read files|file query|dfq|read
   files/export: export|save to file|dfe|copy to file
   schema-design: table selection|choose a table|schema design|schema

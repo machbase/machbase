@@ -203,7 +203,7 @@ SELECT NAME, TO_TIMESTAMP(TIME) AS NS, VALUE FROM PLC_TX ORDER BY TIME;
 
 ## 7. 実習の後片付け {#cleanup}
 
-[複数ファイルの実習](/ja/dbms/files/stage/listing/)を続ける場合は登録を残します。すべて終わったら、SYS で**今回作成したステージだけ**を削除します。
+[複数ファイルの実習](/ja/dbms/files/stage/listing/#pages)を続ける場合は登録を残します。すべて終わったら、SYS で**今回作成したステージだけ**を削除します。
 
 ```sql
 DROP STAGE IF EXISTS REPORTS;

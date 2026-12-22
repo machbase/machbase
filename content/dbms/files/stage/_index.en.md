@@ -55,7 +55,7 @@ For ANALYST, `@PLC_DATA/…` refers to **ANALYST’s own** stage. To use the one
 files/stage/quick-start|Your first stage|Query three measurements and export two averages
 files/stage/manage|Manage stages|Choose an owner, rename or drop a stage
 files/stage/storage|Connect storage|Compare local paths, NAS, S3 and remote servers
-files/stage/listing|List and combine files|Page through results, combine files or join stages
+files/stage/listing|LIST STAGE · Find files|Try PREFIX, AFTER and LIMIT with JDBC pagination
 files/stage/privileges|Access control|Check effective rights and pause writes
 files/stage/operations|Operations|Decide when to retry and check a restored stage
 {{< /dbms-cards >}}
