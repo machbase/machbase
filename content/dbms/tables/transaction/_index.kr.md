@@ -43,6 +43,7 @@ tables/transaction/backup-restore-mount|백업 값 확인|운영 데이터와 �
 | 중복 제약과 검색 인덱스 구분 | [PRIMARY KEY, UNIQUE, 복합 인덱스](/kr/dbms/tables/transaction/index-performance/) |
 | 지난달에 취소된 주문만 정리 | [삭제 범위와 배치 재개](/kr/dbms/tables/transaction/operations-lifecycle/) |
 | 잠금·제약 오류 후 재실행 여부 결정 | [증상별 오류 진단](/kr/dbms/tables/transaction/constraints-errors-troubleshooting/) |
+| 에지 서버의 메모리 사용량 조정 | [TRANSACTION 공유 버퍼 설정](/kr/dbms/reference/configuration/configuration/#tx-table-buffer-size)과 유휴 읽기 세션 풀의 차이 |
 
 <a id="실습-환경과-실행-단위를-먼저-맞춥니다"></a>
 

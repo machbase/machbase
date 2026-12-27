@@ -52,6 +52,7 @@ Standard Edition의 PVO 캐시는 SQL을 파싱하고 검증·최적화한 실�
 | 계획 캐시 | `PVO_CACHE_MAX_MEMORY_SIZE` | 샤드별 한도와 전체 캐시 예산을 혼동 |
 | TAG 캐시 | `TAG_CACHE_MAX_MEMORY_SIZE`, `TAG_CACHE_POOL_COUNT` | 전자는 풀 한 개의 한도. 총 한도는 풀 수와 함께 계산 |
 | Min-Max 캐시 | `DISK_COLUMNAR_TABLE_COLUMN_MINMAX_CACHE_SIZE` | 조회하려는 열과 실제 설정 대상을 먼저 확인 |
+| TRANSACTION | [`TX_TABLE_BUFFER_SIZE`](/kr/dbms/reference/configuration/configuration/#tx-table-buffer-size) | 기동 시 프로세스당 한 번 확보합니다. 연결 수를 곱하지 마세요. 줄인 뒤에는 같은 작업에서 디스크 I/O가 늘었는지 확인하세요. |
 | 정렬과 집계 | `MAX_QPX_MEM` | 한 쿼리의 정렬 문제와 동시 요청에 의한 메모리 부족을 구분 |
 
 설정 한도를 모두 합한 값은 현재 사용량이 아닙니다.

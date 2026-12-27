@@ -40,6 +40,7 @@ tables/transaction/backup-restore-mount|バックアップ値の確認|運用デ
 | 一意性の制約と検索用インデックスを区別 | [PRIMARY KEY、UNIQUE、複合インデックス](/ja/dbms/tables/transaction/index-performance/) |
 | 先月キャンセルされた注文だけを削除 | [削除範囲とバッチの再開](/ja/dbms/tables/transaction/operations-lifecycle/) |
 | ロックや制約のエラー後に再実行するか判断 | [症状別のエラー診断](/ja/dbms/tables/transaction/constraints-errors-troubleshooting/) |
+| エッジサーバーのメモリ使用量を調整 | [TRANSACTION 共有バッファの設定](/ja/dbms/reference/configuration/configuration/#tx-table-buffer-size)とアイドル読み取りセッションプールの違い |
 
 <a id="practice-environment-and-execution-scope-ref"></a>
 

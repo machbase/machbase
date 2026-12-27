@@ -17,6 +17,9 @@ Standard 엔진은 `conf/license.dat`가 없으면 기본 Express로 시작합�
 EXPRESS-UP의 용량과 자원 설정은 발급 조건에 따라 달라집니다.
 `machbase.conf`의 값을 바꾸는 것만으로 라이선스의 기준 용량을 올릴 수 없습니다.
 
+기본 Express에서도 [`TX_TABLE_BUFFER_SIZE`](/kr/dbms/reference/configuration/configuration/#tx-table-buffer-size)로 TRANSACTION 공유 버퍼 크기(기본 128 MiB)를 변경할 수 있습니다.
+유휴 읽기 세션 풀의 한도(`TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE`)는 64 MiB로 고정됩니다.
+
 조회가 가능한 상태에서 다음 SQL을 실행하세요.
 
 ```sql

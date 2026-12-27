@@ -15,6 +15,7 @@ aliases:
 | 서버 호스트에서도 응답이 없음 | [기동 상태와 서버 로그](#start-server) |
 | 로컬 접속은 성공하고 원격에서만 거절되거나 시간 초과 | [접속 주소, 포트와 수신 설정](#connection) |
 | 서버가 사용자 또는 인증 관련 오류를 반환 | [인증 모드와 계정 상태](#failure-authentication) |
+| 마지막 응답 누락, 연결 재설정 또는 종료 지연 | [TCP 연결 종료 점검](#tcp-close) |
 | 로그인 성공 후 조회만 거절 | [객체 권한](/kr/dbms/operations/security/privileges/), [Express 오류 3038](/kr/dbms/troubleshooting/express-3038/) |
 
 아래 명령의 5656은 예시 포트입니다. 같은 호스트에서 DB를 여러 개 운영한다면 서비스가 쓰는
@@ -40,6 +41,14 @@ tail -100 "$MACHBASE_HOME/trc/machbase.trc"
 
 원인을 확인하지 않은 강제 종료나 lock 파일 삭제는 피하십시오. 정상 종료가 불가능하면 로그와
 프로세스 상태를 보존한 뒤 승인된 복구 절차를 사용합니다.
+
+### TRANSACTION 공유 버퍼 변경 후 기동 실패 {#tx-buffer-recovery}
+
+1. 기동 로그에서 `TX_TABLE_BUFFER_SIZE` 또는 메모리 부족 오류를 확인하세요.
+2. `$MACHBASE_HOME/conf/machbase.conf`에서 [공유 버퍼 설정](/kr/dbms/reference/configuration/configuration/#tx-table-buffer-size)을 확인하세요.
+   `0`이나 `1M` 미만의 값은 사용할 수 없습니다. `32MB`는 `32M`으로 고치세요.
+3. 메모리가 부족하면 이전에 기동에 성공한 값으로 낮추세요. 설정 줄을 지우면 기본값 128 MiB로 돌아갑니다.
+4. 기존 DB를 다시 생성할 필요가 없습니다. 서버를 시작한 뒤 `V$PROPERTY`의 적용값과 기동 로그의 `shared_buffers`를 확인하세요.
 
 <a id="connection"></a>
 
@@ -110,6 +119,19 @@ machsql -s 127.0.0.1 -P 5656 -u app_user \
 키가 활성과 유효 상태인지 확인합니다. 계정 잠금 해제나 `CREATE AUTH KEY` 같은 현행 문법에 없는
 구문을 사용하지 마십시오. 등록과 교체는 [AUTH KEY 인증](/kr/dbms/operations/security/authentication-auth-key/)을
 따릅니다.
+
+## TCP 연결 종료 시 문제가 발생할 때 {#tcp-close}
+
+클라이언트가 마지막 행을 읽은 시각과 서버가 연결을 닫은 시각을 양쪽 로그에서 대조하세요.
+[`TCP_LINGER_TIMEOUT`](/kr/dbms/reference/configuration/configuration/#tcp-linger-timeout)은 서버가 TCP 연결을 닫을 때만 적용됩니다.
+
+| 증상 | 확인과 조치 |
+|---|---|
+| `Connection reset by peer` | 서버가 즉시 종료했는지, 중간 네트워크 장비가 연결을 끊었는지 확인합니다. 서버의 즉시 종료로 미전송 데이터가 유실됐다면 `-1` 또는 짧은 양수로 시험합니다. |
+| 마지막 응답 누락 | 결과를 모두 읽기 전에 앱이 연결을 닫는지 확인합니다. 마지막 행과 오류 정보를 읽은 뒤 결과와 연결을 차례로 닫습니다. |
+| 세션 정리 지연 | 클라이언트가 응답을 읽지 않고 있는지 확인합니다. 양수로 설정한 대기 시간이 너무 길면 줄입니다. |
+| 조회 중 응답 지연 | 서버와 클라이언트 버전, TCP 경로를 확인합니다. [`TCP_NODELAY`의 역할](/kr/dbms/connect/concepts-common/#tcp-transfer)을 참고하세요. 종료 대기 시간을 늘려도 조회 중에는 적용되지 않습니다. |
+| 설정 변경 후 기동 실패 | 기동 로그의 프로퍼티 오류를 확인합니다. `machbase.conf`의 값을 `-1`부터 `60` 사이의 정수로 수정하거나 설정 줄을 삭제한 뒤 서버를 시작합니다. |
 
 ## 접속이 복구된 뒤
 

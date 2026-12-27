@@ -14,12 +14,14 @@ description: 운영 중인 계열부터 읽고, 기능별로 최소 패치 버�
 - Standard Edition에 [STAGE](/kr/dbms/files/stage/)가 추가됐습니다. 이름으로 파일 위치를 공유하고 [READ·WRITE 권한](/kr/dbms/files/stage/privileges/)을 관리합니다. 논리 복원 시 [INCLUDING STAGES](/kr/dbms/files/stage/operations/#restore)로 활성 여부를 선택합니다.
 - [화일 목록 처리](/kr/dbms/files/stage/listing/)에서 STAGE 폴더를 SELECT로 열고 파일명으로 검색하거나 크기를 합산합니다.
 - [SQL 실행 단위](/kr/dbms/sql/syntax/#one-statement), [오류 분류](/kr/dbms/reference/sqlstate/), [날짜·시간 타입](/kr/dbms/sql/types/)과 [읽기 및 쓰기 경계](/kr/dbms/architecture/visibility/)를 다시 시험합니다.
+- 서버가 TCP 연결을 닫을 때 [`TCP_LINGER_TIMEOUT`](/kr/dbms/reference/configuration/configuration/#tcp-linger-timeout)으로 송신 대기 시간을 지정합니다. 생략하면 기존처럼 즉시 닫습니다.
 - [9.0 적용 점검표](/kr/dbms/whats-new/upgrade/)에 따라 앱과 데이터를 따로 이관합니다.
 
 ## Machbase 8.7
 
 {{< dbms_since "v8.7.0" >}}
 
+- 8.7.4에서는 [`TCP_LINGER_TIMEOUT`](/kr/dbms/reference/configuration/configuration/#tcp-linger-timeout)을 지원하지 않습니다. 이후 패치에서 설정을 추가하기 전에 `V$PROPERTY`를 확인하세요. [`TCP_NODELAY`](/kr/dbms/connect/concepts-common/#tcp-transfer)는 지원 빌드에서 자동 적용됩니다.
 - [TRANSACTION](/kr/dbms/tables/transaction/)에서 업무 변경을 함께 처리할 수 있습니다. 해당 릴리스와 에디션을 확인하세요.
 - [CAST](/kr/dbms/sql/functions/cast/), [숫자 ARRAY](/kr/dbms/sql/types/array/)와 선택한 컬럼의 Append 지원을 확인합니다.
 - [기존 기능의 지원 종료](/kr/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-870)에서 HTTP, WebAdmin, STREAM, Result Cache와 MachCLI 사용 경로를 확인합니다.
@@ -27,6 +29,8 @@ description: 운영 중인 계열부터 읽고, 기능별로 최소 패치 버�
 ## Machbase 8.5 계열
 
 {{< dbms_since >}}
+
+8.5.15에서는 [`TCP_LINGER_TIMEOUT`](/kr/dbms/reference/configuration/configuration/#tcp-linger-timeout)을 지원하지 않습니다. 이후 패치에서 설정을 추가하기 전에 `V$PROPERTY`를 확인하세요. [`TCP_NODELAY`](/kr/dbms/connect/concepts-common/#tcp-transfer)는 지원 빌드에서 자동 적용됩니다.
 
 기존 서버 유지보수에는 [8.5 매뉴얼](/kr/dbms-8.5/)을 함께 사용하세요.
 패치별 차이가 있는 인증 방식과 SDK의 지원 범위는 [계정과 인증](/kr/dbms/operations/security/) 및

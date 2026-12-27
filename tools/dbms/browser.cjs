@@ -50,6 +50,8 @@ const tests=[
  ['M$SYS_INDEXES','reference/system-catalog/meta/'],
  ['V$USER_AUTH_KEYS','reference/system-catalog/virtual-table-full/'],
  ['READ_REMOTE_MAX_SPOOL_BYTES','reference/configuration/configuration/'],
+ ['TX_TABLE_BUFFER_SIZE','reference/configuration/configuration/'],
+ ['TCP_LINGER_TIMEOUT','reference/configuration/configuration/'],
  ['CLUSTER_LINK_PORT_NO','reference/configuration/configuration-2/'],
  ['42P01','reference/sqlstate/'],['21000','reference/sqlstate/'],
  [{kr:'에지',en:'edge',ja:'エッジ'},'getting-started/edge-platform/'],['ERR_QP_JOIN_ON_FUTURE_TABLE','reference/error-codes/'],

@@ -18,6 +18,7 @@ The settings to check depend on whether you are running out of connections, one 
 | Symptom | Settings to compare |
 |---|---|
 | The connection closes while idle | [Session timeouts](#timeout-scope) and `SESSION_IDLE_TIMEOUT_SEC` |
+| The last response is missing at disconnect | [TCP close timeout for pending sends](#tcp-linger-timeout) |
 | Memory settings differ from OS usage figures | [Process, buffer and query limits](#memory-budget) and [current usage](/dbms/reference/system-catalog/virtual/#vsysmem) |
 | TAG ingestion or processing of older rows behaves unexpectedly | [TAG ingestion](#tag-table-settings) and [out-of-order LOG arrival times](/dbms/tables/log/arrival-time-model/) |
 | SQL history is still missing after a settings change | [SQL_LOGGING](#sql_logging) and [per-connection values](/dbms/reference/system-catalog/virtual/#vsession) |
@@ -36,9 +37,55 @@ The tables show **the server’s built-in defaults for 9.0 Standard**. Effective
 | `MAX_STMT_COUNT_PER_SESSION` | 1024 | 512~2^32-1 | Maximum statements per session |
 | `SESSION_IDLE_TIMEOUT_SEC` | 0 | 0~2^64-1 | Session idle timeout in seconds. 0 disables it |
 | `SESSION_QUERY_TIMEOUT_SEC` | 0 | 0~2^64-1 | Query execution timeout in seconds. 0 disables it |
+| `TCP_LINGER_TIMEOUT` | 0 | -1 to 60 | [Pending sends at TCP close](#tcp-linger-timeout), in seconds. Requires a restart |
 | `UNIX_PATH` | machbase-unix | - | Unix domain socket filename |
 | `DBS_PATH` | ?/dbs | - | Database file directory (`?` means `$MACHBASE_HOME`) |
 | `PID_PATH` | ?/conf | - | PID file directory |
+
+### TCP close timeout for pending sends {#tcp-linger-timeout}
+
+{{< dbms_since "v9.0.0" >}}
+
+This property controls how the server handles data still in the send buffer when it closes a TCP connection.
+For example, the server may close a connection before the client reads the last query result.
+Omit the setting or use `0` to keep the existing immediate close behavior.
+
+{{< dbms-figure "tcp-linger" >}}
+
+| Value (seconds) | Server behavior | What to expect |
+|---|---|---|
+| `-1` | Disables `SO_LINGER`. | The operating system may continue sending pending data in the background. |
+| `0` (default) | Closes the connection immediately. | Unsent data may be lost or the client may report a connection reset. |
+| `1` to `60` | May wait up to the specified time to send pending data. | A client that stops reading responses can delay session cleanup. |
+
+To **wait up to two seconds**, set the following value in `$MACHBASE_HOME/conf/machbase.conf` and restart the server.
+You cannot change it at runtime with `ALTER SYSTEM SET`.
+
+```ini
+TCP_LINGER_TIMEOUT = 2
+```
+
+Run this query after the restart to check the effective value. On 8.5 and 8.7, run it before adding the property.
+If the query returns no rows, omit the property on that installation.
+
+```sql
+SELECT NAME, VALUE, TYPE, DEFLT, MIN, MAX
+FROM V$PROPERTY
+WHERE NAME = 'TCP_LINGER_TIMEOUT';
+```
+
+The example returns the following row. Remove the setting and restart the server to restore the default.
+
+| NAME | VALUE | TYPE | DEFLT | MIN | MAX |
+|---|---:|---|---:|---:|---:|
+| TCP_LINGER_TIMEOUT | 2 | SINT32 | 0 | -1 | 60 |
+
+This setting applies to Machbase client communication (CMI) over TCP. It has no effect on Unix domain sockets.
+To reduce the risk of losing a login rejection or a one-time cancellation response, the server disables
+`SO_LINGER` on that connection before closing it.
+
+For delays during queries, see [TCP data transfer](/dbms/connect/concepts-common/#tcp-transfer). For missing final responses or connection resets,
+see [troubleshooting TCP close](/dbms/troubleshooting/server-connection/#tcp-close).
 
 ## CPU and thread settings {#cpu-and-thread-settings}
 
@@ -64,7 +111,8 @@ A `PROCESS_MAX_SIZE` value of 17,592,186,044,416 bytes (16 TiB) does not mean th
 SELECT name, value, deflt, min, max
 FROM v$property
 WHERE name IN ('MAX_SESSION_COUNT', 'PROCESS_MAX_SIZE', 'TAG_TABLE_META_MAX_SIZE',
-               'DISK_COLUMNAR_PAGE_CACHE_MAX_SIZE', 'TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE',
+               'DISK_COLUMNAR_PAGE_CACHE_MAX_SIZE', 'TX_TABLE_BUFFER_SIZE',
+               'TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE',
                'DISK_USED_RATIO_CAP', 'TAG_APPEND_BATCH_ROWS')
 ORDER BY name;
 ```
@@ -207,6 +255,80 @@ All three values are in seconds. Zero disables the timeout for idle connections 
 Writes to the same row or unique key can wait for the other transaction to finish. Writes to disjoint rows and keys can proceed concurrently. `QUERY_TIMEOUT` (seconds) and cancellation apply to DML waiting for locks. Object DDL locks have a separate `DDL_LOCK_TIMEOUT` (seconds).
 
 [Two-connection exercise](/dbms/tables/transaction/locking-conflict-timeout/)
+
+### TRANSACTION shared buffer size {#tx-table-buffer-size}
+
+All connections use the same buffer to read and write TRANSACTION tables.
+On Standard and Express, `TX_TABLE_BUFFER_SIZE` controls how much memory the server reserves at startup.
+
+| Property | Default | Minimum | Takes effect |
+|---|---|---|---|
+| `TX_TABLE_BUFFER_SIZE` | 134217728 bytes (128 MiB) | 1048576 bytes (1 MiB) | Database creation or server startup |
+
+{{< dbms-figure "tx-buffer" >}}
+
+#### Set the buffer to 32 MiB
+
+This example reduces the buffer on an edge server with limited memory. A smaller buffer can increase disk reads and writes.
+Compare [memory usage and disk I/O](/dbms/operations/tuning/cache-tuning-memory/) before and after the change.
+
+Set the following value in `$MACHBASE_HOME/conf/machbase.conf` and restart the server.
+Keep the existing database. You cannot change this property at runtime with `ALTER SYSTEM SET`.
+
+```ini
+TX_TABLE_BUFFER_SIZE = 32M
+```
+
+Use an integer byte count or a single suffix `K`, `M` or `G`. Lowercase letters also work. Each unit is 1,024 times the previous one.
+`1024K` is 1 MiB, `32M` is 33554432 bytes and `1G` is 1024 MiB. The server rejects `32MB`.
+
+#### Check the configured size and actual block count
+
+```sql
+SELECT NAME, VALUE, TYPE, DEFLT, MIN, MAX
+FROM V$PROPERTY
+WHERE NAME = 'TX_TABLE_BUFFER_SIZE';
+```
+
+After a restart with `32M`, the query returns the following row. `VALUE`, `DEFLT`, `MIN` and `MAX` are in bytes.
+
+| NAME | VALUE | TYPE | DEFLT | MIN | MAX |
+|---|---:|---|---:|---:|---:|
+| TX_TABLE_BUFFER_SIZE | 33554432 | UINT64 | 134217728 | 1048576 | 18446744073709551615 |
+
+`MAX` is the largest value that `UINT64` can represent. The storage engine's block count limit,
+`PROCESS_MAX_SIZE` and available system memory constrain the size you can allocate.
+
+`VALUE` shows the configured byte count. The server **rounds down to whole 8 KiB (8192-byte) blocks**.
+
+| Setting | VALUE | Blocks | Actual buffer |
+|---|---:|---:|---:|
+| `1024K` | 1048576 | 128 | 1 MiB |
+| `32M` | 33554432 | 4096 | 32 MiB |
+| `33554433` | 33554433 | 4096 | 32 MiB |
+| `128M` | 134217728 | 16384 | 128 MiB |
+| `256M` | 268435456 | 32768 | 256 MiB |
+
+For example, setting `33554433` leaves one byte unused. Look for the following entry in the latest startup log.
+The default file is `$MACHBASE_HOME/trc/machbase.trc`. If you changed `TRACE_LOGFILE_PATH`, check that directory.
+
+```text
+TX_TABLE_BUFFER_SIZE=33554433 bytes, shared_buffers=4096 blocks
+```
+
+The server rejects `0`, `-1` and `1048575` because they fall below the minimum.
+If the buffer is too large for database creation or startup, [restore a working configuration](/dbms/troubleshooting/server-connection/#tx-buffer-recovery).
+
+#### Compare the shared buffer and the idle read session pool
+
+| Feature | Shared buffer | Idle read session pool |
+|---|---|---|
+| Contents | Table data | Read sessions kept for reuse |
+| Standard default | 128 MiB | 128 MiB |
+| Default Express | 128 MiB, configurable | Fixed at 64 MiB |
+| Setting `0` | Rejected | Disables the idle pool where configurable |
+
+To reduce memory retained by idle sessions, adjust `TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE` below.
 
 ### Memory for idle read sessions {#memory-for-idle-read-sessions}
 

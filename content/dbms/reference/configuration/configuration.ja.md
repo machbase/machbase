@@ -18,6 +18,7 @@ aliases:
 | 現象 | 比較する設定 |
 |---|---|
 | アイドル状態で接続が切れる | [セッションごとのタイムアウト](#timeout-scope)と `SESSION_IDLE_TIMEOUT_SEC` |
+| 切断時に最後の応答が届かない | [TCP 接続を閉じる際の送信待ち時間](#tcp-linger-timeout) |
 | メモリ設定値が OS の使用量と異なる | [プロセス、バッファー、クエリ別の上限](#memory-budget)と[現在の使用量](/ja/dbms/reference/system-catalog/virtual/#vsysmem) |
 | タグの入力や過去の行の処理が想定と異なる | [TAG 入力](#tag-table-settings)と [LOG 到着時刻の逆転](/ja/dbms/tables/log/arrival-time-model/) |
 | 設定を変えても SQL 履歴が記録されない | [SQL_LOGGING](#sql_logging) と[接続ごとの値](/ja/dbms/reference/system-catalog/virtual/#vsession) |
@@ -36,9 +37,55 @@ aliases:
 | `MAX_STMT_COUNT_PER_SESSION` | 1024 | 512~2^32-1 | セッション当たりの最大ステートメント数 |
 | `SESSION_IDLE_TIMEOUT_SEC` | 0 | 0~2^64-1 | セッションのアイドルタイムアウト（秒）。0 は無効 |
 | `SESSION_QUERY_TIMEOUT_SEC` | 0 | 0~2^64-1 | クエリ実行タイムアウト（秒）。0 は無効 |
+| `TCP_LINGER_TIMEOUT` | 0 | -1～60 | TCP 接続を閉じる際の[送信待ちデータの扱い](#tcp-linger-timeout)。秒単位、再起動が必要 |
 | `UNIX_PATH` | machbase-unix | - | Unix ドメインソケットのファイル名 |
 | `DBS_PATH` | ?/dbs | - | データベースファイルの保存先（`?` は `$MACHBASE_HOME`） |
 | `PID_PATH` | ?/conf | - | PID ファイルの保存先 |
+
+### TCP 接続を閉じる際の送信待ち時間 {#tcp-linger-timeout}
+
+{{< dbms_since "v9.0.0" >}}
+
+サーバーが TCP 接続を閉じるときに、送信バッファに残っているデータの扱いを指定します。
+たとえば、クライアントが最後の検索結果を読み取る前にサーバーが接続を閉じる場合があります。
+従来どおり直ちに閉じる場合は、設定を省略するか `0` を指定します。
+
+{{< dbms-figure "tcp-linger" >}}
+
+| 設定値（秒） | サーバーの動作 | 注意点 |
+|---|---|---|
+| `-1` | `SO_LINGER` を無効にします。 | OS がバックグラウンドで残りのデータを送信できるようになります。 |
+| `0`（既定値） | 接続を直ちに閉じます。 | 未送信データが失われたり、クライアントで接続リセットエラーが発生したりする場合があります。 |
+| `1`～`60` | 残りのデータを送信するために指定した秒数まで待つことがあります。 | 応答を読み取らないクライアントがあるとセッションの解放が遅れる場合があります。 |
+
+**最大 2 秒待つ場合**は、`$MACHBASE_HOME/conf/machbase.conf` に次の値を設定し、サーバーを再起動します。
+実行中に `ALTER SYSTEM SET` で変更することはできません。
+
+```ini
+TCP_LINGER_TIMEOUT = 2
+```
+
+再起動後に次の SQL で適用値を確認します。8.5・8.7 では設定を追加する前に実行してください。
+結果が 0 行の場合、その環境にはこの設定を追加しないでください。
+
+```sql
+SELECT NAME, VALUE, TYPE, DEFLT, MIN, MAX
+FROM V$PROPERTY
+WHERE NAME = 'TCP_LINGER_TIMEOUT';
+```
+
+上の例では次の行が返ります。設定行を削除して再起動すると既定値に戻ります。
+
+| NAME | VALUE | TYPE | DEFLT | MIN | MAX |
+|---|---:|---|---:|---:|---:|
+| TCP_LINGER_TIMEOUT | 2 | SINT32 | 0 | -1 | 60 |
+
+対象は Machbase のクライアント通信（CMI）で使用する TCP 接続です。Unix ドメインソケットには適用されません。
+ログイン拒否や単発のキャンセル要求への応答が失われるのを防ぐため、サーバーはこれらの応答を送った接続を閉じる直前に
+`SO_LINGER` を無効にします。
+
+クエリ中の遅延は [TCP データ転送](/ja/dbms/connect/concepts-common/#tcp-transfer)、最後の応答の欠落や接続リセットは
+[接続終了時のトラブルシューティング](/ja/dbms/troubleshooting/server-connection/#tcp-close)を参照してください。
 
 ## CPU / スレッド設定 {#cpu-and-thread-settings}
 
@@ -64,7 +111,8 @@ aliases:
 SELECT name, value, deflt, min, max
 FROM v$property
 WHERE name IN ('MAX_SESSION_COUNT', 'PROCESS_MAX_SIZE', 'TAG_TABLE_META_MAX_SIZE',
-               'DISK_COLUMNAR_PAGE_CACHE_MAX_SIZE', 'TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE',
+               'DISK_COLUMNAR_PAGE_CACHE_MAX_SIZE', 'TX_TABLE_BUFFER_SIZE',
+               'TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE',
                'DISK_USED_RATIO_CAP', 'TAG_APPEND_BATCH_ROWS')
 ORDER BY name;
 ```
@@ -207,6 +255,82 @@ LOG の `DISK_COLUMNAR_TABLE_TIME_INVERSION_MODE=1` は、明示した過去の�
 同じ行や一意キーへの書き込みでは、相手のトランザクションが終了するまで待機する場合があります。行もキーも重ならない書き込みは並行できます。ロック待機中の DML にも `QUERY_TIMEOUT`（秒）とキャンセルが適用されます。オブジェクトの DDL ロックには別の `DDL_LOCK_TIMEOUT`（秒）を使います。
 
 [2 接続での実習](/ja/dbms/tables/transaction/locking-conflict-timeout/)
+
+### TRANSACTION 共有バッファのサイズ {#tx-table-buffer-size}
+
+TRANSACTION テーブルの読み書きには、すべての接続が同じバッファを使います。
+Standard と Express では、起動時に確保するサイズを `TX_TABLE_BUFFER_SIZE` で指定します。
+
+| プロパティ | 既定値 | 最小値 | 適用時点 |
+|---|---|---|---|
+| `TX_TABLE_BUFFER_SIZE` | 134217728 バイト（128 MiB） | 1048576 バイト（1 MiB） | DB 作成時またはサーバー起動時 |
+
+{{< dbms-figure "tx-buffer" >}}
+
+#### 32 MiB に設定する
+
+メモリに制約のあるエッジサーバーで共有バッファを小さくする例です。ディスクの読み書きが増える場合があります。
+変更前後の[メモリ使用量とディスク I/O](/ja/dbms/operations/tuning/cache-tuning-memory/)を比較してください。
+
+`$MACHBASE_HOME/conf/machbase.conf` に次の値を設定し、サーバーを再起動します。
+既存の DB をそのまま使えます。実行中に `ALTER SYSTEM SET` で変更することはできません。
+
+```ini
+TX_TABLE_BUFFER_SIZE = 32M
+```
+
+バイト数を整数で指定するか、末尾に `K`、`M`、`G` のいずれか 1 文字を付けます。小文字も使えます。
+単位が上がるごとに 1,024 倍になります。`1024K` は 1 MiB、`32M` は 33554432 バイト、
+`1G` は 1024 MiB です。`32MB` は指定できません。
+
+#### 設定値と実際のブロック数を確認する
+
+```sql
+SELECT NAME, VALUE, TYPE, DEFLT, MIN, MAX
+FROM V$PROPERTY
+WHERE NAME = 'TX_TABLE_BUFFER_SIZE';
+```
+
+`32M` で再起動した後の結果です。`VALUE`、`DEFLT`、`MIN`、`MAX` の単位はバイトです。
+
+| NAME | VALUE | TYPE | DEFLT | MIN | MAX |
+|---|---:|---|---:|---:|---:|
+| TX_TABLE_BUFFER_SIZE | 33554432 | UINT64 | 134217728 | 1048576 | 18446744073709551615 |
+
+`MAX` は `UINT64` で表現できる最大値です。実際に確保できるサイズは、ストレージのブロック数の上限、
+`PROCESS_MAX_SIZE`、システムの空きメモリによって制限されます。
+
+`VALUE` には設定したバイト数が表示されます。実際のサイズは **8 KiB（8192 バイト）単位で切り捨て**ます。
+
+| 設定 | VALUE | ブロック数 | 実際のサイズ |
+|---|---:|---:|---:|
+| `1024K` | 1048576 | 128 | 1 MiB |
+| `32M` | 33554432 | 4096 | 32 MiB |
+| `33554433` | 33554433 | 4096 | 32 MiB |
+| `128M` | 134217728 | 16384 | 128 MiB |
+| `256M` | 268435456 | 32768 | 256 MiB |
+
+たとえば `33554433` を指定すると、余った 1 バイトはバッファに含まれません。
+直近の起動ログで次の記録を確認してください。既定のログは `$MACHBASE_HOME/trc/machbase.trc` です。
+`TRACE_LOGFILE_PATH` を変更した場合はそのディレクトリを確認します。
+
+```text
+TX_TABLE_BUFFER_SIZE=33554433 bytes, shared_buffers=4096 blocks
+```
+
+`0`、`-1`、`1048575` は最小値を下回るため指定できません。サイズが大きすぎて DB の作成や起動に
+失敗した場合は、[設定の復旧手順](/ja/dbms/troubleshooting/server-connection/#tx-buffer-recovery)を参照してください。
+
+#### 共有バッファとアイドル読み取りセッションプールの比較
+
+| 項目 | 共有バッファ | アイドル読み取りセッションプール |
+|---|---|---|
+| 保持するもの | テーブルのデータ | 再利用する読み取りセッション |
+| Standard の既定値 | 128 MiB | 128 MiB |
+| 既定の Express | 128 MiB、変更可能 | 64 MiB 固定 |
+| `0` の指定 | 指定不可 | 変更可能なエディションではプールを無効化 |
+
+アイドルセッションの保持に使うメモリを減らすには、次の `TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE` を調整します。
 
 ### アイドル状態の読み取りセッションのメモリ {#memory-for-idle-read-sessions}
 

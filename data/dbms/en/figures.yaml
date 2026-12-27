@@ -141,3 +141,25 @@ transaction:
     - [New table, Kept if DDL succeeded]
     - [B, Rolled back]
   note: This example applies to DDL that commits prior work on 9.0 Standard. Syntax errors or an active SAVEPOINT can cause rejection before that commit.
+tx-buffer:
+  title: Three connections using one TRANSACTION buffer
+  labels: [Connections, Server memory, Disk]
+  left:
+    - [Connection A, Read orders]
+    - [Connection B, Add an order]
+    - [Connection C, Update order status]
+  core: [Shared buffer, 128 MiB by default, "8 KiB × 16,384"]
+  right:
+    - [TRANSACTION, Orders table]
+  note: With three connections, the default buffer still occupies 128 MiB across the server process. Each connection also uses its own working memory.
+tcp-linger:
+  title: Closing a TCP connection with data waiting to be sent
+  labels: [Server send buffer, Connection close, Behavior by value]
+  left:
+    - [Final response, Data pending]
+  core: [Server closes TCP, TCP_LINGER_TIMEOUT, Per connection]
+  right:
+    - ["-1 · OS handles sends", May send in background]
+    - ["0 · Close immediately", Unsent data may be lost]
+    - ["2 · Wait up to 2 s", Sent or time expires]
+  note: The two-second limit applies to one connection. It neither bounds total server shutdown time nor guarantees that the client receives the response.

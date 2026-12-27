@@ -14,6 +14,9 @@ nextstep: troubleshooting/express-3038
 
 Standard エンジンは `conf/license.dat` がなければ既定の Express で起動します。既定の Express では `PROCESS_MAX_SIZE` は 4 GiB、`CPU_COUNT` は 1 です。EXPRESS-UP の容量とリソース設定は発行条件によって異なります。`machbase.conf` の値を変えるだけではライセンスの基準容量は増やせません。
 
+既定の Express でも [`TX_TABLE_BUFFER_SIZE`](/ja/dbms/reference/configuration/configuration/#tx-table-buffer-size) で TRANSACTION 共有バッファのサイズ（既定値 128 MiB）を変更できます。
+アイドル読み取りセッションプールの上限（`TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE`）は 64 MiB 固定です。
+
 検索できる状態で次の SQL を実行してください。
 
 ```sql

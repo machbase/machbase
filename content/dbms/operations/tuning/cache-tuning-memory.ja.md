@@ -44,6 +44,7 @@ Standard Edition の PVO キャッシュは、SQL を解析、検証、最適化
 | 計画キャッシュ | `PVO_CACHE_MAX_MEMORY_SIZE` | シャード別上限とキャッシュ全体の予算の混同 |
 | TAG キャッシュ | `TAG_CACHE_MAX_MEMORY_SIZE`, `TAG_CACHE_POOL_COUNT` | 前者は 1 プールの上限。総量はプール数も含めて計算 |
 | Min-Max キャッシュ | `DISK_COLUMNAR_TABLE_COLUMN_MINMAX_CACHE_SIZE` | 検索したい列と実際の設定対象を先に確認 |
+| TRANSACTION | [`TX_TABLE_BUFFER_SIZE`](/ja/dbms/reference/configuration/configuration/#tx-table-buffer-size) | 起動時にプロセスごとに 1 回確保します。接続数を掛けずに見積もり、縮小後は同じ負荷でディスク I/O を比較します。 |
 | ソート・集計 | `MAX_QPX_MEM` | 個別クエリのソートの問題と同時要求によるメモリ不足を区別 |
 
 各設定上限の合計が現在の使用量とは限りません。[OS とサーバーのメモリ](/ja/dbms/operations/admin/diagnosis-observability/#memory-capacity)を同じ時刻に観測し、[メモリ不足時の対処](/ja/dbms/troubleshooting/performance/#memory-out-of)を確認します。

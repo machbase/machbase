@@ -15,6 +15,7 @@ aliases:
 | サーバーホストでも応答がない | [起動状態とサーバーログ](#start-server) |
 | ローカル接続は成功し、リモート接続だけ拒否またはタイムアウト | [接続先アドレス、ポート、待ち受け設定](#connection) |
 | ユーザーまたは認証に関するエラーがサーバーから返る | [認証モードとアカウント状態](#failure-authentication) |
+| 最後の応答の欠落、接続リセット、終了の遅延 | [TCP 接続終了時の確認](#tcp-close) |
 | ログイン後に照会だけが拒否される | [オブジェクト権限](/ja/dbms/operations/security/privileges/)、[Express のエラー 3038](/ja/dbms/troubleshooting/express-3038/) |
 
 以下のコマンドの 5656 はポートの例です。同じホストで複数の DB を運用する場合は、サービスが使う `MACHBASE_HOME` と実際の `PORT_NO` を先に確認してください。
@@ -37,6 +38,14 @@ tail -100 "$MACHBASE_HOME/trc/machbase.trc"
 5. 前のプロセスや lock ファイルが残る原因は何か。
 
 原因未確認の強制停止や lock ファイル削除は避けます。正常停止できない場合はログとプロセス状態を保存し、承認済み復旧手順を使用します。
+
+### TRANSACTION 共有バッファの変更後に起動できない場合 {#tx-buffer-recovery}
+
+1. 起動ログで `TX_TABLE_BUFFER_SIZE` またはメモリ不足のエラーを確認します。
+2. `$MACHBASE_HOME/conf/machbase.conf` の[共有バッファ設定](/ja/dbms/reference/configuration/configuration/#tx-table-buffer-size)を確認します。
+   `0` や `1M` 未満の値は使えません。`32MB` は `32M` に修正します。
+3. メモリが不足する場合は、以前起動できた値まで下げます。設定行を削除すると既定値の 128 MiB に戻ります。
+4. 既存の DB のままサーバーを起動し、`V$PROPERTY` の適用値と起動ログの `shared_buffers` を確認します。
 
 <a id="connection"></a>
 
@@ -98,6 +107,19 @@ machsql -s 127.0.0.1 -P 5656 -u app_user \
 ```
 
 秘密鍵ファイルが存在してクライアントプロセスが読めるか、公開鍵と対になっているか、鍵が有効で期限内かを確認します。アカウントロック解除や `CREATE AUTH KEY` など、現行構文にない操作は使わないでください。登録と交換は [AUTH KEY 認証](/ja/dbms/operations/security/authentication-auth-key/)に従います。
+
+## TCP 接続終了時のトラブルシューティング {#tcp-close}
+
+クライアントが最終行を読み取った時刻と、サーバーが接続を閉じた時刻を双方のログで照合します。
+[`TCP_LINGER_TIMEOUT`](/ja/dbms/reference/configuration/configuration/#tcp-linger-timeout) はサーバーが TCP 接続を閉じるときだけ適用されます。
+
+| 症状 | 確認と対処 |
+|---|---|
+| `Connection reset by peer` | サーバーの即時切断や経路上のネットワーク機器による切断を確認します。即時切断で未送信データが失われた場合は `-1` または短い正の値で試します。 |
+| 最後の応答が届かない | アプリが途中で切断していないか確認します。全行と診断情報を読み取ってから、結果、接続の順に閉じます。 |
+| セッションの解放が遅い | クライアントが応答の読み取りを停止していないか確認します。正の値で指定した待ち時間が長すぎる場合は短くします。 |
+| クエリ中の応答が遅い | サーバーとクライアントのバージョン、TCP 経路を確認します。[`TCP_NODELAY` の役割](/ja/dbms/connect/concepts-common/#tcp-transfer)を参照してください。終了時の待ち時間を延ばしてもクエリ中には適用されません。 |
+| 設定変更後に起動できない | 起動ログでプロパティのエラーを確認します。`machbase.conf` で `-1` から `60` までの整数に修正するか、設定行を削除して起動します。 |
 
 ## 接続が復旧したら {#after-connectivity-returns}
 

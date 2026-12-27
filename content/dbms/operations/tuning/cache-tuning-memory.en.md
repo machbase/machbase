@@ -44,6 +44,7 @@ Allow physical memory for the OS and other services. Record actual database proc
 | Plan cache | `PVO_CACHE_MAX_MEMORY_SIZE` | Confusing the per-shard limit with the total cache budget |
 | TAG cache | `TAG_CACHE_MAX_MEMORY_SIZE`, `TAG_CACHE_POOL_COUNT` | The first value limits one pool. Account for the number of pools when computing the total. |
 | Min-Max cache | `DISK_COLUMNAR_TABLE_COLUMN_MINMAX_CACHE_SIZE` | Check the column being queried and the column the setting actually affects |
+| TRANSACTION | [`TX_TABLE_BUFFER_SIZE`](/dbms/reference/configuration/configuration/#tx-table-buffer-size) | Count this allocation once per process at startup, regardless of connection count. After reducing it, check disk I/O under the same workload. |
 | Sorting and aggregation | `MAX_QPX_MEM` | Separate a sort problem in one query from memory pressure due to concurrent requests |
 
 The sum of configured limits does not represent actual usage. Check [OS and server memory](/dbms/operations/admin/diagnosis-observability/#memory-capacity) at the same time and see [handling low memory](/dbms/troubleshooting/performance/#memory-out-of).

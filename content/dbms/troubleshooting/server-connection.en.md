@@ -15,6 +15,7 @@ aliases:
 | No response even on the server host | [Startup status and server logs](#start-server) |
 | Local connections work but remote connections are refused or time out. | [Connection address, port and listener settings](#connection) |
 | The server returns a user or authentication error. | [Authentication mode and account status](#failure-authentication) |
+| Missing final response, connection reset or slow close | [Check TCP close behavior](#tcp-close) |
 | Login succeeds, but queries are denied. | [Object privileges](/dbms/operations/security/privileges/), [Express error 3038](/dbms/troubleshooting/express-3038/) |
 
 Port 5656 in the commands below is an example. If several databases run on the same host, first check the `MACHBASE_HOME` used by the service and the actual `PORT_NO`.
@@ -37,6 +38,14 @@ If the server is already running, go to [Connection test](#connection) without s
 5. Why an earlier process or lock file remains.
 
 Avoid forced termination or lock-file deletion without understanding the cause. If normal shutdown is impossible, preserve logs and process state, then follow an approved recovery procedure.
+
+### Startup fails after a TRANSACTION buffer change {#tx-buffer-recovery}
+
+1. Check the startup log for `TX_TABLE_BUFFER_SIZE` or an out-of-memory error.
+2. Check the [shared buffer setting](/dbms/reference/configuration/configuration/#tx-table-buffer-size) in `$MACHBASE_HOME/conf/machbase.conf`.
+   The minimum is `1M`. The server rejects `0`. Replace `32MB` with `32M`.
+3. If memory is scarce, lower the value to a size that worked previously. Removing the line restores the 128 MiB default.
+4. Start the server with the existing database. Check the value in `V$PROPERTY` and `shared_buffers` in the startup log.
 
 <a id="connection"></a>
 
@@ -98,6 +107,19 @@ machsql -s 127.0.0.1 -P 5656 -u app_user \
 ```
 
 Verify that the private-key file exists, is readable by the client process, matches the server's public key, and is active and valid. Do not use unsupported syntax such as account unlocking or `CREATE AUTH KEY`. Follow [AUTH KEY Authentication](/dbms/operations/security/authentication-auth-key/) for registration and rotation.
+
+## Troubleshoot TCP connection close {#tcp-close}
+
+Compare client and server logs to see when the client read the last row and when the server closed the connection.
+[`TCP_LINGER_TIMEOUT`](/dbms/reference/configuration/configuration/#tcp-linger-timeout) applies only when the server closes TCP.
+
+| Symptom | Checks and actions |
+|---|---|
+| `Connection reset by peer` | Check for an immediate server close or a disconnect by a network device. If an immediate server close discarded pending data, test `-1` or a short positive timeout. |
+| Missing final response | Check whether the application disconnected early. Read all rows and diagnostics before closing the result and then the connection. |
+| Slow session cleanup | Check whether the client stopped reading responses. Reduce a positive timeout if the wait is too long. |
+| Delays during a query | Check the server and client versions and the TCP path. See [how `TCP_NODELAY` works](/dbms/connect/concepts-common/#tcp-transfer). Increasing the close timeout has no effect during a query. |
+| Startup fails after a change | Check the startup log for a property error. Set an integer from `-1` to `60` in `machbase.conf` or remove the line, then start the server. |
 
 ## After connectivity returns {#after-connectivity-returns}
 

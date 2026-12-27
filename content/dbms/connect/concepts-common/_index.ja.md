@@ -30,6 +30,23 @@ aliases:
 
 各言語の最小限のプログラムは[最初の接続例](/ja/dbms/connect/#sdk)を参照してください。
 
+## TCP データ転送と接続の終了 {#tcp-transfer}
+
+ダッシュボードでセンサー値を繰り返し取得するとき、1 回の応答が複数のフレームに分かれることがあります。
+Machbase は対応環境で CMI の TCP 接続に `TCP_NODELAY` を自動適用します。
+先に送ったデータの受信確認を待つために後続の小さなフレームの送信が遅れる現象を軽減します。
+
+| 項目 | 適用時点 | 動作 |
+|---|---|---|
+| `TCP_NODELAY` | データ送信中 | 小さなデータの即時送信を要求します。サーバー側の設定は不要です。 |
+| [`TCP_LINGER_TIMEOUT`](/ja/dbms/reference/configuration/configuration/#tcp-linger-timeout) | サーバーが TCP 接続を閉じるとき | 未送信データの送信を待つ時間を指定します。 |
+| `SESSION_QUERY_TIMEOUT_SEC` | SQL 実行中 | クエリの実行時間を制限します。 |
+| `SESSION_IDLE_TIMEOUT_SEC` | セッションのアイドル時 | 未使用のセッションを維持する時間を制限します。 |
+
+最終行まで読み取って結果を閉じた後、接続をプールに返します。プールが物理接続を維持する場合、
+返却時に `TCP_LINGER_TIMEOUT` は適用されません。読み取りの途中で切断して失った行は、
+終了時の待ち時間を延ばしても復元できません。
+
 <a id="connection-string-authentication"></a>
 
 ## 接続文字列と認証 {#connection-strings-and-authentication}

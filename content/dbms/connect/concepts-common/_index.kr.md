@@ -31,6 +31,23 @@ aliases:
 
 언어별 최소 프로그램은 [첫 연결 예제](/kr/dbms/connect/#sdk)를 참고하세요.
 
+## TCP 데이터 전송과 연결 종료 {#tcp-transfer}
+
+대시보드가 센서 측정값을 반복 조회할 때 한 번의 응답이 여러 조각으로 나뉠 수 있습니다.
+Machbase는 지원되는 환경에서 CMI TCP 연결에 `TCP_NODELAY`를 자동으로 적용합니다.
+앞서 보낸 데이터의 수신 확인을 기다리느라 작은 후속 응답의 전송이 늦어지는 현상을 줄입니다.
+
+| 항목 | 적용 시점 | 동작 |
+|---|---|---|
+| `TCP_NODELAY` | 데이터 송신 중 | 작은 데이터를 지체 없이 보내도록 요청합니다. 서버 설정이 필요 없습니다. |
+| [`TCP_LINGER_TIMEOUT`](/kr/dbms/reference/configuration/configuration/#tcp-linger-timeout) | 서버가 TCP 연결을 닫을 때 | 남은 데이터를 보내기 위해 기다릴 시간을 정합니다. |
+| `SESSION_QUERY_TIMEOUT_SEC` | SQL 실행 중 | 쿼리 실행 시간을 제한합니다. |
+| `SESSION_IDLE_TIMEOUT_SEC` | 세션 유휴 상태 | 사용하지 않는 세션의 유지 시간을 제한합니다. |
+
+마지막 행까지 읽고 결과를 닫은 뒤 연결을 풀에 반환하세요. 풀이 물리 연결을 유지하면 반환 시점에는
+`TCP_LINGER_TIMEOUT`이 적용되지 않습니다. 결과를 다 읽기 전에 연결을 끊으면 종료 대기 시간을 늘려도
+누락된 행을 복구할 수 없습니다.
+
 <a id="connection-string-authentication"></a>
 
 ## 연결 문자열과 인증

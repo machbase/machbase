@@ -30,6 +30,23 @@ Suppose a dashboard user selects machine A and then machine B. Prepare the query
 
 For a minimal program in each language, see [First connection examples](/dbms/connect/#sdk).
 
+## TCP data transfer and connection close {#tcp-transfer}
+
+When a dashboard polls sensors, one response may span several frames. Where supported, Machbase automatically
+enables `TCP_NODELAY` on CMI TCP connections. This helps small trailing frames go out without waiting for
+acknowledgment of earlier data.
+
+| Setting | When it applies | Effect |
+|---|---|---|
+| `TCP_NODELAY` | During transmission | Requests prompt transmission of small writes. No server configuration is required. |
+| [`TCP_LINGER_TIMEOUT`](/dbms/reference/configuration/configuration/#tcp-linger-timeout) | When the server closes TCP | Controls how long the server may wait to send pending data. |
+| `SESSION_QUERY_TIMEOUT_SEC` | During SQL execution | Limits query execution time. |
+| `SESSION_IDLE_TIMEOUT_SEC` | While a session is idle | Limits how long an unused session stays open. |
+
+Read through the last row and close the result before returning the connection to the pool.
+If the pool keeps the physical connection open, `TCP_LINGER_TIMEOUT` does not apply at that point.
+Increasing the close timeout cannot recover rows lost by disconnecting before you finish reading.
+
 <a id="connection-string-authentication"></a>
 
 ## Connection strings and authentication {#connection-strings-and-authentication}

@@ -43,6 +43,7 @@ tables/transaction/backup-restore-mount|Check backup contents|Distinguish live a
 | Distinguish uniqueness constraints from search indexes | [PRIMARY KEY, UNIQUE and composite indexes](/dbms/tables/transaction/index-performance/) |
 | Remove only orders canceled last month | [Delete ranges and resume batches](/dbms/tables/transaction/operations-lifecycle/) |
 | Decide whether to retry after a lock or constraint error | [Troubleshoot by symptom](/dbms/tables/transaction/constraints-errors-troubleshooting/) |
+| Adjust memory use on an edge server | [Configure the TRANSACTION shared buffer](/dbms/reference/configuration/configuration/#tx-table-buffer-size) and compare it with the idle read session pool |
 
 <a id="practice-environment-and-execution-scope-ref"></a>
 

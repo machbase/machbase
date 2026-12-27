@@ -14,6 +14,9 @@ nextstep: troubleshooting/express-3038
 
 The Standard engine starts under default Express if `conf/license.dat` is absent. Default Express sets `PROCESS_MAX_SIZE` to 4 GiB and `CPU_COUNT` to 1. EXPRESS-UP resource and capacity limits depend on the issued license. Editing `machbase.conf` alone cannot increase the licensed capacity.
 
+Default Express lets you change the TRANSACTION shared buffer size (128 MiB by default) with [`TX_TABLE_BUFFER_SIZE`](/dbms/reference/configuration/configuration/#tx-table-buffer-size).
+The idle read session pool limit (`TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE`) is fixed at 64 MiB.
+
 Run this SQL while queries are available.
 
 ```sql

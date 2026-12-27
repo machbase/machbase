@@ -14,12 +14,14 @@ description: Start with the release series you run. Check the minimum patch leve
 - Standard Edition adds [stages](/dbms/files/stage/) for named file locations and [READ and WRITE privileges](/dbms/files/stage/privileges/). Use [INCLUDING STAGES](/dbms/files/stage/operations/#restore) to enable stages on logical restore.
 - [Browse stage files](/dbms/files/stage/listing/) with SELECT, match file names and sum file sizes.
 - Retest [SQL request boundaries](/dbms/sql/syntax/#one-statement), [error classification](/dbms/reference/sqlstate/), [date and time types](/dbms/sql/types/), and [read and write boundaries](/dbms/architecture/visibility/).
+- Set [`TCP_LINGER_TIMEOUT`](/dbms/reference/configuration/configuration/#tcp-linger-timeout) to control how long the server waits for pending sends at TCP close. Omitting it preserves immediate close.
 - Migrate applications and data separately using the [9.0 upgrade checklist](/dbms/whats-new/upgrade/).
 
 ## Machbase 8.7 {#machbase-87}
 
 {{< dbms_since "v8.7.0" >}}
 
+- 8.7.4 does not support [`TCP_LINGER_TIMEOUT`](/dbms/reference/configuration/configuration/#tcp-linger-timeout). On later patches, check `V$PROPERTY` before adding the setting. Supported builds enable [`TCP_NODELAY`](/dbms/connect/concepts-common/#tcp-transfer) automatically.
 - Use [TRANSACTION](/dbms/tables/transaction/) to commit related business changes together. Check the applicable release and edition.
 - Check support for [CAST](/dbms/sql/functions/cast/), [numeric arrays](/dbms/sql/types/array/), and appending selected columns.
 - For HTTP, WebAdmin, STREAM, Result Cache, and MachCLI, review [features no longer supported](/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-870) and their migration paths.
@@ -27,6 +29,8 @@ description: Start with the release series you run. Check the minimum patch leve
 ## Machbase 8.5 series {#machbase-8-5-series}
 
 {{< dbms_since >}}
+
+8.5.15 does not support [`TCP_LINGER_TIMEOUT`](/dbms/reference/configuration/configuration/#tcp-linger-timeout). On later patches, check `V$PROPERTY` before adding the setting. Supported builds enable [`TCP_NODELAY`](/dbms/connect/concepts-common/#tcp-transfer) automatically.
 
 For existing installations, also refer to the [8.5 manual](/dbms-8.5/). Compare [accounts and authentication](/dbms/operations/security/) and [compatibility](/dbms/reference/support-scope-constraints/compatibility-version/) for patch-specific authentication methods and SDK support.
 

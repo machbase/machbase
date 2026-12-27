@@ -19,6 +19,7 @@ aliases:
 | 관찰한 현상 | 비교할 설정 |
 |---|---|
 | 연결이 유휴 상태에서 끊김 | [세션별 시간 제한](#timeout-scope)과 `SESSION_IDLE_TIMEOUT_SEC` |
+| 연결을 닫을 때 마지막 응답이 누락됨 | [TCP 연결 종료 시 송신 대기 시간](#tcp-linger-timeout) |
 | 메모리 설정값이 운영체제 사용량과 다름 | [프로세스·버퍼·쿼리별 상한](#memory-budget)과 [현재 사용량](/kr/dbms/reference/system-catalog/virtual/#vsysmem) |
 | 태그 입력이나 과거 행 처리가 예상과 다름 | [TAG 입력](#tag-테이블-설정)과 [LOG 시각 역전](/kr/dbms/tables/log/arrival-time-model/) |
 | 설정을 바꿔도 SQL 이력이 기록되지 않음 | [SQL_LOGGING](#sql_logging)과 [연결별 값](/kr/dbms/reference/system-catalog/virtual/#vsession) |
@@ -40,9 +41,54 @@ aliases:
 | `MAX_STMT_COUNT_PER_SESSION` | 1024 | 512~2^32-1 | 세션당 최대 statement 수 |
 | `SESSION_IDLE_TIMEOUT_SEC` | 0 | 0~2^64-1 | 세션 유휴 타임아웃(초). 0이면 비활성 |
 | `SESSION_QUERY_TIMEOUT_SEC` | 0 | 0~2^64-1 | 쿼리 실행 타임아웃(초). 0이면 비활성 |
+| `TCP_LINGER_TIMEOUT` | 0 | -1~60 | TCP 연결을 닫을 때 [송신 대기 데이터 처리](#tcp-linger-timeout). 초 단위, 재시작 필요 |
 | `UNIX_PATH` | machbase-unix | - | Unix domain socket 파일 이름 |
 | `DBS_PATH` | ?/dbs | - | 데이터베이스 파일 저장 경로(`?`는 `$MACHBASE_HOME`) |
 | `PID_PATH` | ?/conf | - | PID 파일 저장 경로 |
+
+### TCP 연결 종료 시 송신 대기 시간 {#tcp-linger-timeout}
+
+{{< dbms_since "v9.0.0" >}}
+
+서버가 클라이언트와의 TCP 연결을 닫을 때 송신 버퍼에 남은 데이터를 어떻게 처리할지 정합니다.
+예를 들어 서버가 마지막 조회 결과를 보냈지만 클라이언트가 아직 읽지 않은 상태에서 연결이 닫힐 수 있습니다.
+기존의 즉시 종료 동작을 유지하려면 설정을 생략하거나 `0`을 사용하세요.
+
+{{< dbms-figure "tcp-linger" >}}
+
+| 설정값(초) | 서버의 동작 | 주의할 점 |
+|---|---|---|
+| `-1` | `SO_LINGER`를 끕니다. | 운영체제가 남은 데이터를 백그라운드에서 계속 전송할 수 있습니다. |
+| `0` (기본값) | 연결을 즉시 닫습니다. | 미전송 데이터가 유실되거나 클라이언트에 연결 재설정 오류가 발생할 수 있습니다. |
+| `1`~`60` | 남은 데이터를 보내기 위해 지정한 시간까지 기다릴 수 있습니다. | 응답을 읽지 않는 클라이언트가 있으면 세션 정리가 늦어질 수 있습니다. |
+
+**최대 2초까지 기다리도록 설정하는 예**입니다. `$MACHBASE_HOME/conf/machbase.conf`에
+다음 값을 지정하고 서버를 재시작하세요. 실행 중에는 `ALTER SYSTEM SET`으로 변경할 수 없습니다.
+
+```ini
+TCP_LINGER_TIMEOUT = 2
+```
+
+재시작 후 다음 SQL로 적용값을 확인하세요. 8.5·8.7에서는 설정을 추가하기 전에 먼저 조회하세요.
+결과가 없으면 해당 설치본에 이 설정을 추가하지 마세요.
+
+```sql
+SELECT NAME, VALUE, TYPE, DEFLT, MIN, MAX
+FROM V$PROPERTY
+WHERE NAME = 'TCP_LINGER_TIMEOUT';
+```
+
+위 예제의 조회 결과입니다. 설정 줄을 삭제하고 재시작하면 기본값으로 돌아갑니다.
+
+| NAME | VALUE | TYPE | DEFLT | MIN | MAX |
+|---|---:|---|---:|---:|---:|
+| TCP_LINGER_TIMEOUT | 2 | SINT32 | 0 | -1 | 60 |
+
+이 설정은 Machbase 클라이언트 통신(CMI)의 TCP 연결에 적용합니다. Unix 도메인 소켓에는 적용하지 않습니다.
+로그인 거부 응답이나 일회성 취소 응답을 보낸 연결에서는 응답 유실을 줄이기 위해 종료 직전에 `SO_LINGER`를 끕니다.
+
+조회 중의 지연은 [TCP 데이터 전송](/kr/dbms/connect/concepts-common/#tcp-transfer)에서, 마지막 응답 누락이나 연결 재설정 오류는
+[연결 종료 문제 해결](/kr/dbms/troubleshooting/server-connection/#tcp-close)에서 확인하세요.
 
 ## CPU / 스레드 설정
 
@@ -70,7 +116,8 @@ aliases:
 SELECT name, value, deflt, min, max
 FROM v$property
 WHERE name IN ('MAX_SESSION_COUNT', 'PROCESS_MAX_SIZE', 'TAG_TABLE_META_MAX_SIZE',
-               'DISK_COLUMNAR_PAGE_CACHE_MAX_SIZE', 'TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE',
+               'DISK_COLUMNAR_PAGE_CACHE_MAX_SIZE', 'TX_TABLE_BUFFER_SIZE',
+               'TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE',
                'DISK_USED_RATIO_CAP', 'TAG_APPEND_BATCH_ROWS')
 ORDER BY name;
 ```
@@ -235,6 +282,81 @@ DDL 잠금 대기에서는 기다리지 않고 즉시 오류를 반환한다는 
 같은 행이나 고유 키의 쓰기 잠금은 상대 트랜잭션이 끝날 때까지 대기할 수 있습니다. 서로 겹치지 않는 행과 키는 동시에 변경할 수 있습니다. 잠금을 기다리는 DML에도 `QUERY_TIMEOUT`(초)과 취소가 적용됩니다. 객체의 DDL 잠금 대기는 별도 `DDL_LOCK_TIMEOUT`(초)을 사용합니다.
 
 [두 연결 실습](/kr/dbms/tables/transaction/locking-conflict-timeout/)
+
+### TRANSACTION 공유 버퍼 크기 {#tx-table-buffer-size}
+
+TRANSACTION 테이블을 읽거나 쓸 때 모든 연결이 같은 버퍼를 사용합니다.
+Standard와 Express에서 `TX_TABLE_BUFFER_SIZE`로 서버 기동 시 확보할 크기를 정합니다.
+
+| 프로퍼티 | 기본값 | 최솟값 | 적용 시점 |
+|---|---|---|---|
+| `TX_TABLE_BUFFER_SIZE` | 134217728바이트(128 MiB) | 1048576바이트(1 MiB) | DB 생성 또는 서버 시작 |
+
+{{< dbms-figure "tx-buffer" >}}
+
+#### 32 MiB로 설정하기
+
+메모리가 제한된 에지 서버에서 공유 버퍼를 줄이는 예입니다. 버퍼가 작아지면 디스크 읽기와 쓰기가 늘 수 있습니다.
+변경 전후에 [메모리 사용량과 디스크 I/O](/kr/dbms/operations/tuning/cache-tuning-memory/)를 비교하세요.
+
+`$MACHBASE_HOME/conf/machbase.conf`에서 다음 값을 지정한 뒤 서버를 재시작하세요.
+기존 DB를 그대로 사용합니다. `ALTER SYSTEM SET`으로 실행 중에 바꿀 수 없습니다.
+
+```ini
+TX_TABLE_BUFFER_SIZE = 32M
+```
+
+정수 바이트 또는 한 글자 단위 `K`, `M`, `G`를 사용합니다. 소문자도 허용하며 단위마다 1,024배씩 커집니다.
+`1024K`는 1 MiB, `32M`은 33554432바이트, `1G`는 1024 MiB입니다. `32MB`는 사용할 수 없습니다.
+
+#### 설정값과 실제 블록 수 확인하기
+
+```sql
+SELECT NAME, VALUE, TYPE, DEFLT, MIN, MAX
+FROM V$PROPERTY
+WHERE NAME = 'TX_TABLE_BUFFER_SIZE';
+```
+
+`32M`으로 재시작한 뒤의 조회 결과입니다. `VALUE`, `DEFLT`, `MIN`, `MAX`의 단위는 바이트입니다.
+
+| NAME | VALUE | TYPE | DEFLT | MIN | MAX |
+|---|---:|---|---:|---:|---:|
+| TX_TABLE_BUFFER_SIZE | 33554432 | UINT64 | 134217728 | 1048576 | 18446744073709551615 |
+
+`MAX`는 `UINT64`가 표현할 수 있는 최댓값입니다. 실제 크기는 저장소의 블록 수 한도와
+`PROCESS_MAX_SIZE`, 사용 가능한 시스템 메모리의 제약을 받습니다.
+
+`VALUE`에는 설정한 바이트 수가 표시됩니다. 실제 버퍼는 **8 KiB(8192바이트) 단위로 내림**합니다.
+
+| 설정 | VALUE | 블록 수 | 실제 버퍼 |
+|---|---:|---:|---:|
+| `1024K` | 1048576 | 128 | 1 MiB |
+| `32M` | 33554432 | 4096 | 32 MiB |
+| `33554433` | 33554433 | 4096 | 32 MiB |
+| `128M` | 134217728 | 16384 | 128 MiB |
+| `256M` | 268435456 | 32768 | 256 MiB |
+
+예를 들어 `33554433`을 지정하면 남는 1바이트는 버퍼에 포함되지 않습니다.
+최근 기동 로그에서 다음 기록을 확인하세요. 기본 로그는 `$MACHBASE_HOME/trc/machbase.trc`이며
+`TRACE_LOGFILE_PATH`를 변경했다면 해당 디렉터리에서 찾습니다.
+
+```text
+TX_TABLE_BUFFER_SIZE=33554433 bytes, shared_buffers=4096 blocks
+```
+
+`0`, `-1`, `1048575`는 최솟값보다 작아 사용할 수 없습니다. 크기가 너무 커서 DB 생성이나 기동에
+실패하면 [설정 복구 절차](/kr/dbms/troubleshooting/server-connection/#tx-buffer-recovery)를 따르세요.
+
+#### 공유 버퍼와 유휴 읽기 세션 풀 비교
+
+| 구분 | 공유 버퍼 | 유휴 읽기 세션 풀 |
+|---|---|---|
+| 대상 | 테이블 데이터 | 재사용을 위해 보관한 읽기 세션 |
+| Standard 기본값 | 128 MiB | 128 MiB |
+| 기본 Express | 128 MiB, 변경 가능 | 64 MiB 고정 |
+| `0` 지정 | 허용하지 않음 | 설정 가능한 에디션에서 유휴 풀 비활성화 |
+
+유휴 세션을 줄이려면 아래의 `TX_TABLE_SESSION_POOL_MAX_MEMORY_SIZE`를 조정하세요.
 
 ### 유휴 읽기 세션의 메모리
 
