@@ -50,6 +50,8 @@ For general `ALTER SYSTEM` operations, use `SYS` or an account with `ALTER` on t
 
 ### KILL SESSION / CANCEL SESSION {#kill-session--cancel-session}
 
+After cancellation or timeout in an explicit transaction, check [transaction and cursor state](/dbms/tables/transaction/transaction/#cancel-recovery) before returning the connection to a pool.
+
 ```text
 alter_system_kill_session_stmt   ::= 'ALTER SYSTEM KILL SESSION'   session_id
 alter_system_cancel_session_stmt ::= 'ALTER SYSTEM CANCEL SESSION' session_id

@@ -3,7 +3,7 @@ type: dbms
 title: UNION ALL で検索結果を連結する
 weight: 60
 toc: true
-description: 同じ列順の SELECT 結果を連結し、外側のクエリで重複の除去と全体の並べ替えを行います。
+description: 複数の SELECT 結果を結合して全体を並べ替え、返す行数を制限します。
 aliases:
   - /dbms/reference/sql/syntax/set-operator-syntax/
   - /dbms-9.0/reference/sql/syntax/set-operator-syntax/
@@ -87,12 +87,27 @@ UNION ALL
 SELECT name, time, value FROM sensor_c WHERE time > TO_DATE('2024-01-01', 'YYYY-MM-DD');
 ```
 
+### 全体から上位 2 行を選択 {#union-tail}
+
+{{< dbms-path "全体の上位 2 行" "入力 30、10、20" "UNION ALL" "降順 30、20、10" "LIMIT 2 → 30、20" >}}
+
+9.0 Standard では末尾の `ORDER BY` と通常の `LIMIT` が結合結果全体に適用されます。最初の SELECT の列名または列番号で並べ替えます。
+
+```sql
+SELECT 30 AS V
+UNION ALL SELECT 10 AS V
+UNION ALL SELECT 20 AS V
+ORDER BY V DESC LIMIT 2;
+```
+
+3 行をまとめて降順に並べ、30、20 の順で返します。[出典追跡との組み合わせ制限](/ja/dbms/sql/syntax/source-provenance-syntax/#union-provenance)も確認してください。
+
 ## 注意事項 {#notes}
 
 - `UNION ALL` は重複行を削除しません。重複除去が必要な場合は `UNION ALL` 結果をサブクエリにし、`DISTINCT` や `GROUP BY` を適用します。
 - 9.0 では `FROM` のない各クエリは条件を適用する前に 1 行から始まります。[行数の計算](/ja/dbms/sql/syntax/select-syntax/#select-without-from)を参照してください。
 - 2 つの結果で列名が異なっても、位置が同じなら同じ列に入ります。外側のクエリで列名を使う場合は左側の SELECT の名前を指定してください。
-- 結果行の順序は保証しません。ソートが必要な場合は全体をインラインビューにし、外側で `ORDER BY` を適用します。
+- `ORDER BY` がなければ行の順序は保証されません。以前のバージョンでも次の外側のクエリで全体を並べ替えられます。
 
 ```sql
 -- ソートが必要な場合

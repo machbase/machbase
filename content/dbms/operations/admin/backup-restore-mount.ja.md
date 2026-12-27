@@ -282,6 +282,11 @@ LOG、TAG、TRANSACTION、LOOKUP、VOLATILE ではバックアップとマウン
 - バックアップ時点以降のデータ処理
 - ロールバック可否と実所要時間
 
+### LOG 増分復元後の索引確認 {#log-increment}
+
+Standard の LOG 増分バックアップを別環境に復元したら、最後の増分で新規行がなかったテーブルも確認します。
+起動ログで LSM 索引の再構築を確認します。`EXPLAIN` で全件走査と索引検索を区別し、同じ期間とキーで件数と代表値を照合します。
+
 <a id="retention-backup-schedule"></a>
 
 ## 外部ファイルを使用する DB の復元 {#restore-stages}

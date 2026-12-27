@@ -22,6 +22,8 @@ SELECT TO_TIMESTAMP(FROM_TIMESTAMP(1000000000));
 
 {{< dbms-cut >}}
 
+입력은 UTC 1970-01-01부터의 **나노초**입니다. `0`부터 `9223372036854775807`까지 허용합니다. 정확히 `-1` 또는 SQL NULL이면 DATETIME NULL, 그 밖의 음수나 범위 초과는 `ERR-02247`입니다.
+
 UTC 기준 1970-01-01 00:00:00부터 경과한 나노초 값을 datetime 타입으로 변환합니다.
 
 (TO_TIMESTAMP()는 datetime 타입을 같은 기준 시점부터 경과한 나노초 값으로 변환합니다.)

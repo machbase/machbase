@@ -22,6 +22,8 @@ SELECT DECODE(1, 1, 'RUN', 0, 'STOP', 'UNKNOWN');
 
 {{< dbms-cut >}}
 
+With no matching branch and a NULL default, `INSERT` and `UPDATE` store NULL. Wrap the result in [NVL](/dbms/sql/functions/nvl/) to supply zero.
+
 Compares a column value with search values and returns the corresponding return value for a match.
 If none matches, returns default, or NULL if default is omitted.
 

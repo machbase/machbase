@@ -265,3 +265,17 @@ ORDER BY time;
 2. 元の列名、型、順序を確認し、まずビュー内の `SELECT` だけを修正して実行します。
 3. 検索に成功したら `CREATE OR REPLACE VIEW` で定義を置き換えます。
 4. 従来の検索用アカウントでもう一度読み取り、アプリが使う列名と型が維持されていることを確認します。
+
+## 入れ子の VIEW を再作成する前の列名確認 {#nested-names}
+
+入れ子の VIEW の列参照や `SELECT *` は、直下の VIEW が公開する列名を引き継ぎます。
+
+```sql
+CREATE LOG TABLE CHANNEL_SRC (ID INTEGER, VAL DOUBLE);
+CREATE VIEW V_PUBLIC (P, Q) AS SELECT ID, VAL FROM CHANNEL_SRC;
+CREATE VIEW V_CHANNEL AS SELECT * FROM V_PUBLIC;
+DESC V_CHANNEL;
+```
+
+`V_CHANNEL` の列は `P` と `Q` です。以前のビルドで `ID` と `VAL` として保存した名前はアップグレードやバックアップ復元だけでは変わりません。
+再作成前に `DESC` で確認し、下位の VIEW から依存 SQL まで順に点検します。明示した列名は位置で対応するため、列数を変えずに元の列を入れ替えるとエラーなしで値が変わる場合があります。

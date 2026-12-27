@@ -90,6 +90,11 @@ WHERE NAME = 'TCP_LINGER_TIMEOUT';
 조회 중의 지연은 [TCP 데이터 전송](/kr/dbms/connect/concepts-common/#tcp-transfer)에서, 마지막 응답 누락이나 연결 재설정 오류는
 [연결 종료 문제 해결](/kr/dbms/troubleshooting/server-connection/#tcp-close)에서 확인하세요.
 
+### DBS_PATH와 디렉터리 링크 {#db-path-links}
+
+`DBS_PATH`나 그 상위 디렉터리는 디렉터리 심볼릭 링크를 경유할 수 있습니다. Windows에서는 디렉터리 연결점(junction)도 사용할 수 있습니다.
+서버 계정으로 실제 경로와 마운트 상태를 확인하세요. 저장소 내부 디렉터리나 버전 파일을 개별 링크로 교체하면 기동이나 삭제가 거부될 수 있습니다. STAGE와 READ의 파일 접근 규칙은 별도입니다.
+
 ## CPU / 스레드 설정
 
 | 프로퍼티 | 기본값 | 범위 | 설명 |
@@ -272,6 +277,22 @@ Cluster Edition은 이 프로퍼티를 제공하지 않습니다.
 세 값은 초 단위입니다. 0은 유휴 연결과 쿼리에서는 시간 제한 해제를 뜻하고,
 DDL 잠금 대기에서는 기다리지 않고 즉시 오류를 반환한다는 뜻입니다.
 [서버와 연결별 값 대조](/kr/dbms/reference/system-catalog/virtual/#vsession)로 확인하세요.
+
+### 연결 수와 독립 읽기 커서 한도 {#read-cursors}
+
+한도에 도달하면 `ERR-02031: Resource busy (TRANSACTION read sessions)`가 발생할 수 있습니다.
+
+Standard에서 한 연결이 여러 조회 결과를 열어 두면 각각 별도의 읽기 커서를 사용할 수 있습니다. 예를 들어 연결 A에 3개, B에 2개가 열리면 연결은 2개지만 커서는 5개입니다.
+
+기동 시 `MAX_SESSION_COUNT`를 N으로 두면 모든 연결이 공유하는 독립 읽기 커서 한도는 `N + floor(N / 4)`입니다.
+
+| MAX_SESSION_COUNT | 독립 읽기 커서 한도 |
+|---:|---:|
+| 65 | 81 |
+| 1,024 | 1,280 |
+| 4,096 | 5,120 |
+
+새 읽기가 거부되면 사용이 끝난 ResultSet과 커서부터 닫으세요. 실행 중 연결 한도를 조정해도 커서 한도는 바뀌지 않습니다. 늘려야 한다면 `machbase.conf`를 수정하고 재시작한 뒤 [기동 메모리](/kr/dbms/operations/admin/diagnosis-observability/#store-memory)를 확인하세요.
 
 ## TRANSACTION 설정
 

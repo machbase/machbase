@@ -183,6 +183,19 @@ du -sh "$MACHBASE_HOME/dbs"
 
 OS の空きメモリとスワップ、`V$SYSMEM`、キャッシュ、クエリの同時実行数を照合します。複数のアプリが検索を始める時刻と重なるなら、まず同時実行数を減らして原因を確認します。[メモリ不足の診断](/ja/dbms/troubleshooting/performance/#memory-out-of)で、ソート、結果の受信、プロセス全体のメモリを分けて確認してください。
 
+### TRANSACTION のメモリ診断 {#store-memory}
+
+Linux Standard では `V$SYSMEM` の `SM_SX_DB` でトランザクションストレージのメモリを確認します。
+
+```sql
+SELECT NAME, USAGE, MAX_USAGE
+FROM V$SYSMEM
+WHERE NAME = 'SM_SX_DB';
+```
+
+`USAGE` は現在の計測量、`MAX_USAGE` は最大計測量です。共有バッファのほか、ヒープ、共有メモリ、終了用予約領域も含みます。再利用するブロックはクエリ終了後も計上される場合があります。
+OS のページキャッシュは含みません。メモリ不足時はプロセス全体の使用量と `PROCESS_MAX_SIZE` を照合し、[共有バッファとアイドルセッションプール](/ja/dbms/reference/configuration/configuration/#tx-table-buffer-size)を別々に確認します。
+
 <a id="validation-backup"></a>
 <a id="monitoring-capacity-validation-backup"></a>
 

@@ -209,6 +209,19 @@ OS의 가용 메모리와 스왑, `V$SYSMEM`, 캐시와 쿼리 동시성을 함�
 [메모리 문제 진단](/kr/dbms/troubleshooting/performance/#memory-out-of)에서
 정렬과 결과 수신, 프로세스 전체의 메모리를 나누어 확인하세요.
 
+### TRANSACTION 메모리 진단 {#store-memory}
+
+Linux Standard에서는 `V$SYSMEM`의 `SM_SX_DB`로 트랜잭션 저장소 관련 메모리를 확인합니다.
+
+```sql
+SELECT NAME, USAGE, MAX_USAGE
+FROM V$SYSMEM
+WHERE NAME = 'SM_SX_DB';
+```
+
+`USAGE`는 현재 계측량, `MAX_USAGE`는 최대 계측량입니다. 공유 버퍼 외에 힙과 공유 메모리, 종료용 예약 공간이 포함됩니다. 저장소가 재사용하려고 확보한 블록도 남아 있으므로 쿼리가 끝나도 바로 줄지 않을 수 있습니다.
+OS 페이지 캐시는 제외됩니다. 메모리 부족 시 프로세스 전체 사용량과 `PROCESS_MAX_SIZE`를 먼저 대조한 뒤 [공유 버퍼와 유휴 세션 풀](/kr/dbms/reference/configuration/configuration/#tx-table-buffer-size)을 구분해 확인하세요.
+
 <a id="validation-backup"></a>
 <a id="monitoring-capacity-validation-backup"></a>
 

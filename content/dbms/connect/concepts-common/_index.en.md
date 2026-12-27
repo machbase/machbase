@@ -222,6 +222,8 @@ example](/dbms/connect/python/#bind90)
 
 ## Cancel execution and reuse the connection {#cancel90}
 
+After cancellation or timeout in an explicit transaction, check [transaction and cursor state](/dbms/tables/transaction/transaction/#cancel-recovery) before returning the connection to a pool.
+
 {{< dbms_since "v9.0.0" >}}
 
 To cancel a synchronous operation, request cancellation from another thread. Even after the cancellation API returns, keep the statement and connection open until the original call finishes. Error 3027 from that call confirms cancellation. If it finished before cancellation, use its normal result.
@@ -282,3 +284,5 @@ query for Native binds.
 Prepare the [shared data](/dbms/sql/syntax/select-syntax/#order90) and run the examples below. The first request skips one row and returns 2 and 3.
 
 [JDBC](/dbms/connect/jdbc/prepared-types/#paging90) · [Python](/dbms/connect/python/#paging90) · [Node.js](/dbms/connect/node-js-typescript/#paging90) · [.NET](/dbms/connect/net-connector/#paging90)
+
+Pass integer counts to keep the exact page size in any driver. For floating-point inputs see [rounding of pagination binds](/dbms/sql/syntax/select-syntax/#page-binds).

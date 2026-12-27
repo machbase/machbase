@@ -22,6 +22,16 @@ SELECT MOD(10,3);
 
 {{< dbms-cut >}}
 
+Integer inputs produce an exact remainder before conversion to DOUBLE. A zero divisor raises an error. The results are `1`, `2.5` and `-2.5`.
+
+```sql
+SELECT MOD(CAST(9007199254740993 AS LONG), 2),
+       CAST(5 AS ULONG) / CAST(2 AS ULONG),
+       CAST(-5 AS LONG) / CAST(2 AS ULONG);
+```
+
+Division by `/` preserves fractions and signs even with ULONG. Conversion to DOUBLE can round the low digits of large integers.
+
 Calculate the remainder after truncating the quotient toward zero.
 
 ```sql

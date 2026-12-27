@@ -27,6 +27,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+LONG・ULONG は整数の合計を NULL 以外の件数で割り、平均を DOUBLE に丸めます。有効な値がなければ NULL です。
+`9007199254740992` と `9007199254740993` の平均の小数部まで保持するには `AVG(CAST(N AS DECIMAL(38,0)))` を使います。集計後の変換では失った桁は戻りません。
+
 数値列の平均値を返す集約関数です。
 
 Machbase 9.0 Standard Edition では SELECT 式でウィンドウ結果を直接使えます。測定値から移動平均を直接引けます。

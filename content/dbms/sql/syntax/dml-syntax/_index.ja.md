@@ -293,6 +293,11 @@ DELETE FROM sensor_log EXCEPT 7 DAY;
 DELETE FROM sensor_log BEFORE TO_DATE('2024-01-01', 'YYYY-MM-DD');
 ```
 
+**9.0 の削除境界の検査**
+
+`DELETE ... BEFORE` の境界が NULL または負数なら `ERR-02040` が発生し、行は削除されません。数値型の NULL と BASEDISTANCE の距離も同様です。
+旧ビルドでは NULL 境界で全行が削除される場合がありました。自動削除では境界値がなければ SQL を送信せず、事前に対象件数を確認します。
+
 ### DELETE WHERE（LOOKUP/VOLATILE テーブル） {#delete-where-lookup-volatile-tables}
 
 ```text

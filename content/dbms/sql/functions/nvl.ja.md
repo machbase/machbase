@@ -22,6 +22,14 @@ SELECT NVL(CAST(NULL AS INTEGER), 0);
 
 {{< dbms-cut >}}
 
+両方の引数が NULL なら型にかかわらず NULL です。`DECODE` や `CASE` でも選択された結果が NULL なら NULL です。
+旧ビルドで 2 つの INTEGER が NULL のとき 0 と表示された場合は代替値を明示します。次の結果は NULL と 0 です。
+
+```sql
+SELECT NVL(CAST(NULL AS INTEGER), CAST(NULL AS INTEGER)) AS RAW_VALUE,
+       NVL(NVL(CAST(NULL AS INTEGER), CAST(NULL AS INTEGER)), 0) AS DISPLAY_VALUE;
+```
+
 列値が NULL なら指定値で置き換え、NULL でなければ元の値を返します。
 
 ```sql

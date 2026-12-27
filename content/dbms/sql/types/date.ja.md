@@ -49,3 +49,7 @@ SELECT TO_CHAR(DATE '2024-05-06', 'YYYY/MM/DD DAY') AS day_label,
 | 3 月 1 日 − 2 月 28 日 | 2 | 日数を表す整数 |
 
 `TO_CHAR` の `DAY` は曜日、`DD` は日付の日を表します。`TO_DATE` は DATETIME を返します。日付だけが必要な場合は、上の `CAST(... AS DATE)` を使ってください。月末の日付に加算する方法は、[月単位の移動と INTERVAL](/ja/dbms/sql/syntax/interval/)を参照してください。
+
+## 日時との比較 {#date-time}
+
+代入や `BETWEEN`、`IN` による比較では[セッションタイムゾーンと変換規則](/ja/dbms/query/time-zones/#mixed-time)を確認します。

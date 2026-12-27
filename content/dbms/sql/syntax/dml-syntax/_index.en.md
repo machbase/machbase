@@ -293,6 +293,11 @@ DELETE FROM sensor_log EXCEPT 7 DAY;
 DELETE FROM sensor_log BEFORE TO_DATE('2024-01-01', 'YYYY-MM-DD');
 ```
 
+**Deletion boundaries in 9.0**
+
+A NULL or negative `DELETE ... BEFORE` boundary raises `ERR-02040` and deletes no rows. This includes typed numeric NULLs and BASEDISTANCE distances.
+Some older builds could delete all rows with a NULL boundary. Stop automated cleanup before sending SQL if the cutoff is missing, and check the target count first.
+
 ### DELETE WHERE (LOOKUP/VOLATILE tables) {#delete-where-lookup-volatile-tables}
 
 ```text

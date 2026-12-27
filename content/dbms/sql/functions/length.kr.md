@@ -22,6 +22,9 @@ SELECT LENGTH('MOTOR');
 
 {{< dbms-cut >}}
 
+유효한 UTF-8의 `SUBSTR` 위치와 길이, `LPAD`·`RPAD`의 목표 길이는 유니코드 코드 포인트 단위입니다. `LENGTH`는 저장 바이트 수입니다. [문자 위치 예제](/kr/dbms/sql/functions/instr/#reference)
+잘못된 UTF-8은 바이트 기준으로 처리합니다. 문자 수를 맞춰도 VARCHAR 결과는 32,768바이트를 넘을 수 없습니다.
+
 문자열 컬럼의 길이를 반환합니다. 반환 값은 영문(ASCII) 기준 바이트 수입니다.
 
 ```sql

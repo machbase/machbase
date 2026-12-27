@@ -244,6 +244,18 @@ SELECT * FROM log_table WHERE message ESEARCH 'timeout%';
 SELECT * FROM log_table WHERE message REGEXP 'error[0-9]+';
 ```
 
+### NULL and empty sets in IN and NOT IN {#in-null}
+
+`WHERE` keeps only TRUE rows. If no value matches and the list contains NULL, the result is unknown.
+
+| Left value | Right input | IN | NOT IN |
+|---|---|---|---|
+| 1 | (1, NULL) | TRUE | FALSE |
+| 2 | (1, NULL) | UNKNOWN | UNKNOWN |
+| NULL | Empty subquery | FALSE | TRUE |
+
+To ignore missing exclusions, use `ID NOT IN (SELECT ID FROM EXCLUDED WHERE ID IS NOT NULL)`. Decide separately whether to keep NULL IDs on the left with `IS NULL`. See [distributed subquery limits](/dbms/sql/types/boolean/) for Cluster.
+
 ---
 
 ## GROUP BY / HAVING {#group-by--having}
@@ -365,7 +377,7 @@ SELECT id FROM MB90_Q45S ORDER BY id OFFSET (2) ROWS FETCH NEXT (2) ROWS ONLY;
 | `OFFSET 3` | `LIMIT ALL OFFSET 3` | 4, 5 |
 | `FETCH FIRST 0 ROWS ONLY` | `LIMIT 0` | ∅ |
 
-Specify a count with an integer from 0 through 9223372036854775807, NULL, or a positional or named bind parameter. One pair of parentheses is allowed. Avoid negative numbers, fractions, columns, or expressions. OFFSET NULL means 0 and FETCH NULL means no limit. LIMIT bindings follow the existing rules. Use LIMIT ALL for unrestricted results.
+Specify a count with an integer from 0 through 9223372036854775807, NULL, or a positional or named bind parameter. One pair of parentheses is allowed. SQL text cannot use negative numbers, fractions, columns or expressions here. OFFSET NULL means 0 and FETCH NULL means no limit. LIMIT bindings follow the existing rules. Use LIMIT ALL for unrestricted results.
 
 ```sql
 SELECT 1 OFFSET NULL FETCH NEXT NULL ROWS ONLY;
@@ -397,6 +409,25 @@ Drop the table after the [window](/dbms/sql/syntax/window-function-over-syntax/#
 ```sql
 DROP TABLE MB90_Q45S;
 ```
+
+### Floating-point row counts {#page-binds}
+
+{{< dbms_since "v9.0.0" >}}
+
+Write integer counts in SQL. For FLOAT or DOUBLE **binds** in `LIMIT`, `OFFSET` or `FETCH`, the server rounds to the nearest integer before checking the range. Exact ties round to even.
+
+| Bound value | Effective count |
+|---|---|
+| −0.5, −0.1, 0.5 | 0 |
+| 1.5, 2.5 | 2 |
+| 3.5 | 4 |
+
+```sql
+SELECT ID FROM MB90_Q45S ORDER BY ID LIMIT ? OFFSET ?;
+```
+
+Bind `2.5` and `1.5` in order against the sample above. The query skips two rows and returns IDs 3 and 4.
+Negative rounded counts (such as `-0.6` rounded to −1), counts of 2⁶³ or more, NaN and infinity raise `ERR-02852` for LIMIT or FETCH and `ERR-02853` for OFFSET.
 
 ## DURATION {#duration}
 
@@ -738,6 +769,20 @@ SELECT name,
        END AS level
   FROM sensor_log;
 ```
+
+### Numeric CASE results {#case-number}
+
+{{< dbms_since "v9.0.0" >}}
+
+When the branches contain only integers and floating-point values, mixing LONG or ULONG with FLOAT or DOUBLE returns `DECIMAL(65,30)` regardless of branch order.
+
+```sql
+SELECT CASE WHEN 1 = 1 THEN CAST(9007199254740993 AS LONG)
+            ELSE CAST(-2.5 AS DOUBLE) END AS V;
+```
+
+The result preserves the final digit of `9007199254740993`. A selected float that cannot fit in 35 integer and 30 fractional digits without loss raises a conversion error. For example, `1e-31` cannot silently become zero.
+If a SELECT branch is already DECIMAL and another is FLOAT or DOUBLE, the common type is DOUBLE and a large integer may round. Check existing VIEW metadata against the query result and the application's type mapping.
 
 ---
 

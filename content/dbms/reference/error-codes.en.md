@@ -66,6 +66,12 @@ A Korean character and an emoji each count as one character. The position just p
 | JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
 
+### ERR-02390 · Name pending cleanup {#cleanup-name}
+
+After a failed `CREATE` or `DROP`, pending cleanup may block a table or view creation or rename even if `SHOW TABLES` omits the name.
+Check the original error and memory availability in the server log. For `ERR-02390`, restart the server normally, recheck names and schemas and retry only the necessary operation.
+See the separate recovery steps for [metadata reload errors](/dbms/sql/syntax/execute-procedure-syntax/#refresh-recovery) and [transaction cancellation](/dbms/tables/transaction/transaction/#cancel-recovery).
+
 ## ERR-02393 · Reference to a table that appears later {#join-future}
 
 {{< dbms_since "v9.0.0" >}}

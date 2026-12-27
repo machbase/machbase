@@ -25,6 +25,16 @@ description: 新しいエンジンで既存サーバーのファイルを直接�
 
 META のメジャーとマイナーの両方を照合します。8.5 系も[物理互換性の表](/ja/dbms/reference/support-scope-constraints/compatibility-version/#dbms-90-array-meta)で確認できます。ドライバーで従来の SQL が動くことだけで物理ファイルの互換性を判断しないでください。
 
+### 旧ストレージ形式の識別と移行 {#storage-format}
+
+旧テスト環境に `transaction.pg` があれば、DB を作成したバージョンを確認します。9.0 の `transaction.store` には自動変換されません。
+
+1. 旧バージョンでスキーマとデータを出力し、元の DB を保管します。
+2. 別の空のパスに新しい DB を作成して移行します。旧ストレージが残ったパスでは作成やオフライン復元が拒否される場合があります。
+3. 行数、代表値、索引、業務クエリの結果を照合してから切り替えます。
+
+名前変更だけで移行したり `STORE_VERSION` や `global/store_control` を編集したりしないでください。起動できない場合はマウントと権限を先に確認します。
+
 ## 2. アプリケーションの修正点を確認する {#2-review-the-application-before-switching}
 
 | 従来のコードや運用 | 修正内容 |

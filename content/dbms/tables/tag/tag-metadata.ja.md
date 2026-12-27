@@ -643,3 +643,7 @@ DROP TABLE ch5_meta_complete;
 `M$SYS_TAG_TABLES` で TABLE_ID と META_TABLE_ID の関係を確認し、`M$SYS_TAG_COLUMNS` で列の役割を調べます。
 
 [照会例](/ja/dbms/reference/system-catalog/meta/#tag90)
+
+## 変更失敗後の確認 {#metadata-help}
+
+競合時の `ERR-02031`、自動索引名の重複による `ERR-02058`、検索の遮断はそれぞれ[対処方法](/ja/dbms/tables/tag/constraints-errors-troubleshooting/#metadata-conflict)が異なります。

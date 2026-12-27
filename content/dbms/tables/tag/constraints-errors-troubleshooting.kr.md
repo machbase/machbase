@@ -302,6 +302,12 @@ TAG 테이블 = 센서 이름 (PK) + 시간/거리 축 + 계측값
 **다음 읽을 내용**
 - [TRANSACTION 테이블 설계](/kr/dbms/tables/transaction/)
 
+### 메타데이터 변경 실패 {#metadata-conflict}
+
+`UPDATE ... METADATA`가 `TABLE_REFRESH` 또는 메타 컬럼 추가·삭제와 겹쳐 `ERR-02031`이 나면 해당 작업이 끝난 후 갱신을 재시도하세요.
+자동 인덱스 이름 `_<TAG>_META_<COLUMN>`이 중복되면 `ERR-02058`로 컬럼 추가가 거부됩니다. 테이블은 계속 사용할 수 있습니다. 이름 충돌을 해소한 뒤 다시 실행하세요.
+조회까지 차단되면 [오류별 복구 절차](/kr/dbms/sql/syntax/execute-procedure-syntax/#refresh-recovery)를 따르세요.
+
 ## 실습 정리
 
 정상 수정 결과는 SELECT로 확인하고 이번 실습 테이블만 제거합니다.

@@ -29,6 +29,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+積算値が `9007199254740992` から 1 ずつ増えると、隣り合う値が同じ DOUBLE になることがあります。
+小さな変化を調べる場合は LONG または ULONG の原値を渡します。先に DOUBLE に変換するとばらつきや傾きが変わることがあります。
+
 入力列の標本標準偏差（STDDEV）と母標準偏差（STDDEV_POP）を返す集約関数です。それぞれ VARIANCE、VAR_POP の平方根です。
 
 ```sql

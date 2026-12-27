@@ -53,6 +53,8 @@ aliases:
 
 ### KILL SESSION / CANCEL SESSION
 
+명시적 트랜잭션에서 취소나 시간 초과가 발생하면 연결을 풀에 반환하기 전에 [트랜잭션과 커서 상태](/kr/dbms/tables/transaction/transaction/#cancel-recovery)를 확인하세요.
+
 ```text
 alter_system_kill_session_stmt   ::= 'ALTER SYSTEM KILL SESSION'   session_id
 alter_system_cancel_session_stmt ::= 'ALTER SYSTEM CANCEL SESSION' session_id

@@ -895,6 +895,11 @@ Error 2391 identifies a tie. SQLSTATE `21000` is shared with other errors.
 
 ## Bind intervals and page sizes {#paging90}
 
+**Handle errors during retrieval.** A later FETCH can fail after a successful initial response. Keep `await` and result processing inside `try...catch` until the query completes.
+If retrieval fails after 1,000 rows, do not report that count as the total. Record the error code and message. Check already processed keys before retrying to prevent duplicates.
+
+Pass integer page sizes. Floating-point binds `2.5` and `1.5` both round to 2. [Rounding and range errors](/dbms/sql/syntax/select-syntax/#page-binds)
+
 {{< dbms_since "v9.0.0" >}}
 
 [Prepare sample data](/dbms/connect/concepts-common/#paging90)

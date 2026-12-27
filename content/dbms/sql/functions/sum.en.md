@@ -27,6 +27,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+For LONG and ULONG, `SUM`, `SUMSQ` and multiplication fail when an intermediate result leaves the [valid range](/dbms/sql/types/#integer-storage) or hits a NULL sentinel.
+Aggregates skip NULLs. Widen **before** arithmetic with `SUM(CAST(V AS DECIMAL(38,0)))`. For a sum of squares use `SUM(CAST(V AS DECIMAL(38,0)) * CAST(V AS DECIMAL(38,0)))`.
+
 Aggregate function returning the sum of a numeric column.
 
 Machbase 9.0 Standard Edition supports window results in SELECT expressions. Use a window sum

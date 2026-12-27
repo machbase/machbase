@@ -27,6 +27,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+When a counter increases by one from `9007199254740992`, adjacent readings can map to the same DOUBLE.
+Pass the original LONG or ULONG readings to measure small changes. Casting first to DOUBLE can distort the spread or slope.
+
 `SLOPE(y, x)` calculates the linear regression slope for numeric `(x, y)` points.
 
 ```sql

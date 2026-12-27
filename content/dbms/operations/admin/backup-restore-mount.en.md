@@ -282,6 +282,11 @@ Backup and mount behavior differs among LOG, TAG, TRANSACTION, LOOKUP, and VOLAT
 - Handling of data received after the backup point
 - Rollback feasibility and actual recovery duration
 
+### Check indexes after incremental LOG restore {#log-increment}
+
+After restoring an incremental LOG backup on an isolated Standard instance, include tables that received no rows during the last increment.
+Check startup logs for LSM index rebuilds. Use `EXPLAIN` to distinguish a full scan from an index lookup, then compare counts and sample values for the same time window and key.
+
 <a id="retention-backup-schedule"></a>
 
 ## Restore a database that uses external files {#restore-stages}

@@ -261,3 +261,8 @@ Check for Z or an explicit offset first. DATETIME without an offset follows the 
 {{< dbms_since "v9.0.0" >}}
 
 Format files generated with `-c` use boolean, date, time (p) and local_timestamp (p). Pass the same file with `-f` for export (-o) and import (-i). DATEFORMAT applies only to DATETIME. Use `-z Asia/Seoul` for input without offsets.
+
+## Check integer overflow during loading {#integer-load}
+
+`machloader` and `csvimport` skip rows with out-of-range integers and continue loading. Check the `-b` file for rejected rows and the `-l` log for the cause.
+[Reserved values](/dbms/sql/types/#integer-storage) load as NULL. Check NULL counts as well as rejected rows.

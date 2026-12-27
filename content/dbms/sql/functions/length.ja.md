@@ -22,6 +22,9 @@ SELECT LENGTH('MOTOR');
 
 {{< dbms-cut >}}
 
+有効な UTF-8 の `SUBSTR` の位置・長さと `LPAD`・`RPAD` の指定長は Unicode コードポイント単位です。`LENGTH` は格納バイト数です。[文字位置の例](/ja/dbms/sql/functions/instr/#reference)
+不正な UTF-8 はバイト単位で処理します。文字数が収まっても VARCHAR の結果は 32,768 バイトまでです。
+
 文字列型の列の長さを返します。戻り値は英字（ASCII）を基準とするバイト数です。
 
 ```sql

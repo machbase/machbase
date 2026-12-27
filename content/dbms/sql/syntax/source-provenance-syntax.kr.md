@@ -68,6 +68,11 @@ sources와 columns의 ordinal은 1부터, JSON 배열 위치는 0부터입니다
 정확한 10진 나노초 문자열입니다. delta_ns는 선택 시각−기준 시각입니다. selected, left, right,
 status, observed, reason으로 실제 NULL, 미매칭, 보간 양끝과 채움을 구분합니다.
 
+### UNION ALL과 출처 추적 {#union-provenance}
+
+`WITH PROVENANCE`를 붙인 SELECT끼리 `UNION ALL`로 합치면 `ERR-02010` (`E_PROVENANCE_UNION_ALL`)이 발생합니다. 하위 쿼리나 VIEW로 감싸도 같습니다.
+출처가 필요하면 각각 조회하세요. 한쪽에만 붙이면 JSON 열이 추가되어 양쪽 열 수가 달라질 수 있습니다.
+
 ## 실행 예제
 
 [공통 실습 준비](/kr/dbms/query/#실습-준비) 후 실행합니다.

@@ -237,6 +237,18 @@ SELECT * FROM log_table WHERE message ESEARCH 'timeout%';
 SELECT * FROM log_table WHERE message REGEXP 'error[0-9]+';
 ```
 
+### IN・NOT IN の NULL と空集合 {#in-null}
+
+`WHERE` は TRUE の行だけを残します。一致する値がなくてもリストに NULL があると結果は不明になります。
+
+| 左辺 | 右辺 | IN | NOT IN |
+|---|---|---|---|
+| 1 | (1, NULL) | TRUE | FALSE |
+| 2 | (1, NULL) | UNKNOWN | UNKNOWN |
+| NULL | 0 行のサブクエリ | FALSE | TRUE |
+
+除外リストの欠損を無視するには `ID NOT IN (SELECT ID FROM EXCLUDED WHERE ID IS NOT NULL)` を使います。左辺の NULL を残すかどうかは `IS NULL` で別に指定します。Cluster では[分散サブクエリの制限](/ja/dbms/sql/types/boolean/)があります。
+
 ---
 
 ## GROUP BY / HAVING {#group-by--having}
@@ -355,7 +367,7 @@ SELECT id FROM MB90_Q45S ORDER BY id OFFSET (2) ROWS FETCH NEXT (2) ROWS ONLY;
 | `OFFSET 3` | `LIMIT ALL OFFSET 3` | 4, 5 |
 | `FETCH FIRST 0 ROWS ONLY` | `LIMIT 0` | ∅ |
 
-件数には 0～9223372036854775807 の整数、NULL、位置指定または名前付きのバインドを使います。括弧は 1 組まで指定できます。負数、小数、列、計算式は使用できません。OFFSET NULL は 0、FETCH NULL は無制限です。LIMIT のバインドには従来の規則が適用されるため、無制限にする場合は LIMIT ALL を指定します。
+件数には 0～9223372036854775807 の整数、NULL、位置指定または名前付きのバインドを使います。括弧は 1 組まで指定できます。SQL に直接書く場合、負数、小数、列、計算式は使用できません。OFFSET NULL は 0、FETCH NULL は無制限です。LIMIT のバインドには従来の規則が適用されるため、無制限にする場合は LIMIT ALL を指定します。
 
 ```sql
 SELECT 1 OFFSET NULL FETCH NEXT NULL ROWS ONLY;
@@ -387,6 +399,25 @@ SELECT id FROM c ORDER BY id DESC OFFSET 1 FETCH NEXT ROW ONLY;
 ```sql
 DROP TABLE MB90_Q45S;
 ```
+
+### 浮動小数点で渡す行数 {#page-binds}
+
+{{< dbms_since "v9.0.0" >}}
+
+SQL には整数で行数を書きます。`LIMIT`、`OFFSET`、`FETCH` に FLOAT・DOUBLE を**バインド**すると、最も近い整数に丸めてから範囲を検査します。ちょうど中間なら偶数に丸めます。
+
+| バインド値 | 適用値 |
+|---|---|
+| −0.5, −0.1, 0.5 | 0 |
+| 1.5, 2.5 | 2 |
+| 3.5 | 4 |
+
+```sql
+SELECT ID FROM MB90_Q45S ORDER BY ID LIMIT ? OFFSET ?;
+```
+
+上のサンプルで `2.5` と `1.5` を順にバインドすると、2 行を飛ばして ID 3、4 を返します。
+丸めた結果が負数（`-0.6` は −1）または 2⁶³ 以上になる値、NaN、無限大は LIMIT・FETCH で `ERR-02852`、OFFSET で `ERR-02853` になります。
 
 ## DURATION {#duration}
 
@@ -715,6 +746,20 @@ SELECT name,
        END AS level
   FROM sensor_log;
 ```
+
+### CASE の数値結果型 {#case-number}
+
+{{< dbms_since "v9.0.0" >}}
+
+整数と浮動小数点だけの分岐で LONG または ULONG と FLOAT・DOUBLE を混在させると、順序にかかわらず `DECIMAL(65,30)` を返します。
+
+```sql
+SELECT CASE WHEN 1 = 1 THEN CAST(9007199254740993 AS LONG)
+            ELSE CAST(-2.5 AS DOUBLE) END AS V;
+```
+
+結果は `9007199254740993` の末尾の 3 まで保持します。選択された値が整数部 35 桁、小数部 30 桁に損失なく収まらなければ変換エラーです。たとえば `1e-31` は 0 に変換されません。
+SELECT で既に DECIMAL の分岐と FLOAT・DOUBLE の分岐があれば結果は DOUBLE となり、大きな整数は丸められる場合があります。既存 VIEW の定義型、実際の結果型、アプリの型対応を照合してください。
 
 ---
 

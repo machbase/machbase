@@ -1192,6 +1192,8 @@ with ThreadPoolExecutor(max_workers=1) as pool:
 
 ## 기간과 페이지 수량 바인드 {#paging90}
 
+행 수는 정수로 전달하세요. 실수 바인드 `2.5`와 `1.5`는 모두 2가 됩니다. [반올림과 범위 오류](/kr/dbms/sql/syntax/select-syntax/#page-binds)
+
 {{< dbms_since "v9.0.0" >}}
 
 [실습 데이터 준비](/kr/dbms/connect/concepts-common/#paging90)

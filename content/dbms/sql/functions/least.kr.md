@@ -24,6 +24,19 @@ SELECT LEAST(3, 9, 4);
 
 {{< dbms-cut >}}
 
+SELECT에서 타입을 알 수 없는 `LEAST(NULL, NULL)` 같은 호출은 오류가 날 수 있습니다. `LEAST(CAST(NULL AS INTEGER), CAST(NULL AS INTEGER))`처럼 타입을 정하면 결과는 NULL입니다.
+
+인자 순서를 바꿔도 공통 숫자 타입은 같습니다. 하나라도 NULL이면 결과는 NULL입니다.
+
+| 입력 조합 | 결과 |
+|---|---|
+| SHORT / INTEGER / USHORT / UINTEGER + FLOAT / DOUBLE | DOUBLE |
+| LONG / ULONG + FLOAT / DOUBLE | DECIMAL |
+| DECIMAL + 숫자 | DECIMAL |
+| 부호 있는 정수 + 부호 없는 정수 | 양쪽 범위를 담는 정수형, 없으면 DECIMAL |
+
+`9007199254740993` 같은 LONG의 끝자리도 보존합니다. DECIMAL로 바꾸면서 값이 달라지면 오류가 납니다. [CASE의 결정 규칙](/kr/dbms/sql/syntax/select-syntax/#case-number)과 비교하세요.
+
 여러 컬럼/값을 입력하면 LEAST는 최소값, GREATEST는 최대값을 반환합니다.
 
 입력 값이 1개이거나 없으면 오류로 처리됩니다. 입력 값이 NULL이면 NULL을 반환합니다. 따라서 입력이 컬럼인 경우 함수로 미리 변환해야 합니다.

@@ -27,6 +27,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+LONG·ULONG은 NULL을 제외한 정수 합계와 건수로 평균을 구한 뒤 DOUBLE로 반올림합니다. 유효한 값이 없으면 NULL입니다.
+예를 들어 `9007199254740992`와 `9007199254740993`의 평균에서 소수부까지 보존하려면 `AVG(CAST(N AS DECIMAL(38,0)))`을 사용하세요. 평균을 구한 뒤 변환하면 이미 잃은 자릿수를 복원할 수 없습니다.
+
 숫자형 컬럼의 평균값을 반환하는 집계 함수입니다.
 
 Machbase 9.0 Standard Edition에서 윈도 결과를 SELECT 식에 바로 쓸 수 있습니다. 측정값에서 이동 평균을 직접 뺄 수 있습니다.

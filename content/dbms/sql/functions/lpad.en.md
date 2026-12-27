@@ -24,6 +24,9 @@ See also · [RPAD](/dbms/sql/functions/rpad/)
 
 {{< dbms-cut >}}
 
+For valid UTF-8, `SUBSTR` positions and lengths and `LPAD` and `RPAD` target lengths count Unicode code points. `LENGTH` counts stored bytes. [Character position example](/dbms/sql/functions/instr/#reference)
+Invalid UTF-8 uses byte units. A VARCHAR result must still fit in 32,768 bytes even when the character count fits.
+
 Pads the left (LPAD) or right (RPAD) of an input string to the specified length.
 
 The final char parameter is optional. The default padding character is a space (' ').

@@ -22,6 +22,8 @@ SELECT TO_TIMESTAMP(FROM_TIMESTAMP(1000000000));
 
 {{< dbms-cut >}}
 
+1970-01-01 UTC からの**ナノ秒**を `0`～`9223372036854775807` で指定します。ちょうど `-1` または SQL NULL は DATETIME の NULL、その他の負数や範囲外の値は `ERR-02247` になります。
+
 1970-01-01 00:00:00 UTC からの経過ナノ秒数を datetime 型へ変換します。
 
 TO_TIMESTAMP() は、datetime 型を同じ基準時点からの経過ナノ秒数へ変換します。

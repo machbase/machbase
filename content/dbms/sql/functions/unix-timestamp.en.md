@@ -22,6 +22,8 @@ SELECT UNIX_TIMESTAMP(FROM_TIMESTAMP(1000000000));
 
 {{< dbms-cut >}}
 
+Fractional seconds are discarded. The UINTEGER range is `0` to `4294967294` seconds. `4294967295` seconds is reserved for NULL. Higher whole seconds raise `ERR-02325`. DATETIME NULL returns NULL.
+
 `UNIX_TIMESTAMP` converts a time to the number of seconds since January 1, 1970 at 00:00 UTC. `FROM_UNIXTIME` converts that integer to DATETIME.
 
 A string without an offset is interpreted in **the current session time zone**. Midnight on `2001-01-01` is 978274800 in Seoul (UTC+09:00) and 978307200 in UTC. The transcript below uses Seoul time. See [Compare time zones](/dbms/query/time-zones/) for the difference.

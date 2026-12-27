@@ -56,3 +56,17 @@ SELECT (TIMESTAMP WITHOUT TIME ZONE '2024-03-10 02:30:00'
 In New York the skipped 02:30 in spring uses the pre-transition offset, giving 07:30 UTC. The repeated 01:30 in autumn uses the post-transition offset, giving 06:30 UTC. To record the first occurrence, pass a timestamp with an explicit offset to `TO_DATE`, such as `2024-11-03T01:30:00-04:00`.
 
 For periodic reports, choose a [local calendar boundary](/dbms/query/sample/alignment/). For equipment uptime, measure [actual elapsed time](/dbms/query/date-arithmetic/). Close the practice connection or restore the previous session time zone when you finish.
+
+## Comparing different date and time types {#mixed-time}
+
+In 9.0 Standard, `DATE`, `TIMESTAMP WITHOUT TIME ZONE` and `DATETIME` support assignment and comparison in both directions.
+
+| Operation | Rule |
+|---|---|
+| DATE → TIMESTAMP | Midnight on that date |
+| TIMESTAMP → DATE | Calendar date only |
+| DATETIME ↔ DATE / TIMESTAMP | Convert between local and absolute time in the session time zone |
+| TIME ↔ DATETIME | No direct comparison. Supply a date as well |
+
+The same session zone applies to `BETWEEN` and `IN`. In New York, the repeated local time `2024-11-03 01:30` matches the second occurrence, `06:30 UTC`, when compared to DATETIME.
+Set the same session time zone on batch and dashboard connections before comparing dates.

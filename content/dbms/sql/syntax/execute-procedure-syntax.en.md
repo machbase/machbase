@@ -17,7 +17,7 @@ If a reading is missing just after collection, identify the operation still in p
 |---|---|---|
 | Flush the input buffer to storage | [TABLE_FLUSH](#table-flush) | Row count and latest input in the target table |
 | Wait for index construction | [INDEX_FLUSH](#index-flush) | Results for the same indexed predicate |
-| Refresh LOOKUP data in memory | [TABLE_REFRESH](#table-refresh) | Row count and values for representative keys |
+| Reload LOOKUP data or recover TAG metadata | [TABLE_REFRESH](#table-refresh) | Row count and representative keys |
 | Wait for the rollup to catch up with new input | [ROLLUP_FORCE](#rollup-force) | Gap at each stage in [SHOW ROLLUPGAP](#show-rollupgap) |
 | Correct erroneous historical readings | [ROLLUP_REBUILD](#rollup-rebuild) | Source readings and stored aggregates for the corrected interval |
 
@@ -66,21 +66,39 @@ Providing only a table name waits for all indexes on the table. Add an index nam
 ## TABLE_REFRESH {#table_refresh}
 
 ```text
-EXEC TABLE_REFRESH(lookup_table_name);
+EXEC TABLE_REFRESH(table_name);
 ```
 
 | Item | Contract |
 |---|---|
-| Argument | One LOOKUP table name |
+| Argument | One LOOKUP name. For TAG recovery on Standard, use the metadata table named in the error. |
 | Edition | Standard, Cluster |
 | Behavior | Reload the LOOKUP table in memory from disk |
 | Name scope | A table in the current database. `owner.table` is accepted. |
 | Privilege | Table owner or an administrator with the required privilege |
 | Write restriction | Unavailable in a READ ONLY database |
 | Return value | Success or error only, with no result set |
-| Error | A non-LOOKUP table, a missing target, or a write restriction |
+| Error | Unsupported table, missing target or write restriction |
 
 Before execution, check for ongoing LOOKUP changes and possible effects on queries. Afterward, query the row count and representative keys again.
+
+### Recover a table blocked after a failed reload {#refresh-recovery}
+
+On Standard, a failed LOOKUP column addition, TAG metadata change or reload can block access. Check the error before repeating DDL because the schema may already have changed.
+
+| Diagnostic | Next action |
+|---|---|
+| `ERR-02317` + `run EXEC TABLE_REFRESH(...)` | Resolve memory or timeout issues and use the exact name shown |
+| `ERR-02031` | Retry after the competing operation finishes |
+| `ERR-02366` during TAG schema recovery | Restart to recover the index, then compare stored rows with indexed queries |
+
+Run the following example only when the message for `SENSOR` specifies `_SENSOR_META`.
+
+```sql
+EXEC TABLE_REFRESH(_SENSOR_META);
+```
+
+Success unblocks both tables. Verify with `DESC` and a representative key lookup. A failed reload leaves access blocked.
 
 <a id="freeze-tag-index"></a>
 

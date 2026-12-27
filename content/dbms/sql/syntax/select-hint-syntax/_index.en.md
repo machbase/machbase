@@ -59,6 +59,8 @@ Other ROLLUP validation errors may occur first.
 
 On Standard Edition, when a SELECT column supplies [input to READ](/dbms/sql/syntax/read-syntax/#sql-result-input-and-read-infer), specify the outer READ alias and inference scope using `/*+ READ_INFER(src, FULL) */` or `/*+ READ_INFER(src, SAMPLE, 32, 20480) */`. SAMPLING controls the actual number of data rows read from a file and is a separate operation.
 
+`INDEX` and `NO_INDEX` on an inline view alias are ignored. Apply the hint inside the SELECT that reads the base table. LOG and KV use a full scan when no condition can use the index. Check with `EXPLAIN`.
+
 ## Examples {#examples}
 
 Each example requires a different input.

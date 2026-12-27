@@ -1095,6 +1095,8 @@ with ThreadPoolExecutor(max_workers=1) as pool:
 
 ## 期間とページ件数のバインド {#paging90}
 
+行数には整数を渡します。浮動小数点のバインド値 `2.5` と `1.5` はどちらも 2 になります。[丸めと範囲エラー](/ja/dbms/sql/syntax/select-syntax/#page-binds)
+
 {{< dbms_since "v9.0.0" >}}
 
 [実習データの準備](/ja/dbms/connect/concepts-common/#paging90)

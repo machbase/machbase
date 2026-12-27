@@ -73,6 +73,12 @@ COLUMN을 사용합니다. 예를 들어 세 값 중 가운데만 상수이고 �
 | JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
 
+### ERR-02390 · 정리가 끝나지 않은 이름 {#cleanup-name}
+
+`CREATE` 또는 `DROP` 실패 뒤 이름 정리가 끝나지 않으면 `SHOW TABLES`에 보이지 않아도 같은 이름으로 테이블이나 VIEW를 만들거나 이름을 변경할 수 없습니다.
+서버 로그에서 최초 오류와 메모리 부족 여부를 확인합니다. `ERR-02390`이 표시되면 서버를 정상적으로 재시작한 뒤 이름과 스키마를 다시 확인하고 필요한 작업만 재실행합니다.
+[메타데이터 재적재 오류](/kr/dbms/sql/syntax/execute-procedure-syntax/#refresh-recovery)와 [트랜잭션 취소 오류](/kr/dbms/tables/transaction/transaction/#cancel-recovery)는 복구 방법이 다릅니다.
+
 ## ERR-02393 · 뒤쪽 테이블을 먼저 참조 {#join-future}
 
 {{< dbms_since "v9.0.0" >}}

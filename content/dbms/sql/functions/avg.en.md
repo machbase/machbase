@@ -27,6 +27,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+For LONG and ULONG, the server divides the integer sum by the non-NULL count and rounds the mean to DOUBLE. No valid input yields NULL.
+To retain the fraction in the mean of `9007199254740992` and `9007199254740993`, use `AVG(CAST(N AS DECIMAL(38,0)))`. Casting the result cannot restore lost digits.
+
 Aggregate function returning the average of a numeric column.
 
 Machbase 9.0 Standard Edition supports window results in SELECT expressions. Subtract a moving

@@ -332,6 +332,11 @@ DELETE FROM sensor_log EXCEPT 7 DAY;
 DELETE FROM sensor_log BEFORE TO_DATE('2024-01-01', 'YYYY-MM-DD');
 ```
 
+**9.0 삭제 경계 검사**
+
+`DELETE ... BEFORE`의 경계가 NULL이거나 음수이면 `ERR-02040`이 발생하고 행을 삭제하지 않습니다. 숫자형 NULL도 같습니다. BASEDISTANCE의 거리에도 적용합니다.
+이전 빌드에서는 NULL 경계로 전체 행이 삭제된 경우가 있습니다. 자동 정리 작업은 기준값이 없으면 SQL을 보내기 전에 중단하고, 먼저 같은 범위의 행 수를 확인하세요.
+
 ### DELETE WHERE (LOOKUP/VOLATILE 테이블)
 
 ```text

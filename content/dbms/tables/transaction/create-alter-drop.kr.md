@@ -204,3 +204,7 @@ ADD 및 DROP COLUMN은 카탈로그와 별도 저장 파일을 함께 변경합�
 
 예상과 다른 스키마가 보이면 변경 전 DDL, 실행 순서, 첫 오류를 함께 살펴보세요.
 마지막 오류만 보는 것보다 원인을 찾기 쉽습니다.
+
+## 이름을 다시 사용할 수 없을 때 {#name-busy}
+
+`SHOW TABLES`에 이름이 없는데 `ERR-02390`으로 생성이 거부되면 [이전 CREATE·DROP의 정리 상태](/kr/dbms/reference/error-codes/#cleanup-name)를 확인하세요.

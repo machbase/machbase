@@ -299,6 +299,12 @@ TAG table = sensor name (PK) + time or distance axis + measurements
 **Read Next**
 - [TRANSACTION Table Design](/dbms/tables/transaction/)
 
+### Metadata changes that fail {#metadata-conflict}
+
+If `UPDATE ... METADATA` raises `ERR-02031` during `TABLE_REFRESH` or a metadata column addition or drop, retry the update once that operation ends.
+A duplicate automatic index name `_<TAG>_META_<COLUMN>` raises `ERR-02058` before the column is added. The table remains available. Resolve the name conflict and retry.
+If reads are also blocked, follow the [recovery steps by error](/dbms/sql/syntax/execute-procedure-syntax/#refresh-recovery).
+
 ## Clean up the exercise {#clean-up-the-exercise}
 
 Verify successful changes with SELECT, then remove only the exercise tables.

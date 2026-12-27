@@ -22,6 +22,14 @@ SELECT TO_CHAR(TO_DATE('20260502','YYYYMMDD'),'YYYY-MM-DD');
 
 {{< dbms-cut >}}
 
+날짜 문자열이 NULL이거나 숫자형 NULL을 시각으로 변환하면 결과는 DATETIME NULL입니다. 잘못된 날짜 문자열은 변환 오류가 납니다.
+`%c`, `%x`, `%X`, `%r`은 지원하지 않습니다(`ERR-00300`). 입력 형식에 맞춰 연·월·일과 시·분·초를 직접 지정하세요.
+
+```sql
+SELECT TO_DATE(CAST(NULL AS VARCHAR(10)), 'YYYY-MM-DD') AS MISSING_DATE,
+       TO_DATE('2026-12-01', 'YYYY-MM-DD') AS START_DATE;
+```
+
 지정한 포맷 문자열에 따라 문자열을 datetime 타입으로 변환합니다.
 
 `format_string`을 생략하면 기본 형식은 `YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn`입니다.

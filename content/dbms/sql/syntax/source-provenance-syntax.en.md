@@ -63,6 +63,11 @@ SAMPLE inherits the clock, and a bucket without a real observation can remain un
 
 Place WITH PROVENANCE after SUBSAMPLE and before the final ORDER BY and LIMIT. The JSON column defaults to _provenance. A name conflict causes an error. Data values and row counts remain unchanged. The ordinals in sources and columns start at 1. JSON array indexes start at 0. Timestamps, intervals, and deltas are exact decimal strings in nanoseconds. delta_ns is the selected time minus the reference time. Use selected, left, right, status, observed, and reason to distinguish stored NULLs, missing matches, interpolation endpoints, and filled values.
 
+### UNION ALL and provenance {#union-provenance}
+
+Combining SELECT branches that each use `WITH PROVENANCE` with `UNION ALL` raises `ERR-02010` (`E_PROVENANCE_UNION_ALL`), including in a subquery or a VIEW.
+Run the queries separately to keep provenance. Adding it on just one side can produce unequal column counts because it adds a JSON column.
+
 ## Runnable examples {#runnable-examples}
 
 Run this after [the common exercise setup](/dbms/query/#exercise-setup).

@@ -22,6 +22,14 @@ SELECT TO_CHAR(TO_DATE('20260502','YYYYMMDD'),'YYYY-MM-DD');
 
 {{< dbms-cut >}}
 
+A NULL date string or a numeric NULL converted to a timestamp yields DATETIME NULL. An invalid non-NULL date string raises a conversion error.
+Formats `%c`, `%x`, `%X` and `%r` are unsupported (`ERR-00300`). Specify the date and time fields explicitly.
+
+```sql
+SELECT TO_DATE(CAST(NULL AS VARCHAR(10)), 'YYYY-MM-DD') AS MISSING_DATE,
+       TO_DATE('2026-12-01', 'YYYY-MM-DD') AS START_DATE;
+```
+
 Converts a string to datetime using the specified format.
 
 If you omit `format_string`, the default is `YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn`.

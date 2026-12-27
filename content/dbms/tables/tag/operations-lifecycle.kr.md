@@ -95,6 +95,11 @@ DROP TABLE ch5_lifecycle;
 - [ROLLUP 부분 삭제와 재구성](/kr/dbms/tables/rollup/rollup-rebuild/)
 - [TAG 데이터 정정 후 ROLLUP 재구성](/kr/dbms/tables/tag/tag-data-update-correction/)
 
+### 삭제 중단 후 확인 {#delete-recovery}
+
+취소나 실패는 이미 지운 행의 복원을 의미하지 않습니다. 9.0에서는 실패·취소한 삭제 범위를 재기동 시 다시 적용하지 않습니다.
+비정상 종료 후에는 복구가 끝난 뒤 같은 태그의 대상 구간, 경계 직후, 삭제 시작 이후 새로 입력한 행을 각각 확인합니다. [삭제 경계 규칙](/kr/dbms/sql/syntax/dml-syntax/)에 따라 남은 범위만 다시 처리하세요.
+
 <a id="original-85-duplication-removal"></a>
 
 ## 자동 중복 제거

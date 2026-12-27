@@ -22,6 +22,14 @@ SELECT TO_CHAR(TO_DATE('20260502','YYYYMMDD'),'YYYY-MM-DD');
 
 {{< dbms-cut >}}
 
+日付文字列が NULL の場合や数値型の NULL を日時に変換した場合は DATETIME の NULL です。NULL 以外の不正な日付文字列は変換エラーになります。
+`%c`、`%x`、`%X`、`%r` は非対応です（`ERR-00300`）。年月日と時分秒の各項目を明示してください。
+
+```sql
+SELECT TO_DATE(CAST(NULL AS VARCHAR(10)), 'YYYY-MM-DD') AS MISSING_DATE,
+       TO_DATE('2026-12-01', 'YYYY-MM-DD') AS START_DATE;
+```
+
 指定した書式文字列に従って文字列を datetime 型へ変換します。
 
 `format_string` を省略すると、デフォルトの `YYYY-MM-DD HH24:MI:SS mmm:uuu:nnn` が使用されます。

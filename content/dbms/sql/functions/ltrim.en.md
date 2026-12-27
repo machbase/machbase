@@ -24,6 +24,8 @@ See also · [RTRIM](/dbms/sql/functions/rtrim/)
 
 {{< dbms-cut >}}
 
+For valid UTF-8 the pattern is a set of characters. Both `LTRIM('ABBA7','BA')` and `RTRIM('7ABBA','BA')` return `7`. Each consecutive A or B is removed regardless of order.
+
 Removes characters present in the pattern string from the first argument. LTRIM scans from the left
 and RTRIM from the right, stopping at the first character absent from the pattern. Returns NULL if
 every character is removed.

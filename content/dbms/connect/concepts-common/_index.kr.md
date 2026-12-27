@@ -235,6 +235,8 @@ UNKNOWN은 실행할 때 값으로 결정합니다. 같은 준비문도 실행�
 
 ## 실행 취소와 연결 재사용 {#cancel90}
 
+명시적 트랜잭션에서 취소나 시간 초과가 발생하면 연결을 풀에 반환하기 전에 [트랜잭션과 커서 상태](/kr/dbms/tables/transaction/transaction/#cancel-recovery)를 확인하세요.
+
 {{< dbms_since "v9.0.0" >}}
 
 동기 실행은 다른 스레드에서 취소를 요청합니다. 취소 API가 반환되어도 원래 호출이 끝날 때까지 연결과 문장을 유지합니다. 원래 호출이 3027을 반환하면 취소된 것입니다. 이미
@@ -295,3 +297,5 @@ Prepare한 파라미터 질의에서 Native 바인드를 사용합니다.
 [공통 데이터](/kr/dbms/sql/syntax/select-syntax/#order90)를 준비하고 각 언어의 예제를 실행합니다. 첫 페이지 요청은 한 행을 건너뛰고 2, 3을 반환합니다.
 
 [JDBC](/kr/dbms/connect/jdbc/prepared-types/#paging90) · [Python](/kr/dbms/connect/python/#paging90) · [Node.js](/kr/dbms/connect/node-js-typescript/#paging90) · [.NET](/kr/dbms/connect/net-connector/#paging90)
+
+각 드라이버에서 정수로 전달하면 행 수가 그대로 적용됩니다. 실수로 전달할 때는 [페이징 반올림 규칙](/kr/dbms/sql/syntax/select-syntax/#page-binds)을 확인하세요.

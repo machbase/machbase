@@ -24,6 +24,19 @@ SELECT LEAST(3, 9, 4);
 
 {{< dbms-cut >}}
 
+SELECT で型を決められない `LEAST(NULL, NULL)` などはエラーになる場合があります。`LEAST(CAST(NULL AS INTEGER), CAST(NULL AS INTEGER))` のように型を指定すると NULL になります。
+
+引数の順序を変えても共通の数値型は同じです。引数に NULL があれば結果は NULL です。
+
+| 入力の組み合わせ | 結果 |
+|---|---|
+| SHORT / INTEGER / USHORT / UINTEGER + FLOAT / DOUBLE | DOUBLE |
+| LONG / ULONG + FLOAT / DOUBLE | DECIMAL |
+| DECIMAL + 数値 | DECIMAL |
+| 符号あり整数 + 符号なし整数 | 両方を表せる整数型、なければ DECIMAL |
+
+`9007199254740993` のような LONG の末尾まで保持します。DECIMAL への変換で値が変わるとエラーになります。[CASE の規則](/ja/dbms/sql/syntax/select-syntax/#case-number)と比較してください。
+
 複数の列/値を入力すると、LEAST は最小値、GREATEST は最大値を返します。
 
 入力値が 1 つ、またはない場合はエラーです。入力値が NULL なら NULL を返すため、入力が列の場合は事前に関数で変換してください。比較できない列（BLOB、TEXT など）が含まれる場合や、比較のための型変換ができない場合はエラーです。

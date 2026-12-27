@@ -202,3 +202,7 @@ editing, or deleting internal storage files directly.
 
 If the schema differs from expectations, review the original DDL, execution sequence, and first
 error together. This is more useful than examining only the last error.
+
+## When a name cannot be reused {#name-busy}
+
+If `SHOW TABLES` omits the name but creation fails with `ERR-02390`, check [pending CREATE or DROP cleanup](/dbms/reference/error-codes/#cleanup-name).

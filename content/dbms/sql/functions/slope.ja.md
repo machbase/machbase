@@ -27,6 +27,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+積算値が `9007199254740992` から 1 ずつ増えると、隣り合う値が同じ DOUBLE になることがあります。
+小さな変化を調べる場合は LONG または ULONG の原値を渡します。先に DOUBLE に変換するとばらつきや傾きが変わることがあります。
+
 `SLOPE(y, x)` は、数値の `(x, y)` 点に対する線形回帰直線の傾きを計算します。
 
 ```sql

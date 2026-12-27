@@ -60,6 +60,9 @@ Place `SAMPLE BY` after `WHERE` and `LATEST ON` and before `GROUP BY`. To aggreg
   explicit FROM/TO, and a NULL expected key is rejected. FILL(NONE) creates no empty rows, not even
   for an expected key.
 
+To display bucket timestamps in nanoseconds, convert the time column directly as in `SELECT TO_TIMESTAMP(TM), COUNT(*), AVG(X)`.
+For readings 10, 20, 30, 40 one second apart starting at a bucket boundary, `SAMPLE BY 2s` still returns two buckets of two rows, averaging 15 and 35.
+
 ## Filling and types {#filling-and-types}
 
 | Policy | Value in an empty bucket |

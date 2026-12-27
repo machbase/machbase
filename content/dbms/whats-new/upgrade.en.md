@@ -25,6 +25,16 @@ If you are on 8.5, check [features removed in 8.7](/dbms/reference/support-scope
 
 Compare both the major and minor META versions. The [physical compatibility table](/dbms/reference/support-scope-constraints/compatibility-version/#dbms-90-array-meta) also covers the 8.5 series. A driver’s ability to run existing SQL does not establish compatibility with the old files.
 
+### Identify and migrate an earlier storage format {#storage-format}
+
+If an older test installation contains `transaction.pg`, identify the version that created the database. It is not automatically converted to `transaction.store` in 9.0.
+
+1. Export schema and data with the original version and keep the source intact.
+2. Create a new database in a separate empty path and load the schema and data. Creation or offline restore can fail if an older store remains there.
+3. Compare row counts, sample values, indexes and application query results before switching over.
+
+Do not rename directories to convert the store or edit `STORE_VERSION` or `global/store_control`. Check mounts and permissions first if startup fails.
+
 ## 2. Review the application before switching {#2-review-the-application-before-switching}
 
 | Existing code or practice | Change to make |

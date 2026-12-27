@@ -87,6 +87,11 @@ To reduce the risk of losing a login rejection or a one-time cancellation respon
 For delays during queries, see [TCP data transfer](/dbms/connect/concepts-common/#tcp-transfer). For missing final responses or connection resets,
 see [troubleshooting TCP close](/dbms/troubleshooting/server-connection/#tcp-close).
 
+### Directory links in DBS_PATH {#db-path-links}
+
+`DBS_PATH` and its parent directories may use directory symlinks. Windows also supports directory junctions in this path.
+Verify the resolved path and mount as the server account. Replacing internal storage directories or version files with links can block startup or removal. STAGE and READ have separate file access rules.
+
 ## CPU and thread settings {#cpu-and-thread-settings}
 
 | Property | Default | Scope | Description |
@@ -245,6 +250,22 @@ After a server restart, new sessions inherit `DDL_LOCK_TIMEOUT` from `machbase.c
 | Waiting for a lock that conflicts with DDL | `DDL_LOCK_TIMEOUT` | [DDL_LOCK_TIMEOUT](/dbms/sql/syntax/system-session-alter-syntax/#set-ddl_lock_timeout) | `DDL_LOCK_TIMEOUT` |
 
 All three values are in seconds. Zero disables the timeout for idle connections and queries. For a DDL lock wait, zero returns an error immediately without waiting. See [Compare server and connection values](/dbms/reference/system-catalog/virtual/#vsession).
+
+### Connections and independent read cursors {#read-cursors}
+
+At capacity a new read can raise `ERR-02031: Resource busy (TRANSACTION read sessions)`.
+
+On Standard, one connection can hold multiple independent read cursors. Three on connection A and two on connection B use five cursors across two connections.
+
+With `MAX_SESSION_COUNT` set to N at startup, the independent read cursor limit across all connections is `N + floor(N / 4)`.
+
+| MAX_SESSION_COUNT | Independent read cursors |
+|---:|---:|
+| 65 | 81 |
+| 1,024 | 1,280 |
+| 4,096 | 5,120 |
+
+If new reads fail, close unused result sets and cursors first. Runtime changes to the connection limit leave cursor capacity unchanged. To increase it, edit `machbase.conf`, restart and check [startup memory](/dbms/operations/admin/diagnosis-observability/#store-memory).
 
 ## TRANSACTION settings {#transaction-settings}
 

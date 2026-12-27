@@ -252,6 +252,18 @@ SELECT * FROM log_table WHERE message ESEARCH 'timeout%';
 SELECT * FROM log_table WHERE message REGEXP 'error[0-9]+';
 ```
 
+### IN과 NOT IN의 NULL 및 빈 집합 {#in-null}
+
+`WHERE`는 TRUE인 행만 남깁니다. 목록에서 같은 값을 찾지 못해도 NULL이 있으면 비교 결과를 확정할 수 없습니다.
+
+| 왼쪽 값 | 오른쪽 입력 | IN | NOT IN |
+|---|---|---|---|
+| 1 | (1, NULL) | TRUE | FALSE |
+| 2 | (1, NULL) | UNKNOWN | UNKNOWN |
+| NULL | 0행인 하위 쿼리 | FALSE | TRUE |
+
+제외 목록에서 미등록 ID를 무시하려면 `ID NOT IN (SELECT ID FROM EXCLUDED WHERE ID IS NOT NULL)`처럼 오른쪽의 NULL을 먼저 거릅니다. 왼쪽 NULL의 포함 여부는 `IS NULL`로 별도 지정하세요. Cluster의 분산 하위 쿼리에는 [별도 제한](/kr/dbms/sql/types/boolean/)이 있습니다.
+
 ---
 
 ## GROUP BY / HAVING
@@ -374,7 +386,7 @@ SELECT id FROM MB90_Q45S ORDER BY id OFFSET (2) ROWS FETCH NEXT (2) ROWS ONLY;
 | `OFFSET 3` | `LIMIT ALL OFFSET 3` | 4, 5 |
 | `FETCH FIRST 0 ROWS ONLY` | `LIMIT 0` | ∅ |
 
-수량은 0–9223372036854775807의 정수, NULL 또는 위치·이름 바인드입니다. 괄호는 한 겹까지 허용합니다. 음수, 소수, 컬럼, 계산식은 사용하지 마세요.
+수량은 0–9223372036854775807의 정수, NULL 또는 위치·이름 바인드입니다. 괄호는 한 겹까지 허용합니다. SQL에 직접 쓸 때는 음수, 소수, 컬럼, 계산식을 사용할 수 없습니다.
 OFFSET NULL은 0, FETCH NULL은 제한 없음입니다. LIMIT 바인드에는 기존 규칙이 적용되므로 무제한은 LIMIT ALL로 지정합니다.
 
 ```sql
@@ -408,6 +420,25 @@ SELECT id FROM c ORDER BY id DESC OFFSET 1 FETCH NEXT ROW ONLY;
 ```sql
 DROP TABLE MB90_Q45S;
 ```
+
+### 부동소수점 바인드와 행 수 {#page-binds}
+
+{{< dbms_since "v9.0.0" >}}
+
+SQL에는 행 수를 정수로 씁니다. `LIMIT`, `OFFSET`, `FETCH`에 FLOAT 또는 DOUBLE을 **바인드**하면 가장 가까운 정수로 반올림한 다음 범위를 검사합니다. 정확한 중간값은 짝수로 반올림합니다.
+
+| 바인드 | 적용값 |
+|---|---|
+| −0.5, −0.1, 0.5 | 0 |
+| 1.5, 2.5 | 2 |
+| 3.5 | 4 |
+
+```sql
+SELECT ID FROM MB90_Q45S ORDER BY ID LIMIT ? OFFSET ?;
+```
+
+위 표본에 `2.5`와 `1.5`를 순서대로 바인드하면 두 행을 건너뛰고 ID 3과 4를 읽습니다.
+반올림 후 음수(예: `-0.6`) 또는 2⁶³ 이상인 값, NaN, 무한대는 거부합니다. LIMIT·FETCH는 `ERR-02852`, OFFSET은 `ERR-02853`입니다.
 
 ## DURATION
 
@@ -757,6 +788,20 @@ SELECT name,
        END AS level
   FROM sensor_log;
 ```
+
+### CASE 숫자 결과 타입 {#case-number}
+
+{{< dbms_since "v9.0.0" >}}
+
+정수와 실수만 있는 분기에서 LONG 또는 ULONG을 FLOAT·DOUBLE과 섞으면 분기 순서와 관계없이 `DECIMAL(65,30)`을 반환합니다.
+
+```sql
+SELECT CASE WHEN 1 = 1 THEN CAST(9007199254740993 AS LONG)
+            ELSE CAST(-2.5 AS DOUBLE) END AS V;
+```
+
+결과는 마지막 숫자 3까지 보존한 `9007199254740993`입니다. 선택한 실수가 정수부 35자리와 소수부 30자리에 손실 없이 들어가지 않으면 변환 오류가 납니다. 예를 들어 `1e-31`을 0으로 바꾸지 않습니다.
+SELECT에서 분기 중 하나가 이미 DECIMAL이고 다른 분기가 FLOAT·DOUBLE이면 결과는 DOUBLE이어서 큰 정수가 반올림될 수 있습니다. 기존 VIEW는 `DESC`의 타입과 실제 결과 타입, 앱의 타입 매핑을 대조하세요.
 
 ---
 

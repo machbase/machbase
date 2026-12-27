@@ -205,6 +205,8 @@ UNKNOWN は実行時の値で決まります。結果型が変わる場合があ
 
 ## 実行の取り消しと接続の再利用 {#cancel90}
 
+明示的トランザクションのキャンセルやタイムアウト後は、接続をプールに返す前に[トランザクションとカーソルの状態](/ja/dbms/tables/transaction/transaction/#cancel-recovery)を確認してください。
+
 {{< dbms_since "v9.0.0" >}}
 
 同期実行の取り消しは別のスレッドから要求します。取り消し API が戻っても、元の呼び出しが完了するまで接続と文を保持してください。元の呼び出しが 3027 を返せば取り消し完了です。実行が先に終わった場合は通常の結果を使います。
@@ -263,3 +265,5 @@ SQLCLI と JDBC の引数番号は 1、他の位置は 0 からです。JDBC の
 [共通データ](/ja/dbms/sql/syntax/select-syntax/#order90)を準備して各言語の例を実行します。最初のページ要求では 1 行飛ばして 2 と 3 を返します。
 
 [JDBC](/ja/dbms/connect/jdbc/prepared-types/#paging90) · [Python](/ja/dbms/connect/python/#paging90) · [Node.js](/ja/dbms/connect/node-js-typescript/#paging90) · [.NET](/ja/dbms/connect/net-connector/#paging90)
+
+各ドライバーで整数を渡すと行数はそのまま適用されます。浮動小数点の場合は[ページングの丸め規則](/ja/dbms/sql/syntax/select-syntax/#page-binds)を確認してください。

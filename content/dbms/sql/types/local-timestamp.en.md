@@ -77,3 +77,8 @@ Rounding beyond year 9999 fails.
 SELECT TO_CHAR(TIMESTAMP WITHOUT TIME ZONE '2024-02-29 12:34:56.123456789',
                'YYYY-MM-DD HH24:MI:SS.mmm.uuu.nnn') AS stored_value;
 ```
+
+## Check the range after rounding {#round-limit}
+
+For `TIME(p)` and `TIMESTAMP(p) WITHOUT TIME ZONE`, the **rounded result** must fit the range at the specified fractional precision.
+For example, `23:59:59.9999` rounds past the end of the day in `TIME(3)`. Out-of-range values raise `ERR-02040` for INSERT and APPEND. Check rejected APPEND rows and [time type conversions](/dbms/query/time-zones/#mixed-time).

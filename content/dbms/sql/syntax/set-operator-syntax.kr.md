@@ -3,7 +3,7 @@ type: dbms
 title: "UNION ALL · 조회 결과 이어 붙이기"
 weight: 60
 toc: true
-description: "같은 열 순서로 여러 SELECT 결과를 합치고, 중복 제거와 전체 정렬을 바깥 쿼리에서 적용합니다."
+description: 여러 SELECT 결과를 합친 뒤 전체를 정렬하고 반환할 행 수를 제한합니다.
 aliases:
   - /dbms/reference/sql/syntax/set-operator-syntax/
   - /dbms-9.0/reference/sql/syntax/set-operator-syntax/
@@ -94,12 +94,27 @@ UNION ALL
 SELECT name, time, value FROM sensor_c WHERE time > TO_DATE('2024-01-01', 'YYYY-MM-DD');
 ```
 
+### 전체에서 상위 두 행 선택 {#union-tail}
+
+{{< dbms-path "전체 결과에서 두 행 선택" "세 입력 30, 10, 20" "UNION ALL" "내림차순 30, 20, 10" "LIMIT 2 → 30, 20" >}}
+
+9.0 Standard에서는 마지막 `ORDER BY`와 일반 `LIMIT`이 합친 결과 전체에 적용됩니다. 정렬할 때 첫 SELECT의 열 이름 또는 열 번호를 사용합니다.
+
+```sql
+SELECT 30 AS V
+UNION ALL SELECT 10 AS V
+UNION ALL SELECT 20 AS V
+ORDER BY V DESC LIMIT 2;
+```
+
+세 행을 합쳐 내림차순으로 정렬한 뒤 30과 20을 반환합니다. [출처 추적을 함께 쓰는 경우의 제한](/kr/dbms/sql/syntax/source-provenance-syntax/#union-provenance)도 확인하세요.
+
 ## 주의사항
 
 - `UNION ALL`은 중복 행을 제거하지 않습니다. 중복 제거가 필요하면 `UNION ALL` 결과를 서브쿼리로 감싸고 `DISTINCT`나 `GROUP BY`를 적용합니다.
 - 9.0에서 `FROM` 없는 각 조회는 조건을 적용하기 전 한 행으로 시작합니다. [행 수 계산](/kr/dbms/sql/syntax/select-syntax/#from-절-없는-select)을 참고하세요.
 - 두 결과의 이름이 달라도 위치가 같으면 같은 열에 들어갑니다. 이름을 쓰는 바깥 쿼리에서는 왼쪽 SELECT의 열 이름을 사용하세요.
-- 결과 행 순서는 보장되지 않습니다. 정렬이 필요하면 전체를 인라인 뷰로 감싸고 외부에서 `ORDER BY`를 적용합니다.
+- `ORDER BY`가 없으면 행 순서를 보장하지 않습니다. 이전 버전에서도 전체를 정렬하려면 아래처럼 바깥 쿼리를 사용할 수 있습니다.
 
 ```sql
 -- 정렬이 필요한 경우

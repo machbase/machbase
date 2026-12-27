@@ -17,7 +17,7 @@ aliases:
 |---|---|---|
 | 入力バッファーをストレージへ反映 | [TABLE_FLUSH](#table-flush) | 対象テーブルの行数と直近の入力 |
 | インデックスの構築を待つ | [INDEX_FLUSH](#index-flush) | 同じインデックス条件での検索結果 |
-| メモリ上の LOOKUP データを更新 | [TABLE_REFRESH](#table-refresh) | 代表的なキーの値と行数 |
+| LOOKUP の更新と TAG メタデータの復旧 | [TABLE_REFRESH](#table-refresh) | 代表キーの値と行数 |
 | ロールアップが最新の入力に追いつくまで待つ | [ROLLUP_FORCE](#rollup-force) | [SHOW ROLLUPGAP](#show-rollupgap)の段階ごとの差 |
 | 過去の誤った測定値を補正 | [ROLLUP_REBUILD](#rollup-rebuild) | 補正区間の元データと保存済みの集計 |
 
@@ -66,21 +66,39 @@ EXEC INDEX_FLUSH(table_name, index_name);
 ## TABLE_REFRESH {#table_refresh}
 
 ```text
-EXEC TABLE_REFRESH(lookup_table_name);
+EXEC TABLE_REFRESH(table_name);
 ```
 
 | 項目 | 仕様 |
 |---|---|
-| 引数 | LOOKUP テーブル名 1 つ |
+| 引数 | LOOKUP テーブル名 1 つ。Standard の TAG 復旧時にはエラーに示されたメタテーブル名 |
 | Edition | Standard, Cluster |
 | 動作 | ディスク上の LOOKUP の内容をメモリテーブルに反映し直す |
 | 名前の範囲 | 現在のデータベースのテーブル。`所有者.テーブル` も使用可能 |
 | 権限 | テーブル所有者または権限を付与された管理ユーザー |
 | 書き込み制限 | READ ONLY のデータベースでは実行不可 |
 | 戻り値 | 結果セットは返さず、成功またはエラーのみ |
-| エラー | LOOKUP 以外のテーブル、対象なし、書き込み制限 |
+| エラー | 非対応のテーブル、対象なし、書き込み制限 |
 
 実行前に進行中の LOOKUP の変更と検索への影響を確認し、完了後に行数と代表的なキーを再度検索します。
+
+### 再読み込み失敗後のテーブル復旧 {#refresh-recovery}
+
+Standard では LOOKUP の列追加、TAG メタデータ変更、再読み込みの失敗後にアクセスが止まる場合があります。既に変更が反映されていることがあるため、DDL を繰り返す前にエラーを確認します。
+
+| 診断 | 対処 |
+|---|---|
+| `ERR-02317` + `run EXEC TABLE_REFRESH(...)` | メモリ不足やタイムアウトの原因を解消し、表示された名前で実行 |
+| `ERR-02031` | 競合する処理の終了後に再試行 |
+| TAG スキーマ復旧時の `ERR-02366` | 索引復旧のため再起動し、保存行と索引検索の結果を照合 |
+
+`SENSOR` のメッセージに `_SENSOR_META` と表示された場合に限り次を実行します。
+
+```sql
+EXEC TABLE_REFRESH(_SENSOR_META);
+```
+
+成功すると TAG とメタテーブルの両方が利用可能になります。`DESC` と代表キーの検索で確認します。再読み込みに失敗すると制限は残ります。
 
 <a id="freeze-tag-index"></a>
 

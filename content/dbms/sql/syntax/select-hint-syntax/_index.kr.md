@@ -63,6 +63,8 @@ Standard Edition에서 SELECT의 한 열을 [READ의 입력](/kr/dbms/sql/syntax
 `/*+ READ_INFER(src, FULL) */` 또는 `/*+ READ_INFER(src, SAMPLE, 32, 20480) */`처럼
 외부 READ의 별칭과 추론 범위를 지정합니다. 파일의 실제 데이터 행 수를 줄이는 SAMPLING과 구분합니다.
 
+인라인 뷰의 별칭에 붙인 `INDEX`와 `NO_INDEX`는 무시됩니다. 원본 테이블을 읽는 SELECT 안에서 지정하세요. LOG·KV에서 해당 인덱스를 사용할 조건이 없으면 전체 스캔합니다. `EXPLAIN`으로 확인하세요.
+
 ## 예시
 
 각 예제에는 서로 다른 입력이 필요합니다.

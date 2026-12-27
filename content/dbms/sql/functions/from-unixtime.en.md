@@ -22,6 +22,8 @@ SELECT TO_TIMESTAMP(FROM_UNIXTIME(1));
 
 {{< dbms-cut >}}
 
+Use `0` to `4294967294` seconds since 1970-01-01 UTC. `-1` and `4294967295` yield NULL. Other negative inputs and values of `4294967296` or more overflow. Convert milliseconds to seconds first.
+
 Converts a 32-bit UNIXTIME integer to datetime. (UNIX_TIMESTAMP converts datetime to a 32-bit
 UNIXTIME integer.)
 

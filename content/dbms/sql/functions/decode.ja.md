@@ -22,6 +22,8 @@ SELECT DECODE(1, 1, 'RUN', 0, 'STOP', 'UNKNOWN');
 
 {{< dbms-cut >}}
 
+一致する分岐がなく既定値も NULL なら `INSERT` と `UPDATE` でも NULL を保存します。0 が必要なら結果を [NVL](/ja/dbms/sql/functions/nvl/) で囲みます。
+
 列値を search 値と比較し、一致すると対応する return 値を返します。一致する search 値がなければ default 値を、default を省略した場合は NULL を返します。
 
 ```sql

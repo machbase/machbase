@@ -668,3 +668,7 @@ DROP TABLE ch5_meta_complete;
 `M$SYS_TAG_TABLES`에서 TABLE_ID와 META_TABLE_ID의 관계를 확인한 뒤 `M$SYS_TAG_COLUMNS`에서 컬럼 역할을 확인합니다.
 
 [조회 예제](/kr/dbms/reference/system-catalog/meta/#tag90)
+
+## 변경 실패 후 확인 {#metadata-help}
+
+다른 작업과 겹친 `ERR-02031`, 자동 인덱스 이름 중복으로 발생한 `ERR-02058`과 조회 차단은 [오류별 처리 방법](/kr/dbms/tables/tag/constraints-errors-troubleshooting/#metadata-conflict)이 다릅니다.

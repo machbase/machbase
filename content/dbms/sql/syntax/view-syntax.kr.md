@@ -279,3 +279,17 @@ ORDER BY time;
 2. 원본의 열 이름과 타입, 순서를 확인하고 뷰 안의 `SELECT`만 수정해 먼저 실행합니다.
 3. 조회가 성공하면 `CREATE OR REPLACE VIEW`로 정의를 교체합니다.
 4. 기존 조회 계정으로 다시 읽고 앱이 사용하는 열 이름과 타입이 유지되는지 확인합니다.
+
+## 중첩 VIEW를 다시 만들기 전 확인할 이름 {#nested-names}
+
+중첩 VIEW에서 단순 열 참조와 `SELECT *`는 바로 아래 VIEW가 공개한 열 이름을 따릅니다.
+
+```sql
+CREATE LOG TABLE CHANNEL_SRC (ID INTEGER, VAL DOUBLE);
+CREATE VIEW V_PUBLIC (P, Q) AS SELECT ID, VAL FROM CHANNEL_SRC;
+CREATE VIEW V_CHANNEL AS SELECT * FROM V_PUBLIC;
+DESC V_CHANNEL;
+```
+
+`V_CHANNEL`의 열은 `P`와 `Q`입니다. 기존 버전에서 `ID`와 `VAL`로 저장된 이름은 업그레이드나 백업 복원만으로 바뀌지 않습니다.
+재생성 전 `DESC`로 확인하고 하위 VIEW부터 종속 SQL까지 점검하세요. 명시한 열 목록은 위치로 대응하므로 원본 열을 다른 열로 교체해도 열 수가 같으면 오류 없이 다른 값이 보일 수 있습니다.

@@ -422,6 +422,8 @@ next request. Error 2391 identifies a tie. SQLSTATE `21000` is shared with other
 
 ## Cancel a running query {#cancel-example}
 
+After cancellation or timeout in an explicit transaction, check [transaction and cursor state](/dbms/tables/transaction/transaction/#cancel-recovery) before returning the connection to a pool.
+
 {{< dbms_since "v9.0.0" >}}
 
 Pass a long-running query as sql on a dedicated connection. This example requests cancellation after

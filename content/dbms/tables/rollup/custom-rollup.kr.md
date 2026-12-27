@@ -51,6 +51,9 @@ WHERE를 붙이지 않습니다.
 생성 간격과 SELECT가 계산하는 시간 버킷을 일치시키십시오. 작업이 새 입력만 처리하므로
 같은 버킷에 여러 결과 행이 있을 수 있습니다. 행 수를 버킷 수로 해석하지 않습니다.
 
+`CREATE ROLLUP ... INTO`와 `EXEC ROLLUP_REBUILD`에서 집계는 성공해도 대상 정수 컬럼의 범위를 넘으면 해당 값만 NULL로 저장합니다.
+서버 로그에서 `out-of-range integer value(s) are stored as NULL`과 건수를 확인하세요. 대상이 `NOT NULL`이거나 집계식 자체가 실패하면 이 처리를 기대할 수 없습니다.
+
 <a id="합계유효-건수-예제"></a>
 
 ## 합계와 유효 건수 예제

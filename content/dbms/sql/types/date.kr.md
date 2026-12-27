@@ -54,3 +54,7 @@ SELECT TO_CHAR(DATE '2024-05-06', 'YYYY/MM/DD DAY') AS day_label,
 `TO_CHAR`에서 `DAY`는 요일이고 `DD`는 일자입니다.
 `TO_DATE`는 DATETIME을 반환합니다. 달력 날짜만 필요할 때는 위의 `CAST(... AS DATE)`를 사용하세요.
 [월 단위 이동과 INTERVAL](/kr/dbms/sql/syntax/interval/)에서 월말에 더하는 방법을 확인합니다.
+
+## 시각과 함께 비교하기 {#date-time}
+
+날짜와 시각을 함께 대입하거나 `BETWEEN`, `IN`으로 비교할 때는 [세션 시간대와 변환 기준](/kr/dbms/query/time-zones/#mixed-time)을 확인하세요.

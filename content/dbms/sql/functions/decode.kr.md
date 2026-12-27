@@ -22,6 +22,8 @@ SELECT DECODE(1, 1, 'RUN', 0, 'STOP', 'UNKNOWN');
 
 {{< dbms-cut >}}
 
+일치하는 분기가 없고 기본값도 NULL이면 `INSERT`와 `UPDATE`에서도 NULL을 저장합니다. 숫자 0이 필요하면 [NVL](/kr/dbms/sql/functions/nvl/)로 최종 결과를 감싸세요.
+
 컬럼 값을 search 값들과 비교하여 일치하면 대응하는 return 값을 반환합니다. 일치하는 search 값이 없으면 default 값을, default를 생략하면 NULL을 반환합니다.
 
 ```sql

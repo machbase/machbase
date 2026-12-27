@@ -402,6 +402,8 @@ READ の結果も通常の SELECT と同様に、ResultSetMetaData で実際の�
 
 ## 実行中の検索の取り消し {#cancel-example}
 
+明示的トランザクションのキャンセルやタイムアウト後は、接続をプールに返す前に[トランザクションとカーソルの状態](/ja/dbms/tables/transaction/transaction/#cancel-recovery)を確認してください。
+
 {{< dbms_since "v9.0.0" >}}
 
 実習専用接続で時間のかかる検索文を sql として渡します。200 ミリ秒後に取り消しを要求し、元の実行結果で完了と取り消しを区別します。3027 を確認後に同じ接続で SELECT 1 を実行します。

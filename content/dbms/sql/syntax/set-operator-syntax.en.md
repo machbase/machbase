@@ -3,7 +3,7 @@ type: dbms
 title: Combine query results with UNION ALL
 weight: 60
 toc: true
-description: Combine SELECT results with the same column order, then use an outer query to remove duplicates and order the full result.
+description: Combine SELECT results, sort the combined rows and limit the output.
 aliases:
   - /dbms/reference/sql/syntax/set-operator-syntax/
   - /dbms-9.0/reference/sql/syntax/set-operator-syntax/
@@ -87,12 +87,27 @@ UNION ALL
 SELECT name, time, value FROM sensor_c WHERE time > TO_DATE('2024-01-01', 'YYYY-MM-DD');
 ```
 
+### Select the top two rows overall {#union-tail}
+
+{{< dbms-path "Top two overall" "Inputs 30, 10, 20" "UNION ALL" "Descending 30, 20, 10" "LIMIT 2 → 30, 20" >}}
+
+In 9.0 Standard, the final `ORDER BY` and ordinary `LIMIT` apply to the combined result. Sort by the first SELECT's column name or ordinal.
+
+```sql
+SELECT 30 AS V
+UNION ALL SELECT 10 AS V
+UNION ALL SELECT 20 AS V
+ORDER BY V DESC LIMIT 2;
+```
+
+The three rows are sorted together and the result is 30 followed by 20. See [restrictions on provenance](/dbms/sql/syntax/source-provenance-syntax/#union-provenance).
+
 ## Notes {#notes}
 
 - `UNION ALL` retains duplicates. To remove them, wrap the result in a subquery and apply `DISTINCT` or `GROUP BY`.
 - In 9.0, each query without `FROM` starts with one row before conditions are applied. See [How rows are counted](/dbms/sql/syntax/select-syntax/#select-without-from).
 - Columns in the same position are combined even if their names differ. In an outer query, use the column names from the left SELECT.
-- Result order is not guaranteed. For sorting, wrap the entire operation in an inline view and apply `ORDER BY` outside it.
+- Without `ORDER BY` the row order is unspecified. The outer query below also works on earlier versions.
 
 ```sql
 -- When sorting is required

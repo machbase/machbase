@@ -65,3 +65,17 @@ SELECT (TIMESTAMP WITHOUT TIME ZONE '2024-03-10 02:30:00'
 구간별 보고서는 [지역 달력의 시작점](/kr/dbms/query/sample/alignment/)을 정하고,
 가동 시간은 [실제로 경과한 시간](/kr/dbms/query/date-arithmetic/)으로 계산합니다.
 마지막에는 전용 연결을 닫거나 원래 세션 시간대를 복원하세요.
+
+## 서로 다른 날짜·시간 타입 비교 {#mixed-time}
+
+9.0 Standard에서 `DATE`, `TIMESTAMP WITHOUT TIME ZONE`, `DATETIME`은 서로 대입하거나 비교할 수 있습니다.
+
+| 변환 또는 비교 | 기준 |
+|---|---|
+| DATE → TIMESTAMP | 해당 날짜의 자정 |
+| TIMESTAMP → DATE | 시각을 제외한 날짜 |
+| DATETIME ↔ DATE / TIMESTAMP | 세션 시간대에서 지역 시각과 절대 시각 변환 |
+| TIME ↔ DATETIME | 직접 비교 불가. 날짜를 함께 지정 |
+
+`BETWEEN`과 `IN`에서도 세션 시간대를 사용합니다. 뉴욕에서 두 번 나타나는 `2024-11-03 01:30`은 DATETIME과 비교할 때 두 번째 시각인 `06:30 UTC`와 일치합니다.
+배치와 대시보드가 같은 날짜를 비교한다면 두 연결의 세션 시간대를 먼저 맞추세요.

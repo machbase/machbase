@@ -120,3 +120,7 @@ LOOKUP은 디스크에 저장되며 데이터베이스 백업에 포함됩니다
 - 서버 기동 시간과 LOOKUP 행 및 인덱스의 메모리 사용량을 실제 데이터 규모로 점검합니다.
 - Append 중복 키 처리를 사용하는 경우 `LOOKUP_APPEND_UPDATE_ON_DUPKEY` 설정을 확인합니다.
 - 백업 복구 후 대표 JOIN 쿼리로 참조 결과를 확인합니다.
+
+## 재적재 오류 {#reload-failed}
+
+Standard에서 컬럼 추가나 재적재 실패 후 접근이 차단되면 오류 메시지의 복구 명령을 확인하세요. [TABLE_REFRESH로 복구할 수 있는 경우](/kr/dbms/sql/syntax/execute-procedure-syntax/#refresh-recovery)

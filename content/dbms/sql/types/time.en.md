@@ -82,3 +82,8 @@ The following statement rounds to 24:00:00 and returns `ERR-02040`. Increase the
 ```sql
 SELECT CAST('23:59:59.5' AS TIME(0));
 ```
+
+## Check the range after rounding {#round-limit}
+
+For `TIME(p)` and `TIMESTAMP(p) WITHOUT TIME ZONE`, the **rounded result** must fit the range at the specified fractional precision.
+For example, `23:59:59.9999` rounds past the end of the day in `TIME(3)`. Out-of-range values raise `ERR-02040` for INSERT and APPEND. Check rejected APPEND rows and [time type conversions](/dbms/query/time-zones/#mixed-time).

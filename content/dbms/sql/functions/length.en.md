@@ -22,6 +22,9 @@ SELECT LENGTH('MOTOR');
 
 {{< dbms-cut >}}
 
+For valid UTF-8, `SUBSTR` positions and lengths and `LPAD` and `RPAD` target lengths count Unicode code points. `LENGTH` counts stored bytes. [Character position example](/dbms/sql/functions/instr/#reference)
+Invalid UTF-8 uses byte units. A VARCHAR result must still fit in 32,768 bytes even when the character count fits.
+
 Returns the length of a string column in bytes, based on English (ASCII) characters.
 
 ```sql

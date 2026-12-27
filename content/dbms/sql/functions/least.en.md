@@ -24,6 +24,19 @@ See also · [GREATEST](/dbms/sql/functions/greatest/)
 
 {{< dbms-cut >}}
 
+In a SELECT, an untyped call such as `LEAST(NULL, NULL)` can fail. With explicit types, `LEAST(CAST(NULL AS INTEGER), CAST(NULL AS INTEGER))` returns NULL.
+
+The common numeric type is independent of argument order. A NULL argument produces NULL.
+
+| Input combination | Result |
+|---|---|
+| SHORT / INTEGER / USHORT / UINTEGER + FLOAT / DOUBLE | DOUBLE |
+| LONG / ULONG + FLOAT / DOUBLE | DECIMAL |
+| DECIMAL + numeric | DECIMAL |
+| Signed + unsigned integer | An integer type covering both ranges, otherwise DECIMAL |
+
+This preserves all digits of a LONG such as `9007199254740993`. Lossy DECIMAL conversion fails. Compare [CASE type rules](/dbms/sql/syntax/select-syntax/#case-number).
+
 Given multiple columns or values, LEAST returns the minimum and GREATEST the maximum.
 
 The function requires at least two inputs. A NULL input produces NULL, so apply an appropriate conversion function first when a column needs a replacement value. An incomparable column such as BLOB or TEXT, or a failed conversion to a comparable type, causes an error.

@@ -50,3 +50,7 @@ SELECT TO_CHAR(DATE '2024-05-06', 'YYYY/MM/DD DAY') AS day_label,
 | March 1 − February 28 | 2 | Integer number of days |
 
 In `TO_CHAR`, `DAY` is the day of the week and `DD` is the day of the month. `TO_DATE` returns DATETIME. To keep only the calendar date, use `CAST(... AS DATE)` as shown above. See [Month arithmetic and INTERVAL](/dbms/sql/syntax/interval/) for additions at the end of a month.
+
+## Comparisons with timestamps {#date-time}
+
+For assignments and comparisons using `BETWEEN` or `IN`, check the [session time zone and conversion rules](/dbms/query/time-zones/#mixed-time).

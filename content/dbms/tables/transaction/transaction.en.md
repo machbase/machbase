@@ -151,6 +151,20 @@ violation reverses the failed statement. Earlier successful changes remain in th
 so the application must issue ROLLBACK to undo the whole operation. Some errors prevent further
 work. If recovery leaves the transaction in a rollback-only state, end it with ROLLBACK.
 
+### Recover a transaction after canceling a query {#cancel-recovery}
+
+{{< dbms-path "Recovery after cancellation" "Wait for the call" "Close results" "Roll back if needed" "Open a new cursor" >}}
+
+Keep the connection open until the original call returns. `ERR-03027` indicates cancellation. An interrupted read in an explicit transaction may require cleanup even if the connection stays open.
+
+| Diagnostic | Recovery |
+|---|---|
+| `ERR-02365` | Close cursors and roll back fully or to a pre-existing savepoint. Ordinary SQL and COMMIT fail until recovery. |
+| `ERR-02366` | On transaction cleanup failure, close results and run a full `ROLLBACK`. If it persists, discard the connection and check server logs. |
+| `ERR-02367` | Stop fetching the invalidated cursor and rerun the SELECT after recovery. |
+
+If you set `SAVEPOINT BEFORE_ANALYSIS` before the query, issue `ROLLBACK TO SAVEPOINT BEFORE_ANALYSIS` on the same connection after `ERR-02365`. Verify earlier changes before deciding whether to commit.
+
 <a id="truncate-and-rollback-ref"></a>
 
 ## TRUNCATE and rollback {#truncate-and-rollback}

@@ -22,6 +22,15 @@ SELECT REGEXP_REPLACE('line-07','-', '_');
 
 {{< dbms-cut >}}
 
+The anchors `^` and `$` match without consuming characters. The positions below are 1 and 4, and replacements produce `xabc` and `abcx`. If nothing matches, the position is 0 and the original text is unchanged.
+
+```sql
+SELECT REGEXP_INSTR('abc', '^'), REGEXP_INSTR('abc', '$'),
+       REGEXP_REPLACE('abc', '^', 'x'), REGEXP_REPLACE('abc', '$', 'x');
+```
+
+The `REGEXP_REPLACE` output limit is 32,768 bytes including the unchanged parts.
+
 `REGEXP_REPLACE` replaces text matching a regular expression.
 
 ```sql

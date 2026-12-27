@@ -29,6 +29,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+누적 계량값이 `9007199254740992`부터 1씩 증가할 때 인접한 두 값이 DOUBLE에서는 같아질 수 있습니다.
+작은 변화까지 분석할 때는 LONG 또는 ULONG 원본을 그대로 전달하세요. 미리 DOUBLE로 바꾸면 변동 폭이나 기울기가 왜곡될 수 있습니다.
+
 지정한 숫자 컬럼의 분산을 반환하는 집계 함수입니다. VARIANCE는 표본 분산, VAR_POP은 모분산을 반환합니다.
 
 ```sql

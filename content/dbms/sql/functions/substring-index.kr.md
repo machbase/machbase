@@ -22,6 +22,13 @@ SELECT SUBSTRING_INDEX('site/line/sensor','/',2);
 
 {{< dbms-cut >}}
 
+`::`처럼 여러 문자로 된 구분자는 전체가 일치해야 합니다. 양수는 왼쪽부터, 음수는 오른쪽부터 겹치지 않게 셉니다. 아래 결과는 `A::B`와 `B::C`입니다.
+
+```sql
+SELECT SUBSTRING_INDEX('A::B::C', '::', 2),
+       SUBSTRING_INDEX('A::B::C', '::', -2);
+```
+
 입력된 count만큼 구분자(delim)를 찾을 때까지의 부분 문자열을 반환합니다. count가 음수이면 문자열 끝에서부터 구분자를 찾고, 구분자를 찾은 위치부터 문자열 끝까지 반환합니다.
 
 count가 0이면 NULL을 반환합니다. count가 0이 아니고 문자열에 구분자가 없으면 입력 문자열 전체를 반환합니다.

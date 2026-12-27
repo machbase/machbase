@@ -57,6 +57,8 @@ SELECT /*+ hint1 hint2 */ ...
 
 Standard Edition で SELECT の 1 列を[READ への入力](/ja/dbms/sql/syntax/read-syntax/#sql-result-input-and-read-infer)にする場合は、`/*+ READ_INFER(src, FULL) */` または `/*+ READ_INFER(src, SAMPLE, 32, 20480) */` のように外側の READ の別名と推論範囲を指定します。ファイルから読む実際のデータ行数を減らす SAMPLING と区別してください。
 
+インラインビューの別名に付けた `INDEX` と `NO_INDEX` は無視されます。元テーブルを読む SELECT 内に指定します。LOG・KV では索引を使える条件がない場合に全件走査します。`EXPLAIN` で確認してください。
+
 ## 例 {#examples}
 
 例ごとに必要な入力が異なります。

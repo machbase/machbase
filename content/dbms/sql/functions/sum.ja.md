@@ -27,6 +27,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+LONG・ULONG の `SUM`、`SUMSQ`、乗算は途中の値が[有効範囲](/ja/dbms/sql/types/#integer-storage)を外れるか NULL 予約値に達すると失敗します。
+集計は NULL を除外します。`SUM(CAST(V AS DECIMAL(38,0)))` のように**計算前に**拡張します。二乗和には `SUM(CAST(V AS DECIMAL(38,0)) * CAST(V AS DECIMAL(38,0)))` が使えます。
+
 数値列の合計を返す集約関数です。
 
 Machbase 9.0 Standard Edition では SELECT 式でウィンドウ結果を直接使えます。ウィンドウ合計は式で直接使えます。結果を通常の SUM で集計する場合は外側の

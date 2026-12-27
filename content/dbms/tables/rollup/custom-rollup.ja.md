@@ -45,6 +45,9 @@ SELECT 内に WHERE を指定できますが、BASETIME を直接条件にする
 
 作成時の間隔を SELECT で計算する時間バケットに合わせてください。ジョブは新しい入力だけを処理するため、同じバケットに複数の結果行が保存される場合があります。行数をバケット数と解釈しないでください。
 
+`CREATE ROLLUP ... INTO` と `EXEC ROLLUP_REBUILD` では、集計が成功しても格納先の整数範囲を超えると、その値だけが NULL になります。
+サーバーログの `out-of-range integer value(s) are stored as NULL` と件数を確認します。`NOT NULL` 列や集計式自体のエラーにはこの処理は適用されません。
+
 <a id="example-with-sums-and-counts-of-valid-values-ref"></a>
 
 ## 合計と有効件数の例 {#example-with-sums-and-counts-of-valid-values}

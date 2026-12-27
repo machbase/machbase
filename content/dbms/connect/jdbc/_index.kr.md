@@ -446,6 +446,8 @@ READ 결과도 일반 SELECT처럼 ResultSetMetaData로 실제 반환 타입을 
 
 ## 실행 중인 조회 취소 {#cancel-example}
 
+명시적 트랜잭션에서 취소나 시간 초과가 발생하면 연결을 풀에 반환하기 전에 [트랜잭션과 커서 상태](/kr/dbms/tables/transaction/transaction/#cancel-recovery)를 확인하세요.
+
 {{< dbms_since "v9.0.0" >}}
 
 실습 전용 연결에서 실행 시간이 긴 조회문을 sql에 전달하세요. 이 예제는 200밀리초 뒤에 취소를 요청합니다. 정상 완료와 취소는 원래 실행 결과로 구별합니다. 취소된 경우

@@ -79,3 +79,8 @@ DROP TABLE MB90_store_hours;
 SELECT TO_CHAR(TIMESTAMP WITHOUT TIME ZONE '2024-02-29 12:34:56.123456789',
                'YYYY-MM-DD HH24:MI:SS.mmm.uuu.nnn') AS stored_value;
 ```
+
+## 반올림 후 범위 확인 {#round-limit}
+
+`TIME(p)`와 `TIMESTAMP(p) WITHOUT TIME ZONE`은 지정한 소수 초 정밀도로 반올림한 **결과**가 허용 범위 안에 있어야 합니다.
+예를 들어 `23:59:59.9999`를 `TIME(3)`에 넣으면 다음 날로 넘어갑니다. 범위를 벗어나면 INSERT와 APPEND 모두 `ERR-02040`을 보고합니다. APPEND의 실패 행을 확인하고 [시간 타입 간 변환](/kr/dbms/query/time-zones/#mixed-time)도 점검하세요.

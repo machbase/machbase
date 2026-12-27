@@ -22,6 +22,14 @@ SELECT NVL(CAST(NULL AS INTEGER), 0);
 
 {{< dbms-cut >}}
 
+Two NULL arguments yield NULL for every type. A selected NULL result in `DECODE` or `CASE` also stays NULL.
+If an older build displayed zero for two NULL integers, specify the fallback explicitly. The results below are NULL and 0.
+
+```sql
+SELECT NVL(CAST(NULL AS INTEGER), CAST(NULL AS INTEGER)) AS RAW_VALUE,
+       NVL(NVL(CAST(NULL AS INTEGER), CAST(NULL AS INTEGER)), 0) AS DISPLAY_VALUE;
+```
+
 Substitutes the specified value when the column is NULL. Otherwise, it returns the original value.
 
 ```sql

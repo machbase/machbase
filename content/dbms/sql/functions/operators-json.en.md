@@ -35,6 +35,19 @@ Machbase provides functions and JSON dot notation for querying and modifying dat
 The `path` argument to `JSON_TYPEOF` is required. Use `JSON_TYPEOF(doc, '$')` to check the type of
 the entire document.
 
+### Preserve digits when extracting numbers {#json-number}
+
+Extract identifiers as strings to preserve every digit. `JSON_EXTRACT_INTEGER` returns NULL outside the valid LONG range (−9223372036854775807 to 9223372036854775807).
+
+```sql
+SELECT JSON_EXTRACT_STRING('{"x":18446744073709551615}', '$.x'),
+       JSON_EXTRACT_INTEGER('{"x":18446744073709551615}', '$.x'),
+       JSON_EXTRACT('{"x":1.23456789e-10}', '$.x');
+```
+
+The first column preserves `18446744073709551615`, the second is NULL and the third is `1.23456789e-10`.
+`JSON_EXTRACT` may use exponent notation instead of the original spelling. `JSON_EXTRACT_DOUBLE` can round large integers. Both numeric extractors accept `"123"` but return NULL for `"123x"`.
+
 ---
 
 ## JSON dot notation {#json-dot-notation}

@@ -295,6 +295,11 @@ VALUES (11, [NULL, NULL, NULL, NULL]);
 `NOT NULL` constrains only the entire `ARRAY` value. An ARRAY whose elements are all NULL
 can therefore be inserted into a NOT NULL column.
 
+### Preserving the INT32 minimum {#array-min}
+
+`-2147483648` is reserved for NULL in `INT32`. An array literal promotes to INT64 to preserve the number.
+Actual NULL elements are allowed. Inserting or casting this number as a non-NULL INT32 element fails. Use an INT64 array.
+
 ## Querying elements {#querying-elements}
 
 Element positions start at 0. For an array of length 4, valid positions are `0..3`. In row 1 of `SENSOR_ARRAY` above, `FIRST_CHANNEL` is 1.5 and `LAST_CHANNEL` is 4.5. There is no fifth value at `CHANNELS[4]`.

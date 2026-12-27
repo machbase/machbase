@@ -22,6 +22,15 @@ SELECT REGEXP_INSTR('MOTOR-07','[0-9]+');
 
 {{< dbms-cut >}}
 
+文字を消費しない `^` と `$` も一致します。次の位置は 1 と 4、置換結果は `xabc` と `abcx` です。一致しない場合は位置が 0 で元の文字列が残ります。
+
+```sql
+SELECT REGEXP_INSTR('abc', '^'), REGEXP_INSTR('abc', '$'),
+       REGEXP_REPLACE('abc', '^', 'x'), REGEXP_REPLACE('abc', '$', 'x');
+```
+
+`REGEXP_REPLACE` の結果は置換しなかった部分も含めて最大 32,768 バイトです。
+
 `REGEXP_INSTR` は正規表現に一致する位置を 1 始まりで返します。一致する値がなければ `0` を返します。
 
 ```sql

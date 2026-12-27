@@ -22,6 +22,8 @@ SELECT UNIX_TIMESTAMP(FROM_TIMESTAMP(1000000000));
 
 {{< dbms-cut >}}
 
+초 미만은 버립니다. UINTEGER 결과는 `0`~`4294967294`초입니다. `4294967295`초는 NULL 예약값이고 그보다 큰 초는 `ERR-02325`입니다. DATETIME NULL은 NULL입니다.
+
 `UNIX_TIMESTAMP`는 시각을 1970년 1월 1일 00시 UTC부터 경과한 초로 변환합니다.
 `FROM_UNIXTIME`은 이 정수 값을 DATETIME으로 변환합니다.
 

@@ -22,6 +22,15 @@ SELECT REGEXP_REPLACE('line-07','-', '_');
 
 {{< dbms-cut >}}
 
+문자를 소비하지 않는 `^`와 `$`도 일치합니다. 아래에서 시작과 끝 위치는 1과 4이고 치환 결과는 `xabc`와 `abcx`입니다. 일치가 없으면 위치는 0이고 원문이 유지됩니다.
+
+```sql
+SELECT REGEXP_INSTR('abc', '^'), REGEXP_INSTR('abc', '$'),
+       REGEXP_REPLACE('abc', '^', 'x'), REGEXP_REPLACE('abc', '$', 'x');
+```
+
+`REGEXP_REPLACE`의 결과는 치환 후 남는 원문까지 합쳐 최대 32,768바이트입니다.
+
 `REGEXP_REPLACE`는 정규식과 일치하는 문자열을 치환합니다.
 
 ```sql

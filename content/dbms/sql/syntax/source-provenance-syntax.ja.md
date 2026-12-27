@@ -61,6 +61,11 @@ WITH PROVENANCE は SUBSAMPLE の後、最終 ORDER BY/LIMIT の前に記述し�
 JSON 列の既定名は `_provenance` で、既存の列名と重複するとエラーです。データの行数と値は変わりません。sources と columns の ordinal は 1 から、JSON 配列の添字は 0 から始まります。時刻、期間、delta は、正確な 10 進ナノ秒文字列です。`delta_ns` は選択時刻−基準時刻です。
 selected、left、right、status、observed、reason で実測 NULL、未一致、補間の両端、補完を区別します。
 
+### UNION ALL と出典追跡 {#union-provenance}
+
+各 SELECT に `WITH PROVENANCE` を付けて `UNION ALL` で結合すると、サブクエリや VIEW 内でも `ERR-02010`（`E_PROVENANCE_UNION_ALL`）になります。
+出典が必要なら個別に実行します。片側だけに指定すると JSON 列が増えて列数が一致しない場合があります。
+
 ## 実行例 {#runnable-examples}
 
 [共通の実習準備](/ja/dbms/query/#exercise-setup)を済ませてから実行します。

@@ -277,3 +277,8 @@ machloader -o -d export_20240101.csv -t sensor_data -H -a
 {{< dbms_since "v9.0.0" >}}
 
 `-c`로 생성하는 형식 파일은 boolean, date, time (p), local_timestamp (p)를 사용합니다. 반출(-o)과 입력(-i)에 `-f`로 같은 파일을 지정하세요. DATEFORMAT은 DATETIME에만 적용됩니다. 시차가 없는 입력의 기준은 `-z Asia/Seoul`처럼 지정합니다.
+
+## 정수 범위 초과 행 확인 {#integer-load}
+
+`machloader`와 `csvimport`는 범위를 벗어난 정수가 있는 행을 건너뛰고 다음 행을 계속 처리합니다. `-b` 파일에서 거부된 행을, `-l` 로그에서 원인을 확인합니다.
+[NULL 예약값](/kr/dbms/sql/types/#integer-storage)은 NULL로 적재되므로 거부 건수 외에 적재 후 NULL 건수도 확인하세요.

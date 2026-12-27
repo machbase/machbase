@@ -91,6 +91,11 @@ Use supported retention policies for scheduled cleanup in place of repeatedly ru
 - [Partial ROLLUP Deletion and Rebuild](/dbms/tables/rollup/rollup-rebuild/)
 - [Rebuild ROLLUP After TAG Correction](/dbms/tables/tag/tag-data-update-correction/)
 
+### Checks after an interrupted delete {#delete-recovery}
+
+Cancellation or failure does not restore rows already deleted. In 9.0 the server does not replay a failed or canceled deletion range on restart.
+After an unexpected shutdown, wait for recovery and check the affected interval, rows just beyond the cutoff and new rows for the same tag separately. Retry only the remaining range under the [deletion rules](/dbms/sql/syntax/dml-syntax/).
+
 <a id="original-85-duplication-removal"></a>
 
 ## Automatic deduplication {#automatic-deduplication}

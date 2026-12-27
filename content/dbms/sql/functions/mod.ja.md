@@ -22,6 +22,16 @@ SELECT MOD(10,3);
 
 {{< dbms-cut >}}
 
+整数では正確な余りを計算してから DOUBLE で返します。除数が 0 ならエラーです。結果は `1`、`2.5`、`-2.5` です。
+
+```sql
+SELECT MOD(CAST(9007199254740993 AS LONG), 2),
+       CAST(5 AS ULONG) / CAST(2 AS ULONG),
+       CAST(-5 AS LONG) / CAST(2 AS ULONG);
+```
+
+`/` は ULONG が混在しても符号と小数部を保持します。大きな整数は DOUBLE への変換時に下位桁が丸められる場合があります。
+
 商を 0 方向へ切り捨てて余りを計算します。
 
 ```sql

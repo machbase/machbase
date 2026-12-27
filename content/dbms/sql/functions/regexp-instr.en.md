@@ -22,6 +22,15 @@ SELECT REGEXP_INSTR('MOTOR-07','[0-9]+');
 
 {{< dbms-cut >}}
 
+The anchors `^` and `$` match without consuming characters. The positions below are 1 and 4, and replacements produce `xabc` and `abcx`. If nothing matches, the position is 0 and the original text is unchanged.
+
+```sql
+SELECT REGEXP_INSTR('abc', '^'), REGEXP_INSTR('abc', '$'),
+       REGEXP_REPLACE('abc', '^', 'x'), REGEXP_REPLACE('abc', '$', 'x');
+```
+
+The `REGEXP_REPLACE` output limit is 32,768 bytes including the unchanged parts.
+
 `REGEXP_INSTR` returns the 1-based position of a regular expression match, or `0` if
 none exists.
 

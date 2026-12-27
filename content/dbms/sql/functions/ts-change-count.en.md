@@ -37,6 +37,15 @@ DROP TABLE V2F_STATE;
 
 {{< dbms-cut >}}
 
+An initial NULL starts a run. Consecutive NULLs stay in the same run. Each transition between NULL and a value starts another.
+
+| Observation order | Result |
+|---|---:|
+| 1, 1, 2, 2 | 2 |
+| NULL, NULL, NULL | 1 |
+| NULL, 1, 1, NULL | 3 |
+| No rows | NULL |
+
 Count runs of identical consecutive values. The first value starts the first run.
 
 Do not combine this function with a join or an inline view because neither guarantees chronological input. VARCHAR is unsupported.

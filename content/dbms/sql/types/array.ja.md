@@ -283,6 +283,11 @@ VALUES (11, [NULL, NULL, NULL, NULL]);
 
 `NOT NULL` が制限するのは `ARRAY` 全体が NULL の場合だけです。全要素が NULL の `ARRAY` は `NOT NULL` 列にも格納できます。
 
+### INT32 最小値の保持 {#array-min}
+
+`INT32` の `-2147483648` は NULL 予約値です。数値を保持するため、配列リテラルは INT64 に拡張されます。
+NULL 要素は使えます。この数値を非 NULL の INT32 要素として挿入または変換するとエラーになります。INT64 配列を使用してください。
+
 ## 要素の参照 {#querying-elements}
 
 要素の位置は 0 から始まります。実際の長さが 4 なら有効な位置は `0..3` です。先ほどの `SENSOR_ARRAY` の 1 行目では、`FIRST_CHANNEL` は 1.5、`LAST_CHANNEL` は 4.5 です。5 番目の値 `CHANNELS[4]` は存在しません。

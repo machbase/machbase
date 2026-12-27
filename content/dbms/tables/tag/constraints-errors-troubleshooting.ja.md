@@ -282,6 +282,12 @@ TAG テーブル = センサー名（PK）+ 時間軸または距離軸 + 測定
 **次に読む内容**
 - [TRANSACTION テーブルの設計](/ja/dbms/tables/transaction/)
 
+### メタデータ変更の失敗 {#metadata-conflict}
+
+`TABLE_REFRESH` やメタ列の追加・削除と `UPDATE ... METADATA` が競合して `ERR-02031` が出たら、先行処理の終了後に更新を再試行します。
+自動索引名 `_<TAG>_META_<COLUMN>` が重複すると `ERR-02058` で列追加が拒否されます。テーブルは使用可能です。名前の競合を解消して再実行します。
+検索もできない場合は[エラー別の復旧手順](/ja/dbms/sql/syntax/execute-procedure-syntax/#refresh-recovery)を確認してください。
+
 ## 実習の後片付け {#clean-up-the-exercise}
 
 正常な変更結果を SELECT で確認し、今回の実習テーブルのみ削除します。

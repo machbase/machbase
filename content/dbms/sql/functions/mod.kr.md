@@ -22,6 +22,16 @@ SELECT MOD(10,3);
 
 {{< dbms-cut >}}
 
+정수는 정확한 나머지를 먼저 계산한 뒤 DOUBLE로 반환합니다. 제수가 0이면 오류입니다. 아래 결과는 `1`, `2.5`, `-2.5`입니다.
+
+```sql
+SELECT MOD(CAST(9007199254740993 AS LONG), 2),
+       CAST(5 AS ULONG) / CAST(2 AS ULONG),
+       CAST(-5 AS LONG) / CAST(2 AS ULONG);
+```
+
+`/`는 ULONG이 포함되어도 소수부와 부호를 유지합니다. 큰 정수는 DOUBLE 변환 때 끝자리가 반올림될 수 있습니다.
+
 몫을 0으로 절사한 기준으로 나머지를 계산합니다.
 
 ```sql

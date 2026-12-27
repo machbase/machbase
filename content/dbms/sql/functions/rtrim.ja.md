@@ -23,3 +23,5 @@ SELECT RTRIM('M7--','-');
 ## 引数と制約 {#arguments-and-restrictions}
 
 [LTRIM](/ja/dbms/sql/functions/ltrim/)で、このグループの関数の引数の範囲、戻り値、使用例を比較してください。
+
+有効な UTF-8 のパターンは文字集合です。`LTRIM('ABBA7','BA')` と `RTRIM('7ABBA','BA')` はともに `7` を返します。順序にかかわらず連続する A と B を取り除きます。

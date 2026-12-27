@@ -22,6 +22,8 @@ SELECT TO_TIMESTAMP(FROM_UNIXTIME(1));
 
 {{< dbms-cut >}}
 
+1970-01-01 UTC からの `0`～`4294967294` 秒を指定します。`-1` と `4294967295` は NULL、その他の負数と `4294967296` 以上は範囲外です。ミリ秒は秒に変換して渡してください。
+
 整数で入力した 32 ビット UNIXTIME 値を datetime 型へ変換します。UNIX_TIMESTAMP は datetime データを 32 ビット UNIXTIME 整数へ変換します。
 
 次の例の日付と時刻は UTC+09:00 基準です。

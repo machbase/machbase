@@ -86,6 +86,11 @@ DROP TABLE ch5_lifecycle;
 - [ROLLUP の部分削除と再構築](/ja/dbms/tables/rollup/rollup-rebuild/)
 - [TAG データ訂正後の ROLLUP 再構築](/ja/dbms/tables/tag/tag-data-update-correction/)
 
+### 削除中断後の確認 {#delete-recovery}
+
+失敗やキャンセルで削除済みの行が元に戻るとは限りません。9.0 では失敗・キャンセルした削除範囲を再起動時に再適用しません。
+異常終了時は復旧後に同じタグの対象区間、境界直後、削除開始後の新規行を別々に確認します。[削除条件](/ja/dbms/sql/syntax/dml-syntax/)に従い、残った範囲だけを処理します。
+
 <a id="original-85-duplication-removal"></a>
 
 ## 自動重複排除 {#automatic-deduplication}

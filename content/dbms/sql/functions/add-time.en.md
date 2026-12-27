@@ -22,6 +22,8 @@ SELECT ADD_TIME(TO_DATE('2026-01-30'), '0/0/2 0:0:0');
 
 {{< dbms-cut >}}
 
+For example, `'0/0/1 0:0:5'` adds one day and five seconds. Non-space characters after seconds, as in `'0/0/1 0:0:5s'`, raise `ERR-02064`.
+
 Adds or subtracts years, months, days, hours, minutes, and seconds from DATETIME. Milliseconds,
 microseconds, and nanoseconds are not supported. Diff format is
 `"Year/Month/Day Hour:Minute:Second"`. Each component can be positive or negative.

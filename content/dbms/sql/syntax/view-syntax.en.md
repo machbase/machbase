@@ -268,3 +268,17 @@ ORDER BY time;
 2. Check the source column names, types, and order. Correct and test the view's `SELECT` by itself first.
 3. If the query succeeds, replace the definition with `CREATE OR REPLACE VIEW`.
 4. Query the view again from the original account. Confirm that the column names and types used by the application are still available.
+
+## Check names before recreating nested views {#nested-names}
+
+A simple column reference or `SELECT *` in a nested view inherits the names exposed by the immediately underlying view.
+
+```sql
+CREATE LOG TABLE CHANNEL_SRC (ID INTEGER, VAL DOUBLE);
+CREATE VIEW V_PUBLIC (P, Q) AS SELECT ID, VAL FROM CHANNEL_SRC;
+CREATE VIEW V_CHANNEL AS SELECT * FROM V_PUBLIC;
+DESC V_CHANNEL;
+```
+
+`V_CHANNEL` exposes `P` and `Q`. An upgrade or backup restore retains names such as `ID` and `VAL` stored by older builds.
+Run `DESC` before recreating views. Check dependencies from the base view upward. Explicit names map by position, so replacing a source column without changing the count can silently change the values.

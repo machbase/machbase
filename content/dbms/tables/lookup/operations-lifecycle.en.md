@@ -120,3 +120,7 @@ Verify the restored locations and states by joining representative sensor keys w
 - Check startup time and LOOKUP row/index memory usage at actual data scale.
 - Check `LOOKUP_APPEND_UPDATE_ON_DUPKEY` when using Append duplicate-key handling.
 - Verify reference results with representative JOIN queries after backup recovery.
+
+## Reload errors {#reload-failed}
+
+If a column addition or reload blocks access on Standard, check the recovery command in the error. [When to use TABLE_REFRESH](/dbms/sql/syntax/execute-procedure-syntax/#refresh-recovery)

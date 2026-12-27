@@ -29,6 +29,9 @@ See also · [VAR_POP](/dbms/sql/functions/var-pop/)
 
 {{< dbms-cut >}}
 
+When a counter increases by one from `9007199254740992`, adjacent readings can map to the same DOUBLE.
+Pass the original LONG or ULONG readings to measure small changes. Casting first to DOUBLE can distort the spread or slope.
+
 Aggregate functions returning variance of a numeric column. VARIANCE returns sample variance. VAR_POP returns population variance.
 
 ```sql

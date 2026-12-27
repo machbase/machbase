@@ -1266,6 +1266,8 @@ request. Error 2391 identifies a tie. SQLSTATE `21000` is shared with other erro
 
 ## Bind intervals and page sizes {#paging90}
 
+Pass integer page sizes. Floating-point binds `2.5` and `1.5` both round to 2. [Rounding and range errors](/dbms/sql/syntax/select-syntax/#page-binds)
+
 {{< dbms_since "v9.0.0" >}}
 
 [Prepare sample data](/dbms/connect/concepts-common/#paging90)

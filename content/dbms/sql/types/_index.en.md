@@ -111,6 +111,27 @@ Signed 64-bit integer. Storage size matches C `int64_t`, but the minimum is rese
 
 Unsigned 64-bit integer (`uint64_t`).
 
+### Integer storage limits and NULL sentinels {#integer-storage}
+
+{{< dbms_since "v9.0.0" >}}
+
+Check the **destination type** before writing integers. These limits apply to direct inserts into scalar integer columns.
+
+| Type | Numeric range | Reserved for NULL |
+|---|---:|---:|
+| SHORT | −32767 … 32767 | −32768 |
+| INTEGER | −2147483647 … 2147483647 | −2147483648 |
+| LONG | −9223372036854775807 … 9223372036854775807 | −9223372036854775808 |
+| USHORT | 0 … 65534 | 65535 |
+| UINTEGER | 0 … 4294967294 | 4294967295 |
+| ULONG | 0 … 18446744073709551614 | 18446744073709551615 |
+
+In a `SHORT` column, `-32768` stores a row that matches `IS NULL`. Inserting `32768` raises an overflow error.
+Check the target range for `INSERT SELECT`, `UPDATE` and `ADD COLUMN ... DEFAULT` as well. A reserved value can also fail in a [cast](/dbms/sql/functions/cast/) or [array](/dbms/sql/types/array/#array-min).
+
+**Mixed signs** need care. Although `ULONG` rejects negative literals, some expression and binding paths can store `3 - 8` as a large positive value or `0 - 1` as NULL.
+To keep negative and large unsigned values, widen before evaluation, for example `NVL(CAST(U AS DECIMAL(20,0)), L)`, and store the result as DECIMAL.
+
 ---
 
 ## Floating-point types {#floating-point-types}

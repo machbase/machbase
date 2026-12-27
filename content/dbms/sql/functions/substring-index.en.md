@@ -22,6 +22,13 @@ SELECT SUBSTRING_INDEX('site/line/sensor','/',2);
 
 {{< dbms-cut >}}
 
+A delimiter such as `::` must match in full. Count non-overlapping matches from the left for positive counts and from the right for negative counts. The results are `A::B` and `B::C`.
+
+```sql
+SELECT SUBSTRING_INDEX('A::B::C', '::', 2),
+       SUBSTRING_INDEX('A::B::C', '::', -2);
+```
+
 Returns the substring before count occurrences of delim. For negative count, searches from the end
 and returns the substring from the delimiter position to the end.
 

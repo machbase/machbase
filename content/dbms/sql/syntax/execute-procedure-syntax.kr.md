@@ -18,7 +18,7 @@ aliases:
 |---|---|---|
 | 입력 버퍼를 저장소에 반영 | [TABLE_FLUSH](#table-flush) | 대상 테이블의 행 수와 최근 입력 |
 | 인덱스 구축 대기 | [INDEX_FLUSH](#index-flush) | 같은 인덱스 조건의 검색 결과 |
-| LOOKUP 메모리 내용 갱신 | [TABLE_REFRESH](#table-refresh) | 대표 키의 값과 행 수 |
+| LOOKUP 갱신 및 TAG 메타데이터 복구 | [TABLE_REFRESH](#table-refresh) | 대표 키의 값과 행 수 |
 | 롤업이 최근 입력까지 따라잡도록 대기 | [ROLLUP_FORCE](#rollup-force) | [SHOW ROLLUPGAP](#show-rollupgap)의 단계별 차이 |
 | 과거의 잘못된 측정값 정정 | [ROLLUP_REBUILD](#rollup-rebuild) | 수정 구간의 원본과 저장 집계 |
 
@@ -72,21 +72,39 @@ EXEC INDEX_FLUSH(table_name, index_name);
 ## TABLE_REFRESH
 
 ```text
-EXEC TABLE_REFRESH(lookup_table_name);
+EXEC TABLE_REFRESH(table_name);
 ```
 
 | 항목 | 계약 |
 |---|---|
-| 인자 | LOOKUP 테이블 이름 1개 |
+| 인자 | LOOKUP 테이블 이름 1개. Standard에서 TAG 복구 시 오류 메시지의 메타 테이블 이름 |
 | Edition | Standard, Cluster |
 | 동작 | 디스크에 저장된 LOOKUP 내용을 메모리 테이블에 다시 반영 |
 | 이름 범위 | 현재 데이터베이스의 테이블, `소유자.테이블` 허용 |
 | 권한 | 테이블 소유자 또는 권한을 받은 관리 사용자 |
 | 쓰기 제한 | READ ONLY 데이터베이스에서는 실행 불가 |
 | 반환 | 결과 집합 없이 성공 또는 오류만 반환 |
-| 오류 | LOOKUP 이외의 테이블, 대상 없음, 쓰기 제한 |
+| 오류 | 지원하지 않는 테이블, 대상 없음, 쓰기 제한 |
 
 실행 전 진행 중인 LOOKUP 변경과 조회 영향을 확인하고, 완료 후 행 수와 대표 키를 다시 조회합니다.
+
+### 재적재 실패로 차단된 테이블 복구 {#refresh-recovery}
+
+Standard에서 LOOKUP의 컬럼 추가나 TAG 메타데이터 변경, 재적재가 실패하면 테이블 접근이 차단될 수 있습니다. DDL이 일부 반영됐을 수 있으므로 같은 변경을 반복하기 전에 오류 문구를 확인하세요.
+
+| 진단 | 다음 작업 |
+|---|---|
+| `ERR-02317` + `run EXEC TABLE_REFRESH(...)` | 메모리 부족이나 시간 초과 원인을 해소하고 메시지에 표시된 이름으로 실행 |
+| `ERR-02031` | 경합 작업이 끝난 후 재시도 |
+| TAG 스키마 복구 중 `ERR-02366` | 인덱스 복구에 재기동 필요. 재기동 후 저장 행과 인덱스 조회 대조 |
+
+예를 들어 `SENSOR`의 오류 메시지에 `_SENSOR_META`가 표시된 경우에만 다음을 실행합니다.
+
+```sql
+EXEC TABLE_REFRESH(_SENSOR_META);
+```
+
+성공하면 TAG와 메타 테이블의 차단이 함께 풀립니다. `DESC`와 대표 키 조회로 확인하세요. 재적재가 다시 실패하면 차단이 유지됩니다.
 
 <a id="freeze-tag-index"></a>
 

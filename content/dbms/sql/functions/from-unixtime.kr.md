@@ -22,6 +22,8 @@ SELECT TO_TIMESTAMP(FROM_UNIXTIME(1));
 
 {{< dbms-cut >}}
 
+UTC 1970-01-01부터 `0`~`4294967294`초까지 허용합니다. `-1`과 `4294967295`는 NULL이고 다른 음수와 `4294967296` 이상은 범위 초과입니다. 밀리초 값은 초로 변환해서 전달하세요.
+
 정수로 입력된 32비트 UNIXTIME 값을 datetime 타입으로 변환합니다. (UNIX_TIMESTAMP는 datetime 데이터를 32비트 UNIXTIME 정수로 변환합니다.)
 
 아래 예제의 날짜와 시각은 UTC+09:00 기준입니다.

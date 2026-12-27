@@ -682,3 +682,7 @@ DROP TABLE ch5_meta_complete;
 Look up TABLE_ID and META_TABLE_ID in `M$SYS_TAG_TABLES`, then inspect roles in `M$SYS_TAG_COLUMNS`.
 
 [Catalog query](/dbms/reference/system-catalog/meta/#tag90)
+
+## Checks after a failed change {#metadata-help}
+
+For `ERR-02031` during concurrent operations, duplicate index names (`ERR-02058`) or blocked reads, follow the [steps for each error](/dbms/tables/tag/constraints-errors-troubleshooting/#metadata-conflict).

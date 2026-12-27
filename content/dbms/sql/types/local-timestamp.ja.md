@@ -76,3 +76,8 @@ DROP TABLE MB90_store_hours;
 SELECT TO_CHAR(TIMESTAMP WITHOUT TIME ZONE '2024-02-29 12:34:56.123456789',
                'YYYY-MM-DD HH24:MI:SS.mmm.uuu.nnn') AS stored_value;
 ```
+
+## 丸め後の範囲確認 {#round-limit}
+
+`TIME(p)` と `TIMESTAMP(p) WITHOUT TIME ZONE` は、指定した小数秒精度での**丸め後の値**が範囲内に収まる必要があります。
+たとえば `23:59:59.9999` は `TIME(3)` で翌日に繰り上がります。範囲外では INSERT と APPEND がともに `ERR-02040` を報告します。APPEND の失敗行と[時刻型の変換](/ja/dbms/query/time-zones/#mixed-time)を確認します。

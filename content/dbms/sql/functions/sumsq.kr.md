@@ -27,6 +27,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+LONG·ULONG의 `SUM`, `SUMSQ`, 곱셈은 중간 계산이 [유효 범위](/kr/dbms/sql/types/#integer-storage)를 벗어나거나 NULL 예약값에 닿으면 오류를 반환합니다.
+집계는 NULL을 건너뜁니다. 큰 값은 **계산 전에** `SUM(CAST(V AS DECIMAL(38,0)))`로 합산하세요. 제곱합은 `SUM(CAST(V AS DECIMAL(38,0)) * CAST(V AS DECIMAL(38,0)))`로 계산할 수 있습니다.
+
 SUMSQ는 숫자 값들의 제곱합을 반환합니다.
 
 ```sql

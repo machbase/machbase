@@ -22,6 +22,8 @@ SELECT TO_TIMESTAMP(FROM_TIMESTAMP(1000000000));
 
 {{< dbms-cut >}}
 
+Supply **nanoseconds** since 1970-01-01 UTC in the range `0` to `9223372036854775807`. Exactly `-1` or SQL NULL gives DATETIME NULL. Other negative or out-of-range values raise `ERR-02247`.
+
 Converts nanoseconds elapsed since 1970-01-01 00:00:00 UTC to datetime.
 
 (TO_TIMESTAMP() converts datetime to nanoseconds elapsed since the same epoch.)

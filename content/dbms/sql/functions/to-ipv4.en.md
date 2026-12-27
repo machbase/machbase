@@ -24,6 +24,8 @@ See also · [TO_IPV4_SAFE](/dbms/sql/functions/to-ipv4-safe/)
 
 {{< dbms-cut >}}
 
+Each IPv4 octet must be 0–255. `256.0.0.1` and the malformed IPv6 address `2001:::1` fail conversion. For input validation, `TO_IPV4_SAFE('256.0.0.1')` and `TO_IPV6_SAFE('2001:::1')` both return NULL.
+
 Converts a string to IPv4. If the string cannot be converted to a numeric address, TO_IPV4() returns
 an error and stops the operation.
 

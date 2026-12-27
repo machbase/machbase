@@ -22,6 +22,14 @@ SELECT TRUNC(12.349, 2);
 
 {{< dbms-cut >}}
 
+DOUBLE uses the stored binary value. `1.4999999999999994` falls below the midpoint and rounds to 1. The results are `1`, `-2` and `-1`. Use DECIMAL for amounts with fixed decimal places.
+
+```sql
+SELECT ROUND(CAST('1.4999999999999994' AS DOUBLE), 0),
+       ROUND(CAST('-1.5' AS DOUBLE), 0),
+       TRUNC(CAST('-1.5' AS DOUBLE), 0);
+```
+
 TRUNC truncates a value to n decimal places.
 
 If n is omitted, it defaults to 0 and removes all decimal places. Negative n truncates at the

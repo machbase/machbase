@@ -135,3 +135,11 @@ DROP TABLE ch10_ddl_seq;
 
 - VOLATILE table DDL is stored in the database and survives server restart.
 - Data is not restored automatically after restart. Configure an initial load script, for example by running machsql at startup.
+
+## Check memory before adding a column {#add-memory}
+
+{{< dbms-path "Memory during ADD COLUMN" "Original rows and indexes" "Allocate new rows and indexes" "Switch to new data" "Free old storage" >}}
+
+After `ALTER TABLE SENSOR_CACHE ADD COLUMN (STATUS INTEGER DEFAULT 888)`, existing rows also have STATUS 888.
+Old and new rows and indexes coexist during replacement. Variable-length storage is reused, so a fixed multiplier cannot predict peak usage.
+Check usage against `VOLATILE_TABLESPACE_MEMORY_MAX_SIZE` shared with LOOKUP. If the limit triggers `ERR-01344`, existing rows, columns and indexes remain intact. Inserts into other tables may fail too. Free memory and retry off peak.

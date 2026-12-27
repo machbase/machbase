@@ -261,3 +261,8 @@ machloader -o -d export_20240101.csv -t sensor_data -H -a
 {{< dbms_since "v9.0.0" >}}
 
 `-c` で生成する書式ファイルは boolean、date、time (p)、local_timestamp (p) を使います。出力 (-o) と入力 (-i) に `-f` で同じファイルを指定します。DATEFORMAT は DATETIME だけに適用されます。時差のない値は `-z Asia/Seoul` などで地域を指定します。
+
+## 整数範囲を超えた行の確認 {#integer-load}
+
+`machloader` と `csvimport` は範囲外の整数を含む行を除外して続行します。`-b` ファイルで対象行、`-l` ログで原因を確認します。
+[予約値](/ja/dbms/sql/types/#integer-storage) は NULL として格納されるため、除外件数に加えて NULL 件数も確認します。

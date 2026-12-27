@@ -51,6 +51,9 @@ is reserved for a regular ROLLUP.
 Match the creation interval to the time bucket calculated by SELECT. The job processes only new
 input, so one bucket can contain multiple result rows. The row count does not tell you the bucket count.
 
+With `CREATE ROLLUP ... INTO` and `EXEC ROLLUP_REBUILD`, if aggregation succeeds but the value exceeds the destination integer range, only that value is stored as NULL.
+Check the server trace for `out-of-range integer value(s) are stored as NULL` and the count. This fallback does not apply to a `NOT NULL` target or an error in the expression itself.
+
 <a id="example-with-sums-and-counts-of-valid-values-ref"></a>
 
 ## Example with sums and counts of valid values {#example-with-sums-and-counts-of-valid-values}

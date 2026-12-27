@@ -183,6 +183,19 @@ A backup on the same device as production data but outside `DBS_PATH` may reduce
 
 Compare available OS memory and swap, `V$SYSMEM`, cache use, and query concurrency. If the problem coincides with several apps starting queries, first reduce concurrency to test the cause. Use [memory diagnostics](/dbms/troubleshooting/performance/#memory-out-of) to separate sorting, result retrieval, and total process memory.
 
+### Diagnose TRANSACTION memory use {#store-memory}
+
+On Linux Standard, check memory attributed to the transaction store with `SM_SX_DB` in `V$SYSMEM`.
+
+```sql
+SELECT NAME, USAGE, MAX_USAGE
+FROM V$SYSMEM
+WHERE NAME = 'SM_SX_DB';
+```
+
+`USAGE` is the current allocation and `MAX_USAGE` is its peak. The figures include heap, shared memory and shutdown reserves in addition to the shared buffer. Blocks kept for reuse can remain counted after a query ends.
+The OS page cache is excluded. Under memory pressure, compare process usage to `PROCESS_MAX_SIZE`, then check the [shared buffer and idle session pool](/dbms/reference/configuration/configuration/#tx-table-buffer-size) separately.
+
 <a id="validation-backup"></a>
 <a id="monitoring-capacity-validation-backup"></a>
 

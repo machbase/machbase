@@ -66,6 +66,12 @@ ALTER SESSION SET DETAILED_ERRORS = OFF;
 | JDBC | getSQLState() | getPosition(), getColumnNumber(), getParameterNumber() | null |
 | SQLCLI | SQLGetDiagRec | SQLGetDiagField | SQL_NO_DATA |
 
+### ERR-02390 · 後処理中の名前 {#cleanup-name}
+
+`CREATE` や `DROP` に失敗して後処理が残ると、`SHOW TABLES` になくても同名のテーブル・VIEW の作成や改名ができません。
+ログで最初のエラーとメモリ不足を確認します。`ERR-02390` の場合は通常の手順で再起動して名前とスキーマを再確認し、必要な操作だけを再実行します。
+[メタデータ再読み込み](/ja/dbms/sql/syntax/execute-procedure-syntax/#refresh-recovery)と[トランザクションのキャンセル](/ja/dbms/tables/transaction/transaction/#cancel-recovery)では復旧手順が異なります。
+
 ## ERR-02393 · 後続テーブルの先行参照 {#join-future}
 
 {{< dbms_since "v9.0.0" >}}

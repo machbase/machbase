@@ -87,6 +87,11 @@ WHERE NAME = 'TCP_LINGER_TIMEOUT';
 クエリ中の遅延は [TCP データ転送](/ja/dbms/connect/concepts-common/#tcp-transfer)、最後の応答の欠落や接続リセットは
 [接続終了時のトラブルシューティング](/ja/dbms/troubleshooting/server-connection/#tcp-close)を参照してください。
 
+### DBS_PATH のディレクトリリンク {#db-path-links}
+
+`DBS_PATH` とその親ディレクトリにはディレクトリのシンボリックリンクを使えます。Windows ではジャンクションも利用できます。
+サーバーの実行アカウントで実体パスとマウントを確認します。内部ディレクトリやバージョンファイルをリンクに置き換えると起動や削除が拒否される場合があります。STAGE と READ のアクセス規則は別です。
+
 ## CPU / スレッド設定 {#cpu-and-thread-settings}
 
 | プロパティ | 既定値 | 範囲 | 説明 |
@@ -245,6 +250,22 @@ LOG の `DISK_COLUMNAR_TABLE_TIME_INVERSION_MODE=1` は、明示した過去の�
 | DDL と競合するロック待ち | `DDL_LOCK_TIMEOUT` | [DDL_LOCK_TIMEOUT](/ja/dbms/sql/syntax/system-session-alter-syntax/#set-ddl_lock_timeout) | `DDL_LOCK_TIMEOUT` |
 
 3 つとも秒単位です。0 はアイドル接続やクエリでは制限時間の解除を表しますが、DDL ロック待ちでは待機せず即座にエラーを返すことを表します。[サーバーと接続別の値の照合](/ja/dbms/reference/system-catalog/virtual/#vsession)で確認してください。
+
+### 接続数と独立読み取りカーソルの上限 {#read-cursors}
+
+上限に達すると新しい読み取りで `ERR-02031: Resource busy (TRANSACTION read sessions)` が発生することがあります。
+
+Standard では 1 接続で複数の独立した読み取りカーソルを使用できます。接続 A に 3 個、B に 2 個あれば、接続は 2 本でもカーソルは 5 個です。
+
+起動時の `MAX_SESSION_COUNT` を N とすると、全接続で共有する独立読み取りカーソルの上限は `N + floor(N / 4)` です。
+
+| MAX_SESSION_COUNT | 独立読み取りカーソル上限 |
+|---:|---:|
+| 65 | 81 |
+| 1,024 | 1,280 |
+| 4,096 | 5,120 |
+
+新規読み取りが拒否されたら不要な ResultSet とカーソルを閉じます。実行中に接続上限を変更してもカーソル上限は変わりません。増やす場合は `machbase.conf` を変更し、再起動後に[起動時メモリ](/ja/dbms/operations/admin/diagnosis-observability/#store-memory)を確認します。
 
 ## TRANSACTION 設定 {#transaction-settings}
 

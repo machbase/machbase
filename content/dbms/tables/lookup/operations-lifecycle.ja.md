@@ -114,3 +114,7 @@ LOOKUP はディスクに保存され、データベースのバックアップ�
 - 実際のデータ規模で、サーバー起動時間と LOOKUP の行・インデックスのメモリ使用量を点検します。
 - Append の重複キー処理を使用する場合は、`LOOKUP_APPEND_UPDATE_ON_DUPKEY`設定を確認します。
 - バックアップからの復旧後は、代表的な JOIN クエリで参照結果を確認します。
+
+## 再読み込みエラー {#reload-failed}
+
+Standard で列追加や再読み込みの失敗後にアクセスできない場合は、エラーに表示された復旧コマンドを確認します。[TABLE_REFRESH による復旧条件](/ja/dbms/sql/syntax/execute-procedure-syntax/#refresh-recovery)

@@ -29,6 +29,9 @@ FROM (SELECT id, v, label FROM V2_FN ORDER BY id) S;
 
 {{< dbms-cut >}}
 
+積算値が `9007199254740992` から 1 ずつ増えると、隣り合う値が同じ DOUBLE になることがあります。
+小さな変化を調べる場合は LONG または ULONG の原値を渡します。先に DOUBLE に変換するとばらつきや傾きが変わることがあります。
+
 指定した数値列の分散を返す集約関数です。VARIANCE は標本分散、VAR_POP は母分散を返します。
 
 ```sql

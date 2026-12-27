@@ -22,10 +22,23 @@ SELECT INSTR('line/motor','/');
 
 {{< dbms-cut >}}
 
+有効な UTF-8 では `SUBSTR` と同じく先頭を 1 とする文字位置を使います。`LENGTH` はバイト数です。
+
+```sql
+SELECT INSTR('温度X', 'X'), LENGTH('温度X'), SUBSTR('温度X', 1, 2);
+```
+
+| 文字 | 温 | 度 | X |
+|---|---:|---:|---:|
+| 位置 | 1 | 2 | 3 |
+| UTF-8 | 1–3 | 4–6 | 7 |
+
+結果は `3`、`7`、`温度` です。不正な UTF-8 ではバイト位置を使います。
+
 対象文字列内でパターン文字列が始まる位置を返します。位置は 1 始まりです。
 
 * パターンがなければ 0 を返します。
-* 検索パターンの長さが 0、または NULL の場合は NULL を返します。
+* VARCHAR の空パターンは NULL 扱いです。TEXT では NULL パターンは NULL、長さが 0 の非 NULL パターンは 1 を返します。
 
 ```sql
 INSTR(target_string, pattern_string)

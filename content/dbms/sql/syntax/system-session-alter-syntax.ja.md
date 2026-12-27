@@ -50,6 +50,8 @@ aliases:
 
 ### KILL SESSION / CANCEL SESSION {#kill-session--cancel-session}
 
+明示的トランザクションのキャンセルやタイムアウト後は、接続をプールに返す前に[トランザクションとカーソルの状態](/ja/dbms/tables/transaction/transaction/#cancel-recovery)を確認してください。
+
 ```text
 alter_system_kill_session_stmt   ::= 'ALTER SYSTEM KILL SESSION'   session_id
 alter_system_cancel_session_stmt ::= 'ALTER SYSTEM CANCEL SESSION' session_id
