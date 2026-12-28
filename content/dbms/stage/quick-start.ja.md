@@ -4,7 +4,9 @@ title: "初めてのステージ実習"
 weight: 10
 toc: true
 description: "CSV の 3 行を共有し、センサーごとの平均 2 行を Parquet に出力します。履歴を残す場合は TAG テーブルに取り込みます。"
-nextstep: files/stage/manage
+nextstep: stage/manage
+aliases:
+  - /dbms/files/stage/quick-start/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -31,6 +33,8 @@ M2,2026-12-20T00:00:00Z,25.0
 
 ## 2. SYS で 2 つの場所を共有する {#register}
 
+> **削除に注意**　`WRITE` だけでもパスが分かればファイルを削除できます。ファイルの変更は `ROLLBACK` で元に戻せません。
+
 [01-register.sql](/assets/dbms/stage/01-register.sql) · SYS
 
 ```sql
@@ -53,7 +57,7 @@ LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 100;
 SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.PLC_DATA/' ORDER BY RELATIVE_PATH;
 ```
 
-`LIST STAGE` は全階層で接頭辞が一致するファイルを探します。最後の `SELECT` はフォルダーを含め直下だけを表示します。`part-01.csv` の `ENTRY_TYPE` は `FILE` です。[一覧の比較](/ja/dbms/files/stage/listing/#browse)
+`LIST STAGE` は全階層で接頭辞が一致するファイルを探します。最後の `SELECT` はフォルダーを含め直下だけを表示します。`part-01.csv` の `ENTRY_TYPE` は `FILE` です。[一覧の比較](/ja/dbms/stage/listing/#browse)
 
 `SHOW STAGES` の次の列を確認します。権限の付与だけを受けたユーザーには `DESC` の `LOCATION` と `PROFILE` の値は表示されません。`machsql -f` で LIST の結果が表示されない場合は最後の SELECT の `RELATIVE_PATH` で `part-01.csv` を確認します。
 
@@ -206,7 +210,7 @@ SELECT NAME, TO_TIMESTAMP(TIME) AS NS, VALUE FROM PLC_TX ORDER BY TIME;
 
 ## 7. 実習の後片付け {#cleanup}
 
-[複数ファイルの実習](/ja/dbms/files/stage/listing/#pages)を続ける場合は登録を残します。すべて終わったら、SYS で**今回作成したステージだけ**を削除します。
+[複数ファイルの実習](/ja/dbms/stage/listing/#pages)を続ける場合は登録を残します。すべて終わったら、SYS で**今回作成したステージだけ**を削除します。
 
 ```sql
 DROP STAGE IF EXISTS REPORTS;

@@ -16,7 +16,7 @@ aliases:
 | 操作 | 確認項目 |
 |---|---|
 | 新しいアカウントでログイン | [アカウントとパスワードポリシー](#create-user)、[AUTH KEY](#auth-key) |
-| 名前で保存先を共有 | [GRANT READ, WRITE ON STAGE](/ja/dbms/sql/syntax/stage-syntax/#grant)・[ファイル権限の比較](/ja/dbms/files/stage/privileges/#actions) |
+| 名前で保存先を共有 | [GRANT READ, WRITE ON STAGE](/ja/dbms/sql/syntax/stage-syntax/#grant)・[ファイル権限の比較](/ja/dbms/stage/privileges/#actions) |
 | 別の工場の DB に値を書き込む | アクティブな DB の `CONNECT` と対象テーブルの[INSERT](#grant-revoke) |
 | サーバー上のファイルを読み込んで取り込む | [ディレクトリの READ](#server-directory-read-privilege)とテーブルの `INSERT` |
 | HTTP・S3 のデータを検索 | [接続先と認証方式ごとの READ](#read-on-endpoint) |

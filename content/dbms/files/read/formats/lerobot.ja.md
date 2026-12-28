@@ -12,7 +12,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-末尾が `/` のステージパスは既定で[フォルダー一覧](/ja/dbms/files/stage/listing/#contents)を返します。データセットを読むには `READ('@SYS.MYSTAGE/robot/', 'format=lerobot')` と指定します。
+末尾が `/` のステージパスは既定で[フォルダー一覧](/ja/dbms/stage/listing/#contents)を返します。データセットを読むには `READ('@SYS.MYSTAGE/robot/', 'format=lerobot')` と指定します。
 
 学習データセットの 1 つのタスクが複数のエピソードにまたがり、各エピソードには複数のステップがあります。全体のステップ数とエピソード内での順番を区別してください。`READ` には個々の Parquet ファイルではなく、[準備したデータセットのルート](#prepare-the-exercise)を 1 つ指定します。
 
@@ -148,7 +148,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=tasks',
 
 ### 5. メディアアセット一覧を確認する {#5-list-media-assets}
 
-共有ビューから [ステージ](/ja/dbms/files/stage/#path)のメディア参照を再利用するときは、`locator.source`、`query_args`、`example_sql` の所有者を残します。再照会する利用者にも元のステージへの READ が必要です。
+共有ビューから [ステージ](/ja/dbms/stage/#path)のメディア参照を再利用するときは、`locator.source`、`query_args`、`example_sql` の所有者を残します。再照会する利用者にも元のステージへの READ が必要です。
 
 メディア参照があることと、実際にデコードできることは別です。
 

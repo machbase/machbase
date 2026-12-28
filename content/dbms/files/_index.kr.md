@@ -1,32 +1,53 @@
 ---
 type: dbms
-title: 화일 공유/조회/반출
-weight: 80
+title: 파일 직접 조회와 반출 · DFQ/DFE
+weight: 85
 toc: true
-description: STAGE로 파일 위치를 공유하고 READ로 분석한 뒤 COPY로 결과를 저장합니다.
-nextstep: files/stage
+description: READ로 파일을 직접 분석하고 COPY TO FILE로 조회 결과를 저장합니다.
+nextstep: files/access
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard
 
-DB 서버에 매일 새 CSV가 들어옵니다. 관리자는 입력 폴더를 읽기 전용으로 공유하고, 분석가는 그날의 측정값을 바로 조회해 보고서 폴더에 센서별 평균을 저장할 수 있습니다.
+센서 CSV에서 필요한 행만 읽고 평균을 Parquet로 저장해 봅니다. **DFQ**(Direct File Query)는 파일을 테이블처럼 조회합니다. **DFE**(Direct File Export)는 SELECT 결과를 새 파일에 씁니다. 테이블에 먼저 적재할 필요가 없습니다.
+
+{{< dbms-path "파일 데이터 처리" "서버 경로 · URI · STAGE" "DFQ · READ()" "SELECT · 집계" "DFE · COPY TO FILE" >}}
 
 {{< dbms-cards columns="3" >}}
-files/stage|① 공유 · STAGE|파일 위치에 이름을 붙이고 계정별로 읽기와 쓰기 허용
+files/access|① 파일에 접근하기|서버 경로, 원격 URI, 공유받은 STAGE 중에서 선택
 files/read|② 조회 · READ|테이블을 만들기 전에 원본 파일을 SQL로 분석
 files/export|③ 반출 · COPY TO FILE|필요한 열과 집계 결과를 새 파일로 저장
 {{< /dbms-cards >}}
 
-{{< dbms-figure "stage" >}}
+[STAGE 없이 CSV 첫 조회](/kr/dbms/files/read/getting-started/) · [08장에서 준비한 파일로 보고서 만들기](/kr/dbms/files/stage-analysis/)
 
-[센서 CSV 실습](/kr/dbms/files/stage/quick-start/)에서 공유부터 Parquet 반출까지 진행해 보세요. 서버 경로나 URI에 직접 접근할 권한이 있으면 STAGE 등록을 생략할 수 있습니다.
+## 5행을 읽고 합계 한 행만 저장하기 {#total}
+
+[첫 CSV 조회](/kr/dbms/files/read/getting-started/)의 `sensor.csv`와 [반출 실습](/kr/dbms/files/export/getting-started/#prepare-export)의 출력 폴더를 사용합니다. STAGE 없이 서버 경로로 실행하는 예입니다.
+
+```sql
+SELECT id, v FROM READ('/srv/dfq/sensor.csv') ORDER BY id;
+
+COPY (
+    SELECT COUNT(*) AS N, SUM(v) AS TOTAL FROM READ('/srv/dfq/sensor.csv')
+) TO FILE '/srv/export/total.parquet' FORMAT PARQUET;
+
+SELECT N, TOTAL FROM READ('/srv/export/total.parquet');
+```
+
+| N | TOTAL |
+|---:|---:|
+| 5 | 150 |
+
+첫 SELECT는 원본 5행을 보여 줍니다. COPY 안쪽의 SELECT가 합계 한 행을 만들고 마지막 SELECT가 저장된 값을 확인합니다. 재실행할 때는 두 곳의 `total.parquet`를 새 이름으로 바꾸세요.
 
 ## 작업에 맞는 SQL {#file-tasks}
 
 | 용도 | SQL | 실습 |
 |---|---|---|
-| 공유받은 위치에서 파일 찾기 | [LIST STAGE](/kr/dbms/sql/syntax/stage-syntax/#list) | [목록과 다음 페이지](/kr/dbms/files/stage/listing/) |
-| 폴더 탐색과 파일명 검색 | [SELECT · READ](/kr/dbms/sql/syntax/stage-syntax/#directory-select) | [화일 목록 처리](/kr/dbms/files/stage/listing/#explorer) |
+| 원본 그대로 복사 | [ALTER STAGE … COPY FILE](/kr/dbms/sql/syntax/stage-syntax/#file-actions) | [파일 백업](/kr/dbms/stage/backup/) |
+| 공유받은 위치에서 파일 찾기 | [LIST STAGE](/kr/dbms/sql/syntax/stage-syntax/#list) | [목록과 다음 페이지](/kr/dbms/stage/listing/) |
+| 폴더 탐색과 파일명 검색 | [SELECT · READ](/kr/dbms/sql/syntax/stage-syntax/#directory-select) | [파일 목록 처리](/kr/dbms/stage/listing/#explorer) |
 | 파일의 타입과 컬럼 확인 | [READ](/kr/dbms/sql/syntax/read-syntax/) | [CSV 첫 조회](/kr/dbms/getting-started/first-file/) |
 | 테이블에 직접 저장 | [COPY FROM FILE](/kr/dbms/sql/syntax/copy-syntax/#copy-from) | [열 이름으로 매핑](/kr/dbms/ingestion/copy/) |
 | 특정 행만 저장 | [INSERT SELECT](/kr/dbms/sql/syntax/dml-syntax/#insert-select) | [조건과 별칭 사용](/kr/dbms/ingestion/transform/) |

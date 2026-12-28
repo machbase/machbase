@@ -13,6 +13,8 @@ aliases:
 
 In Standard Edition, READ returns rows and columns. Use it like a table after `FROM` in a SELECT. To store the result in a table, use [INSERT SELECT](/dbms/sql/syntax/dml-syntax/#insert-select) or [COPY FROM FILE](/dbms/sql/syntax/copy-syntax/#copy-from).
 
+In the [stage example](/dbms/files/access/#shared), `@SYS.DATA/2026/` lists entries and `@SYS.DATA/2026/sensor.csv` returns CSV rows.
+
 ## Choose the input form {#choose-the-input-form}
 
 {{< sql_syntax name="read" >}}
@@ -20,7 +22,7 @@ In Standard Edition, READ returns rows and columns. Use it like a table after `F
 | Input | How to specify it | Examples |
 |---|---|---|
 | One file | Positional argument or `source=` | [Sensor CSV](/dbms/files/read/getting-started/) |
-| Shared file | `'@SYS.PLC_DATA/part-01.csv'` | [Stage paths](/dbms/files/stage/#path) |
+| Shared file | `'@SYS.PLC_DATA/part-01.csv'` | [Stage paths](/dbms/stage/#path) |
 | Stage directory | `READ('@SYS.LIST_LAB/logs/', 'stage.pattern=*.csv')` | [Recursive search and options](/dbms/sql/syntax/stage-syntax/#directory-options) |
 | Multiple files | Separate positional arguments or a `sources=` list | [Multiple inputs](/dbms/files/read/multiple-files/) |
 | URL or object storage | A URI accessible from the server | [Remote files](/dbms/files/read/remote-read/) |

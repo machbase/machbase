@@ -16,7 +16,7 @@ If a sensor collector can connect but cannot store readings, check privileges on
 | Task | Item to check |
 |---|---|
 | Log in with a new account | [Accounts and password policies](#create-user), [AUTH KEY](#auth-key) |
-| Share a location by name | [GRANT READ, WRITE ON STAGE](/dbms/sql/syntax/stage-syntax/#grant) · [File privileges](/dbms/files/stage/privileges/#actions) |
+| Share a location by name | [GRANT READ, WRITE ON STAGE](/dbms/sql/syntax/stage-syntax/#grant) · [File privileges](/dbms/stage/privileges/#actions) |
 | Write readings to another factory's database | `CONNECT` on the active database and [INSERT](#grant-revoke) on the target table |
 | Load a file on the server | [Directory READ](#server-directory-read-privilege) and table `INSERT` |
 | Query HTTP or S3 sources | [READ by endpoint and authentication method](#read-on-endpoint) |

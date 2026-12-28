@@ -44,6 +44,7 @@ aliases:
 | [LOG](/ja/dbms/tables/log/) | サーバーが行を受信した時刻をどう確認しますか。 | `/ja/dbms/tables/log/` |
 | [TRANSACTION](/ja/dbms/tables/transaction/) | 2 行の変更をまとめて取り消すにはどうしますか。 | `/ja/dbms/tables/transaction/` |
 | [LOOKUP](/ja/dbms/tables/lookup/) | 装置コードごとに基準値を検索するにはどうしますか。 | `/ja/dbms/tables/lookup/` |
+| [STAGE](/ja/dbms/stage/) | 共有ファイルをコピーまたは移動するには？ | `/ja/dbms/stage/` |
 | [DFQ](/ja/dbms/files/read/) | ファイルをロードする前に内容を読むにはどうしますか。 | `/ja/dbms/files/read/` |
 | [DFE](/ja/dbms/files/export/) | 検索結果を新しいファイルに保存するにはどうしますか。 | `/ja/dbms/files/export/` |
 | [COPY](/ja/dbms/sql/syntax/copy-syntax/) | 入力列の選択と名前によるマッピングはどう違いますか。 | `/ja/dbms/sql/syntax/copy-syntax/` |

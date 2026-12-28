@@ -11,8 +11,9 @@ description: 使用中のバージョン系列から読み、機能ごとに必�
 {{< dbms_since "v9.0.0" >}}
 
 - 作業に合わせて[時系列分析](/ja/dbms/query/)、[ファイル照会・出力](/ja/dbms/files/)、[ベクトル検索と知識検索](/ja/dbms/ai-search/)を確認します。
-- Standard Edition に[ステージ](/ja/dbms/files/stage/)を追加しました。保存先を名前で共有し、[READ・WRITE 権限](/ja/dbms/files/stage/privileges/)を管理できます。論理復元時に [INCLUDING STAGES](/ja/dbms/files/stage/operations/#restore) で有効化できます。
-- [ファイル一覧の操作](/ja/dbms/files/stage/listing/)では SELECT でステージのフォルダーを開き、ファイル名検索やサイズ集計ができます。
+- Standard Edition に[ステージ](/ja/dbms/stage/)を追加しました。保存先を名前で共有し、[READ・WRITE 権限](/ja/dbms/stage/privileges/)を管理できます。論理復元時に [INCLUDING STAGES](/ja/dbms/stage/operations/#restore) で有効化できます。
+- [ALTER STAGE](/ja/dbms/sql/syntax/stage-syntax/#file-actions) でファイルやフォルダーのコピー・移動・削除とフォルダー作成ができます。[バックアップ実習](/ja/dbms/stage/backup/)で確認します。
+- [ファイル一覧の操作](/ja/dbms/stage/listing/)では SELECT でステージのフォルダーを開き、ファイル名検索やサイズ集計ができます。
 - [SQL の実行単位](/ja/dbms/sql/syntax/#one-statement)、[エラーの分類](/ja/dbms/reference/sqlstate/)、[日付・時刻型](/ja/dbms/sql/types/)、[読み書きの境界](/ja/dbms/architecture/visibility/)を再度テストします。
 - TCP 接続終了時の送信待ち時間を [`TCP_LINGER_TIMEOUT`](/ja/dbms/reference/configuration/configuration/#tcp-linger-timeout) で指定できます。省略すると従来どおり直ちに閉じます。
 - [9.0 移行チェックリスト](/ja/dbms/whats-new/upgrade/)に従い、アプリとデータを分けて移行します。

@@ -41,7 +41,7 @@ only when you intend to replace an existing version in object storage.
 | Path or file URI | Create a new file | Syntax error |
 | S3 URI | Conditional creation | Create or replace |
 | HTTPS PUT | `If-None-Match: *` | Unconditional PUT |
-| [Stage](/dbms/files/stage/quick-start/#export) | New files only | Unsupported |
+| [Stage](/dbms/stage/quick-start/#export) | New files only | Unsupported |
 
 For `TO FILE '@SYS.REPORTS/avg.parquet'`, you need `WRITE` on a writable stage. An S3 stage uses its registered profile. You cannot override it with `WITH`. The following profile option applies to direct S3 URIs.
 

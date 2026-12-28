@@ -4,7 +4,9 @@ title: "所有者とアクセス権"
 weight: 50
 toc: true
 description: "ステージのモード、アカウントごとの権限、保存先のアクセス権を区別します。"
-nextstep: files/stage/operations
+nextstep: stage/file-actions
+aliases:
+  - /dbms/files/stage/privileges/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -26,16 +28,39 @@ nextstep: files/stage/operations
 
 | 操作 | ステージ権限 | 追加条件 |
 |---|---|---|
-| `LIST STAGE` · [SELECT](/ja/dbms/files/stage/listing/#browse) | READ | 保存先が一覧取得を許可 |
+| `LIST STAGE` · [SELECT](/ja/dbms/stage/listing/#browse) | READ | 保存先が一覧取得を許可 |
 | `READ()`、スキーマ確認 | READ | 元データを読み取れること |
 | `VALIDATE COPY`、`COPY … FROM FILE` | READ | 取り込み先の INSERT |
 | `COPY … TO FILE` | WRITE | READ WRITE モード、入力の照会権限、保存先の書き込み権限 |
 
 パスや URI を直接指定するときは [DIRECTORY・ENDPOINT 権限](/ja/dbms/reference/support-scope-constraints/privileges/#file-actions)を使います。`READ ON STAGE` だけでは物理パスを直接読めません。逆に `COPY ON DIRECTORY` だけでは `@SYS.REPORTS/…` に書き込めません。
 
+## 変更に必要な権限 {#changes}
+
+> **削除に注意**　`WRITE` だけでもパスが分かればファイルを削除できます。ファイルの変更は `ROLLBACK` で元に戻せません。
+
+| 操作 | 元または作業場所 | 宛先 |
+|---|---|---|
+| COPY FILE / DIRECTORY | READ | WRITE |
+| `file://` → STAGE | DIRECTORY READ | WRITE |
+| STAGE → `file://` | READ | DIRECTORY COPY |
+| RENAME FILE / DIRECTORY | READ + WRITE | WRITE |
+| DROP FILE | WRITE | — |
+| ADD DIRECTORY / DROP DIRECTORY RESTRICT | WRITE | — |
+| DROP DIRECTORY CASCADE | READ + WRITE | — |
+
+同じステージ内のコピーには両列の権限が必要です。WRITE だけの B は最初の文を実行できますが、次の文には READ も必要です。独立した例なので、削除可能なテスト用ファイルを指定してください。
+
+```sql
+ALTER STAGE SYS.DATA DROP FILE 'scratch.csv';
+ALTER STAGE SYS.DATA RENAME FILE 'draft.csv' TO 'final.csv';
+```
+
+READ ONLY では SYS や所有者も変更できません。保存先自体の権限も必要です。
+
 ## 書き込みの一時停止と個別の権限取り消し {#pause}
 
-[最初の実習](/ja/dbms/files/stage/quick-start/)で登録した REPORTS を変更します。出力後、登録を解除する前に SYS で 1 つずつ実行します。
+[最初の実習](/ja/dbms/stage/quick-start/)で登録した REPORTS を変更します。出力後、登録を解除する前に SYS で 1 つずつ実行します。
 
 ```sql
 ALTER STAGE REPORTS SET READ ONLY;

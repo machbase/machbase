@@ -18,7 +18,7 @@ aliases:
 
 | 실행할 작업 | 원본에 필요한 권한 | 출력에 필요한 권한 |
 |---|---|---|
-| [STAGE에 반출](/kr/dbms/files/stage/quick-start/#export) | 테이블 SELECT 또는 입력 STAGE의 READ | 출력 STAGE의 READ WRITE 모드와 WRITE 권한 |
+| [STAGE에 반출](/kr/dbms/stage/quick-start/#export) | 테이블 SELECT 또는 입력 STAGE의 READ | 출력 STAGE의 READ WRITE 모드와 WRITE 권한 |
 | 테이블·뷰 결과 반출 | SELECT | 대상 DIRECTORY 또는 ENDPOINT의 COPY |
 | 파일 형식 변환 | [원본 READ](/kr/dbms/files/read/operations/) | 직접 경로 COPY 또는 STAGE WRITE |
 | 저장한 파일을 다시 조회 | 방금 저장한 파일의 READ | 없음 |

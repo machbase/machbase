@@ -4,7 +4,9 @@ title: "소유자와 접근 권한"
 weight: 50
 toc: true
 description: "READ ONLY와 READ WRITE가 허용하는 작업, 계정별 권한과 저장소 권한을 구분합니다."
-nextstep: files/stage/operations
+nextstep: stage/file-actions
+aliases:
+  - /dbms/files/stage/privileges/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -27,7 +29,7 @@ nextstep: files/stage/operations
 
 | 작업 | STAGE 권한 | 추가 조건 |
 |---|---|---|
-| `LIST STAGE` · [SELECT](/kr/dbms/files/stage/listing/#browse) | READ | 저장소에서 목록 조회 허용 |
+| `LIST STAGE` · [SELECT](/kr/dbms/stage/listing/#browse) | READ | 저장소에서 목록 조회 허용 |
 | `READ()`, 스키마 확인 | READ | 원본 읽기 가능 |
 | `VALIDATE COPY`, `COPY … FROM FILE` | READ | 대상 테이블의 INSERT |
 | `COPY … TO FILE` | WRITE | READ WRITE 모드, 입력 조회 권한과 저장소 쓰기 권한 |
@@ -37,9 +39,32 @@ nextstep: files/stage/operations
 적용합니다. `READ ON STAGE`로는 물리 경로를 직접 읽을 수 없습니다. 반대로 `COPY ON DIRECTORY`를 받아도 `@SYS.REPORTS/…`에 쓸 권한이
 생기지 않습니다.
 
+## 파일 변경에 필요한 권한 {#changes}
+
+> **삭제 주의** — `WRITE`만 있어도 경로를 아는 파일을 삭제할 수 있습니다. 파일 변경은 `ROLLBACK`으로 되돌릴 수 없습니다.
+
+| 작업 | 원본 또는 작업 위치 | 대상 |
+|---|---|---|
+| COPY FILE / DIRECTORY | READ | WRITE |
+| `file://` → STAGE | DIRECTORY READ | WRITE |
+| STAGE → `file://` | READ | DIRECTORY COPY |
+| RENAME FILE / DIRECTORY | READ + WRITE | WRITE |
+| DROP FILE | WRITE | — |
+| ADD DIRECTORY / DROP DIRECTORY RESTRICT | WRITE | — |
+| DROP DIRECTORY CASCADE | READ + WRITE | — |
+
+같은 STAGE에서 복사하려면 두 열을 합쳐 READ와 WRITE가 모두 필요합니다. WRITE만 받은 B는 아래 첫 문장을 실행할 수 있지만 두 번째 문장은 READ가 없어 실패합니다. 각 예제는 별개이며 테스트용 파일만 지정하세요.
+
+```sql
+ALTER STAGE SYS.DATA DROP FILE 'scratch.csv';
+ALTER STAGE SYS.DATA RENAME FILE 'draft.csv' TO 'final.csv';
+```
+
+`READ ONLY`에서는 SYS와 소유자도 변경할 수 없습니다. 저장소 자체의 권한도 필요합니다.
+
 ## 전체 쓰기 일시 중지와 개별 회수 {#pause}
 
-다음 예제는 [첫 실습](/kr/dbms/files/stage/quick-start/)의 REPORTS에 변경을 가합니다. 반출을 마치고 등록을 해제하기 전에 SYS로 한 단계씩 실행하세요.
+다음 예제는 [첫 실습](/kr/dbms/stage/quick-start/)의 REPORTS에 변경을 가합니다. 반출을 마치고 등록을 해제하기 전에 SYS로 한 단계씩 실행하세요.
 
 ```sql
 ALTER STAGE REPORTS SET READ ONLY;

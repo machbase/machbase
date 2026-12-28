@@ -16,7 +16,8 @@ whats-new/upgrade|Migrate from 8.7 to 9.0|Check file compatibility, update appli
 ingestion/validate-load|Find and retry rejected rows|Check the file, load valid rows, and correct rejected ones.
 cookbook/building|Link equipment hierarchies to sensors|Calculate consumption per building without double counting.
 query/joins|Compare records with different timestamps|Distinguish prior readings, estimates, changes, and interval statistics.
-files|Share, query and export files|Share locations with STAGE and use SQL with remote files, arrays and images.
+stage|File sharing and management · STAGE|Share storage and browse, copy, move or delete files and directories.
+files|Direct file queries and exports · DFQ/DFE|Query files with READ and save the results with COPY TO FILE.
 ai-search|Search technical documents|Find maintenance evidence with keywords, vectors, and relationships.
 {{< /dbms-cards >}}
 
@@ -34,8 +35,9 @@ ai-search|Search technical documents|Find maintenance evidence with keywords, ve
 
 ## Query, load, and export files {#query-load-and-export-files}
 
-- **Share file locations.** Register a [stage](/dbms/files/stage/) and grant users read or write access. Refer to files by owner and name, as in `@SYS.PLC_DATA/part-01.csv`.
-- [Browse stage files](/dbms/files/stage/listing/) with SELECT, match file names and sum file sizes.
+- **Share file locations.** Register a [stage](/dbms/stage/) and grant users read or write access. Refer to files by owner and name, as in `@SYS.PLC_DATA/part-01.csv`.
+- [ALTER STAGE](/dbms/sql/syntax/stage-syntax/#file-actions) copies, moves and deletes files and directories and creates folders. Try the [backup tutorial](/dbms/stage/backup/).
+- [Browse stage files](/dbms/stage/listing/) with SELECT, match file names and sum file sizes.
 - **Query files.** Inspect the structure with [READ](/dbms/files/read/) before loading. You can read [multiple URIs](/dbms/files/read/multiple-files/) that use the same scheme together.
 - **Read raw bytes.** Retrieve [MCAP images](/dbms/cookbook/mcap-image/) without converting them to strings.
 - **Load data.** Check inputs to [COPY FROM FILE](/dbms/ingestion/copy/) and [INSERT SELECT](/dbms/ingestion/transform/) with `VALIDATE`.

@@ -17,7 +17,7 @@ DB サーバーが読み取れるパスでも、現在のユーザーの DB 権�
 | ユーザーの操作 | DB で確認する権限 | サーバー側の確認 |
 |---|---|---|
 | ローカルファイルまたは `file://` の読み込み | [READ ON DIRECTORY](#directory-privileges) | サーバー実行アカウントのファイル読み取り権限 |
-| `@所有者.名前/パス` の照会 | [READ ON STAGE](/ja/dbms/files/stage/privileges/#actions) | 所有者、有効状態、ファイルへのアクセス |
+| `@所有者.名前/パス` の照会 | [READ ON STAGE](/ja/dbms/stage/privileges/#actions) | 所有者、有効状態、ファイルへのアクセス |
 | HTTP、FTP、S3 での読み込み | [READ ON ENDPOINT](#endpoint-read-permissions) | 接続先アドレスと[認証設定](#remote-read-auth) |
 | VIEW 内の READ | VIEW を照会するユーザーの SELECT 権限と元データの READ 権限 | 実行時に元データが存在し、アクセス可能か |
 | 複数の URI の一括読み込み | [すべての接続先](#list-privileges) | 各ファイルの権限と有効期限 |

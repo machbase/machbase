@@ -4,12 +4,12 @@
     "oneselect"
   ],
   "inputs": {
-    "parse.ly": "3196cfce48b4b043d8abd923912ac3e1e5a231069383189c13200673beaf01f3",
-    "parse1.ly": "5c580ac5fa2b79f7651a672fc761148ab1671fb6793e75b3723c9934994a50b2",
+    "parse.ly": "00906a82f3871b8346dc870cc85444993d0c4dea509e6a2c08f8e5ec35cb97a2",
+    "parse1.ly": "e15226995e5e161ea5ba5a6ce6201623efb1e06a6ab1e1052d88d1281ea87dbb",
     "qppHintLexer.re": "0a0532e819fd37569b65e699d734ae00eac004e56141db411ae438f1bfa1b6bf",
     "qppHintParse.ly": "3c598e2397042b43392d3aca14e9bca9d36b3a5f4d8e01832977c37a55298350",
     "qppLexer.re": "8d6b73704e89830d9ff2f69d9705becc45b7c62395b2a23010edf0cb5b717837",
-    "qppStage.c": "83e64a589082b93c64e55b545cfaa0804cbe5886ce54a237ca02d62e54574b2b"
+    "qppStage.c": "5c2409c8a36e014f5a123bf0963efa0a33873eb81acc6c261b2c38fadad89a11"
   },
   "lexer": {
     "ABORT": "bd4701127659cc71",
@@ -308,7 +308,7 @@
       "case_exprlist": "a43c28315e2a6dff",
       "case_operand": "094cc838a6d2a0e6",
       "cast_array_target": "3b6893d60419be8a",
-      "cmd": "7b2e855ff25d2295",
+      "cmd": "3650b89c3cb040f4",
       "cmdlist": "bc344bb4d1f73ea7",
       "cmdx": "03f784ffd2891125",
       "col_constraint_lst": "0d17b6fa38ec204e",
@@ -494,6 +494,7 @@
       "splice_tie_columns": "fc94b0fdf8a83c3e",
       "splice_tie_keys": "3e11735a6ba76a0f",
       "stage_create": "1d11eccee8e9ca0f",
+      "stage_drop_mode": "5c450724241735bb",
       "stage_list": "c167e8aaa364a6f7",
       "stl_prefix": "94cf9ec149c6f8c4",
       "subsample_nulls_opt": "383837fbd98dfd6e",
@@ -557,7 +558,7 @@
       "case_exprlist": "a43c28315e2a6dff",
       "case_operand": "094cc838a6d2a0e6",
       "cast_array_target": "3b6893d60419be8a",
-      "cmd": "7b2e855ff25d2295",
+      "cmd": "3650b89c3cb040f4",
       "cmdlist": "bc344bb4d1f73ea7",
       "cmdx": "03f784ffd2891125",
       "col_constraint_lst": "0d17b6fa38ec204e",
@@ -743,6 +744,7 @@
       "splice_tie_columns": "fc94b0fdf8a83c3e",
       "splice_tie_keys": "3e11735a6ba76a0f",
       "stage_create": "1d11eccee8e9ca0f",
+      "stage_drop_mode": "5c450724241735bb",
       "stage_list": "c167e8aaa364a6f7",
       "stl_prefix": "94cf9ec149c6f8c4",
       "subsample_nulls_opt": "383837fbd98dfd6e",

@@ -4,7 +4,9 @@ title: "첫 번째 STAGE 실습"
 weight: 10
 toc: true
 description: "CSV 3행을 공유하고 센서별 평균 2행을 Parquet로 반출합니다. 이력이 필요하면 TAG 테이블에 적재합니다."
-nextstep: files/stage/manage
+nextstep: stage/manage
+aliases:
+  - /dbms/files/stage/quick-start/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -32,6 +34,8 @@ M2,2026-12-20T00:00:00Z,25.0
 
 ## 2. SYS로 두 위치 공유 {#register}
 
+> **삭제 주의** — `WRITE`만 있어도 경로를 아는 파일을 삭제할 수 있습니다. 파일 변경은 `ROLLBACK`으로 되돌릴 수 없습니다.
+
 [01-register.sql](/assets/dbms/stage/01-register.sql) · SYS
 
 ```sql
@@ -55,7 +59,7 @@ SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.PLC_DATA/' ORDER BY RELATIVE_PATH;
 ```
 
 `LIST STAGE`는 접두어가 맞는 하위 파일 전체를 대상으로 합니다. 마지막 `SELECT`는 폴더를 포함한 첫 단계만 보여 줍니다. `part-01.csv`의
-`ENTRY_TYPE`은 `FILE`입니다. [폴더별 비교](/kr/dbms/files/stage/listing/#browse)
+`ENTRY_TYPE`은 `FILE`입니다. [폴더별 비교](/kr/dbms/stage/listing/#browse)
 
 `SHOW STAGES`에서 다음 열을 비교합니다. `DESC`의 `LOCATION`과 `PROFILE`은 권한만 받은 사용자에게 표시되지 않습니다. `machsql -f`에서 `LIST` 결과가 표시되지 않으면 마지막 `SELECT`의 `RELATIVE_PATH`에서 `part-01.csv`를 확인하세요.
 
@@ -213,7 +217,7 @@ SELECT NAME, TO_TIMESTAMP(TIME) AS NS, VALUE FROM PLC_TX ORDER BY TIME;
 
 ## 7. 실습 정리 {#cleanup}
 
-[여러 파일 실습](/kr/dbms/files/stage/listing/#pages)을 계속하려면 등록을 유지하세요. 모든 실습이 끝나면 SYS가 **이번에 만든 STAGE만** 해제합니다.
+[여러 파일 실습](/kr/dbms/stage/listing/#pages)을 계속하려면 등록을 유지하세요. 모든 실습이 끝나면 SYS가 **이번에 만든 STAGE만** 해제합니다.
 
 ```sql
 DROP STAGE IF EXISTS REPORTS;

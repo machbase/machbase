@@ -718,5 +718,21 @@
   "두 권한을 함께 지정할 때는 쉼표로 구분하고 같은 권한을 반복하지 않습니다.": {
     "en": "Separate two privileges with a comma. Specify each privilege only once.",
     "ja": "2 つの権限はカンマで区切り、それぞれ 1 回だけ指定します。"
+  },
+  "원본 경로": {
+    "en": "source path",
+    "ja": "元のパス"
+  },
+  "대상 경로": {
+    "en": "target path",
+    "ja": "先のパス"
+  },
+  "경로": {
+    "en": "path",
+    "ja": "パス"
+  },
+  "경로는 작은따옴표로 묶습니다. 상대 경로는 STAGE 루트에서 시작합니다.": {
+    "en": "Enclose paths in single quotes. Relative paths start at the stage root.",
+    "ja": "パスは単一引用符で囲みます。相対パスの起点はステージのルートです。"
   }
 }

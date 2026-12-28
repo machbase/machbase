@@ -4,7 +4,9 @@ title: "ファイル一覧の操作"
 weight: 40
 toc: true
 description: "LIST STAGE、SELECT、READ を使って一覧の取得、フォルダーの探索、ファイル名検索、並べ替え、サイズ集計を試します。"
-nextstep: files/stage/privileges
+nextstep: stage/privileges
+aliases:
+  - /dbms/files/stage/listing/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -377,7 +379,7 @@ ORDER BY NAME, TIME LIMIT 10;
 | ファイル内の照会対象を確認 | [`mode=list`](/ja/dbms/files/read/inspect/) |
 | フォルダーの一覧 | `READ('@SYS.LIST_LAB/logs/')` |
 | [LeRobot データセット](/ja/dbms/files/read/formats/lerobot/)を読む | `READ('@SYS.MYSTAGE/robot/', 'format=lerobot')` |
-| [S3 の Parquet](/ja/dbms/files/stage/storage/#s3) の行を読む | `READ('@SYS.LAKE/2026/12/', 'format=parquet', 'source.mode=prefix')` |
+| [S3 の Parquet](/ja/dbms/stage/storage/#s3) の行を読む | `READ('@SYS.LAKE/2026/12/', 'format=parquet', 'source.mode=prefix')` |
 
 最後の 2 例には別のデータセットが必要です。末尾が `/` のステージパスで LeRobot の自動判別を利用していた場合は `format=lerobot` を追加してください。
 
@@ -396,7 +398,7 @@ ORDER BY NAME;
 
 ## 10. 複数ファイルのデータを処理する {#pages}
 
-[最初の実習](/ja/dbms/files/stage/quick-start/)の `PLC_DATA` に [part-02.csv](/assets/dbms/stage/part-02.csv) を追加します。最初のファイルは 3 行、次は 2 行です。両方を同じディレクトリに置き、ANALYST で実行します。
+[最初の実習](/ja/dbms/stage/quick-start/)の `PLC_DATA` に [part-02.csv](/assets/dbms/stage/part-02.csv) を追加します。最初のファイルは 3 行、次は 2 行です。両方を同じディレクトリに置き、ANALYST で実行します。
 
 ```sql
 LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 1;
@@ -450,7 +452,7 @@ SELECT * FROM READ('source=@SYS.PLC_DATA/day=2026-12-20/part-01.csv',
 
 ### 異なるステージの値を比較する {#join}
 
-[最初のレポート](/ja/dbms/files/stage/quick-start/#export)の平均と新しい測定値を比較します。両ステージの READ 権限が必要です。ファイルごとに `READ()` を使い、センサー名で結合します。
+[最初のレポート](/ja/dbms/stage/quick-start/#export)の平均と新しい測定値を比較します。両ステージの READ 権限が必要です。ファイルごとに `READ()` を使い、センサー名で結合します。
 
 ```sql
 SELECT P.NAME, P.VALUE, R.AVG_VALUE, P.VALUE - R.AVG_VALUE AS DELTA

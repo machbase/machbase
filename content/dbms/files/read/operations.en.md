@@ -18,7 +18,7 @@ Check permissions for the input location and the operation you intend to perform
 | Task | Database privileges to check | Server checks |
 |---|---|---|
 | Read a local file or `file://` URI | [READ ON DIRECTORY](#directory-privileges) | File read access for the server account |
-| Read `@owner.name/path` | [READ ON STAGE](/dbms/files/stage/privileges/#actions) | Owner, enabled state and file access |
+| Read `@owner.name/path` | [READ ON STAGE](/dbms/stage/privileges/#actions) | Owner, enabled state and file access |
 | Read over HTTP, FTP or S3 | [READ ON ENDPOINT](#endpoint-read-permissions) | Address and [authentication settings](#remote-read-auth) |
 | READ inside a VIEW | SELECT on the view and READ on the source for the user querying the view | Source exists and is accessible at execution time |
 | Read several URIs together | [Every endpoint](#list-privileges) | Permissions and expiration for each file |

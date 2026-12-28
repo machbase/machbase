@@ -22,7 +22,7 @@ READ('sources=ファイル1,ファイル2' [, 'オプション=値' ...])
 
 ## ファイル引数とオプション {#source-list}
 
-[ステージの一覧](/ja/dbms/files/stage/listing/#recursive)にはルートまたは末尾が `/` のディレクトリを 1 つ指定します。`stage.recursive=true` で下位も検索し、`stage.pattern=*.csv` でファイル名を絞ります。両方を省略すると直下のファイルとフォルダーが表示されます。[オプションの制約](/ja/dbms/sql/syntax/stage-syntax/#directory-options)を確認してください。
+[ステージの一覧](/ja/dbms/stage/listing/#recursive)にはルートまたは末尾が `/` のディレクトリを 1 つ指定します。`stage.recursive=true` で下位も検索し、`stage.pattern=*.csv` でファイル名を絞ります。両方を省略すると直下のファイルとフォルダーが表示されます。[オプションの制約](/ja/dbms/sql/syntax/stage-syntax/#directory-options)を確認してください。
 
 従来のローカル相対パスが `@` で始まる場合は `./@name/file.csv` のように `./` を付けてステージ参照と区別します。
 
@@ -31,7 +31,7 @@ READ('sources=ファイル1,ファイル2' [, 'オプション=値' ...])
 
 | 構文 | 処理 |
 |---|---|
-| `READ('@SYS.PLC_DATA/part-01.csv')` | [ステージ](/ja/dbms/files/stage/#path)から読み取り。`=` を含む場合は `source=@SYS.PLC_DATA/day=01/a.csv` と指定 |
+| `READ('@SYS.PLC_DATA/part-01.csv')` | [ステージ](/ja/dbms/stage/#path)から読み取り。`=` を含む場合は `source=@SYS.PLC_DATA/day=01/a.csv` と指定 |
 | `READ('A')`, `READ('source=A')` | 単一入力 |
 | `READ('A','B','format=csv')`, `READ('sources=A,B','format=csv')` | 2 ファイルに共通オプションを適用 |
 | `READ('A,B')`, `READ('source=A,B')` | カンマを含む 1 つのパス |

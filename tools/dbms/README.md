@@ -165,8 +165,14 @@ python3 tools/dbms/time_series.py --results "$VERIFY"
 1. SYS로 등록하고 ANALYST로 `02-read.sql`을 실행합니다. M1 2건·22.0, M2 1건·25.0을 확인합니다.
 2. `03-validate.sql`에서 VALID·NOT_APPLIED, 유효 3행·삽입 0행을 확인한 후 `04-load.sql`을 한 번 실행합니다.
 3. `05-export.sql`로 저장한 두 행을 다시 읽습니다. 같은 파일명으로 반출하면 기존 파일이 보존되어야 합니다.
-4. [목록과 JOIN](../../content/dbms/files/stage/listing.kr.md), [실효 권한](../../content/dbms/files/stage/privileges.kr.md),
-   [복원 상태](../../content/dbms/files/stage/operations.kr.md)를 확인합니다. 다른 실습과 경로·사용자·DB를 공유하지 않습니다.
+4. [목록과 JOIN](../../content/dbms/stage/listing.kr.md), [실효 권한](../../content/dbms/stage/privileges.kr.md),
+   [복원 상태](../../content/dbms/stage/operations.kr.md)를 확인합니다. 다른 실습과 경로·사용자·DB를 공유하지 않습니다.
+
+[08장 백업](../../content/dbms/stage/backup.kr.md)과 [09장 보고서](../../content/dbms/files/stage-analysis.kr.md)는
+위 실습과 별도로 DATA, LAB_BACKUP, REPORTS가 없는 DB에서 실행합니다. SYS로 `06-register.sql`을 실행한 후
+B로 `07-backup.sql`을 실행하고 원본과 반입·반출·백업 파일의 바이트를 대조합니다.
+`08-analyze.sql`의 두 평균을 확인한 뒤에만 `09-cleanup.sql`을 실행합니다.
+`check.py`는 3개 언어의 본문과 다운로드용 SQL 4개가 일치하는지 검사합니다.
 
 목록 실습의 `list-lab.zip`은 PLC_DATA와 분리한 빈 폴더에 풀어 SYS.LIST_LAB으로 등록합니다.
 `list-files.sql`은 LIST 실습, `select-stage.sql`은 SELECT·DESC 실습입니다. JDBC 예제는

@@ -10,7 +10,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-共有ファイルでも `VALIDATE COPY` の直後に同じ接続で `V$INSERT_RESULT` と `V$INSERT_ERRORS` を確認します。[ステージの 3 行を検証する実習](/ja/dbms/files/stage/quick-start/#load)で有効行と挿入行を比較できます。
+共有ファイルでも `VALIDATE COPY` の直後に同じ接続で `V$INSERT_RESULT` と `V$INSERT_ERRORS` を確認します。[ステージの 3 行を検証する実習](/ja/dbms/stage/quick-start/#load)で有効行と挿入行を比較できます。
 
 下の図で検証と取込を順に選択してください。同じファイルを読んでも実際に書き込む件数は変わります。
 

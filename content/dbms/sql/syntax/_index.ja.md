@@ -52,7 +52,7 @@ SELECT E'a\n;b' /* ; */;
 | 構文 | 分類 | 説明 |
 |------|------|------|
 | [CREATE TABLE](/ja/dbms/sql/syntax/ddl-syntax/#create-table) | DDL | LOG/TAG/LOOKUP/VOLATILE/TRANSACTION テーブルの作成 |
-| [STAGE](/ja/dbms/sql/syntax/stage-syntax/) | DDL・権限 | ファイルの場所の登録と共有 |
+| [STAGE](/ja/dbms/sql/syntax/stage-syntax/) | DDL・権限 | 場所の共有とファイル・ディレクトリ操作 |
 | [DROP TABLE](/ja/dbms/sql/syntax/ddl-syntax/#drop-table) | DDL | テーブルの削除 |
 | [ALTER TABLE](/ja/dbms/sql/syntax/ddl-syntax/#alter-table) | DDL | テーブルスキーマの変更（列の追加・削除・変更・名前変更） |
 | [TRUNCATE TABLE](/ja/dbms/sql/syntax/ddl-syntax/#truncate-table) | DDL | テーブルの全データを削除 |
@@ -125,11 +125,11 @@ SELECT E'a\n;b' /* ; */;
 - [ベクトル、テキスト、Hybrid 検索](/ja/dbms/sql/syntax/search-syntax/)
 - [再帰 CTE](/ja/dbms/sql/syntax/cte-syntax/#recursive-cte)
 
-## ファイルの場所を共有する STAGE {#stage}
+## STAGE でファイルを共有・管理する {#stage}
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-[STAGE の構文と構文図](/ja/dbms/sql/syntax/stage-syntax/)・[共有ファイルを開く](/ja/dbms/files/stage/#shared)・[一覧と複数ファイル](/ja/dbms/files/stage/listing/)
+[STAGE の構文と構文図](/ja/dbms/sql/syntax/stage-syntax/)・[共有ファイルを開く](/ja/dbms/stage/#shared)・[一覧と複数ファイル](/ja/dbms/stage/listing/) · [ALTER STAGE … FILE / DIRECTORY](/ja/dbms/sql/syntax/stage-syntax/#file-actions)
 
 ## DFQ によるファイルの直接照会 {#direct-file-query-with-dfq}
 

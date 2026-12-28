@@ -15,6 +15,8 @@ Standard Edition에서 READ는 행과 열을 반환합니다. SELECT의 `FROM` �
 지정하세요. 조회 결과를 테이블에 넣으려면 [INSERT SELECT](/kr/dbms/sql/syntax/dml-syntax/#insert-select)나
 [COPY FROM FILE](/kr/dbms/sql/syntax/copy-syntax/#copy-from)을 사용합니다.
 
+[STAGE 예제](/kr/dbms/files/access/#shared)에서 `@SYS.DATA/2026/`는 폴더 목록을, `@SYS.DATA/2026/sensor.csv`는 CSV의 행을 반환합니다.
+
 ## 입력 형식 선택
 
 {{< sql_syntax name="read" >}}
@@ -22,7 +24,7 @@ Standard Edition에서 READ는 행과 열을 반환합니다. SELECT의 `FROM` �
 | 입력 | 지정 방식 | 예제 |
 |---|---|---|
 | 파일 한 개 | 위치 인자 또는 `source=` | [센서 CSV](/kr/dbms/files/read/getting-started/) |
-| 공유 파일 | `'@SYS.PLC_DATA/part-01.csv'` | [STAGE 상대 경로](/kr/dbms/files/stage/#path) |
+| 공유 파일 | `'@SYS.PLC_DATA/part-01.csv'` | [STAGE 상대 경로](/kr/dbms/stage/#path) |
 | STAGE 폴더 목록 | `READ('@SYS.LIST_LAB/logs/', 'stage.pattern=*.csv')` | [재귀 탐색과 옵션](/kr/dbms/sql/syntax/stage-syntax/#directory-options) |
 | 여러 파일 | 개별 위치 인자 또는 `sources=` 목록 | [다중 입력](/kr/dbms/files/read/multiple-files/) |
 | URL·객체 저장소 | 서버에서 접근할 수 있는 URI | [원격 파일](/kr/dbms/files/read/remote-read/) |

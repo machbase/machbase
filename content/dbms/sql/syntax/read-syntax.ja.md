@@ -13,6 +13,8 @@ aliases:
 
 Standard Edition の READ は行と列を返します。SELECT の `FROM` の後にテーブルと同じように指定してください。検索結果をテーブルに入れるには[INSERT SELECT](/ja/dbms/sql/syntax/dml-syntax/#insert-select)または[COPY FROM FILE](/ja/dbms/sql/syntax/copy-syntax/#copy-from)を使います。
 
+[ステージの例](/ja/dbms/files/access/#shared)で `@SYS.DATA/2026/` は一覧を、`@SYS.DATA/2026/sensor.csv` は CSV の行を返します。
+
 ## 入力形式の選択 {#choose-the-input-form}
 
 {{< sql_syntax name="read" >}}
@@ -20,7 +22,7 @@ Standard Edition の READ は行と列を返します。SELECT の `FROM` の後
 | 入力 | 指定方法 | 使用例 |
 |---|---|---|
 | ファイル 1 つ | 位置引数または `source=` | [センサー CSV](/ja/dbms/files/read/getting-started/) |
-| 共有ファイル | `'@SYS.PLC_DATA/part-01.csv'` | [ステージの相対パス](/ja/dbms/files/stage/#path) |
+| 共有ファイル | `'@SYS.PLC_DATA/part-01.csv'` | [ステージの相対パス](/ja/dbms/stage/#path) |
 | ステージの一覧 | `READ('@SYS.LIST_LAB/logs/', 'stage.pattern=*.csv')` | [再帰検索とオプション](/ja/dbms/sql/syntax/stage-syntax/#directory-options) |
 | 複数のファイル | 個別の位置引数または `sources=` リスト | [複数の入力](/ja/dbms/files/read/multiple-files/) |
 | URL・オブジェクトストレージ | サーバーがアクセスできる URI | [リモートファイル](/ja/dbms/files/read/remote-read/) |

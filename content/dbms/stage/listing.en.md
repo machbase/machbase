@@ -4,7 +4,9 @@ title: "Working with file listings"
 weight: 40
 toc: true
 description: "Use LIST STAGE, SELECT and READ to browse folders, find files and sum their sizes."
-nextstep: files/stage/privileges
+nextstep: stage/privileges
+aliases:
+  - /dbms/files/stage/listing/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -427,7 +429,7 @@ what you get.
 | Inspect targets inside a file | [`mode=list`](/dbms/files/read/inspect/) |
 | List a folder | `READ('@SYS.LIST_LAB/logs/')` |
 | Read a [LeRobot dataset](/dbms/files/read/formats/lerobot/) | `READ('@SYS.MYSTAGE/robot/', 'format=lerobot')` |
-| Read [Parquet rows on S3](/dbms/files/stage/storage/#s3) | `READ('@SYS.LAKE/2026/12/', 'format=parquet', 'source.mode=prefix')` |
+| Read [Parquet rows on S3](/dbms/stage/storage/#s3) | `READ('@SYS.LAKE/2026/12/', 'format=parquet', 'source.mode=prefix')` |
 
 The last two examples require separate datasets. If you relied on automatic LeRobot detection for a
 stage path ending in `/`, add `format=lerobot`.
@@ -451,7 +453,7 @@ files remain. The following examples use `PLC_DATA` and `REPORTS` from the first
 ## 10. Work with data from multiple files {#pages}
 
 Add [part-02.csv](/assets/dbms/stage/part-02.csv) to the `PLC_DATA` directory from the
-[first exercise](/dbms/files/stage/quick-start/). The first file has three rows and the second has
+[first exercise](/dbms/stage/quick-start/). The first file has three rows and the second has
 two. Run the queries as ANALYST against that same directory.
 
 ```sql
@@ -511,7 +513,7 @@ Check [formats, column layouts and compression](/dbms/files/read/multiple-files/
 
 ### Compare values across stages {#join}
 
-Compare the averages in the [first report](/dbms/files/stage/quick-start/#export) with new readings.
+Compare the averages in the [first report](/dbms/stage/quick-start/#export) with new readings.
 You need READ on both stages. Open each file with its own `READ()` and join on the sensor name.
 
 ```sql

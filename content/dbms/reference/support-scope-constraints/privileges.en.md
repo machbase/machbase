@@ -61,13 +61,13 @@ Table privileges control DML on a specific table.
 | `READ ON DIRECTORY` | Read local files in the specified server directory and its subdirectories. |
 | `READ ON ENDPOINT` | Read remote files when both the connection address and authentication source match. |
 | `READ ON STAGE` | List files and read schemas and data in a stage |
-| `WRITE ON STAGE` | Create files in READ WRITE mode. Reading needs a separate grant. |
+| `WRITE ON STAGE` | Create or delete files and empty directories. [Moves and recursive deletion](/dbms/stage/privileges/#changes) also require READ. |
 
 In Standard Edition, privileges are granted per current database and per user. Reading through a view applies the executing user's READ privileges as well. For the granting, revoking, and verification procedures, see [DFQ file reads](/dbms/operations/security/privileges/#dfq-file-reads).
 
 ### Privileges for file operations {#file-actions}
 
-In 9.0 Standard, input files require `READ`. For output, grant `COPY` on the direct location or `WRITE` on the [stage](/dbms/files/stage/privileges/#actions). These grants are independent.
+In 9.0 Standard, input files require `READ`. For output, grant `COPY` on the direct location or `WRITE` on the [stage](/dbms/stage/privileges/#actions). These grants are independent.
 
 | Task | Check on input | Check on output |
 |---|---|---|

@@ -43,6 +43,7 @@ aliases:
 | [LOG](/kr/dbms/tables/log/) | 서버가 받은 시각을 확인하려면? | `/kr/dbms/tables/log/` |
 | [TRANSACTION](/kr/dbms/tables/transaction/) | 두 행의 변경을 함께 취소하려면? | `/kr/dbms/tables/transaction/` |
 | [LOOKUP](/kr/dbms/tables/lookup/) | 장비 코드별 기준값을 조회하려면? | `/kr/dbms/tables/lookup/` |
+| [STAGE](/kr/dbms/stage/) | 공유 파일을 복사하거나 옮기려면? | `/kr/dbms/stage/` |
 | [DFQ](/kr/dbms/files/read/) | 파일을 적재하기 전에 내용을 읽으려면? | `/kr/dbms/files/read/` |
 | [DFE](/kr/dbms/files/export/) | 조회 결과를 새 파일로 저장하려면? | `/kr/dbms/files/export/` |
 | [COPY](/kr/dbms/sql/syntax/copy-syntax/) | 입력 열 선택과 이름 매핑을 구분하려면? | `/kr/dbms/sql/syntax/copy-syntax/` |

@@ -19,11 +19,13 @@ aliases:
 | 필요한 행만 고르거나 변환 | [INSERT ... SELECT](/kr/dbms/sql/syntax/dml-syntax/#insert-select) | SELECT 결과를 대상에 추가 |
 | 조회 결과를 저장 | [COPY (SELECT ...) TO FILE](#copy-to) | 로컬 파일이나 원격 객체 하나를 생성 |
 
+원본 바이트를 그대로 복사하려면 [ALTER STAGE … COPY FILE](/kr/dbms/stage/file-actions/)을 사용합니다. CSV를 Parquet로 바꾸려면 [READ와 COPY TO FILE](/kr/dbms/files/stage-analysis/)을 조합합니다.
+
 ## COPY FROM FILE {#copy-from}
 
 {{< sql_syntax name="copy-from-file" >}}
 
-[STAGE 입력](/kr/dbms/files/stage/quick-start/#load)은 `FROM FILE '@SYS.PLC_DATA/part-01.csv'`처럼 지정합니다. 같은 STAGE의 여러 파일을 지정할 수 있습니다. 원본에는 READ, 대상 테이블에는 INSERT가 필요합니다.
+[STAGE 입력](/kr/dbms/stage/quick-start/#load)은 `FROM FILE '@SYS.PLC_DATA/part-01.csv'`처럼 지정합니다. 같은 STAGE의 여러 파일을 지정할 수 있습니다. 원본에는 READ, 대상 테이블에는 INSERT가 필요합니다.
 
 [파일 적재 실습](/kr/dbms/ingestion/validate-load/) · [권한 설정](/kr/dbms/files/read/operations/#load-access)
 
@@ -102,7 +104,7 @@ SELECT를 괄호로 감싸고 서버 경로나 URI 하나를 작은따옴표로 
 | 경로 또는 file URI | 새 파일 생성 | 문법 오류 |
 | S3 URI | 조건부 생성 | 생성 또는 교체 |
 | HTTPS PUT | `If-None-Match: *` | 조건 없는 PUT |
-| [STAGE](/kr/dbms/files/stage/quick-start/#export) | 새 파일만 생성 | 사용 불가 |
+| [STAGE](/kr/dbms/stage/quick-start/#export) | 새 파일만 생성 | 사용 불가 |
 
 `TO FILE '@SYS.REPORTS/avg.parquet'`에는 쓰기 가능한 STAGE의 `WRITE` 권한이 필요합니다. S3 STAGE에서는 등록된 프로필을 사용하므로 `WITH`로 교체할 수 없습니다. 다음 프로필 옵션은 S3 URI를 직접 쓸 때 적용합니다.
 

@@ -51,7 +51,7 @@ For example, to check a CSV in `/srv/dfq` before loading it into `SYS.ZZ_MAP`, g
 | Table | `ALL` | Four table DML privileges |
 | Server directory | [`READ ON DIRECTORY`](#dfq-file-reads) | Reading local files in that directory and its subdirectories with DFQ |
 | Remote endpoint | [`READ ON ENDPOINT`](#dfq-file-reads) | Reading remote DFQ files via a permitted connection address and authentication source |
-| Stage | [`READ` · `WRITE`](#stage-access) | List or read files, or create a file in a named location |
+| Stage | [`READ` · `WRITE`](#stage-access) | List, read, create, move and delete entries at a named location |
 
 Database `ALL` excludes table DML and `MOUNT`. Table `ALL` excludes database administration. A grant cannot enable DML that the table type does not support. For example, LOG tables do not support `UPDATE`. DFQ `READ` is outside `ALL`. Grant it separately on each directory, endpoint or stage.
 
@@ -234,16 +234,18 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 ## Share a location through a stage {#stage-access}
 
+> **Deletion risk.** With `WRITE` alone, a user who knows a file path can delete it. `ROLLBACK` cannot undo file changes.
+
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-To share daily files, have SYS [register the root once](/dbms/files/stage/manage/). Grant readers READ on the input stage and report writers WRITE on a separate output stage. Writers also need READ on the output to check their reports.
+To share daily files, have SYS [register the root once](/dbms/stage/manage/). Grant readers READ on the input stage and report writers WRITE on a separate output stage. Writers also need READ on the output to check their reports.
 
 ```sql
 GRANT READ ON STAGE SYS.PLC_DATA TO ANALYST;
 GRANT READ, WRITE ON STAGE SYS.REPORTS TO ANALYST;
 ```
 
-Check whether the SQL uses `@SYS.PLC_DATA/…` or a direct path. When revoking access, check [explicit stage grants](/dbms/reference/system-catalog/meta/#stage-grants) and the DIRECTORY and ENDPOINT grants below separately. [Pause writes or revoke a grant](/dbms/files/stage/privileges/#pause)
+Check whether the SQL uses `@SYS.PLC_DATA/…` or a direct path. When revoking access, check [explicit stage grants](/dbms/reference/system-catalog/meta/#stage-grants) and the DIRECTORY and ENDPOINT grants below separately. [Pause writes or revoke a grant](/dbms/stage/privileges/#pause)
 
 ## DFQ file reads {#dfq-file-reads}
 

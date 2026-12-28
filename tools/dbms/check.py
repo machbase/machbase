@@ -145,7 +145,14 @@ def audit_page(root, f, prefix, lang, url, errors):
         step = re.search(r'^nextstep:\s*([^\s]+)', header, re.M)
         if not step or not (root / prefix.strip('/') / step[1].strip('/') / 'index.html').is_file():
             errors.append((url, 'next step'))
-    if rel == 'files/stage/listing/':
+    if rel in ('stage/backup/', 'files/stage-analysis/'):
+        downloads = (['06-register', '07-backup', '09-cleanup'] if rel == 'stage/backup/'
+                     else ['08-analyze'])
+        for stem in downloads:
+            sql = (MATERIAL / 'stage' / (stem + '.sql')).read_text()
+            if f'(/assets/dbms/stage/{stem}.sql)\n\n```sql\n{sql}```' not in raw:
+                errors.append((url, 'stage tutorial SQL differs from download', stem))
+    if rel == 'stage/listing/':
         # Only the SELECT walkthrough belongs in the new download. LIST has its own file.
         examples = raw.partition('{#browse}')[2].partition('{#open-file}')[0]
         blocks = re.findall(r'(?ms)^`{3}sql\n(.*?)^`{3}', examples)
@@ -337,7 +344,7 @@ def check(root, preview=False):
         counts[lang] = dict(aliases=sum(dest in paths for dest in aliases.values()), old_sections=old_sections,
                             pages=len(paths), markdown=md, cookbook=guides, start_assets=len(materials),
                             rails=len(rails), labs=len(labs), lab_placements=actions)
-        if (len(labs), len(rails), guides) != (15, 73, 31):
+        if (len(labs), len(rails), guides) != (15, 75, 31):
             errors.append((lang, 'unexpected lab / grammar / recipe coverage'))
     for old, dest in aliases.items():
         file = root / old.lstrip('/') / 'index.html'

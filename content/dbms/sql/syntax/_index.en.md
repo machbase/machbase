@@ -56,7 +56,7 @@ time with JDBC addBatch() and run executeBatch().
 | Statement | Category | Description |
 |------|------|------|
 | [CREATE TABLE](/dbms/sql/syntax/ddl-syntax/#create-table) | DDL | Create LOG/TAG/LOOKUP/VOLATILE/TRANSACTION tables |
-| [STAGE](/dbms/sql/syntax/stage-syntax/) | DDL · Privileges | Register and share file locations |
+| [STAGE](/dbms/sql/syntax/stage-syntax/) | DDL · Privileges | Share locations and manage files and directories |
 | [DROP TABLE](/dbms/sql/syntax/ddl-syntax/#drop-table) | DDL | Drop tables |
 | [ALTER TABLE](/dbms/sql/syntax/ddl-syntax/#alter-table) | DDL | Add, drop, modify, or rename table columns |
 | [TRUNCATE TABLE](/dbms/sql/syntax/ddl-syntax/#truncate-table) | DDL | Delete all table data |
@@ -129,11 +129,11 @@ This dictionary uses the following Backus–Naur Form (BNF) conventions.
 - [Vector, text, and Hybrid search](/dbms/sql/syntax/search-syntax/)
 - [Recursive CTE](/dbms/sql/syntax/cte-syntax/#recursive-cte)
 
-## Share file locations with STAGE {#stage}
+## Share and manage files with STAGE {#stage}
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-[STAGE commands and diagrams](/dbms/sql/syntax/stage-syntax/) · [Open a shared file](/dbms/files/stage/#shared) · [List and combine files](/dbms/files/stage/listing/)
+[STAGE commands and diagrams](/dbms/sql/syntax/stage-syntax/) · [Open a shared file](/dbms/stage/#shared) · [List and combine files](/dbms/stage/listing/) · [ALTER STAGE … FILE / DIRECTORY](/dbms/sql/syntax/stage-syntax/#file-actions)
 
 ## Direct file query with DFQ {#direct-file-query-with-dfq}
 

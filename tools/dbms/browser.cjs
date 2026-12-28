@@ -27,12 +27,14 @@ async function page(browser,width,mode){
   return p;
 }
 const tests=[
- ['STAGE','files/stage/'], ['CREATE STAGE','sql/syntax/stage-syntax/','#create'],
+ ['STAGE','stage/'], ['CREATE STAGE','sql/syntax/stage-syntax/','#create'],
  ['LIST STAGE','sql/syntax/stage-syntax/','#list'],
- ['stage.recursive','files/stage/listing/','#recursive'],
- ['stage.pattern','files/stage/listing/','#recursive'],
+ ['COPY FILE','stage/file-actions/'], ['DROP DIRECTORY','stage/directory-actions/'],
+ ['PARTIAL_SUCCESS','stage/operations/','#partial'],
+ ['stage.recursive','stage/listing/','#recursive'],
+ ['stage.pattern','stage/listing/','#recursive'],
  ['INCLUDING STAGES','sql/syntax/backup-restore-mount-syntax/','#restore'],
- [{kr:'화일 공유',en:'file sharing',ja:'ファイル共有'},'files/stage/'],
+ [{kr:'화일 공유',en:'file sharing',ja:'ファイル共有'},'stage/'],
  ['M$SYS_STAGES','reference/system-catalog/meta/','#stages'],
  ['M$SYS_STAGE_GRANTS','reference/system-catalog/meta/','#stage-grants'],
  ['VWAP','cookbook/finance/'],['CPU','cookbook/it/'],['manufacturing','cookbook/manufacturing/'],
@@ -213,7 +215,7 @@ async function switchLanguages(browser){
 }
 
 async function stageBrowser(p) {
- await p.goto(root+path+'files/stage/listing/#explorer',{waitUntil:'load'});
+ await p.goto(root+path+'stage/listing/#explorer',{waitUntil:'load'});
  const lab=p.locator('[data-lab="stage"]');
  const paths=()=>lab.locator('.stage-list tbody td:first-child').allTextContents();
  const field=lab.locator('.lab-inputs select');
@@ -405,12 +407,17 @@ async function inspect(browser,urls,width,mode){
      if(document.querySelectorAll('h1').length!==1)a.push('heading');
      if(q('#dbms-nav [aria-current=page]').length!==1)a.push('active menu entry');
      const numbers=q('#dbms-tree .chapter-number');
-     if(numbers.length!==17 || numbers.some((el,i)=>el.textContent!==String(i+1).padStart(2,'0')))
+     if(numbers.length!==18 || numbers.some((el,i)=>el.textContent!==String(i+1).padStart(2,'0')))
        a.push('chapter numbering across sidebar groups');
+     const chapters=q('#dbms-tree .top-item');
+     for(const [index,slug] of [[7,'stage'],[8,'files']]){
+       if(!chapters[index]?.querySelector('a')?.pathname.endsWith('/dbms/'+slug+'/'))
+         a.push('chapter order '+slug);
+     }
      if(location.pathname.endsWith('/dbms/files/')){
-       const expected=['stage','read','export'].map(part=>location.pathname+part+'/');
+       const expected=['access','read','export'].map(part=>location.pathname+part+'/');
        const cards=q('article .nav-cards-three > a');
-       const menu=q('#dbms-tree .top-item')[7];
+       const menu=q('#dbms-tree .top-item')[8];
        const links=Array.from(menu.querySelectorAll('a')).filter(el=>expected.includes(el.pathname));
        for(const group of [cards,links]){
          if(group.length!==3 || group.some((el,i)=>el.pathname!==expected[i]))a.push('file workflow order');
@@ -455,7 +462,8 @@ async function inspect(browser,urls,width,mode){
      const p=await page(browser,1400,'light');
      const ix=await (await p.request.get(root+path+'search.json')).json();
      await p.close();
-     const urls=ix.map(row=>row.url).filter(u=>all || u.startsWith(path+'files/stage/') ||
+     const urls=ix.map(row=>row.url).filter(u=>all || u.startsWith(path+'stage/') ||
+       ['files/access/','files/stage-analysis/'].some(slug=>u===path+slug) ||
        /\/(dbms|sql|grammar|files|stage-syntax|copy-syntax|before-stop|edge-platform|interpolate|rollup|python|spike|validate-load|express-3038|first-file|tag|getting-started|array|boolean|manual-map|hybrid-search|functions-full|ranges|press-incident|error-codes|license|subsample|graph-search)\/$/.test(u));
      const jobs=[];
      for(const [width,mode] of screens){

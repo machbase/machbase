@@ -17,7 +17,7 @@ aliases:
 | 작업 | 확인할 항목 |
 |---|---|
 | 새 계정으로 로그인 | [계정과 비밀번호 정책](#create-user), [AUTH KEY](#auth-key) |
-| 위치를 이름으로 공유 | [GRANT READ, WRITE ON STAGE](/kr/dbms/sql/syntax/stage-syntax/#grant) · [파일 권한 비교](/kr/dbms/files/stage/privileges/#actions) |
+| 위치를 이름으로 공유 | [GRANT READ, WRITE ON STAGE](/kr/dbms/sql/syntax/stage-syntax/#grant) · [파일 권한 비교](/kr/dbms/stage/privileges/#actions) |
 | 다른 공장의 DB에 값 기록 | 활성 DB의 `CONNECT`와 대상 테이블의 [INSERT](#grant-revoke) |
 | 서버의 파일을 읽어 적재 | [디렉터리 READ](#서버-디렉터리-read-권한)와 테이블 `INSERT` |
 | HTTP·S3 원본 조회 | [원격 주소와 인증 방식별 READ](#read-on-endpoint) |

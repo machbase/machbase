@@ -18,7 +18,7 @@ DB 서버가 읽을 수 있는 경로여도 현재 사용자의 DB 권한에 따
 | 사용자의 작업 | DB에서 확인할 권한 | 서버 측 확인 |
 |---|---|---|
 | 로컬 파일이나 `file://` 조회 | [READ ON DIRECTORY](#디렉터리-권한) | 실행 계정의 파일 읽기 권한 |
-| `@소유자.이름/경로` 조회 | [READ ON STAGE](/kr/dbms/files/stage/privileges/#actions) | 소유자, 활성 상태와 실제 파일 접근 |
+| `@소유자.이름/경로` 조회 | [READ ON STAGE](/kr/dbms/stage/privileges/#actions) | 소유자, 활성 상태와 실제 파일 접근 |
 | HTTP·FTP·S3 조회 | [READ ON ENDPOINT](#endpoint-read-permissions) | 접속 주소와 [인증 설정](#remote-read-auth) |
 | VIEW 안의 READ | VIEW를 조회하는 계정의 SELECT 및 원본 READ | 실행 시점의 원본 존재와 접근 가능 여부 |
 | 여러 URI를 함께 조회 | [모든 접속 주소](#list-privileges) | 각 파일의 권한과 유효 기간 |

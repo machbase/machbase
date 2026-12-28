@@ -19,11 +19,13 @@ aliases:
 | Select or transform rows | [INSERT ... SELECT](/dbms/sql/syntax/dml-syntax/#insert-select) | Adds the SELECT result to the target |
 | Save a query result | [COPY (SELECT ...) TO FILE](#copy-to) | Creates one local file or remote object |
 
+Use [ALTER STAGE … COPY FILE](/dbms/stage/file-actions/) to preserve the original bytes. For CSV to Parquet conversion, combine [READ and COPY TO FILE](/dbms/files/stage-analysis/).
+
 ## COPY FROM FILE {#copy-from}
 
 {{< sql_syntax name="copy-from-file" >}}
 
-For [stage input](/dbms/files/stage/quick-start/#load), write `FROM FILE '@SYS.PLC_DATA/part-01.csv'`. You can list several files in one stage. You need READ on the source and INSERT on the target table.
+For [stage input](/dbms/stage/quick-start/#load), write `FROM FILE '@SYS.PLC_DATA/part-01.csv'`. You can list several files in one stage. You need READ on the source and INSERT on the target table.
 
 [Load tutorial](/dbms/ingestion/validate-load/) · [Permissions](/dbms/files/read/operations/#load-access)
 
@@ -93,7 +95,7 @@ means omission.
 | Path or file URI | New file | Syntax error |
 | S3 URI | Conditional create | Create or replace |
 | HTTPS PUT | `If-None-Match: *` | Unconditional PUT |
-| [Stage](/dbms/files/stage/quick-start/#export) | New files only | Unsupported |
+| [Stage](/dbms/stage/quick-start/#export) | New files only | Unsupported |
 
 For `TO FILE '@SYS.REPORTS/avg.parquet'`, you need `WRITE` on a writable stage. An S3 stage uses its registered profile. You cannot override it with `WITH`. The following profile option applies to direct S3 URIs.
 

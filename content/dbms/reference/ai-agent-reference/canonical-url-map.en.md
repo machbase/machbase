@@ -43,6 +43,7 @@ If you have a chapter number from an earlier manual, look it up in the [manual m
 | [LOG](/dbms/tables/log/) | How do I check when the server received a row? | `/dbms/tables/log/` |
 | [TRANSACTION](/dbms/tables/transaction/) | How do I roll back changes to two rows together? | `/dbms/tables/transaction/` |
 | [LOOKUP](/dbms/tables/lookup/) | How do I look up reference values by device code? | `/dbms/tables/lookup/` |
+| [STAGE](/dbms/stage/) | How do I copy or move a shared file? | `/dbms/stage/` |
 | [DFQ](/dbms/files/read/) | How do I inspect a file before loading it? | `/dbms/files/read/` |
 | [DFE](/dbms/files/export/) | How do I save query results to a new file? | `/dbms/files/export/` |
 | [COPY](/dbms/sql/syntax/copy-syntax/) | How does selecting input columns differ from mapping them by name? | `/dbms/sql/syntax/copy-syntax/` |

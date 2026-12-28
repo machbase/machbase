@@ -149,7 +149,7 @@ restore_database_stmt ::=
 
 {{< dbms_since "v9.0.0" >}} **INCLUDING STAGES**
 
-Stages are disabled by default when restoring into another logical database. SYS should specify `INCLUDING STAGES` only after checking external locations, profiles and accounts. Place it after all `REMAP OWNER` clauses and before `REPLACE`. [Verify the enabled flag](/dbms/files/stage/operations/#restore)
+Stages are disabled by default when restoring into another logical database. SYS should specify `INCLUDING STAGES` only after checking external locations, profiles and accounts. Place it after all `REMAP OWNER` clauses and before `REPLACE`. [Verify the enabled flag](/dbms/stage/operations/#restore)
 
 ```sql
 RESTORE DATABASE factory_a_copy

@@ -23,7 +23,7 @@ READ('sources=file1,file2' [, 'option=value' ...])
 
 ## File arguments and options {#source-list}
 
-For a [stage listing](/dbms/files/stage/listing/#recursive), pass one root or directory ending in
+For a [stage listing](/dbms/stage/listing/#recursive), pass one root or directory ending in
 `/`. Use `stage.recursive=true` to descend into subdirectories and `stage.pattern=*.csv` to filter
 file names. With neither option, immediate files and directories are listed. Check
 [option restrictions](/dbms/sql/syntax/stage-syntax/#directory-options).
@@ -36,7 +36,7 @@ strings unchanged.
 
 | Syntax | Behavior |
 |---|---|
-| `READ('@SYS.PLC_DATA/part-01.csv')` | Read from a [stage](/dbms/files/stage/#path). For paths with `=`, use `source=@SYS.PLC_DATA/day=01/a.csv`. |
+| `READ('@SYS.PLC_DATA/part-01.csv')` | Read from a [stage](/dbms/stage/#path). For paths with `=`, use `source=@SYS.PLC_DATA/day=01/a.csv`. |
 | `READ('A')`, `READ('source=A')` | Single input |
 | `READ('A','B','format=csv')`, `READ('sources=A,B','format=csv')` | Apply shared options to two files |
 | `READ('A,B')`, `READ('source=A,B')` | One path containing a comma |

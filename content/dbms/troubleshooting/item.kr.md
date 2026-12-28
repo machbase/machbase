@@ -77,7 +77,7 @@ machloader -s 127.0.0.1 -P 5656 -u app_user -p "$MACH_SAMPLE_PASSWORD" \
 
 ## COPY 또는 INSERT SELECT가 일부 행만 넣었을 때 {#check-insert}
 
-`FROM FILE '@SYS.PLC_DATA/…'`에서 파일을 열기 전에 거부됐다면 [STAGE의 활성 상태와 READ](/kr/dbms/files/stage/operations/) 및 대상 테이블의 INSERT부터 확인합니다. 파일이 열렸다면 같은 연결에서 아래 결과를 확인하세요.
+`FROM FILE '@SYS.PLC_DATA/…'`에서 파일을 열기 전에 거부됐다면 [STAGE의 활성 상태와 READ](/kr/dbms/stage/operations/) 및 대상 테이블의 INSERT부터 확인합니다. 파일이 열렸다면 같은 연결에서 아래 결과를 확인하세요.
 
 {{< dbms_since "v9.0.0" >}}
 

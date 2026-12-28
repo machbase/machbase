@@ -1,10 +1,12 @@
 ---
 type: dbms
 title: "STAGE 운영과 문제 해결"
-weight: 60
+weight: 90
 toc: true
 description: "접근 거부, 기존 파일 충돌, 원격 출력 상태와 논리 DB 복원 후의 활성 여부를 확인합니다."
-nextstep: files/read
+nextstep: files
+aliases:
+  - /dbms/files/stage/operations/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -22,12 +24,12 @@ WHERE OWNER_NAME = 'SYS' AND NAME = 'PLC_DATA';
 |---|---|
 | 0행 | 현재 DB와 소유자 이름을 확인하고 관리자에게 등록·권한을 문의합니다. |
 | `ENABLED=0` | [논리 복원](#restore) 상태를 확인합니다. SYS도 이 위치의 파일을 열 수 없습니다. |
-| `CAN_READ=0` | [소유자와 접근 권한](/kr/dbms/files/stage/privileges/)에서 READ 부여 여부를 확인합니다. |
+| `CAN_READ=0` | [소유자와 접근 권한](/kr/dbms/stage/privileges/)에서 READ 부여 여부를 확인합니다. |
 | `CAN_READ=1` | 실제 파일명과 대소문자, 서버 프로세스와 저장소의 접근 권한을 확인합니다. |
 
 ## 다시 실행하기 전 확인 {#errors}
 
-폴더 안의 파일 수가 예상보다 적으면 [목록 접근 범위](/kr/dbms/files/stage/listing/#listing-errors)를 확인하세요. 로컬 SELECT에서는
+폴더 안의 파일 수가 예상보다 적으면 [목록 접근 범위](/kr/dbms/stage/listing/#listing-errors)를 확인하세요. 로컬 SELECT에서는
 접근이 거부된 하위 항목이 집계에서도 빠집니다. `DESC '@SYS.PLC_DATA/'`만 성공했다면 SELECT로 실제 접근도 확인합니다.
 
 | 오류 또는 증상 | 확인과 복구 |
@@ -70,3 +72,39 @@ FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 비활성 정의는 프로필을 다시 설치하거나 모드를 바꿔도 자동으로 활성화되지 않습니다. 확인이 끝나면
 [INCLUDING STAGES로 다시 복원](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#restore)하거나 별도의 유효한
 STAGE를 등록합니다.
+
+## 일부만 성공한 이동 복구 {#partial}
+
+파일 변경은 실행 시 한 번 수행합니다. 준비·설명·결과 읽기 단계에서 반복되지 않습니다. 진행 중인 트랜잭션을 커밋하지 않으며 DB 롤백으로 파일을 복구할 수 없습니다.
+
+예를 들어 DATA에서 LAB_BACKUP으로 이동하는 중 대상에 복사했지만 원본을 삭제하지 못한 경우입니다.
+
+```sql
+ALTER STAGE SYS.DATA RENAME DIRECTORY 'incoming' TO '@SYS.LAB_BACKUP/archive';
+```
+
+1. `STATUS`가 `PARTIAL_SUCCESS`이면 재실행을 멈춥니다. `MESSAGE`에서 완료 건수와 실패 경로, 원인을 기록합니다. 연결이 끊겼다면 서버 로그를 확인합니다.
+2. 양쪽 목록을 상대 경로와 크기로 대조합니다. 크기만으로 동일성을 판단하지 말고 실제 내용과 원본 변경 여부도 확인합니다.
+3. 누락된 파일만 새 대상에 복사합니다. 대상이 완전하고 원본이 바뀌지 않았을 때만 남은 원본을 개별 정리합니다.
+
+```sql
+SELECT RELATIVE_PATH, SIZE_BYTES FROM READ('@SYS.DATA/', 'stage.recursive=true')
+WHERE RELATIVE_PATH LIKE 'incoming/%' ORDER BY RELATIVE_PATH;
+SELECT RELATIVE_PATH, SIZE_BYTES FROM READ('@SYS.LAB_BACKUP/', 'stage.recursive=true')
+WHERE RELATIVE_PATH LIKE 'archive/%' ORDER BY RELATIVE_PATH;
+```
+
+다른 파일시스템으로 이동할 때는 복사본을 검증한 뒤 원본을 삭제합니다. 사용자 지정 S3 엔드포인트에서 출발하면 조건부 삭제를 보장할 수 없어 원본을 보존하고 부분 성공을 반환합니다.
+
+예를 들어 원본의 `b.csv`만 누락됐고 LAB_BACKUP에 `archive/`가 있다면 아래 한 파일만 복사합니다. 대상에 이미 있는 `a.csv`는 그대로 둡니다.
+
+```sql
+ALTER STAGE SYS.DATA COPY FILE 'incoming/b.csv' TO '@SYS.LAB_BACKUP/archive/b.csv';
+SELECT RELATIVE_PATH, SIZE_BYTES FROM '@SYS.LAB_BACKUP/archive/' ORDER BY RELATIVE_PATH;
+```
+
+## 사용 중인 파일과 루트 점검 {#busy}
+
+- `Resource busy` — 열린 커서를 닫고 의존 뷰를 확인한 뒤 STAGE의 이름 변경이나 등록 해제를 다시 시도합니다. `IF EXISTS`로 사용 중 검사를 건너뛸 수 없습니다.
+- `SOURCE_CHANGED` — Linux 로컬에서는 다른 세션이 읽는 중에도 CASCADE가 성공할 수 있습니다. 다음 행을 읽을 때 실패할 수 있으므로 먼저 읽기를 종료합니다.
+- `IO_ERROR` — OS에서 루트를 삭제해도 등록과 권한은 남습니다. DB가 폴더를 다시 만들지 않습니다. 같은 경로를 재사용하면 기존 사용자에게 새 파일이 노출될 수 있습니다.

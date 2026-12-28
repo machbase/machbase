@@ -19,11 +19,13 @@ aliases:
 | 必要な行だけを選択または変換 | [INSERT ... SELECT](/ja/dbms/sql/syntax/dml-syntax/#insert-select) | SELECT 結果を対象に追加 |
 | 検索結果の保存 | [COPY (SELECT ...) TO FILE](#copy-to) | ローカルファイルまたはリモートオブジェクトを 1 つ作成 |
 
+そのままコピーするには [ALTER STAGE … COPY FILE](/ja/dbms/stage/file-actions/)、CSV から Parquet への変換には [READ と COPY TO FILE](/ja/dbms/files/stage-analysis/) を使います。
+
 ## COPY FROM FILE {#copy-from}
 
 {{< sql_syntax name="copy-from-file" >}}
 
-[ステージからの入力](/ja/dbms/files/stage/quick-start/#load)は `FROM FILE '@SYS.PLC_DATA/part-01.csv'` と指定します。同じステージ内なら複数のファイルを指定できます。入力元の READ と対象テーブルの INSERT が必要です。
+[ステージからの入力](/ja/dbms/stage/quick-start/#load)は `FROM FILE '@SYS.PLC_DATA/part-01.csv'` と指定します。同じステージ内なら複数のファイルを指定できます。入力元の READ と対象テーブルの INSERT が必要です。
 
 [ロード実習](/ja/dbms/ingestion/validate-load/) · [権限](/ja/dbms/files/read/operations/#load-access)
 
@@ -89,7 +91,7 @@ SELECT を括弧で囲み、サーバー上のパスまたは URI を 1 つ、�
 | パスまたは file URI | 新規作成 | 構文エラー |
 | S3 URI | 条件付き作成 | 作成または置換 |
 | HTTPS PUT | `If-None-Match: *` | 無条件 PUT |
-| [ステージ](/ja/dbms/files/stage/quick-start/#export) | 新規作成のみ | 使用不可 |
+| [ステージ](/ja/dbms/stage/quick-start/#export) | 新規作成のみ | 使用不可 |
 
 `TO FILE '@SYS.REPORTS/avg.parquet'` には、書き込み可能なステージへの `WRITE` 権限が必要です。S3 ステージは登録したプロファイルを使用し、`WITH` では変更できません。次のオプションは S3 URI を直接指定した場合のものです。
 

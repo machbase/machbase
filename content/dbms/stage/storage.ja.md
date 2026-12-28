@@ -4,7 +4,9 @@ title: "保存先別の接続方法"
 weight: 30
 toc: true
 description: "サーバーのディレクトリ、NAS、S3、リモート URL にステージを登録し、利用できる操作を確認します。"
-nextstep: files/stage/listing
+nextstep: stage/listing
+aliases:
+  - /dbms/files/stage/storage/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -19,7 +21,7 @@ nextstep: files/stage/listing
 | HTTP・HTTPS | 指定したファイル | 不可 | 不可 |
 | FTP・FTPS・TFTP | 指定したファイル | 不可 | 不可 |
 
-新規作成には保存先への書き込み権限、`READ WRITE` モード、利用者の [WRITE 権限](/ja/dbms/files/stage/privileges/#actions)が必要です。
+新規作成には保存先への書き込み権限、`READ WRITE` モード、利用者の [WRITE 権限](/ja/dbms/stage/privileges/#actions)が必要です。
 
 ## サーバーディレクトリと NAS {#local}
 
@@ -79,4 +81,14 @@ SELECT * FROM READ('@SYS.FEED/part-01.csv', 'header=true') LIMIT 5;
 
 この例では `LIST STAGE SYS.FEED` は `UNSUPPORTED_OPERATION` を返します。HTTPS PUT で送信する場合は [HTTPS への直接出力](/ja/dbms/files/export/https/)の権限と接続設定を確認してください。
 
-[FTP の接続方式](/ja/dbms/files/read/remote-read/ftp-tftp/) · [登録解除](/ja/dbms/files/stage/manage/#move)
+[FTP の接続方式](/ja/dbms/files/read/remote-read/ftp-tftp/) · [登録解除](/ja/dbms/stage/manage/#move)
+
+## ファイル操作の対応範囲 {#changes}
+
+| 保存先 | ALTER STAGE のファイル操作 |
+|---|---|
+| Local / NAS | 7 操作に対応。親を先に作成します。同じファイルシステムでは原子的な改名を優先します。 |
+| S3 | キーの接頭辞と `/` を使います。空フォルダーは末尾が `/` の 0 バイトオブジェクトです。 |
+| HTTP(S), FTP(S), TFTP | COPY FILE のコピー元として単一ファイルだけ指定できます。 |
+
+S3 の `old/` に `old2/` は含まれません。種類が曖昧な場合や条件付き操作が使えない場合は変更が拒否されることがあります。[移動後に元が残る場合](/ja/dbms/stage/operations/#partial)

@@ -29,15 +29,15 @@ to the total each time.
 ## Choose an input method {#input-methods}
 
 `READ('@SYS.LIST_LAB/logs/', 'stage.pattern=*.csv')` returns a
-[file listing](/dbms/files/stage/listing/#contents). To combine local data rows, put the glob in the
+[file listing](/dbms/stage/listing/#contents). To combine local data rows, put the glob in the
 path as in `READ('@SYS.LIST_LAB/logs/*.csv', 'header=true')`.
 
-All stage paths in one input list must reference the same stage. Do not mix them with direct paths. To compare stages, [join separate READ sources](/dbms/files/stage/listing/#join).
+All stage paths in one input list must reference the same stage. Do not mix them with direct paths. To compare stages, [join separate READ sources](/dbms/stage/listing/#join).
 
 | Path or URI | Single file | Multiple positional arguments | `sources=` | Discovery |
 |---|:---:|:---:|:---:|---|
 | Absolute or relative paths | O | O | O | glob |
-| [One stage](/dbms/files/stage/listing/#combine) | O | O | O | Local glob, S3 Parquet prefix |
+| [One stage](/dbms/stage/listing/#combine) | O | O | O | Local glob, S3 Parquet prefix |
 | [`file://`](/dbms/files/read/remote-read/file-http/#multi-file-uri) | O | O | O | — |
 | [`http://`, `https://`](/dbms/files/read/remote-read/file-http/#multi-http) | O | O | O | — |
 | [`ftp://`, `ftps://`, `tftp://`](/dbms/files/read/remote-read/ftp-tftp/#multi-ftp) | O | O | O | — |

@@ -21,7 +21,7 @@ If a file is on your development machine, make sure it also exists at the specif
 
 ## Load from a shared location {#stage-input}
 
-For a shared file, specify the [stage and relative path](/dbms/files/stage/#path). This example uses the [PLC_HISTORY practice table](/dbms/files/stage/quick-start/#load). Skip it if you already loaded the three rows.
+For a shared file, specify the [stage and relative path](/dbms/stage/#path). This example uses the [PLC_HISTORY practice table](/dbms/stage/quick-start/#load). Skip it if you already loaded the three rows.
 
 ```sql
 COPY PLC_HISTORY FROM FILE '@SYS.PLC_DATA/part-01.csv'
@@ -30,7 +30,7 @@ FORMAT CSV WITH ('header=true', 'auto_detect=false',
                  'type.VALUE=DOUBLE') BY NAME;
 ```
 
-The destination LOG, TAG, VOLATILE, LOOKUP or TRANSACTION table determines column types and constraints. [Review a TRANSACTION load before committing](/dbms/files/stage/quick-start/#transaction)
+The destination LOG, TAG, VOLATILE, LOOKUP or TRANSACTION table determines column types and constraints. [Review a TRANSACTION load before committing](/dbms/stage/quick-start/#transaction)
 
 ## Map columns by header {#map-columns-by-header}
 

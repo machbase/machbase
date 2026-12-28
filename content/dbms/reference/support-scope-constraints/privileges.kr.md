@@ -72,7 +72,7 @@ aliases:
 | `READ ON DIRECTORY` | 해당 서버 디렉터리와 하위 디렉터리의 로컬 파일 읽기 |
 | `READ ON ENDPOINT` | 실제 접속 주소와 인증 출처 조합에 해당하는 원격 파일 읽기 |
 | `READ ON STAGE` | 등록된 위치의 파일 목록·구조·내용 확인 |
-| `WRITE ON STAGE` | READ WRITE 모드에서 새 파일 생성. 읽기 권한은 별도 |
+| `WRITE ON STAGE` | 파일 생성·삭제, 빈 폴더 생성·삭제. [이동과 재귀 삭제](/kr/dbms/stage/privileges/#changes)에는 READ도 필요 |
 
 Standard Edition에서 현재 데이터베이스와 사용자별로 권한을 부여합니다. VIEW에서
 읽을 때도 실행 사용자의 READ 권한을 적용합니다. 권한 부여, 회수와 검증 절차는
@@ -80,7 +80,7 @@ Standard Edition에서 현재 데이터베이스와 사용자별로 권한을 �
 
 ### 파일 작업별 권한 {#file-actions}
 
-9.0 Standard에서 입력 파일의 권한은 `READ`입니다. 출력은 직접 경로·URI에 `COPY`, [STAGE](/kr/dbms/files/stage/privileges/#actions)에 `WRITE`를 부여합니다. 두 권한은 서로 독립적입니다.
+9.0 Standard에서 입력 파일의 권한은 `READ`입니다. 출력은 직접 경로·URI에 `COPY`, [STAGE](/kr/dbms/stage/privileges/#actions)에 `WRITE`를 부여합니다. 두 권한은 서로 독립적입니다.
 
 | 할 일 | 입력에서 확인 | 출력에서 확인 |
 |---|---|---|

@@ -4,7 +4,9 @@ title: "Your first stage"
 weight: 10
 toc: true
 description: "Share a three-row CSV and export two sensor averages to Parquet. Optionally keep a copy in a TAG table."
-nextstep: files/stage/manage
+nextstep: stage/manage
+aliases:
+  - /dbms/files/stage/quick-start/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -35,6 +37,8 @@ M2,2026-12-20T00:00:00Z,25.0
 
 ## 2. Share both locations as SYS {#register}
 
+> **Deletion risk.** With `WRITE` alone, a user who knows a file path can delete it. `ROLLBACK` cannot undo file changes.
+
 [01-register.sql](/assets/dbms/stage/01-register.sql) · SYS
 
 ```sql
@@ -59,7 +63,7 @@ SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.PLC_DATA/' ORDER BY RELATIVE_PATH;
 
 `LIST STAGE` considers matching files at all depths. The final `SELECT` shows one level including
 directories. The `ENTRY_TYPE` of `part-01.csv` is `FILE`.
-[Compare listings](/dbms/files/stage/listing/#browse)
+[Compare listings](/dbms/stage/listing/#browse)
 
 Check these columns in `SHOW STAGES`. A grantee cannot see `LOCATION` or `PROFILE` in `DESC`. If `machsql -f`
 omits the LIST output, look for `part-01.csv` under `RELATIVE_PATH` in the final SELECT.
@@ -223,7 +227,7 @@ data.
 
 ## 7. Clean up {#cleanup}
 
-Keep both stages for the [multiple-file exercise](/dbms/files/stage/listing/#pages). When you finish, have
+Keep both stages for the [multiple-file exercise](/dbms/stage/listing/#pages). When you finish, have
 SYS drop **only the stages created for this exercise**.
 
 ```sql

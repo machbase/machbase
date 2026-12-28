@@ -1,10 +1,12 @@
 ---
 type: dbms
-title: "화일 목록 처리"
+title: "파일 목록 처리"
 weight: 40
 toc: true
 description: "LIST STAGE로 하위 파일을 확인하고 SELECT와 READ로 폴더 탐색, 파일명 검색, 정렬과 용량 집계를 실습합니다."
-nextstep: files/stage/privileges
+nextstep: stage/privileges
+aliases:
+  - /dbms/files/stage/listing/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -14,7 +16,7 @@ nextstep: files/stage/privileges
 어제 들어온 CSV를 찾으려면 먼저 폴더를 열고, 파일을 고른 뒤 측정값을 읽습니다. **폴더를 지정하면 목록을, 파일을 지정하면 데이터를** 가져옵니다. 목록의 한 행은 항목
 하나입니다. 측정값이 3행인 CSV도 목록에서는 한 행입니다.
 
-{{< dbms-path "화일 탐색 순서" "SHOW STAGES로 위치 확인" "목록에서 폴더 열기" "RELATIVE_PATH 선택" "READ로 값 확인" >}}
+{{< dbms-path "파일 탐색 순서" "SHOW STAGES로 위치 확인" "목록에서 폴더 열기" "RELATIVE_PATH 선택" "READ로 값 확인" >}}
 
 ## 2. 목적에 맞는 조회 방법 {#choose}
 
@@ -222,7 +224,7 @@ SELECT * FROM READ('@SYS.LIST_LAB/logs/shift-b/') ORDER BY RELATIVE_PATH;
 `logs/`를 열어 재귀 탐색을 켜고 `*.csv`를 선택하세요. 파일 4개가 남습니다. 파일을 선택해 내용을 미리 보고 SQL을 복사하세요. 이 실습은 ZIP의 예시 데이터로
 브라우저에서 동작하며 DB에 접속하지 않습니다.
 
-{{< dbms-lab "stage" "LIST_LAB 화일 탐색기" >}}
+{{< dbms-lab "stage" "LIST_LAB 파일 탐색기" >}}
 
 ## 6. DESC로 반환 컬럼 구별하기 {#describe}
 
@@ -404,7 +406,7 @@ ORDER BY NAME, TIME LIMIT 10;
 | 파일 내부의 조회 대상 확인 | [`mode=list`](/kr/dbms/files/read/inspect/) |
 | 디렉터리의 파일 목록 | `READ('@SYS.LIST_LAB/logs/')` |
 | [LeRobot 데이터셋](/kr/dbms/files/read/formats/lerobot/) 읽기 | `READ('@SYS.MYSTAGE/robot/', 'format=lerobot')` |
-| [S3 Parquet 행](/kr/dbms/files/stage/storage/#s3) 읽기 | `READ('@SYS.LAKE/2026/12/', 'format=parquet', 'source.mode=prefix')` |
+| [S3 Parquet 행](/kr/dbms/stage/storage/#s3) 읽기 | `READ('@SYS.LAKE/2026/12/', 'format=parquet', 'source.mode=prefix')` |
 
 마지막 두 예시는 해당 데이터셋을 별도로 준비한 경우입니다. 이전에 `/`로 끝나는 STAGE 경로로 LeRobot을 자동 감지했다면 `format=lerobot`을 추가하세요.
 
@@ -425,7 +427,7 @@ ORDER BY NAME;
 
 ## 10. 여러 파일의 데이터 처리 {#pages}
 
-[첫 실습](/kr/dbms/files/stage/quick-start/)의 `PLC_DATA`에
+[첫 실습](/kr/dbms/stage/quick-start/)의 `PLC_DATA`에
 [part-02.csv](/assets/dbms/stage/part-02.csv)를 추가합니다. 첫 파일은 3행, 두 번째 파일은 2행입니다. 두 파일이 있는 같은 폴더를 계속
 사용하며 ANALYST로 실행합니다.
 
@@ -483,7 +485,7 @@ SELECT * FROM READ('source=@SYS.PLC_DATA/day=2026-12-20/part-01.csv',
 
 ### 두 STAGE의 값 비교 {#join}
 
-[첫 실습에서 만든 보고서](/kr/dbms/files/stage/quick-start/#export)의 평균과 새 측정값을 비교합니다. 두 STAGE 모두 READ 권한이
+[첫 실습에서 만든 보고서](/kr/dbms/stage/quick-start/#export)의 평균과 새 측정값을 비교합니다. 두 STAGE 모두 READ 권한이
 필요합니다. 파일마다 `READ()`를 하나씩 열고 센서 이름으로 연결합니다.
 
 ```sql

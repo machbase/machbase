@@ -40,7 +40,7 @@ SELECT를 괄호로 감싸고 서버 경로나 URI 하나를 작은따옴표로 
 | 경로 또는 file URI | 새 파일 생성 | 문법 오류 |
 | S3 URI | 조건부 생성 | 생성 또는 교체 |
 | HTTPS PUT | `If-None-Match: *` | 조건 없는 PUT |
-| [STAGE](/kr/dbms/files/stage/quick-start/#export) | 새 파일만 생성 | 사용 불가 |
+| [STAGE](/kr/dbms/stage/quick-start/#export) | 새 파일만 생성 | 사용 불가 |
 
 `TO FILE '@SYS.REPORTS/avg.parquet'`에는 쓰기 가능한 STAGE의 `WRITE` 권한이 필요합니다. S3 STAGE에서는 등록된 프로필을 사용하므로 `WITH`로 교체할 수 없습니다. 다음 프로필 옵션은 S3 URI를 직접 쓸 때 적용합니다.
 

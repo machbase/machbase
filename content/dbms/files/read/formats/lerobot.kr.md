@@ -12,7 +12,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-STAGE의 `/`로 끝나는 경로는 기본적으로 [폴더 목록](/kr/dbms/files/stage/listing/#contents)을 반환합니다. LeRobot 데이터를 읽으려면
+STAGE의 `/`로 끝나는 경로는 기본적으로 [폴더 목록](/kr/dbms/stage/listing/#contents)을 반환합니다. LeRobot 데이터를 읽으려면
 `READ('@SYS.MYSTAGE/robot/', 'format=lerobot')`처럼 형식을 지정하세요.
 
 학습 데이터셋의 한 작업이 여러 에피소드에 걸쳐 수행되고 각 에피소드에는 여러 단계가 있습니다.
@@ -150,7 +150,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=tasks',
 
 ### 5. 미디어 자산 목록 확인
 
-공유 뷰의 [STAGE](/kr/dbms/files/stage/#path)에서 받은 미디어 참조를 재사용할 때는 `locator.source`, `query_args`, `example_sql`의 소유자 이름을 유지합니다. 다시 조회하는 계정에도 원본 STAGE의 READ 권한이 필요합니다.
+공유 뷰의 [STAGE](/kr/dbms/stage/#path)에서 받은 미디어 참조를 재사용할 때는 `locator.source`, `query_args`, `example_sql`의 소유자 이름을 유지합니다. 다시 조회하는 계정에도 원본 STAGE의 READ 권한이 필요합니다.
 
 미디어 참조의 존재와 실제 디코딩은 별개입니다.
 

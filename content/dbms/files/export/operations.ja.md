@@ -16,7 +16,7 @@ aliases:
 
 | 操作 | 入力元に必要な権限 | 出力先に必要な権限 |
 |---|---|---|
-| [ステージに出力](/ja/dbms/files/stage/quick-start/#export) | テーブルの SELECT または入力ステージの READ | 出力ステージの READ WRITE モードと WRITE 権限 |
+| [ステージに出力](/ja/dbms/stage/quick-start/#export) | テーブルの SELECT または入力ステージの READ | 出力ステージの READ WRITE モードと WRITE 権限 |
 | テーブルやビューの結果を出力 | SELECT | 出力先 DIRECTORY または ENDPOINT の COPY |
 | ファイル形式を変換 | [入力元の READ](/ja/dbms/files/read/operations/) | 直接指定の COPY またはステージの WRITE |
 | 保存済みファイルを再度読み込む | 保存したファイルの READ | なし |

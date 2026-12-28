@@ -1,10 +1,12 @@
 ---
 type: dbms
 title: "ステージの運用とトラブル対処"
-weight: 60
+weight: 90
 toc: true
 description: "アクセス拒否、ファイル名の競合、リモート出力の状態、論理 DB 復元後の有効状態を確認します。"
-nextstep: files/read
+nextstep: files
+aliases:
+  - /dbms/files/stage/operations/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -22,12 +24,12 @@ WHERE OWNER_NAME = 'SYS' AND NAME = 'PLC_DATA';
 |---|---|
 | 0 行 | 現在の DB と所有者を確認し、管理者に登録と権限の確認を依頼します。 |
 | `ENABLED=0` | [論理復元](#restore)を確認します。SYS でもこのステージからファイルを開けません。 |
-| `CAN_READ=0` | [所有者と権限](/ja/dbms/files/stage/privileges/)で READ を確認します。 |
+| `CAN_READ=0` | [所有者と権限](/ja/dbms/stage/privileges/)で READ を確認します。 |
 | `CAN_READ=1` | ファイル名の大文字と小文字、サーバープロセスと保存先の権限を確認します。 |
 
 ## 再実行する前に {#errors}
 
-件数が少ない場合は[一覧の権限](/ja/dbms/files/stage/listing/#listing-errors)を確認します。ローカルでアクセスできない下位項目は SELECT の集計からも除外されます。`DESC '@SYS.PLC_DATA/'` が成功しても SELECT で実際のアクセスを確認します。
+件数が少ない場合は[一覧の権限](/ja/dbms/stage/listing/#listing-errors)を確認します。ローカルでアクセスできない下位項目は SELECT の集計からも除外されます。`DESC '@SYS.PLC_DATA/'` が成功しても SELECT で実際のアクセスを確認します。
 
 | エラーまたは症状 | 確認と対処 |
 |---|---|
@@ -65,3 +67,39 @@ FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 ```
 
 プロファイルの再配置やモード変更では自動的に有効になりません。確認後に [INCLUDING STAGES で復元し直す](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#restore)か、別の有効なステージを登録します。
+
+## 移動が一部だけ成功した場合 {#partial}
+
+変更は実行時に 1 回行われ、準備・記述・結果取得では繰り返しません。現在のトランザクションをコミットせず、ロールバックでも元に戻せません。
+
+DATA から LAB_BACKUP へ移動中にコピーが完了し、元を削除できなかった場合を考えます。
+
+```sql
+ALTER STAGE SYS.DATA RENAME DIRECTORY 'incoming' TO '@SYS.LAB_BACKUP/archive';
+```
+
+1. `PARTIAL_SUCCESS` なら再試行を止め、`MESSAGE` の完了件数、失敗パス、原因を記録します。切断時はサーバーログを確認します。
+2. 両方の相対パスとサイズを比較します。実際の内容と元の変更有無も確認します。
+3. 不足分だけを新しい宛先へコピーします。宛先が完全で元に変更がない場合だけ、残った元を個別に削除します。
+
+```sql
+SELECT RELATIVE_PATH, SIZE_BYTES FROM READ('@SYS.DATA/', 'stage.recursive=true')
+WHERE RELATIVE_PATH LIKE 'incoming/%' ORDER BY RELATIVE_PATH;
+SELECT RELATIVE_PATH, SIZE_BYTES FROM READ('@SYS.LAB_BACKUP/', 'stage.recursive=true')
+WHERE RELATIVE_PATH LIKE 'archive/%' ORDER BY RELATIVE_PATH;
+```
+
+ファイルシステム間ではコピーを検証してから元を削除します。カスタム S3 エンドポイントからの移動は条件付き削除を保証できないため、元を保持して部分成功を返します。
+
+LAB_BACKUP に `archive/` があり、宛先で `b.csv` だけが欠けていれば、その 1 件だけをコピーします。既存の `a.csv` はそのままにします。
+
+```sql
+ALTER STAGE SYS.DATA COPY FILE 'incoming/b.csv' TO '@SYS.LAB_BACKUP/archive/b.csv';
+SELECT RELATIVE_PATH, SIZE_BYTES FROM '@SYS.LAB_BACKUP/archive/' ORDER BY RELATIVE_PATH;
+```
+
+## 使用中のファイルとルートの確認 {#busy}
+
+- `Resource busy` — カーソルを閉じ、依存ビューを確認してから改名・登録解除を再試行します。`IF EXISTS` でも検査は残ります。
+- `SOURCE_CHANGED` — Linux ローカルでは別セッションの読み取り中にも CASCADE が成功し、次の取得で失敗し得ます。先に読み取りを終了します。
+- `IO_ERROR` — OS でルートを削除しても登録と権限は残り、DB は再作成しません。パスの再利用で従来の利用者に新しいファイルが公開されることがあります。

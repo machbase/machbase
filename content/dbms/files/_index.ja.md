@@ -1,32 +1,53 @@
 ---
 type: dbms
-title: ファイルの共有・照会・出力
-weight: 80
+title: ファイルの直接照会と出力 · DFQ/DFE
+weight: 85
 toc: true
-description: STAGE でファイルの場所を共有し、READ で分析して COPY で結果を保存します。
-nextstep: files/stage
+description: READ でファイルを照会し、COPY TO FILE で結果を保存します。
+nextstep: files/access
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard
 
-DB サーバーに毎日 CSV が届くとします。管理者が入力フォルダーを読み取り専用で共有すると、分析担当者はその日の測定値を照会し、センサーごとの平均を別のフォルダーに保存できます。
+センサー CSV の行を選び、平均を Parquet に保存します。**DFQ**（Direct File Query）はファイルをテーブルのように照会します。**DFE**（Direct File Export）は SELECT の結果を新しいファイルに書き出します。事前のテーブル取り込みは不要です。
+
+{{< dbms-path "ファイル処理" "パス · URI · STAGE" "DFQ · READ()" "SELECT · 集計" "DFE · COPY TO FILE" >}}
 
 {{< dbms-cards columns="3" >}}
-files/stage|① 共有 · STAGE|場所に名前を付け、利用者ごとに読み書きを許可
+files/access|① 場所の選択|パス、リモート URI、共有ステージ
 files/read|② 照会 · READ|テーブルを作る前に元のファイルを SQL で分析
 files/export|③ 出力 · COPY TO FILE|必要な列や集計結果を新しいファイルに保存
 {{< /dbms-cards >}}
 
-{{< dbms-figure "stage" >}}
+[ステージなしで CSV を照会](/ja/dbms/files/read/getting-started/) · [08 章のファイルからレポートを作成](/ja/dbms/files/stage-analysis/)
 
-[センサー CSV の実習](/ja/dbms/files/stage/quick-start/)で、共有から Parquet 出力までを試せます。サーバーのパスや URI に直接アクセスする権限があれば、ステージの登録は省略できます。
+## 5 行から合計 1 行を保存する {#total}
+
+[最初の CSV 照会](/ja/dbms/files/read/getting-started/)の `sensor.csv` と[出力先フォルダー](/ja/dbms/files/export/getting-started/#prepare-export)を使います。ステージを登録せずに実行できます。
+
+```sql
+SELECT id, v FROM READ('/srv/dfq/sensor.csv') ORDER BY id;
+
+COPY (
+    SELECT COUNT(*) AS N, SUM(v) AS TOTAL FROM READ('/srv/dfq/sensor.csv')
+) TO FILE '/srv/export/total.parquet' FORMAT PARQUET;
+
+SELECT N, TOTAL FROM READ('/srv/export/total.parquet');
+```
+
+| N | TOTAL |
+|---:|---:|
+| 5 | 150 |
+
+最初の SELECT は元の 5 行、COPY 内の SELECT は集計した 1 行を返します。最後に保存した値を確認します。再実行時は 2 か所の `total.parquet` を新しい名前に変えます。
 
 ## 目的に合う SQL {#file-tasks}
 
 | 用途 | SQL | 実習 |
 |---|---|---|
-| 共有されたファイルを探す | [LIST STAGE](/ja/dbms/sql/syntax/stage-syntax/#list) | [一覧とページ送り](/ja/dbms/files/stage/listing/) |
-| フォルダー探索とファイル名検索 | [SELECT・READ](/ja/dbms/sql/syntax/stage-syntax/#directory-select) | [ファイル一覧の操作](/ja/dbms/files/stage/listing/#explorer) |
+| そのまま複製 | [ALTER STAGE … COPY FILE](/ja/dbms/sql/syntax/stage-syntax/#file-actions) | [バックアップ](/ja/dbms/stage/backup/) |
+| 共有されたファイルを探す | [LIST STAGE](/ja/dbms/sql/syntax/stage-syntax/#list) | [一覧とページ送り](/ja/dbms/stage/listing/) |
+| フォルダー探索とファイル名検索 | [SELECT・READ](/ja/dbms/sql/syntax/stage-syntax/#directory-select) | [ファイル一覧の操作](/ja/dbms/stage/listing/#explorer) |
 | ファイルの型と列を確認 | [READ](/ja/dbms/sql/syntax/read-syntax/) | [初めての CSV クエリ](/ja/dbms/getting-started/first-file/) |
 | テーブルに直接取り込む | [COPY FROM FILE](/ja/dbms/sql/syntax/copy-syntax/#copy-from) | [列名で対応付ける](/ja/dbms/ingestion/copy/) |
 | 選んだ行だけを保存 | [INSERT SELECT](/ja/dbms/sql/syntax/dml-syntax/#insert-select) | [条件と別名を使用](/ja/dbms/ingestion/transform/) |

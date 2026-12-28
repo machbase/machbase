@@ -23,7 +23,7 @@ READ('sources=파일1,파일2' [, '옵션=값' ...])
 
 ## 파일 인자와 옵션 구분 {#source-list}
 
-[STAGE 목록](/kr/dbms/files/stage/listing/#recursive)은 루트나 `/`로 끝나는 디렉터리 하나를 지정합니다.
+[STAGE 목록](/kr/dbms/stage/listing/#recursive)은 루트나 `/`로 끝나는 디렉터리 하나를 지정합니다.
 `stage.recursive=true`로 하위 폴더까지 찾고 `stage.pattern=*.csv`로 파일명만 검사합니다. 두 옵션 모두 생략하면 직계 파일과 폴더가 표시됩니다.
 [옵션 제약](/kr/dbms/sql/syntax/stage-syntax/#directory-options)을 확인하세요.
 
@@ -34,7 +34,7 @@ READ('sources=파일1,파일2' [, '옵션=값' ...])
 
 | 문법 | 처리 |
 |---|---|
-| `READ('@SYS.PLC_DATA/part-01.csv')` | [STAGE](/kr/dbms/files/stage/#path)에서 읽기. 경로에 `=`가 있으면 `source=@SYS.PLC_DATA/day=01/a.csv`로 지정 |
+| `READ('@SYS.PLC_DATA/part-01.csv')` | [STAGE](/kr/dbms/stage/#path)에서 읽기. 경로에 `=`가 있으면 `source=@SYS.PLC_DATA/day=01/a.csv`로 지정 |
 | `READ('A')`, `READ('source=A')` | 단일 입력 |
 | `READ('A','B','format=csv')`, `READ('sources=A,B','format=csv')` | 두 파일에 공통 옵션 적용 |
 | `READ('A,B')`, `READ('source=A,B')` | 쉼표를 포함한 경로 하나 |

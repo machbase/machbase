@@ -12,7 +12,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-A stage path ending in `/` defaults to a [directory listing](/dbms/files/stage/listing/#contents).
+A stage path ending in `/` defaults to a [directory listing](/dbms/stage/listing/#contents).
 To read the dataset, specify `READ('@SYS.MYSTAGE/robot/', 'format=lerobot')`.
 
 In a training dataset, one task can span several episodes, each with multiple steps. Distinguish
@@ -153,7 +153,7 @@ FROM READ('/srv/dfq/lerobot/v30', 'format=lerobot', 'target=tasks',
 
 ### 5. List media assets {#5-list-media-assets}
 
-When reusing media references from a shared [stage](/dbms/files/stage/#path) view, keep the owner qualifier in `locator.source`, `query_args` and `example_sql`. The caller also needs READ on the source stage.
+When reusing media references from a shared [stage](/dbms/stage/#path) view, keep the owner qualifier in `locator.source`, `query_args` and `example_sql`. The caller also needs READ on the source stage.
 
 A media reference alone does not guarantee that the content can be decoded.
 

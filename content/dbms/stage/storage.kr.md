@@ -4,7 +4,9 @@ title: "저장소별 연결 방법"
 weight: 30
 toc: true
 description: "서버 디렉터리, NAS, S3와 원격 주소에 STAGE를 등록하고 저장소별 지원 작업을 확인합니다."
-nextstep: files/stage/listing
+nextstep: stage/listing
+aliases:
+  - /dbms/files/stage/storage/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -20,7 +22,7 @@ nextstep: files/stage/listing
 | HTTP · HTTPS | 지정한 파일 | 불가 | 불가 |
 | FTP · FTPS · TFTP | 지정한 파일 | 불가 | 불가 |
 
-파일 생성에는 쓰기가 가능한 저장소, `READ WRITE` 모드, 사용자에게 부여된 [WRITE 권한](/kr/dbms/files/stage/privileges/#actions)이 필요합니다.
+파일 생성에는 쓰기가 가능한 저장소, `READ WRITE` 모드, 사용자에게 부여된 [WRITE 권한](/kr/dbms/stage/privileges/#actions)이 필요합니다.
 
 ## 서버 디렉터리와 NAS {#local}
 
@@ -85,4 +87,14 @@ SELECT * FROM READ('@SYS.FEED/part-01.csv', 'header=true') LIMIT 5;
 이 예제에서 `LIST STAGE SYS.FEED`는 `UNSUPPORTED_OPERATION`을 반환합니다. HTTPS PUT으로 파일을 보내려면
 [HTTPS 직접 반출](/kr/dbms/files/export/https/)의 권한과 접속 설정을 확인하세요.
 
-[FTP 계열의 연결 방식](/kr/dbms/files/read/remote-read/ftp-tftp/) · [등록 해제](/kr/dbms/files/stage/manage/#move)
+[FTP 계열의 연결 방식](/kr/dbms/files/read/remote-read/ftp-tftp/) · [등록 해제](/kr/dbms/stage/manage/#move)
+
+## 파일 관리 지원 범위 {#changes}
+
+| 저장소 | ALTER STAGE 파일 작업 |
+|---|---|
+| Local / NAS | 7개 명령. 대상 부모가 필요합니다. 같은 파일시스템에서는 원자적 이름 변경을 우선합니다. |
+| S3 | 키 접두어와 `/`로 구분합니다. 빈 폴더는 이름이 `/`로 끝나는 0바이트 객체입니다. |
+| HTTP(S), FTP(S), TFTP | 지정한 단일 파일을 COPY FILE의 원본으로만 사용합니다. |
+
+S3에서 `old/`를 복사해도 `old2/`는 포함되지 않습니다. 파일과 폴더를 구분할 수 없거나 필요한 조건부 작업을 지원하지 않으면 변경이 거부될 수 있습니다. [이동 후 원본이 남은 경우](/kr/dbms/stage/operations/#partial)

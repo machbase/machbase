@@ -21,7 +21,7 @@ description: サーバー上のファイルから必要な列をそのまま取�
 
 ## 共有された場所から取り込む {#stage-input}
 
-共有ファイルは[ステージ名と相対パス](/ja/dbms/files/stage/#path)で指定します。次の例は[実習用の PLC_HISTORY](/ja/dbms/files/stage/quick-start/#load) を使用します。すでに 3 行を取り込んだ場合は繰り返さないでください。
+共有ファイルは[ステージ名と相対パス](/ja/dbms/stage/#path)で指定します。次の例は[実習用の PLC_HISTORY](/ja/dbms/stage/quick-start/#load) を使用します。すでに 3 行を取り込んだ場合は繰り返さないでください。
 
 ```sql
 COPY PLC_HISTORY FROM FILE '@SYS.PLC_DATA/part-01.csv'
@@ -30,7 +30,7 @@ FORMAT CSV WITH ('header=true', 'auto_detect=false',
                  'type.VALUE=DOUBLE') BY NAME;
 ```
 
-LOG・TAG・VOLATILE・LOOKUP・TRANSACTION の各テーブルの列型と制約が適用されます。[TRANSACTION で取り込み後に確認して確定する](/ja/dbms/files/stage/quick-start/#transaction)
+LOG・TAG・VOLATILE・LOOKUP・TRANSACTION の各テーブルの列型と制約が適用されます。[TRANSACTION で取り込み後に確認して確定する](/ja/dbms/stage/quick-start/#transaction)
 
 ## ヘッダーで列を対応付ける {#map-columns-by-header}
 

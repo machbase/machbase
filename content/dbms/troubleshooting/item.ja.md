@@ -69,7 +69,7 @@ machloader -s 127.0.0.1 -P 5656 -u app_user -p "$MACH_SAMPLE_PASSWORD" \
 
 ## COPY または INSERT SELECT で一部の行だけが入った場合 {#check-insert}
 
-`FROM FILE '@SYS.PLC_DATA/…'` でファイルを開く前に拒否されたら、[ステージの有効状態と READ](/ja/dbms/files/stage/operations/) および取り込み先の INSERT を確認します。ファイルが開いた場合は同じ接続で以下の結果を確認します。
+`FROM FILE '@SYS.PLC_DATA/…'` でファイルを開く前に拒否されたら、[ステージの有効状態と READ](/ja/dbms/stage/operations/) および取り込み先の INSERT を確認します。ファイルが開いた場合は同じ接続で以下の結果を確認します。
 
 {{< dbms_since "v9.0.0" >}}
 

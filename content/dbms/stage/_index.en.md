@@ -1,10 +1,12 @@
 ---
 type: dbms
-title: "Share files with STAGE"
-weight: 5
+title: File sharing and management · STAGE
+weight: 80
 toc: true
-description: "Share a location by name. Administrators set access, and users locate files by relative path."
-nextstep: files/stage/quick-start
+description: Share storage and browse, copy, move or delete files and directories.
+nextstep: stage/quick-start
+aliases:
+  - /dbms/files/stage/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -15,10 +17,14 @@ administrator for the server path?
 A **stage** is a database object that names a directory or remote location accessible to the server.
 The administrator controls who can read or create files there.
 
+Use the same CSV for [import and backup in chapter 08](/dbms/stage/backup/) and [analysis and export in chapter 09](/dbms/files/stage-analysis/). If you have access, start below.
+
+{{< dbms-figure "stage" >}}
+
 ## Open a shared file {#shared}
 
 If you have read access, find the owner and name in `SHOW STAGES`. Here SYS has shared PLC_DATA. To
-set up a location from scratch, start with [your first stage](/dbms/files/stage/quick-start/).
+set up a location from scratch, start with [your first stage](/dbms/stage/quick-start/).
 
 ```sql
 SHOW STAGES;
@@ -31,7 +37,7 @@ Append the `RELATIVE_PATH` from `LIST STAGE` or `SELECT` to `@SYS.PLC_DATA/`. Fo
 the relative path from the administrator and query that file directly.
 
 Use `LIST STAGE` to find files or `SELECT` to browse folders. Try the
-[interactive file browser](/dbms/files/stage/listing/#explorer).
+[interactive file browser](/dbms/stage/listing/#explorer).
 
 ## Read a stage path {#path}
 
@@ -51,17 +57,22 @@ For ANALYST, `@PLC_DATA/…` refers to **ANALYST’s own** stage. To use the one
 | `READ()` | Returns rows. Tomorrow’s files in the same directory use the same stage. |
 | `COPY … FROM FILE` | Stores rows in a table. Later file changes do not update the stored rows. |
 | `COPY … TO FILE` | Creates a new file from query results. |
+| `ALTER STAGE … COPY FILE` | Creates a byte-for-byte copy. |
+| `ALTER STAGE … DROP FILE` | Deletes the actual file from storage. |
 | `DROP STAGE` | Removes the definition and grants. Source files, output files and loaded rows remain. |
 
 ## Choose a task {#guides}
 
 {{< dbms-cards >}}
-files/stage/quick-start|Your first stage|Query three measurements and export two averages
-files/stage/manage|Manage stages|Choose an owner, rename or drop a stage
-files/stage/storage|Connect storage|Compare local paths, NAS, S3 and remote servers
-files/stage/listing|Working with file listings|Compare LIST STAGE and SELECT, browse folders and match names
-files/stage/privileges|Access control|Check effective rights and pause writes
-files/stage/operations|Operations|Decide when to retry and check a restored stage
+stage/quick-start|Your first stage|Query three measurements and export two averages
+stage/manage|Manage stages|Choose an owner, rename or drop a stage
+stage/storage|Connect storage|Compare local paths, NAS, S3 and remote servers
+stage/listing|Working with file listings|Compare LIST STAGE and SELECT, browse folders and match names
+stage/privileges|Access control|Check effective rights and pause writes
+stage/file-actions|Manage files|Copy a file and move it to another stage
+stage/directory-actions|Manage directories|Compare RESTRICT and CASCADE
+stage/backup|Import and back up|Prepare the CSV for chapter 09
+stage/operations|Operations|Decide when to retry and check a restored stage
 {{< /dbms-cards >}}
 
 [STAGE syntax and diagrams](/dbms/sql/syntax/stage-syntax/)

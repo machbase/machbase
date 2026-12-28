@@ -299,7 +299,7 @@ A user’s table read privileges and server file read privileges are separate. F
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-Lists the [stages](/dbms/files/stage/) visible to the caller in this logical database. For `CAN_READ` and `CAN_WRITE`, 1 means the database permits the operation and 0 means it blocks it. Check access at the storage provider separately.
+Lists the [stages](/dbms/stage/) visible to the caller in this logical database. For `CAN_READ` and `CAN_WRITE`, 1 means the database permits the operation and 0 means it blocks it. Check access at the storage provider separately.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -321,6 +321,13 @@ Lists the [stages](/dbms/files/stage/) visible to the caller in this logical dat
 ```sql
 SELECT OWNER_NAME, NAME, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
 FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
+```
+
+Find writable stages before [managing files](/dbms/stage/privileges/#changes). Even with `CAN_READ=0`, a user can delete a file. Renaming also requires READ.
+
+```sql
+SELECT OWNER_NAME, NAME, PROVIDER, CAN_READ
+FROM M$SYS_STAGES WHERE CAN_WRITE = 1 ORDER BY OWNER_NAME, NAME;
 ```
 
 ## M$SYS_STAGE_GRANTS {#stage-grants}
@@ -349,7 +356,7 @@ WHERE S.OWNER_NAME = 'SYS' AND S.NAME = 'REPORTS'
 ORDER BY G.GRANTEE_NAME, G.PRIVILEGE;
 ```
 
-After the [first exercise](/dbms/files/stage/quick-start/), ANALYST has separate READ and WRITE rows. Switching to READ ONLY retains the WRITE row. `CAN_WRITE` describes the caller, so connect as ANALYST to check that user’s effective rights.
+After the [first exercise](/dbms/stage/quick-start/), ANALYST has separate READ and WRITE rows. Switching to READ ONLY retains the WRITE row. `CAN_WRITE` describes the caller, so connect as ANALYST to check that user’s effective rights.
 
 ## M$RETENTION {#mretention}
 

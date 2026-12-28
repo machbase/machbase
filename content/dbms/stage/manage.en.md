@@ -4,7 +4,9 @@ title: "Create and manage stages"
 weight: 20
 toc: true
 description: "Choose who manages a server directory. Learn when to rename a stage and when to register a new location."
-nextstep: files/stage/storage
+nextstep: stage/storage
+aliases:
+  - /dbms/files/stage/manage/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -14,7 +16,7 @@ name and grants, have SYS register the stage under the team’s account.
 
 ## Register a stage for an owner {#owner}
 
-This example is independent of the [sensor exercise](/dbms/files/stage/quick-start/). Create
+This example is independent of the [sensor exercise](/dbms/stage/quick-start/). Create
 `/srv/analyst/inbox` on the server with a file called `upload.csv`. As SYS, assign the stage to the
 existing account ANALYST.
 
@@ -35,7 +37,7 @@ SELECT * FROM READ('@INBOX/upload.csv', 'header=true') LIMIT 5;
 ```
 
 - Names are unique within each owner’s namespace in the current logical database. Use unquoted owner and stage names.
-- `LOCATION` accepts an existing absolute directory on the server, a local `file://` URI or a [remote base URL](/dbms/files/stage/storage/).
+- `LOCATION` accepts an existing absolute directory on the server, a local `file://` URI or a [remote base URL](/dbms/stage/storage/).
 - `IF NOT EXISTS` preserves the location and privileges of an existing stage. Check the actual location with `DESC STAGE` after deployment.
 
 ## Rename without moving files {#rename}
@@ -51,7 +53,7 @@ DESC STAGE ANALYST.DAILY_INPUT;
 ## Switch to another location {#move}
 
 1. As SYS, register the new location and profile under another name.
-2. Grant the required [privileges](/dbms/files/stage/privileges/) and check the listing and sample data as the intended user.
+2. Grant the required [privileges](/dbms/stage/privileges/) and check the listing and sample data as the intended user.
 3. Update views and applications, then close any open cursors. A stage in use or referenced by a view cannot be renamed or dropped.
 4. Drop the old definition once it is unused.
 

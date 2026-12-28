@@ -5,7 +5,7 @@
   <h2>{{ $g }}</h2><ul>
   {{- range $index, $section := $sections -}}
     {{- $n := $section.Weight -}}
-    {{- $k := cond (le $n 40) 0 (cond (le $n 80) 1 (cond (le $n 120) 2 (cond (le $n 150) 3 4))) -}}
+    {{- $k := cond (le $n 40) 0 (cond (le $n 85) 1 (cond (le $n 120) 2 (cond (le $n 150) 3 4))) -}}
     {{- if eq $gi $k -}}
       {{- $number := printf "%02d" (add $index 1) -}}
       <li class="top-item">{{ if .Pages }}

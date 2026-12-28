@@ -61,13 +61,13 @@ aliases:
 | `READ ON DIRECTORY` | 指定されたサーバーのディレクトリと配下のローカルファイルの読み取り |
 | `READ ON ENDPOINT` | 実際の接続先と認証元の組み合わせが一致するリモートファイルの読み取り |
 | `READ ON STAGE` | 登録先の一覧、構造、内容の照会 |
-| `WRITE ON STAGE` | READ WRITE モードで新規作成。読み取りには別途権限が必要 |
+| `WRITE ON STAGE` | ファイルと空フォルダーの作成・削除。[移動と再帰削除](/ja/dbms/stage/privileges/#changes)には READ も必要 |
 
 Standard Edition で、現在の DB と利用者ごとに付与します。 VIEW でも実行者の READ 権限を検査します。 [DFQ ファイル読込の権限](/ja/dbms/operations/security/privileges/#dfq-file-reads)で付与・回収・検証を確認してください。
 
 ### ファイル操作ごとの権限 {#file-actions}
 
-9.0 Standard では、入力ファイルには `READ` が必要です。出力は直接パス・URI に `COPY`、[ステージ](/ja/dbms/files/stage/privileges/#actions)に `WRITE` を付与します。両者は独立しています。
+9.0 Standard では、入力ファイルには `READ` が必要です。出力は直接パス・URI に `COPY`、[ステージ](/ja/dbms/stage/privileges/#actions)に `WRITE` を付与します。両者は独立しています。
 
 | 作業 | 入力元で確認すること | 出力先で確認すること |
 |---|---|---|

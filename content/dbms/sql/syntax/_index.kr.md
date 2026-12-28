@@ -54,7 +54,7 @@ SELECT E'a\n;b' /* ; */;
 | 구문 | 분류 | 설명 |
 |------|------|------|
 | [CREATE TABLE](/kr/dbms/sql/syntax/ddl-syntax/#create-table) | DDL | 로그/TAG/LOOKUP/VOLATILE/TRANSACTION 테이블 생성 |
-| [STAGE](/kr/dbms/sql/syntax/stage-syntax/) | DDL · 권한 | 파일 위치 등록과 공유 |
+| [STAGE](/kr/dbms/sql/syntax/stage-syntax/) | DDL · 권한 | 위치 공유, 파일과 디렉터리 관리 |
 | [DROP TABLE](/kr/dbms/sql/syntax/ddl-syntax/#drop-table) | DDL | 테이블 삭제 |
 | [ALTER TABLE](/kr/dbms/sql/syntax/ddl-syntax/#alter-table) | DDL | 테이블 스키마 변경 (컬럼 추가/삭제/수정/이름 변경) |
 | [TRUNCATE TABLE](/kr/dbms/sql/syntax/ddl-syntax/#truncate-table) | DDL | 테이블 데이터 전체 삭제 |
@@ -127,11 +127,11 @@ SELECT E'a\n;b' /* ; */;
 - [벡터, 텍스트, Hybrid 검색](/kr/dbms/sql/syntax/search-syntax/)
 - [재귀 CTE](/kr/dbms/sql/syntax/cte-syntax/#재귀-cte)
 
-## 파일 위치 공유 · STAGE {#stage}
+## 파일 공유와 관리 · STAGE {#stage}
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-[STAGE 명령과 구문도](/kr/dbms/sql/syntax/stage-syntax/) · [공유받은 파일 열기](/kr/dbms/files/stage/#shared) · [목록과 다중 파일](/kr/dbms/files/stage/listing/)
+[STAGE 명령과 구문도](/kr/dbms/sql/syntax/stage-syntax/) · [공유받은 파일 열기](/kr/dbms/stage/#shared) · [목록과 다중 파일](/kr/dbms/stage/listing/) · [ALTER STAGE … FILE / DIRECTORY](/kr/dbms/sql/syntax/stage-syntax/#file-actions)
 
 ## DFQ 파일 직접 조회
 

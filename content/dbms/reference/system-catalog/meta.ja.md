@@ -299,7 +299,7 @@ ORDER BY c.id;
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-現在の論理 DB で実行者に表示される[ステージ](/ja/dbms/files/stage/)の定義と実効権限です。`CAN_READ` と `CAN_WRITE` は 1 が DB での許可、0 が拒否を表します。保存先側の権限も別途確認します。
+現在の論理 DB で実行者に表示される[ステージ](/ja/dbms/stage/)の定義と実効権限です。`CAN_READ` と `CAN_WRITE` は 1 が DB での許可、0 が拒否を表します。保存先側の権限も別途確認します。
 
 | 列名 | 型 | 説明 |
 |---|---|---|
@@ -321,6 +321,13 @@ ORDER BY c.id;
 ```sql
 SELECT OWNER_NAME, NAME, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
 FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
+```
+
+[ファイル操作](/ja/dbms/stage/privileges/#changes)の前に書き込めるステージを調べます。`CAN_READ=0` でもファイルは削除できますが、改名には READ も必要です。
+
+```sql
+SELECT OWNER_NAME, NAME, PROVIDER, CAN_READ
+FROM M$SYS_STAGES WHERE CAN_WRITE = 1 ORDER BY OWNER_NAME, NAME;
 ```
 
 ## M$SYS_STAGE_GRANTS {#stage-grants}
@@ -349,7 +356,7 @@ WHERE S.OWNER_NAME = 'SYS' AND S.NAME = 'REPORTS'
 ORDER BY G.GRANTEE_NAME, G.PRIVILEGE;
 ```
 
-[最初の実習](/ja/dbms/files/stage/quick-start/)の直後には ANALYST の READ と WRITE が 1 行ずつあります。READ ONLY に切り替えても WRITE の行は残ります。`CAN_WRITE` は実行者を対象とするため、ANALYST の実効権限は ANALYST で接続して確認します。
+[最初の実習](/ja/dbms/stage/quick-start/)の直後には ANALYST の READ と WRITE が 1 行ずつあります。READ ONLY に切り替えても WRITE の行は残ります。`CAN_WRITE` は実行者を対象とするため、ANALYST の実効権限は ANALYST で接続して確認します。
 
 ## M$RETENTION {#mretention}
 

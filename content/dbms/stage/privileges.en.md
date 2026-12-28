@@ -4,7 +4,9 @@ title: "Owners and access privileges"
 weight: 50
 toc: true
 description: "Check the stage mode, each user’s privileges and storage access before reading or writing."
-nextstep: files/stage/operations
+nextstep: stage/file-actions
+aliases:
+  - /dbms/files/stage/privileges/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -28,7 +30,7 @@ The **mode** applies to everyone. Even SYS and the owner cannot write to a stage
 
 | Operation | Stage privilege | Also required |
 |---|---|---|
-| `LIST STAGE` · [SELECT](/dbms/files/stage/listing/#browse) | READ | Storage must allow listing |
+| `LIST STAGE` · [SELECT](/dbms/stage/listing/#browse) | READ | Storage must allow listing |
 | `READ()` and schema inspection | READ | Source must be readable |
 | `VALIDATE COPY`, `COPY … FROM FILE` | READ | INSERT on the target table |
 | `COPY … TO FILE` | WRITE | READ WRITE mode, access to the query inputs and storage write access |
@@ -38,9 +40,32 @@ Direct paths and URIs use
 `READ ON STAGE` does not grant direct path access. Likewise, `COPY ON DIRECTORY` does not grant
 write access to `@SYS.REPORTS/…`.
 
+## Permissions for changes {#changes}
+
+> **Deletion risk.** With `WRITE` alone, a user who knows a file path can delete it. `ROLLBACK` cannot undo file changes.
+
+| Operation | Source or working location | Target |
+|---|---|---|
+| COPY FILE / DIRECTORY | READ | WRITE |
+| `file://` → STAGE | DIRECTORY READ | WRITE |
+| STAGE → `file://` | READ | DIRECTORY COPY |
+| RENAME FILE / DIRECTORY | READ + WRITE | WRITE |
+| DROP FILE | WRITE | — |
+| ADD DIRECTORY / DROP DIRECTORY RESTRICT | WRITE | — |
+| DROP DIRECTORY CASCADE | READ + WRITE | — |
+
+For a copy within one stage, combine both columns. With WRITE alone B can execute the first statement. The second requires READ as well. Use disposable test files for these independent examples.
+
+```sql
+ALTER STAGE SYS.DATA DROP FILE 'scratch.csv';
+ALTER STAGE SYS.DATA RENAME FILE 'draft.csv' TO 'final.csv';
+```
+
+READ ONLY blocks changes even for SYS and the owner. Storage permissions also apply.
+
 ## Pause writes or revoke one grant {#pause}
 
-This changes REPORTS from the [first exercise](/dbms/files/stage/quick-start/). Run one step at a
+This changes REPORTS from the [first exercise](/dbms/stage/quick-start/). Run one step at a
 time as SYS after the export and before dropping the stage.
 
 ```sql

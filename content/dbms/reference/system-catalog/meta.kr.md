@@ -327,7 +327,7 @@ ORDER BY c.id;
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-현재 논리 DB에서 실행 계정에 보이는 [STAGE](/kr/dbms/files/stage/)의 정의와 실효 권한입니다. `CAN_READ`와 `CAN_WRITE`의 1은 DB에서 허용, 0은 차단을 뜻합니다. 저장소가 실제로 요청을 받아들일 수 있는지도 별도로 확인하세요.
+현재 논리 DB에서 실행 계정에 보이는 [STAGE](/kr/dbms/stage/)의 정의와 실효 권한입니다. `CAN_READ`와 `CAN_WRITE`의 1은 DB에서 허용, 0은 차단을 뜻합니다. 저장소가 실제로 요청을 받아들일 수 있는지도 별도로 확인하세요.
 
 | 컬럼명 | 타입 | 설명 |
 |---|---|---|
@@ -349,6 +349,13 @@ ORDER BY c.id;
 ```sql
 SELECT OWNER_NAME, NAME, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
 FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
+```
+
+[파일 작업](/kr/dbms/stage/privileges/#changes) 전에 쓸 수 있는 STAGE를 찾습니다. 이 중 `CAN_READ=0`인 위치에서도 파일 삭제가 가능하지만 이름 변경에는 READ도 필요합니다.
+
+```sql
+SELECT OWNER_NAME, NAME, PROVIDER, CAN_READ
+FROM M$SYS_STAGES WHERE CAN_WRITE = 1 ORDER BY OWNER_NAME, NAME;
 ```
 
 ## M$SYS_STAGE_GRANTS {#stage-grants}
@@ -377,7 +384,7 @@ WHERE S.OWNER_NAME = 'SYS' AND S.NAME = 'REPORTS'
 ORDER BY G.GRANTEE_NAME, G.PRIVILEGE;
 ```
 
-[첫 실습](/kr/dbms/files/stage/quick-start/) 직후에는 ANALYST의 READ와 WRITE가 각각 한 행입니다. 모드를 READ ONLY로 바꿔도 WRITE 기록은 남습니다. `CAN_WRITE`는 이 조회를 실행하는 계정 기준이므로 ANALYST의 실효 권한은 ANALYST로 접속해서 확인하세요.
+[첫 실습](/kr/dbms/stage/quick-start/) 직후에는 ANALYST의 READ와 WRITE가 각각 한 행입니다. 모드를 READ ONLY로 바꿔도 WRITE 기록은 남습니다. `CAN_WRITE`는 이 조회를 실행하는 계정 기준이므로 ANALYST의 실효 권한은 ANALYST로 접속해서 확인하세요.
 
 ## M$RETENTION
 

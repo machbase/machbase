@@ -18,7 +18,7 @@ Prepared statements recheck privileges on every execution.
 
 | Operation | Source privileges | Destination privileges |
 |---|---|---|
-| [Export to a stage](/dbms/files/stage/quick-start/#export) | Table SELECT or source stage READ | READ WRITE mode and WRITE on the destination stage |
+| [Export to a stage](/dbms/stage/quick-start/#export) | Table SELECT or source stage READ | READ WRITE mode and WRITE on the destination stage |
 | Export query results from a table or view | SELECT | COPY on the target DIRECTORY or ENDPOINT |
 | Convert between file formats | [Source READ](/dbms/files/read/operations/) | COPY on a direct destination or WRITE on a stage |
 | Read an exported file again | READ on the file just saved | None |

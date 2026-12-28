@@ -33,7 +33,7 @@ LINKS = {
     '권한':'operations/security/privileges/', '파일 경로':'files/read/multiple-files/',
     '집계 주기':'tables/rollup/','출력 경로':'files/export/', '정렬 기준':'sql/syntax/select-syntax/',
     '표본 함수':'query/subsample/', '페이지 범위':'sql/syntax/select-syntax/',
-    'STAGE 이름':'files/stage/', '기준 위치':'files/stage/storage/',
+    'STAGE 이름':'stage/', '기준 위치':'stage/storage/',
 }
 LEX = {'UMOUNT':'UMOUNT','LP':'(', 'RP':')','EQ':'=','COMMA':',','T_LPAREN':'(','T_RPAREN':')','T_COMMA':',',
        'T_HINT_BEGIN':'/*+','T_HINT_END':'*/','T_READ_INFER':'READ_INFER',
@@ -265,7 +265,7 @@ def build(engine, lang='kr'):
         return row
 
     stage_words = set(re.findall(r'qppStageWord\(\w+,\s*"([A-Z]+)"\)', (qpp/'qppStage.c').read_text()))
-    required = set('LOCATION PROFILE READ ONLY WRITE COMMENT PREFIX AFTER LIMIT INCLUDING STAGES'.split())
+    required = set('LOCATION PROFILE READ ONLY WRITE COMMENT PREFIX AFTER LIMIT INCLUDING STAGES FILE DIRECTORY'.split())
     if not required <= stage_words:
         raise ValueError(f'Review contextual STAGE keywords: {required - stage_words}')
     tokens = (qpp/'qppLexer.re').read_text()
@@ -293,6 +293,23 @@ def build(engine, lang='kr'):
     add('alter-stage','ALTER STAGE',render(rename[:3],index_obj=obj) +
         ' { SET ' + mode + ' | ' + render(rename[3:],nm='<새 이름>') + ' }',
         '모드는 SYS만 변경할 수 있습니다. 이름은 SYS 또는 소유자가 변경합니다.')
+    for verb in ('COPY', 'RENAME'):
+        stage_rule('cmd', f'ALTER STAGE index_obj {verb} ID STRING TO STRING')
+    stage_rule('cmd', 'ALTER STAGE index_obj ADD ID if_not_exists_opt STRING')
+    stage_rule('cmd', 'ALTER STAGE index_obj DROP ID if_exists_opt STRING stage_drop_mode')
+    for option in ('', 'RESTRICT', 'CASCADE'):
+        stage_rule('stage_drop_mode', option)
+    for kind in ('FILE', 'DIRECTORY'):
+        choices = [
+            f'{verb} {kind} <원본 경로> TO <대상 경로>' for verb in ('COPY', 'RENAME')
+        ]
+        choices.append(f'DROP {kind} [IF EXISTS] <경로>')
+        if kind == 'DIRECTORY':
+            choices[-1] += ' [ { RESTRICT | CASCADE } ]'
+            choices.insert(0, 'ADD DIRECTORY [IF NOT EXISTS] <경로>')
+        add('stage-' + kind.lower(), 'ALTER STAGE · ' + kind,
+            'ALTER STAGE ' + obj + ' { ' + ' | '.join(choices) + ' }',
+            '경로는 작은따옴표로 묶습니다. 상대 경로는 STAGE 루트에서 시작합니다.')
     drop = stage_rule('cmd','DROP STAGE if_exists_opt index_obj')
     add('drop-stage','DROP STAGE',render(drop,index_obj=obj),
         '등록과 부여된 권한을 제거합니다. 원본과 출력 파일은 남습니다.')

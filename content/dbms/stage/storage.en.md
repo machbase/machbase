@@ -4,7 +4,9 @@ title: "Connect a storage location"
 weight: 30
 toc: true
 description: "Set up a stage on a server directory, NAS, S3 or remote URL and check which operations are supported."
-nextstep: files/stage/listing
+nextstep: stage/listing
+aliases:
+  - /dbms/files/stage/storage/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -21,7 +23,7 @@ reach. Run the examples as SYS and substitute your locations and profile names.
 | FTP · FTPS · TFTP | Named files | No | No |
 
 To create files, the storage must be writable, the stage must be in `READ WRITE` mode and the user
-needs [WRITE access](/dbms/files/stage/privileges/#actions).
+needs [WRITE access](/dbms/stage/privileges/#actions).
 
 ## Server directories and NAS {#local}
 
@@ -92,4 +94,14 @@ PUT, see the separate [direct HTTPS export](/dbms/files/export/https/) permissio
 settings.
 
 [FTP connection options](/dbms/files/read/remote-read/ftp-tftp/) ·
-[Drop a stage](/dbms/files/stage/manage/#move)
+[Drop a stage](/dbms/stage/manage/#move)
+
+## File management support {#changes}
+
+| Storage | ALTER STAGE file operations |
+|---|---|
+| Local / NAS | All seven commands. Create the parent first. Same-filesystem moves prefer an atomic rename. |
+| S3 | Uses key prefixes and `/`. A zero-byte object ending in `/` marks an empty directory. |
+| HTTP(S), FTP(S), TFTP | Only a single named file as a COPY FILE source. |
+
+Copying `old/` on S3 excludes `old2/`. Ambiguous keys or missing conditional operations can block changes. [Source left after a move](/dbms/stage/operations/#partial)

@@ -23,7 +23,7 @@
   for (const [key, route] of Object.entries(syntax)) direct.set(key, 'sql/syntax/'+route);
   direct.set('msysstages', 'reference/system-catalog/meta#stages');
   direct.set('msysstagegrants', 'reference/system-catalog/meta#stage-grants');
-  direct.set('stagechanged', 'files/stage/operations#errors');
+  direct.set('stagechanged', 'stage/operations#errors');
   for (const key of ['asof','lt','nearest','window','horizon','splice','interpolate']) {
     direct.set(key+'join', 'query/joins/'+key);
     if (!direct.has(key)) direct.set(key, 'query/joins/'+key);
