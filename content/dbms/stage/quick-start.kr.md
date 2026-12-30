@@ -1,10 +1,10 @@
 ---
 type: dbms
-title: "첫 번째 STAGE 실습"
-weight: 10
+title: External 실습 · 센서 CSV 공유
+weight: 35
 toc: true
 description: "CSV 3행을 공유하고 센서별 평균 2행을 Parquet로 반출합니다. 이력이 필요하면 TAG 테이블에 적재합니다."
-nextstep: stage/manage
+nextstep: stage/listing
 aliases:
   - /dbms/files/stage/quick-start/
 ---
@@ -13,7 +13,7 @@ aliases:
 
 {{< dbms-path "실습 순서" "SYS가 위치 공유" "ANALYST가 조회" "M1 · 22.0 / M2 · 25.0" "avg.parquet 저장" >}}
 
-같은 논리 DB에서 SYS와 기존 사용자 ANALYST로 각각 접속합니다. 이름이 겹치지 않는 실습 DB에서 시작하세요. 본문과 같은 SQL 파일을 단계별로 제공합니다.
+실습 인스턴스에서 SYS와 기존 계정 ANALYST로 접속합니다. SYS 소유의 PLC_DATA와 REPORTS가 없어야 합니다. 같은 인스턴스의 다른 논리 DB에도 이름이 적용됩니다. 단계별 SQL 파일을 제공합니다.
 
 ## 1. 서버에 원본 준비 {#prepare}
 
@@ -54,14 +54,10 @@ GRANT READ, WRITE ON STAGE REPORTS TO ANALYST;
 ```sql
 SHOW STAGES;
 DESC STAGE SYS.PLC_DATA;
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 100;
 SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.PLC_DATA/' ORDER BY RELATIVE_PATH;
 ```
 
-`LIST STAGE`는 접두어가 맞는 하위 파일 전체를 대상으로 합니다. 마지막 `SELECT`는 폴더를 포함한 첫 단계만 보여 줍니다. `part-01.csv`의
-`ENTRY_TYPE`은 `FILE`입니다. [폴더별 비교](/kr/dbms/stage/listing/#browse)
-
-`SHOW STAGES`에서 다음 열을 비교합니다. `DESC`의 `LOCATION`과 `PROFILE`은 권한만 받은 사용자에게 표시되지 않습니다. `machsql -f`에서 `LIST` 결과가 표시되지 않으면 마지막 `SELECT`의 `RELATIVE_PATH`에서 `part-01.csv`를 확인하세요.
+`part-01.csv`의 ENTRY_TYPE은 FILE입니다. [폴더 조회](/kr/dbms/stage/listing/#browse)에서 다른 예를 확인하세요. SHOW STAGES의 주요 열은 다음과 같습니다.
 
 | OWNER_NAME | NAME | ACCESS_MODE | CAN_READ | CAN_WRITE |
 |---|---|---|---:|---:|

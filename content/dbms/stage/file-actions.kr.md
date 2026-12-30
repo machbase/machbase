@@ -64,3 +64,7 @@ ALTER STAGE SYS.LAB_BACKUP DROP FILE IF EXISTS 'review.csv';
 로컬과 NAS는 대상 부모 폴더가 필요합니다. 기존 대상, 빈 경로, 루트 자체, 상위 경로 이탈, 와일드카드, 같은 실제 파일을 가리키는 경로는 거부됩니다.
 
 [작업별 권한](/kr/dbms/stage/privileges/#changes) · [부분 성공 복구](/kr/dbms/stage/operations/#partial)
+
+## STAGE 간 경로 {#qualified}
+
+대상뿐 아니라 원본도 명시할 수 있습니다. [Internal 공유 실습](/kr/dbms/stage/internal/)에서 `ALTER STAGE REPORTS COPY FILE '@~/archive/part-01.csv' TO 'part-01.csv';`는 개인 공간에서 REPORTS로 복사합니다. 상대 경로만 쓰면 양쪽 모두 REPORTS 기준입니다. 실제 파일명이 `@`로 시작하면 `./@name/file.csv`처럼 씁니다.

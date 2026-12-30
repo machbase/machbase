@@ -45,6 +45,8 @@ aliases:
 | [TRANSACTION](/ja/dbms/tables/transaction/) | 2 行の変更をまとめて取り消すにはどうしますか。 | `/ja/dbms/tables/transaction/` |
 | [LOOKUP](/ja/dbms/tables/lookup/) | 装置コードごとに基準値を検索するにはどうしますか。 | `/ja/dbms/tables/lookup/` |
 | [STAGE](/ja/dbms/stage/) | 共有ファイルをコピーまたは移動するには？ | `/ja/dbms/stage/` |
+| [USER](/ja/dbms/stage/personal/) | 個人ファイルの保存先は？ | `/ja/dbms/stage/personal/` |
+| [Internal](/ja/dbms/stage/internal/) | 一般利用者が共有するには？ | `/ja/dbms/stage/internal/` |
 | [DFQ](/ja/dbms/files/read/) | ファイルをロードする前に内容を読むにはどうしますか。 | `/ja/dbms/files/read/` |
 | [DFE](/ja/dbms/files/export/) | 検索結果を新しいファイルに保存するにはどうしますか。 | `/ja/dbms/files/export/` |
 | [COPY](/ja/dbms/sql/syntax/copy-syntax/) | 入力列の選択と名前によるマッピングはどう違いますか。 | `/ja/dbms/sql/syntax/copy-syntax/` |

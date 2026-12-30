@@ -1508,3 +1508,7 @@ This list preserves the 8.7 error catalog and entries added in later documentati
 - Check server trace logs under `$MACHBASE_HOME/trc/`.
 
 If the cause remains unclear, see [Server Log Analysis](/dbms/operations/admin/diagnosis-observability/#log-diagnosis-logs-log-server-logs) and [Checking Failure Indicators](/dbms/operations/admin/diagnosis-observability/#monitoring-capacity-failure).
+
+## STAGE_QUOTA {#stage-quota}
+
+Managed writes check owner and instance quotas. Inspect [usage and reservations](/dbms/stage/usage/#quota). On [partial success](/dbms/stage/operations/#partial), compare both locations before retrying.

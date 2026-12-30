@@ -51,10 +51,15 @@ topics:
   query/time-zones: 시간대|timezone|시간 차이
   ingestion: 입력|데이터 입력|쓰기
   stage: 화일 공유|파일 공유|스테이지|공유 폴더|stage|@SYS
+  stage/personal: 개인 공간|개인 STAGE|USER STAGE
+  stage/internal: INTERNAL STAGE
+  stage/manage: EXTERNAL STAGE
+  stage/usage#settings: STAGE_HOME|STAGE_USER_QUOTA|STAGE_TOTAL_QUOTA
+  stage/usage#quota: STAGE_QUOTA
   stage/file-actions: COPY FILE|RENAME FILE|DROP FILE
   stage/directory-actions: ADD DIRECTORY|COPY DIRECTORY|RENAME DIRECTORY|DROP DIRECTORY
   stage/operations#partial: PARTIAL_SUCCESS
-  stage/listing: 파일 목록|화일 목록|스테이지 목록 조회|stage 파일 목록|LIST STAGE 예제
+  stage/listing: 파일 목록|화일 목록|스테이지 목록 조회|stage 파일 목록
   stage/listing#recursive: stage.recursive|stage.pattern|스테이지 재귀 탐색|화일명 패턴
   files/read: 직접 조회|파일 조회|dfq|read
   files/export: 반출|파일 저장|dfe|copy to file

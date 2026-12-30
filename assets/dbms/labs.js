@@ -400,9 +400,11 @@
       el.addEventListener('click',action);
       return el;
     };
-    const base='@SYS.LIST_LAB/';
+    const storage=add('STAGE',['@SYS.LIST_LAB/','@~/','@REPORTS/'],'@SYS.LIST_LAB/');
+    storage.addEventListener('input',()=>{reset(); selected.value='';});
     const compare=(a,b)=>a.path<b.path?-1:a.path>b.path?1:0;
     return ()=>{
+      const base=storage.value;
       const dir=folders[folder.selectedIndex], deep=recursive.selectedIndex===1;
       const filter=pattern.selectedIndex?pattern.value:'';
       // The sample names are ASCII. Only the offered patterns are converted.
@@ -514,6 +516,7 @@
     controls.addEventListener('input', () => { draw(); remember(); });
     draw();
     const saved = restored[index]?.split('.');
+    if (lab.dataset.lab==='stage' && saved?.length===fields.length-1) saved.push('0');
     if (saved?.length === fields.length && saved.every(n => /^\d{1,3}$/.test(n))) {
       fields.forEach((field,i) => {
         const value = Number(saved[i]);

@@ -4,7 +4,7 @@ title: "파일 반입·반출과 백업 실습"
 weight: 80
 toc: true
 description: "서버의 센서 CSV를 반입하고 다른 STAGE에 백업한 뒤 양쪽 파일을 확인합니다."
-nextstep: files/stage-analysis
+nextstep: stage/usage
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -13,7 +13,7 @@ nextstep: files/stage-analysis
 
 ## 1. 서버에 실습 폴더 준비 {#prepare}
 
-같은 실습 DB에 SYS와 사용자 B가 필요합니다. 기존 DATA, LAB_BACKUP, REPORTS가 없는 DB를 사용하세요. [part-01.csv](/assets/dbms/stage/part-01.csv)를 다운로드합니다.
+SYS와 기존 사용자 B로 접속합니다. 인스턴스에 SYS 소유의 DATA, LAB_BACKUP, REPORTS가 없어야 합니다. 다른 논리 DB로 바꿔도 이름 충돌은 해결되지 않습니다. [part-01.csv](/assets/dbms/stage/part-01.csv)를 내려받으세요.
 
 DB 서버에서 새 경로를 사용합니다. 서버 프로세스가 import를 읽고 나머지 네 폴더에 읽고 쓸 수 있도록 설정하세요.
 
@@ -98,3 +98,23 @@ ALTER STAGE SYS.DATA RENAME DIRECTORY '2026' TO 'archive';
 ALTER STAGE SYS.DATA DROP FILE 'archive/sensor.csv';
 ALTER STAGE SYS.DATA DROP DIRECTORY 'archive' RESTRICT;
 ```
+
+## 개인 공간으로 반입·반출 {#personal}
+
+`file://`는 DB 서버를 가리킵니다. 서버에 `/data/import/sensor.csv`와 비어 있는 `/data/export`를 준비하세요. SYS가 실습용으로 새로 부여한 권한만 마지막에 회수합니다.
+
+```sql
+-- SYS
+GRANT READ ON DIRECTORY '/data/import' TO USER1;
+GRANT COPY ON DIRECTORY '/data/export' TO USER1;
+
+-- USER1
+ALTER STAGE @~ COPY FILE 'file:///data/import/sensor.csv' TO 'sensor.csv';
+ALTER STAGE @~ COPY FILE 'sensor.csv' TO 'file:///data/export/sensor-copy.csv';
+
+-- SYS
+REVOKE READ ON DIRECTORY '/data/import' FROM USER1;
+REVOKE COPY ON DIRECTORY '/data/export' FROM USER1;
+```
+
+서버에서 두 파일을 대조한 뒤 USER1이 실습 사본만 `ALTER STAGE @~ DROP FILE 'sensor.csv';`로 정리합니다.

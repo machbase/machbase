@@ -4,36 +4,38 @@ title: ファイルの共有と管理 · STAGE
 weight: 80
 toc: true
 description: 保存先を共有し、ファイルとフォルダーの一覧取得、コピー、移動、削除を行います。
-nextstep: stage/quick-start
+nextstep: stage/first
 aliases:
   - /dbms/files/stage/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-装置が毎日 CSV を作成します。分析担当者がファイルの到着のたびに管理者に保存先を確認せずに済む方法はあるでしょうか。
+[最初の CSV を個人領域に保存](/ja/dbms/stage/first/)し、共有するファイルだけ名前付きステージにコピーします。既存のサーバーフォルダーや S3 の接続は SYS が登録します。
 
-**ステージ**（STAGE）は、ファイルの場所とアクセス権を管理する DB オブジェクトです。
-管理者はサーバーのディレクトリやリモートの保存先に名前を付け、ファイルを読み取ったり新しく作成したりできる利用者を指定します。
+| ステージ | パス | 作成と既定モード | 共有 |
+|---|---|---|---|
+| [USER](/ja/dbms/stage/personal/) | `@~/a.csv` | アカウントごとに自動提供 | 本人のみ |
+| [Internal](/ja/dbms/stage/internal/) | `@REPORTS/a.csv` | 一般利用者 · READ WRITE | 可 |
+| [External](/ja/dbms/stage/manage/) | `@SYS.IMPORTS/a.csv` | SYS が LOCATION を指定 · READ ONLY | 可 |
 
-[08 章で取り込みとバックアップ](/ja/dbms/stage/backup/)を行い、同じ CSV を[09 章で照会・出力](/ja/dbms/files/stage-analysis/)します。共有済みなら次の例から始められます。
+**名前と権限はインスタンス全体で共通です。** `USE` で切り替えても同じファイルが見えます。読み取り専用 DB でもステージのモードと権限に応じてファイルを変更できます。テーブルへの取り込みには書き込み可能な DB が必要です。
+
+> **DB バックアップにファイルは含まれません。** [全体復元前の保管方法](/ja/dbms/stage/restore/)を確認してください。
 
 {{< dbms-figure "stage" >}}
 
 ## 共有されたファイルを開く {#shared}
 
-読み取り権限を付与されたら、`SHOW STAGES` で所有者と名前を確認します。次は SYS が共有した PLC_DATA の例です。登録から試す場合は[初めてのステージ実習](/ja/dbms/stage/quick-start/)に進みます。
+読み取り権限を付与されたら、`SHOW STAGES` で所有者と名前を確認します。次は SYS が共有した PLC_DATA の例です。登録から試す場合は[External センサー実習](/ja/dbms/stage/quick-start/)に進みます。
 
 ```sql
 SHOW STAGES;
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 10;
 SELECT * FROM '@SYS.PLC_DATA/' ORDER BY ENTRY_TYPE, RELATIVE_PATH;
 SELECT * FROM READ('@SYS.PLC_DATA/part-01.csv', 'header=true') LIMIT 5;
 ```
 
-`LIST STAGE` または `SELECT` の `RELATIVE_PATH` を `@SYS.PLC_DATA/` の後ろに付けます。HTTP(S)・FTP(S)・TFTP では管理者に相対パスを確認し、ファイルを直接照会します。
-
-`LIST STAGE` でファイルを探すか、`SELECT` でフォルダーを選択できます。[ファイル一覧の操作](/ja/dbms/stage/listing/#explorer)で試せます。
+`RELATIVE_PATH` を `@SYS.PLC_DATA/` の後に付けます。HTTP(S)・FTP(S)・TFTP では既知のファイル名で読みます。[一覧の実習](/ja/dbms/stage/listing/#explorer)
 
 ## パスの読み方 {#path}
 
@@ -53,15 +55,19 @@ ANALYST が `@PLC_DATA/…` と書くと **ANALYST 所有**のステージを探
 | `COPY … TO FILE` | 照会結果を新しいファイルに保存します。 |
 | `ALTER STAGE … COPY FILE` | 同じ内容のコピーを作成します。 |
 | `ALTER STAGE … DROP FILE` | 保存先の実ファイルを削除します。 |
-| `DROP STAGE` | 登録と付与済みの権限を削除します。元のファイル、出力ファイル、取り込み済みの行は残ります。 |
+| `DROP STAGE` | External は登録と権限だけを削除。Internal は空が条件で CASCADE は中身も削除します。 |
 
 ## 目的別のガイド {#guides}
 
 {{< dbms-cards >}}
-stage/quick-start|初めてのステージ実習|測定値 3 行を分析し、平均 2 行を出力
-stage/manage|作成と管理|所有者の指定、名前の変更、登録解除
-stage/storage|保存先への接続|ローカル、NAS、S3、リモートサーバーの比較
-stage/listing|ファイル一覧の操作|LIST STAGE と SELECT の比較、フォルダー探索とパターン検索
+stage/first|最初の CSV|個人領域で作成
+stage/internal|共有|2 アカウントで権限付与と取り消し
+stage/manage|External 登録|所有者の指定と場所の変更
+stage/storage|保存先|ローカル、NAS、S3 など
+stage/quick-start|センサー実習|CSV 共有と Parquet 出力
+stage/listing|一覧取得|SELECT で探索・検索・集計
+stage/usage|容量と上限|上限超過の解決
+stage/restore|バックアップと復元|別途保管するファイル
 stage/privileges|アクセス権|実効権限の確認と書き込みの一時停止
 stage/file-actions|ファイル操作|コピーを別のステージに移動
 stage/directory-actions|ディレクトリ操作|RESTRICT と CASCADE の違い

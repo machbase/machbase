@@ -361,3 +361,35 @@ Cluster는 새 문법, 메타, 일정 전파를 지원하는 같은 버전의 �
 [VALIDATE](/kr/dbms/sql/syntax/validate/), BY NAME, ON ERROR IGNORE는 선택 사항입니다.
 길이 0인 값은 [새 TRANSACTION 테이블](/kr/dbms/tables/transaction/table-structure-schema/#empty-values)에서 보존합니다.
 업그레이드만으로 기존 저장 형식은 바뀌지 않습니다.
+
+## 9.0 Standard · 전역 STAGE 전환 {#stage-global}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+전역 STAGE 도입 전 개발 빌드와 비교한 내용입니다. QP 카탈로그 형식 4는 이전 형식 DB와 백업을 직접 열거나 복원할 수 없습니다. [별도 새 DB에서 전환](/kr/dbms/stage/restore/#format)하세요.
+
+`M$SYS_STAGES`와 `M$SYS_STAGE_GRANTS`의 옛 `DATABASE_ID`(LONG)는 논리 DB 식별자였습니다. 두 테이블에서 제거됐으므로 [STAGE_ID로 조인](/kr/dbms/reference/system-catalog/meta/#stage-grants)합니다. `DROP STAGE`의 기존 파일 보존 동작은 External에 적용됩니다. Internal의 CASCADE는 실제 파일을 삭제합니다.
+
+### LIST STAGE {#old-list}
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}}
+
+이전 예시(현재 문법 오류) · `LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 100;`
+
+기존에는 하위 파일을 경로순으로 조회하며 기본 1,000개, 최대 10,000개였습니다. 같은 범위는 재귀 탐색으로 지정하세요. `LIKE`에서 `%`와 `_`는 와일드카드입니다. [한 단계 탐색과 페이지 이동](/kr/dbms/stage/listing/#next-page)
+
+```sql
+SELECT RELATIVE_PATH, SIZE_BYTES, LAST_MODIFIED, VERSION
+FROM READ('@SYS.PLC_DATA/', 'stage.recursive=true')
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'part-%'
+  AND RELATIVE_PATH > 'part-01.csv'
+ORDER BY RELATIVE_PATH LIMIT 100;
+```
+
+### INCLUDING STAGES {#old-restore}
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}}
+
+이전에는 `RESTORE DATABASE D FROM DISK = '/backup/d' INCLUDING STAGES;`로 비활성 정의를 복원 시 활성화했습니다. 지금은 이 옵션을 지정하면 구문 오류입니다. 옵션을 빼고 현재 인스턴스의 정의와 권한을 확인하세요.
+
+논리 DB 복원은 현재 인스턴스의 STAGE와 권한을 유지합니다. 전체 복원은 개인·Internal 공간을 비우고 External을 비활성화합니다. 파일은 별도로 보관하세요. 마운트에서는 파일 접근이 차단됩니다. [복원 후 점검](/kr/dbms/stage/restore/#verify)

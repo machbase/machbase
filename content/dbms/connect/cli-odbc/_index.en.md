@@ -493,3 +493,18 @@ int run(SQLHSTMT stmt, SQLCHAR *sql)
     return !SQL_SUCCEEDED(SQLFetch(stmt));
 }
 ```
+
+## STAGE · PREPARE / EXECDIRECT {#stage-types}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+| SQL | Statement type |
+|---|---:|
+| CREATE STAGE | 31 |
+| DROP STAGE | 32 |
+| ALTER STAGE SET / RENAME TO | 33 |
+| GRANT ON STAGE | 34 |
+| REVOKE ON STAGE | 35 |
+| SHOW STAGES, DESC STAGE, ALTER STAGE … FILE / DIRECTORY | 512 (SELECT) |
+
+Type 30 is unused. Fetch the row for [file operations](/dbms/sql/syntax/stage-syntax/#file-actions) and inspect STATUS and MESSAGE. [JDBC pagination](/dbms/stage/listing/#jdbc-pages)

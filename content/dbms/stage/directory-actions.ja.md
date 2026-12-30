@@ -65,3 +65,19 @@ ALTER STAGE SYS.LAB_BACKUP DROP DIRECTORY 'review' CASCADE;
 ```
 
 [保存先の制約](/ja/dbms/stage/storage/#changes) · [一部だけ完了した場合](/ja/dbms/stage/operations/#partial)
+
+## 個人フォルダーを共有領域へコピーする {#personal-tree}
+
+[Internal 実習](/ja/dbms/stage/internal/)の後片付け前に USER1 で試せます。archive に実習 CSV だけがあり snapshot がないことを確認します。REPORTS の READ 権限がある全員がコピーを読めます。
+
+```sql
+ALTER STAGE @~ COPY DIRECTORY 'archive' TO '@REPORTS/snapshot';
+SELECT RELATIVE_PATH FROM '@REPORTS/snapshot/' ORDER BY RELATIVE_PATH;
+```
+
+`snapshot/part-01.csv` が今回のコピーであることを確認し、コピーと空のフォルダーだけを削除します。
+
+```sql
+ALTER STAGE REPORTS DROP FILE 'snapshot/part-01.csv';
+ALTER STAGE REPORTS DROP DIRECTORY 'snapshot' RESTRICT;
+```

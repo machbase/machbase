@@ -256,8 +256,7 @@ def build(engine, lang='kr'):
     show('backup','BACKUP DATABASE','cmd','BACKUP DATABASE backup_time_range INTO DISK EQ STRING','FROM과 TO가 있으면 기간 백업입니다. TAG 기간 백업을 증분 체인의 시작으로 쓰지 마세요.',STRING='<백업 경로>')
     show('incremental','BACKUP DATABASE AFTER','cmd','BACKUP DATABASE AFTER STRING INTO DISK EQ STRING','이전 전체 또는 증분 백업과 새 출력 경로를 구분합니다.',STRING='<백업 경로>')
     show('mount','MOUNT DATABASE','cmd','MOUNT DATABASE STRING TO nm','별칭으로 읽기 전용 조회를 수행합니다.',STRING='<백업 경로>',nm='<별칭>')
-    # The two parsers share these rules. The lexer combines SHOW STAGES
-    # and LIST STAGE, and qppStage.c checks contextual ID arguments.
+    # The two parsers share these rules. The lexer combines SHOW STAGES, and qppStage.c checks contextual ID arguments.
     def stage_rule(lhs, rhs):
         row = production(lhs, rhs)
         if row not in alt[lhs]:
@@ -265,34 +264,32 @@ def build(engine, lang='kr'):
         return row
 
     stage_words = set(re.findall(r'qppStageWord\(\w+,\s*"([A-Z]+)"\)', (qpp/'qppStage.c').read_text()))
-    required = set('LOCATION PROFILE READ ONLY WRITE COMMENT PREFIX AFTER LIMIT INCLUDING STAGES FILE DIRECTORY'.split())
+    required = set('LOCATION PROFILE READ ONLY WRITE COMMENT FILE DIRECTORY'.split())
     if not required <= stage_words:
         raise ValueError(f'Review contextual STAGE keywords: {required - stage_words}')
     tokens = (qpp/'qppLexer.re').read_text()
-    for token in ('SHOW_STAGES', 'LIST_STAGE'):
-        if f'TK_{token}' not in tokens:
-            raise ValueError(f'Review STAGE token {token}')
-    stage_rule('restore_options','restore_replace_opt')
-    stage_rule('restore_options','ID ID restore_replace_opt')
+    if 'TK_SHOW_STAGES' not in tokens or 'TK_LIST_STAGE' in tokens:
+        raise ValueError('Review STAGE lexer and directory queries')
     stage_rule('restore_replace_opt','REPLACE')
-    show('restore','RESTORE DATABASE','cmd','RESTORE DATABASE .* restore_options',
-         '9.0부터 REMAP OWNER 뒤에 INCLUDING STAGES를 지정할 수 있습니다. REPLACE는 맨 끝에 둡니다.',
-         nm='<DB 이름>',STRING='<백업 경로>',restore_options='[INCLUDING STAGES] [REPLACE]')
+    stage_rule('cmd','RESTORE DATABASE nm FROM DISK EQ STRING restore_owner_remap_list restore_replace_opt')
+    show('restore','RESTORE DATABASE','cmd','RESTORE DATABASE .* restore_replace_opt',
+         '논리 복원은 인스턴스의 STAGE를 유지합니다. REPLACE는 마지막에 지정합니다.',
+         nm='<DB 이름>',STRING='<백업 경로>',restore_replace_opt='[REPLACE]')
     obj = '[<소유자> .] <STAGE 이름>'
     mode = 'READ { ONLY | WRITE }'
-    create = stage_rule('stage_create','CREATE STAGE if_not_exists_opt index_obj ID STRING')
+    create = stage_rule('stage_create','CREATE STAGE if_not_exists_opt index_obj')
     stage_rule('stage_create','stage_create ID STRING')
     stage_rule('stage_create','stage_create ID ID')
     stage_rule('cmd','stage_create')
     add('create-stage','CREATE STAGE',
-        render(create, index_obj=obj, ID='LOCATION', STRING='<기준 위치>') +
-        f' [PROFILE <프로필 이름>] [{mode}] [COMMENT <설명>]',
-        'SYS가 등록합니다. 위치, 프로필, 설명은 작은따옴표로 묶습니다. 기본 모드는 READ ONLY입니다.')
+        render(create, index_obj=obj) +
+        f" {{ [{mode}] | LOCATION <기준 위치> [PROFILE <프로필 이름>] [{mode}] [COMMENT <설명>] }}",
+        'LOCATION을 생략하면 Internal입니다. External 등록은 SYS만 가능합니다.')
     rename = stage_rule('cmd','ALTER STAGE index_obj RENAME TO nm')
     stage_rule('cmd','ALTER STAGE index_obj SET ID ID')
     add('alter-stage','ALTER STAGE',render(rename[:3],index_obj=obj) +
         ' { SET ' + mode + ' | ' + render(rename[3:],nm='<새 이름>') + ' }',
-        '모드는 SYS만 변경할 수 있습니다. 이름은 SYS 또는 소유자가 변경합니다.')
+        'Internal의 모드는 소유자와 SYS가, External의 모드는 SYS만 변경합니다.')
     for verb in ('COPY', 'RENAME'):
         stage_rule('cmd', f'ALTER STAGE index_obj {verb} ID STRING TO STRING')
     stage_rule('cmd', 'ALTER STAGE index_obj ADD ID if_not_exists_opt STRING')
@@ -308,23 +305,17 @@ def build(engine, lang='kr'):
             choices[-1] += ' [ { RESTRICT | CASCADE } ]'
             choices.insert(0, 'ADD DIRECTORY [IF NOT EXISTS] <경로>')
         add('stage-' + kind.lower(), 'ALTER STAGE · ' + kind,
-            'ALTER STAGE ' + obj + ' { ' + ' | '.join(choices) + ' }',
+            'ALTER STAGE { @~ | ' + obj + ' } { ' + ' | '.join(choices) + ' }',
             '경로는 작은따옴표로 묶습니다. 상대 경로는 STAGE 루트에서 시작합니다.')
     drop = stage_rule('cmd','DROP STAGE if_exists_opt index_obj')
-    add('drop-stage','DROP STAGE',render(drop,index_obj=obj),
-        '등록과 부여된 권한을 제거합니다. 원본과 출력 파일은 남습니다.')
+    stage_rule('cmd','DROP STAGE if_exists_opt index_obj CASCADE')
+    add('drop-stage','DROP STAGE',render(drop,index_obj=obj) + ' [CASCADE]',
+        'CASCADE는 Internal 전용이며 파일까지 삭제합니다. External의 파일은 남습니다.')
     stage_rule('cmd','SHOW_STAGES')
-    add('show-stages','SHOW STAGES','SHOW STAGES','현재 DB에서 이 계정에 보이는 STAGE를 확인합니다.')
+    add('show-stages','SHOW STAGES','SHOW STAGES','인스턴스에서 이 계정에 보이는 STAGE를 확인합니다.')
     desc = stage_rule('cmd','DESC STAGE index_obj')
-    add('desc-stage','DESC STAGE',render(desc,index_obj=obj),
+    add('desc-stage','DESC STAGE',render(desc,index_obj='{ @~ | ' + obj + ' }'),
         '위치와 프로필은 SYS와 소유자에게만 표시됩니다.')
-    stage_rule('stage_list','LIST_STAGE index_obj')
-    stage_rule('stage_list','stage_list ID STRING')
-    stage_rule('cmd','stage_list')
-    stage_rule('cmd','stage_list LIMIT INTEGER')
-    add('list-stage','LIST STAGE','LIST STAGE ' + obj +
-        ' [PREFIX <접두어>] [AFTER <마지막 경로>] [LIMIT <정수>]',
-        'PREFIX와 AFTER는 작은따옴표로 묶습니다. LIMIT은 1~10,000이며 기본값은 1,000입니다.')
     for action, direction in [('GRANT','TO'), ('REVOKE','FROM')]:
         tail = f'ON STAGE index_obj {direction} nm'
         rule = stage_rule('cmd', f'{action} ID {tail}')

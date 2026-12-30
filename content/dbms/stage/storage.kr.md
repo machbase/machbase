@@ -4,7 +4,7 @@ title: "저장소별 연결 방법"
 weight: 30
 toc: true
 description: "서버 디렉터리, NAS, S3와 원격 주소에 STAGE를 등록하고 저장소별 지원 작업을 확인합니다."
-nextstep: stage/listing
+nextstep: stage/quick-start
 aliases:
   - /dbms/files/stage/storage/
 ---
@@ -31,7 +31,7 @@ aliases:
 ```sql
 CREATE STAGE RAW_FILES LOCATION 'file:///data/factory/plc';
 CREATE STAGE ARCHIVE LOCATION '/mnt/nas/archive' READ WRITE;
-LIST STAGE SYS.RAW_FILES LIMIT 10;
+SELECT * FROM '@SYS.RAW_FILES/' ORDER BY RELATIVE_PATH LIMIT 10;
 ```
 
 출력 파일의 상위 디렉터리를 미리 만듭니다. STAGE 범위를 벗어나는 경로나 심볼릭 링크는 사용할 수 없습니다.
@@ -66,7 +66,7 @@ FROM READ('@SYS.LAKE/2026/12/', 'stage.recursive=true', 'stage.pattern=*.parquet
 [Parquet 데이터 행 수](/kr/dbms/files/read/remote-read/s3/#s3-parquet-prefix)입니다.
 
 ```sql
-LIST STAGE SYS.LAKE PREFIX '2026/12/' LIMIT 20;
+SELECT * FROM '@SYS.LAKE/2026/12/' ORDER BY RELATIVE_PATH LIMIT 20;
 
 SELECT COUNT(*) FROM READ('@SYS.LAKE/2026/12/',
                           'format=parquet', 'source.mode=prefix');
@@ -84,7 +84,7 @@ CREATE STAGE FEED LOCATION 'https://files.example.com/plc/';
 SELECT * FROM READ('@SYS.FEED/part-01.csv', 'header=true') LIMIT 5;
 ```
 
-이 예제에서 `LIST STAGE SYS.FEED`는 `UNSUPPORTED_OPERATION`을 반환합니다. HTTPS PUT으로 파일을 보내려면
+이 예제에서 `SELECT * FROM '@SYS.FEED/'`는 `UNSUPPORTED_OPERATION`을 반환합니다. HTTPS PUT으로 파일을 보내려면
 [HTTPS 직접 반출](/kr/dbms/files/export/https/)의 권한과 접속 설정을 확인하세요.
 
 [FTP 계열의 연결 방식](/kr/dbms/files/read/remote-read/ftp-tftp/) · [등록 해제](/kr/dbms/stage/manage/#move)

@@ -13,22 +13,21 @@ aliases:
 
 レポートを作成できても開けないときは、`DESC STAGE SYS.REPORTS` を実行します。`CAN_WRITE=1` かつ `CAN_READ=0` なら新規作成はできますが、読み取りと一覧取得はできません。
 
-## 管理できるのは誰か {#roles}
+## 管理権限 {#roles}
 
-| 操作 | SYS | 所有者 | 権限を付与された利用者 |
-|---|:---:|:---:|:---:|
-| 作成、モード変更 | 可 | — | — |
-| 名前の変更、登録解除 | 可 | 可 | — |
-| 権限の付与・取り消し、場所とプロファイルの確認 | 可 | 可 | — |
-| ファイルの利用 | モードの範囲内 | モードの範囲内 | 付与された権限とモードの範囲内 |
+| 操作 | Internal | External |
+|---|---|---|
+| 作成 | 一般利用者が自分用に作成 | SYS のみ |
+| SET READ ONLY / READ WRITE | SYS または所有者 | SYS |
+| 改名、権限付与・取消、削除 | SYS または所有者 | SYS または所有者 |
 
-**モード**は全員に適用されます。既定の `READ ONLY` では SYS と所有者も書き込めません。**権限**はそのモードの範囲で各利用者に許可する操作を決めます。
+個人領域は共有できません。名前付きステージの権限は全論理 DB に適用されます。アカウント削除前に所有ステージを削除し、個人領域を空にします。
 
 ## 操作ごとに必要な権限 {#actions}
 
 | 操作 | ステージ権限 | 追加条件 |
 |---|---|---|
-| `LIST STAGE` · [SELECT](/ja/dbms/stage/listing/#browse) | READ | 保存先が一覧取得を許可 |
+| [SELECT](/ja/dbms/stage/listing/#browse) | READ | 保存先が一覧取得を許可 |
 | `READ()`、スキーマ確認 | READ | 元データを読み取れること |
 | `VALIDATE COPY`、`COPY … FROM FILE` | READ | 取り込み先の INSERT |
 | `COPY … TO FILE` | WRITE | READ WRITE モード、入力の照会権限、保存先の書き込み権限 |
@@ -60,7 +59,7 @@ READ ONLY では SYS や所有者も変更できません。保存先自体の�
 
 ## 書き込みの一時停止と個別の権限取り消し {#pause}
 
-[最初の実習](/ja/dbms/stage/quick-start/)で登録した REPORTS を変更します。出力後、登録を解除する前に SYS で 1 つずつ実行します。
+[External 実習](/ja/dbms/stage/quick-start/)で登録した REPORTS を変更します。出力後、登録を解除する前に SYS で 1 つずつ実行します。
 
 ```sql
 ALTER STAGE REPORTS SET READ ONLY;
@@ -84,3 +83,48 @@ GRANT WRITE ON STAGE REPORTS TO ANALYST;
 - `READ ONLY` で `GRANT READ, WRITE` を実行すると文全体が失敗し、READ も追加されません。
 - 変更は次の実行や次のファイルを開く時点から適用されます。開始済みの転送は完了することがあります。
 - 共有ビューや準備済み SQL でも実行者の現在の権限を確認します。実効権限は `M$SYS_STAGES`、[明示的な付与記録](/ja/dbms/reference/system-catalog/meta/#stage-grants)は `M$SYS_STAGE_GRANTS` で確認します。
+
+## SYS と SJKIM の共有実習 {#share}
+
+SYS の `@~` は SYS 専用です。権限はステージ全体に適用されるため、共有用に未使用の MYSTAGE と既存の SJKIM を使います。
+
+### 1. SYS
+
+```sql
+CREATE STAGE MYSTAGE;
+-- ALTER STAGE MYSTAGE COPY FILE '@~/data.csv' TO 'data.csv';
+GRANT READ, WRITE ON STAGE SYS.MYSTAGE TO SJKIM;
+SELECT PRIVILEGE FROM M$SYS_STAGE_GRANTS
+WHERE OWNER_NAME = 'SYS' AND STAGE_NAME = 'MYSTAGE' AND GRANTEE_NAME = 'SJKIM'
+ORDER BY PRIVILEGE;
+```
+
+共有する data.csv がある場合だけコメントを外します。結果は READ と WRITE の 2 行です。READ ONLY では WRITE を含む GRANT 全体が失敗します。
+
+### 2. SJKIM
+
+```sql
+COPY (SELECT CAST(7 AS LONG) AS ID) TO FILE '@SYS.MYSTAGE/sjkim.csv' FORMAT CSV;
+SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES FROM '@SYS.MYSTAGE/' ORDER BY RELATIVE_PATH;
+SELECT ID FROM READ('@SYS.MYSTAGE/sjkim.csv', 'header=true');
+```
+
+結果は 7 です。使用量は所有者 SYS に加算されます。
+
+### 3. SYS · REVOKE
+
+両権限がある状態から 1 行を選び、手順 1 の SELECT で確認します。
+
+| SQL | 残る権限 |
+|---|---|
+| `REVOKE WRITE ON STAGE SYS.MYSTAGE FROM SJKIM;` | 一覧と読み取り |
+| `REVOKE READ ON STAGE SYS.MYSTAGE FROM SJKIM;` | 作成と既知のパスの削除。一覧不可 |
+| `REVOKE READ, WRITE ON STAGE SYS.MYSTAGE FROM SJKIM;` | なし（0 行） |
+
+REVOKE はファイルを残し、次回の実行とファイルオープンから適用されます。進行中の転送は完了する場合があります。SYS で実習ファイルだけを削除し、空になったら登録を解除します。
+
+```sql
+ALTER STAGE SYS.MYSTAGE DROP FILE 'sjkim.csv';
+-- ALTER STAGE SYS.MYSTAGE DROP FILE 'data.csv';
+DROP STAGE SYS.MYSTAGE;
+```

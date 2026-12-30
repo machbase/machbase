@@ -6,6 +6,8 @@ weight: 10
 description: 기존 서버의 파일을 새 엔진으로 바로 열 수 있는지부터 확인합니다. 물리 형식이 다르면 기존 환경에서 데이터를 논리적으로 반출해야 합니다.
 ---
 
+> **전역 STAGE 전환 전 확인**　Standard QP 카탈로그 형식 4는 이전 형식의 DB와 백업을 직접 사용할 수 없습니다. [원본 보존과 새 DB 준비](/kr/dbms/stage/restore/#format)를 먼저 확인하세요.
+
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
 > 8.7의 물리 DB와 백업을 9.0에서 그대로 기동·마운트·복원할 수 없습니다.

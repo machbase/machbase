@@ -4,7 +4,7 @@ title: "保存先別の接続方法"
 weight: 30
 toc: true
 description: "サーバーのディレクトリ、NAS、S3、リモート URL にステージを登録し、利用できる操作を確認します。"
-nextstep: stage/listing
+nextstep: stage/quick-start
 aliases:
   - /dbms/files/stage/storage/
 ---
@@ -30,7 +30,7 @@ aliases:
 ```sql
 CREATE STAGE RAW_FILES LOCATION 'file:///data/factory/plc';
 CREATE STAGE ARCHIVE LOCATION '/mnt/nas/archive' READ WRITE;
-LIST STAGE SYS.RAW_FILES LIMIT 10;
+SELECT * FROM '@SYS.RAW_FILES/' ORDER BY RELATIVE_PATH LIMIT 10;
 ```
 
 出力先の親ディレクトリは事前に作成します。登録範囲外のパスやシンボリックリンクは使用できません。
@@ -62,7 +62,7 @@ FROM READ('@SYS.LAKE/2026/12/', 'stage.recursive=true', 'stage.pattern=*.parquet
 上の `FILE_COUNT` はオブジェクト数です。次の `source.mode=prefix` の `COUNT(*)` は [Parquet のデータ行数](/ja/dbms/files/read/remote-read/s3/#s3-parquet-prefix)です。
 
 ```sql
-LIST STAGE SYS.LAKE PREFIX '2026/12/' LIMIT 20;
+SELECT * FROM '@SYS.LAKE/2026/12/' ORDER BY RELATIVE_PATH LIMIT 20;
 
 SELECT COUNT(*) FROM READ('@SYS.LAKE/2026/12/',
                           'format=parquet', 'source.mode=prefix');
@@ -79,7 +79,7 @@ CREATE STAGE FEED LOCATION 'https://files.example.com/plc/';
 SELECT * FROM READ('@SYS.FEED/part-01.csv', 'header=true') LIMIT 5;
 ```
 
-この例では `LIST STAGE SYS.FEED` は `UNSUPPORTED_OPERATION` を返します。HTTPS PUT で送信する場合は [HTTPS への直接出力](/ja/dbms/files/export/https/)の権限と接続設定を確認してください。
+この例では `SELECT * FROM '@SYS.FEED/'` は `UNSUPPORTED_OPERATION` を返します。HTTPS PUT で送信する場合は [HTTPS への直接出力](/ja/dbms/files/export/https/)の権限と接続設定を確認してください。
 
 [FTP の接続方式](/ja/dbms/files/read/remote-read/ftp-tftp/) · [登録解除](/ja/dbms/stage/manage/#move)
 

@@ -4,7 +4,7 @@ title: "Connect a storage location"
 weight: 30
 toc: true
 description: "Set up a stage on a server directory, NAS, S3 or remote URL and check which operations are supported."
-nextstep: stage/listing
+nextstep: stage/quick-start
 aliases:
   - /dbms/files/stage/storage/
 ---
@@ -33,7 +33,7 @@ register two separate locations.
 ```sql
 CREATE STAGE RAW_FILES LOCATION 'file:///data/factory/plc';
 CREATE STAGE ARCHIVE LOCATION '/mnt/nas/archive' READ WRITE;
-LIST STAGE SYS.RAW_FILES LIMIT 10;
+SELECT * FROM '@SYS.RAW_FILES/' ORDER BY RELATIVE_PATH LIMIT 10;
 ```
 
 Create parent directories before exporting. Paths outside the registered root and symbolic links are rejected.
@@ -69,7 +69,7 @@ FROM READ('@SYS.LAKE/2026/12/', 'stage.recursive=true', 'stage.pattern=*.parquet
 [Parquet data rows](/dbms/files/read/remote-read/s3/#s3-parquet-prefix).
 
 ```sql
-LIST STAGE SYS.LAKE PREFIX '2026/12/' LIMIT 20;
+SELECT * FROM '@SYS.LAKE/2026/12/' ORDER BY RELATIVE_PATH LIMIT 20;
 
 SELECT COUNT(*) FROM READ('@SYS.LAKE/2026/12/',
                           'format=parquet', 'source.mode=prefix');
@@ -89,7 +89,7 @@ CREATE STAGE FEED LOCATION 'https://files.example.com/plc/';
 SELECT * FROM READ('@SYS.FEED/part-01.csv', 'header=true') LIMIT 5;
 ```
 
-For this stage, `LIST STAGE SYS.FEED` returns `UNSUPPORTED_OPERATION`. To send a file with HTTPS
+For this stage, `SELECT * FROM '@SYS.FEED/'` returns `UNSUPPORTED_OPERATION`. To send a file with HTTPS
 PUT, see the separate [direct HTTPS export](/dbms/files/export/https/) permissions and connection
 settings.
 

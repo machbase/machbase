@@ -34,7 +34,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-[ステージ](/ja/dbms/stage/operations/#restore)の外部ファイルとプロファイルのキーはバックアップ対象外です。別の論理 DB への復元で `INCLUDING STAGES` を省略すると無効になります。マウント中はステージのファイルを開けません。
+論理復元は現在のステージと権限を維持します。全体復元では個人・Internal は空になり External は無効になります。ファイルは別途保管してください。マウント時はアクセスできません。[復元後の確認](/ja/dbms/stage/restore/#verify)
 
 以下は Standard での利用方法です。Cluster でバックアップを作成できても、そのイメージに以下の Standard 専用のマウント・復元コマンドを適用できるとは限りません。
 

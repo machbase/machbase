@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/installation-deployment-upgrade/upgrade/
 ---
 
+> **전역 STAGE 전환 전 확인**　Standard QP 카탈로그 형식 4는 이전 형식의 DB와 백업을 직접 사용할 수 없습니다. [원본 보존과 새 DB 준비](/kr/dbms/stage/restore/#format)를 먼저 확인하세요.
+
 {{< dbms_since >}}
 
 **8.7에서 9.0으로 옮길 때는 기존 DB 파일을 그대로 열 수 없습니다.**

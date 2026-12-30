@@ -51,10 +51,15 @@ topics:
   query/time-zones: タイムゾーン|時間帯|時差|timezone
   ingestion: データ入力|データ取込|データの書き込み|データ取り込み
   stage: ファイル共有|共有フォルダー|ステージ|stage|@SYS
+  stage/personal: 個人領域|個人ステージ|USER STAGE
+  stage/internal: INTERNAL STAGE
+  stage/manage: EXTERNAL STAGE
+  stage/usage#settings: STAGE_HOME|STAGE_USER_QUOTA|STAGE_TOTAL_QUOTA
+  stage/usage#quota: STAGE_QUOTA
   stage/file-actions: COPY FILE|RENAME FILE|DROP FILE
   stage/directory-actions: ADD DIRECTORY|COPY DIRECTORY|RENAME DIRECTORY|DROP DIRECTORY
   stage/operations#partial: PARTIAL_SUCCESS
-  stage/listing: ファイル一覧|ステージのファイル一覧|LIST STAGE の例
+  stage/listing: ファイル一覧|ステージのファイル一覧
   stage/listing#recursive: stage.recursive|stage.pattern|ステージの再帰検索|ファイル名パターン
   files/read: ファイル読み取り|ファイル照会|ファイルを読む|dfq|read
   files/export: エクスポート|ファイル出力|ファイルへの保存|dfe|copy to file

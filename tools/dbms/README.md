@@ -158,6 +158,10 @@ python3 tools/dbms/time_series.py --results "$VERIFY"
 
 ### STAGE 실습
 
+전역 STAGE를 지원하는 새 Standard 인스턴스에서 USER1로 `10-personal.sql`, `11-archive.sql`,
+`12-share.sql`을 실행합니다. USER2의 `13-shared-read.sql` 결과는 2개, 16바이트이고 다음 경로는
+`part-02.csv`입니다. 논리 DB를 바꿔도 STAGE는 유지되므로 같은 이름이 없는지 먼저 확인합니다.
+
 격리한 9.0 Standard 실습 DB에 SYS와 테이블을 생성할 수 있는 ANALYST 계정을 준비합니다.
 세 언어가 공유하는 [실습 자료](../../static/assets/dbms/stage/)의 CSV는 LF 줄바꿈을 유지합니다.
 경로를 바꾸면 `01-register.sql`의 두 LOCATION만 실제 디렉터리로 바꿉니다.
@@ -175,7 +179,7 @@ B로 `07-backup.sql`을 실행하고 원본과 반입·반출·백업 파일의 
 `check.py`는 3개 언어의 본문과 다운로드용 SQL 4개가 일치하는지 검사합니다.
 
 목록 실습의 `list-lab.zip`은 PLC_DATA와 분리한 빈 폴더에 풀어 SYS.LIST_LAB으로 등록합니다.
-`list-files.sql`은 LIST 실습, `select-stage.sql`은 SELECT·DESC 실습입니다. JDBC 예제는
+`list-files.sql`은 SELECT 기반 경로순 페이지 이동 실습, `select-stage.sql`은 SELECT·DESC 실습입니다. JDBC 예제는
 `ListStage.java`와 `BrowseStage.java`입니다. 파일을 교체하면 브라우저의 `stage` 실습과
 목록 예제의 경로·크기·데이터도 함께 확인하세요. `check.py`가 ZIP과 원본 CSV, SELECT SQL과
 본문 예제를 대조합니다.

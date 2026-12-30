@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "ステージの作成と管理"
+title: 外部ストレージの登録 · EXTERNAL STAGE
 weight: 20
 toc: true
 description: "管理するアカウントを決め、サーバーのディレクトリを登録します。名前の変更と保存先の切り替えを使い分けます。"
@@ -28,11 +28,11 @@ DESC STAGE ANALYST.INBOX;
 ANALYST で接続すると追加の `GRANT` なしで次の 2 文を実行できます。自分のステージでは `ANALYST.` を省略できます。
 
 ```sql
-LIST STAGE INBOX;
+SELECT * FROM '@INBOX/' ORDER BY RELATIVE_PATH;
 SELECT * FROM READ('@INBOX/upload.csv', 'header=true') LIMIT 5;
 ```
 
-- 名前は現在の論理 DB の所有者ごとに一意です。所有者名とステージ名には引用符を付けません。
+- インスタンス全体で所有者ごとに一意な名前を引用符なしで指定します。
 - `LOCATION` にはサーバーから参照できる既存ディレクトリの絶対パス、ローカルの `file://` URI、または[リモートの基準 URL](/ja/dbms/stage/storage/)を指定します。
 - `IF NOT EXISTS` は同名のステージの場所と権限を維持します。配備後に `DESC STAGE` で実際の場所を確認します。
 

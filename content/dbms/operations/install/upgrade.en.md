@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/installation-deployment-upgrade/upgrade/
 ---
 
+> **Before adopting global stages**　Standard QP catalog format 4 cannot directly use earlier databases or backups. [Preserve originals and prepare a new database](/dbms/stage/restore/#format).
+
 {{< dbms_since >}}
 
 **When moving from 8.7 to 9.0, you cannot open the existing database files directly.** Keep the old and new servers separate. Start with the [logical migration procedure](#storage-format-migration). The 8.7.0 package names below illustrate the steps. Check that your source and target versions support the chosen procedure.

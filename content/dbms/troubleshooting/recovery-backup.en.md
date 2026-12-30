@@ -107,7 +107,7 @@ If the source is missing or compatibility is unclear, leave the image untouched.
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-If `M$SYS_STAGES.ENABLED` is 0, access to external files is disabled in the new database. Reinstalling a profile or using `SET READ WRITE` cannot enable it. [Check the location and accounts](/dbms/operations/admin/backup-restore-mount/#restore-stages), then register a new stage or restore with `INCLUDING STAGES`. Mounted backups do not allow stage file access.
+Logical restores retain the instance’s current stages and grants. Full restores start with empty personal and Internal storage and disabled External stages. Preserve files separately. Mounts block file access. [Restore checklist](/dbms/stage/restore/#verify)
 
 ## Mounting fails {#mounting-fails}
 

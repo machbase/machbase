@@ -270,3 +270,35 @@ Cluster は新しい構文、メタデータ、予定の伝播に対応した同
 ## 9.0 Standard のロード互換性 {#load-compatibility}
 
 9.0 Standard では既存の位置順の `INSERT ... SELECT` を使えます。検索結果のエクスポートには [COPY TO FILE](/ja/dbms/files/export/) を使います。旧サーバーからのエクスポートには、そのバージョンのツールを使ってください。[VALIDATE](/ja/dbms/sql/syntax/validate/)、BY NAME、ON ERROR IGNORE は任意です。長さ 0 の値は[新しい TRANSACTION テーブル](/ja/dbms/tables/transaction/table-structure-schema/#empty-values)で保持します。アップグレードだけでは既存の格納形式は変わりません。
+
+## 9.0 Standard · グローバルステージへの移行 {#stage-global}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+グローバル化前の開発ビルドとの比較です。QP カタログ形式 4 では旧形式 DB の直接オープンやバックアップ復元はできません。[別の新規 DB へ移行](/ja/dbms/stage/restore/#format)します。
+
+M$SYS_STAGES と M$SYS_STAGE_GRANTS の旧 DATABASE_ID（LONG、論理 DB 識別子）は削除されました。[STAGE_ID で結合](/ja/dbms/reference/system-catalog/meta/#stage-grants)します。DROP STAGE は External の実ファイルを残し、Internal の CASCADE は削除します。
+
+### LIST STAGE {#old-list}
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}}
+
+旧例（現在は構文エラー） · `LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 100;`
+
+従来は配下のファイルをパス順に既定 1,000 件、最大 10,000 件取得しました。同じ範囲には再帰探索を使います。LIKE の % と _ はワイルドカードです。[一覧とページ移動](/ja/dbms/stage/listing/#next-page)
+
+```sql
+SELECT RELATIVE_PATH, SIZE_BYTES, LAST_MODIFIED, VERSION
+FROM READ('@SYS.PLC_DATA/', 'stage.recursive=true')
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'part-%'
+  AND RELATIVE_PATH > 'part-01.csv'
+ORDER BY RELATIVE_PATH LIMIT 100;
+```
+
+### INCLUDING STAGES {#old-restore}
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}}
+
+以前は `RESTORE DATABASE D FROM DISK = '/backup/d' INCLUDING STAGES;` で復元時にステージを有効化しました。現在は構文エラーです。指定せず現在の定義と権限を確認します。
+
+論理復元は現在のステージと権限を維持します。全体復元では個人・Internal は空になり External は無効になります。ファイルは別途保管してください。マウント時はアクセスできません。[復元後の確認](/ja/dbms/stage/restore/#verify)

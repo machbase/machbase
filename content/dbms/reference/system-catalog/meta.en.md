@@ -141,6 +141,7 @@ ORDER BY x.table_id, x.column_id;
 | `M$SYS_USERS` | Registered users |
 | [M$SYS_STAGES](#stages) | Stage definitions and effective rights |
 | [M$SYS_STAGE_GRANTS](#stage-grants) | Explicit grants per stage |
+| [M$SYS_STAGE_USAGE](#stage-usage) | Managed storage usage |
 | `M$SYS_VIEWS` | SQL text defining views |
 | `M$SYS_USER_ACCESS` | User privileges per database and table. For checking DFQ read privileges see [verifying DFQ privileges](/dbms/operations/security/privileges/#verifying-dfq-privileges) |
 | `M$RETENTION` | Retention policy information |
@@ -299,12 +300,12 @@ A user’s table read privileges and server file read privileges are separate. F
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-Lists the [stages](/dbms/stage/) visible to the caller in this logical database. For `CAN_READ` and `CAN_WRITE`, 1 means the database permits the operation and 0 means it blocks it. Check access at the storage provider separately.
+[Stages](/dbms/stage/) visible to the caller across the instance. CAN_READ and CAN_WRITE reflect database rights. Check storage connectivity and access separately.
 
 | Column | Type | Meaning |
 |---|---|---|
 | `STAGE_ID` | LONG | Definition ID. Changes on re-registration |
-| `DATABASE_ID` | LONG | Logical database ID |
+| `OWNER_ID` | LONG | Owner ID |
 | `OWNER_NAME` | VARCHAR | Stage owner |
 | `NAME` | VARCHAR | Stage name |
 | `PROVIDER` | VARCHAR | Storage provider, such as LOCAL or S3 |
@@ -317,9 +318,10 @@ Lists the [stages](/dbms/stage/) visible to the caller in this logical database.
 | `CREATED_TIME` | DATETIME | Creation time |
 | `MODIFIED_TIME` | DATETIME | Last modification time |
 | `ENABLED` | INTEGER | Enabled flag. At 0 even SYS cannot access files |
+| `STAGE_TYPE` | VARCHAR | USER, INTERNAL, EXTERNAL |
 
 ```sql
-SELECT OWNER_NAME, NAME, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
+SELECT OWNER_NAME, NAME, STAGE_TYPE, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
 FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 ```
 
@@ -339,7 +341,6 @@ Each explicit grant occupies one row. SYS and the owner see all grants on the st
 | Column | Type | Meaning |
 |---|---|---|
 | `STAGE_ID` | LONG | ID of the stage covered by this grant |
-| `DATABASE_ID` | LONG | Logical database ID |
 | `OWNER_NAME` | VARCHAR | Stage owner |
 | `STAGE_NAME` | VARCHAR | Stage name |
 | `GRANTOR_NAME` | VARCHAR | Account that issued the grant |
@@ -351,12 +352,23 @@ Each explicit grant occupies one row. SYS and the owner see all grants on the st
 SELECT S.OWNER_NAME, S.NAME, S.ENABLED, S.ACCESS_MODE,
        G.GRANTEE_NAME, G.PRIVILEGE
 FROM M$SYS_STAGES S JOIN M$SYS_STAGE_GRANTS G
-  ON S.DATABASE_ID = G.DATABASE_ID AND S.STAGE_ID = G.STAGE_ID
+  ON S.STAGE_ID = G.STAGE_ID
 WHERE S.OWNER_NAME = 'SYS' AND S.NAME = 'REPORTS'
 ORDER BY G.GRANTEE_NAME, G.PRIVILEGE;
 ```
 
 After the [first exercise](/dbms/stage/quick-start/), ANALYST has separate READ and WRITE rows. Switching to READ ONLY retains the WRITE row. `CAN_WRITE` describes the caller, so connect as ANALYST to check that user’s effective rights.
+
+## M$SYS_STAGE_USAGE {#stage-usage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+```sql
+SELECT OWNER_ID, USED_BYTES, RESERVED_BYTES, USER_QUOTA, TOTAL_QUOTA
+FROM M$SYS_STAGE_USAGE ORDER BY OWNER_ID;
+```
+
+All columns are LONG. OWNER_ID identifies the owner. The remaining columns give usage, reservations, owner limit and instance limit in bytes. SYS sees all owners. Others see only their totals. [Managed storage](/dbms/stage/usage/)
 
 ## M$RETENTION {#mretention}
 

@@ -64,3 +64,7 @@ DROP TABLE V2_WEATHER;
 ```
 
 [File load syntax diagram](/dbms/sql/syntax/copy-syntax/#copy-from) · [Multiple inputs](/dbms/files/read/multiple-files/)
+
+## STAGE → TRANSACTION {#stage-load}
+
+[Validate a shared file](/dbms/stage/internal/#load) using `@REPORTS/part-01.csv`. For the private original, use `@~/archive/part-01.csv` in both validation and load statements. Check that the target is empty before COPY.

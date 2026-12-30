@@ -33,3 +33,9 @@ Once you have chosen timestamps and identifiers, [design the schema](/dbms/schem
 
 {{< dbms_since "v9.0.0" >}} Standard Edition on Linux, macOS, and Windows supports
 [file export](/dbms/files/export/) for archiving results. Before running [`COPY TO FILE`](/dbms/sql/syntax/copy-syntax/), check that the installation includes the required components, such as Arrow for Parquet, HDF5 libraries for HDF5, and libcurl for remote storage.
+
+## STAGE {#global-stage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[Personal, Internal and External stages](/dbms/stage/) belong to the instance. Switching databases with USE preserves stage access. Check table privileges and direct DIRECTORY and ENDPOINT grants in the selected database.

@@ -6,6 +6,8 @@ weight: 10
 description: First check whether the new engine can open the existing server’s files. If storage formats differ, export the data logically from the current installation.
 ---
 
+> **Before adopting global stages**　Standard QP catalog format 4 cannot directly use earlier databases or backups. [Preserve originals and prepare a new database](/dbms/stage/restore/#format).
+
 {{< dbms_version_status "changed" "v9.0.0" >}}
 
 > 9.0 cannot directly start an 8.7 database or mount or restore its physical backups.

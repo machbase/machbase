@@ -9,103 +9,41 @@ nextstep: sql/syntax/read-syntax
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-[LIST syntax](#list) · [PREFIX, AFTER and LIMIT](#list-options) · [Result columns](#list-columns) · [Listing errors](#list-errors)
-
-Use an object name such as `SYS.PLC_DATA` in management statements. For file operations, use a
-quoted string with `@` and a relative path, such as `'@SYS.PLC_DATA/part-01.csv'`. The
-[sensor CSV tutorial](/dbms/stage/quick-start/) shows the sequence and results.
-
-| Task | Statements | Who can run them |
-|---|---|---|
-| Register or change mode | [CREATE](#create) · [ALTER SET](#alter) | SYS |
-| Manage a stage | [ALTER RENAME](#alter) · [DROP](#drop) · [GRANT](#grant) · [REVOKE](#revoke) | SYS or the owner |
-| Inspect definitions | [SHOW](#show) · [DESC](#desc) | Limited to stages visible to the account |
-| List files | [LIST](#list) | READ required |
-| Change files and directories | [ALTER STAGE … FILE / DIRECTORY](#file-actions) | [Operation grants](/dbms/stage/privileges/#changes) |
-| Browse and aggregate | [SELECT · DESC](#directory-select) · [READ options](#directory-options) | READ required |
-
-Run examples individually. REPORTS and ANALYST refer to the output stage and user in the tutorial.
-`REVOKE`, `ALTER` and `DROP` change existing settings.
+[Create](#create) · [List](#directory-select) · [Modify files](#file-actions) · [Drop](#drop) · [Legacy syntax](/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 
 ## Names and paths {#notation}
 
-Square brackets mark optional parts. Inside braces, choose one alternative separated by `|`. Omit the
-brackets, braces and vertical bars in SQL.
-
-| Where | Example | Interpretation |
+| Scope | Command | File path |
 |---|---|---|
-| `DESC`, `LIST`, `ALTER`, `DROP`, `GRANT`, `REVOKE` | `SYS.PLC_DATA` | A stage owned by SYS in the current database |
-| `PREFIX`, `AFTER` | `'logs/part-01.csv'` | Path relative to the root |
-| `READ()`, `COPY`, `VALIDATE COPY` | `'@SYS.PLC_DATA/part-01.csv'` | Stage and file in a single string |
+| USER | `ALTER STAGE @~` | `'@~/a.csv'` |
+| Internal | `CREATE STAGE REPORTS` | `'@REPORTS/a.csv'` |
+| External | `DESC STAGE SYS.PLC_DATA` | `'@SYS.PLC_DATA/a.csv'` |
 
-- Use unquoted stage and owner names. Use ASCII letters, digits, `_` and `$`. A name cannot start with a digit. Preserve case in file paths.
-- For ANALYST, `LIST STAGE PLC_DATA` looks up ANALYST’s own stage even if SYS shared a stage of that name. Use `LIST STAGE SYS.PLC_DATA` to access the shared one.
-- Creating, altering or dropping a stage and changing grants are DDL operations. Finish any open transaction first. DDL can implicitly commit earlier changes and is rejected with an active savepoint.
+Names are unique per owner across the instance. Omitting the owner means your own stage. Use unquoted letters, digits, `_` and `$` with a nonnumeric first character. File paths are case sensitive.
+
+Finish transactions before administrative DDL. It can implicitly commit or fail with active savepoints. File operations do not commit the current transaction.
 
 ## CREATE STAGE {#create}
 
 {{< sql_syntax name="create-stage" >}}
 
 ```text
-CREATE STAGE [IF NOT EXISTS] [owner.]name
-    LOCATION 'root'
-    [PROFILE 'server-profile']
-    [READ ONLY | READ WRITE]
-    [COMMENT 'text'];
+CREATE STAGE [IF NOT EXISTS] name [READ ONLY | READ WRITE];
+CREATE STAGE [IF NOT EXISTS] [owner.]name LOCATION 'root'
+    [PROFILE 'server-profile'] [READ ONLY | READ WRITE] [COMMENT 'text'];
 ```
 
 ```sql
-CREATE STAGE IF NOT EXISTS PLC_DATA
-    LOCATION '/data/factory/plc'
+CREATE STAGE REPORTS;
+CREATE STAGE IF NOT EXISTS PLC_DATA LOCATION '/data/factory/plc'
     READ ONLY COMMENT 'PLC input';
 ```
 
-| Clause | Meaning and default |
-|---|---|---|
-| `IF NOT EXISTS` | Keeps an existing stage with the same owner and name, including its grants |
-| `[owner.]name` | Unquoted identifiers. Defaults to SYS ownership at creation |
-| `LOCATION` | Required. Existing absolute directory, local file URI or remote base URL ending in `/` |
-| `PROFILE` | Server profile required for S3. Keep credentials out of SQL |
-| `READ ONLY` · `READ WRITE` | Read-only by default. Write support depends on [storage](/dbms/stage/storage/) |
-| `COMMENT` | Optional description |
+### Default mode {#default-mode}
 
-### What if I omit the mode? {#default-mode}
-
-Both forms create the **same read-only stage**. Choose one in a fresh practice database.
-
-```sql
-CREATE STAGE PLC_DATA LOCATION '/data/factory/plc';
-```
-
-```sql
-CREATE STAGE PLC_DATA LOCATION '/data/factory/plc' READ ONLY;
-```
-
-`READ ONLY` prevents everyone, including SYS and the owner, from creating files through this stage.
-It leaves storage permissions unchanged. If a collector copies `/data/factory/plc/part-02.csv` using
-its own permissions, you can read the new file without registering the stage again.
-
-```sql
-LIST STAGE SYS.PLC_DATA PREFIX 'part-02';
-SELECT COUNT(*) FROM READ('@SYS.PLC_DATA/part-02.csv', 'header=true');
-```
-
-| Operation | Omitted or READ ONLY | READ WRITE |
-|---|---|---|
-| `LIST STAGE` · `READ()` | Requires READ | Requires READ |
-| `VALIDATE COPY` · `COPY … FROM FILE` | Requires READ and target INSERT | Same |
-| `COPY … TO FILE` | Blocked | WRITE permits new files only |
-| `GRANT WRITE` | Rejected | SYS or the owner can grant it |
-
-Grant the privileges in the table to ordinary users. Check
-[storage support](/dbms/stage/storage/) as well. To separate input and output, register a
-writable destination as SYS.
-
-```sql
-CREATE STAGE REPORTS LOCATION '/data/reports' READ WRITE;
-```
-
-Repeating CREATE with `IF NOT EXISTS` preserves the existing mode. Change it with [ALTER STAGE](#alter).
+- Without LOCATION, users can create their own Internal stages. The default is READ WRITE. The owner or SYS can change the mode.
+- LOCATION creates an External stage. Only SYS can create it or change its mode. It defaults to READ ONLY and is owned by SYS if no owner is specified.
+- IF NOT EXISTS preserves a matching definition and grants. A different type under the same name fails. READ ONLY blocks writes even for the owner and SYS.
 
 ### Option order and length limits {#stage-limits}
 
@@ -114,7 +52,7 @@ only once. Limits are in bytes, so multibyte characters reduce the number of cha
 
 | Item | Maximum bytes |
 |---|---:|
-| `LOCATION` · `PREFIX` · `AFTER` | 4,096 |
+| `LOCATION` | 4,096 |
 | `PROFILE` | 100 |
 | `COMMENT` | 1,024 |
 
@@ -125,11 +63,13 @@ The server file system and storage provider can impose additional path limits.
 
 {{< sql_syntax name="show-stages" >}}
 
+SHOW and DESC return USER, INTERNAL or EXTERNAL in `STAGE_TYPE`. Managed paths are hidden.
+
 ```sql
 SHOW STAGES;
 ```
 
-Returns `OWNER_NAME`, `NAME`, `PROVIDER`, `ACCESS_MODE`, `CAN_READ`, `CAN_WRITE` and `COMMENT`. For
+Returns `OWNER_NAME`, `NAME`, `PROVIDER`, `ACCESS_MODE`, `CAN_READ`, `CAN_WRITE`, `COMMENT` and `STAGE_TYPE`. For
 the enabled flag, check [M$SYS_STAGES](/dbms/reference/system-catalog/meta/#stages).
 
 If names repeat, check `OWNER_NAME` and `NAME` together. These are selected columns for ANALYST after
@@ -154,10 +94,11 @@ ORDER BY NAME;
 {{< sql_syntax name="desc-stage" >}}
 
 ```text
-DESC STAGE [owner.]name;
+DESC STAGE { [owner.]name | @~ };
 ```
 
 ```sql
+DESC STAGE @~;
 DESC STAGE SYS.PLC_DATA;
 ```
 
@@ -168,105 +109,23 @@ SYS sees `/data/factory/plc` under `LOCATION`. A grantee such as ANALYST can hav
 still read when `CAN_READ=1`. A `CAN_WRITE` value of 1 indicates database permission. Check storage
 access and whether the destination already exists too.
 
-## LIST STAGE {#list}
-
-{{< sql_syntax name="list-stage" >}}
-
-[Browse and filter with SELECT](#directory-select) · [Compare methods](/dbms/stage/listing/#choose)
-
-List **relative paths and file metadata** in one stage without reading file contents. `SHOW STAGES`
-lists locations, `DESC STAGE` describes a location, and `LIST STAGE` lists its files.
-
-```text
-LIST STAGE [owner.]name
-    [PREFIX 'prefix']
-    [AFTER 'relative_path']
-    [LIMIT n];
-```
-
-[Try a directory with six files](/dbms/stage/listing/#list-lab) ·
-[See the next page](/dbms/stage/listing/#next-page)
-
-### Arguments and evaluation order {#list-options}
-
-| Argument | Default | How to specify it |
-|---|---|---|
-| `owner.` | Current user | Qualify the stage with the owner and a dot. |
-| `name` | Required | Omit `@`, quotes and file paths. |
-| `PREFIX` | All paths | Keep paths starting with this string. |
-| `AFTER` | Start at the beginning | Keep paths strictly greater than this relative path in sort order. |
-| `LIMIT` | 1,000 | Use an unquoted integer literal from 1 to 10,000. |
-
-{{< dbms-path "Result selection" "Match PREFIX" "Exclude through AFTER" "Sort by relative path" "Return up to LIMIT" >}}
-
-Specify each option at most once, in the order shown. Earlier options can be omitted. `LIMIT` counts
-files. Even with all options omitted, you need a [second page](/dbms/stage/listing/#next-page)
-for more than 1,000 files.
-
-### Common combinations {#list-examples}
-
-Prepare [LIST_LAB](/dbms/stage/listing/#list-lab) first. The examples return all six files, the
-first two, the four under `logs/`, one after the given path, and the two shift B files, respectively.
-
-```sql
-LIST STAGE SYS.LIST_LAB;
-LIST STAGE SYS.LIST_LAB LIMIT 2;
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/';
-LIST STAGE SYS.LIST_LAB AFTER 'logs-old.csv' LIMIT 1;
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/' AFTER 'logs/part-02.csv' LIMIT 2;
-```
-
-`PREFIX 'logs'` also selects `logs-old.csv`. Append `/` to restrict the match to a directory and its
-descendants. Sorting compares path strings, so pad sequence numbers as in `part-02` and `part-10`.
-
-### Result columns {#list-columns}
-
-| Column | SQL type | Meaning |
-|---|---|---|
-| `RELATIVE_PATH` | VARCHAR | Path without the registered root. Use it for the next `AFTER` or a file query. |
-| `SIZE_BYTES` | LONG | File size in bytes. An empty file has size 0. |
-| `LAST_MODIFIED` | DATETIME | Last modification time of the file or object |
-| `VERSION` | VARCHAR | NULL locally. For S3, VersionId if available, otherwise ETag or NULL. |
-
-### Storage and privileges {#list-access}
-
-- Listing requires `READ`. A user with only `WRITE` can create files but cannot list them. Users with read access can list a `READ ONLY` stage.
-- For server directories, `file://` and mounted NAS, the listing includes regular files. Empty directories have no row.
-- [S3](/dbms/stage/storage/#s3) can grant object reads and listing separately. For `LOCATION` set to `s3://factory-data/production/`, use `PREFIX '2026/12/'` without repeating `production/`.
-- HTTP(S), FTP(S) and TFTP do not support `LIST`. Use [READ with a known path](/dbms/stage/storage/#remote).
-
-### Troubleshoot a listing {#list-errors}
-
-If `machsql -f` does not display the rows,
-[list all pages with JDBC](/dbms/stage/listing/#jdbc-pages).
-
-| Symptom | Check |
-|---|---|
-| Zero rows | Check for an empty location, prefix case or a cursor at the end. Retry without filters. |
-| `PREFIX '*.csv'` | `*` and `%` are literal. Filter extensions in the client. |
-| `INVALID_OPTION` | Use `logs/` in place of `/logs/`. Avoid empty components, `.`, `..` and backslashes. |
-| `ACCESS_DENIED` | Check owner, enabled state, READ, storage access and symbolic links. |
-| Syntax error | Remove `@`. Check clause order and the LIMIT range. `WHERE`, `LIKE`, `ORDER BY` and `OFFSET` are unsupported. |
-
-### Continue the PLC_DATA tutorial {#list-plc}
-
-```sql
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 100;
-```
-
-Returns up to 100 relative paths in order, starting with the given `PREFIX` and strictly after the
-`AFTER` path. See [supported storage](/dbms/stage/storage/) and
-[pagination](/dbms/stage/listing/#pages).
+<a id="list"></a>
+<a id="list-options"></a>
+<a id="list-examples"></a>
+<a id="list-columns"></a>
+<a id="list-access"></a>
+<a id="list-errors"></a>
+<a id="list-plc"></a>
+<a id="rail-list-stage"></a>
 
 ## Query a listing with SELECT and DESC {#directory-select}
 
-[Listing tutorial](/dbms/stage/listing/#browse) ·
-[File browser](/dbms/stage/listing/#explorer) ·
-[Sorting and aggregation](/dbms/stage/listing/#queries)
+```sql
+SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES, LAST_MODIFIED, VERSION
+FROM '@~/' ORDER BY RELATIVE_PATH;
+```
 
-`LIST STAGE` returns descendant files in path order. To include directories or sort by size or time,
-use the following forms with regular SELECT clauses such as WHERE, GROUP BY, JOIN, ORDER BY, LIMIT
-and OFFSET.
+The default is one level. ENTRY_TYPE is FILE or DIRECTORY. Missing metadata is NULL. Without LIMIT all matches are returned. Narrow the folder first on large stores. [Filter and page](/dbms/stage/listing/#next-page)
 
 ```text
 DESC '@[owner.]name[/]';
@@ -312,9 +171,6 @@ ORDER BY RELATIVE_PATH;
 | `stage.pattern=logs/*.csv` | Put `logs/` in the first argument and use `*.csv` for the pattern |
 | Repeated option, multiple paths or a file | Use one stage root or directory and one string per option, once only |
 | Mixed with `format`, `header`, `mode` or `source.mode` | List entries first and read a selected file in a separate statement |
-
-The 10,000-row LIST cap does not apply to SELECT. The listing is held in memory during execution.
-Check [scope and permissions](/dbms/stage/listing/#listing-errors) for large locations.
 
 ## GRANT ON STAGE {#grant}
 
@@ -398,6 +254,8 @@ DESC STAGE SYS.OLD_REPORTS;
 
 ## ALTER STAGE · FILE / DIRECTORY {#file-actions}
 
+All seven file operations accept `@~` instead of `[owner.]name`. For example, `ALTER STAGE @~ ADD DIRECTORY 'work';` creates a private folder.
+
 {{< sql_syntax name="stage-file" >}}
 
 {{< sql_syntax name="stage-directory" >}}
@@ -438,7 +296,7 @@ A completed operation returns one row. Failure before changes raises a SQL error
 {{< sql_syntax name="drop-stage" >}}
 
 ```text
-DROP STAGE [IF EXISTS] [owner.]name;
+DROP STAGE [IF EXISTS] [owner.]name [CASCADE];
 ```
 
 ```sql
@@ -451,3 +309,7 @@ Open cursors or dependent views prevent a rename or drop.
 `IF EXISTS` handles a missing name only. There is no `PURGE` option to delete files. Reusing the name
 creates a new ID. Grant access again and
 [prepare statements again](/dbms/stage/operations/#prepare-again).
+
+- **Internal** · Plain DROP requires an empty stage. `CASCADE` **deletes files and directories**.
+- **External** · Removes the registration and grants. Files remain and CASCADE is rejected.
+- **USER** · You cannot drop personal storage.

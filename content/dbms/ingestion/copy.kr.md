@@ -68,3 +68,7 @@ DROP TABLE V2_WEATHER;
 ```
 
 [파일 적재 구문도](/kr/dbms/sql/syntax/copy-syntax/#copy-from) · [다중 입력](/kr/dbms/files/read/multiple-files/)
+
+## STAGE → TRANSACTION {#stage-load}
+
+[개인 공간에서 만든 파일을 공유하고 검증하기](/kr/dbms/stage/internal/#load)에서 `@REPORTS/part-01.csv`를 적재합니다. 개인 원본을 사용하려면 검증과 적재 양쪽에 `@~/archive/part-01.csv`를 지정하세요. 실제 COPY 전에 대상이 비어 있는지 확인합니다.

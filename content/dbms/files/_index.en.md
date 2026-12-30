@@ -21,6 +21,20 @@ files/export|③ Export · COPY TO FILE|Write selected columns or aggregates to 
 
 [Query CSV without a stage](/dbms/files/read/getting-started/) · [Build a report with the chapter 08 file](/dbms/files/stage-analysis/)
 
+## Convert CSV to Parquet in personal storage {#personal}
+
+No server folder setup is needed. Use two new file names.
+
+```sql
+COPY (SELECT CAST(42 AS LONG) AS ID) TO FILE '@~/sample.csv' FORMAT CSV;
+SELECT * FROM READ('@~/sample.csv', 'header=true');
+COPY (SELECT * FROM READ('@~/sample.csv', 'header=true'))
+TO FILE '@~/sample.parquet' FORMAT PARQUET;
+SELECT * FROM READ('@~/sample.parquet');
+```
+
+Both queries return one row with ID 42. Use [COPY FILE](/dbms/stage/file-actions/) to copy bytes unchanged.
+
 ## Read five rows and save one total {#total}
 
 Use `sensor.csv` from the [first CSV query](/dbms/files/read/getting-started/) and the [export directory](/dbms/files/export/getting-started/#prepare-export). These paths work without a stage.
@@ -46,7 +60,7 @@ The first SELECT shows five rows. The nested SELECT produces one summary row and
 | Purpose | SQL | Exercise |
 |---|---|---|
 | Copy original bytes | [ALTER STAGE … COPY FILE](/dbms/sql/syntax/stage-syntax/#file-actions) | [Backup](/dbms/stage/backup/) |
-| Find a shared file | [LIST STAGE](/dbms/sql/syntax/stage-syntax/#list) | [Page through files](/dbms/stage/listing/) |
+| Find a shared file | [SELECT](/dbms/sql/syntax/stage-syntax/#directory-select) | [Page through files](/dbms/stage/listing/) |
 | Browse folders and filter names | [SELECT · READ](/dbms/sql/syntax/stage-syntax/#directory-select) | [Working with file listings](/dbms/stage/listing/#explorer) |
 | Inspect file types and columns | [READ](/dbms/sql/syntax/read-syntax/) | [First CSV query](/dbms/getting-started/first-file/) |
 | Load directly into a table | [COPY FROM FILE](/dbms/sql/syntax/copy-syntax/#copy-from) | [Match by column name](/dbms/ingestion/copy/) |

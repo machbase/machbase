@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "Create and manage stages"
+title: Register storage · EXTERNAL STAGE
 weight: 20
 toc: true
 description: "Choose who manages a server directory. Learn when to rename a stage and when to register a new location."
@@ -32,11 +32,11 @@ Connect as ANALYST and run these statements without an additional `GRANT`. Owner
 qualifier, here `ANALYST.`.
 
 ```sql
-LIST STAGE INBOX;
+SELECT * FROM '@INBOX/' ORDER BY RELATIVE_PATH;
 SELECT * FROM READ('@INBOX/upload.csv', 'header=true') LIMIT 5;
 ```
 
-- Names are unique within each owner’s namespace in the current logical database. Use unquoted owner and stage names.
+- Names are unique per owner across the instance. Use unquoted names.
 - `LOCATION` accepts an existing absolute directory on the server, a local `file://` URI or a [remote base URL](/dbms/stage/storage/).
 - `IF NOT EXISTS` preserves the location and privileges of an existing stage. Check the actual location with `DESC STAGE` after deployment.
 

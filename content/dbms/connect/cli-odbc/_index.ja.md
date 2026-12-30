@@ -450,3 +450,18 @@ int run(SQLHSTMT stmt, SQLCHAR *sql)
     return !SQL_SUCCEEDED(SQLFetch(stmt));
 }
 ```
+
+## STAGE · PREPARE / EXECDIRECT {#stage-types}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+| SQL | 文の種類 |
+|---|---:|
+| CREATE STAGE | 31 |
+| DROP STAGE | 32 |
+| ALTER STAGE SET / RENAME TO | 33 |
+| GRANT ON STAGE | 34 |
+| REVOKE ON STAGE | 35 |
+| SHOW STAGES, DESC STAGE, ALTER STAGE … FILE / DIRECTORY | 512 (SELECT) |
+
+旧番号 30 は未使用です。[ファイル操作](/ja/dbms/sql/syntax/stage-syntax/#file-actions)では結果行の STATUS と MESSAGE を確認します。[JDBC ページ移動](/ja/dbms/stage/listing/#jdbc-pages)

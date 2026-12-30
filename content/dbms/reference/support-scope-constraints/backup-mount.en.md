@@ -34,7 +34,7 @@ To look up one record from last month, keep the production database in place and
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-Backups exclude external [stage](/dbms/stage/operations/#restore) files and profile keys. A restore into another logical DB without `INCLUDING STAGES` leaves stages disabled. Mounted backups cannot open stage files.
+Logical restores retain the instance’s current stages and grants. Full restores start with empty personal and Internal storage and disabled External stages. Preserve files separately. Mounts block file access. [Restore checklist](/dbms/stage/restore/#verify)
 
 The following options apply to Standard. Cluster backup support by itself does not make the Standard-only mount and restore commands below valid for the same image.
 

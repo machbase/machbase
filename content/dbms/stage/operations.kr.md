@@ -1,9 +1,9 @@
 ---
 type: dbms
 title: "STAGE 운영과 문제 해결"
-weight: 90
+weight: 95
 toc: true
-description: "접근 거부, 기존 파일 충돌, 원격 출력 상태와 논리 DB 복원 후의 활성 여부를 확인합니다."
+description: "접근 거부, 기존 파일 충돌, 원격 출력 상태와 전체 복원 후의 활성 여부를 확인합니다."
 nextstep: files
 aliases:
   - /dbms/files/stage/operations/
@@ -11,7 +11,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-어제 읽던 파일을 오늘 열 수 없다면 **문제가 발생한 계정과 논리 DB**에서 다음을 확인합니다. 관리자 계정의 조회 결과는 다를 수 있습니다.
+어제 읽던 파일을 오늘 열 수 없다면 **문제가 발생한 계정과 인스턴스**에서 다음을 확인합니다. 관리자 계정의 조회 결과는 다를 수 있습니다.
 
 ```sql
 SHOW STAGES;
@@ -22,8 +22,8 @@ WHERE OWNER_NAME = 'SYS' AND NAME = 'PLC_DATA';
 
 | 확인 결과 | 다음 조치 |
 |---|---|
-| 0행 | 현재 DB와 소유자 이름을 확인하고 관리자에게 등록·권한을 문의합니다. |
-| `ENABLED=0` | [논리 복원](#restore) 상태를 확인합니다. SYS도 이 위치의 파일을 열 수 없습니다. |
+| 0행 | 인스턴스와 소유자 이름을 확인하고 관리자에게 등록·권한을 문의합니다. |
+| `ENABLED=0` | [전체 복원](#restore) 상태를 확인합니다. SYS도 이 위치의 파일을 열 수 없습니다. |
 | `CAN_READ=0` | [소유자와 접근 권한](/kr/dbms/stage/privileges/)에서 READ 부여 여부를 확인합니다. |
 | `CAN_READ=1` | 실제 파일명과 대소문자, 서버 프로세스와 저장소의 접근 권한을 확인합니다. |
 
@@ -49,29 +49,9 @@ WHERE OWNER_NAME = 'SYS' AND NAME = 'PLC_DATA';
 애플리케이션이 SQL을 준비한 뒤 관리자가 STAGE를 삭제하고 같은 이름으로 다시 만들면 새 객체에 다른 ID가 부여됩니다. 읽기 권한을 다시 받아도 이전에 준비한 문장은
 `ACCESS_DENIED` 또는 `STAGE_CHANGED`로 실패할 수 있습니다. 현재 소유자와 권한을 확인한 뒤 기존 문장 핸들을 닫고 새로 준비하세요.
 
-## 재시작과 논리 복원 {#restore}
+## 복원 후 점검 {#restore}
 
-서버를 다시 시작해도 정의와 권한은 유지됩니다. DB 백업에는 외부 파일과 프로필 키가 포함되지 않으므로 저장소와 프로필은 별도로 관리하세요.
-
-| 작업 | 파일 접근 |
-|---|---|
-| 다른 논리 DB에 기본 복원 | 비활성. `REPLACE`만 추가해도 비활성 |
-| `INCLUDING STAGES`로 복원 | 등록 위치와 프로필 확인 후 활성화. 필수 프로필을 읽지 못하면 복원 실패 |
-| `MOUNT DATABASE` | STAGE 파일 접근 불가 |
-
-SYS는 복원 서버에서 기존 주소가 의도한 저장소를 가리키고, 프로필과 계정이 올바른지 먼저 확인합니다. 다음은 기존 백업을 **새 DB**에 복원하는 예입니다.
-
-```sql
-RESTORE DATABASE FACTORY_COPY FROM DISK = '/backup/factory'
-    INCLUDING STAGES;
-USE FACTORY_COPY;
-SELECT OWNER_NAME, NAME, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
-FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
-```
-
-비활성 정의는 프로필을 다시 설치하거나 모드를 바꿔도 자동으로 활성화되지 않습니다. 확인이 끝나면
-[INCLUDING STAGES로 다시 복원](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#restore)하거나 별도의 유효한
-STAGE를 등록합니다.
+논리 DB 복원은 인스턴스의 STAGE를 변경하지 않습니다. 전체 복원 후에는 [파일 재반입과 External 재등록](/kr/dbms/stage/restore/#verify)을 확인하세요. `STAGE_QUOTA`는 [사용량과 예약량](/kr/dbms/stage/usage/)을 확인합니다.
 
 ## 일부만 성공한 이동 복구 {#partial}
 

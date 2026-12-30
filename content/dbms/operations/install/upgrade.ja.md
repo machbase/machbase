@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/installation-deployment-upgrade/upgrade/
 ---
 
+> **グローバルステージへの移行前**　Standard の QP カタログ形式 4 は旧形式の DB とバックアップを直接使用できません。[原本の保管と新規 DB の準備](/ja/dbms/stage/restore/#format)を確認します。
+
 {{< dbms_since >}}
 
 **8.7 から 9.0 に移行する場合、既存の DB ファイルをそのまま開くことはできません。** 旧サーバーと新サーバーを分け、[論理移行手順](#storage-format-migration)から確認してください。以下の 8.7.0 のパッケージ名は手順説明用の例です。実際の移行元と移行先のバージョンで対応しているかを確認してから進めてください。

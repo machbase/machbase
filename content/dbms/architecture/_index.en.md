@@ -20,3 +20,9 @@ architecture/recovery|Recovery options|Determine the possible data loss window a
 {{< /dbms-cards >}}
 
 The diagrams show logical roles. Internal file names and processing order can change, so applications should rely on documented interfaces. See [Table types](/dbms/tables/) and [Feature support](/dbms/reference/support-scope-constraints/) for details.
+
+## STAGE {#global-stage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[Personal, Internal and External stages](/dbms/stage/) belong to the instance. Switching databases with USE preserves stage access. Check table privileges and direct DIRECTORY and ENDPOINT grants in the selected database.

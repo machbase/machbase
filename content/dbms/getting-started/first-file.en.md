@@ -9,6 +9,8 @@ nextstep: ingestion/validate-load
 
 {{< dbms_since "v9.0.0" >}} Use Standard Edition and a CSV file that the database server can read.
 
+If you cannot place a file on the server, [create your first CSV in personal storage](/dbms/stage/first/).
+
 ## 1. Prepare the file on the server {#1-prepare-the-file-on-the-server}
 
 Download [the small CSV file](/assets/dbms/start/sensor.csv) to a location the server can read. The path `/srv/dfq/sensor.csv` is on the **database server**. If the SQL client runs on another machine, the server cannot see the client’s Downloads folder. Check [read permissions](/dbms/files/read/operations/#load-access) too.

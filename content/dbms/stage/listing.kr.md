@@ -3,7 +3,7 @@ type: dbms
 title: "파일 목록 처리"
 weight: 40
 toc: true
-description: "LIST STAGE로 하위 파일을 확인하고 SELECT와 READ로 폴더 탐색, 파일명 검색, 정렬과 용량 집계를 실습합니다."
+description: SELECT와 READ로 폴더를 열고 파일명 검색, 페이지 이동, 정렬과 집계를 실습합니다.
 nextstep: stage/privileges
 aliases:
   - /dbms/files/stage/listing/
@@ -18,21 +18,15 @@ aliases:
 
 {{< dbms-path "파일 탐색 순서" "SHOW STAGES로 위치 확인" "목록에서 폴더 열기" "RELATIVE_PATH 선택" "READ로 값 확인" >}}
 
-## 2. 목적에 맞는 조회 방법 {#choose}
+## 2. 경로와 결과 선택 {#choose}
 
-| 필요한 작업 | [LIST STAGE](#list-command) | [SELECT FROM](#browse) | [SELECT FROM READ](#recursive) |
-|---|---|---|---|
-| 기본 범위 | 모든 깊이의 파일 | 바로 아래 한 단계 | 바로 아래 한 단계 |
-| 디렉터리 행 | 없음 | 포함 | 패턴을 지정하지 않으면 포함 |
-| 결과 열 | 4개 | 5개 중 선택 | 5개 중 선택 |
-| 경로·파일명 필터 | `PREFIX` | `WHERE`, `LIKE` | `stage.pattern`, `WHERE`, `LIKE` |
-| 하위 폴더 탐색 | 기본 포함 | 폴더별 조회 | `stage.recursive=true` |
-| 정렬·집계·JOIN | 경로 오름차순 고정, 집계·JOIN 불가 | 가능 | 가능 |
-| 페이지 이동 | `AFTER`와 `LIMIT` | `LIMIT`과 `OFFSET` | `LIMIT`과 `OFFSET` |
-| 한 번에 반환할 수 있는 건수 | 기본 1,000, 최대 10,000 | LIST 전용 상한 없음 | LIST 전용 상한 없음 |
+| 목적 | FROM |
+|---|---|
+| 바로 아래 파일과 폴더 | `'@~/'` |
+| 하위 폴더까지 파일 목록 | `READ('@~/', 'stage.recursive=true', 'stage.pattern=*')` |
+| 파일 내용 | `READ('@~/part-01.csv', 'header=true')` |
 
-경로순으로 파일을 훑을 때는 `LIST STAGE`, 폴더를 한 단계씩 열 때는 `SELECT`, 여러 폴더에 흩어진 CSV만 모을 때는 `READ()`를 선택하세요.
-[기존 센서 실습](#pages)을 이어 가거나 아래 LIST_LAB으로 세 방법을 비교할 수 있습니다.
+[이전 목록 문법 전환](/kr/dbms/reference/support-scope-constraints/compatibility-version/#stage-global) · [센서 파일 실습](#pages)
 
 ## 3. 하위 폴더가 있는 목록 실습 {#list-lab}
 
@@ -62,101 +56,40 @@ CREATE STAGE LIST_LAB LOCATION '/data/list-lab';
 GRANT READ ON STAGE LIST_LAB TO ANALYST;
 ```
 
-## 4. LIST STAGE로 하위 파일까지 한 번에 찾기 {#list-command}
+## 4. 파일명 검색과 다음 페이지 {#list-command}
 
-```text
-LIST STAGE [owner.]name [PREFIX 'prefix'] [AFTER 'relative_path'] [LIMIT n];
-```
+### 경로의 시작 문자열로 찾기 {#prefix}
 
-명령에는 `@`와 따옴표 없이 STAGE 이름을 씁니다. 다음 세 문장은 차례로 사용 가능한 위치, 하나의 등록 정보, 그 아래의 파일을 보여 줍니다.
-[명령별 구문도와 옵션](/kr/dbms/sql/syntax/stage-syntax/#list)
+ANALYST로 [목록 실습 SQL](/assets/dbms/stage/list-files.sql)을 실행합니다. `LIKE 'logs%'`는 `logs-old.csv`와 `logs/` 아래 파일까지 5개를 찾습니다. `LIKE 'logs/%'`로 바꾸면 폴더 안의 4개만 남습니다.
 
-**ANALYST**로 같은 논리 DB에 접속해 실행합니다. [목록 실습 SQL 다운로드](/assets/dbms/stage/list-files.sql)
-
-`machsql -f`에서 `LIST STAGE`가 성공 메시지만 표시하면 [JDBC로 같은 목록을 확인](#jdbc-pages)하세요. SQL 파일에서는 각 LIST 문장을 한
-줄로 작성합니다. `machsql`에서 폴더와 파일을 함께 보려면 [5절의 SELECT](#browse)를 실행하세요.
+### 마지막 경로 다음부터 조회 {#next-page}
 
 ```sql
-SHOW STAGES;
-DESC STAGE SYS.LIST_LAB;
-LIST STAGE SYS.LIST_LAB;
+SELECT RELATIVE_PATH, SIZE_BYTES
+FROM READ('@SYS.LIST_LAB/', 'stage.recursive=true')
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'logs%'
+ORDER BY RELATIVE_PATH LIMIT 2;
+
+SELECT RELATIVE_PATH, SIZE_BYTES
+FROM READ('@SYS.LIST_LAB/', 'stage.recursive=true')
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'logs%'
+  AND RELATIVE_PATH > 'logs/part-01.csv'
+ORDER BY RELATIVE_PATH LIMIT 2;
 ```
 
-`CAN_READ=1`을 확인합니다. 아래는 전체 6행 중 경로와 크기 열입니다. 변경 시각은 압축 해제 환경에 따라 달라지고 로컬 파일의 `VERSION`은 NULL입니다.
+| 페이지 | RELATIVE_PATH |
+|---|---|
+| 1 | `logs-old.csv`, `logs/part-01.csv` |
+| 2 | `logs/part-02.csv`, `logs/shift-b/part-01.csv` |
+| 3 | `logs/shift-b/part-02.csv` |
 
-| RELATIVE_PATH | SIZE_BYTES |
-|---|---:|
-| `logs-old.csv` | 123 |
-| `logs/part-01.csv` | 123 |
-| `logs/part-02.csv` | 74 |
-| `logs/shift-b/part-01.csv` | 123 |
-| `logs/shift-b/part-02.csv` | 74 |
-| `ready.flag` | 0 |
+다음 조회마다 마지막 경로를 `>` 오른쪽에 넣습니다. `LIMIT`을 생략하면 모든 일치 항목을 반환합니다. 파일이 추가되거나 삭제되면 페이지가 달라집니다. 큰 저장소에서는 먼저 폴더를 좁히세요.
 
-`empty/`는 빈 디렉터리여서 행이 없습니다. `ready.flag`는 크기가 0인 파일이므로 표시됩니다. `part-01.csv`라는 이름이 두 번 나타나므로 폴더 이름까지
-포함한 경로로 구분하세요.
+### JDBC {#jdbc-pages}
 
-### PREFIX로 폴더와 파일 이름 구분하기 {#prefix}
+[ListStage.java](/assets/dbms/stage/ListStage.java) · [JDBC](/kr/dbms/connect/jdbc/#first-query)
 
-```sql
-LIST STAGE SYS.LIST_LAB PREFIX 'logs';
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/';
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/part-';
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/shift-b/';
-```
-
-| PREFIX | 결과 | 선택되는 경로 |
-|---|---:|---|
-| `'logs'` | 5 | `logs-old.csv`와 `logs/` 아래 파일 4개 |
-| `'logs/'` | 4 | 하위 폴더 `shift-b/`까지 포함 |
-| `'logs/part-'` | 2 | `logs/` 바로 아래에서 `part-`로 시작하는 두 파일 |
-| `'logs/shift-b/'` | 2 | 교대조 B 폴더만 선택 |
-| `'part-'` | 0 | 경로 첫 글자부터 비교하므로 중간의 파일 이름과 일치하지 않음 |
-| `'LOGS/'` | 0 | 대소문자 불일치 |
-| `'logs/*.csv'` | 0 | `*`도 문자 그대로 비교 |
-
-확장자로 고르려면 `PREFIX 'logs/'`로 후보를 좁힌 다음 클라이언트에서 `RELATIVE_PATH`가 `.csv`로 끝나는지 검사합니다. 로컬 파일의 데이터를 곧바로
-합치려면 [READ의 glob](#combine)을 사용할 수 있습니다.
-
-SQL로 확장자별 목록만 받으려면 [stage.pattern](#patterns)을 사용하세요. `PREFIX`의 별표는 문자 그대로 비교하고 `stage.pattern`의 별표는 0바이트 이상과 일치합니다.
-
-### AFTER와 LIMIT으로 이어 읽기 {#next-page}
-
-`logs`로 시작하는 파일 5개를 두 개씩 확인합니다. 첫 페이지에는 `AFTER`를 쓰지 않습니다. 두 번째부터는 **직전 결과 마지막 행의 RELATIVE_PATH 전체**를
-지정합니다.
-
-```sql
-LIST STAGE SYS.LIST_LAB PREFIX 'logs' LIMIT 2;
-
-LIST STAGE SYS.LIST_LAB PREFIX 'logs' AFTER 'logs/part-01.csv' LIMIT 2;
-
-LIST STAGE SYS.LIST_LAB PREFIX 'logs' AFTER 'logs/shift-b/part-01.csv' LIMIT 2;
-```
-
-| 페이지 | 반환된 RELATIVE_PATH 순서 | 다음 AFTER |
-|---:|---|---|
-| 1 | `logs-old.csv` → `logs/part-01.csv` | `'logs/part-01.csv'` |
-| 2 | `logs/part-02.csv` → `logs/shift-b/part-01.csv` | `'logs/shift-b/part-01.csv'` |
-| 3 | `logs/shift-b/part-02.csv` | 1행만 반환되어 종료 |
-
-- `PREFIX`는 그대로 유지합니다. `AFTER`의 경로 자체는 제외합니다. `@SYS.LIST_LAB/`는 붙이지 않습니다.
-- 반환 건수가 `LIMIT`보다 작으면 끝입니다. 정확히 같으면 한 번 더 요청합니다. 4개를 2개씩 읽으면 2행, 2행, 0행입니다.
-- 각 문장은 그 시점의 파일을 확인합니다. 페이지 사이에 추가된 파일의 경로가 이미 지난 위치보다 앞서면 이번 순회에서 놓칠 수 있습니다. 수집이 끝난 폴더를 사용하거나 처음부터 다시 대조하세요.
-
-`AFTER`는 경로를 정렬할 때의 경계입니다. 해당 이름의 파일이 없어도 사용할 수 있습니다. 다음 결과는 `logs/part-02.csv` 한 건입니다.
-
-```sql
-LIST STAGE SYS.LIST_LAB AFTER 'logs/part-01a.csv' LIMIT 1;
-```
-
-#### JDBC에서 마지막 경로를 자동으로 넘기기 {#jdbc-pages}
-
-[실행 가능한 ListStage.java](/assets/dbms/stage/ListStage.java)는 한 번에 2행씩 읽습니다. `ResultSet`에서 마지막 상대 경로를
-저장하고 결과를 닫은 뒤 다음 문장을 실행합니다. 작은따옴표가 포함된 경로는 SQL 문자열 안에서 두 번 씁니다.
-
-[JDBC 연결 준비](/kr/dbms/connect/jdbc/#first-query)에 따라 `MACH_HOST`, `MACH_PORT`, `MACH_USER`,
-`MACHBASE_PASSWORD`를 설정하세요. 이 예제는 `MACHBASEDB`의 ANALYST로 실행합니다. 다른 논리 DB에서 등록했다면 코드의 접속 URL도 변경하세요.
-다음은 Linux와 macOS용입니다.
+`MACH_USER=ANALYST`, `MACHBASE_PASSWORD`, `MACH_HOST`, `MACH_PORT`
 
 ```bash
 javac -cp "$MACHBASE_HOME/lib/machbase.jar" ListStage.java
@@ -193,8 +126,7 @@ ORDER BY ENTRY_TYPE, RELATIVE_PATH;
 | `logs-old.csv` | FILE | 123 |
 | `ready.flag` | FILE | 0 |
 
-`LIST STAGE`에서는 파일 6개가 보였습니다. 위 결과는 루트 바로 아래의 폴더 2개와 파일 2개입니다. 빈 폴더 `empty/`의 크기는 NULL이고, 비어 있는 파일
-`ready.flag`는 0바이트입니다. `empty/`를 열면 0행입니다.
+루트에는 폴더 2개와 파일 2개가 보입니다. 빈 폴더의 크기는 NULL이고 빈 파일은 0바이트입니다.
 
 ```sql
 SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES
@@ -223,6 +155,8 @@ SELECT * FROM READ('@SYS.LIST_LAB/logs/shift-b/') ORDER BY RELATIVE_PATH;
 
 `logs/`를 열어 재귀 탐색을 켜고 `*.csv`를 선택하세요. 파일 4개가 남습니다. 파일을 선택해 내용을 미리 보고 SQL을 복사하세요. 이 실습은 ZIP의 예시 데이터로
 브라우저에서 동작하며 DB에 접속하지 않습니다.
+
+세 위치에 같은 표본이 있다고 가정합니다. STAGE 선택을 바꾸면 현재 폴더와 미리보기 SQL의 경로가 바뀝니다. 실제 실행 전에는 선택한 위치에 같은 폴더와 파일을 준비하세요.
 
 {{< dbms-lab "stage" "LIST_LAB 파일 탐색기" >}}
 
@@ -413,40 +347,38 @@ ORDER BY NAME, TIME LIMIT 10;
 ### 목록에서 찾은 파일 열기 {#open-file}
 
 ```sql
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/shift-b/part-02.csv';
+SELECT RELATIVE_PATH FROM '@SYS.LIST_LAB/logs/shift-b/'
+WHERE RELATIVE_PATH = 'logs/shift-b/part-02.csv';
 SELECT NAME, VALUE
 FROM READ('@SYS.LIST_LAB/logs/shift-b/part-02.csv', 'header=true')
 ORDER BY NAME;
 ```
 
-첫 문장은 파일 1개, 두 번째 문장은 M1 25.0과 M2 27.0 두 행을 반환합니다. `PREFIX`에 파일명 전체를 넣어도 접두어 비교이므로 `.bak` 등이 뒤에 붙은
-경로까지 반환될 수 있습니다. 정확히 한 파일을 고를 때는 경로 전체가 같은지 확인하세요.
+첫 조회는 정확히 한 파일을 찾고, 다음 조회는 M1 25.0과 M2 27.0을 반환합니다.
 
-실습을 마치면 **SYS**가 `DROP STAGE SYS.LIST_LAB;`으로 이번 등록만 해제합니다. 압축을 푼 파일은 남습니다. 아래 예제부터는 첫 실습에서 만든
+실습을 마치면 **SYS**가 `DROP STAGE SYS.LIST_LAB;`으로 이번 등록만 해제합니다. 압축을 푼 파일은 남습니다. 아래 예제부터는 External 실습에서 만든
 `PLC_DATA`와 `REPORTS`를 사용합니다.
 
 ## 10. 여러 파일의 데이터 처리 {#pages}
 
-[첫 실습](/kr/dbms/stage/quick-start/)의 `PLC_DATA`에
+[External 실습](/kr/dbms/stage/quick-start/)의 `PLC_DATA`에
 [part-02.csv](/assets/dbms/stage/part-02.csv)를 추가합니다. 첫 파일은 3행, 두 번째 파일은 2행입니다. 두 파일이 있는 같은 폴더를 계속
 사용하며 ANALYST로 실행합니다.
 
 ```sql
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 1;
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 1;
+SELECT RELATIVE_PATH, SIZE_BYTES FROM '@SYS.PLC_DATA/'
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'part-%'
+ORDER BY RELATIVE_PATH LIMIT 1;
+SELECT RELATIVE_PATH, SIZE_BYTES FROM '@SYS.PLC_DATA/'
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'part-%'
+  AND RELATIVE_PATH > 'part-01.csv'
+ORDER BY RELATIVE_PATH LIMIT 1;
 ```
 
 | 페이지 | RELATIVE_PATH | SIZE_BYTES |
 |---:|---|---:|
 | 1 | part-01.csv | 123 |
 | 2 | part-02.csv | 74 |
-
-크기는 다운로드한 원본의 LF 줄바꿈 기준입니다. `LIST`는 본문을 읽지 않고 상대 경로 순으로 목록을 반환합니다. `LAST_MODIFIED`는 변경 시각이고
-`VERSION`은 저장소가 제공할 때만 표시됩니다.
-
-- `PREFIX`는 경로의 시작 문자열입니다. `*`를 붙이지 않습니다.
-- `AFTER`에는 직전 페이지의 마지막 상대 경로를 넣습니다. 그 항목은 다음 결과에서 제외됩니다.
-- `LIMIT`은 기본 1,000건, 최소 1건, 최대 10,000건입니다.
 
 ### 같은 STAGE의 행 합치기 {#combine}
 
@@ -485,7 +417,7 @@ SELECT * FROM READ('source=@SYS.PLC_DATA/day=2026-12-20/part-01.csv',
 
 ### 두 STAGE의 값 비교 {#join}
 
-[첫 실습에서 만든 보고서](/kr/dbms/stage/quick-start/#export)의 평균과 새 측정값을 비교합니다. 두 STAGE 모두 READ 권한이
+[External 실습에서 만든 보고서](/kr/dbms/stage/quick-start/#export)의 평균과 새 측정값을 비교합니다. 두 STAGE 모두 READ 권한이
 필요합니다. 파일마다 `READ()`를 하나씩 열고 센서 이름으로 연결합니다.
 
 ```sql
@@ -506,7 +438,7 @@ ORDER BY P.NAME;
 | 현상 | 확인할 사항 |
 |---|---|
 | 위치를 열 수 없음 | `SHOW STAGES`의 소유자와 `CAN_READ`, 직접 지정한 경로와 서버 실행 계정의 접근 권한을 확인합니다. |
-| 일부 로컬 항목만 누락 | SELECT는 탐색 중 접근이 거부된 개별 파일과 하위 폴더를 건너뜁니다. 집계도 제외합니다. 직접 지정하면 실패합니다. LIST STAGE는 전체가 실패할 수 있습니다. |
+| 로컬 항목 누락 | 접근할 수 없는 하위 항목은 집계에서도 빠집니다. 경로를 직접 지정해 권한을 확인하세요. |
 | 경로 오류 | 심볼릭 링크를 따라가지 않습니다. `../` 등 등록 범위를 벗어난 경로를 제거하세요. |
 | S3 목록과 다운로드 결과가 다름 | 목록 권한과 개별 객체 읽기 권한은 따로 확인합니다. |
 | HTTP(S)·FTP(S)·TFTP | 목록 조회를 지원하지 않습니다. 알려진 파일 경로를 직접 지정하세요. |

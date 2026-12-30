@@ -4,40 +4,39 @@ title: File sharing and management · STAGE
 weight: 80
 toc: true
 description: Share storage and browse, copy, move or delete files and directories.
-nextstep: stage/quick-start
+nextstep: stage/first
 aliases:
   - /dbms/files/stage/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-A machine produces a new CSV every day. How can analysts find each file without asking an
-administrator for the server path?
+[Save your first CSV in personal storage](/dbms/stage/first/). Copy it to a named stage to share it. Ask SYS to register existing storage such as a server folder or S3.
 
-A **stage** is a database object that names a directory or remote location accessible to the server.
-The administrator controls who can read or create files there.
+| Stage | Path | Creation and default mode | Sharing |
+|---|---|---|---|
+| [USER](/dbms/stage/personal/) | `@~/a.csv` | Automatic per account | Private |
+| [Internal](/dbms/stage/internal/) | `@REPORTS/a.csv` | Any user · READ WRITE | Yes |
+| [External](/dbms/stage/manage/) | `@SYS.IMPORTS/a.csv` | SYS specifies LOCATION · READ ONLY | Yes |
 
-Use the same CSV for [import and backup in chapter 08](/dbms/stage/backup/) and [analysis and export in chapter 09](/dbms/files/stage-analysis/). If you have access, start below.
+**Names and grants are instance-wide.** Changing databases with `USE` preserves file access. Stage mode and grants govern file changes even in a read-only logical database. Loading tables requires a writable database.
+
+> **Database backups exclude files.** [Preserve them before a full restore](/dbms/stage/restore/).
 
 {{< dbms-figure "stage" >}}
 
 ## Open a shared file {#shared}
 
 If you have read access, find the owner and name in `SHOW STAGES`. Here SYS has shared PLC_DATA. To
-set up a location from scratch, start with [your first stage](/dbms/stage/quick-start/).
+set up a location from scratch, start with [the External sensor exercise](/dbms/stage/quick-start/).
 
 ```sql
 SHOW STAGES;
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 10;
 SELECT * FROM '@SYS.PLC_DATA/' ORDER BY ENTRY_TYPE, RELATIVE_PATH;
 SELECT * FROM READ('@SYS.PLC_DATA/part-01.csv', 'header=true') LIMIT 5;
 ```
 
-Append the `RELATIVE_PATH` from `LIST STAGE` or `SELECT` to `@SYS.PLC_DATA/`. For HTTP(S), FTP(S) and TFTP, get
-the relative path from the administrator and query that file directly.
-
-Use `LIST STAGE` to find files or `SELECT` to browse folders. Try the
-[interactive file browser](/dbms/stage/listing/#explorer).
+Append `RELATIVE_PATH` to `@SYS.PLC_DATA/`. For HTTP(S), FTP(S) or TFTP, use a known file name. [Open the file browser](/dbms/stage/listing/#explorer)
 
 ## Read a stage path {#path}
 
@@ -59,15 +58,19 @@ For ANALYST, `@PLC_DATA/…` refers to **ANALYST’s own** stage. To use the one
 | `COPY … TO FILE` | Creates a new file from query results. |
 | `ALTER STAGE … COPY FILE` | Creates a byte-for-byte copy. |
 | `ALTER STAGE … DROP FILE` | Deletes the actual file from storage. |
-| `DROP STAGE` | Removes the definition and grants. Source files, output files and loaded rows remain. |
+| `DROP STAGE` | External retains files. Internal must be empty unless CASCADE deletes its contents. |
 
 ## Choose a task {#guides}
 
 {{< dbms-cards >}}
-stage/quick-start|Your first stage|Query three measurements and export two averages
-stage/manage|Manage stages|Choose an owner, rename or drop a stage
-stage/storage|Connect storage|Compare local paths, NAS, S3 and remote servers
-stage/listing|Working with file listings|Compare LIST STAGE and SELECT, browse folders and match names
+stage/first|First CSV|Create a file in personal storage
+stage/internal|Share files|Test grants and revocation with two users
+stage/manage|External stages|Set owners and change locations
+stage/storage|Storage|Local, NAS, S3 and remote servers
+stage/quick-start|Sensor tutorial|Share server CSV and export Parquet
+stage/listing|List files|Browse, filter and aggregate with SELECT
+stage/usage|Storage quotas|Resolve quota errors
+stage/restore|Backup and restore|What to preserve separately
 stage/privileges|Access control|Check effective rights and pause writes
 stage/file-actions|Manage files|Copy a file and move it to another stage
 stage/directory-actions|Manage directories|Compare RESTRICT and CASCADE

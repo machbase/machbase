@@ -37,6 +37,7 @@ ai-search|技術文書を検索する|キーワード、ベクトル、関係の
 
 - **保存先の共有** [ステージ](/ja/dbms/stage/)を登録し、利用者ごとに読み書きを許可します。`@SYS.PLC_DATA/part-01.csv` のように所有者と名前でファイルを指定します。
 - [ALTER STAGE](/ja/dbms/sql/syntax/stage-syntax/#file-actions) でファイルやフォルダーのコピー・移動・削除とフォルダー作成ができます。[バックアップ実習](/ja/dbms/stage/backup/)で確認します。
+- 一般アカウントで[個人領域 `@~`](/ja/dbms/stage/first/)と [Internal](/ja/dbms/stage/internal/) を使えます。ステージと権限はインスタンス全体で共通です。[一覧と復元の変更点](/ja/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 - [ファイル一覧の操作](/ja/dbms/stage/listing/)では SELECT でステージのフォルダーを開き、ファイル名検索やサイズ集計ができます。
 - **ファイル照会**　[READ](/ja/dbms/files/read/) で取込前にファイルの構造を確認します。同じ方式の[複数の URI](/ja/dbms/files/read/multiple-files/) をまとめて読み取れます。
 - **元のバイト列**　[MCAP の画像](/ja/dbms/cookbook/mcap-image/)を文字列に変換せずに読み取ります。

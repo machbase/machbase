@@ -555,3 +555,15 @@ SEARCH는 작업당 검색 예산의 1/8을 예약하고 최대 8개 작업을 �
 임시 저장에는 원격 파일, 중첩 SQL 입력과 같은 문에서 사용하는 다른 READ 임시
 저장도 포함됩니다. [서버에서 전체 파일을 받는 경우](/kr/dbms/files/read/operations/#full-download)와 [범위 요청](/kr/dbms/files/read/remote-read/ranges/)을 구분하세요.
 [인증 파일과 임시 공간 운영](/kr/dbms/files/read/operations/#remote-read-spool)에서 SQL 한 문장이 동시에 사용하는 공간을 점검합니다.
+
+## STAGE {#stage-storage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+| 설정 | 기본값 | 설명 |
+|---|---|---|
+| `STAGE_HOME` | `$MACHBASE_HOME/stage` | DB 경로와 겹치지 않는 전용 절대 경로 |
+| `STAGE_USER_QUOTA` | 10737418240 | 소유자당 10 GiB |
+| `STAGE_TOTAL_QUOTA` | 107374182400 | 전체 100 GiB |
+
+서버 재시작 후 적용합니다. 두 한도는 양의 바이트 수 또는 K, M, G로 지정합니다. [경로 제약과 사용량 확인](/kr/dbms/stage/usage/#settings)

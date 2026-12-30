@@ -143,13 +143,12 @@ BACKUP TABLE sensor_log INTO DISK = '/backup/sensor_log_20240101';
 restore_database_stmt ::=
     'RESTORE DATABASE' database_name 'FROM DISK' '=' 'backup_path'
     [ 'REMAP OWNER' old_owner 'TO' new_owner ] ...
-    [ 'INCLUDING STAGES' ]
     [ 'REPLACE' ]
 ```
 
-{{< dbms_since "v9.0.0" >}} **INCLUDING STAGES**
+{{< dbms_since "v9.0.0" >}} **STAGE**
 
-別の論理 DB に復元する場合、ステージは既定で無効です。SYS が外部パス、プロファイル、アカウントを確認した場合だけ `INCLUDING STAGES` を指定します。すべての `REMAP OWNER` の後、`REPLACE` の前に置きます。[有効状態の確認](/ja/dbms/stage/operations/#restore)
+論理復元は現在のステージと権限を維持します。全体復元では個人・Internal は空になり External は無効になります。ファイルは別途保管してください。マウント時はアクセスできません。[復元後の確認](/ja/dbms/stage/restore/#verify)
 
 ```sql
 RESTORE DATABASE factory_a_copy

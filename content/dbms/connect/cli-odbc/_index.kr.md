@@ -509,3 +509,18 @@ int run(SQLHSTMT stmt, SQLCHAR *sql)
     return !SQL_SUCCEEDED(SQLFetch(stmt));
 }
 ```
+
+## STAGE · PREPARE / EXECDIRECT {#stage-types}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+| SQL | 문장 유형 |
+|---|---:|
+| CREATE STAGE | 31 |
+| DROP STAGE | 32 |
+| ALTER STAGE SET / RENAME TO | 33 |
+| GRANT ON STAGE | 34 |
+| REVOKE ON STAGE | 35 |
+| SHOW STAGES, DESC STAGE, ALTER STAGE … FILE / DIRECTORY | 512 (SELECT) |
+
+기존 30은 사용하지 않습니다. [파일 변경](/kr/dbms/sql/syntax/stage-syntax/#file-actions)은 결과 행을 읽어 STATUS와 MESSAGE를 확인하세요. [JDBC 페이지 처리](/kr/dbms/stage/listing/#jdbc-pages)

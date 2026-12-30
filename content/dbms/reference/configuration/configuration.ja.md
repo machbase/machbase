@@ -509,3 +509,15 @@ SEARCH は 1 作業につき検索予算の 1/8 を予約し、最大 8 作業�
 | `READ_REMOTE_MAX_SPOOL_BYTES` | `1000000000000` | 文ごとのリモート READ 入力、配列変換、HTTPS PUT に使う一時ファイルの同時使用量の合計上限。範囲は 1～9,223,372,036,854,775,807 |
 
 一時領域にはリモートファイル、ネストした SQL 入力、同じ文で使うほかの READ の一時領域も含まれます。[サーバーでファイル全体を受信する場合](/ja/dbms/files/read/operations/#full-download)と[範囲リクエスト](/ja/dbms/files/read/remote-read/ranges/)を区別してください。[認証ファイルと一時領域の運用](/ja/dbms/files/read/operations/#remote-read-spool)で、1 つの SQL 文が同時に使う容量を確認します。
+
+## STAGE {#stage-storage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+| 設定 | 既定値 | 内容 |
+|---|---|---|
+| `STAGE_HOME` | `$MACHBASE_HOME/stage` | DB パスと重ならない専用の絶対パス |
+| `STAGE_USER_QUOTA` | 10737418240 | 所有者別 10 GiB |
+| `STAGE_TOTAL_QUOTA` | 107374182400 | 全体 100 GiB |
+
+再起動後に適用します。上限は正のバイト数または K、M、G で指定します。[パスの制約と使用量](/ja/dbms/stage/usage/#settings)

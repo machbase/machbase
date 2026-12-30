@@ -1,9 +1,9 @@
 ---
 type: dbms
 title: "ステージの運用とトラブル対処"
-weight: 90
+weight: 95
 toc: true
-description: "アクセス拒否、ファイル名の競合、リモート出力の状態、論理 DB 復元後の有効状態を確認します。"
+description: "アクセス拒否、ファイル名の競合、リモート出力の状態、全体復元後の有効状態を確認します。"
 nextstep: files
 aliases:
   - /dbms/files/stage/operations/
@@ -11,7 +11,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-昨日まで読めたファイルを開けない場合は、**問題が発生したアカウントと論理 DB** で次を確認します。管理者では表示内容が異なることがあります。
+昨日まで読めたファイルを開けない場合は、**問題が発生したアカウントとインスタンス** で次を確認します。管理者では表示内容が異なることがあります。
 
 ```sql
 SHOW STAGES;
@@ -22,8 +22,8 @@ WHERE OWNER_NAME = 'SYS' AND NAME = 'PLC_DATA';
 
 | 確認結果 | 次の操作 |
 |---|---|
-| 0 行 | 現在の DB と所有者を確認し、管理者に登録と権限の確認を依頼します。 |
-| `ENABLED=0` | [論理復元](#restore)を確認します。SYS でもこのステージからファイルを開けません。 |
+| 0 行 | インスタンスと所有者を確認し、管理者に登録と権限の確認を依頼します。 |
+| `ENABLED=0` | [全体復元](#restore)を確認します。SYS でもこのステージからファイルを開けません。 |
 | `CAN_READ=0` | [所有者と権限](/ja/dbms/stage/privileges/)で READ を確認します。 |
 | `CAN_READ=1` | ファイル名の大文字と小文字、サーバープロセスと保存先の権限を確認します。 |
 
@@ -46,27 +46,9 @@ WHERE OWNER_NAME = 'SYS' AND NAME = 'PLC_DATA';
 
 アプリケーションが SQL を準備した後に管理者がステージを削除し、同名で作成し直すと ID が変わります。READ を再付与しても、古い文は `ACCESS_DENIED` または `STAGE_CHANGED` で失敗する場合があります。現在の所有者と権限を確認し、以前の文ハンドルを閉じて新たに準備します。
 
-## 再起動と論理復元 {#restore}
+## 復元後の確認 {#restore}
 
-再起動後も登録と権限は維持されます。外部ファイルとプロファイルのキーは DB バックアップに含まれないため、別に管理します。
-
-| 操作 | 外部ファイルへのアクセス |
-|---|---|
-| 別の論理 DB に通常復元 | 無効。`REPLACE` だけを追加しても無効 |
-| `INCLUDING STAGES` で復元 | 復元時に有効化。必要なプロファイルが読めない場合は復元失敗 |
-| `MOUNT DATABASE` | ステージのファイルにアクセス不可 |
-
-SYS で、復元先サーバー上の各パスが意図した保存先を指すこと、プロファイルとアカウントが正しいことを確認します。次は既存のバックアップを**新しい DB** に復元する例です。
-
-```sql
-RESTORE DATABASE FACTORY_COPY FROM DISK = '/backup/factory'
-    INCLUDING STAGES;
-USE FACTORY_COPY;
-SELECT OWNER_NAME, NAME, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
-FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
-```
-
-プロファイルの再配置やモード変更では自動的に有効になりません。確認後に [INCLUDING STAGES で復元し直す](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#restore)か、別の有効なステージを登録します。
+論理復元は既存のステージを変更しません。全体復元後は[再搬入と External の再登録](/ja/dbms/stage/restore/#verify)を確認します。`STAGE_QUOTA` は[使用量と予約量](/ja/dbms/stage/usage/)を調べます。
 
 ## 移動が一部だけ成功した場合 {#partial}
 

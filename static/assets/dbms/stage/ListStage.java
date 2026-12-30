@@ -10,7 +10,10 @@ public class ListStage {
              Statement st = conn.createStatement()) {
             String after = "";
             while (true) {
-                String sql = "LIST STAGE SYS.LIST_LAB PREFIX 'logs'" + after + " LIMIT 2";
+                String sql = "SELECT RELATIVE_PATH, SIZE_BYTES "
+                        + "FROM READ('@SYS.LIST_LAB/', 'stage.recursive=true') "
+                        + "WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'logs%'"
+                        + after + " ORDER BY RELATIVE_PATH LIMIT 2";
                 int count = 0;
                 String last = null;
                 try (ResultSet rs = st.executeQuery(sql)) {
@@ -21,7 +24,7 @@ public class ListStage {
                     }
                 }
                 if (count < 2) break;
-                after = " AFTER '" + last.replace("'", "''") + "'";
+                after = " AND RELATIVE_PATH > '" + last.replace("'", "''") + "'";
             }
         }
     }

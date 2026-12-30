@@ -3,7 +3,7 @@ type: dbms
 title: "ファイル一覧の操作"
 weight: 40
 toc: true
-description: "LIST STAGE、SELECT、READ を使って一覧の取得、フォルダーの探索、ファイル名検索、並べ替え、サイズ集計を試します。"
+description: SELECT と READ でフォルダーを開き、検索・ページ移動・並べ替え・集計を試します。
 nextstep: stage/privileges
 aliases:
   - /dbms/files/stage/listing/
@@ -17,20 +17,15 @@ aliases:
 
 {{< dbms-path "探索の流れ" "SHOW STAGES で確認" "フォルダーを開く" "RELATIVE_PATH を選択" "READ で値を確認" >}}
 
-## 2. 目的に合う照会方法 {#choose}
+## 2. パスと結果を選ぶ {#choose}
 
-| 操作 | [LIST STAGE](#list-command) | [SELECT FROM](#browse) | [SELECT FROM READ](#recursive) |
-|---|---|---|---|
-| 既定の範囲 | 全階層のファイル | 直下の 1 階層 | 直下の 1 階層 |
-| ディレクトリ行 | なし | あり | パターン指定時を除き表示 |
-| 結果列 | 4 列 | 5 列から選択 | 5 列から選択 |
-| パス・名前の絞り込み | `PREFIX` | `WHERE`、`LIKE` | `stage.pattern`、`WHERE`、`LIKE` |
-| 下位フォルダー | 常に対象 | 個別に開く | `stage.recursive=true` |
-| 並べ替え・集計・結合 | パス昇順のみ。集計・結合は不可 | 可 | 可 |
-| ページ送り | `AFTER` と `LIMIT` | `LIMIT` と `OFFSET` | `LIMIT` と `OFFSET` |
-| 1 回の取得件数 | 既定 1,000、最大 10,000 | LIST 固有の上限なし | LIST 固有の上限なし |
+| 目的 | FROM |
+|---|---|
+| 直下のファイルとフォルダー | `'@~/'` |
+| 配下の全ファイル | `READ('@~/', 'stage.recursive=true', 'stage.pattern=*')` |
+| ファイルの内容 | `READ('@~/part-01.csv', 'header=true')` |
 
-パス順にファイルを確認するなら `LIST STAGE`、1 階層ずつ開くなら `SELECT`、複数のフォルダーで CSV を探すなら `READ()` を使います。[センサーの実習](#pages)を続けるか、次の LIST_LAB で 3 つの方法を比較できます。
+[旧一覧構文からの移行](/ja/dbms/reference/support-scope-constraints/compatibility-version/#stage-global) · [センサーファイル](#pages)
 
 ## 3. サブフォルダーを含む一覧の実習 {#list-lab}
 
@@ -58,93 +53,40 @@ CREATE STAGE LIST_LAB LOCATION '/data/list-lab';
 GRANT READ ON STAGE LIST_LAB TO ANALYST;
 ```
 
-## 4. LIST STAGE で下位のファイルもまとめて取得する {#list-command}
+## 4. ファイル検索とページ移動 {#list-command}
 
-```text
-LIST STAGE [owner.]name [PREFIX 'prefix'] [AFTER 'relative_path'] [LIMIT n];
-```
+### パスの先頭で検索する {#prefix}
 
-ステージ名に `@` や引用符を付けません。次の 3 文で、利用できる場所、1 件の登録情報、その配下のファイルを順に確認します。[構文図とオプション](/ja/dbms/sql/syntax/stage-syntax/#list)
+ANALYST で[一覧 SQL](/assets/dbms/stage/list-files.sql) を実行します。`LIKE 'logs%'` は `logs-old.csv` を含む 5 件、`LIKE 'logs/%'` は `logs/` 内の 4 件に一致します。
 
-**ANALYST** で同じ論理 DB に接続します。[一覧確認用 SQL をダウンロード](/assets/dbms/stage/list-files.sql)
-
-`machsql -f` で `LIST STAGE` の成功メッセージしか表示されない場合は [JDBC で同じ一覧を確認](#jdbc-pages)します。SQL ファイルでは LIST 文を 1 行ずつ記述します。`machsql` でフォルダーとファイルを表示するには[第 5 節の SELECT](#browse) を実行します。
+### 最後のパスの次から取得する {#next-page}
 
 ```sql
-SHOW STAGES;
-DESC STAGE SYS.LIST_LAB;
-LIST STAGE SYS.LIST_LAB;
+SELECT RELATIVE_PATH, SIZE_BYTES
+FROM READ('@SYS.LIST_LAB/', 'stage.recursive=true')
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'logs%'
+ORDER BY RELATIVE_PATH LIMIT 2;
+
+SELECT RELATIVE_PATH, SIZE_BYTES
+FROM READ('@SYS.LIST_LAB/', 'stage.recursive=true')
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'logs%'
+  AND RELATIVE_PATH > 'logs/part-01.csv'
+ORDER BY RELATIVE_PATH LIMIT 2;
 ```
 
-`CAN_READ=1` を確認します。全 6 行のパスとサイズを抜き出すと次のようになります。更新日時は展開環境によって変わります。ローカルの `VERSION` は NULL です。
+| ページ | RELATIVE_PATH |
+|---|---|
+| 1 | `logs-old.csv`, `logs/part-01.csv` |
+| 2 | `logs/part-02.csv`, `logs/shift-b/part-01.csv` |
+| 3 | `logs/shift-b/part-02.csv` |
 
-| RELATIVE_PATH | SIZE_BYTES |
-|---|---:|
-| `logs-old.csv` | 123 |
-| `logs/part-01.csv` | 123 |
-| `logs/part-02.csv` | 74 |
-| `logs/shift-b/part-01.csv` | 123 |
-| `logs/shift-b/part-02.csv` | 74 |
-| `ready.flag` | 0 |
+毎回最後のパスを `>` の右に指定します。LIMIT 省略時は全件を返します。追加や削除で結果が変わるため、大きな保存先ではまずフォルダーを絞ります。
 
-空のディレクトリ `empty/` は一覧に出ません。0 バイトのファイル `ready.flag` は表示されます。`part-01.csv` は 2 つあるので、フォルダーを含む相対パスで区別します。
+### JDBC {#jdbc-pages}
 
-### PREFIX でフォルダーとファイル名を絞り込む {#prefix}
+[ListStage.java](/assets/dbms/stage/ListStage.java) · [JDBC](/ja/dbms/connect/jdbc/#first-query)
 
-```sql
-LIST STAGE SYS.LIST_LAB PREFIX 'logs';
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/';
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/part-';
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/shift-b/';
-```
-
-| PREFIX | 行数 | 対象 |
-|---|---:|---|
-| `'logs'` | 5 | `logs-old.csv` と `logs/` 配下の 4 ファイル |
-| `'logs/'` | 4 | `shift-b/` 配下のファイルも含む |
-| `'logs/part-'` | 2 | `logs/` 直下で `part-` から始まる 2 ファイル |
-| `'logs/shift-b/'` | 2 | B シフトのフォルダー配下だけ |
-| `'part-'` | 0 | パスの先頭から比較するため途中のファイル名には一致しない |
-| `'LOGS/'` | 0 | 大文字と小文字が異なる |
-| `'logs/*.csv'` | 0 | `*` も文字として比較 |
-
-拡張子で選ぶ場合は `PREFIX 'logs/'` で絞り込み、クライアント側で `RELATIVE_PATH` の末尾が `.csv` の行を選びます。ローカルファイルの内容をまとめて読むには [READ の glob](#combine) も使えます。
-
-SQL で拡張子を絞り込むには [stage.pattern](#patterns) を使います。アスタリスクは `PREFIX` では文字、`stage.pattern` ではワイルドカードです。
-
-### AFTER と LIMIT で続きを取得する {#next-page}
-
-`logs` から始まる 5 件を 2 件ずつ取得します。初回は `AFTER` を省略します。次からは**前ページの最後の行の RELATIVE_PATH 全体**を指定します。
-
-```sql
-LIST STAGE SYS.LIST_LAB PREFIX 'logs' LIMIT 2;
-
-LIST STAGE SYS.LIST_LAB PREFIX 'logs' AFTER 'logs/part-01.csv' LIMIT 2;
-
-LIST STAGE SYS.LIST_LAB PREFIX 'logs' AFTER 'logs/shift-b/part-01.csv' LIMIT 2;
-```
-
-| ページ | 返される RELATIVE_PATH の順序 | 次の AFTER |
-|---:|---|---|
-| 1 | `logs-old.csv` → `logs/part-01.csv` | `'logs/part-01.csv'` |
-| 2 | `logs/part-02.csv` → `logs/shift-b/part-01.csv` | `'logs/shift-b/part-01.csv'` |
-| 3 | `logs/shift-b/part-02.csv` | 1 行だけなので終了 |
-
-- `PREFIX` は変えません。`AFTER` 自身は含まれません。`@SYS.LIST_LAB/` は付けません。
-- 件数が `LIMIT` 未満なら終了です。同数なら次を要求します。4 件を 2 件ずつ取得すると 2 行、2 行、0 行になります。
-- 各文は実行時点の一覧を取得します。ページ間に追加されたファイルが取得済みの位置より前に並ぶと見落とすことがあります。書き込みが終わったフォルダーを使うか、先頭から再確認します。
-
-`AFTER` は並び順の境界です。実在しないパスも指定できます。次の結果は `logs/part-02.csv` の 1 件です。
-
-```sql
-LIST STAGE SYS.LIST_LAB AFTER 'logs/part-01a.csv' LIMIT 1;
-```
-
-#### JDBC で最後のパスを自動的に引き継ぐ {#jdbc-pages}
-
-[実行用の ListStage.java](/assets/dbms/stage/ListStage.java) は 2 行ずつ取得します。最後の相対パスを保存して `ResultSet` を閉じてから次の文を実行します。パス内の一重引用符は SQL 文字列内で 2 つ重ねます。
-
-[JDBC の接続準備](/ja/dbms/connect/jdbc/#first-query)に従い、`MACH_HOST`、`MACH_PORT`、`MACH_USER`、`MACHBASE_PASSWORD` を設定します。`MACHBASEDB` の ANALYST で接続します。別の論理 DB に登録した場合は接続 URL を変更します。次は Linux・macOS 用のコマンドです。
+`MACH_USER=ANALYST`, `MACHBASE_PASSWORD`, `MACH_HOST`, `MACH_PORT`
 
 ```bash
 javac -cp "$MACHBASE_HOME/lib/machbase.jar" ListStage.java
@@ -180,7 +122,7 @@ ORDER BY ENTRY_TYPE, RELATIVE_PATH;
 | `logs-old.csv` | FILE | 123 |
 | `ready.flag` | FILE | 0 |
 
-`LIST STAGE` では 6 ファイルが表示されました。ここではルート直下の 2 フォルダーと 2 ファイルが表示されます。空フォルダー `empty/` のサイズは NULL、空ファイル `ready.flag` は 0 バイトです。`empty/` を開いた結果は 0 行です。
+ルート直下はフォルダー 2 件とファイル 2 件です。空フォルダーのサイズは NULL、空ファイルは 0 バイトです。
 
 ```sql
 SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES
@@ -206,6 +148,8 @@ SELECT * FROM READ('@SYS.LIST_LAB/logs/shift-b/') ORDER BY RELATIVE_PATH;
 ### ファイル一覧を操作する {#explorer}
 
 `logs/` を開き、再帰検索を有効にして `*.csv` を選ぶと 4 件になります。ファイルを選択して内容を確認し、SQL をコピーできます。実習は ZIP のサンプルを使ってブラウザー内で動作し、DB には接続しません。
+
+3 つの場所に同じサンプルがある想定です。STAGE を変えると一覧とプレビュー SQL のパスが変わります。実行前に選択した場所に同じフォルダーとファイルを用意します。
 
 {{< dbms-lab "stage" "LIST_LAB ファイルブラウザー" >}}
 
@@ -386,35 +330,35 @@ ORDER BY NAME, TIME LIMIT 10;
 ### 一覧からファイルを開く {#open-file}
 
 ```sql
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/shift-b/part-02.csv';
+SELECT RELATIVE_PATH FROM '@SYS.LIST_LAB/logs/shift-b/'
+WHERE RELATIVE_PATH = 'logs/shift-b/part-02.csv';
 SELECT NAME, VALUE
 FROM READ('@SYS.LIST_LAB/logs/shift-b/part-02.csv', 'header=true')
 ORDER BY NAME;
 ```
 
-最初の文は 1 ファイル、次の文は M1 が 25.0、M2 が 27.0 の 2 行を返します。`PREFIX` にファイル名全体を指定しても末尾に `.bak` などが付いたパスに一致する場合があります。1 件を特定するときはパス全体を照合します。
+最初の照会は 1 件に一致し、次は M1 が 25.0、M2 が 27.0 です。
 
-終了後は **SYS** が `DROP STAGE SYS.LIST_LAB;` で今回の登録だけを解除します。展開したファイルは残ります。以降は最初の実習の `PLC_DATA` と `REPORTS` を使用します。
+終了後は **SYS** が `DROP STAGE SYS.LIST_LAB;` で今回の登録だけを解除します。展開したファイルは残ります。以降はExternal 実習の `PLC_DATA` と `REPORTS` を使用します。
 
 ## 10. 複数ファイルのデータを処理する {#pages}
 
-[最初の実習](/ja/dbms/stage/quick-start/)の `PLC_DATA` に [part-02.csv](/assets/dbms/stage/part-02.csv) を追加します。最初のファイルは 3 行、次は 2 行です。両方を同じディレクトリに置き、ANALYST で実行します。
+[External 実習](/ja/dbms/stage/quick-start/)の `PLC_DATA` に [part-02.csv](/assets/dbms/stage/part-02.csv) を追加します。最初のファイルは 3 行、次は 2 行です。両方を同じディレクトリに置き、ANALYST で実行します。
 
 ```sql
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 1;
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 1;
+SELECT RELATIVE_PATH, SIZE_BYTES FROM '@SYS.PLC_DATA/'
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'part-%'
+ORDER BY RELATIVE_PATH LIMIT 1;
+SELECT RELATIVE_PATH, SIZE_BYTES FROM '@SYS.PLC_DATA/'
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'part-%'
+  AND RELATIVE_PATH > 'part-01.csv'
+ORDER BY RELATIVE_PATH LIMIT 1;
 ```
 
 | ページ | RELATIVE_PATH | SIZE_BYTES |
 |---:|---|---:|
 | 1 | part-01.csv | 123 |
 | 2 | part-02.csv | 74 |
-
-サイズはダウンロード時の LF 改行での値です。`LIST` はファイルの内容を読まずに相対パス順で返します。`LAST_MODIFIED` は更新時刻です。`VERSION` は保存先が提供する場合に値が入ります。
-
-- `PREFIX` はパスの先頭に一致する文字列です。`*` は付けません。
-- `AFTER` に前ページの最後の相対パスを入れます。その項目は次の結果から除外されます。
-- `LIMIT` の既定値は 1,000 件で、1～10,000 件を指定できます。
 
 ### 同じステージの行をまとめる {#combine}
 
@@ -472,7 +416,7 @@ ORDER BY P.NAME;
 | 現象 | 確認事項 |
 |---|---|
 | 開けない | `SHOW STAGES` の所有者と `CAN_READ`、指定パス、サーバー実行アカウントの権限を確認します。 |
-| 一部のローカル項目がない | SELECT は探索中にアクセスを拒否された個別のファイルとサブフォルダーを集計からも除きます。直接指定すると失敗します。LIST STAGE は全体が失敗する場合があります。 |
+| ローカル項目の欠落 | アクセスできない項目は集計からも除外されます。パスを直接指定して権限を確認します。 |
 | パスエラー | シンボリックリンクはたどりません。`../` など登録範囲外へのパスを除いてください。 |
 | S3 の一覧と読み取りが異なる | 一覧取得と個別オブジェクト読み取りの権限を別々に確認します。 |
 | HTTP(S)・FTP(S)・TFTP | 一覧には非対応です。既知のファイルパスを指定します。 |

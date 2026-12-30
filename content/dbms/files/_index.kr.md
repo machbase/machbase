@@ -21,6 +21,20 @@ files/export|③ 반출 · COPY TO FILE|필요한 열과 집계 결과를 새 �
 
 [STAGE 없이 CSV 첫 조회](/kr/dbms/files/read/getting-started/) · [08장에서 준비한 파일로 보고서 만들기](/kr/dbms/files/stage-analysis/)
 
+## 내 공간에서 CSV를 Parquet로 변환 {#personal}
+
+서버 디렉터리를 따로 준비하지 않아도 됩니다. 두 파일명이 비어 있는지 확인한 뒤 실행하세요.
+
+```sql
+COPY (SELECT CAST(42 AS LONG) AS ID) TO FILE '@~/sample.csv' FORMAT CSV;
+SELECT * FROM READ('@~/sample.csv', 'header=true');
+COPY (SELECT * FROM READ('@~/sample.csv', 'header=true'))
+TO FILE '@~/sample.parquet' FORMAT PARQUET;
+SELECT * FROM READ('@~/sample.parquet');
+```
+
+두 조회 모두 ID 42 한 행입니다. 같은 내용을 그대로 복사할 때는 [COPY FILE](/kr/dbms/stage/file-actions/)을 사용합니다.
+
 ## 5행을 읽고 합계 한 행만 저장하기 {#total}
 
 [첫 CSV 조회](/kr/dbms/files/read/getting-started/)의 `sensor.csv`와 [반출 실습](/kr/dbms/files/export/getting-started/#prepare-export)의 출력 폴더를 사용합니다. STAGE 없이 서버 경로로 실행하는 예입니다.
@@ -46,7 +60,7 @@ SELECT N, TOTAL FROM READ('/srv/export/total.parquet');
 | 용도 | SQL | 실습 |
 |---|---|---|
 | 원본 그대로 복사 | [ALTER STAGE … COPY FILE](/kr/dbms/sql/syntax/stage-syntax/#file-actions) | [파일 백업](/kr/dbms/stage/backup/) |
-| 공유받은 위치에서 파일 찾기 | [LIST STAGE](/kr/dbms/sql/syntax/stage-syntax/#list) | [목록과 다음 페이지](/kr/dbms/stage/listing/) |
+| 공유받은 위치에서 파일 찾기 | [SELECT](/kr/dbms/sql/syntax/stage-syntax/#directory-select) | [목록과 다음 페이지](/kr/dbms/stage/listing/) |
 | 폴더 탐색과 파일명 검색 | [SELECT · READ](/kr/dbms/sql/syntax/stage-syntax/#directory-select) | [파일 목록 처리](/kr/dbms/stage/listing/#explorer) |
 | 파일의 타입과 컬럼 확인 | [READ](/kr/dbms/sql/syntax/read-syntax/) | [CSV 첫 조회](/kr/dbms/getting-started/first-file/) |
 | 테이블에 직접 저장 | [COPY FROM FILE](/kr/dbms/sql/syntax/copy-syntax/#copy-from) | [열 이름으로 매핑](/kr/dbms/ingestion/copy/) |

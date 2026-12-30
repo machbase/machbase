@@ -1,10 +1,10 @@
 ---
 type: dbms
-title: "初めてのステージ実習"
-weight: 10
+title: External 実習 · センサー CSV を共有する
+weight: 35
 toc: true
 description: "CSV の 3 行を共有し、センサーごとの平均 2 行を Parquet に出力します。履歴を残す場合は TAG テーブルに取り込みます。"
-nextstep: stage/manage
+nextstep: stage/listing
 aliases:
   - /dbms/files/stage/quick-start/
 ---
@@ -13,7 +13,7 @@ aliases:
 
 {{< dbms-path "実習の流れ" "SYS が場所を共有" "ANALYST が照会" "M1 · 22.0 / M2 · 25.0" "avg.parquet に出力" >}}
 
-同じ論理 DB に SYS と既存ユーザー ANALYST でそれぞれ接続します。例の名前が未使用の実習用 DB を使ってください。各手順の SQL はダウンロードできます。
+実習用インスタンスの SYS と既存の ANALYST で接続します。SYS 所有の PLC_DATA と REPORTS がないことを確認します。名前は全論理 DB で共通です。各手順の SQL をダウンロードできます。
 
 ## 1. サーバーに元データを用意する {#prepare}
 
@@ -53,13 +53,10 @@ GRANT READ, WRITE ON STAGE REPORTS TO ANALYST;
 ```sql
 SHOW STAGES;
 DESC STAGE SYS.PLC_DATA;
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 100;
 SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.PLC_DATA/' ORDER BY RELATIVE_PATH;
 ```
 
-`LIST STAGE` は全階層で接頭辞が一致するファイルを探します。最後の `SELECT` はフォルダーを含め直下だけを表示します。`part-01.csv` の `ENTRY_TYPE` は `FILE` です。[一覧の比較](/ja/dbms/stage/listing/#browse)
-
-`SHOW STAGES` の次の列を確認します。権限の付与だけを受けたユーザーには `DESC` の `LOCATION` と `PROFILE` の値は表示されません。`machsql -f` で LIST の結果が表示されない場合は最後の SELECT の `RELATIVE_PATH` で `part-01.csv` を確認します。
+`part-01.csv` の種類は FILE です。[フォルダー照会](/ja/dbms/stage/listing/#browse)も参照し、SHOW STAGES の次の列を確認します。
 
 | OWNER_NAME | NAME | ACCESS_MODE | CAN_READ | CAN_WRITE |
 |---|---|---|---:|---:|

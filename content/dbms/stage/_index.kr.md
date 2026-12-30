@@ -4,38 +4,39 @@ title: 파일 공유와 관리 · STAGE
 weight: 80
 toc: true
 description: 저장소를 공유하고 파일과 폴더를 탐색·복사·이동·삭제합니다.
-nextstep: stage/quick-start
+nextstep: stage/first
 aliases:
   - /dbms/files/stage/
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-설비에서 매일 CSV를 생성합니다. 새 파일이 도착할 때마다 관리자에게 경로를 묻지 않고 분석하려면 어떻게 할까요?
+첫 CSV는 [개인 공간에 저장](/kr/dbms/stage/first/)하세요. 다른 사람과 나눌 때는 이름 있는 공간으로 복사합니다. 기존 서버 폴더나 S3를 연결할 때만 SYS의 등록이 필요합니다.
 
-**STAGE**(스테이지)는 파일 위치와 접근 권한을 관리하는 DB 객체입니다.
-관리자는 서버 디렉터리나 원격 저장소에 이름을 붙이고, 그 안의 파일을 읽거나 새로 만들 수 있는 사용자를 정합니다.
+| STAGE | 경로 | 생성과 기본 모드 | 공유 |
+|---|---|---|---|
+| [USER](/kr/dbms/stage/personal/) | `@~/a.csv` | 계정마다 자동 제공 | 본인만 |
+| [Internal](/kr/dbms/stage/internal/) | `@REPORTS/a.csv` | 일반 사용자가 생성 · READ WRITE | 가능 |
+| [External](/kr/dbms/stage/manage/) | `@SYS.IMPORTS/a.csv` | SYS가 LOCATION 지정 · READ ONLY | 가능 |
 
-[08장 반입·백업](/kr/dbms/stage/backup/) → [09장 조회·반출](/kr/dbms/files/stage-analysis/) 순서로 같은 CSV를 다뤄 보세요. 이미 공유받았다면 아래에서 바로 시작하세요.
+**인스턴스 전체에서 이름과 권한을 공유합니다.** `USE`로 DB를 바꿔도 같은 계정은 같은 파일을 봅니다. 논리 DB가 읽기 전용이어도 STAGE 모드와 권한에 따라 파일을 변경할 수 있습니다. 테이블 적재에는 쓰기 가능한 DB가 필요합니다.
+
+> **DB 백업에 파일은 포함되지 않습니다.** [전체 복원 전 보관 방법](/kr/dbms/stage/restore/)을 확인하세요.
 
 {{< dbms-figure "stage" >}}
 
 ## 공유받은 파일 열기 {#shared}
 
 이미 읽기 권한을 받았다면 `SHOW STAGES`에서 소유자와 이름을 확인하세요. 다음은 SYS가 공유한 PLC_DATA에서 파일을 찾는 예입니다. 처음 등록한다면
-[첫 번째 STAGE 실습](/kr/dbms/stage/quick-start/)부터 시작하세요.
+[External 센서 실습](/kr/dbms/stage/quick-start/)부터 시작하세요.
 
 ```sql
 SHOW STAGES;
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 10;
 SELECT * FROM '@SYS.PLC_DATA/' ORDER BY ENTRY_TYPE, RELATIVE_PATH;
 SELECT * FROM READ('@SYS.PLC_DATA/part-01.csv', 'header=true') LIMIT 5;
 ```
 
-`LIST STAGE` 또는 `SELECT`에서 확인한 `RELATIVE_PATH`를 `@SYS.PLC_DATA/` 뒤에 붙입니다. HTTP(S)·FTP(S)·TFTP에서는 관리자에게 상대 경로를 받아 바로 조회합니다.
-
-`LIST STAGE`에서 파일만 찾거나 `SELECT`에서 폴더를 선택할 수 있습니다.
-[파일 목록 처리](/kr/dbms/stage/listing/#explorer)에서 직접 비교해 보세요.
+`RELATIVE_PATH`를 `@SYS.PLC_DATA/` 뒤에 붙입니다. HTTP(S)·FTP(S)·TFTP는 파일명을 받아 직접 읽습니다. [파일 탐색기 열기](/kr/dbms/stage/listing/#explorer)
 
 ## 경로 읽는 법 {#path}
 
@@ -56,15 +57,19 @@ ANALYST가 `@PLC_DATA/…`를 쓰면 **ANALYST 소유**의 PLC_DATA를 찾습니
 | `COPY … TO FILE` | 조회 결과로 새 파일을 만듭니다. |
 | `ALTER STAGE … COPY FILE` | 원본과 내용이 같은 새 파일을 만듭니다. |
 | `ALTER STAGE … DROP FILE` | 저장소에서 실제 파일을 삭제합니다. |
-| `DROP STAGE` | 등록과 관련 권한을 삭제합니다. 원본, 출력 파일과 적재한 행은 남습니다. |
+| `DROP STAGE` | External은 등록과 권한만 제거합니다. Internal은 비어 있어야 하며 CASCADE는 파일까지 삭제합니다. |
 
 ## 작업별 안내 {#guides}
 
 {{< dbms-cards >}}
-stage/quick-start|첫 번째 STAGE 실습|센서 3행을 분석하고 평균 2행을 반출
-stage/manage|생성과 관리|소유자 지정, 이름 변경, 등록 해제
-stage/storage|저장소별 연결|로컬, NAS, S3와 원격 서버 비교
-stage/listing|파일 목록 처리|LIST STAGE와 SELECT 비교, 폴더 탐색과 패턴 검색
+stage/first|첫 실습|내 공간에서 CSV 만들기
+stage/internal|팀과 공유|두 계정으로 공유와 권한 회수 확인
+stage/manage|External 등록|소유자 지정과 위치 교체
+stage/storage|저장소 연결|서버, NAS, S3와 원격 서버
+stage/quick-start|센서 실습|서버 CSV를 공유하고 Parquet 반출
+stage/listing|파일 목록 조회|SELECT로 폴더 탐색, 검색, 집계
+stage/usage|사용량과 한도|용량 초과 해결
+stage/restore|백업과 복원|보관할 파일과 복원 범위
 stage/privileges|접근 권한|실효 권한 확인과 쓰기 일시 중지
 stage/file-actions|파일 복사·이동·삭제|사본을 만들어 다른 STAGE로 옮기기
 stage/directory-actions|디렉터리 관리|빈 폴더와 전체 트리 삭제 비교

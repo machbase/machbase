@@ -1508,3 +1508,7 @@ Machbase 9.0 Standard Edition は代表の観測または行順を一意に決�
 - サーバーログは `$MACHBASE_HOME/trc/` 内のトレースログを確認します。
 
 エラー発生後に原因を特定できない場合は、[サーバーログの分析](/ja/dbms/operations/admin/diagnosis-observability/#log-diagnosis-logs-log-server-logs)と[障害の兆候の確認](/ja/dbms/operations/admin/diagnosis-observability/#monitoring-capacity-failure)を参照してください。
+
+## STAGE_QUOTA {#stage-quota}
+
+管理ファイルへの書き込み時は所有者と全体の上限を確認します。[使用量と予約量](/ja/dbms/stage/usage/#quota)を調べ、[部分成功](/ja/dbms/stage/operations/#partial)なら再試行前に両方を照合します。

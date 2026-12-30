@@ -37,3 +37,9 @@ aliases:
 [파일 반출](/kr/dbms/files/export/)을 사용할 수 있습니다. 설치본에 Parquet용 Arrow, HDF5용 HDF5 라이브러리,
 원격 저장용 libcurl 등 필요한 구성 요소가 포함돼 있는지 확인한 뒤
 [`COPY TO FILE`](/kr/dbms/sql/syntax/copy-syntax/)을 실행하세요.
+
+## STAGE {#global-stage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[개인·Internal·External](/kr/dbms/stage/)의 이름과 권한은 인스턴스에서 관리합니다. `USE`로 논리 DB를 바꿔도 STAGE는 유지됩니다. 테이블 적재 권한과 직접 경로의 DIRECTORY·ENDPOINT 권한은 해당 DB에서 따로 확인하세요.

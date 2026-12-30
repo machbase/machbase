@@ -294,7 +294,7 @@ Standard の LOG 増分バックアップを別環境に復元したら、最後
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
 1. バックアップとは別に外部ファイルとサーバープロファイルを保管します。復元先の同じパスが別の保存先を指していないか確認します。
-2. 別の論理 DB に復元するとステージは既定で無効です。場所、プロファイル、アカウントを確認した場合だけ SYS が [INCLUDING STAGES](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#restore) を指定します。マウント中のバックアップからはステージのファイルにアクセスできません。
+2. 論理復元は現在のステージと権限を維持します。全体復元では個人・Internal は空になり External は無効になります。ファイルは別途保管してください。マウント時はアクセスできません。[復元後の確認](/ja/dbms/stage/restore/#verify)
 3. 復元した DB を選び、[ENABLED と権限](/ja/dbms/stage/operations/#restore)を確認します。実際の利用者で 1 件読み取り、意図した元データと照合します。
 
 ## 保持処理の予定をバックアップ・復元する {#back-up-and-restore-the-retention-schedule}

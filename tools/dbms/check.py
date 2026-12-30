@@ -145,15 +145,22 @@ def audit_page(root, f, prefix, lang, url, errors):
         step = re.search(r'^nextstep:\s*([^\s]+)', header, re.M)
         if not step or not (root / prefix.strip('/') / step[1].strip('/') / 'index.html').is_file():
             errors.append((url, 'next step'))
-    if rel in ('stage/backup/', 'files/stage-analysis/'):
-        downloads = (['06-register', '07-backup', '09-cleanup'] if rel == 'stage/backup/'
-                     else ['08-analyze'])
-        for stem in downloads:
-            sql = (MATERIAL / 'stage' / (stem + '.sql')).read_text()
-            if f'(/assets/dbms/stage/{stem}.sql)\n\n```sql\n{sql}```' not in raw:
-                errors.append((url, 'stage tutorial SQL differs from download', stem))
+    if rel != 'reference/support-scope-constraints/compatibility-version/' and re.search(
+            r'\b(?:LIST\s+STAGE|INCLUDING\s+STAGES)\b', raw, re.I):
+        errors.append((url, 'retired stage syntax outside compatibility history'))
+    stage_downloads = {
+        'stage/first/': ['10-personal'],
+        'stage/personal/': ['11-archive'],
+        'stage/internal/': ['12-share', '13-shared-read'],
+        'stage/backup/': ['06-register', '07-backup', '09-cleanup'],
+        'files/stage-analysis/': ['08-analyze'],
+    }
+    for stem in stage_downloads.get(rel, []):
+        sql = (MATERIAL / 'stage' / (stem + '.sql')).read_text()
+        if f'(/assets/dbms/stage/{stem}.sql)\n\n```sql\n{sql}```' not in raw:
+            errors.append((url, 'stage tutorial SQL differs from download', stem))
     if rel == 'stage/listing/':
-        # Only the SELECT walkthrough belongs in the new download. LIST has its own file.
+        # The pagination exercise has a separate download.
         examples = raw.partition('{#browse}')[2].partition('{#open-file}')[0]
         blocks = re.findall(r'(?ms)^`{3}sql\n(.*?)^`{3}', examples)
         sql = (MATERIAL / 'stage/select-stage.sql').read_text()
@@ -304,6 +311,9 @@ def check(root, preview=False):
     for folder in ('logs/', 'logs/shift-b/'):
         entries[folder + 'part-01.csv'] = first
         entries[folder + 'part-02.csv'] = second
+    for sample in [*stage.glob('*.sql'), *stage.glob('*.java')]:
+        if re.search(r'\b(?:LIST\s+STAGE|INCLUDING\s+STAGES)\b', sample.read_text(), re.I):
+            errors.append((sample.name, 'retired stage syntax in sample'))
     with ZipFile(stage / 'list-lab.zip') as lab:
         if sorted(lab.namelist()) != sorted(entries) or any(lab.read(k) != v for k, v in entries.items()):
             errors.append(('list-lab.zip', 'stage browser data differs from the archive'))
@@ -344,7 +354,7 @@ def check(root, preview=False):
         counts[lang] = dict(aliases=sum(dest in paths for dest in aliases.values()), old_sections=old_sections,
                             pages=len(paths), markdown=md, cookbook=guides, start_assets=len(materials),
                             rails=len(rails), labs=len(labs), lab_placements=actions)
-        if (len(labs), len(rails), guides) != (15, 75, 31):
+        if (len(labs), len(rails), guides) != (15, 74, 31):
             errors.append((lang, 'unexpected lab / grammar / recipe coverage'))
     for old, dest in aliases.items():
         file = root / old.lstrip('/') / 'index.html'

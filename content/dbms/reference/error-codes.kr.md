@@ -1537,3 +1537,7 @@ SQLSTATE가 비어 있는 행은 별도로 분류되지 않아 드라이버의 �
 - 서버 로그는 `$MACHBASE_HOME/trc/` 아래의 trace 로그를 확인합니다.
 
 오류 발생 후 원인을 파악하기 어렵다면 [서버 로그 분석](/kr/dbms/operations/admin/diagnosis-observability/#log-diagnosis-logs-log-server-logs)과 [장애 징후 확인](/kr/dbms/operations/admin/diagnosis-observability/#monitoring-capacity-failure) 섹션을 참고하십시오.
+
+## STAGE_QUOTA {#stage-quota}
+
+관리 파일을 쓸 때 사용자 한도와 전체 한도를 함께 검사합니다. [사용량과 예약량](/kr/dbms/stage/usage/#quota)을 확인하고 [부분 성공](/kr/dbms/stage/operations/#partial)인 경우 원본과 대상부터 대조하세요.

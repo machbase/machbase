@@ -11,7 +11,7 @@ description: 운영 중인 계열부터 읽고, 기능별로 최소 패치 버�
 {{< dbms_since "v9.0.0" >}}
 
 - [시계열 분석](/kr/dbms/query/), [파일 조회와 저장](/kr/dbms/files/), [벡터 및 지식 검색](/kr/dbms/ai-search/)을 작업별로 확인합니다.
-- Standard Edition에 [STAGE](/kr/dbms/stage/)가 추가됐습니다. 이름으로 파일 위치를 공유하고 [READ·WRITE 권한](/kr/dbms/stage/privileges/)을 관리합니다. 논리 복원 시 [INCLUDING STAGES](/kr/dbms/stage/operations/#restore)로 활성 여부를 선택합니다.
+- [개인 공간 `@~`](/kr/dbms/stage/first/)과 [Internal](/kr/dbms/stage/internal/)을 일반 계정으로 사용합니다. STAGE와 권한은 인스턴스 전역입니다. [목록 조회와 복원 변경점](/kr/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 - [ALTER STAGE](/kr/dbms/sql/syntax/stage-syntax/#file-actions)로 파일과 디렉터리를 복사·이동·삭제하고 폴더를 만듭니다. [반입과 백업 실습](/kr/dbms/stage/backup/)에서 결과를 확인하세요.
 - [파일 목록 처리](/kr/dbms/stage/listing/)에서 STAGE 폴더를 SELECT로 열고 파일명으로 검색하거나 크기를 합산합니다.
 - [SQL 실행 단위](/kr/dbms/sql/syntax/#one-statement), [오류 분류](/kr/dbms/reference/sqlstate/), [날짜·시간 타입](/kr/dbms/sql/types/)과 [읽기 및 쓰기 경계](/kr/dbms/architecture/visibility/)를 다시 시험합니다.

@@ -141,6 +141,7 @@ ORDER BY x.table_id, x.column_id;
 | `M$SYS_USERS` | 登録済みユーザー一覧 |
 | [M$SYS_STAGES](#stages) | ステージ定義と実効権限 |
 | [M$SYS_STAGE_GRANTS](#stage-grants) | ステージ別の権限付与記録 |
+| [M$SYS_STAGE_USAGE](#stage-usage) | 管理領域の使用量 |
 | `M$SYS_VIEWS` | ビューを定義する SQL テキスト |
 | `M$SYS_USER_ACCESS` | データベースとテーブル別のユーザー権限。DFQ の読み取り権限の確認は[DFQ 権限の確認](/ja/dbms/operations/security/privileges/#verifying-dfq-privileges)を参照 |
 | `M$RETENTION` | 保持ポリシー情報 |
@@ -299,12 +300,12 @@ ORDER BY c.id;
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-現在の論理 DB で実行者に表示される[ステージ](/ja/dbms/stage/)の定義と実効権限です。`CAN_READ` と `CAN_WRITE` は 1 が DB での許可、0 が拒否を表します。保存先側の権限も別途確認します。
+インスタンス内で実行者に見える[ステージ](/ja/dbms/stage/)です。CAN_READ と CAN_WRITE は DB 権限です。保存先の接続とアクセスも確認します。
 
 | 列名 | 型 | 説明 |
 |---|---|---|
 | `STAGE_ID` | LONG | 登録 ID。再登録すると変わる |
-| `DATABASE_ID` | LONG | 論理 DB の ID |
+| `OWNER_ID` | LONG | 所有者 ID |
 | `OWNER_NAME` | VARCHAR | ステージ所有者 |
 | `NAME` | VARCHAR | ステージ名 |
 | `PROVIDER` | VARCHAR | 保存先の種類。LOCAL や S3 など |
@@ -317,9 +318,10 @@ ORDER BY c.id;
 | `CREATED_TIME` | DATETIME | 作成日時 |
 | `MODIFIED_TIME` | DATETIME | 最終変更日時 |
 | `ENABLED` | INTEGER | 有効状態。0 なら SYS もファイルにアクセス不可 |
+| `STAGE_TYPE` | VARCHAR | USER, INTERNAL, EXTERNAL |
 
 ```sql
-SELECT OWNER_NAME, NAME, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
+SELECT OWNER_NAME, NAME, STAGE_TYPE, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
 FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 ```
 
@@ -339,7 +341,6 @@ FROM M$SYS_STAGES WHERE CAN_WRITE = 1 ORDER BY OWNER_NAME, NAME;
 | 列名 | 型 | 説明 |
 |---|---|---|
 | `STAGE_ID` | LONG | 権限の対象となるステージの ID |
-| `DATABASE_ID` | LONG | 論理 DB の ID |
 | `OWNER_NAME` | VARCHAR | ステージ所有者 |
 | `STAGE_NAME` | VARCHAR | ステージ名 |
 | `GRANTOR_NAME` | VARCHAR | 権限を付与したアカウント |
@@ -351,12 +352,23 @@ FROM M$SYS_STAGES WHERE CAN_WRITE = 1 ORDER BY OWNER_NAME, NAME;
 SELECT S.OWNER_NAME, S.NAME, S.ENABLED, S.ACCESS_MODE,
        G.GRANTEE_NAME, G.PRIVILEGE
 FROM M$SYS_STAGES S JOIN M$SYS_STAGE_GRANTS G
-  ON S.DATABASE_ID = G.DATABASE_ID AND S.STAGE_ID = G.STAGE_ID
+  ON S.STAGE_ID = G.STAGE_ID
 WHERE S.OWNER_NAME = 'SYS' AND S.NAME = 'REPORTS'
 ORDER BY G.GRANTEE_NAME, G.PRIVILEGE;
 ```
 
 [最初の実習](/ja/dbms/stage/quick-start/)の直後には ANALYST の READ と WRITE が 1 行ずつあります。READ ONLY に切り替えても WRITE の行は残ります。`CAN_WRITE` は実行者を対象とするため、ANALYST の実効権限は ANALYST で接続して確認します。
+
+## M$SYS_STAGE_USAGE {#stage-usage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+```sql
+SELECT OWNER_ID, USED_BYTES, RESERVED_BYTES, USER_QUOTA, TOTAL_QUOTA
+FROM M$SYS_STAGE_USAGE ORDER BY OWNER_ID;
+```
+
+すべて LONG です。OWNER_ID は所有者 ID、残りは使用量・予約量・所有者上限・全体上限（バイト）です。SYS は所有者別、一般利用者は自分の合計だけ確認できます。[管理領域](/ja/dbms/stage/usage/)
 
 ## M$RETENTION {#mretention}
 

@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "Three ways to access a file"
+title: Choose a path or stage
 weight: 5
 toc: true
 description: "Choose a local path, a remote URI or a shared stage."
@@ -15,7 +15,9 @@ The database server opens the file. Direct access to a path or URI lets you work
 |---|---|---|
 | Local / NAS | READ ON DIRECTORY | COPY ON DIRECTORY |
 | HTTPS / S3 | READ ON ENDPOINT | COPY ON ENDPOINT |
-| @STAGE | READ ON STAGE | WRITE ON STAGE |
+| [USER](/dbms/stage/personal/) | `@~/a.csv` | `@~/b.csv` |
+| [Internal](/dbms/stage/internal/) | `@REPORTS/a.csv` · READ | `@REPORTS/b.csv` · WRITE |
+| [External](/dbms/stage/manage/) | `@SYS.DATA/a.csv` · READ | `@SYS.REPORTS/b.csv` · WRITE |
 
 ## Start with a server path {#local}
 
@@ -39,7 +41,7 @@ As B in the [chapter 08 exercise](/dbms/stage/backup/#backup), include the owner
 
 ```sql
 SHOW STAGES;
-LIST STAGE SYS.DATA PREFIX '2026/' LIMIT 10;
+SELECT RELATIVE_PATH FROM '@SYS.DATA/2026/' ORDER BY RELATIVE_PATH LIMIT 10;
 SELECT * FROM READ('@SYS.DATA/2026/sensor.csv', 'header=true');
 COPY (
     SELECT NAME, VALUE FROM READ('@SYS.DATA/2026/sensor.csv', 'header=true')

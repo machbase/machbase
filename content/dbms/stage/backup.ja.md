@@ -4,7 +4,7 @@ title: "ファイルの搬入・搬出とバックアップ"
 weight: 80
 toc: true
 description: "サーバーのセンサー CSV を取り込み、別のステージに複製して確認します。"
-nextstep: files/stage-analysis
+nextstep: stage/usage
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -13,7 +13,7 @@ nextstep: files/stage-analysis
 
 ## 1. サーバーのフォルダーを準備する {#prepare}
 
-実習用 DB に SYS と利用者 B を用意します。DATA、LAB_BACKUP、REPORTS が未登録の DB を使い、[part-01.csv](/assets/dbms/stage/part-01.csv) をダウンロードします。
+SYS と既存の B を使います。インスタンスに SYS 所有の DATA、LAB_BACKUP、REPORTS がないことを確認します。DB を切り替えても名前の競合は解消しません。[part-01.csv](/assets/dbms/stage/part-01.csv) をダウンロードします。
 
 DB サーバーで新しいパスを使います。サーバープロセスに import の読み取りと、ほかの 4 フォルダーの読み書きを許可します。
 
@@ -98,3 +98,23 @@ ALTER STAGE SYS.DATA RENAME DIRECTORY '2026' TO 'archive';
 ALTER STAGE SYS.DATA DROP FILE 'archive/sensor.csv';
 ALTER STAGE SYS.DATA DROP DIRECTORY 'archive' RESTRICT;
 ```
+
+## 個人領域への搬入と搬出 {#personal}
+
+`file://` は DB サーバーを指します。サーバーに `/data/import/sensor.csv` と空の `/data/export` を用意します。SYS は実習で追加した権限だけを最後に取り消します。
+
+```sql
+-- SYS
+GRANT READ ON DIRECTORY '/data/import' TO USER1;
+GRANT COPY ON DIRECTORY '/data/export' TO USER1;
+
+-- USER1
+ALTER STAGE @~ COPY FILE 'file:///data/import/sensor.csv' TO 'sensor.csv';
+ALTER STAGE @~ COPY FILE 'sensor.csv' TO 'file:///data/export/sensor-copy.csv';
+
+-- SYS
+REVOKE READ ON DIRECTORY '/data/import' FROM USER1;
+REVOKE COPY ON DIRECTORY '/data/export' FROM USER1;
+```
+
+サーバーで両ファイルを比較し、USER1 が `ALTER STAGE @~ DROP FILE 'sensor.csv';` で実習のコピーだけを削除します。

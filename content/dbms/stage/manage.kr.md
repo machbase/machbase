@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "STAGE 생성과 관리"
+title: 외부 저장소 등록 · EXTERNAL STAGE
 weight: 20
 toc: true
 description: "관리할 계정을 정하고 서버 디렉터리를 등록합니다. 위치 교체, 이름 변경과 등록 해제의 차이를 확인합니다."
@@ -29,11 +29,11 @@ DESC STAGE ANALYST.INBOX;
 ANALYST로 접속하면 별도 `GRANT` 없이 다음 두 문장을 실행할 수 있습니다. 소유한 STAGE는 이름 앞의 `ANALYST.`를 생략할 수 있습니다.
 
 ```sql
-LIST STAGE INBOX;
+SELECT * FROM '@INBOX/' ORDER BY RELATIVE_PATH;
 SELECT * FROM READ('@INBOX/upload.csv', 'header=true') LIMIT 5;
 ```
 
-- 이름은 현재 논리 DB와 소유자 안에서 유일해야 합니다. 소유자와 STAGE 이름에는 따옴표를 쓰지 않습니다.
+- 이름은 인스턴스 전체에서 소유자별로 유일합니다. 소유자와 STAGE 이름에는 따옴표를 쓰지 않습니다.
 - `LOCATION`은 서버에서 접근 가능한 기존 절대 디렉터리, 로컬 `file://` 주소 또는 [원격 기준 주소](/kr/dbms/stage/storage/)입니다.
 - `IF NOT EXISTS`는 동명 STAGE의 기존 위치와 권한을 유지합니다. 배포 후 `DESC STAGE`로 실제 위치를 확인하세요.
 

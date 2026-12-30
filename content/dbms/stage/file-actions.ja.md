@@ -64,3 +64,7 @@ ALTER STAGE SYS.LAB_BACKUP DROP FILE IF EXISTS 'review.csv';
 ローカルと NAS では宛先の親が必要です。既存の宛先、空のパス、ルート自体、範囲外への移動、ワイルドカード、同一実体への操作は拒否されます。
 
 [必要な権限](/ja/dbms/stage/privileges/#changes) · [部分成功からの復旧](/ja/dbms/stage/operations/#partial)
+
+## ステージ間のパス {#qualified}
+
+元と先の両方にステージを指定できます。[Internal 実習](/ja/dbms/stage/internal/)の `ALTER STAGE REPORTS COPY FILE '@~/archive/part-01.csv' TO 'part-01.csv';` は個人領域から REPORTS へコピーします。両方とも相対パスの場合は REPORTS が起点です。先頭の @ が名前の一部なら `./@name/file.csv` とします。

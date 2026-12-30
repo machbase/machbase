@@ -34,7 +34,7 @@ CSV에 있는 경로를 열려면 앞에 `http://localhost:12345`를 붙이세�
 [한국어](http://localhost:12345/kr/dbms/files/) · [English](http://localhost:12345/dbms/files/) · [日本語](http://localhost:12345/ja/dbms/files/)
 
 - [첫 번째 STAGE 실습](http://localhost:12345/kr/dbms/stage/quick-start/)에서 SYS가 등록한 위치를 ANALYST로 읽고, 집계한 값 두 개를 반출합니다.
-- [파일 목록 처리](http://localhost:12345/kr/dbms/stage/listing/)에서 LIST의 6개 파일과 SELECT의 루트 4개 항목을 비교합니다.
+- [파일 목록 처리](http://localhost:12345/kr/dbms/stage/listing/)에서 재귀 SELECT의 6개 파일과 SELECT의 루트 4개 항목을 비교합니다.
   [탐색기](http://localhost:12345/kr/dbms/stage/listing/#explorer)에서 `logs/`를 열고 하위 폴더 포함, `*.csv`, LIMIT 2를 선택합니다.
   두 번째 페이지에서 `logs/shift-b/part-02.csv`를 선택하면 25.0과 27.0을 미리 볼 수 있습니다.
   [한국어 화면](../../static/images/dbms/review/stage-browser-kr.png) · [일본어 모바일](../../static/images/dbms/review/stage-browser-ja.png) · [검증 결과](verification.md#stage-listing)

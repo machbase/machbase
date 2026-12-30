@@ -11,7 +11,7 @@ description: 使用中のバージョン系列から読み、機能ごとに必�
 {{< dbms_since "v9.0.0" >}}
 
 - 作業に合わせて[時系列分析](/ja/dbms/query/)、[ファイル照会・出力](/ja/dbms/files/)、[ベクトル検索と知識検索](/ja/dbms/ai-search/)を確認します。
-- Standard Edition に[ステージ](/ja/dbms/stage/)を追加しました。保存先を名前で共有し、[READ・WRITE 権限](/ja/dbms/stage/privileges/)を管理できます。論理復元時に [INCLUDING STAGES](/ja/dbms/stage/operations/#restore) で有効化できます。
+- 一般アカウントで[個人領域 `@~`](/ja/dbms/stage/first/)と [Internal](/ja/dbms/stage/internal/) を使えます。ステージと権限はインスタンス全体で共通です。[一覧と復元の変更点](/ja/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 - [ALTER STAGE](/ja/dbms/sql/syntax/stage-syntax/#file-actions) でファイルやフォルダーのコピー・移動・削除とフォルダー作成ができます。[バックアップ実習](/ja/dbms/stage/backup/)で確認します。
 - [ファイル一覧の操作](/ja/dbms/stage/listing/)では SELECT でステージのフォルダーを開き、ファイル名検索やサイズ集計ができます。
 - [SQL の実行単位](/ja/dbms/sql/syntax/#one-statement)、[エラーの分類](/ja/dbms/reference/sqlstate/)、[日付・時刻型](/ja/dbms/sql/types/)、[読み書きの境界](/ja/dbms/architecture/visibility/)を再度テストします。

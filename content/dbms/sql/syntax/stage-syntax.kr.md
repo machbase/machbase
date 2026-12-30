@@ -9,99 +9,41 @@ nextstep: sql/syntax/read-syntax
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-[파일 목록 문법](#list) · [PREFIX · AFTER · LIMIT](#list-options) · [반환 컬럼](#list-columns) · [목록 조회 오류](#list-errors)
+[생성](#create) · [목록 조회](#directory-select) · [파일 변경](#file-actions) · [삭제](#drop) · [이전 문법](/kr/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 
-관리 명령에는 `SYS.PLC_DATA`처럼 객체 이름을 씁니다. 파일을 열 때는 `'@SYS.PLC_DATA/part-01.csv'`처럼 `@`와 상대 경로를 포함한 SQL
-문자열을 씁니다. [센서 CSV 실습](/kr/dbms/stage/quick-start/)에서 실행 순서와 결과를 확인하세요.
+## 이름과 경로 {#notation}
 
-| 작업 | 명령 | 실행 계정 |
+| 대상 | 명령 | 파일 경로 |
 |---|---|---|
-| 등록·모드 변경 | [CREATE](#create) · [ALTER SET](#alter) | SYS |
-| 소유한 객체 관리 | [ALTER RENAME](#alter) · [DROP](#drop) · [GRANT](#grant) · [REVOKE](#revoke) | SYS 또는 소유자 |
-| 등록 정보 확인 | [SHOW](#show) · [DESC](#desc) | 해당 계정의 공개 범위 |
-| 파일 목록 조회 | [LIST](#list) | READ 권한 필요 |
-| 파일과 폴더 변경 | [ALTER STAGE … FILE / DIRECTORY](#file-actions) | [작업별 권한](/kr/dbms/stage/privileges/#changes) |
-| 디렉터리 탐색과 SQL 집계 | [SELECT · DESC](#directory-select) · [READ 옵션](#directory-options) | READ 권한 필요 |
+| USER | `ALTER STAGE @~` | `'@~/a.csv'` |
+| Internal | `CREATE STAGE REPORTS` | `'@REPORTS/a.csv'` |
+| External | `DESC STAGE SYS.PLC_DATA` | `'@SYS.PLC_DATA/a.csv'` |
 
-이 페이지의 예제는 명령별로 선택해서 실행하세요. `REPORTS`와 `ANALYST`는 실습에서 준비한 출력용 STAGE와 사용자입니다. `REVOKE`, `ALTER`,
-`DROP`은 기존 설정을 바꿉니다.
+이름은 인스턴스 전체에서 소유자별로 유일합니다. 소유자를 생략하면 본인 소유를 찾습니다. 식별자는 따옴표 없이 영문자·숫자·`_`·`$`를 쓰며 숫자로 시작할 수 없습니다. 파일 경로는 대소문자를 구분합니다.
 
-## 이름과 경로 표기 {#notation}
-
-구문에서 `[ ]`는 생략 가능한 부분입니다. `{ }` 안에서는 `|`로 구분된 항목 중 하나를 선택합니다. 대괄호, 중괄호와 세로줄은 입력하지 않습니다.
-
-| 쓰는 곳 | 표기 예 | 해석 |
-|---|---|---|
-| `DESC`, `LIST`, `ALTER`, `DROP`, `GRANT`, `REVOKE` | `SYS.PLC_DATA` | 현재 논리 DB의 SYS 소유 객체 |
-| `PREFIX`, `AFTER` | `'logs/part-01.csv'` | 기준 위치 아래의 상대 경로 |
-| `READ()`, `COPY`, `VALIDATE COPY` | `'@SYS.PLC_DATA/part-01.csv'` | STAGE와 파일을 함께 지정 |
-
-- STAGE 이름과 소유자에는 따옴표를 쓰지 않습니다. 영문자, 숫자, `_`, `$`를 사용하며 숫자로 시작할 수 없습니다. 파일 경로는 대소문자를 구분합니다.
-- ANALYST에게 SYS 소유의 PLC_DATA를 공유해도 `LIST STAGE PLC_DATA`는 ANALYST 소유의 이름을 찾습니다. 공유받은 위치는 `LIST STAGE SYS.PLC_DATA`로 확인합니다.
-- 등록·변경·해제와 권한 변경은 DDL입니다. 실행 전에 진행 중인 트랜잭션을 정리하세요. DDL 직전의 변경은 암묵적으로 커밋될 수 있으며 저장점이 남아 있으면 DDL이 거부됩니다.
+등록·권한 변경 DDL 전에 트랜잭션을 정리하세요. 암묵적 커밋이 발생하거나 저장점이 있으면 거부될 수 있습니다. 파일 작업은 현재 트랜잭션을 커밋하지 않습니다.
 
 ## CREATE STAGE {#create}
 
 {{< sql_syntax name="create-stage" >}}
 
 ```text
-CREATE STAGE [IF NOT EXISTS] [owner.]name
-    LOCATION 'root'
-    [PROFILE 'server-profile']
-    [READ ONLY | READ WRITE]
-    [COMMENT 'text'];
+CREATE STAGE [IF NOT EXISTS] name [READ ONLY | READ WRITE];
+CREATE STAGE [IF NOT EXISTS] [owner.]name LOCATION 'root'
+    [PROFILE 'server-profile'] [READ ONLY | READ WRITE] [COMMENT 'text'];
 ```
 
 ```sql
-CREATE STAGE IF NOT EXISTS PLC_DATA
-    LOCATION '/data/factory/plc'
+CREATE STAGE REPORTS;
+CREATE STAGE IF NOT EXISTS PLC_DATA LOCATION '/data/factory/plc'
     READ ONLY COMMENT 'PLC input';
 ```
 
-| 항목 | 의미와 생략 시 동작 |
-|---|---|---|
-| `IF NOT EXISTS` | 같은 소유자의 동명 STAGE가 있으면 정의와 권한을 그대로 유지 |
-| `[owner.]name` | 따옴표 없는 이름. 생성 시 소유자를 생략하면 SYS |
-| `LOCATION` | 필수. 기존 절대 디렉터리, 로컬 file URI 또는 `/`로 끝나는 원격 기준 주소 |
-| `PROFILE` | S3에 사용할 서버 프로필 이름. SQL에 접속 키를 넣지 않음 |
-| `READ ONLY` · `READ WRITE` | 기본은 읽기 전용. 쓰기 지원은 [저장소](/kr/dbms/stage/storage/)에 따라 다름 |
-| `COMMENT` | 용도 설명. 생략 가능 |
+### 기본 모드 {#default-mode}
 
-### 모드를 생략하면 어떻게 되나요? {#default-mode}
-
-다음 두 문장은 **같은 읽기 전용 설정**입니다. 새 실습 DB에서 한 가지만 실행하세요.
-
-```sql
-CREATE STAGE PLC_DATA LOCATION '/data/factory/plc';
-```
-
-```sql
-CREATE STAGE PLC_DATA LOCATION '/data/factory/plc' READ ONLY;
-```
-
-`READ ONLY`는 이 STAGE를 통한 새 파일 생성을 SYS와 소유자까지 포함해 차단합니다. 운영체제나 저장소의 권한은 그대로입니다. 예를 들어 수집기가 자체 권한으로
-`/data/factory/plc/part-02.csv`를 복사하면 등록을 다시 할 필요 없이 다음 문장으로 읽을 수 있습니다.
-
-```sql
-LIST STAGE SYS.PLC_DATA PREFIX 'part-02';
-SELECT COUNT(*) FROM READ('@SYS.PLC_DATA/part-02.csv', 'header=true');
-```
-
-| 작업 | 생략 또는 READ ONLY | READ WRITE |
-|---|---|---|
-| `LIST STAGE` · `READ()` | READ 필요 | READ 필요 |
-| `VALIDATE COPY` · `COPY … FROM FILE` | READ와 대상 INSERT 필요 | 동일 |
-| `COPY … TO FILE` | 차단 | WRITE로 새 파일만 생성 |
-| `GRANT WRITE` | 거부 | SYS 또는 소유자가 부여 |
-
-일반 사용자에게는 표의 권한을 별도로 부여해야 합니다. [저장소가 지원하는 작업](/kr/dbms/stage/storage/)도 확인하세요. 입력과 반출을 분리하려면
-SYS로 출력 위치를 따로 등록합니다.
-
-```sql
-CREATE STAGE REPORTS LOCATION '/data/reports' READ WRITE;
-```
-
-`IF NOT EXISTS`로 기존 STAGE를 다시 등록해도 모드는 바뀌지 않습니다. 모드 변경에는 [ALTER STAGE](#alter)를 사용합니다.
+- `LOCATION` 생략 시 일반 사용자도 자기 소유의 Internal을 만들 수 있습니다. 기본은 READ WRITE입니다. 소유자와 SYS가 모드를 바꿀 수 있습니다.
+- `LOCATION`을 지정하면 External입니다. SYS만 생성과 모드 변경이 가능하며 기본은 READ ONLY입니다. 소유자를 생략하면 SYS 소유입니다.
+- `IF NOT EXISTS`는 같은 종류의 기존 정의와 권한을 유지합니다. 다른 종류와 이름이 충돌하면 실패합니다. READ ONLY에서는 SYS와 소유자도 파일을 추가·변경할 수 없습니다.
 
 ### 옵션 순서와 길이 {#stage-limits}
 
@@ -110,7 +52,7 @@ CREATE STAGE REPORTS LOCATION '/data/reports' READ WRITE;
 
 | 항목 | 최대 바이트 |
 |---|---:|
-| `LOCATION` · `PREFIX` · `AFTER` | 4,096 |
+| `LOCATION` | 4,096 |
 | `PROFILE` | 100 |
 | `COMMENT` | 1,024 |
 
@@ -120,11 +62,13 @@ CREATE STAGE REPORTS LOCATION '/data/reports' READ WRITE;
 
 {{< sql_syntax name="show-stages" >}}
 
+SHOW와 DESC의 `STAGE_TYPE`은 USER, INTERNAL, EXTERNAL 중 하나입니다. 관리형 경로는 표시하지 않습니다.
+
 ```sql
 SHOW STAGES;
 ```
 
-`OWNER_NAME`, `NAME`, `PROVIDER`, `ACCESS_MODE`, `CAN_READ`, `CAN_WRITE`, `COMMENT`를 반환합니다. 활성 여부는
+`OWNER_NAME`, `NAME`, `PROVIDER`, `ACCESS_MODE`, `CAN_READ`, `CAN_WRITE`, `COMMENT`, `STAGE_TYPE`를 반환합니다. 활성 여부는
 [M$SYS_STAGES](/kr/dbms/reference/system-catalog/meta/#stages)에서 확인합니다.
 
 같은 이름이 여러 개면 `OWNER_NAME`과 `NAME`을 함께 확인합니다. 다음은 [실습 권한](/kr/dbms/stage/quick-start/#register)을
@@ -149,10 +93,11 @@ ORDER BY NAME;
 {{< sql_syntax name="desc-stage" >}}
 
 ```text
-DESC STAGE [owner.]name;
+DESC STAGE { [owner.]name | @~ };
 ```
 
 ```sql
+DESC STAGE @~;
 DESC STAGE SYS.PLC_DATA;
 ```
 
@@ -162,100 +107,23 @@ SHOW의 열에 `STAGE_ID`, `LOCATION`, `PROFILE`, `CREATED_TIME`, `MODIFIED_TIME
 SYS가 보는 `LOCATION`은 `/data/factory/plc`입니다. ANALYST처럼 권한만 받은 계정에서는 이 값이 NULL이어도 `CAN_READ=1`이면 읽을 수
 있습니다. `CAN_WRITE=1`은 DB가 허용한 상태입니다. 실제 저장소의 쓰기 권한과 같은 이름의 출력 파일이 있는지도 확인하세요.
 
-## LIST STAGE {#list}
-
-{{< sql_syntax name="list-stage" >}}
-
-[폴더 탐색·파일명 검색은 SELECT](#directory-select) · [두 방식 비교](/kr/dbms/stage/listing/#choose)
-
-하나의 STAGE에서 **파일의 상대 경로와 속성**을 조회합니다. 파일 본문은 읽지 않습니다. `SHOW STAGES`는 등록된 위치를, `DESC STAGE`는 한 위치의
-설정을, `LIST STAGE`는 그 안의 파일을 보여 줍니다.
-
-```text
-LIST STAGE [owner.]name
-    [PREFIX 'prefix']
-    [AFTER 'relative_path']
-    [LIMIT n];
-```
-
-[폴더와 파일 6개로 실습하기](/kr/dbms/stage/listing/#list-lab) ·
-[다음 페이지의 실제 결과](/kr/dbms/stage/listing/#next-page)
-
-### 인자와 처리 순서 {#list-options}
-
-| 인자 | 생략 시 | 지정 방법 |
-|---|---|---|
-| `owner.` | 현재 사용자 | 공유한 사람의 이름 뒤에 점을 씁니다. |
-| `name` | 필수 | `@`, 따옴표, 경로를 붙이지 않습니다. |
-| `PREFIX` | 전체 경로 대상 | 상대 경로가 이 문자열로 시작하는 파일만 남깁니다. |
-| `AFTER` | 처음부터 | 정렬 순서에서 지정한 상대 경로보다 뒤에 있는 파일만 남깁니다. |
-| `LIMIT` | 1,000 | 1~10,000 사이의 정수 리터럴. 따옴표를 쓰지 않습니다. |
-
-{{< dbms-path "결과를 읽는 순서" "PREFIX로 범위 선택" "AFTER까지 제외" "상대 경로 오름차순" "LIMIT만큼 반환" >}}
-
-각 옵션은 한 번만, 위 순서로 적습니다. 앞 옵션은 생략할 수 있습니다. `LIMIT`은 파일 개수의 상한입니다. 옵션을 전부 생략해도 1,000개를 초과하면
-[다음 페이지](/kr/dbms/stage/listing/#next-page)를 요청해야 합니다.
-
-### 자주 쓰는 조합 {#list-examples}
-
-다음 예제는 [LIST_LAB](/kr/dbms/stage/listing/#list-lab)을 준비한 후 실행합니다. 순서대로 6개 전체, 처음 2개, `logs/` 아래
-4개, 지정한 경로 이후 1개, 교대조 B의 파일 2개를 반환합니다.
-
-```sql
-LIST STAGE SYS.LIST_LAB;
-LIST STAGE SYS.LIST_LAB LIMIT 2;
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/';
-LIST STAGE SYS.LIST_LAB AFTER 'logs-old.csv' LIMIT 1;
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/' AFTER 'logs/part-02.csv' LIMIT 2;
-```
-
-`PREFIX 'logs'`는 `logs-old.csv`도 선택합니다. 폴더에 한정하려면 끝에 `/`를 붙입니다. 하위 폴더 안의 파일도 포함됩니다. 정렬은 상대 경로 문자열
-기준이므로 순번은 `part-02`, `part-10`처럼 자릿수를 맞추세요.
-
-### 반환 컬럼 {#list-columns}
-
-| 컬럼 | SQL 타입 | 의미 |
-|---|---|---|
-| `RELATIVE_PATH` | VARCHAR | 기준 위치를 제외한 경로. 다음 `AFTER` 또는 파일 조회에 사용 |
-| `SIZE_BYTES` | LONG | 파일 크기(바이트). 빈 파일은 0 |
-| `LAST_MODIFIED` | DATETIME | 파일 또는 객체의 최종 수정 시각 |
-| `VERSION` | VARCHAR | 로컬은 NULL. S3는 제공된 VersionId 또는 ETag, 둘 다 없으면 NULL |
-
-### 저장소와 권한 {#list-access}
-
-- `READ`가 필요합니다. `WRITE`만 받은 사용자는 새 파일을 만들 수 있어도 목록은 볼 수 없습니다. `READ ONLY`에서도 읽기 권한이 있으면 목록을 볼 수 있습니다.
-- 서버 디렉터리, `file://`, 서버에 마운트된 NAS에서는 일반 파일을 찾습니다. 빈 폴더는 표시하지 않습니다.
-- [S3](/kr/dbms/stage/storage/#s3)에서는 객체 읽기와 목록 조회 권한이 다릅니다. `LOCATION`이 `s3://factory-data/production/`이면 `PREFIX '2026/12/'`만 지정합니다. `production/`은 반복하지 않습니다.
-- HTTP(S)·FTP(S)·TFTP는 `LIST`를 지원하지 않습니다. 상대 경로를 알면 [READ로 직접 조회](/kr/dbms/stage/storage/#remote)합니다.
-
-### 목록이 예상과 다를 때 {#list-errors}
-
-`machsql -f`에서 목록 행이 보이지 않으면 [JDBC로 전체 페이지 확인](/kr/dbms/stage/listing/#jdbc-pages)을 참고하세요.
-
-| 증상 | 확인할 사항 |
-|---|---|
-| 0행 | 빈 위치, 접두어 대소문자, 마지막 파일 이후의 `AFTER`를 확인합니다. 먼저 조건 없이 조회하세요. |
-| `PREFIX '*.csv'` | `*`와 `%`는 일반 문자입니다. 확장자 필터는 목록을 받은 쪽에서 적용합니다. |
-| `INVALID_OPTION` | `/logs/` 대신 `logs/`를 씁니다. 빈 경로 조각, `.`, `..`, 역슬래시를 피하세요. |
-| `ACCESS_DENIED` | 소유자, 활성 상태, READ, 실제 저장소 권한과 심볼릭 링크를 점검합니다. |
-| 구문 오류 | `@`를 빼고 옵션 순서와 LIMIT 범위를 확인합니다. `WHERE`, `LIKE`, `ORDER BY`, `OFFSET`은 붙일 수 없습니다. |
-
-### 기존 PLC_DATA 실습에서 이어 읽기 {#list-plc}
-
-```sql
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 100;
-```
-
-`PREFIX`로 시작하는 상대 경로 중 `AFTER`보다 뒤에 오는 파일을 경로 순으로 최대 100개 반환합니다.
-[저장소 지원 범위](/kr/dbms/stage/storage/)와 [페이지 이동 예제](/kr/dbms/stage/listing/#pages)를 확인하세요.
+<a id="list"></a>
+<a id="list-options"></a>
+<a id="list-examples"></a>
+<a id="list-columns"></a>
+<a id="list-access"></a>
+<a id="list-errors"></a>
+<a id="list-plc"></a>
+<a id="rail-list-stage"></a>
 
 ## SELECT와 DESC로 목록 조회 {#directory-select}
 
-[파일 목록 처리 실습](/kr/dbms/stage/listing/#browse) ·
-[폴더 탐색기](/kr/dbms/stage/listing/#explorer) · [정렬과 집계](/kr/dbms/stage/listing/#queries)
+```sql
+SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES, LAST_MODIFIED, VERSION
+FROM '@~/' ORDER BY RELATIVE_PATH;
+```
 
-`LIST STAGE`는 하위의 파일을 경로순으로 나열합니다. 폴더도 표시하거나 크기·시각으로 정렬하려면 다음 구문을 사용합니다. 기존 `SELECT`의 WHERE, GROUP
-BY, JOIN, ORDER BY, LIMIT, OFFSET을 적용할 수 있습니다.
+기본 범위는 바로 아래 한 단계입니다. `ENTRY_TYPE`은 FILE 또는 DIRECTORY입니다. 제공되지 않는 값은 NULL입니다. `LIMIT`을 생략하면 일치하는 모든 항목을 반환합니다. 큰 저장소는 폴더부터 좁히세요. [조건 검색과 다음 페이지](/kr/dbms/stage/listing/#next-page)
 
 ```text
 DESC '@[owner.]name[/]';
@@ -300,9 +168,6 @@ ORDER BY RELATIVE_PATH;
 | `stage.pattern=logs/*.csv` | 첫 인자에 `logs/`를 붙이고 패턴은 `*.csv`로 지정 |
 | 옵션 중복·여러 경로·단일 파일 | STAGE 루트나 디렉터리 한 곳에 각 옵션을 한 번씩 별도 문자열로 지정 |
 | `format`, `header`, `mode`, `source.mode`와 혼용 | 목록을 조회한 후 선택한 파일을 별도 SQL로 읽기 |
-
-SELECT 목록은 LIST의 10,000건 상한이 적용되지 않습니다. 실행 중 목록을 메모리에 보관하므로 큰 저장소에서는
-[탐색 범위와 접근 권한](/kr/dbms/stage/listing/#listing-errors)을 먼저 확인하세요.
 
 ## GRANT ON STAGE {#grant}
 
@@ -384,6 +249,8 @@ DESC STAGE SYS.OLD_REPORTS;
 
 ## ALTER STAGE · FILE / DIRECTORY {#file-actions}
 
+아래 7개 문장의 `[owner.]name` 자리에 `@~`를 사용할 수 있습니다. 예를 들어 `ALTER STAGE @~ ADD DIRECTORY 'work';`로 개인 폴더를 만듭니다.
+
 {{< sql_syntax name="stage-file" >}}
 
 {{< sql_syntax name="stage-directory" >}}
@@ -424,7 +291,7 @@ ALTER STAGE SYS.DATA RENAME FILE 'daily/input.csv' TO 'daily/day01.csv';
 {{< sql_syntax name="drop-stage" >}}
 
 ```text
-DROP STAGE [IF EXISTS] [owner.]name;
+DROP STAGE [IF EXISTS] [owner.]name [CASCADE];
 ```
 
 ```sql
@@ -435,3 +302,7 @@ DROP STAGE IF EXISTS SYS.OLD_REPORTS;
 
 `IF EXISTS`는 해당 이름이 없을 때의 오류만 피합니다. 파일 삭제용 `PURGE` 옵션은 없습니다. 같은 이름으로 다시 만들면 새 ID가 부여되므로 권한을 다시 설정하고
 [기존 준비문을 갱신](/kr/dbms/stage/operations/#prepare-again)하세요.
+
+- **Internal** · 비어 있지 않으면 기본 DROP은 실패합니다. `CASCADE`는 **파일과 폴더까지 삭제**합니다.
+- **External** · 등록과 권한만 제거합니다. 원본은 유지되고 CASCADE는 거부됩니다.
+- **USER** · 개인 공간 자체를 삭제할 수 없습니다.

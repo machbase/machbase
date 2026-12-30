@@ -3,7 +3,7 @@ type: dbms
 title: "Working with file listings"
 weight: 40
 toc: true
-description: "Use LIST STAGE, SELECT and READ to browse folders, find files and sum their sizes."
+description: Browse folders, filter names, page, sort and aggregate with SELECT and READ.
 nextstep: stage/privileges
 aliases:
   - /dbms/files/stage/listing/
@@ -19,22 +19,15 @@ row in the listing.
 
 {{< dbms-path "Browse a stage" "SHOW STAGES" "Open a folder" "Pick RELATIVE_PATH" "Read the values" >}}
 
-## 2. Choose a listing method {#choose}
+## 2. Choose a path and result {#choose}
 
-| Task | [LIST STAGE](#list-command) | [SELECT FROM](#browse) | [SELECT FROM READ](#recursive) |
-|---|---|---|---|
-| Default scope | Files at all depths | One level | One level |
-| Directory rows | Excluded | Included | Included unless a pattern is set |
-| Columns | Four | Select from five | Select from five |
-| Match paths or names | `PREFIX` | `WHERE`, `LIKE` | `stage.pattern`, `WHERE`, `LIKE` |
-| Subfolders | Always included | Open each folder | `stage.recursive=true` |
-| Sorting, aggregation, joins | Path order only, no aggregation or joins | Yes | Yes |
-| Pagination | `AFTER` and `LIMIT` | `LIMIT` and `OFFSET` | `LIMIT` and `OFFSET` |
-| Rows per request | Default 1,000, maximum 10,000 | No LIST-specific cap | No LIST-specific cap |
+| Goal | FROM |
+|---|---|
+| Immediate files and folders | `'@~/'` |
+| Files at all depths | `READ('@~/', 'stage.recursive=true', 'stage.pattern=*')` |
+| File contents | `READ('@~/part-01.csv', 'header=true')` |
 
-Use `LIST STAGE` to scan files in path order, `SELECT` to browse one level at a time and `READ()` to
-find CSVs across folders. Continue the [sensor exercise](#pages) or compare all three methods using
-LIST_LAB below.
+[Migrate earlier listing syntax](/dbms/reference/support-scope-constraints/compatibility-version/#stage-global) · [Sensor files](#pages)
 
 ## 3. Try a directory with nested files {#list-lab}
 
@@ -67,106 +60,40 @@ CREATE STAGE LIST_LAB LOCATION '/data/list-lab';
 GRANT READ ON STAGE LIST_LAB TO ANALYST;
 ```
 
-## 4. List files at all depths with LIST STAGE {#list-command}
+## 4. Find files and page through them {#list-command}
 
-```text
-LIST STAGE [owner.]name [PREFIX 'prefix'] [AFTER 'relative_path'] [LIMIT n];
-```
+### Match the start of a path {#prefix}
 
-Use the stage name without `@` or quotes. The following statements show available stages, one
-definition and its files. [Syntax diagrams and options](/dbms/sql/syntax/stage-syntax/#list)
+Run the [listing SQL](/assets/dbms/stage/list-files.sql) as ANALYST. `LIKE 'logs%'` finds five files including `logs-old.csv`. Use `LIKE 'logs/%'` for just the four under `logs/`.
 
-Connect as **ANALYST** to the same logical database.
-[Download the listing queries](/assets/dbms/stage/list-files.sql)
-
-If `machsql -f` prints only a success message for `LIST STAGE`,
-[use JDBC to see the same listing](#jdbc-pages). Keep each LIST statement on one line in a script.
-To display folders and files in `machsql`, run the [SELECT in section 5](#browse).
+### Resume after the last path {#next-page}
 
 ```sql
-SHOW STAGES;
-DESC STAGE SYS.LIST_LAB;
-LIST STAGE SYS.LIST_LAB;
+SELECT RELATIVE_PATH, SIZE_BYTES
+FROM READ('@SYS.LIST_LAB/', 'stage.recursive=true')
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'logs%'
+ORDER BY RELATIVE_PATH LIMIT 2;
+
+SELECT RELATIVE_PATH, SIZE_BYTES
+FROM READ('@SYS.LIST_LAB/', 'stage.recursive=true')
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'logs%'
+  AND RELATIVE_PATH > 'logs/part-01.csv'
+ORDER BY RELATIVE_PATH LIMIT 2;
 ```
 
-Check for `CAN_READ=1`. These are the path and size columns for all six rows. Modification times
-depend on extraction. Local files have a NULL `VERSION`.
+| Page | RELATIVE_PATH |
+|---|---|
+| 1 | `logs-old.csv`, `logs/part-01.csv` |
+| 2 | `logs/part-02.csv`, `logs/shift-b/part-01.csv` |
+| 3 | `logs/shift-b/part-02.csv` |
 
-| RELATIVE_PATH | SIZE_BYTES |
-|---|---:|
-| `logs-old.csv` | 123 |
-| `logs/part-01.csv` | 123 |
-| `logs/part-02.csv` | 74 |
-| `logs/shift-b/part-01.csv` | 123 |
-| `logs/shift-b/part-02.csv` | 74 |
-| `ready.flag` | 0 |
+Use the last path after `>` each time. Omitting LIMIT returns all matches. Changes to the directory can change later pages. Narrow the folder first on large stores.
 
-The empty directory `empty/` has no row. The zero-byte file `ready.flag` does. Two files are named
-`part-01.csv`, so keep the directory components when you use the path.
+### JDBC {#jdbc-pages}
 
-### Match a directory or file name with PREFIX {#prefix}
+[ListStage.java](/assets/dbms/stage/ListStage.java) · [JDBC](/dbms/connect/jdbc/#first-query)
 
-```sql
-LIST STAGE SYS.LIST_LAB PREFIX 'logs';
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/';
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/part-';
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/shift-b/';
-```
-
-| PREFIX | Rows | Paths selected |
-|---|---:|---|
-| `'logs'` | 5 | `logs-old.csv` and four files under `logs/` |
-| `'logs/'` | 4 | Includes the nested `shift-b/` directory’s files |
-| `'logs/part-'` | 2 | The two `part-` files directly under `logs/` |
-| `'logs/shift-b/'` | 2 | Only files under the shift B directory |
-| `'part-'` | 0 | The match starts at the beginning of the path, before the file name |
-| `'LOGS/'` | 0 | Different case |
-| `'logs/*.csv'` | 0 | The asterisk is literal |
-
-For an extension filter, list `PREFIX 'logs/'` and keep rows whose `RELATIVE_PATH` ends in `.csv` in
-your client. To combine local file contents directly, use a [READ glob](#combine).
-
-To filter extensions on the server, use [stage.pattern](#patterns). The asterisk is literal in
-`PREFIX` and a wildcard in `stage.pattern`.
-
-### Page through results with AFTER and LIMIT {#next-page}
-
-List the five paths starting with `logs` two at a time. Omit `AFTER` on the first request. For each
-subsequent request, use the **full RELATIVE_PATH from the last row of the previous page**.
-
-```sql
-LIST STAGE SYS.LIST_LAB PREFIX 'logs' LIMIT 2;
-
-LIST STAGE SYS.LIST_LAB PREFIX 'logs' AFTER 'logs/part-01.csv' LIMIT 2;
-
-LIST STAGE SYS.LIST_LAB PREFIX 'logs' AFTER 'logs/shift-b/part-01.csv' LIMIT 2;
-```
-
-| Page | RELATIVE_PATH in order | Next AFTER |
-|---:|---|---|
-| 1 | `logs-old.csv` → `logs/part-01.csv` | `'logs/part-01.csv'` |
-| 2 | `logs/part-02.csv` → `logs/shift-b/part-01.csv` | `'logs/shift-b/part-01.csv'` |
-| 3 | `logs/shift-b/part-02.csv` | Stop after this one-row page |
-
-- Keep the same `PREFIX`. The path in `AFTER` is excluded. Omit `@SYS.LIST_LAB/` from the cursor.
-- Stop when fewer than `LIMIT` rows return. If the page is full, request another page. Four files at two per page produce 2, 2, then 0 rows.
-- Each statement lists the files available at that time. A new path that sorts before the last cursor can be missed. Use a completed batch directory or reconcile from the beginning.
-
-`AFTER` is a sort boundary. It need not name an existing file. This query returns just `logs/part-02.csv`.
-
-```sql
-LIST STAGE SYS.LIST_LAB AFTER 'logs/part-01a.csv' LIMIT 1;
-```
-
-#### Use the last path in a JDBC loop {#jdbc-pages}
-
-[Download ListStage.java](/assets/dbms/stage/ListStage.java) to read two rows per page. The example
-saves the last relative path and closes the `ResultSet` before issuing the next statement. It doubles
-any single quotes in the path for the SQL string literal.
-
-Follow the [JDBC setup](/dbms/connect/jdbc/#first-query) to set `MACH_HOST`, `MACH_PORT`, `MACH_USER`
-and `MACHBASE_PASSWORD`. Connect as ANALYST in `MACHBASEDB`. For a different database, adjust the
-connection URL. Run these commands on Linux or macOS.
+`MACH_USER=ANALYST`, `MACHBASE_PASSWORD`, `MACH_HOST`, `MACH_PORT`
 
 ```bash
 javac -cp "$MACHBASE_HOME/lib/machbase.jar" ListStage.java
@@ -204,9 +131,7 @@ ORDER BY ENTRY_TYPE, RELATIVE_PATH;
 | `logs-old.csv` | FILE | 123 |
 | `ready.flag` | FILE | 0 |
 
-`LIST STAGE` showed six files. Here the root contains two directories and two files. The size of the
-empty directory `empty/` is NULL. The empty file `ready.flag` has size 0. Opening `empty/` returns
-no rows.
+The root shows two directories and two files. Empty directories have NULL size and empty files have zero bytes.
 
 ```sql
 SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES
@@ -238,6 +163,8 @@ user’s stage.
 Open `logs/`, enable recursion and select `*.csv`. Four files remain. Select a file to preview its
 contents and copy the SQL. This simulation uses the sample ZIP data in your browser without
 connecting to a database.
+
+The browser simulates the same sample tree at each location. Change STAGE to update both listing and preview SQL. Prepare the sample tree at the chosen location before running the SQL.
 
 {{< dbms-lab "stage" "LIST_LAB file browser" >}}
 
@@ -437,15 +364,14 @@ stage path ending in `/`, add `format=lerobot`.
 ### Open a file from the list {#open-file}
 
 ```sql
-LIST STAGE SYS.LIST_LAB PREFIX 'logs/shift-b/part-02.csv';
+SELECT RELATIVE_PATH FROM '@SYS.LIST_LAB/logs/shift-b/'
+WHERE RELATIVE_PATH = 'logs/shift-b/part-02.csv';
 SELECT NAME, VALUE
 FROM READ('@SYS.LIST_LAB/logs/shift-b/part-02.csv', 'header=true')
 ORDER BY NAME;
 ```
 
-The first statement lists one file. The second returns two rows, M1 at 25.0 and M2 at 27.0. Even a
-complete file name in `PREFIX` can match a longer path ending in `.bak`. Compare the whole path to
-select exactly one file.
+The first query matches one file. The second returns M1 at 25.0 and M2 at 27.0.
 
 When finished, **SYS** can run `DROP STAGE SYS.LIST_LAB;` to remove this registration. Extracted
 files remain. The following examples use `PLC_DATA` and `REPORTS` from the first tutorial.
@@ -453,26 +379,23 @@ files remain. The following examples use `PLC_DATA` and `REPORTS` from the first
 ## 10. Work with data from multiple files {#pages}
 
 Add [part-02.csv](/assets/dbms/stage/part-02.csv) to the `PLC_DATA` directory from the
-[first exercise](/dbms/stage/quick-start/). The first file has three rows and the second has
+[External exercise](/dbms/stage/quick-start/). The first file has three rows and the second has
 two. Run the queries as ANALYST against that same directory.
 
 ```sql
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 1;
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 1;
+SELECT RELATIVE_PATH, SIZE_BYTES FROM '@SYS.PLC_DATA/'
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'part-%'
+ORDER BY RELATIVE_PATH LIMIT 1;
+SELECT RELATIVE_PATH, SIZE_BYTES FROM '@SYS.PLC_DATA/'
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'part-%'
+  AND RELATIVE_PATH > 'part-01.csv'
+ORDER BY RELATIVE_PATH LIMIT 1;
 ```
 
 | Page | RELATIVE_PATH | SIZE_BYTES |
 |---:|---|---:|
 | 1 | part-01.csv | 123 |
 | 2 | part-02.csv | 74 |
-
-Sizes assume the original LF line endings. `LIST` returns relative paths in order without reading
-file contents. `LAST_MODIFIED` is the modification time. `VERSION` is populated when the storage
-provider supplies it.
-
-- `PREFIX` matches the beginning of a path. Do not add `*`.
-- Set `AFTER` to the last relative path on the previous page. The next page excludes that entry.
-- `LIMIT` defaults to 1,000 and accepts 1 to 10,000.
 
 ### Combine rows from one stage {#combine}
 
@@ -534,7 +457,7 @@ ORDER BY P.NAME;
 | Symptom | What to check |
 |---|---|
 | Cannot open the location | Check owner and `CAN_READ` in `SHOW STAGES`, the requested path and access for the server account. |
-| Some local entries are missing | SELECT skips inaccessible child files and directories, including in aggregates. Direct access fails. LIST STAGE can fail as a whole. |
+| Missing local entries | Inaccessible children are skipped in aggregates too. Check access by specifying the path directly. |
 | Path error | Symbolic links are not followed. Remove paths such as `../` that leave the registered root. |
 | S3 listing and download differ | Check permissions to list keys and read individual objects separately. |
 | HTTP(S), FTP(S), TFTP | Listing is unsupported. Specify a known file path. |

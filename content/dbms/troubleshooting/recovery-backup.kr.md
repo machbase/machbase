@@ -132,7 +132,7 @@ JDBC로 SQL NULL을 바인딩한 이전 백업에서는 원본의 `IS NULL`이 �
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-`M$SYS_STAGES.ENABLED`가 0이면 새 DB의 외부 파일 접근이 비활성입니다. 프로필 재설치나 `SET READ WRITE`로 활성화할 수 없습니다. [위치와 계정을 대조](/kr/dbms/operations/admin/backup-restore-mount/#restore-stages)한 뒤 새 STAGE를 등록하거나 `INCLUDING STAGES`로 복원합니다. 마운트 상태라면 파일 접근이 허용되지 않습니다.
+논리 DB 복원은 현재 인스턴스의 STAGE와 권한을 유지합니다. 전체 복원은 개인·Internal 공간을 비우고 External을 비활성화합니다. 파일은 별도로 보관하세요. 마운트에서는 파일 접근이 차단됩니다. [복원 후 점검](/kr/dbms/stage/restore/#verify)
 
 ## 마운트가 실패할 때
 

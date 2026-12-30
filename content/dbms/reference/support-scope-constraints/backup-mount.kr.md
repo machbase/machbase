@@ -37,7 +37,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-[STAGE](/kr/dbms/stage/operations/#restore)의 외부 파일과 프로필 키는 백업 범위 밖입니다. 다른 논리 DB로 복원할 때 `INCLUDING STAGES`를 생략하면 비활성입니다. 마운트한 백업에서는 STAGE를 통해 파일을 열 수 없습니다.
+논리 DB 복원은 현재 인스턴스의 STAGE와 권한을 유지합니다. 전체 복원은 개인·Internal 공간을 비우고 External을 비활성화합니다. 파일은 별도로 보관하세요. 마운트에서는 파일 접근이 차단됩니다. [복원 후 점검](/kr/dbms/stage/restore/#verify)
 
 다음 표는 Standard의 사용 경로입니다. Cluster에서 백업이 가능해도
 같은 이미지에 아래의 Standard 전용 마운트와 복원 명령을 적용할 수 있다는 뜻은 아닙니다.

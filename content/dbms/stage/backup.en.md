@@ -4,7 +4,7 @@ title: "Import, export and back up files"
 weight: 80
 toc: true
 description: "Import a sensor CSV from the server and verify a copy in a second stage."
-nextstep: files/stage-analysis
+nextstep: stage/usage
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -13,7 +13,7 @@ Keep a backup of a sensor file and prepare a working copy. Complete steps 1–3 
 
 ## 1. Prepare the server directories {#prepare}
 
-Use SYS and an existing user B in a test database with no DATA, LAB_BACKUP or REPORTS stage. Download [part-01.csv](/assets/dbms/stage/part-01.csv).
+Use SYS and an existing user B. Check that SYS owns no DATA, LAB_BACKUP or REPORTS stage on this instance. Switching databases will not resolve a conflict. Download [part-01.csv](/assets/dbms/stage/part-01.csv).
 
 Use a fresh path on the DB server. Give the server process read access to import and read/write access to the other four directories.
 
@@ -98,3 +98,23 @@ ALTER STAGE SYS.DATA RENAME DIRECTORY '2026' TO 'archive';
 ALTER STAGE SYS.DATA DROP FILE 'archive/sensor.csv';
 ALTER STAGE SYS.DATA DROP DIRECTORY 'archive' RESTRICT;
 ```
+
+## Transfer through personal space {#personal}
+
+`file://` resolves on the DB server. Prepare `/data/import/sensor.csv` and an empty `/data/export` there. SYS should revoke only grants added for this exercise.
+
+```sql
+-- SYS
+GRANT READ ON DIRECTORY '/data/import' TO USER1;
+GRANT COPY ON DIRECTORY '/data/export' TO USER1;
+
+-- USER1
+ALTER STAGE @~ COPY FILE 'file:///data/import/sensor.csv' TO 'sensor.csv';
+ALTER STAGE @~ COPY FILE 'sensor.csv' TO 'file:///data/export/sensor-copy.csv';
+
+-- SYS
+REVOKE READ ON DIRECTORY '/data/import' FROM USER1;
+REVOKE COPY ON DIRECTORY '/data/export' FROM USER1;
+```
+
+Compare both files on the server. As USER1 remove just the test copy with `ALTER STAGE @~ DROP FILE 'sensor.csv';`.

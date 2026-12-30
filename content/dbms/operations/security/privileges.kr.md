@@ -265,6 +265,8 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 ## STAGE로 경로 공유 {#stage-access}
 
+[개인 공간](/kr/dbms/stage/personal/)은 본인만 사용합니다. [Internal 공유와 권한 회수](/kr/dbms/stage/privileges/#share)는 인스턴스 전역에 적용됩니다.
+
 > **삭제 주의** — `WRITE`만 있어도 경로를 아는 파일을 삭제할 수 있습니다. 파일 변경은 `ROLLBACK`으로 되돌릴 수 없습니다.
 
 {{< dbms_since "v9.0.0" >}} Standard Edition

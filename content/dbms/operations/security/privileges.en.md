@@ -234,6 +234,8 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 ## Share a location through a stage {#stage-access}
 
+[Personal storage](/dbms/stage/personal/) is private. [Internal grants and revocations](/dbms/stage/privileges/#share) apply across the instance.
+
 > **Deletion risk.** With `WRITE` alone, a user who knows a file path can delete it. `ROLLBACK` cannot undo file changes.
 
 {{< dbms_since "v9.0.0" >}} Standard Edition

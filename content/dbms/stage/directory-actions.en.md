@@ -65,3 +65,19 @@ ALTER STAGE SYS.LAB_BACKUP DROP DIRECTORY 'review' CASCADE;
 ```
 
 [Storage limits](/dbms/stage/storage/#changes) · [Partial completion](/dbms/stage/operations/#partial)
+
+## Copy a personal folder to a shared stage {#personal-tree}
+
+Optional for USER1 before [cleaning up the Internal exercise](/dbms/stage/internal/#cleanup). Verify that archive contains only the test CSV and snapshot does not exist. Anyone with READ on REPORTS can read the entire copy.
+
+```sql
+ALTER STAGE @~ COPY DIRECTORY 'archive' TO '@REPORTS/snapshot';
+SELECT RELATIVE_PATH FROM '@REPORTS/snapshot/' ORDER BY RELATIVE_PATH;
+```
+
+Verify that `snapshot/part-01.csv` is the copy you made. Remove just that copy and the empty folder.
+
+```sql
+ALTER STAGE REPORTS DROP FILE 'snapshot/part-01.csv';
+ALTER STAGE REPORTS DROP DIRECTORY 'snapshot' RESTRICT;
+```

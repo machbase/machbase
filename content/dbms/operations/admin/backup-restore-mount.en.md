@@ -294,7 +294,7 @@ Check startup logs for LSM index rebuilds. Use `EXPLAIN` to distinguish a full s
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
 1. Keep external files and server profiles separately from the backup. Check that the same paths point to the intended storage on the destination server.
-2. Restoring into another logical database disables stages by default. SYS can specify [INCLUDING STAGES](/dbms/sql/syntax/backup-restore-mount-syntax/#restore) after checking locations, profiles and accounts. A mounted backup cannot access stage files.
+2. Logical restores retain the instance’s current stages and grants. Full restores start with empty personal and Internal storage and disabled External stages. Preserve files separately. Mounts block file access. [Restore checklist](/dbms/stage/restore/#verify)
 3. Select the restored database, check [ENABLED and privileges](/dbms/stage/operations/#restore), then read a sample as the intended user and verify its contents.
 
 ## Back up and restore the retention schedule {#back-up-and-restore-the-retention-schedule}

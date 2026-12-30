@@ -20,3 +20,9 @@ architecture/recovery|復旧できる範囲|データ損失の可能性がある
 {{< /dbms-cards >}}
 
 構成図は論理的な役割を示します。アプリケーションの動作が内部ファイル名や処理順序に依存しないようにしてください。詳しくは[テーブルごとの特性](/ja/dbms/tables/)と[サポート範囲](/ja/dbms/reference/support-scope-constraints/)を参照してください。
+
+## STAGE {#global-stage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[個人・Internal・External](/ja/dbms/stage/) はインスタンスで管理され、USE で DB を切り替えても維持されます。テーブル権限と直接アクセスの DIRECTORY・ENDPOINT 権限は選択した DB で確認します。

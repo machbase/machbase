@@ -11,7 +11,7 @@ description: Start with the release series you run. Check the minimum patch leve
 {{< dbms_since "v9.0.0" >}}
 
 - Explore [time series analysis](/dbms/query/), [file queries and exports](/dbms/files/), and [vector and knowledge search](/dbms/ai-search/) by task.
-- Standard Edition adds [stages](/dbms/stage/) for named file locations and [READ and WRITE privileges](/dbms/stage/privileges/). Use [INCLUDING STAGES](/dbms/stage/operations/#restore) to enable stages on logical restore.
+- Regular accounts can use [personal storage `@~`](/dbms/stage/first/) and [Internal stages](/dbms/stage/internal/). Stages and grants are instance-wide. [Listing and restore changes](/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 - [ALTER STAGE](/dbms/sql/syntax/stage-syntax/#file-actions) copies, moves and deletes files and directories and creates folders. Try the [backup tutorial](/dbms/stage/backup/).
 - [Browse stage files](/dbms/stage/listing/) with SELECT, match file names and sum file sizes.
 - Retest [SQL request boundaries](/dbms/sql/syntax/#one-statement), [error classification](/dbms/reference/sqlstate/), [date and time types](/dbms/sql/types/), and [read and write boundaries](/dbms/architecture/visibility/).

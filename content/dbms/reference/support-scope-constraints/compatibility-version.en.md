@@ -270,3 +270,35 @@ In 9.0, `QUERY_TIMEOUT` limits the duration of a query, including DML lock waits
 ## Load compatibility in 9.0 Standard {#load-compatibility}
 
 In 9.0 Standard, the existing positional `INSERT ... SELECT` still works. Use [COPY TO FILE](/dbms/files/export/) to export query results. For exports from an older server, use that version’s tools. [VALIDATE](/dbms/sql/syntax/validate/), BY NAME and ON ERROR IGNORE are optional. [New TRANSACTION tables](/dbms/tables/transaction/table-structure-schema/#empty-values) preserve zero-length values. Upgrading alone leaves the existing storage format unchanged.
+
+## 9.0 Standard · Instance-wide stages {#stage-global}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+This compares earlier development builds with global stages. QP catalog format 4 cannot open or restore older-format databases or backups directly. [Migrate into a separate new database](/dbms/stage/restore/#format).
+
+The former DATABASE_ID (LONG) identified the logical database in M$SYS_STAGES and M$SYS_STAGE_GRANTS. Both omit it now. [Join on STAGE_ID](/dbms/reference/system-catalog/meta/#stage-grants). DROP STAGE still preserves External files. Internal CASCADE deletes real files.
+
+### LIST STAGE {#old-list}
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}}
+
+Former example (now a syntax error) · `LIST STAGE SYS.PLC_DATA PREFIX 'part-' AFTER 'part-01.csv' LIMIT 100;`
+
+The original listing returned files recursively in path order, default 1,000 and maximum 10,000. Use recursion for that scope. LIKE treats % and _ as wildcards. [One-level browsing and pagination](/dbms/stage/listing/#next-page)
+
+```sql
+SELECT RELATIVE_PATH, SIZE_BYTES, LAST_MODIFIED, VERSION
+FROM READ('@SYS.PLC_DATA/', 'stage.recursive=true')
+WHERE ENTRY_TYPE = 'FILE' AND RELATIVE_PATH LIKE 'part-%'
+  AND RELATIVE_PATH > 'part-01.csv'
+ORDER BY RELATIVE_PATH LIMIT 100;
+```
+
+### INCLUDING STAGES {#old-restore}
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}}
+
+Previously `RESTORE DATABASE D FROM DISK = '/backup/d' INCLUDING STAGES;` enabled otherwise disabled restored stages. The option now raises a syntax error. Omit it and check current instance grants and definitions.
+
+Logical restores retain the instance’s current stages and grants. Full restores start with empty personal and Internal storage and disabled External stages. Preserve files separately. Mounts block file access. [Restore checklist](/dbms/stage/restore/#verify)

@@ -33,3 +33,9 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Linux、macOS、Windows の Standard Edition では、分析結果を
 [ファイルに出力](/ja/dbms/files/export/)して保管できます。Parquet には Arrow、HDF5 には HDF5 ライブラリ、リモート保存には libcurl など、必要な構成要素が導入済みか確認してから [`COPY TO FILE`](/ja/dbms/sql/syntax/copy-syntax/) を実行します。
+
+## STAGE {#global-stage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[個人・Internal・External](/ja/dbms/stage/) はインスタンスで管理され、USE で DB を切り替えても維持されます。テーブル権限と直接アクセスの DIRECTORY・ENDPOINT 権限は選択した DB で確認します。

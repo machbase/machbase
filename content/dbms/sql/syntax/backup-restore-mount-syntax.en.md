@@ -143,13 +143,12 @@ Restore a named logical database while the server is running. Restoring under a 
 restore_database_stmt ::=
     'RESTORE DATABASE' database_name 'FROM DISK' '=' 'backup_path'
     [ 'REMAP OWNER' old_owner 'TO' new_owner ] ...
-    [ 'INCLUDING STAGES' ]
     [ 'REPLACE' ]
 ```
 
-{{< dbms_since "v9.0.0" >}} **INCLUDING STAGES**
+{{< dbms_since "v9.0.0" >}} **STAGE**
 
-Stages are disabled by default when restoring into another logical database. SYS should specify `INCLUDING STAGES` only after checking external locations, profiles and accounts. Place it after all `REMAP OWNER` clauses and before `REPLACE`. [Verify the enabled flag](/dbms/stage/operations/#restore)
+Logical restores retain the instance’s current stages and grants. Full restores start with empty personal and Internal storage and disabled External stages. Preserve files separately. Mounts block file access. [Restore checklist](/dbms/stage/restore/#verify)
 
 ```sql
 RESTORE DATABASE factory_a_copy

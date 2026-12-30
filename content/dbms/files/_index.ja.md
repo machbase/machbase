@@ -21,6 +21,20 @@ files/export|③ 出力 · COPY TO FILE|必要な列や集計結果を新しい�
 
 [ステージなしで CSV を照会](/ja/dbms/files/read/getting-started/) · [08 章のファイルからレポートを作成](/ja/dbms/files/stage-analysis/)
 
+## 個人領域で CSV を Parquet に変換する {#personal}
+
+サーバーフォルダーの準備は不要です。未使用の 2 つの名前を使います。
+
+```sql
+COPY (SELECT CAST(42 AS LONG) AS ID) TO FILE '@~/sample.csv' FORMAT CSV;
+SELECT * FROM READ('@~/sample.csv', 'header=true');
+COPY (SELECT * FROM READ('@~/sample.csv', 'header=true'))
+TO FILE '@~/sample.parquet' FORMAT PARQUET;
+SELECT * FROM READ('@~/sample.parquet');
+```
+
+両方の結果は ID 42 の 1 行です。そのまま複製するには [COPY FILE](/ja/dbms/stage/file-actions/) を使います。
+
 ## 5 行から合計 1 行を保存する {#total}
 
 [最初の CSV 照会](/ja/dbms/files/read/getting-started/)の `sensor.csv` と[出力先フォルダー](/ja/dbms/files/export/getting-started/#prepare-export)を使います。ステージを登録せずに実行できます。
@@ -46,7 +60,7 @@ SELECT N, TOTAL FROM READ('/srv/export/total.parquet');
 | 用途 | SQL | 実習 |
 |---|---|---|
 | そのまま複製 | [ALTER STAGE … COPY FILE](/ja/dbms/sql/syntax/stage-syntax/#file-actions) | [バックアップ](/ja/dbms/stage/backup/) |
-| 共有されたファイルを探す | [LIST STAGE](/ja/dbms/sql/syntax/stage-syntax/#list) | [一覧とページ送り](/ja/dbms/stage/listing/) |
+| 共有されたファイルを探す | [SELECT](/ja/dbms/sql/syntax/stage-syntax/#directory-select) | [一覧とページ送り](/ja/dbms/stage/listing/) |
 | フォルダー探索とファイル名検索 | [SELECT・READ](/ja/dbms/sql/syntax/stage-syntax/#directory-select) | [ファイル一覧の操作](/ja/dbms/stage/listing/#explorer) |
 | ファイルの型と列を確認 | [READ](/ja/dbms/sql/syntax/read-syntax/) | [初めての CSV クエリ](/ja/dbms/getting-started/first-file/) |
 | テーブルに直接取り込む | [COPY FROM FILE](/ja/dbms/sql/syntax/copy-syntax/#copy-from) | [列名で対応付ける](/ja/dbms/ingestion/copy/) |

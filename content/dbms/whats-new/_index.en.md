@@ -37,6 +37,7 @@ ai-search|Search technical documents|Find maintenance evidence with keywords, ve
 
 - **Share file locations.** Register a [stage](/dbms/stage/) and grant users read or write access. Refer to files by owner and name, as in `@SYS.PLC_DATA/part-01.csv`.
 - [ALTER STAGE](/dbms/sql/syntax/stage-syntax/#file-actions) copies, moves and deletes files and directories and creates folders. Try the [backup tutorial](/dbms/stage/backup/).
+- Regular accounts can use [personal storage `@~`](/dbms/stage/first/) and [Internal stages](/dbms/stage/internal/). Stages and grants are instance-wide. [Listing and restore changes](/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 - [Browse stage files](/dbms/stage/listing/) with SELECT, match file names and sum file sizes.
 - **Query files.** Inspect the structure with [READ](/dbms/files/read/) before loading. You can read [multiple URIs](/dbms/files/read/multiple-files/) that use the same scheme together.
 - **Read raw bytes.** Retrieve [MCAP images](/dbms/cookbook/mcap-image/) without converting them to strings.

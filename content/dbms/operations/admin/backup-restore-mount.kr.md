@@ -346,7 +346,7 @@ Standard에서 LOG 증분 이미지를 별도 환경에 복원한 뒤, 마지막
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
 1. 백업과 별도로 외부 파일과 서버 프로필을 보존합니다. 복원 서버에서 같은 경로가 다른 저장소를 가리키지 않는지 확인합니다.
-2. 다른 논리 DB로 복원하면 STAGE는 기본적으로 비활성입니다. 위치·프로필·계정이 맞을 때만 SYS가 [INCLUDING STAGES](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#restore)를 지정합니다. 마운트한 백업에서는 STAGE 파일에 접근할 수 없습니다.
+2. 논리 DB 복원은 현재 인스턴스의 STAGE와 권한을 유지합니다. 전체 복원은 개인·Internal 공간을 비우고 External을 비활성화합니다. 파일은 별도로 보관하세요. 마운트에서는 파일 접근이 차단됩니다. [복원 후 점검](/kr/dbms/stage/restore/#verify)
 3. 복원한 DB를 선택해 [ENABLED와 권한](/kr/dbms/stage/operations/#restore)을 확인합니다. 실제 사용자로 파일을 한 건 조회해 예상한 원본인지 대조합니다.
 
 ## Retention 일정의 백업과 복원

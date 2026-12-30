@@ -21,3 +21,9 @@ architecture/recovery|복구 경계|데이터를 잃을 수 있는 구간과 복
 
 구성도는 논리적인 역할을 설명합니다. 내부 파일 이름이나 처리 순서를 애플리케이션에서 계약으로
 사용하지 마세요. 자세한 동작은 [테이블별 특성](/kr/dbms/tables/)과 [지원 범위](/kr/dbms/reference/support-scope-constraints/)에서 확인합니다.
+
+## STAGE {#global-stage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[개인·Internal·External](/kr/dbms/stage/)의 이름과 권한은 인스턴스에서 관리합니다. `USE`로 논리 DB를 바꿔도 STAGE는 유지됩니다. 테이블 적재 권한과 직접 경로의 DIRECTORY·ENDPOINT 권한은 해당 DB에서 따로 확인하세요.

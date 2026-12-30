@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "ファイルにアクセスする 3 つの方法"
+title: ファイルパスとステージの選択
 weight: 5
 toc: true
 description: "ローカルパス、リモート URI、共有ステージから選びます。"
@@ -15,7 +15,9 @@ nextstep: files/read
 |---|---|---|
 | Local / NAS | READ ON DIRECTORY | COPY ON DIRECTORY |
 | HTTPS / S3 | READ ON ENDPOINT | COPY ON ENDPOINT |
-| @STAGE | READ ON STAGE | WRITE ON STAGE |
+| [USER](/ja/dbms/stage/personal/) | `@~/a.csv` | `@~/b.csv` |
+| [Internal](/ja/dbms/stage/internal/) | `@REPORTS/a.csv` · READ | `@REPORTS/b.csv` · WRITE |
+| [External](/ja/dbms/stage/manage/) | `@SYS.DATA/a.csv` · READ | `@SYS.REPORTS/b.csv` · WRITE |
 
 ## サーバーパスで始める {#local}
 
@@ -39,7 +41,7 @@ SELECT * FROM READ('https://example.com/sensor.csv', 'header=true') LIMIT 5;
 
 ```sql
 SHOW STAGES;
-LIST STAGE SYS.DATA PREFIX '2026/' LIMIT 10;
+SELECT RELATIVE_PATH FROM '@SYS.DATA/2026/' ORDER BY RELATIVE_PATH LIMIT 10;
 SELECT * FROM READ('@SYS.DATA/2026/sensor.csv', 'header=true');
 COPY (
     SELECT NAME, VALUE FROM READ('@SYS.DATA/2026/sensor.csv', 'header=true')

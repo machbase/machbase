@@ -28,12 +28,13 @@ async function page(browser,width,mode){
 }
 const tests=[
  ['STAGE','stage/'], ['CREATE STAGE','sql/syntax/stage-syntax/','#create'],
- ['LIST STAGE','sql/syntax/stage-syntax/','#list'],
+ ['USER STAGE','stage/personal/'], ['INTERNAL STAGE','stage/internal/'],
  ['COPY FILE','stage/file-actions/'], ['DROP DIRECTORY','stage/directory-actions/'],
  ['PARTIAL_SUCCESS','stage/operations/','#partial'],
  ['stage.recursive','stage/listing/','#recursive'],
  ['stage.pattern','stage/listing/','#recursive'],
- ['INCLUDING STAGES','sql/syntax/backup-restore-mount-syntax/','#restore'],
+ ['M$SYS_STAGE_USAGE','reference/system-catalog/meta/','#stage-usage'],
+ ['STAGE_HOME','stage/usage/','#settings'], ['STAGE_QUOTA','stage/usage/','#quota'],
  [{kr:'화일 공유',en:'file sharing',ja:'ファイル共有'},'stage/'],
  ['M$SYS_STAGES','reference/system-catalog/meta/','#stages'],
  ['M$SYS_STAGE_GRANTS','reference/system-catalog/meta/','#stage-grants'],
@@ -235,6 +236,14 @@ async function stageBrowser(p) {
  const sql=await lab.locator('details pre code').allTextContents();
  assert.match(sql[0],/stage.recursive=true[\s\S]*stage.pattern=\*\.csv[\s\S]*LIMIT 2 OFFSET 2/);
  assert.match(sql[1],/@SYS\.LIST_LAB\/logs\/shift-b\/part-02\.csv/);
+ for(const prefix of ['@~/','@REPORTS/']){
+   await field.last().selectOption(prefix);
+   const listing=await lab.locator('details pre code').first().textContent();
+   assert(listing.includes(prefix+'logs/'));
+   assert(listing.includes('OFFSET 0'));
+   await lab.getByRole('button',{name:'logs/part-01.csv',exact:true}).click();
+   assert((await lab.locator('details pre code').last().textContent()).includes(prefix+'logs/part-01.csv'));
+ }
 }
 async function actions(browser){
  const p=await page(browser,1420,'light');

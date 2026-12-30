@@ -507,3 +507,15 @@ Set these properties in the Standard Edition server’s `machbase.conf` file.
 | `READ_REMOTE_MAX_SPOOL_BYTES` | `1000000000000` | Per-statement limit on the combined simultaneous use of temporary files for remote READ input, array conversion and HTTPS PUT. Range from 1 to 9,223,372,036,854,775,807. |
 
 Temporary usage also includes remote files, nested SQL inputs and other READ temporary storage in the same statement. Distinguish [full downloads to the server](/dbms/files/read/operations/#full-download) from [range requests](/dbms/files/read/remote-read/ranges/). See [Managing authentication files and temporary space](/dbms/files/read/operations/#remote-read-spool) to check the total space one SQL statement uses at a time.
+
+## STAGE {#stage-storage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+| Property | Default | Meaning |
+|---|---|---|
+| `STAGE_HOME` | `$MACHBASE_HOME/stage` | Dedicated absolute path outside the DB path hierarchy |
+| `STAGE_USER_QUOTA` | 10737418240 | 10 GiB per owner |
+| `STAGE_TOTAL_QUOTA` | 107374182400 | 100 GiB per instance |
+
+Restart to apply. Both limits take positive byte counts or K, M, G suffixes. [Path rules and usage](/dbms/stage/usage/#settings)

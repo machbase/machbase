@@ -64,3 +64,7 @@ DROP TABLE V2_WEATHER;
 ```
 
 [ファイル取込の構文図](/ja/dbms/sql/syntax/copy-syntax/#copy-from) · [複数入力](/ja/dbms/files/read/multiple-files/)
+
+## STAGE → TRANSACTION {#stage-load}
+
+[共有ファイルの検証](/ja/dbms/stage/internal/#load)では `@REPORTS/part-01.csv` を取り込みます。個人の原本では検証と取り込みの両方に `@~/archive/part-01.csv` を指定します。COPY 前に対象が空か確認します。

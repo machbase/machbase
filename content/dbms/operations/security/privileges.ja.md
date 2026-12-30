@@ -234,6 +234,8 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 ## ステージで保存先を共有する {#stage-access}
 
+[個人領域](/ja/dbms/stage/personal/)は本人専用です。[Internal の権限付与と取消](/ja/dbms/stage/privileges/#share)はインスタンス全体に適用されます。
+
 > **削除に注意**　`WRITE` だけでもパスが分かればファイルを削除できます。ファイルの変更は `ROLLBACK` で元に戻せません。
 
 {{< dbms_since "v9.0.0" >}} Standard Edition

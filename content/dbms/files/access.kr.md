@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "파일에 접근하는 세 가지 방법"
+title: 파일 경로와 STAGE 선택
 weight: 5
 toc: true
 description: "로컬 경로, 원격 URI, 공유받은 STAGE 중에서 접근할 위치를 선택합니다."
@@ -15,7 +15,9 @@ nextstep: files/read
 |---|---|---|
 | Local / NAS | READ ON DIRECTORY | COPY ON DIRECTORY |
 | HTTPS / S3 | READ ON ENDPOINT | COPY ON ENDPOINT |
-| @STAGE | READ ON STAGE | WRITE ON STAGE |
+| [USER](/kr/dbms/stage/personal/) | `@~/a.csv` | `@~/b.csv` |
+| [Internal](/kr/dbms/stage/internal/) | `@REPORTS/a.csv` · READ | `@REPORTS/b.csv` · WRITE |
+| [External](/kr/dbms/stage/manage/) | `@SYS.DATA/a.csv` · READ | `@SYS.REPORTS/b.csv` · WRITE |
 
 ## 서버 경로로 바로 시작 {#local}
 
@@ -39,7 +41,7 @@ SELECT * FROM READ('https://example.com/sensor.csv', 'header=true') LIMIT 5;
 
 ```sql
 SHOW STAGES;
-LIST STAGE SYS.DATA PREFIX '2026/' LIMIT 10;
+SELECT RELATIVE_PATH FROM '@SYS.DATA/2026/' ORDER BY RELATIVE_PATH LIMIT 10;
 SELECT * FROM READ('@SYS.DATA/2026/sensor.csv', 'header=true');
 COPY (
     SELECT NAME, VALUE FROM READ('@SYS.DATA/2026/sensor.csv', 'header=true')

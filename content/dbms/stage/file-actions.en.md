@@ -64,3 +64,7 @@ ALTER STAGE SYS.LAB_BACKUP DROP FILE IF EXISTS 'review.csv';
 Local and NAS targets need an existing parent. Existing targets, empty paths, roots, escapes, wildcards and paths to the same physical file are rejected.
 
 [Required grants](/dbms/stage/privileges/#changes) · [Partial success](/dbms/stage/operations/#partial)
+
+## Paths across stages {#qualified}
+
+Both sides may specify a stage. In the [Internal exercise](/dbms/stage/internal/), `ALTER STAGE REPORTS COPY FILE '@~/archive/part-01.csv' TO 'part-01.csv';` copies from personal storage to REPORTS. Relative paths on both sides start at REPORTS. Prefix a literal leading @ with ./ as in `./@name/file.csv`.

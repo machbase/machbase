@@ -162,6 +162,7 @@ ORDER BY x.table_id, x.column_id;
 | `M$SYS_USERS` | 등록된 사용자 목록 |
 | [M$SYS_STAGES](#stages) | STAGE 정의와 실효 권한 |
 | [M$SYS_STAGE_GRANTS](#stage-grants) | STAGE별 권한 부여 내역 |
+| [M$SYS_STAGE_USAGE](#stage-usage) | 관리형 저장 공간 사용량 |
 | `M$SYS_VIEWS` | 뷰 정의 SQL 텍스트 |
 | `M$SYS_USER_ACCESS` | 데이터베이스와 테이블별 사용자 권한. DFQ 읽기 권한 확인은 [DFQ 권한 확인](/kr/dbms/operations/security/privileges/#dfq-권한-확인) 참고 |
 | `M$RETENTION` | Retention Policy 정보 |
@@ -327,12 +328,12 @@ ORDER BY c.id;
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-현재 논리 DB에서 실행 계정에 보이는 [STAGE](/kr/dbms/stage/)의 정의와 실효 권한입니다. `CAN_READ`와 `CAN_WRITE`의 1은 DB에서 허용, 0은 차단을 뜻합니다. 저장소가 실제로 요청을 받아들일 수 있는지도 별도로 확인하세요.
+인스턴스에서 실행 계정에 보이는 [STAGE](/kr/dbms/stage/)입니다. CAN_READ와 CAN_WRITE는 DB 권한입니다. 저장소 연결과 접근 가능 여부는 따로 확인하세요.
 
 | 컬럼명 | 타입 | 설명 |
 |---|---|---|
 | `STAGE_ID` | LONG | 등록 식별자. 같은 이름으로 다시 등록하면 변경 |
-| `DATABASE_ID` | LONG | 논리 DB 식별자 |
+| `OWNER_ID` | LONG | 소유자 ID |
 | `OWNER_NAME` | VARCHAR | STAGE 소유자 |
 | `NAME` | VARCHAR | STAGE 이름 |
 | `PROVIDER` | VARCHAR | 저장소 종류. 예를 들어 LOCAL 또는 S3 |
@@ -345,9 +346,10 @@ ORDER BY c.id;
 | `CREATED_TIME` | DATETIME | 생성 시각 |
 | `MODIFIED_TIME` | DATETIME | 마지막 변경 시각 |
 | `ENABLED` | INTEGER | 활성 상태. 0이면 SYS도 파일 접근 불가 |
+| `STAGE_TYPE` | VARCHAR | USER, INTERNAL, EXTERNAL |
 
 ```sql
-SELECT OWNER_NAME, NAME, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
+SELECT OWNER_NAME, NAME, STAGE_TYPE, PROVIDER, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
 FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 ```
 
@@ -367,7 +369,6 @@ FROM M$SYS_STAGES WHERE CAN_WRITE = 1 ORDER BY OWNER_NAME, NAME;
 | 컬럼명 | 타입 | 설명 |
 |---|---|---|
 | `STAGE_ID` | LONG | 권한을 부여한 STAGE의 식별자 |
-| `DATABASE_ID` | LONG | 논리 DB 식별자 |
 | `OWNER_NAME` | VARCHAR | STAGE 소유자 |
 | `STAGE_NAME` | VARCHAR | STAGE 이름 |
 | `GRANTOR_NAME` | VARCHAR | 권한을 부여한 계정 |
@@ -379,12 +380,23 @@ FROM M$SYS_STAGES WHERE CAN_WRITE = 1 ORDER BY OWNER_NAME, NAME;
 SELECT S.OWNER_NAME, S.NAME, S.ENABLED, S.ACCESS_MODE,
        G.GRANTEE_NAME, G.PRIVILEGE
 FROM M$SYS_STAGES S JOIN M$SYS_STAGE_GRANTS G
-  ON S.DATABASE_ID = G.DATABASE_ID AND S.STAGE_ID = G.STAGE_ID
+  ON S.STAGE_ID = G.STAGE_ID
 WHERE S.OWNER_NAME = 'SYS' AND S.NAME = 'REPORTS'
 ORDER BY G.GRANTEE_NAME, G.PRIVILEGE;
 ```
 
 [첫 실습](/kr/dbms/stage/quick-start/) 직후에는 ANALYST의 READ와 WRITE가 각각 한 행입니다. 모드를 READ ONLY로 바꿔도 WRITE 기록은 남습니다. `CAN_WRITE`는 이 조회를 실행하는 계정 기준이므로 ANALYST의 실효 권한은 ANALYST로 접속해서 확인하세요.
+
+## M$SYS_STAGE_USAGE {#stage-usage}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+```sql
+SELECT OWNER_ID, USED_BYTES, RESERVED_BYTES, USER_QUOTA, TOTAL_QUOTA
+FROM M$SYS_STAGE_USAGE ORDER BY OWNER_ID;
+```
+
+모든 열은 LONG입니다. OWNER_ID는 소유자 ID, 나머지는 순서대로 사용량·예약량·사용자 한도·전체 한도(바이트)입니다. SYS는 소유자별, 일반 계정은 자신의 합계만 봅니다. [관리형 저장 공간](/kr/dbms/stage/usage/)
 
 ## M$RETENTION
 

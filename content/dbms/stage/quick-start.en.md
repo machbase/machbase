@@ -1,10 +1,10 @@
 ---
 type: dbms
-title: "Your first stage"
-weight: 10
+title: External tutorial · Share a sensor CSV
+weight: 35
 toc: true
 description: "Share a three-row CSV and export two sensor averages to Parquet. Optionally keep a copy in a TAG table."
-nextstep: stage/manage
+nextstep: stage/listing
 aliases:
   - /dbms/files/stage/quick-start/
 ---
@@ -13,9 +13,7 @@ aliases:
 
 {{< dbms-path "Exercise" "SYS shares files" "ANALYST queries" "M1 · 22.0 / M2 · 25.0" "Save avg.parquet" >}}
 
-Connect as SYS and as an existing user named ANALYST in the same logical database. Start in a
-practice database where the example names are unused. Each download contains the SQL shown for that
-step.
+Connect as SYS and an existing ANALYST on a test instance. Ensure SYS owns no PLC_DATA or REPORTS stage. Names apply across logical databases. Downloads are provided for each step.
 
 ## 1. Prepare the source on the server {#prepare}
 
@@ -57,16 +55,10 @@ Keep the input read-only. Grant both privileges on REPORTS so the analyst can re
 ```sql
 SHOW STAGES;
 DESC STAGE SYS.PLC_DATA;
-LIST STAGE SYS.PLC_DATA PREFIX 'part-' LIMIT 100;
 SELECT RELATIVE_PATH, ENTRY_TYPE FROM '@SYS.PLC_DATA/' ORDER BY RELATIVE_PATH;
 ```
 
-`LIST STAGE` considers matching files at all depths. The final `SELECT` shows one level including
-directories. The `ENTRY_TYPE` of `part-01.csv` is `FILE`.
-[Compare listings](/dbms/stage/listing/#browse)
-
-Check these columns in `SHOW STAGES`. A grantee cannot see `LOCATION` or `PROFILE` in `DESC`. If `machsql -f`
-omits the LIST output, look for `part-01.csv` under `RELATIVE_PATH` in the final SELECT.
+The entry type of `part-01.csv` is FILE. See [folder queries](/dbms/stage/listing/#browse). Compare these columns from SHOW STAGES.
 
 | OWNER_NAME | NAME | ACCESS_MODE | CAN_READ | CAN_WRITE |
 |---|---|---|---:|---:|

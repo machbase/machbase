@@ -1,0 +1,4 @@
+ALTER STAGE @~ ADD DIRECTORY 'archive';
+ALTER STAGE @~ RENAME FILE 'part-01.csv' TO 'archive/part-01.csv';
+
+SELECT RELATIVE_PATH, SIZE_BYTES FROM '@~/archive/' ORDER BY RELATIVE_PATH;

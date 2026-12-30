@@ -1,7 +1,7 @@
 ---
 type: dbms
 title: "Operate and troubleshoot stages"
-weight: 90
+weight: 95
 toc: true
 description: "Diagnose denied access, name conflicts, uncertain writes and disabled stages after a restore."
 nextstep: files
@@ -12,7 +12,7 @@ aliases:
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
 If a file worked yesterday, start with these checks in the
-**affected account and logical database**. An administrator may see different results.
+**affected account and instance**. An administrator may see different results.
 
 ```sql
 SHOW STAGES;
@@ -23,8 +23,8 @@ WHERE OWNER_NAME = 'SYS' AND NAME = 'PLC_DATA';
 
 | Result | Next step |
 |---|---|
-| No rows | Check the database and owner. Ask the administrator to check the definition and grants. |
-| `ENABLED=0` | Check the [logical restore](#restore). Even SYS cannot open files through this stage. |
+| No rows | Check the instance and owner. Ask the administrator to check the definition and grants. |
+| `ENABLED=0` | Check the [full restore](#restore). Even SYS cannot open files through this stage. |
 | `CAN_READ=0` | Check [ownership and grants](/dbms/stage/privileges/) for READ. |
 | `CAN_READ=1` | Check file name case and access for both the database server and storage account. |
 
@@ -54,33 +54,9 @@ a different ID. Even after READ is granted again, the old statement can fail wit
 `STAGE_CHANGED`. Verify the current owner and grants, close the old statement handle and prepare a
 new one.
 
-## Restart and logical restore {#restore}
+## Checks after restore {#restore}
 
-Stage definitions and grants survive a restart. Database backups exclude external files and profile
-keys. Maintain those separately.
-
-| Operation | Access to external files |
-|---|---|
-| Restore into another logical DB | Disabled by default, including with `REPLACE` alone |
-| Restore with `INCLUDING STAGES` | Enables stages on restore. An unreadable required profile causes the restore to fail. |
-| `MOUNT DATABASE` | No stage file access |
-
-As SYS, verify that each location points to the intended storage on the destination server. Check
-profiles and accounts before restoring. The example restores an existing backup into a
-**new database**.
-
-```sql
-RESTORE DATABASE FACTORY_COPY FROM DISK = '/backup/factory'
-    INCLUDING STAGES;
-USE FACTORY_COPY;
-SELECT OWNER_NAME, NAME, ENABLED, ACCESS_MODE, CAN_READ, CAN_WRITE
-FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
-```
-
-Reinstalling a profile or changing the mode does not enable a disabled definition. After checking
-the destination,
-[restore with INCLUDING STAGES](/dbms/sql/syntax/backup-restore-mount-syntax/#restore) or register
-another valid stage.
+Logical restore leaves instance stages unchanged. After a full restore, [reimport files and register External stages](/dbms/stage/restore/#verify). For `STAGE_QUOTA`, check [usage and reservations](/dbms/stage/usage/).
 
 ## Recover from a partial move {#partial}
 

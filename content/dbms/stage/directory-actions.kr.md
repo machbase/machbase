@@ -65,3 +65,19 @@ ALTER STAGE SYS.LAB_BACKUP DROP DIRECTORY 'review' CASCADE;
 ```
 
 [스토리지별 제약](/kr/dbms/stage/storage/#changes) · [일부만 처리된 경우](/kr/dbms/stage/operations/#partial)
+
+## 개인 폴더를 공유 공간으로 복사 {#personal-tree}
+
+[Internal 실습](/kr/dbms/stage/internal/)에서 USER1이 정리 전에 실행할 수 있는 선택 예제입니다. `archive/`에 실습 CSV만 있고 `snapshot/`은 없는지 먼저 확인하세요. REPORTS의 READ 권한을 받은 사람은 복사본 전체를 읽을 수 있습니다.
+
+```sql
+ALTER STAGE @~ COPY DIRECTORY 'archive' TO '@REPORTS/snapshot';
+SELECT RELATIVE_PATH FROM '@REPORTS/snapshot/' ORDER BY RELATIVE_PATH;
+```
+
+`snapshot/part-01.csv`가 이번 복사본인지 확인한 뒤 해당 파일과 빈 폴더만 정리하세요.
+
+```sql
+ALTER STAGE REPORTS DROP FILE 'snapshot/part-01.csv';
+ALTER STAGE REPORTS DROP DIRECTORY 'snapshot' RESTRICT;
+```
