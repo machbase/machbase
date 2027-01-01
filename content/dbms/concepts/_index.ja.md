@@ -39,3 +39,11 @@ aliases:
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
 [個人・Internal・External](/ja/dbms/stage/) はインスタンスで管理され、USE で DB を切り替えても維持されます。テーブル権限と直接アクセスの DIRECTORY・ENDPOINT 権限は選択した DB で確認します。
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+`file://` は [machsql の PUT・GET](/ja/dbms/reference/command-line-tools/machsql/#transfer-paths) では**クライアント**、[ALTER STAGE … COPY FILE](/ja/dbms/stage/file-actions/#paths) では **DB サーバー**のパスです。
+
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)

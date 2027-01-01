@@ -6,6 +6,8 @@ weight: 30
 description: 서버에 있는 파일에서 필요한 열을 그대로 가져올 때 COPY FROM FILE을 사용합니다.
 ---
 
+[PC 파일 전송과 테이블 적재](/kr/dbms/stage/transfer/#load) · PUT은 파일만 저장합니다. VALIDATE COPY로 검사한 뒤 COPY FROM FILE로 입력하세요.
+
 {{< dbms_since "v9.0.0" >}} Standard
 
 ## 파일은 어느 컴퓨터에 있나요?

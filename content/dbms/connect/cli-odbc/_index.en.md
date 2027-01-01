@@ -508,3 +508,35 @@ int run(SQLHSTMT stmt, SQLCHAR *sql)
 | SHOW STAGES, DESC STAGE, ALTER STAGE … FILE / DIRECTORY | 512 (SELECT) |
 
 Type 30 is unused. Fetch the row for [file operations](/dbms/sql/syntax/stage-syntax/#file-actions) and inspect STATUS and MESSAGE. [JDBC pagination](/dbms/stage/listing/#jdbc-pages)
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[Sample ZIP and setup](/dbms/connect/stage-transfer/#run) · [c/transfer.c](/assets/dbms/stage/transfer/c/transfer.c)
+
+Use a statement handle with no prepared SQL. ODBC uses Machbase extensions. Check the return code separately from the byte count and use SQLGetDiagRec on failure. Use SQLStagePutFileW / SQLStageGetFileW and SQLStagePutOpenW / SQLStageGetOpenW variants for UTF-16 paths.
+
+- `SQLStagePutOpen` → `SQLStagePutData` → `SQLStagePutClose`. Use -1 for unknown size. Skip Data for empty files.
+- `SQLStageGetOpen` → `SQLStageGetData` → `SQLStageGetClose`. Read until SQL_NO_DATA. To abandon a transfer use `SQLStageAbort` on that handle.
+
+```c
+SQLBIGINT sent = 0, received = 0;
+SQLRETURN rc = SQLStagePutFile(stmt, (SQLCHAR *)"sensor.csv",
+                              (SQLCHAR *)"@~/c.csv", &sent);
+if (SQL_SUCCEEDED(rc)) {
+    rc = SQLStageGetFile(stmt, (SQLCHAR *)"@~/c.csv",
+                         (SQLCHAR *)"c-copy.csv", &received);
+}
+```
+
+Run the complete example from the extracted folder.
+
+```bash
+gcc c/transfer.c -I"$MACHBASE_HOME/include" -L"$MACHBASE_HOME/lib" \
+  -lmachbasecli_dll -o stage-c
+MACHBASE_CONNECTION_STRING="SERVER=$MACH_HOST;PORT_NO=$MACH_PORT;UID=$MACH_USER;PWD=$MACHBASE_PASSWORD;CONNTYPE=1" \
+LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./stage-c
+```
+
+[Transfer errors and recovery](/dbms/stage/transfer-errors/)

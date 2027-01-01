@@ -11,6 +11,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+[PUT・GET の失敗と完了確認](/ja/dbms/stage/transfer-errors/)
+
 昨日まで読めたファイルを開けない場合は、**問題が発生したアカウントとインスタンス** で次を確認します。管理者では表示内容が異なることがあります。
 
 ```sql

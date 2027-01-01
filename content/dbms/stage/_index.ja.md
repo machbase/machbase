@@ -11,6 +11,15 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)
+
+| 転送方向 | 方法 |
+|---|---|
+| PC → STAGE | [PUT](/ja/dbms/reference/command-line-tools/machsql/#put) |
+| STAGE → PC | [GET](/ja/dbms/reference/command-line-tools/machsql/#get) |
+| DB サーバー ↔ ステージ、ステージ間 | [ALTER STAGE … COPY FILE](/ja/dbms/stage/file-actions/) |
+| ファイル → テーブル | [VALIDATE COPY → COPY FROM FILE](/ja/dbms/stage/transfer/#load) |
+
 [最初の CSV を個人領域に保存](/ja/dbms/stage/first/)し、共有するファイルだけ名前付きステージにコピーします。既存のサーバーフォルダーや S3 の接続は SYS が登録します。
 
 | ステージ | パス | 作成と既定モード | 共有 |
@@ -61,17 +70,20 @@ ANALYST が `@PLC_DATA/…` と書くと **ANALYST 所有**のステージを探
 
 {{< dbms-cards >}}
 stage/first|最初の CSV|個人領域で作成
+stage/transfer|PC からの転送|38 バイトの CSV で PUT と GET を実行
 stage/internal|共有|2 アカウントで権限付与と取り消し
 stage/manage|External 登録|所有者の指定と場所の変更
 stage/storage|保存先|ローカル、NAS、S3 など
 stage/quick-start|センサー実習|CSV 共有と Parquet 出力
 stage/listing|一覧取得|SELECT で探索・検索・集計
-stage/usage|容量と上限|上限超過の解決
-stage/restore|バックアップと復元|別途保管するファイル
 stage/privileges|アクセス権|実効権限の確認と書き込みの一時停止
 stage/file-actions|ファイル操作|コピーを別のステージに移動
 stage/directory-actions|ディレクトリ操作|RESTRICT と CASCADE の違い
 stage/backup|取り込みとバックアップ|09 章の CSV を準備
+stage/sdk|アプリからの転送|ファイル・ストリーム・チャンク
+stage/usage|容量と上限|上限超過の解決
+stage/restore|バックアップと復元|別途保管するファイル
+stage/transfer-errors|転送エラー|応答消失・中断・互換性
 stage/operations|運用とトラブル対処|再試行の判断と復元後の確認
 {{< /dbms-cards >}}
 

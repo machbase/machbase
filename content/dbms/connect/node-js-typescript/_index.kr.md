@@ -980,3 +980,29 @@ async function run(conn, sql) {
 ```
 
 Promise와 콜백을 모두 사용할 수 있습니다. 연결 전체에서 현재 실행 중인 요청을 취소하려면 `conn.cancel()`을 사용합니다.
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[실습 ZIP과 접속 설정](/kr/dbms/connect/stage-transfer/#run) · [node/transfer.js](/assets/dbms/stage/transfer/node/transfer.js)
+
+`@machbase/ts-client`의 연결에서 async 함수로 실행합니다. 반환값은 bigint입니다. 바이너리 스트림은 Buffer를 전달하며, 전송 취소는 `conn.cancel()`을 사용합니다. [TypeScript 콜백 예제](/assets/dbms/stage/transfer/node/transfer.ts)는 `conn.putFile(local, remote, callback)`을 사용합니다.
+
+```js
+const db = conn.promise();
+const sent = await db.putFile("sensor.csv", "@~/node.csv");
+const received = await db.getFile("@~/node.csv", "node-copy.csv");
+await db.putStream(input, "@~/node.bin");
+await db.getStream("@~/node.bin", output);
+```
+
+ZIP을 푼 폴더에서 다음 명령으로 전체 예제를 실행합니다.
+
+```bash
+node node/transfer.js
+npx tsc --target ES2020 --module commonjs --strict --skipLibCheck --outDir compiled node/transfer.ts
+node compiled/transfer.js
+```
+
+[전송 실패와 복구](/kr/dbms/stage/transfer-errors/)

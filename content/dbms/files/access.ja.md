@@ -51,3 +51,11 @@ SELECT COUNT(*) FROM READ('@SYS.REPORTS/m1.parquet');
 ```
 
 COUNT は 2 です。再実行時は出力名を 2 か所とも変更します。入力と出力には異なる種類の場所も使えます。
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+`file://` は [machsql の PUT・GET](/ja/dbms/reference/command-line-tools/machsql/#transfer-paths) では**クライアント**、[ALTER STAGE … COPY FILE](/ja/dbms/stage/file-actions/#paths) では **DB サーバー**のパスです。
+
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)

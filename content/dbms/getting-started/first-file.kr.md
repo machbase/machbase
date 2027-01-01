@@ -9,6 +9,8 @@ nextstep: ingestion/validate-load
 
 {{< dbms_since "v9.0.0" >}} 이 실습은 Standard Edition에서 DB 서버가 읽을 수 있는 CSV 파일로 진행합니다.
 
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/)
+
 서버에 파일을 놓을 수 없다면 [개인 공간에서 첫 CSV 만들기](/kr/dbms/stage/first/)로 시작하세요.
 
 ## 1. 서버에 파일 준비

@@ -9,6 +9,8 @@ nextstep: stage/internal
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/)
+
 [첫 실습](/kr/dbms/stage/first/)에서 만든 파일을 같은 계정으로 옮깁니다. 명령의 대상은 `@~`, 파일 경로는 작은따옴표로 감싼 문자열입니다.
 
 [11-archive.sql](/assets/dbms/stage/11-archive.sql)

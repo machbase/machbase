@@ -105,3 +105,35 @@ settings.
 | HTTP(S), FTP(S), TFTP | Only a single named file as a COPY FILE source. |
 
 Copying `old/` on S3 excludes `old2/`. Ambiguous keys or missing conditional operations can block changes. [Source left after a move](/dbms/stage/operations/#partial)
+
+## PUT / GET {#transfer}
+
+The DB server connects to storage. Clients need no local NAS mount or S3 keys. External defaults to READ ONLY.
+
+| STAGE | PUT | GET |
+|---|---|---|
+| `@~` | Owner | Owner |
+| Internal / Local / NAS | READ WRITE + WRITE | READ |
+| S3 / MinIO | READ WRITE + WRITE | READ |
+| HTTP(S) / FTP(S) / TFTP | — | READ |
+
+Create parent folders first for Local, NAS, personal and Internal stages. S3 uses key prefixes. SYS registers a server profile below. Require HTTPS, conditional creation and object read/write access. Listing requires list permission too.
+
+```sql
+CREATE STAGE S3_DATA LOCATION 's3://factory-data/production/'
+    PROFILE 'factory-writer' READ WRITE;
+GRANT READ, WRITE ON STAGE S3_DATA TO ALICE;
+```
+
+Run in machsql as ALICE. The full key is `production/2026/sensor.csv`. S3 PUT allows 10,000 parts of 16 MiB per file (156.25 GiB).
+
+```text
+PUT ./sensor.csv @SYS.S3_DATA/2026/sensor.csv;
+GET @SYS.S3_DATA/2026/sensor.csv ./s3-copy.csv;
+```
+
+Read-only remote protocols require an exact file path instead of directory browsing. Use an account with READ on FEED.
+
+```text
+GET @SYS.FEED/part-01.csv ./web-copy.csv;
+```

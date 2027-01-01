@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/dfq/clients/
 ---
 
+[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/) · [Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/)
+
 {{< dbms_since "v9.0.0" >}}
 
 Applications receive SELECT rows from `READ`, the number of rows saved by COPY, and the summary

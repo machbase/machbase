@@ -4,7 +4,7 @@ title: "백업·복원과 파일 보존"
 weight: 87
 toc: true
 description: "논리 DB 복원과 전체 복원에서 정의, 권한, 파일이 어떻게 달라지는지 확인합니다."
-nextstep: stage/operations
+nextstep: stage/transfer-errors
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -37,3 +37,7 @@ FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 1. 개인·Internal 파일은 별도로 보관한 사본에서 [다시 반입](/kr/dbms/stage/backup/#backup)합니다. 이전 세대 디렉터리를 직접 연결하지 마세요.
 2. `ENABLED=0`인 External은 SYS도 열 수 없습니다. 서버 경로와 프로필을 확인하고 새로 등록한 뒤 권한을 부여합니다. 같은 이름이 필요하면 의존 뷰의 정의를 먼저 보관하고 뷰와 기존 등록을 정리한 후 STAGE와 뷰를 다시 만듭니다.
 3. 실제 사용 계정으로 폴더 목록과 표본 파일의 값을 대조합니다. [이전 문법 전환](/kr/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
+
+## GET → PUT {#preserve}
+
+복원 전에 [GET](/kr/dbms/stage/transfer/)으로 필요한 파일을 별도 저장소에 보관하고 내용을 대조합니다. 스냅샷 복구 전에는 전송을 완료하거나 취소하세요. 복원 뒤 폴더를 준비하고 PUT으로 다시 올립니다. ROLLBACK은 완료된 전송을 되돌리지 않습니다.

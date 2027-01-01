@@ -12,6 +12,8 @@ aliases:
   - /dbms-9.0/application-integration/data-input-load-export/
 ---
 
+[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/) · [Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/)
+
 {{< dbms_since >}}
 
 To import temperature logs or send them to another system, first identify **which process opens the file**. For some commands entered in `machsql` on a laptop, the server must be able to resolve the path itself.
@@ -21,6 +23,7 @@ To import temperature logs or send them to another system, first identify **whic
 | Current data location | Start with |
 |---|---|
 | Sensor collector memory | [Single SQL statement](#sql-insert) or [continuous Append](#append) |
+| Share or query a local file | [PUT → READ](/dbms/stage/transfer/) or [SDK transfer](/dbms/connect/stage-transfer/) |
 | CSV on an application host or operator's PC | [machloader](#import-machloader) or [CSV tools](#import-csvimport) |
 | File accessible directly to the DBMS | [Validate and load](#validate-file), [LOAD DATA INFILE](#load-data-infile) |
 | Query result in Machbase | [Export to a file](#export) |

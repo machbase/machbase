@@ -13,7 +13,7 @@ Start in a practice database with no conflicting table names. Run each shared se
 
 Explore a sample in your browser, then load it into a standalone DBMS with the setup SQL.
 If you loaded the same tables in Neo, go straight to the analysis.
-The six exercises are followed by 25 focused recipes.
+The six exercises are followed by 26 focused recipes.
 
 [All exercise files](/assets/examples/all.zip) · [Use the same data in Neo dashboards](/neo/cookbook/)
 
@@ -22,6 +22,7 @@ The six exercises are followed by 25 focused recipes.
 ## Diagnose equipment on a production line {#diagnose-equipment-on-a-production-line}
 
 {{< dbms-cards >}}
+cookbook/stage-transfer|Convert a local CSV to Parquet|Upload with PUT, convert and download with GET
 cookbook/latest|What is each motor’s temperature now?|Get the latest reading for two motors whose timestamps differ.
 cookbook/temperature-delta|How much has the temperature changed?|See which previous row LAG selects for each motor.
 cookbook/spike|Which machines need attention?|Find readings where the rise or fall reaches a threshold.

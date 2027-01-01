@@ -8,6 +8,8 @@ aliases:
   - /dbms-9.0/reference/command-line-tools/
 ---
 
+PUT·GET은 [machsql 내장 명령](/kr/dbms/reference/command-line-tools/machsql/#put)입니다. 앱에서는 전용 API를 호출합니다. [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
+
 {{< dbms_since >}}
 
 명령행 도구는 **운영체제 터미널**에서 실행합니다. `Mach>`가 보인다면 SQL 클라이언트 안입니다.

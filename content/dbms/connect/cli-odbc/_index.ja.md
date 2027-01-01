@@ -465,3 +465,35 @@ int run(SQLHSTMT stmt, SQLCHAR *sql)
 | SHOW STAGES, DESC STAGE, ALTER STAGE … FILE / DIRECTORY | 512 (SELECT) |
 
 旧番号 30 は未使用です。[ファイル操作](/ja/dbms/sql/syntax/stage-syntax/#file-actions)では結果行の STATUS と MESSAGE を確認します。[JDBC ページ移動](/ja/dbms/stage/listing/#jdbc-pages)
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[サンプル ZIP と設定](/ja/dbms/connect/stage-transfer/#run) · [c/transfer.c](/assets/dbms/stage/transfer/c/transfer.c)
+
+SQL を準備していないハンドルで使う Machbase 独自の ODBC 拡張です。戻り値と転送量を別々に確認し、失敗時は SQLGetDiagRec を使用します。UTF-16 パスには SQLStagePutFileW / SQLStageGetFileW、SQLStagePutOpenW / SQLStageGetOpenW 版を使います。
+
+- `SQLStagePutOpen` → `SQLStagePutData` → `SQLStagePutClose`。サイズ不明は -1、空ファイルは Data を省略します。
+- `SQLStageGetOpen` → `SQLStageGetData` → `SQLStageGetClose`。SQL_NO_DATA まで読み、中断時は同じハンドルで `SQLStageAbort` を呼びます。
+
+```c
+SQLBIGINT sent = 0, received = 0;
+SQLRETURN rc = SQLStagePutFile(stmt, (SQLCHAR *)"sensor.csv",
+                              (SQLCHAR *)"@~/c.csv", &sent);
+if (SQL_SUCCEEDED(rc)) {
+    rc = SQLStageGetFile(stmt, (SQLCHAR *)"@~/c.csv",
+                         (SQLCHAR *)"c-copy.csv", &received);
+}
+```
+
+展開先のフォルダーで実行します。
+
+```bash
+gcc c/transfer.c -I"$MACHBASE_HOME/include" -L"$MACHBASE_HOME/lib" \
+  -lmachbasecli_dll -o stage-c
+MACHBASE_CONNECTION_STRING="SERVER=$MACH_HOST;PORT_NO=$MACH_PORT;UID=$MACH_USER;PWD=$MACHBASE_PASSWORD;CONNTYPE=1" \
+LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./stage-c
+```
+
+[転送失敗と復旧](/ja/dbms/stage/transfer-errors/)

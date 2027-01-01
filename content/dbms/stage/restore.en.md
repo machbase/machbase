@@ -4,7 +4,7 @@ title: "Backups, restores and file retention"
 weight: 87
 toc: true
 description: "Compare stage definitions, grants and files after logical and full restores."
-nextstep: stage/operations
+nextstep: stage/transfer-errors
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -37,3 +37,7 @@ FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 1. [Reimport](/dbms/stage/backup/#backup) personal and Internal files from independent copies. Do not attach an old generation directly.
 2. Even SYS cannot open an External stage with `ENABLED=0`. Verify the path and profile, register a new stage and grant access. To reuse a name, save dependent view definitions, remove those views and the old registration, then recreate the stage and views.
 3. Check listings and sample values as the intended user. [Migrate earlier syntax](/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
+
+## GET → PUT {#preserve}
+
+Before restore, use [GET](/dbms/stage/transfer/) to preserve and verify files on independent storage. Finish or cancel transfers before snapshot recovery. Recreate folders and upload with PUT after restore. ROLLBACK cannot undo completed transfers.

@@ -12,7 +12,7 @@ description: "分足と気配値、障害直前の負荷、電力量、走行距
 ## 同じデータを SQL で分析する {#sectors}
 
 ブラウザーでサンプルを確認し、準備 SQL で単体 DBMS に投入します。
-Neo で同じ表に投入済みの場合は分析から始めます。6 つの分野別演習のあとに個別の SQL を学ぶ 25 の例があります。
+Neo で同じ表に投入済みの場合は分析から始めます。6 つの分野別演習のあとに個別の SQL を学ぶ 26 の例があります。
 
 [演習ファイル一式 ZIP](/assets/examples/all.zip) · [同じデータで Neo のダッシュボードを作成](/ja/neo/cookbook/)
 
@@ -21,6 +21,7 @@ Neo で同じ表に投入済みの場合は分析から始めます。6 つの�
 ## 生産ラインの設備診断 {#diagnose-equipment-on-a-production-line}
 
 {{< dbms-cards >}}
+cookbook/stage-transfer|PC の CSV を Parquet に変換|PUT で送り、変換後に GET で取得
 cookbook/latest|各モーターの現在の温度は？|測定時刻の異なる 2 台について、それぞれの最新値を取得します。
 cookbook/temperature-delta|直前の温度からの変化量は？|モーターごとに LAG が参照する直前の行を確認します。
 cookbook/spike|点検が必要な機器は？|上昇幅または低下幅が設定値以上の測定だけを抽出します。

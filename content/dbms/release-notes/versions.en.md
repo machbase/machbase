@@ -13,6 +13,7 @@ description: Start with the release series you run. Check the minimum patch leve
 - Explore [time series analysis](/dbms/query/), [file queries and exports](/dbms/files/), and [vector and knowledge search](/dbms/ai-search/) by task.
 - Regular accounts can use [personal storage `@~`](/dbms/stage/first/) and [Internal stages](/dbms/stage/internal/). Stages and grants are instance-wide. [Listing and restore changes](/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 - [ALTER STAGE](/dbms/sql/syntax/stage-syntax/#file-actions) copies, moves and deletes files and directories and creates folders. Try the [backup tutorial](/dbms/stage/backup/).
+- [Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/)
 - [Browse stage files](/dbms/stage/listing/) with SELECT, match file names and sum file sizes.
 - Retest [SQL request boundaries](/dbms/sql/syntax/#one-statement), [error classification](/dbms/reference/sqlstate/), [date and time types](/dbms/sql/types/), and [read and write boundaries](/dbms/architecture/visibility/).
 - Set [`TCP_LINGER_TIMEOUT`](/dbms/reference/configuration/configuration/#tcp-linger-timeout) to control how long the server waits for pending sends at TCP close. Omitting it preserves immediate close.

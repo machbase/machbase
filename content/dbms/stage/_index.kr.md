@@ -11,6 +11,15 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
+
+| 파일 이동 방향 | 방법 |
+|---|---|
+| PC → STAGE | [PUT](/kr/dbms/reference/command-line-tools/machsql/#put) |
+| STAGE → PC | [GET](/kr/dbms/reference/command-line-tools/machsql/#get) |
+| DB 서버 ↔ STAGE, STAGE ↔ STAGE | [ALTER STAGE … COPY FILE](/kr/dbms/stage/file-actions/) |
+| 파일 → 테이블 | [VALIDATE COPY → COPY FROM FILE](/kr/dbms/stage/transfer/#load) |
+
 첫 CSV는 [개인 공간에 저장](/kr/dbms/stage/first/)하세요. 다른 사람과 나눌 때는 이름 있는 공간으로 복사합니다. 기존 서버 폴더나 S3를 연결할 때만 SYS의 등록이 필요합니다.
 
 | STAGE | 경로 | 생성과 기본 모드 | 공유 |
@@ -63,17 +72,20 @@ ANALYST가 `@PLC_DATA/…`를 쓰면 **ANALYST 소유**의 PLC_DATA를 찾습니
 
 {{< dbms-cards >}}
 stage/first|첫 실습|내 공간에서 CSV 만들기
+stage/transfer|PC 파일 올리고 받기|38바이트 CSV로 PUT과 GET 실행
 stage/internal|팀과 공유|두 계정으로 공유와 권한 회수 확인
 stage/manage|External 등록|소유자 지정과 위치 교체
 stage/storage|저장소 연결|서버, NAS, S3와 원격 서버
 stage/quick-start|센서 실습|서버 CSV를 공유하고 Parquet 반출
 stage/listing|파일 목록 조회|SELECT로 폴더 탐색, 검색, 집계
-stage/usage|사용량과 한도|용량 초과 해결
-stage/restore|백업과 복원|보관할 파일과 복원 범위
 stage/privileges|접근 권한|실효 권한 확인과 쓰기 일시 중지
 stage/file-actions|파일 복사·이동·삭제|사본을 만들어 다른 STAGE로 옮기기
 stage/directory-actions|디렉터리 관리|빈 폴더와 전체 트리 삭제 비교
 stage/backup|반입과 백업 실습|09장 센서 보고서에 쓸 CSV 준비
+stage/sdk|앱에서 전송|파일, 스트림, 청크 선택
+stage/usage|사용량과 한도|용량 초과 해결
+stage/restore|백업과 복원|보관할 파일과 복원 범위
+stage/transfer-errors|전송 오류 복구|완료 응답 유실, 취소, 호환성
 stage/operations|운영과 문제 해결|재시도 판단과 복원 후 점검
 {{< /dbms-cards >}}
 

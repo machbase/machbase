@@ -393,3 +393,9 @@ ORDER BY RELATIVE_PATH LIMIT 100;
 이전에는 `RESTORE DATABASE D FROM DISK = '/backup/d' INCLUDING STAGES;`로 비활성 정의를 복원 시 활성화했습니다. 지금은 이 옵션을 지정하면 구문 오류입니다. 옵션을 빼고 현재 인스턴스의 정의와 권한을 확인하세요.
 
 논리 DB 복원은 현재 인스턴스의 STAGE와 권한을 유지합니다. 전체 복원은 개인·Internal 공간을 비우고 External을 비활성화합니다. 파일은 별도로 보관하세요. 마운트에서는 파일 접근이 차단됩니다. [복원 후 점검](/kr/dbms/stage/restore/#verify)
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+전송을 지원하는 Standard 서버와 클라이언트가 필요합니다. CMI 4.0.5만으로 지원 여부를 판별할 수 없습니다. [로그인 협상과 미지원 오류](/kr/dbms/stage/transfer-errors/#support)

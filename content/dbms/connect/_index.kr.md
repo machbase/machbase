@@ -14,6 +14,8 @@ aliases:
   - /dbms-9.0/application-integration/
 ---
 
+[Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · 전송을 지원하는 Standard 서버와 클라이언트가 필요합니다. CMI 4.0.5만으로 지원 여부를 판별할 수 없습니다. [로그인 협상과 미지원 오류](/kr/dbms/stage/transfer-errors/#support)
+
 {{< dbms_since >}}
 
 **테이블 생성 없이 첫 연결을 확인**하려면 아래에서 언어를 선택하세요.

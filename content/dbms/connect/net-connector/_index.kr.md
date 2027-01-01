@@ -1365,3 +1365,26 @@ finally { stop.Cancel(); await timer; }
 cmd.CommandText = "SELECT 1";
 Console.WriteLine(cmd.ExecuteScalar());
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[실습 ZIP과 접속 설정](/kr/dbms/connect/stage-transfer/#run) · [dotnet/Program.cs](/assets/dbms/stage/transfer/dotnet/Program.cs)
+
+MachConnector40, MachConnector40-full-API와 Universal의 MachConnection을 사용합니다. Universal에서 Protocol=4.0 또는 4.0-full을 선택하세요. auto·auto-full은 선택된 공급자가 지원해야 합니다. 예제는 .NET 8용 Universal DLL을 `dotnet/`로 복사하고 [프로젝트](/assets/dbms/stage/transfer/dotnet/Stage.csproj)를 실행합니다.
+
+```csharp
+long sent = conn.PutFile("sensor.csv", "@~/dotnet.csv");
+long received = conn.GetFile("@~/dotnet.csv", "dotnet-copy.csv");
+conn.PutStream(input, "@~/dotnet.bin");
+conn.GetStream("@~/dotnet.bin", output);
+```
+
+ZIP을 푼 폴더에서 다음 명령으로 전체 예제를 실행합니다.
+
+```bash
+dotnet run --project dotnet/Stage.csproj
+```
+
+[전송 실패와 복구](/kr/dbms/stage/transfer-errors/)

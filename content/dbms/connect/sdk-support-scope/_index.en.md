@@ -16,6 +16,8 @@ aliases:
   - /dbms-9.0/reference/support-scope-constraints/sdk/
 ---
 
+[Native SDK transfers](/dbms/connect/stage-transfer/) · Use a transfer-capable Standard server and client. CMI 4.0.5 alone does not indicate support. [Login negotiation and errors](/dbms/stage/transfer-errors/#support)
+
 {{< dbms_since >}}
 
 ## Which columns should I check? {#which-columns-should-i-check}

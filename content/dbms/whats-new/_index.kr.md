@@ -38,6 +38,7 @@ ai-search|기술 문서 검색|키워드, 벡터, 관계 탐색으로 정비 근
 - **위치 공유** [STAGE](/kr/dbms/stage/)에 저장소를 등록하고 사용자별로 읽기와 쓰기를 허용합니다. `@SYS.PLC_DATA/part-01.csv`처럼 소유자와 이름으로 원본을 지정합니다.
 - [ALTER STAGE](/kr/dbms/sql/syntax/stage-syntax/#file-actions)로 파일과 디렉터리를 복사·이동·삭제하고 폴더를 만듭니다. [반입과 백업 실습](/kr/dbms/stage/backup/)에서 결과를 확인하세요.
 - [개인 공간 `@~`](/kr/dbms/stage/first/)과 [Internal](/kr/dbms/stage/internal/)을 일반 계정으로 사용합니다. STAGE와 권한은 인스턴스 전역입니다. [목록 조회와 복원 변경점](/kr/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
+- [내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
 - [파일 목록 처리](/kr/dbms/stage/listing/)에서 STAGE 폴더를 SELECT로 열고 파일명으로 검색하거나 크기를 합산합니다.
 - **파일 조회** [READ](/kr/dbms/files/read/)로 테이블에 넣기 전 파일의 구조를 확인합니다. 같은 방식의 [여러 URI](/kr/dbms/files/read/multiple-files/)를 함께 읽을 수 있습니다.
 - **원본 바이트** [MCAP 이미지](/kr/dbms/cookbook/mcap-image/)를 문자열 변환 없이 읽습니다.

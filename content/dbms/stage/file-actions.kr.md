@@ -9,6 +9,8 @@ nextstep: stage/directory-actions
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+`file://`는 [machsql PUT·GET](/kr/dbms/reference/command-line-tools/machsql/#transfer-paths)에서 **클라이언트** 경로이고, [ALTER STAGE … COPY FILE](/kr/dbms/stage/file-actions/#paths)에서는 **DB 서버** 경로입니다.
+
 매일 들어오는 CSV의 원본은 보관하고 사본으로 작업해 보겠습니다. [백업 실습](/kr/dbms/stage/backup/#prepare) 3단계의 B로 실행합니다. 아래에서는 사본만 변경합니다.
 
 ## 1. 사본 만들기 {#copy}
@@ -59,7 +61,7 @@ ALTER STAGE SYS.LAB_BACKUP DROP FILE IF EXISTS 'review.csv';
 | COPY FILE | `'file:///data/lab/import/part-01.csv'` | `'2026/a.csv'` |
 | COPY FILE | `'2026/a.csv'` | `'file:///data/lab/export/a.csv'` |
 
-`file://`는 DB 서버 경로입니다. 공백은 URI에서 `%20`으로 씁니다. 직접 URI는 COPY FILE의 한쪽에만 허용됩니다. 원격 URI는 STAGE에 등록하세요.
+이 SQL의 `file://`는 DB 서버 경로입니다. 공백은 URI에서 `%20`으로 씁니다. 직접 URI는 COPY FILE의 한쪽에만 허용됩니다. 원격 URI는 STAGE에 등록하세요.
 
 로컬과 NAS는 대상 부모 폴더가 필요합니다. 기존 대상, 빈 경로, 루트 자체, 상위 경로 이탈, 와일드카드, 같은 실제 파일을 가리키는 경로는 거부됩니다.
 

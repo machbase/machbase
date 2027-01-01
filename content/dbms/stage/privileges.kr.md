@@ -29,6 +29,8 @@ aliases:
 | 작업 | STAGE 권한 | 추가 조건 |
 |---|---|---|
 | [SELECT](/kr/dbms/stage/listing/#browse) | READ | 저장소에서 목록 조회 허용 |
+| PUT | WRITE | READ WRITE 모드. 이미 있는 파일은 교체하지 않음 |
+| GET | READ | PC 대상 폴더에 쓰기 권한 필요 |
 | `READ()`, 스키마 확인 | READ | 원본 읽기 가능 |
 | `VALIDATE COPY`, `COPY … FROM FILE` | READ | 대상 테이블의 INSERT |
 | `COPY … TO FILE` | WRITE | READ WRITE 모드, 입력 조회 권한과 저장소 쓰기 권한 |
@@ -85,32 +87,34 @@ GRANT WRITE ON STAGE REPORTS TO ANALYST;
 ```
 
 - `READ ONLY`에서 `GRANT READ, WRITE`를 실행하면 문장 전체가 실패합니다. READ도 새로 부여되지 않습니다.
-- 변경은 다음 실행과 다음 파일 열기부터 적용됩니다. 이미 시작한 전송은 완료될 수 있습니다.
+- 변경은 다음 실행과 다음 파일 열기부터 적용됩니다. PUT·GET은 전송 중에도 권한을 재확인합니다. 권한 회수나 READ ONLY 전환으로 전송이 중단될 수 있으며 PUT은 파일 공개 직전에도 검사합니다. 이미 열려 있는 서버 측 작업은 완료될 수 있습니다.
 - 공유 뷰와 준비된 SQL도 실행자의 현재 권한을 확인합니다. `M$SYS_STAGES`에서 실효 권한을, `M$SYS_STAGE_GRANTS`에서 [직접 부여한 권한](/kr/dbms/reference/system-catalog/meta/#stage-grants)을 확인하세요.
 
-## SYS와 SJKIM의 공유 실습 {#share}
+[SYS가 ALICE에게 PC 전송 권한을 부여하는 실습](/kr/dbms/stage/transfer/#share)
 
-SYS의 `@~`는 SYS 전용입니다. 권한은 STAGE 전체에 적용되므로 공유할 파일만 담을 새 MYSTAGE를 준비합니다. 기존 SJKIM 계정과 사용하지 않는 이름으로 시작하세요.
+## SYS와 ALICE의 공유 실습 {#share}
+
+SYS의 `@~`는 SYS 전용입니다. 권한은 STAGE 전체에 적용되므로 공유할 파일만 담을 새 MYSTAGE를 준비합니다. 기존 ALICE 계정과 사용하지 않는 이름으로 시작하세요.
 
 ### 1. SYS
 
 ```sql
 CREATE STAGE MYSTAGE;
 -- ALTER STAGE MYSTAGE COPY FILE '@~/data.csv' TO 'data.csv';
-GRANT READ, WRITE ON STAGE SYS.MYSTAGE TO SJKIM;
+GRANT READ, WRITE ON STAGE SYS.MYSTAGE TO ALICE;
 SELECT PRIVILEGE FROM M$SYS_STAGE_GRANTS
-WHERE OWNER_NAME = 'SYS' AND STAGE_NAME = 'MYSTAGE' AND GRANTEE_NAME = 'SJKIM'
+WHERE OWNER_NAME = 'SYS' AND STAGE_NAME = 'MYSTAGE' AND GRANTEE_NAME = 'ALICE'
 ORDER BY PRIVILEGE;
 ```
 
 `data.csv`가 있고 공유해도 될 때만 주석을 풉니다. 결과는 READ, WRITE 두 행입니다. READ ONLY에서 WRITE를 포함하면 GRANT 전체가 실패합니다.
 
-### 2. SJKIM
+### 2. ALICE
 
 ```sql
-COPY (SELECT CAST(7 AS LONG) AS ID) TO FILE '@SYS.MYSTAGE/sjkim.csv' FORMAT CSV;
+COPY (SELECT CAST(7 AS LONG) AS ID) TO FILE '@SYS.MYSTAGE/alice.csv' FORMAT CSV;
 SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES FROM '@SYS.MYSTAGE/' ORDER BY RELATIVE_PATH;
-SELECT ID FROM READ('@SYS.MYSTAGE/sjkim.csv', 'header=true');
+SELECT ID FROM READ('@SYS.MYSTAGE/alice.csv', 'header=true');
 ```
 
 결과는 7입니다. 사용량은 소유자인 SYS에 합산됩니다.
@@ -121,14 +125,14 @@ SELECT ID FROM READ('@SYS.MYSTAGE/sjkim.csv', 'header=true');
 
 | SQL | 남는 권한 |
 |---|---|
-| `REVOKE WRITE ON STAGE SYS.MYSTAGE FROM SJKIM;` | 목록과 내용 조회 |
-| `REVOKE READ ON STAGE SYS.MYSTAGE FROM SJKIM;` | 생성과 경로를 아는 파일 삭제. 목록 조회 불가 |
-| `REVOKE READ, WRITE ON STAGE SYS.MYSTAGE FROM SJKIM;` | 없음 (0행) |
+| `REVOKE WRITE ON STAGE SYS.MYSTAGE FROM ALICE;` | 목록과 내용 조회 |
+| `REVOKE READ ON STAGE SYS.MYSTAGE FROM ALICE;` | 생성과 경로를 아는 파일 삭제. 목록 조회 불가 |
+| `REVOKE READ, WRITE ON STAGE SYS.MYSTAGE FROM ALICE;` | 없음 (0행) |
 
-REVOKE는 파일을 지우지 않습니다. 다음 실행과 파일 열기부터 적용되며 진행 중인 전송은 완료될 수 있습니다. SYS가 이번 실습 파일만 삭제하고 비어 있을 때 등록을 제거합니다.
+REVOKE는 파일을 지우지 않습니다. 진행 중인 PUT·GET도 중단될 수 있습니다. SYS가 이번 실습 파일만 삭제하고 비어 있을 때 등록을 제거합니다.
 
 ```sql
-ALTER STAGE SYS.MYSTAGE DROP FILE 'sjkim.csv';
+ALTER STAGE SYS.MYSTAGE DROP FILE 'alice.csv';
 -- ALTER STAGE SYS.MYSTAGE DROP FILE 'data.csv';
 DROP STAGE SYS.MYSTAGE;
 ```

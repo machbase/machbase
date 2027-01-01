@@ -8,6 +8,8 @@ aliases:
   - /dbms-9.0/reference/command-line-tools/
 ---
 
+PUT and GET are [machsql commands](/dbms/reference/command-line-tools/machsql/#put). Applications call dedicated APIs. [Native SDK transfers](/dbms/connect/stage-transfer/)
+
 {{< dbms_since >}}
 
 Run command-line tools in an **operating system terminal**. If you see `Mach>`, you are in the SQL client. Leave it with `EXIT;` or open another terminal to run the command.

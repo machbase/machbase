@@ -9,6 +9,8 @@ nextstep: files/access
 
 {{< dbms_since "v9.0.0" >}} Standard
 
+[CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/) · [PC で PUT・GET を実習](/ja/dbms/stage/transfer/)
+
 センサー CSV の行を選び、平均を Parquet に保存します。**DFQ**（Direct File Query）はファイルをテーブルのように照会します。**DFE**（Direct File Export）は SELECT の結果を新しいファイルに書き出します。事前のテーブル取り込みは不要です。
 
 {{< dbms-path "ファイル処理" "パス · URI · STAGE" "DFQ · READ()" "SELECT · 集計" "DFE · COPY TO FILE" >}}

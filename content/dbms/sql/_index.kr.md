@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/reference/sql/
 ---
 
+PUT·GET은 [machsql 내장 명령](/kr/dbms/reference/command-line-tools/machsql/#put)입니다. 앱에서는 전용 API를 호출합니다. [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
+
 {{< dbms_since >}} 기본 SQL과 버전별 확장 문법을 함께 다룹니다. 문장을 실행하기 전에 해당 절에 표시된 지원 버전을 확인하세요.
 
 Neo 웹 화면에서 SQL을 실행하고 조회 결과를 차트나 CSV로 확인하려면 [Neo SQL 에디터](/kr/neo/getting-started/sql-editor/)를 참고하세요.

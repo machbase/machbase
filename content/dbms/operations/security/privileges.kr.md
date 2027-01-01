@@ -265,6 +265,10 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 ## STAGE로 경로 공유 {#stage-access}
 
+PUT·GET은 전송 중에도 권한을 재확인합니다. 권한 회수나 READ ONLY 전환으로 전송이 중단될 수 있으며 PUT은 파일 공개 직전에도 검사합니다.
+
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/)
+
 [개인 공간](/kr/dbms/stage/personal/)은 본인만 사용합니다. [Internal 공유와 권한 회수](/kr/dbms/stage/privileges/#share)는 인스턴스 전역에 적용됩니다.
 
 > **삭제 주의** — `WRITE`만 있어도 경로를 아는 파일을 삭제할 수 있습니다. 파일 변경은 `ROLLBACK`으로 되돌릴 수 없습니다.

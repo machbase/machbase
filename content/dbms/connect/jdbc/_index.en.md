@@ -457,3 +457,28 @@ public class Cancel {
     }
 }
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[Sample ZIP and setup](/dbms/connect/stage-transfer/#run) · [java/StageRoundTrip.java](/assets/dbms/stage/transfer/java/StageRoundTrip.java)
+
+Import `com.machbase.jdbc.MachStage` and `java.nio.file.Paths`. Unwrap pooled connections and return them after the transfer. Call `cancelStageTransfer()` from another thread. SQLSTATE 40003 indicates an unknown completion.
+
+```java
+MachStage stage = connection.unwrap(MachStage.class);
+long sent = stage.putFile(Paths.get("sensor.csv"), "@~/java.csv");
+long received = stage.getFile("@~/java.csv", Paths.get("java-copy.csv"));
+stage.putStream(input, "@~/java.bin");
+stage.getStream("@~/java.bin", output);
+```
+
+Run the complete example from the extracted folder.
+
+```bash
+javac -cp "$MACHBASE_HOME/lib/machbase.jar" java/StageRoundTrip.java
+java -cp "java:$MACHBASE_HOME/lib/machbase.jar" StageRoundTrip
+```
+
+[Transfer errors and recovery](/dbms/stage/transfer-errors/)

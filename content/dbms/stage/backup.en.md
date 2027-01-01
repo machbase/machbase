@@ -4,10 +4,14 @@ title: "Import, export and back up files"
 weight: 80
 toc: true
 description: "Import a sensor CSV from the server and verify a copy in a second stage."
-nextstep: stage/usage
+nextstep: stage/sdk
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
+
+`file://` refers to the **client** in [machsql PUT and GET](/dbms/reference/command-line-tools/machsql/#transfer-paths) and to the **server** in [ALTER STAGE … COPY FILE](/dbms/stage/file-actions/#paths).
+
+[Transfer local files with PUT and GET](/dbms/stage/transfer/)
 
 Keep a backup of a sensor file and prepare a working copy. Complete steps 1–3 to use the same file in chapter 09.
 

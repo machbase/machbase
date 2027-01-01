@@ -4,10 +4,14 @@ title: "파일 반입·반출과 백업 실습"
 weight: 80
 toc: true
 description: "서버의 센서 CSV를 반입하고 다른 STAGE에 백업한 뒤 양쪽 파일을 확인합니다."
-nextstep: stage/usage
+nextstep: stage/sdk
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
+
+`file://`는 [machsql PUT·GET](/kr/dbms/reference/command-line-tools/machsql/#transfer-paths)에서 **클라이언트** 경로이고, [ALTER STAGE … COPY FILE](/kr/dbms/stage/file-actions/#paths)에서는 **DB 서버** 경로입니다.
+
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/)
 
 센서 파일 한 개를 받아 원본을 보관하고 분석용 파일을 준비합니다. **1–3단계**를 마치면 09장에서 같은 파일로 보고서를 만들 수 있습니다.
 

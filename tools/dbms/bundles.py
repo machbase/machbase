@@ -99,10 +99,32 @@ def check_bundle(target, contents):
                 raise ValueError(f"stale translation in {target}/{name}")
 
 
+def stage_bundle(write=False):
+    directory = LOCAL / 'stage/transfer'
+    target = directory / 'stage-transfer-examples.zip'
+    names = ['sensor.csv', '01-put-get.msql', '02-validate.sql', '02-load.sql',
+             '03-convert.msql', '04-share.sql', '05-shared.msql', '06-cleanup.sql',
+             'c/transfer.c', 'java/StageRoundTrip.java', 'python/transfer.py',
+             'node/transfer.js', 'node/transfer.ts', 'dotnet/Stage.csproj',
+             'dotnet/Program.cs', 'go/main.go', 'README.md']
+    contents = {name: (directory / name).read_bytes() for name in names}
+    if len(contents['sensor.csv']) != 38:
+        raise ValueError('sensor.csv must be 38 bytes including the final LF')
+    if write:
+        with zipfile.ZipFile(target, 'w') as archive:
+            for name, data in contents.items():
+                archive.writestr(zipfile.ZipInfo(name), data, zipfile.ZIP_DEFLATED)
+    check_bundle(target, contents)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="rebuild archives")
+    parser.add_argument('--stage', action='store_true', help='only check the Stage transfer bundle')
     options = parser.parse_args()
+    stage_bundle(options.write)
+    if options.stage:
+        return
     for locale in ('kr', *TASKS):
         localized = LOCAL / locale / "9.0"
         count = 0

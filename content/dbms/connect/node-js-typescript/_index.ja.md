@@ -924,3 +924,29 @@ async function run(conn, sql) {
 ```
 
 Promise とコールバックの両方が使えます。接続で現在実行中の要求には `conn.cancel()` を使います。
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[サンプル ZIP と設定](/ja/dbms/connect/stage-transfer/#run) · [node/transfer.js](/assets/dbms/stage/transfer/node/transfer.js)
+
+`@machbase/ts-client` の接続で async 関数内から実行します。転送量は bigint です。Buffer を渡し `conn.cancel()` で中断します。[TypeScript 例](/assets/dbms/stage/transfer/node/transfer.ts)は `conn.putFile(local, remote, callback)` を使います。
+
+```js
+const db = conn.promise();
+const sent = await db.putFile("sensor.csv", "@~/node.csv");
+const received = await db.getFile("@~/node.csv", "node-copy.csv");
+await db.putStream(input, "@~/node.bin");
+await db.getStream("@~/node.bin", output);
+```
+
+展開先のフォルダーで実行します。
+
+```bash
+node node/transfer.js
+npx tsc --target ES2020 --module commonjs --strict --skipLibCheck --outDir compiled node/transfer.ts
+node compiled/transfer.js
+```
+
+[転送失敗と復旧](/ja/dbms/stage/transfer-errors/)

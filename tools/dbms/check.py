@@ -159,6 +159,16 @@ def audit_page(root, f, prefix, lang, url, errors):
         sql = (MATERIAL / 'stage' / (stem + '.sql')).read_text()
         if f'(/assets/dbms/stage/{stem}.sql)\n\n```sql\n{sql}```' not in raw:
             errors.append((url, 'stage tutorial SQL differs from download', stem))
+    if rel == 'stage/transfer/':
+        for name in ('sensor.csv', '01-put-get.msql', '02-validate.sql', '02-load.sql',
+                     '04-share.sql', '05-shared.msql'):
+            example = MATERIAL / 'stage/transfer' / name
+            if example.read_text() not in raw or '/assets/dbms/stage/transfer/' + name not in raw:
+                errors.append((url, 'transfer sample differs from download', name))
+    if rel == 'cookbook/stage-transfer/':
+        steps = re.findall(r'(?ms)^```(?:sql|text)\n(.*?)^```', raw)
+        if '\n'.join(steps).split() != (MATERIAL / 'stage/transfer/03-convert.msql').read_text().split():
+            errors.append((url, 'Parquet round trip differs from machsql script'))
     if rel == 'stage/listing/':
         # The pagination exercise has a separate download.
         examples = raw.partition('{#browse}')[2].partition('{#open-file}')[0]
@@ -354,7 +364,7 @@ def check(root, preview=False):
         counts[lang] = dict(aliases=sum(dest in paths for dest in aliases.values()), old_sections=old_sections,
                             pages=len(paths), markdown=md, cookbook=guides, start_assets=len(materials),
                             rails=len(rails), labs=len(labs), lab_placements=actions)
-        if (len(labs), len(rails), guides) != (15, 74, 31):
+        if (len(labs), len(rails), guides) != (15, 74, 32):
             errors.append((lang, 'unexpected lab / grammar / recipe coverage'))
     for old, dest in aliases.items():
         file = root / old.lstrip('/') / 'index.html'

@@ -12,7 +12,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-現場の PC にあるファイルは、先に DB サーバーがアクセスできる場所に置きます。Machbase 9.0 Standard Edition の `READ()` はファイルをテーブルのように読み込めます。
+PC のファイルは [PUT で個人領域に転送](/ja/dbms/stage/transfer/)して照会できます。Machbase 9.0 Standard Edition の `READ()` はファイルをテーブルのように読み込めます。
 元ファイルを直接クエリするこの機能を **DFQ（Direct File Query）** と呼びます。
 
 ## 読み進め方 {#reading-order}

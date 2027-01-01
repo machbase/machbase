@@ -14,6 +14,8 @@ aliases:
   - /dbms-9.0/application-integration/
 ---
 
+[Native SDK の転送 API](/ja/dbms/connect/stage-transfer/) · 対応する Standard サーバーとクライアントが必要です。CMI 4.0.5 だけでは判別できません。[ログイン時の確認とエラー](/ja/dbms/stage/transfer-errors/#support)
+
 {{< dbms_since >}}
 
 **テーブルを作成せずに接続を確認する**には、次の一覧から言語を選びます。どの例でも `V$VERSION` から接続先のエディションを 1 行読み取ります。同じエディションのサーバーやデータベースが複数ある場合は、アドレスとポートを照合し、同じ接続で `SELECT CURRENT_DATABASE()` を実行して操作対象も確認してください。

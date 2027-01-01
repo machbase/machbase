@@ -81,3 +81,7 @@ Verify that `snapshot/part-01.csv` is the copy you made. Remove just that copy a
 ALTER STAGE REPORTS DROP FILE 'snapshot/part-01.csv';
 ALTER STAGE REPORTS DROP DIRECTORY 'snapshot' RESTRICT;
 ```
+
+## PUT · GET {#transfer}
+
+[PUT](/dbms/stage/transfer/) does not create parents. Run `ALTER STAGE @~ ADD DIRECTORY IF NOT EXISTS 'inbox';` first. Create local folders for GET in advance. S3 uses key prefixes.

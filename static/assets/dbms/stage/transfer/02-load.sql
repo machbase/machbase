@@ -1,0 +1,6 @@
+COPY STAGE_READINGS FROM FILE '@~/inbox/sensor.csv'
+FORMAT CSV WITH ('header=true', 'auto_detect=false',
+                 'type.DEVICE=VARCHAR', 'type.TEMP_C=DOUBLE') BY NAME;
+
+EXEC TABLE_FLUSH(STAGE_READINGS);
+SELECT DEVICE, TEMP_C FROM STAGE_READINGS ORDER BY DEVICE;

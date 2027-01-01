@@ -192,6 +192,41 @@ SHOW CURRENT DATABASE;
 | `SHOW LASTID` | `SHOW LAST ROWID`와 같은 명령 |
 | `EXIT` | 현재 SQL 연결을 종료하고 터미널로 복귀 |
 
+### PUT {#put}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+PC의 단일 파일을 쓰기 가능한 STAGE로 복사합니다. `WRITE`와 `READ WRITE` 모드가 필요합니다. `@~`는 접속 계정의 개인 공간입니다.
+
+```text
+PUT <local_file> <stage_file>;
+HELP PUT;
+PUT ./sensor.csv @~/sensor.csv;
+PUT 'C:\My Data\측정값.csv' '@~/windows.csv';
+PUT 'today''s data.csv' '@~/today data.csv';
+PUT file:///home/user/my%20data.csv @~/linux.csv;
+```
+
+### GET {#get}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+STAGE에서 PC로 파일 하나를 복사합니다. READ가 필요합니다. 대상의 부모 폴더를 미리 만들고 쓰기 권한을 확인합니다. 아래 예제는 경로별로 선택해 실행합니다.
+
+```text
+GET <stage_file> <local_file>;
+HELP GET;
+GET @~/sensor.csv ./sensor-copy.csv;
+GET '@~/windows.csv' 'C:\My Data\result.csv';
+GET @~/linux.csv file:///home/user/download.csv;
+```
+
+### 경로와 실행 위치 {#transfer-paths}
+
+- machsql을 실행한 컴퓨터의 상대·절대 경로 및 절대 `file://` URI를 사용합니다. 상대 경로는 프로세스의 작업 폴더 기준입니다. URI의 `%20`은 공백이며 일반 경로에서는 문자 그대로입니다.
+- 공백이 있으면 인자를 따옴표로 감싸고 작은따옴표 자체는 두 번 씁니다. 양쪽 모두 최종 파일명까지 지정합니다. 기존 대상은 보존합니다. 폴더 일괄 전송, 와일드카드, 이어받기는 지원하지 않습니다.
+- 성공하면 전송 바이트 수를 출력합니다. 취소는 Ctrl+C입니다. 프로그램에서는 [SDK](/kr/dbms/connect/stage-transfer/)를 사용합니다. [38바이트 왕복 및 -f 실행](/kr/dbms/stage/transfer/#roundtrip) · [완료 여부 확인](/kr/dbms/stage/transfer-errors/#unknown)
+
 ### 마지막 INSERT의 ROWID 확인
 
 {{< dbms_since "v8.7.0" >}}

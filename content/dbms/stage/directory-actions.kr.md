@@ -81,3 +81,7 @@ SELECT RELATIVE_PATH FROM '@REPORTS/snapshot/' ORDER BY RELATIVE_PATH;
 ALTER STAGE REPORTS DROP FILE 'snapshot/part-01.csv';
 ALTER STAGE REPORTS DROP DIRECTORY 'snapshot' RESTRICT;
 ```
+
+## PUT · GET {#transfer}
+
+[PUT](/kr/dbms/stage/transfer/)은 상위 폴더를 자동 생성하지 않습니다. 예를 들어 `ALTER STAGE @~ ADD DIRECTORY IF NOT EXISTS 'inbox';`를 먼저 실행합니다. GET의 PC 폴더도 미리 만드세요. S3는 객체 키 접두어를 사용합니다.

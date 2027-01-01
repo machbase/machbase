@@ -959,3 +959,29 @@ async function run(conn, sql) {
 
 Both promises and callbacks are supported. Use `conn.cancel()` to target the current request on a
 connection.
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[Sample ZIP and setup](/dbms/connect/stage-transfer/#run) · [node/transfer.js](/assets/dbms/stage/transfer/node/transfer.js)
+
+Run in an async function with an `@machbase/ts-client` connection. Counts are bigint. Send Buffer chunks and cancel with `conn.cancel()`. The [TypeScript example](/assets/dbms/stage/transfer/node/transfer.ts) uses `conn.putFile(local, remote, callback)`.
+
+```js
+const db = conn.promise();
+const sent = await db.putFile("sensor.csv", "@~/node.csv");
+const received = await db.getFile("@~/node.csv", "node-copy.csv");
+await db.putStream(input, "@~/node.bin");
+await db.getStream("@~/node.bin", output);
+```
+
+Run the complete example from the extracted folder.
+
+```bash
+node node/transfer.js
+npx tsc --target ES2020 --module commonjs --strict --skipLibCheck --outDir compiled node/transfer.ts
+node compiled/transfer.js
+```
+
+[Transfer errors and recovery](/dbms/stage/transfer-errors/)

@@ -11,6 +11,15 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/)
+
+| Direction | Method |
+|---|---|
+| PC → STAGE | [PUT](/dbms/reference/command-line-tools/machsql/#put) |
+| STAGE → PC | [GET](/dbms/reference/command-line-tools/machsql/#get) |
+| DB server ↔ stage, stage ↔ stage | [ALTER STAGE … COPY FILE](/dbms/stage/file-actions/) |
+| File → table | [VALIDATE COPY → COPY FROM FILE](/dbms/stage/transfer/#load) |
+
 [Save your first CSV in personal storage](/dbms/stage/first/). Copy it to a named stage to share it. Ask SYS to register existing storage such as a server folder or S3.
 
 | Stage | Path | Creation and default mode | Sharing |
@@ -64,17 +73,20 @@ For ANALYST, `@PLC_DATA/…` refers to **ANALYST’s own** stage. To use the one
 
 {{< dbms-cards >}}
 stage/first|First CSV|Create a file in personal storage
+stage/transfer|Upload and download|Try PUT and GET with a 38-byte CSV
 stage/internal|Share files|Test grants and revocation with two users
 stage/manage|External stages|Set owners and change locations
 stage/storage|Storage|Local, NAS, S3 and remote servers
 stage/quick-start|Sensor tutorial|Share server CSV and export Parquet
 stage/listing|List files|Browse, filter and aggregate with SELECT
-stage/usage|Storage quotas|Resolve quota errors
-stage/restore|Backup and restore|What to preserve separately
 stage/privileges|Access control|Check effective rights and pause writes
 stage/file-actions|Manage files|Copy a file and move it to another stage
 stage/directory-actions|Manage directories|Compare RESTRICT and CASCADE
 stage/backup|Import and back up|Prepare the CSV for chapter 09
+stage/sdk|Send from an app|Files, streams and chunks
+stage/usage|Storage quotas|Resolve quota errors
+stage/restore|Backup and restore|What to preserve separately
+stage/transfer-errors|Transfer recovery|Missing responses, cancellation and compatibility
 stage/operations|Operations|Decide when to retry and check a restored stage
 {{< /dbms-cards >}}
 

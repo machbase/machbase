@@ -9,6 +9,8 @@ nextstep: stage/restore
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+PUT checks actual usage at the start and before publishing. Each chunk checks reservations against both quotas. [Troubleshoot failures](/dbms/stage/transfer-errors/#errors)
+
 If USER2 has WRITE and writes to `@USER1.REPORTS/`, the bytes count against USER1, the owner. Personal and Internal files share a quota. External storage manages its own capacity.
 
 ## Diagnose a quota failure {#quota}

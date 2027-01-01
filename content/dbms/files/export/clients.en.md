@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/dfe/clients/
 ---
 
+[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/) · [Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/)
+
 {{< dbms_since "v9.0.0" >}}
 
 A file export and an input validation both use `COPY`, but they return different types of results.

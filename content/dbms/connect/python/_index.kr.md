@@ -1302,3 +1302,33 @@ with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
 ```sql
 DROP TABLE MB90_hours;
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[실습 ZIP과 접속 설정](/kr/dbms/connect/stage-transfer/#run) · [python/transfer.py](/assets/dbms/stage/transfer/python/transfer.py)
+
+위 코드는 machbaseAPI의 DB-API입니다. 기존 machbase 클래스는 같은 순서로 `putFile`, `getFile`, `putStream`, `getStream`을 사용합니다. DB-API에서 전송을 중단하려면 `conn.cancel()`을 호출하세요.
+
+```python
+from io import BytesIO
+
+sent = conn.put_file("sensor.csv", "@~/python.csv")
+received = conn.get_file("@~/python.csv", "python-copy.csv")
+assert sent == received
+with BytesIO(b"abc\x00def") as src, BytesIO() as dst:
+    sent = conn.put_stream(src, "@~/python.bin")
+    received = conn.get_stream("@~/python.bin", dst)
+    assert sent == received == 7
+    assert dst.getvalue() == b"abc\x00def"
+```
+
+ZIP을 푼 폴더에서 다음 명령으로 전체 예제를 실행합니다.
+
+```bash
+python3 python/transfer.py
+python3 python/transfer.py legacy
+```
+
+[전송 실패와 복구](/kr/dbms/stage/transfer-errors/)

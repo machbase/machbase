@@ -775,3 +775,39 @@ func run(c *machnet.ConnHandle, sql string) error {
 	return err
 }
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[Sample ZIP and setup](/dbms/connect/stage-transfer/#run) · [go/main.go](/assets/dbms/stage/transfer/go/main.go)
+
+Import `github.com/machbase/neo-client/v2` as client. Pin a *sql.Conn from an open *sql.DB using machnet in an error-returning function. Pass an io.Reader and io.Writer and cancel via context. Set NEO_CLIENT to the absolute source path of a transfer-capable module.
+
+```go
+conn, err := db.Conn(ctx)
+if err != nil { return err }
+defer conn.Close()
+if _, err = client.PutFile(ctx, conn, "sensor.csv", "@~/go.csv"); err != nil {
+    return err
+}
+if _, err = client.GetFile(ctx, conn, "@~/go.csv", "go-copy.csv"); err != nil {
+    return err
+}
+if _, err = client.PutStream(ctx, conn, input, "@~/go.bin"); err != nil {
+    return err
+}
+_, err = client.GetStream(ctx, conn, "@~/go.bin", output)
+return err
+```
+
+Run the complete example from the extracted folder.
+
+```bash
+(cd go && go mod init stage.demo &&
+ go mod edit -replace "github.com/machbase/neo-client/v2=$NEO_CLIENT" &&
+ go get github.com/machbase/neo-client/v2 && go build -o stage-go .)
+./go/stage-go
+```
+
+[Transfer errors and recovery](/dbms/stage/transfer-errors/)

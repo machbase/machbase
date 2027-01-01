@@ -9,6 +9,8 @@ nextstep: stage/restore
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+PUT은 시작 시점과 파일 공개 직전에 실제 사용량을 검사합니다. 각 청크를 쓰기 전에도 예약량을 포함해 한도를 확인합니다. [실패 후 점검](/kr/dbms/stage/transfer-errors/#errors)
+
 WRITE를 받은 USER2가 `@USER1.REPORTS/`에 파일을 쓰면 소유자인 USER1의 사용량이 늘어납니다. 개인 공간과 Internal을 합산합니다. External은 저장소에서 용량을 관리합니다.
 
 ## 한도 초과 확인 {#quota}

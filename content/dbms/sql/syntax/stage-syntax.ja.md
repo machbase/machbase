@@ -233,7 +233,7 @@ ALTER STAGE SYS.OLD_REPORTS SET READ WRITE;
 DESC STAGE SYS.OLD_REPORTS;
 ```
 
-- `SET READ ONLY` は WRITE の付与記録を維持します。再開後は書き込み権限を保持している利用者だけが作成できます。転送中のファイルは完了する場合があります。
+- `SET READ ONLY` は WRITE の付与記録を維持します。再開後は書き込み権限を保持している利用者だけが作成できます。PUT・GET は転送中も権限を再確認します。取り消しや READ ONLY への変更で中断する場合があります。PUT は公開直前にも確認します。
 - `RENAME TO` は ID、権限、場所を維持します。以降の SQL では `'@SYS.OLD_REPORTS/avg.csv'` のようにパスも変更します。
 
 ## ALTER STAGE · FILE / DIRECTORY {#file-actions}

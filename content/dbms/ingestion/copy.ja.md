@@ -6,6 +6,8 @@ weight: 30
 description: サーバー上のファイルから必要な列をそのまま取り込むには COPY FROM FILE を使います。
 ---
 
+[PC ファイルの転送と取り込み](/ja/dbms/stage/transfer/#load) · PUT はファイルを保存します。VALIDATE COPY で検証し、COPY FROM FILE で取り込みます。
+
 {{< dbms_since "v9.0.0" >}} Standard
 
 ## ファイルはどのマシンにあるか {#which-machine-holds-the-file}

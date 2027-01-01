@@ -12,7 +12,7 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-First put the file from your field computer where the database server can access it. In Machbase
+For a local file, [upload it with PUT](/dbms/stage/transfer/) before reading it. In Machbase
 9.0 Standard Edition, `READ()` treats files as tables. This feature is called **Direct File Query (DFQ)**.
 
 ## Reading order {#reading-order}

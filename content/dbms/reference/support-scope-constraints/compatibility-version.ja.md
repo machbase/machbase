@@ -302,3 +302,9 @@ ORDER BY RELATIVE_PATH LIMIT 100;
 以前は `RESTORE DATABASE D FROM DISK = '/backup/d' INCLUDING STAGES;` で復元時にステージを有効化しました。現在は構文エラーです。指定せず現在の定義と権限を確認します。
 
 論理復元は現在のステージと権限を維持します。全体復元では個人・Internal は空になり External は無効になります。ファイルは別途保管してください。マウント時はアクセスできません。[復元後の確認](/ja/dbms/stage/restore/#verify)
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+対応する Standard サーバーとクライアントが必要です。CMI 4.0.5 だけでは判別できません。[ログイン時の確認とエラー](/ja/dbms/stage/transfer-errors/#support)

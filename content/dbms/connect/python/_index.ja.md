@@ -1205,3 +1205,33 @@ with closing(conn.cursor(prepared=True, dictionary=False)) as cur:
 ```sql
 DROP TABLE MB90_hours;
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[サンプル ZIP と設定](/ja/dbms/connect/stage-transfer/#run) · [python/transfer.py](/assets/dbms/stage/transfer/python/transfer.py)
+
+上記は machbaseAPI の DB-API です。従来の machbase クラスでは同じ引数順で `putFile`、`getFile`、`putStream`、`getStream` を使います。DB-API の中断は `conn.cancel()` です。
+
+```python
+from io import BytesIO
+
+sent = conn.put_file("sensor.csv", "@~/python.csv")
+received = conn.get_file("@~/python.csv", "python-copy.csv")
+assert sent == received
+with BytesIO(b"abc\x00def") as src, BytesIO() as dst:
+    sent = conn.put_stream(src, "@~/python.bin")
+    received = conn.get_stream("@~/python.bin", dst)
+    assert sent == received == 7
+    assert dst.getvalue() == b"abc\x00def"
+```
+
+展開先のフォルダーで実行します。
+
+```bash
+python3 python/transfer.py
+python3 python/transfer.py legacy
+```
+
+[転送失敗と復旧](/ja/dbms/stage/transfer-errors/)

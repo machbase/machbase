@@ -9,6 +9,8 @@ nextstep: stage/manage
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+팀원이 다른 PC에서 파일을 받으려면 [SYS와 ALICE의 전송 예제](/kr/dbms/stage/transfer/#share)를 확인하세요.
+
 ## 1. USER1이 공유 공간 만들기 {#create}
 
 [개인 폴더 실습](/kr/dbms/stage/personal/)을 마친 USER1과 기존 계정 USER2가 필요합니다. `SHOW STAGES`에서 USER1 소유의 REPORTS가 없는지 먼저 확인합니다.

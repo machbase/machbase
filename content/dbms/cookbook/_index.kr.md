@@ -12,7 +12,7 @@ description: "분봉과 호가, 장애 직전 상태, 전력량, 주행 거리, 
 ## 같은 데이터로 SQL 분석하기 {#sectors}
 
 브라우저에서 먼저 표본을 살펴본 뒤 준비 SQL로 독립 DBMS에 입력합니다.
-Neo에서 이미 같은 표본을 넣었다면 분석 단계로 바로 이동하세요. 아래 여섯 실습 뒤에는 쿼리 한 가지씩 익히는 예제 25개가 있습니다.
+Neo에서 이미 같은 표본을 넣었다면 분석 단계로 바로 이동하세요. 아래 여섯 실습 뒤에는 쿼리 한 가지씩 익히는 예제 26개가 있습니다.
 
 [실습 자료 전체 ZIP](/assets/examples/all.zip) · [Neo에서 같은 데이터로 대시보드 만들기](/kr/neo/cookbook/)
 
@@ -21,6 +21,7 @@ Neo에서 이미 같은 표본을 넣었다면 분석 단계로 바로 이동하
 ## 생산 라인과 설비 진단
 
 {{< dbms-cards >}}
+cookbook/stage-transfer|내 PC의 CSV를 Parquet로 바꾸려면?|PUT으로 올리고 변환 후 GET으로 내려받기
 cookbook/latest|지금 모터별 온도는?|측정 시각이 어긋난 두 모터에서 가장 최근 한 점씩 조회
 cookbook/temperature-delta|직전 온도보다 얼마나 달라졌나?|모터마다 LAG가 비교하는 직전 행 확인
 cookbook/spike|점검이 필요한 장비는?|상승·하강 폭이 설정값 이상인 측정만 추출

@@ -81,3 +81,7 @@ SELECT RELATIVE_PATH FROM '@REPORTS/snapshot/' ORDER BY RELATIVE_PATH;
 ALTER STAGE REPORTS DROP FILE 'snapshot/part-01.csv';
 ALTER STAGE REPORTS DROP DIRECTORY 'snapshot' RESTRICT;
 ```
+
+## PUT · GET {#transfer}
+
+[PUT](/ja/dbms/stage/transfer/) は親を作成しません。先に `ALTER STAGE @~ ADD DIRECTORY IF NOT EXISTS 'inbox';` を実行します。GET の PC 側の親も事前に作成します。S3 はキーの接頭辞を使います。

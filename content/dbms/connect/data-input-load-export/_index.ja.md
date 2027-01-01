@@ -12,6 +12,8 @@ aliases:
   - /dbms-9.0/application-integration/data-input-load-export/
 ---
 
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/) · [CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/)
+
 {{< dbms_since >}}
 
 温度記録をファイルから取り込む場合や別のシステムに送る場合は、まず**どのプロセスがファイルを開くか**を確認してください。ノート PC の `machsql` に入力したパスをサーバー側で直接解決できる必要がある場合があります。
@@ -21,6 +23,7 @@ aliases:
 | 現在のデータの場所 | 最初の作業 |
 |---|---|
 | センサー収集プログラムのメモリ | [単一の SQL 文](#sql-insert)または[連続 Append](#append) |
+| PC 上のファイルを共有・照会 | [PUT → READ](/ja/dbms/stage/transfer/) または [SDK 転送](/ja/dbms/connect/stage-transfer/) |
 | アプリの実行ホストまたは担当者の PC 上の CSV | [machloader](#import-machloader)または[CSV 専用ツール](#import-csvimport) |
 | DBMS から直接読み取れるファイル | [検証と取り込み](#validate-file)、[LOAD DATA INFILE](#load-data-infile) |
 | Machbase 内の検索結果 | [ファイルへ出力](#export) |

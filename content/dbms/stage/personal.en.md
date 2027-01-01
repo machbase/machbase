@@ -9,6 +9,8 @@ nextstep: stage/internal
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/)
+
 Move the file from [the first exercise](/dbms/stage/first/) as the same user. Write `@~` as the object and quote the paths.
 
 [11-archive.sql](/assets/dbms/stage/11-archive.sql)

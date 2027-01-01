@@ -4,7 +4,7 @@ title: "첫 실습 · 내 CSV 만들기"
 weight: 1
 toc: true
 description: "테이블과 서버 폴더를 준비하지 않고 42를 파일로 저장한 뒤 다시 읽습니다."
-nextstep: stage/personal
+nextstep: stage/transfer
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -37,3 +37,5 @@ SELECT ID FROM READ('@~/part-01.csv', 'header=true');
 `COPY`는 조회 결과에 열 이름을 붙여 CSV로 저장합니다. `header=true`는 첫 줄을 열 이름으로 읽습니다. 폴더 경로로는 목록을, 파일 경로로는 데이터를 확인하세요.
 
 [파일을 archive로 옮기기](/kr/dbms/stage/personal/) · [CSV를 Parquet로 변환하기](/kr/dbms/files/#personal)
+
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/)

@@ -244,7 +244,7 @@ ALTER STAGE SYS.OLD_REPORTS SET READ WRITE;
 DESC STAGE SYS.OLD_REPORTS;
 ```
 
-- `SET READ ONLY`는 기존 WRITE 부여 기록을 유지합니다. 다시 쓰기를 허용하면 권한이 남은 계정만 쓸 수 있습니다. 이미 전송 중인 파일은 완료될 수 있습니다.
+- `SET READ ONLY`는 기존 WRITE 부여 기록을 유지합니다. 다시 쓰기를 허용하면 권한이 남은 계정만 쓸 수 있습니다. PUT·GET은 전송 중에도 권한을 재확인합니다. 권한 회수나 READ ONLY 전환으로 전송이 중단될 수 있으며 PUT은 파일 공개 직전에도 검사합니다.
 - `RENAME TO`는 ID와 권한, 파일 위치를 유지합니다. 이후 파일을 쓸 때는 `'@SYS.OLD_REPORTS/avg.csv'`처럼 SQL의 경로도 바꿉니다.
 
 ## ALTER STAGE · FILE / DIRECTORY {#file-actions}

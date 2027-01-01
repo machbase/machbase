@@ -51,6 +51,13 @@ topics:
   query/time-zones: time zone|time difference|time offset
   ingestion: data ingestion|ingest|write data|insert data
   stage: file sharing|shared files|stage|shared folder|@SYS
+  stage/transfer: PUT GET|upload files|download files|stage transfer
+  reference/command-line-tools/machsql#put: PUT|HELP PUT
+  reference/command-line-tools/machsql#get: GET|HELP GET
+  stage/transfer-errors#unknown: COMPLETION_UNKNOWN
+  stage/transfer-errors#support: STAGE_TRANSFER_NOT_SUPPORTED
+  stage/transfer-errors#errors: STAGE_TRANSFER_BUSY
+  connect/stage-transfer: putFile|getFile|putStream|getStream|SQLStagePutFile|SQLStageGetFile
   stage/personal: personal stage|user stage
   stage/internal: INTERNAL STAGE
   stage/manage: EXTERNAL STAGE

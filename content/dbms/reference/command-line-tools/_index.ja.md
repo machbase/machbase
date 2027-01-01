@@ -8,6 +8,8 @@ aliases:
   - /dbms-9.0/reference/command-line-tools/
 ---
 
+PUT・GET は [machsql 組み込みコマンド](/ja/dbms/reference/command-line-tools/machsql/#put) です。アプリでは専用 API を使います。 [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)
+
 {{< dbms_since >}}
 
 コマンドラインツールは **OS の端末** で実行します。`Mach>` が表示されていれば SQL クライアントの中です。`EXIT;` で終了するか、別の端末を開いてコマンドを実行してください。

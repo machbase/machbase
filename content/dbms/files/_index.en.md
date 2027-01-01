@@ -9,6 +9,8 @@ nextstep: files/access
 
 {{< dbms_since "v9.0.0" >}} Standard
 
+[Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/) · [Transfer local files with PUT and GET](/dbms/stage/transfer/)
+
 Read selected rows from a sensor CSV and save averages as Parquet. **DFQ** (Direct File Query) reads files as tables. **DFE** (Direct File Export) writes a SELECT result to a new file. You can skip loading a table.
 
 {{< dbms-path "File processing" "Path · URI · STAGE" "DFQ · READ()" "SELECT · aggregate" "DFE · COPY TO FILE" >}}

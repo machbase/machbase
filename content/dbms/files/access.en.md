@@ -51,3 +51,11 @@ SELECT COUNT(*) FROM READ('@SYS.REPORTS/m1.parquet');
 ```
 
 COUNT returns 2. Change both occurrences of the report name before repeating. Input and output may use different location types.
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+`file://` refers to the **client** in [machsql PUT and GET](/dbms/reference/command-line-tools/machsql/#transfer-paths) and to the **server** in [ALTER STAGE … COPY FILE](/dbms/stage/file-actions/#paths).
+
+[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/)

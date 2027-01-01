@@ -28,6 +28,8 @@ aliases:
 | 操作 | ステージ権限 | 追加条件 |
 |---|---|---|
 | [SELECT](/ja/dbms/stage/listing/#browse) | READ | 保存先が一覧取得を許可 |
+| PUT | WRITE | READ WRITE モード。上書き不可 |
+| GET | READ | PC の宛先に書き込み権限が必要 |
 | `READ()`、スキーマ確認 | READ | 元データを読み取れること |
 | `VALIDATE COPY`、`COPY … FROM FILE` | READ | 取り込み先の INSERT |
 | `COPY … TO FILE` | WRITE | READ WRITE モード、入力の照会権限、保存先の書き込み権限 |
@@ -81,32 +83,34 @@ GRANT WRITE ON STAGE REPORTS TO ANALYST;
 ```
 
 - `READ ONLY` で `GRANT READ, WRITE` を実行すると文全体が失敗し、READ も追加されません。
-- 変更は次の実行や次のファイルを開く時点から適用されます。開始済みの転送は完了することがあります。
+- 変更は次の実行や次のファイルを開く時点から適用されます。PUT・GET は転送中も権限を再確認します。取り消しや READ ONLY への変更で中断する場合があります。PUT は公開直前にも確認します。 サーバー側で既に開いたファイルの処理は完了する場合があります。
 - 共有ビューや準備済み SQL でも実行者の現在の権限を確認します。実効権限は `M$SYS_STAGES`、[明示的な付与記録](/ja/dbms/reference/system-catalog/meta/#stage-grants)は `M$SYS_STAGE_GRANTS` で確認します。
 
-## SYS と SJKIM の共有実習 {#share}
+[ALICE に転送権限を付与する実習](/ja/dbms/stage/transfer/#share)
 
-SYS の `@~` は SYS 専用です。権限はステージ全体に適用されるため、共有用に未使用の MYSTAGE と既存の SJKIM を使います。
+## SYS と ALICE の共有実習 {#share}
+
+SYS の `@~` は SYS 専用です。権限はステージ全体に適用されるため、共有用に未使用の MYSTAGE と既存の ALICE を使います。
 
 ### 1. SYS
 
 ```sql
 CREATE STAGE MYSTAGE;
 -- ALTER STAGE MYSTAGE COPY FILE '@~/data.csv' TO 'data.csv';
-GRANT READ, WRITE ON STAGE SYS.MYSTAGE TO SJKIM;
+GRANT READ, WRITE ON STAGE SYS.MYSTAGE TO ALICE;
 SELECT PRIVILEGE FROM M$SYS_STAGE_GRANTS
-WHERE OWNER_NAME = 'SYS' AND STAGE_NAME = 'MYSTAGE' AND GRANTEE_NAME = 'SJKIM'
+WHERE OWNER_NAME = 'SYS' AND STAGE_NAME = 'MYSTAGE' AND GRANTEE_NAME = 'ALICE'
 ORDER BY PRIVILEGE;
 ```
 
 共有する data.csv がある場合だけコメントを外します。結果は READ と WRITE の 2 行です。READ ONLY では WRITE を含む GRANT 全体が失敗します。
 
-### 2. SJKIM
+### 2. ALICE
 
 ```sql
-COPY (SELECT CAST(7 AS LONG) AS ID) TO FILE '@SYS.MYSTAGE/sjkim.csv' FORMAT CSV;
+COPY (SELECT CAST(7 AS LONG) AS ID) TO FILE '@SYS.MYSTAGE/alice.csv' FORMAT CSV;
 SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES FROM '@SYS.MYSTAGE/' ORDER BY RELATIVE_PATH;
-SELECT ID FROM READ('@SYS.MYSTAGE/sjkim.csv', 'header=true');
+SELECT ID FROM READ('@SYS.MYSTAGE/alice.csv', 'header=true');
 ```
 
 結果は 7 です。使用量は所有者 SYS に加算されます。
@@ -117,14 +121,14 @@ SELECT ID FROM READ('@SYS.MYSTAGE/sjkim.csv', 'header=true');
 
 | SQL | 残る権限 |
 |---|---|
-| `REVOKE WRITE ON STAGE SYS.MYSTAGE FROM SJKIM;` | 一覧と読み取り |
-| `REVOKE READ ON STAGE SYS.MYSTAGE FROM SJKIM;` | 作成と既知のパスの削除。一覧不可 |
-| `REVOKE READ, WRITE ON STAGE SYS.MYSTAGE FROM SJKIM;` | なし（0 行） |
+| `REVOKE WRITE ON STAGE SYS.MYSTAGE FROM ALICE;` | 一覧と読み取り |
+| `REVOKE READ ON STAGE SYS.MYSTAGE FROM ALICE;` | 作成と既知のパスの削除。一覧不可 |
+| `REVOKE READ, WRITE ON STAGE SYS.MYSTAGE FROM ALICE;` | なし（0 行） |
 
-REVOKE はファイルを残し、次回の実行とファイルオープンから適用されます。進行中の転送は完了する場合があります。SYS で実習ファイルだけを削除し、空になったら登録を解除します。
+REVOKE はファイルを残し、次回の実行とファイルオープンから適用されます。進行中の PUT・GET も中断される場合があります。SYS で実習ファイルだけを削除し、空になったら登録を解除します。
 
 ```sql
-ALTER STAGE SYS.MYSTAGE DROP FILE 'sjkim.csv';
+ALTER STAGE SYS.MYSTAGE DROP FILE 'alice.csv';
 -- ALTER STAGE SYS.MYSTAGE DROP FILE 'data.csv';
 DROP STAGE SYS.MYSTAGE;
 ```

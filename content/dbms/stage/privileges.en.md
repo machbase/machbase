@@ -29,6 +29,8 @@ A personal space cannot be shared. Named stage grants apply in every logical dat
 | Operation | Stage privilege | Also required |
 |---|---|---|
 | [SELECT](/dbms/stage/listing/#browse) | READ | Storage must allow listing |
+| PUT | WRITE | READ WRITE mode. No overwrites. |
+| GET | READ | Write access to the local folder |
 | `READ()` and schema inspection | READ | Source must be readable |
 | `VALIDATE COPY`, `COPY … FROM FILE` | READ | INSERT on the target table |
 | `COPY … TO FILE` | WRITE | READ WRITE mode, access to the query inputs and storage write access |
@@ -87,32 +89,34 @@ GRANT WRITE ON STAGE REPORTS TO ANALYST;
 ```
 
 - On a `READ ONLY` stage, `GRANT READ, WRITE` fails as a whole. It does not grant READ either.
-- Changes apply on the next execution and the next file open. A transfer already in progress can finish.
+- Changes apply on the next execution and the next file open. PUT and GET recheck privileges during transfer. Revocation or switching to READ ONLY can interrupt a transfer. PUT checks again before publishing. Server-side operations on files already open may still complete.
 - Shared views and prepared SQL check the current privileges of the caller. Use `M$SYS_STAGES` for effective rights and `M$SYS_STAGE_GRANTS` for [explicit grants](/dbms/reference/system-catalog/meta/#stage-grants).
 
-## Share files between SYS and SJKIM {#share}
+[Let ALICE upload and download](/dbms/stage/transfer/#share)
 
-Only SYS can use its own `@~`. Grants cover the whole stage, so create a fresh MYSTAGE for selected files. Start with an existing SJKIM account and an unused stage name.
+## Share files between SYS and ALICE {#share}
+
+Only SYS can use its own `@~`. Grants cover the whole stage, so create a fresh MYSTAGE for selected files. Start with an existing ALICE account and an unused stage name.
 
 ### 1. SYS
 
 ```sql
 CREATE STAGE MYSTAGE;
 -- ALTER STAGE MYSTAGE COPY FILE '@~/data.csv' TO 'data.csv';
-GRANT READ, WRITE ON STAGE SYS.MYSTAGE TO SJKIM;
+GRANT READ, WRITE ON STAGE SYS.MYSTAGE TO ALICE;
 SELECT PRIVILEGE FROM M$SYS_STAGE_GRANTS
-WHERE OWNER_NAME = 'SYS' AND STAGE_NAME = 'MYSTAGE' AND GRANTEE_NAME = 'SJKIM'
+WHERE OWNER_NAME = 'SYS' AND STAGE_NAME = 'MYSTAGE' AND GRANTEE_NAME = 'ALICE'
 ORDER BY PRIVILEGE;
 ```
 
 Uncomment the copy only if data.csv exists and is meant for sharing. Expect READ and WRITE. A READ ONLY stage rejects the whole grant if it includes WRITE.
 
-### 2. SJKIM
+### 2. ALICE
 
 ```sql
-COPY (SELECT CAST(7 AS LONG) AS ID) TO FILE '@SYS.MYSTAGE/sjkim.csv' FORMAT CSV;
+COPY (SELECT CAST(7 AS LONG) AS ID) TO FILE '@SYS.MYSTAGE/alice.csv' FORMAT CSV;
 SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES FROM '@SYS.MYSTAGE/' ORDER BY RELATIVE_PATH;
-SELECT ID FROM READ('@SYS.MYSTAGE/sjkim.csv', 'header=true');
+SELECT ID FROM READ('@SYS.MYSTAGE/alice.csv', 'header=true');
 ```
 
 The query returns 7. Storage is charged to SYS, the owner.
@@ -123,14 +127,14 @@ Starting with both grants, choose one row and repeat the SELECT in step 1.
 
 | SQL | Remaining access |
 |---|---|
-| `REVOKE WRITE ON STAGE SYS.MYSTAGE FROM SJKIM;` | List and read |
-| `REVOKE READ ON STAGE SYS.MYSTAGE FROM SJKIM;` | Create and delete known files, no listing |
-| `REVOKE READ, WRITE ON STAGE SYS.MYSTAGE FROM SJKIM;` | None (zero rows) |
+| `REVOKE WRITE ON STAGE SYS.MYSTAGE FROM ALICE;` | List and read |
+| `REVOKE READ ON STAGE SYS.MYSTAGE FROM ALICE;` | Create and delete known files, no listing |
+| `REVOKE READ, WRITE ON STAGE SYS.MYSTAGE FROM ALICE;` | None (zero rows) |
 
-REVOKE keeps files. It applies at the next execution and file open. Active transfers may finish. As SYS remove only test files and drop the stage when empty.
+REVOKE keeps files. It applies at the next execution and file open. Active PUT and GET transfers can be interrupted. As SYS remove only test files and drop the stage when empty.
 
 ```sql
-ALTER STAGE SYS.MYSTAGE DROP FILE 'sjkim.csv';
+ALTER STAGE SYS.MYSTAGE DROP FILE 'alice.csv';
 -- ALTER STAGE SYS.MYSTAGE DROP FILE 'data.csv';
 DROP STAGE SYS.MYSTAGE;
 ```

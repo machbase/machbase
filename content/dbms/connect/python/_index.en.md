@@ -1275,3 +1275,33 @@ The 90-minute interval returns one row and the 210-minute interval returns three
 ```sql
 DROP TABLE MB90_hours;
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[Sample ZIP and setup](/dbms/connect/stage-transfer/#run) · [python/transfer.py](/assets/dbms/stage/transfer/python/transfer.py)
+
+This uses the machbaseAPI DB-API. The legacy machbase class takes the same arguments with `putFile`, `getFile`, `putStream` and `getStream`. To cancel a DB-API transfer call `conn.cancel()`.
+
+```python
+from io import BytesIO
+
+sent = conn.put_file("sensor.csv", "@~/python.csv")
+received = conn.get_file("@~/python.csv", "python-copy.csv")
+assert sent == received
+with BytesIO(b"abc\x00def") as src, BytesIO() as dst:
+    sent = conn.put_stream(src, "@~/python.bin")
+    received = conn.get_stream("@~/python.bin", dst)
+    assert sent == received == 7
+    assert dst.getvalue() == b"abc\x00def"
+```
+
+Run the complete example from the extracted folder.
+
+```bash
+python3 python/transfer.py
+python3 python/transfer.py legacy
+```
+
+[Transfer errors and recovery](/dbms/stage/transfer-errors/)

@@ -1,0 +1,4 @@
+-- Run only for files created in exercises 01 and 03. Review each line first.
+-- ALTER STAGE @~ DROP FILE 'inbox/sensor.csv';
+-- ALTER STAGE @~ DROP FILE 'source.csv';
+-- ALTER STAGE @~ DROP FILE 'result.parquet';

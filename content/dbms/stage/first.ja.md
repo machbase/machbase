@@ -4,7 +4,7 @@ title: "最初の実習 · 自分の CSV を作る"
 weight: 1
 toc: true
 description: "テーブルやサーバーのフォルダーを用意せず、42 を保存して読み戻します。"
-nextstep: stage/personal
+nextstep: stage/transfer
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -37,3 +37,5 @@ SELECT ID FROM READ('@~/part-01.csv', 'header=true');
 COPY は見出し付きで CSV を保存します。`header=true` は先頭行を列名として読み取ります。フォルダーなら一覧、ファイルならデータを確認できます。
 
 [archive に移動する](/ja/dbms/stage/personal/) · [CSV を Parquet に変換する](/ja/dbms/files/#personal)
+
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/)

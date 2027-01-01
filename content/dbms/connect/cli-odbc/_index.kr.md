@@ -524,3 +524,35 @@ int run(SQLHSTMT stmt, SQLCHAR *sql)
 | SHOW STAGES, DESC STAGE, ALTER STAGE … FILE / DIRECTORY | 512 (SELECT) |
 
 기존 30은 사용하지 않습니다. [파일 변경](/kr/dbms/sql/syntax/stage-syntax/#file-actions)은 결과 행을 읽어 STATUS와 MESSAGE를 확인하세요. [JDBC 페이지 처리](/kr/dbms/stage/listing/#jdbc-pages)
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[실습 ZIP과 접속 설정](/kr/dbms/connect/stage-transfer/#run) · [c/transfer.c](/assets/dbms/stage/transfer/c/transfer.c)
+
+SQL이 준비되지 않은 문장 핸들을 사용합니다. ODBC는 Machbase 확장입니다. 반환 코드와 출력 인자(바이트)를 따로 확인하고 실패 시 SQLGetDiagRec으로 진단합니다. UTF-16 경로는 SQLStagePutFileW / SQLStageGetFileW, SQLStagePutOpenW / SQLStageGetOpenW 함수를 사용합니다.
+
+- `SQLStagePutOpen` → `SQLStagePutData` → `SQLStagePutClose`. 예상 크기를 모르면 -1, 빈 파일은 Data 없이 Close합니다.
+- `SQLStageGetOpen` → `SQLStageGetData` → `SQLStageGetClose`. SQL_NO_DATA까지 읽습니다. 도중에 포기하면 같은 핸들의 `SQLStageAbort`로 정리합니다.
+
+```c
+SQLBIGINT sent = 0, received = 0;
+SQLRETURN rc = SQLStagePutFile(stmt, (SQLCHAR *)"sensor.csv",
+                              (SQLCHAR *)"@~/c.csv", &sent);
+if (SQL_SUCCEEDED(rc)) {
+    rc = SQLStageGetFile(stmt, (SQLCHAR *)"@~/c.csv",
+                         (SQLCHAR *)"c-copy.csv", &received);
+}
+```
+
+ZIP을 푼 폴더에서 다음 명령으로 전체 예제를 실행합니다.
+
+```bash
+gcc c/transfer.c -I"$MACHBASE_HOME/include" -L"$MACHBASE_HOME/lib" \
+  -lmachbasecli_dll -o stage-c
+MACHBASE_CONNECTION_STRING="SERVER=$MACH_HOST;PORT_NO=$MACH_PORT;UID=$MACH_USER;PWD=$MACHBASE_PASSWORD;CONNTYPE=1" \
+LD_LIBRARY_PATH="$MACHBASE_HOME/lib" ./stage-c
+```
+
+[전송 실패와 복구](/kr/dbms/stage/transfer-errors/)

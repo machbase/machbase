@@ -234,6 +234,10 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 ## ステージで保存先を共有する {#stage-access}
 
+PUT・GET は転送中も権限を再確認します。取り消しや READ ONLY への変更で中断する場合があります。PUT は公開直前にも確認します。
+
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/)
+
 [個人領域](/ja/dbms/stage/personal/)は本人専用です。[Internal の権限付与と取消](/ja/dbms/stage/privileges/#share)はインスタンス全体に適用されます。
 
 > **削除に注意**　`WRITE` だけでもパスが分かればファイルを削除できます。ファイルの変更は `ROLLBACK` で元に戻せません。

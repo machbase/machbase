@@ -16,6 +16,8 @@ aliases:
   - /dbms-9.0/reference/support-scope-constraints/sdk/
 ---
 
+[Native SDK の転送 API](/ja/dbms/connect/stage-transfer/) · 対応する Standard サーバーとクライアントが必要です。CMI 4.0.5 だけでは判別できません。[ログイン時の確認とエラー](/ja/dbms/stage/transfer-errors/#support)
+
 {{< dbms_since >}}
 
 ## どの項目を確認するか {#which-columns-should-i-check}

@@ -98,3 +98,35 @@ SELECT * FROM READ('@SYS.FEED/part-01.csv', 'header=true') LIMIT 5;
 | HTTP(S), FTP(S), TFTP | 지정한 단일 파일을 COPY FILE의 원본으로만 사용합니다. |
 
 S3에서 `old/`를 복사해도 `old2/`는 포함되지 않습니다. 파일과 폴더를 구분할 수 없거나 필요한 조건부 작업을 지원하지 않으면 변경이 거부될 수 있습니다. [이동 후 원본이 남은 경우](/kr/dbms/stage/operations/#partial)
+
+## PUT / GET {#transfer}
+
+실제 원격 저장소에는 DB 서버가 연결합니다. PC에 NAS를 마운트하거나 S3 키를 저장할 필요가 없습니다. External의 기본 모드는 READ ONLY입니다.
+
+| STAGE | PUT | GET |
+|---|---|---|
+| `@~` | 본인 | 본인 |
+| Internal / Local / NAS | READ WRITE + WRITE | READ |
+| S3 / MinIO | READ WRITE + WRITE | READ |
+| HTTP(S) / FTP(S) / TFTP | — | READ |
+
+서버 로컬·NAS·개인·Internal은 상위 폴더를 먼저 만듭니다. S3는 키 접두어를 사용합니다. 아래는 SYS가 미리 준비한 서버 프로필로 등록하는 예입니다. HTTPS와 조건부 생성, 객체 읽기·쓰기 권한이 필요합니다. 목록에는 별도 목록 권한도 필요합니다.
+
+```sql
+CREATE STAGE S3_DATA LOCATION 's3://factory-data/production/'
+    PROFILE 'factory-writer' READ WRITE;
+GRANT READ, WRITE ON STAGE S3_DATA TO ALICE;
+```
+
+ALICE가 machsql에서 실행합니다. 전체 키는 `production/2026/sensor.csv`입니다. S3 PUT은 파일당 16 MiB씩 최대 10,000파트(156.25 GiB)입니다.
+
+```text
+PUT ./sensor.csv @SYS.S3_DATA/2026/sensor.csv;
+GET @SYS.S3_DATA/2026/sensor.csv ./s3-copy.csv;
+```
+
+읽기 전용 원격 프로토콜은 목록을 탐색할 수 없으므로 알려진 파일 경로를 지정합니다. FEED에 READ를 부여받은 계정에서 실행하세요.
+
+```text
+GET @SYS.FEED/part-01.csv ./web-copy.csv;
+```

@@ -4,10 +4,14 @@ title: "ファイルの搬入・搬出とバックアップ"
 weight: 80
 toc: true
 description: "サーバーのセンサー CSV を取り込み、別のステージに複製して確認します。"
-nextstep: stage/usage
+nextstep: stage/sdk
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
+
+`file://` は [machsql の PUT・GET](/ja/dbms/reference/command-line-tools/machsql/#transfer-paths) では**クライアント**、[ALTER STAGE … COPY FILE](/ja/dbms/stage/file-actions/#paths) では **DB サーバー**のパスです。
+
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/)
 
 センサーファイルを保管し、分析用のコピーを準備します。手順 1～3 を終えると、09 章で同じファイルからレポートを作成できます。
 

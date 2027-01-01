@@ -1,0 +1,11 @@
+ALTER STAGE @~ ADD DIRECTORY IF NOT EXISTS 'inbox';
+PUT ./sensor.csv @~/inbox/sensor.csv;
+
+SELECT RELATIVE_PATH, ENTRY_TYPE, SIZE_BYTES
+FROM '@~/inbox/' ORDER BY RELATIVE_PATH;
+
+SELECT DEVICE, TEMP_C
+FROM READ('@~/inbox/sensor.csv', 'header=true', 'type.TEMP_C=DOUBLE')
+ORDER BY DEVICE;
+
+GET @~/inbox/sensor.csv ./sensor-copy.csv;

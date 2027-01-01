@@ -51,6 +51,13 @@ topics:
   query/time-zones: 시간대|timezone|시간 차이
   ingestion: 입력|데이터 입력|쓰기
   stage: 화일 공유|파일 공유|스테이지|공유 폴더|stage|@SYS
+  stage/transfer: PUT GET|파일 업로드|파일 다운로드|스테이지 전송
+  reference/command-line-tools/machsql#put: PUT|HELP PUT
+  reference/command-line-tools/machsql#get: GET|HELP GET
+  stage/transfer-errors#unknown: COMPLETION_UNKNOWN
+  stage/transfer-errors#support: STAGE_TRANSFER_NOT_SUPPORTED
+  stage/transfer-errors#errors: STAGE_TRANSFER_BUSY
+  connect/stage-transfer: putFile|getFile|putStream|getStream|SQLStagePutFile|SQLStageGetFile
   stage/personal: 개인 공간|개인 STAGE|USER STAGE
   stage/internal: INTERNAL STAGE
   stage/manage: EXTERNAL STAGE

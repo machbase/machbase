@@ -435,3 +435,28 @@ public class Cancel {
     }
 }
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[サンプル ZIP と設定](/ja/dbms/connect/stage-transfer/#run) · [java/StageRoundTrip.java](/assets/dbms/stage/transfer/java/StageRoundTrip.java)
+
+`com.machbase.jdbc.MachStage` と `java.nio.file.Paths` をインポートします。プール接続も unwrap し、転送後に返します。別スレッドで `cancelStageTransfer()` を呼べます。完了不明は SQLSTATE 40003 です。
+
+```java
+MachStage stage = connection.unwrap(MachStage.class);
+long sent = stage.putFile(Paths.get("sensor.csv"), "@~/java.csv");
+long received = stage.getFile("@~/java.csv", Paths.get("java-copy.csv"));
+stage.putStream(input, "@~/java.bin");
+stage.getStream("@~/java.bin", output);
+```
+
+展開先のフォルダーで実行します。
+
+```bash
+javac -cp "$MACHBASE_HOME/lib/machbase.jar" java/StageRoundTrip.java
+java -cp "java:$MACHBASE_HOME/lib/machbase.jar" StageRoundTrip
+```
+
+[転送失敗と復旧](/ja/dbms/stage/transfer-errors/)

@@ -249,7 +249,7 @@ ALTER STAGE SYS.OLD_REPORTS SET READ WRITE;
 DESC STAGE SYS.OLD_REPORTS;
 ```
 
-- `SET READ ONLY` retains WRITE grants. When writes resume, only users who still have write access can create files. Transfers already in progress may finish.
+- `SET READ ONLY` retains WRITE grants. When writes resume, only users who still have write access can create files. PUT and GET recheck privileges during transfer. Revocation or switching to READ ONLY can interrupt a transfer. PUT checks again before publishing.
 - `RENAME TO` preserves the ID, grants and location. Update paths in subsequent SQL, for example `'@SYS.OLD_REPORTS/avg.csv'`.
 
 ## ALTER STAGE · FILE / DIRECTORY {#file-actions}

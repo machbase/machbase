@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/dfe/clients/
 ---
 
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · [CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/)
+
 {{< dbms_since "v9.0.0" >}}
 
 같은 `COPY` 키워드라도 파일을 내보내는 문장과 입력을 검증하는 문장의 반환 방식은 다릅니다.

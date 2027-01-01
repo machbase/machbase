@@ -6,6 +6,8 @@ weight: 30
 description: Use COPY FROM FILE to bring columns from a server-side file into a table without transforming them.
 ---
 
+[Transfer and load a local file](/dbms/stage/transfer/#load) · PUT saves a file. Use VALIDATE COPY and then COPY FROM FILE to insert rows.
+
 {{< dbms_since "v9.0.0" >}} Standard
 
 ## Which machine holds the file? {#which-machine-holds-the-file}

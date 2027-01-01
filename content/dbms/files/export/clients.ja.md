@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/dfe/clients/
 ---
 
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/) · [CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/)
+
 {{< dbms_since "v9.0.0" >}}
 
 同じ `COPY` を使っても、ファイルを出力する文と入力を検証する文では結果の受け取り方が異なります。

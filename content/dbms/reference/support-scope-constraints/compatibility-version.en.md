@@ -302,3 +302,9 @@ ORDER BY RELATIVE_PATH LIMIT 100;
 Previously `RESTORE DATABASE D FROM DISK = '/backup/d' INCLUDING STAGES;` enabled otherwise disabled restored stages. The option now raises a syntax error. Omit it and check current instance grants and definitions.
 
 Logical restores retain the instance’s current stages and grants. Full restores start with empty personal and Internal storage and disabled External stages. Preserve files separately. Mounts block file access. [Restore checklist](/dbms/stage/restore/#verify)
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+Use a transfer-capable Standard server and client. CMI 4.0.5 alone does not indicate support. [Login negotiation and errors](/dbms/stage/transfer-errors/#support)

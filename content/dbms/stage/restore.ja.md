@@ -4,7 +4,7 @@ title: "バックアップ・復元とファイルの保護"
 weight: 87
 toc: true
 description: "論理復元と全体復元での定義・権限・ファイルの違いを確認します。"
-nextstep: stage/operations
+nextstep: stage/transfer-errors
 ---
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
@@ -37,3 +37,7 @@ FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 1. 個人・Internal は別途保管したファイルを[再搬入](/ja/dbms/stage/backup/#backup)します。旧世代を直接接続しないでください。
 2. `ENABLED=0` の External は SYS も開けません。パスとプロファイルを確認し、新規登録して権限を付与します。同名を使う場合は依存ビューの定義を保存し、ビューと旧登録を削除してからステージとビューを再作成します。
 3. 実際のアカウントで一覧とサンプル値を照合します。[旧構文からの移行](/ja/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
+
+## GET → PUT {#preserve}
+
+復元前に [GET](/ja/dbms/stage/transfer/) で必要なファイルを別の保存先に保管し照合します。スナップショット復旧前に転送を完了または中断します。復元後はフォルダーを作り PUT で戻します。ROLLBACK で完了済み転送は戻せません。

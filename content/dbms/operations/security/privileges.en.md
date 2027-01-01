@@ -234,6 +234,10 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 
 ## Share a location through a stage {#stage-access}
 
+PUT and GET recheck privileges during transfer. Revocation or switching to READ ONLY can interrupt a transfer. PUT checks again before publishing.
+
+[Transfer local files with PUT and GET](/dbms/stage/transfer/)
+
 [Personal storage](/dbms/stage/personal/) is private. [Internal grants and revocations](/dbms/stage/privileges/#share) apply across the instance.
 
 > **Deletion risk.** With `WRITE` alone, a user who knows a file path can delete it. `ROLLBACK` cannot undo file changes.

@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/dfq/clients/
 ---
 
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · [CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/)
+
 {{< dbms_since "v9.0.0" >}}
 
 `READ`의 SELECT 결과, 파일로 내보내는 COPY의 저장 건수, `VALIDATE`의 검증 요약은 받는 방법이 다릅니다.

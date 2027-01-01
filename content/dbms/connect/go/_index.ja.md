@@ -736,3 +736,39 @@ func run(c *machnet.ConnHandle, sql string) error {
 	return err
 }
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[サンプル ZIP と設定](/ja/dbms/connect/stage-transfer/#run) · [go/main.go](/assets/dbms/stage/transfer/go/main.go)
+
+`github.com/machbase/neo-client/v2` を client としてインポートし、machnet を使う *sql.DB から専用の *sql.Conn を取得します。error を返す関数で io.Reader と io.Writer を渡し、コンテキストで中断します。NEO_CLIENT に対応モジュールのソースの絶対パスを指定します。
+
+```go
+conn, err := db.Conn(ctx)
+if err != nil { return err }
+defer conn.Close()
+if _, err = client.PutFile(ctx, conn, "sensor.csv", "@~/go.csv"); err != nil {
+    return err
+}
+if _, err = client.GetFile(ctx, conn, "@~/go.csv", "go-copy.csv"); err != nil {
+    return err
+}
+if _, err = client.PutStream(ctx, conn, input, "@~/go.bin"); err != nil {
+    return err
+}
+_, err = client.GetStream(ctx, conn, "@~/go.bin", output)
+return err
+```
+
+展開先のフォルダーで実行します。
+
+```bash
+(cd go && go mod init stage.demo &&
+ go mod edit -replace "github.com/machbase/neo-client/v2=$NEO_CLIENT" &&
+ go get github.com/machbase/neo-client/v2 && go build -o stage-go .)
+./go/stage-go
+```
+
+[転送失敗と復旧](/ja/dbms/stage/transfer-errors/)

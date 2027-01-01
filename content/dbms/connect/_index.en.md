@@ -14,6 +14,8 @@ aliases:
   - /dbms-9.0/application-integration/
 ---
 
+[Native SDK transfers](/dbms/connect/stage-transfer/) · Use a transfer-capable Standard server and client. CMI 4.0.5 alone does not indicate support. [Login negotiation and errors](/dbms/stage/transfer-errors/#support)
+
 {{< dbms_since >}}
 
 Choose a language below to **test the connection without creating a table**. Each example reads one row from `V$VERSION` to check the server edition. If several servers or databases share that edition, also check the host and port and run `SELECT CURRENT_DATABASE()` on the same connection to verify the target database.

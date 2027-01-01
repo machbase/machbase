@@ -7,6 +7,8 @@ description: 1 行ずつの入力、連続収集、ファイル取込では、�
 nextstep: ingestion/insert
 ---
 
+[PC ファイルの転送と取り込み](/ja/dbms/stage/transfer/#load) · PUT はファイルを保存します。VALIDATE COPY で検証し、COPY FROM FILE で取り込みます。
+
 {{< dbms-figure "ingest" >}}
 
 以下の準備 SQL はテーブルを作り、サンプルを投入します。CSV のミリ秒と SQL に記載したナノ秒を区別します。
@@ -19,6 +21,7 @@ nextstep: ingestion/insert
 |---|---|---|
 | テスト値を 1 件入力 | [INSERT](/ja/dbms/ingestion/insert/) | 列の順序と型 |
 | 機器からの信号を連続収集 | [Append](/ja/dbms/ingestion/append/) | 格納先テーブル、送信バッファー、エラーコールバック |
+| PC の CSV を保管してから取り込む | [PUT → VALIDATE COPY → COPY](/ja/dbms/stage/transfer/#load) | PUT はファイル保存、COPY は行追加 |
 | 共有ファイルを取り込む | [ステージからの入力](/ja/dbms/stage/quick-start/#load) | ステージの READ とテーブルの INSERT |
 | ファイルをテーブルにコピー | [COPY FROM FILE](/ja/dbms/ingestion/copy/) | サーバーから読み取るパスと列名 |
 | ファイルやテーブルの一部だけを入力 | [INSERT SELECT](/ja/dbms/ingestion/transform/) | 絞り込み条件、型変換、格納先の制約 |

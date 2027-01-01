@@ -13,6 +13,7 @@ description: 使用中のバージョン系列から読み、機能ごとに必�
 - 作業に合わせて[時系列分析](/ja/dbms/query/)、[ファイル照会・出力](/ja/dbms/files/)、[ベクトル検索と知識検索](/ja/dbms/ai-search/)を確認します。
 - 一般アカウントで[個人領域 `@~`](/ja/dbms/stage/first/)と [Internal](/ja/dbms/stage/internal/) を使えます。ステージと権限はインスタンス全体で共通です。[一覧と復元の変更点](/ja/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 - [ALTER STAGE](/ja/dbms/sql/syntax/stage-syntax/#file-actions) でファイルやフォルダーのコピー・移動・削除とフォルダー作成ができます。[バックアップ実習](/ja/dbms/stage/backup/)で確認します。
+- [PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)
 - [ファイル一覧の操作](/ja/dbms/stage/listing/)では SELECT でステージのフォルダーを開き、ファイル名検索やサイズ集計ができます。
 - [SQL の実行単位](/ja/dbms/sql/syntax/#one-statement)、[エラーの分類](/ja/dbms/reference/sqlstate/)、[日付・時刻型](/ja/dbms/sql/types/)、[読み書きの境界](/ja/dbms/architecture/visibility/)を再度テストします。
 - TCP 接続終了時の送信待ち時間を [`TCP_LINGER_TIMEOUT`](/ja/dbms/reference/configuration/configuration/#tcp-linger-timeout) で指定できます。省略すると従来どおり直ちに閉じます。

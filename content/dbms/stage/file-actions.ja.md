@@ -9,6 +9,8 @@ nextstep: stage/directory-actions
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+`file://` は [machsql の PUT・GET](/ja/dbms/reference/command-line-tools/machsql/#transfer-paths) では**クライアント**、[ALTER STAGE … COPY FILE](/ja/dbms/stage/file-actions/#paths) では **DB サーバー**のパスです。
+
 届いた CSV を残してコピーを操作します。[バックアップ実習の手順 3](/ja/dbms/stage/backup/#prepare) を終えた B で実行します。ここではコピーだけを変更します。
 
 ## 1. コピーを作成する {#copy}
@@ -59,7 +61,7 @@ ALTER STAGE SYS.LAB_BACKUP DROP FILE IF EXISTS 'review.csv';
 | COPY FILE | `'file:///data/lab/import/part-01.csv'` | `'2026/a.csv'` |
 | COPY FILE | `'2026/a.csv'` | `'file:///data/lab/export/a.csv'` |
 
-`file://` は DB サーバーのパスです。URI 内の空白は `%20` にします。直接 URI は COPY FILE の片側にだけ指定できます。リモートの場所はステージに登録します。
+この SQL の `file://` は DB サーバーのパスです。URI 内の空白は `%20` にします。直接 URI は COPY FILE の片側にだけ指定できます。リモートの場所はステージに登録します。
 
 ローカルと NAS では宛先の親が必要です。既存の宛先、空のパス、ルート自体、範囲外への移動、ワイルドカード、同一実体への操作は拒否されます。
 

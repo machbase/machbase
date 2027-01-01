@@ -9,6 +9,8 @@ nextstep: stage/restore
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+PUT 開始時と公開直前に使用量を確認し、各チャンク書き込み前にも予約量を含めて上限を検査します。[失敗時の確認](/ja/dbms/stage/transfer-errors/#errors)
+
 WRITE 権限を持つ USER2 が `@USER1.REPORTS/` に書き込むと、所有者 USER1 の使用量に加算されます。個人領域と Internal は合算し、External は保存先で管理します。
 
 ## 上限超過を調べる {#quota}

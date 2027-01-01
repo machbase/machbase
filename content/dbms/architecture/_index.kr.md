@@ -27,3 +27,11 @@ architecture/recovery|복구 경계|데이터를 잃을 수 있는 구간과 복
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
 [개인·Internal·External](/kr/dbms/stage/)의 이름과 권한은 인스턴스에서 관리합니다. `USE`로 논리 DB를 바꿔도 STAGE는 유지됩니다. 테이블 적재 권한과 직접 경로의 DIRECTORY·ENDPOINT 권한은 해당 DB에서 따로 확인하세요.
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+`file://`는 [machsql PUT·GET](/kr/dbms/reference/command-line-tools/machsql/#transfer-paths)에서 **클라이언트** 경로이고, [ALTER STAGE … COPY FILE](/kr/dbms/stage/file-actions/#paths)에서는 **DB 서버** 경로입니다.
+
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)

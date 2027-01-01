@@ -16,6 +16,8 @@ aliases:
   - /dbms-9.0/reference/support-scope-constraints/sdk/
 ---
 
+[Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · 전송을 지원하는 Standard 서버와 클라이언트가 필요합니다. CMI 4.0.5만으로 지원 여부를 판별할 수 없습니다. [로그인 협상과 미지원 오류](/kr/dbms/stage/transfer-errors/#support)
+
 {{< dbms_since >}}
 
 ## 어떤 열을 확인해야 하나요?

@@ -9,6 +9,8 @@ nextstep: stage/manage
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+別の PC との転送は [SYS と ALICE の例](/ja/dbms/stage/transfer/#share)を参照してください。
+
 ## 1. USER1 が共有領域を作る {#create}
 
 [個人フォルダーの実習](/ja/dbms/stage/personal/)を終えた USER1 と既存の USER2 を使います。`SHOW STAGES` で USER1 所有の REPORTS がないことを確認します。

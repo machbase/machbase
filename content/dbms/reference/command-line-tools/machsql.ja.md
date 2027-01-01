@@ -184,6 +184,41 @@ SHOW CURRENT DATABASE;
 | `SHOW LASTID` | `SHOW LAST ROWID` と同じコマンド |
 | `EXIT` | 現在の SQL 接続を終了して端末に戻る |
 
+### PUT {#put}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+PC の 1 ファイルを転送します。WRITE と READ WRITE モードが必要です。`@~` は接続中の利用者の個人領域です。
+
+```text
+PUT <local_file> <stage_file>;
+HELP PUT;
+PUT ./sensor.csv @~/sensor.csv;
+PUT 'C:\My Data\測定値.csv' '@~/windows.csv';
+PUT 'today''s data.csv' '@~/today data.csv';
+PUT file:///home/user/my%20data.csv @~/linux.csv;
+```
+
+### GET {#get}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+READ でステージの 1 ファイルを PC に取得します。書き込み可能な親フォルダーを先に用意し、環境に合う例を選びます。
+
+```text
+GET <stage_file> <local_file>;
+HELP GET;
+GET @~/sensor.csv ./sensor-copy.csv;
+GET '@~/windows.csv' 'C:\My Data\result.csv';
+GET @~/linux.csv file:///home/user/download.csv;
+```
+
+### パスの基準 {#transfer-paths}
+
+- machsql の実行端末で相対・絶対パスと絶対 file:// URI を使えます。相対パスは作業フォルダー基準です。%20 は URI のときだけ空白になります。
+- 空白を含むパスは引用し、単一引用符自体は 2 回書きます。両方のファイル名を明記します。既存ファイルは保持され、一括転送、ワイルドカード、再開は使えません。
+- 成功時はバイト数が表示されます。中断は Ctrl+C です。アプリでは [SDK](/ja/dbms/connect/stage-transfer/) を使います。[38 バイトの往復と -f](/ja/dbms/stage/transfer/#roundtrip) · [完了確認](/ja/dbms/stage/transfer-errors/#unknown)
+
 ### 最後の INSERT の ROWID 確認 {#checking-the-last-insert-s-rowid}
 
 {{< dbms_since "v8.7.0" >}}

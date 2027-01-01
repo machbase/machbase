@@ -826,3 +826,39 @@ func run(c *machnet.ConnHandle, sql string) error {
 	return err
 }
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[실습 ZIP과 접속 설정](/kr/dbms/connect/stage-transfer/#run) · [go/main.go](/assets/dbms/stage/transfer/go/main.go)
+
+`github.com/machbase/neo-client/v2`를 client로 가져오고 machnet을 사용하는 열린 *sql.DB에서 전용 *sql.Conn을 얻습니다. error를 반환하는 함수 예입니다. io.Reader와 io.Writer를 전달하고 컨텍스트로 취소하세요. 아래는 전송을 지원하는 모듈 소스 경로를 NEO_CLIENT에 설정한 경우입니다.
+
+```go
+conn, err := db.Conn(ctx)
+if err != nil { return err }
+defer conn.Close()
+if _, err = client.PutFile(ctx, conn, "sensor.csv", "@~/go.csv"); err != nil {
+    return err
+}
+if _, err = client.GetFile(ctx, conn, "@~/go.csv", "go-copy.csv"); err != nil {
+    return err
+}
+if _, err = client.PutStream(ctx, conn, input, "@~/go.bin"); err != nil {
+    return err
+}
+_, err = client.GetStream(ctx, conn, "@~/go.bin", output)
+return err
+```
+
+ZIP을 푼 폴더에서 다음 명령으로 전체 예제를 실행합니다.
+
+```bash
+(cd go && go mod init stage.demo &&
+ go mod edit -replace "github.com/machbase/neo-client/v2=$NEO_CLIENT" &&
+ go get github.com/machbase/neo-client/v2 && go build -o stage-go .)
+./go/stage-go
+```
+
+[전송 실패와 복구](/kr/dbms/stage/transfer-errors/)

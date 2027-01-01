@@ -9,6 +9,8 @@ nextstep: ingestion/validate-load
 
 {{< dbms_since "v9.0.0" >}} この実習では Standard Edition と DB サーバーが読み取れる CSV ファイルを使います。
 
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/)
+
 サーバーにファイルを置けない場合は[個人領域で CSV を作成](/ja/dbms/stage/first/)できます。
 
 ## 1. サーバーにファイルを用意する {#1-prepare-the-file-on-the-server}

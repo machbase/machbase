@@ -9,6 +9,8 @@ nextstep: ingestion/validate-load
 
 {{< dbms_since "v9.0.0" >}} Use Standard Edition and a CSV file that the database server can read.
 
+[Transfer local files with PUT and GET](/dbms/stage/transfer/)
+
 If you cannot place a file on the server, [create your first CSV in personal storage](/dbms/stage/first/).
 
 ## 1. Prepare the file on the server {#1-prepare-the-file-on-the-server}

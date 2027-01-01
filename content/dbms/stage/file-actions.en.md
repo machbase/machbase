@@ -9,6 +9,8 @@ nextstep: stage/directory-actions
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+`file://` refers to the **client** in [machsql PUT and GET](/dbms/reference/command-line-tools/machsql/#transfer-paths) and to the **server** in [ALTER STAGE … COPY FILE](/dbms/stage/file-actions/#paths).
+
 Keep the incoming CSV intact and work on a copy. Use B after [step 3 of the backup exercise](/dbms/stage/backup/#prepare). Only the copy changes below.
 
 ## 1. Make a copy {#copy}
@@ -59,7 +61,7 @@ ALTER STAGE SYS.LAB_BACKUP DROP FILE IF EXISTS 'review.csv';
 | COPY FILE | `'file:///data/lab/import/part-01.csv'` | `'2026/a.csv'` |
 | COPY FILE | `'2026/a.csv'` | `'file:///data/lab/export/a.csv'` |
 
-`file://` resolves on the database server. Encode spaces as `%20` in a URI. A direct URI is allowed on only one side of COPY FILE. Register remote locations as stages.
+In this SQL statement, `file://` resolves on the database server. Encode spaces as `%20` in a URI. A direct URI is allowed on only one side of COPY FILE. Register remote locations as stages.
 
 Local and NAS targets need an existing parent. Existing targets, empty paths, roots, escapes, wildcards and paths to the same physical file are rejected.
 

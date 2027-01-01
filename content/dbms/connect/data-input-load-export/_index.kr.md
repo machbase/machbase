@@ -12,6 +12,8 @@ aliases:
   - /dbms-9.0/application-integration/data-input-load-export/
 ---
 
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · [CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/)
+
 {{< dbms_since >}}
 
 온도 기록을 파일에서 가져오거나 다른 시스템으로 보내려면 **파일을 여는 프로세스**부터 정하세요.
@@ -22,6 +24,7 @@ aliases:
 | 현재 데이터 위치 | 첫 작업 |
 |---|---|
 | 센서 수집기 메모리 | [단일 SQL](#sql-insert) 또는 [연속 Append](#append) |
+| PC의 원본 파일을 공유하거나 SQL로 분석 | [PUT → READ](/kr/dbms/stage/transfer/) 또는 [SDK 전송](/kr/dbms/connect/stage-transfer/) |
 | 앱이나 운영자 PC의 CSV | [machloader](#import-machloader) 또는 [CSV 전용 도구](#import-csvimport) |
 | DBMS가 직접 읽을 수 있는 파일 | [검사와 적재](#validate-file), [LOAD DATA INFILE](#load-data-infile) |
 | 마크베이스 안의 조회 결과 | [파일로 내보내기](#export) |

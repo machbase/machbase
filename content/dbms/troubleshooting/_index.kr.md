@@ -8,6 +8,8 @@ aliases:
   - /dbms-9.0/troubleshooting/
 ---
 
+[PUT · GET · COMPLETION_UNKNOWN](/kr/dbms/stage/transfer-errors/#unknown)
+
 {{< dbms_since >}}
 
 [오류 번호 찾기](/kr/dbms/reference/error-codes/) · [자주 묻는 질문](/kr/dbms/troubleshooting/faq/) · [진단 명령](/kr/dbms/troubleshooting/troubleshooting/#diagnosis-commands)

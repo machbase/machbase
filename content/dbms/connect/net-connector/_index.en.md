@@ -1325,3 +1325,26 @@ finally { stop.Cancel(); await timer; }
 cmd.CommandText = "SELECT 1";
 Console.WriteLine(cmd.ExecuteScalar());
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[Sample ZIP and setup](/dbms/connect/stage-transfer/#run) · [dotnet/Program.cs](/assets/dbms/stage/transfer/dotnet/Program.cs)
+
+Use MachConnection with MachConnector40, MachConnector40-full-API or Universal. Choose Protocol=4.0 or 4.0-full. With auto or auto-full the selected provider must support transfers. Copy the Universal .NET 8 assembly to `dotnet/` and run the [project](/assets/dbms/stage/transfer/dotnet/Stage.csproj).
+
+```csharp
+long sent = conn.PutFile("sensor.csv", "@~/dotnet.csv");
+long received = conn.GetFile("@~/dotnet.csv", "dotnet-copy.csv");
+conn.PutStream(input, "@~/dotnet.bin");
+conn.GetStream("@~/dotnet.bin", output);
+```
+
+Run the complete example from the extracted folder.
+
+```bash
+dotnet run --project dotnet/Stage.csproj
+```
+
+[Transfer errors and recovery](/dbms/stage/transfer-errors/)

@@ -11,6 +11,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+[Troubleshoot PUT and GET](/dbms/stage/transfer-errors/)
+
 If a file worked yesterday, start with these checks in the
 **affected account and instance**. An administrator may see different results.
 

@@ -11,6 +11,8 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+[PUT·GET 전송 실패와 완료 여부 확인](/kr/dbms/stage/transfer-errors/)
+
 어제 읽던 파일을 오늘 열 수 없다면 **문제가 발생한 계정과 인스턴스**에서 다음을 확인합니다. 관리자 계정의 조회 결과는 다를 수 있습니다.
 
 ```sql

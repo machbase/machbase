@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/reference/sql/
 ---
 
+PUT and GET are [machsql commands](/dbms/reference/command-line-tools/machsql/#put). Applications call dedicated APIs. [Native SDK transfers](/dbms/connect/stage-transfer/)
+
 {{< dbms_since >}} This reference covers core SQL and extensions by release. Check the version shown for each feature before running a statement.
 
 To run SQL in the Neo web interface, plot the results or download a CSV, see the [Neo SQL editor](/neo/getting-started/sql-editor/).

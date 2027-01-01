@@ -156,6 +156,15 @@ python3 tools/dbms/time_series.py --results "$VERIFY"
 - [예제 검증표](../../review/dbms/examples.csv)는 해당 검수 시점의 결과 기록입니다.
   새 서버에서 행 수, 예상 오류, 결과 타입이 바뀌었다면 원인을 확인하고 설명과 표를 함께 갱신합니다.
 
+### STAGE 전송 실습
+
+`python3 tools/dbms/bundles.py --stage --write`로 전송 ZIP을 갱신한 뒤
+`python3 tools/dbms/bundles.py --stage`로 샘플과 대조합니다. `sensor.csv`는 마지막 LF를 포함해 38바이트입니다.
+새 실습 계정에서 `01-put-get.msql`을 실행하고 `cmp sensor.csv sensor-copy.csv`로 비교합니다.
+`02-validate.sql`의 VALID, NOT_APPLIED, 0행을 확인한 다음 `02-load.sql`을 한 번만 실행합니다.
+`03-convert.msql`은 별도 실행하고 두 측정값을 대조합니다. `04-share.sql`은 SYS, `05-shared.msql`은
+ALICE 전용입니다. `06-cleanup.sql`은 직접 검토해 필요한 줄만 실행합니다.
+
 ### STAGE 실습
 
 전역 STAGE를 지원하는 새 Standard 인스턴스에서 USER1로 `10-personal.sql`, `11-archive.sql`,

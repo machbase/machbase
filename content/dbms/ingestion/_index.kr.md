@@ -7,6 +7,8 @@ description: 행 단위 입력, 연속 수집, 파일 적재는 오류를 확인
 nextstep: ingestion/insert
 ---
 
+[PC 파일 전송과 테이블 적재](/kr/dbms/stage/transfer/#load) · PUT은 파일만 저장합니다. VALIDATE COPY로 검사한 뒤 COPY FROM FILE로 입력하세요.
+
 {{< dbms-figure "ingest" >}}
 
 아래 준비 SQL에는 테이블과 입력할 행이 함께 있습니다. 외부에서 데이터를 보낼 때는 분야별 CSV의 밀리초와 SQL의 나노초를 구분하세요.
@@ -19,6 +21,7 @@ nextstep: ingestion/insert
 |---|---|---|
 | 테스트 값 한 건 입력 | [INSERT](/kr/dbms/ingestion/insert/) | 컬럼 순서와 타입 |
 | 장비의 연속 신호 수집 | [Append](/kr/dbms/ingestion/append/) | 대상 테이블, 전송 버퍼, 오류 콜백 |
+| PC의 CSV를 먼저 보관한 뒤 적재 | [PUT → VALIDATE COPY → COPY](/kr/dbms/stage/transfer/#load) | PUT은 파일 저장, COPY는 행 추가 |
 | 공유받은 파일을 보관 | [STAGE 입력](/kr/dbms/stage/quick-start/#load) | STAGE의 READ와 대상 테이블의 INSERT |
 | 파일을 테이블로 복사 | [COPY FROM FILE](/kr/dbms/ingestion/copy/) | 서버에서 읽는 경로와 열 이름 |
 | 파일 또는 테이블의 일부만 입력 | [INSERT SELECT](/kr/dbms/ingestion/transform/) | 필터, 타입 변환, 대상 제약 |

@@ -27,6 +27,11 @@ async function page(browser,width,mode){
   return p;
 }
 const tests=[
+ ['PUT','reference/command-line-tools/machsql/','#put'],
+ ['GET','reference/command-line-tools/machsql/','#get'],
+ ['COMPLETION_UNKNOWN','stage/transfer-errors/','#unknown'],
+ ['STAGE_TRANSFER_BUSY','stage/transfer-errors/','#errors'],
+ ['SQLStagePutFile','connect/stage-transfer/'],
  ['STAGE','stage/'], ['CREATE STAGE','sql/syntax/stage-syntax/','#create'],
  ['USER STAGE','stage/personal/'], ['INTERNAL STAGE','stage/internal/'],
  ['COPY FILE','stage/file-actions/'], ['DROP DIRECTORY','stage/directory-actions/'],
@@ -472,7 +477,9 @@ async function inspect(browser,urls,width,mode){
      const ix=await (await p.request.get(root+path+'search.json')).json();
      await p.close();
      const urls=ix.map(row=>row.url).filter(u=>all || u.startsWith(path+'stage/') ||
-       ['files/access/','files/stage-analysis/'].some(slug=>u===path+slug) ||
+       ['files/access/','files/stage-analysis/','reference/command-line-tools/machsql/',
+        'connect/stage-transfer/','cookbook/stage-transfer/','connect/jdbc/','connect/net-connector/',
+        'connect/go/','connect/cli-odbc/','connect/python/','connect/node-js-typescript/'].some(slug=>u===path+slug) ||
        /\/(dbms|sql|grammar|files|stage-syntax|copy-syntax|before-stop|edge-platform|interpolate|rollup|python|spike|validate-load|express-3038|first-file|tag|getting-started|array|boolean|manual-map|hybrid-search|functions-full|ranges|press-incident|error-codes|license|subsample|graph-search)\/$/.test(u));
      const jobs=[];
      for(const [width,mode] of screens){

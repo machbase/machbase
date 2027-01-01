@@ -9,6 +9,8 @@ nextstep: files/access
 
 {{< dbms_since "v9.0.0" >}} Standard
 
+[CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/) · [내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/)
+
 센서 CSV에서 필요한 행만 읽고 평균을 Parquet로 저장해 봅니다. **DFQ**(Direct File Query)는 파일을 테이블처럼 조회합니다. **DFE**(Direct File Export)는 SELECT 결과를 새 파일에 씁니다. 테이블에 먼저 적재할 필요가 없습니다.
 
 {{< dbms-path "파일 데이터 처리" "서버 경로 · URI · STAGE" "DFQ · READ()" "SELECT · 집계" "DFE · COPY TO FILE" >}}

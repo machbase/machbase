@@ -39,3 +39,11 @@ Once you have chosen timestamps and identifiers, [design the schema](/dbms/schem
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
 [Personal, Internal and External stages](/dbms/stage/) belong to the instance. Switching databases with USE preserves stage access. Check table privileges and direct DIRECTORY and ENDPOINT grants in the selected database.
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+`file://` refers to the **client** in [machsql PUT and GET](/dbms/reference/command-line-tools/machsql/#transfer-paths) and to the **server** in [ALTER STAGE … COPY FILE](/dbms/stage/file-actions/#paths).
+
+[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/)

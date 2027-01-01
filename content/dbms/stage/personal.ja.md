@@ -9,6 +9,8 @@ nextstep: stage/internal
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/)
+
 [最初の実習](/ja/dbms/stage/first/)と同じ利用者でファイルを移動します。操作対象は `@~`、パスは単一引用符で囲んだ文字列です。
 
 [11-archive.sql](/assets/dbms/stage/11-archive.sql)

@@ -184,6 +184,41 @@ End each command at `Mach>` with a semicolon. To get the same information in SQL
 | `SHOW LASTID` | Same as `SHOW LAST ROWID` |
 | `EXIT` | Close the current SQL connection and return to the terminal. |
 
+### PUT {#put}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+Copy one local file to a writable stage. PUT requires WRITE and READ WRITE mode. `@~` refers to the connected user’s personal stage.
+
+```text
+PUT <local_file> <stage_file>;
+HELP PUT;
+PUT ./sensor.csv @~/sensor.csv;
+PUT 'C:\My Data\readings.csv' '@~/windows.csv';
+PUT 'today''s data.csv' '@~/today data.csv';
+PUT file:///home/user/my%20data.csv @~/linux.csv;
+```
+
+### GET {#get}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+Copy one file from a stage to the PC with READ. Create a writable parent folder first. Choose examples for your system.
+
+```text
+GET <stage_file> <local_file>;
+HELP GET;
+GET @~/sensor.csv ./sensor-copy.csv;
+GET '@~/windows.csv' 'C:\My Data\result.csv';
+GET @~/linux.csv file:///home/user/download.csv;
+```
+
+### Where paths resolve {#transfer-paths}
+
+- Use relative or absolute OS paths or absolute file:// URIs on the machsql computer. Relative paths start in its working directory. %20 decodes to a space in URIs only.
+- Quote paths containing spaces and double embedded single quotes. Specify both final names. Existing targets are preserved. Directory batches, wildcards and resuming are unsupported.
+- Success prints a byte count. Use Ctrl+C to cancel. Applications use the [SDK](/dbms/connect/stage-transfer/). [38-byte round trip and -f](/dbms/stage/transfer/#roundtrip) · [Check completion](/dbms/stage/transfer-errors/#unknown)
+
 ### Checking the last INSERT's ROWID {#checking-the-last-insert-s-rowid}
 
 {{< dbms_since "v8.7.0" >}}

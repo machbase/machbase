@@ -9,6 +9,8 @@ nextstep: stage/manage
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
+For transfers across computers, see [SYS and ALICE](/dbms/stage/transfer/#share).
+
 ## 1. USER1 creates a shared stage {#create}
 
 Use USER1 from [the personal folder exercise](/dbms/stage/personal/) and an existing USER2. Check with `SHOW STAGES` that USER1 has no REPORTS stage.

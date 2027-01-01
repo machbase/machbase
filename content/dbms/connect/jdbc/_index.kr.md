@@ -480,3 +480,28 @@ public class Cancel {
     }
 }
 ```
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+[실습 ZIP과 접속 설정](/kr/dbms/connect/stage-transfer/#run) · [java/StageRoundTrip.java](/assets/dbms/stage/transfer/java/StageRoundTrip.java)
+
+`com.machbase.jdbc.MachStage`와 `java.nio.file.Paths`를 가져옵니다. 풀 연결도 unwrap을 사용하고 전송 종료 후 반납합니다. 별도 스레드에서 `cancelStageTransfer()`를 호출할 수 있습니다. JDBC의 완료 불명은 SQLSTATE 40003을 확인합니다.
+
+```java
+MachStage stage = connection.unwrap(MachStage.class);
+long sent = stage.putFile(Paths.get("sensor.csv"), "@~/java.csv");
+long received = stage.getFile("@~/java.csv", Paths.get("java-copy.csv"));
+stage.putStream(input, "@~/java.bin");
+stage.getStream("@~/java.bin", output);
+```
+
+ZIP을 푼 폴더에서 다음 명령으로 전체 예제를 실행합니다.
+
+```bash
+javac -cp "$MACHBASE_HOME/lib/machbase.jar" java/StageRoundTrip.java
+java -cp "java:$MACHBASE_HOME/lib/machbase.jar" StageRoundTrip
+```
+
+[전송 실패와 복구](/kr/dbms/stage/transfer-errors/)

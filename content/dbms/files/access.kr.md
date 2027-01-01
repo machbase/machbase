@@ -51,3 +51,11 @@ SELECT COUNT(*) FROM READ('@SYS.REPORTS/m1.parquet');
 ```
 
 결과는 2행이므로 COUNT는 2입니다. 다시 실행하려면 두 곳의 출력 파일명을 바꾸세요. 조회와 반출에는 서로 다른 위치 유형을 조합해도 됩니다.
+
+## STAGE · PUT / GET {#stage-transfer}
+
+{{< dbms_since "v9.0.0" >}} Standard Edition
+
+`file://`는 [machsql PUT·GET](/kr/dbms/reference/command-line-tools/machsql/#transfer-paths)에서 **클라이언트** 경로이고, [ALTER STAGE … COPY FILE](/kr/dbms/stage/file-actions/#paths)에서는 **DB 서버** 경로입니다.
+
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
