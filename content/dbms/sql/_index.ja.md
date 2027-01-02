@@ -10,7 +10,17 @@ aliases:
   - /dbms-9.0/reference/sql/
 ---
 
-PUT・GET は [machsql 組み込みコマンド](/ja/dbms/reference/command-line-tools/machsql/#put) です。アプリでは専用 API を使います。 [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)
+**SQL**（Structured Query Language）は、データの構造を定義し、入力・照会や権限管理を行う言語です。センサーの 1 時間ごとの平均を求めるには、対象テーブル、時間範囲、集計方法を SQL で指定します。サーバーは結果を得るための実行計画を立てます。
+
+| 目的 | 分類 | 主な文 |
+|---|---|---|
+| テーブルや索引を定義 | データ定義（DDL） | `CREATE`、`ALTER`、`DROP` |
+| 行を追加・変更・削除 | データ操作（DML） | `INSERT`、`UPDATE`、`DELETE` |
+| 行を抽出・集計 | 照会 | `SELECT` |
+| 権限を付与・取消 | データ制御（DCL） | `GRANT`、`REVOKE` |
+| 変更を確定・取消 | トランザクション制御（TCL） | `COMMIT`、`ROLLBACK` |
+
+変更できる行やトランザクションの適用範囲はテーブルの種類で変わります。区間ごとの統計には `SAMPLE BY`、センサー別の最新値には `LATEST ON` を使います。
 
 {{< dbms_since >}} 基本の SQL とバージョンごとの拡張構文を扱います。文を実行する前に、各節で対応バージョンを確認してください。
 
@@ -50,6 +60,8 @@ reference/sqlstate|SQLSTATE|ドライバーが返した 5 文字の状態コー�
 | 変更の確定と取り消し | [トランザクション](/ja/dbms/tables/transaction/transaction/) | [DDL 実行前の暗黙のコミット](/ja/dbms/tables/transaction/transaction/#ddl90) |
 
 ## SQL を実行する前に {#before-running-sql}
+
+PUT・GET は [machsql 組み込みコマンド](/ja/dbms/reference/command-line-tools/machsql/#put) です。アプリでは専用 API を使います。 [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)
 
 - **リクエストの単位** {{< dbms_version_status "changed" "v9.0.0" >}} SDK の 1 回の実行要求には SQL 文を 1 つ送ります。スクリプトはツールで 1 文ずつ読み取ってください。
 - **結果の連結** 複数の結果セットをつなぐには[UNION ALL](/ja/dbms/sql/syntax/set-operator-syntax/)を使います。再帰定義の中では `UNION` も使えます。

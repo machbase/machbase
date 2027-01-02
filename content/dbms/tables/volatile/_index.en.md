@@ -12,6 +12,10 @@ aliases:
 
 {{< dbms_since >}}
 
+A **VOLATILE table** holds rows in server memory so several connections can read and update them
+while the server runs. It suits shared state that can be rebuilt from another source after a
+restart.
+
 The plant dashboard only needs the latest state of each device. Keep history in [TAG](/dbms/tables/tag/)
 or [LOG](/dbms/tables/log/) and store the current state you can recompute in VOLATILE. Multiple
 connections can then read the same values.

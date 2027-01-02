@@ -14,7 +14,18 @@ aliases:
   - /dbms-9.0/application-integration/
 ---
 
-[Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · 전송을 지원하는 Standard 서버와 클라이언트가 필요합니다. CMI 4.0.5만으로 지원 여부를 판별할 수 없습니다. [로그인 협상과 미지원 오류](/kr/dbms/stage/transfer-errors/#support)
+**데이터베이스 연동**은 수집기나 웹 서비스 같은 응용 프로그램이 서버에 데이터를 보내고 결과를 받아 쓰도록 연결하는
+일입니다. 프로그램은 요청을 보내는 **클라이언트**이고, Machbase DBMS는 권한을 확인하고 요청을 실행하는
+**서버**입니다.
+
+**드라이버**는 언어별 API 호출을 서버와 주고받는 메시지로 바꾸고, 조회 결과를 프로그램이 읽을 수 있는 행과 열로
+돌려줍니다. **SDK**는 드라이버와 데이터 입력·조회 등에 필요한 개발 도구를 제공합니다.
+
+서버와 통신하는 통로를 **연결**(Connection)이라고 합니다. 서버는 로그인 계정과 선택한 DB 같은 정보를
+**세션**(Session)에 유지합니다. 여러 변경을 함께 확정해야 하는 트랜잭션은 시작부터 끝까지 같은 연결을
+사용합니다.
+
+{{< dbms-figure "client-request" >}}
 
 {{< dbms_since >}}
 
@@ -110,6 +121,8 @@ export MACHBASE_PASSWORD
 | `VALIDATE COPY`, `VALIDATE INSERT ... SELECT` | 요약 결과 한 행을 읽고 닫습니다. 저장된 행은 0건입니다. |
 | `COPY FROM FILE`, `INSERT ... SELECT` | 영향 행 수를 확인합니다. `ON ERROR IGNORE`로 적재했다면 연결을 반환하기 전에 진단 뷰를 확인합니다. |
 | `COPY TO FILE` | 영향 행 수를 읽습니다. 반출 결과는 별도의 `SELECT ... FROM READ(...)`로 확인합니다. |
+
+[Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · 전송을 지원하는 Standard 서버와 클라이언트가 필요합니다. CMI 4.0.5만으로 지원 여부를 판별할 수 없습니다. [로그인 협상과 미지원 오류](/kr/dbms/stage/transfer-errors/#support)
 
 [입력·반출 API](/kr/dbms/connect/data-input-load-export/) · [검증 결과 읽기](/kr/dbms/files/read/clients/#validate-client) · [COPY TO FILE 실행](/kr/dbms/files/export/clients/)
 

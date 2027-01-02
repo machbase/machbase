@@ -11,6 +11,13 @@ aliases:
 
 {{< dbms_since >}}
 
+**Performance tuning** starts with measuring the **bottleneck**, the part of a workload that
+limits throughput or accounts for the most delay. A slow report might be scanning too many rows,
+running short of memory for sorting or competing with other requests.
+
+Record a baseline with the same data and concurrency. Change one factor at a time and check that
+the faster run still returns the same rows and values.
+
 [Diagnostic steps](/dbms/operations/tuning/performance-approach/) · [Read execution plans](/dbms/operations/tuning/performance-query-tuning/#use-explain) · [Out of memory](/dbms/troubleshooting/performance/#memory-out-of)
 
 <a id="start-with-the-symptom-ref"></a>

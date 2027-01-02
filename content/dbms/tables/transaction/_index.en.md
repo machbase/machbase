@@ -12,6 +12,10 @@ aliases:
 
 {{< dbms_since "v8.7.0" >}}
 
+A **TRANSACTION table** lets you treat related changes as a unit of work. Within a transaction,
+use `COMMIT` to make those changes permanent together or `ROLLBACK` to undo them before
+committing.
+
 A maintenance job uses 3 parts. If inventory decreases without a work record, the stock count cannot
 be reconciled. In **Standard Edition**, store inventory and work records in TRANSACTION tables.
 Check both changes on the same connection, then commit or roll them back together.

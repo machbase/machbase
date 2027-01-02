@@ -11,14 +11,15 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-[PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)
+**ステージ**（STAGE）は、ファイルの保存場所とアクセス権を名前で管理するデータベースオブジェクトです。サーバーのディレクトリや S3 のアドレスを知らなくても、共有された名前と相対パスでファイルを開けます。
 
-| 転送方向 | 方法 |
-|---|---|
-| PC → STAGE | [PUT](/ja/dbms/reference/command-line-tools/machsql/#put) |
-| STAGE → PC | [GET](/ja/dbms/reference/command-line-tools/machsql/#get) |
-| DB サーバー ↔ ステージ、ステージ間 | [ALTER STAGE … COPY FILE](/ja/dbms/stage/file-actions/) |
-| ファイル → テーブル | [VALIDATE COPY → COPY FROM FILE](/ja/dbms/stage/transfer/#load) |
+管理者がサーバーの `/data/reports` を `SYS.REPORTS` として登録すると、分析担当者は `@SYS.REPORTS/2026/result.csv` でレポートを開けます。サーバーは権限を確認し、登録先の配下でファイルを探します。
+
+{{< dbms-path "External ステージのパス解決" "@SYS.REPORTS" "READ を確認" "/data/reports" "2026/result.csv" >}}
+
+CSV をステージに送ると 1 つのファイルとして残ります。中の測定値は `READ()` で直接照会でき、テーブルの行として保存するには `COPY … FROM FILE` で取り込みます。
+
+## 個人ファイルと共有ファイルの置き場所 {#locations}
 
 [最初の CSV を個人領域に保存](/ja/dbms/stage/first/)し、共有するファイルだけ名前付きステージにコピーします。既存のサーバーフォルダーや S3 の接続は SYS が登録します。
 
@@ -31,6 +32,17 @@ aliases:
 **名前と権限はインスタンス全体で共通です。** `USE` で切り替えても同じファイルが見えます。読み取り専用 DB でもステージのモードと権限に応じてファイルを変更できます。テーブルへの取り込みには書き込み可能な DB が必要です。
 
 > **DB バックアップにファイルは含まれません。** [全体復元前の保管方法](/ja/dbms/stage/restore/)を確認してください。
+
+## ファイルとデータの移動 {#directions}
+
+| 転送方向 | 方法 |
+|---|---|
+| PC → STAGE | [PUT](/ja/dbms/reference/command-line-tools/machsql/#put) |
+| STAGE → PC | [GET](/ja/dbms/reference/command-line-tools/machsql/#get) |
+| DB サーバー ↔ ステージ、ステージ間 | [ALTER STAGE … COPY FILE](/ja/dbms/stage/file-actions/) |
+| ファイル → テーブル | [VALIDATE COPY → COPY FROM FILE](/ja/dbms/stage/transfer/#load) |
+
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)
 
 {{< dbms-figure "stage" >}}
 

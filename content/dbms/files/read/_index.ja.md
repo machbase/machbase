@@ -12,8 +12,9 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-PC のファイルは [PUT で個人領域に転送](/ja/dbms/stage/transfer/)して照会できます。Machbase 9.0 Standard Edition の `READ()` はファイルをテーブルのように読み込めます。
-元ファイルを直接クエリするこの機能を **DFQ（Direct File Query）** と呼びます。
+**ファイル直接照会**（DFQ）は外部ファイルを SQL の行と列として扱う機能です。`READ()` に CSV のパスを渡すと、サーバーが区切り文字で列を分け、各値を SQL の型として解釈します。その結果に条件や集計を適用できます。
+
+[PUT で個人領域に転送](/ja/dbms/stage/transfer/)
 
 ## 読み進め方 {#reading-order}
 

@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+**SUBSAMPLE** reduces the number of rows by selecting observations from a longer series.
+Averaging can smooth out a brief vibration spike. When the original times and values matter,
+choose a method that retains the points needed for the chart.
+
 {{< dbms-lab "samples" "Compare LTTB, MINMAX, M4, UNIFORM, CADENCE, and SDT" >}}
 
 Before reducing the points in a motor vibration chart, decide whether you must retain the peak or just show the overall trend. The dotted line shows all eight input rows. Solid dots mark selected rows. The maximum is 7 at ID 3, and the minimum is −1 at ID 4.

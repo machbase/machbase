@@ -6,6 +6,25 @@ toc: true
 description: Readings from a single motor may need different retention and update rules. Start by defining what each row represents.
 ---
 
+A **table** organizes records of the same kind into rows and columns. Each **row** below
+represents one measurement. Each **column** holds one attribute of that measurement, such as the
+motor name, time or temperature in degrees Celsius.
+
+| NAME | TIME | TEMP_C |
+|---|---|---:|
+| MOTOR-01 | 10:00:00 | 35.2 |
+| MOTOR-01 | 10:00:01 | 35.5 |
+| MOTOR-02 | 10:00:01 | 41.3 |
+
+A **data type** determines what a column can hold. Store names as text and temperatures as
+numbers so you can average them. A **key** helps locate records or match rows across tables.
+Here, name alone cannot distinguish the first two rows, and time alone cannot distinguish the
+last two.
+
+Information that describes a reading, such as the motor’s location, is **metadata**. Machbase
+offers different table types because measurements accumulate while a location or current status
+may change in place.
+
 ## History or current state? {#history-or-current-state}
 
 {{< dbms-path "Choose a table" "Meaning of one row" "Unique key and time" "Updates and deletes" "What survives restart" >}}
@@ -13,6 +32,7 @@ description: Readings from a single motor may need different retention and updat
 | What to store | Table type | First design decision |
 |---|---|---|
 | Temperature and vibration readings every second | [TAG](/dbms/tables/tag/) | Name, time or distance axis, value and unit |
+| Readings identified by numeric key and time | KEYVALUE (KV) | Numeric source ID and timestamp |
 | Failures, alarms and service logs | [LOG](/dbms/tables/log/) | Separate columns for event and arrival times |
 | Work orders and inventory of parts used | [TRANSACTION](/dbms/tables/transaction/) | Changes to commit together, primary key (PK) and UNIQUE constraints |
 | Model and manufacturer by equipment ID | [LOOKUP](/dbms/tables/lookup/) | Reference data keys and update frequency |

@@ -12,6 +12,10 @@ aliases:
 
 {{< dbms_since >}}
 
+A **LOOKUP table** stores reference information that many records share, keyed by a code or
+name. For example, you can join readings to a device catalog by ID instead of repeating the
+manufacturer and model in every reading.
+
 Sensor `TEMP-01` sends readings every second, but its location, unit and operating status change
 only occasionally. Store this **current reference data** in LOOKUP and join it to measurement history
 by sensor name. The data survives a server restart. Queries use all rows and indexes loaded in memory.

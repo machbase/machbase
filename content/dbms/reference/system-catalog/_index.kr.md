@@ -9,7 +9,8 @@ aliases:
   - /dbms-9.0/reference/system-catalog/
 ---
 
-[V$BACKUP_*](/kr/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/kr/dbms/backup/show/) · [MOUNT TABLE](/kr/dbms/backup/mount-table/)
+**시스템 카탈로그**는 DBMS가 관리하는 테이블과 열, 인덱스, 사용자 등에 관한 정보입니다. 시스템이 제공하는 메타
+테이블과 가상 테이블을 SQL로 조회하면 설계한 구조와 현재 서버에서 실제로 일어나는 일을 대조할 수 있습니다.
 
 수집기는 연결돼 있는데 대시보드에 값이 없습니다.
 테이블이나 열이 다르게 만들어졌는지 확인할 때는 `M$`, 현재 연결·서버 상태나 최근 검사 결과가 궁금할 때는 `V$`에서 시작합니다.
@@ -33,6 +34,8 @@ reference/system-catalog/search-indexes|검색 결과가 적은 이유 확인|BM
 | 이전 시점의 백업을 확인하는 중인가? | [V$STORAGE_MOUNT_DATABASES](/kr/dbms/reference/system-catalog/vstorage-mount/)에서 `MOUNTDB`와 `PATH`를 확인하고 [V$DATABASES](/kr/dbms/reference/system-catalog/virtual/#vdatabases)에서 `KIND` 비교 |
 | 디스크에 여유가 있는데 조회가 차단됐나? | [V$STORAGE_USAGE](/kr/dbms/reference/system-catalog/virtual/#vstorage_usage)의 파일시스템 사용률과 [Express 용량 점검](/kr/dbms/troubleshooting/express-3038/) 구분 |
 | 인덱스의 최근 자료가 보이지 않나? | [검색 인덱스 상태](/kr/dbms/reference/system-catalog/search-indexes/)와 [ROLLUP 처리 상태](/kr/dbms/reference/system-catalog/vrollup/)에서 해당 작업 확인 |
+
+[V$BACKUP_*](/kr/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/kr/dbms/backup/show/) · [MOUNT TABLE](/kr/dbms/backup/mount-table/)
 
 실제 앱의 계정과 연결한 데이터베이스를 먼저 확인하세요.
 본인 소유의 객체나 조회 권한이 있는 객체만 보이는 뷰가 있습니다.

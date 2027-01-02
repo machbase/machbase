@@ -11,6 +11,8 @@ aliases:
 
 {{< dbms_since >}}
 
+**認証**は誰が接続しているかを確認する処理です。**認可**はその利用者がどの対象で何をできるかを決めます。ログインできる収集アカウントでも、測定値の入力と別チームの記録の照会にはそれぞれ権限が必要です。
+
 [収集用アカウントの新規作成](/ja/dbms/operations/security/account/) · [接続障害](/ja/dbms/troubleshooting/server-connection/) · [CSV ファイルの権限](/ja/dbms/operations/security/privileges/#load-permissions)
 
 <a id="choose-a-task-ref"></a>

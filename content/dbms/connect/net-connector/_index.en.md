@@ -14,6 +14,10 @@ aliases:
 
 {{< dbms_since >}}
 
+**ADO.NET** provides common interfaces for database connections, commands and result readers in
+.NET. The Machbase connector implements them as a data provider. To display a list of devices,
+open a connection, execute a command and read the rows in sequence with a data reader.
+
 Choose a connector that matches the runtime of your ingestion service and the DBMS features you need. `UniMachNetConnector` uses the connection string's `PROTOCOL` value to select the provider. Check the .NET runtime, connector release, and DBMS version separately.
 
 | Task | What to select and check |

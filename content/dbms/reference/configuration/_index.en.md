@@ -9,6 +9,10 @@ aliases:
   - /dbms-9.0/reference/configuration/
 ---
 
+**Server configuration** controls the listening port, memory limits, storage locations and other
+operating conditions. A setting in a file can differ from the active value after a runtime
+change or before a required restart.
+
 If an equipment data collector cannot connect, first check the target address and **the port the server actually uses**. On a two-instance host, you can inadvertently edit one instance’s configuration file and read back the other instance’s settings. If you cannot run SQL, start with [Server startup and connection diagnostics](/dbms/troubleshooting/server-connection/).
 
 {{< dbms-path "Check configuration in order" "Server home and port" "Edition and license" "Server defaults and active values" "Session values" "How to change settings" >}}

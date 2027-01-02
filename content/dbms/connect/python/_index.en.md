@@ -14,6 +14,10 @@ aliases:
 
 {{< dbms_since >}}
 
+The **Python DB-API** defines common conventions for connecting to databases and executing SQL.
+A connection maintains a server session. A cursor executes statements and reads their results.
+Programs that use the existing `machbase` class can use the corresponding compatibility methods.
+
 Start an analytics app with `connect()` and a cursor. If you are new to Python, follow the [tutorial on aggregating readings by tag](/dbms/getting-started/first-python/). If you set `MB_HOST`, `MB_PORT`, and `MB_USER` in the sensor tutorial, copy those settings to the [shared environment variables](/dbms/connect/#common-connection-information) used below. This example also reads the password from an environment variable.
 
 | Task | Feature to use |

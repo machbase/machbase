@@ -7,14 +7,19 @@ description: Single-row inserts, continuous ingestion, and file loads differ in 
 nextstep: ingestion/insert
 ---
 
-[Transfer and load a local file](/dbms/stage/transfer/#load) · PUT saves a file. Use VALIDATE COPY and then COPY FROM FILE to insert rows.
+**Data ingestion** turns values from devices, applications and files into rows that match the
+columns of a table. A single test reading, thousands of readings per second and yesterday’s file
+call for different ways to write the same temperature data.
+
+With `INSERT`, specify values in SQL. Use `APPEND` when a collector keeps a connection open to
+send a stream of rows. With `COPY … FROM FILE`, the server maps file columns to the destination
+table and loads the rows.
+
+For a file containing 60 readings, check the number of rows stored separately from the bytes
+transferred. When comparing ingestion methods, measure both rows per second and how long it
+takes a new reading to appear in a query.
 
 {{< dbms-figure "ingest" >}}
-
-Each setup script creates tables and inserts sample rows. Distinguish the milliseconds in these CSV
-files from the nanoseconds used by the SQL scripts.
-
-{{< sector-links "load" >}}
 
 ## Choose a method at a glance {#choose-a-method-at-a-glance}
 
@@ -32,9 +37,16 @@ files from the nanoseconds used by the SQL scripts.
 | Keep an existing LOAD script in service | [LOAD DATA INFILE](/dbms/sql/syntax/load-data-infile-syntax/) | Supported versions and options |
 | Send sensor messages over MQTT or HTTP | [Integrate with Neo](/dbms/connect/neo-bridge/) | Protocol and API endpoint |
 
+[Transfer and load a local file](/dbms/stage/transfer/#load) · PUT saves a file. Use VALIDATE COPY and then COPY FROM FILE to insert rows.
+
 For a one-time query, use [READ](/dbms/getting-started/first-file/) to view the data directly. Check your programming language and server version in the [SDK support matrix](/dbms/connect/sdk-support-scope/).
 
 ## If you are new to Machbase {#if-you-are-new-to-machbase}
+
+Each setup script creates tables and inserts sample rows. Distinguish the milliseconds in these CSV
+files from the nanoseconds used by the SQL scripts.
+
+{{< sector-links "load" >}}
 
 Use [three motor readings](/dbms/getting-started/first-sensor/) to check INSERT and SELECT, then reproduce read errors and key conflicts with [five CSV rows](/dbms/ingestion/validate-load/). After loading, compare row counts per tag, time ranges, and the proportion of NULLs against the source as well as checking the total.
 

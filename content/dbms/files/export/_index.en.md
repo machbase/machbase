@@ -12,13 +12,16 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-To write into a shared folder, [export to a stage and read the result back](/dbms/stage/quick-start/#export). Writing requires `WRITE`. Reading the result requires `READ`.
+**Direct File Export (DFE)** uses `COPY … TO FILE` to save one query result as a single file or
+object. Use `SELECT` to export just the rows and columns a recipient needs, or summarize
+thousands of readings as a few averages by sensor.
 
-Direct File Export (DFE) in Machbase 9.0 Standard Edition saves the result of one SELECT to a single
-file or object. If analysts cannot access the table directly, an administrator can select just
-the sensors and time range they need.
+The file captures the result at export time. To include later rows, query the desired period
+again and create a new report.
 
 {{< dbms-path "Export steps" "Select rows" "Check names and types" "COPY TO FILE" "Verify saved rows" >}}
+
+To write into a shared folder, [export to a stage and read the result back](/dbms/stage/quick-start/#export). Writing requires `WRITE`. Reading the result requires `READ`.
 
 ## Choose an export task {#choose-an-export-task}
 

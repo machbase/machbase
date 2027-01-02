@@ -11,6 +11,8 @@ aliases:
 
 {{< dbms_since >}}
 
+**サーバー運用**ではインスタンスが要求を受け付け、データを保存しているか確認します。**復旧**では障害後にサーバーと保存先を正常な状態に戻します。起動後は対象 DB に接続し、最後の記録まで読み出せるか確認します。
+
 [サーバーの起動失敗](/ja/dbms/troubleshooting/server-connection/) · [ライセンスエラー](/ja/dbms/troubleshooting/express-3038/) · [復元失敗](/ja/dbms/troubleshooting/recovery-backup/#restore-failed)
 
 <a id="procedures-by-task-ref"></a>

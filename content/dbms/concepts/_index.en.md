@@ -10,6 +10,13 @@ aliases:
   - /dbms-9.0/core-concepts/
 ---
 
+A **time series** records observations of the same subject together with their times. A single
+temperature of 35°C describes one moment. Ordering readings from the same motor by time shows
+when it began to heat up and how fast.
+
+The question determines what else to store. An equipment ID separates motors, and a timestamp
+ties a reading to alarms and work records.
+
 {{< dbms_since >}} The basics of tables and time models also apply to 8.5 deployments.
 
 ## Start with a single motor reading {#start-with-a-single-motor-reading}

@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since >}}
 
+**Authentication** verifies who is connecting. **Authorization** determines which operations
+that identity can perform on each object. A collector that logs in successfully still needs
+permission to insert measurements, and reading another team’s records requires a separate grant.
+
 [New ingestion account](/dbms/operations/security/account/) · [Connection problems](/dbms/troubleshooting/server-connection/) · [CSV file permissions](/dbms/operations/security/privileges/#load-permissions)
 
 <a id="choose-a-task-ref"></a>

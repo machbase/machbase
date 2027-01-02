@@ -17,6 +17,12 @@ aliases:
 
 ## Start with a task {#start-with-a-task-on-the-factory-floor}
 
+To investigate a motor shutdown, start with the stop time and find the temperature and vibration
+just before it. Follow that workflow from table design through ingestion and queries, or go
+straight to an operational task below.
+
+{{< dbms-path "From reading to diagnosis" "Measure" "Store a row" "Query a time range" "Investigate an alarm" >}}
+
 {{< dbms-cards >}}
 getting-started|Install and query|Set up a standalone server, connect and read a row.
 schema-design|Model your data|Choose keys and timestamps for trades, logs and meter readings.
@@ -28,8 +34,6 @@ operations|Operate and recover|Configure, monitor, back up and restore a server.
 
 ## SQL exercises by use case {#sectors}
 
-Machbase DBMS is a **high-performance real-time database** for storing events over time and querying
-them alongside other tables and files.
 Choose a question below. Each exercise includes the SQL to create tables, load data, analyze it and
 verify the result.
 
@@ -50,7 +54,7 @@ At 10 a.m., an alarm reports a motor stop on the production line. The maintenanc
 {{< dbms-path "Investigate the stop" "[Alarm time](/dbms/tables/log/)" "[Last temperature](/dbms/cookbook/before-stop/)" "[Vibration waveform](/dbms/cookbook/array-export/)" "[Work history](/dbms/tables/transaction/)" "[Inspection guide](/dbms/cookbook/manual-search/)" >}}
 
 [Investigate the PRESS-07 stop](/dbms/getting-started/press-incident/) ·
-[Why process data at the edge?](/dbms/getting-started/edge-platform/) · [31 SQL recipes](/dbms/cookbook/)
+[Why process data at the edge?](/dbms/getting-started/edge-platform/) · [32 SQL recipes](/dbms/cookbook/)
 
 ## Operations and troubleshooting {#operations-and-troubleshooting}
 

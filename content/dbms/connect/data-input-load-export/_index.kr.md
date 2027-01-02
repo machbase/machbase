@@ -12,7 +12,9 @@ aliases:
   - /dbms-9.0/application-integration/data-input-load-export/
 ---
 
-[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · [CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/)
+**데이터 입력**은 앱에서 만든 값이나 파일을 읽어 테이블에 행으로 남기는 과정입니다. **반출**은 필요한 행을 조회해
+외부 프로그램이 읽을 수 있는 파일로 저장하는 과정입니다. 한쪽은 DB에 들어간 행을, 다른 쪽은 파일에 기록된 결과를
+확인해야 합니다.
 
 {{< dbms_since >}}
 
@@ -28,6 +30,8 @@ aliases:
 | 앱이나 운영자 PC의 CSV | [machloader](#import-machloader) 또는 [CSV 전용 도구](#import-csvimport) |
 | DBMS가 직접 읽을 수 있는 파일 | [검사와 적재](#validate-file), [LOAD DATA INFILE](#load-data-infile) |
 | 마크베이스 안의 조회 결과 | [파일로 내보내기](#export) |
+
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · [CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/)
 
 실제 인수와 옵션은 [입력 안내](/kr/dbms/ingestion/)와 [명령행 도구](/kr/dbms/reference/command-line-tools/)를 확인하세요.
 

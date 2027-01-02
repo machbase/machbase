@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since >}}
 
+**인증**(Authentication)은 접속을 요청한 사용자가 누구인지 확인하는 과정입니다. **권한
+부여**(Authorization)는 그 사용자가 어떤 대상에서 어떤 작업을 할 수 있는지 정합니다. 로그인에 성공한 수집
+계정이라도 측정값을 입력하는 권한과 다른 팀의 기록을 조회하는 권한은 각각 확인해야 합니다.
+
 [신규 수집 계정](/kr/dbms/operations/security/account/) · [접속 장애](/kr/dbms/troubleshooting/server-connection/) · [CSV 파일 권한](/kr/dbms/operations/security/privileges/#load-permissions)
 
 <a id="이-장의-구성"></a>

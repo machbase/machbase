@@ -11,14 +11,20 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/)
+A **stage** is a database object that names a file location and controls access to it. With a
+shared stage name and a relative path, you can open a file without knowing its server directory
+or S3 address.
 
-| Direction | Method |
-|---|---|
-| PC → STAGE | [PUT](/dbms/reference/command-line-tools/machsql/#put) |
-| STAGE → PC | [GET](/dbms/reference/command-line-tools/machsql/#get) |
-| DB server ↔ stage, stage ↔ stage | [ALTER STAGE … COPY FILE](/dbms/stage/file-actions/) |
-| File → table | [VALIDATE COPY → COPY FROM FILE](/dbms/stage/transfer/#load) |
+Suppose an administrator registers `/data/reports` as `SYS.REPORTS`. An analyst opens
+`@SYS.REPORTS/2026/result.csv`. The server checks the analyst’s access and locates the file
+under the registered directory.
+
+{{< dbms-path "Resolve an External stage path" "@SYS.REPORTS" "Check READ" "/data/reports" "2026/result.csv" >}}
+
+Uploading a CSV leaves it as a single file. Use `READ()` to query its measurements directly, or
+`COPY … FROM FILE` to store them as rows in a table.
+
+## Where should private and shared files go? {#locations}
 
 [Save your first CSV in personal storage](/dbms/stage/first/). Copy it to a named stage to share it. Ask SYS to register existing storage such as a server folder or S3.
 
@@ -31,6 +37,17 @@ aliases:
 **Names and grants are instance-wide.** Changing databases with `USE` preserves file access. Stage mode and grants govern file changes even in a read-only logical database. Loading tables requires a writable database.
 
 > **Database backups exclude files.** [Preserve them before a full restore](/dbms/stage/restore/).
+
+## Moving files and data {#directions}
+
+| Direction | Method |
+|---|---|
+| PC → STAGE | [PUT](/dbms/reference/command-line-tools/machsql/#put) |
+| STAGE → PC | [GET](/dbms/reference/command-line-tools/machsql/#get) |
+| DB server ↔ stage, stage ↔ stage | [ALTER STAGE … COPY FILE](/dbms/stage/file-actions/) |
+| File → table | [VALIDATE COPY → COPY FROM FILE](/dbms/stage/transfer/#load) |
+
+[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/)
 
 {{< dbms-figure "stage" >}}
 

@@ -12,6 +12,11 @@ aliases:
 
 {{< dbms_since >}}
 
+**Installation** prepares the server software, configuration and data location for startup. An
+**upgrade** moves existing data and applications to a newer release. Before replacing binaries,
+check that you can recover the old environment and that the new release can read its storage
+format.
+
 ## Choose an installation path {#choose-an-installation-path}
 
 **If a database is already in use**, check its installation home and data location and start with the [pre-upgrade checks](/dbms/operations/install/upgrade/). Never run initialization commands for a fresh installation in a home that contains existing data.

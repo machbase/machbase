@@ -14,6 +14,8 @@ aliases:
 
 {{< dbms_since >}}
 
+**JDBC**（Java Database Connectivity）は Java で DB に接続し、SQL の実行と結果の取得を行う標準 API です。Machbase JDBC ドライバーが要求をサーバーに送ります。例えば温度履歴の照会では `Connection` を維持し、`ResultSet` から 1 行ずつ値を読みます。
+
 Java アプリのデプロイ時には、プログラムが実際に読み込む `machbase.jar` を最初に確認します。同じサーバーでも JAR によって利用できる機能が異なります。初めての場合は[接続確認](#first-query)を終えてから[LOG の入力と検索](#quick-start)を試してください。
 
 {{< dbms-cards >}}

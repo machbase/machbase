@@ -13,6 +13,10 @@ aliases:
 
 {{< dbms_since >}}
 
+A **SELECT hint** adds instructions about how to execute a query. For a narrow range query, for
+example, you can request a particular index and compare the rows read and elapsed time with the
+server’s default plan.
+
 First record the SQL and results without hints. Identify why you need a specific access path, then compare plans with and without the hint under the same conditions. Even if the query succeeds, check the [execution plan](/dbms/operations/tuning/performance-query-tuning/#use-explain) for the intended index.
 
 ## Hint syntax {#hint-syntax}

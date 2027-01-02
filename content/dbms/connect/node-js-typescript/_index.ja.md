@@ -14,6 +14,8 @@ aliases:
 
 {{< dbms_since >}}
 
+**Node.js クライアント**は JavaScript や TypeScript から非同期で要求を送ります。照会中もほかの作業を進め、コールバックや `Promise` で結果を受け取ります。TypeScript では呼び出しと結果処理の型も実行前に確認できます。
+
 センサー収集サーバーで `@machbase/ts-client` を使うと、別のネイティブモジュールを用意せずに Machbase Standard Edition に接続できます。検索アプリでは下の接続確認を終えてから[プリペアドステートメントで条件を変えて繰り返し検索](#prepare-reuse)します。収集アプリでは[一括送信](#append-log)と[セッションを開いたまま送信する方法](#append-tag)を比較してください。
 
 ## データを変更せずに接続を確認する {#first-query}

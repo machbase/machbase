@@ -7,13 +7,13 @@ description: 1 行ずつの入力、連続収集、ファイル取込では、�
 nextstep: ingestion/insert
 ---
 
-[PC ファイルの転送と取り込み](/ja/dbms/stage/transfer/#load) · PUT はファイルを保存します。VALIDATE COPY で検証し、COPY FROM FILE で取り込みます。
+**データ入力**は、機器、アプリケーション、ファイルから得た値をテーブルの列に合わせて行として保存する処理です。同じ温度記録でも、試験用の 1 件、毎秒数千件の連続測定、昨日のファイルでは適した方法が異なります。
+
+`INSERT` では値を SQL で指定します。収集プログラムが接続を維持して行を送り続ける場合は `APPEND` を使います。`COPY … FROM FILE` ではサーバーがファイルの列を対応付けてテーブルに取り込みます。
+
+60 行のファイルなら転送バイト数と保存された行数を別々に確認します。速度を比較するときは毎秒の処理行数に加え、新しい測定値が照会できるまでの時間も測ります。
 
 {{< dbms-figure "ingest" >}}
-
-以下の準備 SQL はテーブルを作り、サンプルを投入します。CSV のミリ秒と SQL に記載したナノ秒を区別します。
-
-{{< sector-links "load" >}}
 
 ## 入力方法の早見表 {#choose-a-method-at-a-glance}
 
@@ -31,9 +31,15 @@ nextstep: ingestion/insert
 | 運用中の LOAD 文を継続使用 | [LOAD DATA INFILE](/ja/dbms/sql/syntax/load-data-infile-syntax/) | 対応バージョンとオプション |
 | MQTT ・ HTTP でセンサーメッセージを送信 | [Neo と連携](/ja/dbms/connect/neo-bridge/) | プロトコルと API のパス |
 
+[PC ファイルの転送と取り込み](/ja/dbms/stage/transfer/#load) · PUT はファイルを保存します。VALIDATE COPY で検証し、COPY FROM FILE で取り込みます。
+
 一度だけ結果を確認する場合は [READ](/ja/dbms/getting-started/first-file/) で直接照会できます。開発言語とサーバーのバージョンは [SDK 対応表](/ja/dbms/connect/sdk-support-scope/)で照合してください。
 
 ## 初めて使う場合 {#if-you-are-new-to-machbase}
+
+以下の準備 SQL はテーブルを作り、サンプルを投入します。CSV のミリ秒と SQL に記載したナノ秒を区別します。
+
+{{< sector-links "load" >}}
 
 [モーターの測定 3 件](/ja/dbms/getting-started/first-sensor/)で INSERT と照会を確認し、[CSV の 5 行](/ja/dbms/ingestion/validate-load/)で読み取りエラーとキー競合を再現します。取込後は総行数に加え、タグ別の件数、時刻範囲、NULL の割合を元データと比べます。
 

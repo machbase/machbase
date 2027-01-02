@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since >}}
 
+**性能チューニング**は待ち時間や処理量を左右する**ボトルネック**を計測して改善する作業です。同じレポートの遅延でも、読み取り量、並べ替えのメモリー不足、ほかの要求との競合など原因は異なります。
+
+同じデータと同時接続条件で基準時間を記録し、変更は一度に一つにします。短縮後も結果の件数と値が同じかを確認します。
+
 [診断手順](/ja/dbms/operations/tuning/performance-approach/) · [実行計画の読み方](/ja/dbms/operations/tuning/performance-query-tuning/#use-explain) · [メモリ不足](/ja/dbms/troubleshooting/performance/#memory-out-of)
 
 <a id="start-with-the-symptom-ref"></a>

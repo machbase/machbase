@@ -13,6 +13,10 @@ aliases:
 
 {{< dbms_since >}}
 
+A **TAG table** stores measurements along a time or distance axis for each named source, such as
+a sensor or machine. The name identifies the source. The axis records when or where the
+measurement was taken.
+
 Thermometer `TEMP_001` reports readings at 10:00 and 10:01. One tag name has **two rows** of measurement
 history. Store current attributes needed once per tag, such as sensor location, in `METADATA`.
 Keep each timestamp’s value and quality code in `DATA`.

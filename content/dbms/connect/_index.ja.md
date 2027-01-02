@@ -14,7 +14,13 @@ aliases:
   - /dbms-9.0/application-integration/
 ---
 
-[Native SDK の転送 API](/ja/dbms/connect/stage-transfer/) · 対応する Standard サーバーとクライアントが必要です。CMI 4.0.5 だけでは判別できません。[ログイン時の確認とエラー](/ja/dbms/stage/transfer-errors/#support)
+**データベース連携**は、収集プログラムや Web サービスがデータを送り、結果を受け取って利用できるようにすることです。要求を送る側が**クライアント**、権限を確認して実行する側が Machbase DBMS **サーバー**です。
+
+**ドライバー**は各言語の API 呼び出しをサーバーとやり取りするメッセージに変換し、照会結果を行と列で返します。**SDK**（ソフトウェア開発キット）はドライバーや入力・照会に必要な開発用の機能を提供します。
+
+**接続**は要求と応答をやり取りする経路です。サーバーはログインした利用者や選択した DB を**セッション**に保持します。複数の変更を一緒に確定するトランザクションでは最初から最後まで同じ接続を使います。
+
+{{< dbms-figure "client-request" >}}
 
 {{< dbms_since >}}
 
@@ -103,6 +109,8 @@ export MACHBASE_PASSWORD
 | `VALIDATE COPY`, `VALIDATE INSERT ... SELECT` | 要約結果を 1 行読み取り、結果を閉じます。保存された行は 0 件です。|
 | `COPY FROM FILE`, `INSERT ... SELECT` | 処理された行数を確認します。`ON ERROR IGNORE` で取り込んだ場合は接続を返す前に診断ビューを確認します。|
 | `COPY TO FILE` | 処理された行数を読み取ります。出力内容は別の `SELECT ... FROM READ(...)` で確認します。 |
+
+[Native SDK の転送 API](/ja/dbms/connect/stage-transfer/) · 対応する Standard サーバーとクライアントが必要です。CMI 4.0.5 だけでは判別できません。[ログイン時の確認とエラー](/ja/dbms/stage/transfer-errors/#support)
 
 [入力と出力の API](/ja/dbms/connect/data-input-load-export/)・[検証結果の読み取り](/ja/dbms/files/read/clients/#validate-client)・[COPY TO FILE の実行](/ja/dbms/files/export/clients/)
 

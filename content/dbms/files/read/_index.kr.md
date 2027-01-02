@@ -12,9 +12,11 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-PC에만 있는 파일은 [PUT으로 개인 공간에 업로드](/kr/dbms/stage/transfer/)한 뒤 읽을 수 있습니다.
-Machbase 9.0 Standard Edition의 `READ()`는 파일을 테이블처럼 읽습니다.
-이처럼 원본 파일을 직접 조회하는 기능을 **DFQ**(Direct File Query)라고 합니다.
+**파일 직접 조회**(DFQ)는 외부 파일의 내용을 SQL에서 행과 열로 다루는 기능입니다. `READ()`에 CSV
+경로를 지정하면 서버가 구분자에 따라 열을 나누고 각 값을 SQL 타입으로 해석합니다. 그 결과에 테이블을 조회할 때와
+같은 방식으로 조건이나 집계를 적용할 수 있습니다.
+
+[PUT으로 개인 공간에 업로드](/kr/dbms/stage/transfer/)
 
 ## 읽는 순서
 

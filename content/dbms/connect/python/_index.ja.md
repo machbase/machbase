@@ -14,6 +14,8 @@ aliases:
 
 {{< dbms_since >}}
 
+**Python DB-API** は複数のドライバーで共通の接続や SQL 実行の規約です。接続オブジェクトがセッションを維持し、カーソルが文を実行して結果を読みます。既存の `machbase` クラスを使う場合は互換 API の対応メソッドを確認します。
+
 分析アプリは `connect()` とカーソルから始めます。Python が初めてなら、[タグごとに測定値を集計する実習](/ja/dbms/getting-started/first-python/)を順に進めてください。センサーの実習で `MB_HOST`、`MB_PORT`、`MB_USER` を設定した場合は、次の例の[共通環境変数](/ja/dbms/connect/#common-connection-information)に同じ接続情報を指定します。この例ではパスワードも環境変数から読み取ります。
 
 | 目的 | 必要な機能 |

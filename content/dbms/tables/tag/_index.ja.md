@@ -13,6 +13,8 @@ aliases:
 
 {{< dbms_since >}}
 
+**TAG テーブル**は、センサーや機器などの名前ごとに、時間または距離に沿って測定履歴を保存します。名前で測定対象を、基準軸で測定時刻や地点を特定します。
+
 温度計 `TEMP_001` から 10 時と 10 時 1 分に測定値が届きました。名前は 1 つでも計測履歴は **2 行**です。センサーの場所のようにタグごとに 1 つあればよい現在の属性は `METADATA` に、各時点の値や品質コードは `DATA` に保存します。
 
 {{< dbms-path "初めての TAG テーブル" "[軸を選択](/ja/dbms/tables/tag/overview-use-criteria/)" "[テーブル作成](/ja/dbms/tables/tag/create-alter-drop/)" "[2 行を入力](/ja/dbms/tables/tag/data-input-mutation/)" "[区間を検索](/ja/dbms/tables/tag/query-analysis/)" >}}

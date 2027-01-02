@@ -12,12 +12,16 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-To share a base URL, register a [remote stage](/dbms/stage/storage/). HTTP(S), FTP(S) and TFTP require explicit paths. S3 also supports listing.
+A **URI** identifies a resource and the scheme used to access it. An `https://` address refers
+to a web resource and an `s3://` address identifies an object in a bucket. Because `READ()` runs
+on the database server, that server must be able to reach the destination.
 
 Suppose a sensor writes a file in the same format each day and last month’s files have moved to
 remote storage. In `READ`, the path or URI specifies the **file location**, and options such as `format`
 determine **how to interpret it**. After moving a CSV to HTTPS, you can query the same columns
 if its header and types are unchanged.
+
+To share a base URL, register a [remote stage](/dbms/stage/storage/). HTTP(S), FTP(S) and TFTP require explicit paths. S3 also supports listing.
 
 {{< dbms-path "Read remote files on the server" "Path or URI" "Access and credentials" "File format" "Verify row count" >}}
 

@@ -9,9 +9,13 @@ nextstep: files/access
 
 {{< dbms_since "v9.0.0" >}} Standard
 
-[CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/) · [내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/)
+**파일 직접 조회**(DFQ, Direct File Query)는 파일에 담긴 데이터를 SQL에서 테이블처럼 읽는
+기능입니다. **파일 반출**(DFE, Direct File Export)은 SQL 조회 결과를 새 파일로 저장하는
+기능입니다. 두 기능을 연결하면 중간 테이블을 만들지 않고도 CSV에서 필요한 행을 골라 Parquet 보고서를 만들 수
+있습니다.
 
-센서 CSV에서 필요한 행만 읽고 평균을 Parquet로 저장해 봅니다. **DFQ**(Direct File Query)는 파일을 테이블처럼 조회합니다. **DFE**(Direct File Export)는 SELECT 결과를 새 파일에 씁니다. 테이블에 먼저 적재할 필요가 없습니다.
+오늘 받은 파일의 열과 값을 확인할 때는 `READ()`로 원본을 직접 조회하세요. 원본 파일이 교체된 뒤에도 당시 기록을
+유지하거나 여러 날의 이력을 반복해서 조회하려면 테이블에 적재하는 편이 좋습니다.
 
 {{< dbms-path "파일 데이터 처리" "서버 경로 · URI · STAGE" "DFQ · READ()" "SELECT · 집계" "DFE · COPY TO FILE" >}}
 
@@ -20,6 +24,8 @@ files/access|① 파일에 접근하기|서버 경로, 원격 URI, 공유받은 
 files/read|② 조회 · READ|테이블을 만들기 전에 원본 파일을 SQL로 분석
 files/export|③ 반출 · COPY TO FILE|필요한 열과 집계 결과를 새 파일로 저장
 {{< /dbms-cards >}}
+
+[CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/) · [내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/)
 
 [STAGE 없이 CSV 첫 조회](/kr/dbms/files/read/getting-started/) · [08장에서 준비한 파일로 보고서 만들기](/kr/dbms/files/stage-analysis/)
 

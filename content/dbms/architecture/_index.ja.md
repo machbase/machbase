@@ -6,7 +6,11 @@ toc: true
 description: 機器で 1 件のデータが発生してから、画面や報告書に表示されるまでの流れをたどります。
 ---
 
-{{< dbms-figure "edge" >}}
+DBMS の**アーキテクチャ**は、要求の受信、保存、結果の返却を各構成要素がどう分担するかを示します。収集アプリが新しい値を送り、ダッシュボードが直近 1 時間を要求します。接続と権限の確認を経て、書き込みと照会の処理に分かれます。
+
+**Standard** は単一インスタンスで要求を処理します。**Cluster** は複数ノードで処理と保存を分担します。遅延の調査ではクライアント側の待ち時間とサーバー側の読み取り・計算時間を分けて考えます。
+
+{{< dbms-figure "standard" >}}
 
 ## 要求の処理経路 {#how-a-request-travels-through-machbase}
 
@@ -20,6 +24,10 @@ architecture/recovery|復旧できる範囲|データ損失の可能性がある
 {{< /dbms-cards >}}
 
 構成図は論理的な役割を示します。アプリケーションの動作が内部ファイル名や処理順序に依存しないようにしてください。詳しくは[テーブルごとの特性](/ja/dbms/tables/)と[サポート範囲](/ja/dbms/reference/support-scope-constraints/)を参照してください。
+
+## 現場の収集から中央での分析まで {#site-to-center}
+
+{{< dbms-figure "edge" >}}
 
 ## STAGE {#global-stage}
 

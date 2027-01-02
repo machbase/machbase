@@ -14,6 +14,11 @@ aliases:
 
 {{< dbms_since >}}
 
+The **Node.js client** sends asynchronous requests from JavaScript or TypeScript. While the
+server runs a query, the application can handle other work and receive rows through a callback
+or a `Promise`. TypeScript also checks the types used to call the API and process results before
+execution.
+
 Use `@machbase/ts-client` on a sensor collection server to connect to Machbase Standard Edition without a separate native module. For a query application, test the connection below and [repeat a query with a prepared statement](#prepare-reuse). For an ingestion service, compare [batch submission](#append-log) and [streaming through an open session](#append-tag).
 
 ## Test the connection without changing data {#first-query}

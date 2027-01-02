@@ -11,6 +11,13 @@ aliases:
 
 {{< dbms_since >}}
 
+**성능 튜닝**은 처리 시간을 가장 많이 차지하거나 처리량을 제한하는 부분인 **병목**을 측정하고 개선하는 과정입니다.
+같은 보고서가 늦게 열려도 원인은 읽는 데이터의 양, 정렬에 필요한 메모리, 동시에 들어오는 다른 요청 등으로 다를 수
+있습니다.
+
+같은 데이터와 동시 접속 조건에서 기준 시간을 기록하고 한 번에 한 가지씩 바꾸세요. 실행 시간이 짧아졌더라도 결과 행
+수와 값이 같아야 개선 효과를 판단할 수 있습니다.
+
 [진단 순서](/kr/dbms/operations/tuning/performance-approach/) · [실행 계획 읽기](/kr/dbms/operations/tuning/performance-query-tuning/#explain-사용) · [메모리 부족](/kr/dbms/troubleshooting/performance/#memory-out-of)
 
 <a id="이-장의-구성"></a>

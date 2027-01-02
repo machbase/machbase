@@ -14,6 +14,11 @@ aliases:
 
 {{< dbms_since >}}
 
+**SQLCLI** is a function-based interface for connecting to a database and running SQL from C or
+C++. **ODBC** provides a common calling convention across databases. A driver manager routes
+requests to a driver. For Machbase extensions, check which driver supplies the functions at
+runtime.
+
 Start with [SQLCLI](#first-query) for a C or C++ application that sends readings directly from equipment. If your tool already uses an ODBC driver manager, connect with a [registered data source name](#connection-strings). These interfaces use different libraries and support different sets of extensions even when they run the same SQL.
 
 {{< dbms-path "Resources for a single query" "Allocate environment" "Connect to server" "Execute statement" "Fetch row" "Release in reverse order" >}}

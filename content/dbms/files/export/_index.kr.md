@@ -12,12 +12,16 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-결과를 공유 폴더에 저장하려면 [STAGE로 반출하고 다시 읽기](/kr/dbms/stage/quick-start/#export)를 참고하세요. 쓰기는 `WRITE`, 결과 확인은 `READ` 권한이 필요합니다.
+**파일 반출**(DFE, Direct File Export)은 `COPY … TO FILE`로 한 번의 조회 결과를
+파일이나 객체 하나에 저장하는 작업입니다. 같은 원본에서도 `SELECT`로 고른 열과 행만 내보내거나, 수천 건의 측정을
+센서별 평균 몇 행으로 요약해 전달할 수 있습니다.
 
-Machbase 9.0 Standard Edition의 DFE(Direct File Export)는 한 번의 SELECT 결과를 파일 또는 객체 하나로 저장합니다.
-분석가가 테이블에 직접 접속할 수 없다면 관리자가 필요한 센서와 기간만 골라 내보낼 수 있습니다.
+반출 시점의 결과는 파일에 남습니다. 원본 테이블에 새 행이 들어온 뒤 최신 보고서가 필요하면 해당 기간을 다시 조회해 새
+파일을 만드세요.
 
 {{< dbms-path "반출 절차" "대상 행 선택" "열 이름·타입 확인" "COPY TO FILE" "저장 건수 대조" >}}
+
+결과를 공유 폴더에 저장하려면 [STAGE로 반출하고 다시 읽기](/kr/dbms/stage/quick-start/#export)를 참고하세요. 쓰기는 `WRITE`, 결과 확인은 `READ` 권한이 필요합니다.
 
 ## 어떤 작업인가요?
 

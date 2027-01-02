@@ -8,7 +8,7 @@ aliases:
   - /dbms-9.0/reference/command-line-tools/
 ---
 
-PUT・GET は [machsql 組み込みコマンド](/ja/dbms/reference/command-line-tools/machsql/#put) です。アプリでは専用 API を使います。 [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)
+**コマンドラインツール**は、端末から名前とオプションを指定して操作するプログラムです。`machadmin` でサーバー状態を確認し、`machsql` で接続して SQL を実行し、`machloader` でファイルの行を取り込めます。
 
 {{< dbms_since >}}
 
@@ -24,6 +24,8 @@ PUT・GET は [machsql 組み込みコマンド](/ja/dbms/reference/command-line
 | データ型と日付形式を維持したい | [machloader](/ja/dbms/reference/command-line-tools/machloader/) · 形式ファイルを確認 | ファイルを読み書きするクライアント |
 | センサー名と単位を事前に登録したい | [tagmetaimport](/ja/dbms/reference/command-line-tools/tagmetaimport/) · メタデータの列順を確認 | CSV があるクライアント |
 | クラスタのノードの状態を確認するにはどうしますか。 | [machclusterctl](/ja/dbms/reference/command-line-tools/machclusterctl/) · `machclusterctl status` | Primary Coordinator の管理シェル |
+
+PUT・GET は [machsql 組み込みコマンド](/ja/dbms/reference/command-line-tools/machsql/#put) です。アプリでは専用 API を使います。 [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)
 
 {{< dbms_since "v9.0.0" >}}
 Standard で DB サーバーが直接アクセスできるファイルを保存前に検査するには、[VALIDATE COPY](/ja/dbms/ingestion/validate-load/) を使います。`machloader` はクライアントでファイルを読みますが、SQL のファイルパスと読み取り権限はサーバー側で確認します。

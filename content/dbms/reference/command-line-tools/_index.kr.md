@@ -8,7 +8,9 @@ aliases:
   - /dbms-9.0/reference/command-line-tools/
 ---
 
-PUT·GET은 [machsql 내장 명령](/kr/dbms/reference/command-line-tools/machsql/#put)입니다. 앱에서는 전용 API를 호출합니다. [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
+**명령행 도구**는 터미널에서 프로그램 이름과 옵션을 입력해 서버를 관리하거나 데이터를 처리하는 프로그램입니다.
+`machadmin`으로 서버 상태를 확인하고, `machsql`로 연결해 SQL을 실행하고, `machloader`로
+파일의 행을 적재할 수 있습니다.
 
 {{< dbms_since >}}
 
@@ -25,6 +27,8 @@ PUT·GET은 [machsql 내장 명령](/kr/dbms/reference/command-line-tools/machsq
 | 데이터 타입과 날짜 형식을 유지하고 싶어요 | [machloader](/kr/dbms/reference/command-line-tools/machloader/) · 형식 파일 확인 | 파일을 읽거나 쓸 클라이언트 |
 | 센서명과 단위를 미리 등록하려고 합니다 | [tagmetaimport](/kr/dbms/reference/command-line-tools/tagmetaimport/) · 메타 컬럼 순서 확인 | CSV가 있는 클라이언트 |
 | 클러스터의 노드 상태를 확인하려면요? | [machclusterctl](/kr/dbms/reference/command-line-tools/machclusterctl/) · `machclusterctl status` | Primary Coordinator 관리 셸 |
+
+PUT·GET은 [machsql 내장 명령](/kr/dbms/reference/command-line-tools/machsql/#put)입니다. 앱에서는 전용 API를 호출합니다. [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
 
 {{< dbms_since "v9.0.0" >}}
 Standard에서 DB 서버가 직접 접근할 수 있는 파일을 저장 전에 검증하려면

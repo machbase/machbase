@@ -11,14 +11,19 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
+**STAGE**(스테이지)는 파일을 보관하는 위치와 그 위치에 대한 접근 권한을 이름으로 관리하는 데이터베이스
+객체입니다. 서버 디렉터리나 S3 주소를 몰라도 공유받은 이름과 상대 경로로 파일을 찾을 수 있습니다.
 
-| 파일 이동 방향 | 방법 |
-|---|---|
-| PC → STAGE | [PUT](/kr/dbms/reference/command-line-tools/machsql/#put) |
-| STAGE → PC | [GET](/kr/dbms/reference/command-line-tools/machsql/#get) |
-| DB 서버 ↔ STAGE, STAGE ↔ STAGE | [ALTER STAGE … COPY FILE](/kr/dbms/stage/file-actions/) |
-| 파일 → 테이블 | [VALIDATE COPY → COPY FROM FILE](/kr/dbms/stage/transfer/#load) |
+예를 들어 관리자가 서버의 `/data/reports`를 `SYS.REPORTS`로 등록하면 분석가는
+`@SYS.REPORTS/2026/result.csv`로 보고서를 읽습니다. 서버는 분석가의 권한을 확인하고 등록된 위치
+아래에서 파일을 찾습니다.
+
+{{< dbms-path "External STAGE의 경로 해석" "@SYS.REPORTS" "READ 권한 확인" "/data/reports" "2026/result.csv" >}}
+
+파일을 STAGE에 올리면 CSV 한 개가 파일 한 개로 남습니다. 안에 든 측정값은 `READ()`로 바로 조회할 수
+있고, DB에 행으로 저장하려면 `COPY … FROM FILE`로 적재합니다.
+
+## 내 파일과 공유 파일을 어디에 둘까요? {#locations}
 
 첫 CSV는 [개인 공간에 저장](/kr/dbms/stage/first/)하세요. 다른 사람과 나눌 때는 이름 있는 공간으로 복사합니다. 기존 서버 폴더나 S3를 연결할 때만 SYS의 등록이 필요합니다.
 
@@ -31,6 +36,17 @@ aliases:
 **인스턴스 전체에서 이름과 권한을 공유합니다.** `USE`로 DB를 바꿔도 같은 계정은 같은 파일을 봅니다. 논리 DB가 읽기 전용이어도 STAGE 모드와 권한에 따라 파일을 변경할 수 있습니다. 테이블 적재에는 쓰기 가능한 DB가 필요합니다.
 
 > **DB 백업에 파일은 포함되지 않습니다.** [전체 복원 전 보관 방법](/kr/dbms/stage/restore/)을 확인하세요.
+
+## 파일과 데이터를 옮기는 방법 {#directions}
+
+| 파일 이동 방향 | 방법 |
+|---|---|
+| PC → STAGE | [PUT](/kr/dbms/reference/command-line-tools/machsql/#put) |
+| STAGE → PC | [GET](/kr/dbms/reference/command-line-tools/machsql/#get) |
+| DB 서버 ↔ STAGE, STAGE ↔ STAGE | [ALTER STAGE … COPY FILE](/kr/dbms/stage/file-actions/) |
+| 파일 → 테이블 | [VALIDATE COPY → COPY FROM FILE](/kr/dbms/stage/transfer/#load) |
+
+[내 PC에서 PUT·GET 실습](/kr/dbms/stage/transfer/) · [CSV 업로드부터 Parquet 다운로드까지](/kr/dbms/cookbook/stage-transfer/) · [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
 
 {{< dbms-figure "stage" >}}
 

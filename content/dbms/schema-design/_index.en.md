@@ -12,6 +12,13 @@ aliases:
 
 {{< dbms_since >}}
 
+A **schema** defines how data is divided into tables, which columns and types each row contains,
+and which keys connect the tables. Start by describing in one sentence what a row represents.
+
+If most queries ask for the last hour of readings from one sensor, its ID and the time range
+define the search. A table type and index suited to those conditions can reduce how much data
+the server reads.
+
 Motor 7 in plant 1 reached 92°C. The latest value may be enough to display today’s operating status,
 but investigating a shutdown also requires the **measurement history** leading up to that reading.
 If the motor moved, you need to distinguish its location at measurement time from its current location.

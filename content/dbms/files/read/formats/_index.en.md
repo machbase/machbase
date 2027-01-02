@@ -12,6 +12,10 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+An **input format** defines how bytes become records and fields. CSV uses delimiters and line
+breaks to identify columns and rows. Parquet reconstructs rows from column values and type
+metadata. These differences determine the read options and the shape of the result.
+
 A SQL row from `READ()` has different meanings by format. One MCAP message may hold thousands of
 bytes, and one JSON document may produce many rows of measurements. Before aggregating results,
 identify **what each row represents** and **which object to select**.

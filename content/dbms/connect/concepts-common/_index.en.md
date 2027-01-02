@@ -14,6 +14,13 @@ aliases:
 
 {{< dbms_since >}}
 
+A **connection** carries requests between an application and a server. A **session** holds
+server-side state such as the authenticated user and current database. **Binding** supplies
+values for the placeholders in a prepared SQL statement.
+
+A **transaction** groups changes so you can commit or roll them back together. Even when a pool
+reuses connections, keep a transaction on one physical connection from start to finish.
+
 ## How long should you keep a connection? {#how-long-should-you-keep-a-connection}
 
 Suppose a dashboard user selects machine A and then machine B. Prepare the query once and execute it again with a different sensor name. If the application is still reading the first result, close that result before reusing the statement.

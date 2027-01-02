@@ -8,7 +8,9 @@ aliases:
   - /dbms-9.0/troubleshooting/
 ---
 
-[PUT · GET · COMPLETION_UNKNOWN](/ja/dbms/stage/transfer-errors/#unknown)
+**トラブルシューティング**では、期待と実際の結果が最初にずれた箇所を探します。温度表示が 10 分前のままなら、送信停止、別テーブルへの入力、照会範囲からの除外などが考えられます。
+
+発生時刻、接続先サーバーと DB、実行したコマンド、最初のエラーを記録します。収集側の最終送信とテーブルの最新行を比較し、画面と同じアカウントで同じ照会を実行して原因を絞ります。
 
 {{< dbms_since >}}
 
@@ -44,6 +46,8 @@ troubleshooting/cluster|Cluster ノードの状態異常|最初に異常が発�
 ### ファイル転送のエラー {#file-transfer-error}
 
 {{< dbms_since "v9.0.0" >}}
+
+[PUT · GET · COMPLETION_UNKNOWN](/ja/dbms/stage/transfer-errors/#unknown)
 
 [ファイルのエクスポート](/ja/dbms/sql/syntax/copy-syntax/#copy-to)が `COMPLETION_UNKNOWN` を返した場合は、先にリモートオブジェクトの有無と内容を確認します。結果を確認せずに同じ要求を再送すると既存のアップロードと競合する場合があります。[リモート出力のエラーと対処方法](/ja/dbms/files/export/troubleshooting/)を参照してください。
 

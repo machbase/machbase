@@ -10,7 +10,20 @@ aliases:
   - /dbms-9.0/reference/sql/
 ---
 
-PUT·GET은 [machsql 내장 명령](/kr/dbms/reference/command-line-tools/machsql/#put)입니다. 앱에서는 전용 API를 호출합니다. [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
+**SQL**(Structured Query Language)은 데이터베이스에 저장할 구조를 정의하고, 데이터를 입력하거나
+조회하며, 사용자의 접근 권한을 관리하는 언어입니다. 예를 들어 센서의 시간당 평균을 구하려면 대상 테이블과 시간 범위,
+집계 방법을 SQL로 지정합니다. 서버는 그 결과를 얻기 위한 실행 계획을 세웁니다.
+
+| 목적 | 분류 | 대표 명령 |
+|---|---|---|
+| 테이블과 인덱스 정의 | 데이터 정의(DDL) | `CREATE`, `ALTER`, `DROP` |
+| 행 입력·변경·삭제 | 데이터 조작(DML) | `INSERT`, `UPDATE`, `DELETE` |
+| 행 선택과 집계 | 조회 | `SELECT` |
+| 접근 허용과 회수 | 권한 제어(DCL) | `GRANT`, `REVOKE` |
+| 변경 확정과 취소 | 트랜잭션 제어(TCL) | `COMMIT`, `ROLLBACK` |
+
+테이블 유형에 따라 수정할 수 있는 행과 트랜잭션 적용 범위가 다릅니다. 시간 간격별 통계에는 `SAMPLE BY`,
+센서별 최신 관측에는 `LATEST ON`을 사용합니다.
 
 {{< dbms_since >}} 기본 SQL과 버전별 확장 문법을 함께 다룹니다. 문장을 실행하기 전에 해당 절에 표시된 지원 버전을 확인하세요.
 
@@ -50,6 +63,8 @@ reference/sqlstate|SQLSTATE|드라이버에서 받은 5자리 상태 코드 대�
 | 변경 확정과 취소 | [트랜잭션](/kr/dbms/tables/transaction/transaction/) | [DDL 실행 시 선행 커밋](/kr/dbms/tables/transaction/transaction/#ddl90) |
 
 ## SQL을 실행하기 전에
+
+PUT·GET은 [machsql 내장 명령](/kr/dbms/reference/command-line-tools/machsql/#put)입니다. 앱에서는 전용 API를 호출합니다. [Native SDK 전송 API](/kr/dbms/connect/stage-transfer/)
 
 - **요청 단위** {{< dbms_version_status "changed" "v9.0.0" >}} SDK의 한 실행 요청에 SQL 한 문장을 보냅니다. 스크립트는 도구가 문장 단위로 읽게 하세요.
 - **결합** 결과 집합을 이어 붙일 때는 [UNION ALL](/kr/dbms/sql/syntax/set-operator-syntax/)을 사용합니다. 재귀 정의 내부에서는 `UNION`도 사용합니다.

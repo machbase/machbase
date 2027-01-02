@@ -9,7 +9,9 @@ aliases:
   - /dbms-9.0/reference/system-catalog/
 ---
 
-[V$BACKUP_*](/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/dbms/backup/show/) · [MOUNT TABLE](/dbms/backup/mount-table/)
+The **system catalog** describes the tables, columns, indexes and users managed by the DBMS.
+Query the system’s metadata and virtual tables with SQL to compare the defined structure with
+what the server is doing now.
 
 Your collector is connected, yet the dashboard shows no values. Start with `M$` to check whether the tables or columns were created as expected. Use `V$` for current connections, server state or recent validation results.
 
@@ -32,6 +34,8 @@ reference/system-catalog/search-indexes|Investigate fewer search results than ex
 | Are you inspecting a backup from an earlier point in time? | Check `MOUNTDB` and `PATH` in [V$STORAGE_MOUNT_DATABASES](/dbms/reference/system-catalog/vstorage-mount/), then compare `KIND` in [V$DATABASES](/dbms/reference/system-catalog/virtual/#vdatabases). |
 | Are queries blocked despite available disk space? | Distinguish the file system utilization in [V$STORAGE_USAGE](/dbms/reference/system-catalog/virtual/#vstorage_usage) from the [Express storage check](/dbms/troubleshooting/express-3038/). |
 | Is recent data missing from an index? | Find the relevant job in [search index status](/dbms/reference/system-catalog/search-indexes/) or [ROLLUP processing status](/dbms/reference/system-catalog/vrollup/). |
+
+[V$BACKUP_*](/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/dbms/backup/show/) · [MOUNT TABLE](/dbms/backup/mount-table/)
 
 First check the application’s actual account and connected database. Some views show only objects you own or have privileges to query. An administrator’s connection cannot retrieve diagnostics specific to another connection, such as `V$INSERT_RESULT`.
 

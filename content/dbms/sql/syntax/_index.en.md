@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since >}}
 
+**SQL syntax** specifies the keywords and arguments a statement accepts and their order. In a
+syntax diagram, choose a path at each branch and skip optional parts when appropriate. A valid
+statement may still require a particular table type or privilege.
+
 ## Which statement do you need? {#which-statement-do-you-need}
 
 | Task | Common statements |

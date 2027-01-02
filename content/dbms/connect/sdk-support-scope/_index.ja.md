@@ -16,7 +16,7 @@ aliases:
   - /dbms-9.0/reference/support-scope-constraints/sdk/
 ---
 
-[Native SDK の転送 API](/ja/dbms/connect/stage-transfer/) · 対応する Standard サーバーとクライアントが必要です。CMI 4.0.5 だけでは判別できません。[ログイン時の確認とエラー](/ja/dbms/stage/transfer-errors/#support)
+**SDK の対応範囲**はサーバーとドライバーの組み合わせごとに利用できる機能を示します。通常の SQL が成功しても、配列のバインドや連続入力には別途対応が必要な場合があります。アプリが使う API と読み込んだドライバーを確認します。
 
 {{< dbms_since >}}
 
@@ -45,6 +45,8 @@ aliases:
 | [Python](/ja/dbms/connect/python/) | NanoTime | TypedNull | cursor.cancel |
 | [Node.js](/ja/dbms/connect/node-js-typescript/) | timeNanoseconds | type, value | stmt.cancel |
 | [.NET](/ja/dbms/connect/net-connector/) | GetTimeNanoseconds | DBNull.Value | Cancel |
+
+[Native SDK の転送 API](/ja/dbms/connect/stage-transfer/) · 対応する Standard サーバーとクライアントが必要です。CMI 4.0.5 だけでは判別できません。[ログイン時の確認とエラー](/ja/dbms/stage/transfer-errors/#support)
 
 旧サーバーでは ODBC と JDBC は再ログインし、.NET は文を解放します。Python、Node.js、Go の明示的な取り消しは未対応エラーです。[Go](/ja/dbms/connect/go/) では
 SupportsCancel を確認します。

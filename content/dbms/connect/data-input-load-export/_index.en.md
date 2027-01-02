@@ -12,7 +12,9 @@ aliases:
   - /dbms-9.0/application-integration/data-input-load-export/
 ---
 
-[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/) · [Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/)
+**Ingestion** stores values from the application or a file as rows in a table. **Export** writes
+selected rows to a file another program can read. Check the stored rows for an import and the
+contents of the file for an export.
 
 {{< dbms_since >}}
 
@@ -27,6 +29,8 @@ To import temperature logs or send them to another system, first identify **whic
 | CSV on an application host or operator's PC | [machloader](#import-machloader) or [CSV tools](#import-csvimport) |
 | File accessible directly to the DBMS | [Validate and load](#validate-file), [LOAD DATA INFILE](#load-data-infile) |
 | Query result in Machbase | [Export to a file](#export) |
+
+[Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/) · [Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/)
 
 For arguments and options, see [Ingest data](/dbms/ingestion/) and [Command-line tools](/dbms/reference/command-line-tools/).
 

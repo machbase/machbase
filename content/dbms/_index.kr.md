@@ -17,6 +17,12 @@ aliases:
 
 ## 작업별 기술 가이드 {#현장에서-시작하는-첫-실습}
 
+예를 들어 모터가 정지한 원인을 조사할 때는 정지 시각을 기준으로 직전의 온도와 진동을 찾습니다. 이 과정을 따라가려면
+테이블 설계부터 입력과 조회까지 차례로 읽으세요. 이미 서버를 운영 중이라면 아래에서 필요한 작업을 바로 선택할 수
+있습니다.
+
+{{< dbms-path "한 건의 측정값이 쓰이는 과정" "장비에서 측정" "테이블에 기록" "시간 구간 조회" "경보 원인 분석" >}}
+
 {{< dbms-cards >}}
 getting-started|설치와 첫 쿼리|독립 서버를 설치하고 접속해 첫 행을 확인합니다.
 schema-design|데이터 모델링|체결, 서버 로그, 계량값에 맞는 키와 시간축을 정합니다.
@@ -28,7 +34,6 @@ operations|운영과 복구|구성, 상태 점검, 백업과 복구 절차를 �
 
 ## 분야별 SQL 실습 {#sectors}
 
-Machbase DBMS는 시간에 따라 쌓이는 기록을 저장하고 다른 테이블과 파일을 함께 조회하는 **고성능 실시간 데이터베이스**입니다.
 아래에서 분석할 질문을 골라 보세요. 각 실습에 테이블 생성, 입력, 분석과 검산에 필요한 SQL이 들어 있습니다.
 
 {{< sector-cards >}}
@@ -50,7 +55,7 @@ Machbase DBMS는 시간에 따라 쌓이는 기록을 저장하고 다른 테이
 {{< dbms-path "원인 조사 과정" "[경보 시각](/kr/dbms/tables/log/)" "[직전 온도](/kr/dbms/cookbook/before-stop/)" "[진동 파형](/kr/dbms/cookbook/array-export/)" "[정비 작업](/kr/dbms/tables/transaction/)" "[점검 문서](/kr/dbms/cookbook/manual-search/)" >}}
 
 [PRESS-07 정지 조사 실습](/kr/dbms/getting-started/press-incident/) ·
-[에지에서 처리하는 이유](/kr/dbms/getting-started/edge-platform/) · [SQL 실습 31개](/kr/dbms/cookbook/)
+[에지에서 처리하는 이유](/kr/dbms/getting-started/edge-platform/) · [SQL 실습 32개](/kr/dbms/cookbook/)
 
 ## 운영과 문제 해결
 

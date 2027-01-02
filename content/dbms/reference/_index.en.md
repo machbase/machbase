@@ -8,6 +8,16 @@ aliases:
   - /dbms-9.0/reference/
 ---
 
+The **system reference** describes how to check server configuration, database objects and
+current activity. A value in a configuration file can differ from the value the running server
+is using.
+
+When connection counts rise, inspect current sessions in `V$SESSION` and the active limit in
+`V$PROPERTY`. Use the `M$` catalogs for table and index definitions and `machadmin` for server
+status. If a command fails, look up the error number for causes and remedies.
+
+{{< dbms-path "Check the connection limit" "Sessions · V$SESSION" "Limit · V$PROPERTY" "Compare configuration" "Verify changes" >}}
+
 {{< dbms_since >}} Configuration settings, commands and catalogs include version history from 8.5 onward. Check when each entry first became available and whether support has ended.
 
 {{< dbms-cards >}}

@@ -9,7 +9,7 @@ aliases:
   - /dbms-9.0/reference/system-catalog/
 ---
 
-[V$BACKUP_*](/ja/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/ja/dbms/backup/show/) · [MOUNT TABLE](/ja/dbms/backup/mount-table/)
+**システムカタログ**には DBMS が管理するテーブル、列、索引、利用者などの情報が含まれます。メタテーブルと仮想テーブルを SQL で照会すると、定義された構造と現在のサーバーの動作を照合できます。
 
 収集プログラムは接続しているのに、ダッシュボードに値が表示されません。テーブルや列が想定どおりに作成されたかを調べるには `M$`、現在の接続、サーバーの状態、直近の検査結果を調べるには `V$` から始めます。
 
@@ -32,6 +32,8 @@ reference/system-catalog/search-indexes|検索結果が少ない理由の確認|
 | 過去のバックアップを参照していますか。 | [V$STORAGE_MOUNT_DATABASES](/ja/dbms/reference/system-catalog/vstorage-mount/) の `MOUNTDB` と `PATH` を確認し、[V$DATABASES](/ja/dbms/reference/system-catalog/virtual/#vdatabases) の `KIND` を比較 |
 | ディスクに空きがあっても検索が遮断されていますか。 | [V$STORAGE_USAGE](/ja/dbms/reference/system-catalog/virtual/#vstorage_usage) のファイルシステム使用率と [Express の容量点検](/ja/dbms/troubleshooting/express-3038/)を区別 |
 | インデックスに最近のデータが見えませんか。 | [検索インデックスの状態](/ja/dbms/reference/system-catalog/search-indexes/)と [ROLLUP 処理状態](/ja/dbms/reference/system-catalog/vrollup/)で該当する作業を確認 |
+
+[V$BACKUP_*](/ja/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/ja/dbms/backup/show/) · [MOUNT TABLE](/ja/dbms/backup/mount-table/)
 
 まずアプリが実際に使うアカウントと接続先データベースを確認してください。自分が所有するか、照会権限があるオブジェクトだけが見えるビューもあります。`V$INSERT_RESULT` などの接続別の診断を、管理者の別の接続から代わりに照会することはできません。
 

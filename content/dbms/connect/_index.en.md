@@ -14,7 +14,19 @@ aliases:
   - /dbms-9.0/application-integration/
 ---
 
-[Native SDK transfers](/dbms/connect/stage-transfer/) · Use a transfer-capable Standard server and client. CMI 4.0.5 alone does not indicate support. [Login negotiation and errors](/dbms/stage/transfer-errors/#support)
+**Database integration** lets applications such as collectors and web services send data to a
+server and use its results. The application is the **client** that makes a request. Machbase
+DBMS is the **server** that checks permissions and executes it.
+
+A **driver** translates API calls into messages the server understands and returns query results
+as rows and columns. A **software development kit (SDK)** provides a driver and tools for tasks
+such as writing and querying data.
+
+A **connection** carries requests and responses. The server keeps the signed-in user and
+selected database in a **session**. A transaction groups changes for a single commit and must
+use one connection throughout.
+
+{{< dbms-figure "client-request" >}}
 
 {{< dbms_since >}}
 
@@ -103,6 +115,8 @@ The links below go directly to **connection tests** for each language.
 | `VALIDATE COPY`, `VALIDATE INSERT ... SELECT` | Read the single summary row and close the result. The number of rows written is 0. |
 | `COPY FROM FILE`, `INSERT ... SELECT` | Check the affected row count. After a load with `ON ERROR IGNORE`, read the diagnostic views before returning the connection. |
 | `COPY TO FILE` | Read the affected row count. Verify the export with a separate `SELECT ... FROM READ(...)`. |
+
+[Native SDK transfers](/dbms/connect/stage-transfer/) · Use a transfer-capable Standard server and client. CMI 4.0.5 alone does not indicate support. [Login negotiation and errors](/dbms/stage/transfer-errors/#support)
 
 [Ingestion and export APIs](/dbms/connect/data-input-load-export/) · [Read validation results](/dbms/files/read/clients/#validate-client) · [Run COPY TO FILE](/dbms/files/export/clients/)
 

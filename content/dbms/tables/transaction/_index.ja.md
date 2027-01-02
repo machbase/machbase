@@ -12,6 +12,8 @@ aliases:
 
 {{< dbms_since "v8.7.0" >}}
 
+**TRANSACTION テーブル**では関連する変更を一つの作業単位として扱えます。トランザクション内の変更は `COMMIT` でまとめて確定し、確定前なら `ROLLBACK` で取り消せます。
+
 保守作業に部品を 3 個使います。在庫だけが減って作業記録が残らないと数量が合いません。**Standard Edition** では在庫と作業記録を TRANSACTION テーブルに置き、同じ接続で 2 つの変更を確認してから、まとめて確定または取り消せます。
 
 {{< dbms-path "在庫変更の実習" "[在庫を 3 個減らす](/ja/dbms/tables/transaction/overview-use-criteria/)" "[変更件数を確認](/ja/dbms/tables/transaction/data-input-mutation/)" "[確定または取消し](/ja/dbms/tables/transaction/transaction/)" "[2 接続で確認](/ja/dbms/tables/transaction/locking-conflict-timeout/)" >}}

@@ -14,6 +14,10 @@ aliases:
 
 {{< dbms_since >}}
 
+`database/sql` is Go’s standard package for accessing databases through a common interface.
+The Machbase driver turns those calls into server requests, and your program reads the returned
+columns into Go variables.
+
 `sql.DB` manages several connections. Start with `QueryContext` to display query results. [Reserve a connection](#session) if a request changes the database or reads diagnostics from a previous insert. For bulk ingestion, check the result when the [Appender](#appender) closes.
 
 ## Test the connection without changing data {#first-query}

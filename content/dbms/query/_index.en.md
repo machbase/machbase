@@ -9,7 +9,22 @@ aliases:
   - /dbms-9.0/time-series-sql/
 ---
 
-{{< dbms_since "v9.0.0" >}} These exercises use Standard Edition. The charts show results for the sample inputs. You can explore them without connecting to a server or changing any data.
+A **query** selects the rows and columns that answer a question. **Time-series analysis** uses
+the order and spacing of observations to explain how values change. From one set of temperature
+readings, the latest value shows the current state and hourly averages reveal the daily pattern.
+
+**Aggregation** summarizes several observations with a value such as a mean or maximum.
+**Interpolation** estimates a missing value from nearby observations. **Subsampling** selects
+fewer original points for a chart. Decide whether the result should be a measurement, a summary
+or an estimate.
+
+A motor stops at 21 seconds. The readings on either side are at 18 and 22 seconds, so the nearest reading comes **after** the motor stopped. [Choose a JOIN](/dbms/query/joins/) based on whether you need the last actual reading before the stop or an estimate between the two readings.
+
+| Question at 21 seconds | Time selected | Value |
+|---|---|---:|
+| Last reading before the stop | 18 s | 324 |
+| Nearest measurement on either side | 22 s | 484 |
+| Estimate by linear interpolation | 21 s | 444 |
 
 {{< dbms-cards >}}
 query/joins|Match events with sensor readings|Match readings taken at different times or interpolate a value
@@ -20,7 +35,7 @@ query/rows|Running totals and moving averages|Choose how many previous rows to i
 query/time-zones|Time zone conversion|Find the local time of an event in Seoul and New York
 {{< /dbms-cards >}}
 
-A motor stops at 21 seconds. The readings on either side are at 18 and 22 seconds, so the nearest reading comes **after** the motor stopped. [Choose a JOIN](/dbms/query/joins/) based on whether you need the last actual reading before the stop or an estimate between the two readings.
+{{< dbms_since "v9.0.0" >}} These exercises use Standard Edition. The charts show results for the sample inputs. You can explore them without connecting to a server or changing any data.
 
 Start by **selecting 21 seconds on the chart**. Then choose the setup below for the exercise you want to try.
 

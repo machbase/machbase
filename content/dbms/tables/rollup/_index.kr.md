@@ -13,9 +13,11 @@ aliases:
 
 {{< dbms_since >}}
 
-온도 대시보드에서 지난 한 달의 5분 평균을 반복 조회합니다.
-시간축 TAG에 **ROLLUP**을 만들면 매번 모든 측정값을 읽는 대신 미리 계산한 통계를 합칠 수 있습니다.
-일반 ROLLUP을 읽을 때는 쿼리에 `rollup()`을 지정합니다.
+**ROLLUP**은 자주 조회하는 통계값을 일정한 구간별로 미리 계산해 저장하는 기능입니다. 원본에서 매번 같은 집계를
+반복하는 비용을 줄이는 대신 집계 결과를 저장하고 갱신할 공간과 시간이 필요합니다.
+
+예를 들어 대시보드가 지난 한 달의 5분 평균을 반복해서 요청한다면 시간축 TAG에 ROLLUP을 만들고
+조회할 때 `rollup()`으로 미리 계산한 통계를 사용합니다.
 
 {{< dbms-path "첫 집계 검증 순서" "[1분 집계 만들기](/kr/dbms/tables/rollup/overview-use-criteria/)" "[처리 상태 확인](/kr/dbms/tables/rollup/ingestion-control-rollup/)" "[구간 조회](/kr/dbms/tables/rollup/query-syntax-rollup/)" "[원본과 대조](/kr/dbms/tables/rollup/performance-tuning-rollup/)" >}}
 

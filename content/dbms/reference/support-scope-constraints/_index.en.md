@@ -10,6 +10,10 @@ aliases:
   - /dbms-9.0/reference/support-scope-constraints/limitations-functions/
 ---
 
+**Support** tells you which versions, editions and table types provide a feature.
+**Constraints** describe the conditions for using it in a supported environment. For example,
+whether a backup can be mounted depends on the scope selected when it was created.
+
 {{< dbms-path "Order of checks" "[Server version](/dbms/release-notes/)" "[Edition](/dbms/reference/support-scope-constraints/edition/)" "[Table](/dbms/reference/support-scope-constraints/table-types-type/)" "[SDK](/dbms/connect/sdk-support-scope/)" >}}
 
 {{< dbms_since >}}

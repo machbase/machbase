@@ -16,6 +16,10 @@ aliases:
 
 {{< dbms_since >}}
 
+Choose an integration by identifying **who sends the data and who consumes it**. A collector can
+keep an SDK connection open and stream readings. For a daily file, validating and loading one
+file at a time makes it easier to identify what needs another attempt.
+
 ## Start with the application's task {#start-with-the-application-s-task}
 
 | Field task | Recommended approach | How to verify success |

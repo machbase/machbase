@@ -9,9 +9,12 @@ nextstep: files/access
 
 {{< dbms_since "v9.0.0" >}} Standard
 
-[Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/) · [Transfer local files with PUT and GET](/dbms/stage/transfer/)
+**Direct File Query (DFQ)** lets SQL read a file as a table. **Direct File Export (DFE)** writes
+query results to a new file. Together they can turn selected CSV rows into a Parquet report
+without an intermediate table.
 
-Read selected rows from a sensor CSV and save averages as Parquet. **DFQ** (Direct File Query) reads files as tables. **DFE** (Direct File Export) writes a SELECT result to a new file. You can skip loading a table.
+Use `READ()` to inspect today’s file directly. Load the rows into a table when you need to keep
+them after the file is replaced or repeatedly query several days of history.
 
 {{< dbms-path "File processing" "Path · URI · STAGE" "DFQ · READ()" "SELECT · aggregate" "DFE · COPY TO FILE" >}}
 
@@ -20,6 +23,8 @@ files/access|① Choose a location|Local path, remote URI or shared stage
 files/read|② Query · READ|Analyze files with SQL before creating a table
 files/export|③ Export · COPY TO FILE|Write selected columns or aggregates to a new file
 {{< /dbms-cards >}}
+
+[Upload CSV and download Parquet](/dbms/cookbook/stage-transfer/) · [Transfer local files with PUT and GET](/dbms/stage/transfer/)
 
 [Query CSV without a stage](/dbms/files/read/getting-started/) · [Build a report with the chapter 08 file](/dbms/files/stage-analysis/)
 

@@ -12,7 +12,21 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+**Full-text search** matches words in a document. **Vector search** compares lists of numbers,
+called vectors, that represent a question and passages of text. An **embedding** model produces
+these vectors so that similar meanings can be close together.
+
 A vibration alarm goes off on pump P-101. The operator needs maintenance records containing the equipment ID and relevant passages from the component manual. Machbase 9.0 Standard uses SQL to search text, vectors, and relationships stored in TRANSACTION tables. Your application can show the matching passages with their source locations or pass authorized passages to a language model to generate an answer.
+
+For a question about a shaking pump, match an equipment code such as `P-101` by keyword and use
+vectors to find descriptions such as “increased vibration.” **Hybrid search** combines both
+signals to rank results.
+
+In **retrieval-augmented generation (RAG)**, the application gives retrieved passages to a
+language model as evidence for an answer. **GraphRAG** also follows relationships, such as the
+links between a machine and its parts, to locate evidence.
+
+{{< dbms-figure "rag" >}}
 
 For an outage, use SQL to narrow down [the load and error](/dbms/cookbook/it/), then search operating
 notes for the message.
@@ -27,8 +41,6 @@ Use vectors to retrieve related instructions.
 - To find **similar incidents described in different words**, sort by [vector distance](/dbms/cookbook/manual-search/).
 - When the question combines **a part name and a description of symptoms**, use [hybrid search](/dbms/cookbook/hybrid-search/) to combine both signals.
 - When the answer depends on **parts connected to the equipment**, narrow the candidates with [graph traversal](/dbms/cookbook/graph/).
-
-{{< dbms-figure "rag" >}}
 
 ## Start without a model {#start-without-a-model}
 

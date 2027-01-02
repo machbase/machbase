@@ -6,6 +6,16 @@ toc: true
 description: "Find procedures for preparing a deployment, running a production system, and responding to incidents."
 ---
 
+**Deployment** covers installing the server, choosing where to store data, configuring access
+and starting the service. **Operations** keep ingestion and queries running, address load and
+failures, and prepare for recovery.
+
+An **instance** is a running database server. One Standard instance can manage multiple logical
+databases. Check the service account, installation home and port against the data path and logs
+to identify the correct instance on a shared host.
+
+{{< dbms-path "Service lifecycle" "Install and configure" "Start and connect" "Monitor writes and queries" "Test recovery" >}}
+
 {{< dbms-photo "server" "When you manage several servers, record each host name and its actual data path to distinguish backup sources from restore targets." >}}
 
 On a standalone server, [verify startup and connections](/dbms/operations/admin/server-database/)

@@ -12,6 +12,10 @@ aliases:
 
 {{< dbms_since >}}
 
+A **LOG table** stores events such as messages or alarms as individual rows. `_ARRIVAL_TIME`
+records when the server received a row. Include a separate time column when you also need to
+know when the event occurred.
+
 A network outage at the plant delayed yesterday’s equipment alarms until today. To investigate
 failures in the order they occurred, use the event time. To find newly collected records, use the
 arrival time. LOG appends each alarm and reconnection as a new row.

@@ -13,9 +13,12 @@ aliases:
 
 {{< dbms_since >}}
 
-A temperature dashboard repeatedly queries 5-minute averages over the past month. A **ROLLUP**
-on a time-based TAG table lets the database combine precomputed statistics without reading every
-measurement on each query. To read a regular ROLLUP, specify `rollup()` in the query.
+A **rollup** precomputes and stores statistics for regular intervals. It reduces the cost of
+repeatedly aggregating raw readings, at the cost of storage and work to keep the summaries
+current.
+
+For a dashboard that repeatedly requests five-minute averages over the past month, create
+a rollup on a time-based TAG table and use `rollup()` to read the precomputed statistics.
 
 {{< dbms-path "Verify your first aggregation" "[Aggregate by minute](/dbms/tables/rollup/overview-use-criteria/)" "[Check progress](/dbms/tables/rollup/ingestion-control-rollup/)" "[Query an interval](/dbms/tables/rollup/query-syntax-rollup/)" "[Compare raw data](/dbms/tables/rollup/performance-tuning-rollup/)" >}}
 

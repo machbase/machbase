@@ -9,6 +9,13 @@ aliases:
   - /dbms-9.0/getting-started/
 ---
 
+**Machbase DBMS** is a server that stores records from devices and applications and makes them
+available to users through SQL. For a thermometer reporting every second, one row can hold the
+sensor name, measurement time and temperature. These rows trace the change over time.
+
+In the first exercise, connect a client, write readings to a table and read them back. Matching
+the row count and values checks both the write and read paths.
+
 {{< dbms_since >}} Start by connecting and inserting a row. Check the version and edition listed for each exercise.
 
 ## Check your environment {#check-your-environment}

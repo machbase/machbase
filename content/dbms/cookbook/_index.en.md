@@ -6,6 +6,14 @@ toc: true
 description: "Analyze trades, quotes, outages, energy, travel distances, joint angles and equipment history in SQL."
 ---
 
+The **SQL Cookbook** is a collection of worked examples that answer practical questions with
+small datasets and runnable SQL. Predict the result first, then run the query and check why it
+returned those rows.
+
+To find how many minutes a machine was idle, pair each stop with a restart and add the
+durations. Counting stops alone answers a different question. Before adapting a recipe, check
+the device key, time unit and treatment of a missing end event.
+
 {{< dbms_since "v9.0.0" >}} These exercises use Standard Edition. Each recipe links to the setup files and SQL.
 Start in a practice database with no conflicting table names. Run each shared setup script just once.
 

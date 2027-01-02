@@ -8,7 +8,12 @@ aliases:
   - /dbms-9.0/troubleshooting/
 ---
 
-[PUT · GET · COMPLETION_UNKNOWN](/kr/dbms/stage/transfer-errors/#unknown)
+**문제 해결**의 첫 단계는 예상한 결과와 실제 결과가 처음 달라진 지점을 찾는 것입니다. 예를 들어 대시보드의 온도가
+10분 전 값에 멈췄다면 센서가 전송을 멈췄을 수도 있고, 새 데이터가 다른 테이블에 들어갔거나 조회 시간 범위에서 빠졌을
+수도 있습니다.
+
+발생 시각, 접속한 서버와 DB, 실행한 명령, 첫 오류 메시지를 기록합니다. 수집기의 마지막 전송 시각을 테이블의 최신
+기록과 비교한 뒤 화면이 사용한 쿼리를 같은 계정으로 실행하면 어디부터 조사할지 좁힐 수 있습니다.
 
 {{< dbms_since >}}
 
@@ -44,6 +49,8 @@ troubleshooting/cluster|Cluster 노드 상태 이상|최초 이상 노드 확인
 ### 파일 전송 오류
 
 {{< dbms_since "v9.0.0" >}}
+
+[PUT · GET · COMPLETION_UNKNOWN](/kr/dbms/stage/transfer-errors/#unknown)
 
 [파일 반출](/kr/dbms/sql/syntax/copy-syntax/#copy-to)이 `COMPLETION_UNKNOWN`을 반환하면 원격 객체의 존재와 내용을
 먼저 확인합니다. 결과를 확인하기 전에 같은 요청을 다시 보내면 기존 업로드와 충돌할 수 있습니다.

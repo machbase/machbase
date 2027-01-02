@@ -6,6 +6,14 @@ toc: true
 description: Find features available in 9.0, behavior changes to check on upgrade, and corrections to the manual.
 ---
 
+A **release** is a version of the product distributed at a particular time. Its **change
+history** records new features and changes to existing commands and settings. The same SQL may
+behave differently across server and driver versions.
+
+For an upgrade, review the changes between the installed and target versions in order. For
+example, unchanged backup syntax does not guarantee that an older image can be restored.
+Distinguish the date an example was documented from the first release to support the feature.
+
 ## What changed? {#what-changed}
 
 | What you need | Document |

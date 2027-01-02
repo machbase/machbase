@@ -14,6 +14,10 @@ aliases:
 
 {{< dbms_since >}}
 
+**Python DB-API**는 여러 데이터베이스 드라이버가 공통으로 사용하는 연결과 SQL 실행 규칙입니다. 연결
+객체는 서버와의 세션을 유지하고, 커서는 SQL을 실행하고 그 결과를 읽습니다. 기존 `machbase` 클래스로 작성한
+프로그램은 호환 API에서 같은 작업에 해당하는 메서드를 확인하세요.
+
 분석 앱은 `connect()`와 커서로 시작하세요. Python을 처음 쓰면
 [태그별 측정값을 집계하는 실습](/kr/dbms/getting-started/first-python/)에서 한 단계씩 따라 할 수 있습니다.
 센서 실습에서 `MB_HOST`, `MB_PORT`, `MB_USER`를 설정했다면 아래 예제의

@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+`SAMPLE BY` groups observations into regular time intervals for aggregation. `FILL` controls how
+empty intervals appear. Before filling gaps with zeros, consider whether a minute without a
+meter reading should count as a measured zero.
+
 {{< dbms-lab "buckets" "Group the same 18 observations at different intervals" >}}
 
 The chart groups 18 readings from `TS13_MOTOR` by time interval. Each interval is a **bucket**. For a five-second interval the first bucket covers 0 seconds up to but excluding 5 seconds. It contains 0 at 0 seconds and 16 at 4 seconds, for an average of 8.

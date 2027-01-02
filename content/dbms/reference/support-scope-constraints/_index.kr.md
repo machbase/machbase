@@ -10,6 +10,9 @@ aliases:
   - /dbms-9.0/reference/support-scope-constraints/limitations-functions/
 ---
 
+**지원 범위**는 기능이 동작하는 버전과 에디션, 테이블 유형 등의 조합을 뜻합니다. **제약**은 그 조합에서도 지켜야
+할 조건입니다. 예를 들어 백업을 만들 수 있어도 마운트할 수 있는지는 백업할 때 선택한 대상 범위에 따라 달라집니다.
+
 {{< dbms-path "검토 순서" "[서버 버전](/kr/dbms/release-notes/)" "[에디션](/kr/dbms/reference/support-scope-constraints/edition/)" "[테이블](/kr/dbms/reference/support-scope-constraints/table-types-type/)" "[SDK](/kr/dbms/connect/sdk-support-scope/)" >}}
 
 {{< dbms_since >}}

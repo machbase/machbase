@@ -9,9 +9,9 @@ nextstep: files/access
 
 {{< dbms_since "v9.0.0" >}} Standard
 
-[CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/) · [PC で PUT・GET を実習](/ja/dbms/stage/transfer/)
+**ファイル直接照会**（DFQ、Direct File Query）は、SQL でファイルをテーブルのように読む機能です。**ファイル出力**（DFE、Direct File Export）は、照会結果を新しいファイルに保存します。組み合わせると中間テーブルを作らずに CSV から必要な行を選んで Parquet のレポートを作れます。
 
-センサー CSV の行を選び、平均を Parquet に保存します。**DFQ**（Direct File Query）はファイルをテーブルのように照会します。**DFE**（Direct File Export）は SELECT の結果を新しいファイルに書き出します。事前のテーブル取り込みは不要です。
+今日届いたファイルの列や値の確認には `READ()` を使います。ファイルの差し替え後も記録を残したい場合や、何日分もの履歴を繰り返し照会する場合はテーブルに取り込みます。
 
 {{< dbms-path "ファイル処理" "パス · URI · STAGE" "DFQ · READ()" "SELECT · 集計" "DFE · COPY TO FILE" >}}
 
@@ -20,6 +20,8 @@ files/access|① 場所の選択|パス、リモート URI、共有ステージ
 files/read|② 照会 · READ|テーブルを作る前に元のファイルを SQL で分析
 files/export|③ 出力 · COPY TO FILE|必要な列や集計結果を新しいファイルに保存
 {{< /dbms-cards >}}
+
+[CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/) · [PC で PUT・GET を実習](/ja/dbms/stage/transfer/)
 
 [ステージなしで CSV を照会](/ja/dbms/files/read/getting-started/) · [08 章のファイルからレポートを作成](/ja/dbms/files/stage-analysis/)
 

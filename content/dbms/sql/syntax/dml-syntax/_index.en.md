@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since >}}
 
+**Data manipulation language (DML)** includes SQL statements that add, change and remove rows.
+Use `INSERT` to register a device, `UPDATE` to change its status and `DELETE` to remove records
+that no longer need to be retained.
+
 Updating one device's status, correcting a range of sensor readings, and clearing old logs each require different conditions. Start by checking the target table type and columns.
 
 - To add one device, use [INSERT](#insert-into). If the key already exists, see [Handle a duplicate key](#on-duplicate-key-update).

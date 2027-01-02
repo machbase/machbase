@@ -163,3 +163,17 @@ tcp-linger:
     - ["0 · Close immediately", Unsent data may be lost]
     - ["2 · Wait up to 2 s", Sent or time expires]
   note: The two-second limit applies to one connection. It neither bounds total server shutdown time nor guarantees that the client receives the response.
+backup-choices:
+  title: "Two ways to use the morning backup of SALES"
+  labels: ["Live database", "Backup image", "How to use it"]
+  left: [["SALES", "2 morning readings"]]
+  core: ["BACKUP", "Morning · 2 rows", "DISK / S3"]
+  right: [["MOUNT", "SALES_OLD · read-only"], ["RESTORE", "SALES_COPY · writable"]]
+  note: "After a third row arrives in SALES, both paths still show the two morning rows. Writing to SALES_COPY changes only the restored database."
+client-request:
+  title: "How a dashboard gets the latest reading"
+  labels: ["Client", "Database server", "Client"]
+  left: [["Dashboard", "Query via driver"]]
+  core: ["Machbase DBMS", "Check session and access", "Run SQL"]
+  right: [["Result set", "Display time and value"]]
+  note: "Opening a connection starts a session on the server. The application reads the result set, then closes the connection or returns it to a pool for reuse."

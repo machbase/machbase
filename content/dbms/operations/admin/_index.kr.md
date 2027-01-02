@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since >}}
 
+**서버 운영**은 인스턴스가 요청을 받고 데이터를 저장하고 있는지 지속적으로 확인하는 일입니다. **복구**는 장애 후
+데이터를 다시 사용할 수 있도록 서버와 저장소를 정상 상태로 돌리는 과정입니다. 프로세스가 기동하면 먼저 대상 DB에
+접속해 마지막으로 저장한 기록까지 읽히는지 확인합니다.
+
 [서버 기동 실패](/kr/dbms/troubleshooting/server-connection/) · [라이선스 오류](/kr/dbms/troubleshooting/express-3038/) · [복원 실패](/kr/dbms/troubleshooting/recovery-backup/#restore-failed)
 
 <a id="이-장의-구성"></a>

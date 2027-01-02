@@ -11,6 +11,11 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+A **time-series join** matches rows from two datasets by the relationship between their
+timestamps. An alarm rarely coincides exactly with a sensor reading. Choose a rule based on
+whether you need the preceding measurement, the nearest one on either side or an estimate at the
+instant of the alarm.
+
 {{< dbms-lab "join" "Compare seven JOINs for one event" >}}
 
 Select **21 seconds**, when alarm 2 occurred, and switch between join types. The previous reading was 324 at 18 seconds and the next was 484 at 22 seconds. Each of the following results answers a different question.

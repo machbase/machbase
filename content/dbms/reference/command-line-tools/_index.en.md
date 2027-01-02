@@ -8,7 +8,9 @@ aliases:
   - /dbms-9.0/reference/command-line-tools/
 ---
 
-PUT and GET are [machsql commands](/dbms/reference/command-line-tools/machsql/#put). Applications call dedicated APIs. [Native SDK transfers](/dbms/connect/stage-transfer/)
+A **command-line tool** is a program you run by typing its name and options in a terminal. Use
+`machadmin` to check server status, `machsql` to connect and execute SQL, and `machloader` to
+load rows from a file.
 
 {{< dbms_since >}}
 
@@ -24,6 +26,8 @@ Run command-line tools in an **operating system terminal**. If you see `Mach>`, 
 | How do I preserve data types and date formats? | [machloader](/dbms/reference/command-line-tools/machloader/) · Check the format file. | Client that reads or writes the file |
 | How do I register sensor names and units in advance? | [tagmetaimport](/dbms/reference/command-line-tools/tagmetaimport/) · Check metadata column order. | Client with the CSV file |
 | How do I check the status of cluster nodes? | [machclusterctl](/dbms/reference/command-line-tools/machclusterctl/) · `machclusterctl status` | Primary Coordinator management shell |
+
+PUT and GET are [machsql commands](/dbms/reference/command-line-tools/machsql/#put). Applications call dedicated APIs. [Native SDK transfers](/dbms/connect/stage-transfer/)
 
 {{< dbms_since "v9.0.0" >}}
 In Standard, use [VALIDATE COPY](/dbms/ingestion/validate-load/) to validate a file the database server can access directly before writing any rows. SQL resolves file paths and read permissions on the server. `machloader` reads the file on the client.

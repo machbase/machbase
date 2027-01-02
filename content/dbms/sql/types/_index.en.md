@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since >}}
 
+A **data type** determines a column’s range, precision and how its values compare or take part
+in calculations. Store `0012` as text for an equipment code that needs its leading zeros, or as
+an integer for a quantity you want to sum.
+
 Even one row collected at the edge can contain very different values, such as temperature, motor state, local production date, and measurement timestamp. First decide what each value represents and how to record missing data.
 
 | Value to store | Choice | Decision |

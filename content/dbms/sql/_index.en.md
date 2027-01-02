@@ -10,7 +10,20 @@ aliases:
   - /dbms-9.0/reference/sql/
 ---
 
-PUT and GET are [machsql commands](/dbms/reference/command-line-tools/machsql/#put). Applications call dedicated APIs. [Native SDK transfers](/dbms/connect/stage-transfer/)
+**SQL (Structured Query Language)** defines database structures, reads and changes data, and
+manages access. To calculate an hourly sensor average, specify the table, time range and
+aggregation in SQL. The server plans how to obtain the result.
+
+| Task | Category | Common commands |
+|---|---|---|
+| Define tables and indexes | Data definition (DDL) | `CREATE`, `ALTER`, `DROP` |
+| Add, change or remove rows | Data manipulation (DML) | `INSERT`, `UPDATE`, `DELETE` |
+| Select and aggregate rows | Query | `SELECT` |
+| Grant or revoke access | Data control (DCL) | `GRANT`, `REVOKE` |
+| Confirm or undo changes | Transaction control (TCL) | `COMMIT`, `ROLLBACK` |
+
+Table types differ in the updates and transaction controls they support. Machbase provides
+`SAMPLE BY` for interval statistics and `LATEST ON` for the last observation per sensor.
 
 {{< dbms_since >}} This reference covers core SQL and extensions by release. Check the version shown for each feature before running a statement.
 
@@ -51,6 +64,8 @@ reference/sqlstate|SQLSTATE|Look up the five-character status code returned by t
 | Commit or roll back changes | [Transactions](/dbms/tables/transaction/transaction/) | [Implicit commit before DDL](/dbms/tables/transaction/transaction/#ddl90) |
 
 ## Before running SQL {#before-running-sql}
+
+PUT and GET are [machsql commands](/dbms/reference/command-line-tools/machsql/#put). Applications call dedicated APIs. [Native SDK transfers](/dbms/connect/stage-transfer/)
 
 - **Requests** {{< dbms_version_status "changed" "v9.0.0" >}} Send one SQL statement per SDK execution request. Have the script runner read one statement at a time.
 - **Combining results** Use [UNION ALL](/dbms/sql/syntax/set-operator-syntax/) to concatenate result sets. You can also use `UNION` within a recursive definition.

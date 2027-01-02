@@ -14,6 +14,11 @@ aliases:
 
 {{< dbms_since >}}
 
+**JDBC (Java Database Connectivity)** is the standard Java API for connecting to a database,
+executing SQL and reading results. The Machbase JDBC driver carries those requests to the
+server. A temperature history application keeps a `Connection` open and reads measurements one
+row at a time from a `ResultSet`.
+
 Before deploying a Java application, check which `machbase.jar` it loads. The JAR determines which features are available even on the same server. For a first test, [check the connection](#first-query), then [insert and query LOG data](#quick-start).
 
 {{< dbms-cards >}}

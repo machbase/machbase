@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since >}}
 
+**Server administration** keeps an instance accepting requests and storing data. **Recovery**
+restores service and access to the data after a failure. Once the process starts, connect to the
+intended database and check the last saved records.
+
 [Server fails to start](/dbms/troubleshooting/server-connection/) · [License errors](/dbms/troubleshooting/express-3038/) · [Restore fails](/dbms/troubleshooting/recovery-backup/#restore-failed)
 
 <a id="procedures-by-task-ref"></a>

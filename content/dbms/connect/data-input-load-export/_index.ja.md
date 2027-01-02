@@ -12,7 +12,7 @@ aliases:
   - /dbms-9.0/application-integration/data-input-load-export/
 ---
 
-[PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/) · [CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/)
+**入力**ではアプリやファイルの値をテーブルの行として保存します。**出力**では必要な行を照会し、ほかのプログラムで読めるファイルに書きます。入力後はテーブルの行、出力後はファイルの中身を確認します。
 
 {{< dbms_since >}}
 
@@ -27,6 +27,8 @@ aliases:
 | アプリの実行ホストまたは担当者の PC 上の CSV | [machloader](#import-machloader)または[CSV 専用ツール](#import-csvimport) |
 | DBMS から直接読み取れるファイル | [検証と取り込み](#validate-file)、[LOAD DATA INFILE](#load-data-infile) |
 | Machbase 内の検索結果 | [ファイルへ出力](#export) |
+
+[PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/) · [CSV を送り Parquet を取得](/ja/dbms/cookbook/stage-transfer/)
 
 具体的な引数とオプションは[データ入力](/ja/dbms/ingestion/)と[コマンドラインツール](/ja/dbms/reference/command-line-tools/)を確認してください。
 

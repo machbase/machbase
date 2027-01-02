@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since >}}
 
+A **SQL function** computes a result from its inputs. `ABS` returns the absolute value for each
+row, while `AVG` computes a mean across rows. Check the accepted types, handling of NULL and
+whether the result is per row or per group.
+
 Select a function to see sample input, SQL, and the result type. **9.0 Standard** identifies the environment for the opening example. The version labels in the syntax reference show when a feature first appeared or changed. Set up the [shared sample data](/dbms/sql/functions/sample-data/) once to compare aggregate and window functions.
 
 {{< dbms-finder >}}

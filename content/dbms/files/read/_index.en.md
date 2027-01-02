@@ -12,8 +12,11 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
-For a local file, [upload it with PUT](/dbms/stage/transfer/) before reading it. In Machbase
-9.0 Standard Edition, `READ()` treats files as tables. This feature is called **Direct File Query (DFQ)**.
+**Direct File Query (DFQ)** exposes file contents as rows and columns in SQL. Given a CSV path,
+`READ()` separates fields using the delimiter and interprets their values as SQL types. You can
+then filter or aggregate those rows just as you would query a table.
+
+[upload it with PUT](/dbms/stage/transfer/)
 
 ## Reading order {#reading-order}
 

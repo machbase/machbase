@@ -10,6 +10,8 @@ aliases:
   - /dbms-9.0/reference/support-scope-constraints/limitations-functions/
 ---
 
+**対応範囲**は機能を使えるバージョン、エディション、テーブルの種類などの組み合わせです。**制約**はその環境でも守る必要がある条件です。例えばバックアップをマウントできるかどうかは作成時の対象範囲によって変わります。
+
 {{< dbms-path "確認の順序" "[サーバーのバージョン](/ja/dbms/release-notes/)" "[エディション](/ja/dbms/reference/support-scope-constraints/edition/)" "[テーブル](/ja/dbms/reference/support-scope-constraints/table-types-type/)" "[SDK](/ja/dbms/connect/sdk-support-scope/)" >}}
 
 {{< dbms_since >}}

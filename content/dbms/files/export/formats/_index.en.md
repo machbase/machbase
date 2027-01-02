@@ -12,6 +12,10 @@ aliases:
 
 {{< dbms_since "v9.0.0" >}}
 
+An **output format** determines how a file represents column names, types and values. CSV
+carries rows as text, so the reader needs matching rules for numbers and timestamps. Parquet
+stores data by column and carries type information with it.
+
 Your equipment report needs to preserve **measured zeros and NULLs**, **dates and times**, and **numeric array lengths**
 when read back. Choose a format that both the receiving tool and the data support.
 

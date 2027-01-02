@@ -16,7 +16,9 @@ aliases:
   - /dbms-9.0/reference/support-scope-constraints/sdk/
 ---
 
-[Native SDK transfers](/dbms/connect/stage-transfer/) · Use a transfer-capable Standard server and client. CMI 4.0.5 alone does not indicate support. [Login negotiation and errors](/dbms/stage/transfer-errors/#support)
+An **SDK support matrix** identifies which combinations of server and driver can perform a given
+operation. A successful SQL query does not establish support for binding arrays or streaming
+inserts. Identify the API your application calls and the driver it actually loads.
 
 {{< dbms_since >}}
 
@@ -45,6 +47,8 @@ Check both server and SDK for Native 4.0.5. Use these APIs for new types and can
 | [Python](/dbms/connect/python/) | NanoTime | TypedNull | cursor.cancel |
 | [Node.js](/dbms/connect/node-js-typescript/) | timeNanoseconds | type, value | stmt.cancel |
 | [.NET](/dbms/connect/net-connector/) | GetTimeNanoseconds | DBNull.Value | Cancel |
+
+[Native SDK transfers](/dbms/connect/stage-transfer/) · Use a transfer-capable Standard server and client. CMI 4.0.5 alone does not indicate support. [Login negotiation and errors](/dbms/stage/transfer-errors/#support)
 
 On older servers ODBC and JDBC log in again and .NET releases the statement. Python, Node.js and Go
 report unsupported explicit cancellation. Check SupportsCancel in [Go](/dbms/connect/go/).

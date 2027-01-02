@@ -8,7 +8,14 @@ aliases:
   - /dbms-9.0/troubleshooting/
 ---
 
-[PUT · GET · COMPLETION_UNKNOWN](/dbms/stage/transfer-errors/#unknown)
+**Troubleshooting** starts by finding the first point where the actual result diverges from what
+you expected. If a dashboard still shows a temperature from ten minutes ago, the sensor may have
+stopped sending, new readings may have reached another table, or the query may have excluded
+them.
+
+Record the time, server, database, command and first error message. Compare the collector’s last
+send time with the newest row, then run the dashboard query under the same account to narrow the
+search.
 
 {{< dbms_since >}}
 
@@ -44,6 +51,8 @@ troubleshooting/cluster|Unhealthy Cluster node|Find the first affected node and 
 ### File transfer error {#file-transfer-error}
 
 {{< dbms_since "v9.0.0" >}}
+
+[PUT · GET · COMPLETION_UNKNOWN](/dbms/stage/transfer-errors/#unknown)
 
 If a [file export](/dbms/sql/syntax/copy-syntax/#copy-to) returns `COMPLETION_UNKNOWN`, verify that the remote object exists and check its contents first. Resending the request before verification could conflict with the existing upload. See [Remote export errors and recovery](/dbms/files/export/troubleshooting/).
 

@@ -14,6 +14,10 @@ aliases:
 
 {{< dbms_since >}}
 
+**Node.js 클라이언트**는 JavaScript와 TypeScript 프로그램에서 비동기 방식으로 Machbase에
+요청을 보냅니다. 응용 프로그램은 조회가 끝날 때까지 다른 일을 처리하고, 결과가 도착하면 콜백이나 `Promise`를
+통해 행을 받습니다. TypeScript에서는 실행 전에 호출 인자와 결과를 다루는 코드의 타입도 확인할 수 있습니다.
+
 센서 수집 서버에서 `@machbase/ts-client`를 사용하면 별도의 네이티브 모듈 없이
 Machbase Standard Edition에 접속할 수 있습니다. 조회 앱은 아래 첫 연결을 확인한 다음
 [준비문으로 같은 조건 반복 조회](#prepare-reuse)를 따라 하세요.

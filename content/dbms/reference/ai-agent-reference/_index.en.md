@@ -11,6 +11,10 @@ aliases:
 
 {{< dbms_since >}}
 
+The **AI agent reference** maps a task described in ordinary language to the relevant product
+documentation. A term may have several meanings, so identify the product, version and
+environment, then compare the cited example with your actual result.
+
 When you ask an AI agent about Machbase, describe both **what you ran** and **the result you expected**. For example, the answer to “Why did my empty values disappear?” depends on whether the change happened while reading the file, storing the rows or displaying them in your application.
 
 > I loaded three CSV rows into a new TRANSACTION table in Machbase 9.0 Standard.

@@ -13,8 +13,9 @@ aliases:
 
 {{< dbms_since >}}
 
-温度ダッシュボードで過去 1 か月の 5 分平均を繰り返し照会します。時間軸の TAG に **ROLLUP** を作成すれば、毎回すべての測定値を読むことなく、事前に計算した統計を組み合わせられます。
-通常の ROLLUP を読み込むにはクエリに `rollup()` を指定します。
+**ROLLUP** は、一定の区間ごとに統計値をあらかじめ計算して保存する機能です。元データの集計を繰り返す負荷を減らせますが、集計結果の保存領域と更新時間が必要です。
+
+例えばダッシュボードで過去 1 か月の 5 分平均を繰り返し照会する場合は、時間軸の TAG に ROLLUP を作成し、`rollup()` で計算済みの統計値を読みます。
 
 {{< dbms-path "初めての集計検証" "[1 分単位で集計](/ja/dbms/tables/rollup/overview-use-criteria/)" "[処理状況を確認](/ja/dbms/tables/rollup/ingestion-control-rollup/)" "[区間を検索](/ja/dbms/tables/rollup/query-syntax-rollup/)" "[元データと照合](/ja/dbms/tables/rollup/performance-tuning-rollup/)" >}}
 

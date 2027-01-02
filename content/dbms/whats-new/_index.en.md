@@ -9,6 +9,13 @@ nextstep: whats-new/upgrade
 
 {{< dbms_since "v9.0.0" >}}
 
+**Machbase 9.0** lets you use table data, external files and maintenance documents in one
+investigation. For an equipment alarm, you can narrow the sensor readings by time, search for
+related maintenance records and export the findings.
+
+When upgrading, check the edition, storage format, SQL behavior and driver compatibility for the
+features you use. Version labels identify when each feature became available.
+
 ## Start with your current task {#start-with-your-current-task}
 
 {{< dbms-cards >}}

@@ -9,7 +9,38 @@ nextstep: backup/first
 
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
-**Start with what you need to recover.** DISK and S3 share an image format. The scope selected at backup time determines which recovery commands work.
+A **backup** saves data and its structure at a particular point in time so you can recover from
+a failure or an accidental change. The saved files and the information needed to recover them
+form a **backup image**.
+
+Suppose you back up two sensor readings in the morning and add a third in the afternoon. To
+check the morning readings, **mount** the image. A mount gives it a read-only alias on the
+running server, so you can compare the two saved rows with the three live rows.
+
+To resume writing from the morning’s state, **restore** the image. A single-database image
+restored under a new name gives you an independent, writable database. Recovering the entire
+instance, including users and grants, requires an instance image and an offline restore.
+
+{{< dbms-figure "backup-choices" >}}
+
+## Which data does a backup keep? {#points}
+
+A **full backup** saves everything in the selected scope. An **incremental backup** saves
+changes since a full or incremental point and reuses unchanged data. Restoring the afternoon
+incremental point gives you all three readings, including the new one.
+
+{{< dbms-path "Two recovery points" "Morning full · 2 rows" "Add 1 row" "Incremental backup" "Restore afternoon · 3 rows" >}}
+
+Use a **time-range backup** to retain observations for a specific interval. The table type
+determines which time column governs selection. A range image cannot serve as an incremental
+base.
+
+## Choose a scope for recovery {#choose-scope}
+
+The **scope** determines what you save. The **method** determines how you save it.
+A full backup of SALES, for example, covers all data in SALES and leaves other databases out.
+
+Machbase Standard uses the same backup format on disk and S3. The scope selected when you create the image determines which recovery commands you can use.
 
 | Goal | Start the backup with | Mount | Restore |
 |---|---|---|---|

@@ -17,6 +17,10 @@ aliases:
 
 ## 作業から探す {#start-with-a-task-on-the-factory-floor}
 
+モーターの停止原因を調べるには、停止時刻を基準に直前の温度と振動を探します。テーブル設計、入力、照会の順に進むと一連の流れを学べます。運用中の方は以下から目的の作業を選べます。
+
+{{< dbms-path "測定から原因の調査まで" "設備で測定" "行を保存" "期間を指定して照会" "警報の原因を調査" >}}
+
 {{< dbms-cards >}}
 getting-started|導入と最初のクエリ|単体サーバーに接続して最初の行を確認します。
 schema-design|データモデリング|約定、サーバーログ、計測値に合うキーと時間軸を決めます。
@@ -28,7 +32,6 @@ operations|運用と復旧|構成、監視、バックアップ、復旧の手�
 
 ## 分野別 SQL 演習 {#sectors}
 
-Machbase DBMS は時刻とともに蓄積する記録を保存し、ほかの表やファイルと合わせて照会できる**高性能リアルタイムデータベース**です。
 調べたい課題を選びます。各演習に表の作成、投入、分析、検証に使う SQL が含まれています。
 
 {{< sector-cards >}}
@@ -48,7 +51,7 @@ Machbase DBMS は時刻とともに蓄積する記録を保存し、ほかの表
 {{< dbms-path "停止原因を調べる手順" "[アラーム時刻](/ja/dbms/tables/log/)" "[直前の温度](/ja/dbms/cookbook/before-stop/)" "[振動波形](/ja/dbms/cookbook/array-export/)" "[整備履歴](/ja/dbms/tables/transaction/)" "[点検手順書](/ja/dbms/cookbook/manual-search/)" >}}
 
 [PRESS-07 の停止原因を調べる](/ja/dbms/getting-started/press-incident/) ·
-[エッジで処理する理由](/ja/dbms/getting-started/edge-platform/) · [SQL 演習 31 件](/ja/dbms/cookbook/)
+[エッジで処理する理由](/ja/dbms/getting-started/edge-platform/) · [SQL 演習 32 件](/ja/dbms/cookbook/)
 
 ## 運用とトラブルシューティング {#operations-and-troubleshooting}
 

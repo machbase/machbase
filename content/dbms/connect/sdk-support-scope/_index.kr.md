@@ -16,7 +16,9 @@ aliases:
   - /dbms-9.0/reference/support-scope-constraints/sdk/
 ---
 
-[Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · 전송을 지원하는 Standard 서버와 클라이언트가 필요합니다. CMI 4.0.5만으로 지원 여부를 판별할 수 없습니다. [로그인 협상과 미지원 오류](/kr/dbms/stage/transfer-errors/#support)
+**SDK 기능 지원 범위**는 응용 프로그램에서 어떤 작업을 어떤 서버와 드라이버 조합으로 실행할 수 있는지 나타냅니다.
+일반 SQL 조회가 성공해도 배열 값을 바인딩하거나 대량 입력을 처리하는 API는 별도의 지원이 필요할 수 있습니다. 먼저
+앱이 호출하는 기능과 실제 로드된 드라이버 버전을 확인하세요.
 
 {{< dbms_since >}}
 
@@ -48,6 +50,8 @@ aliases:
 | [Python](/kr/dbms/connect/python/) | NanoTime | TypedNull | cursor.cancel |
 | [Node.js](/kr/dbms/connect/node-js-typescript/) | timeNanoseconds | type, value | stmt.cancel |
 | [.NET](/kr/dbms/connect/net-connector/) | GetTimeNanoseconds | DBNull.Value | Cancel |
+
+[Native SDK 전송 API](/kr/dbms/connect/stage-transfer/) · 전송을 지원하는 Standard 서버와 클라이언트가 필요합니다. CMI 4.0.5만으로 지원 여부를 판별할 수 없습니다. [로그인 협상과 미지원 오류](/kr/dbms/stage/transfer-errors/#support)
 
 구형 서버에서는 ODBC와 JDBC가 재로그인하고 .NET은 문장을 해제합니다. Python, Node.js, Go의 명시적 취소는 미지원 오류를 반환합니다.
 [Go](/kr/dbms/connect/go/)는 SupportsCancel로 확인하세요.
