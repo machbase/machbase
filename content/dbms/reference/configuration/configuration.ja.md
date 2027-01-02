@@ -520,4 +520,6 @@ SEARCH は 1 作業につき検索予算の 1/8 を予約し、最大 8 作業�
 | `STAGE_USER_QUOTA` | 10737418240 | 所有者別 10 GiB |
 | `STAGE_TOTAL_QUOTA` | 107374182400 | 全体 100 GiB |
 
+DISK 保存先は STAGE_HOME と親子関係のない場所に分けます。[例](/ja/dbms/backup/disk/) · [S3 設定](/ja/dbms/backup/s3/)
+
 再起動後に適用します。上限は正のバイト数または K、M、G で指定します。[パスの制約と使用量](/ja/dbms/stage/usage/#settings)

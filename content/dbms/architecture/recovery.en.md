@@ -11,7 +11,7 @@ description: Reading historical data and returning an entire service to an earli
 | Goal | Method | Check |
 |---|---|---|
 | Query a past measurement period | MOUNT a supported backup in read-only mode | Alias and time range |
-| Recover the entire service | Restore a full backup or a valid incremental chain to a separate location | Version, parent backups, schema, row counts, and totals |
+| Recover the service | [Restore an instance in a separate home](/dbms/backup/offline/) | VERIFY, version, counts and totals |
 | Share data with an external analytics team | [COPY TO FILE](/dbms/files/export/) | Selected columns, data types, and output file |
 | Reduce raw data while retaining statistics | [ROLLUP](/dbms/tables/rollup/) and [retention policies](/dbms/operations/admin/policy-data-retention/) | Gaps in aggregates and whether source records can be reconstructed |
 

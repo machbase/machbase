@@ -24,6 +24,8 @@ aliases:
 
 <a id="failure-backup-restore"></a>
 
+[SHOW · VERIFY · RECLAIM](/ja/dbms/backup/troubleshooting/) · [旧形式](/ja/dbms/backup/migration/)
+
 ## バックアップ・復元が失敗する場合 {#backup-or-restore-fails}
 
 バックアップ失敗時は、サーバープロセスの OS アカウントのパス権限、空き容量、同じパスの既存バックアップ、サーバーログを確認します。
@@ -43,7 +45,7 @@ tail -100 "$MACHBASE_HOME/trc/machbase.trc"
 
 {{< dbms_since "v9.0.0" >}}
 
-TAG を含む期間バックアップ、またはそのイメージから続く増分を `AFTER` の親に指定すると [`ERR-01654`](/ja/dbms/reference/error-codes/) が発生します。同じコマンドを繰り返さずに、期間条件のない全体バックアップを新しく作成し、そのパスを使います。LOG テーブルだけをバックアップする場合は、期間イメージの後にも増分をつなげられます。[期間・増分バックアップの実習](/ja/dbms/operations/admin/backup-restore-mount/#backup-practice)で拒否される入力と許可される入力の違いを比較できます。
+統合形式では LOG を含むすべての期間指定を基準にできません。旧 TAG エラー ERR-01654 のほか INVALID_OPTION も確認し、[完全から再開](/ja/dbms/backup/incremental/)します。
 
 ## 復元の失敗または起動後のテーブル欠落 {#restore-failed}
 
@@ -51,7 +53,7 @@ TAG を含む期間バックアップ、またはそのイメージから続く�
 
 1. 失敗した `machadmin -r` の終了コード、エラー原文、`machadmin.trc`、使用したバックアップパスを記録します。
 2. `MACHBASE_HOME` と `DBS_PATH`、実際のバイナリ、サービス設定、接続ポートを照合します。復元元やほかのインスタンスのパスを指している場合は、復元を進めません。
-3. 親バックアップ、`backup.manifest`、バージョン、エディション、整合性を確認します。最後の増分だけをコピーしていたら、必要な親をすべてそろえます。
+3. [COPY_PATH](/ja/dbms/backup/transfer/) 全体を保管し、時点を VERIFY BACKUP で検証します。
 4. 別のインストール先で **サーバーが停止し、物理 DB がないホーム** に復元します。テーブルバックアップはマウントして照会します。
 5. 復元の成功を確認した場合だけ起動します。期待するテーブルと行数、時間範囲、NULL、業務キーを[復旧検証表](/ja/dbms/operations/admin/backup-restore-mount/#recovery-validation-checklist)に照らして確認します。
 

@@ -400,3 +400,16 @@ HELP READ CSV;
 ```
 
 [VALIDATE](/dbms/sql/syntax/validate/) · [COPY](/dbms/sql/syntax/copy-syntax/)
+
+## 9.0 Standard · BACKUP {#unified-backup}
+
+[BACKUP TABLE](/dbms/sql/syntax/backup-restore-mount-syntax/#rail-backup-table) · [SHOW BACKUP](/dbms/sql/syntax/backup-restore-mount-syntax/#show-backup) · [VERIFY / DROP / RECLAIM](/dbms/sql/syntax/backup-restore-mount-syntax/#manage-backup) · [MOUNT TABLE](/dbms/sql/syntax/backup-restore-mount-syntax/#mount-table) · [BACKUP POLICY](/dbms/sql/syntax/backup-restore-mount-syntax/#policy)
+
+[First backup](/dbms/backup/first/) · [Scope selection](/dbms/backup/scope/) · [Schedules](/dbms/backup/policy/)
+
+```text
+HELP BACKUP DATABASE;
+HELP MOUNT TABLE;
+HELP SHOW BACKUP;
+HELP CREATE BACKUP POLICY;
+```

@@ -45,6 +45,7 @@ aliases:
 | **백업 및 복구** | | | |
 | 논리 다중 데이터베이스 | O | X | {{< dbms_since "v8.7.0" >}} DB별 CPU·메모리·디스크 할당량은 제공하지 않음 |
 | BACKUP DATABASE | O | O | |
+| [DISK + S3](/kr/dbms/backup/) · MOUNT TABLE · BACKUP POLICY | O | X | 9.0 Standard 통합 백업 |
 | BACKUP TABLE | O | O | |
 | MOUNT DATABASE | O | X | Cluster Edition 미지원 |
 | UMOUNT DATABASE | O | X | Cluster Edition 미지원 |

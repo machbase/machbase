@@ -403,3 +403,7 @@ REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM ex
 ```
 
 [권한과 운영](/kr/dbms/files/export/operations/)
+
+## BACKUP / MOUNT · 9.0 Standard {#backup-rights}
+
+[범위별 BACKUP·MOUNT 권한](/kr/dbms/backup/disk/#grants) · [S3 ENDPOINT](/kr/dbms/backup/s3/#endpoint) · [STAGE](/kr/dbms/backup/stage/) · [테이블 별칭 소유자](/kr/dbms/backup/mount-table/)

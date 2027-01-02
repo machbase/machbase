@@ -130,3 +130,7 @@ GET @SYS.S3_DATA/2026/sensor.csv ./s3-copy.csv;
 ```text
 GET @SYS.FEED/part-01.csv ./web-copy.csv;
 ```
+
+## S3 · BACKUP {#backup-destination}
+
+[온라인 S3 백업](/kr/dbms/backup/stage/)에서 External STAGE를 목적지로 쓸 수 있습니다. 개인·Internal·로컬 경로에는 적용되지 않습니다. 백업 저장소 안의 파일을 ALTER STAGE로 삭제하지 마세요. [시점 삭제](/kr/dbms/backup/cleanup/)

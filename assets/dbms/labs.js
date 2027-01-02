@@ -471,7 +471,68 @@
     };
   }
 
-  const renderers={stage,press,ranges,join,samples:sampled,rows:frame,buckets,license,timezone:zone,validate,txn:tx,nulls,hierarchy:tree,tie,retrieval:searchFlow};
+  function backup({root,add}) {
+    const scope=add(L.bkScope,['INSTANCE','MACHBASEDB','SALES','SYS.SENSOR'],'SALES');
+    const store=add(L.bkStore,['DISK','S3','@SYS.VAULT'],'DISK');
+    const type=add(L.bkKind,['FULL','INCREMENTAL','RANGE'],'FULL');
+    const zip=add('COMPRESSION',['NONE','LZ4'],'NONE');
+    const jobs=add('PARALLEL',[1,2,4,8,16,32],4);
+    return ()=>{
+      const i=scope.selectedIndex;
+      const base=['/backup/','s3://my-bucket/production/','@SYS.VAULT/'][store.selectedIndex]
+        +['server','default','sales','sensor'][i]+'/';
+      const target=['DATABASE','DATABASE MACHBASEDB','DATABASE SALES','TABLE SYS.SENSOR'][i];
+      const range=[''," AFTER '"+base+"full'",
+        " FROM TO_DATE('2026-01-02 00:00:00') TO TO_DATE('2026-01-03 00:00:00')"][type.selectedIndex];
+      const path=base+['full','inc1','range01'][type.selectedIndex];
+      grid(root,['MOUNT','RESTORE'],[[i?'DATABASE / TABLE':'—',i===0?'machadmin -r':i===3?'—':'RESTORE DATABASE']]);
+      source(root,'USE '+(i===3?'SALES':'MACHBASEDB')+';\nBACKUP '+target+range+
+        ' INTO '+(store.selectedIndex?'S3':'DISK')+" = '"+path+"' WITH (COMPRESSION = "+
+        zip.value+', PARALLEL = '+jobs.value+');');
+      return [L.bkNew,L.bkBase,L.bkRange][type.selectedIndex];
+    };
+  }
+
+  function reclaim({root,add}) {
+    const step=add(L.bkStep,[L.bkFull,L.bkInc,L.bkDrop,L.bkClean],L.bkInc);
+    return ()=>{
+      const i=step.selectedIndex;
+      // A is a shared object, B belongs only to full and C only to inc1.
+      const refs=[['full','full','—'],['full + inc1','full','inc1'],
+                  ['inc1','—','inc1'],['inc1','—','inc1']][i];
+      const state=[L.bkKeep, [L.bkKeep,L.bkKeep,L.bkWait,L.bkGone][i],i?L.bkKeep:'—'];
+      grid(root,[L.bkObject,L.bkRefs,L.bkState],refs.map((v,j)=>['ABC'[j],v,state[j]]));
+      const commands=["BACKUP DATABASE SALES INTO DISK = '/backup/sales/full';",
+        "BACKUP DATABASE SALES AFTER '/backup/sales/full' INTO DISK = '/backup/sales/inc1';",
+        "-- DROP BACKUP '/backup/sales/full';","-- RECLAIM BACKUP '/backup/sales';"];
+      source(root,commands.slice(0,i+1).join('\n'));
+      return [L.bkStart,L.bkShare,L.bkPending,L.bkFreed][i];
+    };
+  }
+
+  function policy({root,add}) {
+    const at=add('AT',['00:00:00','02:00:00','12:00:00'],'02:00:00');
+    const every=add('FULL EVERY',[1,3,7,14],7);
+    const days=add('RETAIN',[1,3,7,14,30],7);
+    const last=add('KEEP LAST',[1,3,7,14],3);
+    return ()=>{
+      const rows=[],full=[];
+      for(let n=1;n<=15;n++){
+        const isFull=(n-1)%Number(every.value)===0;
+        if(isFull)full.push(n-1);
+        // Half a day after the 15th success, with no missed runs or active users.
+        const keep=15.5-n<Number(days.value)||15-n<Number(last.value);
+        rows.push([n,isFull?'FULL':'INC',keep?L.bkKeep:L.bkCandidate]);
+      }
+      grid(root,[L.bkRun,L.bkKind,L.bkState],rows,full);
+      source(root,"CREATE BACKUP POLICY SALES_DAILY ON DATABASE SALES INTO DISK = '/backup/schedules' "+
+        "EVERY 1 DAY AT '"+at.value+"' FULL EVERY "+every.value+' RUNS RETAIN '+days.value+
+        ' DAYS KEEP LAST '+last.value+';');
+      return L.bkAssume;
+    };
+  }
+
+  const renderers={backup,reclaim,policy,stage,press,ranges,join,samples:sampled,rows:frame,buckets,license,timezone:zone,validate,txn:tx,nulls,hierarchy:tree,tie,retrieval:searchFlow};
   const restored = new URLSearchParams(location.search).getAll('lab');
   document.querySelectorAll('.lab[data-lab]').forEach((lab,index)=>{
     const preset = lab.dataset.preset.toUpperCase();
@@ -506,7 +567,7 @@
         heading.textContent = current;
         lab.setAttribute('aria-label', current);
       }
-      if((expanded ?? lab.dataset.lab==='stage')&&root.querySelector('details'))root.querySelector('details').open=true;
+      if((expanded ?? ['stage','backup','reclaim','policy'].includes(lab.dataset.lab))&&root.querySelector('details'))root.querySelector('details').open=true;
       width=root.clientWidth;
     }
     // Keep the exercise controls when switching languages. Option labels are localized.

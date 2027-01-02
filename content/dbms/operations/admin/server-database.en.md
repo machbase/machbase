@@ -9,6 +9,8 @@ aliases:
   - /dbms-9.0/operations-configuration-recovery/server-database/
 ---
 
+[First backup](/dbms/backup/first/) · [Scope selection](/dbms/backup/scope/) · [Schedules](/dbms/backup/policy/)
+
 {{< dbms_since >}}
 
 | Task | Command or feature | Precautions |

@@ -27,6 +27,9 @@ async function page(browser,width,mode){
   return p;
 }
 const tests=[
+ ['VERIFY BACKUP','backup/verify/'], ['MOUNT TABLE','backup/mount-table/'],
+ ['V$BACKUP_HISTORY','reference/system-catalog/backup/','#history'],
+ ['CREATE BACKUP POLICY','backup/policy/'], ['SHOW BACKUP','backup/show/'],
  ['PUT','reference/command-line-tools/machsql/','#put'],
  ['GET','reference/command-line-tools/machsql/','#get'],
  ['COMPLETION_UNKNOWN','stage/transfer-errors/','#unknown'],
@@ -50,7 +53,7 @@ const tests=[
  [{kr:'용량 초과',en:'storage limit',ja:'容量超過'},'troubleshooting/express-3038/'],['3038','troubleshooting/express-3038/'],
  ['2391','troubleshooting/tie-conflict/'],['2392','reference/error-codes/'],[{kr:'이전값',en:'previous value',ja:'前の値'},'sql/syntax/window-function-over-syntax/'],
  [{kr:'차트 축소',en:'downsampling',ja:'ダウンサンプリング'},'query/subsample/'], [{kr:'계층 조회',en:'hierarchy',ja:'階層検索'},'sql/syntax/cte-syntax/'], [{kr:'배열',en:'array',ja:'配列'},'sql/types/array/'],
- ['Python','connect/python/'], [{kr:'백업',en:'backup',ja:'バックアップ'},'operations/admin/backup-restore-mount/'],
+ ['Python','connect/python/'], [{kr:'백업',en:'backup',ja:'バックアップ'},'backup/'],
  ['ABS','sql/functions/abs/'],['V$INSERT_ERRORS','reference/system-catalog/virtual-table-full/'],
  ['LAG','sql/functions/lag/'],['EXPRESS-UP','operations/license/'],
  ['2393','reference/error-codes/'],['ERR-02101','sql/syntax/select-syntax/'],
@@ -367,6 +370,22 @@ async function actions(browser){
  }
  await p.setViewportSize({width:375,height:812});
  await stageBrowser(p);
+ await go('backup/scope/');
+ const generator=p.locator('[data-lab="backup"]');
+ const controls=generator.locator('select');
+ await controls.nth(0).selectOption('SYS.SENSOR');
+ await controls.nth(1).selectOption('@SYS.VAULT');
+ await controls.nth(2).selectOption('INCREMENTAL');
+ assert.match(await generator.locator('code').innerText(),/USE SALES;[\s\S]*TABLE SYS.SENSOR AFTER '@SYS.VAULT\/sensor\/full' INTO S3/);
+ await go('backup/cleanup/');
+ const reclaim=p.locator('[data-lab="reclaim"]');
+ await reclaim.locator('select').selectOption({index:3});
+ assert.deepEqual(await reclaim.locator('tbody td:nth-child(2)').allTextContents(),['inc1','—','inc1']);
+ await go('backup/policy/');
+ const policy=p.locator('[data-lab="policy"]');
+ assert.deepEqual(await policy.locator('tr.marked td:first-child').allTextContents(),['1','8','15']);
+ await policy.locator('select').nth(3).selectOption('14');
+ assert.match(await policy.locator('code').innerText(),/KEEP LAST 14/);
  await go('sql/grammar/');
  const manualRail=p.locator('.syntax-figure').first();
  check(await manualRail.locator('.rail-compact').isVisible(),'mobile SQL diagram');
@@ -421,10 +440,10 @@ async function inspect(browser,urls,width,mode){
      if(document.querySelectorAll('h1').length!==1)a.push('heading');
      if(q('#dbms-nav [aria-current=page]').length!==1)a.push('active menu entry');
      const numbers=q('#dbms-tree .chapter-number');
-     if(numbers.length!==18 || numbers.some((el,i)=>el.textContent!==String(i+1).padStart(2,'0')))
+     if(numbers.length!==19 || numbers.some((el,i)=>el.textContent!==String(i+1).padStart(2,'0')))
        a.push('chapter numbering across sidebar groups');
      const chapters=q('#dbms-tree .top-item');
-     for(const [index,slug] of [[7,'stage'],[8,'files']]){
+     for(const [index,slug] of [[7,'stage'],[8,'files'],[15,'backup']]){
        if(!chapters[index]?.querySelector('a')?.pathname.endsWith('/dbms/'+slug+'/'))
          a.push('chapter order '+slug);
      }
@@ -476,7 +495,7 @@ async function inspect(browser,urls,width,mode){
      const p=await page(browser,1400,'light');
      const ix=await (await p.request.get(root+path+'search.json')).json();
      await p.close();
-     const urls=ix.map(row=>row.url).filter(u=>all || u.startsWith(path+'stage/') ||
+     const urls=ix.map(row=>row.url).filter(u=>all || u.startsWith(path+'stage/') || u.startsWith(path+'backup/') || u.endsWith('/backup-restore-mount-syntax/') ||
        ['files/access/','files/stage-analysis/','reference/command-line-tools/machsql/',
         'connect/stage-transfer/','cookbook/stage-transfer/','connect/jdbc/','connect/net-connector/',
         'connect/go/','connect/cli-odbc/','connect/python/','connect/node-js-typescript/'].some(slug=>u===path+slug) ||

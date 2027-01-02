@@ -104,6 +104,10 @@ machadmin -c
 machadmin -r /path/to/backup
 ```
 
+[第 16 章 バックアップと復元](/ja/dbms/backup/) · DB が 1 個でも名前省略はインスタンス全体です。マウントやオンライン復元には `BACKUP DATABASE MACHBASEDB` のように名前を明記します。
+
+9.0 Standard は `machadmin -r s3://my-bucket/archives/server/inc1` のように実 URI を指定します。オフラインで @STAGE は使えません。[ホームと認証](/ja/dbms/backup/offline/)
+
 たとえば、バックアップの場所が `/home/mach/backup/machbase_backup_20240101` なら、その絶対パスを使います。コマンドが失敗した場合はサーバーを起動せず、終了コードとログを調べてください。成功後も、必要なテーブルの件数、業務上重要なキー、時刻範囲が元データと一致するか確認します。
 
 ## ライセンス管理 {#manage-licenses}

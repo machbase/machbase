@@ -308,3 +308,19 @@ ORDER BY RELATIVE_PATH LIMIT 100;
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
 対応する Standard サーバーとクライアントが必要です。CMI 4.0.5 だけでは判別できません。[ログイン時の確認とエラー](/ja/dbms/stage/transfer-errors/#support)
+
+## DISK / S3 · 9.0 Standard {#backup-format}
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}}
+
+旧形式は新エンジンで開いたり変換したりできません。旧環境で完全と親増分を保管し最終パスを 1 回指定して復元後、[論理移行と新しい完全バックアップ](/ja/dbms/backup/migration/)を行います。
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+旧単一 DB で `BACKUP DATABASE INTO DISK = 'old_full';` の結果をマウントした場合は既定 DB 名を追加します。旧 LOG 期間後の増分も拒否されます。以前の Cluster の DISK 対応と Standard の統合機能を区別します。
+
+```sql
+BACKUP DATABASE MACHBASEDB INTO DISK = '/backup/default/new_full';
+```
+
+[MOUNT DATABASE](/ja/dbms/backup/mount/) · [MOUNT TABLE](/ja/dbms/backup/mount-table/) · 個別 DB またはテーブル専用です。

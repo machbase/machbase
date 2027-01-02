@@ -41,7 +41,7 @@ Choose an [installation](/dbms/operations/install/) and [run your first SQL](/db
 The [eight pump readings](/dbms/getting-started/pump/) work with the DBMS alone.
 To plot the same data, follow the [Neo dashboard guide](/neo/getting-started/first-dashboard/).
 
-[File sharing and management · STAGE](/dbms/stage/) · [Direct file queries and exports · DFQ/DFE](/dbms/files/) · [Search maintenance records and asset relationships](/dbms/ai-search/) · [Backup and recovery](/dbms/operations/admin/backup-restore-mount/)
+[File sharing and management · STAGE](/dbms/stage/) · [Direct file queries and exports · DFQ/DFE](/dbms/files/) · [Search maintenance records and asset relationships](/dbms/ai-search/) · [Backup and recovery](/dbms/backup/)
 
 ## What happened when the motor stopped? {#what-happened-when-the-motor-stopped}
 

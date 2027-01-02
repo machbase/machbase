@@ -8,6 +8,8 @@ aliases:
   - /dbms-9.0/getting-started/choose-next-doc/
 ---
 
+[最初の実習](/ja/dbms/backup/first/) · [対象の選択](/ja/dbms/backup/scope/) · [自動実行](/ja/dbms/backup/policy/)
+
 {{< dbms_since >}}
 
 ## すぐに試せる実習 {#hands-on-exercises}

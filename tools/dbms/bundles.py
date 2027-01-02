@@ -117,11 +117,28 @@ def stage_bundle(write=False):
     check_bundle(target, contents)
 
 
+def backup_bundle(write=False):
+    directory = LOCAL / 'backup'
+    target = directory / 'backup-lab.zip'
+    files = [directory / 'README.md', *sorted(directory.glob('[0-9][0-9]-*.sql'))]
+    contents = {file.name: file.read_bytes() for file in files}
+    if write:
+        with zipfile.ZipFile(target, 'w') as archive:
+            for name, data in contents.items():
+                archive.writestr(zipfile.ZipInfo(name), data, zipfile.ZIP_DEFLATED)
+    check_bundle(target, contents)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="rebuild archives")
     parser.add_argument('--stage', action='store_true', help='only check the Stage transfer bundle')
+    parser.add_argument('--backup', action='store_true', help='check the backup lab archive')
     options = parser.parse_args()
+    if options.backup or not options.stage:
+        backup_bundle(options.write)
+    if options.backup and not options.stage:
+        return
     stage_bundle(options.write)
     if options.stage:
         return

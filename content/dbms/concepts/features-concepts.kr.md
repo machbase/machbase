@@ -11,6 +11,8 @@ aliases:
   - /dbms-9.0/core-concepts/terminology-distinction/
 ---
 
+[백업 실습](/kr/dbms/backup/first/) · [범위 선택](/kr/dbms/backup/scope/) · [자동 정책](/kr/dbms/backup/policy/)
+
 {{< dbms_since >}}
 
 ## 결과 한 행이 의미하는 것

@@ -39,7 +39,7 @@ Machbase DBMS는 시간에 따라 쌓이는 기록을 저장하고 다른 테이
 [펌프 진동 8건](/kr/dbms/getting-started/pump/)은 DBMS만으로 실습할 수 있습니다.
 같은 데이터를 대시보드로 보려면 [Neo 활용 가이드](/kr/neo/getting-started/first-dashboard/)를 여세요.
 
-[파일 공유와 관리 · STAGE](/kr/dbms/stage/) · [파일 직접 조회와 반출 · DFQ/DFE](/kr/dbms/files/) · [정비 문서와 설비 관계 검색](/kr/dbms/ai-search/) · [백업과 복구](/kr/dbms/operations/admin/backup-restore-mount/)
+[파일 공유와 관리 · STAGE](/kr/dbms/stage/) · [파일 직접 조회와 반출 · DFQ/DFE](/kr/dbms/files/) · [정비 문서와 설비 관계 검색](/kr/dbms/ai-search/) · [백업과 복구](/kr/dbms/backup/)
 
 ## 모터가 멈춘 순간, 무엇을 확인할까요?
 

@@ -9,6 +9,8 @@ aliases:
   - /dbms-9.0/reference/system-catalog/
 ---
 
+[V$BACKUP_*](/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/dbms/backup/show/) · [MOUNT TABLE](/dbms/backup/mount-table/)
+
 Your collector is connected, yet the dashboard shows no values. Start with `M$` to check whether the tables or columns were created as expected. Use `V$` for current connections, server state or recent validation results.
 
 {{< dbms_since >}}

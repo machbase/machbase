@@ -128,7 +128,7 @@ Machbase DBMS Unified Manual,/dbms/,Machbase DBMS 9.0 · High-Performance Real-T
 9.2 Table Structure and Schema,/dbms/lookup-table-usage/table-structure-schema/,Design LOOKUP columns and estimate memory,/dbms/tables/lookup/table-structure-schema/,0,2,0,0,
 "17. Operations, Configuration, and Recovery",/dbms/operations-configuration-recovery/,Server administration and recovery,/dbms/operations/admin/,0,2,0,0,
 17.4 ALTER SYSTEM Operations,/dbms/operations-configuration-recovery/alter-system/,Control server operations with ALTER SYSTEM,/dbms/operations/admin/alter-system/,0,1,0,0,
-"17.8 Backup, Restore, and Mount",/dbms/operations-configuration-recovery/backup-restore-mount/,"Back up, restore, and mount data",/dbms/operations/admin/backup-restore-mount/,0,2,0,1,
+"17.8 Backup, Restore, and Mount",/dbms/operations-configuration-recovery/backup-restore-mount/,Recovery drill · Check TAG and JSON,/dbms/operations/admin/backup-restore-mount/,0,2,0,1,
 17.7 Schema Change Checklist,/dbms/operations-configuration-recovery/checklist-schema-alter/,Plan and retry schema changes,/dbms/operations/admin/checklist-schema-alter/,0,1,1,0,
 17.9 Cluster Operations,/dbms/operations-configuration-recovery/cluster/,Manage Cluster nodes and restore service,/dbms/operations/admin/cluster/,0,3,0,0,
 17.3 Configuration Management,/dbms/operations-configuration-recovery/configuration/,Change and verify server settings,/dbms/operations/admin/configuration/,0,1,0,0,

@@ -149,3 +149,9 @@ SELECT E'a\n;b' /* ; */;
 {{< dbms_version_status "unsupported" "v8.7.0" >}} 8.5 Standard Edition では `STREAM_CREATE` で INSERT … SELECT の処理を登録し、`STREAM_START`、`STREAM_STOP`、`STREAM_EXECUTE`、`STREAM_DROP` で制御していました。アプリへ移行する前にクエリと実行間隔を記録してください。
 
 [STREAM SQL](/ja/dbms-8.5/advanced-features/create-delete/)・[8.5 からの移行](/ja/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-870)
+
+## 9.0 Standard · BACKUP {#unified-backup}
+
+[BACKUP TABLE](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#rail-backup-table) · [SHOW BACKUP](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#show-backup) · [VERIFY / DROP / RECLAIM](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#manage-backup) · [MOUNT TABLE](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#mount-table) · [BACKUP POLICY](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#policy)
+
+[最初の実習](/ja/dbms/backup/first/) · [対象の選択](/ja/dbms/backup/scope/) · [自動実行](/ja/dbms/backup/policy/)

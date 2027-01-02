@@ -44,6 +44,7 @@ aliases:
 | [TRANSACTION](/kr/dbms/tables/transaction/) | 두 행의 변경을 함께 취소하려면? | `/kr/dbms/tables/transaction/` |
 | [LOOKUP](/kr/dbms/tables/lookup/) | 장비 코드별 기준값을 조회하려면? | `/kr/dbms/tables/lookup/` |
 | [STAGE](/kr/dbms/stage/) | 공유 파일을 복사하거나 옮기려면? | `/kr/dbms/stage/` |
+| [BACKUP](/kr/dbms/backup/) | 전체 복원과 마운트에 어떤 이미지가 필요한가? | `/kr/dbms/backup/` |
 | [USER](/kr/dbms/stage/personal/) | 내 파일을 어디에 저장하나요? | `/kr/dbms/stage/personal/` |
 | [Internal](/kr/dbms/stage/internal/) | 일반 계정으로 공유하려면? | `/kr/dbms/stage/internal/` |
 | [DFQ](/kr/dbms/files/read/) | 파일을 적재하기 전에 내용을 읽으려면? | `/kr/dbms/files/read/` |

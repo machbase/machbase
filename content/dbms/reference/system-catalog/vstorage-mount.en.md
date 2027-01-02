@@ -9,6 +9,8 @@ aliases:
   - /dbms-9.0/reference/system-catalog/vstorage-mount/
 ---
 
+[V$BACKUP_*](/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/dbms/backup/show/) · [MOUNT TABLE](/dbms/backup/mount-table/)
+
 If a January backup shows February readings, you may be reading the original database. Check the **mount alias**, backup path and data range first. In the [time-range backup exercise](/dbms/operations/admin/backup-restore-mount/#backup-practice), the same table has 3 rows in the source and 2 in the January image.
 
 {{< dbms_since >}}

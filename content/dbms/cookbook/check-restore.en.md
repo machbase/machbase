@@ -7,6 +7,8 @@ description: Check the readings for the backed-up interval and make sure SQL NUL
 nextstep: cookbook
 ---
 
+[First backup](/dbms/backup/first/) · [Scope selection](/dbms/backup/scope/) · [Schedules](/dbms/backup/policy/)
+
 {{< dbms_since "v9.0.0" >}} Standard
 
 {{< dbms-figure "backup" >}}

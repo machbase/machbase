@@ -7,6 +7,8 @@ description: 復元コマンドの成功後に、対象期間の測定値と SQL
 nextstep: cookbook
 ---
 
+[最初の実習](/ja/dbms/backup/first/) · [対象の選択](/ja/dbms/backup/scope/) · [自動実行](/ja/dbms/backup/policy/)
+
 {{< dbms_since "v9.0.0" >}} Standard
 
 {{< dbms-figure "backup" >}}

@@ -400,3 +400,16 @@ HELP READ CSV;
 ```
 
 [VALIDATE](/ja/dbms/sql/syntax/validate/) · [COPY](/ja/dbms/sql/syntax/copy-syntax/)
+
+## 9.0 Standard · BACKUP {#unified-backup}
+
+[BACKUP TABLE](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#rail-backup-table) · [SHOW BACKUP](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#show-backup) · [VERIFY / DROP / RECLAIM](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#manage-backup) · [MOUNT TABLE](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#mount-table) · [BACKUP POLICY](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#policy)
+
+[最初の実習](/ja/dbms/backup/first/) · [対象の選択](/ja/dbms/backup/scope/) · [自動実行](/ja/dbms/backup/policy/)
+
+```text
+HELP BACKUP DATABASE;
+HELP MOUNT TABLE;
+HELP SHOW BACKUP;
+HELP CREATE BACKUP POLICY;
+```

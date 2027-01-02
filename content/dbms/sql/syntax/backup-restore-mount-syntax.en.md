@@ -26,7 +26,7 @@ The available procedures depend on your edition. Check [Backup and mount support
 > Nonadministrative users need privileges for the operation. Replace `database_name` and `user_name` below with the actual names.
 > ```sql
 > GRANT BACKUP ON DATABASE database_name TO user_name;
-> GRANT MOUNT  ON DATABASE MACHBASEDB TO user_name;
+> GRANT MOUNT ON MACHBASEDB TO user_name;
 > ```
 
 ---
@@ -39,101 +39,67 @@ The available procedures depend on your edition. Check [Backup and mount support
 
 ### Logical database backup {#logical-database-backup}
 
+```text
+BACKUP {DATABASE [db_name] | TABLE [owner.]table_name}
+  [AFTER 'base' | FROM start_time TO end_time]
+  INTO {DISK | S3} = 'path'
+  [WITH (COMPRESSION = {NONE | LZ4}, PARALLEL = n)];
+```
+
+[DISK](/dbms/backup/disk/) · [S3](/dbms/backup/s3/) · [STAGE](/dbms/backup/stage/) · [LZ4 / PARALLEL](/dbms/backup/options/)
+
+```sql
+BACKUP DATABASE SALES INTO DISK = '/backup/sales/full';
+BACKUP DATABASE SALES INTO S3 = '@SYS.VAULT/sales/full' WITH (COMPRESSION = LZ4, PARALLEL = 4);
+```
+
 {{< dbms_since "v8.7.0" >}}
-
-On Standard Edition, specify one active logical database. To restore just the history from factory A into a new database, for instance, specify the source `factory_a`.
-
-```sql
-backup_logical_database_stmt ::=
-    'BACKUP DATABASE' database_name
-    [ 'FROM' datetime_expr 'TO' datetime_expr ]
-    'INTO DISK' '=' 'backup_path'
-```
-
-```sql
-BACKUP DATABASE factory_a INTO DISK = '/backup/factory_a_20260806';
-```
-
-A full instance image containing multiple active databases cannot serve as input to a logical `MOUNT` or `RESTORE DATABASE`. Do not append `AFTER` to a database name as in `BACKUP DATABASE factory_a AFTER ...`. For incremental backups, use the separate syntax below.
 
 ### Full backup {#full-backup}
 
-```sql
-backup_database_stmt ::=
-    'BACKUP DATABASE INTO DISK' '=' 'backup_path'
-```
-
-Check the current connection's database and backup scope before running the command. The server can remain online during backup. The examples below use absolute and relative paths. Choose one of the two methods.
+[Select a scope](/dbms/backup/scope/). Omitting the name in the default DB selects the entire instance. Name the database for mounting or online restore.
 
 ```sql
--- Full backup to an absolute path
-BACKUP DATABASE INTO DISK = '/backup/machbase_20240101';
-
--- Relative path (under $MACHBASE_HOME/dbs)
-BACKUP DATABASE INTO DISK = 'backup_20240101';
+USE MACHBASEDB;
+BACKUP DATABASE INTO DISK = '/backup/server/full';
+BACKUP DATABASE MACHBASEDB INTO DISK = '/backup/default/full';
 ```
-
-- An existing `backup_path` causes an error. Use a unique name, for example including a date.
-- Wait for the command to return after backup completes. Omit `IMPORT MODE`.
 
 ### Incremental backup {#incremental-backup}
 
-```sql
-backup_incremental_stmt ::=
-    'BACKUP DATABASE AFTER' 'previous_backup_path'
-    'INTO DISK' '=' 'backup_path'
-```
-
-Pass the directory path of a previous full or incremental backup as a string to `AFTER`. An LSN number is invalid. Retain all previous backups needed for the restore. Storage behavior varies by table type. Even an incremental image includes a complete snapshot of the TRANSACTION store at backup time. When sizing the backup, allow for that snapshot rather than just the changed rows. [Verify a TRANSACTION backup](/dbms/tables/transaction/backup-restore-mount/) compares queries against the backup and current data.
+[Incremental points](/dbms/backup/incremental/) reference shared objects under one parent. Restore the selected point once, copy the entire [COPY_PATH](/dbms/backup/transfer/) and use [DROP BACKUP](/dbms/backup/cleanup/) for deletion.
 
 ```sql
--- Incremental backup after the full backup
-BACKUP DATABASE AFTER '/backup/machbase_20240101'
-INTO DISK = '/backup/incr_20240102';
+BACKUP DATABASE SALES AFTER '/backup/sales/full' INTO DISK = '/backup/sales/inc1';
 ```
 
 ### Time-Range backup {#time-range-backup}
 
-```sql
-backup_period_stmt ::=
-    'BACKUP DATABASE'
-    'FROM' datetime_expr 'TO' datetime_expr
-    'INTO DISK' '=' 'backup_path'
-```
-
-The server selects rows using `BASETIME` for TAG and `_ARRIVAL_TIME` for LOG. In this example, the range can include a row recorded at the end time, midnight on February 1. If you need January only, compare the precision of the endpoint with the actual timestamps. The end time must be strictly later than the start.
+[Range backups](/dbms/backup/range/) include both endpoints. No table type can use a range point as an incremental base.
 
 ```sql
-BACKUP DATABASE
-FROM TO_DATE('2024-01-01','YYYY-MM-DD')
-TO   TO_DATE('2024-02-01','YYYY-MM-DD')
-INTO DISK = '/backup/period_jan';
+BACKUP DATABASE SALES FROM TO_DATE('2026-01-01') TO TO_DATE('2026-01-02') INTO DISK = '/backup/sales/jan';
 ```
 
 {{< dbms_since "v9.0.0" >}}
 
-In Standard, a start time of 1970-01-01 00:00:00 UTC excludes rows at that exact instant. Using a time-range backup that contains TAG data, or an incremental image in its chain, as the parent of another incremental backup raises `ERR-01654`. See [Time ranges and incremental backup chains](/dbms/operations/admin/backup-restore-mount/#backup-period).
-
 ### Table backup {#table-backup}
 
-```sql
-backup_table_stmt ::=
-    'BACKUP TABLE' table_name
-    [ 'FROM' datetime_expr 'TO' datetime_expr | 'AFTER' 'previous_backup_path' ]
-    'INTO DISK' '=' 'backup_path'
-```
-
-Back up a specific table and inspect the image with `MOUNT DATABASE`. A table backup cannot be passed to `machadmin -r`. The [TAG time-range example](/dbms/operations/admin/backup-restore-mount/#backup-practice) shows how only two of the three original rows remain.
+{{< sql_syntax name="backup-table" >}}
 
 ```sql
-BACKUP TABLE sensor_log INTO DISK = '/backup/sensor_log_20240101';
+USE SALES;
+BACKUP TABLE SYS.SENSOR INTO DISK = '/backup/sensor/full';
+USE MACHBASEDB;
 ```
 
----
+[MOUNT DATABASE](/dbms/backup/mount/) · [MOUNT TABLE](/dbms/backup/mount-table/) · Use only database or table images.
 
 ## RESTORE {#restore}
 
 {{< sql_syntax name="restore" >}}
+
+[Online restrictions and REPLACE](/dbms/backup/online/#limits) · [Offline S3 restore](/dbms/backup/offline/)
 
 {{< dbms_since "v8.7.0" >}} **Restore a logical database in Standard Edition**
 
@@ -141,7 +107,7 @@ Restore a named logical database while the server is running. Restoring under a 
 
 ```sql
 restore_database_stmt ::=
-    'RESTORE DATABASE' database_name 'FROM DISK' '=' 'backup_path'
+    'RESTORE DATABASE' database_name 'FROM' { 'DISK' | 'S3' } '=' 'backup_path'
     [ 'REMAP OWNER' old_owner 'TO' new_owner ] ...
     [ 'REPLACE' ]
 ```
@@ -164,7 +130,7 @@ RESTORE DATABASE factory_a
   REPLACE;
 ```
 
-Only SYS can run `RESTORE DATABASE`. Unsupported objects or ownership conflicts can cause the entire restore to fail. Database and table privileges do not carry over automatically. After a successful restore, grant only the privileges required and verify query results from the application account.
+SYS performs online restore. Database and object grants of a user DB attach to the restored target. Restoring MACHBASEDB as a user DB preserves object grants but excludes server administration privileges. Test access as the application user.
 
 ### Offline instance restore (`machadmin -r`) {#offline-instance-restore-machadmin-r}
 
@@ -214,13 +180,13 @@ machsql -s 127.0.0.1 -P 5656 -u SYS \
 
 ### Restoring an incremental backup {#restoring-an-incremental-backup}
 
-Keep the full backup and every incremental backup in the chain. Verify with `machadmin -e` that the target server is down. Use **the same empty target required for a full restore** and run the single command below. Do not apply the backups individually starting from the full backup.
+[Incremental points](/dbms/backup/incremental/) reference shared objects under one parent. Restore the selected point once, copy the entire [COPY_PATH](/dbms/backup/transfer/) and use [DROP BACKUP](/dbms/backup/cleanup/) for deletion.
+
+[Instance restore only](/dbms/backup/offline/). Use a separate stopped home with an empty DB path.
 
 ```bash
-machadmin -r /backup/incr_20240103
+machadmin -r /backup/server/inc1
 ```
-
-Run `machadmin -u` only after checking the exit code and confirming a successful restore. If an intermediate backup is missing or errors remain, stop and check the most recent verified chain. See the [full and incremental backup exercise and results](/dbms/operations/admin/backup-restore-mount/#backup-practice).
 
 ### Main machadmin options {#main-machadmin-options}
 
@@ -238,23 +204,15 @@ Run `machadmin -u` only after checking the exit code and confirming a successful
 
 {{< sql_syntax name="mount" >}}
 
-```sql
-mount_database_stmt ::=
-    'MOUNT DATABASE' 'backup_database_path' 'TO' mount_name
-```
+[MOUNT DATABASE](/dbms/backup/mount/) · [MOUNT TABLE](/dbms/backup/mount-table/) · Use only database or table images.
 
-Mount a single-catalog backup in read-only mode while the server is running. You cannot switch to the mounted database with `USE`. The two examples use absolute and relative paths with the same alias. Run only one.
-
-- For `backup_database_path`, supply the path to the backup directory created with DISK.
-- `mount_name` is the alias for the read-only backup. Choose a name distinct from active databases and other mounts.
+Use a separate database image containing SYS.SENSOR_LOG for this example.
 
 ```sql
--- Mount an absolute path
-MOUNT DATABASE '/backup/machbase_20240101' TO backup_db;
-
--- Relative path (under $MACHBASE_HOME/dbs)
-MOUNT DATABASE 'machbase_20240101' TO backup_db;
+MOUNT DATABASE '/backup/logs/full' TO backup_db;
 ```
+
+Supply a point directory or S3 path and an unused alias.
 
 ### Querying mounted databases {#querying-mounted-databases}
 
@@ -294,17 +252,75 @@ Open cursors or queries that reference the mount can prevent unmounting. Identif
 
 ## Limitations and considerations {#limitations-and-considerations}
 
-| Item | Description |
-|------|------|
-| Writes to mounted databases | Unavailable (read-only) |
-| Mounting IBFILE backups | Unavailable. Only DISK backups can be mounted. |
-| Version compatibility | Backup and current server metadata versions must be compatible |
-| TAG time-range image | In 9.0 Standard, `BACKUP DATABASE FROM … TO` images support offline restore. Inspect `BACKUP TABLE` images by mounting them. |
-| Cluster Edition | Multiple logical databases, MOUNT/UMOUNT, and `machadmin -r` are unsupported |
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
----
+[Select a scope](/dbms/backup/scope/). Omitting the name in the default DB selects the entire instance. Name the database for mounting or online restore.
+
+[Range backups](/dbms/backup/range/) include both endpoints. No table type can use a range point as an incremental base.
+
+[MOUNT DATABASE](/dbms/backup/mount/) · [MOUNT TABLE](/dbms/backup/mount-table/) · Use only database or table images.
+
+[Standard · DISK / S3](/dbms/backup/) · [Cluster](/dbms/reference/support-scope-constraints/backup-mount/) · [Compatibility](/dbms/backup/migration/)
 
 ## Related documentation {#related-documentation}
 
 - [Choose a backup image and verify recovery](/dbms/operations/admin/backup-restore-mount/)
 - [Grant backup and mount privileges with GRANT/REVOKE](/dbms/sql/syntax/user-auth-syntax/#grant-revoke)
+
+## SHOW BACKUP {#show-backup}
+
+{{< sql_syntax name="backup-show" >}}
+
+[SHOW BACKUP](/dbms/backup/show/) · [V$BACKUP_HISTORY](/dbms/reference/system-catalog/backup/#history)
+
+```sql
+SHOW BACKUP;
+SHOW BACKUP '/backup/sales';
+SHOW BACKUP '/backup/sales/inc1';
+SHOW BACKUP POLICIES;
+```
+
+## VERIFY / DROP / RECLAIM {#manage-backup}
+
+{{< sql_syntax name="backup-manage" >}}
+
+[VERIFY](/dbms/backup/verify/) · [DROP / RECLAIM](/dbms/backup/cleanup/) · SYS
+
+```sql
+VERIFY BACKUP '/backup/sales/inc1';
+-- DROP BACKUP '/backup/sales/full';
+-- RECLAIM BACKUP '/backup/sales';
+```
+
+## MOUNT / UMOUNT TABLE {#mount-table}
+
+{{< sql_syntax name="mount-table" >}}
+
+{{< sql_syntax name="umount-table" >}}
+
+```text
+MOUNT TABLE [owner.]table_name [AS alias] IN DATABASE 'path';
+UMOUNT TABLE alias IN DATABASE 'path';
+```
+
+[Table aliases and access](/dbms/backup/mount-table/)
+
+## BACKUP POLICY {#policy}
+
+{{< sql_syntax name="backup-policy" >}}
+
+{{< sql_syntax name="backup-policy-actions" >}}
+
+```text
+CREATE BACKUP POLICY name
+  ON {DATABASE [db_name] | TABLE [[db_name.]owner.]table_name}
+  INTO {DISK | S3} = 'parent_path'
+  {EVERY n unit [AT 'HH:MM:SS'] | CRON 'minute hour day month weekday'}
+  [FULL EVERY n RUNS] [RETAIN n DAYS] [KEEP LAST n]
+  [WITH (COMPRESSION = {NONE | LZ4}, PARALLEL = n)];
+ALTER BACKUP POLICY name {ENABLE | DISABLE};
+EXECUTE BACKUP POLICY name;
+DROP BACKUP POLICY name;
+```
+
+[Schedules and retention rules](/dbms/backup/policy/) · SYS

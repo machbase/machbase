@@ -28,7 +28,7 @@ aliases:
 > 일반 계정은 작업별 권한이 필요합니다. 아래 `database_name`과 `user_name`을 실제 대상에 맞게 바꾸세요.
 > ```sql
 > GRANT BACKUP ON DATABASE database_name TO user_name;
-> GRANT MOUNT  ON DATABASE MACHBASEDB TO user_name;
+> GRANT MOUNT ON MACHBASEDB TO user_name;
 > ```
 
 ---
@@ -41,118 +41,67 @@ aliases:
 
 ### 논리 데이터베이스 백업
 
+```text
+BACKUP {DATABASE [db_name] | TABLE [owner.]table_name}
+  [AFTER 'base' | FROM start_time TO end_time]
+  INTO {DISK | S3} = 'path'
+  [WITH (COMPRESSION = {NONE | LZ4}, PARALLEL = n)];
+```
+
+[DISK](/kr/dbms/backup/disk/) · [S3](/kr/dbms/backup/s3/) · [STAGE](/kr/dbms/backup/stage/) · [LZ4 / PARALLEL](/kr/dbms/backup/options/)
+
+```sql
+BACKUP DATABASE SALES INTO DISK = '/backup/sales/full';
+BACKUP DATABASE SALES INTO S3 = '@SYS.VAULT/sales/full' WITH (COMPRESSION = LZ4, PARALLEL = 4);
+```
+
 {{< dbms_since "v8.7.0" >}}
-
-Standard Edition에서 활성 논리 데이터베이스 한 개를 지정합니다. 예를 들어 공장 A의 이력만
-새 데이터베이스에 복원할 때는 원본 `factory_a`를 명시합니다.
-
-```sql
-backup_logical_database_stmt ::=
-    'BACKUP DATABASE' database_name
-    [ 'FROM' datetime_expr 'TO' datetime_expr ]
-    'INTO DISK' '=' 'backup_path'
-```
-
-```sql
-BACKUP DATABASE factory_a INTO DISK = '/backup/factory_a_20260806';
-```
-
-여러 활성 데이터베이스가 포함된 인스턴스 전체 이미지는 논리 `MOUNT`나 `RESTORE DATABASE`의
-입력으로 사용할 수 없습니다. `BACKUP DATABASE factory_a AFTER ...`처럼 이름 뒤에
-`AFTER`를 붙이지 않습니다. 증분 백업에는 아래의 별도 구문을 사용합니다.
 
 ### 전체 백업
 
-```sql
-backup_database_stmt ::=
-    'BACKUP DATABASE INTO DISK' '=' 'backup_path'
-```
-
-현재 연결의 대상과 백업 범위를 확인한 후 실행합니다. 서버를 계속 운영하면서 백업할 수 있습니다.
-아래는 절대 경로와 상대 경로를 각각 보인 예입니다. 필요한 방법 하나를 선택합니다.
+[백업 범위 선택](/kr/dbms/backup/scope/) · 기본 DB에서 이름 생략은 인스턴스 전체입니다. 마운트나 온라인 복원이 목적이면 DB 이름을 명시합니다.
 
 ```sql
--- 절대 경로로 전체 백업
-BACKUP DATABASE INTO DISK = '/backup/machbase_20240101';
-
--- 상대 경로 ($MACHBASE_HOME/dbs 기준)
-BACKUP DATABASE INTO DISK = 'backup_20240101';
+USE MACHBASEDB;
+BACKUP DATABASE INTO DISK = '/backup/server/full';
+BACKUP DATABASE MACHBASEDB INTO DISK = '/backup/default/full';
 ```
-
-- `backup_path`가 이미 존재하면 오류가 발생합니다. 날짜 등을 포함한 고유한 이름을 사용하십시오.
-- 백업이 완료될 때까지 명령의 응답을 기다립니다. `IMPORT MODE`를 덧붙이지 않습니다.
 
 ### 증분 백업
 
-```sql
-backup_incremental_stmt ::=
-    'BACKUP DATABASE AFTER' 'previous_backup_path'
-    'INTO DISK' '=' 'backup_path'
-```
-
-`AFTER`에는 앞선 전체 또는 증분 백업의 디렉터리 경로를 문자열로 지정합니다. LSN 번호를 넣지 않습니다.
-복원할 때 필요하므로 이전 백업을 모두 보관합니다.
-테이블 타입별 저장 방식은 구분해야 합니다. TRANSACTION 저장소는 증분 이미지에도
-해당 백업 시점의 전체 스냅샷으로 포함되므로, 변경 행만의 델타나 변경량만큼의 공간으로
-계산하면 안 됩니다. [TRANSACTION 백업 검증](/kr/dbms/tables/transaction/backup-restore-mount/)에서
-백업과 현재 데이터의 조회를 비교할 수 있습니다.
+[증분 백업](/kr/dbms/backup/incremental/)은 같은 부모의 공유 객체를 참조합니다. 복원 시 최종 시점만 지정합니다. 복사는 [COPY_PATH](/kr/dbms/backup/transfer/) 전체를 대상으로 하고 삭제는 [DROP BACKUP](/kr/dbms/backup/cleanup/)을 사용합니다.
 
 ```sql
--- 전체 백업 이후 변경분 증분 백업
-BACKUP DATABASE AFTER '/backup/machbase_20240101'
-INTO DISK = '/backup/incr_20240102';
+BACKUP DATABASE SALES AFTER '/backup/sales/full' INTO DISK = '/backup/sales/inc1';
 ```
 
 ### 기간 백업
 
-```sql
-backup_period_stmt ::=
-    'BACKUP DATABASE'
-    'FROM' datetime_expr 'TO' datetime_expr
-    'INTO DISK' '=' 'backup_path'
-```
-
-TAG의 `BASETIME`, LOG의 `_ARRIVAL_TIME`을 기준으로 행을 고릅니다.
-아래 예제에서 종료 시각인 2월 1일 0시 정각의 행도 범위에 들어갈 수 있으므로, 1월 자료만
-필요하다면 끝점의 정밀도와 데이터를 대조합니다. 시작과 종료 시각은 서로 달라야 하며
-종료가 더 늦어야 합니다.
+[기간 백업](/kr/dbms/backup/range/)은 시작과 끝을 포함합니다. 모든 테이블 유형에서 기간 시점은 증분 기준으로 사용할 수 없습니다.
 
 ```sql
-BACKUP DATABASE
-FROM TO_DATE('2024-01-01','YYYY-MM-DD')
-TO   TO_DATE('2024-02-01','YYYY-MM-DD')
-INTO DISK = '/backup/period_jan';
+BACKUP DATABASE SALES FROM TO_DATE('2026-01-01') TO TO_DATE('2026-01-02') INTO DISK = '/backup/sales/jan';
 ```
 
 {{< dbms_since "v9.0.0" >}}
 
-Standard에서 시작 시각을 1970년 1월 1일 00시 00분 00초 UTC로 지정하면 정확히 이 시각의 행은
-제외됩니다. TAG가 포함된 시간 범위 백업이나 그 체인의 증분을 다음 증분의 부모로 지정하면
-`ERR-01654`가 발생합니다. [기간 백업과 증분 연결 규칙](/kr/dbms/operations/admin/backup-restore-mount/#backup-period)을
-확인하세요.
-
 ### 테이블 백업
 
-```sql
-backup_table_stmt ::=
-    'BACKUP TABLE' table_name
-    [ 'FROM' datetime_expr 'TO' datetime_expr | 'AFTER' 'previous_backup_path' ]
-    'INTO DISK' '=' 'backup_path'
-```
-
-특정 테이블의 백업을 만들어 `MOUNT DATABASE`로 확인합니다. 테이블 단위 이미지는
-`machadmin -r`의 입력이 될 수 없습니다. [기간을 지정한 TAG 예제](/kr/dbms/operations/admin/backup-restore-mount/#backup-practice)에서
-원본 3행 중 2행만 남는 결과를 확인할 수 있습니다.
+{{< sql_syntax name="backup-table" >}}
 
 ```sql
-BACKUP TABLE sensor_log INTO DISK = '/backup/sensor_log_20240101';
+USE SALES;
+BACKUP TABLE SYS.SENSOR INTO DISK = '/backup/sensor/full';
+USE MACHBASEDB;
 ```
 
----
+[MOUNT DATABASE](/kr/dbms/backup/mount/) · [MOUNT TABLE](/kr/dbms/backup/mount-table/) · 개별 DB 또는 테이블 이미지에만 사용합니다.
 
 ## RESTORE
 
 {{< sql_syntax name="restore" >}}
+
+[온라인 복원 가능 조건과 REPLACE 주의 사항](/kr/dbms/backup/online/#limits) · [오프라인 S3 복원](/kr/dbms/backup/offline/)
 
 {{< dbms_since "v8.7.0" >}} **Standard Edition 논리 복원**
 
@@ -161,7 +110,7 @@ BACKUP TABLE sensor_log INTO DISK = '/backup/sensor_log_20240101';
 
 ```sql
 restore_database_stmt ::=
-    'RESTORE DATABASE' database_name 'FROM DISK' '=' 'backup_path'
+    'RESTORE DATABASE' database_name 'FROM' { 'DISK' | 'S3' } '=' 'backup_path'
     [ 'REMAP OWNER' old_owner 'TO' new_owner ] ...
     [ 'REPLACE' ]
 ```
@@ -186,9 +135,7 @@ RESTORE DATABASE factory_a
   REPLACE;
 ```
 
-`RESTORE DATABASE`는 SYS 전용입니다. 지원되지 않는 객체나 소유자 충돌로 복원 전체가
-실패할 수 있습니다. 성공 후에는 데이터베이스와 테이블 권한이 자동 승계되지 않으므로 필요한
-권한만 다시 부여하고, 업무 계정으로 조회 결과를 확인합니다.
+SYS가 온라인 복원합니다. 사용자 DB의 DB·객체 권한은 복원 대상에 연결됩니다. 기본 DB를 사용자 DB로 복원하면 객체 권한은 보존되지만 MACHBASEDB의 서버 관리 권한은 따라가지 않습니다. 애플리케이션 계정으로 실제 접근을 확인하세요.
 
 ### 기존 인스턴스 오프라인 복원 (`machadmin -r`)
 
@@ -248,17 +195,13 @@ machsql -s 127.0.0.1 -P 5656 -u SYS \
 
 ### 증분 백업 복원
 
-기준 전체 백업과 이어진 증분 백업이 모두 필요합니다. 대상 서버의 종료 상태를 `machadmin -e`로
-확인하고, **전체 복원에 사용한 것과 같은 빈 대상 조건**에서 다음 한 문장만 실행합니다.
-전체 백업부터 차례로 적용하지 않습니다.
+[증분 백업](/kr/dbms/backup/incremental/)은 같은 부모의 공유 객체를 참조합니다. 복원 시 최종 시점만 지정합니다. 복사는 [COPY_PATH](/kr/dbms/backup/transfer/) 전체를 대상으로 하고 삭제는 [DROP BACKUP](/kr/dbms/backup/cleanup/)을 사용합니다.
+
+[인스턴스 복원 전용](/kr/dbms/backup/offline/) · 중지한 별도 홈과 빈 DB 경로에서 실행합니다.
 
 ```bash
-machadmin -r /backup/incr_20240103
+machadmin -r /backup/server/inc1
 ```
-
-종료 코드와 복원 성공을 확인한 다음에만 `machadmin -u`를 실행합니다.
-중간 백업이 없거나 오류가 남으면 작업을 멈추고 마지막으로 검증된 체인을 확인하세요.
-[전체 → 증분 실습과 결과](/kr/dbms/operations/admin/backup-restore-mount/#backup-practice)도 참고하세요.
 
 ### machadmin 주요 옵션
 
@@ -276,25 +219,15 @@ machadmin -r /backup/incr_20240103
 
 {{< sql_syntax name="mount" >}}
 
-```sql
-mount_database_stmt ::=
-    'MOUNT DATABASE' 'backup_database_path' 'TO' mount_name
-```
+[MOUNT DATABASE](/kr/dbms/backup/mount/) · [MOUNT TABLE](/kr/dbms/backup/mount-table/) · 개별 DB 또는 테이블 이미지에만 사용합니다.
 
-서버가 동작하는 동안 단일 카탈로그의 백업을 읽기 전용으로 연결합니다.
-마운트한 데이터베이스에는 `USE`로 전환할 수 없습니다. 아래의 절대 경로와 상대 경로는
-같은 별칭을 사용하는 두 가지 대안입니다. 한 가지만 실행하세요.
-
-- `backup_database_path`에는 DISK 방식으로 생성한 백업 디렉터리 경로를 넣습니다.
-- `mount_name`은 읽기 전용 백업에 붙일 별칭입니다. 활성 데이터베이스 및 다른 마운트와 겹치지 않게 지정합니다.
+이 절은 SYS.SENSOR_LOG가 들어 있는 별도 DB 이미지를 사용합니다.
 
 ```sql
--- 절대 경로로 마운트
-MOUNT DATABASE '/backup/machbase_20240101' TO backup_db;
-
--- 상대 경로 ($MACHBASE_HOME/dbs 기준)
-MOUNT DATABASE 'machbase_20240101' TO backup_db;
+MOUNT DATABASE '/backup/logs/full' TO backup_db;
 ```
+
+경로에는 시점 폴더 또는 S3 경로를 지정합니다. 활성 DB와 다른 별칭을 선택하세요.
 
 ### 마운트된 DB 조회
 
@@ -339,17 +272,75 @@ UMOUNT DATABASE backup_db;
 
 ## 제약 및 주의 사항
 
-| 항목 | 설명 |
-|------|------|
-| 마운트 DB 쓰기 | 불가 (읽기 전용) |
-| IBFILE 방식 백업 마운트 | 불가 (DISK 방식만 마운트 가능) |
-| 버전 호환성 | 백업 DB와 현재 서버의 메타 버전이 호환되어야 함 |
-| TAG 시간 범위 이미지 | 9.0 Standard의 `BACKUP DATABASE FROM … TO` 이미지는 오프라인 복원 가능. `BACKUP TABLE` 이미지는 마운트로 확인 |
-| Cluster Edition | 다중 논리 데이터베이스, MOUNT/UMOUNT, `machadmin -r` 미지원 |
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
----
+[백업 범위 선택](/kr/dbms/backup/scope/) · 기본 DB에서 이름 생략은 인스턴스 전체입니다. 마운트나 온라인 복원이 목적이면 DB 이름을 명시합니다.
+
+[기간 백업](/kr/dbms/backup/range/)은 시작과 끝을 포함합니다. 모든 테이블 유형에서 기간 시점은 증분 기준으로 사용할 수 없습니다.
+
+[MOUNT DATABASE](/kr/dbms/backup/mount/) · [MOUNT TABLE](/kr/dbms/backup/mount-table/) · 개별 DB 또는 테이블 이미지에만 사용합니다.
+
+[Standard · DISK / S3](/kr/dbms/backup/) · [Cluster](/kr/dbms/reference/support-scope-constraints/backup-mount/) · [호환성](/kr/dbms/backup/migration/)
 
 ## 관련 문서
 
 - [백업 이미지 선택 및 복구 검증](/kr/dbms/operations/admin/backup-restore-mount/)
 - [GRANT/REVOKE로 백업과 마운트 권한 부여](/kr/dbms/sql/syntax/user-auth-syntax/#grant-revoke)
+
+## SHOW BACKUP {#show-backup}
+
+{{< sql_syntax name="backup-show" >}}
+
+[SHOW BACKUP](/kr/dbms/backup/show/) · [V$BACKUP_HISTORY](/kr/dbms/reference/system-catalog/backup/#history)
+
+```sql
+SHOW BACKUP;
+SHOW BACKUP '/backup/sales';
+SHOW BACKUP '/backup/sales/inc1';
+SHOW BACKUP POLICIES;
+```
+
+## VERIFY / DROP / RECLAIM {#manage-backup}
+
+{{< sql_syntax name="backup-manage" >}}
+
+[VERIFY](/kr/dbms/backup/verify/) · [DROP / RECLAIM](/kr/dbms/backup/cleanup/) · SYS
+
+```sql
+VERIFY BACKUP '/backup/sales/inc1';
+-- DROP BACKUP '/backup/sales/full';
+-- RECLAIM BACKUP '/backup/sales';
+```
+
+## MOUNT / UMOUNT TABLE {#mount-table}
+
+{{< sql_syntax name="mount-table" >}}
+
+{{< sql_syntax name="umount-table" >}}
+
+```text
+MOUNT TABLE [owner.]table_name [AS alias] IN DATABASE 'path';
+UMOUNT TABLE alias IN DATABASE 'path';
+```
+
+[테이블 마운트와 조회 권한](/kr/dbms/backup/mount-table/)
+
+## BACKUP POLICY {#policy}
+
+{{< sql_syntax name="backup-policy" >}}
+
+{{< sql_syntax name="backup-policy-actions" >}}
+
+```text
+CREATE BACKUP POLICY name
+  ON {DATABASE [db_name] | TABLE [[db_name.]owner.]table_name}
+  INTO {DISK | S3} = 'parent_path'
+  {EVERY n unit [AT 'HH:MM:SS'] | CRON 'minute hour day month weekday'}
+  [FULL EVERY n RUNS] [RETAIN n DAYS] [KEEP LAST n]
+  [WITH (COMPRESSION = {NONE | LZ4}, PARALLEL = n)];
+ALTER BACKUP POLICY name {ENABLE | DISABLE};
+EXECUTE BACKUP POLICY name;
+DROP BACKUP POLICY name;
+```
+
+[자동 정책 실습과 보존 규칙](/kr/dbms/backup/policy/) · SYS

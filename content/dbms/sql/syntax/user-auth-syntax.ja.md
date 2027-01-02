@@ -372,3 +372,7 @@ REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM ex
 ```
 
 [権限と運用](/ja/dbms/files/export/operations/)
+
+## BACKUP / MOUNT · 9.0 Standard {#backup-rights}
+
+[対象別の権限](/ja/dbms/backup/disk/#grants) · [S3 接続先](/ja/dbms/backup/s3/#endpoint) · [ステージ](/ja/dbms/backup/stage/) · [テーブル別名の所有者](/ja/dbms/backup/mount-table/)

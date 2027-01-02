@@ -9,6 +9,8 @@ aliases:
   - /dbms-9.0/operations-configuration-recovery/server-database/
 ---
 
+[最初の実習](/ja/dbms/backup/first/) · [対象の選択](/ja/dbms/backup/scope/) · [自動実行](/ja/dbms/backup/policy/)
+
 {{< dbms_since >}}
 
 | 作業 | 使用する機能 | 注意点 |

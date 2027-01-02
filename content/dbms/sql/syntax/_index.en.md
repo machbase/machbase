@@ -153,3 +153,9 @@ This dictionary uses the following Backus–Naur Form (BNF) conventions.
 {{< dbms_version_status "unsupported" "v8.7.0" >}} In 8.5 Standard Edition, `STREAM_CREATE` registered INSERT … SELECT jobs. `STREAM_START`, `STREAM_STOP`, `STREAM_EXECUTE`, and `STREAM_DROP` controlled them. Record the queries and schedules before moving the jobs to an application.
 
 [STREAM SQL](/dbms-8.5/advanced-features/create-delete/) · [Migrate from 8.5](/dbms/reference/support-scope-constraints/compatibility-version/#removed-features-870)
+
+## 9.0 Standard · BACKUP {#unified-backup}
+
+[BACKUP TABLE](/dbms/sql/syntax/backup-restore-mount-syntax/#rail-backup-table) · [SHOW BACKUP](/dbms/sql/syntax/backup-restore-mount-syntax/#show-backup) · [VERIFY / DROP / RECLAIM](/dbms/sql/syntax/backup-restore-mount-syntax/#manage-backup) · [MOUNT TABLE](/dbms/sql/syntax/backup-restore-mount-syntax/#mount-table) · [BACKUP POLICY](/dbms/sql/syntax/backup-restore-mount-syntax/#policy)
+
+[First backup](/dbms/backup/first/) · [Scope selection](/dbms/backup/scope/) · [Schedules](/dbms/backup/policy/)

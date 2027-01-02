@@ -145,11 +145,9 @@ SELECT CURRENT_DATABASE();
 
 ## 백업과 복구
 
-백업 전에 포함할 활성 데이터베이스와 복구 순서를 기록합니다. 여러 활성 DB가 들어 있는 전체
-인스턴스 이미지를 단일 논리 DB 복원이나 마운트에 사용할 수는 없습니다.
-마운트된 DB는 읽기 전용이며 `USE`로 전환할 수 없습니다. 현재 DB에서
-`마운트별칭.소유자.테이블`로 조회합니다. [백업 유형별 사용 경로](/kr/dbms/reference/support-scope-constraints/backup-mount/#image-type)와
-[마운트 조회 예제](/kr/dbms/operations/admin/backup-restore-mount/#query-database-mount)를 함께 확인합니다.
+[16장 백업·마운트·복원](/kr/dbms/backup/) · DB가 하나여도 이름을 생략하면 전체 인스턴스입니다. 마운트와 온라인 복원에는 `BACKUP DATABASE MACHBASEDB`처럼 이름을 명시합니다.
+
+[읽기 전용 마운트](/kr/dbms/backup/mount/) · [새 DB 복원](/kr/dbms/backup/online/)
 
 ## 운영 체크리스트
 

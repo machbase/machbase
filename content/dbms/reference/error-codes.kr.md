@@ -196,6 +196,8 @@ Standard Edition에서도 윈도 중첩이나 WHERE의 직접 호출은 제한�
 | `ERR-01654` · `ERR_SM_INC_BACKUP_AFTER_TIME_RANGE` | TAG가 포함된 기간 백업을 부모로 증분 백업 시도 | [전체 백업과 증분 체인](/kr/dbms/operations/admin/backup-restore-mount/)에서 FROM·TO 없는 새 전체 백업부터 준비 |
 | `ERR-03038` · `ERR_MM_LICENSE_VIOLATION` | 오류 본문에 DBS storage가 포함될 때 | [마지막 저장소 점검 확인](/kr/dbms/troubleshooting/express-3038/). 다른 위반 사유는 라이선스 조건 확인 |
 
+통합 백업에서 기간 이미지는 LOG도 증분 기준에서 제외됩니다. [백업 오류와 상세 원인](/kr/dbms/backup/troubleshooting/#diagnostics)을 확인하세요.
+
 ## 시스템 리소스 오류
 
 | 코드 | 메시지 | 대표 원인 |

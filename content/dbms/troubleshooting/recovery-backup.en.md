@@ -24,6 +24,8 @@ If a restore command fails, keep the server stopped in that installation home, p
 
 <a id="failure-backup-restore"></a>
 
+[SHOW · VERIFY · RECLAIM](/dbms/backup/troubleshooting/) · [Older formats](/dbms/backup/migration/)
+
 ## Backup or restore fails {#backup-or-restore-fails}
 
 For backup failures, check path permissions for the server process's OS account, available space, existing backups at the same path, and server logs.
@@ -43,7 +45,7 @@ Backups use a directory accessible to the database server. `V$STORAGE_USAGE` rep
 
 {{< dbms_since "v9.0.0" >}}
 
-Using a time-range backup that includes TAG data, or an increment based on it, as the parent for `AFTER` results in [`ERR-01654`](/dbms/reference/error-codes/). Create a new full backup without time limits and use its path. Repeating the previous command will not fix the error. For a LOG-only backup, you can continue an incremental chain after a time-range image. Compare the accepted and rejected inputs in the [time-range and incremental backup exercise](/dbms/operations/admin/backup-restore-mount/#backup-practice).
+All range points, including LOG, are excluded as bases in the unified format. Check for INVALID_OPTION as well as earlier TAG error ERR-01654. [Start with a full point](/dbms/backup/incremental/).
 
 ## Restore failure or missing tables after startup {#restore-failed}
 
@@ -51,7 +53,7 @@ These steps recover a physical instance in Standard Edition. For a logical datab
 
 1. Record the exit code of the failed `machadmin -r`, the original error text, `machadmin.trc` and the backup path used.
 2. Check `MACHBASE_HOME`, `DBS_PATH`, the actual binary, service settings and connection port. Stop if any path points to the source or another instance.
-3. Check parent backups, `backup.manifest`, version, edition and integrity. If you copied only the final increment, obtain all required parents.
+3. Preserve the entire [COPY_PATH](/dbms/backup/transfer/) and run VERIFY BACKUP on the point.
 4. Restore in a **separate installation home where the server is stopped and no physical database exists**. For table backups, use a mount to query the contents.
 5. Start the server only after confirming a successful restore. Use the [recovery checklist](/dbms/operations/admin/backup-restore-mount/#recovery-validation-checklist) to compare expected tables, row counts, time ranges, NULLs and business keys.
 

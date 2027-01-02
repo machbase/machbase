@@ -179,6 +179,8 @@ See [composite FIRST/LAST and ordered ROLLUP](/dbms/tables/rollup/extension-roll
 | `ERR-01654` · `ERR_SM_INC_BACKUP_AFTER_TIME_RANGE` | An incremental backup used a time-range backup containing TAG data as its parent. | Start a [full and incremental backup chain](/dbms/operations/admin/backup-restore-mount/) with a new full backup without FROM or TO. |
 | `ERR-03038` · `ERR_MM_LICENSE_VIOLATION` | Error text includes DBS storage. | [Review the latest successful storage check](/dbms/troubleshooting/express-3038/). For other violations, check the license conditions. |
 
+In unified backups no range image, including LOG, can be an incremental base. See [backup diagnostics](/dbms/backup/troubleshooting/#diagnostics).
+
 ## System resource errors {#system-resource-errors}
 
 | Code | Message | Common Cause |

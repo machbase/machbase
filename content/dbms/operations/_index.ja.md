@@ -10,7 +10,7 @@ description: "サービス開始前の準備、日常の運用、障害対応に
 
 単体サーバーでは[起動と接続](/ja/dbms/operations/admin/server-database/)を確認し、
 [保存先と設定](/ja/dbms/operations/admin/configuration/)を記録します。
-[バックアップと復旧](/ja/dbms/operations/admin/backup-restore-mount/)後は[復元データの値](/ja/dbms/cookbook/check-restore/)を照合します。
+[バックアップと復旧](/ja/dbms/backup/)後は[復元データの値](/ja/dbms/cookbook/check-restore/)を照合します。
 収集や TQL ファイルについては [Neo の運用](/ja/neo/operations/)を参照してください。
 
 投入経路の変更や復旧訓練の後は同じデータの件数と集計値を比較します。0 kW の記録は 1 件で、欠測した分は件数に入りません。
@@ -24,7 +24,7 @@ operations/install|新規インストールとアップグレード|Standard と
 operations/license|Express の使用容量の確認|使用量を 48、64、80 GiB の各基準と比較し、検索制限を解除
 operations/admin|サーバーとデータベースの管理|稼働状態、ログ、設定、データの保持期間を確認
 operations/security|アカウントと権限|ユーザーごとの権限、ファイルへのアクセス、認証鍵の確認
-operations/admin/backup-restore-mount|バックアップと復元|バックアップ範囲を決め、別の環境に復元して原本と照合
+backup|バックアップと復元|DISK、S3、整合性検証と自動実行
 operations/tuning|書き込みと検索の負荷を切り分ける|対象期間、実行計画、メモリ配分を確認
 {{< /dbms-cards >}}
 

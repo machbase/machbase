@@ -9,6 +9,8 @@ aliases:
   - /dbms-9.0/reference/system-catalog/
 ---
 
+[V$BACKUP_*](/ja/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/ja/dbms/backup/show/) · [MOUNT TABLE](/ja/dbms/backup/mount-table/)
+
 収集プログラムは接続しているのに、ダッシュボードに値が表示されません。テーブルや列が想定どおりに作成されたかを調べるには `M$`、現在の接続、サーバーの状態、直近の検査結果を調べるには `V$` から始めます。
 
 {{< dbms_since >}}

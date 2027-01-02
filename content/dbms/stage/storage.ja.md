@@ -124,3 +124,7 @@ GET @SYS.S3_DATA/2026/sensor.csv ./s3-copy.csv;
 ```text
 GET @SYS.FEED/part-01.csv ./web-copy.csv;
 ```
+
+## S3 · BACKUP {#backup-destination}
+
+[オンライン S3 バックアップ](/ja/dbms/backup/stage/)は External S3 ステージを保存先に指定できます。個人・Internal・ローカルは不可です。ALTER STAGE でバックアップのファイルを削除せず[時点単位で削除](/ja/dbms/backup/cleanup/)します。

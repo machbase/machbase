@@ -160,8 +160,12 @@ The SAVE DATA path is on the server filesystem. A file written on a remote serve
 
 This example assumes `SYS` owns `M89_DOCS` in a dedicated practice database. If a different user created it, change the owner in the SQL. `BACKUP DATABASE` backs up the entire database. Check backup privileges and free disk space, then specify an unused backup path. The server resolves `m89_manual_backup`.
 
+[Chapter 16 · Backup and restore](/dbms/backup/) · Even with one DB, omitting the name saves the entire instance. Specify the name as in `BACKUP DATABASE MACHBASEDB` for mounts and online restore.
+
+This assumes M89_DOCS is in the default DB. Substitute its actual DB name if different.
+
 ```sql
-BACKUP DATABASE INTO DISK='m89_manual_backup';
+BACKUP DATABASE MACHBASEDB INTO DISK='m89_manual_backup';
 ```
 
 Mount the backup after it succeeds and you confirm that `M89_BAK` is absent from the [current mount list](/dbms/reference/system-catalog/vstorage-mount/).
@@ -185,6 +189,8 @@ Read all results and close the cursor, then unmount only the image you mounted f
 ```sql
 UMOUNT DATABASE M89_BAK;
 ```
+
+> Use a [separate instance backup](/dbms/backup/offline/) for physical restore below. The MACHBASEDB-only image above supports mounts or online restore only.
 
 Perform a physical restore in **a new, independent home with a binary that includes the same features**.
 

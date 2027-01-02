@@ -9,6 +9,8 @@ aliases:
   - /dbms-9.0/reference/system-catalog/
 ---
 
+[V$BACKUP_*](/kr/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/kr/dbms/backup/show/) · [MOUNT TABLE](/kr/dbms/backup/mount-table/)
+
 수집기는 연결돼 있는데 대시보드에 값이 없습니다.
 테이블이나 열이 다르게 만들어졌는지 확인할 때는 `M$`, 현재 연결·서버 상태나 최근 검사 결과가 궁금할 때는 `V$`에서 시작합니다.
 

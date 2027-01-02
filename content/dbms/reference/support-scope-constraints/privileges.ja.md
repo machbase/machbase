@@ -137,3 +137,7 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 ## 詳細リファレンス {#detailed-reference}
 
 権限モデル全体の説明と例は、[権限管理](/ja/dbms/operations/security/privileges/)を参照してください。
+
+## BACKUP / MOUNT · 9.0 Standard {#backup-rights}
+
+[対象別の権限](/ja/dbms/backup/disk/#grants) · [S3 接続先](/ja/dbms/backup/s3/#endpoint) · [ステージ](/ja/dbms/backup/stage/) · [テーブル別名の所有者](/ja/dbms/backup/mount-table/)

@@ -17,7 +17,7 @@ making a backup lets you verify which query is reading the value at backup time.
 
 | What to verify | Method |
 |---|---|
-| Preserve backup files | Keep the completed `backup.manifest` and every parent in the incremental backup chain |
+| Preserve files | [Copy all of COPY_PATH](/dbms/backup/transfer/) |
 | Inspect historical data while the server runs | Use a [read-only mount](#backup-rdb) to query backup and live data separately |
 | Test recovery on another server | Stop the destination server, which must have no database yet. Restore offline with `machadmin -r`. |
 | Verify the restore | Also check [primary keys, unique indexes and automatic numbering](#verify-the-restored-data-ref) |
@@ -34,7 +34,7 @@ making a backup lets you verify which query is reading the value at backup time.
 |---|---|
 | BACKUP DATABASE | Includes persistent TRANSACTION data in the target scope |
 | BACKUP TABLE | Backs up the specified table and required metadata |
-| Incremental backup | Includes a complete TRANSACTION storage snapshot at that backup point |
+| Incremental | Track changes and reuse blocks from a committed snapshot |
 | MOUNT DATABASE | Queries the backup read-only |
 | Offline instance restore | Stop the server and use machadmin -r |
 | Online logical database restore | Restore a supported logical backup with RESTORE DATABASE |

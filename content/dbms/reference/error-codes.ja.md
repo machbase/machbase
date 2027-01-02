@@ -179,6 +179,8 @@ Machbase 9.0 Standard Edition は代表の観測または行順を一意に決�
 | `ERR-01654` · `ERR_SM_INC_BACKUP_AFTER_TIME_RANGE` | TAG を含む期間バックアップを親として増分バックアップを試行 | [全体バックアップと増分チェーン](/ja/dbms/operations/admin/backup-restore-mount/)で、FROM と TO を指定しない新しい全体バックアップから準備 |
 | `ERR-03038` · `ERR_MM_LICENSE_VIOLATION` | エラー本文に DBS storage が含まれる場合 | [直近のストレージ点検を確認](/ja/dbms/troubleshooting/express-3038/)。ほかの違反理由についてはライセンス条件を確認 |
 
+統合形式では LOG を含め期間指定は増分基準にできません。[診断](/ja/dbms/backup/troubleshooting/#diagnostics)を参照してください。
+
 ## システムリソースのエラー {#system-resource-errors}
 
 | コード | メッセージ | 主な原因 |

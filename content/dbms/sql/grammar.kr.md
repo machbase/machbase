@@ -55,3 +55,9 @@ description: 화살표를 따라 필요한 절을 고른 뒤 실행 가능한 �
 
 지원 버전, 에디션, 권한과 실제 열 타입을 확인하세요. 예를 들어 `WITH RECURSIVE`에서 초기항과 재귀항에 사용할 수 있는 테이블 유형은
 [재귀 CTE](/kr/dbms/sql/syntax/cte-syntax/)에 설명되어 있습니다. `EXPLAIN FULL`은 문장을 실제로 실행하므로 단순 구문 확인에 사용하지 마세요.
+
+## 9.0 Standard · BACKUP {#unified-backup}
+
+[BACKUP TABLE](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#rail-backup-table) · [SHOW BACKUP](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#show-backup) · [VERIFY / DROP / RECLAIM](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#manage-backup) · [MOUNT TABLE](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#mount-table) · [BACKUP POLICY](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#policy)
+
+[백업 실습](/kr/dbms/backup/first/) · [범위 선택](/kr/dbms/backup/scope/) · [자동 정책](/kr/dbms/backup/policy/)

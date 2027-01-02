@@ -27,8 +27,9 @@ aliases:
 |------|:--------:|:-------:|------|
 | 논리 다중 데이터베이스 | O | X | 8.7.0부터 Standard Edition에서 사용 |
 | BACKUP DATABASE | O | O | 전체 데이터베이스 백업 |
+| [DISK + S3](/kr/dbms/backup/) · MOUNT TABLE · BACKUP POLICY | O | X | 9.0 Standard 통합 백업 |
 | BACKUP TABLE | O | O | 특정 테이블만 백업 |
-| MOUNT DATABASE | O | X | Cluster Edition 미지원 |
+| MOUNT DATABASE / TABLE | O | X | [Standard](/kr/dbms/backup/mount/) |
 | UMOUNT DATABASE | O | X | Cluster Edition 미지원 |
 | `RESTORE DATABASE` | O | X | 8.7.0부터 Standard Edition의 지원되는 논리 백업에 사용 |
 | `machadmin -r` 복구 | O | X | 빈 물리 DB 경로에 인스턴스 복원 |
@@ -42,13 +43,17 @@ aliases:
 다음 표는 Standard의 사용 경로입니다. Cluster에서 백업이 가능해도
 같은 이미지에 아래의 Standard 전용 마운트와 복원 명령을 적용할 수 있다는 뜻은 아닙니다.
 
-| 갖고 있는 백업 | 사용할 수 있는 경로 | 주의할 점 |
+| 범위 | 마운트 | 복원 |
 |---|---|---|
-| 인스턴스 전체 백업 | `machadmin -r` | 여러 활성 DB가 포함되면 논리 복원과 마운트의 입력으로 사용 불가 |
-| `BACKUP DATABASE database_name INTO DISK` | 단일 활성 DB의 논리 복원 또는 지원되는 마운트 | SYS 전용 논리 복원 후 객체 권한 재부여 |
-| `BACKUP TABLE` | `MOUNT DATABASE` 후 선별 조회 | 테이블 이미지에 `machadmin -r` 적용 불가 |
-| 증분 체인 | 기준 전체 백업과 부모 증분을 모두 보존하고 최종 경로 지정 | 중간 부모 누락 여부 확인 |
-| 9.0 Standard의 TAG 기간 백업 | DB 단위 이미지 복원 또는 마운트, 테이블 단위 이미지 마운트 | 기간 이미지 뒤 TAG 증분은 `ERR-01654` |
+| INSTANCE | — | machadmin -r |
+| DATABASE | MOUNT DATABASE / TABLE | RESTORE DATABASE |
+| TABLE | MOUNT DATABASE / TABLE | — |
+
+[백업 범위 선택](/kr/dbms/backup/scope/) · 기본 DB에서 이름 생략은 인스턴스 전체입니다. 마운트나 온라인 복원이 목적이면 DB 이름을 명시합니다.
+
+[증분 백업](/kr/dbms/backup/incremental/)은 같은 부모의 공유 객체를 참조합니다. 복원 시 최종 시점만 지정합니다. 복사는 [COPY_PATH](/kr/dbms/backup/transfer/) 전체를 대상으로 하고 삭제는 [DROP BACKUP](/kr/dbms/backup/cleanup/)을 사용합니다.
+
+[기간 백업](/kr/dbms/backup/range/)은 시작과 끝을 포함합니다. 모든 테이블 유형에서 기간 시점은 증분 기준으로 사용할 수 없습니다.
 
 일반 사용자가 마운트한 데이터를 읽으려면 마운트된 DB의 `USAGE`와 대상 테이블의 `SELECT`가 필요합니다.
 `USE`로 이동하거나 쓰기를 실행할 수 없습니다. 연결한 별칭을 포함해 `별칭.소유자.테이블`로 읽습니다.

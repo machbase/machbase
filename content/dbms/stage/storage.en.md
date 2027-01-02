@@ -137,3 +137,7 @@ Read-only remote protocols require an exact file path instead of directory brows
 ```text
 GET @SYS.FEED/part-01.csv ./web-copy.csv;
 ```
+
+## S3 · BACKUP {#backup-destination}
+
+An External S3 stage can be a destination for [online backups](/dbms/backup/stage/). Personal, Internal and local stages cannot. Avoid deleting backup files with ALTER STAGE. [Delete a point](/dbms/backup/cleanup/)

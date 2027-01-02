@@ -24,8 +24,9 @@ aliases:
 |------|:--------:|:-------:|------|
 | 複数の論理データベース | O | X | 8.7.0 以降の Standard Edition で使用 |
 | BACKUP DATABASE | O | O | データベース全体のバックアップ |
+| [DISK + S3](/ja/dbms/backup/) · MOUNT TABLE · BACKUP POLICY | O | X | 9.0 Standard 統合バックアップ |
 | BACKUP TABLE | O | O | 特定テーブルのみのバックアップ |
-| MOUNT DATABASE | O | X | Cluster Edition では非対応 |
+| MOUNT DATABASE / TABLE | O | X | [Standard](/ja/dbms/backup/mount/) |
 | UMOUNT DATABASE | O | X | Cluster Edition では非対応 |
 | `RESTORE DATABASE` | O | X | 8.7.0 以降の Standard Edition で、対応する論理バックアップに使用 |
 | `machadmin -r` による復元 | O | X | 空の物理 DB パスにインスタンスを復元 |
@@ -38,13 +39,17 @@ aliases:
 
 以下は Standard での利用方法です。Cluster でバックアップを作成できても、そのイメージに以下の Standard 専用のマウント・復元コマンドを適用できるとは限りません。
 
-| 手元のバックアップ | 利用できる手順 | 注意点 |
+| 範囲 | マウント | 復元 |
 |---|---|---|
-| インスタンス全体のバックアップ | `machadmin -r` | 複数のアクティブ DB が含まれる場合は論理復元やマウントの入力として使用不可 |
-| `BACKUP DATABASE database_name INTO DISK` | 単一のアクティブ DB の論理復元、または対応するマウント | 論理復元は SYS 専用。復元後にオブジェクト権限を再付与 |
-| `BACKUP TABLE` | `MOUNT DATABASE` 後に必要なデータを照会 | テーブルイメージには `machadmin -r` を適用不可 |
-| 増分チェーン | 基準となる全体バックアップとすべての親増分を保存し、最終パスを指定 | 途中の親の欠落がないか確認 |
-| 9.0 Standard の TAG 期間バックアップ | DB 単位のイメージは復元またはマウント、テーブル単位のイメージはマウント | 期間イメージからの TAG 増分バックアップは `ERR-01654` |
+| INSTANCE | — | machadmin -r |
+| DATABASE | MOUNT DATABASE / TABLE | RESTORE DATABASE |
+| TABLE | MOUNT DATABASE / TABLE | — |
+
+[範囲の選択](/ja/dbms/backup/scope/)。既定 DB の名前省略はインスタンス全体です。マウントやオンライン復元には DB 名を指定します。
+
+[増分](/ja/dbms/backup/incremental/)は同じ親の共有オブジェクトを参照します。復元は最終時点を 1 回指定し、コピーは [COPY_PATH](/ja/dbms/backup/transfer/) 全体、削除は [DROP BACKUP](/ja/dbms/backup/cleanup/) を使います。
+
+[期間指定](/ja/dbms/backup/range/)は両端を含みます。どの型も期間指定の時点を増分の基準にできません。
 
 一般ユーザーがマウントしたデータを読むには、マウントした DB の `USAGE` と対象テーブルの `SELECT` が必要です。`USE` で移動したり、書き込んだりすることはできません。マウント時の別名を含めた `別名.所有者.テーブル` で読み取ります。
 

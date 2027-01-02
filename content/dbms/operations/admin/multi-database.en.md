@@ -125,7 +125,9 @@ For language-specific settings, see [Development and Application Integration](/d
 
 ## Backup and recovery {#backup-and-recovery}
 
-Before backup, record the active databases to include and their recovery order. A full instance image with multiple active databases cannot be restored or mounted as one logical database. Mounted databases are read-only, and you cannot switch to one using `USE`. Query it from the current database with `mount_alias.owner.table`. See [backup image types](/dbms/reference/support-scope-constraints/backup-mount/#image-type) and the [mount query example](/dbms/operations/admin/backup-restore-mount/#query-database-mount).
+[Chapter 16 · Backup and restore](/dbms/backup/) · Even with one DB, omitting the name saves the entire instance. Specify the name as in `BACKUP DATABASE MACHBASEDB` for mounts and online restore.
+
+[Read-only mounts](/dbms/backup/mount/) · [Restore a new DB](/dbms/backup/online/)
 
 ## Operations checklist {#operations-checklist}
 

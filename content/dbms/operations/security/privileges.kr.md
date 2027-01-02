@@ -387,3 +387,7 @@ REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM ex
 DDL 권한 오류가 발생해도 이전 DML은 이미 커밋됐을 수 있습니다. 권한을 확인한 뒤 실제로 누락된 작업만 다시 실행하세요.
 
 [커밋 결과 확인하기](/kr/dbms/tables/transaction/transaction/#ddl90)
+
+## BACKUP / MOUNT · 9.0 Standard {#backup-rights}
+
+[범위별 BACKUP·MOUNT 권한](/kr/dbms/backup/disk/#grants) · [S3 ENDPOINT](/kr/dbms/backup/s3/#endpoint) · [STAGE](/kr/dbms/backup/stage/) · [테이블 별칭 소유자](/kr/dbms/backup/mount-table/)

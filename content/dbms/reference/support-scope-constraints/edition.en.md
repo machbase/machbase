@@ -40,6 +40,7 @@ Before choosing an edition, list **the SQL and recovery procedures your service 
 | **Backup and Recovery** | | | |
 | Multiple logical databases | O | X | {{< dbms_since "v8.7.0" >}} No per-database quotas for CPU, memory or disk space |
 | BACKUP DATABASE | O | O | |
+| [DISK + S3](/dbms/backup/) · MOUNT TABLE · BACKUP POLICY | O | X | 9.0 Standard unified backups |
 | BACKUP TABLE | O | O | |
 | MOUNT DATABASE | O | X | Not supported in Cluster Edition |
 | UMOUNT DATABASE | O | X | Not supported in Cluster Edition |

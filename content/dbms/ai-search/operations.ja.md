@@ -160,8 +160,12 @@ SAVE DATA のパスはサーバー側のファイルシステムです。リモ�
 
 以下は `SYS` が `M89_DOCS` を所有する専用の実習用 DB の例です。別のユーザーが作成した場合は、参照 SQL の所有者名を変更してください。`BACKUP DATABASE` は DB 全体をバックアップします。権限と空き容量を確認し、未使用のバックアップ先を指定します。`m89_manual_backup` はサーバーが解釈する名前です。
 
+[第 16 章 バックアップと復元](/ja/dbms/backup/) · DB が 1 個でも名前省略はインスタンス全体です。マウントやオンライン復元には `BACKUP DATABASE MACHBASEDB` のように名前を明記します。
+
+既定 DB に M89_DOCS がある例です。別 DB の場合は実際の名前に変更します。
+
 ```sql
-BACKUP DATABASE INTO DISK='m89_manual_backup';
+BACKUP DATABASE MACHBASEDB INTO DISK='m89_manual_backup';
 ```
 
 バックアップが成功し、[既存のマウント一覧](/ja/dbms/reference/system-catalog/vstorage-mount/)に `M89_BAK` がないことを確認してからマウントします。
@@ -185,6 +189,8 @@ SELECT ID,BODY,VECTOR_DIM(V) AS DIM FROM M89_BAK.SYS.M89_DOCS ORDER BY ID;
 ```sql
 UMOUNT DATABASE M89_BAK;
 ```
+
+> 下の物理復元には[別の全体バックアップ](/ja/dbms/backup/offline/)を使います。上の MACHBASEDB 単独イメージはマウントまたはオンライン復元用です。
 
 物理復元は、**同じ機能を含むバイナリを備えた新しい独立した home**で進めます。
 

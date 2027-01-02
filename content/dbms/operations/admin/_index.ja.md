@@ -25,7 +25,7 @@ operations/admin/configuration|サーバー設定の変更|実際の適用値、
 operations/admin/alter-system|実行中の処理の制御|文のキャンセル、チェックポイント、キャッシュの消去と影響の確認
 operations/admin/checklist-schema-alter|スキーマの変更|DDL 実行前後のデータ、インデックス、保持ポリシー、ロックを確認
 operations/admin/policy-data-retention|履歴の保持と自動削除|保持期間と実際の削除時刻を照合し、再起動後のスケジュールを確認
-operations/admin/backup-restore-mount|バックアップと復旧|期間指定バックアップ、増分の連鎖、読み取り専用の検索、復元の実習
+backup|バックアップと復元|DISK、S3、整合性検証と自動実行
 operations/admin/cluster|クラスタの運用|ノードの役割、可用性、レプリケーション、フェイルオーバーの確認
 operations/license|ライセンス管理|適用中のライセンスと Express の容量基準を確認
 {{< /dbms-cards >}}

@@ -444,3 +444,16 @@ HELP READ CSV;
 ```
 
 [VALIDATE](/kr/dbms/sql/syntax/validate/) · [COPY](/kr/dbms/sql/syntax/copy-syntax/)
+
+## 9.0 Standard · BACKUP {#unified-backup}
+
+[BACKUP TABLE](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#rail-backup-table) · [SHOW BACKUP](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#show-backup) · [VERIFY / DROP / RECLAIM](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#manage-backup) · [MOUNT TABLE](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#mount-table) · [BACKUP POLICY](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#policy)
+
+[백업 실습](/kr/dbms/backup/first/) · [범위 선택](/kr/dbms/backup/scope/) · [자동 정책](/kr/dbms/backup/policy/)
+
+```text
+HELP BACKUP DATABASE;
+HELP MOUNT TABLE;
+HELP SHOW BACKUP;
+HELP CREATE BACKUP POLICY;
+```

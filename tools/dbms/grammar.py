@@ -123,7 +123,7 @@ def build(engine, lang='kr'):
         return labels[label][lang]
 
     qpp = Path(engine)/'qp/src/qpp'
-    files = ['parse.ly','parse1.ly','qppHintParse.ly','qppLexer.re','qppHintLexer.re','qppStage.c']
+    files = ['parse.ly','parse1.ly','qppHintParse.ly','qppLexer.re','qppHintLexer.re','qppStage.c','qppBackupS3.c']
     sql,alt,hints = (productions(qpp/f) for f in files[:3])
     lex = {**lexer(qpp/files[3]), **lexer(qpp/files[4])}
     # Contextual IDs (FILE, FORMAT, NAME, RECURSIVE…) are verified using
@@ -253,11 +253,9 @@ def build(engine, lang='kr'):
     add('transaction','트랜잭션 제어',alternatives('fake_stmt'),'각 경로가 독립 문장입니다. ROLLBACK TO는 지정한 저장점까지 변경을 되돌립니다.')
     show('session','ALTER SESSION SET','cmd','ALTER SESSION SET nm EQ session_value','현재 연결에 적용하는 설정입니다.',nm='<설정명>')
     show('system','ALTER SYSTEM SET','cmd','ALTER SYSTEM SET nm EQ sysnum','숫자 설정 변경의 예입니다. 동적 변경 가능 여부를 확인하세요.',nm='<설정명>')
-    show('backup','BACKUP DATABASE','cmd','BACKUP DATABASE backup_time_range INTO DISK EQ STRING','FROM과 TO가 있으면 기간 백업입니다. TAG 기간 백업을 증분 체인의 시작으로 쓰지 마세요.',STRING='<백업 경로>')
-    show('incremental','BACKUP DATABASE AFTER','cmd','BACKUP DATABASE AFTER STRING INTO DISK EQ STRING','이전 전체 또는 증분 백업과 새 출력 경로를 구분합니다.',STRING='<백업 경로>')
     show('mount','MOUNT DATABASE','cmd','MOUNT DATABASE STRING TO nm','별칭으로 읽기 전용 조회를 수행합니다.',STRING='<백업 경로>',nm='<별칭>')
     # The two parsers share these rules. The lexer combines SHOW STAGES, and qppStage.c checks contextual ID arguments.
-    def stage_rule(lhs, rhs):
+    def shared_rule(lhs, rhs):
         row = production(lhs, rhs)
         if row not in alt[lhs]:
             raise ValueError(f'parse1.ly does not support {lhs} ::= {rhs}')
@@ -270,32 +268,74 @@ def build(engine, lang='kr'):
     tokens = (qpp/'qppLexer.re').read_text()
     if 'TK_SHOW_STAGES' not in tokens or 'TK_LIST_STAGE' in tokens:
         raise ValueError('Review STAGE lexer and directory queries')
-    stage_rule('restore_replace_opt','REPLACE')
-    stage_rule('cmd','RESTORE DATABASE nm FROM DISK EQ STRING restore_owner_remap_list restore_replace_opt')
+    # Verify both parsers. SHOW BACKUP is dispatched before the regular grammar.
+    for symbol, rhs in [
+        ('backup_database', 'DATABASE nm'), ('backup_source', 'backup_database'),
+        ('backup_source', 'TABLE index_obj'), ('backup_medium', 'DISK'), ('backup_medium', 'ID'),
+        ('backup_options', 'WITH LP backup_option_list RP'),
+        ('backup_policy_source', 'DATABASE'), ('backup_policy_source', 'backup_database'),
+        ('backup_policy_source', 'TABLE table_obj'), ('backup_time_range', 'FROM expr TO expr'),
+        ('cmd', 'MOUNT TABLE index_obj table_alias IN DATABASE STRING'),
+        ('cmd', 'UMOUNT TABLE nm IN DATABASE STRING'),
+        ('cmd', 'BACKUP_VERB BACKUP STRING'), ('cmd', 'DROP BACKUP STRING'),
+        ('cmd', 'CREATE BACKUP ID nm ON backup_policy_source INTO backup_medium EQ STRING backup_policy_words backup_options'),
+        ('cmd', 'ALTER BACKUP ID nm ID'), ('cmd', 'EXECUTE BACKUP ID nm'), ('cmd', 'DROP BACKUP ID nm'),
+        ('restore_replace_opt', 'REPLACE'),
+        ('cmd', 'RESTORE DATABASE nm FROM backup_medium EQ STRING restore_owner_remap_list restore_replace_opt')
+    ]:
+        shared_rule(symbol, rhs)
+    for scope in ('DATABASE', 'backup_source'):
+        for option in ('backup_time_range', 'AFTER STRING'):
+            shared_rule('cmd', f'BACKUP {scope} {option} INTO backup_medium EQ STRING backup_options')
+    dispatch = (qpp/'qppBackupS3.c').read_text()
+    if not all(key in dispatch for key in ('qppBackupShow', '"SHOW"', '"POLICIES"')):
+        raise ValueError('Review SHOW BACKUP dispatch')
+    destination = ' INTO { DISK | S3 } = <백업 경로> [WITH ( <백업 옵션> )]'
+    target = '{ DATABASE [<DB 이름>] | TABLE <테이블> }'
+    add('backup','BACKUP DATABASE', 'BACKUP DATABASE [<DB 이름>] [FROM <시작> TO <끝>]' + destination,
+        '기본 DB에서 이름을 생략하면 인스턴스 전체입니다.')
+    add('backup-table','BACKUP TABLE','BACKUP TABLE <테이블> [FROM <시작> TO <끝>]' + destination,
+        '현재 DB에서 테이블을 선택합니다.')
+    add('incremental','BACKUP AFTER','BACKUP ' + target + ' AFTER <기준 경로>' + destination,
+        '전체 또는 증분 시점과 같은 부모 아래 새 이름을 지정합니다.')
+    add('backup-show','SHOW BACKUP','SHOW BACKUP [ { <백업 경로> | POLICIES } ]',
+        '경로를 생략하면 현재 서버의 이력입니다.')
+    add('backup-manage','VERIFY / DROP / RECLAIM','{ VERIFY | DROP | RECLAIM } BACKUP <백업 경로>',
+        'RECLAIM에는 부모 경로를 지정합니다.')
+    add('mount-table','MOUNT TABLE','MOUNT TABLE <테이블> [AS <별칭>] IN DATABASE <백업 경로>',
+        '백업 안의 테이블을 현재 DB에 연결합니다.')
+    add('umount-table','UMOUNT TABLE','UMOUNT TABLE <별칭> IN DATABASE <백업 경로>',
+        '마운트할 때 부여한 별칭을 사용합니다.')
+    add('backup-policy','CREATE BACKUP POLICY','CREATE BACKUP POLICY <정책 이름> ON ' + target +
+        ' INTO { DISK | S3 } = <백업 경로> <일정> [FULL EVERY <정수> RUNS] [RETAIN <정수> DAYS] [KEEP LAST <정수>] [WITH ( <백업 옵션> )]',
+        '일정은 EVERY 또는 CRON으로 지정합니다.')
+    add('backup-policy-actions','BACKUP POLICY',
+        '{ ALTER BACKUP POLICY <정책 이름> { ENABLE | DISABLE } | { EXECUTE | DROP } BACKUP POLICY <정책 이름> }',
+        '정책 삭제 후에도 백업은 남습니다.')
     show('restore','RESTORE DATABASE','cmd','RESTORE DATABASE .* restore_replace_opt',
          '논리 복원은 인스턴스의 STAGE를 유지합니다. REPLACE는 마지막에 지정합니다.',
-         nm='<DB 이름>',STRING='<백업 경로>',restore_replace_opt='[REPLACE]')
+         nm='<DB 이름>',STRING='<백업 경로>',backup_medium='{ DISK | S3 }',restore_replace_opt='[REPLACE]')
     obj = '[<소유자> .] <STAGE 이름>'
     mode = 'READ { ONLY | WRITE }'
-    create = stage_rule('stage_create','CREATE STAGE if_not_exists_opt index_obj')
-    stage_rule('stage_create','stage_create ID STRING')
-    stage_rule('stage_create','stage_create ID ID')
-    stage_rule('cmd','stage_create')
+    create = shared_rule('stage_create','CREATE STAGE if_not_exists_opt index_obj')
+    shared_rule('stage_create','stage_create ID STRING')
+    shared_rule('stage_create','stage_create ID ID')
+    shared_rule('cmd','stage_create')
     add('create-stage','CREATE STAGE',
         render(create, index_obj=obj) +
         f" {{ [{mode}] | LOCATION <기준 위치> [PROFILE <프로필 이름>] [{mode}] [COMMENT <설명>] }}",
         'LOCATION을 생략하면 Internal입니다. External 등록은 SYS만 가능합니다.')
-    rename = stage_rule('cmd','ALTER STAGE index_obj RENAME TO nm')
-    stage_rule('cmd','ALTER STAGE index_obj SET ID ID')
+    rename = shared_rule('cmd','ALTER STAGE index_obj RENAME TO nm')
+    shared_rule('cmd','ALTER STAGE index_obj SET ID ID')
     add('alter-stage','ALTER STAGE',render(rename[:3],index_obj=obj) +
         ' { SET ' + mode + ' | ' + render(rename[3:],nm='<새 이름>') + ' }',
         'Internal의 모드는 소유자와 SYS가, External의 모드는 SYS만 변경합니다.')
     for verb in ('COPY', 'RENAME'):
-        stage_rule('cmd', f'ALTER STAGE index_obj {verb} ID STRING TO STRING')
-    stage_rule('cmd', 'ALTER STAGE index_obj ADD ID if_not_exists_opt STRING')
-    stage_rule('cmd', 'ALTER STAGE index_obj DROP ID if_exists_opt STRING stage_drop_mode')
+        shared_rule('cmd', f'ALTER STAGE index_obj {verb} ID STRING TO STRING')
+    shared_rule('cmd', 'ALTER STAGE index_obj ADD ID if_not_exists_opt STRING')
+    shared_rule('cmd', 'ALTER STAGE index_obj DROP ID if_exists_opt STRING stage_drop_mode')
     for option in ('', 'RESTRICT', 'CASCADE'):
-        stage_rule('stage_drop_mode', option)
+        shared_rule('stage_drop_mode', option)
     for kind in ('FILE', 'DIRECTORY'):
         choices = [
             f'{verb} {kind} <원본 경로> TO <대상 경로>' for verb in ('COPY', 'RENAME')
@@ -307,19 +347,19 @@ def build(engine, lang='kr'):
         add('stage-' + kind.lower(), 'ALTER STAGE · ' + kind,
             'ALTER STAGE { @~ | ' + obj + ' } { ' + ' | '.join(choices) + ' }',
             '경로는 작은따옴표로 묶습니다. 상대 경로는 STAGE 루트에서 시작합니다.')
-    drop = stage_rule('cmd','DROP STAGE if_exists_opt index_obj')
-    stage_rule('cmd','DROP STAGE if_exists_opt index_obj CASCADE')
+    drop = shared_rule('cmd','DROP STAGE if_exists_opt index_obj')
+    shared_rule('cmd','DROP STAGE if_exists_opt index_obj CASCADE')
     add('drop-stage','DROP STAGE',render(drop,index_obj=obj) + ' [CASCADE]',
         'CASCADE는 Internal 전용이며 파일까지 삭제합니다. External의 파일은 남습니다.')
-    stage_rule('cmd','SHOW_STAGES')
+    shared_rule('cmd','SHOW_STAGES')
     add('show-stages','SHOW STAGES','SHOW STAGES','인스턴스에서 이 계정에 보이는 STAGE를 확인합니다.')
-    desc = stage_rule('cmd','DESC STAGE index_obj')
+    desc = shared_rule('cmd','DESC STAGE index_obj')
     add('desc-stage','DESC STAGE',render(desc,index_obj='{ @~ | ' + obj + ' }'),
         '위치와 프로필은 SYS와 소유자에게만 표시됩니다.')
     for action, direction in [('GRANT','TO'), ('REVOKE','FROM')]:
         tail = f'ON STAGE index_obj {direction} nm'
-        rule = stage_rule('cmd', f'{action} ID {tail}')
-        stage_rule('cmd', f'{action} ID COMMA ID {tail}')
+        rule = shared_rule('cmd', f'{action} ID {tail}')
+        shared_rule('cmd', f'{action} ID COMMA ID {tail}')
         add(action.lower()+'-stage',action+' ON STAGE',
             action+' { READ [ , WRITE ] | WRITE [ , READ ] } ' +
             render(rule[2:],index_obj=obj,nm='<사용자>'),

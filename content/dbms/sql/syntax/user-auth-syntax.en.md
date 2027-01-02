@@ -389,3 +389,7 @@ REVOKE COPY ON ENDPOINT 'https://storage.example:9443' USING ENVIRONMENT FROM ex
 ```
 
 [Privileges and operations](/dbms/files/export/operations/)
+
+## BACKUP / MOUNT · 9.0 Standard {#backup-rights}
+
+[Backup and mount privileges](/dbms/backup/disk/#grants) · [S3 endpoint](/dbms/backup/s3/#endpoint) · [Stage](/dbms/backup/stage/) · [Table alias ownership](/dbms/backup/mount-table/)

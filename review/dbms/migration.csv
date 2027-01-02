@@ -128,7 +128,7 @@ Machbase DBMS 통합 매뉴얼,/kr/dbms/,Machbase DBMS 9.0 · 고성능 실시�
 9.2 테이블 구조와 스키마,/kr/dbms/lookup-table-usage/table-structure-schema/,LOOKUP 기준표의 컬럼과 메모리 설계,/kr/dbms/tables/lookup/table-structure-schema/,0,2,0,0,
 "17. 운영, 설정, 복구",/kr/dbms/operations-configuration-recovery/,서버 운영과 복구,/kr/dbms/operations/admin/,0,2,0,0,
 17.4 ALTER SYSTEM 운영,/kr/dbms/operations-configuration-recovery/alter-system/,ALTER SYSTEM으로 서버 작업 제어,/kr/dbms/operations/admin/alter-system/,0,1,0,0,
-"17.8 백업, 복원, 마운트",/kr/dbms/operations-configuration-recovery/backup-restore-mount/,백업·복원·마운트 운영 절차,/kr/dbms/operations/admin/backup-restore-mount/,0,2,0,1,
+"17.8 백업, 복원, 마운트",/kr/dbms/operations-configuration-recovery/backup-restore-mount/,복구 훈련 · TAG와 JSON 대조,/kr/dbms/operations/admin/backup-restore-mount/,0,2,0,1,
 17.7 스키마 변경 체크리스트,/kr/dbms/operations-configuration-recovery/checklist-schema-alter/,스키마 변경 전 점검과 재시도,/kr/dbms/operations/admin/checklist-schema-alter/,0,1,1,0,
 17.9 Cluster 운영,/kr/dbms/operations-configuration-recovery/cluster/,Cluster 노드 관리와 서비스 복귀,/kr/dbms/operations/admin/cluster/,0,3,0,0,
 17.3 설정 운영,/kr/dbms/operations-configuration-recovery/configuration/,서버 설정 변경과 적용 확인,/kr/dbms/operations/admin/configuration/,0,1,0,0,

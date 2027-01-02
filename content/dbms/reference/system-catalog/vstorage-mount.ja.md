@@ -9,6 +9,8 @@ aliases:
   - /dbms-9.0/reference/system-catalog/vstorage-mount/
 ---
 
+[V$BACKUP_*](/ja/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/ja/dbms/backup/show/) · [MOUNT TABLE](/ja/dbms/backup/mount-table/)
+
 1 月のバックアップから 2 月の記録まで表示されるなら、元の DB を読んでいる可能性があります。最初に **マウント時の別名**、バックアップのパス、データ期間を照合してください。[期間バックアップの実習](/ja/dbms/operations/admin/backup-restore-mount/#backup-practice)では同名のテーブルに元 DB で 3 行、1 月のイメージで 2 行あります。
 
 {{< dbms_since >}}

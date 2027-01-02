@@ -132,4 +132,6 @@ REVOKE CONNECT ON DATABASE factory_a FROM app_a;
 
 ## BACKUP/RESTORE との関係 {#relationship-to-backup-restore}
 
-論理 DB の復元には[単一論理 DB のバックアップ](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#restore)を使います。複数のアクティブな DB を含むインスタンス全体のイメージは、単一の論理 DB としてマウント・復元できません。[テーブルバックアップをマウントして確認](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#mount-database)する場合も、先に対象とイメージの種類を確認してください。
+[第 16 章 バックアップと復元](/ja/dbms/backup/) · DB が 1 個でも名前省略はインスタンス全体です。マウントやオンライン復元には `BACKUP DATABASE MACHBASEDB` のように名前を明記します。
+
+[読み取り専用マウント](/ja/dbms/backup/mount/) · [新規 DB 復元](/ja/dbms/backup/online/)

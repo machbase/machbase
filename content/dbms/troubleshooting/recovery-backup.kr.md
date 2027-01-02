@@ -26,6 +26,8 @@ aliases:
 
 <a id="failure-backup-restore"></a>
 
+[SHOW · VERIFY · RECLAIM](/kr/dbms/backup/troubleshooting/) · [이전 형식](/kr/dbms/backup/migration/)
+
 ## 백업과 복원이 실패할 때
 
 백업 실패 시 서버 프로세스 OS 계정의 경로 권한, 사용 가능 공간, 동일 경로의 기존 백업,
@@ -47,11 +49,7 @@ tail -100 "$MACHBASE_HOME/trc/machbase.trc"
 
 {{< dbms_since "v9.0.0" >}}
 
-TAG가 포함된 시간 범위 백업 또는 이 이미지에서 이어진 증분을 `AFTER`의 부모로 사용하면
-[`ERR-01654`](/kr/dbms/reference/error-codes/)가 발생합니다. 같은 명령을 반복하지 말고 기간 조건이 없는 전체 백업을 새로 만든 뒤
-그 경로를 사용합니다. LOG 테이블만 백업할 때는 시간 범위 이미지 뒤에도 증분을 연결할 수 있습니다.
-[시간 범위와 증분 백업 실습](/kr/dbms/operations/admin/backup-restore-mount/#backup-practice)에서
-거부되는 입력과 허용되는 입력의 차이를 비교할 수 있습니다.
+통합 형식에서는 LOG를 포함해 모든 기간 이미지가 증분 기준에서 제외됩니다. 이전 TAG 오류 `ERR-01654` 외에 `INVALID_OPTION`도 확인합니다. [기간 제한 없는 전체 백업](/kr/dbms/backup/incremental/)으로 다시 시작하세요.
 
 ## 복원 실패 또는 기동 뒤 테이블 누락 {#restore-failed}
 
@@ -62,8 +60,7 @@ TAG가 포함된 시간 범위 백업 또는 이 이미지에서 이어진 증�
 1. 실패한 `machadmin -r`의 종료 코드, 원문 오류, `machadmin.trc`와 사용한 백업 경로를 기록합니다.
 2. `MACHBASE_HOME`과 `DBS_PATH`, 실제 바이너리, 서비스 설정과 접속 포트를 대조합니다.
    원본이나 다른 인스턴스의 경로를 가리킨다면 복원을 진행하지 않습니다.
-3. 부모 백업과 `backup.manifest`, 버전·에디션 및 무결성을 확인합니다.
-   마지막 증분만 복사했다면 필요한 부모를 모두 확보합니다.
+3. [COPY_PATH](/kr/dbms/backup/transfer/) 전체를 보존했는지 확인하고 해당 시점을 VERIFY BACKUP으로 검증합니다.
 4. 별도 설치의 **서버가 중지되고 물리 DB가 없는 홈**에서 복원합니다. 테이블 백업은 마운트로 조회합니다.
 5. 복원 성공을 확인한 경우에만 기동합니다. 예상 테이블과 행 수, 시간 범위, NULL 및 업무 키를
    [복구 검증표](/kr/dbms/operations/admin/backup-restore-mount/#복구-검증표)와 대조합니다.

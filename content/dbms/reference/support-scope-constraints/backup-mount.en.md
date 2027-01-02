@@ -24,8 +24,9 @@ To look up one record from last month, keep the production database in place and
 |------|:--------:|:-------:|------|
 | Multiple logical databases | O | X | Standard Edition from 8.7.0 |
 | BACKUP DATABASE | O | O | Back up an entire database |
+| [DISK + S3](/dbms/backup/) · MOUNT TABLE · BACKUP POLICY | O | X | 9.0 Standard unified backups |
 | BACKUP TABLE | O | O | Back up a specific table |
-| MOUNT DATABASE | O | X | Not supported in Cluster Edition |
+| MOUNT DATABASE / TABLE | O | X | [Standard](/dbms/backup/mount/) |
 | UMOUNT DATABASE | O | X | Not supported in Cluster Edition |
 | `RESTORE DATABASE` | O | X | Standard Edition from 8.7.0, for supported logical backups |
 | Restore with `machadmin -r` | O | X | Restore an instance to an empty physical database path. |
@@ -38,13 +39,17 @@ Logical restores retain the instance’s current stages and grants. Full restore
 
 The following options apply to Standard. Cluster backup support by itself does not make the Standard-only mount and restore commands below valid for the same image.
 
-| Backup you have | Available procedure | Precautions |
+| Scope | Mount | Restore |
 |---|---|---|
-| Full instance backup | `machadmin -r` | An image with multiple active databases cannot be used for logical restore or mounting. |
-| `BACKUP DATABASE database_name INTO DISK` | Logical restore of one active database or a supported mount | Only SYS can perform the logical restore. Grant object privileges again afterward. |
-| `BACKUP TABLE` | Run `MOUNT DATABASE`, then query selected data. | `machadmin -r` cannot restore a table image. |
-| Incremental chain | Keep the base full backup and all parent increments. Specify the final path. | Check that no intermediate parent is missing. |
-| Time-range TAG backup in 9.0 Standard | Restore or mount a database-level image. Mount a table-level image. | An incremental TAG backup based on a time-range image raises `ERR-01654`. |
+| INSTANCE | — | machadmin -r |
+| DATABASE | MOUNT DATABASE / TABLE | RESTORE DATABASE |
+| TABLE | MOUNT DATABASE / TABLE | — |
+
+[Select a scope](/dbms/backup/scope/). Omitting the name in the default DB selects the entire instance. Name the database for mounting or online restore.
+
+[Incremental points](/dbms/backup/incremental/) reference shared objects under one parent. Restore the selected point once, copy the entire [COPY_PATH](/dbms/backup/transfer/) and use [DROP BACKUP](/dbms/backup/cleanup/) for deletion.
+
+[Range backups](/dbms/backup/range/) include both endpoints. No table type can use a range point as an incremental base.
 
 To read mounted data, an ordinary user needs `USAGE` on the mounted database and `SELECT` on the target table. You cannot switch to it with `USE` or write to it. Qualify reads with the mount alias as `alias.owner.table`.
 

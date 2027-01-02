@@ -128,7 +128,7 @@ Machbase DBMS 統合マニュアル,/ja/dbms/,Machbase DBMS 9.0 · 高性能リ�
 9.2 テーブル構造とスキーマ,/ja/dbms/lookup-table-usage/table-structure-schema/,LOOKUP の列設計とメモリ見積もり,/ja/dbms/tables/lookup/table-structure-schema/,0,2,0,0,
 17. 運用・設定・復旧,/ja/dbms/operations-configuration-recovery/,サーバーの管理と復旧,/ja/dbms/operations/admin/,0,2,0,0,
 17.4 ALTER SYSTEM の運用,/ja/dbms/operations-configuration-recovery/alter-system/,ALTER SYSTEM によるサーバー操作,/ja/dbms/operations/admin/alter-system/,0,1,0,0,
-17.8 バックアップ・リストア・マウント,/ja/dbms/operations-configuration-recovery/backup-restore-mount/,バックアップ、復元、マウントの手順,/ja/dbms/operations/admin/backup-restore-mount/,0,2,0,1,
+17.8 バックアップ・リストア・マウント,/ja/dbms/operations-configuration-recovery/backup-restore-mount/,復旧訓練 · TAG と JSON の照合,/ja/dbms/operations/admin/backup-restore-mount/,0,2,0,1,
 17.7 スキーマ変更チェックリスト,/ja/dbms/operations-configuration-recovery/checklist-schema-alter/,スキーマ変更前の確認と再試行,/ja/dbms/operations/admin/checklist-schema-alter/,0,1,1,0,
 17.9 Cluster の運用,/ja/dbms/operations-configuration-recovery/cluster/,Cluster のノード管理とサービス復旧,/ja/dbms/operations/admin/cluster/,0,3,0,0,
 17.3 設定の運用,/ja/dbms/operations-configuration-recovery/configuration/,サーバー設定の変更と反映の確認,/ja/dbms/operations/admin/configuration/,0,1,0,0,

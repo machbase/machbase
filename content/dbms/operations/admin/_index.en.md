@@ -25,7 +25,7 @@ operations/admin/configuration|Change server settings|Verify effective values, s
 operations/admin/alter-system|Control running operations|Cancel statements, run checkpoints, clear caches, and check the impact
 operations/admin/checklist-schema-alter|Change a schema|Check data, indexes, retention policies, and locks before and after DDL
 operations/admin/policy-data-retention|Retain history and schedule deletion|Compare retention periods with actual deletion times and check schedules after a restart
-operations/admin/backup-restore-mount|Backup and recovery|Work with time-range images, incremental chains, read-only queries, and restores
+backup|Backup and restore|Disk, S3, verification and schedules
 operations/admin/cluster|Cluster operations|Check node roles, availability, replication, and failover
 operations/license|Manage licenses|Check the installed license and Express storage thresholds
 {{< /dbms-cards >}}

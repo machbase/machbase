@@ -8,6 +8,8 @@ aliases:
   - /dbms-9.0/getting-started/choose-next-doc/
 ---
 
+[백업 실습](/kr/dbms/backup/first/) · [범위 선택](/kr/dbms/backup/scope/) · [자동 정책](/kr/dbms/backup/policy/)
+
 {{< dbms_since >}}
 
 ## 바로 실행할 실습

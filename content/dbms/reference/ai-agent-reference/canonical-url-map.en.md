@@ -44,6 +44,7 @@ If you have a chapter number from an earlier manual, look it up in the [manual m
 | [TRANSACTION](/dbms/tables/transaction/) | How do I roll back changes to two rows together? | `/dbms/tables/transaction/` |
 | [LOOKUP](/dbms/tables/lookup/) | How do I look up reference values by device code? | `/dbms/tables/lookup/` |
 | [STAGE](/dbms/stage/) | How do I copy or move a shared file? | `/dbms/stage/` |
+| [BACKUP](/dbms/backup/) | Which scope supports restore or mounting? | `/dbms/backup/` |
 | [USER](/dbms/stage/personal/) | Where can I store my own files? | `/dbms/stage/personal/` |
 | [Internal](/dbms/stage/internal/) | How can a regular user share files? | `/dbms/stage/internal/` |
 | [DFQ](/dbms/files/read/) | How do I inspect a file before loading it? | `/dbms/files/read/` |

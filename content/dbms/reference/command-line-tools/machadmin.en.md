@@ -104,6 +104,10 @@ For an [offline restore](/dbms/operations/admin/backup-restore-mount/#offline-re
 machadmin -r /path/to/backup
 ```
 
+[Chapter 16 · Backup and restore](/dbms/backup/) · Even with one DB, omitting the name saves the entire instance. Specify the name as in `BACKUP DATABASE MACHBASEDB` for mounts and online restore.
+
+For Standard 9.0 instance recovery use an actual URI such as `machadmin -r s3://my-bucket/archives/server/inc1`. Offline recovery cannot resolve @STAGE. [Home and credentials](/dbms/backup/offline/)
+
 For example, if the backup is at `/home/mach/backup/machbase_backup_20240101`, use that absolute path. If the command fails, leave the server stopped and check the exit code and logs. After success, compare row counts, important business keys and time ranges in the required tables with the source.
 
 ## Manage licenses {#manage-licenses}

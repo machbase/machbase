@@ -9,6 +9,8 @@ aliases:
   - /dbms-9.0/operations-configuration-recovery/server-database/
 ---
 
+[백업 실습](/kr/dbms/backup/first/) · [범위 선택](/kr/dbms/backup/scope/) · [자동 정책](/kr/dbms/backup/policy/)
+
 {{< dbms_since >}}
 
 | 하려는 일 | 사용할 기능 | 주의할 점 |

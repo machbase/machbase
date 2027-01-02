@@ -399,3 +399,19 @@ ORDER BY RELATIVE_PATH LIMIT 100;
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
 전송을 지원하는 Standard 서버와 클라이언트가 필요합니다. CMI 4.0.5만으로 지원 여부를 판별할 수 없습니다. [로그인 협상과 미지원 오류](/kr/dbms/stage/transfer-errors/#support)
+
+## DISK / S3 · 9.0 Standard {#backup-format}
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}}
+
+이전 이미지 형식은 새 엔진에서 열거나 변환할 수 없습니다. 이전 서버에서 전체와 부모 증분을 함께 보존하고 최종 경로를 한 번 지정해 복구한 뒤 [논리적 이전과 새 전체 백업](/kr/dbms/backup/migration/)을 진행합니다.
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+이전 단일 DB에서 `BACKUP DATABASE INTO DISK = 'old_full';`로 만든 이미지를 마운트하던 스크립트는 기본 DB 이름을 추가합니다. 예전 LOG 기간 뒤 증분도 새 형식에서는 거부됩니다. 이전 버전의 Cluster DISK 지원과 Standard 통합 백업의 범위를 구분하세요.
+
+```sql
+BACKUP DATABASE MACHBASEDB INTO DISK = '/backup/default/new_full';
+```
+
+[MOUNT DATABASE](/kr/dbms/backup/mount/) · [MOUNT TABLE](/kr/dbms/backup/mount-table/) · 개별 DB 또는 테이블 이미지에만 사용합니다.

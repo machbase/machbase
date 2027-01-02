@@ -26,7 +26,7 @@ aliases:
 > 一般ユーザーには操作ごとの権限が必要です。以下の `database_name` と `user_name` は実際の対象に合わせて変更してください。
 > ```sql
 > GRANT BACKUP ON DATABASE database_name TO user_name;
-> GRANT MOUNT  ON DATABASE MACHBASEDB TO user_name;
+> GRANT MOUNT ON MACHBASEDB TO user_name;
 > ```
 
 ---
@@ -39,101 +39,67 @@ aliases:
 
 ### 論理データベースのバックアップ {#logical-database-backup}
 
+```text
+BACKUP {DATABASE [db_name] | TABLE [owner.]table_name}
+  [AFTER 'base' | FROM start_time TO end_time]
+  INTO {DISK | S3} = 'path'
+  [WITH (COMPRESSION = {NONE | LZ4}, PARALLEL = n)];
+```
+
+[DISK](/ja/dbms/backup/disk/) · [S3](/ja/dbms/backup/s3/) · [STAGE](/ja/dbms/backup/stage/) · [LZ4 / PARALLEL](/ja/dbms/backup/options/)
+
+```sql
+BACKUP DATABASE SALES INTO DISK = '/backup/sales/full';
+BACKUP DATABASE SALES INTO S3 = '@SYS.VAULT/sales/full' WITH (COMPRESSION = LZ4, PARALLEL = 4);
+```
+
 {{< dbms_since "v8.7.0" >}}
-
-Standard Edition ではアクティブな論理データベースを 1 つ指定します。例えば工場 A の履歴だけを新しいデータベースに復元する場合は、元の `factory_a` を指定します。
-
-```sql
-backup_logical_database_stmt ::=
-    'BACKUP DATABASE' database_name
-    [ 'FROM' datetime_expr 'TO' datetime_expr ]
-    'INTO DISK' '=' 'backup_path'
-```
-
-```sql
-BACKUP DATABASE factory_a INTO DISK = '/backup/factory_a_20260806';
-```
-
-複数のアクティブなデータベースを含むインスタンス全体のイメージは、論理 `MOUNT` や `RESTORE DATABASE` の入力に使えません。`BACKUP DATABASE factory_a AFTER ...` のように名前の後に `AFTER` を付けないでください。増分バックアップには次の専用構文を使います。
 
 ### フルバックアップ {#full-backup}
 
-```sql
-backup_database_stmt ::=
-    'BACKUP DATABASE INTO DISK' '=' 'backup_path'
-```
-
-現在の接続先とバックアップ範囲を確認してから実行します。サーバーを稼働させたままバックアップできます。次の例では絶対パスと相対パスをそれぞれ示します。必要な方法を 1 つ選びます。
+[範囲の選択](/ja/dbms/backup/scope/)。既定 DB の名前省略はインスタンス全体です。マウントやオンライン復元には DB 名を指定します。
 
 ```sql
--- 絶対パスでフルバックアップ
-BACKUP DATABASE INTO DISK = '/backup/machbase_20240101';
-
--- 相対パス（$MACHBASE_HOME/dbs基準）
-BACKUP DATABASE INTO DISK = 'backup_20240101';
+USE MACHBASEDB;
+BACKUP DATABASE INTO DISK = '/backup/server/full';
+BACKUP DATABASE MACHBASEDB INTO DISK = '/backup/default/full';
 ```
-
-- `backup_path` がすでに存在するとエラーになります。日付などを含む一意の名前を使用してください。
-- バックアップが完了してコマンドの応答が返るまで待ちます。`IMPORT MODE` は付けません。
 
 ### 増分バックアップ {#incremental-backup}
 
-```sql
-backup_incremental_stmt ::=
-    'BACKUP DATABASE AFTER' 'previous_backup_path'
-    'INTO DISK' '=' 'backup_path'
-```
-
-`AFTER` には先行する全体または増分バックアップのディレクトリパスを文字列で指定します。LSN 番号は指定できません。復元に必要なので以前のバックアップをすべて保持します。保存方式はテーブルの種類によって異なります。TRANSACTION のストレージは増分イメージにもバックアップ時点の完全なスナップショットとして含まれます。変更行の差分だけで必要容量を見積もらないでください。[TRANSACTION のバックアップ検証](/ja/dbms/tables/transaction/backup-restore-mount/)で、バックアップと現在のデータを検索して比べられます。
+[増分](/ja/dbms/backup/incremental/)は同じ親の共有オブジェクトを参照します。復元は最終時点を 1 回指定し、コピーは [COPY_PATH](/ja/dbms/backup/transfer/) 全体、削除は [DROP BACKUP](/ja/dbms/backup/cleanup/) を使います。
 
 ```sql
--- フルバックアップ後の変更の増分バックアップ
-BACKUP DATABASE AFTER '/backup/machbase_20240101'
-INTO DISK = '/backup/incr_20240102';
+BACKUP DATABASE SALES AFTER '/backup/sales/full' INTO DISK = '/backup/sales/inc1';
 ```
 
 ### 期間バックアップ {#time-range-backup}
 
-```sql
-backup_period_stmt ::=
-    'BACKUP DATABASE'
-    'FROM' datetime_expr 'TO' datetime_expr
-    'INTO DISK' '=' 'backup_path'
-```
-
-TAG は `BASETIME`、LOG は `_ARRIVAL_TIME` を基準に行を選びます。次の例では終了時刻の 2 月 1 日 0 時ちょうどの行も範囲に入る場合があります。1 月分だけが必要なら、終了境界の精度と実際のデータを照合してください。開始時刻と終了時刻は異なる必要があり、終了時刻には開始時刻より遅い時刻を指定します。
+[期間指定](/ja/dbms/backup/range/)は両端を含みます。どの型も期間指定の時点を増分の基準にできません。
 
 ```sql
-BACKUP DATABASE
-FROM TO_DATE('2024-01-01','YYYY-MM-DD')
-TO   TO_DATE('2024-02-01','YYYY-MM-DD')
-INTO DISK = '/backup/period_jan';
+BACKUP DATABASE SALES FROM TO_DATE('2026-01-01') TO TO_DATE('2026-01-02') INTO DISK = '/backup/sales/jan';
 ```
 
 {{< dbms_since "v9.0.0" >}}
 
-Standard で開始時刻を 1970 年 1 月 1 日 00 時 00 分 00 秒 UTC に設定すると、ちょうどその時刻の行は除外されます。TAG を含む期間指定バックアップやそのチェーン内の増分を次の増分の親に指定すると、`ERR-01654` が発生します。[期間指定と増分の接続規則](/ja/dbms/operations/admin/backup-restore-mount/#backup-period)を確認してください。
-
 ### テーブルのバックアップ {#table-backup}
 
-```sql
-backup_table_stmt ::=
-    'BACKUP TABLE' table_name
-    [ 'FROM' datetime_expr 'TO' datetime_expr | 'AFTER' 'previous_backup_path' ]
-    'INTO DISK' '=' 'backup_path'
-```
-
-特定のテーブルのバックアップを作成し、`MOUNT DATABASE` で確認します。テーブル単位のイメージは `machadmin -r` の入力に使用できません。[期間を指定した TAG の例](/ja/dbms/operations/admin/backup-restore-mount/#backup-practice)で元の 3 行のうち 2 行だけが残ることを確認できます。
+{{< sql_syntax name="backup-table" >}}
 
 ```sql
-BACKUP TABLE sensor_log INTO DISK = '/backup/sensor_log_20240101';
+USE SALES;
+BACKUP TABLE SYS.SENSOR INTO DISK = '/backup/sensor/full';
+USE MACHBASEDB;
 ```
 
----
+[MOUNT DATABASE](/ja/dbms/backup/mount/) · [MOUNT TABLE](/ja/dbms/backup/mount-table/) · 個別 DB またはテーブル専用です。
 
 ## RESTORE {#restore}
 
 {{< sql_syntax name="restore" >}}
+
+[オンライン復元の条件と REPLACE](/ja/dbms/backup/online/#limits) · [S3 オフライン復元](/ja/dbms/backup/offline/)
 
 {{< dbms_since "v8.7.0" >}} **Standard Edition での論理復元**
 
@@ -141,7 +107,7 @@ BACKUP TABLE sensor_log INTO DISK = '/backup/sensor_log_20240101';
 
 ```sql
 restore_database_stmt ::=
-    'RESTORE DATABASE' database_name 'FROM DISK' '=' 'backup_path'
+    'RESTORE DATABASE' database_name 'FROM' { 'DISK' | 'S3' } '=' 'backup_path'
     [ 'REMAP OWNER' old_owner 'TO' new_owner ] ...
     [ 'REPLACE' ]
 ```
@@ -164,7 +130,7 @@ RESTORE DATABASE factory_a
   REPLACE;
 ```
 
-`RESTORE DATABASE` は SYS 専用です。未対応のオブジェクトや所有者の競合により復元全体が失敗する場合があります。成功後もデータベースとテーブルの権限は自動で引き継がれないため、必要な権限だけを再付与し、業務アカウントで検索結果を確認します。
+オンライン復元は SYS が実行します。ユーザー DB の DB 権限とオブジェクト権限は復元先に対応付けられます。MACHBASEDB からはオブジェクト権限が維持され、サーバー管理権限は引き継がれません。実際の利用者で確認します。
 
 ### 既存インスタンスのオフライン復旧（`machadmin -r`） {#offline-instance-restore-machadmin-r}
 
@@ -214,13 +180,13 @@ machsql -s 127.0.0.1 -P 5656 -u SYS \
 
 ### 増分バックアップのリストア {#restoring-an-incremental-backup}
 
-基点の全体バックアップとそれに続く増分バックアップがすべて必要です。`machadmin -e` で対象サーバーの停止を確認し、**全体復元と同じ条件を満たす空の復元先**で次のコマンド 1 つだけを実行します。全体バックアップから順に個別適用する必要はありません。
+[増分](/ja/dbms/backup/incremental/)は同じ親の共有オブジェクトを参照します。復元は最終時点を 1 回指定し、コピーは [COPY_PATH](/ja/dbms/backup/transfer/) 全体、削除は [DROP BACKUP](/ja/dbms/backup/cleanup/) を使います。
+
+[全体復元専用](/ja/dbms/backup/offline/)。停止済みの別ホームと空の DB パスで実行します。
 
 ```bash
-machadmin -r /backup/incr_20240103
+machadmin -r /backup/server/inc1
 ```
-
-終了コードと復元の成功を確認してから `machadmin -u` を実行します。途中のバックアップがない場合やエラーが残る場合は中断し、最後に検証したチェーンを確認してください。[全体バックアップから増分までの実習と結果](/ja/dbms/operations/admin/backup-restore-mount/#backup-practice)も参照してください。
 
 ### machadmin の主なオプション {#main-machadmin-options}
 
@@ -238,23 +204,15 @@ machadmin -r /backup/incr_20240103
 
 {{< sql_syntax name="mount" >}}
 
-```sql
-mount_database_stmt ::=
-    'MOUNT DATABASE' 'backup_database_path' 'TO' mount_name
-```
+[MOUNT DATABASE](/ja/dbms/backup/mount/) · [MOUNT TABLE](/ja/dbms/backup/mount-table/) · 個別 DB またはテーブル専用です。
 
-サーバーの稼働中に単一カタログのバックアップを読み取り専用でマウントします。マウントしたデータベースには `USE` で切り替えられません。以下の絶対パスと相対パスの例は同じ別名を使うため、どちらか一方だけを実行してください。
-
-- `backup_database_path` には DISK 方式で作成したバックアップディレクトリのパスを指定します。
-- `mount_name` は読み取り専用のバックアップに付ける別名です。アクティブなデータベースや他のマウントと重複しない名前を指定します。
+この例には SYS.SENSOR_LOG を含む別の DB イメージを使用します。
 
 ```sql
--- 絶対パスでマウント
-MOUNT DATABASE '/backup/machbase_20240101' TO backup_db;
-
--- 相対パス（$MACHBASE_HOME/dbs基準）
-MOUNT DATABASE 'machbase_20240101' TO backup_db;
+MOUNT DATABASE '/backup/logs/full' TO backup_db;
 ```
+
+時点フォルダーまたは S3 パスと未使用の別名を指定します。
 
 ### マウントしたデータベースの検索 {#querying-mounted-databases}
 
@@ -294,17 +252,75 @@ UMOUNT DATABASE backup_db;
 
 ## 制約と注意事項 {#limitations-and-considerations}
 
-| 項目 | 説明 |
-|------|------|
-| マウントデータベースへの書き込み | 不可（読み取り専用） |
-| IBFILE 方式バックアップのマウント | 不可（DISK 方式だけマウント可能） |
-| バージョン互換性 | バックアップデータベースと現在のサーバーのメタバージョンに互換性が必要 |
-| TAG の期間指定イメージ | 9.0 Standard では `BACKUP DATABASE FROM … TO` のイメージをオフラインで復元可能。`BACKUP TABLE` のイメージはマウントして確認 |
-| Cluster Edition | 複数論理データベース、MOUNT/UMOUNT、`machadmin -r` は未対応 |
+{{< dbms_version_status "changed" "v9.0.0" >}}
 
----
+[範囲の選択](/ja/dbms/backup/scope/)。既定 DB の名前省略はインスタンス全体です。マウントやオンライン復元には DB 名を指定します。
+
+[期間指定](/ja/dbms/backup/range/)は両端を含みます。どの型も期間指定の時点を増分の基準にできません。
+
+[MOUNT DATABASE](/ja/dbms/backup/mount/) · [MOUNT TABLE](/ja/dbms/backup/mount-table/) · 個別 DB またはテーブル専用です。
+
+[Standard · DISK / S3](/ja/dbms/backup/) · [Cluster](/ja/dbms/reference/support-scope-constraints/backup-mount/) · [互換性](/ja/dbms/backup/migration/)
 
 ## 関連文書 {#related-documentation}
 
 - [バックアップイメージの選択と復旧検証](/ja/dbms/operations/admin/backup-restore-mount/)
 - [GRANT/REVOKE によるバックアップとマウントの権限管理](/ja/dbms/sql/syntax/user-auth-syntax/#grant-revoke)
+
+## SHOW BACKUP {#show-backup}
+
+{{< sql_syntax name="backup-show" >}}
+
+[SHOW BACKUP](/ja/dbms/backup/show/) · [V$BACKUP_HISTORY](/ja/dbms/reference/system-catalog/backup/#history)
+
+```sql
+SHOW BACKUP;
+SHOW BACKUP '/backup/sales';
+SHOW BACKUP '/backup/sales/inc1';
+SHOW BACKUP POLICIES;
+```
+
+## VERIFY / DROP / RECLAIM {#manage-backup}
+
+{{< sql_syntax name="backup-manage" >}}
+
+[VERIFY](/ja/dbms/backup/verify/) · [DROP / RECLAIM](/ja/dbms/backup/cleanup/) · SYS
+
+```sql
+VERIFY BACKUP '/backup/sales/inc1';
+-- DROP BACKUP '/backup/sales/full';
+-- RECLAIM BACKUP '/backup/sales';
+```
+
+## MOUNT / UMOUNT TABLE {#mount-table}
+
+{{< sql_syntax name="mount-table" >}}
+
+{{< sql_syntax name="umount-table" >}}
+
+```text
+MOUNT TABLE [owner.]table_name [AS alias] IN DATABASE 'path';
+UMOUNT TABLE alias IN DATABASE 'path';
+```
+
+[テーブルマウントと権限](/ja/dbms/backup/mount-table/)
+
+## BACKUP POLICY {#policy}
+
+{{< sql_syntax name="backup-policy" >}}
+
+{{< sql_syntax name="backup-policy-actions" >}}
+
+```text
+CREATE BACKUP POLICY name
+  ON {DATABASE [db_name] | TABLE [[db_name.]owner.]table_name}
+  INTO {DISK | S3} = 'parent_path'
+  {EVERY n unit [AT 'HH:MM:SS'] | CRON 'minute hour day month weekday'}
+  [FULL EVERY n RUNS] [RETAIN n DAYS] [KEEP LAST n]
+  [WITH (COMPRESSION = {NONE | LZ4}, PARALLEL = n)];
+ALTER BACKUP POLICY name {ENABLE | DISABLE};
+EXECUTE BACKUP POLICY name;
+DROP BACKUP POLICY name;
+```
+
+[自動ポリシーと保持規則](/ja/dbms/backup/policy/) · SYS

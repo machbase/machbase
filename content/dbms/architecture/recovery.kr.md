@@ -11,7 +11,7 @@ description: 이력을 읽어야 하는 경우와 전체 서비스를 과거 시
 | 목표 | 선택할 방법 | 확인 사항 |
 |---|---|---|
 | 과거 측정 구간 조회 | 지원되는 백업을 읽기 전용 MOUNT | 별칭과 조회 기간 |
-| 서비스 전체 복구 | 별도 대상에 전체 백업 또는 올바른 증분 체인 복원 | 버전, 부모 백업, 스키마, 행 수, 합계 |
+| 서버 전체 복구 | [별도 홈에 인스턴스 복원](/kr/dbms/backup/offline/) | VERIFY, 버전, 행 수와 합계 |
 | 외부 분석팀에 전달 | [COPY TO FILE](/kr/dbms/files/export/) | 선택한 열과 데이터 타입, 결과 파일 |
 | 원본을 줄이고 통계 유지 | [ROLLUP](/kr/dbms/tables/rollup/)과 [보존 정책](/kr/dbms/operations/admin/policy-data-retention/) | 집계 누락, 원본 재생성 가능 여부 |
 

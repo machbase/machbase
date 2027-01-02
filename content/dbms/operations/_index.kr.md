@@ -10,7 +10,7 @@ description: 서비스를 올리기 전, 운영 중, 장애가 났을 때 필요
 
 독립 서버에서는 [기동과 접속 상태](/kr/dbms/operations/admin/server-database/)를 확인하고
 [저장 경로와 설정](/kr/dbms/operations/admin/configuration/)을 기록합니다.
-[백업·복원](/kr/dbms/operations/admin/backup-restore-mount/) 후에는 [복원본의 값](/kr/dbms/cookbook/check-restore/)까지 대조하세요.
+[백업·복원](/kr/dbms/backup/) 후에는 [복원본의 값](/kr/dbms/cookbook/check-restore/)까지 대조하세요.
 Neo에서 실행 중인 수집기와 TQL 파일은 [Neo 운영 점검](/kr/neo/operations/)에서 따로 확인합니다.
 
 입력 경로를 바꾸거나 복구 절차를 연습한 후에는 같은 데이터의 건수와 집계값을 비교하세요. 예를 들어 0 kW라는 기록도 한 건이며 누락된 분은 건수에 포함되지 않습니다.
@@ -24,7 +24,7 @@ operations/install|새로 시작하거나 버전 올리기|Standard와 Cluster �
 operations/license|Express 용량 확인|48·64·80 GiB 기준과 실제 사용량, 조회 제한 해제
 operations/admin|서버와 데이터베이스 관리|기동 상태, 로그, 설정, 데이터 보관 기간
 operations/security|계정과 권한|사용자별 허용 작업, 파일 접근, 인증키
-operations/admin/backup-restore-mount|백업과 복원|백업 범위, 별도 홈의 복구 작업, 원본 대조
+backup|백업·마운트·복원|DISK, S3, 무결성 검증과 자동 정책
 operations/tuning|입력·조회 부하 분리|관심 구간 선택과 실행 계획, 메모리 예산
 {{< /dbms-cards >}}
 

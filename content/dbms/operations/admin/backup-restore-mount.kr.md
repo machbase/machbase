@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: 백업·복원·마운트 운영 절차
+title: 복구 훈련 · TAG와 JSON 대조
 weight: 80
 toc: true
 description: 같은 백업이라도 읽기 전용 마운트와 서비스 복원의 전제 조건이 다릅니다. 복구할 시점과 데이터 범위를 먼저 정하세요.
@@ -11,6 +11,12 @@ aliases:
 ---
 
 {{< dbms_since >}}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+[백업 범위 선택](/kr/dbms/backup/scope/) · 기본 DB에서 이름 생략은 인스턴스 전체입니다. 마운트나 온라인 복원이 목적이면 DB 이름을 명시합니다.
+
+[16장 백업·마운트·복원](/kr/dbms/backup/) · [첫 실습](/kr/dbms/backup/first/) · [이전 형식 전환](/kr/dbms/backup/migration/)
 
 **지난달 수치 확인**은 [마운트](#database-mount)로, **인스턴스 복구**는
 [오프라인 복원](#offline-restore)으로 시작합니다. 백업 시점의 행 수와 주요 표본을 기록해 두면
@@ -36,7 +42,7 @@ aliases:
 | 한 논리 데이터베이스 복구 | 8.7.0 이상 Standard의 `RESTORE DATABASE` |
 | 인스턴스 전체 복구 | Standard의 `machadmin -r`로 오프라인 복원 |
 
-백업 종류를 선택하기 전에 에디션, 테이블 타입, 증분 체인, 마운트와 복원 지원
+백업 종류를 선택하기 전에 에디션, 테이블 타입, 증분 공유 범위, 마운트와 복원 지원
 범위를 현재 릴리스에서 확인합니다.
 
 <a id="backup-full"></a>
@@ -68,42 +74,17 @@ aliases:
 
 ## 증분 백업과 AFTER
 
-이전 백업과 그 뒤에 만든 증분 백업을 한 체인으로 관리합니다. 변경량만으로 다음 백업 크기를
-예측하면 공간이 부족할 수 있습니다. [TRANSACTION](/kr/dbms/tables/transaction/backup-restore-mount/)은
-증분에도 백업 시점의 전체 스냅샷이 포함됩니다.
-
-{{< dbms-path "예시 증분 체인" "월요일 전체" "화요일 증분" "수요일 증분" "수요일 경로로 복원" >}}
-
-수요일까지 복구하려면 세 백업을 모두 보존합니다. 화요일 이미지가 없으면 수요일 이미지만으로
-복원할 수 있다고 가정하지 마세요. 완전한 체인 중에서 실제로 복원 검증을 마친 시점을 선택합니다.
-
-- 각 백업의 기준 백업과 생성 순서를 기록합니다.
-- 중간 파일 하나가 없을 때 복구 가능한지 점검합니다.
-- 마지막 증분만 따로 보관하지 않습니다.
-- 체인이 길어지면 새 전체 백업 기준점을 만듭니다.
-- 오프라인 복원은 최종 증분 백업 경로를 `machadmin -r`에 한 번 지정합니다.
-  전체 백업부터 각각 반복 적용하지 않습니다. 필요한 체인을 모두 보존한 상태에서 최종
-  시점의 데이터가 복원되는지 확인합니다.
+[증분 백업](/kr/dbms/backup/incremental/)은 같은 부모의 공유 객체를 참조합니다. 복원 시 최종 시점만 지정합니다. 복사는 [COPY_PATH](/kr/dbms/backup/transfer/) 전체를 대상으로 하고 삭제는 [DROP BACKUP](/kr/dbms/backup/cleanup/)을 사용합니다.
 
 <a id="backup-period"></a>
 
 ## 기간 백업
 
-기간 백업은 `BACKUP DATABASE FROM ... TO ...` 또는 `BACKUP TABLE ... FROM ... TO ...`로 지정합니다.
-TAG는 `BASETIME`, LOG는 `_ARRIVAL_TIME` 기준입니다. 예를 들어 어제 발생한 경보를 오늘 LOG에 넣었다면
-경보 본문의 날짜와 서버 수신일이 다를 수 있습니다. 조회에 쓴 열과 백업 기준 열을 먼저 맞추세요.
+[기간 백업](/kr/dbms/backup/range/)은 시작과 끝을 포함합니다. 모든 테이블 유형에서 기간 시점은 증분 기준으로 사용할 수 없습니다.
+
+LOG는 도착 시각, TAG는 BASETIME을 확인합니다.
 
 {{< dbms_since "v9.0.0" >}}
-
-Standard에서 다음 조건을 확인합니다.
-
-- 시작 시각이 1970년 1월 1일 00시 00분 00초 UTC이면 정확히 그 시각의 행은 제외됩니다.
-  그 밖의 경계도 조회 결과의 최소·최대 시각과 건수로 확인합니다.
-- 시간 범위 백업, 또는 그 이미지로 시작한 증분 뒤에 TAG를 포함한 증분을 만들면
-  `ERR-01654`가 발생합니다. 기간 조건 없이 전체 백업을 새로 만든 뒤 이를 `AFTER`에 지정합니다.
-- LOG 테이블만 백업하는 경우는 시간 범위 이미지 뒤에도 증분을 이을 수 있습니다.
-- 과거 TAG 데이터를 변경하면 해당 파일이 이후 증분에 포함될 수 있습니다. 대량으로 과거 이력을
-  수정했다면 새 전체 백업 기준점을 검토합니다.
 
 ### 실습 · 1월만 조회하고 전체 이력 복원하기 {#backup-practice}
 
@@ -126,10 +107,7 @@ EXEC TABLE_FLUSH(sensor_tag);
 **2. 테이블 기간 백업과 읽기 전용 조회**
 
 ```sql
-BACKUP TABLE sensor_tag
-    FROM TO_DATE('2024-01-01 00:00:00')
-    TO TO_DATE('2024-01-31 23:59:59')
-    INTO DISK = '/backup/ops-tag-range';
+BACKUP TABLE sensor_tag FROM TO_DATE('2024-01-01 00:00:00') TO TO_DATE('2024-01-31 23:59:59') INTO DISK = '/backup/ops-tag-range';
 ```
 
 백업이 성공하고 `ops_jan`이 사용 중인 별칭이 아닌지 확인한 뒤 마운트합니다.
@@ -159,21 +137,17 @@ UMOUNT DATABASE ops_jan;
 **3. DB 기간 백업과 증분 제한 확인**
 
 ```sql
-BACKUP DATABASE
-    FROM TO_DATE('2024-01-01 00:00:00')
-    TO TO_DATE('2024-01-31 23:59:59')
-    INTO DISK = '/backup/ops-db-range';
+BACKUP DATABASE FROM TO_DATE('2024-01-01 00:00:00') TO TO_DATE('2024-01-31 23:59:59') INTO DISK = '/backup/ops-db-range';
 ```
 
 위 이미지를 별도의 빈 복원 홈에서 오프라인 복원하면 `sensor_tag`에는 **2건, 합계 21**이 남습니다.
 다음은 예상 오류를 확인하는 문장입니다. 자동화된 정상 경로와 분리해 한 번만 실행합니다.
 
 ```sql
-BACKUP DATABASE AFTER '/backup/ops-db-range'
-    INTO DISK = '/backup/ops-reject';
+BACKUP DATABASE AFTER '/backup/ops-db-range' INTO DISK = '/backup/ops-reject';
 ```
 
-`ERR-01654`가 정상적인 진단입니다. 원본 인스턴스에서 아래처럼 새 전체 백업을 기준으로 삼습니다.
+통합 형식에서는 LOG를 포함해 모든 기간 이미지가 증분 기준에서 제외됩니다. 이전 TAG 오류 `ERR-01654` 외에 `INVALID_OPTION`도 확인합니다. [기간 제한 없는 전체 백업](/kr/dbms/backup/incremental/)으로 다시 시작하세요.
 
 **4. SQL NULL과 JSON 값을 준비한 뒤 전체 백업과 증분 생성**
 
@@ -245,7 +219,7 @@ BACKUP 실행 계정에는 필요한 데이터베이스 및 테이블 권한과 
 
 - 서비스와 클라이언트의 중지를 계획합니다. 8.5 또는 8.7에서 Collector를 운용 중이면 함께 중지합니다. ({{< dbms_version_status "unsupported" "v9.0.0" >}})
 - 현재 데이터의 별도 백업과 롤백 경로를 확보합니다.
-- 복원할 정확한 백업과 체인을 검증합니다.
+- 복원 시점과 공유 객체를 VERIFY BACKUP으로 검증합니다.
 - 동일 릴리스, 에디션, 설정 호환성을 확인합니다.
 - 대상 인스턴스와 경로를 재확인합니다. 운영 교체라면 다른 담당자와 교차 확인하는 것을 권장합니다.
 - 격리 복구 훈련을 통과한 운영 절차서만 운영에 적용합니다.
@@ -302,11 +276,9 @@ WHERE _ARRIVAL_TIME >= TO_DATE('2026-01-01', 'YYYY-MM-DD');
 
 ## 지원하지 않는 경로
 
-일부 내부 문법이 성공처럼 보이더라도 공개 운영 API가 아닌 `MOUNT TABLE`, `UMOUNT TABLE`에
-의존하지 마십시오. 공개 `MOUNT DATABASE`와 `UMOUNT DATABASE`를 사용하십시오.
+인스턴스 이미지는 마운트할 수 없습니다. [MOUNT DATABASE](/kr/dbms/backup/mount/) · [MOUNT TABLE](/kr/dbms/backup/mount-table/) · 개별 DB 또는 테이블 이미지에만 사용합니다.
 
 <a id="table-types-type-backup-mount"></a>
-
 <a id="table-type과-edition-범위"></a>
 
 ## 테이블 타입과 에디션별 범위

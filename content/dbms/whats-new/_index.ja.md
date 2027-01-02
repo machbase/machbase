@@ -39,6 +39,7 @@ ai-search|技術文書を検索する|キーワード、ベクトル、関係の
 - [ALTER STAGE](/ja/dbms/sql/syntax/stage-syntax/#file-actions) でファイルやフォルダーのコピー・移動・削除とフォルダー作成ができます。[バックアップ実習](/ja/dbms/stage/backup/)で確認します。
 - 一般アカウントで[個人領域 `@~`](/ja/dbms/stage/first/)と [Internal](/ja/dbms/stage/internal/) を使えます。ステージと権限はインスタンス全体で共通です。[一覧と復元の変更点](/ja/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 - [PC で PUT・GET を実習](/ja/dbms/stage/transfer/) · [Native SDK の転送 API](/ja/dbms/connect/stage-transfer/)
+- [第 16 章 バックアップと復元](/ja/dbms/backup/) · DB が 1 個でも名前省略はインスタンス全体です。マウントやオンライン復元には `BACKUP DATABASE MACHBASEDB` のように名前を明記します。 [旧形式からの移行](/ja/dbms/backup/migration/)
 - [ファイル一覧の操作](/ja/dbms/stage/listing/)では SELECT でステージのフォルダーを開き、ファイル名検索やサイズ集計ができます。
 - **ファイル照会**　[READ](/ja/dbms/files/read/) で取込前にファイルの構造を確認します。同じ方式の[複数の URI](/ja/dbms/files/read/multiple-files/) をまとめて読み取れます。
 - **元のバイト列**　[MCAP の画像](/ja/dbms/cookbook/mcap-image/)を文字列に変換せずに読み取ります。

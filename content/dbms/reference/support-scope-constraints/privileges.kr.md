@@ -159,3 +159,7 @@ SELECT DB_NAME, USER_NAME, OWNER_NAME, TABLE_NAME, PRIV
 ## 상세 레퍼런스
 
 권한 모델 전체 설명과 예제는 [권한 관리](/kr/dbms/operations/security/privileges/) 섹션을 참고하십시오.
+
+## BACKUP / MOUNT · 9.0 Standard {#backup-rights}
+
+[범위별 BACKUP·MOUNT 권한](/kr/dbms/backup/disk/#grants) · [S3 ENDPOINT](/kr/dbms/backup/s3/#endpoint) · [STAGE](/kr/dbms/backup/stage/) · [테이블 별칭 소유자](/kr/dbms/backup/mount-table/)

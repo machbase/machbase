@@ -25,7 +25,7 @@ operations/admin/configuration|서버 설정 변경|실제 설정값, 적용 범
 operations/admin/alter-system|실행 중 작업 제어|문장 취소, 체크포인트, 캐시 초기화와 영향 점검
 operations/admin/checklist-schema-alter|스키마 변경|DDL 전후의 데이터, 인덱스, 보존 정책과 잠금 확인
 operations/admin/policy-data-retention|이력 보존과 자동 삭제|보존 기간과 실제 삭제 시점, 재시작 후 일정 판정
-operations/admin/backup-restore-mount|백업과 복구|기간 이미지, 증분 체인, 읽기 전용 조회와 복원 실습
+backup|백업·마운트·복원|DISK, S3, 무결성 검증과 자동 정책
 operations/admin/cluster|Cluster 운영|노드별 역할, 가용성 확인, 복제와 장애 전환
 operations/license|라이선스 관리|적용된 제품과 Express 저장소 기준 확인
 {{< /dbms-cards >}}

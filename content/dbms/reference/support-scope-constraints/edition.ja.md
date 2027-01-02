@@ -40,6 +40,7 @@ aliases:
 | **バックアップと復旧** | | | |
 | 複数の論理データベース | O | X | {{< dbms_since "v8.7.0" >}} DB ごとの CPU・メモリ・ディスク割り当て上限は提供なし |
 | BACKUP DATABASE | O | O | |
+| [DISK + S3](/ja/dbms/backup/) · MOUNT TABLE · BACKUP POLICY | O | X | 9.0 Standard 統合バックアップ |
 | BACKUP TABLE | O | O | |
 | MOUNT DATABASE | O | X | Cluster Edition では非対応 |
 | UMOUNT DATABASE | O | X | Cluster Edition では非対応 |

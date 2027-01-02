@@ -518,4 +518,6 @@ Temporary usage also includes remote files, nested SQL inputs and other READ tem
 | `STAGE_USER_QUOTA` | 10737418240 | 10 GiB per owner |
 | `STAGE_TOTAL_QUOTA` | 107374182400 | 100 GiB per instance |
 
+Keep DISK backup paths separate from STAGE_HOME and its ancestors and children. [Examples](/dbms/backup/disk/) · [S3 settings](/dbms/backup/s3/)
+
 Restart to apply. Both limits take positive byte counts or K, M, G suffixes. [Path rules and usage](/dbms/stage/usage/#settings)

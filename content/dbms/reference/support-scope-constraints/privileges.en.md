@@ -137,3 +137,7 @@ The second query above targets `APP_USER`. To check the example account `reader_
 ## Detailed reference {#detailed-reference}
 
 For the complete privilege model and examples, see [Privilege Management](/dbms/operations/security/privileges/).
+
+## BACKUP / MOUNT · 9.0 Standard {#backup-rights}
+
+[Backup and mount privileges](/dbms/backup/disk/#grants) · [S3 endpoint](/dbms/backup/s3/#endpoint) · [Stage](/dbms/backup/stage/) · [Table alias ownership](/dbms/backup/mount-table/)

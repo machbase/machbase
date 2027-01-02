@@ -11,6 +11,8 @@ aliases:
   - /dbms-9.0/core-concepts/terminology-distinction/
 ---
 
+[First backup](/dbms/backup/first/) · [Scope selection](/dbms/backup/scope/) · [Schedules](/dbms/backup/policy/)
+
 {{< dbms_since >}}
 
 ## What does a result row represent? {#what-does-a-result-row-represent}

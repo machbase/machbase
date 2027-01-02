@@ -37,7 +37,7 @@ aliases:
 | SDK 선택 | [연동 방식 선택](/kr/dbms/connect/selection-integration-method/) → [SDK 지원 범위](/kr/dbms/connect/sdk-support-scope/) | 실제 사용하는 드라이버에서 필요한 바인딩·수신·진단 기능을 확인했나요? |
 | 성능 진단 | [기준 측정](/kr/dbms/operations/tuning/performance-approach/) → [증상별 튜닝](/kr/dbms/operations/tuning/) | 동일한 입력·기간·결과 건수에서 변경 전후를 비교했나요? |
 | 장애 진단 | [문제 해결](/kr/dbms/troubleshooting/) → [오류 코드](/kr/dbms/reference/error-codes/) | 원인, 조치, 정상화 여부와 재발 방지 방법을 기록했나요? |
-| 백업과 복구 | [백업 범위와 마운트](/kr/dbms/operations/admin/backup-restore-mount/) → [복원 확인](/kr/dbms/cookbook/check-restore/) | 백업 이미지 조회와 별도 환경의 복원 검증 중 무엇까지 끝냈나요? |
+| 백업과 복구 | [백업 범위와 마운트](/kr/dbms/backup/) → [복원 확인](/kr/dbms/cookbook/check-restore/) | 백업 이미지 조회와 별도 환경의 복원 검증 중 무엇까지 끝냈나요? |
 | 이름으로 파일 공유 | [STAGE 실습](/kr/dbms/stage/internal/) → [실효 권한](/kr/dbms/reference/system-catalog/meta/#stages) | 소유자와 인스턴스를 확인하고 실제 계정으로 조회했나요? |
 | COPY로 결과 내보내기 | [파일 반출](/kr/dbms/files/export/) → [COPY TO FILE](/kr/dbms/sql/syntax/copy-syntax/) | 새 파일을 다시 열어 저장된 행 수와 대표 값을 원래 조회와 대조했나요? |
 

@@ -9,6 +9,8 @@ aliases:
   - /dbms-9.0/reference/system-catalog/vstorage-mount/
 ---
 
+[V$BACKUP_*](/kr/dbms/reference/system-catalog/backup/) · [SHOW BACKUP](/kr/dbms/backup/show/) · [MOUNT TABLE](/kr/dbms/backup/mount-table/)
+
 1월 자료로 만든 백업에서 2월 기록까지 나온다면 원본을 읽고 있을 수 있습니다.
 먼저 **마운트 별칭**, 백업 경로, 데이터 기간을 대조하세요.
 [기간 백업 실습](/kr/dbms/operations/admin/backup-restore-mount/#backup-practice)에서는 같은 이름의 테이블이

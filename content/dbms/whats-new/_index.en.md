@@ -39,6 +39,7 @@ ai-search|Search technical documents|Find maintenance evidence with keywords, ve
 - [ALTER STAGE](/dbms/sql/syntax/stage-syntax/#file-actions) copies, moves and deletes files and directories and creates folders. Try the [backup tutorial](/dbms/stage/backup/).
 - Regular accounts can use [personal storage `@~`](/dbms/stage/first/) and [Internal stages](/dbms/stage/internal/). Stages and grants are instance-wide. [Listing and restore changes](/dbms/reference/support-scope-constraints/compatibility-version/#stage-global)
 - [Transfer local files with PUT and GET](/dbms/stage/transfer/) · [Native SDK transfers](/dbms/connect/stage-transfer/)
+- [Chapter 16 · Backup and restore](/dbms/backup/) · Even with one DB, omitting the name saves the entire instance. Specify the name as in `BACKUP DATABASE MACHBASEDB` for mounts and online restore. [Migrate older images](/dbms/backup/migration/)
 - [Browse stage files](/dbms/stage/listing/) with SELECT, match file names and sum file sizes.
 - **Query files.** Inspect the structure with [READ](/dbms/files/read/) before loading. You can read [multiple URIs](/dbms/files/read/multiple-files/) that use the same scheme together.
 - **Read raw bytes.** Retrieve [MCAP images](/dbms/cookbook/mcap-image/) without converting them to strings.

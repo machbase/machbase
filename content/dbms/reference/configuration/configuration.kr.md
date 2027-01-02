@@ -566,4 +566,6 @@ SEARCH는 작업당 검색 예산의 1/8을 예약하고 최대 8개 작업을 �
 | `STAGE_USER_QUOTA` | 10737418240 | 소유자당 10 GiB |
 | `STAGE_TOTAL_QUOTA` | 107374182400 | 전체 100 GiB |
 
+DISK 백업 경로는 STAGE_HOME과 상하위 관계가 없는 전용 폴더로 분리합니다. [경로 예제](/kr/dbms/backup/disk/) · [S3 인증 설정](/kr/dbms/backup/s3/)
+
 서버 재시작 후 적용합니다. 두 한도는 양의 바이트 수 또는 K, M, G로 지정합니다. [경로 제약과 사용량 확인](/kr/dbms/stage/usage/#settings)

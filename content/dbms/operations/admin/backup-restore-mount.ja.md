@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "バックアップ、復元、マウントの手順"
+title: 復旧訓練 · TAG と JSON の照合
 weight: 80
 toc: true
 description: "復旧時点と必要なデータの範囲を決めます。同じバックアップでも、読み取り専用のマウントとサービス復旧では前提条件が異なります。"
@@ -11,6 +11,12 @@ aliases:
 ---
 
 {{< dbms_since >}}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+[範囲の選択](/ja/dbms/backup/scope/)。既定 DB の名前省略はインスタンス全体です。マウントやオンライン復元には DB 名を指定します。
+
+[第 16 章](/ja/dbms/backup/) · [最初の実習](/ja/dbms/backup/first/) · [旧形式の移行](/ja/dbms/backup/migration/)
 
 **先月の数値の確認**には[マウント](#database-mount)を、**インスタンス全体の復旧**には[オフライン復元](#offline-restore)を使います。バックアップ時点の行数と代表値を記録しておくと、復元したデータと現在の運用データを区別して照合できます。
 
@@ -60,32 +66,17 @@ aliases:
 
 ## 増分バックアップと AFTER {#incremental-backup-and-after}
 
-基準のバックアップとその後の増分を一つのチェーンとして管理します。変更量だけで必要容量を見積もると不足する場合があります。増分にもバックアップ時点の [TRANSACTION テーブル](/ja/dbms/tables/transaction/backup-restore-mount/)の完全なスナップショットが含まれます。
-
-{{< dbms-path "増分バックアップの例" "月曜のフルバックアップ" "火曜の増分" "水曜の増分" "水曜のパスを指定して復元" >}}
-
-水曜の時点まで復旧するには三つとも保管します。火曜のイメージがないとき、水曜のイメージだけで復元できるとは限りません。チェーンがすべてそろい、復元試験に成功した時点を選んでください。
-
-- 各バックアップの基準となるイメージと、作成した順序を記録します。
-- 途中のファイルが 1 つ欠けた場合にどの時点まで復旧できるかを確認します。
-- 最後の増分だけを残すことは避け、チェーン全体を保管します。
-- チェーンが長くなったら、新たにフルバックアップを作成して基準点にします。
-- オフライン復元では、`machadmin -r` に最後の増分バックアップのパスを一度だけ指定します。フルバックアップから一つずつ繰り返し適用しないでください。必要なイメージをすべて残したまま、最終時点のデータが復元されたかを確認します。
+[増分](/ja/dbms/backup/incremental/)は同じ親の共有オブジェクトを参照します。復元は最終時点を 1 回指定し、コピーは [COPY_PATH](/ja/dbms/backup/transfer/) 全体、削除は [DROP BACKUP](/ja/dbms/backup/cleanup/) を使います。
 
 <a id="backup-period"></a>
 
 ## 期間バックアップ {#time-range-backup}
 
-期間を指定する場合は `BACKUP DATABASE FROM ... TO ...` または `BACKUP TABLE ... FROM ... TO ...` を使います。基準となるのは TAG では `BASETIME`、LOG では `_ARRIVAL_TIME` です。昨日発生した警報を今日 LOG に入力すると、警報本文の日付とサーバーの受信日が異なる場合があります。照合用のクエリではバックアップと同じ時刻列を使ってください。
+[期間指定](/ja/dbms/backup/range/)は両端を含みます。どの型も期間指定の時点を増分の基準にできません。
+
+LOG は到着時刻、時刻 TAG は BASETIME を確認します。
 
 {{< dbms_since "v9.0.0" >}}
-
-Standard Edition では次の条件を確認します。
-
-- 開始時刻が 1970 年 1 月 1 日 00:00:00 UTC の場合、その瞬間の行は除外されます。ほかの境界も、検索結果の最小・最大時刻と行数で確認します。
-- 期間指定バックアップ、またはそのイメージから始めた増分の後に TAG を含む増分を作ると、`ERR-01654` が発生します。期間を指定せずにフルバックアップを作成し、`AFTER` に指定します。
-- LOG テーブルだけをバックアップする場合は、期間指定イメージの後にも増分を作成できます。
-- 過去の TAG データを変更すると、そのファイルが後続の増分に含まれる場合があります。履歴を大量に訂正したときは、新たにフルバックアップを作ることを検討します。
 
 ### 実習 — 1 月分の検索と全履歴の復元 {#backup-practice}
 
@@ -106,10 +97,7 @@ EXEC TABLE_FLUSH(sensor_tag);
 **2. テーブルを期間指定でバックアップし、読み取り専用で確認する**
 
 ```sql
-BACKUP TABLE sensor_tag
-    FROM TO_DATE('2024-01-01 00:00:00')
-    TO TO_DATE('2024-01-31 23:59:59')
-    INTO DISK = '/backup/ops-tag-range';
+BACKUP TABLE sensor_tag FROM TO_DATE('2024-01-01 00:00:00') TO TO_DATE('2024-01-31 23:59:59') INTO DISK = '/backup/ops-tag-range';
 ```
 
 バックアップの成功と、別名 `ops_jan` が未使用であることを確認してからマウントします。失敗したときに、接続済みの別のイメージを検索したりマウント解除したりしないでください。
@@ -136,20 +124,16 @@ UMOUNT DATABASE ops_jan;
 **3. DB の期間指定バックアップと増分の制約を確認する**
 
 ```sql
-BACKUP DATABASE
-    FROM TO_DATE('2024-01-01 00:00:00')
-    TO TO_DATE('2024-01-31 23:59:59')
-    INTO DISK = '/backup/ops-db-range';
+BACKUP DATABASE FROM TO_DATE('2024-01-01 00:00:00') TO TO_DATE('2024-01-31 23:59:59') INTO DISK = '/backup/ops-db-range';
 ```
 
 上のイメージを別の空のホームにオフラインで復元すると、`sensor_tag` には **2 行、合計 21** が残ります。次の文は想定されるエラーを確認する例です。正常系の自動処理と分けて一度だけ実行します。
 
 ```sql
-BACKUP DATABASE AFTER '/backup/ops-db-range'
-    INTO DISK = '/backup/ops-reject';
+BACKUP DATABASE AFTER '/backup/ops-db-range' INTO DISK = '/backup/ops-reject';
 ```
 
-ここでは `ERR-01654` が想定どおりの診断です。次のように元のインスタンスで新しいフルバックアップを基準にします。
+統合形式では LOG を含むすべての期間指定を基準にできません。旧 TAG エラー ERR-01654 のほか INVALID_OPTION も確認し、[完全から再開](/ja/dbms/backup/incremental/)します。
 
 **4. SQL NULL と JSON 値を用意してフルバックアップと増分を作成する**
 
@@ -257,10 +241,9 @@ WHERE _ARRIVAL_TIME >= TO_DATE('2026-01-01', 'YYYY-MM-DD');
 
 ## 非サポートの経路 {#unsupported-paths}
 
-内部構文が成功したように見えても、公開運用 API ではない `MOUNT TABLE`・`UMOUNT TABLE` に依存しないでください。公開された `MOUNT DATABASE` と `UMOUNT DATABASE` を使用します。
+インスタンスイメージはマウントできません。 [MOUNT DATABASE](/ja/dbms/backup/mount/) · [MOUNT TABLE](/ja/dbms/backup/mount-table/) · 個別 DB またはテーブル専用です。
 
 <a id="table-types-type-backup-mount"></a>
-
 <a id="scope-by-table-type-and-edition-ref"></a>
 
 ## テーブルタイプと Edition 別の範囲 {#scope-by-table-type-and-edition}

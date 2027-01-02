@@ -51,3 +51,9 @@ For example, if you select `BY NAME`, omit the explicit list of target columns. 
 ## Conditions outside the diagram {#conditions-outside-the-diagram}
 
 Check the supported version, edition, privileges, and actual column types. For instance, [Recursive CTEs](/dbms/sql/syntax/cte-syntax/) lists the table types permitted in the anchor and recursive terms of `WITH RECURSIVE`. `EXPLAIN FULL` actually runs the statement, so avoid it for syntax checks alone.
+
+## 9.0 Standard · BACKUP {#unified-backup}
+
+[BACKUP TABLE](/dbms/sql/syntax/backup-restore-mount-syntax/#rail-backup-table) · [SHOW BACKUP](/dbms/sql/syntax/backup-restore-mount-syntax/#show-backup) · [VERIFY / DROP / RECLAIM](/dbms/sql/syntax/backup-restore-mount-syntax/#manage-backup) · [MOUNT TABLE](/dbms/sql/syntax/backup-restore-mount-syntax/#mount-table) · [BACKUP POLICY](/dbms/sql/syntax/backup-restore-mount-syntax/#policy)
+
+[First backup](/dbms/backup/first/) · [Scope selection](/dbms/backup/scope/) · [Schedules](/dbms/backup/policy/)

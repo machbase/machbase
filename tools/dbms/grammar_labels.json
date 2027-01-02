@@ -730,5 +730,49 @@
   "경로는 작은따옴표로 묶습니다. 상대 경로는 STAGE 루트에서 시작합니다.": {
     "en": "Enclose paths in single quotes. Relative paths start at the stage root.",
     "ja": "パスは単一引用符で囲みます。相対パスの起点はステージのルートです。"
+  },
+  "백업 옵션": {
+    "en": "backup options",
+    "ja": "バックアップオプション"
+  },
+  "기준 경로": {
+    "en": "base path",
+    "ja": "基準パス"
+  },
+  "일정": {
+    "en": "schedule",
+    "ja": "スケジュール"
+  },
+  "기본 DB에서 이름을 생략하면 인스턴스 전체입니다.": {
+    "en": "Omitting the name in the default database selects the entire instance.",
+    "ja": "既定 DB で名前を省略するとインスタンス全体です。"
+  },
+  "현재 DB에서 테이블을 선택합니다.": {
+    "en": "Select a table in the current database.",
+    "ja": "現在の DB でテーブルを選択します。"
+  },
+  "백업 안의 테이블을 현재 DB에 연결합니다.": {
+    "en": "Mount a backed-up table in the current database.",
+    "ja": "バックアップ内のテーブルを現在の DB に接続します。"
+  },
+  "전체 또는 증분 시점과 같은 부모 아래 새 이름을 지정합니다.": {
+    "en": "Choose a new sibling of a full or incremental point.",
+    "ja": "完全または増分と同じ親の下に新しい名前を指定します。"
+  },
+  "경로를 생략하면 현재 서버의 이력입니다.": {
+    "en": "Omit the path for local history.",
+    "ja": "パス省略時は現在のサーバー履歴です。"
+  },
+  "RECLAIM에는 부모 경로를 지정합니다.": {
+    "en": "Use the parent path for RECLAIM.",
+    "ja": "RECLAIM には親パスを指定します。"
+  },
+  "일정은 EVERY 또는 CRON으로 지정합니다.": {
+    "en": "Schedule with EVERY or CRON.",
+    "ja": "EVERY または CRON で設定します。"
+  },
+  "정책 삭제 후에도 백업은 남습니다.": {
+    "en": "Dropping a policy retains the backups.",
+    "ja": "ポリシー削除後もバックアップは残ります。"
   }
 }

@@ -355,6 +355,11 @@ def check(root, preview=False):
             actions += len(re.findall(r'\{\{< dbms-lab ', raw))
             rails.update(doc.rails)
             labs.update(doc.labs)
+        for file in (MATERIAL / 'backup').glob('[0-9][0-9]-*.sql'):
+            reference = f'(/assets/dbms/backup/{file.name})\n\n```sql\n{file.read_text()}```'
+            if not any(reference in article.read_text()
+                       for article in (target / 'backup').glob(f'*.{lang}.md')):
+                errors.append((lang, 'backup SQL differs from download', file.name))
         expected = set(json.loads((ROOT / 'data/dbms' / lang / 'grammar.json').read_text()))
         if expected != rails:
             errors.append((lang, 'diagrams', sorted(expected-rails), sorted(rails-expected)))
@@ -364,7 +369,7 @@ def check(root, preview=False):
         counts[lang] = dict(aliases=sum(dest in paths for dest in aliases.values()), old_sections=old_sections,
                             pages=len(paths), markdown=md, cookbook=guides, start_assets=len(materials),
                             rails=len(rails), labs=len(labs), lab_placements=actions)
-        if (len(labs), len(rails), guides) != (15, 74, 32):
+        if (len(labs), len(rails), guides) != (18, 81, 32):
             errors.append((lang, 'unexpected lab / grammar / recipe coverage'))
     for old, dest in aliases.items():
         file = root / old.lstrip('/') / 'index.html'

@@ -203,8 +203,12 @@ SAVE DATA의 경로는 서버 측 파일시스템입니다. 원격 서버에 쓰
 백업합니다. 실습 서버의 백업 권한과 디스크 여유를 확인하고 아직 사용하지 않은 백업 경로를 지정하세요.
 `m89_manual_backup`은 서버가 해석하는 이름입니다.
 
+[16장 백업·마운트·복원](/kr/dbms/backup/) · DB가 하나여도 이름을 생략하면 전체 인스턴스입니다. 마운트와 온라인 복원에는 `BACKUP DATABASE MACHBASEDB`처럼 이름을 명시합니다.
+
+예제는 기본 DB에 M89_DOCS가 있다고 가정합니다. 사용자 DB라면 실제 이름을 사용하세요.
+
 ```sql
-BACKUP DATABASE INTO DISK='m89_manual_backup';
+BACKUP DATABASE MACHBASEDB INTO DISK='m89_manual_backup';
 ```
 
 백업이 성공했고 [기존 마운트 목록](/kr/dbms/reference/system-catalog/vstorage-mount/)에
@@ -233,6 +237,8 @@ ID 1~5는 `DIM=3`이고, ID 6의 `DIM`은 NULL입니다. 마운트한 DB는 읽�
 ```sql
 UMOUNT DATABASE M89_BAK;
 ```
+
+> 아래 물리 복원에는 [별도 인스턴스 백업](/kr/dbms/backup/offline/)을 사용합니다. 위의 MACHBASEDB 단독 이미지는 온라인 복원 또는 마운트 전용입니다.
 
 물리 복원은 **같은 기능을 포함한 바이너리를 갖춘 새 독립 home**에서 진행합니다.
 

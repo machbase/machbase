@@ -125,7 +125,9 @@ SELECT CURRENT_DATABASE();
 
 ## バックアップと復旧 {#backup-and-recovery}
 
-バックアップ前に対象のアクティブな DB と復旧順序を記録します。複数のアクティブな DB を含むインスタンス全体のイメージを一つの論理 DB として復元・マウントすることはできません。マウントした DB は読み取り専用で `USE` による切り替えはできません。現在の DB から `マウント別名.所有者.テーブル` で照会します。[バックアップの種類別の利用方法](/ja/dbms/reference/support-scope-constraints/backup-mount/#image-type)と[マウントの検索例](/ja/dbms/operations/admin/backup-restore-mount/#query-database-mount)をあわせて確認してください。
+[第 16 章 バックアップと復元](/ja/dbms/backup/) · DB が 1 個でも名前省略はインスタンス全体です。マウントやオンライン復元には `BACKUP DATABASE MACHBASEDB` のように名前を明記します。
+
+[読み取り専用マウント](/ja/dbms/backup/mount/) · [新規 DB 復元](/ja/dbms/backup/online/)
 
 ## 運用チェックリスト {#operations-checklist}
 

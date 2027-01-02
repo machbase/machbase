@@ -41,3 +41,7 @@ FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 ## GET → PUT {#preserve}
 
 復元前に [GET](/ja/dbms/stage/transfer/) で必要なファイルを別の保存先に保管し照合します。スナップショット復旧前に転送を完了または中断します。復元後はフォルダーを作り PUT で戻します。ROLLBACK で完了済み転送は戻せません。
+
+## S3 · BACKUP {#backup-destination}
+
+[オンライン S3 バックアップ](/ja/dbms/backup/stage/)は External S3 ステージを保存先に指定できます。個人・Internal・ローカルは不可です。ALTER STAGE でバックアップのファイルを削除せず[時点単位で削除](/ja/dbms/backup/cleanup/)します。

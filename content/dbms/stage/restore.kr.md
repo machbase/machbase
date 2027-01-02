@@ -41,3 +41,7 @@ FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 ## GET → PUT {#preserve}
 
 복원 전에 [GET](/kr/dbms/stage/transfer/)으로 필요한 파일을 별도 저장소에 보관하고 내용을 대조합니다. 스냅샷 복구 전에는 전송을 완료하거나 취소하세요. 복원 뒤 폴더를 준비하고 PUT으로 다시 올립니다. ROLLBACK은 완료된 전송을 되돌리지 않습니다.
+
+## S3 · BACKUP {#backup-destination}
+
+[온라인 S3 백업](/kr/dbms/backup/stage/)에서 External STAGE를 목적지로 쓸 수 있습니다. 개인·Internal·로컬 경로에는 적용되지 않습니다. 백업 저장소 안의 파일을 ALTER STAGE로 삭제하지 마세요. [시점 삭제](/kr/dbms/backup/cleanup/)

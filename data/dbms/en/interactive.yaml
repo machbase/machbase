@@ -46,7 +46,7 @@ topics:
   sql/syntax/cte-syntax: hierarchy|tree query|org chart|recursive|with recursive
   sql/types/array: array|arrays
   connect/python: python
-  operations/admin/backup-restore-mount: backup|restore|recovery
+  backup: backup|restore|recovery
   operations/install: install|installation|server setup
   query/time-zones: time zone|time difference|time offset
   ingestion: data ingestion|ingest|write data|insert data
@@ -58,6 +58,23 @@ topics:
   stage/transfer-errors#support: STAGE_TRANSFER_NOT_SUPPORTED
   stage/transfer-errors#errors: STAGE_TRANSFER_BUSY
   connect/stage-transfer: putFile|getFile|putStream|getStream|SQLStagePutFile|SQLStageGetFile
+  reference/system-catalog/backup#jobs: V$BACKUP_JOBS
+  reference/system-catalog/backup#history: V$BACKUP_HISTORY
+  reference/system-catalog/backup#storage: V$BACKUP_STORAGE
+  reference/system-catalog/backup#change-tracking: V$BACKUP_CHANGE_TRACKING
+  reference/system-catalog/backup#reclaim: V$BACKUP_RECLAIM
+  reference/system-catalog/backup#policies: V$BACKUP_POLICIES
+  backup/first: first backup|backup tutorial
+  backup/show: SHOW BACKUP
+  backup/verify: VERIFY BACKUP
+  backup/cleanup: DROP BACKUP|RECLAIM BACKUP
+  backup/mount-table: MOUNT TABLE|UMOUNT TABLE
+  backup/policy: CREATE BACKUP POLICY|SHOW BACKUP POLICIES|BACKUP POLICY|ALTER BACKUP POLICY|EXECUTE BACKUP POLICY|DROP BACKUP POLICY
+  backup/s3: S3 backup|MinIO backup
+  backup/incremental: incremental backup
+  backup/offline: machadmin -r
+  sql/syntax/backup-restore-mount-syntax#backup: BACKUP DATABASE|BACKUP TABLE
+  sql/syntax/backup-restore-mount-syntax#restore: RESTORE DATABASE
   stage/personal: personal stage|user stage
   stage/internal: INTERNAL STAGE
   stage/manage: EXTERNAL STAGE

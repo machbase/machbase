@@ -10,7 +10,7 @@ description: "Find procedures for preparing a deployment, running a production s
 
 On a standalone server, [verify startup and connections](/dbms/operations/admin/server-database/)
 and record [storage paths and settings](/dbms/operations/admin/configuration/).
-After [backup and recovery](/dbms/operations/admin/backup-restore-mount/), [check the restored values](/dbms/cookbook/check-restore/).
+After [backup and recovery](/dbms/backup/), [check the restored values](/dbms/cookbook/check-restore/).
 Use [Neo operations](/neo/operations/) for collectors and TQL files running in Neo.
 
 After changing an input path or rehearsing recovery, compare counts and aggregates for the same data.
@@ -25,7 +25,7 @@ operations/install|Install or upgrade|Install Standard or Cluster Edition, test 
 operations/license|Check Express storage usage|Compare usage with the 48, 64, and 80 GiB thresholds and restore query access
 operations/admin|Manage servers and databases|Check startup, logs, settings, and retention periods
 operations/security|Accounts and privileges|Review user privileges, file access, and authentication keys
-operations/admin/backup-restore-mount|Backup and restore|Choose what to back up, restore in a separate installation, and compare against the source
+backup|Backup and restore|Disk, S3, verification and schedules
 operations/tuning|Separate write and query load|Select a time range and review the execution plan and memory budget
 {{< /dbms-cards >}}
 

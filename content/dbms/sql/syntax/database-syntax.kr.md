@@ -150,7 +150,6 @@ REVOKE CONNECT ON DATABASE factory_a FROM app_a;
 
 ## BACKUP/RESTORE와의 관계
 
-논리 DB를 복원하려면 [단일 논리 DB 백업](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#restore)을 사용합니다.
-여러 활성 DB가 포함된 인스턴스 전체 이미지는 단일 논리 DB로 마운트하거나 복원할 수 없습니다.
-[테이블 백업을 마운트해서 확인](/kr/dbms/sql/syntax/backup-restore-mount-syntax/#mount-database)할 때도
-대상과 이미지 종류를 먼저 확인하세요.
+[16장 백업·마운트·복원](/kr/dbms/backup/) · DB가 하나여도 이름을 생략하면 전체 인스턴스입니다. 마운트와 온라인 복원에는 `BACKUP DATABASE MACHBASEDB`처럼 이름을 명시합니다.
+
+[읽기 전용 마운트](/kr/dbms/backup/mount/) · [새 DB 복원](/kr/dbms/backup/online/)

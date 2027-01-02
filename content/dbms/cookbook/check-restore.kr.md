@@ -7,6 +7,8 @@ description: 복원 명령의 성공 외에도 백업한 구간의 관측과 SQL
 nextstep: cookbook
 ---
 
+[백업 실습](/kr/dbms/backup/first/) · [범위 선택](/kr/dbms/backup/scope/) · [자동 정책](/kr/dbms/backup/policy/)
+
 {{< dbms_since "v9.0.0" >}} Standard
 
 {{< dbms-figure "backup" >}}

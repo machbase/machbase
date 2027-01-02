@@ -1,6 +1,6 @@
 ---
 type: dbms
-title: "Back up, restore, and mount data"
+title: Recovery drill · Check TAG and JSON
 weight: 80
 toc: true
 description: "Choose the recovery point and the data you need. Mounting a backup for read-only access and restoring service have different prerequisites."
@@ -11,6 +11,12 @@ aliases:
 ---
 
 {{< dbms_since >}}
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+[Select a scope](/dbms/backup/scope/). Omitting the name in the default DB selects the entire instance. Name the database for mounting or online restore.
+
+[Chapter 16](/dbms/backup/) · [First exercise](/dbms/backup/first/) · [Format migration](/dbms/backup/migration/)
 
 To **check last month’s readings**, [mount the backup](#database-mount). To **recover an instance**, use an [offline restore](#offline-restore). Record row counts and representative values at backup time so that you can distinguish the recovered data from current production data.
 
@@ -52,7 +58,7 @@ A full backup provides a recovery point that stands on its own. If the image inc
 
 ## Table backup {#table-backup}
 
-To find historical records in one table, check support for its type and which indexes and metadata the backup includes. Then mount the table backup. An `BACKUP TABLE` image cannot restore an instance with `machadmin -r`. Compare measurements, check for duplicate keys, and move only the rows you need to a separate table for verification.
+To find historical records in one table, check support for its type and which indexes and metadata the backup includes. Then mount the table backup. A `BACKUP TABLE` image cannot restore an instance with `machadmin -r`. Compare measurements, check for duplicate keys, and move only the rows you need to a separate table for verification.
 
 <a id="backup-incremental-after"></a>
 
@@ -60,32 +66,17 @@ To find historical records in one table, check support for its type and which in
 
 ## Incremental backup and AFTER {#incremental-backup-and-after}
 
-Keep a backup and its subsequent increments together as a chain. Allow more space than the volume of changed data alone suggests. Each increment includes a full snapshot of [TRANSACTION tables](/dbms/tables/transaction/backup-restore-mount/) at backup time.
-
-{{< dbms-path "Example backup chain" "Monday full backup" "Tuesday increment" "Wednesday increment" "Restore from Wednesday’s path" >}}
-
-To recover through Wednesday, keep all three backups. If Tuesday’s image is missing, do not rely on Wednesday’s image alone. Choose a point in a complete chain that you have successfully test-restored.
-
-- Record each backup's baseline and creation order.
-- Check recoverability if an intermediate file is missing.
-- Keep the full chain, including the final increment.
-- Start a new chain with a full backup when the current one gets long.
-- For an offline restore, pass the path of the final increment to `machadmin -r` once. Do not apply each image separately from the full backup onward. Keep all required images and verify that the data is restored to the intended point in time.
+[Incremental points](/dbms/backup/incremental/) reference shared objects under one parent. Restore the selected point once, copy the entire [COPY_PATH](/dbms/backup/transfer/) and use [DROP BACKUP](/dbms/backup/cleanup/) for deletion.
 
 <a id="backup-period"></a>
 
 ## Time-range backup {#time-range-backup}
 
-Specify a time range with `BACKUP DATABASE FROM ... TO ...` or `BACKUP TABLE ... FROM ... TO ...`. TAG uses `BASETIME`, and LOG uses `_ARRIVAL_TIME`. If you insert yesterday’s alarm into a LOG table today, the date in the message can differ from the date the server received it. Check that your query uses the same time column as the backup.
+[Range backups](/dbms/backup/range/) include both endpoints. No table type can use a range point as an incremental base.
+
+Use arrival time for LOG and BASETIME for time-based TAG.
 
 {{< dbms_since "v9.0.0" >}}
-
-Check the following conditions on Standard Edition.
-
-- If the start time is January 1, 1970 at 00:00:00 UTC, rows at that exact instant are excluded. Check other boundaries with the minimum and maximum timestamps and row count from a query.
-- An incremental backup that includes TAG returns `ERR-01654` if its parent is a time-range backup or an increment based on that image. Make a full backup without a time range and specify it in `AFTER`.
-- For LOG tables alone, you can continue with increments after a time-range image.
-- If you change historical TAG rows, the affected files may be included in subsequent increments. Consider a new full backup after extensive corrections to old data.
 
 ### Exercise — query January and restore the full history {#backup-practice}
 
@@ -106,10 +97,7 @@ EXEC TABLE_FLUSH(sensor_tag);
 **2. Back up a time range from the table and query it read-only**
 
 ```sql
-BACKUP TABLE sensor_tag
-    FROM TO_DATE('2024-01-01 00:00:00')
-    TO TO_DATE('2024-01-31 23:59:59')
-    INTO DISK = '/backup/ops-tag-range';
+BACKUP TABLE sensor_tag FROM TO_DATE('2024-01-01 00:00:00') TO TO_DATE('2024-01-31 23:59:59') INTO DISK = '/backup/ops-tag-range';
 ```
 
 Mount the backup only after confirming that it succeeded and `ops_jan` is an unused alias. If mounting fails, do not query or unmount a different image that is already connected.
@@ -136,20 +124,16 @@ UMOUNT DATABASE ops_jan;
 **3. Check database time-range backups and incremental backup limits**
 
 ```sql
-BACKUP DATABASE
-    FROM TO_DATE('2024-01-01 00:00:00')
-    TO TO_DATE('2024-01-31 23:59:59')
-    INTO DISK = '/backup/ops-db-range';
+BACKUP DATABASE FROM TO_DATE('2024-01-01 00:00:00') TO TO_DATE('2024-01-31 23:59:59') INTO DISK = '/backup/ops-db-range';
 ```
 
 Restoring this image offline in a separate empty home leaves **2 rows totaling 21** in `sensor_tag`. The next statement demonstrates an expected error. Run it once, separately from automated success cases.
 
 ```sql
-BACKUP DATABASE AFTER '/backup/ops-db-range'
-    INTO DISK = '/backup/ops-reject';
+BACKUP DATABASE AFTER '/backup/ops-db-range' INTO DISK = '/backup/ops-reject';
 ```
 
-The expected diagnostic is `ERR-01654`. On the source instance, start a new chain with a full backup as shown below.
+All range points, including LOG, are excluded as bases in the unified format. Check for INVALID_OPTION as well as earlier TAG error ERR-01654. [Start with a full point](/dbms/backup/incremental/).
 
 **4. Prepare SQL NULL and JSON values, then take full and incremental backups**
 
@@ -257,10 +241,9 @@ Before mounting a database, check that its name does not conflict with an active
 
 ## Unsupported paths {#unsupported-paths}
 
-Do not depend on `MOUNT TABLE` or `UMOUNT TABLE`, which are not public operational APIs, even if internal syntax appears to succeed. Use the public `MOUNT DATABASE` and `UMOUNT DATABASE` commands.
+Instance images cannot be mounted. [MOUNT DATABASE](/dbms/backup/mount/) · [MOUNT TABLE](/dbms/backup/mount-table/) · Use only database or table images.
 
 <a id="table-types-type-backup-mount"></a>
-
 <a id="scope-by-table-type-and-edition-ref"></a>
 
 ## Scope by table type and edition {#scope-by-table-type-and-edition}

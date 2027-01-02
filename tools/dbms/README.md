@@ -156,6 +156,13 @@ python3 tools/dbms/time_series.py --results "$VERIFY"
 - [예제 검증표](../../review/dbms/examples.csv)는 해당 검수 시점의 결과 기록입니다.
   새 서버에서 행 수, 예상 오류, 결과 타입이 바뀌었다면 원인을 확인하고 설명과 표를 함께 갱신합니다.
 
+### 백업 실습
+
+`python3 tools/dbms/bundles.py --backup --write`로 [실습 ZIP](../../static/assets/dbms/backup/backup-lab.zip)을
+갱신합니다. `--write`를 빼고 실행하면 파일을 대조합니다. `check.py`는 세 언어의 본문과 각 SQL도 대조합니다.
+전용 Standard 인스턴스에서 README 순서대로 하나씩 실행하고 2행·42 → 3행·66, 기간 2행·46을 확인합니다.
+S3와 STAGE는 별도 테스트 버킷을 사용합니다. 삭제 예제는 복사본 검증 후에만 실행합니다.
+
 ### STAGE 전송 실습
 
 `python3 tools/dbms/bundles.py --stage --write`로 전송 ZIP을 갱신한 뒤

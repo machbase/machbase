@@ -51,3 +51,9 @@ description: 矢印に沿って句を選び、実行例と照合してくださ�
 ## 図に含まれない条件 {#conditions-outside-the-diagram}
 
 対応バージョン、エディション、権限、実際の列型を確認してください。例えば `WITH RECURSIVE` の初期項と再帰項に使えるテーブルの種類は[再帰 CTE](/ja/dbms/sql/syntax/cte-syntax/)に記載されています。`EXPLAIN FULL` は実際に文を実行するため、構文の確認だけには使わないでください。
+
+## 9.0 Standard · BACKUP {#unified-backup}
+
+[BACKUP TABLE](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#rail-backup-table) · [SHOW BACKUP](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#show-backup) · [VERIFY / DROP / RECLAIM](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#manage-backup) · [MOUNT TABLE](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#mount-table) · [BACKUP POLICY](/ja/dbms/sql/syntax/backup-restore-mount-syntax/#policy)
+
+[最初の実習](/ja/dbms/backup/first/) · [対象の選択](/ja/dbms/backup/scope/) · [自動実行](/ja/dbms/backup/policy/)

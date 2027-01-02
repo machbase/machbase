@@ -115,6 +115,10 @@ machadmin -c
 machadmin -r /path/to/backup
 ```
 
+[16장 백업·마운트·복원](/kr/dbms/backup/) · DB가 하나여도 이름을 생략하면 전체 인스턴스입니다. 마운트와 온라인 복원에는 `BACKUP DATABASE MACHBASEDB`처럼 이름을 명시합니다.
+
+9.0 Standard의 S3 인스턴스 복원은 `machadmin -r s3://my-bucket/archives/server/inc1`처럼 실제 URI를 지정합니다. 오프라인에서는 @STAGE를 사용할 수 없습니다. [대상 홈과 인증 확인](/kr/dbms/backup/offline/)
+
 예를 들어 백업 위치가 `/home/mach/backup/machbase_backup_20240101`이라면 그 절대 경로를 사용합니다.
 명령이 실패하면 기동하지 말고 종료 코드와 로그를 확인하세요. 성공 후에도 필수 테이블의 건수와
 업무상 중요한 키, 시각 범위가 원본과 일치하는지 확인합니다.

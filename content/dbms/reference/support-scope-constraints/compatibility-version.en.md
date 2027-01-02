@@ -308,3 +308,19 @@ Logical restores retain the instance’s current stages and grants. Full restore
 {{< dbms_since "v9.0.0" >}} Standard Edition
 
 Use a transfer-capable Standard server and client. CMI 4.0.5 alone does not indicate support. [Login negotiation and errors](/dbms/stage/transfer-errors/#support)
+
+## DISK / S3 · 9.0 Standard {#backup-format}
+
+{{< dbms_version_status "unsupported" "v9.0.0" >}}
+
+Earlier images cannot be opened or converted by the new engine. Keep the full and parent increments with the old server, recover using the final path once and [migrate logically before a fresh full backup](/dbms/backup/migration/).
+
+{{< dbms_version_status "changed" "v9.0.0" >}}
+
+For single-DB scripts that mounted the output of `BACKUP DATABASE INTO DISK = 'old_full';`, add the default database name. Earlier LOG range-to-incremental workflows are rejected too. Keep prior Cluster DISK behavior separate from unified Standard backups.
+
+```sql
+BACKUP DATABASE MACHBASEDB INTO DISK = '/backup/default/new_full';
+```
+
+[MOUNT DATABASE](/dbms/backup/mount/) · [MOUNT TABLE](/dbms/backup/mount-table/) · Use only database or table images.

@@ -41,3 +41,7 @@ FROM M$SYS_STAGES ORDER BY OWNER_NAME, NAME;
 ## GET → PUT {#preserve}
 
 Before restore, use [GET](/dbms/stage/transfer/) to preserve and verify files on independent storage. Finish or cancel transfers before snapshot recovery. Recreate folders and upload with PUT after restore. ROLLBACK cannot undo completed transfers.
+
+## S3 · BACKUP {#backup-destination}
+
+An External S3 stage can be a destination for [online backups](/dbms/backup/stage/). Personal, Internal and local stages cannot. Avoid deleting backup files with ALTER STAGE. [Delete a point](/dbms/backup/cleanup/)

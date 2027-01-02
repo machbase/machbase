@@ -8,6 +8,8 @@ aliases:
   - /dbms-9.0/getting-started/choose-next-doc/
 ---
 
+[First backup](/dbms/backup/first/) · [Scope selection](/dbms/backup/scope/) · [Schedules](/dbms/backup/policy/)
+
 {{< dbms_since >}}
 
 ## Hands-on exercises {#hands-on-exercises}

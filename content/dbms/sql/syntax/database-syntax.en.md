@@ -132,4 +132,6 @@ Reading a mounted database requires both `USAGE` on the database and `SELECT` on
 
 ## Relationship to BACKUP/RESTORE {#relationship-to-backup-restore}
 
-For a logical restore, use a [single logical database backup](/dbms/sql/syntax/backup-restore-mount-syntax/#restore). You cannot mount or restore an image of an instance with multiple active databases as one logical database. Check the target and image type before [mounting a table backup for inspection](/dbms/sql/syntax/backup-restore-mount-syntax/#mount-database) as well.
+[Chapter 16 · Backup and restore](/dbms/backup/) · Even with one DB, omitting the name saves the entire instance. Specify the name as in `BACKUP DATABASE MACHBASEDB` for mounts and online restore.
+
+[Read-only mounts](/dbms/backup/mount/) · [Restore a new DB](/dbms/backup/online/)
